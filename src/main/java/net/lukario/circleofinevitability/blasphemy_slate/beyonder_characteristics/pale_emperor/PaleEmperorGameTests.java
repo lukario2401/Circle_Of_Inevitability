@@ -51,6 +51,7 @@ public final class PaleEmperorGameTests {
         FUNCTIONS.register("pale_emperor_death_wheel", () -> PaleEmperorGameTests::deathWheel);
         FUNCTIONS.register("pale_emperor_sovereign", () -> PaleEmperorGameTests::sovereign);
         FUNCTIONS.register("pale_emperor_high_passives", () -> PaleEmperorGameTests::highPassives);
+        FUNCTIONS.register("pale_emperor_guide", () -> PaleEmperorGameTests::guide);
     }
 
     private PaleEmperorGameTests() {}
@@ -211,6 +212,21 @@ public final class PaleEmperorGameTests {
         full(p);
         h.assertTrue(PaleEmperor.DEAD.cast(p, PaleEmperor.DEAD.entry("spirit_swap")) == AbilityWheel.Result.REFUSED,
                 "No servant: Spirit Swap costs nothing");
+        h.succeed();
+    }
+
+    /** The /sequence guide: a card for every wheel entry, each with its hover text and its numbers. */
+    private static void guide(GameTestHelper h) {
+        var guide = net.lukario.circleofinevitability.menu.AbilityGuide.PATHWAYS.get(PaleEmperor.PATHWAY).get();
+        int entries = 0;
+        for (AbilityWheel wheel : List.of(PaleEmperor.SPIRITS, PaleEmperor.DEAD, PaleEmperor.UNDERWORLD, PaleEmperor.BODY,
+                PaleEmperor.DEATH_WHEEL, PaleEmperor.SOVEREIGN)) entries += wheel.entries().size();
+        long wheelCards = guide.cards().stream().filter(c -> c.gesture() == net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.SNEAK_WHEEL).count();
+        h.assertTrue(wheelCards == entries, "A card for each of the " + entries + " wheel entries (got " + wheelCards + ")");
+        for (var card : guide.cards()) {
+            h.assertTrue(!card.summary().isBlank() && !card.details().isBlank(), card.name() + " has a summary and details");
+            h.assertTrue(!card.details().contains(".0 ") && !card.details().contains(".0s"), card.name() + ": no stray .0 in the numbers");
+        }
         h.succeed();
     }
 

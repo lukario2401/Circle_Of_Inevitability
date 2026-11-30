@@ -23,7 +23,7 @@ Every ability in the tables below works as written, with these readings:
 - One Illusory Eye, one lake, one swamp and one frost domain per player at a time.
 - Spirit Swap moves the hit and the Silence to the servant; taking out a spirit (another Pathway's spirit extraction) is not redirected yet.
 - `SpiritCall` was not written: `PaleEmperorFx` already holds each spirit's timing, so the spirit code only waits for its ticks.
-- Not in `AbilityGuide` yet, like the Observer.
+- Field guide: `/sequence` opens PaleEmperorGuide (key 1, the six wheels with every entry's numbers taken from the constants, and the passives). A new wheel entry gets a card from its description by itself; add its numbers in `PaleEmperorGuide.details`.
 - Sequence 0 to 2 have 78400 spirituality at most (`Beyonder`), so the Death costs are lowered to fit: Eternal Sleep 60000, Endpoint 70000, Cycle of Reincarnation 75000.
 - Nation of the Dead, Pale World and Endpoint lie where you stood when you cast them; they do not follow you.
 - Aversion to Light ends completely at Ferryman (3), Sun and Tyrant powers included.
