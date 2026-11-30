@@ -2487,6 +2487,14 @@ that source's lease. Immunities, duration scaling and normal root queries includ
 An explicit `Root.remove(target)` clears every timed source; its restriction overload clears those
 restriction kinds across sources.
 
+### Legion: an owner's servants
+
+`Legion.join(owner, mob, slots[, kind])` puts a raised, controlled or built mob on its owner's roster. The roster holds a cap (`Legion.cap`, set with `Legion.addCapRule((owner, cap) -> newCap)`); joining when it is full lets go of the servant with the least time left. `members`, `count`, `free`, `isServantOf`, `nearest` and `letGo` answer and change it. `stow(owner, mob)` takes a servant inside its owner (`stowed`, `stowedSlots`), `unleash(owner, sl, feet, slots)` lets them out again through the `Legion.addRestorer` that knows their kind. `Legion.addRebellion` gives a chance a second that a servant turns (`Legion.rebel`, which uses `Marionette.turnOn(mob, ticks)` for `REBEL_TICKS`); `addListener` hears joins, changes and rebellions (a HUD counter, a look). Used by the Pale Emperor.
+
+### Gate: a door that takes someone behind it
+
+`Gate.at(ground, radius).opensAfter(t).lasts(t).pulls(speed).takesWithin(blocks).behind(t).toll(share).bossToll(share).keeps(maxHealth).drinksClouds().open(owner, sl)` pulls the owner's enemies in; whoever reaches its middle is taken behind it (`Exile`) for `behind` ticks and comes back with `toll` of its max health gone, or dies there if it is a weak mob (`keeps`, `wouldKeep`). `onPulse`, `onTaken`, `onBack`, `onKept` and `onEnd` hang looks on it. Used by the Door to the Underworld.
+
 ### Physique: a Beyonder's body
 
 Attribute changes (size, health, reach, attack speed, footing) that are on while something is true and off when it is not. Safe to call every second or every tick: it only touches the attribute when the value has to change. In `blasphemy_slate/beyonder/`.

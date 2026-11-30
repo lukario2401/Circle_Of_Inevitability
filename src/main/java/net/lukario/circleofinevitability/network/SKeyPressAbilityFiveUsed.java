@@ -59,5 +59,6 @@ final class SKeyPressAbilityFiveUsed {
         illuminatorAstronomy(player,level,serverLevel,false);
         starDragonHeavybringer(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerDimension(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorBody(player, level, serverLevel, false);
     }
 }

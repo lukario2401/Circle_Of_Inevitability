@@ -258,20 +258,20 @@ public final class PathwayAbilities {
             new Ability("Frenzied Mage", 7, "Abolition", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> FrenziedMage.frenziedMageAbolition(player, level, sl, true)),
 
-            // ---- Pale Emperor ----
-            new Ability("Pale Emperor", 1, "Root", 9, SNEAK, STEALABLE,
+            // ---- Ferry Man (the old Death pathway, moved from the Pale Emperor) ----
+            new Ability("Ferry Man", 1, "Root", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorRoot(player, sl, true)),
-            new Ability("Pale Emperor", 2, "Door", 8, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 2, "Door", 8, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorDoor(player, sl, true)),
-            new Ability("Pale Emperor", 3, "Serpent", 7, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 3, "Serpent", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorSerpent(player, level, sl, true)),
-            new Ability("Pale Emperor", 4, "Spear Skull", 7, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 4, "Spear Skull", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorSpearSkull(player, level, sl, true)),
-            new Ability("Pale Emperor", 5, "Spikes", 6, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 5, "Spikes", 6, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorSpikes(player, level, sl, true)),
-            new Ability("Pale Emperor", 6, "Wings", 5, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 6, "Wings", 5, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorWings(player, level, sl, true)),
-            new Ability("Pale Emperor", 7, "Wraiths", 4, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 7, "Wraiths", 4, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorWraiths(player, level, sl, true)),
 
             // ---- Worm Of Time ----
@@ -494,7 +494,18 @@ public final class PathwayAbilities {
             new Ability("Observer", 6, "Strings", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerStrings(player, level, sl, true)),
             new Ability("Observer", 7, "Sublunary", 1, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSublunary(player, level, sl, true)));
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSublunary(player, level, sl, true)),
+            // ---- Pale Emperor (docs/pathways/pale_emperor/PALE_EMPEROR.md): keys 1 to 5 so far; stolen, a wheel casts its last (or a random) entry ----
+            new Ability("Pale Emperor", 1, "Sight", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSight(player, level, sl, true)),
+            new Ability("Pale Emperor", 2, "Spirit Channeling", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSpirits(player, level, sl, true)),
+            new Ability("Pale Emperor", 3, "The Dead", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDead(player, level, sl, true)),
+            new Ability("Pale Emperor", 4, "Underworld", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorUnderworld(player, level, sl, true)),
+            new Ability("Pale Emperor", 5, "Body of the Dead", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorBody(player, level, sl, true)));
 
 
 

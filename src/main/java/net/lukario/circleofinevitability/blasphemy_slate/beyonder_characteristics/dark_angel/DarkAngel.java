@@ -850,7 +850,8 @@ public class DarkAngel {
             case "Attendant Of Mysteries" -> 0xB09CFFE6;
             case "Frenzied Mage" -> 0xB0FF7A3A;
             case PrinceOfAbolition.PATHWAY -> 0xB0E0B04A;
-            case "Pale Emperor" -> 0xB0E8E4D0;
+            case "Ferry Man" -> 0xB0E8E4D0;
+            case "Pale Emperor" -> 0xB0C9D8C5;
             case "Conqueror" -> 0xB0FF4A1A;
             case "Apocalypse" -> 0xB0B050FF;
             case "Beauty Goddess" -> 0xB0DCE8FF;

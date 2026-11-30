@@ -59,5 +59,6 @@ final class SKeyPressAbilityTwoUsed {
         illuminatorSurvey(player,level,serverLevel,false);
         starDragonStarSacrifice(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSight(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSpirits(player, level, serverLevel, false);
     }
 }

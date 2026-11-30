@@ -414,9 +414,9 @@ public class Ferry_Man {
     private static final int[] CURSE_COLORS = {0x909CFFD2, 0xA0C8F08C, 0xB0F5C211, 0xC0F08A2A, 0xD0E03A3A};
 
     /** The name of the caster's land, of the crown on their head, and of the mark under the cursed. */
-    private static final String LAND = "pale_emperor_land";
-    private static final String CROWN_TAG = "pale_emperor_crown";
-    private static final String CURSE_MARK = "pale_emperor_curse";
+    private static final String LAND = "ferry_man_land";
+    private static final String CROWN_TAG = "ferry_man_crown";
+    private static final String CURSE_MARK = "ferry_man_curse";
 
     private static final ParticleFx LAND_MIST = ParticleFx.of("fx/smoke")
             .color(0x90183A2C).endColor(0x00081410)
@@ -712,7 +712,7 @@ public class Ferry_Man {
             Spells.sound(sl, feet, SoundEvents.CHAIN_PLACE, 1.2f, 0.5f);
 
             if (enemy instanceof Player victim) {
-                victim.sendSystemMessage(Component.literal("The hand of the Pale Emperor closes on you."));
+                victim.sendSystemMessage(Component.literal("The hand of the Ferry Man closes on you."));
             }
 
             // the moment its fingers shut
@@ -1025,12 +1025,12 @@ public class Ferry_Man {
     public static final int REVIVE_WINGS_TICKS = 84;
 
     /** Set while death waits for the player. Saved with the player (the ward itself is not: it is gone after a logout). */
-    private static final String REVIVE_ON = "pale_emperor_revive_on";
+    private static final String REVIVE_ON = "ferry_man_revive_on";
 
     /** The name of the clock by the hotbar, of the mark under the caster, and of the wings they rise with. */
-    private static final String REVIVE_TIMER = "pale_emperor_revive";
-    private static final String REVIVE_MARK = "pale_emperor_revive";
-    private static final String REVIVE_WINGS = "pale_emperor_revive_wings";
+    private static final String REVIVE_TIMER = "ferry_man_revive";
+    private static final String REVIVE_MARK = "ferry_man_revive";
+    private static final String REVIVE_WINGS = "ferry_man_revive_wings";
 
     private static final int REVIVE_COLOR = 0x9CFFD2;
 
@@ -1226,7 +1226,7 @@ public class Ferry_Man {
             .width(0.09f).taper(SlashFx.Taper.CRESCENT)
             .lifetime(7).sweep(2);
 
-    public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway("Pale Emperor")
+    public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway("Ferry Man")
             .step(Ferry_Man::tollClaw)
             .step(Ferry_Man::tollArc)
             .step(Ferry_Man::tollGraveHand)
@@ -1386,7 +1386,7 @@ public class Ferry_Man {
     ) {
         if (bypassClassCheck) return true;
 
-        return "Pale Emperor".equals(
+        return "Ferry Man".equals(
                 SoulCore.getPathway(player)
         );
     }
@@ -1971,7 +1971,7 @@ public class Ferry_Man {
     public static final int BURIED_TICKS = 40;
 
     /** The name of the hits an enemy remembers (status/Marks), and of the feathers over its head that show them. */
-    public static final String SPIKE_HITS = "pale_emperor_hits";
+    public static final String SPIKE_HITS = "ferry_man_hits";
 
     public static void paleEmperorSpikes(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
@@ -2284,10 +2284,10 @@ public class Ferry_Man {
     public static final double STEP_RANGE = 32;
 
     /** Set while the player wears the wings of this ability (their flight itself is status/Flight). Saved with the player. */
-    private static final String WINGS_ON = "pale_emperor_wings_on";
+    private static final String WINGS_ON = "ferry_man_wings_on";
 
     /** The name of the wing models on the player. */
-    private static final String WINGS_TAG = "pale_emperor_wings";
+    private static final String WINGS_TAG = "ferry_man_wings";
 
     public static void paleEmperorWings(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
@@ -2474,7 +2474,7 @@ public class Ferry_Man {
     public static final float UNDERWORLD_DRAIN = 100f;
 
     /** Set while the player is in the underworld. Saved with the player. */
-    private static final String IN_UNDERWORLD = "pale_emperor_underworld";
+    private static final String IN_UNDERWORLD = "ferry_man_underworld";
 
     public static void paleEmperorWraiths(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
@@ -2685,7 +2685,7 @@ public class Ferry_Man {
     }
 
     /** The name of the mark under those the wraiths cursed. */
-    private static final String WRAITH_CURSE_MARK = "pale_emperor_wraith_curse";
+    private static final String WRAITH_CURSE_MARK = "ferry_man_wraith_curse";
 
     // =====================================================================================
     // THE UNDERWORLD (sneak cast)
@@ -2763,14 +2763,14 @@ public class Ferry_Man {
     // =====================================================================================
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public static class PaleEmperorEvents {
+    public static class FerryManEvents {
 
         /**
          * What goes with the wings of ability 6, the underworld of ability 7 is kept up, and the second life
          * of ability 2 is watched (all run on even if the pathway is taken away meanwhile).
          */
         @SubscribeEvent
-        public static void onPaleEmperorPlayerTick(TickEvent.PlayerTickEvent.Post event) {
+        public static void onFerryManPlayerTick(TickEvent.PlayerTickEvent.Post event) {
 
             Player player = event.player();
 
@@ -2783,7 +2783,7 @@ public class Ferry_Man {
 
         /** Whoever deals damage is back from the underworld. */
         @SubscribeEvent
-        public static void onPaleEmperorHurt(LivingHurtEvent event) {
+        public static void onFerryManHurt(LivingHurtEvent event) {
             LivingEntity victim = event.getEntity();
 
             if (!(victim.level() instanceof ServerLevel sl)) return;
@@ -2801,12 +2801,12 @@ public class Ferry_Man {
         // A second later: by then their game knows where they are.
 
         @SubscribeEvent
-        public static void onPaleEmperorLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        public static void onFerryManLogin(PlayerEvent.PlayerLoggedInEvent event) {
             wingsAgain(event.getEntity());
         }
 
         @SubscribeEvent
-        public static void onPaleEmperorChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        public static void onFerryManChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
             wingsAgain(event.getEntity());
             secondLifeAgain(event.getEntity());
         }
