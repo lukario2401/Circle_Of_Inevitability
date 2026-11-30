@@ -258,20 +258,20 @@ public final class PathwayAbilities {
             new Ability("Frenzied Mage", 7, "Abolition", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> FrenziedMage.frenziedMageAbolition(player, level, sl, true)),
 
-            // ---- Pale Emperor ----
-            new Ability("Pale Emperor", 1, "Root", 9, SNEAK, STEALABLE,
+            // ---- Ferry Man (the old Death pathway, moved from the Pale Emperor) ----
+            new Ability("Ferry Man", 1, "Root", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorRoot(player, sl, true)),
-            new Ability("Pale Emperor", 2, "Door", 8, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 2, "Door", 8, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorDoor(player, sl, true)),
-            new Ability("Pale Emperor", 3, "Serpent", 7, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 3, "Serpent", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorSerpent(player, level, sl, true)),
-            new Ability("Pale Emperor", 4, "Spear Skull", 7, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 4, "Spear Skull", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorSpearSkull(player, level, sl, true)),
-            new Ability("Pale Emperor", 5, "Spikes", 6, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 5, "Spikes", 6, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorSpikes(player, level, sl, true)),
-            new Ability("Pale Emperor", 6, "Wings", 5, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 6, "Wings", 5, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorWings(player, level, sl, true)),
-            new Ability("Pale Emperor", 7, "Wraiths", 4, SNEAK, STEALABLE,
+            new Ability("Ferry Man", 7, "Wraiths", 4, SNEAK, STEALABLE,
                     (player, level, sl) -> Ferry_Man.paleEmperorWraiths(player, level, sl, true)),
 
             // ---- Worm Of Time ----
