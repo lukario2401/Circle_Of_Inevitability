@@ -208,6 +208,8 @@ public final class AbilityGuideScreen extends Screen {
             super(x, y, w, 18, Component.literal(text));
             this.selected = selected;
             this.action = action;
+            // many sections make narrow tabs: trim the name to fit and show it whole on hover
+            if (font.width(text) > w - 4) setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(text)));
         }
 
         @Override public void onPress(InputWithModifiers input) { action.run(); }
@@ -215,7 +217,9 @@ public final class AbilityGuideScreen extends Screen {
         @Override protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float tick) {
             g.fill(getX(), getY(), getRight(), getBottom(), selected ? 0xFF62425D : isHoveredOrFocused() ? 0xFF413447 : 0xFF282532);
             if (selected || isFocused()) g.fill(getX(), getBottom() - 2, getRight(), getBottom(), GOLD);
-            g.centeredText(font, getMessage(), getX() + width / 2, getY() + 5, active ? WHITE : MUTED);
+            String text = getMessage().getString();
+            if (font.width(text) > width - 4) text = font.plainSubstrByWidth(text, width - 4 - font.width("…")) + "…";
+            g.centeredText(font, Component.literal(text), getX() + width / 2, getY() + 5, active ? WHITE : MUTED);
         }
     }
 }
