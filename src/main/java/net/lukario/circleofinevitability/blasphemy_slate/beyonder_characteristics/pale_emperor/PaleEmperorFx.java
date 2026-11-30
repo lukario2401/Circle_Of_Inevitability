@@ -224,6 +224,11 @@ public final class PaleEmperorFx {
             .color(0xFFE6E6EE).endColor(0x00808090)
             .size(0.1f).endSize(0.14f).sizeRandom(0.3f)
             .lifetime(34, 8).gravity(-0.02f).friction(0.94f).glow();
+    /** The faint dark edge of a domain (Absolute Death): smaller and fainter than DARK, so a sphere of it reads as a haze. */
+    private static final ParticleFx DOMAIN_MIST = ParticleFx.of("fx/smoke")
+            .color(0x70101814).endColor(0x00000000)
+            .size(0.25f).endSize(0.7f).sizeRandom(0.3f)
+            .lifetime(30, 10).friction(0.9f).spin(2f).randomRotation();
     private static final ParticleFx STYX_MIST = ParticleFx.of("fx/smoke")
             .color(0xB0103626).endColor(0x00040C08)
             .size(0.4f).endSize(1.1f).sizeRandom(0.4f)
@@ -260,7 +265,7 @@ public final class PaleEmperorFx {
             .color(0xC0101010).core(0xE0C9D8C5).width(0.06f).taper(SlashFx.Taper.UNIFORM).lifetime(10).sweep(2)
             .translucent();
     private static final SlashFx ICE_ARC = SlashFx.arc("slash/crystal")
-            .color(0xE0B0DEF6).core(0xFFFFFFFF).radius(3.2f).arc(200).width(1.1f).taper(SlashFx.Taper.CRESCENT)
+            .color(0xB0B0DEF6).core(0xE0FFFFFF).radius(3.2f).arc(200).width(0.9f).taper(SlashFx.Taper.CRESCENT)
             .layers(2).spread(0.3f).lifetime(10).sweep(3);
     private static final SlashFx GRASP_LINE = SlashFx.line("slash/smooth")
             .color(0x90E0F4EC).core(0xC0FFFFFF).width(0.08f).taper(SlashFx.Taper.CRESCENT).lifetime(10).sweep(4);
@@ -1234,14 +1239,14 @@ public final class PaleEmperorFx {
         Vec3 brow = caster.getEyePosition().add(Spells.flatLook(caster).scale(0.25)).add(0, 0.15, 0);
         ParticleShapes.line(sl, SPIRIT_MOTE, chestOf(servant), brow, 4);
         ParticleShapes.burst(sl, GRAVE_MIST, chestOf(servant), 6, 0.01, 0.04);
-        flash(sl, DOOR_MARK, brow, caster.getYRot() + 180f, 0xFFC8F0D0, 0.3f, 14);
+        browMark(sl, caster, 14);
         sound(sl, caster.position(), "internal_stow", 0.9f, wobble(1.0f));
     }
 
     /** The stowed servants step back out where the caster aims: the mark on the brow flashes and the Door's mark opens there. */
     public static void internalUnleash(ServerLevel sl, LivingEntity caster, Vec3 spot) {
         Vec3 brow = caster.getEyePosition().add(Spells.flatLook(caster).scale(0.25)).add(0, 0.15, 0);
-        flash(sl, DOOR_MARK, brow, caster.getYRot() + 180f, 0xFFC8F0D0, 0.3f, 12);
+        browMark(sl, caster, 12);
         ParticleShapes.line(sl, SPIRIT_MOTE, brow, spot.add(0, 1, 0), 3);
         ModelFx mark = DOOR_MARK.color(0xC0C8F0D0).scale(2.4f).lifetime(24).fade(0, 12)          // the mark, lying open on the ground
                 .key(0, pose().scale(0.2f).alpha(0f))
@@ -1249,6 +1254,18 @@ public final class PaleEmperorFx {
         ParticleShapes.model(sl, mark, spot.add(0, 0.06, 0), caster.getYRot(), 90f, 0f);
         ParticleShapes.burst(sl, GRAVE_MIST, spot.add(0, 0.5, 0), 12, 0.02, 0.06);
         sound(sl, spot, "internal_unleash", 1.0f, 1.0f);
+    }
+
+    /**
+     * The Door's mark flashing on the caster's brow. Worn on the head, so the caster does not see it in first person
+     * (a mark a hand's breadth from the eyes would fill the whole screen); everyone else does.
+     */
+    private static void browMark(ServerLevel sl, LivingEntity caster, int ticks) {
+        ModelFx mark = DOOR_MARK.color(0xFFC8F0D0).scale(0.3f).lifetime(ticks).fade(0, Math.max(2, ticks / 2))
+                .key(0, pose().forward(0.3f).scale(0.3f).alpha(0f))
+                .key(4, pose().scale(1.1f).alpha(1f), Ease.OUT_BACK)
+                .key(ticks, pose().scale(0.9f).alpha(0f), Ease.IN);
+        ParticleShapes.modelOnHead(sl, mark, caster, -0.15, 0f, 0f, 0f);
     }
 
     /** How many are held inside: the status picture stays while any are, with the count as a counter. */
@@ -1398,9 +1415,10 @@ public final class PaleEmperorFx {
      */
     public static void featheredSerpent(ServerLevel sl, LivingEntity beyonder, SerpentStage stage, int ticks, String tag) {
         ParticleShapes.clearModels(sl, beyonder, tag);
+        float grown = Math.max(0.5f, beyonder.getBbHeight() / 1.8f);                       // bigger with GiantForm
         ModelFx body;
         if (stage == SerpentStage.HALF || stage == SerpentStage.GROWN) {
-            float size = stage == SerpentStage.HALF ? 1.5f : 2.8f;
+            float size = (stage == SerpentStage.HALF ? 1.5f : 2.8f) * grown;
             body = SERPENT_HALF.scale(size).lifetime(ticks).fade(6, 14)
                     .key(0, pose().scale(0.3f).alpha(0f).spin(-180f))
                     .key(SERPENT_FORMED, pose().scale(1f).alpha(1f).spin(0f), Ease.OUT);
@@ -1408,7 +1426,7 @@ public final class PaleEmperorFx {
                 body = body.during(t, t + 8, pose().frame(1), Ease.OUT).during(t + 14, t + 24, pose().frame(0), Ease.IN_OUT);
             }
         } else {
-            float size = 2.7f;
+            float size = 2.7f * grown;
             body = SERPENT.scale(size).lifetime(ticks).fade(6, 14)
                     .key(0, pose().scale(0.3f).alpha(0f).up(-2f))
                     .key(SERPENT_FORMED, pose().scale(1f).alpha(1f).up(0f), Ease.OUT);
@@ -1418,7 +1436,7 @@ public final class PaleEmperorFx {
                         .during(t + 20, t + 32, pose().frame(0), Ease.IN_OUT);
             }
             if (stage == SerpentStage.CROWNED) {
-                ParticleShapes.modelOnTurning(sl, SERPENT_COIL.scale(2.4f).lifetime(ticks).fade(10, 14).spin(0.6f).tag(tag),
+                ParticleShapes.modelOnTurning(sl, SERPENT_COIL.scale(2.4f * grown).lifetime(ticks).fade(10, 14).spin(0.6f).tag(tag),
                         beyonder, Vec3.ZERO, 0f, 0f, 0f);
                 FerryManFx.wings(sl, beyonder, ticks, tag + "_wings");
                 FerryManFx.crown(sl, beyonder, ticks, tag + "_crown");
@@ -1592,7 +1610,7 @@ public final class PaleEmperorFx {
 
     /** The sphere's edge, once (call it every 20 ticks while it holds). */
     public static void absoluteDeathPulse(ServerLevel sl, Vec3 center, double radius) {
-        ParticleShapes.sphere(sl, DARK, center, radius, (int) (radius * 14));
+        ParticleShapes.sphere(sl, DOMAIN_MIST, center, radius, (int) (radius * 10));
         ParticleShapes.sphere(sl, GREY_MOTE, center, radius * 0.95, (int) (radius * 6));
     }
 
@@ -1807,15 +1825,20 @@ public final class PaleEmperorFx {
      */
     public static void soulControl(ServerLevel sl, LivingEntity emperor, LivingEntity target, boolean taken) {
         Vec3 hand = emperor.getEyePosition().add(0, 0.6, 0).add(Spells.flatLook(emperor).scale(0.4));
+        float facing = yawToward(target.position(), emperor.position());
         ModelFx soul = SOUL_FIGURE.color(0xE0E0FFF4).scale(target.getBbHeight()).lifetime(SOUL_TAKEN + 18).fade(4, 10)
                 .key(0, pose().alpha(0f))
                 .key(6, pose().alpha(1f).up(0.3f))
                 .key(SOUL_TAKEN, pose().up(1.6f), Ease.OUT)
                 .key(SOUL_TAKEN + 12, pose().up(0f), Ease.IN);
-        ParticleShapes.model(sl, soul, target.position(), yawToward(target.position(), emperor.position()), 0f, 0f);
-        ParticleShapes.modelOnTurning(sl, SPIRIT_HAND.color(0xE0F0F0F0).scale(0.8f).lifetime(SOUL_TAKEN + 10).fade(4, 8)
-                .key(0, pose().frame(0).pitch(180f).up(2.6f).forward(0.3f)).during(SOUL_TAKEN - 6, SOUL_TAKEN, pose().frame(2), Ease.IN),
-                emperor, Vec3.ZERO, 0f, 0f, 0f);
+        ParticleShapes.model(sl, soul, target.position(), facing, 0f, 0f);
+        // a great spirit hand reaches down over the target and closes on the spirit as it comes up (not on the Emperor:
+        // a hand over your own head would hang in your face in first person)
+        ModelFx grab = SPIRIT_HAND.color(0xE0F0F0F0).scale(1.3f).lifetime(SOUL_TAKEN + 14).fade(0, 8)
+                .key(0, pose().frame(0).up(1.2f).alpha(0f))
+                .key(10, pose().up(0f).alpha(1f), Ease.OUT)
+                .during(SOUL_TAKEN - 6, SOUL_TAKEN, pose().frame(2), Ease.IN);
+        ParticleShapes.model(sl, grab, target.position().add(0, target.getBbHeight() + 2.7, 0), facing, 180f, 0f);
         SpellFx.tether(sl, SOUL_CORD, target, emperor, SOUL_TAKEN);
         status(target, Status.SPIRIT_DRAWN, SOUL_TAKEN + 20);
         sound(sl, target.position(), "soul_control", 1.3f, 1.0f);
