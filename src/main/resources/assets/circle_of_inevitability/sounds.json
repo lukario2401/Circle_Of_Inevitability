@@ -6970,5 +6970,653 @@
         "name": "circle_of_inevitability:observer/prayer"
       }
     ]
+  },
+  "pale_emperor.spirit_vision": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_vision",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_vision"
+      }
+    ]
+  },
+  "pale_emperor.spirit_vision_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_vision_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_vision_end"
+      }
+    ]
+  },
+  "pale_emperor.eye_of_death": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.eye_of_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/eye_of_death"
+      }
+    ]
+  },
+  "pale_emperor.death_read": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.death_read",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/death_read"
+      }
+    ]
+  },
+  "pale_emperor.spirits_answer": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirits_answer",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirits_answer"
+      }
+    ]
+  },
+  "pale_emperor.spirit_grasp": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_grasp",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_grasp"
+      }
+    ]
+  },
+  "pale_emperor.spirit_fade": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_fade",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_fade"
+      }
+    ]
+  },
+  "pale_emperor.illusory_eye": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.illusory_eye",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/illusory_eye"
+      }
+    ]
+  },
+  "pale_emperor.eye_chime": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.eye_chime",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/eye_chime"
+      }
+    ]
+  },
+  "pale_emperor.frost_shadow": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.frost_shadow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/frost_shadow"
+      }
+    ]
+  },
+  "pale_emperor.frost_scythe": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.frost_scythe",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/frost_scythe"
+      }
+    ]
+  },
+  "pale_emperor.frost_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.frost_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/frost_end"
+      }
+    ]
+  },
+  "pale_emperor.earth_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.earth_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/earth_spirit"
+      }
+    ]
+  },
+  "pale_emperor.swamp_drag": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.swamp_drag",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/swamp_drag"
+      }
+    ]
+  },
+  "pale_emperor.lake": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.lake",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/lake"
+      }
+    ]
+  },
+  "pale_emperor.lake_ripple": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.lake_ripple",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/lake_ripple"
+      }
+    ]
+  },
+  "pale_emperor.pale_girl": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_girl",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_girl"
+      }
+    ]
+  },
+  "pale_emperor.pale_girl_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_girl_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_girl_end"
+      }
+    ]
+  },
+  "pale_emperor.resurrection": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.resurrection",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/resurrection"
+      }
+    ]
+  },
+  "pale_emperor.rise": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/rise"
+      }
+    ]
+  },
+  "pale_emperor.chant": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.chant",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/chant"
+      }
+    ]
+  },
+  "pale_emperor.spirit_pulled": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_pulled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_pulled"
+      }
+    ]
+  },
+  "pale_emperor.spirit_swap": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_swap",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_swap"
+      }
+    ]
+  },
+  "pale_emperor.withering_wind": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.withering_wind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/withering_wind"
+      }
+    ]
+  },
+  "pale_emperor.crumble": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.crumble",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/crumble"
+      }
+    ]
+  },
+  "pale_emperor.door_mark": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.door_mark",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/door_mark"
+      }
+    ]
+  },
+  "pale_emperor.door_slam": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.door_slam",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/door_slam"
+      }
+    ]
+  },
+  "pale_emperor.door_suction": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.door_suction",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/door_suction"
+      }
+    ]
+  },
+  "pale_emperor.arms_reach": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.arms_reach",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/arms_reach"
+      }
+    ]
+  },
+  "pale_emperor.pulled_in": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pulled_in",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pulled_in"
+      }
+    ]
+  },
+  "pale_emperor.spat_out": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spat_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spat_out"
+      }
+    ]
+  },
+  "pale_emperor.door_close": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.door_close",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/door_close"
+      }
+    ]
+  },
+  "pale_emperor.internal_stow": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.internal_stow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/internal_stow"
+      }
+    ]
+  },
+  "pale_emperor.internal_unleash": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.internal_unleash",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/internal_unleash"
+      }
+    ]
+  },
+  "pale_emperor.death_envoy": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.death_envoy",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/death_envoy"
+      }
+    ]
+  },
+  "pale_emperor.envoy_extract": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.envoy_extract",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/envoy_extract"
+      }
+    ]
+  },
+  "pale_emperor.sealing": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.sealing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/sealing"
+      }
+    ]
+  },
+  "pale_emperor.spirit_step": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_step"
+      }
+    ]
+  },
+  "pale_emperor.zombie_disguise": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.zombie_disguise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/zombie_disguise"
+      }
+    ]
+  },
+  "pale_emperor.spirit_body": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_body",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_body"
+      }
+    ]
+  },
+  "pale_emperor.spirit_body_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.spirit_body_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/spirit_body_end"
+      }
+    ]
+  },
+  "pale_emperor.reincarnation": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.reincarnation",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/reincarnation"
+      }
+    ]
+  },
+  "pale_emperor.die_and_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.die_and_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/die_and_rise"
+      }
+    ]
+  },
+  "pale_emperor.serpent_form": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.serpent_form",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/serpent_form"
+      }
+    ]
+  },
+  "pale_emperor.serpent_hiss": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.serpent_hiss",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/serpent_hiss"
+      }
+    ]
+  },
+  "pale_emperor.serpent_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.serpent_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/serpent_end"
+      }
+    ]
+  },
+  "pale_emperor.ferrymans_gaze": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.ferrymans_gaze",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/ferrymans_gaze"
+      }
+    ]
+  },
+  "pale_emperor.gaze_met": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.gaze_met",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/gaze_met"
+      }
+    ]
+  },
+  "pale_emperor.hand_left": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.hand_left",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/hand_left"
+      }
+    ]
+  },
+  "pale_emperor.hand_right": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.hand_right",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/hand_right"
+      }
+    ]
+  },
+  "pale_emperor.claimed": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.claimed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/claimed"
+      }
+    ]
+  },
+  "pale_emperor.styx_boat": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.styx_boat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/styx_boat"
+      }
+    ]
+  },
+  "pale_emperor.styx_crossing": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.styx_crossing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/styx_crossing"
+      }
+    ]
+  },
+  "pale_emperor.styx_pool": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.styx_pool",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/styx_pool"
+      }
+    ]
+  },
+  "pale_emperor.absolute_death": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.absolute_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/absolute_death"
+      }
+    ]
+  },
+  "pale_emperor.nation_of_the_dead": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.nation_of_the_dead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/nation_of_the_dead"
+      }
+    ]
+  },
+  "pale_emperor.nation_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.nation_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/nation_end"
+      }
+    ]
+  },
+  "pale_emperor.pale_flame": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_flame",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_flame"
+      }
+    ]
+  },
+  "pale_emperor.pale_fire": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_fire",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_fire"
+      }
+    ]
+  },
+  "pale_emperor.king_of_the_dead": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.king_of_the_dead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/king_of_the_dead"
+      }
+    ]
+  },
+  "pale_emperor.death_knight": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.death_knight",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/death_knight"
+      }
+    ]
+  },
+  "pale_emperor.styx_servant": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.styx_servant",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/styx_servant"
+      }
+    ]
+  },
+  "pale_emperor.decree_warn": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.decree_warn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/decree_warn"
+      }
+    ]
+  },
+  "pale_emperor.decree": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.decree",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/decree"
+      }
+    ]
+  },
+  "pale_emperor.pale_world": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_world",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_world"
+      }
+    ]
+  },
+  "pale_emperor.pale_world_end": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_world_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_world_end"
+      }
+    ]
+  },
+  "pale_emperor.soul_control": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.soul_control",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/soul_control"
+      }
+    ]
+  },
+  "pale_emperor.feather_seal_draw": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.feather_seal_draw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/feather_seal_draw"
+      }
+    ]
+  },
+  "pale_emperor.feather_seal_fuse": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.feather_seal_fuse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/feather_seal_fuse"
+      }
+    ]
+  },
+  "pale_emperor.pale_death": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pale_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pale_death"
+      }
+    ]
+  },
+  "pale_emperor.eternal_sleep": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.eternal_sleep",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/eternal_sleep"
+      }
+    ]
+  },
+  "pale_emperor.endpoint": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.endpoint",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/endpoint"
+      }
+    ]
+  },
+  "pale_emperor.endpoint_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.endpoint_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/endpoint_rise"
+      }
+    ]
+  },
+  "pale_emperor.cycle": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.cycle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/cycle"
+      }
+    ]
+  },
+  "pale_emperor.cycle_return": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.cycle_return",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/cycle_return"
+      }
+    ]
+  },
+  "pale_emperor.pallor": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pallor",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pallor"
+      }
+    ]
+  },
+  "pale_emperor.pallor_dead": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.pallor_dead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/pallor_dead"
+      }
+    ]
+  },
+  "pale_emperor.legion_join": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.legion_join",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/legion_join"
+      }
+    ]
+  },
+  "pale_emperor.legion_rebel": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.legion_rebel",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/legion_rebel"
+      }
+    ]
+  },
+  "pale_emperor.hunted_chime": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.hunted_chime",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/hunted_chime"
+      }
+    ]
+  },
+  "pale_emperor.undying": {
+    "subtitle": "subtitles.circle_of_inevitability.pale_emperor.undying",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:pale_emperor/undying"
+      }
+    ]
   }
 }

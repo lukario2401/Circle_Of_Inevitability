@@ -44,6 +44,7 @@ public class PathwayHudIcon {
         ICONS.put("Hand Of Order", icon("hand_of_order"));              // docs/pathways/HAND_OF_ORDER.md
         ICONS.put("Key Of Stars", icon("key_of_stars"));                // shows once the Pathway exists (docs/pathways/KEY_OF_STARS.md)
         ICONS.put("Observer", icon("observer"));                        // shows once the Pathway exists (docs/pathways/observer/OBSERVER.md)
+        ICONS.put("Pale Emperor", icon("pale_emperor"));                // the Death pathway (docs/pathways/pale_emperor/PALE_EMPEROR.md); the old one, now the Ferry Man, still goes by this name too
     }
 
     private static Identifier icon(String fileName) {
