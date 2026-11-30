@@ -62,6 +62,13 @@ final class PaleEmperorUnderworld {
     static final int KNIGHT_SLOTS = 2;
     static final String KNIGHT = "pale_emperor_death_knight";
 
+    // the Styx Servant (Ferryman 3 answers the Door with it instead): a bigger Construct whose gaze withers its target
+    static final float STYX_HEALTH = 150f;
+    static final float STYX_DAMAGE = 20f;
+    static final int STYX_SLOTS = 3;
+    static final float STYX_ROT = 0.05f;
+    static final String STYX = "pale_emperor_styx_servant";
+
     // =========================
     // Internal Underworld (Gatekeeper 5): servants within INTERNAL_RANGE stowed in your brow (status/Legion.stow),
     // up to INTERNAL_TIMES the Legion cap (INTERNAL_TIMES_UNDYING from 4). Cast again (free): out where you aim.
@@ -71,6 +78,7 @@ final class PaleEmperorUnderworld {
     static final double INTERNAL_RANGE = 16.0;
     static final int INTERNAL_TIMES = 2;
     static final int INTERNAL_TIMES_UNDYING = 3;
+    static final int INTERNAL_TIMES_CONSUL = 4;
     static final double UNLEASH_RANGE = 16.0;
 
     // =========================
@@ -92,6 +100,8 @@ final class PaleEmperorUnderworld {
     static final int SEAL_COST = 4000;
     static final double SEAL_RANGE = 24.0;
     static final int SEAL_TICKS = 160;
+    static final double SEAL_AREA_CONSUL = 4.0;            // Death Consul (2): everything this close to the target too...
+    static final int SEAL_TICKS_CONSUL = 300;              // ...for this long
 
     // =========================
     // Spirit Step (Undying 4): through the wall in front (STEP_WALL thick at most), else a blink to where you aim
@@ -109,6 +119,11 @@ final class PaleEmperorUnderworld {
             Mob knight = deathKnight(owner, sl, feet, yaw, ticks);
             if (knight != null) knight.setHealth(Math.min(knight.getMaxHealth(), health));
             return knight;
+        });
+        Legion.addRestorer(STYX, (owner, sl, feet, yaw, health, ticks) -> {
+            Mob servant = styxServant(owner, sl, feet, yaw, ticks);
+            if (servant != null) servant.setHealth(Math.min(servant.getMaxHealth(), health));
+            return servant;
         });
     }
 
@@ -146,11 +161,14 @@ final class PaleEmperorUnderworld {
                     .open(player, sl);
             if (battlefield) {
                 Vec3 knightAt = ground.add(Spells.flatLook(player).scale(-2.5));
-                PaleEmperorFx.deathKnightRises(sl, knightAt, yaw + 180f);
+                boolean styx = PaleEmperor.grown(player, PaleEmperor.FERRYMAN);       // Ferryman (3): a Styx Servant answers
+                if (styx) PaleEmperorFx.styxServantRises(sl, knightAt, yaw + 180f, PaleEmperorFx.tagFor("styx_rise"));
+                else PaleEmperorFx.deathKnightRises(sl, knightAt, yaw + 180f);
                 Later.run(sl, PaleEmperorFx.KNIGHT_RISES, () -> {
                     if (!Spells.casterStillHere(player, sl) || Legion.cap(player) <= 0) return;
-                    Mob knight = deathKnight(player, sl, knightAt, yaw + 180f, PaleEmperor.servantTicks(player));
-                    if (knight != null) Legion.join(player, knight, KNIGHT_SLOTS, KNIGHT);
+                    int serves = PaleEmperor.servantTicks(player);
+                    Mob servant = styx ? styxServant(player, sl, knightAt, yaw + 180f, serves) : deathKnight(player, sl, knightAt, yaw + 180f, serves);
+                    if (servant != null) Legion.join(player, servant, styx ? STYX_SLOTS : KNIGHT_SLOTS, styx ? STYX : KNIGHT);
                 });
             }
         });
@@ -178,6 +196,33 @@ final class PaleEmperorUnderworld {
         return knight;
     }
 
+    /** A Styx Servant for 'owner': a bigger, harder body; each second what it hunts and sees withers. */
+    static Mob styxServant(LivingEntity owner, ServerLevel sl, Vec3 feet, float yaw, int ticks) {
+        String tag = PaleEmperorFx.tagFor("styx_servant");
+        Mob servant = Construct.of(EntityTypes.WITHER_SKELETON)
+                .health(STYX_HEALTH).damage(STYX_DAMAGE).steady().scale(1.3f)
+                .lasts(ticks)
+                .onEnd((made, why) -> {
+                    if (made.level() instanceof ServerLevel level) PaleEmperorFx.spiritFade(level, made.position());
+                })
+                .build(owner, sl, feet, yaw);
+        if (servant == null) return null;
+        PaleEmperorFx.styxServant(sl, servant, ticks, tag);
+        styxGaze(sl, servant);
+        return servant;
+    }
+
+    private static void styxGaze(ServerLevel sl, Mob servant) {
+        if (!servant.isAlive()) return;
+        LivingEntity target = servant.getTarget();
+        if (target != null && target.isAlive() && servant.hasLineOfSight(target) && servant.distanceTo(target) <= 16) {
+            net.lukario.circleofinevitability.status.Decay.apply(target, 60,
+                    Math.min(net.lukario.circleofinevitability.status.Decay.MAX_DEPTH, net.lukario.circleofinevitability.status.Decay.depth(target) + STYX_ROT));
+            PaleEmperorFx.styxServantGaze(sl, servant, target);
+        }
+        Later.run(sl, 20, () -> styxGaze(sl, servant));
+    }
+
     // =========================
     // Internal Underworld
     // =========================
@@ -187,7 +232,9 @@ final class PaleEmperorUnderworld {
     }
 
     static int capacity(Player player) {
-        int times = PaleEmperor.grown(player, PaleEmperor.UNDYING) ? INTERNAL_TIMES_UNDYING : INTERNAL_TIMES;
+        if (PaleEmperorDeath.isKing(player)) return 1000;                       // King of the Dead: any number
+        int times = PaleEmperor.grown(player, PaleEmperor.DEATH_CONSUL) ? INTERNAL_TIMES_CONSUL
+                : PaleEmperor.grown(player, PaleEmperor.UNDYING) ? INTERNAL_TIMES_UNDYING : INTERNAL_TIMES;
         return Math.max(1, Legion.cap(player)) * times;
     }
 
@@ -269,10 +316,17 @@ final class PaleEmperorUnderworld {
             Spells.tell(player, Component.literal("There is nothing in front of you to seal."));
             return AbilityWheel.Result.REFUSED;
         }
-        String tag = PaleEmperorFx.tagFor("sealing");
-        Seal.apply(target, SEAL_TICKS);
-        PaleEmperorFx.sealing(sl, target, SEAL_TICKS, tag);
-        Later.run(sl, SEAL_TICKS, () -> PaleEmperorFx.sealingEnd(sl, target, tag));
+        boolean consul = PaleEmperor.grown(player, PaleEmperor.DEATH_CONSUL);
+        int ticks = consul ? SEAL_TICKS_CONSUL : SEAL_TICKS;
+        List<LivingEntity> sealed = consul ? Spells.enemiesAround(player, sl, target.position(), SEAL_AREA_CONSUL) : List.of(target);
+        if (!sealed.contains(target)) sealed = new java.util.ArrayList<>(sealed);
+        if (!sealed.contains(target)) sealed.add(target);
+        for (LivingEntity one : sealed) {
+            String tag = PaleEmperorFx.tagFor("sealing");
+            Seal.apply(one, ticks);
+            PaleEmperorFx.sealing(sl, one, ticks, tag);
+            Later.run(sl, ticks, () -> PaleEmperorFx.sealingEnd(sl, one, tag));
+        }
         return AbilityWheel.Result.DONE;
     }
 

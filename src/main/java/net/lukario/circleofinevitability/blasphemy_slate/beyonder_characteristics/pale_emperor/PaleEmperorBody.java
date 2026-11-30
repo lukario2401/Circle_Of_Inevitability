@@ -53,6 +53,8 @@ final class PaleEmperorBody {
     static final float SPIRIT_CUT = 0.6f;
     static final double SPIRIT_UNREADABLE = 8.0;
     static final String SPIRIT_FORM = "pale_emperor_spirit_body";
+    static final int SPIRIT_TICKS_FERRYMAN = 1200;         // Ferryman (3): longer...
+    static final float SPIRIT_UPKEEP_FERRYMAN = 50f;       // ...and cheaper
 
     // =========================
     // Reincarnation (Undying 4): a DeathWard for REBIRTH_TICKS; you rise at REBIRTH_HEALTH, cleansed, the Legion stowed.
@@ -64,6 +66,9 @@ final class PaleEmperorBody {
     static final float REBIRTH_HEALTH = 0.6f;
     static final int REBIRTH_IMPRINTS = 3;
     static final String REBIRTH_IMPRINT = "pale_emperor_death_imprint";
+    static final int REBIRTH_IMPRINTS_FERRYMAN = 4;        // Ferryman (3)
+    static final int REBIRTH_IMPRINTS_CONSUL = 5;          // Death Consul (2), who also rises hidden REBIRTH_HIDDEN
+    static final int REBIRTH_HIDDEN = 60;
 
     // =========================
     // Feathered Serpent (Undying 4): SERPENT_TICKS, GiantForm SERPENT_SIZE, Strength II, Resistance I, SERPENT_REACH more
@@ -78,6 +83,10 @@ final class PaleEmperorBody {
     static final float SERPENT_ROT = 0.05f;
     static final int SERPENT_AFTER = 200;
     static final String SERPENT_FORM = "pale_emperor_feathered_serpent";
+    static final double SERPENT_SIZE_FERRYMAN = 2.8;       // Ferryman (3): about 5 blocks tall...
+    static final int SERPENT_TICKS_FERRYMAN = 1200;        // ...for 60 s
+    static final double SERPENT_SIZE_CONSUL = 4.4;         // Death Consul (2), complete: about 8 blocks tall, flying, no aftermath
+    static final double SERPENT_REACH_GROWN = 3.0;
 
     static void rules() {
         // the Zombie Disguise: what the dead carry does not hurt one of them
@@ -120,19 +129,22 @@ final class PaleEmperorBody {
             return AbilityWheel.Result.FREE;
         }
         String tag = PaleEmperorFx.tagFor("spirit_body");
-        PaleEmperorFx.spiritBody(sl, player, SPIRIT_TICKS, tag);
+        boolean ferryman = PaleEmperor.grown(player, PaleEmperor.FERRYMAN);
+        int ticks = ferryman ? SPIRIT_TICKS_FERRYMAN : SPIRIT_TICKS;
+        float upkeep = ferryman ? SPIRIT_UPKEEP_FERRYMAN : SPIRIT_UPKEEP;
+        PaleEmperorFx.spiritBody(sl, player, ticks, tag);
         Form.of(SPIRIT_FORM)
-                .lasts(SPIRIT_TICKS)
+                .lasts(ticks)
                 .effect(MobEffects.SPEED, 0)
                 .everySecond(wearer -> {
                     if (!wearer.isCreative()) {
                         float left = SoulCore.getSpirituality(wearer);
-                        if (left < SPIRIT_UPKEEP) {
+                        if (left < upkeep) {
                             Spells.tell(wearer, Component.literal("Your spirituality runs dry: your body is flesh again."));
                             Form.end(wearer);
                             return;
                         }
-                        SoulCore.setSpirituality(wearer, left - SPIRIT_UPKEEP);
+                        SoulCore.setSpirituality(wearer, left - upkeep);
                     }
                     FallGuard.protect(wearer, 30);
                     Unreadable.apply(wearer, 30, SPIRIT_UNREADABLE);
@@ -164,7 +176,7 @@ final class PaleEmperorBody {
 
     static AbilityWheel.Result reincarnation(ServerPlayer player, ServerLevel sl) {
         int imprints = Tellings.count(player, REBIRTH_IMPRINT, REBIRTH_TICKS);
-        if (imprints >= REBIRTH_IMPRINTS) {
+        if (imprints >= imprintLimit(player)) {
             Spells.tell(player, Component.literal("Too many death imprints lie on you (" + imprints
                     + "): no second life would take now."));
             return AbilityWheel.Result.REFUSED;
@@ -172,6 +184,11 @@ final class PaleEmperorBody {
         DeathWard.arm(player, REBIRTH_TICKS, REBIRTH_HEALTH, (saved, source, level) -> rise(saved, level));
         PaleEmperorFx.reincarnation(sl, player, REBIRTH_TICKS);
         return AbilityWheel.Result.DONE;
+    }
+
+    static int imprintLimit(LivingEntity player) {
+        return PaleEmperor.grown(player, PaleEmperor.DEATH_CONSUL) ? REBIRTH_IMPRINTS_CONSUL
+                : PaleEmperor.grown(player, PaleEmperor.FERRYMAN) ? REBIRTH_IMPRINTS_FERRYMAN : REBIRTH_IMPRINTS;
     }
 
     /** The Undying dies and rises on the spot: cleansed, sane, the Legion inside them, one more imprint. */
@@ -182,6 +199,7 @@ final class PaleEmperorBody {
         Tellings.tell(saved, REBIRTH_IMPRINT);
         if (saved instanceof Player player) PaleEmperorUnderworld.stowAll(player, sl, 512);
         PaleEmperorFx.dieAndRise(sl, saved, Tellings.count(saved, REBIRTH_IMPRINT, REBIRTH_TICKS));
+        if (PaleEmperor.grown(saved, PaleEmperor.DEATH_CONSUL)) net.lukario.circleofinevitability.status.Concealment.hide(saved, REBIRTH_HIDDEN);
     }
 
     // =========================
@@ -194,20 +212,28 @@ final class PaleEmperorBody {
             return AbilityWheel.Result.FREE;
         }
         String tag = PaleEmperorFx.tagFor("serpent");
-        Form.of(SERPENT_FORM)
-                .lasts(SERPENT_TICKS)
+        boolean ferryman = PaleEmperor.grown(player, PaleEmperor.FERRYMAN);
+        boolean complete = PaleEmperor.grown(player, PaleEmperor.DEATH_CONSUL);
+        SerpentStage stage = PaleEmperor.grown(player, PaleEmperor.PALE_EMPEROR) ? SerpentStage.CROWNED
+                : complete ? SerpentStage.COMPLETE : ferryman ? SerpentStage.GROWN : SerpentStage.HALF;
+        int ticks = ferryman ? SERPENT_TICKS_FERRYMAN : SERPENT_TICKS;
+        double size = complete ? SERPENT_SIZE_CONSUL : ferryman ? SERPENT_SIZE_FERRYMAN : SERPENT_SIZE;
+        Form form = Form.of(SERPENT_FORM)
+                .lasts(ticks)
                 .effect(MobEffects.STRENGTH, 1)
-                .effect(MobEffects.RESISTANCE, 0)
-                .aftermath(SERPENT_AFTER)
+                .effect(MobEffects.RESISTANCE, 0);
+        if (complete) form.flies();
+        else form.aftermath(SERPENT_AFTER);
+        form
                 .everySecond(serpent -> gaze(serpent, sl))
                 .onEnd((serpent, why) -> {
                     GiantForm.end(serpent);
-                    boolean spent = why == Form.Ending.TIME || why == Form.Ending.ENDED;
+                    boolean spent = !complete && (why == Form.Ending.TIME || why == Form.Ending.ENDED);
                     PaleEmperorFx.featheredSerpentEnd(sl, serpent, spent, SERPENT_AFTER, tag);
                 })
                 .take(player);
-        GiantForm.of(SERPENT_SIZE).reach(SERPENT_REACH).lasts(SERPENT_TICKS).grow(player);
-        PaleEmperorFx.featheredSerpent(sl, player, SerpentStage.HALF, SERPENT_TICKS, tag);   // sized to the grown body
+        GiantForm.of(size).reach(ferryman ? SERPENT_REACH_GROWN : SERPENT_REACH).lasts(ticks).grow(player);
+        PaleEmperorFx.featheredSerpent(sl, player, stage, ticks, tag);                       // sized to the grown body
         return AbilityWheel.Result.DONE;
     }
 

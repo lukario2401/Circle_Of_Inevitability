@@ -63,6 +63,7 @@ final class PaleEmperorDead {
     static final int LANGUAGE_HOLD = 40;
     static final float LANGUAGE_DAMAGE = 30f;
     static final int LANGUAGE_SILENCE = 60;
+    static final int ENSLAVED_HOLD = 2;                    // Death Consul (2): lesser Death Beyonders are held twice as long
     static final String LEGION_GROUP = "pale_emperor_legion";      // Marionette.controlInGroup: the Legion holds the cap
     static final String CHANTING = "pale_emperor_chanting_until";
 
@@ -126,7 +127,7 @@ final class PaleEmperorDead {
             Later.run(sl, PaleEmperorFx.RESURRECTION_RISES, () -> {
                 if (!Spells.casterStillHere(player, sl)) return;
                 Mob risen = Fallen.rise(body, player, sl, ticks);
-                if (risen != null) serve(player, sl, risen, ticks);
+                if (risen != null) PaleEmperor.serve(player, sl, risen, ticks);
             });
         }
         if (raised > 0) return AbilityWheel.Result.DONE;
@@ -136,16 +137,9 @@ final class PaleEmperorDead {
         Later.run(sl, PaleEmperorFx.RESURRECTION_RISES, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             Mob risen = Marionette.spawnSummon(EntityTypes.SKELETON, player, sl, ground, player.getYRot() + 180f, ticks);
-            if (risen != null) serve(player, sl, risen, ticks);
+            if (risen != null) PaleEmperor.serve(player, sl, risen, ticks);
         });
         return AbilityWheel.Result.DONE;
-    }
-
-    /** A raised body stands up: no will, no healing, and it is in the Legion. */
-    private static void serve(ServerPlayer player, ServerLevel sl, Mob risen, int ticks) {
-        NoHeal.apply(risen, ticks);
-        PaleEmperorFx.rise(sl, risen);
-        Legion.join(player, risen, 1);
     }
 
     // =========================
@@ -203,7 +197,10 @@ final class PaleEmperorDead {
         PaleEmperorFx.spiritPulled(sl, player, target, false);
         Later.run(sl, PaleEmperorFx.PULL_TICKS / 2, () -> {
             if (!target.isAlive()) return;
-            Root.apply(target, Spells.holdLength(target, LANGUAGE_HOLD), RootRestriction.MOVE, RootRestriction.JUMP);
+            boolean enslaved = PaleEmperor.grown(player, PaleEmperor.DEATH_CONSUL) && PaleEmperor.isPaleEmperor(target, PaleEmperor.CORPSE_COLLECTOR)
+                    && !PaleEmperor.isPaleEmperor(target, PaleEmperor.DEATH_CONSUL);
+            int hold = LANGUAGE_HOLD * (enslaved ? ENSLAVED_HOLD : 1);
+            Root.apply(target, Spells.holdLength(target, hold), RootRestriction.MOVE, RootRestriction.JUMP);
             PaleEmperor.hitThrough(player, target, LANGUAGE_DAMAGE);
             Silence.apply(target, LANGUAGE_SILENCE);
         });

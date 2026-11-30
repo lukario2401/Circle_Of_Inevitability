@@ -2489,7 +2489,11 @@ restriction kinds across sources.
 
 ### Legion: an owner's servants
 
-`Legion.join(owner, mob, slots[, kind])` puts a raised, controlled or built mob on its owner's roster. The roster holds a cap (`Legion.cap`, set with `Legion.addCapRule((owner, cap) -> newCap)`); joining when it is full lets go of the servant with the least time left. `members`, `count`, `free`, `isServantOf`, `nearest` and `letGo` answer and change it. `stow(owner, mob)` takes a servant inside its owner (`stowed`, `stowedSlots`), `unleash(owner, sl, feet, slots)` lets them out again through the `Legion.addRestorer` that knows their kind. `Legion.addRebellion` gives a chance a second that a servant turns (`Legion.rebel`, which uses `Marionette.turnOn(mob, ticks)` for `REBEL_TICKS`); `addListener` hears joins, changes and rebellions (a HUD counter, a look). Used by the Pale Emperor.
+`Legion.join(owner, mob, slots[, kind])` puts a raised, controlled or built mob on its owner's roster. The roster holds a cap (`Legion.cap`, set with `Legion.addCapRule((owner, cap) -> newCap)`); joining when it is full lets go of the servant with the least time left. `members`, `count`, `free`, `isServantOf`, `nearest` and `letGo` answer and change it. `stow(owner, mob)` takes a servant inside its owner (`stowed`, `stowedSlots`), `unleash(owner, sl, feet, slots)` lets them out again through the `Legion.addRestorer` that knows their kind. `Legion.addRebellion` gives a chance a second that a servant turns (`Legion.rebel`, which uses `Marionette.turnOn(mob, ticks)` for `REBEL_TICKS`); `addListener` hears joins, changes and rebellions (a HUD counter, a look). `Legion.fallen(owner, ticks)` lists the servants that died lately (kept `FELL_KEEP` ticks) and `Legion.raiseAgain(owner, sl, fell, ticks)` stands one up again where it fell, at full health. Used by the Pale Emperor.
+
+### Pallor: color drained a level at a time
+
+`Pallor.apply(target, level, ticks)` puts at least that level (1 to 5) on; `Pallor.gather(target, by, upTo, ticks)` adds levels slowly without passing `upTo`. Each level slows 10%, makes it deal 8% less (`Enfeebled`) and makes a player's casts cost 10% more. At level 5 it is dead color: held completely for `DEAD_TICKS`, then back to level 2. `level`, `isPale`, `isDeadColor`, `ticksLeft`, `end`, `addImmunity`; `Pallor.addListener` hears it change, go dead color and end (the Pale Emperor hangs its grey screen on it). Used by the Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
 
 ### Gate: a door that takes someone behind it
 
