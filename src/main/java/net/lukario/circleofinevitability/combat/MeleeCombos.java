@@ -4,8 +4,8 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteries;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperor;
@@ -43,7 +43,7 @@ public final class MeleeCombos {
         register(AttendantOfMysteries.MELEE_COMBO);
         register(Wanderer.MELEE_COMBO);
         register(FrenziedMage.MELEE_COMBO);
-        register(PaleEmperor.MELEE_COMBO);
+        register(Ferry_Man.MELEE_COMBO);
         register(WormOfTime.MELEE_COMBO);
         register(Conqueror.MELEE_COMBO);
         register(PrinceOfAbolition.MELEE_COMBO);

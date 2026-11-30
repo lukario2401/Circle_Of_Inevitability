@@ -19,7 +19,7 @@ public final class KeyOfStarsReplication {
     static final String COOLDOWN_KEY = "key_of_stars_replication";
     static final int SEQUENCE = 2;
     static final int COST = 15000;
-    static final int COOLDOWN = 200;
+    static final int COOLDOWN = 0;
     static final float STRENGTH = 0.8f;
 
     private KeyOfStarsReplication() {}

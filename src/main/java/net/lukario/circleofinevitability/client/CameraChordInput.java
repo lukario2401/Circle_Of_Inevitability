@@ -10,6 +10,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -38,8 +39,7 @@ public final class CameraChordInput {
         boolean gameplay = mc.player != null && mc.player.isAlive() && mc.isWindowActive()
                 && mc.gui.screen() == null && mc.gui.overlay() == null;
         boolean enabled = gameplay && (ClientPathwayData.is(KeyOfStars.PATHWAY) || ClientDetachedCamera.viewpoint() != null);
-        if (charging && (!gameplay || owner != mc.player || level != mc.level || !ClientPathwayData.is(KeyOfStars.PATHWAY)
-                || ClientDetachedCamera.viewpoint() != null)) {
+        if (charging && (!gameplay || owner != mc.player || level != mc.level || !ClientPathwayData.is(KeyOfStars.PATHWAY))) {
             charging = false;
             if (mc.getConnection() != null) PacketHandler.sendToServer(new SStarCameraPacket(Action.CANCEL));
         }

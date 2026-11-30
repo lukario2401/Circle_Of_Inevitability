@@ -45,7 +45,7 @@ public final class DetachedCamera {
         final CameraPreset.Mode mode;
         final ServerLevel level;
         final Entity anchor;
-        final Vec3 fixedPoint;
+        Vec3 fixedPoint;
         final Action action;
         Vec3 position;
         Vec3 velocity = Vec3.ZERO;
@@ -101,6 +101,11 @@ public final class DetachedCamera {
 
     public static boolean at(ServerPlayer player, String preset, Vec3 point, Action action) {
         return open(player, preset, point, null, action, false).isPresent();
+    }
+
+    /** Like at(), but keeps a handle so the ability can move a fixed view's point while it runs. */
+    public static Optional<Handle> atHandle(ServerPlayer player, String preset, Vec3 point) {
+        return open(player, preset, point, null, null, false);
     }
 
     /** Open a view directly ahead, clipping the cast to its preset range, tracked terrain and collision rules. */
@@ -178,6 +183,14 @@ public final class DetachedCamera {
                     || !Float.isFinite(yaw) || !Float.isFinite(pitch) || !available(player, position)) return false;
             s.destination = new Pose(position, Mth.wrapDegrees(yaw), Mth.clamp(pitch, -90, 90));
             s.travelTicks = ticks;
+            return true;
+        }
+        /** Move a fixed view (opened by atHandle) toward a new point. Collision still applies in tick(). */
+        public boolean setPoint(Vec3 point) {
+            Session s = ACTIVE.get(player);
+            if (s == null || !s.id.equals(id) || s.mode != CameraPreset.Mode.FIXED || s.anchor != null
+                    || s.returnTicks > 0 || s.level != player.level() || !available(player, point)) return false;
+            s.fixedPoint = point;
             return true;
         }
 

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.combat.AbilityCharge.Rule;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.Abomination;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationChains;
@@ -35,7 +36,6 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorKnowledge;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorRetellings;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorStars;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionBribes;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFallen;
@@ -260,19 +260,19 @@ public final class PathwayAbilities {
 
             // ---- Pale Emperor ----
             new Ability("Pale Emperor", 1, "Root", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorRoot(player, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorRoot(player, sl, true)),
             new Ability("Pale Emperor", 2, "Door", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorDoor(player, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorDoor(player, sl, true)),
             new Ability("Pale Emperor", 3, "Serpent", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorSerpent(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorSerpent(player, level, sl, true)),
             new Ability("Pale Emperor", 4, "Spear Skull", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorSpearSkull(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorSpearSkull(player, level, sl, true)),
             new Ability("Pale Emperor", 5, "Spikes", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorSpikes(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorSpikes(player, level, sl, true)),
             new Ability("Pale Emperor", 6, "Wings", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorWings(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorWings(player, level, sl, true)),
             new Ability("Pale Emperor", 7, "Wraiths", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> PaleEmperor.paleEmperorWraiths(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.paleEmperorWraiths(player, level, sl, true)),
 
             // ---- Worm Of Time ----
             new Ability("Worm Of Time", 1, "Marauder Theft", 9, SNEAK, STEALABLE,

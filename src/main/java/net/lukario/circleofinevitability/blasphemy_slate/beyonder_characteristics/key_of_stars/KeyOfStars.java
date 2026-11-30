@@ -53,6 +53,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  * Key Of Stars: the Door Pathway of Lord of the Mysteries, the Magician card (docs/pathways/KEY_OF_STARS.md). Seven keys in
  * the Attendant Of Mysteries pattern, from Apprentice (Sequence 9) up to Door (Sequence 0):
@@ -229,6 +230,7 @@ public class KeyOfStars {
         public static void onKeyOfStarsTick(TickEvent.PlayerTickEvent.Post event) {
             Player player = event.player();
             if (!(player.level() instanceof ServerLevel sl) || !SoulCore.getPathway(player).equals(PATHWAY)) return;
+            if (player instanceof ServerPlayer sp) cameraChargeTick(sp);
             KeyOfStarsTravel.tick(player, sl);
             KeyOfStarsSecrets.tick(player, sl);
             KeyOfStarsStarlight.tick(player, sl);
@@ -308,6 +310,11 @@ public class KeyOfStars {
         @SubscribeEvent
         public static void onKeyOfStarsRespawn(PlayerEvent.PlayerRespawnEvent event) {
             clearState(event.getEntity());
+        }
+
+        @SubscribeEvent
+        public static void onKeyOfStarsLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+            cancelCameraCharge(event.getEntity());
         }
     }
 
@@ -556,8 +563,13 @@ public class KeyOfStars {
     // What a cast costs, how long a cooldown is (every key and wheel entry goes through these)
     // =========================
 
-    private static final String CAMERA_CHARGE_START = "key_of_stars_camera_charge_start";
-    private static final int CAMERA_TICKS_PER_BLOCK = 10;
+    private static final String PROJECTION = "key_of_stars_projection";
+    private static final double CAMERA_SPEED = 0.5;            // blocks per tick while charging
+    private static final double CAMERA_MAX_DISTANCE = 48.0;    // from the body (fixed mode doesn't enforce range itself)
+    private static final int CAMERA_MIN_HOLD = 10;             // ticks; a shorter tap puts you back in your body
+
+    private record Charge(DetachedCamera.Handle camera, int startTick) {}
+    private static final java.util.Map<java.util.UUID, Charge> CHARGES = new java.util.HashMap<>();
 
     public static boolean openScoutingCamera(ServerPlayer player) {
         cancelCameraCharge(player);
@@ -565,21 +577,41 @@ public class KeyOfStars {
     }
 
     public static void beginCameraCharge(ServerPlayer player) {
-        if (DetachedCamera.active(player) || !player.isAlive() || !ready(player, false, DOOR_SEQUENCE)) return;
-        var data = player.getPersistentData();
-        if (!data.contains(CAMERA_CHARGE_START)) data.putInt(CAMERA_CHARGE_START, player.tickCount);
+        if (CHARGES.containsKey(player.getUUID()) || DetachedCamera.active(player) || !player.isAlive()
+                || !ready(player, false, DOOR_SEQUENCE)) return;
+        DetachedCamera.atHandle(player, PROJECTION, player.getEyePosition())
+                .ifPresent(cam -> CHARGES.put(player.getUUID(), new Charge(cam, player.tickCount)));
     }
 
+    /** Every tick while charging: push the camera's point forward along where the player is looking through it. */
+    static void cameraChargeTick(ServerPlayer player) {
+        Charge charge = CHARGES.get(player.getUUID());
+        if (charge == null) return;
+        var view = charge.camera().view();
+        if (view.isEmpty()) { CHARGES.remove(player.getUUID()); return; }   // ended by damage, exit key, dimension...
+        Vec3 pos = view.get().position();
+        charge.camera().setPoint(pos.add(view.get().direction().scale(CAMERA_SPEED)));
+    }
+
+    /** Menu opened, focus lost, dimension change, relog: end the charge and its camera. */
     public static void cancelCameraCharge(Player player) {
-        player.getPersistentData().remove(CAMERA_CHARGE_START);
+        Charge charge = CHARGES.remove(player.getUUID());
+        if (charge != null) charge.camera().stop();
     }
 
+    /** Release: stop moving. The same camera stays open until Backspace. */
     public static boolean releaseCameraCharge(ServerPlayer player) {
-        var start = player.getPersistentData().getInt(CAMERA_CHARGE_START);
-        cancelCameraCharge(player);
-        if (start.isEmpty() || DetachedCamera.active(player) || !ready(player, false, DOOR_SEQUENCE)) return false;
-        long blocks = ((long) player.tickCount - start.get()) / CAMERA_TICKS_PER_BLOCK;
-        return blocks > 0 && DetachedCamera.atForward(player, "key_of_stars_projection", blocks);
+        Charge charge = CHARGES.remove(player.getUUID());
+        if (charge == null) return false;
+        if (player.tickCount - charge.startTick() < CAMERA_MIN_HOLD || !ready(player, false, DOOR_SEQUENCE)) {
+            charge.camera().stop();
+            return false;
+        }
+        return charge.camera().view().isPresent();
+    }
+
+    private static void debug(Player player, String text) {
+        return;
     }
 
     /** True for a Key Of Stars at that Sequence or stronger. */

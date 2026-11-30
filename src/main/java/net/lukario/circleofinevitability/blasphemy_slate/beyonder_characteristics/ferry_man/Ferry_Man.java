@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.PaleEmperorFx;
@@ -54,7 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-public class PaleEmperor {
+public class Ferry_Man {
 
     private static ModelFx.Pose pose() {
         return ModelFx.pose();
@@ -1227,10 +1227,10 @@ public class PaleEmperor {
             .lifetime(7).sweep(2);
 
     public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway("Pale Emperor")
-            .step(PaleEmperor::tollClaw)
-            .step(PaleEmperor::tollArc)
-            .step(PaleEmperor::tollGraveHand)
-            .randomStep(PaleEmperor::tollVerdict, PaleEmperor::tollWingbeat)
+            .step(Ferry_Man::tollClaw)
+            .step(Ferry_Man::tollArc)
+            .step(Ferry_Man::tollGraveHand)
+            .randomStep(Ferry_Man::tollVerdict, Ferry_Man::tollWingbeat)
             .resetAfter(40)
             .minCharge(0.8f);
 
