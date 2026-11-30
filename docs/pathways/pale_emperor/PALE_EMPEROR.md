@@ -1,6 +1,6 @@
 # Pale Emperor: ability design
 
-*Circle Of Inevitability, docs/pathways/pale\_emperor/PALE\_EMPEROR.md. Keys 1 to 5 (Sequences 9 to 4) are built: see "What is built" below. Keys 6 and 7 (Sequences 3 to 0) are still a plan. Every look, sound and picture is built: see "Looks, sounds and pictures" at the end.*
+*Circle Of Inevitability, docs/pathways/pale\_emperor/PALE\_EMPEROR.md. All seven keys (Sequences 9 to 0) are built: see "What is built" below. Every look, sound and picture is built: see "Looks, sounds and pictures" at the end.*
 
 The Pale Emperor Pathway is the Death Pathway of Lord of the Mysteries (the Death tarot card, also called the Corpse Collector Pathway): Corpse Collector (9), Gravedigger (8), Spirit Medium (7), Spirit Guide (6), Gatekeeper (5), Undying (4), Ferryman (3), Death Consul (2), Pale Emperor (1), Death (0, the Eternal Sleeper). Source: the Death Pathway and Death Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
@@ -12,11 +12,11 @@ The old Pathway that used to share this name is now `"Ferry Man"` in code (`Ferr
 
 ## What is built
 
-Code: `blasphemy_slate/beyonder_characteristics/pale_emperor/`. `PaleEmperor` holds the keys, the four wheels, the passives, the Legion rules and every event. Each wheel has its own class: `PaleEmperorSight` (key 1), `PaleEmperorSpirits` (key 2), `PaleEmperorDead` (key 3), `PaleEmperorUnderworld` (key 4) and `PaleEmperorBody` (key 5). The numbers are constants at the top of each class. The game tests are in `PaleEmperorGameTests` (`./gradlew runGameTestServer -PpaleEmperorTests`).
+Code: `blasphemy_slate/beyonder_characteristics/pale_emperor/`. `PaleEmperor` holds the keys, the six wheels, the passives, the Legion rules and every event. Each wheel has its own class: `PaleEmperorSight` (key 1), `PaleEmperorSpirits` (key 2), `PaleEmperorDead` (key 3), `PaleEmperorUnderworld` (key 4), `PaleEmperorBody` (key 5), `PaleEmperorDeath` (key 6) and `PaleEmperorSovereign` (key 7). The numbers are constants at the top of each class. The game tests are in `PaleEmperorGameTests` (`./gradlew runGameTestServer -PpaleEmperorTests`).
 
-New reusable parts: `status/Legion` (a roster of servants with a cap, stow and unleash, and rebellion), `combat/Gate` (a door that pulls, takes behind it and spits back with a toll) and `Marionette.turnOn` (a servant turns on its master for a while).
+New reusable parts: `status/Legion` (a roster of servants with a cap, stow and unleash, rebellion, and the servants that just fell: `Legion.fallen`, `Legion.raiseAgain`), `status/Pallor` (levels 1 to 5 of drained color), `combat/Gate` (a door that pulls, takes behind it and spits back with a toll) and `Marionette.turnOn` (a servant turns on its master for a while).
 
-Every ability of keys 1 to 5 in the tables below works as written, with these readings:
+Every ability in the tables below works as written, with these readings:
 
 - "Rampagers" (Eye of Death, the "dead" bonus) are anyone with Madness above 0.
 - Servants let out of the Internal Underworld come back as summons, with fresh time.
@@ -24,6 +24,12 @@ Every ability of keys 1 to 5 in the tables below works as written, with these re
 - Spirit Swap moves the hit and the Silence to the servant; taking out a spirit (another Pathway's spirit extraction) is not redirected yet.
 - `SpiritCall` was not written: `PaleEmperorFx` already holds each spirit's timing, so the spirit code only waits for its ticks.
 - Not in `AbilityGuide` yet, like the Observer.
+- Sequence 0 to 2 have 78400 spirituality at most (`Beyonder`), so the Death costs are lowered to fit: Eternal Sleep 60000, Endpoint 70000, Cycle of Reincarnation 75000.
+- Nation of the Dead, Pale World and Endpoint lie where you stood when you cast them; they do not follow you.
+- Aversion to Light ends completely at Ferryman (3), Sun and Tyrant powers included.
+- Enslavement (2) makes lesser Death Beyonders' Language of the Dead hold twice as long; cleanses still free them.
+- Pale World softens every fall inside it, enemies' too.
+- The Cycle of Reincarnation wards allies and servants, not the caster (Reincarnation is for that).
 
 To add a servant kind (like the Death Knight): build the mob, `Legion.join(owner, mob, slots, "kind")`, and `Legion.addRestorer` so it can come back out of the Internal Underworld. To raise the cap later: `Legion.addCapRule`.
 
@@ -148,9 +154,9 @@ Pallor, the Death Decree, Enslavement, and the Eternal Sleeper's authority.
 | Soul Control | Pale Emperor (1) | 30000 | You extract the target's Spirit Body (24 blocks, no chant). A non-boss mob with up to 400 max health becomes yours for 120 s (joins the Legion). A player or a boss: the body collapses, held 6 s (`Spells.holdLength`), Silence 6 s and 40% of max health lost. Even when it fails, a target is left in severe mental chaos (Weakness II and Slowness II for 4 s). |
 | Feather Seal | Pale Emperor (1) | 35000 | You draw a symbol like a long-feathered bird or a coiled Feathered Serpent. Up to 3 enemies you can see within 30 blocks are sealed: the symbol absorbs the light around them (`Nocturnality.forceNight` on each), flies at them and fuses. Each is held (`Root` EVERYTHING, `Seal`) while you stay within 40 blocks, for 20 s at most, and gains a level of Pallor every second. At Pallor 5 a non-boss dies, anything else loses 25% of max health. |
 | Pale Death | Pale Emperor (1) | 30000 | Everything borrowed and kept alive ends. On the enemy you look at (30 blocks): its boons and wards are stripped (`Dispel`), its Forms and Giant Forms end, and every summon, marionette and clone of it within 24 blocks dies (`Dispel.unmake`). Its gear loses 30% durability. |
-| Eternal Sleep | Death (0) | 90000 | Death becomes conceptual: life dies, memories die, the connections between things die. The enemy you look at (40 blocks) loses its stand-ins and wards first, then: a non-boss dies; a player or a boss falls into Eternal Slumber (`Slumber.ETERNAL`, 20 s, a boss 10 s) and is Sealed. Its clones, marionettes and substitutes die with the main body. |
-| Endpoint | Death (0) | 100000 | You are the final destination of all things. A field 30 blocks wide around you for 30 s (`Zone.around`): enemies in it cannot heal, be revived or leave a stand-in (`Decree`). Every mob that dies inside rises at once as your servant (the cap is doubled) and gives back 2% of your max spirituality (a boss 5%). Cast again to end it (free). |
-| Cycle of Reincarnation | Death (0) | 120000 | You open your own Cycle: for 5 minutes up to 8 allies within 48 blocks, players and Legion servants, each get a `DeathWard`. One who would die is carried back through the Underworld to the Door that opened at your feet, and rises 5 s later at 50% health. Each ally is saved once. |
+| Eternal Sleep | Death (0) | 60000 | Death becomes conceptual: life dies, memories die, the connections between things die. The enemy you look at (40 blocks) loses its stand-ins and wards first, then: a non-boss dies; a player or a boss falls into Eternal Slumber (`Slumber.ETERNAL`, 20 s, a boss 10 s) and is Sealed. Its clones, marionettes and substitutes die with the main body. |
+| Endpoint | Death (0) | 70000 | You are the final destination of all things. A field 30 blocks wide around you for 30 s (`Zone.around`): enemies in it cannot heal, be revived or leave a stand-in (`Decree`). Every mob that dies inside rises at once as your servant (the cap is doubled) and gives back 2% of your max spirituality (a boss 5%). Cast again to end it (free). |
+| Cycle of Reincarnation | Death (0) | 75000 | You open your own Cycle: for 5 minutes up to 8 allies within 48 blocks, players and Legion servants, each get a `DeathWard`. One who would die is carried back through the Underworld to the Door that opened at your feet, and rises 5 s later at 50% health. Each ally is saved once. |
 
 ## Grows with the Sequence
 
@@ -207,7 +213,7 @@ The Legion is every servant you raised, took or called: Resurrection, Language o
 The plan leans on what is in the spell kit. These new parts are worth writing once, because several abilities share them.
 
 1. **`Legion`** (`status/`, built): the roster above. One roster per owner over `Fallen.rise`, `Marionette.control` and `Construct`. It holds the cap by Sequence (`Legion.addCapRule` for later bonuses), the `HudCounter`, stow and unleash (Internal Underworld), the rebel check, and a count for what others ask. Used by keys 3, 4, 6 and 7.
-2. **`Pallor`** (`status/`): levels 1 to 5 on an entity, like `Weight`. Each level slows 10%, makes it deal 8% less (through `Enfeebled`) and makes its casts cost 10% more (`Spells.addCostScale`). Level 5 is dead color: held 1.5 s, then it falls back to level 2. `Pallor.apply(target, level, ticks)`, `level`, `end`, `addImmunity`, and the grey screen of the victim as its look. Used by the Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
+2. **`Pallor`** (`status/`, built): levels 1 to 5 on an entity, like `Weight`. Each level slows 10%, makes it deal 8% less (through `Enfeebled`) and makes its casts cost 10% more (`Spells.addCostScale`). Level 5 is dead color: held 1.5 s, then it falls back to level 2. `Pallor.apply(target, level, ticks)`, `level`, `end`, `addImmunity`, and the grey screen of the victim as its look. Used by the Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
 3. **`Gate`** (`combat/`, built): a door that pulls, takes someone behind it (`Exile`) and spits them back with a toll. `Gate.at(ground, radius).pulls(speed).behind(ticks).toll(fraction).keeps(maxHealth)`. Used by the Door to the Underworld, the Ferry Across the Styx (the boat's arrival) and the Cycle of Reincarnation (the Door that carries allies back).
 4. **`SpiritCall`** (`combat/`): a spirit that appears, acts on a beat and dissolves: one `ModelFx` whose keys come from named tick constants, a `Zone` for what it does, one tag for cleanup, and an optional blood price. Used by Grasping Spirits, Illusory Eye, Frost Shadow, Earth Spirit, Goddess of the Lake and Pale Girl. Writing it once keeps six spirits from repeating the same model, timing and tag code.
 5. **`PaleEmperorFx`**: keep what is there (the underworld arm, the wraith, wings, crown) and add the new looks below.

@@ -6,16 +6,19 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -42,6 +45,8 @@ import java.util.UUID;
  *   Legion.addRebellion((owner, servant) -> 0.2)   // once: the chance each second that it turns on its owner
  *   Legion.addListener(...)                        // the count changed / a servant rebelled: the look
  *   Legion.addRestorer("kind", (owner, sl, feet, yaw, health, ticks) -> mob)   // how a stowed kind comes back
+ *   Legion.fallen(player, 200)                     // the servants that died in the last 10 s (kept FELL_KEEP ticks)
+ *   Legion.raiseAgain(player, sl, fell, ticks)     // one of them up again where it fell, at full health, joined again
  *
  * The roster is kept while the server runs; stowed servants are saved with the owner. Dying empties both.
  *
@@ -82,6 +87,12 @@ public final class Legion {
     /** One servant stowed away. */
     public record Stowed(String type, String kind, float health, int ticks, int slots) {}
 
+    /** One servant that died: what it was, where it fell, and when (game time). */
+    public record Fell(UUID id, String type, String kind, int slots, ResourceKey<Level> dimension, Vec3 where, float yaw, long tick) {}
+
+    /** How long a fallen servant is remembered (ticks). */
+    public static int FELL_KEEP = 600;
+
     /** How long a rebellion lasts. */
     public static int REBEL_TICKS = 120;
 
@@ -94,6 +105,7 @@ public final class Legion {
     private static final List<Rebellion> REBELLIONS = new ArrayList<>();
     private static final List<Listener> LISTENERS = new ArrayList<>();
     private static final Map<String, Restorer> RESTORERS = new HashMap<>();
+    private static final Map<UUID, List<Fell>> FELL = new HashMap<>();
 
     private Legion() {}
 
@@ -299,6 +311,40 @@ public final class Legion {
         return out;
     }
 
+    // =========================
+    // Fallen servants
+    // =========================
+
+    /** The owner's servants that died in the last 'maxAgeTicks' (at most FELL_KEEP), newest first. */
+    public static List<Fell> fallen(LivingEntity owner, int maxAgeTicks) {
+        List<Fell> result = new ArrayList<>();
+        List<Fell> list = FELL.get(owner.getUUID());
+        if (list == null) return result;
+        long now = owner.level().getGameTime();
+        list.removeIf(fell -> now - fell.tick() > FELL_KEEP || fell.tick() > now);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            Fell fell = list.get(i);
+            if (now - fell.tick() <= maxAgeTicks && fell.dimension() == owner.level().dimension()) result.add(fell);
+        }
+        return result;
+    }
+
+    /** A fallen servant up again where it fell, at full health, serving 'ticks', joined again. Null if it cannot. */
+    public static Mob raiseAgain(Player owner, ServerLevel sl, Fell fell, int ticks) {
+        List<Fell> list = FELL.get(owner.getUUID());
+        if (list == null || !list.remove(fell) || fell.dimension() != sl.dimension()) return null;
+        CompoundTag kept = new CompoundTag();
+        kept.putString("Type", fell.type());
+        kept.putString("Kind", fell.kind());
+        kept.putFloat("Health", Float.MAX_VALUE);
+        kept.putInt("Ticks", ticks);
+        Mob mob = restore(owner, sl, kept, fell.where());
+        if (mob == null) return null;
+        mob.setHealth(mob.getMaxHealth());
+        join(owner, mob, fell.slots(), fell.kind());
+        return mob;
+    }
+
     public static void emptyStowed(Player owner) {
         owner.getPersistentData().remove(STOWED);
     }
@@ -384,6 +430,21 @@ public final class Legion {
         }
     }
 
+    /** HIGH: before Marionette lets the strings go on death, so it is still known as a servant. */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static void onLegionServantDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Mob servant && servant.level() instanceof ServerLevel sl && isServant(servant)) {
+            LivingEntity owner = ownerIn(servant);
+            if (owner != null) {
+                Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(servant.getType());
+                List<Fell> list = FELL.computeIfAbsent(owner.getUUID(), key -> new ArrayList<>());
+                list.add(new Fell(servant.getUUID(), id.toString(), kindOf(servant), slotsOf(servant), sl.dimension(),
+                        servant.position(), servant.getYRot(), sl.getGameTime()));
+                if (list.size() > 64) list.remove(0);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onLegionDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof Player owner) || owner.level().isClientSide()) return;
@@ -399,6 +460,7 @@ public final class Legion {
     /** The roster forgotten (the servants themselves end as marionettes do when their master leaves). */
     public static void forget(LivingEntity owner) {
         ROSTER.remove(owner.getUUID());
+        FELL.remove(owner.getUUID());
         LAST_SHOWN.remove(owner.getUUID());
     }
 }

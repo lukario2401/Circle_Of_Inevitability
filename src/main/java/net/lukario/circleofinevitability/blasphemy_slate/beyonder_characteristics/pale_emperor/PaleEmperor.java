@@ -6,12 +6,16 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorFx.Status;
+import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.Appraisal;
 import net.lukario.circleofinevitability.status.Concealment;
 import net.lukario.circleofinevitability.status.Exposed;
 import net.lukario.circleofinevitability.status.Legion;
+import net.lukario.circleofinevitability.status.Marionette;
+import net.lukario.circleofinevitability.status.NoHeal;
+import net.lukario.circleofinevitability.status.Pallor;
 import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +24,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
@@ -54,10 +60,13 @@ import net.minecraftforge.fml.common.Mod;
  *   4 Underworld    Door to the Underworld, Internal Underworld, Death Envoy (5), Sealing,      PaleEmperorUnderworld
  *                   Spirit Step (4)
  *   5 Body          Zombie Disguise (7), Spirit Body, Reincarnation, Feathered Serpent (4)       PaleEmperorBody
- *   6, 7            not written yet (Ferryman 3 and up): see the plan
+ *   6 Death         Ferryman's Gaze, Hands of the Ferryman, Ferry Across the Styx (Ferryman 3),     PaleEmperorDeath
+ *                   Absolute Death, Nation of the Dead, Pale-White Flame, King of the Dead (Consul 2)
+ *   7 Pale Emperor  Death Decree, Pale World, Soul Control, Feather Seal, Pale Death (1),           PaleEmperorSovereign
+ *                   Eternal Sleep, Endpoint, Cycle of Reincarnation (Death 0)
  *
  * Everything raised or taken joins the Legion (status/Legion): one roster per player, its cap by Sequence (LEGION_CAP).
- * The Door is a combat/Gate. Every look and sound is in PaleEmperorFx (see /paleemperorfx).
+ * Pallor is status/Pallor. The Door is a combat/Gate. Every look and sound is in PaleEmperorFx (see /paleemperorfx).
  */
 public class PaleEmperor {
 
@@ -97,6 +106,17 @@ public class PaleEmperor {
     static final float UNDYING_PRICE = 0.25f;               // Undying (4): a killing blow costs this share of max spirituality
     static final int UNDYING_REST = 60;                     // at most once every 3 s
     static final float ONE_HEART = 2f;
+    static final float DEAD_MAN_WALKING = 0.4f;              // Ferryman (3): this much less physical damage
+    static final double ENSLAVE_RANGE = 16.0;               // Death Consul (2): the undead and lesser Death Beyonders this
+    static final float ENSLAVE_HURT = 1.25f;                // ...close are slowed and take 25% more from you
+    static final double UNDEAD_PEACE = 24.0;                // Death Consul (2): the undead this close cannot attack you
+    static final double SOVEREIGN_RANGE = 12.0;             // Pale Emperor (1): who sees you within this gathers Pallor
+    static final int SOVEREIGN_EVERY = 80;                  // ...a level this often
+    static final int SOVEREIGN_MOST = 3;                    // ...up to this
+    static final double SOURCE_RANGE = 24.0;                // Death (0): whatever dies this close feeds you
+    static final float SOURCE_REFUND = 0.02f;               // ...this share of max spirituality (a boss SOURCE_BOSS_REFUND)
+    static final float SOURCE_BOSS_REFUND = 0.05f;
+    static final int SOURCE_KEEP = 1200;                    // ...and its body can be raised this long
 
     /** Ability hits counted by Appraisal (Eye of Death): a kind nothing is weak to, so only the mark's bonus counts. */
     static final String HIT_KIND = "pale_emperor";
@@ -198,6 +218,67 @@ public class PaleEmperor {
             .free(player -> PaleEmperorBody.inForm(player, PaleEmperorBody.SERPENT_FORM))
             .notCopyable();
 
+    static final AbilityWheel DEATH_WHEEL = AbilityWheel.create("pale_emperor_death", "Death")
+            .pathway(PATHWAY).radius(80)
+            .selectThenFire().noCooldowns()
+            .entry("ferrymans_gaze", PaleEmperorFx.WHEEL_FERRYMANS_GAZE, "Ferryman's Gaze",
+                    PaleEmperorDeath.GAZE_SEQUENCE, PaleEmperorDeath.GAZE_COST, 0, PaleEmperorDeath::ferrymansGaze)
+            .description("Your eyes turn bottomless for 6 seconds: whoever you look at withers, and whoever looks back meets Death's eyes. Weak mobs die; players lose 30% of their health each second.")
+            .entry("hands_of_the_ferryman", PaleEmperorFx.WHEEL_HANDS_OF_THE_FERRYMAN, "Hands of the Ferryman",
+                    PaleEmperorDeath.HANDS_SEQUENCE, PaleEmperorDeath.HANDS_COST, 0, PaleEmperorDeath::handsOfTheFerryman)
+            .description("Touch an enemy and Death comes closer: it rots and cannot heal, and the third touch claims it. Touch an ally or yourself and Death is reversed: healed, cleansed, and your servants that just fell stand up.")
+            .entry("ferry_across_the_styx", PaleEmperorFx.WHEEL_FERRY_ACROSS_THE_STYX, "Ferry Across the Styx",
+                    PaleEmperorDeath.FERRY_SEQUENCE, PaleEmperorDeath.FERRY_COST, 0, PaleEmperorDeath::ferryAcrossTheStyx)
+            .description("A pale boat carries you and up to 6 allies near you to where you aim, hidden on the way. Both shores keep a pool of the Styx that slows enemies and stops their healing.")
+            .entry("absolute_death", PaleEmperorFx.WHEEL_ABSOLUTE_DEATH, "Absolute Death",
+                    PaleEmperorDeath.ABSOLUTE_SEQUENCE, PaleEmperorDeath.ABSOLUTE_COST, 0, PaleEmperorDeath::absoluteDeath)
+            .description("All vitality leaves a sphere where you aim: enemies in it cannot heal, be revived or leave a stand-in, and lose a share of their life each second. The undead and your Legion are spared.")
+            .entry("nation_of_the_dead", PaleEmperorFx.WHEEL_NATION_OF_THE_DEAD, "Nation of the Dead",
+                    PaleEmperorDeath.NATION_SEQUENCE, PaleEmperorDeath.NATION_COST, 0, PaleEmperorDeath::nationOfTheDead)
+            .description("A city of the dead rises round you for 40 seconds: weak mobs in it die and join your Legion (its cap doubled), the rest wither and grow pale, and your servants heal. Press again to end it.")
+            .free(PaleEmperorDeath::hasNation)
+            .notCopyable()
+            .entry("pale_white_flame", PaleEmperorFx.WHEEL_PALE_WHITE_FLAME, "Pale-White Flame",
+                    PaleEmperorDeath.FLAME_SEQUENCE, PaleEmperorDeath.FLAME_COST, 0, PaleEmperorDeath::paleWhiteFlame)
+            .description("Breathe pale-white flame in a wide cone: heavy damage past wards, rot and Pallor, and a pale fire left burning at its end. Twice as far and wider from the Feathered Serpent's jaws.")
+            .entry("king_of_the_dead", PaleEmperorFx.WHEEL_KING_OF_THE_DEAD, "King of the Dead",
+                    PaleEmperorDeath.KING_SEQUENCE, PaleEmperorDeath.KING_COST, 0, PaleEmperorDeath::kingOfTheDead)
+            .description("Every fresh body near you rises and two Death Knights climb out. For 30 seconds your Legion's cap is doubled, it hits harder, heals, cannot rebel, and the Internal Underworld holds any number.")
+            .notCopyable();
+
+    static final AbilityWheel SOVEREIGN = AbilityWheel.create("pale_emperor_sovereign", "Pale Emperor")
+            .pathway(PATHWAY).radius(80)
+            .selectThenFire().noCooldowns()
+            .entry("death_decree", PaleEmperorFx.WHEEL_DEATH_DECREE, "Death Decree",
+                    PaleEmperorSovereign.DECREE_SEQUENCE, PaleEmperorSovereign.DECREE_COST, 0, PaleEmperorSovereign::deathDecree)
+            .description("Whatever you point at dies: a pale line along your look that nothing on it can dodge. Lesser things die outright; the strong lose most of their life, a boss a fifth.")
+            .entry("pale_world", PaleEmperorFx.WHEEL_PALE_WORLD, "Pale World",
+                    PaleEmperorSovereign.WORLD_SEQUENCE, PaleEmperorSovereign.WORLD_COST, 0, PaleEmperorSovereign::paleWorld)
+            .description("A world without color round you for 20 seconds: enemy zones and domes in it end, enemies grow paler every second until they go dead color, and falls barely hurt. Press again to end it.")
+            .free(PaleEmperorSovereign::hasPaleWorld)
+            .notCopyable()
+            .entry("soul_control", PaleEmperorFx.WHEEL_SOUL_CONTROL, "Soul Control",
+                    PaleEmperorSovereign.SOUL_SEQUENCE, PaleEmperorSovereign.SOUL_COST, 0, PaleEmperorSovereign::soulControl)
+            .description("Draw out the spirit of the one you look at: a mob becomes yours for 2 minutes; anyone stronger collapses, held and silenced, and loses 40% of its health. Either way it is left in chaos.")
+            .entry("feather_seal", PaleEmperorFx.WHEEL_FEATHER_SEAL, "Feather Seal",
+                    PaleEmperorSovereign.FEATHER_SEQUENCE, PaleEmperorSovereign.FEATHER_COST, 0, PaleEmperorSovereign::featherSeal)
+            .description("A feathered symbol seals up to 3 enemies you can see: held, sealed and in the dark while you stay near, growing paler each second. At dead color the weak die and the strong lose a quarter of their life.")
+            .entry("pale_death", PaleEmperorFx.WHEEL_PALE_DEATH, "Pale Death",
+                    PaleEmperorSovereign.PALE_DEATH_SEQUENCE, PaleEmperorSovereign.PALE_DEATH_COST, 0, PaleEmperorSovereign::paleDeath)
+            .description("Everything borrowed ends: the enemy you look at loses its boons, wards and forms, everything it summoned or controls dies, and its gear wears down.")
+            .entry("eternal_sleep", PaleEmperorFx.WHEEL_ETERNAL_SLEEP, "Eternal Sleep",
+                    PaleEmperorSovereign.SLEEP_SEQUENCE, PaleEmperorSovereign.SLEEP_COST, 0, PaleEmperorSovereign::eternalSleep)
+            .description("Death as a concept: the one you look at loses its wards and everything it made. A mob dies; a player or a boss falls into eternal sleep and is sealed.")
+            .entry("endpoint", PaleEmperorFx.WHEEL_ENDPOINT, "Endpoint",
+                    PaleEmperorSovereign.ENDPOINT_SEQUENCE, PaleEmperorSovereign.ENDPOINT_COST, 0, PaleEmperorSovereign::endpoint)
+            .description("You are where all things end: for 30 seconds enemies round you cannot heal or be revived, and every mob that dies there rises as your servant and gives you spirituality. Press again to end it.")
+            .free(PaleEmperorSovereign::hasEndpoint)
+            .notCopyable()
+            .entry("cycle_of_reincarnation", PaleEmperorFx.WHEEL_CYCLE_OF_REINCARNATION, "Cycle of Reincarnation",
+                    PaleEmperorSovereign.CYCLE_SEQUENCE, PaleEmperorSovereign.CYCLE_COST, 0, PaleEmperorSovereign::cycleOfReincarnation)
+            .description("For 5 minutes up to 8 allies near you, players and servants, are in your Cycle: one who would die is carried back through the Door at your feet and rises again at half health.")
+            .notCopyable();
+
     static {
         // Aversion to Light (9): you count as undead for every burns-evil-and-undead power, and abilities cost more in
         // open daylight. It eases at Ferryman (3).
@@ -232,12 +313,36 @@ public class PaleEmperor {
                 if (servant.level() instanceof ServerLevel sl && isPaleEmperor(owner, SPIRIT_GUIDE)) PaleEmperorFx.legionRebel(sl, servant);
             }
         });
+        // Nation of the Dead, King of the Dead and Endpoint double the cap while they hold
+        Legion.addCapRule((owner, cap) -> owner instanceof ServerPlayer player && SoulCore.getPathway(player).equals(PATHWAY)
+                && (PaleEmperorDeath.hasNation(player) || PaleEmperorDeath.isKing(player) || PaleEmperorSovereign.hasEndpoint(player))
+                ? cap * 2 : cap);
         // Rebellion: a Death Beyonder of a higher Sequence near a servant may turn it on you
         Legion.addRebellion((owner, servant) -> rebels(owner, servant) ? REBEL_CHANCE : 0);
+        // Pallor's look
+        Pallor.addListener(new Pallor.Listener() {
+            @Override
+            public void changed(LivingEntity entity, int level, int ticks) {
+                if (entity.level() instanceof ServerLevel sl) PaleEmperorFx.pallor(sl, entity, level, ticks);
+            }
+
+            @Override
+            public void dead(LivingEntity entity, int ticks) {
+                if (entity.level() instanceof ServerLevel sl) PaleEmperorFx.pallorDead(sl, entity, ticks);
+            }
+
+            @Override
+            public void ended(LivingEntity entity) {
+                PaleEmperorFx.pallorEnd(entity);
+            }
+        });
+        // Source of the Undead (0), King of the Dead: bodies stay raisable for a minute
+        Fallen.KEEP_TICKS = Math.max(Fallen.KEEP_TICKS, SOURCE_KEEP);
         PaleEmperorSpirits.rules();
         PaleEmperorDead.rules();
         PaleEmperorUnderworld.rules();
         PaleEmperorBody.rules();
+        PaleEmperorSovereign.rules();
     }
 
     // =========================
@@ -274,6 +379,16 @@ public class PaleEmperor {
         if (ready(player, bypassClassCheck, SPIRIT_MEDIUM)) BODY.press(player);
     }
 
+    /** Key 6: the Death wheel. */
+    public static void paleEmperorDeath(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, FERRYMAN)) DEATH_WHEEL.press(player);
+    }
+
+    /** Key 7: the Pale Emperor wheel. */
+    public static void paleEmperorSovereign(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, PALE_EMPEROR)) SOVEREIGN.press(player);
+    }
+
     // =========================
     // Events
     // =========================
@@ -289,6 +404,9 @@ public class PaleEmperor {
                 bodyTick(player);
                 PaleEmperorSpirits.bearerTick(player, sl);                  // the Pale Girl rides allies too
                 PaleEmperorDead.swapTick(player, sl);
+                PaleEmperorDeath.kingTick(player);
+                if (isPaleEmperor(player, DEATH_CONSUL)) enslavement(player, sl);
+                if (isPaleEmperor(player, PALE_EMPEROR) && player.tickCount % SOVEREIGN_EVERY == 0) sovereignOfSpirits(player, sl);
             }
             if (!(player instanceof ServerPlayer viewer) || !SoulCore.getPathway(player).equals(PATHWAY)) return;
             if (player.tickCount % 10 == 0) PaleEmperorSight.tick(viewer, sl);
@@ -302,6 +420,17 @@ public class PaleEmperor {
             gloom(event);
             PaleEmperorSpirits.hurt(event);
             PaleEmperorBody.hurt(event);
+            PaleEmperorSovereign.hurt(event);
+            deadManWalking(event);
+            enslaved(event);
+            kingsLegion(event);
+        }
+
+        @SubscribeEvent
+        public static void onPaleEmperorDeath(LivingDeathEvent event) {
+            if (event.getEntity().level().isClientSide()) return;
+            PaleEmperorSovereign.died(event);
+            sourceOfTheUndead(event);
         }
 
         /** Undying (4): a killing blow from melee, arrows or a fall leaves one heart, at a price. */
@@ -315,7 +444,8 @@ public class PaleEmperor {
             LivingEntity entity = event.getEntity();
             if (entity.level().isClientSide()) return;
             // Gloom (9): wither cannot take
-            if (entity instanceof Player player && isPaleEmperor(player, CORPSE_COLLECTOR) && event.getEffectInstance().is(MobEffects.WITHER)) {
+            if (entity instanceof Player player && (isPaleEmperor(player, CORPSE_COLLECTOR) && event.getEffectInstance().is(MobEffects.WITHER)
+                    || isPaleEmperor(player, FERRYMAN) && event.getEffectInstance().is(MobEffects.POISON))) {
                 event.setResult(Result.DENY);
                 return;
             }
@@ -328,7 +458,9 @@ public class PaleEmperor {
             if (!(event.getNewTarget() instanceof Player hunted) || event.getEntity().level().isClientSide()) return false;
             LivingEntity mob = event.getEntity();
             if (isPaleEmperor(hunted, CORPSE_COLLECTOR) && isDead(mob)
-                    && (mob.getLastHurtByMob() != hunted || PaleEmperorBody.inForm(hunted, PaleEmperorBody.ZOMBIE_FORM))) {
+                    && (mob.getLastHurtByMob() != hunted || PaleEmperorBody.inForm(hunted, PaleEmperorBody.ZOMBIE_FORM)
+                    || isPaleEmperor(hunted, DEATH)                                           // Source of the Undead (0)
+                    || isPaleEmperor(hunted, DEATH_CONSUL) && mob.distanceTo(hunted) <= UNDEAD_PEACE)) {   // Enslavement (2)
                 return true;                                                    // the dead leave their own alone
             }
             if (hunted instanceof ServerPlayer gatekeeper && isPaleEmperor(hunted, GATEKEEPER)) senses(gatekeeper, mob);
@@ -349,6 +481,7 @@ public class PaleEmperor {
         public static void onPaleEmperorLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             PaleEmperorSight.clearState(event.getEntity());
             PaleEmperorDead.clearState(event.getEntity());
+            PaleEmperorDeath.clearState(event.getEntity());
         }
     }
 
@@ -419,10 +552,71 @@ public class PaleEmperor {
         PaleEmperorFx.undying((ServerLevel) player.level(), player);
     }
 
+    /** Dead Man Walking (3): less physical damage; drowning and suffocation cannot hurt (poison does not take). */
+    private static void deadManWalking(LivingHurtEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !isPaleEmperor(player, FERRYMAN)) return;
+        DamageSource source = event.getSource();
+        if (source.is(DamageTypes.DROWN) || source.is(DamageTypes.IN_WALL)) {
+            event.setAmount(0f);
+            return;
+        }
+        if (PaleEmperorBody.isPhysical(source)) event.setAmount(event.getAmount() * (1f - DEAD_MAN_WALKING));
+    }
+
+    /** Enslavement (2): the undead and lesser Death Beyonders take 25% more from a Death Consul. */
+    private static void enslaved(LivingHurtEvent event) {
+        if (!(event.getSource().getEntity() instanceof Player consul) || !isPaleEmperor(consul, DEATH_CONSUL)) return;
+        if (isEnslaved(consul, event.getEntity())) event.setAmount(event.getAmount() * ENSLAVE_HURT);
+    }
+
+    /** The undead, and Death Pathway Beyonders below Death Consul. */
+    private static boolean isEnslaved(Player consul, LivingEntity one) {
+        if (one == consul || !Spells.isEnemy(consul, one)) return false;
+        if (isDead(one)) return true;
+        if (one instanceof Player other) return SoulCore.getPathway(other).equals(PATHWAY) && !Beyonder.hasSequence(other, DEATH_CONSUL);
+        return PATHWAY.equals(Beyonders.pathwayOf(one)) && !Beyonder.hasSequence(one, DEATH_CONSUL);
+    }
+
+    /** Once a second for a Death Consul: the enslaved near them are slowed. */
+    private static void enslavement(Player consul, ServerLevel sl) {
+        for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, consul.getBoundingBox().inflate(ENSLAVE_RANGE),
+                e -> e.isAlive() && e.distanceTo(consul) <= ENSLAVE_RANGE)) {
+            if (isEnslaved(consul, one)) one.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, false, false));
+        }
+    }
+
+    /** King of the Dead: the Legion hits half again as hard. */
+    private static void kingsLegion(LivingHurtEvent event) {
+        if (!(event.getSource().getEntity() instanceof Mob servant) || !Legion.isServant(servant)) return;
+        if (!(servant.level() instanceof ServerLevel sl) || Marionette.masterId(servant) == null) return;
+        if (sl.getEntity(Marionette.masterId(servant)) instanceof Player owner && PaleEmperorDeath.isKing(owner)) {
+            event.setAmount(event.getAmount() * PaleEmperorDeath.KING_HITS);
+        }
+    }
+
+    /** Sovereign of Spirits (1): whoever sees you nearby slowly drains of color. */
+    private static void sovereignOfSpirits(Player emperor, ServerLevel sl) {
+        for (LivingEntity one : Spells.enemiesAround(emperor, sl, emperor.position(), SOVEREIGN_RANGE)) {
+            if (one.hasLineOfSight(emperor)) Pallor.gather(one, 1, SOVEREIGN_MOST, SOVEREIGN_EVERY + 40);
+        }
+    }
+
+    /** Source of the Undead (0): whatever dies near you gives back spirituality. */
+    private static void sourceOfTheUndead(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (!(dead.level() instanceof ServerLevel sl)) return;
+        for (ServerPlayer death : sl.players()) {
+            if (death == dead || !isPaleEmperor(death, DEATH) || death.distanceTo(dead) > SOURCE_RANGE) continue;
+            float max = Beyonder.maxSpirituality(death);
+            float share = Spells.isBoss(dead) ? SOURCE_BOSS_REFUND : SOURCE_REFUND;
+            SoulCore.setSpirituality(death, Math.min(max, SoulCore.getSpirituality(death) + max * share));
+        }
+    }
+
     /** Rebellion: a Death Beyonder of a higher Sequence (a lower number) than the owner stands near the servant. */
     private static boolean rebels(LivingEntity owner, Mob servant) {
         if (!(owner instanceof Player master) || !SoulCore.getPathway(master).equals(PATHWAY)) return false;
-        if (Beyonder.hasSequence(master, DEATH_CONSUL)) return false;                  // the Consul's Enslavement (2)
+        if (PaleEmperorDeath.isKing(master)) return false;                             // King of the Dead holds them
         int own = SoulCore.getSequence(master);
         for (Player other : servant.level().players()) {
             if (other == master || other.distanceTo(servant) > REBEL_RANGE || !SoulCore.getPathway(other).equals(PATHWAY)) continue;
@@ -487,6 +681,13 @@ public class PaleEmperor {
         Appraisal.as(HIT_KIND, () -> Spells.strikeThrough(caster, target, damage));
     }
 
+    /** A raised body stands up: no will, no healing, and it is in the Legion. */
+    static void serve(LivingEntity owner, ServerLevel sl, Mob risen, int ticks) {
+        NoHeal.apply(risen, ticks);
+        PaleEmperorFx.rise(sl, risen);
+        Legion.join(owner, risen, 1);
+    }
+
     /** Pays for a cast made outside a wheel. False, with the message, if there is too little. */
     static boolean pay(Player player, int cost) {
         return cost <= 0 || Spells.paySpirituality(player, cost);
@@ -498,6 +699,7 @@ public class PaleEmperor {
         player.getPersistentData().remove(UNDYING_READY);
         PaleEmperorSight.clearState(player);
         PaleEmperorDead.clearState(player);
+        PaleEmperorDeath.clearState(player);
         if (!SoulCore.getPathway(player).equals(PATHWAY)) return;
         for (Status status : Status.values()) PaleEmperorFx.statusEnd(player, status);   // a clock left running before death
         PaleEmperorFx.legionCounterHide(player);
