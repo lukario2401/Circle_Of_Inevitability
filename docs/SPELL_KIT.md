@@ -52,8 +52,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Let a player fly for a while | [`Flight`](#flight) | `status/` |
 | Carry a player fast along their look for a while, and know which enemies they passed (wings, a dive, a leap on the wind) | [`Glide`](#glide) | `status/` |
 | Spread someone over many small bodies: blows kill those instead, and only the last one falling lets damage through (a bat swarm, a flock of paper birds) | [`Swarm`](#swarm) | `status/` |
-| Wings (or anything worn) that turn with the player | `ParticleShapes.modelOnTurning`, `PaleEmperorFx.wings(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
-| A crown (or anything on the head) that looks where the head looks | `ParticleShapes.modelOnHead`, `PaleEmperorFx.crown(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
+| Wings (or anything worn) that turn with the player | `ParticleShapes.modelOnTurning`, `FerryManFx.wings(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
+| A crown (or anything on the head) that looks where the head looks | `ParticleShapes.modelOnHead`, `FerryManFx.crown(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
 | Damage that lands on someone else, or is shared by a group | [`DamageLink`](#damagelink) | `status/` |
 | "The next hit does not land, this happens instead" | [`Substitute`](#substitute) | `status/` |
 | "My next normal hit is special" (a backstab, a charged blow) | [`EmpoweredHit`](#empoweredhit) | `status/` |
@@ -789,7 +789,7 @@ Attacks count as the caster's spell damage and obey the spell kit's ally and tar
 A follower that stays for as long as something lasts, goes only after monsters and does more than damage (the Vestments of Death's Spirit Guide, `item/armor/DeathArmor.java`):
 
 ```java
-static final FollowerSummon GUIDE = FollowerSummon.hover(PaleEmperorFx.WRAITH.noKeys().scale(.4f), new Vec3(1.1, .75, .3))
+static final FollowerSummon GUIDE = FollowerSummon.hover(FerryManFx.WRAITH.noKeys().scale(.4f), new Vec3(1.1, .75, .3))
         .strikes(4.5, 30, 4f).lasts(20 * 60 * 60)
         .targets(TentacleCombat::hostile)                       // a player's "enemies" include cows and villagers
         .onStrike((owner, target, from) -> ...)                 // what each strike looks like, from the hover point
@@ -2320,7 +2320,7 @@ if (Burial.bury(target, 20, 40)) { ... }       // under in 1 second, stays for 2
 
 ### DragUnder
 
-The whole scene around a `Burial`: arms of the dead (`PaleEmperorFx.UNDERWORLD_ARM`) burst out of the ground round someone, close on them and sink with them; they are crushed down there; whoever lives through it is flung back out of the ground.
+The whole scene around a `Burial`: arms of the dead (`FerryManFx.UNDERWORLD_ARM`) burst out of the ground round someone, close on them and sink with them; they are crushed down there; whoever lives through it is flung back out of the ground.
 
 ```java
 static final DragUnder CLAIM = DragUnder.of(30f)   // 30 damage while under, in 3 crushes (.crushes(n))
@@ -2379,10 +2379,10 @@ A player can fly for a while the way a creative player does.
 
 ```java
 Flight.grant(player, 400);                                 // 20 seconds. They are lifted off the ground at once
-PaleEmperorFx.wings(sl, player, 400, "my_pathway_wings");    // something to show for it (any model works)
+FerryManFx.wings(sl, player, 400, "my_pathway_wings");    // something to show for it (any model works)
 ```
 
-`Flight.has(player)`, `ticksLeft(player)`, `end(player)`. However it ends, the fall after it does no damage. Creative players and spectators keep their own flying; for them only the time is counted. Saved with the player, so a flight goes on after logging out and in. Models are not: show the wings again when they log in or change dimension (`wingsAgain` in `PaleEmperor.java`).
+`Flight.has(player)`, `ticksLeft(player)`, `end(player)`. However it ends, the fall after it does no damage. Creative players and spectators keep their own flying; for them only the time is counted. Saved with the player, so a flight goes on after logging out and in. Models are not: show the wings again when they log in or change dimension (`wingsAgain` in `Ferry_Man.java`).
 
 ### Glide
 
@@ -2726,7 +2726,7 @@ Every tool has a worked example in `AttendantOfMysteries.java`:
 | Tool | Look at |
 |---|---|
 | `Shot` | `throwDagger` (a fan of them: `paperDaggers`), `airCannon` (a shell with a blast) |
-| `AnimatedShot` | `paleEmperorSpearSkull` in `PaleEmperor.java` (a spear that pierces, a skull that bursts; both leave a trail with `.onMove`) |
+| `AnimatedShot` | `paleEmperorSpearSkull` in `Ferry_Man.java` (a spear that pierces, a skull that bursts; both leave a trail with `.onMove`) |
 | `Countdown` | `seizeThreads`, `threadWeb` (silent, with a picture) |
 | `SpellFx.tether` | `seizeThreads`, `damageTransfer`, `stitchTogether` |
 | `DamageLink.redirect` | `damageTransfer` |
@@ -2737,19 +2737,19 @@ Every tool has a worked example in `AttendantOfMysteries.java`:
 | `DeathWard` | `miracle` and `miracleReturn` |
 | `FallGuard` | `attendantOfMysteriesAirCannon` |
 | `Spells.pull` | `graftImpact` |
-| `Spells.enemiesInSight`, `Marks`, `SpellFx.overHead`, `Blind` | `paleEmperorSpikes`, `spikesHit` in `PaleEmperor.java` |
-| `Burial` | `handsTake` in `PaleEmperor.java` |
-| `Spells.wave`, `SpellFx.steadyRing` | `screech` in `PaleEmperor.java` |
-| `SpellFx.blast` | `skullBursts` in `PaleEmperor.java` |
-| `Flight`, `PaleEmperorFx.wings` | `spreadWings`, `wingsTick` in `PaleEmperor.java` |
-| `Spells.blinkSpot` | `stepThere` in `PaleEmperor.java` |
-| `SpellFx.homing`, `Vulnerable` | `wraithFlies`, `curse` in `PaleEmperor.java` |
-| `Zone`, `Spells.keepEffect`, `PaleEmperorFx.crown` (`modelOnHead`) | `cursedLand`, `landCurses` in `PaleEmperor.java` |
-| `HudTimer` with `DeathWard` | `secondLife`, `secondLifeShows`, `risesAgain` in `PaleEmperor.java` |
-| `SpellFx.circleUnder` | `landCurses` (it grows and reddens with the depth), `secondLifeShows`, `curse` (brighter with every wraith) in `PaleEmperor.java` |
-| `SpellFx.tether` from a fixed point to many moving things | `gateDrags` in `PaleEmperor.java` (chains from the gate to those it pulls) |
-| `Spells.groundNear` | `landGraves`, `landBeats` in `PaleEmperor.java` |
-| `SpellFx.risingRings` | `risesAgain` in `PaleEmperor.java` |
+| `Spells.enemiesInSight`, `Marks`, `SpellFx.overHead`, `Blind` | `paleEmperorSpikes`, `spikesHit` in `Ferry_Man.java` |
+| `Burial` | `handsTake` in `Ferry_Man.java` |
+| `Spells.wave`, `SpellFx.steadyRing` | `screech` in `Ferry_Man.java` |
+| `SpellFx.blast` | `skullBursts` in `Ferry_Man.java` |
+| `Flight`, `FerryManFx.wings` | `spreadWings`, `wingsTick` in `Ferry_Man.java` |
+| `Spells.blinkSpot` | `stepThere` in `Ferry_Man.java` |
+| `SpellFx.homing`, `Vulnerable` | `wraithFlies`, `curse` in `Ferry_Man.java` |
+| `Zone`, `Spells.keepEffect`, `FerryManFx.crown` (`modelOnHead`) | `cursedLand`, `landCurses` in `Ferry_Man.java` |
+| `HudTimer` with `DeathWard` | `secondLife`, `secondLifeShows`, `risesAgain` in `Ferry_Man.java` |
+| `SpellFx.circleUnder` | `landCurses` (it grows and reddens with the depth), `secondLifeShows`, `curse` (brighter with every wraith) in `Ferry_Man.java` |
+| `SpellFx.tether` from a fixed point to many moving things | `gateDrags` in `Ferry_Man.java` (chains from the gate to those it pulls) |
+| `Spells.groundNear` | `landGraves`, `landBeats` in `Ferry_Man.java` |
+| `SpellFx.risingRings` | `risesAgain` in `Ferry_Man.java` |
 | Model tags | `stringUp`, `summonProjection` |
 | `PathwayAbilities`, `Beyonder.castUnbound`, `StolenAbilities` | `steal`, `pickToSteal`, `releaseStolen`, `castStolen` in `WormOfTime.java` |
 | `Trap`, a fuse with `Later.run`, a blast that is weaker at its rim | `setTrap`, `springTrap`, `plantCharge`, `burnFuse`, `fireBlast` in `Conqueror.java` |
@@ -2809,15 +2809,15 @@ All in `AttendantOfMysteries.java`, with the method to look at in brackets.
 
 **Strings on a held enemy** (`stringUp`). Three thin models stuck to the target with `modelOn`, two of them rolled a few degrees outward.
 
-**Timing from one set of numbers** (`draggingArm`, `handsTake` in `PaleEmperor.java`). A few constants (`HANDS_OUT`, `HANDS_GRASP`, `HANDS_PULL`, `HANDS_UNDER`) build the model's keys AND say when the damage lands and the burial starts. Change one number and the animation and what happens move together.
+**Timing from one set of numbers** (`draggingArm`, `handsTake` in `Ferry_Man.java`). A few constants (`HANDS_OUT`, `HANDS_GRASP`, `HANDS_PULL`, `HANDS_UNDER`) build the model's keys AND say when the damage lands and the burial starts. Change one number and the animation and what happens move together.
 
-**Stay hidden until something happens** (`enterUnderworld`, `underworldTick` in `PaleEmperor.java`). `Concealment.hide` for a short time, topped up every tick for as long as a flag on the player is set. The flag is cleared by casting again, by dealing damage (a `LivingHurtEvent` whose attacker carries the flag) or when the upkeep cannot be paid.
+**Stay hidden until something happens** (`enterUnderworld`, `underworldTick` in `Ferry_Man.java`). `Concealment.hide` for a short time, topped up every tick for as long as a flag on the player is set. The flag is cleared by casting again, by dealing damage (a `LivingHurtEvent` whose attacker carries the flag) or when the upkeep cannot be paid.
 
-**A zone that gets worse step by step** (`cursedLand`, `landCurses`, `curseDepth` in `PaleEmperor.java`). One small method turns the time someone has stood in the zone into a depth, and everything the zone does is written from that depth. "It just reached this depth" is `depth > curseDepth(ticksOnLand - LAND_BEAT)`: use it for what should happen once (a sound, a hand that grabs). What must happen once per zone for each enemy is remembered in a `Set<UUID>` made at the cast.
+**A zone that gets worse step by step** (`cursedLand`, `landCurses`, `curseDepth` in `Ferry_Man.java`). One small method turns the time someone has stood in the zone into a depth, and everything the zone does is written from that depth. "It just reached this depth" is `depth > curseDepth(ticksOnLand - LAND_BEAT)`: use it for what should happen once (a sound, a hand that grabs). What must happen once per zone for each enemy is remembered in a `Set<UUID>` made at the cast.
 
-**Everything one cast put down, under one name** (`cursedLand`, `landCloses` in `PaleEmperor.java`). The seal, the headstones and the arms of a cursed land all carry the same tag, made from the caster's id, so one `ParticleShapes.clearModels(sl, ground, tag)` takes all of it away when the land ends early or is cast again. What the cast has to remember (who was told, who was grabbed, which mark each one shows) lives in one small `record` that is handed to every method of the spell.
+**Everything one cast put down, under one name** (`cursedLand`, `landCloses` in `Ferry_Man.java`). The seal, the headstones and the arms of a cursed land all carry the same tag, made from the caster's id, so one `ParticleShapes.clearModels(sl, ground, tag)` takes all of it away when the land ends early or is cast again. What the cast has to remember (who was told, who was grabbed, which mark each one shows) lives in one small `record` that is handed to every method of the spell.
 
-**What is seen and heard, apart from what happens** (`gateShows` / `gateDrags`, `serpentShows`, `chainsBite` in `PaleEmperor.java`). The pull, the damage and the root are in one method; the rings, mist, sparks and sounds that go with them are in another that only shows things. Either can be changed, or switched off by removing one line, without touching the other. Their moments are the same named ticks the models are built from (`GATE_OPENS`, `SERPENT_BREAKS_OUT`, `SERPENT_BITES`...), so moving one number moves the animation and what is seen and heard at it together.
+**What is seen and heard, apart from what happens** (`gateShows` / `gateDrags`, `serpentShows`, `chainsBite` in `Ferry_Man.java`). The pull, the damage and the root are in one method; the rings, mist, sparks and sounds that go with them are in another that only shows things. Either can be changed, or switched off by removing one line, without touching the other. Their moments are the same named ticks the models are built from (`GATE_OPENS`, `SERPENT_BREAKS_OUT`, `SERPENT_BITES`...), so moving one number moves the animation and what is seen and heard at it together.
 
 **Small pictures for what is active** (`showStatus`). `ScreenImages.show(...)` with a duration fades by itself; `ScreenImages.hide(player, id)` removes it early when the effect is used up. The pictures are 16x16 PNGs in `textures/gui/attendant_of_mysteries/`.
 

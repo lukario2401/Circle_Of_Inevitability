@@ -23,7 +23,7 @@ import net.minecraftforge.fml.common.Mod;
  * Creative players and spectators fly anyway: for them the time is counted, so has(...) and ticksLeft(...)
  * work the same, but their own flying is never touched.
  *
- * It is only the flying. Wings or anything else to show for it are yours to add, e.g. PaleEmperorFx.wings(...).
+ * It is only the flying. Wings or anything else to show for it are yours to add, e.g. FerryManFx.wings(...).
  *
  * Saved with the player: a flight goes on after logging out and in. It ends when they die.
  *

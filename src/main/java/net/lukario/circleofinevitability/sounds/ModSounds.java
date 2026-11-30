@@ -19,7 +19,8 @@ import net.minecraftforge.registries.RegistryObject;
  * tools/model_gen/abomination/sounds.py, the Prince Of Abolition ones by tools/model_gen/prince_of_abolition/sounds.py, the
  * Knowledge Emperor ones by tools/model_gen/knowledge_emperor/sounds.py, the Illuminator ones by
  * tools/model_gen/illuminator/sounds.py, the Star Dragon ones by tools/model_gen/star_dragon/sounds.py, the Observer ones by
- * tools/model_gen/observer/sounds.py (the OBSERVER map) and the Key Of Stars
+ * tools/model_gen/observer/sounds.py (the OBSERVER map), the Pale Emperor ones by tools/model_gen/pale_emperor/sounds.py
+ * (the PALE_EMPEROR map) and the Key Of Stars
  * ones by tools/model_gen/key_of_stars/sounds.py, which write
  * the .ogg files, sounds.json and the subtitles' names.
  */
@@ -941,6 +942,35 @@ public final class ModSounds {
     public static SoundEvent observer(String name) {
         RegistryObject<SoundEvent> sound = OBSERVER.get(name);
         if (sound == null) throw new IllegalArgumentException("No Observer sound called " + name);
+        return sound.get();
+    }
+
+    // ---------- Pale Emperor (tools/model_gen/pale_emperor/sounds.py writes the files, sounds.json and the subtitles)
+
+    /**
+     * The Pale Emperor's (Death pathway) sounds by name: event "pale_emperor.<name>". Play one with
+     * ModSounds.paleEmperor("door_slam"), or through PaleEmperorFx, which plays them with every look. A new sound: its
+     * function in tools/model_gen/pale_emperor/sounds.py, run it, and its name in this list.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> PALE_EMPEROR = group("pale_emperor",
+            "spirit_vision", "spirit_vision_end", "eye_of_death", "death_read", "spirits_answer", "spirit_grasp",
+            "spirit_fade", "illusory_eye", "eye_chime", "frost_shadow", "frost_scythe", "frost_end", "earth_spirit",
+            "swamp_drag", "lake", "lake_ripple", "pale_girl", "pale_girl_end", "resurrection", "rise", "chant",
+            "spirit_pulled", "spirit_swap", "withering_wind", "crumble", "door_mark", "door_slam", "door_suction",
+            "arms_reach", "pulled_in", "spat_out", "door_close", "internal_stow", "internal_unleash", "death_envoy",
+            "envoy_extract", "sealing", "spirit_step", "zombie_disguise", "spirit_body", "spirit_body_end",
+            "reincarnation", "die_and_rise", "serpent_form", "serpent_hiss", "serpent_end", "ferrymans_gaze",
+            "gaze_met", "hand_left", "hand_right", "claimed", "styx_boat", "styx_crossing", "styx_pool",
+            "absolute_death", "nation_of_the_dead", "nation_end", "pale_flame", "pale_fire", "king_of_the_dead",
+            "death_knight", "styx_servant", "decree_warn", "decree", "pale_world", "pale_world_end", "soul_control",
+            "feather_seal_draw", "feather_seal_fuse", "pale_death", "eternal_sleep", "endpoint", "endpoint_rise",
+            "cycle", "cycle_return", "pallor", "pallor_dead", "legion_join", "legion_rebel", "hunted_chime",
+            "undying");
+
+    /** One of the Pale Emperor's sounds (see PALE_EMPEROR). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent paleEmperor(String name) {
+        RegistryObject<SoundEvent> sound = PALE_EMPEROR.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Pale Emperor sound called " + name);
         return sound.get();
     }
 

@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.armor;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.PaleEmperorFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.FerryManFx;
 import net.lukario.circleofinevitability.combat.DamageLimit;
 import net.lukario.circleofinevitability.combat.DragUnder;
 import net.lukario.circleofinevitability.combat.FollowerSummon;
@@ -90,7 +90,7 @@ public final class DeathArmor {
     /** The underworld remembers: a mob's 2nd claim crushes for 2x, its 3rd for 3x, and so on. */
     public static final String CLAIMS = "death_armor_claims";
     public static final DragUnder CLAIM = DragUnder.of(30f).sink(14).hold(36).throwsUp(1.05).arms(4).escalates(CLAIMS);
-    private static final ModelFx MARK_SKULL = PaleEmperorFx.SKULL.noKeys().scale(.09f).fade(2, 6);
+    private static final ModelFx MARK_SKULL = FerryManFx.SKULL.noKeys().scale(.09f).fade(2, 6);
 
     // ---------- The curse ----------
     /** The toll's clock: it runs {@link #tollRate} times as fast as time, so 1 piece wants a kill every 10 minutes
@@ -113,14 +113,14 @@ public final class DeathArmor {
     // ---------- Full set ----------
     public static final String GUIDE = "death_armor_spirit_guide";
     public static final FollowerSummon SPIRIT_GUIDE = FollowerSummon.hover(
-                    PaleEmperorFx.WRAITH.noKeys().scale(.4f).fade(12, 10), new Vec3(1.1, .75, .3))
+                    FerryManFx.WRAITH.noKeys().scale(.4f).fade(12, 10), new Vec3(1.1, .75, .3))
             .strikes(7, 25, 6f).lasts(20 * 60 * 60)
             .targets(TentacleCombat::hostile)
             .onStrike(DeathArmor::soulSkull)
             .onHit((owner, target) -> mark(owner, target, 2));
     /** The Spirit Guide's soul skull: flies from the guide to its target in this many ticks. */
     public static final int SKULL_FLIGHT = 4;
-    private static final ModelFx SOUL_SKULL = PaleEmperorFx.SKULL.noKeys().scale(.16f).glow().fade(0, 2);
+    private static final ModelFx SOUL_SKULL = FerryManFx.SKULL.noKeys().scale(.16f).glow().fade(0, 2);
     public static final Identifier EBB = InevitabilityArmor.id("death_armor_ebb");
     /** Full set: one point of max health every EBB_TICKS; off, one point back every RECOVER_TICKS. */
     public static final int EBB_TICKS = 300, RECOVER_TICKS = 200;
@@ -316,7 +316,7 @@ public final class DeathArmor {
         if (!(wearer.level() instanceof ServerLevel level) || !cursable(wearer)) return;
         level.sendParticles(ParticleTypes.SCULK_SOUL, wearer.getX(), wearer.getY() + 1, wearer.getZ(), 40, .4, .8, .4, .08);
         level.playSound(null, wearer.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 2f, .5f);
-        PaleEmperorFx.underworldArms(level, wearer.position(), wearer.getYRot(), 6);
+        FerryManFx.underworldArms(level, wearer.position(), wearer.getYRot(), 6);
         DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(TOLL_DAMAGE));
         wearer.invulnerableTime = 0;
         wearer.hurtServer(level, source, Float.MAX_VALUE);

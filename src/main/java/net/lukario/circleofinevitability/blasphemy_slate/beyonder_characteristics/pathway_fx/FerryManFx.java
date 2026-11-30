@@ -24,31 +24,31 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * The Death-pathway models, each shown the way it looks best: size, pivot, timing and animation already chosen.
+ * The Ferry Man's models (the old Death-pathway set, models/model_fx/ferry_man/), each shown the way it looks best: size, pivot, timing and animation already chosen.
  *
  * ---------- See them in game ----------
- *   /palefx all            every one of them in a ring around you, three times over (/palefx all 5 = five times)
- *   /palefx serpent        just that one, 7 blocks in front of you (press TAB after /palefx for the names)
+ *   /ferrymanfx all            every one of them in a ring around you, three times over (/ferrymanfx all 5 = five times)
+ *   /ferrymanfx serpent        just that one, 7 blocks in front of you (press TAB after /ferrymanfx for the names)
  * Stand on flat ground: they are placed at the height of your feet.
  *
  * ---------- Use them in an ability ----------
  * Every display is one call. 'ground' is a spot on the floor, 'yaw' the way its front looks (player.getYRot()
  * = away from the player, toward what they look at):
- *   PaleEmperorFx.ribCage(sl, enemy.position(), player.getYRot());
- *   Later.run(sl, PaleEmperorFx.RIB_CAGE_SHUT, () -> ...root and hurt the enemy...);
+ *   FerryManFx.ribCage(sl, enemy.position(), player.getYRot());
+ *   Later.run(sl, FerryManFx.RIB_CAGE_SHUT, () -> ...root and hurt the enemy...);
  * The numbers named ..._TICKS say how long a display lasts; the other numbers are the tick something happens
  * (the cage is shut, the serpent bites), for Later.run.
  *
  * To change one, copy its constant into your class and edit it there; every method on a ModelFx returns a new
- * copy, so PaleEmperorFx.SKULL.scale(4f).lifetime(200) is also fine.
+ * copy, so FerryManFx.SKULL.scale(4f).lifetime(200) is also fine.
  *
  * The wings and the crown are worn: they are stuck to an entity and move with it. The wings turn when its body
  * turns (ParticleShapes.modelOnTurning), the crown follows its head (ParticleShapes.modelOnHead).
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
-public final class PaleEmperorFx {
+public final class FerryManFx {
 
-    private PaleEmperorFx() {}
+    private FerryManFx() {}
 
     private static ModelFx.Pose pose() {
         return ModelFx.pose();
@@ -58,14 +58,14 @@ public final class PaleEmperorFx {
     // The seal on the ground
     // =====================================================================================
 
-    private static final ModelFx SEAL_APPEARS = ModelFx.of("pale_emperor/death_sigil_ring")
+    private static final ModelFx SEAL_APPEARS = ModelFx.of("ferry_man/death_sigil_ring")
             .glow().unshaded().seeThrough().fade(0, 14)
             .key(0, pose().scale(0.2f).alpha(0f))
             .key(10, pose().scale(1f).alpha(1f), Ease.OUT);          // opens out from its middle
     /** The outer half of the seal: runes and the serpent. Turns slowly to the right. */
     public static final ModelFx SEAL_RING = SEAL_APPEARS.spin(1.2f);
     /** The inner half: feathers and the hourglass. Turns the other way, twice as fast. */
-    public static final ModelFx SEAL_CORE = ModelFx.of("pale_emperor/death_sigil_core")
+    public static final ModelFx SEAL_CORE = ModelFx.of("ferry_man/death_sigil_core")
             .glow().unshaded().seeThrough().fade(0, 14)
             .key(0, pose().scale(0.2f).alpha(0f))
             .key(10, pose().scale(1f).alpha(1f), Ease.OUT)
@@ -90,7 +90,7 @@ public final class PaleEmperorFx {
     public static final int SERPENT_BITES = 87;
 
     /** The head and neck, 6 blocks tall. */
-    public static final ModelFx SERPENT = ModelFx.of("pale_emperor/feathered_serpent").frames(3).smooth()
+    public static final ModelFx SERPENT = ModelFx.of("ferry_man/feathered_serpent").frames(3).smooth()
             .scale(2f).pivot(8, -16, 12).glow().lifetime(SERPENT_TICKS).fade(0, 4)
             .key(0, pose().up(-6.2f))                                    // under the ground
             .key(12, pose().up(-6.2f))                                   // waits for the coils and the seal
@@ -103,7 +103,7 @@ public final class PaleEmperorFx {
             .during(94, 108, pose().pitch(0), Ease.IN_OUT)               // draws back
             .during(128, 148, pose().up(-6.2f), Ease.IN);                // sinks away
     /** Its coiled body, 5 blocks across. */
-    public static final ModelFx SERPENT_COIL = ModelFx.of("pale_emperor/feathered_serpent_coil")
+    public static final ModelFx SERPENT_COIL = ModelFx.of("ferry_man/feathered_serpent_coil")
             .scale(2f).pivot(8, -16, 8).glow().lifetime(SERPENT_TICKS).fade(0, 4)
             .key(0, pose().up(-2.3f))
             .key(12, pose().up(0), Ease.OUT)
@@ -126,7 +126,7 @@ public final class PaleEmperorFx {
     public static final ModelFx WING_LEFT = wing(-1);
 
     private static ModelFx wing(int side) {                          // 1 = right, -1 = left
-        ModelFx wing = ModelFx.of("pale_emperor/pale_wing").frames(5).smooth()
+        ModelFx wing = ModelFx.of("ferry_man/pale_wing").frames(5).smooth()
                 .scale(1.4f).pivot(-10, 11.5f, 8).glow().lifetime(WINGS_TICKS).fade(2, 6)
                 .key(0, pose().right(0.16f * side).forward(-0.28f).scale(0.5f))     // on the back, small and folded
                 .during(0, 8, pose().scale(1f), Ease.OUT_BACK)
@@ -157,7 +157,7 @@ public final class PaleEmperorFx {
     public static final int WINGS_SHORTEST = WINGS_SPREAD + WING_BEAT + WINGS_FOLD;
 
     private static ModelFx wingModel() {
-        return ModelFx.of("pale_emperor/pale_wing").frames(5).smooth().scale(1.4f).pivot(-10, 11.5f, 8).glow();
+        return ModelFx.of("ferry_man/pale_wing").frames(5).smooth().scale(1.4f).pivot(-10, 11.5f, 8).glow();
     }
 
     /** One wing that unfolds, beats for as long as 'ticks' lasts and folds away in its last second. 1 = right, -1 = left. */
@@ -216,7 +216,7 @@ public final class PaleEmperorFx {
     // =====================================================================================
 
     public static final int CROWN_TICKS = 200;
-    public static final ModelFx CROWN = ModelFx.of("pale_emperor/pale_crown")
+    public static final ModelFx CROWN = ModelFx.of("ferry_man/pale_crown")
             .glow().lifetime(CROWN_TICKS).fade(0, 12)
             .key(0, pose().up(1.4f).alpha(0f).spin(-270))
             .key(26, pose().up(0f).alpha(1f).spin(0), Ease.OUT);     // comes down turning, and settles on the head
@@ -249,7 +249,7 @@ public final class PaleEmperorFx {
     /** The tick its jaw has dropped (a scream, a breath of something). */
     public static final int SKULL_SCREAMS = 36;
 
-    public static final ModelFx SKULL = ModelFx.of("pale_emperor/death_skull").frames(3).smooth()
+    public static final ModelFx SKULL = ModelFx.of("ferry_man/death_skull").frames(3).smooth()
             .scale(2f).pivot(8, 8, 8).glow().lifetime(SKULL_TICKS).fade(0, 12)
             .key(0, pose().scale(0.15f).alpha(0f))
             .key(10, pose().scale(1f).alpha(1f), Ease.OUT_BACK)          // pops into being
@@ -280,7 +280,7 @@ public final class PaleEmperorFx {
     public static final int RIB_CAGE_OPENS = 90;
 
     /** Inside it is 2.6 blocks wide and 3.4 tall when shut. */
-    public static final ModelFx RIB_CAGE = ModelFx.of("pale_emperor/rib_cage").frames(5).smooth()
+    public static final ModelFx RIB_CAGE = ModelFx.of("ferry_man/rib_cage").frames(5).smooth()
             .scale(2f).pivot(8, -16, 8).glow().lifetime(RIB_CAGE_TICKS).fade(0, 4)
             .key(0, pose().up(-4.3f))
             .key(8, pose().up(0), Ease.OUT)                              // the open ribs break out of the ground
@@ -321,7 +321,7 @@ public final class PaleEmperorFx {
     public static final int SPIKES_OUT = 5;
 
     /** 4 blocks tall, 2.5 wide. */
-    public static final ModelFx SPIKES = ModelFx.of("pale_emperor/bone_spikes")
+    public static final ModelFx SPIKES = ModelFx.of("ferry_man/bone_spikes")
             .scale(1.5f).pivot(8, -16, 8).glow().lifetime(SPIKES_TICKS).fade(0, 4)
             .key(0, pose().up(-4.3f))
             .key(5, pose().up(0), Ease.OUT_BACK)                         // burst out, a little too far, and settle
@@ -341,7 +341,7 @@ public final class PaleEmperorFx {
     public static final int SPEAR_FLIES = 64;
 
     /** The spear as it is, 3.6 blocks long, with a pale-green glow round it. */
-    public static final ModelFx SPEAR = ModelFx.of("pale_emperor/bone_spear")
+    public static final ModelFx SPEAR = ModelFx.of("ferry_man/bone_spear")
             .scale(1.2f).pivot(8, 8, 8).glow().aura(0x409CFFD2, 0.07f, 2).lifetime(40).fade(0, 4);
     private static final ModelFx SPEAR_HOVERS = SPEAR.lifetime(SPEAR_TICKS)
             .key(0, pose().scale(0.3f).alpha(0f))
@@ -375,7 +375,7 @@ public final class PaleEmperorFx {
     public static final int COFFIN_OPEN = 48;
 
     /** 3.6 blocks tall. */
-    public static final ModelFx COFFIN = ModelFx.of("pale_emperor/coffin").frames(4).smooth()
+    public static final ModelFx COFFIN = ModelFx.of("ferry_man/coffin").frames(4).smooth()
             .scale(1.3f).pivot(8, -16, 8).glow().lifetime(COFFIN_TICKS).fade(0, 4)
             .key(0, pose().up(-3.7f))
             .key(20, pose().up(0), Ease.OUT)                             // rises out of the ground
@@ -388,7 +388,7 @@ public final class PaleEmperorFx {
     public static final int WRAITH_REACHES = 50;
 
     /** 3 blocks tall, hanging a little above the ground. */
-    public static final ModelFx WRAITH = ModelFx.of("pale_emperor/wraith").frames(3).smooth()
+    public static final ModelFx WRAITH = ModelFx.of("ferry_man/wraith").frames(3).smooth()
             .scale(1.1f).pivot(8, -16, 8).glow().lifetime(WRAITH_TICKS).fade(0, 16)
             .key(0, pose().up(-0.5f).alpha(0f))
             .key(14, pose().up(0.35f).alpha(1f), Ease.OUT)               // rises out of the ground as it appears
@@ -422,12 +422,12 @@ public final class PaleEmperorFx {
     public static final int GRAVE_HAND_GRASPS = 62;
 
     /** 2.1 blocks tall; its grave reaches 1.5 blocks in front of it. */
-    public static final ModelFx TOMBSTONE = ModelFx.of("pale_emperor/tombstone")
+    public static final ModelFx TOMBSTONE = ModelFx.of("ferry_man/tombstone")
             .scale(1.2f).pivot(8, -16, 8).glow().lifetime(TOMBSTONE_TICKS).fade(0, 4)
             .key(0, pose().up(-2.3f))
             .key(14, pose().up(0), Ease.OUT_BACK)
             .during(100, 114, pose().up(-2.3f), Ease.IN);
-    private static final ModelFx GRAVE_HAND = ModelFx.of("pale_emperor/skeletal_hand_grasp").frames(5).smooth()
+    private static final ModelFx GRAVE_HAND = ModelFx.of("ferry_man/skeletal_hand_grasp").frames(5).smooth()
             .scale(0.5f).pivot(8, -16, 8).glow().delay(30).lifetime(64).fade(0, 4)
             .key(0, pose().forward(0.95f).up(-1.6f).frame(3))            // under the middle of the grave mound
             .key(8, pose().up(-0.1f), Ease.OUT)                          // breaks out
@@ -444,7 +444,7 @@ public final class PaleEmperorFx {
     /**
      * A headstone (no hand) that rises, stands for as long as you want and sinks again in its last second:
      * 'ticks' in all, 40 at least. It is returned, not played, so you can still add to it:
-     *   ParticleShapes.model(sl, PaleEmperorFx.tombstoneFor(300).delay(6).tag("my_graves"), ground, yaw, 0f, 0f);
+     *   ParticleShapes.model(sl, FerryManFx.tombstoneFor(300).delay(6).tag("my_graves"), ground, yaw, 0f, 0f);
      */
     public static ModelFx tombstoneFor(int ticks) {
         int all = Math.max(40, ticks);
@@ -463,7 +463,7 @@ public final class PaleEmperorFx {
     public static final int CHAIN_ARRIVES = 5;
     private static final float CHAIN_LENGTH = 2.875f;                // blocks, at scale 1
 
-    public static final ModelFx CHAIN = ModelFx.of("pale_emperor/underworld_chain")
+    public static final ModelFx CHAIN = ModelFx.of("ferry_man/underworld_chain")
             .pivot(8, -14, 8).glow().lifetime(CHAIN_TICKS).fade(0, 4)
             .key(0, pose().scale(0.04f))
             .key(5, pose().scale(1f), Ease.OUT)                          // shoots out of the spot it starts from
@@ -495,7 +495,7 @@ public final class PaleEmperorFx {
 
     public static final int FEATHERS_TICKS = 130;
     /** One feather, 0.85 blocks long. */
-    public static final ModelFx FEATHER = ModelFx.of("pale_emperor/pale_feather")
+    public static final ModelFx FEATHER = ModelFx.of("ferry_man/pale_feather")
             .scale(0.55f).pivot(8, 8, 8).glow().lifetime(90).fade(6, 12);
 
     /** 'count' feathers drift down onto a round patch of ground, swaying and turning, each in its own time. */
@@ -526,7 +526,7 @@ public final class PaleEmperorFx {
     public static final int EMPEROR_HAND_GRASPS = 42;
 
     /** 6 blocks tall. Its palm is its front. */
-    public static final ModelFx EMPEROR_HAND = ModelFx.of("pale_emperor/emperor_hand").frames(5).smooth()
+    public static final ModelFx EMPEROR_HAND = ModelFx.of("ferry_man/emperor_hand").frames(5).smooth()
             .scale(2f).pivot(8, -16, 8).glow().lifetime(EMPEROR_HAND_TICKS).fade(0, 4)
             .key(0, pose().frame(3).up(-6.2f))                           // half closed, under the ground
             .key(12, pose().up(0), Ease.OUT)                             // rises
@@ -541,7 +541,7 @@ public final class PaleEmperorFx {
 
     public static final int ARMS_TICKS = 100;
     /** 3.3 blocks tall. */
-    public static final ModelFx UNDERWORLD_ARM = ModelFx.of("pale_emperor/underworld_arm").frames(5).smooth()
+    public static final ModelFx UNDERWORLD_ARM = ModelFx.of("ferry_man/underworld_arm").frames(5).smooth()
             .scale(1.1f).pivot(8, -16, 8).glow().lifetime(80).fade(0, 4)
             .key(0, pose().frame(3).up(-3.4f))
             .key(10, pose().up(0), Ease.OUT)
@@ -602,7 +602,7 @@ public final class PaleEmperorFx {
             new Case("crown", CROWN_TICKS, true, false, (sl, viewer, spot, yaw) -> crown(sl, viewer)),
             new Case("ribs_around", RIBS_AROUND_TICKS, true, false, (sl, viewer, spot, yaw) -> ribsAround(sl, viewer)));
 
-    /** The names /palefx knows. */
+    /** The names /ferrymanfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());
@@ -648,7 +648,7 @@ public final class PaleEmperorFx {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("palefx")
+        event.getDispatcher().register(Commands.literal("ferrymanfx")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("all")
                         .executes(ctx -> showAll(ctx.getSource(), 3))

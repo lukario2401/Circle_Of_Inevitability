@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.PaleEmperorFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.FerryManFx;
 import net.lukario.circleofinevitability.combat.AnimatedShot;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Later;
@@ -83,7 +83,7 @@ public class Ferry_Man {
      * 108-118: retracts
      * 120    : disappears
      */
-    public static final ModelFx CHAIN = ModelFx.of("pale_emperor/underworld_chain")
+    public static final ModelFx CHAIN = ModelFx.of("ferry_man/underworld_chain")
             .pivot(8, -14, 8)
             .glow()
             .lifetime(CHAIN_TICKS)
@@ -92,7 +92,7 @@ public class Ferry_Man {
             .key(5, pose().scale(1f), ModelFx.Ease.OUT)
             .during(108, 118, pose().scale(0.04f), ModelFx.Ease.IN);
 
-    public static final ModelFx CHAIN_STRONG = ModelFx.of("pale_emperor/underworld_chain")
+    public static final ModelFx CHAIN_STRONG = ModelFx.of("ferry_man/underworld_chain")
             .pivot(8, -14, 8)
             .glow()
             .lifetime(100)
@@ -126,7 +126,7 @@ public class Ferry_Man {
     // SEAL
     // =====================================================================================
 
-    private static final ModelFx SEAL_APPEARS = ModelFx.of("pale_emperor/death_sigil_ring")
+    private static final ModelFx SEAL_APPEARS = ModelFx.of("ferry_man/death_sigil_ring")
             .glow()
             .unshaded()
             .seeThrough()
@@ -136,7 +136,7 @@ public class Ferry_Man {
 
     public static final ModelFx SEAL_RING = SEAL_APPEARS.spin(1.2f);
 
-    public static final ModelFx SEAL_CORE = ModelFx.of("pale_emperor/death_sigil_core")
+    public static final ModelFx SEAL_CORE = ModelFx.of("ferry_man/death_sigil_core")
             .glow()
             .unshaded()
             .seeThrough()
@@ -186,7 +186,7 @@ public class Ferry_Man {
     public static final int GATE_TICKS = 500;
     public static final int GATE_OPENS = 100;
 
-    private static final ModelFx GATE = ModelFx.of("pale_emperor/underworld_gate")
+    private static final ModelFx GATE = ModelFx.of("ferry_man/underworld_gate")
             .scale(2f)
             .pivot(8, 0, 8)
             .glow()
@@ -194,7 +194,7 @@ public class Ferry_Man {
             .lifetime(GATE_TICKS)
             .fade(5, 10);
 
-    private static final ModelFx GATE_VOID = ModelFx.of("pale_emperor/underworld_void")
+    private static final ModelFx GATE_VOID = ModelFx.of("ferry_man/underworld_void")
             .scale(2f)
             .pivot(8, 0, 8)
             .glow()
@@ -202,7 +202,7 @@ public class Ferry_Man {
             .lifetime(GATE_TICKS)
             .fade(5, 10);
 
-    private static final ModelFx GATE_DOOR_LEFT = ModelFx.of("pale_emperor/underworld_gate_door_left")
+    private static final ModelFx GATE_DOOR_LEFT = ModelFx.of("ferry_man/underworld_gate_door_left")
             .scale(2f)
             .pivot(8, 0, 8)
             .glow()
@@ -210,7 +210,7 @@ public class Ferry_Man {
             .lifetime(GATE_TICKS)
             .fade(5, 10);
 
-    private static final ModelFx GATE_DOOR_RIGHT = ModelFx.of("pale_emperor/underworld_gate_door_right")
+    private static final ModelFx GATE_DOOR_RIGHT = ModelFx.of("ferry_man/underworld_gate_door_right")
             .scale(2f)
             .pivot(8, 0, 8)
             .glow()
@@ -377,7 +377,7 @@ public class Ferry_Man {
     //
     // Built from the kit: combat/Zone (the land, and who has stood on it for how long), Spells.keepEffect,
     // status/Vulnerable, status/Blind, SpellFx.circleUnder (the mark), Spells.groundNear (things on uneven
-    // land), PaleEmperorFx.crown (worn on the head: ParticleShapes.modelOnHead), tombstoneFor, underworldArm.
+    // land), FerryManFx.crown (worn on the head: ParticleShapes.modelOnHead), tombstoneFor, underworldArm.
 
     private static final float LAND_COST = 1250;
 
@@ -430,14 +430,14 @@ public class Ferry_Man {
             .lifetime(18, 10).gravity(-0.015f).friction(0.9f)
             .glow();
 
-    /** The tick the crown, coming down, has settled on the head (see PaleEmperorFx.CROWN). */
+    /** The tick the crown, coming down, has settled on the head (see FerryManFx.CROWN). */
     private static final int CROWN_SETTLES = 26;
 
     /** The tick the fingers of the hand below are shut. */
     private static final int HAND_SHUT = 32;
 
     /** The hand that closes on whoever reaches the deepest depth. */
-    private static final ModelFx EMPEROR_HAND = ModelFx.of("pale_emperor/emperor_hand")
+    private static final ModelFx EMPEROR_HAND = ModelFx.of("ferry_man/emperor_hand")
             .frames(5)
             .smooth()
             .scale(1.5f)
@@ -519,11 +519,11 @@ public class Ferry_Man {
 
         landGraves(land, yaw);
 
-        PaleEmperorFx.crown(sl, player, LAND_TICKS, CROWN_TAG);
+        FerryManFx.crown(sl, player, LAND_TICKS, CROWN_TAG);
 
         SpellFx.shockRing(sl, ground, LAND_RADIUS, 0xE09CFFD2, 12, 0);
         SpellFx.shockRing(sl, ground.add(0, 0.03, 0), LAND_RADIUS, 0x90F5C211, 16, 4);
-        PaleEmperorFx.featherFall(sl, ground, LAND_RADIUS * 0.6, 12);
+        FerryManFx.featherFall(sl, ground, LAND_RADIUS * 0.6, 12);
 
         Spells.sound(sl, ground, SoundEvents.WITHER_SPAWN, 0.6f, 0.6f);
         Spells.sound(sl, ground, SoundEvents.BELL_BLOCK, 1.2f, 0.5f);
@@ -558,7 +558,7 @@ public class Ferry_Man {
 
             ParticleShapes.model(
                     land.sl(),
-                    PaleEmperorFx.tombstoneFor(LAND_TICKS - wait).delay(wait).tag(land.tag()),
+                    FerryManFx.tombstoneFor(LAND_TICKS - wait).delay(wait).tag(land.tag()),
                     stands,
                     around + 180f,                                   // its front, and so its grave, looks at the middle
                     0f,
@@ -592,17 +592,17 @@ public class Ferry_Man {
         }
 
         // an arm of the dead reaches out of the land somewhere (not in its last seconds: it would be cut off)
-        if (LAND_ARM_EVERY > 0 && ticksLeft % LAND_ARM_EVERY == 0 && ticksLeft >= PaleEmperorFx.ARMS_TICKS) {
+        if (LAND_ARM_EVERY > 0 && ticksLeft % LAND_ARM_EVERY == 0 && ticksLeft >= FerryManFx.ARMS_TICKS) {
             Vec3 rises = Spells.groundNear(caster, sl, somewhereOn(land), 3.0);
 
             if (rises != null) {
-                PaleEmperorFx.underworldArm(sl, rises, sl.getRandom().nextFloat() * 360f, land.tag());
+                FerryManFx.underworldArm(sl, rises, sl.getRandom().nextFloat() * 360f, land.tag());
             }
         }
 
         // feathers drift down
-        if (ticksLeft % 60 == 0 && ticksLeft >= PaleEmperorFx.FEATHERS_TICKS) {
-            PaleEmperorFx.featherFall(sl, ground, LAND_RADIUS * 0.8, 3);
+        if (ticksLeft % 60 == 0 && ticksLeft >= FerryManFx.FEATHERS_TICKS) {
+            FerryManFx.featherFall(sl, ground, LAND_RADIUS * 0.8, 3);
         }
     }
 
@@ -689,7 +689,7 @@ public class Ferry_Man {
         Vec3 under = Spells.groundUnder(player, sl, enemy);
         float side = sl.getRandom().nextFloat() * 360f;
 
-        PaleEmperorFx.underworldArm(
+        FerryManFx.underworldArm(
                 sl,
                 Spells.spotAround(under, side, enemy.getBbWidth() * 0.5 + 0.9),
                 side + 180f,                                         // its palm looks back at the one it reaches for
@@ -735,7 +735,7 @@ public class Ferry_Man {
 
         // (when its time simply ran out these have sunk and faded away already)
         ParticleShapes.clearModels(sl, ground, land.tag());
-        PaleEmperorFx.takeCrown(sl, land.caster(), CROWN_TAG);
+        FerryManFx.takeCrown(sl, land.caster(), CROWN_TAG);
 
         SpellFx.closingRing(sl, ground, LAND_RADIUS, 0xC09CFFD2, 14, 0);
         ParticleShapes.ring(sl, LAND_MIST, ground.add(0, 0.2, 0), LAND_RADIUS, 28, -0.25);     // the mist is drawn in
@@ -940,7 +940,7 @@ public class Ferry_Man {
             SpellFx.shockRing(sl, mouth, 6.0, 0xC09CFFD2, 10, 2);
             ParticleShapes.burst(sl, GATE_EMBER, mouth, 40, 0.1, 0.5);
 
-            PaleEmperorFx.underworldArms(sl, below, yaw, 6);
+            FerryManFx.underworldArms(sl, below, yaw, 6);
 
             Spells.sound(sl, gate, SoundEvents.ENDER_DRAGON_GROWL, 1.2f, 0.5f);
             Spells.sound(sl, gate, SoundEvents.WITHER_AMBIENT, 1.0f, 0.5f);
@@ -990,7 +990,7 @@ public class Ferry_Man {
         }
 
         if (time % 80 < 10) {
-            PaleEmperorFx.underworldArms(sl, below, sl.getRandom().nextFloat() * 360f, 5);
+            FerryManFx.underworldArms(sl, below, sl.getRandom().nextFloat() * 360f, 5);
         }
     }
 
@@ -1008,7 +1008,7 @@ public class Ferry_Man {
     // nothing can hurt them.
     //
     // Built from the kit: status/DeathWard (dying is undone), combat/HudTimer (the clock by the hotbar),
-    // SpellFx.circleUnder (the mark), SpellFx.risingRings, PaleEmperorFx.ribsAround, underworldArms, wings.
+    // SpellFx.circleUnder (the mark), SpellFx.risingRings, FerryManFx.ribsAround, underworldArms, wings.
 
     private static final float REVIVE_COST = 11250;
 
@@ -1057,17 +1057,17 @@ public class Ferry_Man {
         Vec3 feet = player.position();
 
         // ribs close round them and fade into them
-        PaleEmperorFx.ribsAround(sl, player);
+        FerryManFx.ribsAround(sl, player);
 
         seal(sl, feet, player.getYRot(), 4f, 40);
         SpellFx.closingRing(sl, feet, 3.0, 0xE0F5C211, 12, 0);
-        PaleEmperorFx.featherFall(sl, feet, 1.2, 6);
+        FerryManFx.featherFall(sl, feet, 1.2, 6);
 
         Spells.sound(sl, feet, SoundEvents.BEACON_ACTIVATE, 0.8f, 0.6f);
         Spells.sound(sl, feet, SoundEvents.ENCHANTMENT_TABLE_USE, 1.0f, 0.6f);
 
         // the moment the ribs snap shut
-        Later.run(sl, PaleEmperorFx.RIBS_AROUND_SHUT, () -> {
+        Later.run(sl, FerryManFx.RIBS_AROUND_SHUT, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
 
             Vec3 middle = player.getBoundingBox().getCenter();
@@ -1131,20 +1131,20 @@ public class Ferry_Man {
 
             // wings open on their back for a moment (not over the wings of ability 6)
             if (REVIVE_WINGS_TICKS > 0 && !hasWings(player)) {
-                PaleEmperorFx.wings(sl, player, REVIVE_WINGS_TICKS, REVIVE_WINGS);
+                FerryManFx.wings(sl, player, REVIVE_WINGS_TICKS, REVIVE_WINGS);
             }
 
             player.sendSystemMessage(Component.literal("You rise again."));
         }
 
-        PaleEmperorFx.underworldArms(sl, ground, yaw, 6);
+        FerryManFx.underworldArms(sl, ground, yaw, 6);
 
         seal(sl, ground, yaw, 6f, 50);
         SpellFx.blast(sl, middle, 3.0, 0xE09CFFD2, PALE_SPARK);
         SpellFx.shockRing(sl, ground, REVIVE_THROWS, 0xE0F5C211, 12, 0);
         SpellFx.risingRings(sl, feet, 1.6, saved.getBbHeight() + 0.6, 4, 0xD09CFFD2);
         ParticleShapes.burst(sl, GOLD_SPARK, middle, 24, 0.05, 0.3);
-        PaleEmperorFx.featherFall(sl, feet, 2.0, 14);
+        FerryManFx.featherFall(sl, feet, 2.0, 14);
 
         Spells.sound(sl, feet, SoundEvents.WITHER_SPAWN, 0.7f, 1.4f);
         Spells.sound(sl, feet, SoundEvents.ZOMBIE_VILLAGER_CURE, 0.8f, 1.2f);
@@ -1292,7 +1292,7 @@ public class Ferry_Man {
         if (target.onGround()) {
             float side = random.nextFloat() * 360f;
 
-            PaleEmperorFx.underworldArm(
+            FerryManFx.underworldArm(
                     sl,
                     Spells.spotAround(feet, side, target.getBbWidth() * 0.5 + 0.9),
                     side + 180f,
@@ -1359,7 +1359,7 @@ public class Ferry_Man {
             SpellFx.shockRing(sl, player.position(), 3.0, 0xC09CFFD2, 8, 0);
         });
 
-        PaleEmperorFx.featherFall(sl, player.position(), 2.5, 6);
+        FerryManFx.featherFall(sl, player.position(), 2.5, 6);
         tollHitRays(sl, target.getBoundingBox().getCenter(), random, 4);
 
         Spells.sound(sl, player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.0f, 0.8f);
@@ -1435,7 +1435,7 @@ public class Ferry_Man {
     /** How far its head tips forward when it strikes, in degrees. */
     private static final float SERPENT_STRIKES = 28f;
 
-    public static final ModelFx SERPENT = ModelFx.of("pale_emperor/feathered_serpent").frames(3).smooth()
+    public static final ModelFx SERPENT = ModelFx.of("ferry_man/feathered_serpent").frames(3).smooth()
             .scale(2f).pivot(8, -16, 12).glow().lifetime(SERPENT_TICKS).fade(0, 4)
             .key(0, pose().up(-6.2f))                                    // under the ground
             .key(SERPENT_BREAKS_OUT, pose().up(-6.2f))                   // waits for the coils and the seal
@@ -1452,7 +1452,7 @@ public class Ferry_Man {
      * The serpent of the sneak cast: it rears up, opens its jaws and keeps them open for as long as
      * its lines hold, then shuts them and sinks away. No bite.
      */
-    public static final ModelFx SERPENT_BINDING = ModelFx.of("pale_emperor/feathered_serpent").frames(3).smooth()
+    public static final ModelFx SERPENT_BINDING = ModelFx.of("ferry_man/feathered_serpent").frames(3).smooth()
             .scale(2f).pivot(8, -16, 12).glow().lifetime(SERPENT_TICKS).fade(0, 4)
             .key(0, pose().up(-6.2f))                                    // under the ground
             .key(SERPENT_BREAKS_OUT, pose().up(-6.2f))                   // waits for the coils and the seal
@@ -1462,7 +1462,7 @@ public class Ferry_Man {
             .during(SERPENT_SINKS, 148, pose().up(-6.2f), ModelFx.Ease.IN);      // sinks away
 
     /** Its coiled body, 5 blocks across. */
-    public static final ModelFx SERPENT_COIL = ModelFx.of("pale_emperor/feathered_serpent_coil")
+    public static final ModelFx SERPENT_COIL = ModelFx.of("ferry_man/feathered_serpent_coil")
             .scale(2f).pivot(8, -16, 8).glow().lifetime(SERPENT_TICKS).fade(0, 4)
             .key(0, pose().up(-2.3f))
             .key(12, pose().up(0), ModelFx.Ease.OUT)
@@ -1509,7 +1509,7 @@ public class Ferry_Man {
             Spells.sound(sl, ground, SoundEvents.ENDER_DRAGON_FLAP, 0.9f, 0.5f);
         });
 
-        Later.run(sl, SERPENT_UP, () -> PaleEmperorFx.featherFall(sl, ground, 3.5, 10));
+        Later.run(sl, SERPENT_UP, () -> FerryManFx.featherFall(sl, ground, 3.5, 10));
 
         if (bites) {
             Later.run(sl, SERPENT_BITES, () -> {
@@ -1785,7 +1785,7 @@ public class Ferry_Man {
     }
 
     public static final int SKULL_TICKS = 40;
-    public static final ModelFx SKULL = ModelFx.of("pale_emperor/death_skull").frames(3).smooth()
+    public static final ModelFx SKULL = ModelFx.of("ferry_man/death_skull").frames(3).smooth()
             .scale(0.5f).pivot(8, 8, 8).glow().lifetime(SKULL_TICKS).fade(0, 12)
             .key(0, pose().scale(0.15f).alpha(0f))
             .key(10, pose().scale(1f).alpha(1f), ModelFx.Ease.OUT_BACK)
@@ -1793,7 +1793,7 @@ public class Ferry_Man {
 
 
     public static final int SPEAR_TICKS = 80;
-    public static final ModelFx SPEAR = ModelFx.of("pale_emperor/bone_spear")
+    public static final ModelFx SPEAR = ModelFx.of("ferry_man/bone_spear")
             .scale(1.2f).pivot(8, 8, 8).glow().aura(0x409CFFD2, 0.07f, 2).lifetime(40).fade(0, 4);
     private static final ModelFx SPEAR_HOVERS = SPEAR.lifetime(SPEAR_TICKS)
             .key(0, pose().scale(0.3f).alpha(0f))
@@ -2030,7 +2030,7 @@ public class Ferry_Man {
     }
 
     /** One small feather for each hit, in a ring over its head. They turn gold when the hands can come. */
-    private static final ModelFx HIT_FEATHER = ModelFx.of("pale_emperor/pale_feather")
+    private static final ModelFx HIT_FEATHER = ModelFx.of("ferry_man/pale_feather")
             .scale(0.3f).pivot(8, 8, 8).glow().spin(6f)
             .lifetime(HITS_FORGOTTEN_AFTER).fade(4, 10);                 // gone when the hits are forgotten
 
@@ -2047,7 +2047,7 @@ public class Ferry_Man {
     private static ModelFx boneSpikes(float scale) {
         float hidden = -2.9f * scale;                                // this far down they are under the ground
 
-        return ModelFx.of("pale_emperor/bone_spikes")
+        return ModelFx.of("ferry_man/bone_spikes")
                 .scale(scale).pivot(8, -16, 8).glow().lifetime(SPIKES_TICKS).fade(0, 4)
                 .key(0, pose().up(hidden))
                 .key(SPIKES_OUT, pose().up(0), ModelFx.Ease.OUT_BACK)                 // burst out, a little too far, and settle
@@ -2130,7 +2130,7 @@ public class Ferry_Man {
     private static ModelFx draggingArm(float scale) {
         float hidden = -ARM_HIDDEN * scale;
 
-        return ModelFx.of("pale_emperor/underworld_arm").frames(5).smooth()
+        return ModelFx.of("ferry_man/underworld_arm").frames(5).smooth()
                 .scale(scale).pivot(8, -16, 8).glow().lifetime(HANDS_UNDER + 2).fade(0, 4)
                 .key(0, pose().frame(3).up(hidden))                                   // half closed, under the ground
                 .key(HANDS_OUT, pose().up(0), ModelFx.Ease.OUT)                       // rises
@@ -2160,7 +2160,7 @@ public class Ferry_Man {
             if (enemy.onGround()) {
                 float side = sl.getRandom().nextFloat() * 360f;
 
-                PaleEmperorFx.underworldArm(
+                FerryManFx.underworldArm(
                         sl,
                         Spells.spotAround(enemy.position(), side, enemy.getBbWidth() * 0.5 + 0.9),
                         side + 180f,
@@ -2267,7 +2267,7 @@ public class Ferry_Man {
     //   player does. Cast again to fold them early. However the flight ends, the fall after it does no harm.
     // Sneak cast: the caster is at once where they look.
     //
-    // Built from the kit: status/Flight (the flying), PaleEmperorFx.wings (wings that turn with the wearer),
+    // Built from the kit: status/Flight (the flying), FerryManFx.wings (wings that turn with the wearer),
     // Spells.blinkSpot (where to stand), status/FallGuard.
 
     private static final float WINGS_COST = 4000;
@@ -2322,8 +2322,8 @@ public class Ferry_Man {
 
         Flight.grant(player, FLIGHT_TICKS);                          // lifts them off the ground too
 
-        PaleEmperorFx.wings(sl, player, FLIGHT_TICKS, WINGS_TAG);
-        PaleEmperorFx.featherFall(sl, player.position(), 1.5, 10);
+        FerryManFx.wings(sl, player, FLIGHT_TICKS, WINGS_TAG);
+        FerryManFx.featherFall(sl, player.position(), 1.5, 10);
 
         Spells.sound(sl, player.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.0f, 0.8f);
 
@@ -2340,7 +2340,7 @@ public class Ferry_Man {
         Vec3 back = player.position().add(0, 1.2, 0);
 
         ParticleShapes.burst(sl, PALE_SPARK, back, 14, 0.04, 0.22);
-        PaleEmperorFx.featherFall(sl, player.position().add(0, -3.5, 0), 1.2, 6);      // (from about the player's height)
+        FerryManFx.featherFall(sl, player.position().add(0, -3.5, 0), 1.2, 6);      // (from about the player's height)
     }
 
     /** Ends the flight before its time. */
@@ -2349,7 +2349,7 @@ public class Ferry_Man {
 
         Flight.end(player);                                          // (the way down does no harm)
 
-        PaleEmperorFx.foldWings(sl, player, WINGS_TAG);
+        FerryManFx.foldWings(sl, player, WINGS_TAG);
 
         Spells.sound(sl, player.position(), SoundEvents.ENDER_DRAGON_FLAP, 0.7f, 0.6f);
 
@@ -2380,7 +2380,7 @@ public class Ferry_Man {
             }
             if (left % 10 == 0) {
                 // one feather, starting about where the player is and drifting down behind them
-                PaleEmperorFx.featherFall(sl, player.position().add(0, -3.5, 0), 0.5, 1);
+                FerryManFx.featherFall(sl, player.position().add(0, -3.5, 0), 0.5, 1);
             }
             if (left % 4 == 0) {
                 // a spark off the wings
@@ -2426,7 +2426,7 @@ public class Ferry_Man {
 
         for (Vec3 end : new Vec3[]{left, there}) {
             ParticleShapes.burst(sl, PALE_SPARK, end.add(0, 1.0, 0), 18, 0.05, 0.3);
-            PaleEmperorFx.featherFall(sl, end, 0.9, 6);
+            FerryManFx.featherFall(sl, end, 0.9, 6);
             Spells.sound(sl, end, SoundEvents.ENDERMAN_TELEPORT, 0.7f, 0.6f);
         }
 
@@ -2536,7 +2536,7 @@ public class Ferry_Man {
 
     /** The wraith: 3 blocks tall, its pivot under it, its face its front. Frame 0 = arms hanging, 2 = reaching out. */
     private static ModelFx wraithModel() {
-        return ModelFx.of("pale_emperor/wraith").frames(3).smooth()
+        return ModelFx.of("ferry_man/wraith").frames(3).smooth()
                 .scale(1.1f).pivot(8, -16, 8).glow();
     }
 
@@ -2704,7 +2704,7 @@ public class Ferry_Man {
         Spells.sound(sl, feet, SoundEvents.WITHER_AMBIENT, 0.8f, 0.6f);
 
         // the arms of the dead take them down, and the mist closes over the place
-        PaleEmperorFx.underworldArms(sl, Spells.groundUnder(player, sl, player), player.getYRot(), 5);
+        FerryManFx.underworldArms(sl, Spells.groundUnder(player, sl, player), player.getYRot(), 5);
         ParticleShapes.ring(sl, LAND_MIST, feet.add(0, 0.3, 0), 2.5, 14, -0.15);
         ParticleShapes.burst(sl, PALE_SPARK, player.getBoundingBox().getCenter(), 14, 0.03, 0.2);
 
@@ -2731,7 +2731,7 @@ public class Ferry_Man {
         SpellFx.risingRings(sl, feet, 1.4, 2.2, 3, 0xC09CFFD2);
         ParticleShapes.burst(sl, LAND_MIST, feet.add(0, 0.3, 0), 10, 0.03, 0.14);
         ParticleShapes.burst(sl, PALE_SPARK, player.getBoundingBox().getCenter(), 18, 0.04, 0.25);
-        PaleEmperorFx.featherFall(sl, feet, 1.2, 5);
+        FerryManFx.featherFall(sl, feet, 1.2, 5);
 
         player.sendSystemMessage(Component.literal("You return from the underworld."));
     }
@@ -2826,7 +2826,7 @@ public class Ferry_Man {
 
             Later.run(sl, 20, () -> {
                 if (player.isAlive() && !player.isRemoved() && player.level() == sl && hasWings(player)) {
-                    PaleEmperorFx.wings(sl, player, Flight.ticksLeft(player), WINGS_TAG);
+                    FerryManFx.wings(sl, player, Flight.ticksLeft(player), WINGS_TAG);
                 }
             });
         }
