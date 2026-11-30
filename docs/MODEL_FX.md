@@ -266,7 +266,7 @@ A keyframe moves, turns and scales the whole model. For something that changes i
 3. Describe it with `.frames(count)` and animate `frame` in the keys, like any other value:
 
 ```java
-private static final ModelFx HAND = ModelFx.of("pale_emperor/skeletal_hand_grasp")
+private static final ModelFx HAND = ModelFx.of("ferry_man/skeletal_hand_grasp")
         .frames(5).smooth()                 // skeletal_hand_grasp_0 .. _4, gliding from one to the next
         .scale(1.5f).pivot(8, -16, 8).lifetime(60).fade(3, 8)
         .key(0,  ModelFx.pose().frame(3).up(-4.5f))                     // starts half closed, under the ground
@@ -278,7 +278,7 @@ private static final ModelFx HAND = ModelFx.of("pale_emperor/skeletal_hand_grasp
 - `frame(n)` is which step shows. It is animated like everything else: it eases, it can hold, it can run backwards (`frame(4)` then `frame(0)` closes and reopens).
 - Without `.smooth()` the model jumps from step to step, like a flip book. With it the cubes travel from where they are in one step to where they are in the next, so 5 steps are enough for a fluid movement.
 - `.smooth()` needs steps made of the same cubes in the same order (point 2 above). Steps that don't match just jump. Keep each cube's turn between two steps at 45 degrees or less, or it looks squashed half way.
-- Test it: `/particle circle_of_inevitability:model{model:"circle_of_inevitability:model_fx/pale_emperor/skeletal_hand_grasp",frames:5,smooth:1b,glow:1b,lifetime:100,pivot:[8.0,-16.0,8.0],keys:[{tick:20,frame:4f},{tick:60,frame:4f},{tick:80,frame:0f}]} ~ ~1 ~ 0 0 0 0 1`
+- Test it: `/particle circle_of_inevitability:model{model:"circle_of_inevitability:model_fx/ferry_man/skeletal_hand_grasp",frames:5,smooth:1b,glow:1b,lifetime:100,pivot:[8.0,-16.0,8.0],keys:[{tick:20,frame:4f},{tick:60,frame:4f},{tick:80,frame:0f}]} ~ ~1 ~ 0 0 0 0 1`
 
 ## 5. Play it
 
@@ -408,30 +408,30 @@ These are in `models/model_fx/` and any Pathway can use them. Sizes are at `.sca
 | `attendant_of_mysteries/needle` | Sewing needle hanging point down, 3 blocks long | its point `(8, -16, 8)`, eye `(8, 32, 8)` | |
 | `attendant_of_mysteries/thread` | A taut thread standing up, 3 blocks long, fading toward its top | its lower end `(8, -16, 8)` | White, tint it. Stretch it with `.scale(width, length, width)` |
 | `attendant_of_mysteries/fool_card` | Tarot card standing upright, 10 x 16 px | its middle `(8, 8, 8)` | Face and back are different |
-| `pale_emperor/gate` | An early, plain gate of obsidian and gold blocks, 3 blocks wide and deep, 2 tall | default (the middle of its base) | No ability uses it; `underworld_gate` took its place |
-| `pale_emperor/underworld_gate` | Dark stone gate frame with a pointed arch, 3 blocks wide and tall | the middle of its threshold `(8, -16, 8)` | Both faces are the same |
-| `pale_emperor/underworld_gate_door_left`, `_right` | Its two bronze doors | their hinges `(-7, -16, 8)` and `(23, -16, 8)` | Played with the frame's pivot they sit closed in it. To swing them, use the hinge pivots, move them there with `pose().right(-/+ 15/16 * scale)` and animate `yaw` |
-| `pale_emperor/underworld_void` | The inside of the doorway: animated mist with eyes | `(8, -16, 8)` | `.glow().unshaded()` |
-| `pale_emperor/skeletal_hand`, `skeletal_hand_grab` | The first skeletal hand, open and closed, 3 blocks tall with its forearm | the end of the forearm `(8, -16, 8)` | Palm = front |
-| `pale_emperor/skeletal_hand_spread` | Skeletal hand wide open: fingers fanned, tips hooked. 3 blocks tall | the end of the forearm `(8, -16, 8)` | Palm = front, thumb on the model's +X side. `.mirrored()` gives the other hand |
-| `pale_emperor/skeletal_hand_grasp` | The same hand closing, in 5 steps: 0 = wide open (the same as `skeletal_hand_spread`), 4 = clenched | `(8, -16, 8)` | `.frames(5).smooth()`, then animate `frame` (see "Models that change shape") |
-| `pale_emperor/emperor_hand` | The hand of the Pale Emperor, closing in 5 steps: bleached bone, gold talons and rings, a sigil in the palm, a feathered serpent coiled round the wrist with its head on the back of the hand | the cut end of the forearm `(8, -16, 8)` | `.frames(5).smooth()`. Without keys it shows step 0, the open hand. `.glow()` suits the gold |
-| `pale_emperor/underworld_arm` | An arm from behind the Door to the Underworld, closing in 5 steps: pale dead flesh torn to the bone, burial wrappings, black nails, a coin in the palm | `(8, -16, 8)` | `.frames(5).smooth()`. Play several from the gate with different yaw, roll and timing; `.mirrored()` for left arms |
-| `pale_emperor/feathered_serpent` | The Feathered Serpent rearing out of the ground, 3 blocks tall, in 3 steps: 0 = mouth shut, its collar of feathers laid back; 2 = jaws wide, collar flared. Gold mask, pale-green eyes, fangs, forked tongue | where the neck leaves the ground `(8, -16, 12)` | `.frames(3).smooth()` |
-| `pale_emperor/feathered_serpent_coil` | Its body, coiled in three rings on the ground, 2.5 blocks across | the middle of the coils `(8, -16, 8)` | Play it at the same spot as the head, each with its own pivot: the neck rises from the middle |
-| `pale_emperor/pale_wing` | A wing of bleached bone and pale feathers stained yellow-green, in 5 steps: 0 = folded, 4 = spread, 2.5 blocks from shoulder to tip | the shoulder `(-10, 11.5, 8)` | `.frames(5).smooth()`. It grows toward the model's +X (the player's right); `.mirrored()` gives the other wing |
-| `pale_emperor/death_skull` | A giant skull, 1.4 blocks wide and 2 tall: a band of pale-green mosaic edged in gold, a light in each eye. 3 steps: 0 = teeth clenched, 2 = jaw dropped wide | its middle `(8, 8, 8)` | `.frames(3).smooth()` |
-| `pale_emperor/rib_cage` | Six pairs of ribs on a spine that lies along the ground, in 5 steps: 0 = spread open, 4 = closed into a cage. Inside it is 1.3 blocks wide and 1.7 tall, 2.9 long | the middle of the spine `(8, -16, 8)` | `.frames(5).smooth()`. The spine runs front to back. `.scale(2f)` closes round a player |
-| `pale_emperor/bone_spikes` | A cluster of bone spikes breaking out of the ground, 2.75 blocks tall | the base of the tallest `(8, -16, 8)` | Start it under the ground with `pose().up(...)` and bring it up fast |
-| `pale_emperor/bone_spear` | A spear of bone, 3 blocks long, tip up: a notched blade with barbs, a gold socket, two feathers | middle of the shaft `(8, 8, 8)`, tip `(8, 32, 8)` | For `modelAlong` |
-| `pale_emperor/coffin` | A black coffin standing upright, 2.75 blocks tall, gold pictures on its lid. 4 steps: 0 = shut, 3 = the lid swung wide open on its left edge. A skeleton lies inside, a coin on each eye | the middle of its foot `(8, -16, 8)` | `.frames(4).smooth()`. Lid = front |
-| `pale_emperor/tombstone` | A weathered headstone, 1.75 blocks tall, with a glowing hourglass mark and a candle; a grave mound in front of it with three bone fingers coming out | under the stone `(8, -16, 8)` | The grave reaches 1.2 blocks toward the front: a good place to play a `skeletal_hand` |
-| `pale_emperor/underworld_chain` | A chain of dark iron, 2.9 blocks long, a four-clawed grab at its upper end | the far end `(8, -14, 8)`, or the tips of the claws `(8, 32, 8)` | For `modelAlong`. `.scale(1, length, 1)` stretches it |
-| `pale_emperor/pale_crown` | The crown of the Pale Emperor: a gold band with pale-green stones, a serpent rearing at its front, a fan of pale feathers behind | default `(8, 0, 8)` = the middle of the band, at its lower edge | The band is 10 px wide: at `.scale(1)` it fits a player's head |
-| `pale_emperor/pale_feather` | One pale feather, 1.5 blocks long, tip up | its middle `(8, 8, 8)` | `.scale(0.4f)` for a feather that drifts down; full size and `modelAlong` for one that is thrown |
-| `pale_emperor/wraith` | A hooded spirit of the dead, 2.7 blocks tall: a skull deep in the hood with lights for eyes, a robe worn to rags, clawed arms of bare bone. 3 steps: 0 = arms hanging, 2 = reaching out | under it `(8, -16, 8)` | `.frames(3).smooth()`. Face = front |
-| `pale_emperor/death_sigil` | A flat seal for the ground, 3 blocks wide: a ring of runes, a feathered serpent biting its tail, eight feathers and an hourglass | default (its middle) | `.glow().unshaded().seeThrough()` |
-| `pale_emperor/death_sigil_ring`, `death_sigil_core` | The outer and the inner half of that seal | default | Play both and give them opposite `.spin(...)` |
+| `ferry_man/gate` | An early, plain gate of obsidian and gold blocks, 3 blocks wide and deep, 2 tall | default (the middle of its base) | No ability uses it; `underworld_gate` took its place |
+| `ferry_man/underworld_gate` | Dark stone gate frame with a pointed arch, 3 blocks wide and tall | the middle of its threshold `(8, -16, 8)` | Both faces are the same |
+| `ferry_man/underworld_gate_door_left`, `_right` | Its two bronze doors | their hinges `(-7, -16, 8)` and `(23, -16, 8)` | Played with the frame's pivot they sit closed in it. To swing them, use the hinge pivots, move them there with `pose().right(-/+ 15/16 * scale)` and animate `yaw` |
+| `ferry_man/underworld_void` | The inside of the doorway: animated mist with eyes | `(8, -16, 8)` | `.glow().unshaded()` |
+| `ferry_man/skeletal_hand`, `skeletal_hand_grab` | The first skeletal hand, open and closed, 3 blocks tall with its forearm | the end of the forearm `(8, -16, 8)` | Palm = front |
+| `ferry_man/skeletal_hand_spread` | Skeletal hand wide open: fingers fanned, tips hooked. 3 blocks tall | the end of the forearm `(8, -16, 8)` | Palm = front, thumb on the model's +X side. `.mirrored()` gives the other hand |
+| `ferry_man/skeletal_hand_grasp` | The same hand closing, in 5 steps: 0 = wide open (the same as `skeletal_hand_spread`), 4 = clenched | `(8, -16, 8)` | `.frames(5).smooth()`, then animate `frame` (see "Models that change shape") |
+| `ferry_man/emperor_hand` | The hand of the Pale Emperor, closing in 5 steps: bleached bone, gold talons and rings, a sigil in the palm, a feathered serpent coiled round the wrist with its head on the back of the hand | the cut end of the forearm `(8, -16, 8)` | `.frames(5).smooth()`. Without keys it shows step 0, the open hand. `.glow()` suits the gold |
+| `ferry_man/underworld_arm` | An arm from behind the Door to the Underworld, closing in 5 steps: pale dead flesh torn to the bone, burial wrappings, black nails, a coin in the palm | `(8, -16, 8)` | `.frames(5).smooth()`. Play several from the gate with different yaw, roll and timing; `.mirrored()` for left arms |
+| `ferry_man/feathered_serpent` | The Feathered Serpent rearing out of the ground, 3 blocks tall, in 3 steps: 0 = mouth shut, its collar of feathers laid back; 2 = jaws wide, collar flared. Gold mask, pale-green eyes, fangs, forked tongue | where the neck leaves the ground `(8, -16, 12)` | `.frames(3).smooth()` |
+| `ferry_man/feathered_serpent_coil` | Its body, coiled in three rings on the ground, 2.5 blocks across | the middle of the coils `(8, -16, 8)` | Play it at the same spot as the head, each with its own pivot: the neck rises from the middle |
+| `ferry_man/pale_wing` | A wing of bleached bone and pale feathers stained yellow-green, in 5 steps: 0 = folded, 4 = spread, 2.5 blocks from shoulder to tip | the shoulder `(-10, 11.5, 8)` | `.frames(5).smooth()`. It grows toward the model's +X (the player's right); `.mirrored()` gives the other wing |
+| `ferry_man/death_skull` | A giant skull, 1.4 blocks wide and 2 tall: a band of pale-green mosaic edged in gold, a light in each eye. 3 steps: 0 = teeth clenched, 2 = jaw dropped wide | its middle `(8, 8, 8)` | `.frames(3).smooth()` |
+| `ferry_man/rib_cage` | Six pairs of ribs on a spine that lies along the ground, in 5 steps: 0 = spread open, 4 = closed into a cage. Inside it is 1.3 blocks wide and 1.7 tall, 2.9 long | the middle of the spine `(8, -16, 8)` | `.frames(5).smooth()`. The spine runs front to back. `.scale(2f)` closes round a player |
+| `ferry_man/bone_spikes` | A cluster of bone spikes breaking out of the ground, 2.75 blocks tall | the base of the tallest `(8, -16, 8)` | Start it under the ground with `pose().up(...)` and bring it up fast |
+| `ferry_man/bone_spear` | A spear of bone, 3 blocks long, tip up: a notched blade with barbs, a gold socket, two feathers | middle of the shaft `(8, 8, 8)`, tip `(8, 32, 8)` | For `modelAlong` |
+| `ferry_man/coffin` | A black coffin standing upright, 2.75 blocks tall, gold pictures on its lid. 4 steps: 0 = shut, 3 = the lid swung wide open on its left edge. A skeleton lies inside, a coin on each eye | the middle of its foot `(8, -16, 8)` | `.frames(4).smooth()`. Lid = front |
+| `ferry_man/tombstone` | A weathered headstone, 1.75 blocks tall, with a glowing hourglass mark and a candle; a grave mound in front of it with three bone fingers coming out | under the stone `(8, -16, 8)` | The grave reaches 1.2 blocks toward the front: a good place to play a `skeletal_hand` |
+| `ferry_man/underworld_chain` | A chain of dark iron, 2.9 blocks long, a four-clawed grab at its upper end | the far end `(8, -14, 8)`, or the tips of the claws `(8, 32, 8)` | For `modelAlong`. `.scale(1, length, 1)` stretches it |
+| `ferry_man/pale_crown` | The crown of the Pale Emperor: a gold band with pale-green stones, a serpent rearing at its front, a fan of pale feathers behind | default `(8, 0, 8)` = the middle of the band, at its lower edge | The band is 10 px wide: at `.scale(1)` it fits a player's head |
+| `ferry_man/pale_feather` | One pale feather, 1.5 blocks long, tip up | its middle `(8, 8, 8)` | `.scale(0.4f)` for a feather that drifts down; full size and `modelAlong` for one that is thrown |
+| `ferry_man/wraith` | A hooded spirit of the dead, 2.7 blocks tall: a skull deep in the hood with lights for eyes, a robe worn to rags, clawed arms of bare bone. 3 steps: 0 = arms hanging, 2 = reaching out | under it `(8, -16, 8)` | `.frames(3).smooth()`. Face = front |
+| `ferry_man/death_sigil` | A flat seal for the ground, 3 blocks wide: a ring of runes, a feathered serpent biting its tail, eight feathers and an hourglass | default (its middle) | `.glow().unshaded().seeThrough()` |
+| `ferry_man/death_sigil_ring`, `death_sigil_core` | The outer and the inner half of that seal | default | Play both and give them opposite `.spin(...)` |
 | `conqueror/bear_trap` | A steel bear trap, 1 block wide, teeth red with old blood. 3 steps: 0 = open flat, 2 = snapped shut | default (the middle of its base) | `.frames(3).smooth()`. Step 2 turns the jaws 90 degrees (Blockbench may show 45) |
 | `conqueror/powder_keg` | A powder keg with a burning fuse, 0.6 blocks wide, a red flame on its front | default (its bottom) | |
 | `conqueror/flame_spear` | A spear of fire, 2.6 blocks long, tip up; the texture flickers | `(8, -6, 8)` near the back, tip `(8, 32, 8)` | `.glow().unshaded().seeThrough()`. For `Shot`, `modelAlong` and riding it (`Transit`) |
@@ -477,20 +477,20 @@ Flat plates (`rune_circle`, `shock_ring`) lie on the ground as they are. Play th
 
 ### Pale Emperor: ready-made displays
 
-`PaleEmperorFx` (next to `PaleEmperor`) shows every Pale Emperor model the way it looks best: size, pivot, timing and animation are already chosen. Each display is one call.
+`FerryManFx` (next to `PaleEmperor`) shows every Pale Emperor model the way it looks best: size, pivot, timing and animation are already chosen. Each display is one call.
 
 **See them in game** (needs cheats, like `/sequence set`). Stand on flat ground:
 
 | Command | What you get |
 |---|---|
-| `/palefx all` | Every display at once in a ring 16 blocks around you, played three times. `/palefx all 5` plays them five times |
-| `/palefx serpent` | Just that one, 7 blocks in front of you and turned toward you. Press TAB after `/palefx` for the names |
+| `/ferrymanfx all` | Every display at once in a ring 16 blocks around you, played three times. `/ferrymanfx all 5` plays them five times |
+| `/ferrymanfx serpent` | Just that one, 7 blocks in front of you and turned toward you. Press TAB after `/ferrymanfx` for the names |
 
 **Use them in an ability.** `ground` is a spot on the floor, `yaw` the way the front looks (`player.getYRot()` = away from the player):
 
 ```java
-PaleEmperorFx.ribCage(sl, enemy.position(), player.getYRot());
-Later.run(sl, PaleEmperorFx.RIB_CAGE_SHUT, () -> cageShut(player, sl, enemy));    // the tick the cage is shut
+FerryManFx.ribCage(sl, enemy.position(), player.getYRot());
+Later.run(sl, FerryManFx.RIB_CAGE_SHUT, () -> cageShut(player, sl, enemy));    // the tick the cage is shut
 ```
 
 | Call | What happens | Ticks to hang damage on |
@@ -522,7 +522,7 @@ Later.run(sl, PaleEmperorFx.RIB_CAGE_SHUT, () -> cageShut(player, sl, enemy));  
 
 Each display also has a `..._TICKS` number: how long it lasts.
 
-The effects themselves are public constants (`PaleEmperorFx.SKULL`, `RIB_CAGE`, `COFFIN`, `WING_RIGHT` ...). To change one, copy it into your Pathway class and edit it, or adjust a copy on the spot: `PaleEmperorFx.SKULL.scale(4f)`.
+The effects themselves are public constants (`FerryManFx.SKULL`, `RIB_CAGE`, `COFFIN`, `WING_RIGHT` ...). To change one, copy it into your Pathway class and edit it, or adjust a copy on the spot: `FerryManFx.SKULL.scale(4f)`.
 
 The wings and the crown are worn: they move with the entity they are on. The wings turn when its body turns (`modelOnTurning`); the crown follows its head (`modelOnHead`).
 

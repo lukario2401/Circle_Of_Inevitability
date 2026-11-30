@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.combat;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.PaleEmperorFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.FerryManFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -37,7 +37,7 @@ import java.util.UUID;
  * With escalates(tally), every target remembers how often this tally has dragged it (kept on the target, saved
  * with it): its n-th drag deals n times the damage. {@link #timesDragged} reads the count.
  * Something too big to bury (Burial.MAX_HEIGHT/MAX_WIDTH) is still seized and crushed where it stands, and not
- * thrown. Uses the Pale Emperor's underworld arms (PaleEmperorFx.UNDERWORLD_ARM).
+ * thrown. Uses the Pale Emperor's underworld arms (FerryManFx.UNDERWORLD_ARM).
  */
 public record DragUnder(float damage, int sinkTicks, int holdTicks, double throwSpeed, int arms, int crushes,
                         String tally) {
@@ -138,7 +138,7 @@ public record DragUnder(float damage, int sinkTicks, int holdTicks, double throw
     private void armsRise(ServerLevel level, Vec3 ground, float width) {
         if (arms <= 0) return;
         double radius = Math.max(.9, width * .5 + .5);
-        ModelFx arm = PaleEmperorFx.UNDERWORLD_ARM.noKeys().scale(.8f).lifetime(SEIZE + sinkTicks + 8).fade(0, 4)
+        ModelFx arm = FerryManFx.UNDERWORLD_ARM.noKeys().scale(.8f).lifetime(SEIZE + sinkTicks + 8).fade(0, 4)
                 .key(0, ModelFx.pose().frame(3).up(-2.7f))
                 .key(7, ModelFx.pose().up(0), Ease.OUT)                         // bursts out
                 .during(2, 7, ModelFx.pose().frame(0), Ease.OUT)                // fingers spread
