@@ -59,5 +59,6 @@ final class SKeyPressAbilityThreeUsed {
         illuminatorAppraise(player,level,serverLevel,false);
         starDragonNavigator(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerCanvas(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDead(player, level, serverLevel, false);
     }
 }

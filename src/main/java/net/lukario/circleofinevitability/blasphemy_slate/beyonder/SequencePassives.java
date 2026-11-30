@@ -165,6 +165,14 @@ public final class SequencePassives {
         effect("Observer", 8, MobEffects.SPEED, 0);                                             // Reporter: Reporter's Hands
         custom("Observer", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer::paintersEye);                                                  // Painter: Painter's Eye
         custom("Observer", 3, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer::prayersHeard);                                                // String Player: Prayers Heard
+
+        // ---- Pale Emperor (docs/pathways/pale_emperor/PALE_EMPEROR.md). Also in PaleEmperor itself: Gloom and Knowledge
+        // (Sequence 9), Aversion to Light (9, a cost scale and an evil check), the Legion (6, status/Legion), the
+        // Gatekeeper's chime and half knockback (5) and Undying (4).
+        effect("Pale Emperor", 8, MobEffects.STRENGTH, 0);                                      // Gravedigger: Strong Body...
+        effect("Pale Emperor", 8, MobEffects.SPEED, 0);                                         // ...Strength I and Speed I
+        custom("Pale Emperor", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor::spiritPerception);                            // Spirit Medium: Spirit Perception
+        effect("Pale Emperor", 5, MobEffects.RESISTANCE, 0);                                    // Gatekeeper: Gatekeeper's Senses
     }
 
     // =========================

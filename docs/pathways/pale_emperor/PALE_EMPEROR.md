@@ -1,6 +1,6 @@
 # Pale Emperor: ability design
 
-*Circle Of Inevitability, docs/pathways/pale\_emperor/PALE\_EMPEROR.md. The abilities are a plan, not code yet. Every look, sound and picture they need is built: see "Looks, sounds and pictures" at the end.*
+*Circle Of Inevitability, docs/pathways/pale\_emperor/PALE\_EMPEROR.md. Keys 1 to 5 (Sequences 9 to 4) are built: see "What is built" below. Keys 6 and 7 (Sequences 3 to 0) are still a plan. Every look, sound and picture is built: see "Looks, sounds and pictures" at the end.*
 
 The Pale Emperor Pathway is the Death Pathway of Lord of the Mysteries (the Death tarot card, also called the Corpse Collector Pathway): Corpse Collector (9), Gravedigger (8), Spirit Medium (7), Spirit Guide (6), Gatekeeper (5), Undying (4), Ferryman (3), Death Consul (2), Pale Emperor (1), Death (0, the Eternal Sleeper). Source: the Death Pathway and Death Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
@@ -8,7 +8,25 @@ This file is the plan: what every ability does, the numbers to start from, which
 
 Pathway name in code: `Pale Emperor`. Prefix for keys, marks, tags and HUD ids: `pale_emperor_`.
 
-**The name is still taken.** The old Pale Emperor Pathway, moved to the Ferry Man (`beyonder_characteristics/ferry_man/`, its looks in `pathway_fx/FerryManFx`), still goes by `"Pale Emperor"` in code: its seven keys in `PathwayAbilities`, `SequenceCommands.PATHWAYS`, `Ferry_Man.MELEE_COMBO` and `Ferry_Man` line 1389, and `DarkAngel`'s colour table. Before the abilities here are written, the old one needs its own name (`"Ferry Man"`) and its own key prefix, or the two will share keys and passives. The new looks avoid it already: their tags start `pe_fx_`, their screen and status ids `pe_screen_` and `pe_status_`, and the HUD counters `pale_emperor_legion` and `pale_emperor_internal`.
+The old Pathway that used to share this name is now `"Ferry Man"` in code (`Ferry_Man`, keys `ferry_man_`), so the two no longer share keys or passives. The new looks use the tags `pe_fx_`, the screen and status ids `pe_screen_` and `pe_status_`, and the HUD counters `pale_emperor_legion` and `pale_emperor_internal`.
+
+## What is built
+
+Code: `blasphemy_slate/beyonder_characteristics/pale_emperor/`. `PaleEmperor` holds the keys, the four wheels, the passives, the Legion rules and every event. Each wheel has its own class: `PaleEmperorSight` (key 1), `PaleEmperorSpirits` (key 2), `PaleEmperorDead` (key 3), `PaleEmperorUnderworld` (key 4) and `PaleEmperorBody` (key 5). The numbers are constants at the top of each class. The game tests are in `PaleEmperorGameTests` (`./gradlew runGameTestServer -PpaleEmperorTests`).
+
+New reusable parts: `status/Legion` (a roster of servants with a cap, stow and unleash, and rebellion), `combat/Gate` (a door that pulls, takes behind it and spits back with a toll) and `Marionette.turnOn` (a servant turns on its master for a while).
+
+Every ability of keys 1 to 5 in the tables below works as written, with these readings:
+
+- "Rampagers" (Eye of Death, the "dead" bonus) are anyone with Madness above 0.
+- Servants let out of the Internal Underworld come back as summons, with fresh time.
+- One Illusory Eye, one lake, one swamp and one frost domain per player at a time.
+- Spirit Swap moves the hit and the Silence to the servant; taking out a spirit (another Pathway's spirit extraction) is not redirected yet.
+- `SpiritCall` was not written: `PaleEmperorFx` already holds each spirit's timing, so the spirit code only waits for its ticks.
+- Not in `AbilityGuide` yet, like the Observer.
+
+To add a servant kind (like the Death Knight): build the mob, `Legion.join(owner, mob, slots, "kind")`, and `Legion.addRestorer` so it can come back out of the Internal Underworld. To raise the cap later: `Legion.addCapRule`.
+
 
 ## Theme
 
@@ -188,9 +206,9 @@ The Legion is every servant you raised, took or called: Resurrection, Language o
 
 The plan leans on what is in the spell kit. These new parts are worth writing once, because several abilities share them.
 
-1. **`Legion`** (`status/`): the roster above. One roster per owner over `Fallen.rise`, `Marionette.control` and `Construct`. It holds the cap by Sequence (`Legion.addCapRule` for later bonuses), the `HudCounter`, stow and unleash (Internal Underworld), the rebel check, and a count for what others ask. Used by keys 3, 4, 6 and 7.
+1. **`Legion`** (`status/`, built): the roster above. One roster per owner over `Fallen.rise`, `Marionette.control` and `Construct`. It holds the cap by Sequence (`Legion.addCapRule` for later bonuses), the `HudCounter`, stow and unleash (Internal Underworld), the rebel check, and a count for what others ask. Used by keys 3, 4, 6 and 7.
 2. **`Pallor`** (`status/`): levels 1 to 5 on an entity, like `Weight`. Each level slows 10%, makes it deal 8% less (through `Enfeebled`) and makes its casts cost 10% more (`Spells.addCostScale`). Level 5 is dead color: held 1.5 s, then it falls back to level 2. `Pallor.apply(target, level, ticks)`, `level`, `end`, `addImmunity`, and the grey screen of the victim as its look. Used by the Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
-3. **`Gate`** (`combat/`): a door that pulls, takes someone behind it (`Exile`) and spits them back with a toll. `Gate.at(ground, radius).pulls(speed).behind(ticks).toll(fraction).dies(maxHealth)`. Used by the Door to the Underworld, the Ferry Across the Styx (the boat's arrival) and the Cycle of Reincarnation (the Door that carries allies back).
+3. **`Gate`** (`combat/`, built): a door that pulls, takes someone behind it (`Exile`) and spits them back with a toll. `Gate.at(ground, radius).pulls(speed).behind(ticks).toll(fraction).keeps(maxHealth)`. Used by the Door to the Underworld, the Ferry Across the Styx (the boat's arrival) and the Cycle of Reincarnation (the Door that carries allies back).
 4. **`SpiritCall`** (`combat/`): a spirit that appears, acts on a beat and dissolves: one `ModelFx` whose keys come from named tick constants, a `Zone` for what it does, one tag for cleanup, and an optional blood price. Used by Grasping Spirits, Illusory Eye, Frost Shadow, Earth Spirit, Goddess of the Lake and Pale Girl. Writing it once keeps six spirits from repeating the same model, timing and tag code.
 5. **`PaleEmperorFx`**: keep what is there (the underworld arm, the wraith, wings, crown) and add the new looks below.
 

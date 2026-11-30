@@ -1,0 +1,300 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor;
+
+import net.lukario.circleofinevitability.combat.Gate;
+import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Ray;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.root.Root;
+import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.status.Construct;
+import net.lukario.circleofinevitability.status.Fear;
+import net.lukario.circleofinevitability.status.Legion;
+import net.lukario.circleofinevitability.status.Seal;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * Key 4, the Underworld wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 4 wheel"): Door to the Underworld,
+ * Internal Underworld and Death Envoy (Gatekeeper 5), Sealing and Spirit Step (Undying 4).
+ */
+final class PaleEmperorUnderworld {
+
+    private PaleEmperorUnderworld() {}
+
+    // =========================
+    // Door to the Underworld (Gatekeeper 5): slammed down where you aim (DOOR_RANGE), open DOOR_TICKS, pulling
+    // (DOOR_PULL a tick) everything within DOOR_RADIUS. Taken behind it for DOOR_BEHIND: a non-boss mob with up to
+    // DOOR_KEEPS max health dies there; anything else is spat out with DOOR_TOLL of its max health gone (a boss
+    // DOOR_BOSS_TOLL). Potion clouds round it are drunk. From Undying (4) a battlefield: BATTLE_RADIUS, BATTLE_TICKS,
+    // each second every enemy inside may be Afraid (BATTLE_FEAR_CHANCE, BATTLE_FEAR), and a Death Knight climbs out.
+    // =========================
+    static final int DOOR_SEQUENCE = PaleEmperor.GATEKEEPER;
+    static final int DOOR_COST = 3500;
+    static final double DOOR_RANGE = 20.0;
+    static final double DOOR_RADIUS = 10.0;
+    static final int DOOR_TICKS = 80;
+    static final double DOOR_PULL = 0.9;
+    static final int DOOR_BEHIND = 60;
+    static final float DOOR_KEEPS = 60f;
+    static final float DOOR_TOLL = 0.35f;
+    static final float DOOR_BOSS_TOLL = 0.10f;
+    static final double BATTLE_RADIUS = 16.0;
+    static final int BATTLE_TICKS = 240;
+    static final double BATTLE_FEAR_CHANCE = 0.3;
+    static final int BATTLE_FEAR = 20;
+
+    // the Death Knight (a Construct: a wither skeleton's body under its own look)
+    static final float KNIGHT_HEALTH = 80f;
+    static final float KNIGHT_DAMAGE = 12f;
+    static final int KNIGHT_SLOTS = 2;
+    static final String KNIGHT = "pale_emperor_death_knight";
+
+    // =========================
+    // Internal Underworld (Gatekeeper 5): servants within INTERNAL_RANGE stowed in your brow (status/Legion.stow),
+    // up to INTERNAL_TIMES the Legion cap (INTERNAL_TIMES_UNDYING from 4). Cast again (free): out where you aim.
+    // =========================
+    static final int INTERNAL_SEQUENCE = PaleEmperor.GATEKEEPER;
+    static final int INTERNAL_COST = 2500;
+    static final double INTERNAL_RANGE = 16.0;
+    static final int INTERNAL_TIMES = 2;
+    static final int INTERNAL_TIMES_UNDYING = 3;
+    static final double UNLEASH_RANGE = 16.0;
+
+    // =========================
+    // Death Envoy (Gatekeeper 5): a Ray ENVOY_RANGE long with a warning of PaleEmperorFx.ENVOY_REACHES; the target is
+    // numbed (Slowness IV, Weakness, ENVOY_NUMB), struck ENVOY_DAMAGE (ENVOY_SQUASH under half health) and held ENVOY_HOLD
+    // =========================
+    static final int ENVOY_SEQUENCE = PaleEmperor.GATEKEEPER;
+    static final int ENVOY_COST = 3000;
+    static final double ENVOY_RANGE = 16.0;
+    static final int ENVOY_NUMB = 60;
+    static final float ENVOY_DAMAGE = 40f;
+    static final float ENVOY_SQUASH = 70f;
+    static final int ENVOY_HOLD = 40;
+
+    // =========================
+    // Sealing (Undying 4): the enemy you look at (SEAL_RANGE) is Sealed SEAL_TICKS
+    // =========================
+    static final int SEAL_SEQUENCE = PaleEmperor.UNDYING;
+    static final int SEAL_COST = 4000;
+    static final double SEAL_RANGE = 24.0;
+    static final int SEAL_TICKS = 160;
+
+    // =========================
+    // Spirit Step (Undying 4): through the wall in front (STEP_WALL thick at most), else a blink to where you aim
+    // (STEP_RANGE); hidden STEP_HIDDEN on the far side. Obeys Teleport roots.
+    // =========================
+    static final int STEP_SEQUENCE = PaleEmperor.UNDYING;
+    static final int STEP_COST = 5000;
+    static final double STEP_RANGE = 24.0;
+    static final double STEP_WALL = 8.0;
+    static final int STEP_HIDDEN = 30;
+
+    static void rules() {
+        // a stowed Death Knight comes back as one
+        Legion.addRestorer(KNIGHT, (owner, sl, feet, yaw, health, ticks) -> {
+            Mob knight = deathKnight(owner, sl, feet, yaw, ticks);
+            if (knight != null) knight.setHealth(Math.min(knight.getMaxHealth(), health));
+            return knight;
+        });
+    }
+
+    // =========================
+    // Door to the Underworld
+    // =========================
+
+    static AbilityWheel.Result doorToTheUnderworld(ServerPlayer player, ServerLevel sl) {
+        LivingEntity target = Spells.aimEnemy(player, sl, DOOR_RANGE);
+        Vec3 ground = target != null ? Spells.groundUnder(player, sl, target) : Spells.aimGround(player, sl, DOOR_RANGE);
+        boolean battlefield = PaleEmperor.grown(player, PaleEmperor.UNDYING);
+        double radius = battlefield ? BATTLE_RADIUS : DOOR_RADIUS;
+        int ticks = battlefield ? BATTLE_TICKS : DOOR_TICKS;
+        float yaw = player.getYRot();
+        String tag = PaleEmperorFx.tagFor("door");
+        PaleEmperorFx.doorMark(sl, player);
+        Later.run(sl, PaleEmperorFx.DOOR_MARK_SLAMS, () -> {
+            if (!Spells.casterStillHere(player, sl)) return;
+            PaleEmperorFx.doorToTheUnderworld(sl, ground, yaw, ticks + PaleEmperorFx.DOOR_OPEN, battlefield, tag);
+            Gate.at(ground, radius)
+                    .opensAfter(PaleEmperorFx.DOOR_OPEN).lasts(ticks)
+                    .pulls(DOOR_PULL).behind(DOOR_BEHIND)
+                    .toll(DOOR_TOLL).bossToll(DOOR_BOSS_TOLL).keeps(DOOR_KEEPS)
+                    .drinksClouds()
+                    .onPulse(left -> {
+                        PaleEmperorFx.doorPull(sl, ground, radius);
+                        if (battlefield && left % 20 == 0) raving(player, sl, ground, radius);
+                    })
+                    .onTaken(victim -> PaleEmperorFx.pulledIn(sl, victim, ground, DOOR_BEHIND))
+                    .onBack(victim -> PaleEmperorFx.spatOut(sl, victim))
+                    .onKept(victim -> {
+                        PaleEmperorFx.spatOut(sl, victim);
+                        PaleEmperorFx.crumble(sl, victim);
+                    })
+                    .open(player, sl);
+            if (battlefield) {
+                Vec3 knightAt = ground.add(Spells.flatLook(player).scale(-2.5));
+                PaleEmperorFx.deathKnightRises(sl, knightAt, yaw + 180f);
+                Later.run(sl, PaleEmperorFx.KNIGHT_RISES, () -> {
+                    if (!Spells.casterStillHere(player, sl) || Legion.cap(player) <= 0) return;
+                    Mob knight = deathKnight(player, sl, knightAt, yaw + 180f, PaleEmperor.servantTicks(player));
+                    if (knight != null) Legion.join(player, knight, KNIGHT_SLOTS, KNIGHT);
+                });
+            }
+        });
+        return AbilityWheel.Result.DONE;
+    }
+
+    /** The battlefield raves: each second every enemy on it may be Afraid for a moment. */
+    private static void raving(ServerPlayer player, ServerLevel sl, Vec3 ground, double radius) {
+        for (LivingEntity enemy : Spells.enemiesAround(player, sl, ground, radius)) {
+            if (sl.getRandom().nextDouble() < BATTLE_FEAR_CHANCE) Fear.apply(enemy, player, BATTLE_FEAR);
+        }
+    }
+
+    /** A Death Knight for 'owner': a wither skeleton's body, its own health and blow, wearing the knight's look. */
+    static Mob deathKnight(LivingEntity owner, ServerLevel sl, Vec3 feet, float yaw, int ticks) {
+        String tag = PaleEmperorFx.tagFor("knight");
+        Mob knight = Construct.of(EntityTypes.WITHER_SKELETON)
+                .health(KNIGHT_HEALTH).damage(KNIGHT_DAMAGE).steady()
+                .lasts(ticks)
+                .onEnd((made, why) -> {
+                    if (made.level() instanceof ServerLevel level) PaleEmperorFx.spiritFade(level, made.position());
+                })
+                .build(owner, sl, feet, yaw);
+        if (knight != null) PaleEmperorFx.deathKnight(sl, knight, ticks, tag);
+        return knight;
+    }
+
+    // =========================
+    // Internal Underworld
+    // =========================
+
+    static boolean hasStowed(ServerPlayer player) {
+        return !Legion.stowed(player).isEmpty();
+    }
+
+    static int capacity(Player player) {
+        int times = PaleEmperor.grown(player, PaleEmperor.UNDYING) ? INTERNAL_TIMES_UNDYING : INTERNAL_TIMES;
+        return Math.max(1, Legion.cap(player)) * times;
+    }
+
+    static AbilityWheel.Result internalUnderworld(ServerPlayer player, ServerLevel sl) {
+        if (hasStowed(player)) {
+            Vec3 spot = Spells.aimGround(player, sl, UNLEASH_RANGE);
+            if (Legion.free(player) <= 0) {
+                Spells.tell(player, Component.literal("Your Legion is full: there is no room for them to step out."));
+                return AbilityWheel.Result.REFUSED;
+            }
+            PaleEmperorFx.internalUnleash(sl, player, spot);
+            List<Mob> out = Legion.unleash(player, sl, spot, Legion.free(player));
+            for (Mob servant : out) PaleEmperorFx.rise(sl, servant);
+            PaleEmperorFx.internalUnderworld(player, Legion.stowedSlots(player), capacity(player));
+            return AbilityWheel.Result.FREE;
+        }
+        return stowAll(player, sl, INTERNAL_RANGE) > 0 ? AbilityWheel.Result.DONE : refuse(player);
+    }
+
+    private static AbilityWheel.Result refuse(ServerPlayer player) {
+        Spells.tell(player, Component.literal("No servant of yours is near enough to draw inside."));
+        return AbilityWheel.Result.REFUSED;
+    }
+
+    /** Draws the servants within 'range' into the caster's brow, while there is room. Returns how many went in. */
+    static int stowAll(Player player, ServerLevel sl, double range) {
+        int room = capacity(player) - Legion.stowedSlots(player);
+        int stowed = 0;
+        for (Mob servant : Legion.members(player)) {
+            if (servant.distanceTo(player) > range) continue;
+            int slots = Legion.slotsOf(servant);
+            if (slots > room) continue;
+            PaleEmperorFx.internalStow(sl, player, servant);
+            if (Legion.stow(player, servant)) {
+                room -= slots;
+                stowed++;
+            }
+        }
+        if (stowed > 0) PaleEmperorFx.internalUnderworld(player, Legion.stowedSlots(player), capacity(player));
+        return stowed;
+    }
+
+    // =========================
+    // Death Envoy
+    // =========================
+
+    static AbilityWheel.Result deathEnvoy(ServerPlayer player, ServerLevel sl) {
+        LivingEntity target = Spells.aimEnemy(player, sl, ENVOY_RANGE);
+        if (target == null) {
+            Spells.tell(player, Component.literal("Your arm finds no one to reach."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        PaleEmperorFx.deathEnvoy(sl, player, target);
+        Vec3 from = player.getEyePosition();
+        Ray.from(from, target.getBoundingBox().getCenter().subtract(from).normalize())
+                .range(ENVOY_RANGE + 1).width(0.6)
+                .warning(PaleEmperorFx.ENVOY_REACHES)
+                .onHit((hit, at) -> extract(player, sl, hit))
+                .fire(player, sl);
+        return AbilityWheel.Result.DONE;
+    }
+
+    private static void extract(ServerPlayer player, ServerLevel sl, LivingEntity target) {
+        boolean squashed = target.getHealth() < target.getMaxHealth() / 2f;
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ENVOY_NUMB, 3));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ENVOY_NUMB, 0));
+        PaleEmperorFx.envoyExtract(sl, player, target, squashed);
+        PaleEmperor.hit(player, target, squashed ? ENVOY_SQUASH : ENVOY_DAMAGE);
+        if (target.isAlive()) Root.apply(target, Spells.holdLength(target, ENVOY_HOLD), RootRestriction.MOVE, RootRestriction.JUMP);
+    }
+
+    // =========================
+    // Sealing
+    // =========================
+
+    static AbilityWheel.Result sealing(ServerPlayer player, ServerLevel sl) {
+        LivingEntity target = Spells.aimEnemy(player, sl, SEAL_RANGE);
+        if (target == null) {
+            Spells.tell(player, Component.literal("There is nothing in front of you to seal."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        String tag = PaleEmperorFx.tagFor("sealing");
+        Seal.apply(target, SEAL_TICKS);
+        PaleEmperorFx.sealing(sl, target, SEAL_TICKS, tag);
+        Later.run(sl, SEAL_TICKS, () -> PaleEmperorFx.sealingEnd(sl, target, tag));
+        return AbilityWheel.Result.DONE;
+    }
+
+    // =========================
+    // Spirit Step
+    // =========================
+
+    static AbilityWheel.Result spiritStep(ServerPlayer player, ServerLevel sl) {
+        if (!Teleport.canGo(player)) {
+            Spells.tell(player, Component.literal("You cannot leave this place."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        Teleport.WallPass pass = Teleport.throughWall(player, sl, STEP_WALL);
+        Vec3 to = pass != null ? pass.exit() : Spells.blinkSpot(player, sl, STEP_RANGE);
+        if (to == null) {
+            Spells.tell(player, Component.literal("The Spirit World shows you no way through."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        Vec3 from = player.position();
+        if (!Teleport.of(player).fallGuard(40).go(sl, to)) return AbilityWheel.Result.REFUSED;
+        PaleEmperorFx.spiritStep(sl, player, from, to);
+        Concealment.hide(player, STEP_HIDDEN);
+        return AbilityWheel.Result.DONE;
+    }
+}

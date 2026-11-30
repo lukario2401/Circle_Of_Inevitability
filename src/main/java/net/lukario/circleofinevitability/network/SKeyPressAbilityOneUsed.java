@@ -59,5 +59,6 @@ final class SKeyPressAbilityOneUsed {
         starDragonAstronomy(player,level,serverLevel,false);
         SnakeOfMercury.premonition(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerTerritory(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSight(player, level, serverLevel, false);
     }
 }

@@ -86,6 +86,7 @@ public final class Marionette {
     private static final String TICKS = "Ticks";
     private static final String STRIKE = "Strike";          // ticks until a mob that cannot fight may be made to hit again
     private static final String SUMMONED = "Summoned";      // true: called up by an ability; it vanishes when it ends
+    private static final String TURNED = "Turned";          // ticks left that it goes after its own master (turnOn)
     /** The control bar carries this tag, so cutting the strings removes it and nothing else stuck to the mob. */
     private static final String MODEL_TAG = "marionette";
 
@@ -258,6 +259,23 @@ public final class Marionette {
         return result;
     }
 
+    /**
+     * For 'ticks' the marionette turns on its own master: it goes after them and its blows land, then it is theirs
+     * again (a servant in rebellion). The strings stay, so its time keeps running. False if it is not a marionette.
+     */
+    public static boolean turnOn(Mob mob, int ticks) {
+        CompoundTag tag = marionetteTag(mob);
+        if (tag == null || ticks <= 0) return false;
+        tag.putInt(TURNED, Math.max(tag.getIntOr(TURNED, 0), ticks));
+        return true;
+    }
+
+    /** True while it is turned on its master (turnOn). */
+    public static boolean isTurned(Entity entity) {
+        CompoundTag tag = entity == null ? null : marionetteTag(entity);
+        return tag != null && tag.getIntOr(TURNED, 0) > 0;
+    }
+
     /** Lets go of it: it becomes its old self again. */
     public static void release(Mob mob) {
         end(mob, false);
@@ -375,7 +393,8 @@ public final class Marionette {
     }
 
     private static void think(Mob mob, LivingEntity master, ServerLevel sl, CompoundTag tag) {
-        LivingEntity target = pickTarget(mob, master, sl);
+        boolean turned = tag.getIntOr(TURNED, 0) > 0;
+        LivingEntity target = turned ? master : pickTarget(mob, master, sl);
         aim(mob, target);
 
         if (target == null) {
@@ -427,6 +446,11 @@ public final class Marionette {
         tag.putInt(TICKS, left);
         int strike = tag.getIntOr(STRIKE, 0);
         if (strike > 0) tag.putInt(STRIKE, strike - 1);
+        int turned = tag.getIntOr(TURNED, 0);
+        if (turned > 0) {
+            tag.putInt(TURNED, turned - 1);
+            if (turned == 1) aim(mob, null);                // its master's again
+        }
         if (mob.tickCount % THINK == 0) think(mob, master, sl, tag);
     }
 
@@ -445,6 +469,7 @@ public final class Marionette {
         if (victim.level().isClientSide()) return false;
         UUID holder = masterId(event.getSource().getEntity());
         if (holder == null) return false;
+        if (holder.equals(victim.getUUID()) && isTurned(event.getSource().getEntity())) return false;   // in rebellion
         if (holder.equals(victim.getUUID()) || holder.equals(masterId(victim))) return true;
         if (!(victim.level() instanceof ServerLevel sl)) return false;
         Entity master = sl.getServer().getPlayerList().getPlayer(holder);
