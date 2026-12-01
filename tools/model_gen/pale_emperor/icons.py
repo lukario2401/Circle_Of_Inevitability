@@ -2,7 +2,7 @@
 
 python3 tools/model_gen/pale_emperor/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
-  textures/gui/ability_menus/pale_emperor/*.png   32x32, one per ability (36: the two on key 1 and every wheel entry),
+  textures/gui/ability_menus/pale_emperor/*.png   32x32, one per ability (37: the two on key 1 and every wheel entry),
                                                   in a round bone frame with grave ticks; each key has its own inside
                                                   colour
   textures/gui/pale_emperor/*.png                 16x16, the statuses shown above the hotbar (PaleEmperorFx.Status)
@@ -388,6 +388,16 @@ def internal_underworld(d):
 
 
 @w(UNDERWORLD)
+def unleash_the_dead(d):
+    gate(d, 15.5, 13, 7, BONE_DIM, BLACK)                                             # the Door thrown open
+    d.polygon([(8.5, 21), (8.5, 12), (5, 9), (5, 24)], fill=BONE_DARK)                 # its leaf swung wide
+    figure(d, 15.5, 9, 3.2, SPIRIT)                                                   # a servant stepping out
+    for x, y in ((24, 10), (26, 17), (23, 24)):                                       # wisps spilling forward
+        d.point((x, y), fill=FLAME_RIM)
+        d.point((x - 1, y + 1), fill=SPIRIT_DIM)
+
+
+@w(UNDERWORLD)
 def death_envoy(d):
     d.polygon([(4, 27), (8, 23), (20, 12), (23, 15), (11, 26)], fill=(220, 236, 228, 255))  # the illusory arm
     hand(d, 23, 13, 2.8, SPIRIT, True)
@@ -606,7 +616,7 @@ WHEEL = {f.__name__: f for f in (
     spirit_vision, eye_of_death,
     grasping_spirits, illusory_eye, frost_shadow, earth_spirit, goddess_of_the_lake, pale_girl,
     resurrection, language_of_the_dead, spirit_swap, withering_wind,
-    door_to_the_underworld, internal_underworld, death_envoy, sealing, spirit_step,
+    door_to_the_underworld, internal_underworld, unleash_the_dead, death_envoy, sealing, spirit_step,
     zombie_disguise, spirit_body, reincarnation, feathered_serpent,
     ferrymans_gaze, hands_of_the_ferryman, ferry_across_the_styx, absolute_death, nation_of_the_dead,
     pale_white_flame, king_of_the_dead,

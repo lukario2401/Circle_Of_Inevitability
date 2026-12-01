@@ -149,8 +149,11 @@ public final class PaleEmperorGameTests {
                 "Drawn in");
         h.assertTrue(!one.isAlive() && !two.isAlive() && Legion.stowedSlots(p) == 2 && Legion.count(p) == 0, "Both inside");
         h.assertTrue(Legion.stowed(p).get(0).ticks() >= 290, "Their time is kept: " + Legion.stowed(p).get(0).ticks());
-        h.assertTrue(PaleEmperor.UNDERWORLD.cast(p, PaleEmperor.UNDERWORLD.entry("internal_underworld")) == AbilityWheel.Result.FREE,
-                "Cast again: out, free");
+        h.assertTrue(PaleEmperor.UNDERWORLD.cast(p, PaleEmperor.UNDERWORLD.entry("internal_underworld")) == AbilityWheel.Result.REFUSED,
+                "Cast again: nothing near to seal, nobody comes out");
+        h.assertTrue(Legion.stowedSlots(p) == 2, "Still inside");
+        h.assertTrue(PaleEmperor.UNDERWORLD.cast(p, PaleEmperor.UNDERWORLD.entry("unleash_the_dead")) == AbilityWheel.Result.FREE,
+                "Unleash the Dead: out, free");
         h.assertTrue(Legion.count(p) == 2 && Legion.stowedSlots(p) == 0, "Both out and in the Legion again: " + Legion.count(p));
         h.succeed();
     }

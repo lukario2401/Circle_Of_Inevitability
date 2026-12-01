@@ -156,7 +156,9 @@ public final class PaleEmperorGuide {
                     + b(PaleEmperorUnderworld.STYX_HEALTH) + " health, " + b(PaleEmperorUnderworld.STYX_DAMAGE) + " damage) answers instead.";
             case "internal_underworld" -> "Takes servants within " + b(PaleEmperorUnderworld.INTERNAL_RANGE) + " blocks; holds "
                     + PaleEmperorUnderworld.INTERNAL_TIMES + "× your Legion cap, " + PaleEmperorUnderworld.INTERNAL_TIMES_UNDYING + "× at Undying (4) and "
-                    + PaleEmperorUnderworld.INTERNAL_TIMES_CONSUL + "× at Death Consul (2). Letting them out is free.";
+                    + PaleEmperorUnderworld.INTERNAL_TIMES_CONSUL + "× at Death Consul (2).";
+            case "unleash_the_dead" -> "Free. They step out up to " + b(PaleEmperorUnderworld.UNLEASH_RANGE)
+                    + " blocks away, as many as your Legion has room for; the rest stay inside.";
             case "death_envoy" -> "Reach " + b(PaleEmperorUnderworld.ENVOY_RANGE) + " blocks. " + b(PaleEmperorUnderworld.ENVOY_DAMAGE) + " damage, "
                     + b(PaleEmperorUnderworld.ENVOY_SQUASH) + " under half health; numbed " + s(PaleEmperorUnderworld.ENVOY_NUMB) + "s, held "
                     + s(PaleEmperorUnderworld.ENVOY_HOLD) + "s.";

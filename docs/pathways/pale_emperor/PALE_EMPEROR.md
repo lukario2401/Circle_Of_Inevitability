@@ -50,7 +50,7 @@ It follows the Star Dragon pattern: seven keys (G H J K L N M). Key 1 is one abi
 
 - **Sneak + key opens the wheel** to choose an entry (`AbilityWheel.create(...).selectThenFire().noCooldowns()`). **The plain key fires the last pick** at its normal cost. No pick yet: the plain key opens the wheel. Every entry has its own Sequence and cost; entries above the player's Sequence are greyed.
 - **No cooldowns.** `KEY_COOLDOWNS = false` with `Cooldowns.addFree(Cooldowns.keysStartingWith(pale_emperor_))`, and every wheel `.noCooldowns()`. Spirituality is the main limit. The others: the Legion cap, upkeep on forms, one blood price, and the Light aversion (see Passives).
-- An entry that ends something is `.free(...)` while it is up: casting it again ends it at no cost (forms, Internal Underworld, Nation of the Dead, Pale World, Endpoint).
+- An entry that ends something is `.free(...)` while it is up: casting it again ends it at no cost (forms, Nation of the Dead, Pale World, Endpoint).
 - No order key is needed for servants: they fight like marionettes (see The Legion).
 
 Abilities do not map one to one to Sequences. Sequences 7 to 4 hold most, because the wiki gives the Spirit Medium, Spirit Guide, Gatekeeper and Undying the most hands-on powers. Sequences 3 to 0 have fewer, heavier ones, and each also strengthens what is already there (see Grows with the Sequence). No Sequence is left without something.
@@ -61,7 +61,7 @@ Abilities do not map one to one to Sequences. Sequences 7 to 4 hold most, becaus
 | Gravedigger (8) | Eye of Death, Grasping Spirits |
 | Spirit Medium (7) | Illusory Eye, Frost Shadow, Earth Spirit, Zombie Disguise |
 | Spirit Guide (6) | Resurrection, Language of the Dead, Spirit Swap, Goddess of the Lake |
-| Gatekeeper (5) | Door to the Underworld, Internal Underworld, Death Envoy, Pale Girl |
+| Gatekeeper (5) | Door to the Underworld, Internal Underworld, Unleash the Dead, Death Envoy, Pale Girl |
 | Undying (4) | Withering Wind, Sealing, Spirit Step, Spirit Body, Reincarnation, Feathered Serpent |
 | Ferryman (3) | Ferryman's Gaze, Hands of the Ferryman, Ferry Across the Styx |
 | Death Consul (2) | Absolute Death, Nation of the Dead, Pale-White Flame, King of the Dead |
@@ -113,7 +113,8 @@ The Gatekeeper's Door and Internal Underworld, and the Undying's authority over 
 | Entry | Sequence | Cost | What it does |
 | --- | --- | --- | --- |
 | Door to the Underworld | Gatekeeper (5) | 3500 | You imprint the Door's mark on your palm and slam it down where you aim (20 blocks). The Door stands open for 4 s with a terrifying suction (`Spells.pull`, 0.9 blocks a tick) on the target and everything within 10 blocks, and the spare force tugs at the area. Bloody skinless arms, toothy tentacles and vines with baby faces reach out (`PaleEmperorFx.UNDERWORLD_ARM`, `DragUnder`). Whoever is pulled in is behind the gate (`Exile` 3 s): non-boss mobs with up to 60 max health die there; everything else comes back spat out with 35% of its max health gone (a boss 10%). It also drinks airborne poison: potion clouds within 10 blocks are cleared. |
-| Internal Underworld | Gatekeeper (5) | 2500, unleash free | You use your body as a cage. Legion servants within 16 blocks are drawn into the center of your brow: stowed, safe, no upkeep, their time paused. Cast again (free) and they step out where you aim. Capacity is twice the Legion cap. |
+| Internal Underworld | Gatekeeper (5) | 2500 | You use your body as a cage. Legion servants within 16 blocks are drawn into the center of your brow: stowed, safe, no upkeep, their time paused. Capacity is twice the Legion cap. |
+| Unleash the Dead | Gatekeeper (5) | free | Its own wheel entry beside Internal Underworld: the servants sealed inside you step out where you aim (16 blocks), as many as the Legion has room for. |
 | Death Envoy | Gatekeeper (5) | 3000 | Your arm turns illusory and reaches 16 blocks to the enemy you look at (`Ray`, 6 tick warning shown as the pale palm approaching). The target is numbed as if possessed by a wraith (Slowness IV 3 s, Weakness) while its Spirit Body is extracted: 40 damage and held 2 s. A target under half health is squashed for 70 instead. |
 | Sealing | Undying (4) | 4000 | The Underworld seals what you point at. The enemy you look at is Sealed for 8 s (`Seal`: no abilities, no teleports, and nothing that cleanses or frees opens it). |
 | Spirit Step | Undying (4) | 5000 | You use the Underworld as an anchor to cross the Spirit World. You slip through the wall in front of you and come out up to 24 blocks along where you aim (walls up to 8 thick, `Teleport.throughWall`), hidden for 1.5 s on the far side. With no wall in front it is a blink to the spot. Obeys Teleport roots. No blocks change. |
@@ -223,7 +224,7 @@ Parts that already exist and need no new code: the Light aversion (`Spells.addEv
 ## Plugging it into the mod
 
 - Add every ability to the table in SEQUENCES.md with the Sequence its method checks.
-- One line per key in `PathwayAbilities.ALL` with the same name and Sequence. Wheel entries are individually copyable. Mark `OWN_PATHWAY_ONLY` and `.notCopyable()` for what needs the Pathway's own state: Internal Underworld unleash, every form, Reincarnation, the Cycle.
+- One line per key in `PathwayAbilities.ALL` with the same name and Sequence. Wheel entries are individually copyable. Mark `OWN_PATHWAY_ONLY` and `.notCopyable()` for what needs the Pathway's own state: Unleash the Dead, every form, Reincarnation, the Cycle.
 - Give each wheel `.pathway(Pale Emperor)` so the `AbilityCatalog` lists its entries, and add `Pale Emperor` to `SequenceCommands.PATHWAYS`.
 - Add the Pathway to `AbilityGuide.PATHWAYS` with a card for each key and wheel entry.
 - The seven key handlers (`SKeyPressAbilityOneUsed` through `SevenUsed`) each get one call next to the other Pathways.

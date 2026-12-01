@@ -57,7 +57,7 @@ import net.minecraftforge.fml.common.Mod;
  *   2 Spirits       Grasping Spirits (8), Illusory Eye, Frost Shadow, Earth Spirit (Spirit       PaleEmperorSpirits
  *                   Medium 7), Goddess of the Lake (Spirit Guide 6), Pale Girl (Gatekeeper 5)
  *   3 The Dead      Resurrection, Language of the Dead, Spirit Swap (6), Withering Wind (Undying 4) PaleEmperorDead
- *   4 Underworld    Door to the Underworld, Internal Underworld, Death Envoy (5), Sealing,      PaleEmperorUnderworld
+ *   4 Underworld    Door to the Underworld, Internal Underworld + Unleash the Dead, Death Envoy (5), Sealing, PaleEmperorUnderworld
  *                   Spirit Step (4)
  *   5 Body          Zombie Disguise (7), Spirit Body, Reincarnation, Feathered Serpent (4)       PaleEmperorBody
  *   6 Death         Ferryman's Gaze, Hands of the Ferryman, Ferry Across the Styx (Ferryman 3),     PaleEmperorDeath
@@ -182,8 +182,11 @@ public class PaleEmperor {
             .description("Slam the Door down where you aim: it pulls enemies in. Weak mobs never come back; everything else is spat out with a third of its life gone. From Undying it is a battlefield and a Death Knight climbs out for you.")
             .entry("internal_underworld", PaleEmperorFx.WHEEL_INTERNAL_UNDERWORLD, "Internal Underworld",
                     PaleEmperorUnderworld.INTERNAL_SEQUENCE, PaleEmperorUnderworld.INTERNAL_COST, 0, PaleEmperorUnderworld::internalUnderworld)
-            .description("Draw your servants near you into the Door in your brow: safe, their time paused. Cast again (free) and they step out where you aim.")
-            .free(PaleEmperorUnderworld::hasStowed)                                // letting them out
+            .description("Seal your servants near you inside you, behind the Door in your brow: safe, their time paused. Unleash the Dead lets them out.")
+            .notCopyable()
+            .entry("unleash_the_dead", PaleEmperorFx.WHEEL_UNLEASH_THE_DEAD, "Unleash the Dead",
+                    PaleEmperorUnderworld.INTERNAL_SEQUENCE, 0, 0, PaleEmperorUnderworld::unleashTheDead)
+            .description("Throw open the Door in your brow: the servants sealed inside you step out where you aim, as many as your Legion has room for.")
             .notCopyable()
             .entry("death_envoy", PaleEmperorFx.WHEEL_DEATH_ENVOY, "Death Envoy",
                     PaleEmperorUnderworld.ENVOY_SEQUENCE, PaleEmperorUnderworld.ENVOY_COST, 0, PaleEmperorUnderworld::deathEnvoy)

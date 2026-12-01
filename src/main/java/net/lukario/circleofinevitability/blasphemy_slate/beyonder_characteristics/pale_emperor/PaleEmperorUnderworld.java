@@ -71,7 +71,8 @@ final class PaleEmperorUnderworld {
 
     // =========================
     // Internal Underworld (Gatekeeper 5): servants within INTERNAL_RANGE stowed in your brow (status/Legion.stow),
-    // up to INTERNAL_TIMES the Legion cap (INTERNAL_TIMES_UNDYING from 4). Cast again (free): out where you aim.
+    // up to INTERNAL_TIMES the Legion cap (INTERNAL_TIMES_UNDYING from 4). Unleash the Dead, its own wheel entry
+    // (free): out where you aim, as many as the Legion has room for.
     // =========================
     static final int INTERNAL_SEQUENCE = PaleEmperor.GATEKEEPER;
     static final int INTERNAL_COST = 2500;
@@ -238,25 +239,31 @@ final class PaleEmperorUnderworld {
         return Math.max(1, Legion.cap(player)) * times;
     }
 
+    /** Internal Underworld: seals the servants near you inside you. Letting them out is unleashTheDead. */
     static AbilityWheel.Result internalUnderworld(ServerPlayer player, ServerLevel sl) {
-        if (hasStowed(player)) {
-            Vec3 spot = Spells.aimGround(player, sl, UNLEASH_RANGE);
-            if (Legion.free(player) <= 0) {
-                Spells.tell(player, Component.literal("Your Legion is full: there is no room for them to step out."));
-                return AbilityWheel.Result.REFUSED;
-            }
-            PaleEmperorFx.internalUnleash(sl, player, spot);
-            List<Mob> out = Legion.unleash(player, sl, spot, Legion.free(player));
-            for (Mob servant : out) PaleEmperorFx.rise(sl, servant);
-            PaleEmperorFx.internalUnderworld(player, Legion.stowedSlots(player), capacity(player));
-            return AbilityWheel.Result.FREE;
-        }
-        return stowAll(player, sl, INTERNAL_RANGE) > 0 ? AbilityWheel.Result.DONE : refuse(player);
+        if (stowAll(player, sl, INTERNAL_RANGE) > 0) return AbilityWheel.Result.DONE;
+        Spells.tell(player, Component.literal(Legion.stowedSlots(player) >= capacity(player)
+                ? "Your Internal Underworld is full: let some out first."
+                : "No servant of yours is near enough to draw inside."));
+        return AbilityWheel.Result.REFUSED;
     }
 
-    private static AbilityWheel.Result refuse(ServerPlayer player) {
-        Spells.tell(player, Component.literal("No servant of yours is near enough to draw inside."));
-        return AbilityWheel.Result.REFUSED;
+    /** Unleash the Dead: the servants sealed inside you step out where you aim, as many as the Legion has room for. */
+    static AbilityWheel.Result unleashTheDead(ServerPlayer player, ServerLevel sl) {
+        if (!hasStowed(player)) {
+            Spells.tell(player, Component.literal("No one waits inside you."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        if (Legion.free(player) <= 0) {
+            Spells.tell(player, Component.literal("Your Legion is full: there is no room for them to step out."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        Vec3 spot = Spells.aimGround(player, sl, UNLEASH_RANGE);
+        PaleEmperorFx.internalUnleash(sl, player, spot);
+        List<Mob> out = Legion.unleash(player, sl, spot, Legion.free(player));
+        for (Mob servant : out) PaleEmperorFx.rise(sl, servant);
+        PaleEmperorFx.internalUnderworld(player, Legion.stowedSlots(player), capacity(player));
+        return AbilityWheel.Result.FREE;
     }
 
     /** Draws the servants within 'range' into the caster's brow, while there is room. Returns how many went in. */

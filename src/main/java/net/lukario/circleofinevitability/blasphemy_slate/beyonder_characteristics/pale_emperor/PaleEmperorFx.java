@@ -580,6 +580,7 @@ public final class PaleEmperorFx {
     // key 4: Underworld
     public static final String WHEEL_DOOR_TO_THE_UNDERWORLD = WHEEL + "door_to_the_underworld";
     public static final String WHEEL_INTERNAL_UNDERWORLD = WHEEL + "internal_underworld";
+    public static final String WHEEL_UNLEASH_THE_DEAD = WHEEL + "unleash_the_dead";
     public static final String WHEEL_DEATH_ENVOY = WHEEL + "death_envoy";
     public static final String WHEEL_SEALING = WHEEL + "sealing";
     public static final String WHEEL_SPIRIT_STEP = WHEEL + "spirit_step";
