@@ -88,8 +88,8 @@ public final class ConquerorConquest {
 
     private static final SlashFx VIOLET_STREAK = SlashFx.line("slash/smooth").color(0xC0B070FF).core(0xF0F0E0FF)
             .width(0.5f).taper(SlashFx.Taper.COMET);
-    private static final Shot DESTRUCTION = Shot.of(Conqueror.LANCE_MODEL.scale(2f).color(VIOLET)).speed(DESTRUCTION_SPEED)
-            .range(DESTRUCTION_RANGE).width(0.9).tip(1.6).trail(VIOLET_STREAK);
+    private static final Shot DESTRUCTION = Shot.of(ConquerorLooks.DESTRUCTION_SPEAR.scale(1.4f)).speed(DESTRUCTION_SPEED)
+            .range(DESTRUCTION_RANGE).width(0.9).tip(2.1).trail(VIOLET_STREAK);
     private static final ModelFx HEAVEN_SWORD = ConquerorLooks.FLAME_SWORD.color(0xFFD8A8FF).aura(0x90A060FF, 0.3f, 3);
 
     private ConquerorConquest() {}

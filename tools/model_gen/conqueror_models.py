@@ -541,8 +541,93 @@ def meteor():
     m.save(ROOT)
 
 
+# =====================================================================================================
+# Spear of Destruction: Cull made whole, thrown. Not the Flame Transformation spear: a long black-iron war spear
+# with a broad barbed head of violet fire and a crimson pennant. 3 blocks, tip up; front = its top (a Shot).
+# =====================================================================================================
+def destruction_spear():
+    VIOLET_DARK, VIOLET, VIOLET_HI, VIOLET_WHITE = (60, 10, 90, 255), (140, 60, 220, 255), (200, 150, 255, 255), (245, 230, 255, 255)
+    tex = Texture("conqueror/destruction_spear", 64, 64, frames=4, frametime=2)
+    tex.zone("shaft", 0, 0, 2, 16, metal(IRON_DARK, IRON, rust=0.05))
+    tex.zone("head", 2, 0, 6, 8, lambda tx, ty, x, y, f: noisy(lerp(VIOLET_WHITE, VIOLET, abs(tx - 0.5) * 2 + ty * 0.3), 0.03))
+    tex.zone("fire", 6, 0, 10, 8, flame(base=(VIOLET_DARK, VIOLET, VIOLET_HI, VIOLET_WHITE, VIOLET_WHITE)))
+    tex.zone("pennant", 10, 0, 14, 8, gradient([(0.0, BLOOD_HI), (0.6, BLOOD), (1.0, BLOOD_DARK)]))
+    tex.zone("band", 14, 0, 16, 4, metal(GOLD_DARK, GOLD))
+    tex.save(ROOT)
+
+    m = Model("conqueror/destruction_spear", tex,
+              "the Conqueror's Spear of Destruction (Sequence 1): a long black-iron war spear, 3 blocks, tip up, with "
+              "a broad barbed head of violet fire, gold bands and a crimson pennant. Front = its top (a Shot). "
+              "The flames flicker. Pivot 8,8,8.")
+    m.cube("shaft", (7.3, -16, 7.3), (8.7, 18, 8.7), "shaft")
+    m.cube("butt", (6.8, -16, 6.8), (9.2, -13, 9.2), "band")
+    for i, y in enumerate((-4, 8, 16)):
+        m.cube("band_%d" % i, (6.9, y, 6.9), (9.1, y + 1.2, 9.1), "band")
+    m.cube("socket", (6.5, 17, 6.5), (9.5, 20, 9.5), "band")
+    for i, (y0, y1, half) in enumerate([(20, 23, 3.4), (23, 26, 2.8), (26, 28.5, 2.0), (28.5, 30.5, 1.2), (30.5, 32, 0.5)]):
+        m.cube("head_%d" % i, (8 - half, y0, 7.6), (8 + half, y1, 8.4), "head")
+    m.cube("barb_w", (3.5, 18, 7.6), (5.5, 22, 8.4), "head", rot=(22.5, "z", (4.5, 22, 8)))
+    m.cube("barb_e", (10.5, 18, 7.6), (12.5, 22, 8.4), "head", rot=(-22.5, "z", (11.5, 22, 8)))
+    m.cube("fire_a", (4, 19, 7.9), (12, 32, 8.1), "fire")
+    m.cube("fire_b", (7.9, 19, 4.5), (8.1, 31, 11.5), "fire")
+    m.cube("pennant", (8.7, 6, 7.9), (15, 15, 8.1), "pennant", rot=(-22.5, "y", (8.7, 10, 8)))
+    m.save(ROOT)
+
+
+# =====================================================================================================
+# Weather Warlock: a storm cloud (1 block wide at scale 1, flat, lumpy, lit crimson from below) and a bolt of
+# lightning (3 blocks, jagged, white; its pivot is where it strikes, at the bottom).
+# =====================================================================================================
+def war_cloud():
+    tex = Texture("conqueror/war_cloud", 64, 64, frames=4, frametime=4)
+
+    def cloud(tx, ty, x, y, f):
+        n = 0.5 + 0.5 * math.sin(tx * 13 + f * 0.8) * math.cos(ty * 11 - f * 0.6)
+        return noisy(lerp((40, 36, 42, 230), (96, 90, 100, 235), n), 0.05)
+
+    def under(tx, ty, x, y, f):
+        n = 0.5 + 0.5 * math.sin(tx * 9 + ty * 7 + f * 1.3)
+        return noisy(lerp((60, 20, 24, 235), (190, 50, 40, 240), n * n), 0.05)
+    tex.zone("top", 0, 0, 8, 8, cloud)
+    tex.zone("under", 8, 0, 16, 8, under)
+    tex.save(ROOT)
+
+    m = Model("conqueror/war_cloud", tex,
+              "a storm cloud for the Conqueror's Weather Warlock abilities: flat and lumpy, 1 block wide at scale 1 "
+              "(scale it up), dark grey, lit crimson from below as if the war under it burned. It churns. "
+              "Pivot 8,0,8 = the middle of its underside.")
+    lumps = [(0, 0, 16, 16, 0, 3), (2, 2, 9, 9, 3, 6), (8, 3, 15, 10, 2, 5), (4, 8, 12, 15, 2, 6), (-1, 5, 5, 12, 1, 4),
+             (11, 9, 17, 15, 1, 4), (5, -1, 11, 5, 1, 4)]
+    for i, (x0, z0, x1, z1, y0, y1) in enumerate(lumps):
+        m.cube("lump_%d" % i, (x0, y0, z0), (x1, y1, z1), "top", faces={"down": "under"})
+    m.save(ROOT)
+
+
+def war_bolt():
+    tex = Texture("conqueror/war_bolt", 32, 32, frames=4, frametime=1)
+
+    def bolt(tx, ty, x, y, f):
+        core = 1 - abs(tx - 0.5) * 2
+        flick = 0.75 + 0.25 * math.sin(f * 2.1 + ty * 9)
+        c = lerp((150, 170, 255, 200), (255, 255, 255, 255), core * flick)
+        return (c[0], c[1], c[2], int(120 + 135 * core))
+    tex.zone("bolt", 0, 0, 16, 16, bolt)
+    tex.save(ROOT)
+
+    m = Model("conqueror/war_bolt", tex,
+              "a bolt of lightning for the Conqueror's Weather Warlock abilities: 3 blocks tall, jagged, white-hot "
+              "with a blue edge; tint it. It flickers. Pivot 8,-16,8 = where it strikes (the bottom).")
+    # zig-zag pieces from the strike point (y -16) to the sky (y 32), each turned 22.5 one way or the other
+    pieces = [(-16, -8, 8, 22.5), (-8, 0, 11, -22.5), (0, 8, 8, 22.5), (8, 16, 11, -22.5), (16, 24, 8, 22.5), (24, 32, 10, -22.5)]
+    for i, (y0, y1, x, ang) in enumerate(pieces):
+        m.cube("seg_%d" % i, (x - 1, y0, 7), (x + 1, y1 + 1, 9), "bolt", rot=(ang, "z", (x, y0, 8)))
+    m.cube("fork_a", (9, 4, 7.5), (10, 12, 8.5), "bolt", rot=(-45, "z", (9.5, 4, 8)))
+    m.cube("fork_b", (7, 18, 7.5), (8, 26, 8.5), "bolt", rot=(45, "z", (7.5, 18, 8)))
+    m.save(ROOT)
+
+
 if __name__ == "__main__":
     for make in (bear_trap, powder_keg, flame_spear, flame_figure, war_banner, reaper_scythe, iron_mantle, war_sigil,
-                 flame_serpent, flame_sword, meteor):
+                 flame_serpent, flame_sword, meteor, destruction_spear, war_cloud, war_bolt):
         make()
         print("made", make.__name__)
