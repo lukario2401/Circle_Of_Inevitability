@@ -119,7 +119,7 @@ final class ConquerorLooks {
             .pivot(8, 8, 8).glow().unshaded().seeThrough().aura(0xC0FF5A1A, 0.12f, 3);
     /** A great sword of pale flame, 3 blocks, point up, pivot the end of its grip. Tint it. */
     static final ModelFx FLAME_SWORD = ModelFx.of("conqueror/flame_sword")
-            .pivot(8, 0, 8).glow().unshaded().seeThrough();
+            .pivot(8, -16, 8).glow().unshaded().seeThrough();
     /** A burning stone, its front its top (modelAlong / a Shot). */
     static final ModelFx METEOR = ModelFx.of("conqueror/meteor")
             .pivot(8, 8, 8).glow().aura(0xC0FF6A1A, 0.15f, 3).spin(18f);

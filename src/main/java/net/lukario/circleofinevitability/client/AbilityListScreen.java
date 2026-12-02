@@ -115,6 +115,11 @@ public final class AbilityListScreen extends Screen {
             send(List.copyOf(picks));
             return true;
         }
+        int number = event.key() - GLFW.GLFW_KEY_1;                          // 1..9 pick a row, as on a ring
+        if (!multi() && number >= 0 && number < 9 && number < list.rows().size()) {
+            if (!list.rows().get(number).locked()) send(List.of(number));
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_PAGE_DOWN) { scroll += event.key() == GLFW.GLFW_KEY_DOWN ? 1 : visible(); clamp(); return true; }
         if (event.key() == GLFW.GLFW_KEY_UP || event.key() == GLFW.GLFW_KEY_PAGE_UP) { scroll -= event.key() == GLFW.GLFW_KEY_UP ? 1 : visible(); clamp(); return true; }
         return super.keyPressed(event);                                       // Esc closes
@@ -187,7 +192,7 @@ public final class AbilityListScreen extends Screen {
         }
         String hint = !list.hint().isEmpty() ? list.hint()
                 : multi() ? "Click to pick up to " + list.maxPicks() + "   Scroll: browse   Esc: none"
-                : "Click to pick   Scroll: browse   Esc: none";
+                : "Click or 1-9 to pick   Scroll: browse   Esc: none";
         int hintWidth = multi() ? button()[0] - x - 16 : w - 20;
         g.text(font, font.plainSubstrByWidth(hint, Math.max(20, hintWidth)), x + 10, bottom + 13, DIM);
         if (multi()) {

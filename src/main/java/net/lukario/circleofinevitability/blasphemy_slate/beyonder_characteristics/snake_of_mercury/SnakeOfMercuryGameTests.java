@@ -77,7 +77,7 @@ public final class SnakeOfMercuryGameTests {
             net.lukario.circleofinevitability.combat.Cooldowns.start(p, "snake_words", 400);
             float before = SoulCore.getSpirituality(p);
             SnakeOfMercuryPowers.CHAOS.quickCast(p);
-            net.lukario.circleofinevitability.menu.AbilityMenu.handleChoice(p, "snake_words", 0);
+            net.lukario.circleofinevitability.menu.AbilityWheel.pickOpen(p, "snake_words", 0);
             int multiplier = tier == WheelTier.NETHERITE ? 1 : tier == WheelTier.DIAMOND ? 2 : 3;
             equal(h, before - SoulCore.getSpirituality(p), 12000 * multiplier, "Sneak words bypass cooldown at " + tier);
         }

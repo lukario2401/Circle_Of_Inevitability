@@ -84,7 +84,7 @@ final class KeyOfStarsReplicationTest {
 
         player.setShiftKeyDown(true);
         AbilityComboGameTest.tap(player, 6);
-        AbilityMenu.handleChoice(player, "key_of_stars_starlight", 0);
+        net.lukario.circleofinevitability.menu.AbilityWheel.pickOpen(player, "key_of_stars_starlight", 0);
         test.assertTrue(SoulCore.getSpirituality(player) == 45000 && wheel.entry("replication") == null,
                 "Sneak + slot 6 opens Starlight with Toy Box available at its normal cost");
         test.succeed();

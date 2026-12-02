@@ -240,7 +240,7 @@ def flame_figure():
     m.cube("head", (4.5, 24, 4.5), (11.5, 31, 11.5), "body", faces={"north": "face"})
     for i, (x0, z0, h, ang, axis) in enumerate([(5, 6, 3, 22.5, "z"), (9, 7, 4, -22.5, "z"), (7, 5, 3, 22.5, "x"),
                                                 (6.5, 9, 3, -22.5, "x")]):
-        m.cube("crown_%d" % i, (x0, 29, z0), (x0 + 2, 29 + h, z0 + 2), "tongue", rot=(ang, axis, (x0 + 1, 29, z0 + 1)))
+        m.cube("crown_%d" % i, (x0, 29, z0), (x0 + 2, min(29 + h, 32), z0 + 2), "tongue", rot=(ang, axis, (x0 + 1, 29, z0 + 1)))
     m.cube("shoulder_west", (3, 22, 6.5), (6, 27, 9.5), "tongue", rot=(-22.5, "z", (4.5, 22, 8)))
     m.cube("shoulder_east", (10, 22, 6.5), (13, 27, 9.5), "tongue", rot=(22.5, "z", (11.5, 22, 8)))
     m.cube("trail", (5, 0, 9.5), (11, 9, 12.5), "tongue", rot=(22.5, "x", (8, 0, 9.5)))
@@ -339,7 +339,7 @@ def reaper_scythe():
     # the blade: segments chained end to end, each turned a little more, so it curves down like a crescent
     x, y = 5.6, 27.0                       # where the blade leaves the socket (its back edge)
     for i, (length, depth, angle) in enumerate([(7.4, 4.8, 0.0), (6.6, 4.2, -22.5), (6.2, 3.6, -22.5),
-                                                (5.6, 2.8, -45.0), (4.6, 1.8, -45.0)]):
+                                                (5.6, 2.8, -45.0), (3.2, 1.8, -45.0)]):
         m.cube("blade_%d" % i, (x, y - depth, 7.7), (x + length, y, 8.3), "blade", rot=(angle, "z", (x, y, 8)) if angle else None)
         m.cube("edge_%d" % i, (x, y - depth - 0.8, 7.85), (x + length, y - depth, 8.15), "edge", rot=(angle, "z", (x, y, 8)) if angle else None)
         x, y = rotate2(x + length, y, x, y, angle)
@@ -498,15 +498,19 @@ def flame_sword():
     m = Model("conqueror/flame_sword", tex,
               "a great sword of pale flame for the Conqueror's Flame Sword in the Ground and Heaven-piercing Sword: "
               "3 blocks, point up, a broad blade with flames along its edges, a cross-guard and grip. Pale, to be "
-              "tinted. The texture flickers. Pivot 8,0,8 = the end of the grip.")
+              "tinted. The texture flickers. Pivot 8,-16,8 = the end of the grip (it stands from y -16 to 32).")
     m.cube("grip", (7.2, 0, 7.2), (8.8, 8, 8.8), "hilt")
-    m.cube("pommel", (6.5, -1.5, 6.5), (9.5, 0.5, 9.5), "hilt")
+    m.cube("pommel", (6.5, 0, 6.5), (9.5, 1.5, 9.5), "hilt")
     m.cube("guard", (2, 8, 6.8), (14, 10, 9.2), "hilt")
     m.cube("guard_fire", (1, 9, 7.5), (15, 12, 8.5), "fire")
     for i, (y0, y1, half) in enumerate([(10, 30, 2.6), (30, 40, 2.1), (40, 45, 1.4), (45, 48, 0.6)]):
         m.cube("blade_%d" % i, (8 - half, y0, 7.4), (8 + half, y1, 8.6), "blade")
         m.cube("edge_%d" % i, (8 - half - 0.8, y0, 7.75), (8 + half + 0.8, y1, 8.25), "edge")
     m.cube("fuller", (7.6, 12, 7.2), (8.4, 40, 8.8), "edge")
+    for e in m.elements:                  # built 0..48 for easy numbers; Minecraft allows -16..32, so move it down
+        e["from"][1] -= 16
+        e["to"][1] -= 16
+        if "rotation" in e: e["rotation"]["origin"][1] -= 16
     m.save(ROOT)
 
 
@@ -535,7 +539,7 @@ def meteor():
     m.cube("lump_b", (5, 10, 2.5), (11, 14, 8), "rock", rot=(-22.5, "x", (8, 8, 8)))
     m.cube("lump_c", (9, 4, 9), (14, 9, 13.5), "rock", rot=(22.5, "z", (8, 8, 8)))
     m.cube("trail", (4, -12, 4), (12, 4, 12), "trail")
-    m.cube("trail_tip", (6, -20, 6), (10, -10, 10), "trail")
+    m.cube("trail_tip", (6, -16, 6), (10, -8, 10), "trail")
     for i, ang in enumerate((22.5, -22.5)):
         m.cube("tongue_%d" % i, (5, -14, 7.5), (11, 2, 8.5), "trail", rot=(ang, "y", (8, -6, 8)))
     m.save(ROOT)
@@ -620,7 +624,7 @@ def war_bolt():
     # zig-zag pieces from the strike point (y -16) to the sky (y 32), each turned 22.5 one way or the other
     pieces = [(-16, -8, 8, 22.5), (-8, 0, 11, -22.5), (0, 8, 8, 22.5), (8, 16, 11, -22.5), (16, 24, 8, 22.5), (24, 32, 10, -22.5)]
     for i, (y0, y1, x, ang) in enumerate(pieces):
-        m.cube("seg_%d" % i, (x - 1, y0, 7), (x + 1, y1 + 1, 9), "bolt", rot=(ang, "z", (x, y0, 8)))
+        m.cube("seg_%d" % i, (x - 1, y0, 7), (x + 1, min(y1 + 1, 32), 9), "bolt", rot=(ang, "z", (x, y0, 8)))
     m.cube("fork_a", (9, 4, 7.5), (10, 12, 8.5), "bolt", rot=(-45, "z", (9.5, 4, 8)))
     m.cube("fork_b", (7, 18, 7.5), (8, 26, 8.5), "bolt", rot=(45, "z", (7.5, 18, 8)))
     m.save(ROOT)

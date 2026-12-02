@@ -56,6 +56,7 @@ public final class AbilityList {
     private final List<Row> rows = new ArrayList<>();
     private Picked picked = (player, picks) -> {};
     private Consumer<ServerPlayer> cancelled = player -> {};
+    private java.util.function.Predicate<ServerPlayer> castsWhileSilenced;   // true: picks go through a root's ABILITIES
 
     private AbilityList(String id) {
         this.id = id;
@@ -104,6 +105,9 @@ public final class AbilityList {
 
     public AbilityList onCancel(Consumer<ServerPlayer> cancelled) { this.cancelled = cancelled; return this; }
 
+    /** While it says true, a pick still goes through when the player got rooted (ABILITIES) with the list open. */
+    public AbilityList castsWhileSilenced(java.util.function.Predicate<ServerPlayer> when) { this.castsWhileSilenced = when; return this; }
+
     public String id() { return id; }
     public int maxPicks() { return maxPicks; }
     public List<Row> rows() { return List.copyOf(rows); }
@@ -143,7 +147,8 @@ public final class AbilityList {
         if (picks.size() > list.maxPicks || new LinkedHashSet<>(picks).size() != picks.size()) return false;
         for (int pick : picks)
             if (pick < 0 || pick >= list.rows.size() || list.rows.get(pick).locked()) return false;
-        if (Root.has(player, RootRestriction.ABILITIES)) return false;      // got rooted while the list was open
+        if (Root.has(player, RootRestriction.ABILITIES)                     // got rooted while the list was open
+                && (list.castsWhileSilenced == null || !list.castsWhileSilenced.test(player))) return false;
         OPEN.remove(player.getUUID());
         list.picked.run(player, List.copyOf(picks));
         return true;

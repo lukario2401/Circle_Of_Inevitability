@@ -60,6 +60,9 @@ import java.util.function.ToDoubleFunction;
  *   alone fires the selected entry at its normal cost. Call wheel.press(player) from the key for either mode:
  *     SPELLS.press(player);   // selectThenFire: sneak = choose, plain = fire. Otherwise: sneak = quickCast, plain = open.
  *
+ * - A wheel with more than LIST_ABOVE (6) entries opens as a scrollable list (menu/AbilityList: icon, name, cost and
+ *   cooldown on each row, the last pick highlighted) instead of a ring. .asList(true / false) forces either look.
+ *
  * Cast through Beyonder.castUnbound (a stolen ability) there is no screen: the last pick is cast at once,
  * or a random entry if there is none.
  * Saved on the player: the last pick and the cooldowns (in game time), so both survive a relog.
@@ -175,6 +178,11 @@ public final class AbilityWheel {
     private boolean selectThenFire;                  // true: picks only select, the plain key fires (press)
     private Predicate<ServerPlayer> castsWhileSilenced; // true: picks from the wheel go through a root's ABILITIES
     private AbilityMenu menu;                        // built the first time it is opened
+    private Boolean asList;                          // null: a list when there are more than LIST_ABOVE entries
+    private boolean warned;                          // the missing-description warning is logged once
+
+    /** A wheel with more entries than this opens as a scrollable list instead of a ring (unless .asList(false)). */
+    public static final int LIST_ABOVE = 6;
 
     private AbilityWheel(String id, String title) {
         this.id = id;
@@ -191,6 +199,27 @@ public final class AbilityWheel {
     public AbilityWheel radius(int pixels) {
         this.radius = pixels;
         return this;
+    }
+
+    /** true: always opens as a scrollable list; false: always a ring. Unset: a list above LIST_ABOVE entries. */
+    public AbilityWheel asList(boolean list) {
+        this.asList = list;
+        return this;
+    }
+
+    /**
+     * Picks entry 'index' in the wheel 'wheelId' this player has open, ring or list, as the screen would (for tests:
+     * they need not know which look the wheel has).
+     */
+    public static void pickOpen(ServerPlayer player, String wheelId, int index) {
+        AbilityList list = AbilityList.openFor(player);
+        if (list != null && list.id().equals(wheelId)) AbilityList.handleChoice(player, wheelId, List.of(index));
+        else AbilityMenu.handleChoice(player, wheelId, index);
+    }
+
+    /** True when this wheel opens as a list rather than a ring. */
+    public boolean showsAsList() {
+        return asList != null ? asList : entries.size() > LIST_ABOVE;
     }
 
     public AbilityWheel entry(String key, String icon, String name, int sequence, int cost, int cooldownTicks, Cast cast) {
@@ -368,7 +397,8 @@ public final class AbilityWheel {
             cast(serverPlayer, entry);
             return;
         }
-        menu().open(serverPlayer);
+        if (showsAsList()) list(serverPlayer).open(serverPlayer);
+        else menu().open(serverPlayer);
     }
 
     /**
@@ -527,13 +557,38 @@ public final class AbilityWheel {
                     .description(entry::description)
                     .lockedWhen(player -> !unlocked(player, entry));
         }
+        warnUndescribed();
+        menu = built;
+        return menu;
+    }
+
+    /** The wheel as a scrollable list, built fresh each time so its rows show this player's costs and cooldowns. */
+    private AbilityList list(ServerPlayer player) {
+        warnUndescribed();
+        Entry last = lastPick(player);
+        AbilityList list = AbilityList.create(id).title(title);
+        if (castsWhileSilenced != null) list.castsWhileSilenced(castsWhileSilenced);
+        for (Entry entry : entries) {
+            list.row(entry.icon, entry.name, details(player, entry))
+                    .description(entry.description(player))
+                    .locked(!unlocked(player, entry))
+                    .marked(last != null && last.key.equals(entry.key));
+        }
+        return list.onPick((picker, picks) -> {
+            Entry entry = entries.get(picks.getFirst());
+            if (selectThenFire) select(picker, entry);
+            else cast(picker, entry);
+        });
+    }
+
+    private void warnUndescribed() {
+        if (warned) return;
+        warned = true;
         List<String> undescribed = new ArrayList<>();
         for (Entry entry : entries) if (!entry.described) undescribed.add(entry.key);
         if (!undescribed.isEmpty())
             net.lukario.circleofinevitability.CircleOfInevitability.LOGGER.warn(
                     "Ability wheel '{}' has entries with no .description(...) (no hover text): {}", id, undescribed);
-        menu = built;
-        return menu;
     }
 
     /** "Sequence 5" while locked, "1250 · 2s" (cost · cooldown) when ready, "ready in 3s" while cooling down. */
