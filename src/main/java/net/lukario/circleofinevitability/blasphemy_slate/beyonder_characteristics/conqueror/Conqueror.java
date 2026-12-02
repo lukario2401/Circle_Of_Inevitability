@@ -16,6 +16,7 @@ import net.lukario.circleofinevitability.status.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -40,28 +41,19 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Conqueror: the Hunter pathway (Red Priest) of Lord of the Mysteries. Each key is one step up the pathway,
- * and every ability has a normal cast and a sneak cast:
+ * Conqueror: the Hunter pathway (Red Priest) of Lord of the Mysteries. All seven keys are wheels (ConquerorWheels,
+ * docs/pathways/conqueror/CONQUEROR.md). This class holds the first abilities (written before the wheels, each paying
+ * its own cost with pay(...), which a wheel takes over through viaWheel), the shared fire helpers and the events:
  *
- *   1 Hunter's Trap        (Hunter)               a hidden trap that holds and hurts whoever steps on it       | sneak: Explosive Charge, a fuse and a blast
- *   2 Provocation          (Provoker)             a mob drops everything to come for you, and takes more damage | sneak: Repugnant Aura, the mobs around you fight each other
- *   3 Fire Ravens          (Pyromaniac)           a flock of fire ravens hunts the enemies around you            | sneak: Dash, flung the way you look in a streak of fire
- *   4 Flame Transformation (Conspirer)            ride a flame lance, steer it with your look, step out at the end | sneak: Misdirection, vanish and leave a flame figure that blows up
- *   5 Cull                 (Reaper)               charge a giant scythe that reaps the enemy you aim at         | sneak: Fireball
- *   6 Galvanization        (Iron-blooded Knight)  a mantle of iron: half damage, blows rebound, strength       | sneak: Iron Charge, a charge that runs through enemies
- *   7 Fog of War           (War Bishop)           a dome of fog: enemies in it are blinded, slowed, weakened    | sneak: War Banner, a banner that blesses allies near it
+ *   Hunter's Trap, Explosive Charge (Hunter 9), Provocation, Repugnant Aura (Provoker 8), Fire Ravens, Dash,
+ *   Fireball (Pyromaniac 7), Flame Transformation, Misdirection (Conspirer 6), Cull (Reaper 5), Galvanization,
+ *   Iron Charge (Iron-blooded Knight 4), Fog of War, War Banner (War Bishop 3).
  *
- * ADDING THE NEXT ABILITY (four places, nothing else):
- *   1. Here: its numbers in "Ability settings", then a method like conquerorHuntersTrap under its own heading.
- *      Start it with ready(player, bypassClassCheck, SEQUENCE), check that the cast makes sense, pay, then do it.
- *   2. network/SKeyPressAbility<Two..Seven>Used: one import static and one line next to the other Pathways'.
- *   3. PathwayAbilities.ALL: one line under "---- Conqueror ----" (the same name and Sequence as here).
- *   4. docs/SEQUENCES.md: its place in the Conqueror row of "Required Sequence of every ability key".
- * Later, if they are wanted: a melee combo (MeleeCombo.forPathway(PATHWAY) here + one register line in
- * combat/MeleeCombos, and this class in SlashFxCommand.SOURCES once it has SlashFx constants), passives
- * (one line in SequencePassives) and a HUD icon (PathwayHudIcon). State on the player goes into
- * player.getPersistentData() under keys that start with "conqueror_"; an event subscriber class in here needs
- * a name nobody else has (ConquerorEvents).
+ * The newer ones live in a class per Sequence: ConquerorHunt (9), ConquerorPyromancy (7), ...; ConquerorHigher
+ * holds the Sequence 4-0 ones the Red Priest spear also lends. ADDING AN ABILITY: see ConquerorWheels.
+ * Later, if they are wanted: passives (one line in SequencePassives) and a HUD icon (PathwayHudIcon). State on the
+ * player goes into player.getPersistentData() under keys that start with "conqueror_"; an event subscriber class in
+ * here needs a name nobody else has (ConquerorEvents).
  *
  * What is reusable lives outside this class (see docs/SPELL_KIT.md): combat/Trap (the trap itself),
  * status/Taunt (a mob made to go after one entity: you, or another mob), combat/Transit (travel inside a Shot),
@@ -166,6 +158,7 @@ public class Conqueror {
     static final float CULL_DAMAGE = 45f;
     public static final int CULL_CHARGE_TICKS = 40;
     static final float CULL_FULL_CHARGE_MULTIPLIER = 2f;
+    static final float CULL_WHEEL_MULTIPLIER = 1.5f;     // cast from the wheel there is no charging: half way to full
     static final float CULL_EXECUTE_SHARE = 0.3f;        // prey at or under this share of its health is killed outright
     static final int CULL_BLEED_TICKS = 100;             // Wither afterwards: it bleeds
 
@@ -380,16 +373,19 @@ public class Conqueror {
     //         springs it, and everything standing on it is hurt and held in place. Up to TRAP_MAX lie at once.
     // Sneak:  Explosive Charge: a charge on the ground you aim at that goes off when its fuse has burnt down.
     // =========================
+    /** Key 1: the Hunt wheel (Hunter 9, Provoker 8). */
     public static void conquerorHuntersTrap(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!ready(player, bypassClassCheck, TRAP_SEQUENCE)) return;
+        if (ready(player, bypassClassCheck, TRAP_SEQUENCE)) ConquerorWheels.HUNT.press(player);
+    }
 
-        boolean sneak = player.isShiftKeyDown();
+    /** Wheel entry: Hunter's Trap (sneak = false) or Explosive Charge (sneak = true). */
+    static void huntersTrap(LivingEntity player, ServerLevel sl, boolean sneak) {
         Vec3 ground = Spells.aimGround(player, sl, sneak ? CHARGE_RANGE : TRAP_RANGE);
         if (!onSolidGround(sl, ground)) {
-            player.sendSystemMessage(Component.literal("There is no ground there to set it on."));
+            Spells.tell(player, Component.literal("There is no ground there to set it on."));
             return;                                                  // nothing spent
         }
-        if (!Spells.paySpirituality(player, sneak ? CHARGE_COST : TRAP_COST)) return;
+        if (!pay(player, sneak ? CHARGE_COST : TRAP_COST)) return;
 
         if (sneak) plantCharge(player, sl, ground);
         else setTrap(player, sl, ground);
@@ -446,11 +442,9 @@ public class Conqueror {
     //         (status/Taunt), and anything provoked, players too, takes PROVOKE_EXTRA more damage meanwhile.
     // Sneak:  Repugnant Aura: the mobs around you turn on each other.
     // =========================
+    /** Key 2: the Pyromancy wheel (Pyromaniac 7). */
     public static void conquerorProvocation(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!ready(player, bypassClassCheck, PROVOKE_SEQUENCE)) return;
-
-        if (player.isShiftKeyDown()) repugnantAura(player, sl);
-        else provoke(player, sl);
+        if (ready(player, bypassClassCheck, RAVENS_SEQUENCE)) ConquerorWheels.PYROMANCY.press(player);
     }
 
     static void provoke(LivingEntity player, ServerLevel sl) {
@@ -459,7 +453,7 @@ public class Conqueror {
             Spells.tell(player, Component.literal("No one stands before you."));
             return;                                                  // nothing spent
         }
-        if (!Spells.paySpirituality(player, PROVOKE_COST)) return;
+        if (!pay(player, PROVOKE_COST)) return;
 
         provokeTarget(player, sl, target);
     }
@@ -484,7 +478,7 @@ public class Conqueror {
             Spells.tell(player, Component.literal("There is nothing here to set against each other."));
             return;                                                  // nothing spent
         }
-        if (!Spells.paySpirituality(player, AURA_COST)) return;
+        if (!pay(player, AURA_COST)) return;
 
         Taunt.brawl(near, AURA_TICKS, player.getRandom());
         auraShows(player, sl, near);
@@ -523,11 +517,9 @@ public class Conqueror {
     //         and bursts on a block in the way.
     // Sneak:  Dash: you are flung the way you look in a streak of fire, and land without fall damage.
     // =========================
+    /** Key 3: the Conspiracy wheel (Conspirer 6, Reaper 5). */
     public static void conquerorFireRavens(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!ready(player, bypassClassCheck, RAVENS_SEQUENCE)) return;
-
-        if (player.isShiftKeyDown()) dash(player, sl);
-        else fireRavens(player, sl);
+        if (ready(player, bypassClassCheck, FLAME_SEQUENCE)) ConquerorWheels.CONSPIRACY.press(player);
     }
 
     static void fireRavens(LivingEntity player, ServerLevel sl) {
@@ -538,7 +530,7 @@ public class Conqueror {
             Spells.tell(player, Component.literal("There is no prey in sight."));
             return;                                                  // nothing spent
         }
-        if (!Spells.paySpirituality(player, RAVENS_COST)) return;
+        if (!pay(player, RAVENS_COST)) return;
 
         prey.sort(Comparator.comparingDouble(enemy -> enemy.distanceToSqr(player)));   // the nearest get theirs first
         Vec3 from = Spells.clearStart(player, sl, eye.add(0, 0.2, 0));
@@ -563,7 +555,7 @@ public class Conqueror {
 
     /** Sneak: flung the way you look, fire trailing behind, and no fall damage when you come down. */
     static void dash(LivingEntity player, ServerLevel sl) {
-        if (!Spells.paySpirituality(player, DASH_COST)) return;
+        if (!pay(player, DASH_COST)) return;
 
         Vec3 look = player.getLookAngle().normalize();
         player.setDeltaMovement(look.x * DASH_SPEED, look.y * DASH_SPEED * DASH_UP_SHARE + DASH_LIFT, look.z * DASH_SPEED);
@@ -593,19 +585,17 @@ public class Conqueror {
     //         Sequence 5 -> 360, Sequence 4 -> 3600, Sequence 3 and above no limit (flameRange).
     // Sneak:  Misdirection: you vanish, quick and unseen, and leave a figure of flame that blows up behind you.
     // =========================
+    /** Key 4: the Iron and Blood wheel (Iron-blooded Knight 4). */
     public static void conquerorFlameTransformation(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!ready(player, bypassClassCheck, FLAME_SEQUENCE)) return;
-
-        if (player.isShiftKeyDown()) misdirection(player, sl);
-        else flameTransformation(player, sl);
+        if (ready(player, bypassClassCheck, GALV_SEQUENCE)) ConquerorWheels.IRON.press(player);
     }
 
-    private static void flameTransformation(Player player, ServerLevel sl) {
+    static void flameTransformation(Player player, ServerLevel sl) {
         if (!Transit.canGo(player)) {
             player.sendSystemMessage(Component.literal("You cannot leave this place."));
             return;                                                  // nothing spent
         }
-        if (!Spells.paySpirituality(player, FLAME_COST)) return;
+        if (!pay(player, FLAME_COST)) return;
 
         double range = flameRange(player);
         Vec3 hand = Spells.clearStart(player, sl, player.getEyePosition().add(Spells.rightOf(player).scale(0.35)).add(0, -0.25, 0));
@@ -636,7 +626,7 @@ public class Conqueror {
 
     /** Sneak: a figure of flame stands where you stood and goes off after its fuse; you are hidden and quick meanwhile. */
     static void misdirection(LivingEntity player, ServerLevel sl) {
-        if (!Spells.paySpirituality(player, DECOY_COST)) return;
+        if (!pay(player, DECOY_COST)) return;
 
         Vec3 spot = player.position();
         ConquerorFx.flameFigure(sl, spot, player.getYRot(), DECOY_FUSE);   // a figure of flame in your shape
@@ -658,15 +648,13 @@ public class Conqueror {
         conquerorCull(player, level, sl, bypassClassCheck, AbilityCharge.NONE);
     }
 
+    /** Key 5: the War wheel (War Bishop 3). */
     public static void conquerorCull(Player player, Level level, ServerLevel sl, boolean bypassClassCheck, AbilityCharge charge) {
-        if (!ready(player, bypassClassCheck, CULL_SEQUENCE)) return;
-
-        if (player.isShiftKeyDown()) fireball(player, sl);
-        else cull(player, sl, 1f + (CULL_FULL_CHARGE_MULTIPLIER - 1f) * charge.progress());
+        if (ready(player, bypassClassCheck, FOG_SEQUENCE)) ConquerorWheels.WAR.press(player);
     }
 
     static void fireball(LivingEntity player, ServerLevel sl) {
-        if (!Spells.paySpirituality(player, FIREBALL_COST)) return;
+        if (!pay(player, FIREBALL_COST)) return;
 
         Vec3 look = player.getLookAngle().normalize();
         Vec3 from = Spells.clearStart(player, sl, player.getEyePosition().add(look.scale(0.9)).add(0, -0.2, 0));
@@ -679,13 +667,13 @@ public class Conqueror {
         cull(player, sl, 1f);
     }
 
-    private static void cull(LivingEntity player, ServerLevel sl, float damageMultiplier) {
+    static void cull(LivingEntity player, ServerLevel sl, float damageMultiplier) {
         LivingEntity target = cullTarget(player, sl);
         if (target == null) {
             Spells.tell(player, Component.literal("There is nothing in sight to reap."));
             return;
         }
-        if (Spells.paySpirituality(player, CULL_COST)) cullTarget(player, sl, target, damageMultiplier);
+        if (pay(player, CULL_COST)) cullTarget(player, sl, target, damageMultiplier);
     }
 
     static LivingEntity cullTarget(LivingEntity player, ServerLevel sl) {
@@ -726,11 +714,9 @@ public class Conqueror {
     // Sneak:  Iron Charge: you charge the way you face for IRON_CHARGE_TICKS; every enemy you run into is hit
     //         once (IRON_CHARGE_DAMAGE) and thrown aside.
     // =========================
+    /** Key 6: the Weather wheel (Weather Warlock 2). */
     public static void conquerorGalvanization(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!ready(player, bypassClassCheck, GALV_SEQUENCE)) return;
-
-        if (player.isShiftKeyDown()) ironCharge(player, sl);
-        else galvanization(player, sl);
+        if (ready(player, bypassClassCheck, 2)) ConquerorWheels.WEATHER.press(player);
     }
 
     static final String GALVANIZED_UNTIL = "conqueror_galvanized_until";   // game time
@@ -743,7 +729,7 @@ public class Conqueror {
             Spells.sound(sl, player.position(), SoundEvents.CHAIN_PLACE, 1f, 0.6f);
             return;
         }
-        if (!Spells.paySpirituality(player, GALV_COST)) return;
+        if (!pay(player, GALV_COST)) return;
 
         long until = sl.getGameTime() + GALV_TICKS;
         player.getPersistentData().putLong(GALVANIZED_UNTIL, until);
@@ -796,7 +782,7 @@ public class Conqueror {
 
     /** Sneak: a charge along the ground; everyone in the way is hit once and thrown aside. */
     static void ironCharge(LivingEntity player, ServerLevel sl) {
-        if (!Spells.paySpirituality(player, IRON_CHARGE_COST)) return;
+        if (!pay(player, IRON_CHARGE_COST)) return;
 
         Vec3 way = Spells.flatLook(player).normalize();
         FallGuard.protect(player, IRON_CHARGE_TICKS + 40);
@@ -836,11 +822,9 @@ public class Conqueror {
     // Sneak:  War Banner: a banner rises where you stand for BANNER_TICKS. You and your allies within BANNER_RADIUS
     //         of it get Strength II, Resistance and Regeneration; enemies near it are weakened. One at a time.
     // =========================
+    /** Key 7: the Conquest wheel (Conqueror 1, Red Priest 0). */
     public static void conquerorFogOfWar(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!ready(player, bypassClassCheck, FOG_SEQUENCE)) return;
-
-        if (player.isShiftKeyDown()) warBanner(player, sl);
-        else fogOfWar(player, sl);
+        if (ready(player, bypassClassCheck, 1)) ConquerorWheels.CONQUEST.press(player);
     }
 
     static final String FOG_ZONE = "conqueror_fog_of_war";
@@ -851,7 +835,7 @@ public class Conqueror {
             Zone.close(player, FOG_ZONE);
             return;
         }
-        if (!Spells.paySpirituality(player, FOG_COST)) return;
+        if (!pay(player, FOG_COST)) return;
 
         Vec3 center = player.position();
         ConquerorFx.fogOfWar(sl, center, FOG_RADIUS, FOG_TICKS, FOG_ZONE);
@@ -877,7 +861,7 @@ public class Conqueror {
 
     /** Sneak: a war banner that blesses those who fight with you and weakens those who fight against you. */
     static void warBanner(LivingEntity player, ServerLevel sl) {
-        if (!Spells.paySpirituality(player, BANNER_COST)) return;
+        if (!pay(player, BANNER_COST)) return;
         if (Zone.isOpen(player, BANNER_ZONE)) Zone.close(player, BANNER_ZONE);   // the old banner goes
 
         Vec3 ground = player.position();
@@ -916,12 +900,12 @@ public class Conqueror {
      * A blast with a fuse at a spot on the ground: a red warning circle 'radius' wide, sparks and rising clicks
      * for 'fuse' ticks, then fireBlast. Nothing goes off if the caster died or left meanwhile.
      */
-    private static void fuseBlast(LivingEntity player, ServerLevel sl, Vec3 ground, int fuse, double radius, float damage) {
+    static void fuseBlast(LivingEntity player, ServerLevel sl, Vec3 ground, int fuse, double radius, float damage) {
         fuseBlast(player, sl, ground, ground.add(0, 0.2, 0), fuse, radius, damage);
     }
 
     /** The same, with the fuse's sparks at 'sparks' (the top of a keg) instead of just above the ground. */
-    private static void fuseBlast(LivingEntity player, ServerLevel sl, Vec3 ground, Vec3 sparks, int fuse, double radius, float damage) {
+    static void fuseBlast(LivingEntity player, ServerLevel sl, Vec3 ground, Vec3 sparks, int fuse, double radius, float damage) {
         SpellFx.warningCircle(sl, ground, radius, CHARGE_COLOR, fuse);
         Spells.sound(sl, ground, SoundEvents.FIRECHARGE_USE, 0.8f, 0.7f);
         burnFuse(sl, ground, sparks, fuse, fuse);
@@ -952,6 +936,41 @@ public class Conqueror {
         }
         SpellFx.fireBurst(sl, center, radius);
         Spells.sound(sl, center, SoundEvents.GENERIC_EXPLODE.value(), 1f, 0.9f);
+    }
+
+    /**
+     * Pays an ability's cost, unless a wheel is casting it: then the wheel checked the cost before and takes it after
+     * (viaWheel), so this only notes that the ability went off.
+     */
+    static boolean pay(LivingEntity caster, float cost) {
+        if (wheelCasting) {
+            wheelPaid = true;
+            return true;
+        }
+        return Spells.paySpirituality(caster, cost);
+    }
+
+    private static boolean wheelCasting, wheelPaid;
+
+    /**
+     * An ability written before the wheels (it pays its own cost with pay(...)) as a wheel entry: the wheel takes the
+     * entry's cost when the ability reaches its pay(...) line, nothing when it stopped before that (no target...).
+     * A recast that ends something for free (taking the iron off, lifting the fog) also takes nothing.
+     */
+    static net.lukario.circleofinevitability.menu.AbilityWheel.Cast viaWheel(java.util.function.BiConsumer<ServerPlayer, ServerLevel> ability) {
+        return (player, sl) -> {
+            boolean outer = wheelCasting;
+            wheelCasting = true;
+            wheelPaid = false;
+            try {
+                ability.accept(player, sl);
+                return wheelPaid ? net.lukario.circleofinevitability.menu.AbilityWheel.Result.DONE
+                        : net.lukario.circleofinevitability.menu.AbilityWheel.Result.REFUSED;
+            } finally {
+                wheelCasting = outer;
+                wheelPaid = false;
+            }
+        };
     }
 
     /** Has this pathway (or the check is skipped) and has reached the Sequence the ability needs. */

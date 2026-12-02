@@ -1,0 +1,157 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
+
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Zone;
+import net.lukario.circleofinevitability.menu.AbilityGuide;
+import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.status.WeaponCoat;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.DeferredRegister;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/** The Conqueror's wheels (ConquerorWheels). Run: ./gradlew runGameTestServer -PconquerorTests */
+public final class ConquerorGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
+
+    static {
+        FUNCTIONS.register("conqueror_wheels", () -> ConquerorGameTests::wheels);
+        FUNCTIONS.register("conqueror_wheel_pays_once", () -> ConquerorGameTests::paysOnce);
+        FUNCTIONS.register("conqueror_hunt", () -> ConquerorGameTests::hunt);
+        FUNCTIONS.register("conqueror_pyromancy", () -> ConquerorGameTests::pyromancy);
+        FUNCTIONS.register("conqueror_guide", () -> ConquerorGameTests::guide);
+    }
+
+    private ConquerorGameTests() {}
+
+    static ServerPlayer player(GameTestHelper h, int sequence) {
+        @SuppressWarnings("removal")
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
+        p.setPos(at.x, at.y, at.z);
+        net.minecraft.world.scores.Scoreboard board = h.getLevel().getScoreboard();
+        net.minecraft.world.scores.PlayerTeam team = board.getPlayerTeam("conqueror_tests");
+        if (team == null) team = board.addPlayerTeam("conqueror_tests");
+        board.addPlayerToTeam(p.getScoreboardName(), team);
+        SoulCore.setPathway(p, Conqueror.PATHWAY);
+        SoulCore.setSequence(p, sequence);
+        SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+        h.addCleanup(ok -> {
+            WeaponCoat.disarm(p, ConquerorHunt.POISON_COAT);
+            WeaponCoat.disarm(p, ConquerorPyromancy.ENCHANT_COAT);
+            WeaponCoat.disarm(p, ConquerorPyromancy.INFUSION_COAT);
+            p.getPersistentData().remove(ConquerorPyromancy.COMPRESS_SINCE);
+            p.getPersistentData().remove(ConquerorPyromancy.INFUSION_UNTIL);
+            Zone.close(p, ConquerorPyromancy.WALL_ZONE);
+            p.discard();
+        });
+        return p;
+    }
+
+    /** Seven wheels, every entry described, with an icon that exists and a unique key; Sequences never above the key's. */
+    private static void wheels(GameTestHelper h) {
+        h.assertTrue(ConquerorWheels.KEYS.length == 7, "Seven keys, seven wheels");
+        Set<String> keys = new HashSet<>();
+        for (AbilityWheel wheel : ConquerorWheels.KEYS) {
+            h.assertTrue(AbilityWheel.find(wheel.id()) == wheel, wheel.id() + " is registered");
+            h.assertTrue(wheel.pathway().equals(Conqueror.PATHWAY), wheel.id() + " belongs to the Conqueror");
+            for (var entry : wheel.entries()) {
+                h.assertTrue(keys.add(entry.key()), "Entry key " + entry.key() + " is used once");
+                h.assertTrue(entry.described(), entry.key() + " has hover text");
+                String png = "/assets/circle_of_inevitability/textures/gui/" + entry.icon() + ".png";
+                h.assertTrue(ConquerorGameTests.class.getResource(png) != null, entry.key() + " has its icon " + png);
+            }
+        }
+        h.succeed();
+    }
+
+    /** An old ability cast from a wheel pays its cost once (viaWheel), and nothing when it does not go off. */
+    private static void paysOnce(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        float start = 1000f;
+        SoulCore.setSpiritualityQuietly(p, start);
+        var fireball = ConquerorWheels.PYROMANCY.entry("fireball");
+        h.assertTrue(ConquerorWheels.PYROMANCY.cast(p, fireball) == AbilityWheel.Result.DONE, "The fireball goes off");
+        float paid = start - SoulCore.getSpirituality(p);
+        h.assertTrue(Math.abs(paid - Spells.costFor(p, Conqueror.FIREBALL_COST)) < 0.01f,
+                "Paid the fireball's cost once (paid " + paid + ")");
+        SoulCore.setSpiritualityQuietly(p, start);
+        h.assertTrue(ConquerorWheels.HUNT.cast(p, ConquerorWheels.HUNT.entry("provocation")) == AbilityWheel.Result.REFUSED,
+                "Provocation with no one in sight is refused");
+        h.assertTrue(SoulCore.getSpirituality(p) == start, "...and costs nothing");
+        h.succeed();
+    }
+
+    /** Poisoned Edge coats the weapon with more hits at a lower Sequence; Field Dressing heals more as the pathway goes. */
+    private static void hunt(GameTestHelper h) {
+        ServerPlayer low = player(h, 9);
+        h.assertTrue(ConquerorWheels.HUNT.cast(low, ConquerorWheels.HUNT.entry("poisoned_edge")) == AbilityWheel.Result.DONE
+                && WeaponCoat.charges(low, ConquerorHunt.POISON_COAT) == ConquerorHunt.POISON_HITS[9], "Seq 9 coat");
+        h.assertTrue(ConquerorWheels.HUNT.cast(low, ConquerorWheels.HUNT.entry("field_dressing")) == AbilityWheel.Result.REFUSED,
+                "Nothing to dress at full health");
+        low.setHealth(4f);
+        SoulCore.setSpiritualityQuietly(low, Float.MAX_VALUE);
+        low.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
+        var dressed = ConquerorWheels.HUNT.cast(low, ConquerorWheels.HUNT.entry("field_dressing"));
+        h.assertTrue(dressed == AbilityWheel.Result.DONE, "Dressed (" + dressed + ")");
+        h.assertTrue(!low.hasEffect(MobEffects.POISON), "The poison is gone");
+        float healedLow = low.getHealth() - 4f;
+
+        ServerPlayer high = player(h, 3);
+        h.assertTrue(ConquerorWheels.HUNT.cast(high, ConquerorWheels.HUNT.entry("poisoned_edge")) == AbilityWheel.Result.DONE
+                && WeaponCoat.charges(high, ConquerorHunt.POISON_COAT) == ConquerorHunt.POISON_HITS[3], "Seq 3 coat lasts longer");
+        high.setHealth(4f);
+        SoulCore.setSpiritualityQuietly(high, Float.MAX_VALUE);
+        ConquerorWheels.HUNT.cast(high, ConquerorWheels.HUNT.entry("field_dressing"));
+        float healedHigh = high.getHealth() - 4f;
+        h.assertTrue(healedHigh > healedLow, "Field Dressing heals more at Seq 3 (" + healedHigh + ") than at Seq 9 (" + healedLow + ")");
+        h.succeed();
+    }
+
+    /** The two-press spells: the first press pays, the second is free and ends them. */
+    private static void pyromancy(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        AbilityWheel w = ConquerorWheels.PYROMANCY;
+        h.assertTrue(w.cast(p, w.entry("compressed_fireball")) == AbilityWheel.Result.DONE
+                && ConquerorPyromancy.isCompressing(p), "Compressing");
+        float before = SoulCore.getSpirituality(p);
+        h.assertTrue(w.cast(p, w.entry("compressed_fireball")) == AbilityWheel.Result.FREE
+                && !ConquerorPyromancy.isCompressing(p) && SoulCore.getSpirituality(p) == before, "Thrown for free");
+        h.assertTrue(w.cast(p, w.entry("fire_infusion")) == AbilityWheel.Result.DONE && ConquerorPyromancy.isInfusing(p)
+                && WeaponCoat.isArmed(p, ConquerorPyromancy.INFUSION_COAT), "Infusing");
+        h.assertTrue(w.cast(p, w.entry("fire_infusion")) == AbilityWheel.Result.FREE && !ConquerorPyromancy.isInfusing(p),
+                "The second press sets them off and ends it");
+        h.assertTrue(w.cast(p, w.entry("fire_enchant")) == AbilityWheel.Result.DONE
+                && WeaponCoat.charges(p, ConquerorPyromancy.ENCHANT_COAT) == ConquerorPyromancy.ENCHANT_HITS, "Weapon alight");
+        for (String key : new String[]{"blazing_spear", "giant_fireball", "flame_bomb"}) {
+            SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+            h.assertTrue(w.cast(p, w.entry(key)) == AbilityWheel.Result.DONE, key + " goes off");
+        }
+        h.succeed();
+    }
+
+    /** /sequence: a card for every wheel entry, each with a summary and its numbers. */
+    private static void guide(GameTestHelper h) {
+        var guide = AbilityGuide.PATHWAYS.get(Conqueror.PATHWAY).get();
+        int entries = 0;
+        for (AbilityWheel wheel : ConquerorWheels.KEYS) entries += wheel.entries().size();
+        long wheelCards = guide.cards().stream().filter(c -> c.gesture() == AbilityGuide.Gesture.SNEAK_WHEEL).count();
+        h.assertTrue(wheelCards == entries, "A card for each of the " + entries + " wheel entries (got " + wheelCards + ")");
+        for (var card : guide.cards()) {
+            h.assertTrue(!card.summary().isBlank() && !card.details().isBlank(), card.name() + " has a summary and details");
+            h.assertTrue(!card.details().contains(".0 ") && !card.details().contains(".0s"), card.name() + ": no stray .0 in the numbers");
+        }
+        h.succeed();
+    }
+}

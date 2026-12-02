@@ -121,10 +121,12 @@ public final class AbilityComboGameTest {
                 .thenIdle(9)
                 .thenExecute(() -> {
                     test.assertTrue(Casts.last(player).name().equals("Iron Quake"), "Menu cancellation drops a released prefix");
+                    player.getPersistentData().putString("conqueror_pyromancy_last", "dash");   // key 2's wheel: Dash selected
                     tap(player, 2);
                 })
                 .thenIdle(9)
-                .thenExecute(() -> test.assertTrue(Casts.last(player).key() == 2, "An untaken sequence falls back to Provocation"))
+                .thenExecute(() -> test.assertTrue(Casts.last(player).name().equals("Dash"),
+                        "An untaken sequence falls back to the key's own wheel pick"))
                 .thenSucceed();
     }
 

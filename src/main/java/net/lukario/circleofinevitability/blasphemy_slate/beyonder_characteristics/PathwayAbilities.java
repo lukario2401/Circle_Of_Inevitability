@@ -290,20 +290,20 @@ public final class PathwayAbilities {
             new Ability("Worm Of Time", 7, "Time and Error", 2, SNEAK, OWN_PATHWAY_ONLY,
                     (player, level, sl) -> WormOfTimeAuthority.authority(player, level, sl, true)),
 
-            // ---- Conqueror ----
-            new Ability("Conqueror", 1, "Hunter's Trap", 9, SNEAK, STEALABLE,
+            // ---- Conqueror: all seven keys are wheels (ConquerorWheels); stolen, a wheel casts its last (or a random) entry ----
+            new Ability("Conqueror", 1, "Hunt", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> Conqueror.conquerorHuntersTrap(player, level, sl, true)),
-            new Ability("Conqueror", 2, "Provocation", 8, SNEAK, STEALABLE,
+            new Ability("Conqueror", 2, "Pyromancy", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> Conqueror.conquerorProvocation(player, level, sl, true)),
-            new Ability("Conqueror", 3, "Fire Ravens", 7, SNEAK, STEALABLE,
+            new Ability("Conqueror", 3, "Conspiracy", 6, SNEAK, STEALABLE,
                     (player, level, sl) -> Conqueror.conquerorFireRavens(player, level, sl, true)),
-            new Ability("Conqueror", 4, "Flame Transformation", 6, SNEAK, STEALABLE,
+            new Ability("Conqueror", 4, "Iron and Blood", 4, SNEAK, STEALABLE,
                     (player, level, sl) -> Conqueror.conquerorFlameTransformation(player, level, sl, true)),
-            new Ability("Conqueror", 5, "Cull", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorCull(player, level, sl, true), Conqueror.CULL_CHARGE_TICKS, 0),
-            new Ability("Conqueror", 6, "Galvanization", 4, SNEAK, STEALABLE,
+            new Ability("Conqueror", 5, "War", 3, SNEAK, STEALABLE,
+                    (player, level, sl) -> Conqueror.conquerorCull(player, level, sl, true)),
+            new Ability("Conqueror", 6, "Weather", 2, SNEAK, STEALABLE,
                     (player, level, sl) -> Conqueror.conquerorGalvanization(player, level, sl, true)),
-            new Ability("Conqueror", 7, "Fog of War", 3, SNEAK, STEALABLE,
+            new Ability("Conqueror", 7, "Conquest", 1, SNEAK, STEALABLE,
                     (player, level, sl) -> Conqueror.conquerorFogOfWar(player, level, sl, true)),
 
             // ---- Apocalypse ----

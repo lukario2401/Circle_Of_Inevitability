@@ -14,7 +14,6 @@ public final class ConquerorGuide {
     private static final String ICON = "ability_menus/";
     private static final String BLAST = " Damage falls linearly from center to rim. Knocks enemies back and burns them for 4s.";
     private static final String FUSE = " The fuse requires you to stay alive in the same dimension.";
-    private static final String HUNTER_COST = " At Sequence 9 your ordinary spirituality bar holds 20.";
     private static final String TRAP = "Set on solid ground within 16 blocks. Arms after 1s and expires after 60s. "
             + "When sprung, deals 40 damage and roots enemies within 1.5 blocks for 3s.";
 
@@ -22,66 +21,21 @@ public final class ConquerorGuide {
 
     public static AbilityGuide guide() {
         List<Card> cards = new ArrayList<>();
-        cards.add(slot("Hunter's Trap", "apocalypse/trip_web", TRAP_SEQUENCE, 1, PRESS, TRAP_COST,
-                "Set a hidden trap to catch and root enemies.",
-                TRAP + " A fourth replaces your oldest Hunter's Trap." + HUNTER_COST));
-        cards.add(slot("Provocation", "thunder_god/wrath", PROVOKE_SEQUENCE, 2, PRESS, PROVOKE_COST,
-                "Draw a mob's aggression and expose its weakness.",
-                "Aim within 24 blocks. The target takes 25% more damage for 10s. Mobs also turn on you. "
-                        + "Players take the vulnerability. Recasting refreshes it."));
-        cards.add(slot("Fire Ravens", "filthy_monarch/flames_of_the_abyss", RAVENS_SEQUENCE, 3, PRESS, RAVENS_COST,
-                "Send a flock of homing fire ravens after visible prey.",
-                "Six ravens launch 0.1s apart at visible enemies within 24 blocks, nearest first. "
-                        + "Each hunts for up to 4s, deals 10 damage on contact and burns its victim for 4s."));
-        cards.add(slot("Flame Transformation", "white_angel/spear_of_light", FLAME_SEQUENCE, 4, PRESS, FLAME_COST,
-                "Ride a steerable flame lance. Sneak to dismount.",
-                "Fly at 1.2 blocks/tick, turning up to 15°/tick. Stop on collision, root or sneak. "
-                        + "Enemy impact deals 30. Departure and arrival each blast for 16–8 damage within 2.5 blocks." + BLAST
-                        + " From 0–100% digestion, range grows linearly: Seq 6, 10–120 blocks. Seq 5, 120–360. "
-                        + "Seq 4, 360–3,600. Seq 3–0 have unlimited range and a 1-hour ride limit."));
-        cards.add(slot("Cull", "nature_walker/reap", CULL_SEQUENCE, 5, HOLD_RELEASE, CULL_COST,
-                "Charge a scythe strike. Reap wounded or marked prey.",
-                "Release to aim within 20 blocks. A miss selects the nearest visible enemy within 30° of aim. "
-                        + "Root for 0.8s, then add one of your marks. Deal 45 per mark, rising linearly to 90 at 2s held. "
-                        + "Mark caps: 25/30/35/40 at Seq 5/4/3/2–0. One drops every 20s. Each hit restarts that timer. "
-                        + "At 30% health or less on impact, deal 10× max health + 1,000 instead. Survivors get Wither II for 5s."));
-        cards.add(slot("Galvanization", "hand_of_god/dawn_armor", GALV_SEQUENCE, 6, PRESS, GALV_COST,
-                "Wear an iron mantle that halves damage and returns blows.",
-                "For 20s, gain Strength II and Fire Resistance. Take 50% less damage. A direct living attacker "
-                        + "within 6 blocks takes 30% of the incoming blow before reduction. Recast to remove the mantle for free."));
-        cards.add(slot("Fog of War", "abomination/bane_mist", FOG_SEQUENCE, 7, PRESS, FOG_COST,
-                "Blind and weaken enemies in fog. Move faster inside.",
-                "A stationary 16-block field lasts 20s and pulses every 0.5s. Blindness limits mob sight to 4 blocks. "
-                        + "Enemies gain Slowness I, Weakness I and 25% vulnerability, sharing Provocation's cap. "
-                        + "You gain Speed I inside. Recast to lift the fog for free."));
 
-        cards.add(slot("Explosive Charge", "filthy_monarch/blood_burst", TRAP_SEQUENCE, 1, SNEAK, CHARGE_COST,
-                "Plant a powder keg with a short fuse.",
-                "Aim at solid ground within 16 blocks. After 2s, blast a 4-block radius for 48–24 damage." + BLAST + FUSE + HUNTER_COST));
-        cards.add(slot("Repugnant Aura", "prince_of_abolition/frenzy", PROVOKE_SEQUENCE, 2, SNEAK, AURA_COST,
-                "Turn nearby enemy mobs against each other.",
-                "Requires at least two enemy mobs within 10 blocks. Up to the nearest 12 fight one another for 10s. "
-                        + "Marionettes are excluded. With too few targets you spend nothing."));
-        cards.add(slot("Dash", "prince_of_abolition/step", RAVENS_SEQUENCE, 3, SNEAK, DASH_COST,
-                "Leap along your aim and land safely.",
-                "Horizontal launch speed is 4× the horizontal part of your look direction. Vertical speed is "
-                        + "2× the vertical part + 0.2 blocks/tick. Protects your next landing for up to 3s. The fire trail is cosmetic."));
-        cards.add(slot("Misdirection", "worm_of_time/misdirect", FLAME_SEQUENCE, 4, SNEAK, DECOY_COST,
-                "Vanish and leave an explosive flame double.",
-                "Gain concealment and Speed III for 5s. A normal melee attack reveals you early. "
-                        + "After 2s the double blasts a 3.5-block radius for 36–18 damage." + BLAST + FUSE));
-        cards.add(slot("Fireball", "filthy_monarch/sulfur_fireball", CULL_SEQUENCE, 5, SNEAK, FIREBALL_COST,
-                "Fire a straight shot that bursts on impact.",
-                "Fires on press at 1.4 blocks/tick. At the first enemy, block or end of its 48-block range, "
-                        + "blast a 3.5-block radius for 40–20 damage." + BLAST));
-        cards.add(slot("Iron Charge", "filthy_monarch/lawless_lunge", GALV_SEQUENCE, 6, SNEAK, IRON_CHARGE_COST,
-                "Rush forward and throw enemies aside.",
-                "Charge horizontally for 8 ticks at 1.8 blocks/tick, about 14.4 blocks unobstructed. "
-                        + "Deal 80 once to each enemy within 1.8 blocks and knock them away. Fall protection lasts up to 2.4s."));
-        cards.add(slot("War Banner", "hand_of_god/divine_kingdom", FOG_SEQUENCE, 7, SNEAK, BANNER_COST,
-                "Raise a banner that rallies allies and weakens enemies.",
-                "One banner at your position for 30s. Every 0.5s within 10 blocks, you and allies gain Strength II, "
-                        + "Resistance I and Regeneration I for 3s. Enemies gain Weakness II for 2s. A new banner replaces yours."));
+        // Every key is a wheel: a plain press fires the last pick, sneaking opens the wheel to choose
+        wheelKey(cards, "Hunt", ConquerorWheels.HUNT, 1, TRAP_SEQUENCE, "Traps, charges, poison and herbs, and the Provoker's taunts.");
+        wheelKey(cards, "Pyromancy", ConquerorWheels.PYROMANCY, 2, RAVENS_SEQUENCE, "The Pyromaniac's fire: ravens, fireballs, a ring of fire, a spear of white fire.");
+        wheelKey(cards, "Conspiracy", ConquerorWheels.CONSPIRACY, 3, FLAME_SEQUENCE, "The Conspirer's flame travel and tricks, and the Reaper's Cull.");
+        wheelKey(cards, "Iron and Blood", ConquerorWheels.IRON, 4, GALV_SEQUENCE, "The Iron-blooded Knight: iron skin, a charge and iron blood.");
+        wheelKey(cards, "War", ConquerorWheels.WAR, 5, FOG_SEQUENCE, "The War Bishop's fog and banner.");
+        wheelKey(cards, "Weather", ConquerorWheels.WEATHER, 6, 2, "The Weather Warlock's storms.");
+        wheelKey(cards, "Conquest", ConquerorWheels.CONQUEST, 7, 1, "The Conqueror's and the Red Priest's authority.");
+        String[] sections = {"Hunt", "Pyromancy", "Conspiracy", "Iron", "War", "Weather", "Conquest"};
+        for (int i = 0; i < ConquerorWheels.KEYS.length; i++) {
+            for (var entry : ConquerorWheels.KEYS[i].entries()) {
+                cards.add(Card.wheel(sections[i], i + 1, SNEAK_WHEEL, entry, entry.description(null), details(entry.key())));
+            }
+        }
 
         for (var combo : ConquerorCombos.ALL) {
             var copy = switch (combo.key()) {
@@ -112,9 +66,108 @@ public final class ConquerorGuide {
 
     private record Copy(String icon, String summary, String details) {}
 
-    private static Card slot(String name, String icon, int sequence, int slot, Gesture gesture, int cost,
-                             String summary, String details) {
-        return new Card(gesture == SNEAK ? "Sneak" : "Abilities", name, ICON + icon, summary, details,
-                sequence, cost, 0, gesture, slot, 0);
+    private static final String WHEEL_RULE = " No cooldowns: you pay only the entry's cost.";
+
+    private static void wheelKey(List<Card> cards, String name, net.lukario.circleofinevitability.menu.AbilityWheel wheel, int key,
+                                 int sequence, String summary) {
+        String icon = wheel.entries().getFirst().icon();
+        cards.add(new Card("Abilities", name, icon, "Fire your last " + name + " pick.",
+                "Fire your last pick from this wheel without opening it. With no pick yet, the wheel opens.",
+                sequence, Card.VARIABLE_COST, 0, PRESS, key, 0));
+        cards.add(new Card("Sneak", name + " Wheel", icon, summary,
+                wheel.entries().size() + " entries. Opening is free; pay the picked entry's cost." + WHEEL_RULE,
+                sequence, 0, 0, SNEAK, key, 0));
     }
+
+    /** The numbers of a wheel entry (its summary is its hover text). A new entry with no line here still gets a card. */
+    static String details(String key) {
+        return switch (key) {
+            case "hunters_trap" -> TRAP + " A fourth replaces your oldest Hunter's Trap.";
+            case "explosive_charge" -> "Aim at solid ground within 16 blocks. After 2s, blast a 4-block radius for 48–24 damage." + BLAST + FUSE;
+            case "poisoned_edge" -> "Lasts " + ConquerorHunt.POISON_HITS[9] + " hits at Seq 9, up to " + ConquerorHunt.POISON_HITS[0]
+                    + " at Seq 0, or " + AbilityGuide.seconds(ConquerorHunt.POISON_LASTS) + "s. Each hit: Poison (I at Seq 9-8, II at 7-5, III at 4-2, IV at 1-0) for "
+                    + AbilityGuide.seconds(ConquerorHunt.POISON_TICKS) + "s, Slowness I, and +" + b(ConquerorHunt.POISON_EXTRA[9]) + " to +"
+                    + b(ConquerorHunt.POISON_EXTRA[0]) + " damage. From Seq 5 it also withers.";
+            case "field_dressing" -> "Heals " + pct(ConquerorHunt.DRESSING_SHARE[9]) + " of your max health at Seq 9, 5% more each Sequence, "
+                    + pct(ConquerorHunt.DRESSING_SHARE[0]) + " at Seq 0 (at least " + b(ConquerorHunt.DRESSING_LEAST) + "). Removes Poison, Wither and bleeding. "
+                    + "Seq 7: Regeneration for " + AbilityGuide.seconds(ConquerorHunt.DRESSING_REGEN_TICKS) + "s. Seq 4: puts out fire. Seq 3: allies within "
+                    + b(ConquerorHunt.DRESSING_ALLY_RANGE) + " blocks are healed for half as much.";
+            case "provocation" -> "Aim within 24 blocks. The target takes 25% more damage for 10s. Mobs also turn on you. "
+                    + "Players take the vulnerability. Recasting refreshes it.";
+            case "repugnant_aura" -> "Requires at least two enemy mobs within 10 blocks. Up to the nearest 12 fight one another for 10s. "
+                    + "Marionettes are excluded. With too few targets you spend nothing.";
+            case "fire_ravens" -> "Six ravens launch 0.1s apart at visible enemies within 24 blocks, nearest first. "
+                    + "Each hunts for up to 4s, deals 10 damage on contact and burns its victim for 4s.";
+            case "dash" -> "Launch along your look; protects your next landing for up to 3s. The fire trail is cosmetic.";
+            case "fireball" -> "1.4 blocks/tick. At the first enemy, block or end of its 48-block range, "
+                    + "blast a 3.5-block radius for 40–20 damage." + BLAST;
+            case "compressed_fireball" -> "First press starts compressing (and pays); the second press throws it for free. Full after "
+                    + AbilityGuide.seconds(ConquerorPyromancy.COMPRESS_FULL) + "s; after " + AbilityGuide.seconds(ConquerorPyromancy.COMPRESS_MOST)
+                    + "s it throws itself. Blast radius " + b(ConquerorPyromancy.COMPRESS_RADIUS_LEAST) + "–" + b(ConquerorPyromancy.COMPRESS_RADIUS_MOST)
+                    + " blocks, damage " + b(ConquerorPyromancy.COMPRESS_DAMAGE_LEAST) + "–" + b(ConquerorPyromancy.COMPRESS_DAMAGE_MOST) + "." + BLAST;
+            case "fire_infusion" -> "For " + AbilityGuide.seconds(ConquerorPyromancy.INFUSION_TICKS) + "s each melee hit adds a flame (up to "
+                    + ConquerorPyromancy.INFUSION_MOST + " per enemy). The second press, free, sets off every infused enemy within "
+                    + b(ConquerorPyromancy.INFUSION_REACH) + " blocks for " + b(ConquerorPyromancy.INFUSION_PER_FLAME)
+                    + " per flame. Left alone, they go off when the time is up.";
+            case "wall_of_fire" -> "Around the enemy you aim at (or the ground) within " + b(ConquerorPyromancy.WALL_RANGE) + " blocks: a ring "
+                    + b(ConquerorPyromancy.WALL_RADIUS) + " blocks wide for " + AbilityGuide.seconds(ConquerorPyromancy.WALL_TICKS)
+                    + "s. Enemies at its rim take " + b(ConquerorPyromancy.WALL_DAMAGE) + " every 0.2s, burn, and are thrown back to the side they came from.";
+            case "blazing_spear" -> b(ConquerorPyromancy.SPEAR_DAMAGE) + " damage, then rooted for " + AbilityGuide.seconds(ConquerorPyromancy.SPEAR_PIN_TICKS)
+                    + "s and " + ConquerorPyromancy.SPEAR_INNER_BURSTS + " inner bursts of " + b(ConquerorPyromancy.SPEAR_INNER_DAMAGE) + ". Range "
+                    + b(ConquerorPyromancy.SPEAR_RANGE) + " blocks.";
+            case "giant_fireball" -> "Flies " + b(ConquerorPyromancy.GIANT_SPEED) + " blocks/tick up to " + b(ConquerorPyromancy.GIANT_RANGE)
+                    + " blocks. Blast radius " + b(ConquerorPyromancy.GIANT_RADIUS) + ", " + b(ConquerorPyromancy.GIANT_DAMAGE) + " damage in the middle." + BLAST;
+            case "fire_enchant" -> ConquerorPyromancy.ENCHANT_HITS + " hits or " + AbilityGuide.seconds(ConquerorPyromancy.ENCHANT_TICKS)
+                    + "s. Each hit +" + b(ConquerorPyromancy.ENCHANT_EXTRA) + " damage and 4s of fire; the undead and spirits take +"
+                    + b(ConquerorPyromancy.ENCHANT_SPIRIT_EXTRA) + ".";
+            case "flame_bomb" -> "Sticks to the first enemy or block. After " + AbilityGuide.seconds(ConquerorPyromancy.BOMB_FUSE) + "s it blasts "
+                    + b(ConquerorPyromancy.BOMB_RADIUS) + " blocks for " + b(ConquerorPyromancy.BOMB_DAMAGE) + "." + BLAST;
+            case "flame_transformation" -> "Fly at 1.2 blocks/tick, turning up to 15°/tick. Stop on collision, root or sneak. "
+                    + "Enemy impact deals 30. Departure and arrival each blast for 16–8 damage within 2.5 blocks."
+                    + " From 0–100% digestion, range grows linearly: Seq 6, 10–120 blocks. Seq 5, 120–360. "
+                    + "Seq 4, 360–3,600. Seq 3–0 have unlimited range.";
+            case "misdirection" -> "Concealment and Speed III for 5s. After 2s the double blasts a 3.5-block radius for 36–18 damage." + BLAST + FUSE;
+            case "cull" -> "Aim within 20 blocks (or the nearest visible enemy within 30°). Root for 0.8s, then add one of your marks. Deal "
+                    + b(CULL_DAMAGE * CULL_WHEEL_MULTIPLIER) + " per mark. At 30% health or less, it kills outright. Survivors get Wither II for 5s.";
+            case "galvanization" -> "For 20s, gain Strength II and Fire Resistance. Take 50% less damage. A direct living attacker "
+                    + "within 6 blocks takes 30% of the blow. Recast to remove the mantle for free.";
+            case "iron_charge" -> "Charge for 8 ticks at 1.8 blocks/tick. Deal 80 once to each enemy within 1.8 blocks and knock them away.";
+            case "iron_blood" -> "Heals a third of your max health and puts out fire. Works even when other healing is stopped.";
+            case "fog_of_war" -> "A 16-block field for 20s. Mobs see only 4 blocks. Enemies gain Slowness I, Weakness I and 25% vulnerability. "
+                    + "You gain Speed I inside. Recast to lift it for free.";
+            case "war_banner" -> "One banner for 30s. Within 10 blocks you and allies gain Strength II, Resistance I and Regeneration I; "
+                    + "enemies get Weakness II. A new banner replaces yours.";
+            case "storm_of_war" -> "Within " + b(ConquerorHigher.STORM_RANGE) + " blocks; a " + b(ConquerorHigher.STORM_RADIUS) + "-block storm. "
+                    + ConquerorHigher.STORM_BOLTS + " lightning strikes of " + b(ConquerorHigher.STORM_BOLT_DAMAGE) + ", then a gale of "
+                    + b(ConquerorHigher.STORM_GALE_DAMAGE) + ".";
+            case "hailstorm" -> "Within " + b(ConquerorHigher.HAIL_RANGE) + " blocks; a " + b(ConquerorHigher.HAIL_RADIUS) + "-block storm, "
+                    + ConquerorHigher.HAIL_WAVES + " waves of " + b(ConquerorHigher.HAIL_DAMAGE) + " every " + AbilityGuide.seconds(ConquerorHigher.HAIL_EVERY) + "s.";
+            case "war_cyclone" -> "Within " + b(ConquerorHigher.CYCLONE_RANGE) + " blocks; " + b(ConquerorHigher.CYCLONE_RADIUS) + " blocks wide for "
+                    + AbilityGuide.seconds(ConquerorHigher.CYCLONE_TICKS) + "s, " + b(ConquerorHigher.CYCLONE_GRIND) + " a pull, "
+                    + b(ConquerorHigher.CYCLONE_FLING) + " when flung.";
+            case "conquest" -> "Enemies in sight within " + b(ConquerorHigher.CONQUEST_RANGE) + " blocks kneel " + AbilityGuide.seconds(ConquerorHigher.CONQUEST_KNEEL_TICKS)
+                    + "s and lose " + pct(ConquerorHigher.CONQUEST_SHARE) + " (a boss " + pct(ConquerorHigher.CONQUEST_BOSS_SHARE) + "). Up to "
+                    + ConquerorHigher.CONQUEST_MOST + " mobs under " + pct(ConquerorHigher.CONQUEST_BREAKS_BELOW) + " serve you.";
+            case "banner_of_conquest" -> ConquerorHigher.BANNER_SECONDS + "s, " + b(ConquerorHigher.BANNER_RADIUS) + " blocks round the banner.";
+            case "subjugation" -> "Within " + b(ConquerorHigher.SUBJUGATE_RANGE) + " blocks: " + pct(ConquerorHigher.SUBJUGATE_SHARE) + " of its health ("
+                    + pct(ConquerorHigher.SUBJUGATE_BOSS_SHARE) + " for a boss). Up to " + ConquerorHigher.SUBJUGATE_MOST + " servants.";
+            case "crimson_dominion" -> ConquerorHigher.DOMINION_SPEARS + " spears of " + b(ConquerorHigher.DOMINION_SPEAR_DAMAGE) + " within "
+                    + b(ConquerorHigher.DOMINION_RADIUS) + " blocks, and " + ConquerorHigher.DOMINION_LEGION + " shadow soldiers for "
+                    + AbilityGuide.seconds(ConquerorHigher.DOMINION_LEGION_TICKS) + "s.";
+            case "spear_of_judgement" -> b(ConquerorHigher.JUDGEMENT_DAMAGE) + " to everything on a " + b(ConquerorHigher.JUDGEMENT_RANGE)
+                    + "-block line, then a " + b(ConquerorHigher.JUDGEMENT_BURST) + "-block burst of " + b(ConquerorHigher.JUDGEMENT_BURST_DAMAGE) + ".";
+            case "endless_war" -> AbilityGuide.seconds(ConquerorHigher.ENDLESS_WAR_TICKS) + "s, up to " + ConquerorHigher.ENDLESS_WAR_MOST
+                    + " soldiers, each for " + AbilityGuide.seconds(ConquerorHigher.ENDLESS_WAR_SOLDIER_TICKS) + "s.";
+            default -> "";
+        };
+    }
+
+    private static String b(double value) {
+        return value == Math.rint(value) ? Long.toString(Math.round(value)) : Double.toString(value);
+    }
+
+    private static String pct(float share) {
+        return Math.round(share * 100f) + "%";
+    }
+
 }

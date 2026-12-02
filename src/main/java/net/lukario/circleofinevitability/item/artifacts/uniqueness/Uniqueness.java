@@ -235,11 +235,18 @@ public final class Uniqueness {
     public List<UniquePower> powers() {
         if (powers == null) {
             List<UniquePower> list = new ArrayList<>(extraPowers);
-            for (String pathway : pathways)
-                AbilityCatalog.all().values().stream()
+            for (String pathway : pathways) {
+                // A Pathway whose keys open wheels lends the wheels' entries one by one, not the keys themselves
+                // (a key cast unbound would only fire a random entry of its wheel).
+                var catalog = AbilityCatalog.all();          // (loads every Pathway's wheels first)
+                boolean wheels = net.lukario.circleofinevitability.menu.AbilityWheel.registered().stream()
+                        .anyMatch(wheel -> wheel.pathway().equals(pathway));
+                catalog.values().stream()
                         .filter(p -> p.cast().pathway().equals(pathway) && p.cast().copyable())
+                        .filter(p -> !wheels || p.cast().entry() != null)
                         .sorted(Comparator.comparing(AbilityCatalog.Power::name))
                         .forEach(p -> list.add(UniquePower.fromCatalog(p)));
+            }
             list.sort(Comparator.comparingInt(UniquePower::sequence));   // stable: own abilities stay first
             powers = List.copyOf(list);
         }
