@@ -6,7 +6,7 @@ import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel.Result;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
-import net.lukario.circleofinevitability.particles.fx.SlashFx;
+import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,9 +15,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -58,8 +55,7 @@ public final class ConquerorWeather {
     static final float TIDE_DAMAGE = 40f;
     static final int TIDE_SLOW_TICKS = 80;
 
-    private static final SlashFx BOLT = SlashFx.line("slash/smooth").color(0xE0D8E8FF).core(0xFFFFFFFF)
-            .width(0.3f).lifetime(8);
+    private static final int TREE_SILVER = 0xE0D8E4FF;
     private static final Shot METEOR = Shot.of(ConquerorLooks.METEOR.scale(1.6f)).speed(1.8).range(METEOR_HEIGHT * 1.6)
             .width(0.8).trail(Conqueror.FIREBALL_STREAK);
 
@@ -78,8 +74,9 @@ public final class ConquerorWeather {
         }
         RandomSource random = player.getRandom();
         Vec3 crown = root.add(0, 24, 0);
-        bolt(sl, root);
-        jagged(sl, crown, root, random, 6, 1.2);
+        trunk(sl, crown, root, 10);
+        ConquerorLooks.cloud(sl, crown, TREE_REACH * 1.8, 50, 0xFFB8C0D8, 3f);
+        Spells.sound(sl, root, SoundEvents.LIGHTNING_BOLT_IMPACT, 3f, .8f);
         for (LivingEntity hit : Spells.enemiesAround(player, sl, root, TREE_TRUNK_RADIUS)) {
             Spells.strike(player, hit, TREE_TRUNK_DAMAGE);
             hit.igniteForSeconds(4);
@@ -94,7 +91,7 @@ public final class ConquerorWeather {
             Vec3 to = enemy.getBoundingBox().getCenter();
             Later.run(sl, 2 + n / 3, () -> {
                 if (!enemy.isAlive() || enemy.level() != sl) return;
-                jagged(sl, fork, to, random, 4, 0.8);
+                ConquerorLooks.boltBetween(sl, fork, to, TREE_SILVER, 8);
                 Spells.strike(player, enemy, TREE_BRANCH_DAMAGE);
                 enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 3));     // the shock locks them up
                 sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 16, 0.3, 0.4, 0.3, 0.2);
@@ -103,36 +100,26 @@ public final class ConquerorWeather {
         }
         for (int i = 0; i < 4; i++) {                        // bare branches into the empty air round the crown
             double a = random.nextDouble() * Math.PI * 2;
-            jagged(sl, root.add(0, 10 + i * 3, 0), root.add(Math.cos(a) * 8, 16 + i * 2, Math.sin(a) * 8), random, 3, 0.6);
+            ConquerorLooks.boltBetween(sl, root.add(0, 10 + i * 3, 0), root.add(Math.cos(a) * 8, 16 + i * 2, Math.sin(a) * 8), TREE_SILVER, 10);
         }
         SpellFx.shockRing(sl, root.add(0, 0.1, 0), TREE_REACH, 0xC0E0E8FF, 10, 0);
         ConquerorLooks.say(sl, root, "lightning_tree", 4f, 1f);
         ParticleShapes.burst(sl, ConquerorLooks.BOLT_SPARK, root.add(0, 0.5, 0), 40, 0.2, 0.6);
         ParticleShapes.ring(sl, ConquerorLooks.BOLT_SPARK, root.add(0, 0.2, 0), 1.0, 24, 0.5);
         for (int i = 0; i < 5; i++) {                        // the tree's afterglow: the trunk flickers again
-            Later.run(sl, 3 + i * 3, () -> jagged(sl, crown, root, sl.getRandom(), 6, 0.9));
+            Later.run(sl, 3 + i * 3, () -> trunk(sl, crown, root, 4));
         }
         return Result.DONE;
     }
 
-    /** A crooked white line from 'from' to 'to' in 'parts' pieces, each bend up to 'bend' blocks off. */
-    private static void jagged(ServerLevel sl, Vec3 from, Vec3 to, RandomSource random, int parts, double bend) {
-        Vec3 last = from;
-        for (int i = 1; i <= parts; i++) {
-            Vec3 next = from.lerp(to, i / (double) parts);
-            if (i < parts) next = next.add((random.nextDouble() - 0.5) * 2 * bend, (random.nextDouble() - 0.5) * bend,
-                    (random.nextDouble() - 0.5) * 2 * bend);
-            ParticleShapes.slashBetween(sl, BOLT, last, next);
-            last = next;
-        }
-    }
-
-    private static void bolt(ServerLevel sl, Vec3 at) {
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(sl, EntitySpawnReason.TRIGGERED);
-        if (bolt == null) return;
-        bolt.snapTo(at);
-        bolt.setVisualOnly(true);
-        sl.addFreshEntity(bolt);
+    /** The tree's trunk: a great bolt from the crown to the root, a wide silver one round a white-hot core. */
+    private static void trunk(ServerLevel sl, Vec3 crown, Vec3 root, int ticks) {
+        float h = (float) (crown.y - root.y) / 3f;
+        float yaw = sl.getRandom().nextFloat() * 360f;
+        ParticleShapes.model(sl, ConquerorLooks.WAR_BOLT.scale(h * 0.55f, h, h * 0.55f).color(TREE_SILVER).lifetime(ticks).fade(0, 4),
+                root, yaw, 0f, 0f);
+        ParticleShapes.model(sl, ConquerorLooks.WAR_BOLT.scale(h * 0.3f, h, h * 0.3f).lifetime(ticks).fade(0, 4),
+                root, yaw + 40f, 0f, 0f);
     }
 
     // =========================
@@ -148,12 +135,11 @@ public final class ConquerorWeather {
         SpellFx.warningCircle(sl, center.add(0, 0.05, 0), METEOR_AREA, 0xA0FF5A1A, METEORS * METEOR_EVERY + 20);
         ConquerorLooks.say(sl, center, "meteor_call", 3f, 1f);
         ConquerorLooks.say(sl, player.position(), "meteor_call", 1f, 1.1f);
-        for (int i = 0; i < 30; i++) {                       // the burning clouds the stones fall from
-            double a = player.getRandom().nextDouble() * Math.PI * 2, r = player.getRandom().nextDouble() * METEOR_AREA;
-            sl.sendParticles(i % 3 == 0 ? ParticleTypes.FLAME : ParticleTypes.LARGE_SMOKE, center.x + Math.cos(a) * r,
-                    center.y + METEOR_HEIGHT - 4, center.z + Math.sin(a) * r, 3, 0.8, 0.3, 0.8, 0.01);
-        }
         Vec3 slant = Spells.flatLook(player).scale(-0.35);   // they come in from behind you, over your head
+        Vec3 sky = center.add(slant.scale(METEOR_HEIGHT * 0.95)).add(0, METEOR_HEIGHT * 0.95, 0);
+        int showerTicks = 30 + METEORS * METEOR_EVERY;      // the burning clouds the stones fall from
+        ConquerorLooks.cloud(sl, sky, METEOR_AREA * 2.6, showerTicks, 0xFFFF7A3A, 2f);
+        ConquerorLooks.cloud(sl, sky.add(0, 1.5, 0), METEOR_AREA * 2.0, showerTicks, 0xFF4A2A26, -1.5f);
         for (int i = 0; i < METEORS; i++) {
             int index = i;
             Later.run(sl, 10 + i * METEOR_EVERY, () -> {
@@ -192,13 +178,29 @@ public final class ConquerorWeather {
         Vec3 dir = Spells.flatLook(player);
         Vec3 start = player.position().add(dir.scale(1.5));
         ConquerorLooks.say(sl, player.position(), "hurricane", 2f, 1f);
-        for (int i = 0; i < 24; i++) {                       // the hurricane winding up round you
-            double a = i * Math.PI / 12;
-            sl.sendParticles(ParticleTypes.CLOUD, player.getX() + Math.cos(a) * 2.5, player.getY() + 0.5 + i * 0.12,
-                    player.getZ() + Math.sin(a) * 2.5, 0, -Math.sin(a), 0.1, Math.cos(a), 0.5);
-        }
+        ConquerorLooks.whirlwind(sl, player.position(), 5f, 30, 0xFFB0D0E8, 0xFF5080A8);   // the hurricane round you
+        float yaw = Spells.yawOf(dir);
+        int rolls = (int) Math.ceil(TIDE_LENGTH / TIDE_SPEED);
+        crest(sl, start, yaw, rolls, 1f, 0);                 // the great wave
+        crest(sl, start.subtract(dir.scale(2)), yaw, rolls, 0.7f, 5);   // and a second one behind it
         wave(player, sl, start, dir, 0, new HashSet<>());
         return Result.DONE;
+    }
+
+    /**
+     * A wave model rolling TIDE_LENGTH forward from 'start' over 'ticks' ticks, as wide as the tide and towering higher
+     * as it goes; 'size' scales it, 'delay' holds it back a little (a second wave behind the first).
+     */
+    private static void crest(ServerLevel sl, Vec3 start, float yaw, int ticks, float size, int delay) {
+        float w = (float) (TIDE_HALF_WIDTH * 2 + 1) * size, h = 4.5f * size;
+        float reach = (float) TIDE_LENGTH;
+        ModelFx wave = ConquerorLooks.WAVE.scale(w, h, 3.5f * size).color(0xF0D8F0FF).lifetime(ticks + 10).fade(0, 10)
+                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
+                .key(8, ModelFx.pose().scale(1f).alpha(1f).forward(reach * 8 / ticks), ModelFx.Ease.OUT_BACK)
+                .key(ticks, ModelFx.pose().forward(reach), ModelFx.Ease.LINEAR)
+                .key(ticks + 10, ModelFx.pose().forward(reach + 2f).scale(0.6f).alpha(0f), ModelFx.Ease.IN);
+        if (delay <= 0) ParticleShapes.model(sl, wave, start, yaw, 0f, 0f);
+        else Later.run(sl, delay, () -> ParticleShapes.model(sl, wave, start, yaw, 0f, 0f));
     }
 
     /** The wave, a step a tick: a wall of water across the way, carrying off whoever it reaches (once each). */
@@ -208,13 +210,12 @@ public final class ConquerorWeather {
         Vec3 front = start.add(dir.scale(travelled));
         Vec3 across = new Vec3(-dir.z, 0, dir.x);
         double height = 1.5 + Math.min(1.0, travelled / 8) * 2.5;          // it builds up as it goes
-        for (double s = -TIDE_HALF_WIDTH; s <= TIDE_HALF_WIDTH; s += 1.0) {
-            Vec3 at = front.add(across.scale(s));
-            sl.sendParticles(ParticleTypes.SPLASH, at.x, at.y + height * 0.5, at.z, 6, 0.3, height * 0.3, 0.3, 0.1);
-            sl.sendParticles(ParticleTypes.FALLING_WATER, at.x, at.y + height, at.z, 3, 0.3, 0.2, 0.3, 0);
-            if (tick % 2 == 0) sl.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y + 0.3, at.z, 2, 0.3, 0.2, 0.3, 0.02);
-            ParticleShapes.spawn(sl, ConquerorLooks.FOAM, at.add(0, height, 0), dir.scale(0.3));
-            ParticleShapes.spawn(sl, ConquerorLooks.SPRAY, at.add(0, height * 0.8, 0), dir.scale(0.4).add(0, 0.2, 0));
+        if (tick % 2 == 0) {                                 // foam where the wave meets the ground; the wave is a model
+            for (double s = -TIDE_HALF_WIDTH; s <= TIDE_HALF_WIDTH; s += 2.0) {
+                Vec3 at = front.add(across.scale(s));
+                ParticleShapes.spawn(sl, ConquerorLooks.FOAM, at.add(0, 0.3, 0), dir.scale(0.2));
+                if (tick % 4 == 0) ParticleShapes.spawn(sl, ConquerorLooks.SPRAY, at.add(0, height, 0), dir.scale(0.4).add(0, 0.2, 0));
+            }
         }
         if (tick % 5 == 0) Spells.sound(sl, front, SoundEvents.GENERIC_SPLASH, 1.0f, 0.5f);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, front, TIDE_HALF_WIDTH + 1)) {

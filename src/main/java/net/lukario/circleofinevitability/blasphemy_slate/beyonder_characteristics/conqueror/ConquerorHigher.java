@@ -3,8 +3,10 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.screen.ScreenImages;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.minecraft.ChatFormatting;
@@ -57,6 +59,7 @@ public final class ConquerorHigher {
     // Storm of War
     public static final double STORM_RANGE = 40, STORM_RADIUS = 10;
     public static final int STORM_BOLTS = 8, STORM_BOLT_EVERY = 5;
+    public static final double STORM_CLOUD_HEIGHT = 12;
     public static final float STORM_BOLT_DAMAGE = 16, STORM_GALE_DAMAGE = 8;
     // Conquest
     public static final double CONQUEST_RANGE = 20;
@@ -69,11 +72,12 @@ public final class ConquerorHigher {
 
     // Hailstorm
     public static final double HAIL_RANGE = 40, HAIL_RADIUS = 8;
-    public static final int HAIL_WAVES = 16, HAIL_EVERY = 5;
+    public static final int HAIL_WAVES = 16, HAIL_EVERY = 5, HAIL_STONES = 6;
     public static final float HAIL_DAMAGE = 3;
     // War Cyclone
     public static final double CYCLONE_RANGE = 32, CYCLONE_RADIUS = 9;
     public static final int CYCLONE_TICKS = 20 * 5;
+    public static final float CYCLONE_HEIGHT = 9f;
     public static final float CYCLONE_GRIND = 2, CYCLONE_FLING = 10;
     // Banner of Conquest
     public static final double BANNER_RADIUS = 12;
@@ -126,12 +130,9 @@ public final class ConquerorHigher {
             return false;
         }
         Spells.sound(level, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, .6f);
-        for (int i = 0; i < 40; i++) {
-            double angle = player.getRandom().nextDouble() * Math.PI * 2, r = player.getRandom().nextDouble() * STORM_RADIUS;
-            level.sendParticles(i % 2 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.CLOUD,
-                    center.x + Math.cos(angle) * r, center.y + 9 + player.getRandom().nextDouble() * 2, center.z + Math.sin(angle) * r,
-                    2, .5, .2, .5, .01);
-        }
+        int stormTicks = 30 + STORM_BOLTS * STORM_BOLT_EVERY;             // the storm cloud hangs over it all
+        ConquerorLooks.cloud(level, center.add(0, STORM_CLOUD_HEIGHT, 0), STORM_RADIUS * 2.4, stormTicks, 0xFF6A4650, 3f);
+        ConquerorLooks.cloud(level, center.add(0, STORM_CLOUD_HEIGHT + 1.2, 0), STORM_RADIUS * 1.8, stormTicks, 0xFF3A2A30, -2f);
         for (int i = 0; i < STORM_BOLTS; i++) {
             int index = i;
             Later.run(level, 6 + i * STORM_BOLT_EVERY, () -> {
@@ -153,13 +154,7 @@ public final class ConquerorHigher {
         }
         Later.run(level, 8 + STORM_BOLTS * STORM_BOLT_EVERY, () -> {
             if (!player.isAlive()) return;
-            for (int i = 0; i < 36; i++) {
-                double angle = i * Math.PI / 18;
-                level.sendParticles(ParticleTypes.SWEEP_ATTACK, center.x + Math.cos(angle) * 4, center.y + 1,
-                        center.z + Math.sin(angle) * 4, 1, 0, 0, 0, 0);
-                level.sendParticles(ParticleTypes.CLOUD, center.x + Math.cos(angle) * 2, center.y + .5,
-                        center.z + Math.sin(angle) * 2, 0, Math.cos(angle), .1, Math.sin(angle), .8);
-            }
+            ConquerorLooks.gale(level, center.add(0, .3, 0), STORM_RADIUS, 0xFFE0D0D4);
             Spells.sound(level, center, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.5f, .6f);
             for (LivingEntity hit : Spells.enemiesAround(player, level, center, STORM_RADIUS)) {
                 Spells.strike(player, hit, STORM_GALE_DAMAGE);
@@ -170,12 +165,14 @@ public final class ConquerorHigher {
         return true;
     }
 
+    /** One bolt of the storm: a lightning model from the cloud down to 'at', with its flash and thunder. */
     private static void bolt(ServerLevel level, Vec3 at) {
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-        if (bolt == null) return;
-        bolt.snapTo(at);
-        bolt.setVisualOnly(true);
-        level.addFreshEntity(bolt);
+        ConquerorLooks.boltDown(level, at, STORM_CLOUD_HEIGHT, 0xFFFFF0F4);
+        ConquerorLooks.boltDown(level, at, STORM_CLOUD_HEIGHT * .8, 0xC0FF8090);   // a crimson ghost of it
+        SpellFx.shockRing(level, at.add(0, .1, 0), 2.5, 0xD0F0E8FF, 8, 0);
+        ParticleShapes.burst(level, ConquerorLooks.BOLT_SPARK, at.add(0, .3, 0), 14, .15, .4);
+        Spells.sound(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1f);
+        Spells.sound(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, .8f, 1.2f);
     }
 
     // =========================
@@ -308,20 +305,14 @@ public final class ConquerorHigher {
             return false;
         }
         Spells.sound(level, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 1.4f);
-        for (int i = 0; i < 30; i++) {
-            double angle = player.getRandom().nextDouble() * Math.PI * 2, r = player.getRandom().nextDouble() * HAIL_RADIUS;
-            level.sendParticles(ParticleTypes.CLOUD, center.x + Math.cos(angle) * r, center.y + 10, center.z + Math.sin(angle) * r,
-                    2, .6, .2, .6, .01);
-        }
+        ConquerorLooks.cloud(level, center.add(0, 16, 0), HAIL_RADIUS * 2.6, 12 + HAIL_WAVES * HAIL_EVERY, 0xFF8898B8, 2f);
         for (int wave = 0; wave < HAIL_WAVES; wave++) {
             Later.run(level, 4 + wave * HAIL_EVERY, () -> {
                 if (!player.isAlive()) return;
-                for (int i = 0; i < 14; i++) {
-                    double angle = player.getRandom().nextDouble() * Math.PI * 2, r = player.getRandom().nextDouble() * HAIL_RADIUS;
-                    level.sendParticles(ParticleTypes.ITEM_SNOWBALL, center.x + Math.cos(angle) * r, center.y + 6,
-                            center.z + Math.sin(angle) * r, 0, 0, -1.2, 0, 1);
-                    level.sendParticles(ParticleTypes.SNOWFLAKE, center.x + Math.cos(angle) * r, center.y + .3,
-                            center.z + Math.sin(angle) * r, 1, .2, 0, .2, .02);
+                for (int i = 0; i < HAIL_STONES; i++) {      // the stones hit HAIL_FALLS later; the blow lands with them
+                    double angle = player.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(player.getRandom().nextDouble()) * HAIL_RADIUS;
+                    Vec3 spot = Spells.groundAt(player, level, center.add(Math.cos(angle) * r, 4, Math.sin(angle) * r));
+                    ConquerorLooks.hailstone(level, spot != null ? spot : center.add(Math.cos(angle) * r, 0, Math.sin(angle) * r));
                 }
                 Spells.sound(level, center, SoundEvents.GLASS_BREAK, .5f, 1.6f + player.getRandom().nextFloat() * .3f);
                 for (LivingEntity hit : Spells.enemiesAround(player, level, center, HAIL_RADIUS)) {
@@ -346,16 +337,12 @@ public final class ConquerorHigher {
             return false;
         }
         Spells.sound(level, center, SoundEvents.BREEZE_WHIRL, 2f, .5f);
+        ConquerorLooks.whirlwind(level, center, CYCLONE_HEIGHT, CYCLONE_TICKS + 10, 0xFFC8A8B0, 0xFF8A3040);
         for (int t = 0; t < CYCLONE_TICKS; t += 2) {
             int tick = t;
             Later.run(level, t, () -> {
                 if (!player.isAlive()) return;
-                double spin = tick * .45;
-                for (int i = 0; i < 6; i++) {
-                    double y = i * 1.1, r = 1 + y * .45, angle = spin + i * 1.2;
-                    level.sendParticles(i % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.POOF, center.x + Math.cos(angle) * r,
-                            center.y + y, center.z + Math.sin(angle) * r, 1, 0, 0, 0, 0);
-                }
+                if (tick % 6 == 0) ParticleShapes.spiral(level, ConquerorLooks.SMOKE, center.add(0, .3, 0), 3, 6, 1.2, 3, 1.4, .35);
                 if (tick % 10 == 0) {
                     Spells.sound(level, center, SoundEvents.BREEZE_IDLE_GROUND, 1f, .6f);
                     for (LivingEntity hit : Spells.enemiesAround(player, level, center, CYCLONE_RADIUS)) {
@@ -369,6 +356,7 @@ public final class ConquerorHigher {
             if (!player.isAlive()) return;
             Spells.sound(level, center, SoundEvents.WIND_CHARGE_BURST.value(), 2f, .6f);
             level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y + 1, center.z, 3, 1, .5, 1, 0);
+            ConquerorLooks.gale(level, center.add(0, .3, 0), CYCLONE_RADIUS, 0xFFE0C8CC);
             for (LivingEntity hit : Spells.enemiesAround(player, level, center, CYCLONE_RADIUS)) {
                 Spells.strike(player, hit, CYCLONE_FLING);
                 Spells.push(hit, center, 1.8, 1.1);
