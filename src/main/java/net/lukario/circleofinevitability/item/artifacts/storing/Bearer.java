@@ -17,9 +17,9 @@ public record Bearer(StoringArtifact artifact, ServerLevel level, ServerPlayer p
         return !stack.isEmpty();
     }
 
-    /** Creative and spectator players are spared the drawbacks (recovery still happens). */
+    /** Creative and spectator players, and those whose artifacts are Conquered, are spared the drawbacks (recovery still happens). */
     public boolean exempt() {
-        return player.isCreative() || player.isSpectator();
+        return player.isCreative() || player.isSpectator() || net.lukario.circleofinevitability.item.artifacts.Conquered.isConquered(player);
     }
 
     /** values[tier - 1], the last value for higher tiers and the first for tier 0. */

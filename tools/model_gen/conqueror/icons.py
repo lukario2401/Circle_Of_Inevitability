@@ -266,6 +266,72 @@ def sacrifice_of_war(d):
     d.line([(8, 27), (24, 27)], fill=GOLD, width=2)
 
 
+# ------------------------------------------------------------------ batch 3: Weather Warlock 2, Conqueror 1, Red Priest 0
+
+VIOLET, VIOLET_HOT = (170, 100, 255), (235, 215, 255)
+WATER, WATER_LIGHT = (50, 110, 200), (170, 220, 255)
+
+
+def lightning_tree(d):
+    bolt = (235, 240, 255)
+    d.line([(16, 4), (14, 11), (17, 17), (15, 27)], fill=bolt, width=2)
+    for a, b in (((14, 11), (8, 16)), ((17, 17), (24, 21)), ((15, 8), (21, 12)), ((16, 22), (9, 25))):
+        d.line([a, b], fill=(180, 200, 255), width=1)
+    d.line([(8, 27), (24, 27)], fill=STEEL_DARK, width=1)
+
+
+def meteor_shower(d):
+    for x, y, r in ((10, 10, 3), (20, 8, 2), (22, 19, 3)):
+        d.line([(x - 5, y - 5), (x, y)], fill=EMBER, width=2)
+        ball(d, x, y, r)
+    d.line([(6, 26), (26, 26)], fill=CRIMSON, width=2)
+
+
+def tidal_hurricane(d):
+    d.arc([5, 9, 27, 31], 180, 330, fill=WATER, width=4)
+    d.arc([10, 14, 24, 28], 190, 320, fill=WATER_LIGHT, width=2)
+    for y in (6, 9):
+        d.arc([7, y - 2, 25, y + 3], 200, 340, fill=FOG, width=1)
+
+
+def puppets_into_soldiers(d):
+    for x in (9, 16, 23):
+        d.ellipse([x - 2, 9, x + 2, 13], fill=STEEL_DARK)
+        d.rectangle([x - 2, 14, x + 2, 22], fill=STEEL_DARK)
+        d.line([(x, 22), (x, 26)], fill=STEEL_DARK)
+        d.line([(x + 3, 10), (x + 3, 20)], fill=STEEL_LIGHT)
+    d.arc([4, 20, 28, 30], 200, 340, fill=VIOLET, width=2)
+
+
+def spear_of_destruction(d):
+    d.line([(6, 26), (24, 8)], fill=VIOLET, width=3)
+    d.polygon([(24, 8), (27, 4), (28, 5), (25, 10)], fill=VIOLET_HOT)
+    d.polygon([(22, 6), (28, 4), (26, 10)], fill=VIOLET_HOT)
+    for x, y in ((8, 20), (12, 24), (6, 22)):
+        d.point((x, y), fill=VIOLET_HOT)
+
+
+def heaven_piercing_sword(d):
+    d.arc([6, 3, 26, 11], 0, 360, fill=VIOLET, width=1)
+    d.arc([10, 5, 22, 9], 0, 360, fill=FLAME, width=1)
+    blade(d, (16, 9), (16, 27), 4, VIOLET_HOT, VIOLET)
+    d.line([(12, 11), (20, 11)], fill=GOLD, width=2)
+
+
+def self_sacrifice(d):
+    d.ellipse([12, 6, 20, 14], fill=VIOLET)
+    d.polygon([(10, 27), (12, 15), (20, 15), (22, 27)], fill=VIOLET)
+    flame(d, 16, 27, 12, 14, VIOLET, VIOLET_HOT)
+    d.polygon([(16, 17), (19, 20), (16, 24), (13, 20)], fill=CRIMSON)
+
+
+def conquer_the_sealed(d):
+    d.rectangle([9, 12, 23, 26], fill=STEEL_DARK, outline=STEEL)
+    d.arc([11, 5, 21, 17], 180, 360, fill=STEEL, width=2)
+    d.polygon([(9, 9), (12, 4), (16, 8), (20, 4), (23, 9)], fill=GOLD)
+    d.ellipse([14, 17, 18, 21], fill=CRIMSON)
+
+
 ICONS = [
     ('hunters_trap', 1, hunters_trap), ('explosive_charge', 1, explosive_charge), ('poisoned_edge', 1, poisoned_edge),
     ('field_dressing', 1, field_dressing), ('provocation', 1, provocation), ('repugnant_aura', 1, repugnant_aura),
@@ -280,6 +346,10 @@ ICONS = [
     ('splitting_fireball', 3, splitting_fireball),
     ('remote_bombardment', 4, remote_bombardment), ('flame_sword', 4, flame_sword),
     ('sacrifice_of_war', 5, sacrifice_of_war),
+    ('lightning_tree', 6, lightning_tree), ('meteor_shower', 6, meteor_shower), ('tidal_hurricane', 6, tidal_hurricane),
+    ('puppets_into_soldiers', 7, puppets_into_soldiers), ('spear_of_destruction', 7, spear_of_destruction),
+    ('heaven_piercing_sword', 7, heaven_piercing_sword), ('self_sacrifice', 7, self_sacrifice),
+    ('conquer_the_sealed', 7, conquer_the_sealed),
 ]
 
 

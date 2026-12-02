@@ -141,7 +141,7 @@ public final class MonocleItem extends SealedArtifactItem {
     @Override
     public void carriedTick(ServerLevel level, ServerPlayer player, ItemStack carried) {
         boolean worn = wearing(player);
-        boolean exempt = player.isCreative() || player.isSpectator();
+        boolean exempt = player.isCreative() || player.isSpectator() || Conquered.isConquered(player);
         int before = lost(player);
         int lost = Math.clamp(before + (worn ? 1 : -1), 0, DEATH);
         setLost(player, lost);

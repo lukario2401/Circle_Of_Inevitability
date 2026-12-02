@@ -17,8 +17,8 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
  *   3 Conspiracy    Conspirer 6, Reaper 5             Conqueror (flame transformation, misdirection, cull), ConquerorConspiracy
  *   4 Iron & Blood  Iron-blooded Knight 4             Conqueror (galvanization, iron charge), ConquerorHigher (iron blood), ConquerorIron
  *   5 War           War Bishop 3                      Conqueror (fog of war, war banner), ConquerorWar
- *   6 Weather       Weather Warlock 2                 ConquerorHigher (storm of war, hailstorm, war cyclone)
- *   7 Conquest      Conqueror 1, Red Priest 0         ConquerorHigher (conquest ... endless war)
+ *   6 Weather       Weather Warlock 2                 ConquerorHigher (storm of war, hailstorm, war cyclone), ConquerorWeather
+ *   7 Conquest      Conqueror 1, Red Priest 0         ConquerorHigher (conquest ... endless war), ConquerorConquest
  *
  * ADDING AN ENTRY: write the ability as a method (ServerPlayer, ServerLevel) -> AbilityWheel.Result in the class of
  * its Sequence (DONE: it went off and the wheel takes the cost; REFUSED: nothing happened, say why), put its numbers
@@ -172,10 +172,19 @@ public final class ConquerorWheels {
             .notCopyable()
             .entry("war_cyclone", SPEAR_ICON + "war_cyclone", "War Cyclone", 2, WAR_CYCLONE_COST, 0, higher(ConquerorHigher::warCyclone))
             .description("A whirlwind where you look drags enemies in and grinds them for 5 seconds, then flings them away.")
-            .notCopyable();
+            .notCopyable()
+            .entry("lightning_tree", ICON + "lightning_tree", "Lightning Tree", ConquerorWeather.WARLOCK, ConquerorWeather.TREE_COST, 0,
+                    ConquerorWeather::lightningTree)
+            .description("A colossal bolt joins sky and earth where you aim, a silver-white tree of lightning: its trunk strikes there and a branch strikes every enemy around it.")
+            .entry("meteor_shower", ICON + "meteor_shower", "Meteor Shower", ConquerorWeather.WARLOCK, ConquerorWeather.METEOR_COST, 0,
+                    ConquerorWeather::meteorShower)
+            .description("Stir the weather until the sky burns: meteors rain on a wide area where you aim for a few seconds, falling on the enemies there.")
+            .entry("tidal_hurricane", ICON + "tidal_hurricane", "Tidal Hurricane", ConquerorWeather.WARLOCK, ConquerorWeather.TIDE_COST, 0,
+                    ConquerorWeather::tidalHurricane)
+            .description("A hurricane raises a towering wave that rolls out the way you face, battering, soaking and carrying off everyone in front of it.");
 
     static final AbilityWheel CONQUEST = AbilityWheel.create("conqueror_conquest", "Conquest")
-            .pathway(PATHWAY).radius(96)
+            .pathway(PATHWAY).radius(112)
             .selectThenFire().noCooldowns()
             .entry("conquest", SPEAR_ICON + "conquest", "Conquest", 1, CONQUEST_COST, 0, higher(ConquerorHigher::conquest))
             .description("Everyone hostile in sight kneels and loses a quarter of their health; the broken ones serve you for 30 seconds.")
@@ -197,7 +206,22 @@ public final class ConquerorWheels {
             .notCopyable()
             .entry("endless_war", SPEAR_ICON + "endless_war", "Endless War", 0, ENDLESS_WAR_COST, 0, higher(ConquerorHigher::endlessWar))
             .description("For 30 seconds you are stronger and faster, and everyone you kill rises again as your shadow soldier.")
-            .notCopyable();
+            .notCopyable()
+            .entry("puppets_into_soldiers", ICON + "puppets_into_soldiers", "Puppets into Soldiers", ConquerorConquest.CONQUEROR,
+                    ConquerorConquest.PUPPETS_COST, 0, ConquerorConquest::puppetsIntoSoldiers)
+            .description("Conquer the objects lying around you: each one rises as a soldier that fights for you for a minute, metal ones stronger. With too few, puppets of earth crawl out.")
+            .entry("spear_of_destruction", ICON + "spear_of_destruction", "Spear of Destruction", ConquerorConquest.CONQUEROR,
+                    ConquerorConquest.DESTRUCTION_COST, 0, ConquerorConquest::spearOfDestruction)
+            .description("Cull made whole: hurl a violet spear that wrecks what it hits and the ground around it. Thrown into a weak point you found, it kills.")
+            .entry("heaven_piercing_sword", ICON + "heaven_piercing_sword", "Heaven-piercing Sword", ConquerorConquest.CONQUEROR,
+                    ConquerorConquest.HEAVEN_COST, 0, ConquerorConquest::heavenPiercingSword)
+            .description("The flames in the sky gather into a vortex over where you aim, then fall as a colossal sword of violet fire.")
+            .entry("self_sacrifice", ICON + "self_sacrifice", "Self-Sacrifice", ConquerorConquest.CONQUEROR, ConquerorConquest.SELF_COST, 0,
+                    ConquerorConquest::selfSacrifice)
+            .description("Sacrifice half your blood to war: for 30 seconds you hit far harder and are stronger, tougher and faster. Then you are burned out for a while, and war takes this only every ten minutes.")
+            .entry("conquer_the_sealed", ICON + "conquer_the_sealed", "Conquer the Sealed", ConquerorConquest.RED_PRIEST,
+                    ConquerorConquest.SEALED_COST, 0, ConquerorConquest::conquerTheSealed)
+            .description("Conquer the sealed artifacts you and your allies near carry: for two minutes their downsides stop, while their powers still work.");
 
     /** Every wheel, key 1 to 7. */
     static final AbilityWheel[] KEYS = {HUNT, PYROMANCY, CONSPIRACY, IRON, WAR, WEATHER, CONQUEST};

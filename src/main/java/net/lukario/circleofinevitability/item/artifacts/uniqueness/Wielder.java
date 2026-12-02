@@ -25,7 +25,7 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
 
     /** Creative and spectator players are spared the downsides (corruption still grows so the gates can be tried). */
     public boolean exempt() {
-        return player.isCreative() || player.isSpectator();
+        return player.isCreative() || player.isSpectator() || net.lukario.circleofinevitability.item.artifacts.Conquered.isConquered(player);
     }
 
     /** True when the downsides act on them: carried (or bound to them) and not exempt. */

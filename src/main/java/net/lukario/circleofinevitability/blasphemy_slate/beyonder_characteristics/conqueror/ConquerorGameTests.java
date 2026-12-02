@@ -31,6 +31,8 @@ public final class ConquerorGameTests {
         FUNCTIONS.register("conqueror_guide", () -> ConquerorGameTests::guide);
         FUNCTIONS.register("conqueror_conspiracy", () -> ConquerorGameTests::conspiracy);
         FUNCTIONS.register("conqueror_iron_war", () -> ConquerorGameTests::ironWar);
+        FUNCTIONS.register("conqueror_weather", () -> ConquerorGameTests::weather);
+        FUNCTIONS.register("conqueror_conquest", () -> ConquerorGameTests::conquest);
     }
 
     private ConquerorGameTests() {}
@@ -59,6 +61,11 @@ public final class ConquerorGameTests {
             p.getPersistentData().remove(ConquerorConspiracy.PARRY_UNTIL);
             p.getPersistentData().remove(ConquerorWar.SACRIFICE_UNTIL);
             p.getPersistentData().remove(ConquerorWar.SACRIFICE_READY);
+            p.getPersistentData().remove(ConquerorConquest.SELF_UNTIL);
+            p.getPersistentData().remove(ConquerorConquest.SELF_READY);
+            net.lukario.circleofinevitability.item.artifacts.Conquered.end(p);
+            for (var soldier : h.getLevel().getEntitiesOfClass(net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier.class,
+                    p.getBoundingBox().inflate(32))) soldier.discard();
             p.discard();
         });
         return p;
@@ -210,6 +217,52 @@ public final class ConquerorGameTests {
         h.assertTrue(ConquerorWar.sacrificing(bishop) && weather.unlocked(bishop, storm), "Weather opens during the sacrifice");
         bishop.setExperienceLevels(ConquerorWar.SACRIFICE_LEVELS);
         h.assertTrue(war.cast(bishop, war.entry("sacrifice_of_war")) == AbilityWheel.Result.REFUSED, "War waits before the next one");
+        h.succeed();
+    }
+
+    /** The Weather Warlock's three new storms go off. */
+    private static void weather(GameTestHelper h) {
+        ServerPlayer p = player(h, 2);
+        p.setXRot(90f);
+        AbilityWheel w = ConquerorWheels.WEATHER;
+        for (String key : new String[]{"lightning_tree", "meteor_shower", "tidal_hurricane"}) {
+            SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+            h.assertTrue(w.cast(p, w.entry(key)) == AbilityWheel.Result.DONE, key + " goes off");
+        }
+        h.succeed();
+    }
+
+    /** Objects rise as soldiers; the spear and the sword go off; Self-Sacrifice costs blood once; the Sealed are conquered. */
+    private static void conquest(GameTestHelper h) {
+        ServerPlayer p = player(h, 1);
+        p.setXRot(90f);
+        AbilityWheel w = ConquerorWheels.CONQUEST;
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 1.2, 2.5));
+        var ingot = new net.minecraft.world.entity.item.ItemEntity(h.getLevel(), at.x, at.y, at.z,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 2));
+        h.getLevel().addFreshEntity(ingot);
+        h.assertTrue(w.cast(p, w.entry("puppets_into_soldiers")) == AbilityWheel.Result.DONE, "Soldiers raised");
+        h.assertTrue(!ingot.isAlive(), "Both ingots became soldiers");
+        int soldiers = h.getLevel().getEntitiesOfClass(net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier.class,
+                p.getBoundingBox().inflate(16)).size();
+        h.assertTrue(soldiers >= ConquerorConquest.PUPPETS_LEAST, "At least " + ConquerorConquest.PUPPETS_LEAST + " soldiers (" + soldiers + ")");
+
+        for (String key : new String[]{"spear_of_destruction", "heaven_piercing_sword"}) {
+            SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+            h.assertTrue(w.cast(p, w.entry(key)) == AbilityWheel.Result.DONE, key + " goes off");
+        }
+        SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+        float health = p.getHealth();
+        h.assertTrue(w.cast(p, w.entry("self_sacrifice")) == AbilityWheel.Result.DONE && ConquerorConquest.selfSacrificing(p), "Sacrificed");
+        h.assertTrue(p.getHealth() < health, "It cost blood");
+        h.assertTrue(w.cast(p, w.entry("self_sacrifice")) == AbilityWheel.Result.REFUSED, "Only once in a while");
+
+        ServerPlayer priest = player(h, 0);
+        h.assertTrue(w.cast(priest, w.entry("conquer_the_sealed")) == AbilityWheel.Result.REFUSED, "Nothing sealed to conquer");
+        priest.getInventory().add(new net.minecraft.world.item.ItemStack(net.lukario.circleofinevitability.item.ModItems.MONOCLE.get()));
+        h.assertTrue(w.cast(priest, w.entry("conquer_the_sealed")) == AbilityWheel.Result.DONE
+                && net.lukario.circleofinevitability.item.artifacts.Conquered.isConquered(priest), "The monocle is conquered");
+        priest.getInventory().clearContent();
         h.succeed();
     }
 }

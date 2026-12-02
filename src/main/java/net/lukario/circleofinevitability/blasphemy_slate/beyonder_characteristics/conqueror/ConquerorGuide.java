@@ -180,6 +180,35 @@ public final class ConquerorGuide {
                     + "-block line, then a " + b(ConquerorHigher.JUDGEMENT_BURST) + "-block burst of " + b(ConquerorHigher.JUDGEMENT_BURST_DAMAGE) + ".";
             case "endless_war" -> AbilityGuide.seconds(ConquerorHigher.ENDLESS_WAR_TICKS) + "s, up to " + ConquerorHigher.ENDLESS_WAR_MOST
                     + " soldiers, each for " + AbilityGuide.seconds(ConquerorHigher.ENDLESS_WAR_SOLDIER_TICKS) + "s.";
+            case "lightning_tree" -> "Within " + b(ConquerorWeather.TREE_RANGE) + " blocks. The trunk deals " + b(ConquerorWeather.TREE_TRUNK_DAMAGE)
+                    + " within " + b(ConquerorWeather.TREE_TRUNK_RADIUS) + " blocks; up to " + ConquerorWeather.TREE_BRANCHES + " branches deal "
+                    + b(ConquerorWeather.TREE_BRANCH_DAMAGE) + " to enemies within " + b(ConquerorWeather.TREE_REACH) + " blocks and stun them briefly.";
+            case "meteor_shower" -> "Within " + b(ConquerorWeather.METEOR_RANGE) + " blocks; " + ConquerorWeather.METEORS + " meteors over "
+                    + AbilityGuide.seconds(ConquerorWeather.METEORS * ConquerorWeather.METEOR_EVERY) + "s on a " + b(ConquerorWeather.METEOR_AREA)
+                    + "-block area, every other one at an enemy. Each blasts " + b(ConquerorWeather.METEOR_RADIUS) + " blocks for "
+                    + b(ConquerorWeather.METEOR_DAMAGE) + "." + BLAST;
+            case "tidal_hurricane" -> "A wave " + b(ConquerorWeather.TIDE_HALF_WIDTH * 2) + " blocks wide rolls " + b(ConquerorWeather.TIDE_LENGTH)
+                    + " blocks. Each enemy takes " + b(ConquerorWeather.TIDE_DAMAGE) + " once, is put out, slowed (Slowness II, "
+                    + AbilityGuide.seconds(ConquerorWeather.TIDE_SLOW_TICKS) + "s) and carried along.";
+            case "puppets_into_soldiers" -> "Up to " + ConquerorConquest.PUPPETS_MOST + " items within " + b(ConquerorConquest.PUPPETS_REACH)
+                    + " blocks become loyal shadow soldiers for " + AbilityGuide.seconds(ConquerorConquest.PUPPETS_TICKS)
+                    + "s (netherite: Warlord, iron, gold, copper and diamond: Centurion, anything else: Legionary). With fewer than "
+                    + ConquerorConquest.PUPPETS_LEAST + ", earth puppets make up the rest.";
+            case "spear_of_destruction" -> b(ConquerorConquest.DESTRUCTION_DAMAGE) + " to the enemy hit, then a "
+                    + b(ConquerorConquest.DESTRUCTION_RADIUS) + "-block blast of " + b(ConquerorConquest.DESTRUCTION_BLAST)
+                    + ". On a weak point found with Weakness Investigation it kills outright (a boss takes "
+                    + b(ConquerorConquest.DESTRUCTION_BOSS_WEAK) + " times the damage)." + BLAST;
+            case "heaven_piercing_sword" -> "Within " + b(ConquerorConquest.HEAVEN_RANGE) + " blocks. After "
+                    + AbilityGuide.seconds(ConquerorConquest.HEAVEN_VORTEX + ConquerorConquest.HEAVEN_FALL) + "s: "
+                    + b(ConquerorConquest.HEAVEN_DAMAGE) + " within " + b(ConquerorConquest.HEAVEN_INNER) + " blocks, "
+                    + b(ConquerorConquest.HEAVEN_EDGE_DAMAGE) + " out to " + b(ConquerorConquest.HEAVEN_OUTER) + ", set on fire and thrown back.";
+            case "self_sacrifice" -> "Costs " + pct(ConquerorConquest.SELF_BLOOD) + " of your current health. For "
+                    + AbilityGuide.seconds(ConquerorConquest.SELF_TICKS) + "s: +" + pct(ConquerorConquest.SELF_DAMAGE - 1f)
+                    + " damage, Strength IV, Resistance II, Speed II, Fire Resistance. Then Weakness II and Slowness II for "
+                    + AbilityGuide.seconds(ConquerorConquest.SELF_SPENT_TICKS) + "s. Once every " + ConquerorConquest.SELF_WAIT / 1200 + " minutes.";
+            case "conquer_the_sealed" -> "You and allies within " + b(ConquerorConquest.SEALED_ALLY_RANGE)
+                    + " blocks who carry a sealed artifact: no artifact downsides for " + AbilityGuide.seconds(ConquerorConquest.SEALED_TICKS)
+                    + "s. Corruption and the powers work as usual.";
             default -> "";
         };
     }

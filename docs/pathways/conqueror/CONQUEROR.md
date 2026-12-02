@@ -16,8 +16,8 @@ selects it; the key alone fires the selected entry. No cooldowns: spirituality i
 | 3 J | Conspiracy | 6 | Flame Transformation, Misdirection, **Flame Parry**, **Weakness Investigation** (6); Cull, **Splitting Fireball** (5) |
 | 4 K | Iron and Blood | 4 | Galvanization, Iron Charge, Iron Blood, **Remote Bombardment**, **Flame Sword in the Ground** (4) |
 | 5 L | War | 3 | Fog of War, War Banner, **Sacrifice to the Essence of War** (3) |
-| 6 N | Weather | 2 (3 during a Sacrifice) | Storm of War, Hailstorm, War Cyclone (2) |
-| 7 M | Conquest | 1 | Conquest, Banner of Conquest, Subjugation (1); Crimson Dominion, Spear of Judgement, Endless War (0) |
+| 6 N | Weather | 2 (3 during a Sacrifice) | Storm of War, Hailstorm, War Cyclone, **Lightning Tree**, **Meteor Shower**, **Tidal Hurricane** (2) |
+| 7 M | Conquest | 1 | Conquest, Banner of Conquest, Subjugation, **Puppets into Soldiers**, **Spear of Destruction**, **Heaven-piercing Sword**, **Self-Sacrifice** (1); Crimson Dominion, Spear of Judgement, Endless War, **Conquer the Sealed** (0) |
 
 **Bold** = new in the wheel rework. The Sequence 4-0 abilities that used to be lent only by the Red Priest spear
 (`ConquerorHigher`) are now in the pathway's own wheels too; the spear still lends them with its own numbers, so their
@@ -44,8 +44,16 @@ through the ability catalog: a Pathway whose keys open wheels lends its wheel en
 | Remote Bombardment | 4 | Bombard a far spot | Reach 128 (4), 192 (3), 320 (2-0); a 3 s warning circle, then a 6-block, 120 damage fireball from the sky |
 | Flame Sword in the Ground | 4 | A sword of flame planted in the ground | Pale fire rings at 3, 6, 9, 12 blocks, 40 damage each, every enemy hit once |
 | Sacrifice to the Essence of War | 3 | Sacrifice to borrow war's power | 10 XP levels: 60 s of Strength II and Resistance, allies near get Strength and Speed, the Weather wheel opens; once per 5 minutes |
+| Lightning Tree | 2 | A silver-white divine tree of lightning joining sky and earth | Trunk 90 within 3 blocks, up to 12 branches of 45 within 14 blocks |
+| Meteor Shower | 2 | Meteors through the precise trigger of other weather | 18 meteors over about 3 s on a 10-block area, half aimed at enemies, 45 each |
+| Tidal Hurricane | 2 | A hurricane that sweeps in towering waves | A 12-block wide wave rolls 28 blocks: 40 damage, Slowness II, carried along |
+| Puppets into Soldiers | 1 | Conquer inanimate objects into soldiers | Items within 12 blocks become loyal shadow soldiers for 60 s (up to 8, metal ones stronger); earth puppets make up 3 |
+| Spear of Destruction | 1 | Cull's qualitative transformation (a thrown spear, as luka asked) | 220 to the target and a 6-block blast of 90; kills outright on a found weak point |
+| Heaven-piercing Sword | 1 | Flames in a vortex fall like a colossal sword that pierces heaven | 1.9 s vortex, then 260 within 5 blocks and 90 out to 10 |
+| Self-Sacrifice | 1 | A Conqueror who sacrifices themselves gets a power burst | Half your health: 30 s of +50% damage, Strength IV, Resistance II, Speed II; then burned out 30 s; every 10 minutes |
+| Conquer the Sealed | 0 | Make a Sealed Artifact enter a Conquered state, cancelling its negative effects | 2 minutes without artifact downsides, for you and allies near who carry one (`item/artifacts/Conquered`) |
 
-The exact numbers are constants at the top of `ConquerorHunt`, `ConquerorPyromancy`, `ConquerorConspiracy`, `ConquerorIron` and `ConquerorWar`; the /sequence guide reads them
+The exact numbers are constants at the top of `ConquerorHunt`, `ConquerorPyromancy`, `ConquerorConspiracy`, `ConquerorIron`, `ConquerorWar`, `ConquerorWeather` and `ConquerorConquest`; the /sequence guide reads them
 from there (`ConquerorGuide.details`).
 
 ## Adding an entry
@@ -53,8 +61,10 @@ from there (`ConquerorGuide.details`).
 See the class comment of `ConquerorWheels`: a method in the class of its Sequence, one `.entry(...).description(...)`
 line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGameTestServer -PconquerorTests`.
 
-## Still to come (approved by luka on 2026-12-02)
+## Conquered sealed artifacts
 
-Lightning Tree, Meteor Shower, Tidal Hurricane (2); Puppets into
-Soldiers, Spear of Destruction (a thrown spear, not the scythe), Heaven-piercing Sword, Self-Sacrifice (1); Conquer the
-Sealed (0).
+`item/artifacts/Conquered` is a state any ability can give: `Conquered.conquer(player, ticks)`. Every artifact downside
+already checks it (storing artifacts through `Bearer.exempt`, Uniquenesses through `Wielder.exempt`, the Monocle in
+`carriedTick`). A new sealed artifact with downsides of its own only has to skip them while `Conquered.isConquered(player)`.
+
+All the abilities luka approved on 2026-12-02 are built.
