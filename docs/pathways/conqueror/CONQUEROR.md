@@ -13,10 +13,10 @@ selects it; the key alone fires the selected entry. No cooldowns: spirituality i
 | --- | --- | ---: | --- |
 | 1 G | Hunt | 9 | Hunter's Trap, Explosive Charge, **Poisoned Edge**, **Field Dressing** (9); Provocation, Repugnant Aura (8) |
 | 2 H | Pyromancy | 7 | Fire Ravens, Dash, Fireball, **Compressed Fireball**, **Fire Infusion**, **Wall of Fire**, **Blazing Spear**, **Giant Fireball**, **Fire Enchant**, **Flame Bomb** (7) |
-| 3 J | Conspiracy | 6 | Flame Transformation, Misdirection (6); Cull (5) |
-| 4 K | Iron and Blood | 4 | Galvanization, Iron Charge, Iron Blood (4) |
-| 5 L | War | 3 | Fog of War, War Banner (3) |
-| 6 N | Weather | 2 | Storm of War, Hailstorm, War Cyclone (2) |
+| 3 J | Conspiracy | 6 | Flame Transformation, Misdirection, **Flame Parry**, **Weakness Investigation** (6); Cull, **Splitting Fireball** (5) |
+| 4 K | Iron and Blood | 4 | Galvanization, Iron Charge, Iron Blood, **Remote Bombardment**, **Flame Sword in the Ground** (4) |
+| 5 L | War | 3 | Fog of War, War Banner, **Sacrifice to the Essence of War** (3) |
+| 6 N | Weather | 2 (3 during a Sacrifice) | Storm of War, Hailstorm, War Cyclone (2) |
 | 7 M | Conquest | 1 | Conquest, Banner of Conquest, Subjugation (1); Crimson Dominion, Spear of Judgement, Endless War (0) |
 
 **Bold** = new in the wheel rework. The Sequence 4-0 abilities that used to be lent only by the Red Priest spear
@@ -38,8 +38,14 @@ through the ability catalog: a Pathway whose keys open wheels lends its wheel en
 | Giant Fireball | 7 | Many fireballs compressed into one, a devastating blast | Slow, 7-block blast, 90 damage |
 | Fire Enchant | 7 | Enchant weapons with fire; burns Spirit Bodies | 30 hits / 30 s: +8 and fire, +18 against the undead and spirits |
 | Flame Bomb | 7 | Delay Explosions: detonate at a set time | Sticks to an enemy or block, goes off after 2 s |
+| Flame Parry | 6 | Parry with flames | A 1.5 s guard catches one blow or shot; an attacker within 5 blocks takes 35 and is thrown back |
+| Weakness Investigation | 6 | Conspirers are good at finding weaknesses | Your damage to it +20% at 6 up to +80% at 0, 10 s to 30 s; 3 enemies from 3, all in sight from 2; Cull kills it under 35% to 60% |
+| Splitting Fireball | 5 | A fireball that splits | Bursts at 24 blocks or on impact into 8 shards (5) up to 32 (1-0), one per enemy within 16 blocks, 22 each |
+| Remote Bombardment | 4 | Bombard a far spot | Reach 128 (4), 192 (3), 320 (2-0); a 3 s warning circle, then a 6-block, 120 damage fireball from the sky |
+| Flame Sword in the Ground | 4 | A sword of flame planted in the ground | Pale fire rings at 3, 6, 9, 12 blocks, 40 damage each, every enemy hit once |
+| Sacrifice to the Essence of War | 3 | Sacrifice to borrow war's power | 10 XP levels: 60 s of Strength II and Resistance, allies near get Strength and Speed, the Weather wheel opens; once per 5 minutes |
 
-The exact numbers are constants at the top of `ConquerorHunt` and `ConquerorPyromancy`; the /sequence guide reads them
+The exact numbers are constants at the top of `ConquerorHunt`, `ConquerorPyromancy`, `ConquerorConspiracy`, `ConquerorIron` and `ConquerorWar`; the /sequence guide reads them
 from there (`ConquerorGuide.details`).
 
 ## Adding an entry
@@ -49,7 +55,6 @@ line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGame
 
 ## Still to come (approved by luka on 2026-12-02)
 
-Flame Parry, Weakness Investigation (grows with the Sequences), Splitting Fireball (6-5); Remote Bombardment, Flame Sword
-in the Ground (4); Sacrifice to the Essence of War (3); Lightning Tree, Meteor Shower, Tidal Hurricane (2); Puppets into
+Lightning Tree, Meteor Shower, Tidal Hurricane (2); Puppets into
 Soldiers, Spear of Destruction (a thrown spear, not the scythe), Heaven-piercing Sword, Self-Sacrifice (1); Conquer the
 Sealed (0).

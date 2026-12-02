@@ -693,7 +693,8 @@ public class Conqueror {
 
         Later.run(sl, ConquerorFx.CULL_HITS, () -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
-            boolean weak = target.getHealth() <= target.getMaxHealth() * CULL_EXECUTE_SHARE;
+            boolean weak = target.getHealth() <= target.getMaxHealth()
+                    * ConquerorConspiracy.cullExecuteShare(player, target, CULL_EXECUTE_SHARE);   // higher on a found weak point
 
             Marks.add(target,player, "conqueror_cull",5*Beyonder.powerLevel(player),20*20);
             int marks = Marks.count(target, player, "conqueror_cull");
@@ -716,7 +717,9 @@ public class Conqueror {
     // =========================
     /** Key 6: the Weather wheel (Weather Warlock 2). */
     public static void conquerorGalvanization(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, 2)) ConquerorWheels.WEATHER.press(player);
+        if (ready(player, bypassClassCheck, 2) || ConquerorWar.sacrificing(player) && ready(player, bypassClassCheck, ConquerorWar.BISHOP)) {
+            ConquerorWheels.WEATHER.press(player);
+        }
     }
 
     static final String GALVANIZED_UNTIL = "conqueror_galvanized_until";   // game time

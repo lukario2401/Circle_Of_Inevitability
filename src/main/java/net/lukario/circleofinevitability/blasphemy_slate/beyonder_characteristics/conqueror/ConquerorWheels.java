@@ -14,9 +14,9 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
  *
  *   1 Hunt          Hunter 9, Provoker 8              Conqueror (trap, charge, provocation, aura), ConquerorHunt
  *   2 Pyromancy     Pyromaniac 7                      Conqueror (ravens, dash, fireball), ConquerorPyromancy
- *   3 Conspiracy    Conspirer 6, Reaper 5             Conqueror (flame transformation, misdirection, cull)
- *   4 Iron & Blood  Iron-blooded Knight 4             Conqueror (galvanization, iron charge), ConquerorHigher (iron blood)
- *   5 War           War Bishop 3                      Conqueror (fog of war, war banner)
+ *   3 Conspiracy    Conspirer 6, Reaper 5             Conqueror (flame transformation, misdirection, cull), ConquerorConspiracy
+ *   4 Iron & Blood  Iron-blooded Knight 4             Conqueror (galvanization, iron charge), ConquerorHigher (iron blood), ConquerorIron
+ *   5 War           War Bishop 3                      Conqueror (fog of war, war banner), ConquerorWar
  *   6 Weather       Weather Warlock 2                 ConquerorHigher (storm of war, hailstorm, war cyclone)
  *   7 Conquest      Conqueror 1, Red Priest 0         ConquerorHigher (conquest ... endless war)
  *
@@ -115,7 +115,17 @@ public final class ConquerorWheels {
             .description("Vanish, quick and unseen, and leave a figure of flame in your shape that blows up behind you.")
             .entry("cull", ICON + "cull", "Cull", CULL_SEQUENCE, CULL_COST, 0,
                     viaWheel((player, sl) -> cull(player, sl, CULL_WHEEL_MULTIPLIER)))
-            .description("A giant scythe reaps the enemy you aim at. Each Cull leaves a mark that makes the next one deadlier, and prey that is badly hurt dies outright.");
+            .description("A giant scythe reaps the enemy you aim at. Each Cull leaves a mark that makes the next one deadlier, and prey that is badly hurt dies outright.")
+            .entry("flame_parry", ICON + "flame_parry", "Flame Parry", ConquerorConspiracy.CONSPIRER, ConquerorConspiracy.PARRY_COST, 0,
+                    ConquerorConspiracy::flameParry)
+            .description("Raise a guard of fire for a moment: the next blow or shot is caught, and an attacker close by is burned and thrown back.")
+            .entry("weakness_investigation", ICON + "weakness_investigation", "Weakness Investigation", ConquerorConspiracy.CONSPIRER,
+                    ConquerorConspiracy.WEAK_COST, 0, ConquerorConspiracy::weaknessInvestigation)
+            .description(ConquerorConspiracy::weaknessDescription)
+            .entry("splitting_fireball", ICON + "splitting_fireball", "Splitting Fireball", ConquerorConspiracy.REAPER,
+                    ConquerorConspiracy.SPLIT_COST, 0, ConquerorConspiracy::splittingFireball)
+            .description(player -> "A fireball that bursts into shards when it lands, one for each enemy near"
+                    + (player == null ? "; more shards at every Sequence." : ": " + ConquerorConspiracy.shards(player) + " shards now."));
 
     static final AbilityWheel IRON = AbilityWheel.create("conqueror_iron", "Iron and Blood")
             .pathway(PATHWAY).radius(RADIUS)
@@ -129,7 +139,14 @@ public final class ConquerorWheels {
             .entry("iron_blood", SPEAR_ICON + "iron_blood", "Iron Blood", GALV_SEQUENCE, IRON_BLOOD_COST, 0,
                     higher(ConquerorHigher::ironBlood))
             .description("Heal a third of your health and put out the fire in you.")
-            .notCopyable();
+            .notCopyable()
+            .entry("remote_bombardment", ICON + "remote_bombardment", "Remote Bombardment", ConquerorIron.KNIGHT,
+                    ConquerorIron.BOMBARD_COST, 0, ConquerorIron::remoteBombardment)
+            .description(player -> "Call fire down on a spot far away: a circle glows there for 3 seconds, then a huge fireball falls from the sky. "
+                    + (player == null ? "It reaches further at every Sequence." : "Reach now: " + ConquerorIron.range(player) + " blocks."))
+            .entry("flame_sword", ICON + "flame_sword", "Flame Sword in the Ground", ConquerorIron.KNIGHT, ConquerorIron.SWORD_COST, 0,
+                    ConquerorIron::flameSword)
+            .description("Drive a sword of pale fire into the ground at your feet: rings of flame roll out from it, burning and throwing back everyone they reach.");
 
     static final AbilityWheel WAR = AbilityWheel.create("conqueror_war", "War")
             .pathway(PATHWAY).radius(RADIUS)
@@ -137,10 +154,14 @@ public final class ConquerorWheels {
             .entry("fog_of_war", ICON + "fog_of_war", "Fog of War", FOG_SEQUENCE, FOG_COST, 0, viaWheel(Conqueror::fogOfWar))
             .description("A dome of fog rolls out from you: enemies in it are blinded, slowed, weakened and hurt more; you are quicker in it. Press again to lift it.")
             .entry("war_banner", ICON + "war_banner", "War Banner", FOG_SEQUENCE, BANNER_COST, 0, viaWheel(Conqueror::warBanner))
-            .description("Raise a war banner where you stand: you and your allies near it gain Strength, Resistance and Regeneration, and enemies near it are weakened.");
+            .description("Raise a war banner where you stand: you and your allies near it gain Strength, Resistance and Regeneration, and enemies near it are weakened.")
+            .entry("sacrifice_of_war", ICON + "sacrifice_of_war", "Sacrifice to the Essence of War", ConquerorWar.BISHOP,
+                    ConquerorWar.SACRIFICE_COST, 0, ConquerorWar::sacrifice)
+            .description(ConquerorWar::sacrificeDescription);
 
     static final AbilityWheel WEATHER = AbilityWheel.create("conqueror_weather", "Weather")
             .pathway(PATHWAY).radius(RADIUS)
+            .sequenceBy(ConquerorWar::weatherSequence)              // a War Bishop's Sacrifice opens it early
             .selectThenFire().noCooldowns()
             .entry("storm_of_war", SPEAR_ICON + "storm_of_war", "Storm of War", 2, STORM_OF_WAR_COST, 0,
                     higher(ConquerorHigher::stormOfWar))

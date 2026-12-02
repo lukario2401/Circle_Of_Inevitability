@@ -219,6 +219,53 @@ def war_banner(d):
     d.ellipse([15, 9, 19, 14], fill=GOLD)
 
 
+# ------------------------------------------------------------------ batch 2: Conspirer 6, Reaper 5, Knight 4, Bishop 3
+
+def flame_parry(d):
+    blade(d, (9, 24), (23, 10), 3)
+    d.line([(7, 22), (12, 27)], fill=WOOD, width=3)
+    d.arc([5, 5, 27, 27], 200, 320, fill=FLAME, width=3)
+    d.arc([7, 7, 25, 25], 210, 310, fill=FLAME_HOT, width=1)
+
+
+def weakness_investigation(d):
+    d.ellipse([7, 7, 21, 21], outline=STEEL_LIGHT, width=2)
+    d.line([(19, 19), (25, 25)], fill=WOOD, width=3)
+    d.line([(14, 10), (14, 18)], fill=CRIMSON, width=1)
+    d.line([(10, 14), (18, 14)], fill=CRIMSON, width=1)
+    d.ellipse([12, 12, 16, 16], outline=CRIMSON)
+
+
+def splitting_fireball(d):
+    ball(d, 12, 12, 5)
+    for x, y in ((22, 12), (23, 20), (17, 24), (9, 23)):
+        d.line([(13, 13), (x, y)], fill=EMBER, width=1)
+        ball(d, x, y, 2)
+
+
+def remote_bombardment(d):
+    for x, y in ((10, 6), (17, 4), (23, 8)):
+        d.line([(x, y), (x - 3, y + 8)], fill=FLAME_HOT, width=1)
+    ball(d, 16, 16, 4)
+    d.ellipse([7, 23, 25, 27], outline=CRIMSON, width=1)
+    d.line([(16, 22), (16, 28)], fill=CRIMSON)
+
+
+def flame_sword(d):
+    blue, blue_hot = (110, 170, 255), (220, 240, 255)
+    d.ellipse([5, 22, 27, 28], outline=blue, width=1)
+    d.ellipse([10, 23, 22, 27], outline=blue_hot, width=1)
+    blade(d, (16, 6), (16, 25), 4, blue_hot, blue)
+    d.line([(11, 9), (21, 9)], fill=GOLD, width=2)
+    d.line([(16, 4), (16, 8)], fill=WOOD, width=2)
+
+
+def sacrifice_of_war(d):
+    d.polygon([(16, 5), (25, 14), (16, 27), (7, 14)], fill=BLOOD, outline=CRIMSON)
+    flame(d, 16, 22, 8, 12, CRIMSON, EMBER)
+    d.line([(8, 27), (24, 27)], fill=GOLD, width=2)
+
+
 ICONS = [
     ('hunters_trap', 1, hunters_trap), ('explosive_charge', 1, explosive_charge), ('poisoned_edge', 1, poisoned_edge),
     ('field_dressing', 1, field_dressing), ('provocation', 1, provocation), ('repugnant_aura', 1, repugnant_aura),
@@ -229,6 +276,10 @@ ICONS = [
     ('flame_transformation', 3, flame_transformation), ('misdirection', 3, misdirection), ('cull', 3, cull),
     ('galvanization', 4, galvanization), ('iron_charge', 4, iron_charge),
     ('fog_of_war', 5, fog_of_war), ('war_banner', 5, war_banner),
+    ('flame_parry', 3, flame_parry), ('weakness_investigation', 3, weakness_investigation),
+    ('splitting_fireball', 3, splitting_fireball),
+    ('remote_bombardment', 4, remote_bombardment), ('flame_sword', 4, flame_sword),
+    ('sacrifice_of_war', 5, sacrifice_of_war),
 ]
 
 

@@ -128,7 +128,29 @@ public final class ConquerorGuide {
                     + "Seq 4, 360–3,600. Seq 3–0 have unlimited range.";
             case "misdirection" -> "Concealment and Speed III for 5s. After 2s the double blasts a 3.5-block radius for 36–18 damage." + BLAST + FUSE;
             case "cull" -> "Aim within 20 blocks (or the nearest visible enemy within 30°). Root for 0.8s, then add one of your marks. Deal "
-                    + b(CULL_DAMAGE * CULL_WHEEL_MULTIPLIER) + " per mark. At 30% health or less, it kills outright. Survivors get Wither II for 5s.";
+                    + b(CULL_DAMAGE * CULL_WHEEL_MULTIPLIER) + " per mark. At 30% health or less, it kills outright (more on a found weak point: see Weakness Investigation). "
+                    + "Survivors get Wither II for 5s.";
+            case "flame_parry" -> "The guard is up for " + AbilityGuide.seconds(ConquerorConspiracy.PARRY_TICKS) + "s and catches one melee hit or shot. "
+                    + "An attacker within " + b(ConquerorConspiracy.PARRY_REACH) + " blocks takes " + b(ConquerorConspiracy.PARRY_COUNTER)
+                    + ", is set on fire and is thrown back.";
+            case "weakness_investigation" -> "Aim within " + b(ConquerorConspiracy.WEAK_RANGE) + " blocks. Your damage to it rises by "
+                    + seqTable(ConquerorConspiracy.WEAK_BONUS, true) + "; it lasts " + seqTable(ConquerorConspiracy.WEAK_SECONDS) + "s. "
+                    + "Seq 6-4 read one enemy, Seq 3 three, Seq 2-0 every enemy in sight. Cull kills it outright under "
+                    + seqTable(ConquerorConspiracy.WEAK_EXECUTE, true) + " health.";
+            case "splitting_fireball" -> "Flies up to " + b(ConquerorConspiracy.SPLIT_RANGE) + " blocks, then splits into "
+                    + seqTable(ConquerorConspiracy.SPLIT_SHARDS) + " shards. Each flies at a different enemy within "
+                    + b(ConquerorConspiracy.SPLIT_REACH) + " blocks for " + b(ConquerorConspiracy.SHARD_DAMAGE) + " and fire; spare shards burst on the ground.";
+            case "remote_bombardment" -> "Reach " + seqTable(ConquerorIron.BOMBARD_RANGE) + " blocks. After "
+                    + AbilityGuide.seconds(ConquerorIron.BOMBARD_WARNING) + "s, a " + b(ConquerorIron.BOMBARD_RADIUS) + "-block blast of "
+                    + b(ConquerorIron.BOMBARD_DAMAGE) + "." + BLAST;
+            case "flame_sword" -> "Rings at " + b(ConquerorIron.SWORD_RINGS[0]) + ", " + b(ConquerorIron.SWORD_RINGS[1]) + ", "
+                    + b(ConquerorIron.SWORD_RINGS[2]) + " and " + b(ConquerorIron.SWORD_RINGS[3]) + " blocks, "
+                    + AbilityGuide.seconds(ConquerorIron.SWORD_RING_EVERY) + "s apart. Each enemy is hit once for "
+                    + b(ConquerorIron.SWORD_DAMAGE) + ", set on fire and thrown out.";
+            case "sacrifice_of_war" -> "Costs " + ConquerorWar.SACRIFICE_LEVELS + " experience levels (none in creative). For "
+                    + AbilityGuide.seconds(ConquerorWar.SACRIFICE_TICKS) + "s: Strength II and Resistance I; allies within "
+                    + b(ConquerorWar.SACRIFICE_ALLY_RANGE) + " blocks get Strength I and Speed I; the Weather wheel (Seq 2) opens. Once every "
+                    + ConquerorWar.SACRIFICE_WAIT / 1200 + " minutes.";
             case "galvanization" -> "For 20s, gain Strength II and Fire Resistance. Take 50% less damage. A direct living attacker "
                     + "within 6 blocks takes 30% of the blow. Recast to remove the mantle for free.";
             case "iron_charge" -> "Charge for 8 ticks at 1.8 blocks/tick. Deal 80 once to each enemy within 1.8 blocks and knock them away.";
@@ -164,6 +186,22 @@ public final class ConquerorGuide {
 
     private static String b(double value) {
         return value == Math.rint(value) ? Long.toString(Math.round(value)) : Double.toString(value);
+    }
+
+    /** "Seq 6: 20%, 5: 25%, ... 0: 80%" for the Sequences an array fills (non-zero), strongest last. */
+    private static String seqTable(float[] bySequence, boolean percent) {
+        StringBuilder out = new StringBuilder();
+        for (int s = bySequence.length - 1; s >= 0; s--) {
+            if (bySequence[s] == 0f) continue;
+            out.append(out.isEmpty() ? "Seq " : ", ").append(s).append(": ").append(percent ? pct(bySequence[s]) : b(bySequence[s]));
+        }
+        return out.toString();
+    }
+
+    private static String seqTable(int[] bySequence) {
+        float[] f = new float[bySequence.length];
+        for (int i = 0; i < f.length; i++) f[i] = bySequence[i];
+        return seqTable(f, false);
     }
 
     private static String pct(float share) {

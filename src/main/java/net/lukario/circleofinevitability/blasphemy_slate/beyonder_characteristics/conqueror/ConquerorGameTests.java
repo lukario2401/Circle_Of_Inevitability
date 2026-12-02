@@ -29,6 +29,8 @@ public final class ConquerorGameTests {
         FUNCTIONS.register("conqueror_hunt", () -> ConquerorGameTests::hunt);
         FUNCTIONS.register("conqueror_pyromancy", () -> ConquerorGameTests::pyromancy);
         FUNCTIONS.register("conqueror_guide", () -> ConquerorGameTests::guide);
+        FUNCTIONS.register("conqueror_conspiracy", () -> ConquerorGameTests::conspiracy);
+        FUNCTIONS.register("conqueror_iron_war", () -> ConquerorGameTests::ironWar);
     }
 
     private ConquerorGameTests() {}
@@ -54,6 +56,9 @@ public final class ConquerorGameTests {
             p.getPersistentData().remove(ConquerorPyromancy.COMPRESS_SINCE);
             p.getPersistentData().remove(ConquerorPyromancy.INFUSION_UNTIL);
             Zone.close(p, ConquerorPyromancy.WALL_ZONE);
+            p.getPersistentData().remove(ConquerorConspiracy.PARRY_UNTIL);
+            p.getPersistentData().remove(ConquerorWar.SACRIFICE_UNTIL);
+            p.getPersistentData().remove(ConquerorWar.SACRIFICE_READY);
             p.discard();
         });
         return p;
@@ -152,6 +157,59 @@ public final class ConquerorGameTests {
             h.assertTrue(!card.summary().isBlank() && !card.details().isBlank(), card.name() + " has a summary and details");
             h.assertTrue(!card.details().contains(".0 ") && !card.details().contains(".0s"), card.name() + ": no stray .0 in the numbers");
         }
+        h.succeed();
+    }
+
+    /** Flame Parry catches one blow; a found weak point takes more from you; the fireball splits. */
+    private static void conspiracy(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        AbilityWheel w = ConquerorWheels.CONSPIRACY;
+        h.assertTrue(w.cast(p, w.entry("weakness_investigation")) == AbilityWheel.Result.REFUSED, "No one in sight to read");
+        h.assertTrue(w.cast(p, w.entry("flame_parry")) == AbilityWheel.Result.DONE && ConquerorConspiracy.isParrying(p), "Guard up");
+        h.assertTrue(w.cast(p, w.entry("flame_parry")) == AbilityWheel.Result.REFUSED, "Only one guard at a time");
+        var zombie = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 2));
+        float health = p.getHealth();
+        p.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 6f);
+        h.assertTrue(p.getHealth() == health && !ConquerorConspiracy.isParrying(p), "The blow was parried and the guard spent");
+
+        var plain = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(0, 1, 0));
+        var read = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new net.minecraft.core.BlockPos(2, 1, 0));
+        net.lukario.circleofinevitability.status.Marks.add(read, p, ConquerorConspiracy.WEAK_MARK, 1, 200);
+        h.assertTrue(ConquerorConspiracy.investigated(read, p) && !ConquerorConspiracy.investigated(plain, p), "One pig is read");
+        float a = plain.getHealth(), b = read.getHealth();
+        Spells.strike(p, plain, 4f);
+        Spells.strike(p, read, 4f);
+        float lostPlain = a - plain.getHealth(), lostRead = b - read.getHealth();
+        float want = lostPlain * (1f + ConquerorConspiracy.WEAK_BONUS[5]);
+        h.assertTrue(Math.abs(lostRead - want) < 0.05f, "The read pig took " + lostRead + ", wanted " + want);
+
+        SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+        h.assertTrue(w.cast(p, w.entry("splitting_fireball")) == AbilityWheel.Result.DONE, "The splitting fireball goes off");
+        h.assertTrue(ConquerorConspiracy.shards(p) == ConquerorConspiracy.SPLIT_SHARDS[5], "Seq 5 shards");
+        h.succeed();
+    }
+
+    /** The Knight's bombardment and sword go off; the Bishop's sacrifice wants experience and opens the Weather wheel. */
+    private static void ironWar(GameTestHelper h) {
+        ServerPlayer knight = player(h, 4);
+        knight.setXRot(90f);                                         // looking at the floor
+        AbilityWheel iron = ConquerorWheels.IRON;
+        h.assertTrue(iron.cast(knight, iron.entry("remote_bombardment")) == AbilityWheel.Result.DONE, "Bombardment called");
+        SoulCore.setSpiritualityQuietly(knight, Float.MAX_VALUE);
+        h.assertTrue(iron.cast(knight, iron.entry("flame_sword")) == AbilityWheel.Result.DONE, "The sword goes in");
+
+        ServerPlayer bishop = player(h, 3);
+        AbilityWheel war = ConquerorWheels.WAR, weather = ConquerorWheels.WEATHER;
+        var storm = weather.entry("storm_of_war");
+        h.assertTrue(!weather.unlocked(bishop, storm), "Weather is closed to a War Bishop");
+        bishop.setExperienceLevels(0);
+        h.assertTrue(war.cast(bishop, war.entry("sacrifice_of_war")) == AbilityWheel.Result.REFUSED, "No offering, no sacrifice");
+        bishop.setExperienceLevels(ConquerorWar.SACRIFICE_LEVELS + 2);
+        h.assertTrue(war.cast(bishop, war.entry("sacrifice_of_war")) == AbilityWheel.Result.DONE, "The sacrifice is accepted");
+        h.assertTrue(bishop.experienceLevel == 2, "Ten levels offered (" + bishop.experienceLevel + " left)");
+        h.assertTrue(ConquerorWar.sacrificing(bishop) && weather.unlocked(bishop, storm), "Weather opens during the sacrifice");
+        bishop.setExperienceLevels(ConquerorWar.SACRIFICE_LEVELS);
+        h.assertTrue(war.cast(bishop, war.entry("sacrifice_of_war")) == AbilityWheel.Result.REFUSED, "War waits before the next one");
         h.succeed();
     }
 }
