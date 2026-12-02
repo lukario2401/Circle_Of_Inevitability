@@ -1321,6 +1321,27 @@ FlameRings.at(feet).radii(3, 6, 9, 12).delay(10).every(8).damage(40f).spread(pla
 
 Options: `.tint`, `.flameTint`, `.flame(particle)`, `.burn`, `.push`, `.onRing((sl, radius) -> ...)`, `.onHit(enemy -> ...)`.
 
+## ChainLightning: branches to every enemy around
+
+`combat/ChainLightning`: a bolt from a fork over a spot to each enemy around it, nearest first. Lightning Tree's branches.
+
+```java
+List<LivingEntity> hit = ChainLightning.around(root, 14).most(12).damage(45f).strike(player, sl);
+```
+
+Options: `.skipWithin`, `.fork(low, high)`, `.from(point)`, `.stagger`, `.stun`, `.tint`, `.onHit((enemy, at) -> ...)`.
+
+## TidalWave: a wall of water rolling out
+
+`combat/TidalWave`: a wave model rolls over the ground; everyone in front of it is struck once and carried. Tidal
+Hurricane uses it.
+
+```java
+TidalWave.from(start, Spells.flatLook(player)).length(28).halfWidth(6).damage(40f).roll(player, sl);
+```
+
+Options: `.speed`, `.slow`, `.height`, `.second`, `.tint`, `.foam`, `.douses`, `.onHit(enemy -> ...)`.
+
 ## WeatherFx: weather drawn with models
 
 `combat/WeatherFx` is only the look (nothing is hurt): `cloud`, `boltDown`, `boltBetween`, `whirlwind`, `gale`,

@@ -254,7 +254,18 @@ public final class ConquerorGameTests {
             h.runAfterDelay(8, () -> {
                 h.assertTrue(!walled.isAlive() || walled.getHealth() < before, "FireRing burns an enemy in its flames");
                 Zone.close(p, "conqueror_helper_test_ring");
-                h.succeed();
+                var shocked = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(2, 1, 0));
+                var chained = net.lukario.circleofinevitability.combat.ChainLightning.around(p.position(), 5).damage(3f).strike(p, sl);
+                h.assertTrue(chained.contains(shocked), "ChainLightning branches to the enemy near");
+                var swept = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 2));
+                float sweptBefore = swept.getHealth();
+                net.lukario.circleofinevitability.combat.TidalWave.from(p.position(), new Vec3(0, 0, 1)).length(3).halfWidth(1.5)
+                        .damage(3f).second(false).roll(p, sl);
+                h.runAfterDelay(6, () -> {
+                    h.assertTrue(!swept.isAlive() || swept.getHealth() < sweptBefore, "TidalWave catches the enemy in front");
+                    h.assertTrue(!shocked.isAlive() || shocked.getHealth() < shocked.getMaxHealth(), "The branch struck");
+                    h.succeed();
+                });
             });
         });
     }
