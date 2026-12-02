@@ -48,9 +48,9 @@ public final class ConquerorIron {
     static final int SWORD_LANDS = 10, SWORD_RING_EVERY = 8;
     static final float SWORD_DAMAGE = 40f;
 
-    private static final Shot BOMBARD = Shot.of(Conqueror.FIREBALL_MODEL.scale(2.2f)).speed(BOMBARD_SPEED)
+    private static final Shot BOMBARD = Shot.of(ConquerorLooks.METEOR.scale(2.4f)).speed(BOMBARD_SPEED)
             .range(BOMBARD_HEIGHT + 8).width(1.0).trail(Conqueror.FIREBALL_STREAK);
-    private static final ModelFx PALE_SWORD = HandOfOrderFx.JUDGMENT_SWORD.color(0xFFA8D4FF).aura(0xA080B8FF, 0.16f, 3);
+    private static final ModelFx PALE_SWORD = ConquerorLooks.FLAME_SWORD.color(0xFFB8DCFF).aura(0xA080B8FF, 0.16f, 3);
 
     private ConquerorIron() {}
 
@@ -71,18 +71,23 @@ public final class ConquerorIron {
             return Result.REFUSED;
         }
         SpellFx.warningCircle(sl, ground.add(0, 0.05, 0), BOMBARD_RADIUS, 0xC0FF4A1A, BOMBARD_WARNING);
-        Spells.sound(sl, ground, SoundEvents.BEACON_ACTIVATE, 1f, 0.6f);
-        Spells.sound(sl, player.position(), SoundEvents.FIRECHARGE_USE, 0.8f, 0.5f);
+        ConquerorLooks.say(sl, player.position(), "bombard_call", 1.2f, 1f);
+        ConquerorLooks.say(sl, ground, "bombard_call", 1.5f, 0.8f);
+        for (int t = 0; t < BOMBARD_WARNING; t += 10) {     // smoke and embers gather over the mark
+            Later.run(sl, t, () -> ParticleShapes.ring(sl, ConquerorLooks.SMOKE, ground.add(0, 0.3, 0), BOMBARD_RADIUS, 12, -0.04));
+        }
         int flight = (int) Math.ceil(BOMBARD_HEIGHT / BOMBARD_SPEED);
         Later.run(sl, Math.max(1, BOMBARD_WARNING - flight), () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             Vec3 from = skyAbove(player, sl, ground);
-            Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 2f, 0.4f);
+            ConquerorLooks.say(sl, ground, "bombard_fall", 2f, 1f);
             BOMBARD.onEnd((at, hitBlock) -> {
                         Conqueror.fireBlast(player, sl, at, BOMBARD_RADIUS, BOMBARD_DAMAGE);
                         SpellFx.shockRing(sl, at.add(0, -0.3, 0), BOMBARD_RADIUS * 1.5, 0xD0FF6A1A, 14, 0);
                         sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-                        Spells.sound(sl, at, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
+                        ConquerorLooks.say(sl, at, "heavy_blast", 3f, 0.8f);
+                        ConquerorLooks.blast(sl, at, BOMBARD_RADIUS, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+                        ConquerorLooks.pillar(sl, at, 7, 3, ConquerorLooks.FLAME);
                     })
                     .fire(player, sl, from, new Vec3(0, -1, 0));
         });
@@ -112,12 +117,13 @@ public final class ConquerorIron {
                 .key(4, pose().up(6f).pitch(180f).alpha(1f), Ease.OUT)
                 .key(SWORD_LANDS, pose().up(2.4f).pitch(180f), Ease.IN);
         ParticleShapes.model(sl, sword, feet, player.getYRot(), 0f, 0f);
-        Spells.sound(sl, feet, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1f, 0.6f);
+        ConquerorLooks.say(sl, feet, "sword_plunge", 1.5f, 1f);
         Set<UUID> hit = new HashSet<>();
         Later.run(sl, SWORD_LANDS, () -> {
-            Spells.sound(sl, feet, SoundEvents.ANVIL_LAND, 1f, 0.5f);
-            Spells.sound(sl, feet, SoundEvents.SOUL_ESCAPE.value(), 1.5f, 0.6f);
             sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, feet.x, feet.y + 0.2, feet.z, 30, 0.4, 0.1, 0.4, 0.1);
+            ParticleShapes.burst(sl, ConquerorLooks.PALE_FLAME, feet.add(0, 0.3, 0), 30, 0.1, 0.35);
+            ParticleShapes.burst(sl, ConquerorLooks.STEEL_SPARK, feet.add(0, 0.3, 0), 20, 0.2, 0.4);
+            SpellFx.shockRing(sl, feet.add(0, 0.05, 0), 2.0, 0xF0E8F4FF, 8, 0);
         });
         for (int i = 0; i < SWORD_RINGS.length; i++) {
             double inner = i == 0 ? 0 : SWORD_RINGS[i - 1], outer = SWORD_RINGS[i];
@@ -136,11 +142,16 @@ public final class ConquerorIron {
             sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, center.x + Math.cos(a) * outer, center.y + 0.2,
                     center.z + Math.sin(a) * outer, 2, 0.1, 0.3, 0.1, 0.02);
         }
-        Spells.sound(sl, center, SoundEvents.BLAZE_SHOOT, 1f, 0.5f + (float) (outer / 24));
+        ConquerorLooks.say(sl, center, "pale_ring", 1.2f, 1.2f - (float) (outer / 30));
+        for (int p = 0; p < points; p += 3) {
+            double a = p * Math.PI * 2 / points;
+            ConquerorLooks.pillar(sl, center.add(Math.cos(a) * outer, 0, Math.sin(a) * outer), 1.6, 0.5, ConquerorLooks.PALE_FLAME);
+        }
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, center, outer + 0.8)) {
             double d = enemy.position().subtract(center).multiply(1, 0, 1).length();
             if (d < inner - 0.8 || !hit.add(enemy.getUUID())) continue;
             Spells.strike(player, enemy, SWORD_DAMAGE);
+            ParticleShapes.burst(sl, ConquerorLooks.PALE_FLAME, enemy.getBoundingBox().getCenter(), 10, 0.05, 0.2);
             enemy.setRemainingFireTicks(Math.max(enemy.getRemainingFireTicks(), Conqueror.BLAST_BURN_TICKS));
             Spells.push(enemy, center, 0.8, 0.3);
         }

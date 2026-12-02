@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel.Result;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.status.Marks;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -66,6 +67,9 @@ public final class ConquerorConspiracy {
     //                                      Seq:  0   1   2   3   4   5
     static final int[] SPLIT_SHARDS =           {32, 32, 24, 16, 12,  8};
 
+    private static final net.lukario.circleofinevitability.particles.fx.SlashFx PARRY_ARC =
+            net.lukario.circleofinevitability.particles.fx.SlashFx.arc("slash/smooth").color(0xC0FF8A2A).core(0xF0FFF0D0)
+                    .radius(0.9f).arc(150f).width(0.3f).lifetime(6);
     private static final Shot SPLITTING = Conqueror.FIREBALL.speed(SPLIT_SPEED).range(SPLIT_RANGE);
     private static final Shot SHARD = Shot.of(Conqueror.FIREBALL_MODEL.scale(0.35f)).speed(SHARD_SPEED).range(SPLIT_REACH + 4)
             .width(0.5).trail(Conqueror.FIREBALL_STREAK);
@@ -91,8 +95,7 @@ public final class ConquerorConspiracy {
         }
         player.getPersistentData().putLong(PARRY_UNTIL, sl.getGameTime() + PARRY_TICKS);
         guard(player, sl, PARRY_TICKS);
-        Spells.sound(sl, player.position(), SoundEvents.FIRECHARGE_USE, 0.8f, 1.4f);
-        Spells.sound(sl, player.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.2f);
+        ConquerorLooks.say(sl, player.position(), "parry_guard", 1f, 1f);
         return Result.DONE;
     }
 
@@ -103,7 +106,7 @@ public final class ConquerorConspiracy {
         Vec3 middle = player.position().add(0, 1.1, 0);
         for (int i = -3; i <= 3; i++) {
             Vec3 at = middle.add(Spells.turned(look, i * 20).scale(0.9)).add(0, Math.abs(i) * -0.12, 0);
-            sl.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 1, 0.02, 0.05, 0.02, 0.005);
+            ParticleShapes.spawn(sl, ConquerorLooks.FLAME, at, new Vec3(0, 0.02, 0));
         }
         Later.run(sl, 2, () -> guard(player, sl, ticksLeft - 2));
     }
@@ -116,9 +119,10 @@ public final class ConquerorConspiracy {
         defender.getPersistentData().remove(PARRY_UNTIL);
         Vec3 at = defender.position().add(0, 1.1, 0).add(Spells.flatLook(defender).scale(0.8));
         SpellFx.fireBurst(sl, at, 1.2);
-        sl.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 20, 0.3, 0.3, 0.3, 0.08);
-        Spells.sound(sl, at, SoundEvents.ANVIL_LAND, 0.5f, 1.8f);
-        Spells.sound(sl, at, SoundEvents.BLAZE_SHOOT, 0.8f, 1.3f);
+        ParticleShapes.burst(sl, ConquerorLooks.STEEL_SPARK, at, 22, 0.15, 0.4);
+        ParticleShapes.cone(sl, ConquerorLooks.FLAME, at, Spells.flatLook(defender), 70, 18, 0.1, 0.3);
+        ParticleShapes.slash(sl, PARRY_ARC, at, defender.getYRot(), 0f, 70f);
+        ConquerorLooks.say(sl, at, "parry", 1.2f, 0.9f + sl.getRandom().nextFloat() * 0.2f);
         if (direct instanceof Projectile shot) shot.discard();
         if (attacker instanceof LivingEntity foe && foe != defender && foe.distanceTo(defender) <= PARRY_REACH) {
             Later.run(sl, 1, () -> {
@@ -127,6 +131,7 @@ public final class ConquerorConspiracy {
                 foe.setRemainingFireTicks(Math.max(foe.getRemainingFireTicks(), Conqueror.BLAST_BURN_TICKS));
                 Spells.push(foe, defender.position(), 0.9, 0.3);
                 SpellFx.fireBurst(sl, foe.getBoundingBox().getCenter(), 1.0);
+                ParticleShapes.burst(sl, ConquerorLooks.EMBER, foe.getBoundingBox().getCenter(), 12, 0.1, 0.25);
             });
         }
         if (defender instanceof ServerPlayer p) p.sendOverlayMessage(Component.literal("Parried."));
@@ -172,6 +177,9 @@ public final class ConquerorConspiracy {
             SpellFx.markFor(player, target, 0xFFE03030, ticks);
             Vec3 c = target.getBoundingBox().getCenter();
             sl.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 10, 0.3, 0.4, 0.3, 0.1);
+            ParticleShapes.ring(sl, ConquerorLooks.RUNE, target.position().add(0, target.getBbHeight() + 0.4, 0), 0.6, 6, 0);
+            ParticleShapes.line(sl, ConquerorLooks.RUNE.size(0.08f).endSize(0.04f).lifetime(10), player.getEyePosition(), c, 1.2);
+            ConquerorLooks.say(sl, c, "weak_point", 0.8f, 1f);
         }
         LivingEntity first = read.get(0);
         String about = read.size() == 1
@@ -180,8 +188,7 @@ public final class ConquerorConspiracy {
                 : read.size() + " enemies read";
         player.sendOverlayMessage(Component.literal("Weak point found. " + about + ". +" + Math.round(WEAK_BONUS[s] * 100)
                 + "% from you for " + WEAK_SECONDS[s] + "s."));
-        Spells.sound(sl, player.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 0.8f);
-        Spells.sound(sl, first.position(), SoundEvents.ENDER_EYE_DEATH, 0.6f, 1.6f);
+        ConquerorLooks.say(sl, player.position(), "investigate", 1f, 1f);
         return Result.DONE;
     }
 
@@ -210,6 +217,7 @@ public final class ConquerorConspiracy {
         SPLITTING.onEnd((at, hitBlock) -> split(player, sl, hitBlock ? at.subtract(dir.scale(0.6)) : at, shards))
                 .fire(player, sl, from, dir);
         Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 1f, 0.8f);
+        ConquerorLooks.say(sl, from, "compress_throw", 0.8f, 1.1f);
         return Result.DONE;
     }
 
@@ -217,7 +225,8 @@ public final class ConquerorConspiracy {
     private static void split(ServerPlayer player, ServerLevel sl, Vec3 at, int shards) {
         if (!Spells.casterStillHere(player, sl)) return;
         SpellFx.fireBurst(sl, at, 1.5);
-        Spells.sound(sl, at, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.7f);
+        ConquerorLooks.say(sl, at, "split", 1.4f, 1f);
+        ConquerorLooks.blast(sl, at, 2.0, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
         List<LivingEntity> near = new ArrayList<>(Spells.enemiesAround(player, sl, at, SPLIT_REACH));
         near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
         var random = player.getRandom();
@@ -238,7 +247,8 @@ public final class ConquerorConspiracy {
                         target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 60));
                     })
                     .onEnd((end, hitBlock) -> {
-                        sl.sendParticles(ParticleTypes.FLAME, end.x, end.y, end.z, 6, 0.15, 0.15, 0.15, 0.04);
+                        ParticleShapes.burst(sl, ConquerorLooks.FLAME, end, 6, 0.03, 0.1);
+                        ParticleShapes.burst(sl, ConquerorLooks.EMBER, end, 4, 0.08, 0.16);
                         if (hitBlock) Conqueror.fireBlast(player, sl, end, 1.5, SHARD_DAMAGE * 0.5f);
                     })
                     .fire(player, sl, at.add(shardDir.scale(0.5)), shardDir));

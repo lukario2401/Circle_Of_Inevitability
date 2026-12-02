@@ -1,7 +1,10 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
 
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.ConquerorFx;
 import net.lukario.circleofinevitability.combat.SpellFx;
+import net.lukario.circleofinevitability.particles.fx.ModelFx;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel.Result;
 import net.minecraft.core.particles.ParticleTypes;
@@ -74,8 +77,12 @@ public final class ConquerorWar {
         }
         SpellFx.risingRings(sl, player.position(), 1.2, 2.6, 4, 0xD0C01A28);
         SpellFx.shockRing(sl, player.position().add(0, 0.1, 0), SACRIFICE_ALLY_RANGE, 0xA0C01A28, 16, 0);
-        Spells.sound(sl, player.position(), SoundEvents.WITHER_SPAWN, 0.6f, 1.4f);
-        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 1f, 0.5f);
+        ConquerorLooks.say(sl, player.position(), "sacrifice", 1.5f, 1f);
+        ParticleShapes.model(sl, ConquerorFx.WAR_SIGIL.scale(7f).color(0xFFFF6060).lifetime(70).fade(0, 30).spin(1.5f)
+                        .key(0, ModelFx.pose().scale(0.1f).alpha(0f)).key(14, ModelFx.pose().scale(1f).alpha(0.95f), ModelFx.Ease.OUT),
+                player.position().add(0, 0.06, 0), player.getYRot(), 0f, 0f);
+        ParticleShapes.burst(sl, ConquerorLooks.WAR_MOTE, player.position().add(0, 1, 0), 40, 0.05, 0.25);
+        ConquerorLooks.pillar(sl, player.position(), 3.5, 1.2, ConquerorLooks.FLAME);
         player.sendOverlayMessage(Component.literal("The Essence of War accepts your offering. The Weather wheel is open for "
                 + SACRIFICE_TICKS / 20 + "s."));
         emblem(player, sl, now + SACRIFICE_TICKS);
@@ -91,7 +98,8 @@ public final class ConquerorWar {
         Vec3 c = player.position();
         for (int i = 0; i < 3; i++) {
             double a = (sl.getGameTime() * 0.3 + i * Math.PI * 2 / 3);
-            sl.sendParticles(ParticleTypes.CRIMSON_SPORE, c.x + Math.cos(a) * 0.8, c.y + 0.3, c.z + Math.sin(a) * 0.8, 2, 0.05, 0.3, 0.05, 0.01);
+            ParticleShapes.spawn(sl, ConquerorLooks.WAR_MOTE, new Vec3(c.x + Math.cos(a) * 0.8, c.y + 0.3, c.z + Math.sin(a) * 0.8),
+                    new Vec3(0, 0.04, 0));
         }
         sl.sendParticles(ParticleTypes.FLAME, c.x, c.y + 2.2, c.z, 1, 0.1, 0.05, 0.1, 0.005);
         Later.run(sl, 5, () -> emblem(player, sl, until));
