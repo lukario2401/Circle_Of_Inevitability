@@ -7618,5 +7618,333 @@
         "name": "circle_of_inevitability:pale_emperor/undying"
       }
     ]
+  },
+  "conqueror.poison_coat": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.poison_coat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/poison_coat"
+      }
+    ]
+  },
+  "conqueror.poison_hit": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.poison_hit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/poison_hit"
+      }
+    ]
+  },
+  "conqueror.dressing": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.dressing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/dressing"
+      }
+    ]
+  },
+  "conqueror.compress_start": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.compress_start",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/compress_start"
+      }
+    ]
+  },
+  "conqueror.compress_full": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.compress_full",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/compress_full"
+      }
+    ]
+  },
+  "conqueror.compress_throw": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.compress_throw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/compress_throw"
+      }
+    ]
+  },
+  "conqueror.heavy_blast": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.heavy_blast",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/heavy_blast"
+      }
+    ]
+  },
+  "conqueror.infuse_hit": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.infuse_hit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/infuse_hit"
+      }
+    ]
+  },
+  "conqueror.infuse_detonate": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.infuse_detonate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/infuse_detonate"
+      }
+    ]
+  },
+  "conqueror.serpent_slither": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.serpent_slither",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/serpent_slither"
+      }
+    ]
+  },
+  "conqueror.wall_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.wall_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/wall_rise"
+      }
+    ]
+  },
+  "conqueror.spear_throw": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.spear_throw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/spear_throw"
+      }
+    ]
+  },
+  "conqueror.spear_nail": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.spear_nail",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/spear_nail"
+      }
+    ]
+  },
+  "conqueror.inner_burn": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.inner_burn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/inner_burn"
+      }
+    ]
+  },
+  "conqueror.giant_launch": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.giant_launch",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/giant_launch"
+      }
+    ]
+  },
+  "conqueror.enchant": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.enchant",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/enchant"
+      }
+    ]
+  },
+  "conqueror.bomb_stick": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.bomb_stick",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/bomb_stick"
+      }
+    ]
+  },
+  "conqueror.bomb_tick": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.bomb_tick",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/bomb_tick"
+      }
+    ]
+  },
+  "conqueror.parry_guard": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.parry_guard",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/parry_guard"
+      }
+    ]
+  },
+  "conqueror.parry": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.parry",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/parry"
+      }
+    ]
+  },
+  "conqueror.investigate": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.investigate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/investigate"
+      }
+    ]
+  },
+  "conqueror.weak_point": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.weak_point",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/weak_point"
+      }
+    ]
+  },
+  "conqueror.split": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.split",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/split"
+      }
+    ]
+  },
+  "conqueror.bombard_call": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.bombard_call",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/bombard_call"
+      }
+    ]
+  },
+  "conqueror.bombard_fall": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.bombard_fall",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/bombard_fall"
+      }
+    ]
+  },
+  "conqueror.sword_plunge": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.sword_plunge",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/sword_plunge"
+      }
+    ]
+  },
+  "conqueror.pale_ring": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.pale_ring",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/pale_ring"
+      }
+    ]
+  },
+  "conqueror.sacrifice": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.sacrifice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/sacrifice"
+      }
+    ]
+  },
+  "conqueror.lightning_tree": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.lightning_tree",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/lightning_tree"
+      }
+    ]
+  },
+  "conqueror.meteor_call": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.meteor_call",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/meteor_call"
+      }
+    ]
+  },
+  "conqueror.meteor_fall": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.meteor_fall",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/meteor_fall"
+      }
+    ]
+  },
+  "conqueror.meteor_impact": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.meteor_impact",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/meteor_impact"
+      }
+    ]
+  },
+  "conqueror.hurricane": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.hurricane",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/hurricane"
+      }
+    ]
+  },
+  "conqueror.puppets_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.puppets_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/puppets_rise"
+      }
+    ]
+  },
+  "conqueror.destruction_throw": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.destruction_throw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/destruction_throw"
+      }
+    ]
+  },
+  "conqueror.destruction_blast": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.destruction_blast",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/destruction_blast"
+      }
+    ]
+  },
+  "conqueror.vortex": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.vortex",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/vortex"
+      }
+    ]
+  },
+  "conqueror.heaven_sword": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.heaven_sword",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/heaven_sword"
+      }
+    ]
+  },
+  "conqueror.self_sacrifice": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.self_sacrifice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/self_sacrifice"
+      }
+    ]
+  },
+  "conqueror.burned_out": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.burned_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/burned_out"
+      }
+    ]
+  },
+  "conqueror.conquer_sealed": {
+    "subtitle": "subtitles.circle_of_inevitability.conqueror.conquer_sealed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:conqueror/conquer_sealed"
+      }
+    ]
   }
 }

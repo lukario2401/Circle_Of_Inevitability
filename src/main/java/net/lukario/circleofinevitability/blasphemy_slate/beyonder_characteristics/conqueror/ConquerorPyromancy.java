@@ -112,7 +112,7 @@ public final class ConquerorPyromancy {
         }
         long since = sl.getGameTime();
         player.getPersistentData().putLong(COMPRESS_SINCE, since);
-        Spells.sound(sl, player.position(), SoundEvents.FIRECHARGE_USE, 0.8f, 0.6f);
+        ConquerorLooks.say(sl, player.position(), "compress_start", 1f, 1f);
         compressing(player, sl, since);
         return Result.DONE;
     }
@@ -140,11 +140,13 @@ public final class ConquerorPyromancy {
             double a = player.getRandom().nextDouble() * Math.PI * 2, r = 0.9 - p * 0.4;
             Vec3 from = hand.add(Math.cos(a) * r, (player.getRandom().nextDouble() - 0.5) * r, Math.sin(a) * r);
             Vec3 v = hand.subtract(from).scale(0.25);
-            sl.sendParticles(p >= 1f ? ParticleTypes.END_ROD : ParticleTypes.FLAME, from.x, from.y, from.z, 0, v.x, v.y, v.z, 1);
+            ParticleShapes.spawn(sl, p >= 1f ? ConquerorLooks.WHITE_FLAME : ConquerorLooks.FLAME, from, v);
         }
-        if (held % 10 == 0) Spells.sound(sl, hand, SoundEvents.BLAZE_BURN, 0.5f, 0.6f + p);
+        ParticleShapes.spawn(sl, ConquerorLooks.HEAT.size(0.15f + p * 0.35f).endSize(0.05f), hand, Vec3.ZERO);   // the core, growing
+        if (held % 10 == 0) Spells.sound(sl, hand, SoundEvents.BLAZE_BURN, 0.4f, 0.6f + p);
         if (held == COMPRESS_FULL) {
-            Spells.sound(sl, hand, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.8f);
+            ConquerorLooks.say(sl, hand, "compress_full", 1f, 1f);
+            ParticleShapes.burst(sl, ConquerorLooks.WHITE_FLAME, hand, 20, 0.05, 0.15);
             player.sendOverlayMessage(Component.literal("The flame is white: fully compressed."));
         }
         Later.run(sl, 2, () -> compressing(player, sl, since));
@@ -163,10 +165,12 @@ public final class ConquerorPyromancy {
                 .trail(p >= 1f ? WHITE_STREAK : Conqueror.FIREBALL_STREAK)
                 .onEnd((at, hitBlock) -> {
                     Conqueror.fireBlast(player, sl, at, radius, damage);
+                    ConquerorLooks.blast(sl, at, radius, p >= 1f ? ConquerorLooks.WHITE_FLAME : ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+                    ConquerorLooks.say(sl, at, "heavy_blast", 0.8f + p, 1.3f - p * 0.4f);
                     if (p >= 1f) SpellFx.shockRing(sl, at.add(0, -0.4, 0), radius * 1.3, 0xD0FFF0D0, 12, 0);
                 })
                 .fire(player, sl, from, dir);
-        Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 1f, 1.2f - p * 0.6f);
+        ConquerorLooks.say(sl, from, "compress_throw", 1f, 1.2f - p * 0.4f);
     }
 
     // =========================
@@ -187,13 +191,14 @@ public final class ConquerorPyromancy {
         WeaponCoat.arm(player, INFUSION_COAT, 999, INFUSION_TICKS, (attacker, target, amount, level) -> {
             int flames = Marks.add(target, attacker, INFUSED, INFUSION_MOST, INFUSION_TICKS + 40);
             Vec3 at = target.getBoundingBox().getCenter();
-            level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 4 + flames, 0.2, 0.3, 0.2, 0.01);
-            Spells.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.4f, 1.4f + flames * 0.05f);
+            ParticleShapes.burst(level, ConquerorLooks.FLAME, at, 4 + flames * 2, 0.03, 0.12);
+            ParticleShapes.burst(level, ConquerorLooks.EMBER, at, 3 + flames, 0.08, 0.18);
+            ConquerorLooks.say(level, at, "infuse_hit", 0.7f, 0.8f + flames * 0.06f);
             return amount;
         });
         Vec3 hand = SpellFx.handOf(player, sl);
-        sl.sendParticles(ParticleTypes.FLAME, hand.x, hand.y, hand.z, 12, 0.1, 0.1, 0.1, 0.02);
-        Spells.sound(sl, player.position(), SoundEvents.BLAZE_AMBIENT, 0.8f, 1.2f);
+        ParticleShapes.burst(sl, ConquerorLooks.FLAME, hand, 14, 0.02, 0.08);
+        ConquerorLooks.say(sl, player.position(), "enchant", 0.8f, 0.8f);
         Later.run(sl, INFUSION_TICKS, () -> {                // not set off: they go off by themselves
             if (player.getPersistentData().getLongOr(INFUSION_UNTIL, 0L) == until && Spells.casterStillHere(player, sl)) detonate(player, sl);
         });
@@ -214,8 +219,10 @@ public final class ConquerorPyromancy {
             Spells.strike(player, enemy, INFUSION_PER_FLAME * flames);
             enemy.setRemainingFireTicks(Conqueror.BLAST_BURN_TICKS);
             SpellFx.fireBurst(sl, at, 1.2 + flames * 0.25);
-            sl.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 10 + flames * 4, 0.3, 0.5, 0.3, 0.08);
-            Spells.sound(sl, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f + flames * 0.04f, 1.3f);
+            ConquerorLooks.blast(sl, at, 1.0 + flames * 0.3, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+            ConquerorLooks.pillar(sl, enemy.position(), 1.5 + flames * 0.3, 0.8, ConquerorLooks.FLAME);
+            if (count == 1) ConquerorLooks.say(sl, player.position(), "infuse_detonate", 1.2f, 1f);
+            ConquerorLooks.say(sl, at, "infuse_detonate", 0.5f + flames * 0.05f, 1.2f - flames * 0.03f);
         }
         return count;
     }
@@ -232,28 +239,37 @@ public final class ConquerorPyromancy {
             return Result.REFUSED;
         }
         Vec3 start = player.position();
-        Spells.sound(sl, start, SoundEvents.BLAZE_SHOOT, 0.8f, 0.5f);
-        for (int side = -1; side <= 1; side += 2) slither(sl, start, center, side, 0);
+        ConquerorLooks.say(sl, start, "serpent_slither", 1.2f, 1f);
+        for (int side = -1; side <= 1; side += 2) {
+            String tag = "conqueror_serpent_" + player.getId() + "_" + side + "_" + sl.getGameTime();
+            ParticleShapes.model(sl, ConquerorLooks.SERPENT.tag(tag).lifetime(WALL_SLITHER + 12).fade(2, 8), start.add(0, 0.6, 0), 0f, 90f, 0f);
+            slither(sl, start, center, side, 0, tag, start.add(0, 0.6, 0));
+        }
         Later.run(sl, WALL_SLITHER, () -> raiseRing(player, sl, center));
         return Result.DONE;
     }
 
     /** One serpent of fire, a tick at a time along a wavy line to the ring, then round half of it. */
-    private static void slither(ServerLevel sl, Vec3 from, Vec3 to, int side, int tick) {
+    private static void slither(ServerLevel sl, Vec3 from, Vec3 to, int side, int tick, String tag, Vec3 last) {
         if (tick > WALL_SLITHER) return;
         double t = tick / (double) WALL_SLITHER;
         Vec3 line = to.subtract(from);
         Vec3 across = new Vec3(-line.z, 0, line.x).normalize().scale(side * Math.sin(t * Math.PI * 3) * 1.2 + side * t * WALL_RADIUS);
         Vec3 at = from.add(line.scale(t)).add(across).add(0, 0.2, 0);
-        sl.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 6, 0.12, 0.05, 0.12, 0.01);
-        sl.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.2, at.z, 3, 0.1, 0.1, 0.1, 0.01);
-        Later.run(sl, 1, () -> slither(sl, from, to, side, tick + 1));
+        Vec3 head = at.add(0, 0.4, 0);
+        if (head.distanceToSqr(last) > 1.0E-4) ParticleShapes.moveModelAlong(sl, tag, head, head.subtract(last));
+        for (int k = 0; k < 3; k++) ParticleShapes.spawn(sl, ConquerorLooks.FLAME, at.add(0, 0.2, 0), new Vec3(0, 0.04, 0));
+        sl.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y + 0.2, at.z, 2, 0.1, 0.1, 0.1, 0.01);
+        Later.run(sl, 1, () -> slither(sl, from, to, side, tick + 1, tag, head));
     }
 
     private static void raiseRing(ServerPlayer player, ServerLevel sl, Vec3 center) {
         if (!Spells.casterStillHere(player, sl)) return;
-        Spells.sound(sl, center, SoundEvents.FIRECHARGE_USE, 1.2f, 0.5f);
-        Spells.sound(sl, center, SoundEvents.BLAZE_SHOOT, 1f, 0.6f);
+        ConquerorLooks.say(sl, center, "wall_rise", 1.5f, 1f);
+        for (int i = 0; i < 24; i++) {                       // the ring bursts up out of the ground
+            double a = i * Math.PI / 12;
+            ConquerorLooks.pillar(sl, center.add(Math.cos(a) * WALL_RADIUS, 0, Math.sin(a) * WALL_RADIUS), 2.5, 0.4, ConquerorLooks.FLAME);
+        }
         SpellFx.steadyRing(sl, center, WALL_RADIUS, 0xC0FF6A1A, WALL_TICKS, 0);
         if (Zone.isOpen(player, WALL_ZONE)) Zone.close(player, WALL_ZONE);
         Zone.at(center, WALL_RADIUS + WALL_RIM + 0.5)
@@ -265,6 +281,7 @@ public final class ConquerorPyromancy {
                     double d = flat.length();
                     if (Math.abs(d - WALL_RADIUS) > WALL_RIM) return;
                     Spells.strike(player, enemy, WALL_DAMAGE);
+                    ParticleShapes.burst(sl, ConquerorLooks.EMBER, enemy.getBoundingBox().getCenter(), 6, 0.1, 0.2);
                     enemy.setRemainingFireTicks(Math.max(enemy.getRemainingFireTicks(), 60));
                     Vec3 out = d < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();
                     // inside the ring: thrown back in; outside: thrown back out
@@ -277,6 +294,7 @@ public final class ConquerorPyromancy {
                         double a = i * Math.PI * 2 / points + ticksLeft * 0.02;
                         double x = center.x + Math.cos(a) * WALL_RADIUS, z = center.z + Math.sin(a) * WALL_RADIUS;
                         sl.sendParticles(ParticleTypes.FLAME, x, center.y + 0.1, z, 2, 0.05, 0.5, 0.05, 0.01);
+                        if (i % 4 == 0) ParticleShapes.spawn(sl, ConquerorLooks.FLAME, new Vec3(x, center.y + 0.4, z), new Vec3(0, 0.12, 0));
                     }
                     if (ticksLeft % 20 == 0) Spells.sound(sl, center, SoundEvents.FIRE_AMBIENT, 1f, 0.8f);
                 })
@@ -295,22 +313,25 @@ public final class ConquerorPyromancy {
                     Root.apply(target, SPEAR_PIN_TICKS, RootRestriction.MOVEMENT);
                     target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), SPEAR_INNER_BURSTS * SPEAR_INNER_EVERY + 40));
                     SpellFx.risingRings(sl, target.position(), 0.8, 2.0, 3, 0xD0FFF0C0);
-                    Spells.sound(sl, at, SoundEvents.TRIDENT_HIT, 1f, 0.8f);
+                    ConquerorLooks.say(sl, at, "spear_nail", 1.2f, 1f);
+                    ParticleShapes.burst(sl, ConquerorLooks.WHITE_FLAME, at, 18, 0.05, 0.2);
+                    ParticleShapes.burst(sl, ConquerorLooks.STEEL_SPARK, at, 10, 0.15, 0.3);
+                    ParticleShapes.model(sl, WHITE_SPEAR.lifetime(SPEAR_PIN_TICKS).fade(0, 10), target.position().add(0, target.getBbHeight() + 0.6, 0), 0f, 180f, 0f);
                     for (int i = 1; i <= SPEAR_INNER_BURSTS; i++) {
                         Later.run(sl, i * SPEAR_INNER_EVERY, () -> {
                             if (!target.isAlive() || target.level() != sl) return;
                             Spells.strike(player, target, SPEAR_INNER_DAMAGE);
                             Vec3 c = target.getBoundingBox().getCenter();
-                            sl.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 14, 0.2, 0.4, 0.2, 0.05);
-                            sl.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 4, 0.2, 0.3, 0.2, 0.02);
-                            Spells.sound(sl, c, SoundEvents.FIRECHARGE_USE, 0.5f, 1.6f);
+                            ParticleShapes.burst(sl, ConquerorLooks.WHITE_FLAME, c, 14, 0.04, 0.16);
+                            ParticleShapes.burst(sl, ConquerorLooks.EMBER, c, 6, 0.1, 0.2);
+                            ConquerorLooks.say(sl, c, "inner_burn", 0.8f, 1f);
                         });
                     }
                 })
                 .onEnd((at, hitBlock) -> sl.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 16, 0.2, 0.2, 0.2, 0.05))
                 .fire(player, sl, from, dir);
-        Spells.sound(sl, from, SoundEvents.TRIDENT_THROW.value(), 1f, 0.8f);
-        Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 0.8f, 1.4f);
+        ConquerorLooks.say(sl, from, "spear_throw", 1f, 1f);
+        ParticleShapes.cone(sl, ConquerorLooks.WHITE_FLAME, from, dir, 25, 10, 0.1, 0.3);
         return Result.DONE;
     }
 
@@ -325,11 +346,13 @@ public final class ConquerorPyromancy {
                     Conqueror.fireBlast(player, sl, at, GIANT_RADIUS, GIANT_DAMAGE);
                     SpellFx.shockRing(sl, at.add(0, -0.5, 0), GIANT_RADIUS * 1.4, 0xD0FF6A1A, 16, 0);
                     sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-                    Spells.sound(sl, at, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.6f);
+                    ConquerorLooks.blast(sl, at, GIANT_RADIUS, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+                    ConquerorLooks.pillar(sl, at.add(0, -0.5, 0), 6, 2.5, ConquerorLooks.FLAME);
+                    ConquerorLooks.say(sl, at, "heavy_blast", 3f, 0.75f);
                 })
                 .fire(player, sl, from, dir);
-        Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 1.5f, 0.4f);
-        Spells.sound(sl, from, SoundEvents.FIRECHARGE_USE, 1f, 0.5f);
+        ConquerorLooks.say(sl, from, "giant_launch", 1.5f, 1f);
+        ParticleShapes.burst(sl, ConquerorLooks.FLAME, from, 30, 0.05, 0.25);
         return Result.DONE;
     }
 
@@ -349,11 +372,20 @@ public final class ConquerorPyromancy {
             target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 80));
             Vec3 at = target.getBoundingBox().getCenter();
             level.sendParticles(spirit ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, at.x, at.y, at.z, 8, 0.2, 0.3, 0.2, 0.03);
+            ParticleShapes.burst(level, spirit ? ConquerorLooks.WHITE_FLAME : ConquerorLooks.FLAME, at, spirit ? 12 : 6, 0.04, 0.14);
+            if (spirit) ConquerorLooks.say(level, at, "inner_burn", 0.8f, 1.4f);
             return amount + (spirit ? ENCHANT_SPIRIT_EXTRA : ENCHANT_EXTRA);
         });
         Vec3 hand = SpellFx.handOf(player, sl);
         sl.sendParticles(ParticleTypes.FLAME, hand.x, hand.y, hand.z, 20, 0.15, 0.3, 0.15, 0.02);
-        Spells.sound(sl, player.position(), SoundEvents.FIRECHARGE_USE, 0.9f, 1.1f);
+        for (int i = 0; i < 8; i++) {                        // flame runs up the blade
+            int k = i;
+            Later.run(sl, i, () -> {
+                Vec3 h = Spells.casterStillHere(player, sl) ? SpellFx.handOf(player, sl) : null;
+                if (h != null) ParticleShapes.spawn(sl, ConquerorLooks.FLAME, h.add(player.getLookAngle().scale(k * 0.12)), new Vec3(0, 0.04, 0));
+            });
+        }
+        ConquerorLooks.say(sl, player.position(), "enchant", 1f, 1f);
         player.sendOverlayMessage(Component.literal("Your weapon burns: " + ENCHANT_HITS + " hits."));
         return Result.DONE;
     }
@@ -366,7 +398,7 @@ public final class ConquerorPyromancy {
         Vec3 dir = player.getLookAngle().normalize();
         Vec3 from = Spells.clearStart(player, sl, player.getEyePosition().add(dir.scale(0.8)).add(0, -0.2, 0));
         BOMB.onHit((target, at) -> {
-                    Spells.sound(sl, at, SoundEvents.SLIME_ATTACK, 0.8f, 0.6f);
+                    ConquerorLooks.say(sl, at, "bomb_stick", 1f, 1f);
                     stuck(player, sl, target, BOMB_FUSE);
                 })
                 .onEnd((at, hitBlock) -> {
@@ -374,6 +406,7 @@ public final class ConquerorPyromancy {
                 })
                 .fire(player, sl, from, dir);
         Spells.sound(sl, from, SoundEvents.SNOWBALL_THROW, 1f, 0.6f);
+        ConquerorLooks.say(sl, from, "compress_throw", 0.6f, 1.4f);
         return Result.DONE;
     }
 
@@ -383,11 +416,14 @@ public final class ConquerorPyromancy {
         Vec3 at = target.getBoundingBox().getCenter();
         if (ticksLeft <= 0 || !target.isAlive() || target.level() != sl) {
             Conqueror.fireBlast(player, sl, at, BOMB_RADIUS, BOMB_DAMAGE);
+            ConquerorLooks.blast(sl, at, BOMB_RADIUS, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+            ConquerorLooks.say(sl, at, "heavy_blast", 1.4f, 1.2f);
             return;
         }
-        if (ticksLeft % 5 == 0) {
-            sl.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.3, at.z, 3, 0.1, 0.1, 0.1, 0.01);
-            Spells.sound(sl, at, SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 2f - ticksLeft / (float) BOMB_FUSE);
+        int every = ticksLeft > BOMB_FUSE / 2 ? 8 : ticksLeft > 10 ? 4 : 2;   // ticks faster as it nears
+        if (ticksLeft % every == 0) {
+            ParticleShapes.burst(sl, ConquerorLooks.FLAME, at.add(0, 0.3, 0), 3, 0.02, 0.06);
+            ConquerorLooks.say(sl, at, "bomb_tick", 1f, 1.5f - ticksLeft / (float) BOMB_FUSE * 0.5f);
         }
         Later.run(sl, 1, () -> stuck(player, sl, target, ticksLeft - 1));
     }

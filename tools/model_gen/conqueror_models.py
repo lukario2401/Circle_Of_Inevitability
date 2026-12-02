@@ -450,7 +450,99 @@ def war_sigil():
     m.save(ROOT)
 
 
+# =====================================================================================================
+# Wall of Fire: the head of a serpent of fire, 1.5 blocks long, snout up (its front is its top, like a Shot):
+# open jaws, white-hot eyes, a mane of flame. The texture flickers.
+# =====================================================================================================
+def flame_serpent():
+    tex = Texture("conqueror/flame_serpent", 64, 64, frames=4, frametime=2)
+    tex.zone("scale", 0, 0, 4, 4, flame(base=(BLOOD_DARK, BLOOD, EMBER, ORANGE, YELLOW), alpha_edge=False))
+    tex.zone("mane", 4, 0, 8, 4, flame())
+
+    def eye(tx, ty, x, y, f):
+        c = flame(base=(BLOOD, EMBER, ORANGE, YELLOW, WHITE_HOT), alpha_edge=False)(tx, ty, x, y, f)
+        return WHITE_HOT if abs(tx - 0.5) < 0.25 and abs(ty - 0.5) < 0.25 else c
+    tex.zone("eye", 8, 0, 10, 2, eye)
+    tex.zone("mouth", 10, 0, 12, 2, solid(WHITE_HOT, 0.02))
+    tex.save(ROOT)
+
+    m = Model("conqueror/flame_serpent", tex,
+              "the head of a serpent of fire for the Conqueror's Wall of Fire, 1.5 blocks long, snout up (+Y, its "
+              "front when it flies like a Shot): open jaws with a white-hot throat, white-hot eyes, a mane of flame "
+              "streaming back. The texture flickers. Pivot 8,0,8 = the back of its neck.")
+    m.cube("neck", (5, 0, 5), (11, 8, 11), "scale")
+    m.cube("skull", (4.5, 8, 4.5), (11.5, 16, 11.5), "scale", faces={"west": "eye", "east": "eye"})
+    m.cube("upper_jaw", (5, 16, 6.5), (11, 23, 11), "scale", rot=(22.5, "x", (8, 16, 11)))
+    m.cube("lower_jaw", (5.5, 16, 5), (10.5, 21, 8), "scale", rot=(-22.5, "x", (8, 16, 5)))
+    m.cube("throat", (6.5, 15, 6.5), (9.5, 18, 9.5), "mouth")
+    for i, (x0, ang, axis) in enumerate([(4, -22.5, "z"), (10, 22.5, "z"), (7, 22.5, "x"), (7, -22.5, "x")]):
+        m.cube("mane_%d" % i, (x0, 4, 7), (x0 + 2, 14, 9), "mane", rot=(ang, axis, (x0 + 1, 4, 8)))
+    m.cube("horn_w", (4.5, 13, 9), (5.5, 18, 10), "mane", rot=(-22.5, "z", (5, 13, 9.5)))
+    m.cube("horn_e", (10.5, 13, 9), (11.5, 18, 10), "mane", rot=(22.5, "z", (11, 13, 9.5)))
+    m.save(ROOT)
+
+
+# =====================================================================================================
+# Flame Sword in the Ground / Heaven-piercing Sword: a sword made of white-hot flame, 3 blocks, point up. The
+# texture is pale so a tint colours it (pale blue for the Knight's sword, violet for the Conqueror's). Flickers.
+# =====================================================================================================
+def flame_sword():
+    pale = (120, 120, 130, 255), (180, 180, 190, 255), (220, 220, 228, 255), (240, 240, 245, 255), (255, 255, 255, 255)
+    tex = Texture("conqueror/flame_sword", 64, 64, frames=4, frametime=2)
+    tex.zone("blade", 0, 0, 4, 8, lambda tx, ty, x, y, f: noisy(lerp(pale[4], pale[2], abs(tx - 0.5) * 2), 0.03))
+    tex.zone("edge", 4, 0, 8, 8, flame(base=pale))
+    tex.zone("hilt", 8, 0, 10, 4, gradient([(0.0, pale[1]), (0.5, pale[0]), (1.0, pale[1])]))
+    tex.zone("fire", 10, 0, 14, 4, flame(base=pale))
+    tex.save(ROOT)
+
+    m = Model("conqueror/flame_sword", tex,
+              "a great sword of pale flame for the Conqueror's Flame Sword in the Ground and Heaven-piercing Sword: "
+              "3 blocks, point up, a broad blade with flames along its edges, a cross-guard and grip. Pale, to be "
+              "tinted. The texture flickers. Pivot 8,0,8 = the end of the grip.")
+    m.cube("grip", (7.2, 0, 7.2), (8.8, 8, 8.8), "hilt")
+    m.cube("pommel", (6.5, -1.5, 6.5), (9.5, 0.5, 9.5), "hilt")
+    m.cube("guard", (2, 8, 6.8), (14, 10, 9.2), "hilt")
+    m.cube("guard_fire", (1, 9, 7.5), (15, 12, 8.5), "fire")
+    for i, (y0, y1, half) in enumerate([(10, 30, 2.6), (30, 40, 2.1), (40, 45, 1.4), (45, 48, 0.6)]):
+        m.cube("blade_%d" % i, (8 - half, y0, 7.4), (8 + half, y1, 8.6), "blade")
+        m.cube("edge_%d" % i, (8 - half - 0.8, y0, 7.75), (8 + half + 0.8, y1, 8.25), "edge")
+    m.cube("fuller", (7.6, 12, 7.2), (8.4, 40, 8.8), "edge")
+    m.save(ROOT)
+
+
+# =====================================================================================================
+# Meteor Shower / Remote Bombardment: a burning stone, 1 block, a trail of flame behind it (down = its back, so
+# its front is its top like a Shot).
+# =====================================================================================================
+def meteor():
+    tex = Texture("conqueror/meteor", 64, 64, frames=4, frametime=2)
+
+    def rock(tx, ty, x, y, f):
+        c = noisy(lerp(IRON_DARK, BLACK, R.random() * 0.6), 0.04)
+        if R.random() < 0.18:                               # glowing cracks
+            c = lerp(EMBER, YELLOW, R.random())
+        return c
+    tex.zone("rock", 0, 0, 4, 4, rock)
+    tex.zone("trail", 4, 0, 8, 4, flame())
+    tex.save(ROOT)
+
+    m = Model("conqueror/meteor", tex,
+              "a burning stone for the Conqueror's Meteor Shower and Remote Bombardment: a rough black rock with "
+              "glowing cracks, front up (+Y), flames streaming back down from it. The texture flickers. "
+              "Pivot 8,8,8 = the middle of the stone.")
+    m.cube("stone", (3, 3, 3), (13, 13, 13), "rock")
+    m.cube("lump_a", (2, 5, 5), (6, 11, 11), "rock", rot=(22.5, "y", (8, 8, 8)))
+    m.cube("lump_b", (5, 10, 2.5), (11, 14, 8), "rock", rot=(-22.5, "x", (8, 8, 8)))
+    m.cube("lump_c", (9, 4, 9), (14, 9, 13.5), "rock", rot=(22.5, "z", (8, 8, 8)))
+    m.cube("trail", (4, -12, 4), (12, 4, 12), "trail")
+    m.cube("trail_tip", (6, -20, 6), (10, -10, 10), "trail")
+    for i, ang in enumerate((22.5, -22.5)):
+        m.cube("tongue_%d" % i, (5, -14, 7.5), (11, 2, 8.5), "trail", rot=(ang, "y", (8, -6, 8)))
+    m.save(ROOT)
+
+
 if __name__ == "__main__":
-    for make in (bear_trap, powder_keg, flame_spear, flame_figure, war_banner, reaper_scythe, iron_mantle, war_sigil):
+    for make in (bear_trap, powder_keg, flame_spear, flame_figure, war_banner, reaper_scythe, iron_mantle, war_sigil,
+                 flame_serpent, flame_sword, meteor):
         make()
         print("made", make.__name__)

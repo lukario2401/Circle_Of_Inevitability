@@ -974,6 +974,29 @@ public final class ModSounds {
         return sound.get();
     }
 
+    // ---------- Conqueror (tools/model_gen/conqueror/sounds.py writes the files, sounds.json and the subtitles)
+
+    /**
+     * The Conqueror's (Red Priest pathway) sounds by name: event "conqueror.<name>". Play one with
+     * ModSounds.conqueror("heavy_blast"). A new sound: its function in tools/model_gen/conqueror/sounds.py, run it, and
+     * its name in this list.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> CONQUEROR = group("conqueror",
+            "poison_coat", "poison_hit", "dressing", "compress_start", "compress_full", "compress_throw",
+            "heavy_blast", "infuse_hit", "infuse_detonate", "serpent_slither", "wall_rise", "spear_throw",
+            "spear_nail", "inner_burn", "giant_launch", "enchant", "bomb_stick", "bomb_tick", "parry_guard", "parry",
+            "investigate", "weak_point", "split", "bombard_call", "bombard_fall", "sword_plunge", "pale_ring",
+            "sacrifice", "lightning_tree", "meteor_call", "meteor_fall", "meteor_impact", "hurricane", "puppets_rise",
+            "destruction_throw", "destruction_blast", "vortex", "heaven_sword", "self_sacrifice", "burned_out",
+            "conquer_sealed");
+
+    /** One of the Conqueror's sounds (see CONQUEROR). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent conqueror(String name) {
+        RegistryObject<SoundEvent> sound = CONQUEROR.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Conqueror sound called " + name);
+        return sound.get();
+    }
+
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {
         java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();

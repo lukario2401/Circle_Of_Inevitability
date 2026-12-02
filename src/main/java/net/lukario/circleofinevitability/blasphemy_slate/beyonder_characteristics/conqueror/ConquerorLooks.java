@@ -1,0 +1,149 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
+
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.particles.fx.ModelFx;
+import net.lukario.circleofinevitability.particles.fx.ParticleFx;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
+import net.lukario.circleofinevitability.sounds.ModSounds;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The look and sound of the Conqueror's wheel abilities (ConquerorHunt ... ConquerorConquest): the particles, models
+ * and helpers they share. The older abilities keep theirs in pathway_fx/ConquerorFx.
+ *
+ * Sounds: say(sl, at, "heavy_blast", ...) plays ModSounds.conqueror("heavy_blast"), made by
+ * tools/model_gen/conqueror/sounds.py. Models: tools/model_gen/conqueror_models.py.
+ * The fire has three colours by rank: orange (9-3), pale blue (the Knight's sword, the sky's lightning) and violet
+ * (Sequence 1 and 0: "their flames now burn in a pure violet").
+ */
+final class ConquerorLooks {
+
+    private ConquerorLooks() {}
+
+    // ---------------- particles ----------------
+
+    /** Licks of flame that rise and fade. */
+    static final ParticleFx FLAME = ParticleFx.of("fx/flare")
+            .color(0xFFFFB040).endColor(0x00C01808)
+            .size(0.22f).endSize(0.05f).sizeRandom(0.4f)
+            .lifetime(14, 8).gravity(-0.03f).friction(0.9f).glow().randomRotation();
+    /** White-hot flame (compressed, the blazing spear). */
+    static final ParticleFx WHITE_FLAME = ParticleFx.of("fx/flare")
+            .color(0xFFFFFFF0).endColor(0x00FFB060)
+            .size(0.2f).endSize(0.04f).sizeRandom(0.4f)
+            .lifetime(12, 6).gravity(-0.02f).friction(0.88f).glow().randomRotation();
+    /** Violet flame (Sequence 1 and 0). */
+    static final ParticleFx VIOLET_FLAME = ParticleFx.of("fx/flare")
+            .color(0xFFE0B0FF).endColor(0x006020A0)
+            .size(0.26f).endSize(0.05f).sizeRandom(0.4f)
+            .lifetime(16, 8).gravity(-0.03f).friction(0.9f).glow().randomRotation();
+    /** Pale blue flame (Flame Sword in the Ground). */
+    static final ParticleFx PALE_FLAME = ParticleFx.of("fx/flare")
+            .color(0xFFE0F0FF).endColor(0x002060C0)
+            .size(0.24f).endSize(0.05f).sizeRandom(0.4f)
+            .lifetime(16, 8).gravity(-0.03f).friction(0.9f).glow().randomRotation();
+    /** Embers thrown out of fire: they arc and fall. */
+    static final ParticleFx EMBER = ParticleFx.of("fx/spark")
+            .color(0xFFFFD070).endColor(0x00C02808)
+            .size(0.08f).endSize(0.02f).sizeRandom(0.4f)
+            .lifetime(20, 12).gravity(0.03f).friction(0.94f).glow();
+    static final ParticleFx VIOLET_EMBER = EMBER.color(0xFFF0D0FF).endColor(0x006020A0);
+    /** Dark smoke after a blast. */
+    static final ParticleFx SMOKE = ParticleFx.of("fx/smoke")
+            .color(0xB0302624).endColor(0x00141010)
+            .size(0.6f).endSize(1.8f).sizeRandom(0.3f)
+            .lifetime(36, 16).gravity(-0.015f).friction(0.92f).spin(1.2f).randomRotation();
+    /** Heat shimmer: a faint orange haze. */
+    static final ParticleFx HEAT = ParticleFx.of("fx/glow")
+            .color(0x50FF7020).endColor(0x00FF3000)
+            .size(0.5f).endSize(1.2f).sizeRandom(0.3f)
+            .lifetime(12, 6).friction(0.9f).glow();
+    /** Green drops of poison. */
+    static final ParticleFx POISON = ParticleFx.of("fx/droplet")
+            .color(0xFF8CE050).endColor(0x00305A1E)
+            .size(0.08f).endSize(0.04f).sizeRandom(0.4f)
+            .lifetime(22, 10).gravity(0.05f).friction(0.95f);
+    /** Poison fumes. */
+    static final ParticleFx FUMES = ParticleFx.of("fx/smoke")
+            .color(0x7060A040).endColor(0x00203010)
+            .size(0.25f).endSize(0.7f).sizeRandom(0.3f)
+            .lifetime(24, 10).gravity(-0.01f).friction(0.92f).randomRotation();
+    /** Strips of linen and herb leaves (Field Dressing). */
+    static final ParticleFx LINEN = ParticleFx.of("fx/bandage")
+            .color(0xFFF0E8D0).endColor(0x00D0C0A0)
+            .size(0.14f).endSize(0.1f).sizeRandom(0.3f)
+            .lifetime(22, 8).gravity(-0.01f).friction(0.9f).spin(6f).randomRotation();
+    static final ParticleFx LEAF = ParticleFx.of("fx/leaf")
+            .color(0xFF6AB85A).endColor(0x00306A28)
+            .size(0.12f).endSize(0.06f).sizeRandom(0.4f)
+            .lifetime(26, 10).gravity(0.015f).friction(0.92f).spin(5f).randomRotation();
+    /** White sparks of struck steel. */
+    static final ParticleFx STEEL_SPARK = ParticleFx.of("fx/spark")
+            .color(0xFFFFFFFF).endColor(0x00FFC060)
+            .size(0.1f).endSize(0.02f).sizeRandom(0.4f)
+            .lifetime(10, 6).gravity(0.03f).friction(0.86f).glow();
+    /** A red rune of insight (Weakness Investigation). */
+    static final ParticleFx RUNE = ParticleFx.of("fx/rune_0", "fx/rune_1", "fx/rune_2")
+            .color(0xFFFF4A3A).endColor(0x00801010)
+            .size(0.18f).endSize(0.12f)
+            .lifetime(24, 8).gravity(-0.01f).friction(0.9f).glow();
+    /** Lightning sparks. */
+    static final ParticleFx BOLT_SPARK = ParticleFx.of("fx/spark")
+            .color(0xFFF0F4FF).endColor(0x006080FF)
+            .size(0.12f).endSize(0.03f).sizeRandom(0.5f)
+            .lifetime(8, 6).friction(0.8f).glow();
+    /** Spray and foam of the wave. */
+    static final ParticleFx SPRAY = ParticleFx.of("fx/droplet")
+            .color(0xFFC0E4FF).endColor(0x004070C0)
+            .size(0.1f).endSize(0.05f).sizeRandom(0.5f)
+            .lifetime(18, 10).gravity(0.06f).friction(0.95f);
+    static final ParticleFx FOAM = ParticleFx.of("fx/smoke")
+            .color(0xC0E8F4FF).endColor(0x0080B0E0)
+            .size(0.5f).endSize(1.2f).sizeRandom(0.3f)
+            .lifetime(16, 8).friction(0.9f).randomRotation();
+    /** Crimson motes of war (the sacrifices). */
+    static final ParticleFx WAR_MOTE = ParticleFx.of("fx/glow")
+            .color(0xFFFF3030).endColor(0x00600008)
+            .size(0.07f).endSize(0.02f).sizeRandom(0.5f)
+            .lifetime(30, 14).gravity(-0.025f).friction(0.95f).glow();
+
+    // ---------------- models ----------------
+
+    /** The head of a fire serpent, its snout its front (modelAlong). Wall of Fire. */
+    static final ModelFx SERPENT = ModelFx.of("conqueror/flame_serpent")
+            .pivot(8, 8, 8).glow().unshaded().seeThrough().aura(0xC0FF5A1A, 0.12f, 3);
+    /** A great sword of pale flame, 3 blocks, point up, pivot the end of its grip. Tint it. */
+    static final ModelFx FLAME_SWORD = ModelFx.of("conqueror/flame_sword")
+            .pivot(8, 0, 8).glow().unshaded().seeThrough();
+    /** A burning stone, its front its top (modelAlong / a Shot). */
+    static final ModelFx METEOR = ModelFx.of("conqueror/meteor")
+            .pivot(8, 8, 8).glow().aura(0xC0FF6A1A, 0.15f, 3).spin(18f);
+
+    // ---------------- helpers ----------------
+
+    /** A Conqueror sound (tools/model_gen/conqueror/sounds.py). */
+    static void say(ServerLevel sl, Vec3 at, String name, float volume, float pitch) {
+        Spells.sound(sl, at, ModSounds.conqueror(name), volume, pitch);
+    }
+
+    /** A fiery blast's look: a flash of flame, embers thrown out, smoke rolling after. 'fire' picks the colour. */
+    static void blast(ServerLevel sl, Vec3 at, double radius, ParticleFx fire, ParticleFx ember) {
+        int n = (int) (12 + radius * 8);
+        ParticleShapes.burst(sl, fire, at, n, 0.05, 0.08 + radius * 0.06);
+        ParticleShapes.burst(sl, ember, at, n / 2, 0.15, 0.2 + radius * 0.06);
+        ParticleShapes.ring(sl, SMOKE, at.add(0, 0.2, 0), radius * 0.5, (int) (8 + radius * 3), 0.05 + radius * 0.02);
+        ParticleShapes.burst(sl, HEAT, at, 6, 0.02, 0.05);
+    }
+
+    /** A column of flame rising from the ground: 'height' blocks, 'width' across. */
+    static void pillar(ServerLevel sl, Vec3 ground, double height, double width, ParticleFx fire) {
+        RandomSource random = sl.getRandom();
+        for (int i = 0; i < (int) (height * 5); i++) {
+            double y = random.nextDouble() * height;
+            Vec3 at = ground.add((random.nextDouble() - 0.5) * width, y, (random.nextDouble() - 0.5) * width);
+            ParticleShapes.spawn(sl, fire, at, new Vec3(0, 0.05 + random.nextDouble() * 0.1, 0));
+        }
+    }
+}

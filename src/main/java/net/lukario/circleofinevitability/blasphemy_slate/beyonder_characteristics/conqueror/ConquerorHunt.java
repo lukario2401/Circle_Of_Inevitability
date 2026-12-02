@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Healing;
+import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel.Result;
@@ -82,14 +83,25 @@ public final class ConquerorHunt {
             target.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, level));
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, POISON_SLOW_TICKS, 0));
             if (rots) target.addEffect(new MobEffectInstance(MobEffects.WITHER, POISON_TICKS, 0));
-            ParticleShapes.burst(level2, POISON_DRIP, target.getBoundingBox().getCenter(), 10, 0.04, 0.3);
-            Spells.sound(level2, target.position(), SoundEvents.SLIME_ATTACK, 0.5f, 1.4f);
+            Vec3 wound = target.getBoundingBox().getCenter();
+            ParticleShapes.burst(level2, POISON_DRIP, wound, 10, 0.04, 0.3);
+            ParticleShapes.burst(level2, ConquerorLooks.POISON, wound, 8, 0.05, 0.15);
+            ParticleShapes.burst(level2, ConquerorLooks.FUMES, wound, 4, 0.01, 0.03);
+            ConquerorLooks.say(level2, wound, "poison_hit", 0.7f, 0.9f + level2.getRandom().nextFloat() * 0.3f);
             return amount + extra;
         });
         Vec3 hand = SpellFx.handOf(player, sl);
         ParticleShapes.burst(sl, POISON_DRIP, hand, 16, 0.03, 0.15);
-        Spells.sound(sl, player.position(), SoundEvents.BREWING_STAND_BREW, 0.8f, 1.6f);
-        Spells.sound(sl, player.position(), SoundEvents.HONEY_DRINK.value(), 0.6f, 0.7f);
+        for (int i = 0; i < 6; i++) {                       // drops running down the blade, a little at a time
+            Later.run(sl, i * 3, () -> {
+                if (!Spells.casterStillHere(player, sl)) return;
+                Vec3 h = SpellFx.handOf(player, sl);
+                if (h == null) return;
+                ParticleShapes.spawn(sl, ConquerorLooks.POISON, h.add(0, 0.1, 0), new Vec3(0, -0.05, 0));
+                ParticleShapes.burst(sl, ConquerorLooks.FUMES, h, 1, 0.005, 0.02);
+            });
+        }
+        ConquerorLooks.say(sl, player.position(), "poison_coat", 0.9f, 1f);
         player.sendOverlayMessage(Component.literal("Your edge is poisoned: " + POISON_HITS[s] + " hits."));
         return Result.DONE;
     }
@@ -113,8 +125,7 @@ public final class ConquerorHunt {
                 if (ally != player) dress(ally, sl, Math.max(DRESSING_LEAST, ally.getMaxHealth() * DRESSING_SHARE[s] * DRESSING_ALLY_SHARE), s);
             }
         }
-        Spells.sound(sl, player.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1f, 1.2f);
-        Spells.sound(sl, player.position(), SoundEvents.GRASS_BREAK, 0.7f, 1.3f);
+        ConquerorLooks.say(sl, player.position(), "dressing", 1f, 1f);
         return Result.DONE;
     }
 
@@ -127,6 +138,9 @@ public final class ConquerorHunt {
         if (s <= DRESSING_FIRE_FROM) who.clearFire();
         Vec3 middle = who.getBoundingBox().getCenter();
         ParticleShapes.burst(sl, HERB_LEAF, middle, 14, 0.05, 0.4);
+        ParticleShapes.spiral(sl, ConquerorLooks.LINEN, who.position().add(0, 0.9, 0), 2, 16, 0.3, 0.8, 1.5, 0.08);
+        ParticleShapes.burst(sl, ConquerorLooks.LEAF, middle, 8, 0.04, 0.12);
+        SpellFx.risingRings(sl, who.position(), 0.6, 1.8, 2, 0x9070D060);
         sl.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, middle.x, middle.y + 0.8, middle.z, 2, 0.3, 0.1, 0.3, 0);
     }
 
