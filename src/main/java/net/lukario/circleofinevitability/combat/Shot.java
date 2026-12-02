@@ -33,6 +33,9 @@ import java.util.List;
  *
  * It stops at the first enemy in its way; .pierce() makes it fly through all of them (each is hit once).
  * .windup(4) makes it hang in the air for 4 ticks before it leaves.
+ * .splitOnEnd(8, 16, SHARD) makes it burst where it ends into 8 smaller shots: one at each enemy within 16 blocks
+ * (nearest first), the rest scattered down and out. SHARD is any Shot with its own onHit/onEnd. Shot.scatter(...)
+ * does the same burst from anywhere.
  *
  * How it works: the whole flight is worked out when it is fired (where the first block or enemy is), the model is
  * told to fly exactly that far, and the hits are delivered with Later.run when it gets there. An enemy that has
@@ -69,6 +72,9 @@ public final class Shot {
     private SlashFx trail = null;
     private Hit onHit = null;
     private End onEnd = null;
+    private int splitCount = 0;
+    private double splitReach = 0;
+    private Shot splitShard = null;
 
     private Shot() {}
 
@@ -76,6 +82,7 @@ public final class Shot {
         Shot c = new Shot();
         c.model = model; c.speed = speed; c.range = range; c.width = width; c.tip = tip;
         c.pierce = pierce; c.windup = windup; c.stick = stick; c.trail = trail; c.onHit = onHit; c.onEnd = onEnd;
+        c.splitCount = splitCount; c.splitReach = splitReach; c.splitShard = splitShard;
         return c;
     }
 
@@ -120,6 +127,11 @@ public final class Shot {
 
     /** What happens where its flight ends (on a block, on the enemy that stopped it, or at the end of its range). */
     public Shot onEnd(End end) { Shot c = copy(); c.onEnd = end; return c; }
+
+    /** Where its flight ends it bursts into 'count' 'shard' shots, at the enemies within 'reach' first (after onEnd). */
+    public Shot splitOnEnd(int count, double reach, Shot shard) {
+        Shot c = copy(); c.splitCount = Math.max(0, count); c.splitReach = reach; c.splitShard = shard; return c;
+    }
 
     // ---------- what it is (for Transit, which can fly a shot itself when it is steered) ----------
 
@@ -196,11 +208,17 @@ public final class Shot {
                 });
             }
         }
-        if (onEnd != null) {
+        if (onEnd != null || (splitShard != null && splitCount > 0)) {
             End end = onEnd;
             Vec3 where = stop;
             boolean onBlock = hitBlock;
-            Later.run(sl, arrive, () -> end.end(where, onBlock));
+            Shot shard = splitShard;
+            int count = splitCount;
+            double reach = splitReach;
+            Later.run(sl, arrive, () -> {
+                if (end != null) end.end(where, onBlock);
+                if (shard != null && count > 0) scatter(owner, sl, onBlock ? where.subtract(dir.scale(0.6)) : where, shard, count, reach);
+            });
         }
         return arrive;
     }
@@ -208,5 +226,31 @@ public final class Shot {
     /** How far along the path (0..max) the target's middle is. */
     private static double alongPath(LivingEntity target, Vec3 from, Vec3 dir, double max) {
         return Mth.clamp(target.getBoundingBox().getCenter().subtract(from).dot(dir), 0.0, max);
+    }
+
+    /**
+     * Fires 'count' 'shard' shots out of 'at': one at each enemy within 'reach' (nearest first), the rest scattered
+     * down and out so they burst on the ground. A few leave each tick, so a big burst fans out.
+     */
+    public static void scatter(LivingEntity owner, ServerLevel sl, Vec3 at, Shot shard, int count, double reach) {
+        if (!Spells.casterStillHere(owner, sl)) return;
+        List<LivingEntity> near = new java.util.ArrayList<>(Spells.enemiesAround(owner, sl, at, reach));
+        near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(at)));
+        var random = sl.getRandom();
+        for (int i = 0; i < count; i++) {
+            Vec3 aim;
+            if (i < near.size()) {
+                aim = near.get(i).getBoundingBox().getCenter().subtract(at);
+            } else {
+                double a = random.nextDouble() * Math.PI * 2;
+                aim = new Vec3(Math.cos(a), -0.4 - random.nextDouble() * 0.8, Math.sin(a));
+            }
+            if (aim.lengthSqr() < 1.0E-4) aim = new Vec3(0, -1, 0);
+            Vec3 dir = aim.normalize();
+            Runnable go = () -> shard.fire(owner, sl, at.add(dir.scale(0.5)), dir);
+            int delay = i / 4;
+            if (delay <= 0) go.run();
+            else Later.run(sl, delay, go);
+        }
     }
 }

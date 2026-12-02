@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
 
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Offering;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.ConquerorFx;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
@@ -51,21 +52,16 @@ public final class ConquerorWar {
 
     static Result sacrifice(ServerPlayer player, ServerLevel sl) {
         long now = sl.getGameTime();
-        long ready = player.getPersistentData().getLongOr(SACRIFICE_READY, 0L);
-        if (ready - now > SACRIFICE_WAIT + 20) ready = 0;          // a clock from another world
-        if (ready > now) {
-            player.sendOverlayMessage(Component.literal("War has not yet consumed your last offering: "
-                    + (int) Math.ceil((ready - now) / 20.0) + "s."));
+        int left = Offering.waitLeft(player, SACRIFICE_READY, SACRIFICE_WAIT);
+        if (left > 0) {
+            player.sendOverlayMessage(Component.literal("War has not yet consumed your last offering: " + Offering.seconds(left) + "."));
             return Result.REFUSED;
         }
-        boolean free = player.getAbilities().instabuild;          // creative
-        if (!free && player.experienceLevel < SACRIFICE_LEVELS) {
-            player.sendOverlayMessage(Component.literal("War wants an offering of " + SACRIFICE_LEVELS + " levels of experience."));
+        if (!Offering.levels(player, SACRIFICE_LEVELS, "War wants an offering of " + SACRIFICE_LEVELS + " levels of experience.")) {
             return Result.REFUSED;
         }
-        if (!free) player.giveExperienceLevels(-SACRIFICE_LEVELS);
         player.getPersistentData().putLong(SACRIFICE_UNTIL, now + SACRIFICE_TICKS);
-        player.getPersistentData().putLong(SACRIFICE_READY, now + SACRIFICE_WAIT);
+        Offering.startWait(player, SACRIFICE_READY, SACRIFICE_WAIT);
 
         player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, SACRIFICE_TICKS, 1));
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, SACRIFICE_TICKS, 0));

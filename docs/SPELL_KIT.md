@@ -1342,6 +1342,28 @@ TidalWave.from(start, Spells.flatLook(player)).length(28).halfWidth(6).damage(40
 
 Options: `.speed`, `.slow`, `.height`, `.second`, `.tint`, `.foam`, `.douses`, `.onHit(enemy -> ...)`.
 
+## Parry: a guard that catches the next blow
+
+`combat/Parry`: while a guard is up, the next blow or shot with someone behind it is cancelled and your answer runs.
+Flame Parry uses it.
+
+```java
+Parry.arm(player, "my_parry", 30, (defender, source, sl) -> { /* counter */ });
+boolean up = Parry.armed(player, "my_parry");
+```
+
+## Offering: paying with experience, and a wait of its own
+
+`combat/Offering`: `Offering.levels(player, 10, "refusal text")` takes levels (free in creative);
+`Offering.waitLeft(player, key, longest)` / `Offering.startWait(player, key, ticks)` keep a wait that survives a relog.
+Sacrifice to War and Self-Sacrifice use it.
+
+## Shot splitting
+
+`shot.splitOnEnd(count, reach, shard)` bursts a Shot into `count` smaller ones where it ends (at the enemies near first,
+the rest scattered); `Shot.scatter(owner, sl, at, shard, count, reach)` does the burst from anywhere. Splitting
+Fireball uses it.
+
 ## WeatherFx: weather drawn with models
 
 `combat/WeatherFx` is only the look (nothing is hurt): `cloud`, `boltDown`, `boltBetween`, `whirlwind`, `gale`,

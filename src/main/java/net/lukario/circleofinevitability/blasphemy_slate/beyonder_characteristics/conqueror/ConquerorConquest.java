@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.ConquerorFx;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Offering;
 import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -246,11 +247,9 @@ public final class ConquerorConquest {
 
     static Result selfSacrifice(ServerPlayer player, ServerLevel sl) {
         long now = sl.getGameTime();
-        long ready = player.getPersistentData().getLongOr(SELF_READY, 0L);
-        if (ready - now > SELF_WAIT + 20) ready = 0;
-        if (ready > now) {
-            player.sendOverlayMessage(Component.literal("You have not recovered from your last sacrifice: "
-                    + (int) Math.ceil((ready - now) / 20.0) + "s."));
+        int left = Offering.waitLeft(player, SELF_READY, SELF_WAIT);
+        if (left > 0) {
+            player.sendOverlayMessage(Component.literal("You have not recovered from your last sacrifice: " + Offering.seconds(left) + "."));
             return Result.REFUSED;
         }
         if (!Spells.payBloodFraction(player, SELF_BLOOD, 1f)) {
@@ -259,7 +258,7 @@ public final class ConquerorConquest {
         }
         long until = now + SELF_TICKS;
         player.getPersistentData().putLong(SELF_UNTIL, until);
-        player.getPersistentData().putLong(SELF_READY, now + SELF_WAIT);
+        Offering.startWait(player, SELF_READY, SELF_WAIT);
         player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, SELF_TICKS, 3));
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, SELF_TICKS, 1));
         player.addEffect(new MobEffectInstance(MobEffects.SPEED, SELF_TICKS, 1));

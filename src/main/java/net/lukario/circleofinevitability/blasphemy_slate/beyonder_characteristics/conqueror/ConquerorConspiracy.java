@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Parry;
 import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -17,9 +18,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -85,7 +84,7 @@ public final class ConquerorConspiracy {
     // =========================
 
     static boolean isParrying(LivingEntity who) {
-        return who.getPersistentData().getLongOr(PARRY_UNTIL, 0L) > who.level().getGameTime();
+        return Parry.armed(who, PARRY_UNTIL);
     }
 
     static Result flameParry(ServerPlayer player, ServerLevel sl) {
@@ -93,7 +92,7 @@ public final class ConquerorConspiracy {
             player.sendOverlayMessage(Component.literal("Your guard is already up."));
             return Result.REFUSED;
         }
-        player.getPersistentData().putLong(PARRY_UNTIL, sl.getGameTime() + PARRY_TICKS);
+        Parry.arm(player, PARRY_UNTIL, PARRY_TICKS, ConquerorConspiracy::parried);
         guard(player, sl, PARRY_TICKS);
         ConquerorLooks.say(sl, player.position(), "parry_guard", 1f, 1f);
         return Result.DONE;
@@ -111,19 +110,15 @@ public final class ConquerorConspiracy {
         Later.run(sl, 2, () -> guard(player, sl, ticksLeft - 2));
     }
 
-    /** The blow or shot is caught; a close attacker is burned back. True: the hit is cancelled. */
-    private static boolean parry(LivingEntity defender, DamageSource source, ServerLevel sl) {
-        Entity direct = source.getDirectEntity();
+    /** The blow or shot was caught (combat/Parry cancels it and removes a shot); a close attacker is burned back. */
+    private static void parried(LivingEntity defender, DamageSource source, ServerLevel sl) {
         Entity attacker = source.getEntity();
-        if (attacker == null && !(direct instanceof Projectile)) return false;      // falls, fire, magic without a source
-        defender.getPersistentData().remove(PARRY_UNTIL);
         Vec3 at = defender.position().add(0, 1.1, 0).add(Spells.flatLook(defender).scale(0.8));
         SpellFx.fireBurst(sl, at, 1.2);
         ParticleShapes.burst(sl, ConquerorLooks.STEEL_SPARK, at, 22, 0.15, 0.4);
         ParticleShapes.cone(sl, ConquerorLooks.FLAME, at, Spells.flatLook(defender), 70, 18, 0.1, 0.3);
         ParticleShapes.slash(sl, PARRY_ARC, at, defender.getYRot(), 0f, 70f);
         ConquerorLooks.say(sl, at, "parry", 1.2f, 0.9f + sl.getRandom().nextFloat() * 0.2f);
-        if (direct instanceof Projectile shot) shot.discard();
         if (attacker instanceof LivingEntity foe && foe != defender && foe.distanceTo(defender) <= PARRY_REACH) {
             Later.run(sl, 1, () -> {
                 if (!foe.isAlive() || !defender.isAlive()) return;
@@ -135,7 +130,6 @@ public final class ConquerorConspiracy {
             });
         }
         if (defender instanceof ServerPlayer p) p.sendOverlayMessage(Component.literal("Parried."));
-        return true;
     }
 
     // =========================
@@ -214,58 +208,35 @@ public final class ConquerorConspiracy {
         int shards = shards(player);
         Vec3 dir = player.getLookAngle().normalize();
         Vec3 from = Spells.clearStart(player, sl, player.getEyePosition().add(dir.scale(0.9)).add(0, -0.2, 0));
-        SPLITTING.onEnd((at, hitBlock) -> split(player, sl, hitBlock ? at.subtract(dir.scale(0.6)) : at, shards))
+        Shot shard = SHARD
+                .onHit((target, hit) -> {
+                    Spells.strike(player, target, SHARD_DAMAGE);
+                    target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 60));
+                })
+                .onEnd((end, hitBlock) -> {
+                    ParticleShapes.burst(sl, ConquerorLooks.FLAME, end, 6, 0.03, 0.1);
+                    ParticleShapes.burst(sl, ConquerorLooks.EMBER, end, 4, 0.08, 0.16);
+                    if (hitBlock) Conqueror.fireBlast(player, sl, end, 1.5, SHARD_DAMAGE * 0.5f);
+                });
+        SPLITTING.onEnd((at, hitBlock) -> burst(player, sl, at))
+                .splitOnEnd(shards, SPLIT_REACH, shard)
                 .fire(player, sl, from, dir);
         Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 1f, 0.8f);
         ConquerorLooks.say(sl, from, "compress_throw", 0.8f, 1.1f);
         return Result.DONE;
     }
 
-    /** The fireball bursts: a shard for each enemy near (nearest first), the rest scatter and burst on the ground. */
-    private static void split(ServerPlayer player, ServerLevel sl, Vec3 at, int shards) {
+    /** The fireball bursts (the shards fly out of it through Shot.splitOnEnd). */
+    private static void burst(ServerPlayer player, ServerLevel sl, Vec3 at) {
         if (!Spells.casterStillHere(player, sl)) return;
         SpellFx.fireBurst(sl, at, 1.5);
         ConquerorLooks.say(sl, at, "split", 1.4f, 1f);
         ConquerorLooks.blast(sl, at, 2.0, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
-        List<LivingEntity> near = new ArrayList<>(Spells.enemiesAround(player, sl, at, SPLIT_REACH));
-        near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
-        var random = player.getRandom();
-        for (int i = 0; i < shards; i++) {
-            Vec3 aim;
-            if (i < near.size()) {
-                aim = near.get(i).getBoundingBox().getCenter().subtract(at);
-            } else {                                                // no one left: it scatters, mostly down and out
-                double a = random.nextDouble() * Math.PI * 2;
-                aim = new Vec3(Math.cos(a), -0.4 - random.nextDouble() * 0.8, Math.sin(a));
-            }
-            if (aim.lengthSqr() < 1.0E-4) aim = new Vec3(0, -1, 0);
-            Vec3 shardDir = aim.normalize();
-            int delay = i / 4;                                      // a few a tick, so a big split fans out
-            Later.run(sl, delay, () -> SHARD
-                    .onHit((target, hit) -> {
-                        Spells.strike(player, target, SHARD_DAMAGE);
-                        target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 60));
-                    })
-                    .onEnd((end, hitBlock) -> {
-                        ParticleShapes.burst(sl, ConquerorLooks.FLAME, end, 6, 0.03, 0.1);
-                        ParticleShapes.burst(sl, ConquerorLooks.EMBER, end, 4, 0.08, 0.16);
-                        if (hitBlock) Conqueror.fireBlast(player, sl, end, 1.5, SHARD_DAMAGE * 0.5f);
-                    })
-                    .fire(player, sl, at.add(shardDir.scale(0.5)), shardDir));
-        }
     }
 
     // =========================
     // Events
     // =========================
-
-    /** Flame Parry catches the next blow. */
-    @SubscribeEvent
-    public static boolean onParryAttack(LivingAttackEvent event) {
-        LivingEntity victim = event.getEntity();
-        if (!(victim.level() instanceof ServerLevel sl) || !isParrying(victim)) return false;
-        return parry(victim, event.getSource(), sl);
-    }
 
     /** A found weak point: the investigator's hits on it land harder. */
     @SubscribeEvent
