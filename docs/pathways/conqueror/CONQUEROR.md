@@ -61,6 +61,16 @@ from there (`ConquerorGuide.details`).
 See the class comment of `ConquerorWheels`: a method in the class of its Sequence, one `.entry(...).description(...)`
 line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGameTestServer -PconquerorTests`.
 
+## Look and sound
+
+`ConquerorLooks` holds the particles, models and helpers the wheel abilities share; `ConquerorLooks.say(sl, at, "name",
+volume, pitch)` plays a Conqueror sound. The fire has three colours by rank: orange, pale blue (the Knight's sword,
+lightning) and violet (Sequence 1 and 0).
+
+- Sounds: `tools/model_gen/conqueror/sounds.py` synthesizes all 41 (`sounds/conqueror/*.ogg`, `sounds.json`, the
+  subtitles). A new one: a `s_name()` function there, run it, add the name to `ModSounds.CONQUEROR`.
+- Models: `tools/model_gen/conqueror_models.py` (fire serpent, flame sword, meteor, and the older ones).
+
 ## Conquered sealed artifacts
 
 `item/artifacts/Conquered` is a state any ability can give: `Conquered.conquer(player, ticks)`. Every artifact downside

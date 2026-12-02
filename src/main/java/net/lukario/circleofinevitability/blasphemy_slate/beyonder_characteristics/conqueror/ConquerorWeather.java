@@ -60,7 +60,7 @@ public final class ConquerorWeather {
 
     private static final SlashFx BOLT = SlashFx.line("slash/smooth").color(0xE0D8E8FF).core(0xFFFFFFFF)
             .width(0.3f).lifetime(8);
-    private static final Shot METEOR = Shot.of(Conqueror.FIREBALL_MODEL.scale(1.5f)).speed(1.8).range(METEOR_HEIGHT * 1.6)
+    private static final Shot METEOR = Shot.of(ConquerorLooks.METEOR.scale(1.6f)).speed(1.8).range(METEOR_HEIGHT * 1.6)
             .width(0.8).trail(Conqueror.FIREBALL_STREAK);
 
     private ConquerorWeather() {}
@@ -98,6 +98,7 @@ public final class ConquerorWeather {
                 Spells.strike(player, enemy, TREE_BRANCH_DAMAGE);
                 enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 3));     // the shock locks them up
                 sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 16, 0.3, 0.4, 0.3, 0.2);
+                ParticleShapes.burst(sl, ConquerorLooks.BOLT_SPARK, to, 14, 0.15, 0.4);
             });
         }
         for (int i = 0; i < 4; i++) {                        // bare branches into the empty air round the crown
@@ -105,8 +106,12 @@ public final class ConquerorWeather {
             jagged(sl, root.add(0, 10 + i * 3, 0), root.add(Math.cos(a) * 8, 16 + i * 2, Math.sin(a) * 8), random, 3, 0.6);
         }
         SpellFx.shockRing(sl, root.add(0, 0.1, 0), TREE_REACH, 0xC0E0E8FF, 10, 0);
-        Spells.sound(sl, root, SoundEvents.LIGHTNING_BOLT_THUNDER, 3f, 0.7f);
-        Spells.sound(sl, root, SoundEvents.LIGHTNING_BOLT_IMPACT, 2f, 0.8f);
+        ConquerorLooks.say(sl, root, "lightning_tree", 4f, 1f);
+        ParticleShapes.burst(sl, ConquerorLooks.BOLT_SPARK, root.add(0, 0.5, 0), 40, 0.2, 0.6);
+        ParticleShapes.ring(sl, ConquerorLooks.BOLT_SPARK, root.add(0, 0.2, 0), 1.0, 24, 0.5);
+        for (int i = 0; i < 5; i++) {                        // the tree's afterglow: the trunk flickers again
+            Later.run(sl, 3 + i * 3, () -> jagged(sl, crown, root, sl.getRandom(), 6, 0.9));
+        }
         return Result.DONE;
     }
 
@@ -141,7 +146,8 @@ public final class ConquerorWeather {
             return Result.REFUSED;
         }
         SpellFx.warningCircle(sl, center.add(0, 0.05, 0), METEOR_AREA, 0xA0FF5A1A, METEORS * METEOR_EVERY + 20);
-        Spells.sound(sl, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, 0.4f);
+        ConquerorLooks.say(sl, center, "meteor_call", 3f, 1f);
+        ConquerorLooks.say(sl, player.position(), "meteor_call", 1f, 1.1f);
         for (int i = 0; i < 30; i++) {                       // the burning clouds the stones fall from
             double a = player.getRandom().nextDouble() * Math.PI * 2, r = player.getRandom().nextDouble() * METEOR_AREA;
             sl.sendParticles(i % 3 == 0 ? ParticleTypes.FLAME : ParticleTypes.LARGE_SMOKE, center.x + Math.cos(a) * r,
@@ -159,9 +165,11 @@ public final class ConquerorWeather {
                 METEOR.onEnd((at, hitBlock) -> {
                             Conqueror.fireBlast(player, sl, at, METEOR_RADIUS, METEOR_DAMAGE);
                             sl.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.1);
+                            ConquerorLooks.blast(sl, at, METEOR_RADIUS, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+                            ConquerorLooks.say(sl, at, "meteor_impact", 2f, 0.8f + sl.getRandom().nextFloat() * 0.4f);
                         })
                         .fire(player, sl, from, dir);
-                Spells.sound(sl, from, SoundEvents.BLAZE_SHOOT, 1.2f, 0.4f);
+                ConquerorLooks.say(sl, land, "meteor_fall", 1.5f, 0.8f + sl.getRandom().nextFloat() * 0.4f);
             });
         }
         return Result.DONE;
@@ -183,8 +191,7 @@ public final class ConquerorWeather {
     static Result tidalHurricane(ServerPlayer player, ServerLevel sl) {
         Vec3 dir = Spells.flatLook(player);
         Vec3 start = player.position().add(dir.scale(1.5));
-        Spells.sound(sl, player.position(), SoundEvents.ELYTRA_FLYING, 1.5f, 0.6f);
-        Spells.sound(sl, start, SoundEvents.GENERIC_SPLASH, 2f, 0.5f);
+        ConquerorLooks.say(sl, player.position(), "hurricane", 2f, 1f);
         for (int i = 0; i < 24; i++) {                       // the hurricane winding up round you
             double a = i * Math.PI / 12;
             sl.sendParticles(ParticleTypes.CLOUD, player.getX() + Math.cos(a) * 2.5, player.getY() + 0.5 + i * 0.12,
@@ -206,8 +213,10 @@ public final class ConquerorWeather {
             sl.sendParticles(ParticleTypes.SPLASH, at.x, at.y + height * 0.5, at.z, 6, 0.3, height * 0.3, 0.3, 0.1);
             sl.sendParticles(ParticleTypes.FALLING_WATER, at.x, at.y + height, at.z, 3, 0.3, 0.2, 0.3, 0);
             if (tick % 2 == 0) sl.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y + 0.3, at.z, 2, 0.3, 0.2, 0.3, 0.02);
+            ParticleShapes.spawn(sl, ConquerorLooks.FOAM, at.add(0, height, 0), dir.scale(0.3));
+            ParticleShapes.spawn(sl, ConquerorLooks.SPRAY, at.add(0, height * 0.8, 0), dir.scale(0.4).add(0, 0.2, 0));
         }
-        if (tick % 4 == 0) Spells.sound(sl, front, SoundEvents.GENERIC_SPLASH, 1.2f, 0.6f);
+        if (tick % 5 == 0) Spells.sound(sl, front, SoundEvents.GENERIC_SPLASH, 1.0f, 0.5f);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, front, TIDE_HALF_WIDTH + 1)) {
             Vec3 rel = enemy.position().subtract(front);
             double along = rel.dot(dir), side = rel.dot(across);

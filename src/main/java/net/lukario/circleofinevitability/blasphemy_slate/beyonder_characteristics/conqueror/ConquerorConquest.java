@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.ConquerorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -89,7 +90,7 @@ public final class ConquerorConquest {
             .width(0.5f).taper(SlashFx.Taper.COMET);
     private static final Shot DESTRUCTION = Shot.of(Conqueror.LANCE_MODEL.scale(2f).color(VIOLET)).speed(DESTRUCTION_SPEED)
             .range(DESTRUCTION_RANGE).width(0.9).tip(1.6).trail(VIOLET_STREAK);
-    private static final ModelFx HEAVEN_SWORD = HandOfOrderFx.JUDGMENT_SWORD.color(0xFFC890FF).aura(0x90A060FF, 0.3f, 3);
+    private static final ModelFx HEAVEN_SWORD = ConquerorLooks.FLAME_SWORD.color(0xFFD8A8FF).aura(0x90A060FF, 0.3f, 3);
 
     private ConquerorConquest() {}
 
@@ -119,6 +120,7 @@ public final class ConquerorConquest {
                 stack.shrink(1);
                 ShadowSoldier.rise(sl, at, rank, ShadowSoldier.LOYAL, player, true, false, PUPPETS_TICKS);
                 sl.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.5, at.z, 12, 0.3, 0.5, 0.3, 0.05);
+                ConquerorLooks.pillar(sl, at, 2.2, 0.6, ConquerorLooks.VIOLET_FLAME);
                 risen++;
             }
             if (stack.isEmpty()) item.discard();
@@ -135,8 +137,8 @@ public final class ConquerorConquest {
             player.sendOverlayMessage(Component.literal("There is nothing here to raise as a soldier."));
             return Result.REFUSED;
         }
-        Spells.sound(sl, player.position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1f, 0.6f);
-        Spells.sound(sl, player.position(), SoundEvents.RAID_HORN.value(), 0.8f, 1.2f);
+        ConquerorLooks.say(sl, player.position(), "puppets_rise", 1.5f, 1f);
+        ParticleShapes.ring(sl, ConquerorLooks.VIOLET_FLAME, player.position().add(0, 0.2, 0), 1.0, 24, 0.35);
         player.sendOverlayMessage(Component.literal(risen + " objects conquered" + (fromEarth > 0 ? ", " + fromEarth + " from the earth" : "")
                 + ": they fight for you for " + PUPPETS_TICKS / 20 + "s."));
         return Result.DONE;
@@ -161,8 +163,9 @@ public final class ConquerorConquest {
                 })
                 .onEnd((at, hitBlock) -> destroy(player, sl, at))
                 .fire(player, sl, from, dir);
-        Spells.sound(sl, from, SoundEvents.TRIDENT_THROW.value(), 1.5f, 0.5f);
-        Spells.sound(sl, from, SoundEvents.WITHER_SHOOT, 0.8f, 0.6f);
+        ConquerorLooks.say(sl, from, "destruction_throw", 1.5f, 1f);
+        ParticleShapes.cone(sl, ConquerorLooks.VIOLET_FLAME, from, dir, 30, 20, 0.1, 0.4);
+        ParticleShapes.burst(sl, ConquerorLooks.VIOLET_EMBER, from, 10, 0.1, 0.25);
         return Result.DONE;
     }
 
@@ -172,7 +175,9 @@ public final class ConquerorConquest {
         SpellFx.shockRing(sl, at.add(0, -0.4, 0), DESTRUCTION_RADIUS * 1.4, 0xD0B070FF, 14, 0);
         sl.sendParticles(ParticleTypes.WITCH, at.x, at.y, at.z, 60, DESTRUCTION_RADIUS * 0.4, 1, DESTRUCTION_RADIUS * 0.4, 0.2);
         sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        Spells.sound(sl, at, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.5f);
+        ConquerorLooks.say(sl, at, "destruction_blast", 3f, 1f);
+        ConquerorLooks.blast(sl, at, DESTRUCTION_RADIUS, ConquerorLooks.VIOLET_FLAME, ConquerorLooks.VIOLET_EMBER);
+        ConquerorLooks.pillar(sl, at, 8, 2.5, ConquerorLooks.VIOLET_FLAME);
     }
 
     // =========================
@@ -194,7 +199,8 @@ public final class ConquerorConquest {
         ParticleShapes.model(sl, sword, ground, player.getYRot(), 0f, 0f);
         SpellFx.warningCircle(sl, ground.add(0, 0.05, 0), HEAVEN_OUTER, 0xA0B070FF, lands);
         vortex(sl, ground.add(0, HEAVEN_HEIGHT + 2, 0), 0);
-        Spells.sound(sl, ground, SoundEvents.ELYTRA_FLYING, 2f, 0.4f);
+        ConquerorLooks.say(sl, ground, "vortex", 3f, 1f);
+        Later.run(sl, HEAVEN_VORTEX - 6, () -> ConquerorLooks.say(sl, ground, "heaven_sword", 4f, 1f));
         Later.run(sl, lands, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             for (LivingEntity enemy : Spells.enemiesAround(player, sl, ground, HEAVEN_OUTER)) {
@@ -207,8 +213,11 @@ public final class ConquerorConquest {
             SpellFx.shockRing(sl, ground.add(0, 0.1, 0), HEAVEN_INNER, 0xF0FFFFFF, 10, 0);
             sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, ground.x, ground.y + 1, ground.z, 2, 1, 0.5, 1, 0);
             sl.sendParticles(ParticleTypes.WITCH, ground.x, ground.y + 1, ground.z, 80, 3, 1.5, 3, 0.3);
-            Spells.sound(sl, ground, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.4f);
-            Spells.sound(sl, ground, SoundEvents.ANVIL_LAND, 2f, 0.4f);
+            ConquerorLooks.blast(sl, ground.add(0, 0.5, 0), HEAVEN_OUTER, ConquerorLooks.VIOLET_FLAME, ConquerorLooks.VIOLET_EMBER);
+            for (int i = 0; i < 12; i++) {                   // flames thrown up all round the blade
+                double a = i * Math.PI / 6;
+                ConquerorLooks.pillar(sl, ground.add(Math.cos(a) * HEAVEN_INNER, 0, Math.sin(a) * HEAVEN_INNER), 4, 1, ConquerorLooks.VIOLET_FLAME);
+            }
         });
         return Result.DONE;
     }
@@ -219,6 +228,8 @@ public final class ConquerorConquest {
         double r = 9 - 7 * (tick / (double) HEAVEN_VORTEX);
         for (int i = 0; i < 10; i++) {
             double a = i * Math.PI / 5 + tick * 0.35;
+            if (i % 3 == 0) ParticleShapes.spawn(sl, ConquerorLooks.VIOLET_FLAME, new Vec3(eye.x + Math.cos(a) * r, eye.y - 0.5, eye.z + Math.sin(a) * r),
+                    new Vec3(-Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3));
             sl.sendParticles(i % 2 == 0 ? ParticleTypes.FLAME : ParticleTypes.WITCH, eye.x + Math.cos(a) * r, eye.y,
                     eye.z + Math.sin(a) * r, 1, 0.1, 0.1, 0.1, 0.01);
         }
@@ -255,8 +266,9 @@ public final class ConquerorConquest {
         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, SELF_TICKS, 0));
         SpellFx.risingRings(sl, player.position(), 1.4, 3.0, 5, 0xE0B070FF);
         sl.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1, player.getZ(), 40, 0.6, 1, 0.6, 0.2);
-        Spells.sound(sl, player.position(), SoundEvents.WITHER_SPAWN, 0.8f, 0.8f);
-        Spells.sound(sl, player.position(), SoundEvents.TOTEM_USE, 0.8f, 0.6f);
+        ConquerorLooks.say(sl, player.position(), "self_sacrifice", 1.5f, 1f);
+        ConquerorLooks.pillar(sl, player.position(), 4, 1.2, ConquerorLooks.VIOLET_FLAME);
+        ParticleShapes.burst(sl, ConquerorFx.BLOOD, player.position().add(0, 1.2, 0), 24, 0.1, 0.3);
         player.sendOverlayMessage(Component.literal("You give yourself to war: " + SELF_TICKS / 20 + "s."));
         aflame(player, sl, until);
         Later.run(sl, SELF_TICKS, () -> {
@@ -264,6 +276,8 @@ public final class ConquerorConquest {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SELF_SPENT_TICKS, 1));
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SELF_SPENT_TICKS, 1));
             player.sendOverlayMessage(Component.literal("The sacrifice is spent. You are burned out."));
+            ConquerorLooks.say(sl, player.position(), "burned_out", 1f, 1f);
+            ParticleShapes.burst(sl, ConquerorLooks.SMOKE, player.position().add(0, 1, 0), 12, 0.02, 0.06);
         });
         return Result.DONE;
     }
@@ -273,7 +287,8 @@ public final class ConquerorConquest {
                 || player.getPersistentData().getLongOr(SELF_UNTIL, 0L) != until) {
             return;
         }
-        sl.sendParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 1, player.getZ(), 4, 0.3, 0.6, 0.3, 0.02);
+        ParticleShapes.spawn(sl, ConquerorLooks.VIOLET_FLAME, player.position().add((sl.getRandom().nextDouble() - 0.5) * 0.8,
+                sl.getRandom().nextDouble() * 1.8, (sl.getRandom().nextDouble() - 0.5) * 0.8), new Vec3(0, 0.06, 0));
         sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 0.2, player.getZ(), 2, 0.3, 0.1, 0.3, 0.01);
         Later.run(sl, 3, () -> aflame(player, sl, until));
     }
@@ -303,10 +318,12 @@ public final class ConquerorConquest {
         for (ServerPlayer bearer : bearers) {
             Conquered.conquer(bearer, SEALED_TICKS);
             SpellFx.risingRings(sl, bearer.position(), 0.9, 2.2, 3, 0xD0C01A28);
+            ParticleShapes.model(sl, ConquerorFx.WAR_SIGIL.scale(2.5f).color(0xFFE0A0FF).lifetime(50).fade(4, 20).spin(3f),
+                    bearer.position().add(0, 0.06, 0), 0f, 0f, 0f);
+            ParticleShapes.spiral(sl, ConquerorLooks.VIOLET_FLAME, bearer.position().add(0, 1, 0), 3, 24, 0.3, 1.0, 1.0, 0.1);
             bearer.sendOverlayMessage(Component.literal("Your sealed artifacts are Conquered: no downsides for " + SEALED_TICKS / 20 + "s."));
         }
-        Spells.sound(sl, player.position(), SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
-        Spells.sound(sl, player.position(), SoundEvents.RAID_HORN.value(), 0.6f, 0.8f);
+        ConquerorLooks.say(sl, player.position(), "conquer_sealed", 1.5f, 1f);
         return Result.DONE;
     }
 
