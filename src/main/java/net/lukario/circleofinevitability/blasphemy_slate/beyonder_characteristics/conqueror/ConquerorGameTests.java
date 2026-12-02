@@ -33,6 +33,7 @@ public final class ConquerorGameTests {
         FUNCTIONS.register("conqueror_iron_war", () -> ConquerorGameTests::ironWar);
         FUNCTIONS.register("conqueror_weather", () -> ConquerorGameTests::weather);
         FUNCTIONS.register("conqueror_conquest", () -> ConquerorGameTests::conquest);
+        FUNCTIONS.register("conqueror_helpers", () -> ConquerorGameTests::helpers);
     }
 
     private ConquerorGameTests() {}
@@ -65,7 +66,7 @@ public final class ConquerorGameTests {
             p.getPersistentData().remove(ConquerorConquest.SELF_READY);
             net.lukario.circleofinevitability.item.artifacts.Conquered.end(p);
             for (var soldier : h.getLevel().getEntitiesOfClass(net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier.class,
-                    p.getBoundingBox().inflate(32))) soldier.discard();
+                    p.getBoundingBox().inflate(32))) if (p.getUUID().equals(soldier.owner())) soldier.discard();   // only this test's
             p.discard();
         });
         return p;
@@ -230,6 +231,32 @@ public final class ConquerorGameTests {
             h.assertTrue(w.cast(p, w.entry(key)) == AbilityWheel.Result.DONE, key + " goes off");
         }
         h.succeed();
+    }
+
+    /** The shared helpers built from the Conqueror's abilities (combat/FireRing, SkyStrike, FlameRings...) hurt enemies. */
+    private static void helpers(GameTestHelper h) {
+        ServerPlayer p = player(h, 2);
+        var sl = h.getLevel();
+        var ringed = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(0, 1, 2));
+        net.lukario.circleofinevitability.combat.FlameRings.at(ringed.position()).radii(1.0).damage(5f).spread(p, sl);
+        h.assertTrue(ringed.getHealth() < ringed.getMaxHealth(), "FlameRings burns an enemy in the ring");
+        var struck = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(2, 1, 2));
+        int lands = net.lukario.circleofinevitability.combat.SkyStrike.at(struck.position()).radius(1.5).damage(5f).height(6).speed(3)
+                .call(p, sl);
+        h.assertTrue(lands > 0 && lands < 10, "SkyStrike lands in a few ticks (" + lands + ")");
+        float struckBefore = struck.getHealth();
+        h.runAfterDelay(lands + 2, () -> {
+            h.assertTrue(!struck.isAlive() || struck.getHealth() < struckBefore, "SkyStrike bursts on the enemy");
+            var walled = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 0));
+            float before = walled.getHealth();
+            net.lukario.circleofinevitability.combat.FireRing.at(walled.position().add(1.5, 0, 0), 1.5).ticks(20).damage(3f)
+                    .open(p, sl, "conqueror_helper_test_ring");
+            h.runAfterDelay(8, () -> {
+                h.assertTrue(!walled.isAlive() || walled.getHealth() < before, "FireRing burns an enemy in its flames");
+                Zone.close(p, "conqueror_helper_test_ring");
+                h.succeed();
+            });
+        });
     }
 
     /** Objects rise as soldiers; the spear and the sword go off; Self-Sacrifice costs blood once; the Sealed are conquered. */

@@ -1,10 +1,10 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
 
+import net.lukario.circleofinevitability.combat.FireRing;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.combat.Zone;
 import net.lukario.circleofinevitability.menu.AbilityWheel.Result;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -63,8 +63,6 @@ public final class ConquerorPyromancy {
     static final int WALL_SLITHER = 14, WALL_TICKS = 20 * 8;
     static final float WALL_DAMAGE = 6f;
     static final float WALL_HEIGHT = 3.4f;                  // blocks the flames stand
-    static final double WALL_FLAME_GAP = 1.1;               // blocks between two flames of the ring
-    static final int WALL_RISE_TICKS = 8;                   // the rise sweeps round the ring in this long
     static final String WALL_ZONE = "conqueror_wall_of_fire";
 
     // Blazing Spear
@@ -269,58 +267,9 @@ public final class ConquerorPyromancy {
     private static void raiseRing(ServerPlayer player, ServerLevel sl, Vec3 center) {
         if (!Spells.casterStillHere(player, sl)) return;
         ConquerorLooks.say(sl, center, "wall_rise", 1.5f, 1f);
-        raiseWall(sl, center, player.position());
-        SpellFx.steadyRing(sl, center, WALL_RADIUS, 0xC0FF6A1A, WALL_TICKS, 0);
-        if (Zone.isOpen(player, WALL_ZONE)) Zone.close(player, WALL_ZONE);
-        Zone.at(center, WALL_RADIUS + WALL_RIM + 0.5)
-                .height(4)
-                .lasts(WALL_TICKS)
-                .every(4)
-                .onInside((enemy, ticksInside) -> {
-                    Vec3 flat = enemy.position().subtract(center).multiply(1, 0, 1);
-                    double d = flat.length();
-                    if (Math.abs(d - WALL_RADIUS) > WALL_RIM) return;
-                    Spells.strike(player, enemy, WALL_DAMAGE);
-                    ParticleShapes.burst(sl, ConquerorLooks.EMBER, enemy.getBoundingBox().getCenter(), 6, 0.1, 0.2);
-                    enemy.setRemainingFireTicks(Math.max(enemy.getRemainingFireTicks(), 60));
-                    Vec3 out = d < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();
-                    // inside the ring: thrown back in; outside: thrown back out
-                    Vec3 pushFrom = d < WALL_RADIUS ? enemy.position().add(out) : enemy.position().subtract(out);
-                    Spells.push(enemy, pushFrom, 0.6, 0.2);
-                })
-                .onPulse(ticksLeft -> {                     // only sparks now: the wall itself is the flame models
-                    for (int i = 0; i < 8; i++) {
-                        double a = sl.getRandom().nextDouble() * Math.PI * 2;
-                        ParticleShapes.spawn(sl, ConquerorLooks.EMBER, center.add(Math.cos(a) * WALL_RADIUS, 1 + sl.getRandom().nextDouble() * 2,
-                                Math.sin(a) * WALL_RADIUS), new Vec3(0, 0.1, 0));
-                    }
-                    if (ticksLeft % 20 == 0) Spells.sound(sl, center, SoundEvents.FIRE_AMBIENT, 1f, 0.8f);
-                })
+        FireRing.at(center, WALL_RADIUS).rim(WALL_RIM).ticks(WALL_TICKS).damage(WALL_DAMAGE).height(WALL_HEIGHT)
+                .embers(ConquerorLooks.EMBER).from(player.position())
                 .open(player, sl, WALL_ZONE);
-    }
-
-    /**
-     * The wall itself: a ring of flames that burst up out of the ground (the Attendant of Mysteries' flame), sweeping
-     * round from the side the serpents came in on to the far side. Two rows (a tall inner one and a lower outer one)
-     * so it reads as a solid wall and not a fence.
-     */
-    private static void raiseWall(ServerLevel sl, Vec3 center, Vec3 from) {
-        Vec3 near = from.subtract(center).multiply(1, 0, 1);
-        double start = near.lengthSqr() < 1.0E-4 ? 0 : Math.atan2(near.z, near.x);
-        int count = (int) Math.ceil(Math.PI * 2 * WALL_RADIUS / WALL_FLAME_GAP);
-        for (int i = 0; i < count; i++) {
-            int step = i <= count / 2 ? i : count - i;           // both halves of the ring rise together
-            double a = start + i * Math.PI * 2 / count;
-            int delay = step * WALL_RISE_TICKS / Math.max(1, count / 2);
-            int lasts = WALL_TICKS - delay;
-            Vec3 inner = center.add(Math.cos(a) * WALL_RADIUS, 0, Math.sin(a) * WALL_RADIUS);
-            Vec3 outer = center.add(Math.cos(a + 0.12) * (WALL_RADIUS + 0.5), 0, Math.sin(a + 0.12) * (WALL_RADIUS + 0.5));
-            Later.run(sl, Math.max(0, delay), () -> {
-                ConquerorLooks.risenFlame(sl, inner, 1.5f, WALL_HEIGHT, lasts, 0xFFFFFFFF);
-                ConquerorLooks.risenFlame(sl, outer, 1.2f, WALL_HEIGHT * 0.65f, lasts, 0xFFFFC890);
-                ParticleShapes.burst(sl, ConquerorLooks.EMBER, inner.add(0, 0.3, 0), 3, 0.1, 0.2);
-            });
-        }
     }
 
     // =========================

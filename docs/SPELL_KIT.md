@@ -1287,6 +1287,46 @@ Transit.by(LANCE.speed(1.2).range(30).onHit((target, at) -> Spells.strike(player
 
 ---
 
+## FireRing: a ring of fire risen from the ground
+
+`combat/FireRing`: flames burst up out of the ground round a spot and stand there; anyone in them is burned and thrown
+back the way they came. Wall of Fire uses it.
+
+```java
+FireRing.at(center, 4.5).ticks(160).damage(6f).from(player.position()).open(player, sl, "my_fire_ring");
+```
+
+Options: `.rim`, `.height`, `.burn`, `.tint`, `.embers`, `.push`, `.rise`, `.onBurn(enemy -> ...)`. A second ring with
+the same name puts out the first (it is a Zone underneath).
+
+## SkyStrike: called down from the sky
+
+`combat/SkyStrike`: a warning circle, then a burning stone falls and bursts. Remote Bombardment and Meteor Shower use it.
+
+```java
+int lands = SkyStrike.at(ground).radius(6).damage(120).warning(60).call(player, sl);
+```
+
+Options: `.height`, `.speed`, `.slant(dir)`, `.size`, `.model`, `.trail`, `.tint`, `.burn`, `.blast((caster, sl, at) -> ...)`
+(replaces the burst), `.onLand(...)` (after it). `SkyStrike.burst(...)` is the burst on its own.
+
+## FlameRings: rings of fire spreading out
+
+`combat/FlameRings`: ripples of fire from a spot, each enemy hit once by the first ring that reaches them. Flame Sword
+in the Ground uses it.
+
+```java
+FlameRings.at(feet).radii(3, 6, 9, 12).delay(10).every(8).damage(40f).spread(player, sl);
+```
+
+Options: `.tint`, `.flameTint`, `.flame(particle)`, `.burn`, `.push`, `.onRing((sl, radius) -> ...)`, `.onHit(enemy -> ...)`.
+
+## WeatherFx: weather drawn with models
+
+`combat/WeatherFx` is only the look (nothing is hurt): `cloud`, `boltDown`, `boltBetween`, `whirlwind`, `gale`,
+`hailstone`, `risenFlame` and `wave`, plus the models (`CLOUD`, `BOLT`, `TORNADO`, `WAVE`, `METEOR`, `FLAME`). The class
+comment has a line for each.
+
 ## 4. SpellFx: looks that many abilities share
 
 Visual only. Nothing here hurts anyone. Colors are ARGB (`0xAARRGGBB`); the alpha is how strong it is.

@@ -1,8 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.DemonessFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragonFx;
-import net.lukario.circleofinevitability.combat.SpellFx;
+import net.lukario.circleofinevitability.combat.WeatherFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
@@ -121,25 +119,22 @@ final class ConquerorLooks {
     static final ModelFx FLAME_SWORD = ModelFx.of("conqueror/flame_sword")
             .pivot(8, -16, 8).glow().unshaded().seeThrough();
     /** A burning stone, its front its top (modelAlong / a Shot). */
-    static final ModelFx METEOR = ModelFx.of("conqueror/meteor")
-            .pivot(8, 8, 8).glow().aura(0xC0FF6A1A, 0.15f, 3).spin(18f);
+    static final ModelFx METEOR = WeatherFx.METEOR;
 
     /** The Spear of Destruction: black iron, a broad barbed head of violet fire, 3 blocks, tip up (a Shot). */
     static final ModelFx DESTRUCTION_SPEAR = ModelFx.of("conqueror/destruction_spear")
             .pivot(8, 8, 8).glow().unshaded().seeThrough().aura(0xB0A050FF, 0.14f, 3);
     /** A flat storm cloud lit from below, 1 block wide at scale 1, pivot the middle of its underside. Tint it. */
-    static final ModelFx WAR_CLOUD = ModelFx.of("conqueror/war_cloud")
-            .pivot(8, 0, 8).glow().unshaded().seeThrough();
+    static final ModelFx WAR_CLOUD = WeatherFx.CLOUD;
     /** A jagged bolt of lightning, 3 blocks tall at scale 1, pivot its lower end (the strike point). */
-    static final ModelFx WAR_BOLT = ModelFx.of("conqueror/war_bolt")
-            .pivot(8, -16, 8).glow().unshaded().seeThrough().aura(0xC0D8E8FF, 0.12f, 2);
+    static final ModelFx WAR_BOLT = WeatherFx.BOLT;
     /** The flame of a risen fire wall (the same flame the Attendant of Mysteries steps out of), 1 wide, 2 tall. */
-    static final ModelFx WALL_FLAME = SpellFx.FLAMES;
+    static final ModelFx WALL_FLAME = WeatherFx.FLAME;
 
     /** A funnel of wind, 2 blocks tall and wide at the top (shared with the Demoness). Tint it. */
-    static final ModelFx TORNADO = DemonessFx.TORNADO;
+    static final ModelFx TORNADO = WeatherFx.TORNADO;
     /** A rolling crest of water, 1 block at scale 1, its curl rolling forward (shared with the Star Dragon). */
-    static final ModelFx WAVE = StarDragonFx.WAVE;
+    static final ModelFx WAVE = WeatherFx.WAVE;
 
     // ---------------- helpers ----------------
 
@@ -169,44 +164,30 @@ final class ConquerorLooks {
 
     /** A bolt of lightning striking 'ground' from 'height' blocks up, gone in a few ticks. */
     static void boltDown(ServerLevel sl, Vec3 ground, double height, int argb) {
-        float s = (float) (height / 3.0);
-        ModelFx bolt = WAR_BOLT.scale(s * 0.6f, s, s * 0.6f).color(argb).lifetime(8).fade(0, 6);
-        ParticleShapes.model(sl, bolt, ground, sl.getRandom().nextFloat() * 360f, 0f, 0f);
+        WeatherFx.boltDown(sl, ground, height, argb);
     }
 
     /** A bolt of lightning drawn from 'from' to 'to' (a branch of a lightning tree, a chain). */
     static void boltBetween(ServerLevel sl, Vec3 from, Vec3 to, int argb, int ticks) {
-        Vec3 d = to.subtract(from);
-        double len = d.length();
-        if (len < 0.1) return;
-        float s = (float) (len / 3.0);
-        ParticleShapes.modelAlong(sl, WAR_BOLT.scale(Math.max(0.4f, s * 0.5f), s, Math.max(0.4f, s * 0.5f)).color(argb)
-                .lifetime(ticks).fade(0, Math.min(ticks, 6)), from, d);
+        WeatherFx.boltBetween(sl, from, to, argb, ticks);
     }
 
     /** A storm cloud 'width' blocks across hanging at 'center' for 'ticks', swelling in and thinning out. */
     static void cloud(ServerLevel sl, Vec3 center, double width, int ticks, int argb, float spin) {
-        float w = (float) width;
-        ModelFx cloud = WAR_CLOUD.scale(w, w * 0.35f, w).color(argb).lifetime(ticks).fade(4, 20).spin(spin)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(12, ModelFx.pose().scale(1f).alpha(1f), ModelFx.Ease.OUT);
-        ParticleShapes.model(sl, cloud, center, sl.getRandom().nextFloat() * 360f, 0f, 0f);
+        WeatherFx.cloud(sl, center, width, ticks, argb, spin);
     }
 
     /** One flame of a risen fire wall at 'ground': it bursts up out of the earth, burns 'ticks', and sinks. */
     static void risenFlame(ServerLevel sl, Vec3 ground, float width, float height, int ticks, int argb) {
-        ModelFx fire = WALL_FLAME.scale(width, height / 2f, width).color(argb).lifetime(ticks).fade(0, 14).spin(2.5f)
-                .key(0, ModelFx.pose().scale(0.15f).up(-1.2f))
-                .key(7, ModelFx.pose().scale(1f).up(0f), ModelFx.Ease.OUT_BACK);
-        ParticleShapes.model(sl, fire, ground, sl.getRandom().nextFloat() * 360f, 0f, 0f);
+        WeatherFx.risenFlame(sl, ground, width, height, ticks, argb);
     }
 
     /** Ticks from a hailstone appearing high up to it hitting the ground. */
-    static final int HAIL_FALLS = DemonessFx.HAIL_FALLS;
+    static final int HAIL_FALLS = WeatherFx.HAIL_FALLS;
 
     /** One hailstone model dropping onto 'spot' (it shatters into flakes when it lands, HAIL_FALLS later). */
     static void hailstone(ServerLevel sl, Vec3 spot) {
-        DemonessFx.hailstone(sl, spot);
+        WeatherFx.hailstone(sl, spot);
     }
 
     /**
@@ -214,25 +195,11 @@ final class ConquerorLooks {
      * 'inner' their tints. It grows out of the ground and blows apart at the end.
      */
     static void whirlwind(ServerLevel sl, Vec3 ground, float height, int ticks, int outer, int inner) {
-        float s = height / 2f;
-        ModelFx a = TORNADO.scale(s).color(outer).lifetime(ticks).fade(4, 12).spin(30f)
-                .key(0, ModelFx.pose().scale(0.15f))
-                .key(14, ModelFx.pose().scale(1f), ModelFx.Ease.OUT)
-                .during(ticks - 10, ticks, ModelFx.pose().scale(1.35f).alpha(0f), ModelFx.Ease.IN);
-        ModelFx b = TORNADO.scale(s * 0.7f, s * 1.05f, s * 0.7f).color(inner).lifetime(ticks).fade(4, 12).spin(-40f)
-                .key(0, ModelFx.pose().scale(0.15f))
-                .key(14, ModelFx.pose().scale(1f), ModelFx.Ease.OUT);
-        ParticleShapes.model(sl, a, ground, 0f, 0f, 0f);
-        ParticleShapes.model(sl, b, ground, 0f, 0f, 0f);
+        WeatherFx.whirlwind(sl, ground, height, ticks, outer, inner);
     }
 
     /** A flat ring of wind blasting outward from 'ground' to 'radius' (a gale, a cyclone breaking). */
     static void gale(ServerLevel sl, Vec3 ground, double radius, int argb) {
-        float r = (float) radius;
-        ModelFx burst = TORNADO.scale(r * 0.25f, 0.6f, r * 0.25f).color(argb).lifetime(14).fade(0, 10).spin(60f)
-                .key(0, ModelFx.pose().scale(0.2f))
-                .key(12, ModelFx.pose().scale(1f), ModelFx.Ease.OUT);
-        ParticleShapes.model(sl, burst, ground, 0f, 0f, 0f);
-        SpellFx.shockRing(sl, ground.add(0, 0.2, 0), radius, argb & 0xD0FFFFFF, 12, 0);
+        WeatherFx.gale(sl, ground, radius, argb);
     }
 }

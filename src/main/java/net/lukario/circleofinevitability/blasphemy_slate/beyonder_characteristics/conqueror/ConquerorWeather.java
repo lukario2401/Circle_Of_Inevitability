@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
 
 import net.lukario.circleofinevitability.combat.Later;
-import net.lukario.circleofinevitability.combat.Shot;
+import net.lukario.circleofinevitability.combat.SkyStrike;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel.Result;
@@ -56,8 +56,6 @@ public final class ConquerorWeather {
     static final int TIDE_SLOW_TICKS = 80;
 
     private static final int TREE_SILVER = 0xE0D8E4FF;
-    private static final Shot METEOR = Shot.of(ConquerorLooks.METEOR.scale(1.6f)).speed(1.8).range(METEOR_HEIGHT * 1.6)
-            .width(0.8).trail(Conqueror.FIREBALL_STREAK);
 
     private ConquerorWeather() {}
 
@@ -146,15 +144,15 @@ public final class ConquerorWeather {
                 if (!Spells.casterStillHere(player, sl)) return;
                 Vec3 land = landing(player, sl, center, index);
                 if (land == null) return;
-                Vec3 dir = new Vec3(-slant.x, -1, -slant.z).normalize();
-                Vec3 from = land.subtract(dir.scale(METEOR_HEIGHT));
-                METEOR.onEnd((at, hitBlock) -> {
-                            Conqueror.fireBlast(player, sl, at, METEOR_RADIUS, METEOR_DAMAGE);
-                            sl.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.1);
-                            ConquerorLooks.blast(sl, at, METEOR_RADIUS, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
-                            ConquerorLooks.say(sl, at, "meteor_impact", 2f, 0.8f + sl.getRandom().nextFloat() * 0.4f);
+                SkyStrike.at(land).slant(new Vec3(-slant.x, -1, -slant.z)).height(METEOR_HEIGHT).speed(1.8).size(1.6f)
+                        .trail(Conqueror.FIREBALL_STREAK)
+                        .blast((caster, level, at) -> {
+                            Conqueror.fireBlast(caster, level, at, METEOR_RADIUS, METEOR_DAMAGE);
+                            level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 6, 0.4, 0.2, 0.4, 0.1);
+                            ConquerorLooks.blast(level, at, METEOR_RADIUS, ConquerorLooks.FLAME, ConquerorLooks.EMBER);
+                            ConquerorLooks.say(level, at, "meteor_impact", 2f, 0.8f + level.getRandom().nextFloat() * 0.4f);
                         })
-                        .fire(player, sl, from, dir);
+                        .call(player, sl);
                 ConquerorLooks.say(sl, land, "meteor_fall", 1.5f, 0.8f + sl.getRandom().nextFloat() * 0.4f);
             });
         }
