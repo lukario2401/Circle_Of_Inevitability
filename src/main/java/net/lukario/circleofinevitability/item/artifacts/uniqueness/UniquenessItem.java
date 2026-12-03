@@ -97,6 +97,15 @@ public class UniquenessItem extends SealedArtifactItem {
             uniqueness.addCorruption(player, uniqueness.perCast(meant.sequence()));
             return true;
         }
+        if (power.chooser() != null) {
+            UniquePower chosen = power;
+            power.chooser().open(player, level, () -> {
+                if (!player.isAlive()) return;
+                Wielder now = uniqueness.wielder(level, player, stack);
+                charge(level, player, now, chosen, "ready_" + chosen.id());
+            });
+            return true;
+        }
         boolean wentOff;
         try {
             wentOff = power.cast(player, level);
@@ -108,12 +117,17 @@ public class UniquenessItem extends SealedArtifactItem {
             player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
             return false;
         }
+        charge(level, player, wielder, power, readyKey);
+        return true;
+    }
+
+    /** A power went off: its own cooldown, the meter, the cast effects and every downside's cast hook. */
+    private void charge(ServerLevel level, ServerPlayer player, Wielder wielder, UniquePower power, String readyKey) {
         if (power.ownCooldown() > 0) wielder.state().putLong(readyKey, level.getGameTime() + power.ownCooldown());
         uniqueness.addCorruption(player, uniqueness.perCast(power.sequence()));
         uniqueness.effects().cast(level, player, power);
         for (UniquenessDrawback drawback : uniqueness.drawbacks())
             if (active(drawback, wielder)) drawback.cast(wielder, power);
-        return true;
     }
 
     /**

@@ -2,10 +2,10 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.artifacts.BlackEmperorFx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -63,6 +63,8 @@ import java.util.UUID;
 public class FallenCourtier extends Monster {
     public static final int RISE_TICKS = 30, BARBARIAN = 0, LAWYER = 1, BRIBER = 2, EARL = 3, EMPEROR = 4;
     public static final int DEMANDING = 0, HOSTILE = 1, PAID = 2;
+    /** The tag its overhead marks are spawned under (BlackEmperorFx). */
+    static final String FX_TAG = "fallen_court";
     public static final String[] TITLES = {"Fallen Barbarian", "Fallen Lawyer", "Fallen Briber", "Fallen Earl", "The Fallen Emperor"};
 
     private static final EntityDataAccessor<Integer> RANK = SynchedEntityData.defineId(FallenCourtier.class, EntityDataSerializers.INT);
@@ -107,8 +109,8 @@ public class FallenCourtier extends Monster {
         BlockState ground = level.getBlockState(BlockPos.containing(at).below());
         if (!ground.isAir())
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + .1, at.z, 30, .4, .1, .4, .1);
-        level.sendParticles(new DustParticleOptions(0xE0B04A, 1.2f), at.x, at.y + .3, at.z, 16, .35, .2, .35, 0);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + .2, at.z, 10, .3, .1, .3, .02);
+        BlackEmperorFx.courtRises(level, at);
+        if (courtier.demanding()) BlackEmperorFx.courtDemands(level, courtier, courtier.deadline, FX_TAG);
         Spells.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1f, .6f);
         Spells.sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, .5f);
         return courtier;
@@ -167,7 +169,10 @@ public class FallenCourtier extends Monster {
             setTarget(master);
             master.sendSystemMessage(Component.literal(TITLES[rank()] + ": \"" + why + "\"").withStyle(ChatFormatting.DARK_PURPLE));
         }
-        if (level() instanceof ServerLevel sl) Spells.sound(sl, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1f, .7f);
+        if (level() instanceof ServerLevel sl) {
+            Spells.sound(sl, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1f, .7f);
+            BlackEmperorFx.courtTurns(sl, this, Math.max(40, lifetime - tickCount), FX_TAG);
+        }
     }
 
     /** Takes coins out of 'stack' toward its price. Returns the coins taken; at zero it bows and leaves. */
@@ -177,7 +182,7 @@ public class FallenCourtier extends Monster {
         if (taken <= 0) return 0;
         price = Math.max(0, price - taken);
         Spells.sound(sl, position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.4f);
-        sl.sendParticles(new DustParticleOptions(0xFFD870, 1f), getX(), getY() + 1.4, getZ(), 10, .3, .3, .3, 0);
+        BlackEmperorFx.courtPaid(sl, payer, this, price <= 0 ? FX_TAG : "");
         if (price <= 0) {
             entityData.set(MOOD, PAID);
             paidAt = tickCount;
@@ -291,11 +296,11 @@ public class FallenCourtier extends Monster {
             if (tickCount - paidAt > 30) unmake();
             return;
         }
-        if (--lifetime <= 0) {
+        if (lifetime > 0 && --lifetime <= 0) {                     // 0: no time limit (one summoned by hand)
             unmake();
             return;
         }
-        if (tickCount > 100 && rank() != EMPEROR && (master == null || !master.isAlive() || master.level() != level())) {
+        if (tickCount > 100 && rank() != EMPEROR && owner != null && (master == null || !master.isAlive() || master.level() != level())) {
             unmake();
             return;
         }
@@ -312,7 +317,7 @@ public class FallenCourtier extends Monster {
             for (LivingEntity near : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(6),
                     e -> e != this && e.isAlive() && !(e instanceof FallenCourtier)))
                 near.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 3));
-            sl.sendParticles(new DustParticleOptions(0xE0B04A, 1.6f), getX(), getY() + .2, getZ(), 40, 3, .1, 3, 0);
+            BlackEmperorFx.courtKneel(sl, this, 6);
             Spells.sound(sl, position(), SoundEvents.BELL_BLOCK, 1f, .5f);
             if (getTarget() instanceof ServerPlayer p)
                 p.sendOverlayMessage(Component.literal("\"Kneel.\"").withStyle(ChatFormatting.GOLD));
@@ -371,8 +376,7 @@ public class FallenCourtier extends Monster {
     /** It is gone in a puff of gold dust; what it held falls. */
     public void unmake() {
         if (level() instanceof ServerLevel level) {
-            level.sendParticles(new DustParticleOptions(0xE0B04A, 1.2f), getX(), getY() + getBbHeight() / 2, getZ(), 20, .3, getBbHeight() / 3, .3, 0);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + getBbHeight() / 2, getZ(), 12, .3, getBbHeight() / 3, .3, .02);
+            BlackEmperorFx.courtLeaves(level, this, FX_TAG);
             Spells.sound(level, position(), SoundEvents.SOUL_ESCAPE.value(), 1f, .8f);
             for (ItemStack stack : pockets) spawnAtLocation(level, stack);
             pockets.clear();

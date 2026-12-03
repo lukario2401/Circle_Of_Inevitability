@@ -22,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
@@ -33,6 +34,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -71,6 +73,9 @@ import java.util.function.Predicate;
  *   HEALING       no healing at all
  *   PROJECTILES   their projectiles end at the edge or as they are shot
  *   ABILITIES     a player's ability keys refuse (Decree.blocksKey), a mob's special attacks are locked (AbilityLock)
+ *   RUNNING       sprinting (a player stops sprinting; a mob that rushes is slowed to a walk)
+ *   FLEEING       leaving: one it bound that steps out (up to 24 blocks past the edge) is dragged back inside
+ *   DEFIANCE      a blow against the owner or anyone on their side: it does not land
  *   REALITY       not a ban, a weight, and on EVERYONE inside (allies too): ability damage is halved, plain weapon,
  *                 arrow and fall damage is REALITY_PLAIN, and abilities cost REALITY_COST. The owner's own are spared.
  * Every refused try counts as a Violation (the same Rule again within VIOLATION_GAP ticks counts once).
@@ -98,7 +103,31 @@ public final class Decree {
 
     /** What a Decree can forbid (REALITY is a weight on everyone rather than a ban: see the class comment). */
     public enum Rule {
-        PASSAGE, CONCEALMENT, STAND_INS, RESURRECTION, MARIONETTES, HEALING, PROJECTILES, ABILITIES, REALITY
+        PASSAGE("No Passage", "No flying, gliding, elytra, levitation or teleporting."),
+        CONCEALMENT("No Hiding", "Anyone hidden is pulled into the open."),
+        STAND_INS("No Stand-ins", "No Substitute takes a hit for them."),
+        RESURRECTION("No Resurrection", "No ward, rebirth or totem brings them back."),
+        MARIONETTES("No Puppets", "Their marionettes stand frozen."),
+        HEALING("No Healing", "No healing at all."),
+        PROJECTILES("No Ranged Attacks", "Every shot ends as it is fired."),
+        ABILITIES("No Abilities", "No ability keys; a mob's special attacks are locked."),
+        REALITY("Reality", "Abilities are weak and plain blows strong, for everyone inside."),
+        RUNNING("No Running", "No sprinting; one that rushes is held to a walk."),
+        FLEEING("No Fleeing", "One who steps out is dragged back in."),
+        DEFIANCE("No Raised Hand", "No blow against the owner or their side lands.");
+
+        private final String title, text;
+
+        Rule(String title, String text) {
+            this.title = title;
+            this.text = text;
+        }
+
+        /** Its name for a list or a message ("No Running"). */
+        public String title() { return title; }
+
+        /** One line on what it stops. */
+        public String text() { return text; }
     }
 
     /** A Rule broken: 'count' is how many Violations 'who' has made in this Decree so far (1 = the first). */
@@ -162,6 +191,7 @@ public final class Decree {
     private int beats;
     private final Map<UUID, Integer> counts = new HashMap<>();
     private final Map<String, Long> lastBroken = new HashMap<>();      // uuid + rule -> game time
+    private final Set<UUID> held = new HashSet<>();                    // FLEEING: who it has bound inside
 
     private Decree(Vec3 center, double radius) {
         this.center = center;
@@ -234,6 +264,7 @@ public final class Decree {
                 })
                 .onInside((entity, ticksInside) -> enforce(entity))
                 .onPulse(ticksLeft -> {
+                    if (rules.contains(Rule.FLEEING)) dragBack();
                     if (onPulse != null && (beats * BEAT) % pulseEvery == 0) onPulse.accept(ticksLeft);
                     beats++;
                 })
@@ -450,6 +481,44 @@ public final class Decree {
         if (rules.contains(Rule.ABILITIES) && !(entity instanceof Player) && binds(entity, Rule.ABILITIES)) {
             AbilityLock.apply(entity, BEAT + 5);
         }
+        if (rules.contains(Rule.RUNNING) && binds(entity, Rule.RUNNING)) {
+            if (entity instanceof Player player && !player.isCreative() && player.isSprinting()) {
+                player.setSprinting(false);
+                broken(entity, Rule.RUNNING);
+            } else if (entity instanceof Mob mob && mob.onGround() && mob.hurtTime == 0
+                    && mob.position().subtract(mob.xo, mob.position().y, mob.zo).horizontalDistance() > RUSHING) {
+                mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOWNESS, BEAT * 3, 2, false, false));
+                broken(entity, Rule.RUNNING);
+            }
+        }
+        if (rules.contains(Rule.FLEEING) && binds(entity, Rule.FLEEING)) held.add(entity.getUUID());
+    }
+
+    /** A mob faster than this (blocks a tick, on the ground) is running. */
+    public static double RUSHING = 0.24;
+
+    /** FLEEING: whoever it bound and is now outside (but not far gone) is dragged back to just inside the edge. */
+    private void dragBack() {
+        for (java.util.Iterator<UUID> it = held.iterator(); it.hasNext(); ) {
+            if (!(level.getEntity(it.next()) instanceof LivingEntity entity) || !entity.isAlive()) {
+                it.remove();
+                continue;
+            }
+            if (covers(entity)) continue;
+            Vec3 away = entity.position().subtract(center);
+            double flat = Math.sqrt(away.x * away.x + away.z * away.z);
+            if (flat > radius + 24 || !binds(entity, Rule.FLEEING)) {
+                it.remove();
+                continue;
+            }
+            broken(entity, Rule.FLEEING);
+            double back = Math.max(0.5, radius - 1.5) / Math.max(0.01, flat);
+            Vec3 to = new Vec3(center.x + away.x * back, Math.max(center.y, entity.getY()), center.z + away.z * back);
+            entity.teleportTo(to.x, to.y, to.z);
+            entity.setDeltaMovement(Vec3.ZERO);
+            entity.hurtMarked = true;
+            if (entity instanceof Player player) player.sendOverlayMessage(Component.literal("You may not leave."));
+        }
     }
 
     private void ended() {
@@ -458,6 +527,7 @@ public final class Decree {
         WRITTEN.remove(this);
         counts.clear();
         lastBroken.clear();
+        held.clear();
         if (onEnd == null) return;
         try {
             onEnd.run();
@@ -559,6 +629,21 @@ public final class Decree {
         } else if (source.getEntity() != null || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_FALL)) {
             event.setAmount(event.getAmount() * REALITY_PLAIN);
         }
+    }
+
+    /** DEFIANCE: a blow at the owner or their side by one it binds does not land. */
+    @SubscribeEvent
+    public static boolean onDecreeDefiance(LivingAttackEvent event) {
+        if (WRITTEN.isEmpty() || event.getEntity().level().isClientSide()
+                || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return false;
+        LivingEntity victim = event.getEntity();
+        for (Decree decree : new ArrayList<>(WRITTEN)) {
+            if (!decree.bound(attacker, Rule.DEFIANCE)) continue;
+            if (!victim.getUUID().equals(decree.owner.getUUID()) && !Spells.isFriend(decree.owner, victim)) continue;
+            decree.broken(attacker, Rule.DEFIANCE);
+            return true;
+        }
+        return false;
     }
 
     @SubscribeEvent

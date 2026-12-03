@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.combat.Abolish;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourtier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
@@ -47,6 +48,8 @@ public final class BlackEmperorGameTests {
         FUNCTIONS.register("black_emperor_downsides", () -> BlackEmperorGameTests::downsides);
         FUNCTIONS.register("black_emperor_law", () -> BlackEmperorGameTests::law);
         FUNCTIONS.register("black_emperor_mausoleum", () -> BlackEmperorGameTests::mausoleum);
+        FUNCTIONS.register("black_emperor_abolish", () -> BlackEmperorGameTests::abolish);
+        FUNCTIONS.register("black_emperor_write_law", () -> BlackEmperorGameTests::writeLaw);
     }
     private BlackEmperorGameTests() {}
 
@@ -267,6 +270,74 @@ public final class BlackEmperorGameTests {
             h.assertTrue(U.corruption(p) == 0 && !U.bound(p), "And you start over");
             emperors.getFirst().unmake();
             h.succeed();
+        });
+    }
+
+    /** Abolish a Rule: chosen from its list, it counts as cast only then; each side means what it says. */
+    private static void abolish(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        U.setCorruption(p, 60);                                                     // Corruption: Sequence 1 is open
+        p.setGameMode(GameType.CREATIVE);                                           // no downside twists the cast
+        U.select(p, BlackEmperorPowers.ABOLISH_A_RULE);
+        ItemStack crown = p.getItemBySlot(EquipmentSlot.HEAD);
+        double before = U.corruption(p);
+        ((UniquenessItem) crown.getItem()).useFrom(p.level(), p, crown, false);
+        h.assertTrue(U.corruption(p) == before, "Opening the list costs nothing yet");
+        int fireForYou = BlackEmperorPowers.ABOLISHABLE.indexOf(Abolish.Rule.FIRE) * 2;
+        h.assertTrue(net.lukario.circleofinevitability.menu.AbilityList.handleChoice(p, "black_emperor_abolish",
+                java.util.List.of(fireForYou)), "The pick is taken");
+        h.assertTrue(U.corruption(p) > before, "Picking a rule casts it (the meter rises)");
+        h.assertTrue(Abolish.holds(p, Abolish.Rule.FIRE, Abolish.Side.OURS), "Fire is abolished for the bearer");
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+        BlackEmperorPowers.abolish(p, Abolish.Rule.HEALING, Abolish.Side.THEIRS);  // a new one replaces the old
+        h.runAfterDelay(2, () -> {
+            h.assertFalse(Abolish.holds(p, Abolish.Rule.FIRE, Abolish.Side.OURS), "One abolition at a time");
+            h.assertTrue(Abolish.holds(zombie, Abolish.Rule.HEALING, Abolish.Side.THEIRS), "Healing is abolished for the enemy");
+            h.assertFalse(Abolish.holds(p, Abolish.Rule.HEALING, Abolish.Side.THEIRS), "...not for the bearer");
+            zombie.setHealth(10);
+            zombie.heal(6);
+            h.assertTrue(zombie.getHealth() == 10, "The enemy cannot heal");
+            Abolish.close(p, BlackEmperorPowers.ABOLISH);
+            zombie.discard();
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    /** Write the Law: two laws picked from the list; one who breaks them is refused and judged. */
+    private static void writeLaw(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        U.setCorruption(p, 80);                                                     // Anarchy: Sequence 0 is open
+        U.state(p).putBoolean(Uniqueness.BOUND, true);
+        p.setGameMode(GameType.CREATIVE);                                           // no downside twists the cast
+        U.select(p, BlackEmperorPowers.WRITE_THE_LAW);
+        ItemStack crown = p.getItemBySlot(EquipmentSlot.HEAD);
+        ((UniquenessItem) crown.getItem()).useFrom(p.level(), p, crown, false);
+        int healing = BlackEmperorPowers.LAWS.indexOf(net.lukario.circleofinevitability.status.Decree.Rule.HEALING);
+        int defiance = BlackEmperorPowers.LAWS.indexOf(net.lukario.circleofinevitability.status.Decree.Rule.DEFIANCE);
+        h.assertTrue(net.lukario.circleofinevitability.menu.AbilityList.handleChoice(p, "black_emperor_law",
+                java.util.List.of(healing, defiance)), "Two laws are picked");
+        h.assertTrue(U.state(p).getLongOr("ready_black_emperor/write_law", 0L) > p.level().getGameTime(), "It counts as cast");
+        p.setGameMode(GameType.SURVIVAL);
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+        h.runAfterDelay(BlackEmperorFx.LAW_RISES + 6, () -> {
+            var Rule = net.lukario.circleofinevitability.status.Decree.Rule.HEALING;
+            h.assertTrue(net.lukario.circleofinevitability.status.Decree.forbids(zombie, Rule), "The law binds the enemy");
+            h.assertFalse(net.lukario.circleofinevitability.status.Decree.forbids(p, Rule), "The Emperor is above the law");
+            zombie.setHealth(12);
+            zombie.heal(6);
+            h.assertTrue(zombie.getHealth() == 12, "No healing under the law");
+            float bearer = p.getHealth();
+            p.invulnerableTime = 0;
+            p.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 4);
+            h.assertTrue(p.getHealth() == bearer, "No hand raised against the Emperor lands");
+            h.runAfterDelay(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx.VERDICT_LANDS + 2, () -> {
+                h.assertTrue(!zombie.isAlive() || zombie.getHealth() < 12, "The breaker is judged");
+                net.lukario.circleofinevitability.status.Decree.close(p, BlackEmperorPowers.LAW);
+                zombie.discard();
+                U.reset(p);
+                h.succeed();
+            });
         });
     }
 }

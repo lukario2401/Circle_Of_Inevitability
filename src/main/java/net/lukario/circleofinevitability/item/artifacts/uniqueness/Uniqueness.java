@@ -83,6 +83,31 @@ public final class Uniqueness {
 
         /** The corruption rose into a new level (also the first time). */
         default void levelReached(ServerLevel level, ServerPlayer player, Level reached) {}
+
+        // The looks of the shared boons and downsides (each has a plain look by default; override to give yours).
+
+        /** A price was paid (TributeDrawback): 'coins' taken. */
+        default void paid(ServerLevel level, ServerPlayer player, int coins) {}
+
+        /** A price could not be paid and was taken in health instead (TributeDrawback). */
+        default void couldNotPay(ServerLevel level, ServerPlayer player) {
+            net.lukario.circleofinevitability.combat.Spells.sound(level, player.position(),
+                    net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .6f, .5f);
+        }
+
+        /** A block near the bearer decayed (EntropyDrawback). */
+        default void decayed(ServerLevel level, net.minecraft.core.BlockPos pos) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ASH, pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5,
+                    6, .3, .2, .3, .01);
+        }
+
+        /** A killing blow was cheated (LoopholeBoon); 'attacker' may be null. */
+        default void cheatedDeath(ServerLevel level, ServerPlayer player, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity attacker) {
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx.untouchable(level, player);
+        }
+
+        /** A mob would have targeted the bearer and did not (HierarchyBoon). Called at most once a second per mob. */
+        default void refusedTarget(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.Mob mob) {}
     }
 
     private static final List<Uniqueness> ALL = new ArrayList<>();

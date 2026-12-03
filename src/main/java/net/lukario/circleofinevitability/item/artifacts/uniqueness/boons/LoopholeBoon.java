@@ -1,6 +1,5 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -41,9 +40,9 @@ public final class LoopholeBoon implements UniquenessBoon {
         w.state().putLong(READY, w.level().getGameTime() + cooldownTicks);
         player.setHealth(1);
         player.invulnerableTime = 20;
-        if (source.getEntity() instanceof LivingEntity attacker && attacker != player)
-            PrinceOfAbolitionMarks.put(player, attacker, PrinceOfAbolitionMarks.Kind.COMPROMISED, compromiseTicks);
-        PrinceOfAbolitionFx.untouchable(w.level(), player);
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+        if (attacker != null) PrinceOfAbolitionMarks.put(player, attacker, PrinceOfAbolitionMarks.Kind.COMPROMISED, compromiseTicks);
+        w.uniqueness().effects().cheatedDeath(w.level(), player, attacker);
         player.sendSystemMessage(Component.literal("A loophole: that blow should have killed you. It did not.").withStyle(ChatFormatting.GOLD));
         return true;
     }

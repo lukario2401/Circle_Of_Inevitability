@@ -178,66 +178,66 @@ public final class PrinceOfAbolitionFx {
     // The small particles everything shares
     // =====================================================================================
 
-    private static final ParticleFx GOLD_MOTE = ParticleFx.of("fx/glow")
+    public static final ParticleFx GOLD_MOTE = ParticleFx.of("fx/glow")
             .color(0xFFFFE08A).endColor(0x008A6420)
             .size(0.08f).endSize(0.02f).sizeRandom(0.4f)
             .lifetime(22, 10).gravity(-0.015f).friction(0.92f).glow();
-    private static final ParticleFx VIOLET_MOTE = GOLD_MOTE.color(0xFFC8AAFF).endColor(0x002A1F3D);
-    private static final ParticleFx ASH_MOTE = GOLD_MOTE.color(0xFFC0C0CA).endColor(0x00505058);
-    private static final ParticleFx JET_SMOKE = ParticleFx.of("fx/smoke")
+    public static final ParticleFx VIOLET_MOTE = GOLD_MOTE.color(0xFFC8AAFF).endColor(0x002A1F3D);
+    public static final ParticleFx ASH_MOTE = GOLD_MOTE.color(0xFFC0C0CA).endColor(0x00505058);
+    public static final ParticleFx JET_SMOKE = ParticleFx.of("fx/smoke")
             .color(0xD016121F).endColor(0x00080610)
             .size(0.35f).endSize(0.9f).sizeRandom(0.3f)
             .lifetime(28, 12).gravity(-0.008f).friction(0.9f).spin(1.5f).randomRotation();
-    private static final ParticleFx ASH_DUST = ParticleFx.of("fx/smoke")
+    public static final ParticleFx ASH_DUST = ParticleFx.of("fx/smoke")
             .color(0xA08A8894).endColor(0x00404048)
             .size(0.3f).endSize(0.8f).sizeRandom(0.3f)
             .lifetime(24, 10).gravity(-0.004f).friction(0.88f).spin(2f).randomRotation();
-    private static final ParticleFx FOG_PUFF = ParticleFx.of("fx/smoke")
+    public static final ParticleFx FOG_PUFF = ParticleFx.of("fx/smoke")
             .color(0x90C4C4C8).endColor(0x00808084)
             .size(0.5f).endSize(1.3f).sizeRandom(0.3f)
             .lifetime(40, 16).gravity(-0.002f).friction(0.9f).spin(1f).randomRotation();
-    private static final ParticleFx COIN = ParticleFx.of("fx/coin")
+    public static final ParticleFx COIN = ParticleFx.of("fx/coin")
             .color(0xFFFFE08A).endColor(0xC0B8862E)
             .size(0.08f).endSize(0.07f).sizeRandom(0.3f)
             .lifetime(24, 10).gravity(0.04f).friction(0.94f).spin(9f).randomRotation().glow();
-    private static final ParticleFx SECTION = ParticleFx.of("fx/section")
+    public static final ParticleFx SECTION = ParticleFx.of("fx/section")
             .color(0xFFE0B04A).endColor(0x008A6420)
             .size(0.09f).endSize(0.1f).sizeRandom(0.3f)
             .lifetime(26, 10).gravity(-0.015f).friction(0.94f).glow();
-    private static final ParticleFx CROWN = ParticleFx.of("fx/crown")
+    public static final ParticleFx CROWN = ParticleFx.of("fx/crown")
             .color(0xFFFFE08A).endColor(0x00B8862E)
             .size(0.1f).endSize(0.08f).sizeRandom(0.2f)
             .lifetime(26, 10).gravity(-0.01f).friction(0.94f).glow();
-    private static final ParticleFx COG = ParticleFx.of("fx/cog")
+    public static final ParticleFx COG = ParticleFx.of("fx/cog")
             .color(0xFFC0C0CA).endColor(0x40606068)
             .size(0.09f).endSize(0.07f).sizeRandom(0.4f)
             .lifetime(24, 10).gravity(0.01f).friction(0.92f).spin(-8f).randomRotation();
-    private static final ParticleFx KEYHOLE = ParticleFx.of("fx/keyhole")
+    public static final ParticleFx KEYHOLE = ParticleFx.of("fx/keyhole")
             .color(0xFFE0B04A).endColor(0x002A1F3D)
             .size(0.09f).endSize(0.1f).sizeRandom(0.2f)
             .lifetime(22, 8).gravity(-0.01f).friction(0.94f).glow();
-    private static final ParticleFx STELE = ParticleFx.of("fx/stele")
+    public static final ParticleFx STELE = ParticleFx.of("fx/stele")
             .color(0xFFE0B04A).endColor(0x0016121F)
             .size(0.1f).endSize(0.08f).sizeRandom(0.2f)
             .lifetime(26, 10).gravity(-0.02f).friction(0.94f).glow();
-    private static final ParticleFx TWIST = ParticleFx.of("fx/twist")
+    public static final ParticleFx TWIST = ParticleFx.of("fx/twist")
             .color(0xFFC8AAFF).endColor(0x002A1F3D)
             .size(0.1f).endSize(0.12f).sizeRandom(0.3f)
             .lifetime(20, 8).gravity(-0.01f).friction(0.92f).spin(-12f).glow();
-    private static final ParticleFx GAVEL_BIT = ParticleFx.of("fx/gavel")
+    public static final ParticleFx GAVEL_BIT = ParticleFx.of("fx/gavel")
             .color(0xFFE0B04A).endColor(0x0016121F)
             .size(0.1f).endSize(0.08f)
             .lifetime(16, 6).gravity(0.03f).friction(0.92f).spin(10f).randomRotation();
-    private static final ParticleFx STONE_CHIP = ParticleFx.of("fx/splinter")
+    public static final ParticleFx STONE_CHIP = ParticleFx.of("fx/splinter")
             .color(0xFF2A2438).endColor(0x80504868)
             .size(0.08f).endSize(0.06f).sizeRandom(0.4f)
             .lifetime(22, 8).gravity(0.06f).friction(0.92f).spin(10f).randomRotation().collide();
-    private static final ParticleFx SPARK = ParticleFx.of("fx/spark")
+    public static final ParticleFx SPARK = ParticleFx.of("fx/spark")
             .color(0xFFFFFFFF).endColor(0x00E0B04A)
             .size(0.06f).endSize(0.02f)
             .lifetime(10, 6).gravity(0.04f).friction(0.88f).glow();
-    private static final ParticleFx BOLT_SPARK = SPARK.color(0xFFE8D8FF).endColor(0x002A1F3D);
-    private static final ParticleFx ROSE_MOTE = GOLD_MOTE.color(0xFFF0A0B4).endColor(0x00801830);
+    public static final ParticleFx BOLT_SPARK = SPARK.color(0xFFE8D8FF).endColor(0x002A1F3D);
+    public static final ParticleFx ROSE_MOTE = GOLD_MOTE.color(0xFFF0A0B4).endColor(0x00801830);
 
     // =====================================================================================
     // Sounds
@@ -262,11 +262,11 @@ public final class PrinceOfAbolitionFx {
     // Small helpers
     // =====================================================================================
 
-    private static Vec3 chestOf(Entity entity) {
+    public static Vec3 chestOf(Entity entity) {
         return entity.position().add(0, entity.getBbHeight() * 0.6, 0);
     }
 
-    private static Vec3 headOf(Entity entity) {
+    public static Vec3 headOf(Entity entity) {
         return entity.position().add(0, entity.getBbHeight() + 0.1, 0);
     }
 
@@ -276,12 +276,12 @@ public final class PrinceOfAbolitionFx {
         return new Vec3(-Math.sin(angle), 0, Math.cos(angle));
     }
 
-    private static float yawToward(Vec3 from, Vec3 to) {
+    public static float yawToward(Vec3 from, Vec3 to) {
         Vec3 d = to.subtract(from);
         return (float) Math.toDegrees(Math.atan2(-d.x, d.z));
     }
 
-    private static int withAlpha(int argb, int alpha) {
+    public static int withAlpha(int argb, int alpha) {
         return (alpha << 24) | (argb & 0x00FFFFFF);
     }
 
@@ -711,7 +711,7 @@ public final class PrinceOfAbolitionFx {
         }
     }
 
-    private static final SlashFx THREAD = SlashFx.line("slash/smooth").color(0xE016121F).core(0xC0C8AAFF)
+    public static final SlashFx THREAD = SlashFx.line("slash/smooth").color(0xE016121F).core(0xC0C8AAFF)
             .width(0.04f).taper(SlashFx.Taper.UNIFORM).translucent();
 
     /** Connect: a thin black thread from the briber to the target for 'ticks', gold motes along it at the start. */
@@ -726,7 +726,7 @@ public final class PrinceOfAbolitionFx {
         ParticleShapes.clearModels(sl, target, tagged(tag));
     }
 
-    private static final SlashFx COIN_TRAIL = SlashFx.line("slash/streaks").color(0xE0FFE08A).core(0xFFFFFFFF)
+    public static final SlashFx COIN_TRAIL = SlashFx.line("slash/streaks").color(0xE0FFE08A).core(0xFFFFFFFF)
             .width(0.07f).taper(SlashFx.Taper.COMET).lifetime(6);
 
     /** Coin Shot: the flick, a gold streak along the line to where it hits, and a ping. Hitscan: it is there at once. */

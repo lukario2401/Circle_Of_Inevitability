@@ -10,11 +10,14 @@ import net.minecraft.server.level.ServerPlayer;
  * copy, exactly as if its Pathway's Beyonder cast it) or one written for the uniqueness (of: any method that returns
  * whether it went off).
  *
+ * A power that asks first (choosing: Abolish a Rule's list of rules) opens its own screen and calls done.run() once a
+ * choice went off: only then does it count as cast (the price, the cooldown, the meter, the cast effects).
+ *
  * ownCooldown: ticks this ability waits on top of the uniqueness's own cooldown (0 = none). A heal that could be
  * cast every 0.2 s would make its bearer unkillable, so it waits longer.
  */
 public record UniquePower(String id, String name, String icon, int sequence, Caster caster, int ownCooldown,
-                          String description) {
+                          String description, Chooser chooser) {
 
     @FunctionalInterface
     public interface Caster {
@@ -22,15 +25,30 @@ public record UniquePower(String id, String name, String icon, int sequence, Cas
         boolean cast(ServerPlayer player, ServerLevel level);
     }
 
+    @FunctionalInterface
+    public interface Chooser {
+        /** Opens the choice (a list, a ring...). Call done.run() when what was chosen went off. */
+        void open(ServerPlayer player, ServerLevel level, Runnable done);
+    }
+
     public static UniquePower fromCatalog(AbilityCatalog.Power power) {
         return new UniquePower(power.id(), power.name(), power.icon(), power.sequence(),
-                (player, level) -> Casts.recast(player, power.cast()), 0, "");
+                (player, level) -> Casts.recast(player, power.cast()), 0, "", null);
     }
 
     /** An ability written for a uniqueness: 'id' must be unique ("red_priest/storm_of_war"). */
     public static UniquePower of(String id, String name, String icon, int sequence, int ownCooldown, String description,
                                  Caster caster) {
-        return new UniquePower(id, name, icon, sequence, caster, ownCooldown, description);
+        return new UniquePower(id, name, icon, sequence, caster, ownCooldown, description, null);
+    }
+
+    /**
+     * An ability written for a uniqueness that asks first: 'chooser' opens the choice, and its done.run() makes it count
+     * as cast. Closing the choice without picking costs nothing.
+     */
+    public static UniquePower choosing(String id, String name, String icon, int sequence, int ownCooldown, String description,
+                                       Chooser chooser) {
+        return new UniquePower(id, name, icon, sequence, (player, level) -> true, ownCooldown, description, chooser);
     }
 
     public boolean cast(ServerPlayer player, ServerLevel level) {

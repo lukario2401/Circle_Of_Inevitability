@@ -7,7 +7,6 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.status.EffectDuration;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,7 +89,7 @@ public final class EntropyDrawback implements UniquenessDrawback {
             else if (CRUMBLES.containsKey(state.getBlock())) next = CRUMBLES.get(state.getBlock()).defaultBlockState();
             if (next == null) continue;
             level.setBlockAndUpdate(pos, next);
-            level.sendParticles(ParticleTypes.ASH, pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, 6, .3, .2, .3, .01);
+            w.uniqueness().effects().decayed(level, pos);
             decayed++;
         }
         return decayed;

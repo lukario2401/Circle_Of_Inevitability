@@ -149,6 +149,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Remember ONE target a player picked, under a name, for a while (a Convict, a quarry, the one memorized), and do something when it ends | [`Chosen`](#chosen) | `status/` |
 | Seal one ability key of a player for a while, and know which keys they used last (a power stripped away) | [`KeySeal`](#keyseal) | `status/` |
 | How much an entity is bending the order of things right now, as a score (hiding, wards, links, roots, puppets, recent casts) | [`Disorder`](#disorder-how-much-order-is-bent) | `combat/` |
+| A rule of the world (gravity, knockback, fire, healing, projectiles, effects) stops holding round you, for your side or against your enemies | [`Abolish`](#abolish-a-rule-of-the-world-stops-holding) | `combat/` |
 | Ground where Rules are in force for your enemies (no teleporting, hiding, stand-ins, revival, puppets, healing, shots, abilities, or a Reality that weakens magic), each broken Rule a counted Violation you punish | [`Decree`](#decree-ground-where-rules-are-in-force) | `status/` |
 | Hold an entity as a root would, without a root's timer or ring, while something says so (every `Root.has` check obeys) | [`Root.addHold`](#root-and-freeze) | `root/` |
 | Tell an ability's hit (`Spells.strike...`) from a plain swing in a hurt event | [`Spells.isSpellHit`](#1-spells-aiming-and-enemies) | `combat/` |
@@ -975,6 +976,9 @@ Decree.at(ground, 14)                                    // its middle on the gr
 | `HEALING` | No healing at all |
 | `PROJECTILES` | Their projectiles end at the edge, or as they are shot |
 | `ABILITIES` | A player's ability keys refuse (`Decree.blocksKey` in the key packets); a mob's special attacks are locked (`AbilityLock`) |
+| `RUNNING` | Sprinting: a player stops sprinting; a mob that rushes (faster than `Decree.RUSHING` blocks a tick on the ground) is slowed to a walk |
+| `FLEEING` | Leaving: one it bound who steps out (up to 24 blocks past the edge) is dragged back to just inside |
+| `DEFIANCE` | A blow at the owner or anyone on their side does not land |
 | `REALITY` | Not a ban but a weight, on **everyone** inside, allies too: ability damage `Decree.REALITY_ABILITY` (0.5), plain weapon, arrow and fall damage `REALITY_PLAIN` (1.25), abilities cost `REALITY_COST` (1.5). The owner's own casts are spared |
 
 While it is written: `Decree.isWritten`, `ticksLeft`, `close`, `extend(player, name, ticks)`, `forbid(player, name, rule)` (one more Rule, now: a Court writing its clauses), `rules`, `centerOf`, `radiusOf`, `violationsIn(player, name, entity)`. From anywhere:
@@ -990,6 +994,32 @@ Decree.addImmunity((owner, entity, rule) -> ...)            // once, in a static
 - `onViolation` runs inside whatever caught the try (a heal, a teleport, an attack). Put damage a tick later (`Later.run(sl, 1, ...)`), as `HandOfOrderDecrees.punish` does.
 - `PASSAGE` holds through `Root.addHold`: no root ring, nothing counted toward `Disorder` as a root.
 - It is a `Zone` underneath: writing one with a name the owner has closes the old one first, it ends with its owner, and `Zone.closeNear` ends it. Not saved.
+- Every Rule has `title()` ("No Running") and `text()` (one line on what it stops), for a list to pick laws from (the Black Emperor's Write the Law).
+
+## Abolish: a rule of the world stops holding
+
+For a while, round its owner (or a spot), one rule of the world stops holding for one side: the owner and their side are freed of it (`Side.OURS`), or the owner's enemies lose it (`Side.THEIRS`). The Black Emperor's Abolish a Rule.
+
+```java
+Abolish.around(player, 12)                     // follows them; Abolish.at(spot, 12) stays put
+        .rule(Abolish.Rule.FIRE).side(Abolish.Side.THEIRS)
+        .lasts(600)                            // ticks (default 600)
+        .onEnter(entity -> ...)                // one it now holds came in
+        .onPulse(ticksLeft -> ...)             // every second: its look
+        .onEnd(() -> ...)
+        .open(player, sl, "my_class_abolish");
+```
+
+| Rule | `OURS` (freed of it) | `THEIRS` (turned on them) |
+|---|---|---|
+| `GRAVITY` | No fall damage | Weightless: they float up to `WEIGHTLESS_HEIGHT` (5) blocks and hang there |
+| `KNOCKBACK` | Nothing knocks them back | Knocked back `FOOTLESS_KNOCKBACK` (3) times as far |
+| `FIRE` | Fire and lava do not hurt them | They burn and nothing puts it out |
+| `HEALING` | A heart every 2 s by itself | No healing |
+| `PROJECTILES` | Shots pass through them | Their shots end as they are fired |
+| `EFFECTS` | Harmful effects fall away, none take | Helpful effects fall away, none take |
+
+`Abolish.holds(entity, rule, side)`, `isOpen(owner, name)`, `close(owner, name)`. Each Rule has `title()` and `meaning(side)` for a list. One per name and owner; it ends with its owner. Not saved.
 
 ## Residue: where abilities were cast
 

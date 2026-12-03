@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Mob;
  */
 public final class HierarchyBoon implements UniquenessBoon {
     public static final String STRUCK = "circle_of_inevitability_hierarchy_struck";
+    private static final String SHOWN = "circle_of_inevitability_hierarchy_shown";
 
     private final int provokedTicks;
 
@@ -33,6 +34,12 @@ public final class HierarchyBoon implements UniquenessBoon {
     public boolean refusesTarget(Wielder w, Mob mob) {
         if (mob.getMaxHealth() >= w.player().getMaxHealth()) return false;
         long struck = mob.getPersistentData().getLongOr(STRUCK, Long.MIN_VALUE / 2);
-        return w.level().getGameTime() - struck > provokedTicks;
+        if (w.level().getGameTime() - struck <= provokedTicks) return false;
+        long shown = mob.getPersistentData().getLongOr(SHOWN, 0L);
+        if (w.level().getGameTime() - shown >= 20) {
+            mob.getPersistentData().putLong(SHOWN, w.level().getGameTime());
+            w.uniqueness().effects().refusedTarget(w.level(), w.player(), mob);
+        }
+        return true;
     }
 }

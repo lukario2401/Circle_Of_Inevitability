@@ -236,6 +236,8 @@ Its powers beyond the abilities:
 | Hierarchy | Mobs with less max health than you cannot target you unless you struck them in the last 10 s. |
 | Their Order | Your mausoleums, Seals, fields and marks last twice as long, and each order counts double. Mausoleums (their might and Rebirth) work for the wearer even without the Pathway. |
 | Kills | Each kill heals half the victim's max health. |
+| **Abolish a Rule** (Sequence 1, Corruption) | Opens a list of the rules of the world, each twice: abolished **for you** and yours, or **against them** (your enemies), for 30 s within 12 blocks of you (it follows you). Gravity: no fall damage / they float up helplessly. Knockback: nothing knocks you back / they are thrown 3x as far. Fire: fire cannot hurt you / they burn and nothing puts it out. Healing: your wounds close by themselves / they cannot heal. Projectiles: shots pass through you / their shots end as they are fired. Effects: harmful effects fall away / their helpful ones do. 40 s cooldown. |
+| **Write the Law** (Sequence 0, Anarchy) | Opens a list of laws; pick up to 2 and they hold over the ground 16 blocks round you for 45 s, with four black tablets at the edge. No Passage (flying, elytra, teleports), No Ranged Attacks, No Healing, No Running, No Fleeing (dragged back in), No Raised Hand (blows at you or your allies do not land), No Abilities, No Hiding, No Resurrection. Each time an enemy breaks one, the gavel falls on it for 6 damage (3 more each time, up to 18) and it is Compromised for 5 s. You and yours are above the law. 60 s cooldown. |
 
 Money ("coins"): an emerald, gold ingot or raw gold is 1, a diamond 3, a block 9 (a diamond block 27).
 
@@ -252,7 +254,9 @@ Money ("coins"): an emerald, gold ingot or raw gold is 1, a diamond 3, a block 9
 
 Death resets the disorder. Creative and spectator players gain disorder but suffer none of the downsides.
 
-All numbers are in `item/artifacts/BlackEmperor.java`. The crown (item and worn model, atlas, HUD sigil) comes from
+All numbers are in `item/artifacts/BlackEmperor.java` (its own two powers in `BlackEmperorPowers.java`, every look and
+sound in `BlackEmperorFx.java`). The rule, law and tablet pictures and their list icons come from
+`python tools/model_gen/black_emperor/laws.py`. The crown (item and worn model, atlas, HUD sigil) comes from
 `python tools/model_gen/black_emperor/crown.py`, the Fallen Court rig and skins from `fallen_court.py`.
 Tests: `./gradlew runGameTestServer -PblackEmperorTests`.
 
@@ -366,7 +370,13 @@ More options, used by the Black Emperor:
         .meter("Disorder")                                       // what the corruption is called on the HUD and in messages
         .damageDealt(.5f, 3f, .6f).damageTaken(.05f, .4f, 2f)    // rolled per hit instead of flat (min, max, skew)
         .boon(new LoopholeBoon(20 * 120, 20 * 10))               // a power beyond the lent abilities
+        .power(UniquePower.choosing("my/pick", "Name", "my/icon", 1, 20 * 40, "Description",
+                (player, level, done) -> openMyList(player, done)))  // asks first: counts as cast only when done.run()
 ```
+
+`Uniqueness.Effects` also gives every shared boon and downside its look: `paid`, `couldNotPay` (the tribute),
+`decayed` (entropy), `cheatedDeath` (the loophole), `refusedTarget` (hierarchy). Each has a plain default; override the
+ones you want (the Black Emperor sends them all to `BlackEmperorFx`).
 
 A worn one needs its model in `client/uniqueness/UniquenessClient.WORN_MODELS` (one line) and an
 `equipment/<id>.json`. Boons live in `uniqueness/boons/` (real bribery, the loophole, distorted contracts, hierarchy,

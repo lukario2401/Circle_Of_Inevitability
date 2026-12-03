@@ -322,4 +322,30 @@ public final class Uniquenesses {
     public static boolean onUniquenessBreakBlock(PlayerInteractEvent.LeftClickBlock event) {
         return swallow(event.getEntity(), null);
     }
+
+    /**
+     * For testing (operators): /uniqueness meter <0-100> sets the meter (corruption, Disorder...) of every uniqueness the
+     * player carries or wears, so its levels, gated abilities and downsides can be tried at once.
+     */
+    @SubscribeEvent
+    public static void onUniquenessCommands(net.minecraftforge.event.RegisterCommandsEvent event) {
+        event.getDispatcher().register(net.minecraft.commands.Commands.literal("uniqueness")
+                .requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+                .then(net.minecraft.commands.Commands.literal("meter")
+                        .then(net.minecraft.commands.Commands.argument("value",
+                                        com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0, Uniqueness.MAX))
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    double value = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "value");
+                                    int set = 0;
+                                    for (Uniqueness u : Uniqueness.all()) {
+                                        if (SealedArtifacts.carried(player, u.id()).isEmpty()) continue;
+                                        u.setCorruption(player, value);
+                                        ctx.getSource().sendSuccess(() -> Component.literal(u.name() + ": " + u.meter() + " " + (int) value), false);
+                                        set++;
+                                    }
+                                    if (set == 0) ctx.getSource().sendFailure(Component.literal("You carry no uniqueness."));
+                                    return set;
+                                }))));
+    }
 }

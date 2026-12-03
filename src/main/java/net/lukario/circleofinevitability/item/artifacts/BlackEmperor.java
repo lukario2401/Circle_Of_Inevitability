@@ -1,8 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
@@ -23,12 +21,9 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.Law
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LoopholesDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LoseYourselfDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.TributeDrawback;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * The Black Emperor: the Uniqueness of the Prince Of Abolition Pathway, a crown. Every number lives here; the mechanics
@@ -39,6 +34,8 @@ import net.minecraft.world.phys.Vec3;
  * x2.1 on average; hits on you cut to 5-40%, about 17%), Everyone Has A Price (buy mobs with money), The Loophole
  * (cheat death every 2 minutes), Distorted Contracts (projectiles turn back, pets and vexes defect), Hierarchy
  * (weaker mobs cannot target you), Their Order (mausoleums, Seals and fields last twice as long; orders count double).
+ * And two powers of its own (BlackEmperorPowers): Abolish a Rule (Sequence 1) and Write the Law (Sequence 0).
+ * Its looks: BlackEmperorFx.
  *
  * Its meter is Disorder: 1 point every 8 s worn (and a little per cast):
  *  Order       0+   Sequence 3-9 abilities. Everything has a price, avarice, lawless, the Fallen Court, entropy,
@@ -70,6 +67,8 @@ public final class BlackEmperor {
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Black Emperor")
             .pathway(PrinceOfAbolition.PATHWAY, 3, 6, 7)                                    // keys 3, 6, 7 are wheels
+            .power(BlackEmperorPowers.ABOLISH_A_RULE)                                        // its own two, beyond the pathway
+            .power(BlackEmperorPowers.WRITE_THE_LAW)
             .worn()
             .meter("Disorder")
             .level(LEVELS[ORDER], 0, 0xD8B860)
@@ -110,17 +109,31 @@ public final class BlackEmperor {
             .effects(new Uniqueness.Effects() {
                 @Override
                 public void cast(ServerLevel level, ServerPlayer player, UniquePower power) {
-                    Vec3 crown = player.getEyePosition().add(0, .45, 0);
-                    level.sendParticles(new DustParticleOptions(0xE0B04A, .9f), crown.x, crown.y, crown.z, 5, .2, .05, .2, 0);
-                    level.sendParticles(new DustParticleOptions(0x6A3A9A, .9f), crown.x, crown.y, crown.z, 3, .2, .05, .2, 0);
+                    BlackEmperorFx.cast(level, player);
                 }
 
                 @Override
                 public void levelReached(ServerLevel level, ServerPlayer player, Uniqueness.Level reached) {
-                    Vec3 at = player.position();
-                    level.sendParticles(new DustParticleOptions(reached.rgb(), 1.6f), at.x, at.y + 1, at.z, 40, .6, .9, .6, 0);
-                    PrinceOfAbolitionFx.majesty(level, player, 4);
-                    Spells.sound(level, at, SoundEvents.BELL_RESONATE, 1f, .6f);
+                    BlackEmperorFx.levelReached(level, player, reached.rgb());
+                }
+
+                @Override
+                public void paid(ServerLevel level, ServerPlayer player, int coins) { BlackEmperorFx.tribute(level, player, coins); }
+
+                @Override
+                public void couldNotPay(ServerLevel level, ServerPlayer player) { BlackEmperorFx.tributeShort(level, player); }
+
+                @Override
+                public void decayed(ServerLevel level, net.minecraft.core.BlockPos pos) { BlackEmperorFx.decay(level, pos); }
+
+                @Override
+                public void cheatedDeath(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity attacker) {
+                    BlackEmperorFx.loophole(level, player, attacker);
+                }
+
+                @Override
+                public void refusedTarget(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.Mob mob) {
+                    BlackEmperorFx.hierarchy(level, mob);
                 }
             });
 

@@ -1,13 +1,11 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Valuables;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 
 import java.util.function.IntToDoubleFunction;
 
@@ -44,8 +42,9 @@ public final class TributeDrawback implements UniquenessDrawback {
         w.state().putDouble(DEBT, Math.max(0, debt - owed));
         if (owed <= 0) return;
         int short_ = Valuables.take(w.player(), owed);
-        if (short_ < owed) Spells.sound(w.level(), w.player().position(), SoundEvents.AMETHYST_BLOCK_CHIME, .6f, .5f);
+        if (short_ < owed) w.uniqueness().effects().paid(w.level(), w.player(), owed - short_);
         if (short_ <= 0) return;
+        w.uniqueness().effects().couldNotPay(w.level(), w.player());
         w.player().invulnerableTime = 0;
         w.player().hurtServer(w.level(), w.uniqueness().damage(w.level()), short_ * healthPerCoin);
         w.player().sendOverlayMessage(Component.literal("You could not pay. It took its price in blood.").withStyle(ChatFormatting.DARK_PURPLE));
