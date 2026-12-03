@@ -12,7 +12,12 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -67,6 +72,36 @@ public final class Uniquenesses {
         return wielders;
     }
 
+    /** True while a uniqueness this player carries (or is bound to) lends this Pathway's abilities. */
+    public static boolean lends(Player player, String pathway) {
+        if (!(player instanceof ServerPlayer sp)) return false;
+        for (Uniqueness uniqueness : Uniqueness.all()) {
+            if (!uniqueness.lendsPathway(pathway)) continue;
+            if (uniqueness.bound(sp) || !SealedArtifacts.carried(sp, uniqueness.id()).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** True while this player carries (or is bound to) this uniqueness. */
+    public static boolean bears(Player player, Uniqueness uniqueness) {
+        return player instanceof ServerPlayer sp
+                && (uniqueness.bound(sp) || !SealedArtifacts.carried(sp, uniqueness.id()).isEmpty());
+    }
+
+    /** The boons that work for this player now, with the wielder each belongs to. */
+    private static List<java.util.Map.Entry<Wielder, UniquenessBoon>> boons(ServerPlayer player) {
+        List<java.util.Map.Entry<Wielder, UniquenessBoon>> found = new ArrayList<>();
+        if (!(player.level() instanceof ServerLevel level)) return found;
+        for (Uniqueness uniqueness : Uniqueness.all()) {
+            if (uniqueness.boons().isEmpty()) continue;
+            ItemStack stack = SealedArtifacts.carried(player, uniqueness.id());
+            if (stack.isEmpty() && !uniqueness.bound(player)) continue;
+            Wielder wielder = uniqueness.wielder(level, player, stack);
+            for (UniquenessBoon boon : uniqueness.boons()) if (boon.worksFor(wielder)) found.add(java.util.Map.entry(wielder, boon));
+        }
+        return found;
+    }
+
     private static boolean swallow(Player entity, Entity target) {
         if (!(entity instanceof ServerPlayer player)) return false;
         for (Wielder wielder : suffering(player))
@@ -80,7 +115,8 @@ public final class Uniquenesses {
     @SubscribeEvent(priority = Priority.HIGH)
     public static void onUniquenessMight(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer attacker) || attacker == event.getEntity()) return;
-        for (Wielder wielder : carried(attacker)) event.setAmount(event.getAmount() * wielder.uniqueness().damageDealt());
+        for (Wielder wielder : carried(attacker)) event.setAmount(event.getAmount() * wielder.uniqueness().rollDealt(attacker.getRandom()));
+        for (var boon : boons(attacker)) boon.getValue().struck(boon.getKey(), event.getEntity());
     }
 
     @SubscribeEvent(priority = Priority.LOW)
@@ -90,11 +126,49 @@ public final class Uniquenesses {
         for (Predicate<Entity> own : OWN_ATTACKERS) if (attacker != null && own.test(attacker)) return;
         for (Wielder wielder : carried(player)) {
             if (event.getSource().is(wielder.uniqueness().damageType())) continue;
-            event.setAmount(event.getAmount() * wielder.uniqueness().damageTaken());
+            if (pierced(wielder, event.getSource())) continue;
+            event.setAmount(event.getAmount() * wielder.uniqueness().rollTaken(player.getRandom()));
         }
     }
 
+    private static boolean pierced(Wielder wielder, DamageSource source) {
+        if (!wielder.suffering()) return false;
+        for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+            if (UniquenessItem.active(drawback, wielder) && drawback.piercesProtection(wielder, source)) return true;
+        return false;
+    }
+
     // ---------- kills and deaths
+
+    /** A blow is about to kill a wielder: the downsides that care hear of it first (a ward may still save them). */
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onUniquenessLethal(LivingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() < player.getHealth() + player.getAbsorptionAmount()) return;
+        for (Wielder wielder : suffering(player))
+            for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+                if (UniquenessItem.active(drawback, wielder)) drawback.lethalHit(wielder, event.getSource());
+    }
+
+    @SubscribeEvent
+    public static boolean onUniquenessTotem(LivingUseTotemEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return false;
+        for (Wielder wielder : suffering(player))
+            for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+                if (UniquenessItem.active(drawback, wielder) && drawback.failsTotem(wielder)) return true;
+        return false;
+    }
+
+    /** After every ward and totem: a boon may still keep its wielder standing (The Loophole). */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onUniquenessSaved(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isRemoved()) return false;
+        for (var boon : boons(player))
+            if (boon.getValue().savesFromDeath(boon.getKey(), event.getSource())) {
+                if (player.getHealth() <= 0) player.setHealth(1);
+                return true;
+            }
+        return false;
+    }
 
     @SubscribeEvent
     public static void onUniquenessDeath(LivingDeathEvent event) {
@@ -175,7 +249,52 @@ public final class Uniquenesses {
     }
 
     @SubscribeEvent
+    public static boolean onUniquenessTarget(LivingChangeTargetEvent event) {
+        if (!(event.getNewTarget() instanceof ServerPlayer player) || !(event.getEntity() instanceof net.minecraft.world.entity.Mob mob)) return false;
+        for (Predicate<Entity> own : OWN_ATTACKERS) if (own.test(mob)) return false;
+        for (var boon : boons(player)) if (boon.getValue().refusesTarget(boon.getKey(), mob)) return true;
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onUniquenessShot(net.minecraftforge.event.entity.ProjectileImpactEvent event) {
+        if (event.getProjectile().level().isClientSide()
+                || !(event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit)
+                || !(hit.getEntity() instanceof ServerPlayer player)) return;
+        for (var boon : boons(player))
+            if (boon.getValue().deflects(boon.getKey(), event.getProjectile())) {
+                event.setImpactResult(net.minecraftforge.event.entity.ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+                return;
+            }
+    }
+
+    @SubscribeEvent
+    public static boolean onUniquenessInteract(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return false;
+        for (var boon : boons(player)) if (boon.getValue().interact(boon.getKey(), event.getTarget(), event.getHand())) return true;
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onUniquenessAte(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        for (Wielder wielder : suffering(player))
+            for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+                if (UniquenessItem.active(drawback, wielder)) drawback.ate(wielder, event.getItem());
+    }
+
+    @SubscribeEvent
     public static boolean onUniquenessToss(ItemTossEvent event) {
+        if (event.getPlayer() instanceof ServerPlayer tosser && !(event.getEntity().getItem().getItem() instanceof UniquenessItem)) {
+            ItemStack stack = event.getEntity().getItem();
+            for (Wielder wielder : suffering(tosser))
+                for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+                    if (UniquenessItem.active(drawback, wielder) && drawback.refusesToss(wielder, stack)) {
+                        tosser.getInventory().placeItemBackInInventory(stack.copy());
+                        return true;
+                    }
+            return false;
+        }
         if (!(event.getPlayer() instanceof ServerPlayer player)
                 || !(event.getEntity().getItem().getItem() instanceof UniquenessItem item)
                 || !item.uniqueness().bound(player)) return false;

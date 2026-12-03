@@ -1,0 +1,272 @@
+package net.lukario.circleofinevitability.item.artifacts;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourtier;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Valuables;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.HierarchyBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.AvariceDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DistortedIntentDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.EmperorsMausoleumDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.TributeDrawback;
+import net.lukario.circleofinevitability.status.Marionette;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+/** Real-server checks for the Black Emperor uniqueness (and the framework parts it added). Run with -PblackEmperorTests. */
+public final class BlackEmperorGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
+    static {
+        FUNCTIONS.register("black_emperor_disorder", () -> BlackEmperorGameTests::disorder);
+        FUNCTIONS.register("black_emperor_gates", () -> BlackEmperorGameTests::gates);
+        FUNCTIONS.register("black_emperor_scales", () -> BlackEmperorGameTests::scales);
+        FUNCTIONS.register("black_emperor_price", () -> BlackEmperorGameTests::price);
+        FUNCTIONS.register("black_emperor_court", () -> BlackEmperorGameTests::court);
+        FUNCTIONS.register("black_emperor_boons", () -> BlackEmperorGameTests::boons);
+        FUNCTIONS.register("black_emperor_downsides", () -> BlackEmperorGameTests::downsides);
+        FUNCTIONS.register("black_emperor_law", () -> BlackEmperorGameTests::law);
+        FUNCTIONS.register("black_emperor_mausoleum", () -> BlackEmperorGameTests::mausoleum);
+    }
+    private BlackEmperorGameTests() {}
+
+    private static final Uniqueness U = BlackEmperor.UNIQUENESS;
+
+    /** A test player, wearing the crown when 'wearing'. */
+    private static ServerPlayer player(GameTestHelper h, boolean wearing) {
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "black-emperor-test"), false);
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+            @Override public boolean isClientAuthoritative() { return false; }
+        };
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+        p.setGameMode(GameType.SURVIVAL);
+        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, .5));
+        p.setPos(at.x, at.y, at.z);
+        p.setNoGravity(true);
+        if (wearing) p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(U.item()));
+        h.addCleanup(ok -> p.discard());
+        return p;
+    }
+
+    private static void tick(ServerPlayer p) {
+        SealedArtifacts.tickCarried(p.level(), p);
+    }
+
+    private static Wielder wielder(ServerPlayer p) {
+        return U.wielder(p.level(), p, SealedArtifacts.carried(p, U.id()));
+    }
+
+    private static <T> T drawback(Class<T> type) {
+        return U.drawbacks().stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
+    }
+
+    private static void disorder(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        tick(p);
+        h.assertTrue(Math.abs(U.corruption(p) - U.gainPerSecond()) < 1e-6, "Worn on the head, it counts as carried");
+        h.assertTrue(U.meter().equals("Disorder") && U.isWorn(), "A worn crown with a Disorder meter");
+        h.assertTrue(U.level(0).name().equals("Order") && U.levelAt(30) == BlackEmperor.LOOPHOLE
+                && U.levelAt(60) == BlackEmperor.CORRUPTION && U.levelAt(80) == BlackEmperor.ANARCHY, "Order, Loophole, Corruption, Anarchy");
+        U.setCorruption(p, 30);
+        ItemStack crown = p.getItemBySlot(EquipmentSlot.HEAD);
+        p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        tick(p);
+        h.assertTrue(U.corruption(p) < 30, "Taken off before Anarchy, it fades");
+        p.setItemSlot(EquipmentSlot.HEAD, crown);
+        U.setCorruption(p, 75 - U.gainPerSecond() / 2);
+        tick(p);
+        h.assertTrue(U.bound(p), "At Anarchy it binds itself to you");
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void gates(GameTestHelper h) {
+        h.assertTrue(U.requiredLevel(9) == BlackEmperor.ORDER && U.requiredLevel(3) == BlackEmperor.ORDER, "Sequence 3-9 from the start");
+        h.assertTrue(U.requiredLevel(2) == BlackEmperor.CORRUPTION && U.requiredLevel(0) == BlackEmperor.ANARCHY, "1-2 need Corruption, 0 Anarchy");
+        for (String name : new String[]{"Verdict", "Brute Force", "Distort", "Disorder", "Weaken", "Raise Mausoleum", "Ruin", "Decree"})
+            h.assertTrue(U.powers().stream().anyMatch(power -> power.name().endsWith(": " + name)), "It lends " + name);
+        h.assertTrue(U.powers().stream().noneMatch(power -> power.name().endsWith(": Bribe") || power.name().endsWith(": Sovereign")),
+                "Wheel keys lend their entries, not themselves");
+        ServerPlayer p = player(h, true);
+        p.getInventory().add(new ItemStack(Items.EMERALD, 32));
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+        zombie.setNoAi(true);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+        UniquePower decree = U.powers().stream().filter(power -> power.name().endsWith(": Decree")).findFirst().orElseThrow();
+        U.select(p, decree);
+        UniquenessItem.castFromKey(p.level(), p, false);
+        h.assertTrue(zombie.getHealth() == zombie.getMaxHealth(), "Decree is refused at Order");
+        U.setCorruption(p, 80);
+        UniquenessItem.castFromKey(p.level(), p, false);
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(!zombie.isAlive() || zombie.getHealth() < zombie.getMaxHealth(), "At Anarchy the key casts Decree from the worn crown");
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    private static void scales(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        float before = p.getHealth();
+        p.hurtServer(p.level(), p.damageSources().generic(), 10);
+        float taken = before - p.getHealth();
+        h.assertTrue(taken >= .49f && taken <= 4.01f, "A hit on you is cut to 5-40% (took " + taken + ")");
+        p.invulnerableTime = 0;
+        before = p.getHealth();
+        p.hurtServer(p.level(), U.damage(p.level()), 2);
+        h.assertTrue(Math.abs(before - p.getHealth() - 2) < .01f, "Nothing is taken off its own harm");
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
+        zombie.setNoAi(true);
+        zombie.getItemBySlot(EquipmentSlot.HEAD).setCount(0);
+        float zBefore = zombie.getHealth();
+        Spells.strike(p, zombie, 2);
+        float dealt = zBefore - zombie.getHealth();
+        h.assertTrue(dealt >= .5f && dealt <= 6.5f, "Your blows roll x0.5 to x3 (dealt " + dealt + " of 2)");
+        h.assertTrue(PrinceOfAbolition.duration(p, 100) == 200, "Their Order: what you leave standing lasts twice as long");
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void price(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        TributeDrawback tribute = drawback(TributeDrawback.class);
+        p.getInventory().add(new ItemStack(Items.EMERALD, 3));
+        UniquePower seqZero = U.powers().getFirst();
+        tribute.cast(wielder(p), seqZero);
+        h.assertTrue(Valuables.carried(p) == 2, "A Sequence 0 cast takes a coin");
+        for (int i = 0; i < 10; i++) tribute.cast(wielder(p), U.powers().getLast());
+        h.assertTrue(Valuables.carried(p) == 1, "Ten Sequence 9 casts take one more");
+        Valuables.take(p, 1);
+        float before = p.getHealth();
+        tribute.cast(wielder(p), seqZero);
+        h.assertTrue(p.getHealth() < before, "With no money it takes blood");
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void court(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        p.setNoGravity(false);
+        h.assertTrue(BlackEmperor.COURT.wave(wielder(p)) == 1, "At Order one courtier rises");
+        var courtiers = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16));
+        h.assertTrue(courtiers.size() == 1 && courtiers.getFirst().rank() == FallenCourtier.BARBARIAN, "A Barbarian");
+        FallenCourtier barbarian = courtiers.getFirst();
+        h.assertTrue(barbarian.demanding() && barbarian.price() == BlackEmperor.COURT.price(0), "It demands its tribute");
+        ItemStack coins = new ItemStack(Items.EMERALD, 5);
+        h.assertTrue(barbarian.pay(p, coins) == 2 && coins.getCount() == 3, "Paid from the hand");
+        h.assertTrue(barbarian.mood() == FallenCourtier.PAID, "Paid, it bows");
+        U.setCorruption(p, 80);
+        BlackEmperor.COURT.wave(wielder(p));
+        FallenCourtier other = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16), FallenCourtier::demanding).getFirst();
+        other.turn("No.");
+        h.assertTrue(other.hostile(), "Unpaid, it turns");
+        p.invulnerableTime = 0;
+        float before = p.getHealth();
+        p.hurtServer(p.level(), p.damageSources().mobAttack(other), 4);
+        h.assertTrue(before - p.getHealth() > 3.9f, "A hostile courtier's blows ignore the protection");
+        for (FallenCourtier c : p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16))) c.discard();
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void boons(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
+        zombie.setNoAi(true);
+        p.getInventory().add(new ItemStack(Items.EMERALD, 2));
+        h.assertTrue(BlackEmperor.BRIBERY.price(zombie) == 3, "A zombie costs 3 coins");
+        BlackEmperor.BRIBERY.buy(wielder(p), zombie);
+        h.assertTrue(!Marionette.isMarionetteOf(zombie, p) && Valuables.carried(p) == 2, "Not enough money: no sale");
+        p.getInventory().add(new ItemStack(Items.GOLD_INGOT, 1));
+        BlackEmperor.BRIBERY.buy(wielder(p), zombie);
+        h.assertTrue(Marionette.isMarionetteOf(zombie, p) && Valuables.carried(p) == 0, "Bought: it serves you");
+        Mob silverfish = h.spawn(EntityTypes.SILVERFISH, new BlockPos(1, 1, 1));
+        HierarchyBoon hierarchy = U.boons().stream().filter(HierarchyBoon.class::isInstance).map(HierarchyBoon.class::cast).findFirst().orElseThrow();
+        h.assertTrue(hierarchy.refusesTarget(wielder(p), silverfish), "A weaker mob cannot target you");
+        hierarchy.struck(wielder(p), silverfish);
+        h.assertTrue(!hierarchy.refusesTarget(wielder(p), silverfish), "Unless you struck it");
+        p.invulnerableTime = 0;
+        p.hurtServer(p.level(), p.damageSources().generic(), 10000);
+        h.assertTrue(p.isAlive() && p.getHealth() <= 1.01f, "The Loophole: a killing blow leaves you at 1 health");
+        h.assertTrue(!BlackEmperor.LOOPHOLE_BOON.ready(wielder(p)), "And then it waits");
+        silverfish.discard();
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void downsides(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        AvariceDrawback avarice = drawback(AvariceDrawback.class);
+        h.assertTrue(avarice.refusesToss(wielder(p), new ItemStack(Items.DIAMOND)), "You cannot throw money away");
+        h.assertTrue(!avarice.refusesToss(wielder(p), new ItemStack(Items.DIRT)), "Dirt you can");
+        U.setCorruption(p, 100);
+        DistortedIntentDrawback distorted = drawback(DistortedIntentDrawback.class);
+        UniquePower meant = U.powers().getLast();
+        int twisted = 0;
+        for (int i = 0; i < 200; i++) {
+            p.setHealth(p.getMaxHealth());
+            if (distorted.distort(wielder(p), meant) != meant) twisted++;
+        }
+        h.assertTrue(twisted > 20 && twisted < 100, "About a quarter of casts are twisted at Anarchy (" + twisted + "/200)");
+        p.setHealth(p.getMaxHealth());
+        p.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 0));
+        h.runAfterDelay(3, () -> {
+            var speed = p.getEffect(MobEffects.SPEED);
+            h.assertTrue(speed != null && speed.getDuration() < 100, "Entropy: good effects run out faster");
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    private static void law(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        float before = p.getHealth();
+        BlackEmperor.LAW.verdict(wielder(p));
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(before - p.getHealth() >= 2.9f, "The gavel falls for damage nothing softens");
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    private static void mausoleum(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        U.setCorruption(p, Uniqueness.MAX);
+        U.state(p).putBoolean(Uniqueness.BOUND, true);
+        U.state(p).putInt(EmperorsMausoleumDrawback.CLOCK, BlackEmperor.MAUSOLEUM.seconds() - 1);
+        tick(p);
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(p.isDeadOrDying(), "When the clock runs out the mausoleum seals you in");
+            var emperors = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(8),
+                    c -> c.rank() == FallenCourtier.EMPEROR);
+            h.assertTrue(emperors.size() == 1 && emperors.getFirst().hostile(), "The Fallen Emperor climbs out");
+            h.assertTrue(U.corruption(p) == 0 && !U.bound(p), "And you start over");
+            emperors.getFirst().unmake();
+            h.succeed();
+        });
+    }
+}

@@ -1,0 +1,138 @@
+package net.lukario.circleofinevitability.item.artifacts;
+
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.DistortedContractsBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.HierarchyBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LoopholeBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RealBriberyBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TheirOrderBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.AbolishedDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.AvariceDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DisorderOfMindDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DistortedIntentDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.EmperorsMausoleumDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.EntropyDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.FallenCourtDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LawCatchesUpDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LawlessDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LoopholesDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LoseYourselfDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.TributeDrawback;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The Black Emperor: the Uniqueness of the Prince Of Abolition Pathway, a crown. Every number lives here; the mechanics
+ * are the reusable Uniqueness framework (item/artifacts/uniqueness). docs/SEALED_ARTIFACTS.md describes it for players.
+ *
+ * Worn (or carried), it lends every Prince Of Abolition ability, cast every 0.2 s for no spirituality, with the
+ * Uniqueness key (R) or right-click in hand. Its powers beyond that: Disordered Scales (your blows x0.5 to x3, about
+ * x2.1 on average; hits on you cut to 5-40%, about 17%), Everyone Has A Price (buy mobs with money), The Loophole
+ * (cheat death every 2 minutes), Distorted Contracts (projectiles turn back, pets and vexes defect), Hierarchy
+ * (weaker mobs cannot target you), Their Order (mausoleums, Seals and fields last twice as long; orders count double).
+ *
+ * Its meter is Disorder: 1 point every 8 s worn (and a little per cast):
+ *  Order       0+   Sequence 3-9 abilities. Everything has a price, avarice, lawless, the Fallen Court, entropy,
+ *                   disorder of the mind, the law catches up, distorted intent.
+ *  Loophole   25+   + loopholes in your protection; Lawyers join the Court.
+ *  Corruption 50+   Sequence 1-2. Totems fail half the time; plain food feeds half; no trades; the ground decays; Bribers.
+ *  Anarchy    75+   Sequence 0. Bound for good. Rebirth fails half the time; casts backfire; illager patrols; you are
+ *                   abolished from the world now and then; you lose yourself; Earls. At 100: the Emperor's Mausoleum in 3 minutes.
+ * Put away before Anarchy, the disorder fades 0.5 a second.
+ */
+public final class BlackEmperor {
+    public static final String ID = "black_emperor_uniqueness";
+    public static final int ORDER = 0, LOOPHOLE = 1, CORRUPTION = 2, ANARCHY = 3;
+    static final String[] LEVELS = {"Order", "Loophole", "Corruption", "Anarchy"};
+
+    public static final FallenCourtDrawback COURT = new FallenCourtDrawback(
+            new int[]{90, 75, 60, 45},                       // seconds between waves, by level
+            new int[]{1, 1, 2, 2},                           // courtiers per wave
+            new int[]{2, 3, 4, 5},                           // never more about at once
+            new int[][]{{0}, {0, 1}, {0, 1, 2}, {1, 2, 3}},  // ranks: Barbarian, Lawyer, Briber, Earl
+            new int[]{2, 3, 4, 8},                           // tribute by rank, in coins
+            30,                                              // seconds to pay
+            20 * 120);                                       // each leaves after 2 minutes
+    public static final EmperorsMausoleumDrawback MAUSOLEUM = new EmperorsMausoleumDrawback(180, 10, 20 * 60 * 10);
+    public static final LawCatchesUpDrawback LAW = new LawCatchesUpDrawback(new int[]{60, 45, 30, 20}, new float[]{3, 5, 8, 12});
+    public static final TheirOrderBoon THEIR_ORDER = new TheirOrderBoon(2f, 2);
+    public static final RealBriberyBoon BRIBERY = new RealBriberyBoon(8, 20 * 120, 150, 24, 20 * 6);
+    public static final LoopholeBoon LOOPHOLE_BOON = new LoopholeBoon(20 * 120, 20 * 10);
+
+    public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Black Emperor")
+            .pathway(PrinceOfAbolition.PATHWAY, 3, 6, 7)                                    // keys 3, 6, 7 are wheels
+            .worn()
+            .meter("Disorder")
+            .level(LEVELS[ORDER], 0, 0xD8B860)
+            .level(LEVELS[LOOPHOLE], 25, 0xB890E8)
+            .level(LEVELS[CORRUPTION], 50, 0x9040D0)
+            .level(LEVELS[ANARCHY], 75, 0xC02870)
+            .gate(sequence -> sequence == 0 ? ANARCHY : sequence <= 2 ? CORRUPTION : ORDER)
+            .noReturnFrom(ANARCHY)
+            .corruption(1 / 8.0,                                                              // per second carried
+                    sequence -> sequence == 0 ? .5 : sequence <= 2 ? .25 : sequence <= 4 ? .1 : .05,  // per cast
+                    .5)                                                                       // faded per second put away
+            .cooldown(4)                                                                      // 0.2 s
+            .damageDealt(.5f, 3f, .6f)                                                        // Disordered Scales: avg x2.06
+            .damageTaken(.05f, .4f, 2f)                                                       // ...and in your favour: avg 17%
+            .killHeal(.5f)                                                                    // half the victim's max health
+            .hudIcon("black_emperor/disorder")
+            .boon(BRIBERY)
+            .boon(LOOPHOLE_BOON)
+            .boon(new DistortedContractsBoon(12, 20, 20 * 5))
+            .boon(new HierarchyBoon(20 * 10))
+            .boon(THEIR_ORDER)
+            .drawback(new TributeDrawback(sequence -> sequence == 0 ? 1 : sequence <= 2 ? .5 : sequence <= 4 ? .25 : .1, 1.5f))
+            .drawback(new LoopholesDrawback(LOOPHOLE, new float[]{0, .15f, .25f, .35f}, CORRUPTION, ANARCHY, LEVELS))
+            .drawback(new DistortedIntentDrawback(new float[]{.05f, .1f, .15f, .25f}, ANARCHY, LEVELS[ANARCHY],
+                    sequence -> sequence == 0 ? 10 : sequence <= 2 ? 7 : 4))
+            .drawback(new AvariceDrawback(8, .35, CORRUPTION, LEVELS[CORRUPTION]))
+            .drawback(new LawlessDrawback(24, CORRUPTION, LEVELS[CORRUPTION], ANARCHY, LEVELS[ANARCHY], 180))
+            .drawback(COURT)
+            .drawback(new EntropyDrawback(new float[]{.75f, .6f, .5f, .33f}, new float[]{1, 2, 3, 4}, CORRUPTION,
+                    LEVELS[CORRUPTION], new int[]{0, 0, 2, 4}, 6))
+            .drawback(new DisorderOfMindDrawback(new int[]{90, 60, 40, 25}, LOOPHOLE, new int[]{0, 90, 60, 40},
+                    new int[]{60, 45, 30, 20}))
+            .drawback(new LoseYourselfDrawback(ANARCHY, 20, 6, .1f, .3f).levelName(LEVELS[ANARCHY])
+                    .cry(" laughs, and decrees a law no one alive could keep."))
+            .drawback(new AbolishedDrawback(ANARCHY, LEVELS[ANARCHY], 40, 60, 8))
+            .drawback(LAW)
+            .drawback(MAUSOLEUM)
+            .effects(new Uniqueness.Effects() {
+                @Override
+                public void cast(ServerLevel level, ServerPlayer player, UniquePower power) {
+                    Vec3 crown = player.getEyePosition().add(0, .45, 0);
+                    level.sendParticles(new DustParticleOptions(0xE0B04A, .9f), crown.x, crown.y, crown.z, 5, .2, .05, .2, 0);
+                    level.sendParticles(new DustParticleOptions(0x6A3A9A, .9f), crown.x, crown.y, crown.z, 3, .2, .05, .2, 0);
+                }
+
+                @Override
+                public void levelReached(ServerLevel level, ServerPlayer player, Uniqueness.Level reached) {
+                    Vec3 at = player.position();
+                    level.sendParticles(new DustParticleOptions(reached.rgb(), 1.6f), at.x, at.y + 1, at.z, 40, .6, .9, .6, 0);
+                    PrinceOfAbolitionFx.majesty(level, player, 4);
+                    Spells.sound(level, at, SoundEvents.BELL_RESONATE, 1f, .6f);
+                }
+            });
+
+    private BlackEmperor() {}
+
+    /** How much longer what this player leaves standing lasts (Their Order): 1 without the crown. */
+    public static float theirOrder(Player player) {
+        return Uniquenesses.bears(player, UNIQUENESS) ? THEIR_ORDER.lasting() : 1f;
+    }
+
+    /** How many times each standing order of this player counts (Their Order): 1 without the crown. */
+    public static int orderWeight(Player player) {
+        return Uniquenesses.bears(player, UNIQUENESS) ? THEIR_ORDER.weight() : 1;
+    }
+}

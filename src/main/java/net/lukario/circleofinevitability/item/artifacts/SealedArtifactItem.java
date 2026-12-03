@@ -77,24 +77,31 @@ public abstract class SealedArtifactItem extends Item {
     @Override
     public final InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer user)) return InteractionResult.SUCCESS;
+        return useFrom(server, user, player.getItemInHand(hand), player.isShiftKeyDown());
+    }
+
+    /**
+     * Right-click, from anywhere: in hand, or worn (a key casts a worn Uniqueness). 'sneak' asks for the alternate
+     * action (sneakUse). Checks the locks and the cooldown, then activates.
+     */
+    public final InteractionResult useFrom(ServerLevel server, ServerPlayer player, ItemStack stack, boolean sneak) {
         if (player.isSpectator() || !player.isAlive()) return InteractionResult.FAIL;
         if (net.lukario.circleofinevitability.status.ArtifactLock.has(player) || AbilityLock.isLocked(player) || Root.has(player, RootRestriction.ABILITIES) || Root.has(player, RootRestriction.USE_ITEMS)) {
             player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.locked"));
             return InteractionResult.FAIL;
         }
-        ItemStack stack = player.getItemInHand(hand);
         // An alternate action (a menu, a selection) that ignores and never starts the cooldown.
-        if (player.isShiftKeyDown() && sneakUse(server, user, stack)) return InteractionResult.SUCCESS;
-        int left = cooldownLeft(user);
+        if (sneak && sneakUse(server, player, stack)) return InteractionResult.SUCCESS;
+        int left = cooldownLeft(player);
         if (left > 0) {
             player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.cooldown", (left + 19) / 20));
             player.getCooldowns().addCooldown(stack, left);
             return InteractionResult.FAIL;
         }
-        int cooldown = Math.clamp(cooldownFor(user, stack), 0, cooldownTicks);
-        if (!activate(server, user, stack)) return InteractionResult.FAIL;
+        int cooldown = Math.clamp(cooldownFor(player, stack), 0, cooldownTicks);
+        if (!activate(server, player, stack)) return InteractionResult.FAIL;
         if (cooldown > 0) {
-            state(user).putLong("ready_at", server.getGameTime() + cooldown);
+            state(player).putLong("ready_at", server.getGameTime() + cooldown);
             player.getCooldowns().addCooldown(stack, cooldown);
         }
         return InteractionResult.SUCCESS;

@@ -34,6 +34,27 @@ public interface UniquenessDrawback {
     /** Non-null refuses the cast, with this message. */
     default Component blocksCast(Wielder wielder, UniquePower power) { return null; }
 
+    /**
+     * About to cast 'power'. Return the ability that really goes off: 'power' itself (the default), another one
+     * (Distorted Intent), or null when the downside took the cast for itself (nothing goes off, it still counts).
+     */
+    default UniquePower distort(Wielder wielder, UniquePower power) { return power; }
+
+    /** The wielder is hit. True: this hit gets through the uniqueness's protection whole (a loophole). */
+    default boolean piercesProtection(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) { return false; }
+
+    /** A blow is about to kill the wielder (after armour, before any ward or totem). */
+    default void lethalHit(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) {}
+
+    /** A totem of undying would save the wielder. True: it fails. */
+    default boolean failsTotem(Wielder wielder) { return false; }
+
+    /** The wielder tries to drop 'stack' (Q, or out of the inventory). True: it stays with them. */
+    default boolean refusesToss(Wielder wielder, net.minecraft.world.item.ItemStack stack) { return false; }
+
+    /** The wielder finished eating or drinking 'stack' (already applied: adjust their food after the fact). */
+    default void ate(Wielder wielder, net.minecraft.world.item.ItemStack stack) {}
+
     /** The wielder killed something. */
     default void killed(Wielder wielder, LivingEntity victim) {}
 

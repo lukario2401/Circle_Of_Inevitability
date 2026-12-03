@@ -52,6 +52,9 @@ import java.util.function.IntUnaryOperator;
  *           .cooldown(4).damageTaken(.1f).damageDealt(2f).killHeal(1f)
  *           .weapon(10, -2.6f, 1.5f)                               // optional: a melee weapon too
  *           .spear()                                               // optional: held and swung like a spear
+ *           .worn()                                                // optional: worn on the head (a crown), cast with its key
+ *           .meter("Disorder")                                     // optional: what the corruption is called
+ *           .boon(new SomeBoon(...))                               // optional: a power beyond the lent abilities
  *           .drawback(new SomeDrawback(...));
  *
  *   // ModItems: public static final RegistryObject<Item> MY_ONE = MyOne.MY_ONE.register(ITEMS, properties("my_one").rarity(...));
@@ -87,6 +90,7 @@ public final class Uniqueness {
     private final String id;
     private final String name;
     private final List<String> pathways = new ArrayList<>();
+    private final java.util.Map<String, java.util.Set<Integer>> wheelKeysOf = new java.util.HashMap<>();
     private final List<UniquePower> extraPowers = new ArrayList<>();
     private final List<Level> levels = new ArrayList<>();
     private final List<UniquenessDrawback> drawbacks = new ArrayList<>();
@@ -98,7 +102,10 @@ public final class Uniqueness {
     private int cooldown = 4;
     private float damageTaken = 1f, damageDealt = 1f, killHeal = 0f;
     private float attackDamage = -1, attackSpeed, extraReach;
-    private boolean spear;
+    private boolean spear, worn;
+    private String meter = "Corruption";
+    private float dealtMin = -1, dealtMax, dealtSkew = 1, takenMin = -1, takenMax, takenSkew = 1;
+    private final List<UniquenessBoon> boons = new ArrayList<>();
     private String hudIcon = "";
     private Effects effects = new Effects() {};
     private List<UniquePower> powers;
@@ -124,6 +131,16 @@ public final class Uniqueness {
 
     /** Lends every copyable ability of this Pathway (its keys and wheel entries). Can be called more than once. */
     public Uniqueness pathway(String pathway) { pathways.add(pathway); return this; }
+
+    /**
+     * Lends every copyable ability of a Pathway whose keys are partly wheels: the keys listed in 'wheelKeys' open
+     * wheels (their entries are lent one by one), every other key is lent as itself, sneak form too.
+     */
+    public Uniqueness pathway(String pathway, int... wheelKeys) {
+        pathways.add(pathway);
+        wheelKeysOf.put(pathway, java.util.Arrays.stream(wheelKeys).boxed().collect(java.util.stream.Collectors.toSet()));
+        return this;
+    }
 
     /** Lends one more ability, written for it. */
     public Uniqueness power(UniquePower power) { extraPowers.add(power); return this; }
@@ -170,6 +187,50 @@ public final class Uniqueness {
 
     public boolean isSpear() { return spear; }
 
+    /** Worn on the head instead of held (a crown): it counts as carried there, and the Uniqueness key casts it. */
+    public Uniqueness worn() { this.worn = true; return this; }
+
+    public boolean isWorn() { return worn; }
+
+    /** What its corruption is called on the HUD, in messages and in the ability list ("Corruption" if not set). */
+    public Uniqueness meter(String name) { this.meter = name; return this; }
+
+    public String meter() { return meter; }
+
+    /**
+     * Instead of a flat damageDealt: every blow is multiplied by a roll between min and max. skew < 1 leans the rolls
+     * toward max, > 1 toward min (the average is min + (max - min) / (1 + skew)).
+     */
+    public Uniqueness damageDealt(float min, float max, float skew) {
+        dealtMin = min; dealtMax = max; dealtSkew = skew;
+        return this;
+    }
+
+    /** Instead of a flat damageTaken: the share of each hit still taken is rolled between min and max (as above). */
+    public Uniqueness damageTaken(float min, float max, float skew) {
+        takenMin = min; takenMax = max; takenSkew = skew;
+        return this;
+    }
+
+    /** A power beyond the lent abilities (UniquenessBoon): it works while the uniqueness is carried or bound. */
+    public Uniqueness boon(UniquenessBoon boon) { boons.add(boon); return this; }
+
+    public List<UniquenessBoon> boons() { return List.copyOf(boons); }
+
+    private static float roll(net.minecraft.util.RandomSource random, float min, float max, float skew) {
+        return min + (max - min) * (float) Math.pow(random.nextFloat(), skew);
+    }
+
+    /** The multiplier on one blow the wielder deals (rolled if declared so). */
+    public float rollDealt(net.minecraft.util.RandomSource random) {
+        return dealtMin >= 0 ? roll(random, dealtMin, dealtMax, dealtSkew) : damageDealt;
+    }
+
+    /** The share of one hit the wielder still takes (rolled if declared so). */
+    public float rollTaken(net.minecraft.util.RandomSource random) {
+        return takenMin >= 0 ? roll(random, takenMin, takenMax, takenSkew) : damageTaken;
+    }
+
     /** The picture next to the corruption counter on the HUD (textures/gui/<image>.png). */
     public Uniqueness hudIcon(String image) { this.hudIcon = image; return this; }
 
@@ -190,6 +251,11 @@ public final class Uniqueness {
                     AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
             properties = properties.attributes(modifiers.build());
         }
+        if (worn) properties = properties.component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
+                        .setAsset(ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
+                                Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, id)))
+                        .setEquipSound(SoundEvents.ARMOR_EQUIP_GOLD).build());
         Item.Properties finalProperties = properties;
         item = items.register(id, () -> new UniquenessItem(finalProperties, this));
         return item;
@@ -198,6 +264,9 @@ public final class Uniqueness {
     // ---------- reading
 
     public String id() { return id; }
+
+    /** True if it lends every ability of this Pathway. */
+    public boolean lendsPathway(String pathway) { return pathways.contains(pathway); }
 
     /** Its item (after register). */
     public Item item() { return item.get(); }
@@ -243,7 +312,8 @@ public final class Uniqueness {
                         .anyMatch(wheel -> wheel.pathway().equals(pathway));
                 catalog.values().stream()
                         .filter(p -> p.cast().pathway().equals(pathway) && p.cast().copyable())
-                        .filter(p -> !wheels || p.cast().entry() != null)
+                        .filter(p -> p.cast().entry() != null || (wheelKeysOf.containsKey(pathway)
+                                ? !wheelKeysOf.get(pathway).contains(p.cast().key()) : !wheels))
                         .sorted(Comparator.comparing(AbilityCatalog.Power::name))
                         .forEach(p -> list.add(UniquePower.fromCatalog(p)));
             }
@@ -333,13 +403,20 @@ public final class Uniqueness {
         if (now != seen && (!carried.isEmpty() || corruption <= 0)) {
             state.putInt(LEVEL_SEEN, now);
             if (now > seen && !carried.isEmpty()) {
-                player.sendSystemMessage(Component.literal(name + ": corruption is ").append(level(now).label())
+                player.sendSystemMessage(Component.literal(name + ": " + meter.toLowerCase(java.util.Locale.ROOT) + " is ").append(level(now).label())
                         .append(Component.literal(".")).withStyle(ChatFormatting.GRAY));
                 effects.levelReached(level, player, level(now));
             }
         }
         showHud(player, corruption, !carried.isEmpty());
         Wielder wielder = new Wielder(this, level, player, carried, corruption, now, state);
+        for (UniquenessBoon boon : boons) {
+            try {
+                if (boon.worksFor(wielder)) boon.second(wielder);
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("A {} power failed", id, e);
+            }
+        }
         for (UniquenessDrawback drawback : drawbacks) {
             try {
                 drawback.second(wielder);
@@ -350,7 +427,7 @@ public final class Uniqueness {
         }
     }
 
-    /** The corruption counter next to the hotbar: "Corruption · High 63/100", in the level's colour. */
+    /** The corruption counter next to the hotbar: "High 63/100" in the level's colour, with the meter's picture. */
     public void showHud(ServerPlayer player, double corruption, boolean carried) {
         String key = id + "_corruption";
         if (!carried && corruption <= 0) {
@@ -377,7 +454,9 @@ public final class Uniqueness {
         lines.add(Component.translatable("tooltip.circle_of_inevitability." + id + ".power"));
         lines.add(Component.literal("Tier VI · Uniqueness · every " + String.join(" and ", pathways) + " ability")
                 .withStyle(ChatFormatting.GOLD));
-        lines.add(Component.literal("Right-click: cast the selected ability. Sneak + right-click: choose one."));
+        lines.add(Component.literal(worn
+                ? "Wear it. Uniqueness key (R): cast the selected ability. Sneak + key: choose one. Right-click in hand works too."
+                : "Right-click: cast the selected ability. Sneak + right-click: choose one."));
         StringBuilder gates = new StringBuilder();
         for (int i = 1; i < levels.size(); i++) {
             int index = i;
@@ -392,6 +471,14 @@ public final class Uniqueness {
         if (noReturnFrom < levels.size())
             lines.add(Component.literal("From " + levels.get(noReturnFrom).name() + " it can never be put away.")
                     .withStyle(ChatFormatting.DARK_RED));
+        if (dealtMin >= 0)
+            lines.add(Component.literal("+ Disordered scales: your blows deal x" + dealtMin + " to x" + dealtMax + " (about x"
+                    + String.format(java.util.Locale.ROOT, "%.1f", dealtMin + (dealtMax - dealtMin) / (1 + dealtSkew)) + ")"
+                    + (takenMin >= 0 ? "; hits on you are cut to " + Math.round(takenMin * 100) + "-" + Math.round(takenMax * 100)
+                    + "% (about " + Math.round(100 * (takenMin + (takenMax - takenMin) / (1 + takenSkew))) + "%)" : "") + ".")
+                    .withStyle(ChatFormatting.GOLD));
+        for (UniquenessBoon boon : boons)
+            lines.add(Component.literal("+ ").append(boon.describe()).withStyle(ChatFormatting.GOLD));
         for (UniquenessDrawback drawback : drawbacks)
             lines.add(Component.literal("• ").append(drawback.describe()).withStyle(ChatFormatting.DARK_RED));
         lines.add(Component.translatable("tooltip.circle_of_inevitability." + id + ".containment"));

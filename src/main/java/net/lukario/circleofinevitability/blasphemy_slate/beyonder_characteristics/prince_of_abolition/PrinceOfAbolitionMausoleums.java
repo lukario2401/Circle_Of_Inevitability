@@ -159,7 +159,7 @@ public final class PrinceOfAbolitionMausoleums {
         PrinceOfAbolitionFx.raiseMausoleum(sl, ground, yaw, life, tag);
         Later.run(sl, PrinceOfAbolitionFx.MAUSOLEUM_RISEN, () -> {
             if (!owned.contains(mausoleum) || !Spells.casterStillHere(player, sl)) return;
-            if (PrinceOfAbolition.isPrince(player, PrinceOfAbolition.ANY_SEQUENCE)) {
+            if (PrinceOfAbolition.isPrince(player, PrinceOfAbolition.ANY_SEQUENCE) || PrinceOfAbolition.lent(player)) {
                 PrinceOfAbolitionOrders.add(player, mausoleum.orderKey(), mausoleum.until, null);
             }
         });
@@ -252,7 +252,7 @@ public final class PrinceOfAbolitionMausoleums {
 
     /** The extra attack and defense they give (0.05 for each, twice that while crowned). Only for a Prince Of Abolition. */
     static float might(LivingEntity player) {
-        if (!Beyonders.pathwayOf(player).equals(PrinceOfAbolition.PATHWAY)) return 0f;
+        if (!Beyonders.pathwayOf(player).equals(PrinceOfAbolition.PATHWAY) && !PrinceOfAbolition.lent(player)) return 0f;
         float each = PrinceOfAbolition.MIGHT_PER_MAUSOLEUM * (PrinceOfAbolitionSovereign.isCrowned(player) ? PrinceOfAbolitionSovereign.CORONATION_MIGHT : 1f);
         return each * count(player);
     }
@@ -368,6 +368,19 @@ public final class PrinceOfAbolitionMausoleums {
             if (box.contains(eye.add(look.scale(along)))) return true;
         }
         return false;
+    }
+
+    /** Every standing mausoleum of this player loses 'amount' health (the Black Emperor's Entropy). Returns how many. */
+    public static int wearAll(LivingEntity player, float amount) {
+        List<Mausoleum> standing = standing(player);
+        for (Mausoleum mausoleum : standing) hurt(mausoleum, amount);
+        return standing.size();
+    }
+
+    /** True while Rebirth (or Last Rebirth) is what holds this player's death ward. */
+    public static boolean rebirthArmed(LivingEntity player) {
+        CompoundTag data = player.getPersistentData();
+        return DeathWard.isArmed(player) && (data.getBooleanOr(WARD, false) || data.getBooleanOr(LAST_WARD, false));
     }
 
     private static void hurt(Mausoleum mausoleum, float amount) {

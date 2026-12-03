@@ -63,6 +63,9 @@ public class ClientForgeHandler {
         if (CameraChordInput.click(MonocleKeybindClient.GAZE_KEY) && gameplay && !detached) {
             PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SMonocleGazePacket());
         }
+        if (CameraChordInput.click(net.lukario.circleofinevitability.client.UniquenessKeybindClient.UNIQUENESS_KEY) && gameplay && !detached) {
+            PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SUniquenessKeyPacket(minecraft.player.isShiftKeyDown()));
+        }
         pollAbilityKeys(minecraft);
         CameraChordInput.finishTick();
     }

@@ -50,6 +50,9 @@ public final class ModItems {
     /** The Red Priest, the Uniqueness of the Conqueror Pathway: a war spear (item/artifacts/RedPriest). */
     public static final RegistryObject<Item> RED_PRIEST = net.lukario.circleofinevitability.item.artifacts.RedPriest.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.RedPriest.ID).rarity(Rarity.EPIC));
+    /** The Black Emperor, the Uniqueness of the Prince Of Abolition Pathway: a crown (item/artifacts/BlackEmperor). */
+    public static final RegistryObject<Item> BLACK_EMPEROR = net.lukario.circleofinevitability.item.artifacts.BlackEmperor.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

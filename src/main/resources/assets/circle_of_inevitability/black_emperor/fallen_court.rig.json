@@ -1,0 +1,184 @@
+{
+  "texture_size": [256, 128],
+  "bones": [
+    {"name": "body", "parent": null, "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4, 0, -2], "size": [8, 12, 4], "uv": [176, 0], "material": "skin"}
+    ]},
+    {"name": "head", "parent": null, "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4, -8, -4], "size": [8, 8, 8], "uv": [201, 0], "material": "skin"},
+        {"origin": [-2, -2.5, -4.2], "size": [4, 1, 1], "uv": [67, 94], "material": "mouth"}
+    ]},
+    {"name": "eyes", "parent": "head", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3, -5, -4.25], "size": [2, 1, 1], "uv": [78, 94], "material": "eye"},
+        {"origin": [1, -5, -4.25], "size": [2, 1, 1], "uv": [85, 94], "material": "eye"}
+    ]},
+    {"name": "right_arm", "parent": null, "pivot": [-5, 2, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3, -2, -2], "size": [4, 12, 4], "uv": [234, 0], "material": "skin"}
+    ]},
+    {"name": "right_leg", "parent": null, "pivot": [-1.9, 12, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-2, 0, -2], "size": [4, 12, 4], "uv": [0, 25], "material": "hose"},
+        {"origin": [-2.3, 9, -3], "size": [4.6, 3, 5.3], "uv": [233, 56], "material": "boot"}
+    ]},
+    {"name": "left_arm", "parent": null, "pivot": [5, 2, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1, -2, -2], "size": [4, 12, 4], "uv": [17, 25], "material": "skin"}
+    ]},
+    {"name": "left_leg", "parent": null, "pivot": [1.9, 12, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-2, 0, -2], "size": [4, 12, 4], "uv": [34, 25], "material": "hose"},
+        {"origin": [-2.3, 9, -3], "size": [4.6, 3, 5.3], "uv": [0, 68], "material": "boot"}
+    ]},
+    {"name": "fur_mantle", "parent": "body", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-5.5, -1, -3], "size": [11, 4, 6], "uv": [108, 56], "material": "fur"},
+        {"origin": [-4.5, 3, -2.6], "size": [9, 2, 5.2], "uv": [117, 68], "material": "fur"}
+    ]},
+    {"name": "loincloth", "parent": "body", "pivot": [0, 10, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, 0, -2.6], "size": [9, 2, 5.2], "uv": [148, 68], "material": "leather"},
+        {"origin": [-2.5, 2, -2.8], "size": [5, 6, 1], "uv": [25, 78], "material": "leather"},
+        {"origin": [-2.5, 2, 1.8], "size": [5, 5, 1], "uv": [227, 78], "material": "leather"}
+    ]},
+    {"name": "horns", "parent": "head", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-6, -9, -1], "size": [2, 2, 2], "uv": [130, 87], "material": "wig"},
+        {"origin": [-7, -11, -1], "size": [1.5, 2.5, 1.5], "uv": [46, 87], "material": "wig"},
+        {"origin": [4, -9, -1], "size": [2, 2, 2], "uv": [139, 87], "material": "wig"},
+        {"origin": [5.5, -11, -1], "size": [1.5, 2.5, 1.5], "uv": [55, 87], "material": "wig"}
+    ]},
+    {"name": "right_wraps", "parent": "right_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3.4, 5, -2.4], "size": [4.8, 4, 4.8], "uv": [23, 68], "material": "leather"}
+    ]},
+    {"name": "left_wraps", "parent": "left_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.4, 5, -2.4], "size": [4.8, 4, 4.8], "uv": [44, 68], "material": "leather"}
+    ]},
+    {"name": "club", "parent": "right_arm", "pivot": [-1, 9.5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-0.75, -0.75, -10], "size": [1.5, 1.5, 12], "uv": [159, 25], "material": "wood"},
+        {"origin": [-1.75, -1.75, -14], "size": [3.5, 3.5, 5], "uv": [65, 68], "material": "wood"},
+        {"origin": [-2, -0.5, -13], "size": [4, 1, 1], "uv": [92, 94], "material": "iron"},
+        {"origin": [-0.5, -2, -12], "size": [1, 4, 1], "uv": [64, 87], "material": "iron"}
+    ]},
+    {"name": "robe", "parent": "body", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, -0.3, -2.5], "size": [9, 12.3, 5], "uv": [50, 0], "material": "robe"},
+        {"origin": [-1.5, 0, -2.8], "size": [1.2, 4, 0.5], "uv": [69, 87], "material": "white"},
+        {"origin": [0.3, 0, -2.8], "size": [1.2, 4, 0.5], "uv": [76, 87], "material": "white"}
+    ]},
+    {"name": "robe_skirt", "parent": "body", "pivot": [0, 12, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.7, 0, -2.7], "size": [9.4, 9, 5.4], "uv": [84, 25], "material": "robe"}
+    ]},
+    {"name": "wig", "parent": "head", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, -8.6, -4.5], "size": [9, 2, 9], "uv": [0, 56], "material": "wig"},
+        {"origin": [-5.5, -7, -3.5], "size": [2, 5, 7], "uv": [62, 42], "material": "wig"},
+        {"origin": [3.5, -7, -3.5], "size": [2, 5, 7], "uv": [81, 42], "material": "wig"},
+        {"origin": [-1.5, -6, 4], "size": [3, 5, 2], "uv": [38, 78], "material": "wig"}
+    ]},
+    {"name": "right_sleeve", "parent": "right_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3.4, -2.3, -2.4], "size": [4.8, 10, 4.8], "uv": [117, 25], "material": "robe"}
+    ]},
+    {"name": "left_sleeve", "parent": "left_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.4, -2.3, -2.4], "size": [4.8, 10, 4.8], "uv": [138, 25], "material": "robe"}
+    ]},
+    {"name": "ledger", "parent": "left_arm", "pivot": [1, 9.5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-0.5, -1, -3], "size": [1.5, 6, 5], "uv": [37, 56], "material": "leather"},
+        {"origin": [-0.3, -0.6, -2.6], "size": [1.2, 5.2, 4.4], "uv": [52, 56], "material": "paper"}
+    ]},
+    {"name": "gavel", "parent": "right_arm", "pivot": [-1, 9.5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-0.5, -0.5, -6], "size": [1, 1, 7], "uv": [179, 68], "material": "wood"},
+        {"origin": [-1.5, -1.5, -9], "size": [3, 3, 4], "uv": [49, 78], "material": "robe"},
+        {"origin": [-1.6, -1.6, -8], "size": [3.2, 3.2, 1], "uv": [83, 87], "material": "gold"}
+    ]},
+    {"name": "coat", "parent": "body", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, -0.3, -2.6], "size": [9, 12, 5.2], "uv": [79, 0], "material": "coat"},
+        {"origin": [-0.5, -0.3, -2.9], "size": [1, 12, 0.5], "uv": [217, 25], "material": "trim"},
+        {"origin": [-4.6, 9.5, -2.8], "size": [9.2, 1, 5.6], "uv": [64, 78], "material": "leather"}
+    ]},
+    {"name": "coat_tails", "parent": "body", "pivot": [0, 11, 2], "rotation": [8, 0, 0], "cubes": [
+        {"origin": [-4, 0, 0], "size": [3.6, 8, 0.8], "uv": [84, 68], "material": "coat"},
+        {"origin": [0.4, 0, 0], "size": [3.6, 8, 0.8], "uv": [95, 68], "material": "coat"}
+    ]},
+    {"name": "tophat", "parent": "head", "pivot": [0, -8, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-5.5, -1, -5.5], "size": [11, 1, 11], "uv": [100, 42], "material": "robe"},
+        {"origin": [-3.5, -8, -3.5], "size": [7, 7, 7], "uv": [188, 25], "material": "robe"},
+        {"origin": [-3.6, -2.5, -3.6], "size": [7.2, 1.2, 7.2], "uv": [143, 56], "material": "gold"}
+    ]},
+    {"name": "purse", "parent": "body", "pivot": [3, 10, -2.8], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.5, 0, -1.5], "size": [3, 3.5, 2.5], "uv": [97, 78], "material": "gold"},
+        {"origin": [-0.5, -0.8, -1], "size": [1, 0.8, 1.5], "uv": [248, 87], "material": "leather"}
+    ]},
+    {"name": "right_cuff", "parent": "right_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3.4, -2.3, -2.4], "size": [4.8, 8, 4.8], "uv": [222, 25], "material": "coat"},
+        {"origin": [-3.5, 5.5, -2.5], "size": [5, 1.5, 5], "uv": [110, 78], "material": "trim"}
+    ]},
+    {"name": "left_cuff", "parent": "left_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.4, -2.3, -2.4], "size": [4.8, 8, 4.8], "uv": [0, 42], "material": "coat"},
+        {"origin": [-1.5, 5.5, -2.5], "size": [5, 1.5, 5], "uv": [131, 78], "material": "trim"}
+    ]},
+    {"name": "coin", "parent": "right_arm", "pivot": [-1, 10, -1], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.5, -1.5, -0.3], "size": [3, 3, 0.6], "uv": [148, 87], "material": "trim"}
+    ]},
+    {"name": "doublet", "parent": "body", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, -0.3, -2.6], "size": [9, 12, 5.2], "uv": [110, 0], "material": "robe"},
+        {"origin": [-3, 0.5, -2.9], "size": [6, 9, 0.5], "uv": [176, 56], "material": "gold"},
+        {"origin": [-2, 1, -3.1], "size": [4, 8, 0.4], "uv": [106, 68], "material": "robe"},
+        {"origin": [-4.6, 9.5, -2.8], "size": [9.2, 1, 5.6], "uv": [152, 78], "material": "gold"}
+    ]},
+    {"name": "ruff", "parent": "body", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-5, -1.5, -3], "size": [10, 2, 6], "uv": [196, 68], "material": "white"}
+    ]},
+    {"name": "cape", "parent": "body", "pivot": [0, 0.5, 2.6], "rotation": [8, 0, 0], "cubes": [
+        {"origin": [-5, 0, 0], "size": [10, 19, 1], "uv": [27, 0], "material": "velvet"},
+        {"origin": [-5.5, -0.8, -0.6], "size": [11, 2, 2], "uv": [157, 87], "material": "gold"}
+    ]},
+    {"name": "right_epaulette", "parent": "right_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, -2.8, -2.6], "size": [6, 2, 5.2], "uv": [229, 68], "material": "gold"},
+        {"origin": [-4.0, -1, -2.4], "size": [5, 1.2, 4.8], "uv": [185, 78], "material": "trim"}
+    ]},
+    {"name": "right_glove", "parent": "right_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3.3, 6, -2.3], "size": [4.6, 4.2, 4.6], "uv": [191, 56], "material": "white"}
+    ]},
+    {"name": "left_epaulette", "parent": "left_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.5, -2.8, -2.6], "size": [6, 2, 5.2], "uv": [0, 78], "material": "gold"},
+        {"origin": [-1.0, -1, -2.4], "size": [5, 1.2, 4.8], "uv": [206, 78], "material": "trim"}
+    ]},
+    {"name": "left_glove", "parent": "left_arm", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.3, 6, -2.3], "size": [4.6, 4.2, 4.6], "uv": [212, 56], "material": "white"}
+    ]},
+    {"name": "circlet", "parent": "head", "pivot": [0, -8, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.6, -0.2, -4.6], "size": [9.2, 1, 9.2], "uv": [67, 56], "material": "gold"},
+        {"origin": [-0.6, -1.4, -4.9], "size": [1.2, 1.2, 0.5], "uv": [0, 94], "material": "gem"}
+    ]},
+    {"name": "rapier", "parent": "right_arm", "pivot": [-1, 9.5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-0.5, -0.5, -1], "size": [1, 1, 3], "uv": [184, 87], "material": "leather"},
+        {"origin": [-2, -1.5, -1.5], "size": [4, 3, 0.6], "uv": [193, 87], "material": "gold"},
+        {"origin": [-0.25, -0.25, -16], "size": [0.5, 0.5, 15], "uv": [51, 25], "material": "blade"}
+    ]},
+    {"name": "emperor_crown", "parent": "head", "pivot": [0, -8, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-5, -2, -5], "size": [10, 2.5, 10], "uv": [21, 42], "material": "robe"},
+        {"origin": [-5.2, 0.2, -5.2], "size": [10.4, 0.5, 10.4], "uv": [145, 42], "material": "gold"},
+        {"origin": [-5.2, -2.3, -5.2], "size": [10.4, 0.5, 10.4], "uv": [190, 42], "material": "gold"},
+        {"origin": [-5.2, -4.699999999999999, -4.9], "size": [1.4, 2.4, 0.8], "uv": [204, 87], "material": "gold"},
+        {"origin": [-4.8, -6.3, -4.8], "size": [0.6, 1.6, 0.6], "uv": [7, 94], "material": "trim"},
+        {"origin": [3.8, -4.1, -4.9], "size": [1.4, 1.7999999999999998, 0.8], "uv": [12, 94], "material": "gold"},
+        {"origin": [4.2, -5.3, -4.8], "size": [0.6, 1.2000000000000002, 0.6], "uv": [19, 94], "material": "trim"},
+        {"origin": [-5.2, -4.4, 4.1], "size": [1.4, 2.1, 0.8], "uv": [211, 87], "material": "gold"},
+        {"origin": [-4.8, -5.8, 4.2], "size": [0.6, 1.4000000000000001, 0.6], "uv": [24, 94], "material": "trim"},
+        {"origin": [3.8, -5.0, 4.1], "size": [1.4, 2.6999999999999997, 0.8], "uv": [218, 87], "material": "gold"},
+        {"origin": [4.2, -6.8, 4.2], "size": [0.6, 1.8, 0.6], "uv": [29, 94], "material": "trim"},
+        {"origin": [-0.7, -5.8999999999999995, -5.4], "size": [1.4, 3.5999999999999996, 0.8], "uv": [94, 87], "material": "gold"},
+        {"origin": [-0.3, -8.3, -5.3], "size": [0.6, 2.4000000000000004, 0.6], "uv": [225, 87], "material": "trim"},
+        {"origin": [-5.4, -3.8, -0.4], "size": [1.4, 1.5, 0.8], "uv": [34, 94], "material": "gold"},
+        {"origin": [-5.0, -4.8, -0.3], "size": [0.6, 1.0, 0.6], "uv": [103, 94], "material": "trim"},
+        {"origin": [4.0, -3.5, -0.4], "size": [1.4, 1.2, 0.8], "uv": [41, 94], "material": "gold"},
+        {"origin": [4.4, -4.3, -0.3], "size": [0.6, 0.8, 0.6], "uv": [108, 94], "material": "trim"},
+        {"origin": [-0.7, -4.1, 4.3], "size": [1.4, 1.7999999999999998, 0.8], "uv": [48, 94], "material": "gold"},
+        {"origin": [-0.3, -5.3, 4.4], "size": [0.6, 1.2000000000000002, 0.6], "uv": [55, 94], "material": "trim"},
+        {"origin": [-0.8, -4.5, -5.6], "size": [1.6, 1.6, 0.6], "uv": [60, 94], "material": "gem"}
+    ]},
+    {"name": "emperor_cape", "parent": "body", "pivot": [0, 0.5, 2.6], "rotation": [6, 0, 0], "cubes": [
+        {"origin": [-6, 0, 0], "size": [12, 23, 1], "uv": [0, 0], "material": "velvet"},
+        {"origin": [-6, 20, -0.1], "size": [12, 3, 1.2], "uv": [101, 87], "material": "gold"},
+        {"origin": [-6.5, -1, -0.8], "size": [13, 2.5, 2.5], "uv": [0, 87], "material": "fur"}
+    ]},
+    {"name": "scepter", "parent": "right_arm", "pivot": [-1, 9.5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-0.5, -0.5, -14], "size": [1, 1, 16], "uv": [141, 0], "material": "gold"},
+        {"origin": [-1.5, -1.5, -17], "size": [3, 3, 3], "uv": [33, 87], "material": "robe"},
+        {"origin": [-1, -1, -18.5], "size": [2, 2, 2], "uv": [230, 87], "material": "gem"},
+        {"origin": [-1.2, -1.2, -13.5], "size": [2.4, 2.4, 0.8], "uv": [239, 87], "material": "trim"}
+    ]}
+  ]
+}

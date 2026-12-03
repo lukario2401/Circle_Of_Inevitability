@@ -30,6 +30,12 @@ public class PacketHandler {
                 .consumerMainThread(SMonocleGazePacket::handle)
                 .add();
 
+        INSTANCE.messageBuilder(SUniquenessKeyPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SUniquenessKeyPacket::encode)
+                .decoder(SUniquenessKeyPacket::new)
+                .consumerMainThread(SUniquenessKeyPacket::handle)
+                .add();
+
         INSTANCE.messageBuilder(SAbilityKeyPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SAbilityKeyPacket::encode)
                 .decoder(SAbilityKeyPacket::new)

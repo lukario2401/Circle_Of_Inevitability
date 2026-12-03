@@ -68,6 +68,8 @@ public final class PrinceOfAbolitionOrders {
         long now = player.level().getGameTime();
         int live = 0;
         for (Order order : orders.values()) if (order.until() > now) live++;
+        if (player instanceof net.minecraft.world.entity.player.Player p)
+            live *= net.lukario.circleofinevitability.item.artifacts.BlackEmperor.orderWeight(p);
         return Math.min(PrinceOfAbolitionFx.ORDER_CAP, live);
     }
 

@@ -26,6 +26,19 @@ public final class LoseYourselfDrawback implements UniquenessDrawback {
 
     private final int minLevel, actOneInFrom, actOneInTo;
     private final float swallowFrom, swallowTo;
+    private String cry = " roars a war cry in a tongue no one speaks any more.", levelName = "Extreme";
+
+    /** The name of minLevel, for the tooltip ("Extreme" if not set). */
+    public LoseYourselfDrawback levelName(String name) {
+        this.levelName = name;
+        return this;
+    }
+
+    /** What the others nearby hear them do now and then, after their name (" roars a war cry..."). */
+    public LoseYourselfDrawback cry(String afterName) {
+        this.cry = afterName;
+        return this;
+    }
 
     public LoseYourselfDrawback(int minLevel, int actOneInFrom, int actOneInTo, float swallowFrom, float swallowTo) {
         this.minLevel = minLevel;
@@ -39,7 +52,7 @@ public final class LoseYourselfDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("At Extreme you lose yourself: your body acts on its own and some of your inputs never register.");
+        return Component.literal("At " + levelName + " you lose yourself: your body acts on its own and some of your inputs never register.");
     }
 
     /** 0 at the start of minLevel, 1 at full corruption. */
@@ -64,7 +77,7 @@ public final class LoseYourselfDrawback implements UniquenessDrawback {
         ServerPlayer player = w.player();
         if (player.getRandom().nextInt(ACTS.size() + 1) == ACTS.size()) {
             Spells.sound(w.level(), player.position(), SoundEvents.RAVAGER_ROAR, .8f, 1.3f);
-            Component cry = Component.literal(player.getName().getString() + " roars a war cry in a tongue no one speaks any more.")
+            Component cry = Component.literal(player.getName().getString() + this.cry)
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC);
             for (ServerPlayer near : w.level().getEntitiesOfClass(ServerPlayer.class, player.getBoundingBox().inflate(16)))
                 near.sendSystemMessage(cry);

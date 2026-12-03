@@ -210,6 +210,52 @@ All numbers are in `item/artifacts/RedPriest.java`; the four abilities are in
 `python tools/model_gen/red_priest/spear.py`, the soldier rig and skins from `shadow_soldier.py`, and the HUD icon,
 war flash and ability icons from `gui.py`. Tests: `./gradlew runGameTestServer -PredPriestTests`.
 
+## The Black Emperor (Uniqueness)
+
+**Item id:** `circle_of_inevitability:black_emperor_uniqueness`
+
+```text
+/give @s circle_of_inevitability:black_emperor_uniqueness
+```
+
+The Uniqueness of the Prince Of Abolition (Black Emperor) Pathway: a crown of black iron and gold with uneven spikes
+and a pair of tipped scales hanging from its front spire. **Wear it** (it goes in the helmet slot; carried anywhere
+on you it works too). It lends **every Prince Of Abolition ability**: Verdict, Brute Force, Distort and Disorder with
+their sneak forms, and every entry of the Bribe, Fallen and Sovereign wheels. Abilities are cast every **0.2 s** for no
+spirituality. The **Uniqueness key (default R)** casts the selected ability from the worn crown; **sneak + R** opens
+the list (Sequence 0 first, locked rows greyed out). Right-click with it in hand works too.
+
+Its powers beyond the abilities:
+
+| Power | Effect |
+| --- | --- |
+| Disordered Scales | Your blows are multiplied by a roll from x0.5 to x3 (about x2.1 on average). Hits on you are cut to 5-40% (about 17%). |
+| Everyone Has A Price | Right-click a mob with emeralds, gold or diamonds in hand to buy it: a coin per 8 max health, and it serves you for 2 minutes (up to 3). A boss (over 150 health) takes 24 coins to leave you alone for 6 s. |
+| The Loophole | Once every 2 minutes a killing blow leaves you at 1 health, and Compromises whoever dealt it. |
+| Distorted Contracts | A projectile about to hit you turns back on its sender and is yours (once a second). Others' tamed pets and summoned vexes within 12 blocks defect to you (one every 5 s). |
+| Hierarchy | Mobs with less max health than you cannot target you unless you struck them in the last 10 s. |
+| Their Order | Your mausoleums, Seals, fields and marks last twice as long, and each order counts double. Mausoleums (their might and Rebirth) work for the wearer even without the Pathway. |
+| Kills | Each kill heals half the victim's max health. |
+
+Money ("coins"): an emerald, gold ingot or raw gold is 1, a diamond 3, a block 9 (a diamond block 27).
+
+**Disorder** (0 to 100, left of the hotbar) grows by 1 every 8 s worn and a little per cast (0.05 for Sequence 5-9 up to
+0.5 for Sequence 0). Taken off, it fades by 0.5 a second, unless it reached Anarchy: then the crown is **bound**.
+
+| Level | From | Abilities | Downsides (each adds to the ones above) |
+| --- | --- | --- | --- |
+| Order | 0 | Sequence 3-9 | **Everything has a price**: each cast takes money (0.1 coin for Sequence 5-9 to 1 for Sequence 0), or 1.5 health a coin you lack. **Avarice**: you are dragged toward money on the ground and cannot throw money away. **Lawless**: iron golems attack you, villagers flee. **The Fallen Court**: a Fallen Barbarian rises every 90 s and demands 2 coins within 30 s; pay it (right-click it with money) and it bows and leaves, refuse or strike it and it turns on you. **Entropy**: good effects last 75% as long; your mausoleums lose 1 health a second. **Disorder of the mind**: your hotbar slot jumps, voices offer deals. **The law catches up**: every 60 s a gavel falls on you for 3 damage nothing softens. **Distorted intent**: 5% of casts come out as a different ability. |
+| Loophole | 25 | | **Loopholes**: 15% of hits ignore the crown's protection. Inventory stacks swap places. Lawyers join the Court (3 coins; their blows Compromise and weaken you). The gavel every 45 s for 5. 10% distorted. |
+| Corruption | 50 | Sequence 1-2 | 25% of hits pierce; **totems fail half the time**. Plain food feeds half (golden food and cake still fill you). No villager trades. Crops wither and stone crumbles within 6 blocks (only with mobGriefing, never in spawn protection). Bribers join (4 coins; each blow steals a stack, killing them gives it back). The gavel every 30 s for 8. 15% distorted. |
+| Anarchy | 75 | Sequence 0 | Bound for good. 35% pierce; **Rebirth fails half the time**. Half of the distorted casts (25%) **turn on you** (4 to 10 damage). An illager patrol hunts you every 3 minutes. Now and then you are **abolished**: out of the world for 3 s, back somewhere near. **You lose yourself** (acts on their own and swallowed inputs). Earls join (8 coins; they slow you and make everyone near kneel). The gavel every 20 s for 12. |
+| 100 | 100 | | **The Emperor's Mausoleum**: a 3 minute clock (each kill buys 10 s). At zero a black mausoleum rises over you and you die. Your corpse climbs out as **the Fallen Emperor** (320 health), carrying the crown for 10 minutes. Kill it to get the crown back. |
+
+Death resets the disorder. Creative and spectator players gain disorder but suffer none of the downsides.
+
+All numbers are in `item/artifacts/BlackEmperor.java`. The crown (item and worn model, atlas, HUD sigil) comes from
+`python tools/model_gen/black_emperor/crown.py`, the Fallen Court rig and skins from `fallen_court.py`.
+Tests: `./gradlew runGameTestServer -PblackEmperorTests`.
+
 ## Adding another artifact
 
 The reusable implementation is in `item/artifacts/`:
@@ -312,12 +358,30 @@ public static final Uniqueness MY_UNIQUENESS = Uniqueness.create("my_uniqueness"
         .effects(new Uniqueness.Effects() { ... });              // optional particles/sounds
 ```
 
+More options, used by the Black Emperor:
+
+```java
+        .pathway("Prince Of Abolition", 3, 6, 7)                 // keys 3, 6, 7 open wheels: lend their entries; other keys as themselves
+        .worn()                                                  // a helmet-slot item (a crown); the Uniqueness key (R) casts it
+        .meter("Disorder")                                       // what the corruption is called on the HUD and in messages
+        .damageDealt(.5f, 3f, .6f).damageTaken(.05f, .4f, 2f)    // rolled per hit instead of flat (min, max, skew)
+        .boon(new LoopholeBoon(20 * 120, 20 * 10))               // a power beyond the lent abilities
+```
+
+A worn one needs its model in `client/uniqueness/UniquenessClient.WORN_MODELS` (one line) and an
+`equipment/<id>.json`. Boons live in `uniqueness/boons/` (real bribery, the loophole, distorted contracts, hierarchy,
+their order); a new one implements `UniquenessBoon` (`second`, `interact`, `savesFromDeath`, `refusesTarget`,
+`deflects`, `struck`, all optional) and works while the uniqueness is carried or bound. Prices are paid in
+`uniqueness/Valuables` coins. The Fallen Court (`FallenCourtier.rise`) can be raised by anything, demanding or hostile.
+
 Register it with `MY_UNIQUENESS.register(ITEMS, properties("my_uniqueness").rarity(Rarity.EPIC))`, then add the
 item and model JSON, the lang keys (`item...`, `tooltip...<id>.power`, `.containment`) and a damage type named
 after the id. Ready-made downsides live in `uniqueness/drawbacks/` (shadow soldiers, provoker's aura, war never
-rests, blood price, burning blood, hunted, whispers, the storm, lose yourself, final conquest); a new one
-implements `UniquenessDrawback`, whose hooks (`second`, `cast`, `blocksCast`, `killed`, `healed`,
-`refusesSleep`, `refusesMenu`, `swallows`, `died`) are all optional. `Wielder` gives each hook the corruption,
+rests, blood price, burning blood, hunted, whispers, the storm, lose yourself, final conquest, and the Black
+Emperor's tribute, loopholes, distorted intent, avarice, lawless, the Fallen Court, entropy, disorder of the mind,
+abolished, the law catches up, the Emperor's Mausoleum); a new one implements `UniquenessDrawback`, whose hooks
+(`second`, `cast`, `blocksCast`, `distort`, `piercesProtection`, `lethalHit`, `failsTotem`, `refusesToss`, `ate`,
+`killed`, `healed`, `refusesSleep`, `refusesMenu`, `swallows`, `died`) are all optional. `Wielder` gives each hook the corruption,
 level, saved state and `at(values)` for per-level numbers. Shadow soldiers (`ShadowSoldier.rise`) can be raised
 by anything: hunters, loyal allies, illusions, or a Usurper.
 
@@ -333,6 +397,7 @@ Build with `./gradlew build`. Run the artifact game tests with:
 ./gradlew runGameTestServer -PcreepingHungerTests
 ./gradlew runGameTestServer -PmonocleTests
 ./gradlew runGameTestServer -PredPriestTests
+./gradlew runGameTestServer -PblackEmperorTests
 ```
 
 They check no-pathway activation, undead damage/reveal, neutral-animal safety, self cleansing,

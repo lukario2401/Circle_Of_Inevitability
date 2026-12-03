@@ -1,0 +1,47 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+
+/**
+ * One power of a Uniqueness beyond the abilities it lends: the other side of a UniquenessDrawback, reusable by any
+ * uniqueness. It works while the uniqueness is carried or bound (creative players too), from minLevel() on. Every hook
+ * runs on the server; Uniquenesses calls them, so a boon never needs its own event subscriber.
+ *
+ * A new one implements only the hooks it needs and keeps its saved values in Wielder.state() under its own keys.
+ */
+public interface UniquenessBoon {
+
+    /** The lowest corruption level it works at (0 = from the start). */
+    default int minLevel() { return 0; }
+
+    /** One tooltip / guide line. */
+    Component describe();
+
+    /** Once per second while it works. */
+    default void second(Wielder wielder) {}
+
+    /** The wielder right-clicked 'target' with 'hand'. True: it was handled (the click does nothing else). */
+    default boolean interact(Wielder wielder, Entity target, InteractionHand hand) { return false; }
+
+    /** A blow would kill the wielder. True: it does not (the boon has already left them standing). */
+    default boolean savesFromDeath(Wielder wielder, DamageSource source) { return false; }
+
+    /** 'mob' is about to pick the wielder as its target. True: it cannot. */
+    default boolean refusesTarget(Wielder wielder, Mob mob) { return false; }
+
+    /** A projectile is about to hit the wielder. True: it does not (the boon has already dealt with it). */
+    default boolean deflects(Wielder wielder, net.minecraft.world.entity.projectile.Projectile shot) { return false; }
+
+    /** The wielder hurt 'victim' (any damage, any source of theirs). */
+    default void struck(Wielder wielder, LivingEntity victim) {}
+
+    /** Whether this boon works for this wielder now. */
+    default boolean worksFor(Wielder wielder) {
+        return (wielder.carried() || wielder.bound()) && wielder.corruptionLevel() >= minLevel();
+    }
+}

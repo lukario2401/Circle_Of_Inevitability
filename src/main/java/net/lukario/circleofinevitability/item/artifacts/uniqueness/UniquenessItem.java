@@ -41,17 +41,12 @@ public class UniquenessItem extends SealedArtifactItem {
         this.uniqueness = uniqueness;
     }
 
-    /** A spear is held like the vanilla ones: arm raised and forward, the point following your gaze. Runs inside the
-     *  Item constructor, before 'uniqueness' is set, so it is only read when a frame is drawn. */
+    /** A spear is held like the vanilla ones (arm raised, the point following your gaze); a worn one (a crown) is
+     *  drawn on the head by the model registered for it in client/uniqueness/UniquenessClient. Runs inside the Item
+     *  constructor, before 'uniqueness' is set, so it is only read when a frame is drawn. */
     @Override
     public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
-        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
-            @Override
-            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity,
-                    net.minecraft.world.InteractionHand hand, ItemStack stack) {
-                return uniqueness != null && uniqueness.isSpear() ? net.minecraft.client.model.HumanoidModel.ArmPose.SPEAR : null;
-            }
-        });
+        consumer.accept(net.lukario.circleofinevitability.client.uniqueness.UniquenessClient.extensions(() -> uniqueness));
     }
 
     public Uniqueness uniqueness() { return uniqueness; }
@@ -73,8 +68,9 @@ public class UniquenessItem extends SealedArtifactItem {
         Wielder wielder = uniqueness.wielder(level, player, stack);
         int needs = uniqueness.requiredLevel(power.sequence());
         if (wielder.corruptionLevel() < needs) {
+            String meter = " " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT);
             player.sendOverlayMessage(Component.literal(power.name() + " needs ").append(uniqueness.level(needs).label())
-                    .append(Component.literal(" corruption (yours is ")).append(uniqueness.level(wielder.corruptionLevel()).label())
+                    .append(Component.literal(meter + " (yours is ")).append(uniqueness.level(wielder.corruptionLevel()).label())
                     .append(Component.literal(").")));
             return false;
         }
@@ -91,6 +87,15 @@ public class UniquenessItem extends SealedArtifactItem {
                 player.sendOverlayMessage(refusal);
                 return false;
             }
+        }
+        UniquePower meant = power;
+        for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
+            if (power == null || !active(drawback, wielder)) continue;
+            power = drawback.distort(wielder, power);
+        }
+        if (power == null) {                    // a downside took the cast (it backfired): it still counts as cast
+            uniqueness.addCorruption(player, uniqueness.perCast(meant.sequence()));
+            return true;
         }
         boolean wentOff;
         try {
@@ -109,6 +114,22 @@ public class UniquenessItem extends SealedArtifactItem {
         for (UniquenessDrawback drawback : uniqueness.drawbacks())
             if (active(drawback, wielder)) drawback.cast(wielder, power);
         return true;
+    }
+
+    /**
+     * The Uniqueness key: casts (or, sneaking, opens the list of) the uniqueness worn on the head, else the one in the
+     * main hand, else the off hand. Returns false if they have none there.
+     */
+    public static boolean castFromKey(ServerLevel level, ServerPlayer player, boolean sneak) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.getItem() instanceof UniquenessItem item) {
+                item.useFrom(level, player, stack, sneak);
+                return true;
+            }
+        }
+        player.sendOverlayMessage(Component.literal("You wear and hold no Uniqueness."));
+        return false;
     }
 
     /** A downside acts on this wielder now: it applies at their level and they suffer (carried or bound, not creative). */
@@ -132,13 +153,13 @@ public class UniquenessItem extends SealedArtifactItem {
         UniquePower selected = uniqueness.selected(player);
         Uniqueness.Level level = uniqueness.level(now);
         AbilityList list = AbilityList.create(uniqueness.id() + "_select")
-                .title(uniqueness.name() + " · corruption " + level.name() + " " + (int) corruption + "/100 · pick the ability to cast")
+                .title(uniqueness.name() + " · " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) + " " + level.name() + " " + (int) corruption + "/100 · pick the ability to cast")
                 .hint(hint(now));
         for (UniquePower power : powers) {
             int needs = uniqueness.requiredLevel(power.sequence());
             boolean locked = needs > now;
             String detail = "Sequence " + power.sequence()
-                    + (locked ? " · needs " + uniqueness.level(needs).name() + " corruption" : "")
+                    + (locked ? " · needs " + uniqueness.level(needs).name() + " " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) : "")
                     + (power.ownCooldown() > 0 ? " · " + power.ownCooldown() / 20 + " s cooldown" : "")
                     + (power == selected ? " · selected" : "");
             list.row(icon(power), power.name(), detail).locked(locked).marked(power == selected);

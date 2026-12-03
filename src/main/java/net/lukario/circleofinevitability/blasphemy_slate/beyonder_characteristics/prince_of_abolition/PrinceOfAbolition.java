@@ -284,6 +284,15 @@ public class PrinceOfAbolition {
             if (!(player.level() instanceof ServerLevel sl)) return;
             PrinceOfAbolitionMausoleums.swingTick(player, sl);          // anyone may strike someone else's mausoleum
             boolean prince = isPrince(player, ANY_SEQUENCE);
+            if (!prince && lent(player)) {
+                // Lent by a Uniqueness (the Black Emperor): its mausoleums and orders still live, nothing else.
+                player.getPersistentData().putBoolean(WAS_PRINCE, true);
+                if (player.tickCount % 20 == 0) {
+                    PrinceOfAbolitionOrders.tick(player);
+                    PrinceOfAbolitionMausoleums.ownerTick(player, sl);
+                }
+                return;
+            }
             if (!prince) {
                 if (player.getPersistentData().getBooleanOr(WAS_PRINCE, false)) lostPathway(player, sl);
                 return;
@@ -668,7 +677,8 @@ public class PrinceOfAbolition {
         return best;
     }
 
-    static void distortShot(LivingEntity player, ServerLevel sl, Projectile shot) {
+    /** The shot turns back on whoever sent it and is now 'player's (Distort; the Black Emperor's Distorted Contracts). */
+    public static void distortShot(LivingEntity player, ServerLevel sl, Projectile shot) {
         Entity sender = shot.getOwner();
         Vec3 at = shot.position();
         Vec3 velocity = shot.getDeltaMovement();
@@ -1058,7 +1068,13 @@ public class PrinceOfAbolition {
     public static int duration(LivingEntity player, int ticks) {
         double longer = 1.0 + MIGHT_PER_SEQUENCE * mightSteps(player);
         if (isPrince(player, THEIR_ORDER_SEQUENCE)) longer *= THEIR_ORDER_LONGER;
+        if (player instanceof Player p) longer *= net.lukario.circleofinevitability.item.artifacts.BlackEmperor.theirOrder(p);
         return (int) Math.round(ticks * longer);
+    }
+
+    /** Not of this Pathway, but a Uniqueness lends it its abilities (the Black Emperor): its mausoleums and orders live. */
+    public static boolean lent(LivingEntity entity) {
+        return entity instanceof Player player && net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses.lends(player, PATHWAY);
     }
 
     /**
