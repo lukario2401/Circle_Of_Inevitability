@@ -30,6 +30,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
  *   law(rule)           black_emperor/law_<id>      a Decree.Rule under a crown in a forbidding ring (Write the Law)
  *   TABLET              black_emperor/law_tablet    a black stone tablet of the law
  *   BROKEN_LAW          black_emperor/broken_law    the cracked ring of script under an abolition
+ *   LAW_RING            black_emperor/law_ring      the ground of a written law (rings, script, seals, the crown)
  *
  * Everything here only shows and sounds: nothing hurts, moves or saves anyone.
  */
@@ -37,6 +38,7 @@ public final class BlackEmperorFx {
     public static final int GOLD_ARGB = 0xFFE0B04A, FOG_ARGB = 0xFFE8E8F0, ANARCHY_ARGB = 0xFFC02870, VIOLET_ARGB = 0xFFB890E8;
 
     public static final ModelFx TABLET = ModelFx.of("black_emperor/law_tablet").unshaded();
+    public static final ModelFx LAW_RING = ModelFx.of("black_emperor/law_ring").glow().unshaded().seeThrough();
     public static final ModelFx BROKEN_LAW = ModelFx.of("black_emperor/broken_law").glow().unshaded().seeThrough();
 
     private BlackEmperorFx() {}
@@ -278,8 +280,7 @@ public final class BlackEmperorFx {
         ParticleShapes.model(sl, word, player.getEyePosition().add(Spells.flatLook(player).scale(1.4)), player.getYRot() + 180f, 0f, 0f);
         sound(sl, player.position(), ModSounds.ABOLITION_DECREE, 1.6f, 0.85f);
         Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 1.2f, 0.5f);
-        seal(sl, center, Math.min(radius * 0.25, 4), 0xC0E0B04A, ticks, tag);
-        ModelFx script = LAW_SCRIPT.color(0xC0E0B04A).scale((float) (radius * 2)).lifetime(ticks).fade(8, 14).spin(0.25f)
+        ModelFx script = LAW_RING.color(0xD0E0B04A).scale((float) (radius * 2)).lifetime(ticks).fade(8, 14)
                 .tag(tag).key(0, pose().scale(0.2f).alpha(0f)).key(14, pose().scale(1f).alpha(1f), Ease.OUT);
         ParticleShapes.model(sl, script, center.add(0, 0.05, 0), 0f, 0f, 0f);
         SpellFx.closingRing(sl, center, radius, 0xC0E0B04A, LAW_RISES, 0);

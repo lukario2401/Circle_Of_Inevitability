@@ -240,6 +240,93 @@ def broken_law_picture():
     return img
 
 
+def smooth(draw_fn, size, scale=2):
+    """Draws at 'scale' times the size and shrinks it, for clean thin lines on big ground pictures."""
+    big = Image.new('RGBA', (size * scale, size * scale), CLEAR)
+    draw_fn(ImageDraw.Draw(big), size * scale)
+    return big.resize((size, size), Image.LANCZOS)
+
+
+def law_ring_picture():
+    """The ground of a written law: double rings, a band of fine legal script, nine court seals, four rays to the
+    tablets at the edge, and the crown in the middle."""
+    def f(d, n):
+        c = n / 2
+        rnd = random.Random(23)
+        w = max(2, n // 256)
+        for r, width in ((c - 6, 3 * w), (c - 22, w), (c * .72, 2 * w), (c * .70, w), (c * .3, 2 * w)):
+            d.ellipse([c - r, c - r, c + r, c + r], outline=WHITE if width > w else SOFT, width=width)
+        # a band of script between the outer rings: small strokes, a section sign now and then
+        k, count = 0, 96
+        while k < count:
+            a = math.tau * k / count
+            x, y = c + math.cos(a) * (c - 14), c + math.sin(a) * (c - 14)
+            sz = n / 90
+            if k % 12 == 0:
+                pm._section(d, x, y, sz * .9, WHITE, w)
+            else:
+                ang = a + math.pi / 2 + rnd.uniform(-.6, .6)
+                dx, dy = math.cos(ang) * sz, math.sin(ang) * sz
+                d.line([(x - dx, y - dy), (x + dx, y + dy)], fill=WHITE, width=2 * w)
+                if rnd.random() < .5:
+                    d.line([(x - dy * .6, y + dx * .6), (x + dy * .6, y - dx * .6)], fill=WHITE, width=2 * w)
+            k += 1
+        # nine court seals on the middle ring
+        for i in range(9):
+            a = math.tau * i / 9 - math.pi / 2
+            x, y = c + math.cos(a) * c * .52, c + math.sin(a) * c * .52
+            r = n / 40
+            d.ellipse([x - r, y - r, x + r, y + r], outline=WHITE, width=2 * w)
+            pm._section(d, x, y, r * .45, WHITE, w)
+        # four rays to the tablets
+        for i in range(4):
+            a = math.tau * i / 4
+            d.line([(c + math.cos(a) * c * .3, c + math.sin(a) * c * .3), (c + math.cos(a) * (c - 22), c + math.sin(a) * (c - 22))],
+                   fill=WHITE, width=2 * w)
+            x, y = c + math.cos(a) * c * .72, c + math.sin(a) * c * .72
+            r = n / 60
+            d.polygon([(x + math.cos(a) * r * 2, y + math.sin(a) * r * 2), (x + math.cos(a + 1.57) * r, y + math.sin(a + 1.57) * r),
+                       (x - math.cos(a) * r * 2, y - math.sin(a) * r * 2), (x + math.cos(a - 1.57) * r, y + math.sin(a - 1.57) * r)],
+                      fill=WHITE)
+        pm._crown(d, c, c + n * .05, n * .2, n * .14, WHITE)
+        d.rectangle([c - n * .1, c + n * .06, c + n * .1, c + n * .075], fill=WHITE)
+    return smooth(f, 512)
+
+
+def broken_law_smooth_picture():
+    def f(d, n):
+        c = n / 2
+        w = max(2, n // 256)
+        d.ellipse([6, 6, n - 7, n - 7], outline=WHITE, width=3 * w)
+        d.ellipse([c * .3, c * .3, n - c * .3, n - c * .3], outline=SOFT, width=2 * w)
+        rnd = random.Random(11)
+        for k in range(120):                                               # torn script
+            a = math.tau * k / 120
+            x, y = c + math.cos(a) * (c * .85), c + math.sin(a) * (c * .85)
+            sz = n / 110
+            ang = a + rnd.uniform(-1, 1)
+            d.line([(x - math.cos(ang) * sz, y - math.sin(ang) * sz), (x + math.cos(ang) * sz, y + math.sin(ang) * sz)],
+                   fill=SOFT, width=w)
+        rnd = random.Random(19)
+        for k in range(7):                                                 # cracks across it
+            a = math.tau * k / 7 + rnd.uniform(-.2, .2)
+            pts, r = [], c
+            while r > c * .25:
+                pts.append((c + math.cos(a) * r, c + math.sin(a) * r))
+                a += rnd.uniform(-.08, .08)
+                r -= rnd.uniform(n / 60, n / 35)
+            d.line(pts, fill=CLEAR, width=5 * w)
+            d.line(pts, fill=(255, 255, 255, 60), width=w)
+        for k in range(6):                                                 # links of a broken chain
+            a = math.tau * k / 6 + .3
+            x, y = c + math.cos(a) * c * .5, c + math.sin(a) * c * .5
+            r = n / 34
+            d.ellipse([x - r, y - r * .6, x + r, y + r * .6], outline=WHITE, width=2 * w)
+            if k % 2:
+                d.line([(x - r * .3, y - r * .8), (x + r * .3, y + r * .8)], fill=CLEAR, width=3 * w)
+    return smooth(f, 512)
+
+
 def write_fx():
     pm.FOLDER = FOLDER
     pm.CREDIT = 'Circle Of Inevitability - Black Emperor '
@@ -263,7 +350,11 @@ def write_fx():
     out.append(pm.write_picture_model(str(ASSETS), 'broken_law',
                'Abolish a Rule: a ring of legal script cracked in seven places round links of a broken chain; 1 block '
                'wide, white: tint it. Lies flat. Pivot 8,0,8. .glow().unshaded().seeThrough()',
-               pm.FLAT, broken_law_picture()))
+               pm.FLAT, broken_law_smooth_picture()))
+    out.append(pm.write_picture_model(str(ASSETS), 'law_ring',
+               'Write the Law: its ground, double rings with a band of fine legal script, nine court seals, four rays '
+               'to the tablets and the crown in the middle; 1 block wide, white: tint it gold. Lies flat. Pivot 8,0,8. '
+               '.glow().unshaded().seeThrough()', pm.FLAT, law_ring_picture()))
     return out
 
 
