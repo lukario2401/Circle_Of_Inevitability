@@ -260,6 +260,64 @@ sound in `BlackEmperorFx.java`). The rule, law and tablet pictures and their lis
 `python tools/model_gen/black_emperor/crown.py`, the Fallen Court rig and skins from `fallen_court.py`.
 Tests: `./gradlew runGameTestServer -PblackEmperorTests`.
 
+## The Unlit Road (Uniqueness)
+
+**Item id:** `circle_of_inevitability:unlit_road_uniqueness`
+
+```text
+/give @s circle_of_inevitability:unlit_road_uniqueness
+```
+
+The Uniqueness of the Darkness Pathway: a pair of night-black boots with violet cuffs frayed into shadow, a silver
+crescent on the outer side and a closed silver eye on each shin. **It lends no abilities and casts nothing**: worn, it
+simply is the night. Its armour alone is insane: **20 armour, 20 toughness, 60% knockback resistance**, and always
+25% less damage taken, x1.25 damage dealt and a tenth of each kill's maximum health back.
+
+- **Its powers work only while it is worn** (boots slot). Carried anywhere else, every downside still reaches you at
+  **40%** (rarer, weaker; some, like losing your pets, need it worn).
+- **Two modes. Hold it in hand and right-click** to switch (3 s apart; sneak + right-click goes the other way). It
+  starts **Slumbering**; **Active** adds powers and prices and makes the others stronger. Active, it shimmers.
+- Whatever grows in the dark is weakest in full light and whole at light 3 or less. **Active, it brings its own night**:
+  everything that grows in the dark is whole wherever you stand.
+- **The tooltip hides most of itself**: the lore and mode always show; hold **Shift** for its powers, **Alt** for its
+  price, **Ctrl** for the details. Each price stays **scrambled** until you have paid it once (kept on the item).
+  Only the mode it is in is spelled out; the other is named.
+
+| Power | Slumbering | Active |
+| --- | --- | --- |
+| Evernight Walks With You | A sphere of night (8 blocks) follows you even at noon. Mobs in it see you only from close by; their shots drift off 40% of the time. | 16 blocks, shots drift 75%, enemies in it are blinded (Darkness) and weakened. |
+| All Things Rest | Stand still 2 s in the dark: ordinary mobs within 6 blocks fall asleep where they stand (30 s or until hurt). Bosses and players only grow slow and heavy. | 10 blocks. |
+| Eternal Slumber | Each blow adds Drowse; at 5 an ordinary mob falls into a sleep it never wakes from (dies). A boss or a player loses 25% of its health (at most 60) instead. | At 3. |
+| Walker of the Night | Sprinting in the dark you become a silent shadow, 50% faster. Night Vision while worn. | 80% faster. |
+| Night Strength | In the dark: up to 70% less damage taken and up to x2 damage. | 85% and x3, and always whole. |
+| Concealed | An enemy that cannot see you for 5 s forgets you, and cannot think of you again for 10 s unless you hurt it. | |
+| It Was Only a Dream | Once every 3 minutes a killing blow was a dream: you wake where you stood 5 s ago, at half health, harmful effects gone. | Every 90 s. |
+| The Night Lands With You | No fall damage. A fall of 4+ blocks blinds and slows enemies around you. | ...and hurts them 1.5 a block fallen. |
+| Shadow Slip | | 30% of melee blows (scaled by the dark) meet only shadow: you stand behind whoever swung. |
+| Footprints of Nightmare | | Your path stays black for 10 s; enemies on it are blinded, slowed and wither. |
+| The World Sleeps | | Ordinary mobs never notice you on their own; only those you hurt in the last 10 s can hunt you. |
+| Dream Harvest | | What dies asleep or of Eternal Slumber gives you 25% of your health and 4 golden hearts. |
+| Forgotten Wounds | | 8 s unhurt: every 5 s your harmful effects are forgotten and you heal 2 hearts. |
+| Out of the Dark | | Blows at mobs that are not hunting you strike x2. |
+
+| Price | Slumbering | Active |
+| --- | --- | --- |
+| **The Night's Demands** (tasks and backlash) | Every 45-90 s a voice gives an order or a ban with a timer on the action bar: jump 3 times, kneel twice, strike something, use your hand, stand still 4 s; or do not jump / kneel / strike / touch anything / stop moving. Break it: **sleep paralysis**, frozen and blind for 3 s (+1 s per broken one in a row, up to 8), 2 hearts (x the streak, up to 8). | Every 30-60 s, and harder ones join: jump 6 times, strike 5 times, be still 8 s, no jumping for 40 s, keep walking 30 s. |
+| Sleepless | No bed takes you. About every 2.5 minutes (twice as often at night) a microsleep blacks out the screen for 1-3 s. | Every 90 s. |
+| Light Aversion | Light 13+ drains hunger; after 30 s in it, 1 damage every 6 s, never below 3 hearts. A torch or other light in your hand burns you and slips from it. | Light 10+; after 10 s, 2 damage every 3 s, and it can kill. The sun sets you alight. |
+| Evernight Spreads | Every 6 s a light within 8 blocks goes out: torches, lanterns and end rods fall, candles, campfires, furnaces and lamps go dark. Glowstone and the like are left alone. | Every 3 s within 12. |
+| Concealed From the World | Traders do not know you (no trades). Worn, every minute a tamed pet nearby may forget you (15%). | 30%, and every nightfall the world forgets your bed (spawn point). |
+| Dream Bleed | Now and then you are hit by nothing (the flinch and sound, no wound), and now and then a real wound of up to 1.5 hearts opens silently (never kills). | More often, up to 2.5 hearts. |
+| The Night Will Not Let Go | | Once awake, it cannot be lulled back to sleep at night. |
+| The Debt of Night | | Every kill costs a heart of maximum health for 3 minutes (at most 6). |
+| The Hungry Night | | Your hunger never stops draining. |
+
+Creative and spectator players get the powers but none of the prices. Its own damage (paralysis, burns) is never
+softened and is not undone by It Was Only a Dream. `/uniqueness mode 0|1` sets the mode of the one you carry.
+
+All numbers are in `item/artifacts/UnlitRoad.java`. The boots (item and worn model, atlas, the microsleep and
+paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests: `./gradlew runGameTestServer -PunlitRoadTests`.
+
 ## Adding another artifact
 
 The reusable implementation is in `item/artifacts/`:
@@ -395,6 +453,36 @@ abolished, the law catches up, the Emperor's Mausoleum); a new one implements `U
 level, saved state and `at(values)` for per-level numbers. Shadow soldiers (`ShadowSoldier.rise`) can be raised
 by anything: hunters, loyal allies, illusions, or a Usurper.
 
+### Uniquenesses without a meter (like The Unlit Road), and the helpers it added
+
+A uniqueness may lend nothing and grow no corruption: give it modes instead. Its boons and downsides read the mode
+the way the others read the corruption level (`minLevel()`, `Wielder.at(perMode)`):
+
+```java
+public static final Uniqueness MY_BOOTS = Uniqueness.create("my_boots", "The Name")
+        .worn(EquipmentSlot.FEET)                                // any slot; the model goes in UniquenessClient.WORN_MODELS
+        .armor(20, 20, .6f)                                      // armour, toughness, knockback resistance while worn
+        .onlyWhenWorn(.4f)                                       // powers only worn; downsides at 40% from the inventory
+        .mode("Slumbering", 0x8C8CC8).mode("Active", 0xB048FF)   // right-click in hand switches; no meter
+        .boon(new NightStrengthBoon(new float[]{.7f, .85f}, new float[]{1, 2}))   // values by mode
+        .drawback(new DemandsDrawback(...))
+        .tooltip(HiddenTooltip.create()...);                     // parts of the tooltip behind Shift / Alt / Ctrl
+```
+
+- **Tasks and backlash** (`item/artifacts/demands/`): `Demands.give(player, Demand.order(Kind.JUMP, 3, 8, "Jump three
+  times."), (p, kept) -> ...)` runs one order or ban (JUMP, CROUCH, ATTACK, USE, STILL) with its progress on the action
+  bar, and tells you whether it was kept. Usable by anything. For a uniqueness, `DemandsDrawback` gives them on a timer
+  from a pool (one line per demand, `.from(mode, ...)` for harder ones) and calls a `Backlash` on failure
+  (`ParalysisBacklash` is ready-made: frozen, blind, a dark veil, damage growing with the streak).
+- **Hidden tooltips** (`item/tooltip/HiddenTooltip`): always-shown lines, sections behind a key, per-stack lines, and
+  secret lines scrambled until `HiddenTooltip.reveal(stack, id)` (a downside calls `wielder.reveal(this)`). Any item can use it.
+- **Inventory-reduced downsides**: `Wielder.worn()`, `strength()` (1 worn, the inventory share carried), `scaled(x)` and
+  `roll(chance)` scale any downside without extra code.
+- **Darkness** (`combat/Darkness`): `of(entity)` 0..1, `scale(entity, max)`, `lightAt`, `inSunlight`, and
+  `addOverride(...)` to make someone count as always in the dark.
+- `WornJsonModel.factory("my/thing.worn.json")` draws any worn piece from a generator's JSON (one cube list per body part).
+- New boon hooks: `dealt`, `taken`, `visibility`, `landed`, `killed`, `idle`; new downside hooks: `refusesModeSwitch`, `modeSwitched`.
+
 The Sun Brooch's original 32px icon can be regenerated with `python tools/item_art/sun_brooch.py`
 (Pillow required). This affects only that icon; it does not generate other artifacts' resources.
 
@@ -408,6 +496,7 @@ Build with `./gradlew build`. Run the artifact game tests with:
 ./gradlew runGameTestServer -PmonocleTests
 ./gradlew runGameTestServer -PredPriestTests
 ./gradlew runGameTestServer -PblackEmperorTests
+./gradlew runGameTestServer -PunlitRoadTests
 ```
 
 They check no-pathway activation, undead damage/reveal, neutral-animal safety, self cleansing,

@@ -53,6 +53,8 @@ public final class ModItems {
     /** The Black Emperor, the Uniqueness of the Prince Of Abolition Pathway: a crown (item/artifacts/BlackEmperor). */
     public static final RegistryObject<Item> BLACK_EMPEROR = net.lukario.circleofinevitability.item.artifacts.BlackEmperor.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID).rarity(Rarity.EPIC));
+    public static final RegistryObject<Item> UNLIT_ROAD = net.lukario.circleofinevitability.item.artifacts.UnlitRoad.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

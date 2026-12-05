@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(13)
+            .networkProtocolVersion(14)
             .simpleChannel();
 
     public static void register() {
@@ -28,6 +28,12 @@ public class PacketHandler {
                 .encoder(SMonocleGazePacket::encode)
                 .decoder(SMonocleGazePacket::new)
                 .consumerMainThread(SMonocleGazePacket::handle)
+                .add();
+
+        INSTANCE.messageBuilder(SDemandClickPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SDemandClickPacket::encode)
+                .decoder(SDemandClickPacket::new)
+                .consumerMainThread(SDemandClickPacket::handle)
                 .add();
 
         INSTANCE.messageBuilder(SUniquenessKeyPacket.class, NetworkDirection.PLAY_TO_SERVER)

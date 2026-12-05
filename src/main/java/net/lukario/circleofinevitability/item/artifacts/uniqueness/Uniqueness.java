@@ -57,6 +57,12 @@ import java.util.function.IntUnaryOperator;
  *           .boon(new SomeBoon(...))                               // optional: a power beyond the lent abilities
  *           .drawback(new SomeDrawback(...));
  *
+ * A uniqueness that lends no abilities and has no meter (The Unlit Road, item/artifacts/UnlitRoad) is declared with
+ * .worn(EquipmentSlot.FEET).armor(...).onlyWhenWorn(.4f).mode("Slumbering", ...).mode("Active", ...): right-click in
+ * hand switches its modes, its boons work only while it is worn, and its downsides act at 40% strength from the
+ * inventory. Its modes take the place of the meter's levels, so minLevel() on a boon or downside reads "from this mode
+ * on" and Wielder.at(perMode) reads per mode. .tooltip(HiddenTooltip) hides parts of its tooltip behind keys.
+ *
  *   // ModItems: public static final RegistryObject<Item> MY_ONE = MyOne.MY_ONE.register(ITEMS, properties("my_one").rarity(...));
  *
  * Then its items/<id>.json, models/item/<id>.json and texture, the lang names (item.circle_of_inevitability.<id>,
@@ -68,7 +74,7 @@ public final class Uniqueness {
     public static final int TIER = 6;
     public static final double MAX = 100;
     public static final String CORRUPTION = "corruption", BOUND = "bound", SELECTED = "selected",
-            LEVEL_SEEN = "level_seen", GENERATION = "generation";
+            LEVEL_SEEN = "level_seen", GENERATION = "generation", MODE = "uniqueness_mode";
 
     /** A corruption level: its name, the corruption it starts at, and its colour (HUD, messages). */
     public record Level(String name, double from, int rgb) {
@@ -127,7 +133,11 @@ public final class Uniqueness {
     private int cooldown = 4;
     private float damageTaken = 1f, damageDealt = 1f, killHeal = 0f;
     private float attackDamage = -1, attackSpeed, extraReach;
-    private boolean spear, worn;
+    private boolean spear, worn, modes, onlyWhenWorn;
+    private net.minecraft.world.entity.EquipmentSlot wornSlot = net.minecraft.world.entity.EquipmentSlot.HEAD;
+    private float armor = -1, toughness, knockbackResistance, inventoryShare = 1f;
+    private int modeSwitchCooldown = 20 * 3;
+    private net.lukario.circleofinevitability.item.tooltip.HiddenTooltip tooltip;
     private String meter = "Corruption";
     private float dealtMin = -1, dealtMax, dealtSkew = 1, takenMin = -1, takenMax, takenSkew = 1;
     private final List<UniquenessBoon> boons = new ArrayList<>();
@@ -215,7 +225,73 @@ public final class Uniqueness {
     /** Worn on the head instead of held (a crown): it counts as carried there, and the Uniqueness key casts it. */
     public Uniqueness worn() { this.worn = true; return this; }
 
+    /** Worn in this slot (FEET: boots, CHEST...): drawn by the model registered in client/uniqueness/UniquenessClient. */
+    public Uniqueness worn(net.minecraft.world.entity.EquipmentSlot slot) { this.worn = true; this.wornSlot = slot; return this; }
+
     public boolean isWorn() { return worn; }
+
+    public net.minecraft.world.entity.EquipmentSlot wornSlot() { return wornSlot; }
+
+    /** Armour points, toughness and knockback resistance (0..1) while worn. */
+    public Uniqueness armor(float armor, float toughness, float knockbackResistance) {
+        this.armor = armor;
+        this.toughness = toughness;
+        this.knockbackResistance = knockbackResistance;
+        return this;
+    }
+
+    /**
+     * Its powers (boons, protection, might, healing on kills) work only while it is worn; merely carried (in the
+     * inventory), its downsides still act, at 'inventoryShare' of their strength (Wielder.strength).
+     */
+    public Uniqueness onlyWhenWorn(float inventoryShare) {
+        this.onlyWhenWorn = true;
+        this.inventoryShare = inventoryShare;
+        return this;
+    }
+
+    public boolean onlyWhenWorn() { return onlyWhenWorn; }
+
+    public float inventoryShare() { return inventoryShare; }
+
+    /**
+     * Gives it a mode instead of a meter: no corruption grows, the first mode declared is the one it starts in, and
+     * right-click in hand switches to the next (sneak + right-click: the one before). Each mode is a level, so
+     * minLevel() and Wielder.at() read modes. The mode is kept on the item.
+     */
+    public Uniqueness mode(String name, int rgb) {
+        this.modes = true;
+        levels.add(new Level(name, levels.size(), rgb));
+        return this;
+    }
+
+    public boolean hasModes() { return modes; }
+
+    /** Ticks after a switch before the mode can be switched again (3 s if not set). */
+    public Uniqueness modeSwitchCooldown(int ticks) { this.modeSwitchCooldown = Math.max(0, ticks); return this; }
+
+    public int modeSwitchCooldown() { return modeSwitchCooldown; }
+
+    /** The mode index of this stack (0 when it has none, or for an empty stack). */
+    public int mode(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
+        int mode = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getIntOr(MODE, 0);
+        return Math.clamp(mode, 0, Math.max(0, levels.size() - 1));
+    }
+
+    /** Puts this stack in a mode; every mode past the first makes it shimmer. */
+    public void setMode(ItemStack stack, int mode) {
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack,
+                tag -> tag.putInt(MODE, mode));
+        if (mode > 0) stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        else stack.remove(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+    }
+
+    /** Hides parts of the tooltip behind keys (Shift, Alt, Ctrl) instead of the plain lore. */
+    public Uniqueness tooltip(net.lukario.circleofinevitability.item.tooltip.HiddenTooltip tooltip) { this.tooltip = tooltip; return this; }
+
+    public net.lukario.circleofinevitability.item.tooltip.HiddenTooltip tooltip() { return tooltip; }
 
     /** What its corruption is called on the HUD, in messages and in the ability list ("Corruption" if not set). */
     public Uniqueness meter(String name) { this.meter = name; return this; }
@@ -276,8 +352,18 @@ public final class Uniqueness {
                     AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
             properties = properties.attributes(modifiers.build());
         }
+        if (armor >= 0) {
+            var slotGroup = EquipmentSlotGroup.bySlot(wornSlot);
+            Identifier armorId = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, id + "_armor");
+            properties = properties.attributes(ItemAttributeModifiers.builder()
+                    .add(Attributes.ARMOR, new AttributeModifier(armorId, armor, AttributeModifier.Operation.ADD_VALUE), slotGroup)
+                    .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(armorId, toughness, AttributeModifier.Operation.ADD_VALUE), slotGroup)
+                    .add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(armorId, knockbackResistance,
+                            AttributeModifier.Operation.ADD_VALUE), slotGroup)
+                    .build());
+        }
         if (worn) properties = properties.component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
+                net.minecraft.world.item.equipment.Equippable.builder(wornSlot)
                         .setAsset(ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
                                 Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, id)))
                         .setEquipSound(SoundEvents.ARMOR_EQUIP_GOLD).build());
@@ -377,7 +463,7 @@ public final class Uniqueness {
 
     public Wielder wielder(ServerLevel level, ServerPlayer player, ItemStack carried) {
         double corruption = corruption(player);
-        return new Wielder(this, level, player, carried, corruption, levelAt(corruption), state(player));
+        return new Wielder(this, level, player, carried, corruption, modes ? mode(carried) : levelAt(corruption), state(player));
     }
 
     public ResourceKey<DamageType> damageType() {
@@ -409,6 +495,10 @@ public final class Uniqueness {
      * downside's second(). 'carried' is the stack on the player, or EMPTY.
      */
     public void second(ServerLevel level, ServerPlayer player, ItemStack carried) {
+        if (modes) {
+            tickPowers(new Wielder(this, level, player, carried, 0, mode(carried), state(player)));
+            return;
+        }
         CompoundTag state = state(player);
         double corruption = corruption(player);
         boolean bound = bound(player);
@@ -434,10 +524,16 @@ public final class Uniqueness {
             }
         }
         showHud(player, corruption, !carried.isEmpty());
-        Wielder wielder = new Wielder(this, level, player, carried, corruption, now, state);
+        tickPowers(new Wielder(this, level, player, carried, corruption, now, state));
+    }
+
+    /** Every boon's and downside's second(). */
+    private void tickPowers(Wielder wielder) {
+        ServerPlayer player = wielder.player();
         for (UniquenessBoon boon : boons) {
             try {
                 if (boon.worksFor(wielder)) boon.second(wielder);
+                else boon.idle(wielder);
             } catch (RuntimeException e) {
                 CircleOfInevitability.LOGGER.error("A {} power failed", id, e);
             }
@@ -475,6 +571,7 @@ public final class Uniqueness {
     // ---------- tooltip
 
     public List<Component> lore() {
+        if (tooltip != null) return List.of();              // drawn by the HiddenTooltip instead
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("tooltip.circle_of_inevitability." + id + ".power"));
         lines.add(Component.literal("Tier VI · Uniqueness · every " + String.join(" and ", pathways) + " ability")

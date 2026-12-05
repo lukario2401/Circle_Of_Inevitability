@@ -33,6 +33,52 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
         return (carried() || bound()) && !exempt();
     }
 
+    /** Worn in its slot right now (for a uniqueness declared worn); a held or merely carried one is not. */
+    public boolean worn() {
+        return uniqueness.isWorn() && !stack.isEmpty() && player.getItemBySlot(uniqueness.wornSlot()) == stack;
+    }
+
+    /** Its powers work for them now: carried or bound, and worn if it works only when worn (Uniqueness.onlyWhenWorn). */
+    public boolean empowered() {
+        return (carried() || bound()) && (!uniqueness.onlyWhenWorn() || worn());
+    }
+
+    /**
+     * How hard its downsides act now: 1 worn (or for a uniqueness that need not be worn), Uniqueness.inventoryShare
+     * when it is merely carried, 0 when it is not on them at all.
+     */
+    public float strength() {
+        if (!carried() && !bound()) return 0f;
+        return !uniqueness.onlyWhenWorn() || worn() ? 1f : uniqueness.inventoryShare();
+    }
+
+    /** A value at the current strength: 'full' worn, 'full' x inventoryShare from the inventory. */
+    public float scaled(float full) {
+        return full * strength();
+    }
+
+    /** A chance per second at the current strength (worn: 'chance'; from the inventory: less). */
+    public boolean roll(float chance) {
+        return player.getRandom().nextFloat() < chance * strength();
+    }
+
+    /** The carried stack's tooltip shows this downside's hidden line from now on (HiddenTooltip.revealed). */
+    public void reveal(String lineId) {
+        if (!stack.isEmpty()) net.lukario.circleofinevitability.item.tooltip.HiddenTooltip.reveal(stack, lineId);
+    }
+
+    /** Reveals the tooltip line of this downside or boon (its id is its class's simple name). */
+    public void reveal(Object power) {
+        reveal(power.getClass().getSimpleName());
+    }
+
+    /** Sends a sound to the wielder alone (what only they hear). */
+    public void hear(net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), net.minecraft.sounds.SoundSource.PLAYERS,
+                player.getX(), player.getEyeY(), player.getZ(), volume, pitch, player.getRandom().nextLong()));
+    }
+
     public String levelName() {
         return uniqueness.level(corruptionLevel).name();
     }

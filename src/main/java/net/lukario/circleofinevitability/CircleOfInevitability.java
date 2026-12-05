@@ -49,6 +49,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldiers.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourt.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.BlackEmperorGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.UnlitRoadGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.RedPriestGameTests.FUNCTIONS.register(modEventBus);
         MountGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodGameTests.FUNCTIONS.register(modEventBus);

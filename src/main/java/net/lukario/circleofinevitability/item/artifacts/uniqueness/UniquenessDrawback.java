@@ -70,6 +70,12 @@ public interface UniquenessDrawback {
     /** The wielder tries to act: attack 'target' (null for using an item or a block). True swallows the input. */
     default boolean swallows(Wielder wielder, Entity target) { return false; }
 
+    /** The wielder tries to switch the uniqueness from its mode into mode 'to' (Uniqueness.mode). Non-null refuses, with this message. */
+    default Component refusesModeSwitch(Wielder wielder, int to) { return null; }
+
+    /** The wielder switched it into mode 'to'. */
+    default void modeSwitched(Wielder wielder, int to) {}
+
     /** The wielder died (while it applied). Called before the uniqueness forgets their corruption. */
     default void died(Wielder wielder) {}
 }

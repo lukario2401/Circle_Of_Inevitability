@@ -63,6 +63,7 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean activate(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);
         UniquePower power = uniqueness.selected(player);
         if (power == null) return false;
         Wielder wielder = uniqueness.wielder(level, player, stack);
@@ -155,8 +156,56 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean sneakUse(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.hasModes()) {
+            switchMode(level, player, stack, -1);
+            return true;
+        }
         openPicker(player);
         return true;
+    }
+
+    // ---------- modes (Uniqueness.mode)
+
+    /** Right-click in hand: the next mode ('step' 1) or the one before (-1). Every downside may refuse the switch. */
+    public boolean switchMode(ServerLevel level, ServerPlayer player, ItemStack stack, int step) {
+        int count = uniqueness.levels().size();
+        if (count < 2) return false;
+        String readyKey = "mode_ready";
+        long left = uniqueness.state(player).getLongOr(readyKey, 0L) - level.getGameTime();
+        if (left > 0) {
+            player.sendOverlayMessage(Component.literal(uniqueness.name() + " can change again in " + (left + 19) / 20 + " s."));
+            return false;
+        }
+        int from = uniqueness.mode(stack);
+        int to = Math.floorMod(from + step, count);
+        Wielder wielder = uniqueness.wielder(level, player, stack);
+        for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
+            if (!active(drawback, wielder)) continue;
+            Component refusal = drawback.refusesModeSwitch(wielder, to);
+            if (refusal != null) {
+                player.sendOverlayMessage(refusal);
+                return false;
+            }
+        }
+        uniqueness.setMode(stack, to);
+        uniqueness.state(player).putLong(readyKey, level.getGameTime() + uniqueness.modeSwitchCooldown());
+        Uniqueness.Level mode = uniqueness.level(to);
+        player.sendOverlayMessage(Component.literal(uniqueness.name() + ": ").append(mode.label()));
+        Wielder now = uniqueness.wielder(level, player, stack);
+        uniqueness.effects().levelReached(level, player, mode);
+        for (UniquenessDrawback drawback : uniqueness.drawbacks())
+            if (active(drawback, now)) drawback.modeSwitched(now, to);
+        return true;
+    }
+
+    // ---------- tooltip (Uniqueness.tooltip)
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
+                                java.util.function.Consumer<Component> builder, net.minecraft.world.item.TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, builder, flag);
+        if (uniqueness != null && uniqueness.tooltip() != null) uniqueness.tooltip().append(stack, builder);
     }
 
     /** Every ability it lends; the ones the corruption does not reach yet are greyed out with the level they need. */

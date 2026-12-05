@@ -17,13 +17,14 @@ import java.util.function.Supplier;
 
 /**
  * How a Uniqueness's item looks on a player: a spear is held raised (ArmPose.SPEAR), and a worn one (Uniqueness.worn,
- * a crown) is drawn on the head by the model registered here under its id. A new worn uniqueness adds one line to
- * WORN_MODELS.
+ * a crown, boots) is drawn by the model registered here under its id. A new worn uniqueness adds one line to
+ * WORN_MODELS (WornJsonModel.factory reads any generator's JSON).
  */
 public final class UniquenessClient {
     /** Uniqueness id -> its worn model (made again after a resource reload). */
     private static final Map<String, Supplier<HumanoidModel<?>>> WORN_MODELS = Map.of(
-            net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID, BlackEmperorCrownModel::create);
+            net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID, BlackEmperorCrownModel::create,
+            net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID, WornJsonModel.factory("unlit_road/boots.worn.json"));
 
     private UniquenessClient() {}
 

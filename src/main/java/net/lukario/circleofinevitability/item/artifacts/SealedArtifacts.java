@@ -43,11 +43,17 @@ public final class SealedArtifacts {
     }
 
     /**
-     * The carried stack of each artifact family: the highest rank wins, and on a tie the main hand, then the off hand,
-     * then the inventory, then equipment. Items inside container items are not searched.
+     * The carried stack of each artifact family: the highest rank wins, and on a tie one worn in the slot it is made
+     * for (a crown on the head, boots on the feet), then the main hand, then the off hand, then the inventory, then
+     * equipment. Items inside container items are not searched.
      */
     public static Map<String, ItemStack> carriedByFamily(ServerPlayer player) {
         Map<String, ItemStack> best = new LinkedHashMap<>();
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack worn = player.getItemBySlot(slot);
+            var equippable = worn.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+            if (equippable != null && equippable.slot() == slot) consider(best, worn);
+        }
         consider(best, player.getItemInHand(InteractionHand.MAIN_HAND));
         consider(best, player.getItemInHand(InteractionHand.OFF_HAND));
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++)

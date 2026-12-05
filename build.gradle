@@ -94,6 +94,10 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('black-emperor-gametest')
                 args '--tests', 'circle_of_inevitability:black_emperor_*'
             }
+            if (providers.gradleProperty('unlitRoadTests').isPresent()) {
+                workingDir = layout.buildDirectory.dir('unlit-road-gametest')
+                args '--tests', 'circle_of_inevitability:unlit_road_*'
+            }
             if (providers.gradleProperty('artifactTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('artifact-gametest')
                 args '--tests', 'circle_of_inevitability:artifact_*'

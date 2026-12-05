@@ -25,6 +25,9 @@ public interface UniquenessBoon {
     /** Once per second while it works. */
     default void second(Wielder wielder) {}
 
+    /** Once per second while it does not work (taken off, put away): let what it gave wear off. */
+    default void idle(Wielder wielder) {}
+
     /** The wielder right-clicked 'target' with 'hand'. True: it was handled (the click does nothing else). */
     default boolean interact(Wielder wielder, Entity target, InteractionHand hand) { return false; }
 
@@ -40,8 +43,23 @@ public interface UniquenessBoon {
     /** The wielder hurt 'victim' (any damage, any source of theirs). */
     default void struck(Wielder wielder, LivingEntity victim) {}
 
+    /** The wielder deals 'amount' to 'victim' (after the uniqueness's own might). Return the new amount. */
+    default float dealt(Wielder wielder, LivingEntity victim, DamageSource source, float amount) { return amount; }
+
+    /** The wielder takes 'amount' (after the uniqueness's protection). Return the new amount; 0 shrugs it off. */
+    default float taken(Wielder wielder, DamageSource source, float amount) { return amount; }
+
+    /** How visible the wielder is to 'looker' (a mob picking targets; null: anyone): a multiplier, 1 = unchanged. */
+    default double visibility(Wielder wielder, @org.jspecify.annotations.Nullable Entity looker) { return 1; }
+
+    /** The wielder lands after falling 'distance' blocks. True cancels the fall damage. */
+    default boolean landed(Wielder wielder, double distance) { return false; }
+
+    /** The wielder killed 'victim'. */
+    default void killed(Wielder wielder, LivingEntity victim) {}
+
     /** Whether this boon works for this wielder now. */
     default boolean worksFor(Wielder wielder) {
-        return (wielder.carried() || wielder.bound()) && wielder.corruptionLevel() >= minLevel();
+        return wielder.empowered() && wielder.corruptionLevel() >= minLevel();
     }
 }

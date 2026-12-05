@@ -88,10 +88,24 @@ public final class Uniquenesses {
                 && (uniqueness.bound(sp) || !SealedArtifacts.carried(sp, uniqueness.id()).isEmpty());
     }
 
+    /** The boons found for each player this tick (many hooks ask several times a tick: mobs looking for targets). */
+    private static final java.util.Map<java.util.UUID, java.util.Map.Entry<Long, List<java.util.Map.Entry<Wielder, UniquenessBoon>>>> BOONS_THIS_TICK =
+            new java.util.HashMap<>();
+
     /** The boons that work for this player now, with the wielder each belongs to. */
-    private static List<java.util.Map.Entry<Wielder, UniquenessBoon>> boons(ServerPlayer player) {
+    public static List<java.util.Map.Entry<Wielder, UniquenessBoon>> boons(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) return List.of();
+        long now = level.getGameTime();
+        var cached = BOONS_THIS_TICK.get(player.getUUID());
+        if (cached != null && cached.getKey() == now) return cached.getValue();
+        if (BOONS_THIS_TICK.size() > 256) BOONS_THIS_TICK.clear();
+        List<java.util.Map.Entry<Wielder, UniquenessBoon>> found = findBoons(level, player);
+        BOONS_THIS_TICK.put(player.getUUID(), java.util.Map.entry(now, found));
+        return found;
+    }
+
+    private static List<java.util.Map.Entry<Wielder, UniquenessBoon>> findBoons(ServerLevel level, ServerPlayer player) {
         List<java.util.Map.Entry<Wielder, UniquenessBoon>> found = new ArrayList<>();
-        if (!(player.level() instanceof ServerLevel level)) return found;
         for (Uniqueness uniqueness : Uniqueness.all()) {
             if (uniqueness.boons().isEmpty()) continue;
             ItemStack stack = SealedArtifacts.carried(player, uniqueness.id());
@@ -115,7 +129,10 @@ public final class Uniquenesses {
     @SubscribeEvent(priority = Priority.HIGH)
     public static void onUniquenessMight(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer attacker) || attacker == event.getEntity()) return;
-        for (Wielder wielder : carried(attacker)) event.setAmount(event.getAmount() * wielder.uniqueness().rollDealt(attacker.getRandom()));
+        for (Wielder wielder : carried(attacker))
+            if (wielder.empowered()) event.setAmount(event.getAmount() * wielder.uniqueness().rollDealt(attacker.getRandom()));
+        for (var boon : boons(attacker))
+            event.setAmount(boon.getValue().dealt(boon.getKey(), event.getEntity(), event.getSource(), event.getAmount()));
         for (var boon : boons(attacker)) boon.getValue().struck(boon.getKey(), event.getEntity());
     }
 
@@ -125,9 +142,11 @@ public final class Uniquenesses {
         Entity attacker = event.getSource().getEntity();
         for (Predicate<Entity> own : OWN_ATTACKERS) if (attacker != null && own.test(attacker)) return;
         for (Wielder wielder : carried(player)) {
-            if (event.getSource().is(wielder.uniqueness().damageType())) continue;
+            if (!wielder.empowered() || event.getSource().is(wielder.uniqueness().damageType())) continue;
             if (pierced(wielder, event.getSource())) continue;
             event.setAmount(event.getAmount() * wielder.uniqueness().rollTaken(player.getRandom()));
+            for (UniquenessBoon boon : wielder.uniqueness().boons())
+                if (boon.worksFor(wielder)) event.setAmount(boon.taken(wielder, event.getSource(), event.getAmount()));
         }
     }
 
@@ -177,8 +196,9 @@ public final class Uniquenesses {
         if (victim instanceof ServerPlayer dead) died(level, dead);
         if (!(event.getSource().getEntity() instanceof ServerPlayer killer) || killer == victim
                 || victim instanceof ArmorStand || !killer.isAlive()) return;
+        for (var boon : boons(killer)) boon.getValue().killed(boon.getKey(), victim);
         for (Wielder wielder : carried(killer)) {
-            float heal = victim.getMaxHealth() * wielder.uniqueness().killHeal();
+            float heal = wielder.empowered() ? victim.getMaxHealth() * wielder.uniqueness().killHeal() : 0;
             if (heal > 0) Healing.apply(killer, heal);
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
                 if (UniquenessItem.active(drawback, wielder)) drawback.killed(wielder, victim);
@@ -187,7 +207,7 @@ public final class Uniquenesses {
 
     private static void died(ServerLevel level, ServerPlayer player) {
         for (Uniqueness uniqueness : Uniqueness.all()) {
-            if (uniqueness.corruption(player) <= 0 && !uniqueness.bound(player)) continue;
+            if (!uniqueness.hasModes() && uniqueness.corruption(player) <= 0 && !uniqueness.bound(player)) continue;
             Wielder wielder = uniqueness.wielder(level, player, SealedArtifacts.carried(player, uniqueness.id()));
             for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
                 try {
@@ -197,6 +217,25 @@ public final class Uniquenesses {
                 }
             }
             uniqueness.reset(player);
+        }
+    }
+
+    /** A boon may take the fall (The Night Lands With You). */
+    @SubscribeEvent
+    public static boolean onUniquenessFall(net.minecraftforge.event.entity.living.LivingFallEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getDistance() <= 0) return false;
+        boolean cancel = false;
+        for (var boon : boons(player)) cancel |= boon.getValue().landed(boon.getKey(), event.getDistance());
+        return cancel;
+    }
+
+    /** How well mobs see a wielder (Evernight). */
+    @SubscribeEvent
+    public static void onUniquenessVisibility(net.minecraftforge.event.entity.living.LivingEvent.LivingVisibilityEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        for (var boon : boons(player)) {
+            double multiplier = boon.getValue().visibility(boon.getKey(), event.getLookingEntity());
+            if (multiplier != 1) event.modifyVisibility(multiplier);
         }
     }
 
@@ -339,12 +378,29 @@ public final class Uniquenesses {
                                     double value = com.mojang.brigadier.arguments.DoubleArgumentType.getDouble(ctx, "value");
                                     int set = 0;
                                     for (Uniqueness u : Uniqueness.all()) {
-                                        if (SealedArtifacts.carried(player, u.id()).isEmpty()) continue;
+                                        if (u.hasModes() || SealedArtifacts.carried(player, u.id()).isEmpty()) continue;
                                         u.setCorruption(player, value);
                                         ctx.getSource().sendSuccess(() -> Component.literal(u.name() + ": " + u.meter() + " " + (int) value), false);
                                         set++;
                                     }
                                     if (set == 0) ctx.getSource().sendFailure(Component.literal("You carry no uniqueness."));
+                                    return set;
+                                })))
+                .then(net.minecraft.commands.Commands.literal("mode")
+                        .then(net.minecraft.commands.Commands.argument("mode",
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 9))
+                                .executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    int mode = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "mode");
+                                    int set = 0;
+                                    for (Uniqueness u : Uniqueness.all()) {
+                                        ItemStack stack = SealedArtifacts.carried(player, u.id());
+                                        if (!u.hasModes() || stack.isEmpty() || mode >= u.levels().size()) continue;
+                                        u.setMode(stack, mode);
+                                        ctx.getSource().sendSuccess(() -> Component.literal(u.name() + ": " + u.level(mode).name()), false);
+                                        set++;
+                                    }
+                                    if (set == 0) ctx.getSource().sendFailure(Component.literal("You carry no uniqueness with that mode."));
                                     return set;
                                 }))));
     }
