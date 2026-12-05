@@ -1,6 +1,6 @@
 """The Unlit Road, the uniqueness of the Darkness pathway: a pair of night-black boots. Their leather is the sky of a
-moonless night (faint stars in it), the cuffs are deep violet frayed into hanging shadow, silver straps hold a crescent
-moon on the outer side, and a closed silver eye (sleep) sits on each shin. The soles are pure black.
+moonless night, black at the sole and deep violet toward the knee; a violet cuff with a silver rim, a silver strap at the ankle, a crescent
+moon on the outer side, and a closed silver eye (sleep) sits on each shin. No toes: the boot keeps to the leg. The soles are pure black.
 
 One geometry for both looks:
 
@@ -29,7 +29,10 @@ REGIONS = {'leather': (0, 0), 'leather_dark': (32, 0), 'violet': (64, 0), 'silve
 
 
 def boot(side):
-    """The cubes of one boot: (origin, size, region) in leg pixels. side -1 = right leg (outer face at -x), +1 = left."""
+    """The cubes of one boot: (origin, size, region) in leg pixels. side -1 = right leg (outer face at -x), +1 = left.
+
+    Clean and close to the leg: no toe, one smooth shaft from the knee down, a thin flat sole, a violet cuff with a
+    silver rim, one silver strap at the ankle, a closed eye on the shin and a crescent on the outer side."""
     b = []
 
     def add(o, sz, r):
@@ -39,54 +42,21 @@ def boot(side):
             x = -(x + sx)
         b.append(([round(x, 3), round(y, 3), round(z, 3)], [round(sx, 3), round(sy, 3), round(sz_, 3)], r))
 
-    # the shaft, a little wider than the leg, and the foot reaching forward to a pointed toe
-    add((-2.4, 6.4, -2.4), (4.8, 4.6, 4.8), 'leather')
-    add((-2.45, 10.4, -3.4), (4.9, 1.7, 5.9), 'leather')
-    add((-1.9, 10.7, -4.3), (3.8, 1.4, 1.0), 'leather_dark')     # the toe narrows...
-    add((-1.1, 11.0, -5.0), (2.2, 1.1, .8), 'leather_dark')      # ...to a point
-    add((-2.6, 12.0, -3.6), (5.2, .45, 6.25), 'sole')            # the sole
-    add((-1.4, 12.0, -5.1), (2.8, .45, 1.6), 'sole')
-    add((-2.2, 11.1, 2.3), (4.4, 1.35, .7), 'sole')              # the heel
-    # the cuff: deep violet, flared, frayed into hanging shadow
-    add((-2.8, 5.5, -2.8), (5.6, 1.15, 5.6), 'violet')
-    add((-3.0, 5.2, -3.0), (6.0, .45, 6.0), 'violet')
-    rng = random.Random(7 if side < 0 else 9)
-    for face in range(4):
-        for k in range(4):
-            u = -2.4 + k * 1.45 + rng.uniform(-.2, .2)
-            length = rng.uniform(1.0, 2.6)
-            if face == 0:
-                o, s = (u, 6.6, -2.95), (.55, length, .25)
-            elif face == 1:
-                o, s = (u, 6.6, 2.7), (.55, length, .25)
-            elif face == 2:
-                o, s = (-2.95, 6.6, u), (.25, length, .55)
-            else:
-                o, s = (2.7, 6.6, u), (.25, length, .55)
-            add(o, s, 'shadow')
-            add((o[0] + (.1 if s[0] > .3 else 0), o[1] + length, o[2] + (.1 if s[2] > .3 else 0)),
-                (s[0] * .6 if s[0] > .3 else s[0], .5, s[2] * .6 if s[2] > .3 else s[2]), 'shadow_tip')
-    # two silver straps around the shaft
-    for y in (8.2, 9.7):
-        add((-2.55, y, -2.55), (5.1, .45, 5.1), 'silver')
-    # a crescent moon on the outer side, held by the straps
-    ox = -2.75
-    for dy, dz, length in ((0, -.9, .5), (.45, -1.2, .5), (.9, -1.35, .6), (1.45, -1.35, .6), (1.95, -1.2, .5), (2.4, -.9, .5)):
-        add((ox, 7.7 + dy, dz), (.35, length, .55), 'moon')
-    for dy, dz in ((.45, -.75), (1.95, -.75)):
-        add((ox, 7.7 + dy, dz), (.35, .45, .35), 'moon')
-    add((ox - .05, 8.6, .6), (.3, .3, .3), 'star')               # a star beside it
-    add((ox - .05, 9.9, 1.2), (.25, .25, .25), 'star')
-    # a closed silver eye on the shin: the lid's curve and the lashes hanging under it
-    fz = -2.6
-    for dx, dy, w in ((-1.3, 7.4, .5), (-.8, 7.75, .55), (-.25, 7.9, .5), (.25, 7.9, .5), (.75, 7.75, .55), (1.25, 7.4, .5)):
-        add((dx - w / 2, dy, fz), (w, .35, .25), 'silver')
-    for dx in (-1.0, -.35, .35, 1.0):
-        add((dx - .1, 8.25, fz), (.2, .55, .2), 'silver')
-    # stars studded into the leather
-    for (x, y, z) in ((1.6, 6.9, -2.5), (-1.7, 9.2, -2.5), (2.45, 7.3, 1.0), (2.45, 9.0, -1.3), (.6, 10.8, -3.5),
-                      (-.9, 6.95, 2.45), (1.2, 9.3, 2.45)):
-        add((x - .12, y - .12, z), (.25, .25, .1), 'star')
+    add((-2.3, 6.0, -2.3), (4.6, 6.0, 4.6), 'leather')             # the shaft, knee to ground
+    add((-2.4, 11.9, -2.4), (4.8, .5, 4.8), 'sole')                 # a thin flat sole, no toe
+    add((-2.55, 5.3, -2.55), (5.1, 1.1, 5.1), 'violet')             # the cuff
+    add((-2.6, 5.15, -2.6), (5.2, .3, 5.2), 'silver')               # its silver rim
+    add((-2.4, 10.3, -2.4), (4.8, .4, 4.8), 'silver')               # one strap at the ankle
+    # a closed eye on the shin: the lid's curve and three lashes
+    fz = -2.45
+    for dx, dy, w in ((-1.15, 7.7, .6), (-.6, 7.95, .6), (0, 8.05, .6), (.6, 7.95, .6), (1.15, 7.7, .6)):
+        add((dx - w / 2, dy, fz), (w, .3, .2), 'silver')
+    for dx in (-.6, 0, .6):
+        add((dx - .1, 8.35, fz), (.2, .5, .2), 'silver')
+    # a crescent moon on the outer side
+    ox = -2.5
+    for dy, dz, length in ((0, -.7, .5), (.45, -1.0, .6), (1.0, -1.1, .7), (1.65, -1.0, .6), (2.15, -.7, .5)):
+        add((ox, 6.9 + dy, dz), (.25, length, .45), 'moon')
     return b
 
 
@@ -95,33 +65,28 @@ def boxes():
 
 
 def paint(region, x, y, rng):
-    n = 1 + rng.uniform(-.06, .06)
+    """Smooth, low-noise materials: the night is clean."""
+    t = y / 15
     if region in ('leather', 'leather_dark'):
-        base = (24, 22, 44) if region == 'leather' else (14, 12, 28)
-        fold = .8 + .3 * math.sin(y * .9 + x * .15) ** 2                        # soft creases
-        if y % 5 == 0:
-            fold *= .75                                                         # stitched seams
-        c = [v * fold * n for v in base]
+        # black at the foot, a deep night violet toward the knee (the texture's lower rows are the shaft's sides)
+        c = (10 + 14 * (1 - t), 9 + 8 * (1 - t), 20 + 26 * (1 - t))
+        if x % 8 == 0:
+            c = tuple(v * .8 for v in c)                                        # faint panel seams
         return tuple(int(v) for v in c) + (255,)
     if region == 'violet':
-        t = y / 15
-        c = (64 - 30 * t, 26 - 12 * t, 92 - 40 * t)
-        if (x + y * 2) % 7 == 0:
-            c = (98, 54, 140)                                                   # a woven glint
-        return tuple(int(v * n) for v in c) + (255,)
+        c = (58 - 18 * t, 24 - 8 * t, 92 - 30 * t)
+        return tuple(int(v) for v in c) + (255,)
     if region == 'silver':
-        s = .8 + .3 * math.sin(x * .8 + y * .4) ** 4
-        return tuple(min(255, int(v * s * n)) for v in (196, 204, 222)) + (255,)
+        s_ = .85 + .2 * math.sin(x * .6) ** 2
+        return tuple(min(255, int(v * s_)) for v in (200, 206, 226)) + (255,)
     if region == 'moon':
-        return tuple(min(255, int(v * n)) for v in (232, 236, 250)) + (255,)
+        return (234, 238, 252, 255)
     if region == 'star':
         return (240, 240, 255, 255)
     if region == 'sole':
-        return tuple(int(v * n) for v in (6, 5, 9)) + (255,)
+        return (5, 4, 9, 255)
     if region in ('shadow', 'shadow_tip'):
-        t = y / 15
-        c = (30 - 18 * t, 18 - 10 * t, 46 - 30 * t) if region == 'shadow' else (10, 6, 16)
-        return tuple(max(0, int(v * n)) for v in c) + (255,)
+        return (16, 10, 26, 255)
     return 0, 0, 0, 0
 
 
