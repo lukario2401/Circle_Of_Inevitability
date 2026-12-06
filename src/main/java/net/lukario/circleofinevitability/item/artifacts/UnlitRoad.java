@@ -91,6 +91,7 @@ public final class UnlitRoad {
             .worn(EquipmentSlot.FEET)
             .armor(20, 20, .6f)                                                              // insane on their own
             .onlyWhenWorn(.4f)                                                               // the inventory: 40% of every downside
+            .suppresses(.30f)                                                                // other artifacts' downsides: -30% worn, -12% carried
             .mode("Slumbering", SLUMBER_RGB)
             .mode("Active", ACTIVE_RGB)
             .modeSwitchCooldown(20 * 3)

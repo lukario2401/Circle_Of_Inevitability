@@ -120,7 +120,7 @@ public final class Uniquenesses {
         if (!(entity instanceof ServerPlayer player)) return false;
         for (Wielder wielder : suffering(player))
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-                if (UniquenessItem.active(drawback, wielder) && drawback.swallows(wielder, target)) return true;
+                if (UniquenessItem.bites(drawback, wielder) && drawback.swallows(wielder, target)) return true;
         return false;
     }
 
@@ -153,7 +153,7 @@ public final class Uniquenesses {
     private static boolean pierced(Wielder wielder, DamageSource source) {
         if (!wielder.suffering()) return false;
         for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-            if (UniquenessItem.active(drawback, wielder) && drawback.piercesProtection(wielder, source)) return true;
+            if (UniquenessItem.bites(drawback, wielder) && drawback.piercesProtection(wielder, source)) return true;
         return false;
     }
 
@@ -165,7 +165,7 @@ public final class Uniquenesses {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() < player.getHealth() + player.getAbsorptionAmount()) return;
         for (Wielder wielder : suffering(player))
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-                if (UniquenessItem.active(drawback, wielder)) drawback.lethalHit(wielder, event.getSource());
+                if (UniquenessItem.bites(drawback, wielder)) drawback.lethalHit(wielder, event.getSource());
     }
 
     @SubscribeEvent
@@ -173,7 +173,7 @@ public final class Uniquenesses {
         if (!(event.getEntity() instanceof ServerPlayer player)) return false;
         for (Wielder wielder : suffering(player))
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-                if (UniquenessItem.active(drawback, wielder) && drawback.failsTotem(wielder)) return true;
+                if (UniquenessItem.bites(drawback, wielder) && drawback.failsTotem(wielder)) return true;
         return false;
     }
 
@@ -247,7 +247,7 @@ public final class Uniquenesses {
         float amount = event.getAmount();
         for (Wielder wielder : suffering(player))
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-                if (UniquenessItem.active(drawback, wielder)) amount = drawback.healed(wielder, amount);
+                if (UniquenessItem.bites(drawback, wielder)) amount = drawback.healed(wielder, amount);
         if (amount <= 0) return true;
         event.setAmount(amount);
         return false;
@@ -258,7 +258,7 @@ public final class Uniquenesses {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         for (Wielder wielder : suffering(player))
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks()) {
-                if (!UniquenessItem.active(drawback, wielder)) continue;
+                if (!UniquenessItem.bites(drawback, wielder)) continue;
                 Component refusal = drawback.refusesSleep(wielder);
                 if (refusal != null) {
                     event.setResult(new Player.BedSleepingProblem(refusal));
@@ -272,7 +272,7 @@ public final class Uniquenesses {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         for (Wielder wielder : suffering(player))
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-                if (UniquenessItem.active(drawback, wielder) && drawback.refusesMenu(wielder, event.getContainer())) {
+                if (UniquenessItem.bites(drawback, wielder) && drawback.refusesMenu(wielder, event.getContainer())) {
                     player.closeContainer();
                     return;
                 }
@@ -328,7 +328,7 @@ public final class Uniquenesses {
             ItemStack stack = event.getEntity().getItem();
             for (Wielder wielder : suffering(tosser))
                 for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
-                    if (UniquenessItem.active(drawback, wielder) && drawback.refusesToss(wielder, stack)) {
+                    if (UniquenessItem.bites(drawback, wielder) && drawback.refusesToss(wielder, stack)) {
                         tosser.getInventory().placeItemBackInInventory(stack.copy());
                         return true;
                     }

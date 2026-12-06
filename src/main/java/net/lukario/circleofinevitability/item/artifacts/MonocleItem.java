@@ -143,7 +143,9 @@ public final class MonocleItem extends SealedArtifactItem {
         boolean worn = wearing(player);
         boolean exempt = player.isCreative() || player.isSpectator() || Conquered.isConquered(player);
         int before = lost(player);
-        int lost = Math.clamp(before + (worn ? 1 : -1), 0, DEATH);
+        // Suppressed (Suppression): worn, a share of the seconds are not lost.
+        int gain = !worn ? -1 : exempt || Suppression.dilate(player, ID, ID + "/lost") ? 1 : 0;
+        int lost = Math.clamp(before + gain, 0, DEATH);
         setLost(player, lost);
         showWorn(player, before, lost);
         if (!worn) {
@@ -162,7 +164,7 @@ public final class MonocleItem extends SealedArtifactItem {
             return;
         }
         warn(player, lost);
-        if (player.getRandom().nextFloat() < actChance(lost)) actOnItsOwn(level, player, lost);
+        if (player.getRandom().nextFloat() < Suppression.chance(player, ID, actChance(lost))) actOnItsOwn(level, player, lost);
     }
 
     /** "Worn 205/600": seconds worn (what is left of it while recovering), next to the hotbar. */
@@ -398,13 +400,13 @@ public final class MonocleItem extends SealedArtifactItem {
         if (stage(lost) >= 3 && !player.isShiftKeyDown() && target instanceof Mob mob && !Spells.isFriend(player, mob)) {
             if (pullThreads(level, player, mob)) {
                 state.putLong(GAZE_READY, now + THREADS_COOLDOWN);
-                if (!player.isCreative()) setLost(player, lost + THREADS_COST);
+                if (!player.isCreative()) setLost(player, lost + Suppression.scale(player, ID, THREADS_COST));
                 return;
             }
         }
         inspect(level, player, target);
         state.putLong(GAZE_READY, now + GAZE_COOLDOWN);
-        if (!player.isCreative()) setLost(player, lost + GAZE_COST);
+        if (!player.isCreative()) setLost(player, lost + Suppression.scale(player, ID, GAZE_COST));
     }
 
     static boolean pullThreads(ServerLevel level, ServerPlayer player, Mob mob) {

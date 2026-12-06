@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 
+import net.lukario.circleofinevitability.item.artifacts.Suppression;
+
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
@@ -82,7 +84,7 @@ public class UniquenessItem extends SealedArtifactItem {
             return false;
         }
         for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
-            if (!active(drawback, wielder)) continue;
+            if (!bites(drawback, wielder)) continue;
             Component refusal = drawback.blocksCast(wielder, power);
             if (refusal != null) {
                 player.sendOverlayMessage(refusal);
@@ -91,11 +93,11 @@ public class UniquenessItem extends SealedArtifactItem {
         }
         UniquePower meant = power;
         for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
-            if (power == null || !active(drawback, wielder)) continue;
+            if (power == null || !bites(drawback, wielder)) continue;
             power = drawback.distort(wielder, power);
         }
         if (power == null) {                    // a downside took the cast (it backfired): it still counts as cast
-            uniqueness.addCorruption(player, uniqueness.perCast(meant.sequence()));
+            uniqueness.addCorruption(player, Suppression.scale(player, uniqueness.id(), uniqueness.perCast(meant.sequence())));
             return true;
         }
         if (power.chooser() != null) {
@@ -125,10 +127,10 @@ public class UniquenessItem extends SealedArtifactItem {
     /** A power went off: its own cooldown, the meter, the cast effects and every downside's cast hook. */
     private void charge(ServerLevel level, ServerPlayer player, Wielder wielder, UniquePower power, String readyKey) {
         if (power.ownCooldown() > 0) wielder.state().putLong(readyKey, level.getGameTime() + power.ownCooldown());
-        uniqueness.addCorruption(player, uniqueness.perCast(power.sequence()));
+        uniqueness.addCorruption(player, Suppression.scale(player, uniqueness.id(), uniqueness.perCast(power.sequence())));
         uniqueness.effects().cast(level, player, power);
         for (UniquenessDrawback drawback : uniqueness.drawbacks())
-            if (active(drawback, wielder)) drawback.cast(wielder, power);
+            if (bites(drawback, wielder)) drawback.cast(wielder, power);
     }
 
     /**
@@ -150,6 +152,14 @@ public class UniquenessItem extends SealedArtifactItem {
     /** A downside acts on this wielder now: it applies at their level and they suffer (carried or bound, not creative). */
     public static boolean active(UniquenessDrawback drawback, Wielder wielder) {
         return wielder.suffering() && drawback.appliesAt(wielder.corruptionLevel());
+    }
+
+    /**
+     * active(), and the wielder does not hold this one off (item/artifacts/Suppression): a refusal, a twist or a price
+     * fails with the suppressed share as its chance. Use for what the downside does to them, not for bookkeeping.
+     */
+    public static boolean bites(UniquenessDrawback drawback, Wielder wielder) {
+        return active(drawback, wielder) && !Suppression.resists(wielder.player(), wielder.uniqueness().id());
     }
 
     // ---------- the ability list
@@ -180,7 +190,7 @@ public class UniquenessItem extends SealedArtifactItem {
         int to = Math.floorMod(from + step, count);
         Wielder wielder = uniqueness.wielder(level, player, stack);
         for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
-            if (!active(drawback, wielder)) continue;
+            if (!bites(drawback, wielder)) continue;
             Component refusal = drawback.refusesModeSwitch(wielder, to);
             if (refusal != null) {
                 player.sendOverlayMessage(refusal);

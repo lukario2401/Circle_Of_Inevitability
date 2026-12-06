@@ -337,6 +337,16 @@ public final class Uniqueness {
 
     public Uniqueness drawback(UniquenessDrawback drawback) { drawbacks.add(drawback); return this; }
 
+    private float suppresses;
+
+    /**
+     * It holds back other sealed artifacts' downsides on its bearer (item/artifacts/Suppression): 'worn' (0..1) while
+     * worn (or carried, for one that need not be worn), that x inventoryShare from the inventory. Never its own.
+     */
+    public Uniqueness suppresses(float worn) { this.suppresses = Math.clamp(worn, 0f, 1f); return this; }
+
+    public float suppresses() { return suppresses; }
+
     public Uniqueness effects(Effects effects) { this.effects = effects; return this; }
 
     /** Registers its item (one per uniqueness: there is only one of each in the world, in spirit). */
@@ -503,7 +513,7 @@ public final class Uniqueness {
         double corruption = corruption(player);
         boolean bound = bound(player);
         if (carried.isEmpty() && bound) carried = UniquenessItem.recall(this, level, player);
-        if (!carried.isEmpty()) corruption += gainPerSecond;
+        if (!carried.isEmpty()) corruption += net.lukario.circleofinevitability.item.artifacts.Suppression.scale(player, id, gainPerSecond);
         else corruption -= recoverPerSecond;
         corruption = Math.clamp(corruption, 0, MAX);
         state.putDouble(CORRUPTION, corruption);
@@ -540,6 +550,9 @@ public final class Uniqueness {
         }
         for (UniquenessDrawback drawback : drawbacks) {
             try {
+                // Suppressed (item/artifacts/Suppression): a suffering wielder's downsides run fewer of their seconds.
+                if (wielder.suffering() && !net.lukario.circleofinevitability.item.artifacts.Suppression.dilate(player, id,
+                        id + "/" + drawback.getClass().getSimpleName())) continue;
                 drawback.second(wielder);
             } catch (RuntimeException e) {
                 CircleOfInevitability.LOGGER.error("A {} downside failed", id, e);

@@ -44,7 +44,7 @@ public final class SunBroochItem extends SealedArtifactItem {
         player.removeEffect(MobEffects.POISON);
         player.removeEffect(MobEffects.WITHER);
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 200, 0));
-        if (!player.isCreative()) setHeat(player, heat(player) + CAST_HEAT);
+        if (!player.isCreative()) setHeat(player, heat(player) + Suppression.scale(player, artifactId(), CAST_HEAT));
         for (int i = 0; i < 40; i++) {
             double angle = i * Math.PI * 2 / 40;
             level.sendParticles(ParticleTypes.END_ROD, center.x + Math.cos(angle) * RADIUS, center.y,
@@ -67,7 +67,8 @@ public final class SunBroochItem extends SealedArtifactItem {
     public void carriedTick(ServerLevel level, ServerPlayer player, boolean carried) {
         int before = heat(player);
         boolean exempt = player.isCreative() || player.isSpectator();
-        int next = exempt ? 0 : Math.clamp(before + (!carried ? -2 : player.isInWaterOrRain() ? -5 : 1), 0, MAX_HEAT);
+        int warming = carried && !exempt && !Suppression.dilate(player, artifactId(), artifactId() + "/heat") ? 0 : 1;   // suppressed: warms slower
+        int next = exempt ? 0 : Math.clamp(before + (!carried ? -2 : player.isInWaterOrRain() ? -5 : warming), 0, MAX_HEAT);
         setHeat(player, next);
         if (!carried || exempt) return;
         if (next >= HOT) {

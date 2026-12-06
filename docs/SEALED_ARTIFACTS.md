@@ -318,6 +318,27 @@ softened and is not undone by It Was Only a Dream. `/uniqueness mode 0|1` sets t
 All numbers are in `item/artifacts/UnlitRoad.java`. The boots (item and worn model, atlas, the microsleep and
 paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests: `./gradlew runGameTestServer -PunlitRoadTests`.
 
+## Suppressing downsides
+
+Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
+artifacts do to them, and so does **The Unlit Road**. The stronger the Beyonder, the more:
+
+| Source | Suppressed |
+| --- | --- |
+| Darkness or Death, Sequence 9 .. 0 | 10% at Sequence 9, 5% more for each Sequence above, 55% at Sequence 0 |
+| The Unlit Road | 30% worn, 12% carried in the inventory; never its own downsides |
+
+Sources stack (1 - (1-a)(1-b)), up to **85%**: some of the price is always paid. Suppressed, an artifact's
+downsides run fewer of their seconds (clocks, meters and lingering effects slow down by that share), corruption,
+heat and the Monocle's lost time grow by the share left, the Unlit Road's demands come more rarely, and a refusal or
+price (a swallowed input, a closed menu, no sleep, a blocked or twisted cast, a cost per cast) fails with the
+suppressed share as its chance.
+
+Everything is in `item/artifacts/Suppression.java`. A new Pathway is one line there (`PATHWAYS.put(...)`), a new
+uniqueness that suppresses adds `.suppresses(share)` to its declaration, and any other source calls
+`Suppression.source(...)`. A new artifact's downsides read it through `Suppression.dilate / scale / chance / resists`
+(the uniqueness and storing frameworks already do). Tests: `./gradlew runGameTestServer -PartifactTests`.
+
 ## Adding another artifact
 
 The reusable implementation is in `item/artifacts/`:

@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.storing;
 
+import net.lukario.circleofinevitability.item.artifacts.Suppression;
+
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
@@ -64,6 +66,7 @@ public class StoringArtifactItem extends SealedArtifactItem {
         }
         Bearer bearer = artifact.bearer(level, player, stack);
         for (ArtifactDrawback drawback : artifact.drawbacksAt(tier)) {
+            if (Suppression.resists(player, artifact.id())) continue;      // held off this time (item/artifacts/Suppression)
             Component refusal = drawback.blocksCast(bearer);
             if (refusal != null) {
                 player.sendSystemMessage(refusal);
@@ -82,7 +85,8 @@ public class StoringArtifactItem extends SealedArtifactItem {
             return false;
         }
         artifact.effects().cast(level, player, power);
-        for (ArtifactDrawback drawback : artifact.drawbacksAt(tier)) drawback.cast(bearer, power);
+        for (ArtifactDrawback drawback : artifact.drawbacksAt(tier))
+            if (!Suppression.resists(player, artifact.id())) drawback.cast(bearer, power);
         return true;
     }
 
@@ -288,8 +292,11 @@ public class StoringArtifactItem extends SealedArtifactItem {
     @Override
     public void carriedTick(ServerLevel level, ServerPlayer player, ItemStack carried) {
         Bearer bearer = artifact.bearer(level, player, carried);
+        boolean suffering = bearer.carried() && !bearer.exempt();
         for (ArtifactDrawback drawback : artifact.drawbacks()) {
             try {
+                // Suppressed (item/artifacts/Suppression): a bearer's drawbacks run fewer of their seconds.
+                if (suffering && !Suppression.dilate(player, artifact.id(), artifact.id() + "/" + drawback.getClass().getSimpleName())) continue;
                 drawback.second(bearer);
             } catch (RuntimeException e) {
                 CircleOfInevitability.LOGGER.error("A {} drawback failed", artifact.id(), e);

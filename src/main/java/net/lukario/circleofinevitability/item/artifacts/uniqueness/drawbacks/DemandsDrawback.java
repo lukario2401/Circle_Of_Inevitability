@@ -109,6 +109,8 @@ public final class DemandsDrawback implements UniquenessDrawback {
         int min = w.at(minSeconds), max = Math.max(min, w.at(maxSeconds));
         int seconds = min + w.player().getRandom().nextInt(max - min + 1);
         if (!w.worn() && w.strength() < 1) seconds = (int) (seconds / Math.max(.1f, w.strength()));   // rarer from the inventory
+        double remaining = net.lukario.circleofinevitability.item.artifacts.Suppression.remaining(w.player(), w.uniqueness().id());
+        if (remaining < 1) seconds = (int) (seconds / Math.max(.15, remaining));                      // rarer when suppressed
         w.state().putLong(NEXT, now + seconds * 20L);
     }
 
