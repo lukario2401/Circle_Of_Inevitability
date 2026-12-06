@@ -39,6 +39,7 @@ public final class UnlitRoadGameTests {
         FUNCTIONS.register("unlit_road_slumber", () -> UnlitRoadGameTests::slumber);
         FUNCTIONS.register("unlit_road_dream", () -> UnlitRoadGameTests::dream);
         FUNCTIONS.register("unlit_road_tooltip", () -> UnlitRoadGameTests::tooltip);
+        FUNCTIONS.register("unlit_road_surge", () -> UnlitRoadGameTests::surge);
     }
     private UnlitRoadGameTests() {}
 
@@ -64,6 +65,71 @@ public final class UnlitRoadGameTests {
         else p.getInventory().add(boots);
         h.addCleanup(ok -> p.discard());
         return p;
+    }
+
+    /** 'ticks' surge ticks, the player moving 'step' blocks along x each one (0: standing against a wall). */
+    private static void surgeFor(ServerPlayer p, int ticks, boolean forward, boolean sprint, double step) {
+        for (int i = 0; i < ticks; i++) {
+            p.setPos(p.getX() + step, p.getY(), p.getZ());
+            net.lukario.circleofinevitability.combat.surge.Surge.tick(p, forward, sprint);
+        }
+    }
+
+    private static void surge(GameTestHelper h) {
+        var surge = net.lukario.circleofinevitability.combat.surge.Surge.class;
+        ServerPlayer p = player(h, true);
+        p.setNoGravity(false);
+        double gravity = p.getAttributeValue(Attributes.GRAVITY), speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        surgeFor(p, 4, true, true, .3);
+        float early = net.lukario.circleofinevitability.combat.surge.Surge.level(p);
+        h.assertTrue(early > 0 && early < UnlitRoad.FLY, "Sprinting, it starts on foot");
+        h.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed, "...faster already");
+        h.assertTrue(p.getAttributeValue(Attributes.GRAVITY) == gravity, "...still walking");
+        surgeFor(p, 200, true, true, .3);
+        float top = net.lukario.circleofinevitability.combat.surge.Surge.level(p);
+        h.assertTrue(Math.abs(top - .75f) < 1e-4, "Slumbering, it stops at .75 (never all darkness): " + top);
+        h.assertTrue(p.getAttributeValue(Attributes.GRAVITY) == 0, "Flying, nothing pulls them down");
+        surgeFor(p, 1, true, false, .3);
+        float easing = net.lukario.circleofinevitability.combat.surge.Surge.level(p);
+        h.assertTrue(easing < top && easing > top - .05f, "Letting go of sprint eases it back slowly");
+        surgeFor(p, 1, false, false, .3);
+        h.assertTrue(net.lukario.circleofinevitability.combat.surge.Surge.level(p) == 0, "Letting go of forward stops it at once");
+        h.assertTrue(p.getAttributeValue(Attributes.GRAVITY) == gravity && p.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed,
+                "...and all it gave is gone");
+
+        // Active goes the whole way, faster.
+        U.setMode(p.getItemBySlot(EquipmentSlot.FEET), UnlitRoad.ACTIVE);
+        surgeFor(p, 200, true, true, .3);
+        h.assertTrue(net.lukario.circleofinevitability.combat.surge.Surge.level(p) == 1f, "Active, it goes all the way");
+        h.assertTrue(UnlitRoad.SURGE.profile(UnlitRoad.ACTIVE).speedAt(1f) > UnlitRoad.SURGE.profile(UnlitRoad.SLUMBERING).speedAt(.75f),
+                "Active flies faster than Slumbering");
+
+        // Into a wall: it stops.
+        p.horizontalCollision = true;
+        surgeFor(p, 12, true, true, 0);
+        p.horizontalCollision = false;
+        h.assertTrue(net.lukario.circleofinevitability.combat.surge.Surge.level(p) < .1f, "Against a wall it is over (and starts again from nothing)");
+
+        // Whatever it passes through is hurt (5..10 hearts before the boots' own might), once per half second.
+        surgeFor(p, 200, true, true, .3);
+        Vec3 start = h.absoluteVec(new Vec3(.5, 1, .5));
+        p.setPos(start.x, start.y, start.z);
+        surgeFor(p, 1, true, true, .3);
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+        zombie.setNoAi(true);
+        zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+        zombie.setHealth(200);
+        zombie.setPos(p.getX() + .6, p.getY(), p.getZ());
+        surgeFor(p, 1, true, true, 1.2);
+        float lost = 200 - zombie.getHealth();
+        h.assertTrue(lost >= 20f, "Passing through at the cap: 10 hearts at least, lost " + lost + " level "
+                + net.lukario.circleofinevitability.combat.surge.Surge.level(p) + " enemy " + net.lukario.circleofinevitability.combat.Spells.isEnemy(p, zombie)
+                + " p " + p.position() + " z " + zombie.position());
+        zombie.setPos(p.getX() + .6, p.getY(), p.getZ());
+        surgeFor(p, 1, true, true, 1.2);
+        h.assertTrue(200 - zombie.getHealth() == lost, "Not again within half a second");
+        surgeFor(p, 1, false, false, 0);
+        h.succeed();
     }
 
     private static Wielder wielder(ServerPlayer p) {

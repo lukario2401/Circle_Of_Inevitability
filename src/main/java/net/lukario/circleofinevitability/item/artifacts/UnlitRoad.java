@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.combat.Darkness;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.surge.Surge;
 import net.lukario.circleofinevitability.item.artifacts.demands.Demand;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -20,6 +21,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.Nightma
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.OnlyADreamBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ShadowSlipBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.SleepOfTheWorldBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.SurgeBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DebtOfNightDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DemandsDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DreamBleedDrawback;
@@ -87,6 +89,21 @@ public final class UnlitRoad {
                     Demand.ban(JUMP, 40, "Your feet stay on the ground."),
                     Demand.ban(STILL, 30, "Keep walking. Do not stop."));
 
+    /**
+     * Surging Dark: sprint, and you go faster and faster; past FLY you fly where you look; you turn to darkness as you
+     * go. Every number of it is here. ramp: ticks of sprinting to the whole surge / to ebb back from it. limit: how far
+     * a mode goes (Slumbering stops at .75: the head stays, see client/surge/PlayerDissolve for which part goes when).
+     * walk: extra speed on foot before flying. flight: from which level it flies, blocks a tick there .. at the limit
+     * (x20 = blocks/s). hits: from which level what you pass through is hurt, damage there .. at the limit, ticks
+     * before the same one can be hurt again.
+     */
+    static final float FLY = .35f;
+    public static final SurgeBoon SURGE = new SurgeBoon("Surging Dark",
+            Surge.profile().ramp(20 * 4, 20 * 2).limit(.75f).walk(1f)                        // Slumbering
+                    .flight(FLY, .55f, .75f).hits(.25f, 10, 20, 10),                         // 11 .. 15 blocks/s, 5 .. 10 hearts
+            Surge.profile().ramp(20 * 4, 20 * 2).limit(1f).walk(1f)                          // Active
+                    .flight(FLY, .6f, 1.15f).hits(.25f, 10, 20, 10));                        // 12 .. 23 blocks/s, 5 .. 10 hearts
+
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Unlit Road")
             .worn(EquipmentSlot.FEET)
             .armor(20, 20, .6f)                                                              // insane on their own
@@ -108,6 +125,7 @@ public final class UnlitRoad {
             .boon(new ConcealedBoon(5, 20 * 10))
             .boon(new OnlyADreamBoon(new int[]{20 * 180, 20 * 90}, 5))
             .boon(new NightLandsBoon(4, 6, new float[]{0, 1.5f}))
+            .boon(SURGE)
             // ---- Active only
             .boon(new ShadowSlipBoon(ACTIVE, .3f))
             .boon(new NightmarePrintsBoon(ACTIVE, 10))
@@ -141,6 +159,7 @@ public final class UnlitRoad {
     static {
         // Active and worn, the night goes with them: whatever grows in the dark is at full strength anywhere.
         Darkness.addOverride(entity -> entity instanceof ServerPlayer player && wornActive(player));
+        Surge.addSource(SURGE.whenWorn(UNIQUENESS));
         UNIQUENESS.tooltip(tooltip());
     }
 

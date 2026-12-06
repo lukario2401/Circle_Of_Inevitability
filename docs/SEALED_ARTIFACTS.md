@@ -293,6 +293,7 @@ simply is the night. Its armour alone is insane: **20 armour, 20 toughness, 60% 
 | Concealed | An enemy that cannot see you for 5 s forgets you, and cannot think of you again for 10 s unless you hurt it. | |
 | It Was Only a Dream | Once every 3 minutes a killing blow was a dream: you wake where you stood 5 s ago, at half health, harmful effects gone. | Every 90 s. |
 | The Night Lands With You | No fall damage. A fall of 4+ blocks blinds and slows enemies around you. | ...and hurts them 1.5 a block fallen. |
+| Surging Dark | Hold sprint and you go faster and faster (4 s to the top). From a third of the way your feet leave the ground and you fly where you look, 11 to 15 blocks/s, through open air too. You dissolve into darkness as you go, legs first, then arms and body, but the head always stays. What you pass through takes 5 to 10 hearts (each at most every 0.5 s). Let go of sprint and it ebbs back the way it came; let go of forward or hit a wall and it is all gone at once. Walls still stop you. The landing never hurts. | Up to 23 blocks/s and all the way: at the top nothing of you is left to see, only darkness. |
 | Shadow Slip | | 30% of melee blows (scaled by the dark) meet only shadow: you stand behind whoever swung. |
 | Footprints of Nightmare | | Your path stays black for 10 s; enemies on it are blinded, slowed and wither. |
 | The World Sleeps | | Ordinary mobs never notice you on their own; only those you hurt in the last 10 s can hunt you. |
@@ -501,6 +502,13 @@ public static final Uniqueness MY_BOOTS = Uniqueness.create("my_boots", "The Nam
   `roll(chance)` scale any downside without extra code.
 - **Darkness** (`combat/Darkness`): `of(entity)` 0..1, `scale(entity, max)`, `lightAt`, `inSunlight`, and
   `addOverride(...)` to make someone count as always in the dark.
+- **Surges** (`combat/surge/`): `Surge.addSource(player -> profile or null)` gives anyone a sprint-built surge (speed
+  up to a cap, flying where they look, hurting what they pass through, dissolving). Every number is one
+  `Surge.profile().ramp(..).limit(..).walk(..).flight(..).hits(..)` line; a worn uniqueness uses
+  `.boon(new SurgeBoon("Name", profileByMode...))` plus `Surge.addSource(boon.whenWorn(UNIQUENESS))`. Its parts work alone:
+  `SpeedRamp` (a 0..1 level that climbs and ebbs), `PassThrough` (damage along a path, per-victim cooldown),
+  client `LookFlight.steer(player, speed)` and `PlayerDissolve.set(id, amount, ticks, Style)` (a player coming apart into
+  particles part by part; a new look is one more `Style`).
 - `WornJsonModel.factory("my/thing.worn.json")` draws any worn piece from a generator's JSON (one cube list per body part).
 - New boon hooks: `dealt`, `taken`, `visibility`, `landed`, `killed`, `idle`; new downside hooks: `refusesModeSwitch`, `modeSwitched`.
 

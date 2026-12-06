@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(14)
+            .networkProtocolVersion(15)
             .simpleChannel();
 
     public static void register() {
@@ -169,6 +169,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(SLegacyAbilityPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SLegacyAbilityPacket::encode).decoder(SLegacyAbilityPacket::new)
                 .consumerMainThread(SLegacyAbilityPacket::handle).add();
+        // Server -> Client: how far into a surge someone is (see combat/surge/Surge)
+        INSTANCE.messageBuilder(CSurgePacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CSurgePacket::encode).decoder(CSurgePacket::new)
+                .consumerMainThread(CSurgePacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
@@ -177,6 +181,11 @@ public class PacketHandler {
 
     public static void sendToPlayer(Object msg, ServerPlayer player) {
         INSTANCE.send(msg, PacketDistributor.PLAYER.with(player));
+    }
+
+    /** To this entity (if a player) and every player who can see it. */
+    public static void sendToTrackingAndSelf(Object msg, net.minecraft.world.entity.Entity entity) {
+        INSTANCE.send(msg, PacketDistributor.TRACKING_ENTITY_AND_SELF.with(entity));
     }
 
     public static void sendToAllClients(Object msg) {
