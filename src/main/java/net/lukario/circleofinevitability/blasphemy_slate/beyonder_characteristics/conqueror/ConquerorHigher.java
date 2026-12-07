@@ -130,9 +130,6 @@ public final class ConquerorHigher {
             return false;
         }
         Spells.sound(level, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, .6f);
-        int stormTicks = 30 + STORM_BOLTS * STORM_BOLT_EVERY;             // the storm cloud hangs over it all
-        ConquerorLooks.cloud(level, center.add(0, STORM_CLOUD_HEIGHT, 0), STORM_RADIUS * 2.4, stormTicks, 0xFF6A4650, 3f);
-        ConquerorLooks.cloud(level, center.add(0, STORM_CLOUD_HEIGHT + 1.2, 0), STORM_RADIUS * 1.8, stormTicks, 0xFF3A2A30, -2f);
         for (int i = 0; i < STORM_BOLTS; i++) {
             int index = i;
             Later.run(level, 6 + i * STORM_BOLT_EVERY, () -> {
@@ -165,7 +162,7 @@ public final class ConquerorHigher {
         return true;
     }
 
-    /** One bolt of the storm: a lightning model from the cloud down to 'at', with its flash and thunder. */
+    /** One bolt of the storm: a lightning model from the sky down to 'at', with its flash and thunder. */
     private static void bolt(ServerLevel level, Vec3 at) {
         ConquerorLooks.boltDown(level, at, STORM_CLOUD_HEIGHT, 0xFFFFF0F4);
         ConquerorLooks.boltDown(level, at, STORM_CLOUD_HEIGHT * .8, 0xC0FF8090);   // a crimson ghost of it
@@ -305,7 +302,6 @@ public final class ConquerorHigher {
             return false;
         }
         Spells.sound(level, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 1.4f);
-        ConquerorLooks.cloud(level, center.add(0, 16, 0), HAIL_RADIUS * 2.6, 12 + HAIL_WAVES * HAIL_EVERY, 0xFF8898B8, 2f);
         for (int wave = 0; wave < HAIL_WAVES; wave++) {
             Later.run(level, 4 + wave * HAIL_EVERY, () -> {
                 if (!player.isAlive()) return;
