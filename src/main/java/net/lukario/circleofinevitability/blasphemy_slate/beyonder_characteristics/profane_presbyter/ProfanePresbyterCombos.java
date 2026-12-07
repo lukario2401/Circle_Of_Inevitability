@@ -53,6 +53,23 @@ public final class ProfanePresbyterCombos {
             new Combo(ProfanePresbyter.PATHWAY, REFRAIN, "Trinity Refrain", 3,
                     Input.SEQUENCE, 5, 7, 7500, 360, ProfanePresbyterCombos::refrain));
 
+    /** The combo with this key (one of ALL), for pathways that cast them from a wheel instead of two keys. */
+    public static Combo combo(String key) {
+        return ALL.stream().filter(combo -> combo.key().equals(key)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No Profane Presbyter combo " + key));
+    }
+
+    /**
+     * Casts a combo straight away, for someone who holds it on a wheel (Dark Angel): true if it went off. The caller
+     * pays its cost and starts its cooldown (combo.cost(), combo.cooldown()).
+     */
+    public static boolean castFor(ServerPlayer player, ServerLevel level, String key) {
+        Runnable cast = combo(key).prepare().prepare(player, level, net.lukario.circleofinevitability.combat.AbilityCharge.NONE);
+        if (cast == null) return false;
+        cast.run();
+        return true;
+    }
+
     private static final int SNARE_TICKS = 60;
     private static final int CHOIR_WARNING = 20;
     private static final int CHOIR_WEAKNESS_TICKS = 100;

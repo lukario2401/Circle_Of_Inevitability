@@ -521,9 +521,9 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelSin(player, level, sl, true)),
             new Ability("Dark Angel", 5, "Depraved Dependents", 5, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelDependents(player, level, sl, true)),
-            new Ability("Dark Angel", 6, "Ocean of Darkness", 2, SNEAK, STEALABLE,
+            new Ability("Dark Angel", 6, "Ocean of Darkness", 4, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, sl, true)),
-            new Ability("Dark Angel", 7, "Fallen Angel", 1, SNEAK, STEALABLE,
+            new Ability("Dark Angel", 7, "Fallen Angel", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, sl, true)));
 
 

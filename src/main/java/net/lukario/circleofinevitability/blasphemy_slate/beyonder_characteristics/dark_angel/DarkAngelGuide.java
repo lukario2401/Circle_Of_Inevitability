@@ -26,8 +26,8 @@ public final class DarkAngelGuide {
         key(cards, "Degeneration", 3, DarkAngel.SHADOW_ASCETIC, DarkAngel.DEGENERATION, "Bodies, weapons and servants turn on their owners.");
         key(cards, "Sin and Sacrifice", 4, DarkAngel.ROSE_BISHOP, DarkAngel.SIN, "Bear others' sins, give your blood, return what you suffered.");
         key(cards, "Depraved Dependents", 5, DarkAngel.SHEPHERD, DarkAngel.DEPENDENTS, "The souls of what you killed, called back to serve.");
-        key(cards, "Ocean of Darkness", 6, DarkAngel.PROFANE_PRESBYTER, DarkAngel.OCEAN, "A sea of darkness that swallows attacks and drowns.");
-        key(cards, "Fallen Angel", 7, DarkAngel.DARK_ANGEL, DarkAngel.FALLEN, "Black wings, awakened depravity, monsters and Divine Grazing.");
+        key(cards, "Ocean of Darkness", 6, DarkAngel.BLACK_KNIGHT, DarkAngel.OCEAN, "A sea of darkness that swallows attacks and drowns.");
+        key(cards, "Fallen Angel", 7, DarkAngel.TRINITY_TEMPLAR, DarkAngel.FALLEN, "Black wings, awakened depravity, monsters and Divine Grazing.");
         wheel(cards, "Language", 1, DarkAngel.LANGUAGE);
         wheel(cards, "Shadow", 2, DarkAngel.SHADOW);
         wheel(cards, "Degeneration", 3, DarkAngel.DEGENERATION);
@@ -38,6 +38,10 @@ public final class DarkAngelGuide {
         cards.add(new Card("Passives", "Growth", DarkAngelFx.WHEEL + "speak_my_name", "Your powers grow as you advance.",
                 "Every damaging ability is " + pct(DarkAngel.GROWTH_PER_SEQUENCE) + " stronger for each Sequence past the one it unlocks at.",
                 DarkAngel.SECRETS_SUPPLIANT, 0, 0, PASSIVE, 0, 0));
+        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Beyonders you kill leave an ability in a Grazing slot.",
+                "From Sequence 5 (the Profane Presbyter's Grazing): killing a player or Beyonder mob stores one of its abilities in the first free "
+                        + "of seven slots, kept through death. When all are full, the soul waits at the corpse for you to pick a slot to replace.",
+                DarkAngel.SHEPHERD, 0, 0, PASSIVE, 0, 0));
         return new AbilityGuide("Dark Angel", cards);
     }
 

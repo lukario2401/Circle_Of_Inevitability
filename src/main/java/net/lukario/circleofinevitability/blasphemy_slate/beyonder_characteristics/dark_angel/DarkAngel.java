@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Dark Angel: the Hanged Man Pathway seen from its angel (Lord of the Mysteries, Sequence 1), Sequence 9 to 0.
  * The older Hanged Man pathway is the Profane Presbyter (profane_presbyter/). Every key is a wheel: sneak + key
- * chooses an entry, the key alone fires the last pick. Entries have their own cooldowns.
+ * chooses an entry, the key alone fires the last pick. No entry has a cooldown (luka asked): spirituality is the only limit.
  *
  *   1 Profane Language   Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4,   DarkAngelLanguage
  *                        Profane Sermon 2, Speak My Name 2
@@ -206,8 +206,14 @@ public class DarkAngel {
             })
             .notCopyable();
 
+    // every Profane Presbyter ability too: its key N in wheel N (see DarkAngelPresbyter)
+    static {
+        AbilityWheel[] wheels = {LANGUAGE, SHADOW, DEGENERATION, SIN, DEPENDENTS, OCEAN, FALLEN};
+        for (int key = 1; key <= 7; key++) DarkAngelPresbyter.add(wheels[key - 1], key);
+    }
+
     private static AbilityWheel wheel(String id, String title) {
-        return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire()
+        return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns()
                 .onCast(DarkAngelLanguage::named);
     }
 
@@ -242,12 +248,12 @@ public class DarkAngel {
 
     /** Key 6: the Ocean of Darkness wheel. */
     public static void darkAngelOcean(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, PROFANE_PRESBYTER)) OCEAN.press(player);
+        if (ready(player, bypassClassCheck, BLACK_KNIGHT)) OCEAN.press(player);       // Cull of Spiritual Flesh is Sequence 4
     }
 
     /** Key 7: the Fallen Angel wheel. */
     public static void darkAngelFallen(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, DARK_ANGEL)) FALLEN.press(player);
+        if (ready(player, bypassClassCheck, TRINITY_TEMPLAR)) FALLEN.press(player);   // Presbyter's Degeneration is Sequence 3
     }
 
     // =========================

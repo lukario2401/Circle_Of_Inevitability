@@ -95,8 +95,8 @@ public class ProfanePresbyter {
     // =========================
 
     // Ability 1 - Divination (Sequence 9)
-    static final int DIVINATION_SEQUENCE = 9;
-    static final int DIVINATION_COST = 250;
+    public static final int DIVINATION_SEQUENCE = 9;
+    public static final int DIVINATION_COST = 250;
     static final double DIVINATION_RADIUS = 24.0;        // the pulse finds every enemy this close
     static final int REVEAL_TICKS = 200;                 // they glow (seen through walls) this long
     static final int MARK_TICKS = 200;                   // the strongest of them is marked this long...
@@ -111,30 +111,30 @@ public class ProfanePresbyter {
     static final int RITUAL_RESISTANCE_LEVEL = 1;
 
     // Ability 2 - Whispers (Sequence 8)
-    static final int WHISPERS_SEQUENCE = 8;
-    static final int WHISPERS_COST = 300;                // Sequence 8 holds 400
+    public static final int WHISPERS_SEQUENCE = 8;
+    public static final int WHISPERS_COST = 300;                // Sequence 8 holds 400
     static final double WHISPERS_RANGE = 24.0;
     static final int WHISPERS_TICKS = 160;               // how long the mouths whisper to it
     static final float WHISPERS_DAMAGE = 4f;             // each second
     static final int WHISPERS_WEAKNESS_LEVEL = 0;        // Weakness I and Slowness I meanwhile
     static final int WHISPERS_SLOW_LEVEL = 0;
     // sneak: Listen
-    static final int LISTEN_COST = 300;
+    public static final int LISTEN_COST = 300;
     static final int LISTEN_TICKS = 300;                 // 15 s of listening
     static final double LISTEN_RADIUS = 16.0;
     static final int LISTEN_PULSE = 40;                  // ticks between two listens
     static final int LISTEN_GLOW_TICKS = 50;             // every enemy heard glows this long (a little longer than a pulse)
 
     // Ability 3 - Shadow Binding (Sequence 7)
-    static final int BINDING_SEQUENCE = 7;
-    static final int BINDING_COST = 700;                 // Sequence 7 holds 1980
+    public static final int BINDING_SEQUENCE = 7;
+    public static final int BINDING_COST = 700;                 // Sequence 7 holds 1980
     static final double BINDING_RANGE = 20.0;
     static final double BINDING_RADIUS = 2.5;
     static final int BINDING_WARNING = 10;               // ticks between the warning circle and the shadows rising
     static final int BINDING_TICKS = 70;                 // the shadows stay this long (the hold starts at HangedManFx.BIND_GRIPS)
     static final float BINDING_DAMAGE = 14f;             // when they close
     // sneak: Shadow Lurking (the key again, or attacking, brings you out)
-    static final int LURK_COST = 700;
+    public static final int LURK_COST = 700;
     static final int LURK_TICKS = 160;
     static final int LURK_SPEED_LEVEL = 1;               // 0 = Speed I, 1 = Speed II while sunk
     static final int AMBUSH_WINDOW = 40;                 // your first hit from the shadow, or this long after rising...
@@ -142,8 +142,8 @@ public class ProfanePresbyter {
     static final int AMBUSH_HOLD_TICKS = 20;             // ...and holds what it hit in place for a moment
 
     // Ability 4 - Flesh Bomb (Sequence 6)
-    static final int BOMB_SEQUENCE = 6;
-    static final int BOMB_COST = 1500;
+    public static final int BOMB_SEQUENCE = 6;
+    public static final int BOMB_COST = 1500;
     public static final AbilityCharge.Rule BOMB_CHARGE = new AbilityCharge.Rule(120, 40, BOMB_COST);
     static final double BOMB_MAX_RADIUS = 7.0;
     static final double BOMB_RANGE = 24.0;
@@ -153,13 +153,13 @@ public class ProfanePresbyter {
     static final float BOMB_EDGE = 0.5f;                 // ...this part of it at the rim
     static final int BOMB_ROT_TICKS = 80;                // the blood rain rots: Wither I this long
     // sneak: Flesh Cloak (cast again to take it off, which costs nothing)
-    static final int CLOAK_COST = 1500;
+    public static final int CLOAK_COST = 1500;
     static final int CLOAK_TICKS = 300;
     static final float CLOAK_GUARD = 0.4f;               // share of every blow the soft flesh swallows
     static final float CLOAK_HEAL = 1f;                  // health every half second while worn
 
     // Ability 5 - Grazing (Sequence 5): the souls of what you kill, kept for good in GRAZE_SLOTS slots
-    static final int GRAZING_SEQUENCE = 5;
+    public static final int GRAZING_SEQUENCE = 5;
     static final int GRAZE_SLOTS = 7;
     static final float GRAZE_COST_MULTIPLIER = 3f;       // a stored ability costs 3x its own cost (no Sequence gate, no cooldown)
     static final int SOUL_RISE_TICKS = 10;               // a slot is free: the soul rises off the corpse this long, then flies to you
@@ -168,15 +168,15 @@ public class ProfanePresbyter {
     static final int WHEEL_RADIUS = 76;                  // GUI pixels from the middle of the screen to the slots
 
     // Ability 6 - Cull of Spiritual Flesh (Sequence 4)
-    static final int CULL_SEQUENCE = 4;
-    static final int CULL_COST = 6000;                   // Sequence 4 holds 32400
+    public static final int CULL_SEQUENCE = 4;
+    public static final int CULL_COST = 6000;                   // Sequence 4 holds 32400
     static final double CULL_REACH = 4.5;                // how far in front of you the cut reaches...
     static final double CULL_HALF_ANGLE = 75.0;          // ...and how wide (degrees to either side; the arc shows 150)
     static final float CULL_DAMAGE = 50f;
     static final float CULL_STRIP = 0.3f;                // their spiritual flesh is cut: 30% more damage taken...
     static final int CULL_STRIP_TICKS = 160;             // ...and Weakness I, this long
     // sneak: Black Armor (cast again to take it off, which costs nothing)
-    static final int ARMOR_COST = 6000;
+    public static final int ARMOR_COST = 6000;
     static final int ARMOR_TICKS = 400;
     static final float ARMOR_GUARD = 0.65f;              // share of every blow the plates take
     static final float ARMOR_GROWTH = 0.25f;             // you grow this much bigger in it (0.25 = a quarter)
@@ -184,8 +184,8 @@ public class ProfanePresbyter {
     static final int ARMOR_STRENGTH_LEVEL = 1;           // Strength I while worn
 
     // Ability 7 - Degeneration (Sequence 3)
-    static final int DEGENERATION_SEQUENCE = 3;
-    static final int DEGENERATION_COST = 12000;          // Sequence 3 holds 59780
+    public static final int DEGENERATION_SEQUENCE = 3;
+    public static final int DEGENERATION_COST = 12000;          // Sequence 3 holds 59780
     static final double DEGENERATION_RANGE = 28.0;
     static final float DEGENERATION_HIT = 20f;           // when it lands; it also eats every buff on the target
     static final int DEGENERATION_TICKS = 160;           // then it rots this long: no healing, Wither I...
@@ -193,7 +193,7 @@ public class ProfanePresbyter {
     static final double BETRAY_REACH = 12.0;             // a mob turns on the nearest other mob this close to it
     static final int DEGENERATION_PLAYER_WEAKNESS = 1;   // a player cannot betray: Weakness II instead
     // sneak: Trinity Body
-    static final int TRINITY_COST = 12000;
+    public static final int TRINITY_COST = 12000;
     static final int TRINITY_TICKS = 400;
     static final float TRINITY_BONUS = 0.65f;            // the other two strike with you: 35% more damage dealt
     static final int TRINITY_BODIES = 2;                 // each lethal blow kills one of them instead of you...
@@ -795,7 +795,7 @@ public class ProfanePresbyter {
     // ---------- the kill
 
     private static void grazeKill(Player killer, LivingEntity victim, ServerLevel sl) {
-        if (!SoulCore.getPathway(killer).equals(PATHWAY) || !Beyonder.hasSequence(killer, GRAZING_SEQUENCE)) return;
+        if (!holdsPowers(killer) || !Beyonder.hasSequence(killer, GRAZING_SEQUENCE)) return;
         if (!(victim instanceof Player) && !BeyonderMobs.isBeyonder(victim)) return;   // only a Beyonder has a soul to graze
 
         PathwayAbilities.Ability ability = pickSoul(killer, victim);
@@ -1198,6 +1198,43 @@ public class ProfanePresbyter {
     // Helpers shared by the abilities
     // =========================
 
+    /**
+     * Pathways whose players hold these abilities too, cast from their own keys through castFor(...)
+     * (Dark Angel lists them in its wheels). Their kills feed Grazing's soul slots as well.
+     * To give them to another pathway: add its name here and call castFor from its keys.
+     */
+    public static final java.util.Set<String> ALSO_HELD_BY = java.util.Set.of("Dark Angel");
+
+    /** This pathway's player, or one of a pathway in ALSO_HELD_BY. */
+    public static boolean holdsPowers(Player player) {
+        String pathway = SoulCore.getPathway(player);
+        return pathway.equals(PATHWAY) || ALSO_HELD_BY.contains(pathway);
+    }
+
+    /**
+     * Casts this pathway's key 1 to 7 for someone of another pathway (a wheel entry, say): 'sneak' picks the
+     * sneak form whatever the player is doing. The cast pays its own cost and checks its own Sequence.
+     * Flesh Bomb is thrown uncharged.
+     */
+    public static void castFor(Player player, ServerLevel sl, int key, boolean sneak) {
+        boolean wasSneaking = player.isShiftKeyDown();
+        player.setShiftKeyDown(sneak);
+        try {
+            switch (key) {
+                case 1 -> hangedManDivination(player, sl, sl, true);
+                case 2 -> hangedManWhispers(player, sl, sl, true);
+                case 3 -> hangedManShadowBinding(player, sl, sl, true);
+                case 4 -> hangedManFleshBomb(player, sl, sl, true);
+                case 5 -> hangedManGrazing(player, sl, sl, true);
+                case 6 -> hangedManCull(player, sl, sl, true);
+                case 7 -> hangedManDegeneration(player, sl, sl, true);
+                default -> throw new IllegalArgumentException("Profane Presbyter has keys 1 to 7, not " + key);
+            }
+        } finally {
+            player.setShiftKeyDown(wasSneaking);
+        }
+    }
+
     /** Has this pathway (or the check is skipped) and has reached the Sequence the ability needs. */
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
         if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY)) return false;
@@ -1233,7 +1270,7 @@ public class ProfanePresbyter {
         }
         removeModifier(player, Attributes.SCALE, ARMOR_SCALE);
         removeModifier(player, Attributes.KNOCKBACK_RESISTANCE, ARMOR_FOOTING);
-        if (!SoulCore.getPathway(player).equals(PATHWAY)) return;
+        if (!holdsPowers(player)) return;
         for (Status status : Status.values()) HangedManFx.statusEnd(player, status);     // a clock left running before death
     }
 }

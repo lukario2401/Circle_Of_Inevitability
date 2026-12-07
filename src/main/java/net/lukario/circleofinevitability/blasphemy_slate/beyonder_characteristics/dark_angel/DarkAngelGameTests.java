@@ -42,6 +42,7 @@ public final class DarkAngelGameTests {
         FUNCTIONS.register("dark_angel_dependents", () -> DarkAngelGameTests::dependents);
         FUNCTIONS.register("dark_angel_ocean", () -> DarkAngelGameTests::ocean);
         FUNCTIONS.register("dark_angel_fallen", () -> DarkAngelGameTests::fallen);
+        FUNCTIONS.register("dark_angel_presbyter", () -> DarkAngelGameTests::presbyter);
     }
 
     private DarkAngelGameTests() {}
@@ -201,15 +202,47 @@ public final class DarkAngelGameTests {
         h.succeed();
     }
 
+    /** Profane Presbyter's abilities cast from the Dark Angel's wheels: each pays its own cost once, sneak forms included. */
+    private static void presbyter(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.holdsPowers(p),
+                "A Dark Angel holds the Profane Presbyter's powers (Soul Harvest)");
+        paysOnce(h, p, DarkAngel.LANGUAGE, "presbyter_divination", ProfanePresbyterCosts.DIVINATION);
+        paysOnce(h, p, DarkAngel.SIN, "presbyter_flesh_cloak", ProfanePresbyterCosts.CLOAK);
+        h.assertTrue(!p.isShiftKeyDown(), "The sneak form leaves the player standing as they were");
+        paysOnce(h, p, DarkAngel.OCEAN, "presbyter_black_armor", ProfanePresbyterCosts.ARMOR);
+        paysOnce(h, p, DarkAngel.FALLEN, "presbyter_trinity_body", ProfanePresbyterCosts.TRINITY);
+        SoulCore.setSpiritualityQuietly(p, 50000f);
+        h.assertTrue(DarkAngel.FALLEN.cast(p, DarkAngel.FALLEN.entry("presbyter_trinity_refrain"), true) == AbilityWheel.Result.DONE,
+                "Trinity Refrain, a combo, goes off from the wheel");
+        h.succeed();
+    }
+
+    private static final class ProfanePresbyterCosts {
+        static final int DIVINATION = net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.DIVINATION_COST;
+        static final int CLOAK = net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.CLOAK_COST;
+        static final int ARMOR = net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.ARMOR_COST;
+        static final int TRINITY = net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.TRINITY_COST;
+    }
+
+    private static void paysOnce(GameTestHelper h, ServerPlayer p, AbilityWheel wheel, String key, int cost) {
+        SoulCore.setSpiritualityQuietly(p, 50000f);
+        wheel.cast(p, wheel.entry(key), true);
+        float left = SoulCore.getSpirituality(p);
+        h.assertTrue(left == 50000f - cost, key + " costs " + cost + " once, but left " + left);
+    }
+
     /** Every entry has its hover text and an icon on disk, and the /sequence guide has a card for each. */
     private static void descriptions(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
         var guide = net.lukario.circleofinevitability.menu.AbilityGuide.PATHWAYS.get(DarkAngel.PATHWAY).get();
         long wheelCards = guide.cards().stream().filter(c -> c.gesture() == net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.SNEAK_WHEEL).count();
-        h.assertTrue(wheelCards == 34, "A guide card for each of the 34 entries, not " + wheelCards);
+        h.assertTrue(wheelCards == 55, "A guide card for each of the 55 entries, not " + wheelCards);
         for (AbilityWheel wheel : java.util.List.of(DarkAngel.LANGUAGE, DarkAngel.SHADOW, DarkAngel.DEGENERATION, DarkAngel.SIN,
                 DarkAngel.DEPENDENTS, DarkAngel.OCEAN, DarkAngel.FALLEN)) {
-            h.assertTrue(wheel.entries().size() <= 6, wheel.id() + " stays a ring (6 entries or fewer)");
+            h.assertTrue(wheel.noCooldowns(p), wheel.id() + " has no cooldowns");
+            h.assertTrue(wheel.entries().stream().anyMatch(e -> e.key().startsWith(DarkAngelPresbyter.PREFIX)),
+                    wheel.id() + " holds its Profane Presbyter key");
             for (AbilityWheel.Entry entry : wheel.entries()) {
                 h.assertTrue(entry.described() && !entry.description(p).isBlank(), entry.key() + " has hover text");
                 String path = "/assets/circle_of_inevitability/textures/gui/" + entry.icon() + ".png";

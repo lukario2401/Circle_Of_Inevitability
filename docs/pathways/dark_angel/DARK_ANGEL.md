@@ -11,7 +11,7 @@ Depraved Dependents (Grazed souls released as servants), Sin-bearing, Sacrifice,
 ## Controls
 
 Every key is a wheel (`AbilityWheel.selectThenFire`): sneak + key chooses an entry, the key alone fires the last
-pick. Entries have their own cooldowns. Every damaging entry grows 15% for each Sequence past the one it unlocks at
+pick. No entry has a cooldown; spirituality is the only limit. Every damaging entry grows 15% for each Sequence past the one it unlocks at
 (`DarkAngel.growth`).
 
 ## Keys
@@ -25,6 +25,11 @@ pick. Entries have their own cooldowns. Every damaging entry grows 15% for each 
 | 5 | Depraved Dependents | Release Dependent 5, Command 5, Devour Dependent 4, Recall 4, Release All 1 | `DarkAngelDependents` |
 | 6 | Ocean of Darkness | Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1 | `DarkAngelOcean` |
 | 7 | Fallen Angel | Dark Angel Form 1, Awaken Depravity 0, Dark Monsters 0, Divine Grazing 0, Grazed Power 0 | `DarkAngelFallen` |
+
+Every Profane Presbyter ability is in these wheels too (`DarkAngelPresbyter`): its key N (normal and sneak form) is in
+wheel N, and each of its combos is in the wheel of the combo's second key. So every wheel opens as a list. Key 6 opens
+at Sequence 4 (Cull of Spiritual Flesh) and key 7 at Sequence 3 (Presbyter's Degeneration). Flesh Bomb is thrown
+uncharged from the wheel. Soul Harvest (Grazing's slots) works for the Dark Angel as well.
 
 What each entry does is its wheel hover text (the `.description(...)` in `DarkAngel.java`); its numbers are the
 constants at the top of its class.
@@ -41,6 +46,10 @@ constants at the top of its class.
   violet ones).
 
 The `/sequence` guide for this pathway is `DarkAngelGuide` (numbers per entry in `details(key)`).
+
+- `ProfanePresbyter.castFor(player, level, key, sneak)` and `ProfanePresbyterCombos.castFor(player, level, comboKey)`:
+  cast those abilities for another pathway. Add a pathway name to `ProfanePresbyter.ALSO_HELD_BY` so its kills feed
+  Grazing too.
 
 ## Adding an ability
 
