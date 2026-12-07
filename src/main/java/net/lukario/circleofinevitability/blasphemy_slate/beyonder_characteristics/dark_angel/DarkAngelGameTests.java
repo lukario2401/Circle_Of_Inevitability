@@ -26,6 +26,8 @@ import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
+import java.util.List;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGrazing;
 import java.util.function.Consumer;
 
 /** The Dark Angel's wheels (docs/pathways/dark_angel/DARK_ANGEL.md). Run: ./gradlew runGameTestServer -PdarkAngelTests */
@@ -43,6 +45,8 @@ public final class DarkAngelGameTests {
         FUNCTIONS.register("dark_angel_ocean", () -> DarkAngelGameTests::ocean);
         FUNCTIONS.register("dark_angel_fallen", () -> DarkAngelGameTests::fallen);
         FUNCTIONS.register("dark_angel_presbyter", () -> DarkAngelGameTests::presbyter);
+        FUNCTIONS.register("dark_angel_grazing", () -> DarkAngelGameTests::grazing);
+        FUNCTIONS.register("dark_angel_servant", () -> DarkAngelGameTests::servant);
     }
 
     private DarkAngelGameTests() {}
@@ -115,7 +119,7 @@ public final class DarkAngelGameTests {
     /** Shadow: a step behind it, a torn shadow, the Shadow World and its ambush, and the Shadow of the Sun. */
     private static void shadow(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
-        Husk husk = husk(h, 1.5, 3.5);
+        Husk husk = husk(h, 0.5, 2.5);
         face(p, husk.getEyePosition());
         double before = p.distanceTo(husk);
         h.assertTrue(cast(p, DarkAngel.SHADOW, "shadow_step") == AbilityWheel.Result.DONE && p.distanceTo(husk) < before,
@@ -232,6 +236,47 @@ public final class DarkAngelGameTests {
         h.assertTrue(left == 50000f - cost, key + " costs " + cost + " once, but left " + left);
     }
 
+    /** Grazing: a kill offers abilities and passives, the store holds what the Sequence allows, ready slots grow at 3. */
+    private static void grazing(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Husk mob = husk(h, 1.5, 2.5);
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(mob, "Pale Emperor", 5), "A Beyonder mob");
+        List<String> offered = ProfanePresbyterGrazing.offered(p, mob);
+        h.assertTrue(offered.stream().anyMatch(id -> !id.startsWith("passive/")), "Its abilities are offered: " + offered);
+        String passive = offered.stream().filter(id -> id.startsWith("passive/")).findFirst().orElse(null);
+        h.assertTrue(passive != null, "Its Pathway's passives are offered too: " + offered);
+        h.assertTrue(ProfanePresbyterGrazing.capacity(p) == 7 && ProfanePresbyterGrazing.readyMost(p) == 1, "Shepherd: 7 stored, 1 ready");
+        for (int i = 0; i < 7; i++) h.assertTrue(ProfanePresbyterGrazing.store(p, "test/" + i), "Room for " + (i + 1));
+        h.assertTrue(!ProfanePresbyterGrazing.store(p, "test/7"), "The eighth does not fit at Sequence 5");
+        SoulCore.setSequence(p, 3);
+        h.assertTrue(ProfanePresbyterGrazing.capacity(p) == 13 && ProfanePresbyterGrazing.readyMost(p) == 3, "Trinity Templar: 13 stored, 3 ready");
+        h.assertTrue(ProfanePresbyterGrazing.store(p, passive), "Now there is room");
+        p.removeAllEffects();
+        ProfanePresbyterGrazing.setReady(p, List.of(passive));
+        p.tickCount = 40;
+        ProfanePresbyterGrazing.passivesTick(p);
+        h.assertTrue(!p.getActiveEffects().isEmpty(), "A ready grazed passive works");
+        p.removeAllEffects();
+        ProfanePresbyterGrazing.setReady(p, List.of("test/0"));
+        p.tickCount = 60;
+        ProfanePresbyterGrazing.passivesTick(p);
+        h.assertTrue(p.getActiveEffects().isEmpty(), "An unready passive does not");
+        h.assertTrue(!ProfanePresbyterGrazing.unleash(p, h.getLevel()), "Nothing real is ready: nothing goes off");
+        h.succeed();
+    }
+
+    /** The Shadow Servant flies to an enemy and claws it up close. */
+    private static void servant(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        Husk husk = husk(h, 0.5, 2.5);
+        float before = husk.getHealth();
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "shadow_servant") == AbilityWheel.Result.DONE, "The servant is out");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(husk.getHealth() < before, "It flew over and struck");
+            h.succeed();
+        });
+    }
+
     /** Every entry has its hover text and an icon on disk, and the /sequence guide has a card for each. */
     private static void descriptions(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
@@ -281,7 +326,7 @@ public final class DarkAngelGameTests {
     /** Ocean of Darkness: the sea, the drowning, and what it swallowed sent back. */
     private static void ocean(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
-        Husk husk = husk(h, 1.5, 3.5);
+        Husk husk = husk(h, 0.5, 2.5);
         face(p, husk.position());
         h.assertTrue(cast(p, DarkAngel.OCEAN, "drowning_dark") == AbilityWheel.Result.REFUSED, "No sea: no drowning");
         h.assertTrue(cast(p, DarkAngel.OCEAN, "return_the_swallowed") == AbilityWheel.Result.REFUSED, "Nothing swallowed yet");

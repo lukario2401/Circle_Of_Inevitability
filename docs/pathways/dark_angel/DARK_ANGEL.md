@@ -29,7 +29,10 @@ pick. No entry has a cooldown; spirituality is the only limit. Every damaging en
 Every Profane Presbyter ability is in these wheels too (`DarkAngelPresbyter`): its key N (normal and sneak form) is in
 wheel N, and each of its combos is in the wheel of the combo's second key. So every wheel opens as a list. Key 6 opens
 at Sequence 4 (Cull of Spiritual Flesh) and key 7 at Sequence 3 (Presbyter's Degeneration). Flesh Bomb is thrown
-uncharged from the wheel. Soul Harvest (Grazing's slots) works for the Dark Angel as well.
+uncharged from the wheel. Grazing (`profane_presbyter/ProfanePresbyterGrazing`, shared with Profane Presbyter): a Beyonder kill opens a list of
+its abilities and its Pathway's passives (`SequencePassives.of`); graze up to 3. The store holds 7/9/13/18/22/30 at
+Sequence 5/4/3/2/1/0 (wiki numbers; Sequence 0 has none, so 30 is ours). Sneak + Grazing readies 1 (3 from
+Sequence 3); Grazing unleashes every ready ability at once at 3x cost. A grazed passive works only while ready.
 
 What each entry does is its wheel hover text (the `.description(...)` in `DarkAngel.java`); its numbers are the
 constants at the top of its class.
@@ -50,6 +53,10 @@ The `/sequence` guide for this pathway is `DarkAngelGuide` (numbers per entry in
 - `ProfanePresbyter.castFor(player, level, key, sneak)` and `ProfanePresbyterCombos.castFor(player, level, comboKey)`:
   cast those abilities for another pathway. Add a pathway name to `ProfanePresbyter.ALSO_HELD_BY` so its kills feed
   Grazing too.
+
+- `FollowerSummon.lunges(ticks)`: a follower that flies to its enemy, strikes up close and flies back (Shadow Servant).
+- `SequencePassives.of(pathway, sequence)`, `byId`, `runFor`: passives can be taken and run for someone else.
+  `custom(pathway, sequence, "Name", action)` gives a custom passive the name players see when it is grazed.
 
 ## Adding an ability
 

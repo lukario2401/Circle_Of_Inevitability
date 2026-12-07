@@ -39,8 +39,9 @@ public final class DarkAngelGuide {
                 "Every damaging ability is " + pct(DarkAngel.GROWTH_PER_SEQUENCE) + " stronger for each Sequence past the one it unlocks at.",
                 DarkAngel.SECRETS_SUPPLIANT, 0, 0, PASSIVE, 0, 0));
         cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Beyonders you kill leave an ability in a Grazing slot.",
-                "From Sequence 5 (the Profane Presbyter's Grazing): killing a player or Beyonder mob stores one of its abilities in the first free "
-                        + "of seven slots, kept through death. When all are full, the soul waits at the corpse for you to pick a slot to replace.",
+                "From Sequence 5 (the Profane Presbyter's Grazing): killing a player or Beyonder mob lets you graze up to 3 of its abilities "
+                        + "and passives. You hold 7 at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept through death; "
+                        + "when full, each new one replaces one you pick.",
                 DarkAngel.SHEPHERD, 0, 0, PASSIVE, 0, 0));
         return new AbilityGuide("Dark Angel", cards);
     }
@@ -59,8 +60,9 @@ public final class DarkAngelGuide {
             case "speak_my_name" -> s(DarkAngelLanguage.NAME_TICKS) + "s; +" + pct(DarkAngelLanguage.NAME_PER_STACK) + " a cast, up to "
                     + DarkAngelLanguage.NAME_MOST + " stacks.";
             case "shadow_step" -> "Reach " + b(DarkAngelShadow.STEP_RANGE) + " blocks; unseen " + s(DarkAngelShadow.STEP_HIDDEN) + "s.";
-            case "shadow_servant" -> s(DarkAngelShadow.SERVANT_TICKS) + "s; " + b(DarkAngelShadow.SERVANT_DAMAGE) + " damage every "
-                    + s(DarkAngelShadow.SERVANT_EVERY) + "s within " + b(DarkAngelShadow.SERVANT_RANGE) + " blocks.";
+            case "shadow_servant" -> s(DarkAngelShadow.SERVANT_TICKS) + "s; " + b(DarkAngelShadow.SERVANT_DAMAGE) + " damage a blow, at most one every "
+                    + s(DarkAngelShadow.SERVANT_EVERY) + "s; flies up to " + b(DarkAngelShadow.SERVANT_RANGE) + " blocks to strike and back in "
+                    + s(DarkAngelShadow.SERVANT_FLIGHT) + "s.";
             case "shadow_theft" -> s(DarkAngelShadow.THEFT_TICKS) + "s; " + pct(DarkAngelShadow.THEFT_EXTRA) + " more damage taken, "
                     + b(DarkAngelShadow.THEFT_CLAW) + " damage a second.";
             case "enter_the_shadow_world" -> "Up to " + s(DarkAngelShadow.WORLD_TICKS) + "s; enemies within " + b(DarkAngelShadow.WORLD_SIGHT)

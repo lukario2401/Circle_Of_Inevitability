@@ -42,6 +42,7 @@ final class DarkAngelShadow {
     static final double SERVANT_RANGE = 10.0;
     static final int SERVANT_EVERY = 20;
     static final float SERVANT_DAMAGE = 5f;
+    static final int SERVANT_FLIGHT = 12;                    // ticks there and back again
     static final String SERVANT = "dark_angel_shadow_servant";
 
     // Shadow Theft (Shepherd 5)
@@ -118,8 +119,9 @@ final class DarkAngelShadow {
 
     static AbilityWheel.Result shadowServant(ServerPlayer player, ServerLevel sl) {
         float damage = SERVANT_DAMAGE * DarkAngel.growth(player, SERVANT_SEQUENCE);
-        FollowerSummon.hover(DarkAngelFx.SHADOW_SERVANT, new Vec3(1.2, 0.0, 0.6))
+        FollowerSummon.hover(DarkAngelFx.SHADOW_SERVANT, new Vec3(1.2, 0.9, 0.6))
                 .strikes(SERVANT_RANGE, SERVANT_EVERY, damage)
+                .lunges(SERVANT_FLIGHT)                              // flies to it, claws it, flies back: no ranged attack
                 .lasts(SERVANT_TICKS)
                 .onStrike((owner, target, from) -> DarkAngelFx.shadowServantStrike(sl, target, from))
                 .summon(player, SERVANT);

@@ -209,7 +209,7 @@ public final class SequencePassives {
 
     /** A potion effect for one Pathway (its exact name, as in SequenceCommands.PATHWAYS), from this Sequence on. */
     public static void effect(String pathway, int sequence, Holder<MobEffect> effect, int amplifier) {
-        custom(pathway, sequence, player -> keepEffect(player, effect, amplifier));
+        add(pathway, sequence, player -> keepEffect(player, effect, amplifier), effectName(effect, amplifier));
     }
 
     /** Anything else, for every Pathway: the action runs every CHECK_EVERY_TICKS while the player has the Sequence. */
@@ -219,12 +219,24 @@ public final class SequencePassives {
 
     /** Anything else, for one Pathway: the action runs every CHECK_EVERY_TICKS while the player has the Sequence. */
     public static void custom(String pathway, int sequence, Consumer<Player> action) {
+        add(pathway, sequence, action, null);
+    }
+
+    /** The same, with the name players see when it is grazed (Profane Presbyter's Grazing). */
+    public static void custom(String pathway, int sequence, String name, Consumer<Player> action) {
+        add(pathway, sequence, action, name);
+    }
+
+    private static void add(String pathway, int sequence, Consumer<Player> action, String name) {
         if (pathway != null && !SequenceCommands.PATHWAYS.contains(pathway)) {
             // a misspelt name would never match any player, so say it at once instead of doing nothing
             throw new IllegalArgumentException("SequencePassives: unknown Pathway \"" + pathway
                     + "\". Use one of " + SequenceCommands.PATHWAYS);
         }
-        PASSIVES.add(new Passive(pathway, sequence, action));
+        int index = (int) PASSIVES.stream().filter(p -> java.util.Objects.equals(p.pathway(), pathway)).count();
+        String id = "passive/" + (pathway == null ? "all" : pathway) + "/" + index;
+        if (name == null) name = (pathway == null ? "Beyonder" : pathway) + " gift of Sequence " + sequence;
+        PASSIVES.add(new Passive(pathway, sequence, action, id, name));
     }
 
     // =========================
@@ -232,7 +244,7 @@ public final class SequencePassives {
     // =========================
 
     /** pathway: null = every Pathway. sequence: the weakest Sequence that has it. */
-    private record Passive(String pathway, int sequence, Consumer<Player> action) {
+    public record Passive(String pathway, int sequence, Consumer<Player> action, String id, String name) {
 
         boolean appliesTo(Player player) {
             return Beyonder.hasSequence(player, sequence)
@@ -249,6 +261,37 @@ public final class SequencePassives {
         for (Passive passive : PASSIVES) {
             if (passive.appliesTo(player)) passive.action().accept(player);
         }
+    }
+
+    // =========================
+    // For abilities that take passives (Profane Presbyter's Grazing)
+    // =========================
+
+    /** The passives a Beyonder of this Pathway has at this Sequence (its Pathway's own, not the ones every Pathway has). */
+    public static List<Passive> of(String pathway, int sequence) {
+        return PASSIVES.stream().filter(p -> pathway.equals(p.pathway()) && sequence <= p.sequence()).toList();
+    }
+
+    /** The passive with this id ("passive/Pathway/n"), or null. */
+    public static Passive byId(String id) {
+        return PASSIVES.stream().filter(p -> p.id().equals(id)).findFirst().orElse(null);
+    }
+
+    /** Runs a passive for someone who does not have it on their own: call it every CHECK_EVERY_TICKS. */
+    public static void runFor(Player player, Passive passive) {
+        passive.action().accept(player);
+    }
+
+    private static String effectName(Holder<MobEffect> effect, int amplifier) {
+        String path = effect.unwrapKey().map(key -> key.identifier().getPath()).orElse("effect");
+        StringBuilder name = new StringBuilder();
+        for (String word : path.split("_")) {
+            if (word.isEmpty()) continue;
+            if (!name.isEmpty()) name.append(' ');
+            name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        String[] levels = {"I", "II", "III", "IV", "V"};
+        return name + " " + (amplifier >= 0 && amplifier < levels.length ? levels[amplifier] : String.valueOf(amplifier + 1));
     }
 
     /**

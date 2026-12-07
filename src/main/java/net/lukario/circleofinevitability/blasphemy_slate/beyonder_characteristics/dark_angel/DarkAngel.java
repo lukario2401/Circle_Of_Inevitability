@@ -99,7 +99,7 @@ public class DarkAngel {
             .description("Sink into the shadow of the enemy you look at and rise behind it, unseen for a moment.")
             .entry("shadow_servant", DarkAngelFx.WHEEL + "shadow_servant", "Shadow Servant",
                     DarkAngelShadow.SERVANT_SEQUENCE, DarkAngelShadow.SERVANT_COST, DarkAngelShadow.SERVANT_COOLDOWN, DarkAngelShadow::shadowServant)
-            .description("Your shadow peels away and fights beside you for 20 seconds, striking the nearest enemy every second.")
+            .description("Your shadow peels away and fights beside you for 20 seconds: it flies to the nearest enemy within 10 blocks, claws it and flies back.")
             .entry("shadow_theft", DarkAngelFx.WHEEL + "shadow_theft", "Shadow Theft",
                     DarkAngelShadow.THEFT_SEQUENCE, DarkAngelShadow.THEFT_COST, DarkAngelShadow.THEFT_COOLDOWN, DarkAngelShadow::shadowTheft)
             .description("Tear out the shadow of the enemy you look at for 10 seconds: it is weakened, glows, takes 25% more damage, and its torn shadow claws it every second.")

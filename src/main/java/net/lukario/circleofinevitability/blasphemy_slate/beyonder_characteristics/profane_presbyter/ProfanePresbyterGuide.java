@@ -33,9 +33,9 @@ public final class ProfanePresbyterGuide {
                         + "At 0/2/4/6s deal 36/72/108/144 at the center. Radius grows linearly from 4 to 7 blocks. "
                         + "A stuck target takes full damage after 2s. Terrain or end of range bursts immediately. Half damage at the rim, Wither I for 4s."));
         cards.add(slot("Grazing", "soul", 5, PRESS, GRAZING_SEQUENCE, Card.VARIABLE_COST,
-                "Cast the ability in your selected soul slot.",
-                "Cast the stored normal or sneak form at 3× its own spirituality cost, bypassing its Sequence gate. "
-                        + "The soul stays in its slot. Select an occupied slot with the sneak wheel."));
+                "Unleash every ready grazed ability at once.",
+                "Each ready ability goes off at 3× its own spirituality cost, with no Sequence gate and no cooldown. "
+                        + "Ready just one to unleash just one. Passives are not cast: they work while ready."));
         cards.add(slot("Cull of Spiritual Flesh", "replace", 6, PRESS, CULL_SEQUENCE, CULL_COST,
                 "Sweep through enemies and strip their defenses.",
                 "After 0.1s, hit enemies within 4.5 blocks in a 150° horizontal arc for 50 damage each. "
@@ -60,10 +60,10 @@ public final class ProfanePresbyterGuide {
                 "Wrap yourself in flesh to heal and soften blows.",
                 "For 15s take 40% less damage and heal 1 health every 0.5s. Recast to remove for free. "
                         + "With Black Armor active, their reductions multiply and you take 21% of incoming damage."));
-        cards.add(slot("Grazing Wheel", "replace", 5, SNEAK, GRAZING_SEQUENCE, 0,
-                "Select a stored soul or replace it at a corpse.",
-                "The wheel shows your seven personal slots. Select an occupied slot for free. Within 4 blocks of your waiting soul, "
-                        + "choose which slot it replaces. Stay within 6 blocks to confirm. Replacing also selects the new soul."));
+        cards.add(slot("Ready Grazed Powers", "replace", 5, SNEAK, GRAZING_SEQUENCE, 0,
+                "Choose which grazed powers are ready.",
+                "A list of everything you grazed. Ready one below Sequence 3, up to three from Sequence 3 (Trinity Templar). "
+                        + "A grazed passive takes one of those slots and works only while it is ready."));
         cards.add(slot("Black Armor", "black_armor", 6, SNEAK, CULL_SEQUENCE, ARMOR_COST,
                 "Grow armored plates and brace against knockback.",
                 "For 20s, take 65% less damage, grow 25% larger, gain +0.6 knockback resistance and Strength II. Recast to remove for free."));
@@ -94,9 +94,10 @@ public final class ProfanePresbyterGuide {
             };
             cards.add(Card.combo("Combos", combo, "hanged_man/" + copy.icon(), copy.summary(), copy.details()));
         }
-        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Collect abilities from Beyonders you kill.",
-                "Killing a player or mob with an eligible pathway ability stores one random unlocked, takeable form in the first free slot. "
-                        + "All seven slots survive death. When full, the soul waits at the corpse for 7.5s for you to choose a replacement.",
+        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Graze up to 3 powers from each Beyonder you kill.",
+                "Killing a player or Beyonder mob opens a list of its abilities and its Pathway's passives at its Sequence: graze up to 3. "
+                        + "You hold 7 at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept through death. "
+                        + "When full, each new one replaces one you pick (Esc keeps what you have).",
                 GRAZING_SEQUENCE, 0, 0, PASSIVE, 0, 0));
         return new AbilityGuide(PATHWAY, cards);
     }

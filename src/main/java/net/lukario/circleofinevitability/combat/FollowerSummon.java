@@ -21,14 +21,16 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * A reusable model that follows its caster and strikes the nearest visible enemy from its hover point.
+ * A reusable model that follows its caster and strikes the nearest visible enemy from its hover point, or, with
+ * {@link #lunges}, flies to it, strikes it up close and flies back (no ranged attack).
  * {@link #onHit} adds something to every strike (marks, a slow, a heal for the owner); {@link #isActive} tells whether
  * an owner's follower of that name is still out, for summons that should be there for as long as something lasts
  * (summon it when it is missing, dismiss it when the reason ends).
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public record FollowerSummon(ModelFx model, Vec3 offset, double range, int cooldownTicks, float damage, int durationTicks,
-                             Hit hit, java.util.function.BiPredicate<LivingEntity, LivingEntity> targets, Look look) {
+                             Hit hit, java.util.function.BiPredicate<LivingEntity, LivingEntity> targets, Look look,
+                             int lungeTicks) {
     /** What else happens when the follower strikes, after the damage. */
     public interface Hit { void landed(LivingEntity owner, LivingEntity target); }
     private static final Hit NOTHING = (owner, target) -> {};
@@ -59,25 +61,25 @@ public record FollowerSummon(ModelFx model, Vec3 offset, double range, int coold
 
     /** Fixed world-axis offset in blocks from the caster's feet. The client follows between server ticks. */
     public static FollowerSummon hover(ModelFx model, Vec3 offset) {
-        return new FollowerSummon(model, offset, 3, 20, 4f, 200, NOTHING, ANY_ENEMY, UNSEEN);
+        return new FollowerSummon(model, offset, 3, 20, 4f, 200, NOTHING, ANY_ENEMY, UNSEEN, 0);
     }
 
     public FollowerSummon strikes(double range, int cooldownTicks, float damage) {
-        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look);
+        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look, lungeTicks);
     }
 
     public FollowerSummon lasts(int ticks) {
-        return new FollowerSummon(model, offset, range, cooldownTicks, damage, ticks, hit, targets, look);
+        return new FollowerSummon(model, offset, range, cooldownTicks, damage, ticks, hit, targets, look, lungeTicks);
     }
 
     /** Runs after each strike lands on its target: FollowerSummon.drone(eye).onHit((owner, enemy) -> Marks.add(...)). */
     public FollowerSummon onHit(Hit hit) {
-        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look);
+        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look, lungeTicks);
     }
 
     /** Shows each strike before it lands, from the follower's hover point: .onStrike((owner, enemy, from) -> ...). */
     public FollowerSummon onStrike(Look look) {
-        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look);
+        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look, lungeTicks);
     }
 
     /**
@@ -86,7 +88,15 @@ public record FollowerSummon(ModelFx model, Vec3 offset, double range, int coold
      * and whatever is hunting the owner.
      */
     public FollowerSummon targets(java.util.function.BiPredicate<LivingEntity, LivingEntity> targets) {
-        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look);
+        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look, lungeTicks);
+    }
+
+    /**
+     * Melee instead of striking from afar: the follower flies from its hover point to the enemy in half of 'ticks',
+     * the blow lands on arrival, and it flies back in the other half. Range is how far it will fly.
+     */
+    public FollowerSummon lunges(int ticks) {
+        return new FollowerSummon(model, offset, range, cooldownTicks, damage, durationTicks, hit, targets, look, Math.max(2, ticks));
     }
 
     /** True while this owner has a follower of that name out (not dismissed, expired or gone with its owner). */
@@ -119,6 +129,7 @@ public record FollowerSummon(ModelFx model, Vec3 offset, double range, int coold
         final long expires;
         final Runnable attack;
         long nextScan;
+        boolean away;                                           // flying to an enemy and back (lunges)
 
         Active(FollowerSummon spell, LivingEntity owner, ServerLevel level) {
             this.spell = spell;
@@ -164,10 +175,46 @@ public record FollowerSummon(ModelFx model, Vec3 offset, double range, int coold
                 nextScan = level.getGameTime() + 4;
                 return;
             }
+            if (spell.lungeTicks > 0) {
+                nextScan = level.getGameTime() + Math.max(spell.cooldownTicks, spell.lungeTicks + 2);
+                lunge(nearest, at);
+                return;
+            }
             nextScan = level.getGameTime() + spell.cooldownTicks;
             spell.look.shown(owner, nearest, at);
             Spells.strike(owner, nearest, spell.damage);
             if (nearest.isAlive()) spell.hit.landed(owner, nearest);
+        }
+
+        /** Flies to 'target', strikes it on arrival and flies back to where it hovered. */
+        void lunge(LivingEntity target, Vec3 from) {
+            int there = spell.lungeTicks / 2;
+            Vec3 to = target.getBoundingBox().getCenter();
+            Vec3 way = to.subtract(from);
+            double flat = Math.max(0.0, Math.sqrt(way.x * way.x + way.z * way.z) - target.getBbWidth() * 0.5 - 0.3);
+            float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+            clearModel();
+            away = true;
+            ModelFx flight = spell.model.lifetime(spell.lungeTicks)
+                    .key(0, ModelFx.pose())
+                    .key(there, ModelFx.pose().forward((float) flat).up((float) way.y), ModelFx.Ease.OUT)
+                    .key(spell.lungeTicks, ModelFx.pose().forward(0f).up(0f), ModelFx.Ease.IN);
+            net.lukario.circleofinevitability.particles.fx.ParticleShapes.model(level, flight, from, yaw, 0f, 0f);
+            Later.run(level, there, () -> {
+                if (!isOut() || !target.isAlive() || target.level() != level) return;
+                spell.look.shown(owner, target, to);
+                Spells.strike(owner, target, spell.damage);
+                if (target.isAlive()) spell.hit.landed(owner, target);
+            });
+            Later.run(level, spell.lungeTicks, () -> {
+                away = false;
+                if (isOut()) level.getChunkSource().sendToTrackingPlayersAndSelf(owner, appearance());
+            });
+        }
+
+        /** Still this owner's follower (not dismissed, replaced or expired). */
+        boolean isOut() {
+            return ACTIVE.containsValue(this) && expires > level.getGameTime();
         }
     }
 
@@ -192,7 +239,7 @@ public record FollowerSummon(ModelFx model, Vec3 offset, double range, int coold
     public static void startTracking(PlayerEvent.StartTracking event) {
         if (!(event.getEntity() instanceof ServerPlayer viewer) || ACTIVE.isEmpty()) return;
         for (Active summon : ACTIVE.values()) {
-            if (summon.owner == event.getTarget() && summon.expires > summon.level.getGameTime())
+            if (summon.owner == event.getTarget() && summon.expires > summon.level.getGameTime() && !summon.away)
                 viewer.connection.send(summon.appearance());
         }
     }

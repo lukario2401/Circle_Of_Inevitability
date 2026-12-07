@@ -176,9 +176,10 @@ public final class DarkAngelFx {
         play(sl, caster.position(), SoundEvents.WARDEN_EMERGE, 0.5f, 1.6f);
     }
 
-    static void shadowServantStrike(ServerLevel sl, LivingEntity target, Vec3 from) {
-        ParticleShapes.line(sl, SHADOW_MOTE, from, chest(target), 3.0);
-        ParticleShapes.burst(sl, SHADOW_MIST, chest(target), 5, 0.03, 0.1);
+    /** The servant's claws land up close (it has flown there: FollowerSummon.lunges). */
+    static void shadowServantStrike(ServerLevel sl, LivingEntity target, Vec3 at) {
+        ParticleShapes.burst(sl, SHADOW_MIST, chest(target), 8, 0.03, 0.12);
+        ParticleShapes.burst(sl, SHADOW_MOTE, chest(target), 6, 0.05, 0.2);
         play(sl, target.position(), SoundEvents.PHANTOM_BITE, 0.6f, 0.6f);
     }
 

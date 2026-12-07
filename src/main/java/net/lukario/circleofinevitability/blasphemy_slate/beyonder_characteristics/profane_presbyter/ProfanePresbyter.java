@@ -158,14 +158,8 @@ public class ProfanePresbyter {
     static final float CLOAK_GUARD = 0.4f;               // share of every blow the soft flesh swallows
     static final float CLOAK_HEAL = 1f;                  // health every half second while worn
 
-    // Ability 5 - Grazing (Sequence 5): the souls of what you kill, kept for good in GRAZE_SLOTS slots
+    // Ability 5 - Grazing (Sequence 5): its numbers are in ProfanePresbyterGrazing
     public static final int GRAZING_SEQUENCE = 5;
-    static final int GRAZE_SLOTS = 7;
-    static final float GRAZE_COST_MULTIPLIER = 3f;       // a stored ability costs 3x its own cost (no Sequence gate, no cooldown)
-    static final int SOUL_RISE_TICKS = 10;               // a slot is free: the soul rises off the corpse this long, then flies to you
-    static final int SOUL_WAIT_TICKS = 150;              // every slot is full: the soul waits on the corpse 30 s...
-    static final double SOUL_REACH = 4.0;                // ...for you to stand this close and take it (sneak + key)
-    static final int WHEEL_RADIUS = 76;                  // GUI pixels from the middle of the screen to the slots
 
     // Ability 6 - Cull of Spiritual Flesh (Sequence 4)
     public static final int CULL_SEQUENCE = 4;
@@ -215,9 +209,7 @@ public class ProfanePresbyter {
     // Grazing's slots: a compound with slot0..slot6 ("Pathway|key|sneak" or missing) and "selected".
     // Kept through death (copied over in onHangedManClone).
     static final String GRAZING = "profane_presbyter_grazing";
-    static final String GRAZING_SELECTED = "selected";
-    static final String GRAZING_WHEEL = "profane_presbyter_grazing";            // the menu's id
-
+    
     // Saved on whoever it is put on
     static final String WHISPERED_UNTIL = "profane_presbyter_whispered_until";
     static final String DEGENERATING_UNTIL = "profane_presbyter_degenerating_until";
@@ -239,7 +231,7 @@ public class ProfanePresbyter {
             if (!(player.level() instanceof ServerLevel sl)) return;
             // these run out even if the pathway is taken away in the meantime
             lurkTick(player, sl);
-            if (player.tickCount % 10 == 0) waitingSoulsTick(player, sl);
+            ProfanePresbyterGrazing.passivesTick(player);
             cloakTick(player, sl);
             armorTick(player, sl);
             trinityTick(player, sl);
@@ -289,7 +281,6 @@ public class ProfanePresbyter {
         @SubscribeEvent
         public static void onHangedManLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             WHISPERED.remove(event.getEntity().getUUID());
-            dropWaitingSouls(event.getEntity());
         }
 
         /** Grazing: what a Hanged Man of Sequence 5 or better kills leaves them an ability. */
@@ -299,7 +290,7 @@ public class ProfanePresbyter {
             if (!(victim.level() instanceof ServerLevel sl)) return;
             if (!(event.getSource().getEntity() instanceof Player killer) || killer == victim) return;
             if (victim.getHealth() > 0f) return;                         // a death ward undid the death
-            grazeKill(killer, victim, sl);
+            ProfanePresbyterGrazing.grazeKill(killer, victim, sl);
         }
 
         /** The slots are kept for good: they go with the player into their new body. */
@@ -309,13 +300,6 @@ public class ProfanePresbyter {
             if (before.contains(GRAZING)) {
                 event.getEntity().getPersistentData().put(GRAZING, before.getCompoundOrEmpty(GRAZING).copy());
             }
-        }
-
-        // souls are not saved: a world that closes takes its waiting souls with it
-        @SubscribeEvent
-        public static void onHangedManLevelUnload(LevelEvent.Unload event) {
-            if (!(event.getLevel() instanceof ServerLevel)) return;
-            SOULS.removeIf(soul -> soul.level == event.getLevel());
         }
     }
 
@@ -690,150 +674,18 @@ public class ProfanePresbyter {
     }
 
     // =========================
-    // Ability 5 - Grazing
-    // Kills:  a hostile mob you kill gives you a random ability of another Pathway; a player you kill, one of
-    //         the abilities their Sequence gives them. Its normal or its sneak form, at random. It flies into your
-    //         first empty slot. With all GRAZE_SLOTS full its soul waits on the corpse for SOUL_WAIT_TICKS.
-    // Sneak:  the wheel of your slots: click one to select it. Standing by a soul of yours that waits on its
-    //         corpse, the wheel asks which slot it takes the place of instead.
-    // Normal: casts the selected slot, in the form it was taken in, whatever its Sequence, for
-    //         GRAZE_COST_MULTIPLIER times its own cost (Beyonder.castUnbound). No cooldown of its own.
-    // The slots are saved on the player and kept for good (through death too).
+    // Ability 5 - Grazing (ProfanePresbyterGrazing)
+    // Normal: unleash every ready grazed ability at once.
+    // Sneak:  choose which grazed powers are ready (1, or 3 from Sequence 3). Kills fill the store.
     // =========================
     public static void hangedManGrazing(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, GRAZING_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
-            WaitingSoul soul = soulNear(player, sl);
-            if (soul != null) openReplaceWheel(player, soul);
-            else openSlotWheel(player);
+            ProfanePresbyterGrazing.openReadyList(player);
             return;
         }
-        castSelected(player, level, sl);
-    }
-
-    /** One stored ability: what it is and which of its forms comes out. */
-    private record Grazed(PathwayAbilities.Ability ability, boolean sneakForm) {
-
-        /** "Dash" or "Dash (sneak)". */
-        String label() {
-            return sneakForm ? ability.name() + " (sneak)" : ability.name();
-        }
-
-        String save() {
-            return ability.pathway() + "|" + ability.key() + "|" + (sneakForm ? 1 : 0);
-        }
-
-        /** Null for an empty slot, or one whose ability no longer exists. */
-        static Grazed load(String saved) {
-            String[] parts = saved.split("\\|");
-            if (parts.length != 3) return null;
-            try {
-                PathwayAbilities.Ability ability = PathwayAbilities.of(parts[0], Integer.parseInt(parts[1]));
-                return ability == null ? null : new Grazed(ability, ability.sneakForm() && parts[2].equals("1"));
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
-    }
-
-    /** A soul that waits on its corpse for its killer, whose slots were all full. Not saved. */
-    static final class WaitingSoul {
-        final UUID owner;
-        final ServerLevel level;
-        final Vec3 corpse;
-        final Grazed grazed;
-        final int color;
-        final String tag;                                        // its look (HangedManFx.graveSoul)
-        final long expires;
-
-        WaitingSoul(UUID owner, ServerLevel level, Vec3 corpse, Grazed grazed, int color, String tag, long expires) {
-            this.owner = owner;
-            this.level = level;
-            this.corpse = corpse;
-            this.grazed = grazed;
-            this.color = color;
-            this.tag = tag;
-            this.expires = expires;
-        }
-    }
-
-    static final List<WaitingSoul> SOULS = new ArrayList<>();
-
-    // ---------- the slots
-
-    private static CompoundTag slots(LivingEntity player) {
-        CompoundTag data = player.getPersistentData();
-        if (!data.contains(GRAZING)) data.put(GRAZING, new CompoundTag());
-        return data.getCompoundOrEmpty(GRAZING);
-    }
-
-    private static Grazed slot(LivingEntity player, int index) {
-        return Grazed.load(slots(player).getStringOr("slot" + index, ""));
-    }
-
-    private static void setSlot(LivingEntity player, int index, Grazed grazed) {
-        slots(player).putString("slot" + index, grazed.save());
-    }
-
-    private static int selected(LivingEntity player) {
-        return Math.floorMod(slots(player).getIntOr(GRAZING_SELECTED, 0), GRAZE_SLOTS);
-    }
-
-    private static void select(LivingEntity player, int index) {
-        slots(player).putInt(GRAZING_SELECTED, index);
-    }
-
-    /** The first empty slot, or -1 when all are full. */
-    private static int firstEmpty(LivingEntity player) {
-        for (int i = 0; i < GRAZE_SLOTS; i++) {
-            if (slot(player, i) == null) return i;
-        }
-        return -1;
-    }
-
-    // ---------- the kill
-
-    private static void grazeKill(Player killer, LivingEntity victim, ServerLevel sl) {
-        if (!holdsPowers(killer) || !Beyonder.hasSequence(killer, GRAZING_SEQUENCE)) return;
-        if (!(victim instanceof Player) && !BeyonderMobs.isBeyonder(victim)) return;   // only a Beyonder has a soul to graze
-
-        PathwayAbilities.Ability ability = pickSoul(killer, victim);
-        if (ability == null) {
-            if (victim instanceof Player) killer.sendSystemMessage(Component.literal("Their soul holds nothing you can graze."));
-            return;
-        }
-        Grazed grazed = new Grazed(ability, ability.sneakForm() && killer.getRandom().nextBoolean());
-        int color = Beyonders.isBeyonder(victim) ? pathwayColor(Beyonders.pathwayOf(victim)) : HangedManFx.SOUL;
-        Vec3 corpse = victim.position();
-
-        int empty = firstEmpty(killer);
-        if (empty >= 0) {
-            setSlot(killer, empty, grazed);
-            if (slot(killer, selected(killer)) == null || selected(killer) == empty) select(killer, empty);
-            String soul = HangedManFx.graveSoul(sl, corpse, color, SOUL_RISE_TICKS + 20);
-            Later.run(sl, SOUL_RISE_TICKS, () -> {
-                if (Spells.casterStillHere(killer, sl)) HangedManFx.soulStolen(sl, corpse, soul, killer, color);
-                else HangedManFx.graveSoulFades(sl, corpse, soul);
-            });
-            killer.sendSystemMessage(Component.literal("Grazed " + grazed.label() + " (" + ability.pathway()
-                    + ") into slot " + (empty + 1) + "."));
-            return;
-        }
-
-        String tag = HangedManFx.graveSoul(sl, corpse, color, SOUL_WAIT_TICKS);
-        SOULS.add(new WaitingSoul(killer.getUUID(), sl, corpse, grazed, color, tag, sl.getGameTime() + SOUL_WAIT_TICKS));
-        killer.sendSystemMessage(Component.literal("Your " + GRAZE_SLOTS + " slots are full. The soul of "
-                + grazed.label() + " (" + ability.pathway() + ") waits on its corpse for " + SOUL_WAIT_TICKS / 20
-                + " s: stand by it and sneak + press the key to take it in place of one."));
-    }
-
-    /**
-     * From a player with a Pathway or a Beyonder mob (blasphemy_slate/beyonder_mobs): one of the abilities their
-     * Pathway gives them at their Sequence. Anything else: nothing.
-     */
-    private static PathwayAbilities.Ability pickSoul(LivingEntity killer, LivingEntity victim) {
-        return Beyonders.randomTakeable(victim, killer.getRandom(), null);
+        ProfanePresbyterGrazing.unleash(player, sl);
     }
 
     /** The color of a player's soul: the color of their Pathway (0xAARRGGBB). Also the Illuminator's residues. */
@@ -865,133 +717,6 @@ public class ProfanePresbyter {
             case PATHWAY -> 0xB0D0283C;
             default -> HangedManFx.SOUL;
         };
-    }
-
-    // ---------- the souls that wait on their corpses
-
-    /** Twice a second for the owner: their waiting souls drift, and fade when their time is up. */
-    private static void waitingSoulsTick(LivingEntity player, ServerLevel sl) {
-        if (SOULS.isEmpty()) return;
-        long now = sl.getGameTime();
-        for (WaitingSoul soul : new ArrayList<>(SOULS)) {
-            if (!soul.owner.equals(player.getUUID()) || soul.level != sl) continue;
-            if (soul.expires <= now) {
-                SOULS.remove(soul);
-                HangedManFx.graveSoulFades(sl, soul.corpse, soul.tag);
-            } else {
-                HangedManFx.graveSoulTick(sl, soul.corpse);
-            }
-        }
-    }
-
-    /** The nearest of the player's waiting souls within SOUL_REACH, or null. */
-    private static WaitingSoul soulNear(LivingEntity player, ServerLevel sl) {
-        WaitingSoul best = null;
-        double bestDistance = SOUL_REACH * SOUL_REACH;
-        long now = sl.getGameTime();
-        for (WaitingSoul soul : SOULS) {
-            if (!soul.owner.equals(player.getUUID()) || soul.level != sl || soul.expires <= now) continue;
-            double d = player.position().distanceToSqr(soul.corpse);
-            if (d <= bestDistance) {
-                bestDistance = d;
-                best = soul;
-            }
-        }
-        return best;
-    }
-
-    /** The player left: their waiting souls fade. */
-    private static void dropWaitingSouls(LivingEntity player) {
-        for (WaitingSoul soul : new ArrayList<>(SOULS)) {
-            if (!soul.owner.equals(player.getUUID())) continue;
-            SOULS.remove(soul);
-            HangedManFx.graveSoulFades(soul.level, soul.corpse, soul.tag);
-        }
-    }
-
-    // ---------- the wheels (a new menu every time: what is in the slots is this player's own)
-
-    /** Sneak: pick the slot the key casts. Empty slots are greyed out. */
-    private static void openSlotWheel(Player player) {
-        AbilityMenu wheel = AbilityMenu.create(GRAZING_WHEEL).title("Grazing").ring(WHEEL_RADIUS);
-        int chosen = selected(player);
-        for (int i = 0; i < GRAZE_SLOTS; i++) {
-            int index = i;
-            Grazed grazed = slot(player, i);
-            wheel.option(iconOf(grazed), grazed == null ? "Empty" : grazed.label(), 0, 0, (picker, level) -> {
-                        Grazed now = slot(picker, index);
-                        if (now == null) return;
-                        select(picker, index);
-                        picker.sendSystemMessage(Component.literal("Grazing: " + now.label() + " is ready."));
-                    })
-                    .details(viewer -> grazed == null ? ""
-                            : (index == chosen ? "selected · " : "") + grazed.ability().pathway())
-                    .lockedWhen(viewer -> grazed == null);
-        }
-        wheel.open(player);
-    }
-
-    /** Sneak by a waiting soul: pick the slot it takes the place of (an empty one, if any, just takes it). */
-    private static void openReplaceWheel(Player player, WaitingSoul soul) {
-        AbilityMenu wheel = AbilityMenu.create(GRAZING_WHEEL).title("Graze " + soul.grazed.label() + " in place of...")
-                .ring(WHEEL_RADIUS);
-        for (int i = 0; i < GRAZE_SLOTS; i++) {
-            int index = i;
-            Grazed grazed = slot(player, i);
-            wheel.option(grazed == null ? HangedManFx.WHEEL_EMPTY : HangedManFx.WHEEL_REPLACE,
-                            grazed == null ? "Empty" : grazed.label(), 0, 0,
-                            (picker, level) -> takeSoul(picker, level, soul, index))
-                    .details(viewer -> grazed == null ? "put it here" : grazed.ability().pathway());
-        }
-        wheel.open(player);
-    }
-
-    private static String iconOf(Grazed grazed) {
-        if (grazed == null) return HangedManFx.WHEEL_EMPTY;
-        return grazed.sneakForm() ? HangedManFx.WHEEL_SNEAK_BADGE : HangedManFx.WHEEL_SOUL;
-    }
-
-    /** The waiting soul goes into that slot (what was there is gone) and is selected. */
-    private static void takeSoul(LivingEntity player, ServerLevel sl, WaitingSoul soul, int index) {
-        if (!SOULS.contains(soul) || soul.level != sl
-                || player.position().distanceToSqr(soul.corpse) > (SOUL_REACH + 2) * (SOUL_REACH + 2)) {
-            Spells.tell(player, Component.literal("That soul is gone."));
-            return;
-        }
-        SOULS.remove(soul);
-        Grazed before = slot(player, index);
-        setSlot(player, index, soul.grazed);
-        select(player, index);
-        HangedManFx.soulStolen(sl, soul.corpse, soul.tag, player, soul.color);
-        Spells.tell(player, Component.literal("Grazed " + soul.grazed.label() + " into slot " + (index + 1)
-                + (before == null ? "." : ", in place of " + before.label() + ".")));
-    }
-
-    // ---------- the cast
-
-    /** The selected slot goes off in its stored form, at full power, for GRAZE_COST_MULTIPLIER times its cost. */
-    private static void castSelected(Player player, Level level, ServerLevel sl) {
-        int index = selected(player);
-        Grazed grazed = slot(player, index);
-        if (grazed == null) {
-            HangedManFx.emptySlot(sl, player);
-            player.sendSystemMessage(Component.literal("Slot " + (index + 1) + " holds no soul. Kill something to"
-                    + " graze one, or sneak + press the key to pick another slot."));
-            return;
-        }
-        riseFromShadow(player, sl);
-        boolean wasSneaking = player.isShiftKeyDown();
-        player.setShiftKeyDown(grazed.sneakForm());                 // the form it was taken in, not how you stand
-        boolean wentOff;
-        try {
-            wentOff = Beyonder.castUnbound(player, GRAZE_COST_MULTIPLIER, () -> grazed.ability().cast().run(player, level, sl));
-        } catch (RuntimeException e) {
-            CircleOfInevitability.LOGGER.error("A grazed ability failed: {}", grazed.label(), e);
-            wentOff = false;
-        } finally {
-            player.setShiftKeyDown(wasSneaking);
-        }
-        if (wentOff) HangedManFx.stolenCast(sl, player);
     }
 
     // =========================
