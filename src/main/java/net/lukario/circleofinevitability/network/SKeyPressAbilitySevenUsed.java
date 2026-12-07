@@ -59,6 +59,7 @@ final class SKeyPressAbilitySevenUsed {
         illuminatorCivilization(player,level,serverLevel,false);
         starDragonCosmos(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSovereign(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSublunary(player, level, serverLevel, false);
     }
 }

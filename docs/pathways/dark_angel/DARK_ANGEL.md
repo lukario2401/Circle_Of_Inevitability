@@ -19,12 +19,12 @@ pick. Entries have their own cooldowns. Every damaging entry grows 15% for each 
 | Key | Wheel | Entries (Sequence) | Class |
 | --- | --- | --- | --- |
 | 1 | Profane Language | Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4, Profane Sermon 2, Speak My Name 2 | `DarkAngelLanguage` |
-| 2 | Shadow | Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Enter the Shadow World 3, Shadow of the Sun 1 | `DarkAngelShadow` |
+| 2 | Shadow | Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Shadow World 3, Shadow of the Sun 1 | `DarkAngelShadow` |
 | 3 | Degeneration | Rebellious Flesh 7, Turncoat Servants 5, Traitor Weapon 4, Backlash 3, Mass Degeneration 1 | `DarkAngelDegeneration` |
 | 4 | Sin and Sacrifice | Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2, Sacrifice for Hope 0 | `DarkAngelSin` |
-| 5 | Depraved Dependents | batch 2 | |
-| 6 | Ocean of Darkness | batch 2 | |
-| 7 | Fallen Angel | batch 2 | |
+| 5 | Depraved Dependents | Release Dependent 5, Command 5, Devour Dependent 4, Recall 4, Release All 1 | `DarkAngelDependents` |
+| 6 | Ocean of Darkness | Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1 | `DarkAngelOcean` |
+| 7 | Fallen Angel | Dark Angel Form 1, Awaken Depravity 0, Dark Monsters 0, Divine Grazing 0, Grazed Power 0 | `DarkAngelFallen` |
 
 What each entry does is its wheel hover text (the `.description(...)` in `DarkAngel.java`); its numbers are the
 constants at the top of its class.
@@ -35,6 +35,12 @@ constants at the top of its class.
   hurts its own wielder (`weapon(target, hits, ticks)`).
 - `status/SinBond`: one creature takes another's hits (as plain magic damage, so it works with PvP off) and the damage
   is counted as borne sin (`bear`, `borne`, `takeBorne`).
+- `status/KeptSouls`: a list of creature types kept on a player under a name of your choice (survives death); `keep`,
+  `souls`, `takeNewest`, `trim`. Depraved Dependents keeps the souls of what you kill with it.
+- `FerryManFx.wings(sl, wearer, ticks, tag, color)`: the Ferry Man wing models in any color (Dark Angel Form uses dark
+  violet ones).
+
+The `/sequence` guide for this pathway is `DarkAngelGuide` (numbers per entry in `details(key)`).
 
 ## Adding an ability
 

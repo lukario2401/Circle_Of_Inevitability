@@ -6,6 +6,8 @@ import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.status.Betrayal;
 import net.lukario.circleofinevitability.status.EmpoweredHit;
+import net.lukario.circleofinevitability.status.Flight;
+import net.lukario.circleofinevitability.status.KeptSouls;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.Phase;
 import net.lukario.circleofinevitability.status.Silence;
@@ -37,6 +39,9 @@ public final class DarkAngelGameTests {
         FUNCTIONS.register("dark_angel_degeneration", () -> DarkAngelGameTests::degeneration);
         FUNCTIONS.register("dark_angel_sin", () -> DarkAngelGameTests::sin);
         FUNCTIONS.register("dark_angel_descriptions", () -> DarkAngelGameTests::descriptions);
+        FUNCTIONS.register("dark_angel_dependents", () -> DarkAngelGameTests::dependents);
+        FUNCTIONS.register("dark_angel_ocean", () -> DarkAngelGameTests::ocean);
+        FUNCTIONS.register("dark_angel_fallen", () -> DarkAngelGameTests::fallen);
     }
 
     private DarkAngelGameTests() {}
@@ -59,6 +64,11 @@ public final class DarkAngelGameTests {
             DarkAngelShadow.clearState(p);
             DarkAngelDegeneration.clearState(p);
             DarkAngelSin.clearState(p);
+            DarkAngelOcean.clearState(p);
+            DarkAngelFallen.clearState(p);
+            KeptSouls.clear(p, DarkAngelDependents.STORE);
+            for (Mob mob : h.getLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(32),
+                    m -> m.getPersistentData().contains(DarkAngelFallen.MONSTER_OF) || DarkAngelDependents.isDependent(m))) mob.discard();
             if (Phase.isPhased(p)) Phase.leave(p);
             FollowerSummon.dismiss(p, DarkAngelShadow.SERVANT);
             p.discard();
@@ -191,16 +201,86 @@ public final class DarkAngelGameTests {
         h.succeed();
     }
 
-    /** Every entry has its hover text and an icon on disk. */
+    /** Every entry has its hover text and an icon on disk, and the /sequence guide has a card for each. */
     private static void descriptions(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
-        for (AbilityWheel wheel : java.util.List.of(DarkAngel.LANGUAGE, DarkAngel.SHADOW, DarkAngel.DEGENERATION, DarkAngel.SIN)) {
+        var guide = net.lukario.circleofinevitability.menu.AbilityGuide.PATHWAYS.get(DarkAngel.PATHWAY).get();
+        long wheelCards = guide.cards().stream().filter(c -> c.gesture() == net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.SNEAK_WHEEL).count();
+        h.assertTrue(wheelCards == 34, "A guide card for each of the 34 entries, not " + wheelCards);
+        for (AbilityWheel wheel : java.util.List.of(DarkAngel.LANGUAGE, DarkAngel.SHADOW, DarkAngel.DEGENERATION, DarkAngel.SIN,
+                DarkAngel.DEPENDENTS, DarkAngel.OCEAN, DarkAngel.FALLEN)) {
+            h.assertTrue(wheel.entries().size() <= 6, wheel.id() + " stays a ring (6 entries or fewer)");
             for (AbilityWheel.Entry entry : wheel.entries()) {
                 h.assertTrue(entry.described() && !entry.description(p).isBlank(), entry.key() + " has hover text");
                 String path = "/assets/circle_of_inevitability/textures/gui/" + entry.icon() + ".png";
                 h.assertTrue(DarkAngelGameTests.class.getResource(path) != null, entry.key() + " has an icon: " + path);
             }
         }
+        h.succeed();
+    }
+    /** Depraved Dependents: a kill keeps a soul, which comes out, goes back in, and can be eaten. */
+    private static void dependents(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        Husk husk = husk(h, 1.5, 2.5);
+        husk.hurtServer(h.getLevel(), p.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(KeptSouls.count(p, DarkAngelDependents.STORE) == 1, "A kill leaves its soul");
+        face(p, h.absoluteVec(new Vec3(1.5, 1, 2.5)));
+        String soul = KeptSouls.souls(p, DarkAngelDependents.STORE).get(0);
+        AbilityWheel.Result released = cast(p, DarkAngel.DEPENDENTS, "release_dependent");
+        h.assertTrue(released == AbilityWheel.Result.DONE
+                && DarkAngelDependents.dependentsOf(p, h.getLevel()).size() == 1 && KeptSouls.count(p, DarkAngelDependents.STORE) == 0,
+                "The soul comes out as a Dependent (" + released + ", " + soul + ", type " + KeptSouls.typeOf(soul) + ", out "
+                        + DarkAngelDependents.dependentsOf(p, h.getLevel()).size() + ", kept " + KeptSouls.count(p, DarkAngelDependents.STORE) + ")");
+        Mob dependent = DarkAngelDependents.dependentsOf(p, h.getLevel()).get(0);
+        h.assertTrue(Marionette.isMarionetteOf(dependent, p), "It obeys you");
+        h.assertTrue(cast(p, DarkAngel.DEPENDENTS, "recall") == AbilityWheel.Result.DONE
+                && DarkAngelDependents.dependentsOf(p, h.getLevel()).isEmpty() && KeptSouls.count(p, DarkAngelDependents.STORE) == 1,
+                "Recalled: its soul is kept again");
+        h.assertTrue(cast(p, DarkAngel.DEPENDENTS, "release_all") == AbilityWheel.Result.DONE
+                && DarkAngelDependents.dependentsOf(p, h.getLevel()).size() == 1, "Release All");
+        p.setHealth(5f);
+        h.assertTrue(cast(p, DarkAngel.DEPENDENTS, "devour_dependent") == AbilityWheel.Result.DONE && p.getHealth() > 5f
+                && DarkAngelDependents.dependentsOf(p, h.getLevel()).isEmpty(), "Devoured: you heal and it is gone");
+        h.assertTrue(cast(p, DarkAngel.DEPENDENTS, "release_dependent") == AbilityWheel.Result.REFUSED, "No souls: refused");
+        h.succeed();
+    }
+
+    /** Ocean of Darkness: the sea, the drowning, and what it swallowed sent back. */
+    private static void ocean(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        Husk husk = husk(h, 1.5, 3.5);
+        face(p, husk.position());
+        h.assertTrue(cast(p, DarkAngel.OCEAN, "drowning_dark") == AbilityWheel.Result.REFUSED, "No sea: no drowning");
+        h.assertTrue(cast(p, DarkAngel.OCEAN, "return_the_swallowed") == AbilityWheel.Result.REFUSED, "Nothing swallowed yet");
+        h.assertTrue(cast(p, DarkAngel.OCEAN, "sea_of_darkness") == AbilityWheel.Result.DONE
+                && net.lukario.circleofinevitability.combat.Zone.isOpen(p, DarkAngelOcean.SEA), "The sea is raised");
+        h.assertTrue(cast(p, DarkAngel.OCEAN, "drowning_dark") == AbilityWheel.Result.DONE && husk.getHealth() < husk.getMaxHealth(),
+                "Drowning Dark hurts who is in it");
+        p.getPersistentData().putInt(DarkAngelOcean.SWALLOWED, 2);
+        h.assertTrue(cast(p, DarkAngel.OCEAN, "return_the_swallowed") == AbilityWheel.Result.DONE
+                && DarkAngelOcean.swallowed(p) == 0, "Returned");
+        h.succeed();
+    }
+
+    /** Fallen Angel: the form, depravity, the monsters, and a grazed power. */
+    private static void fallen(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        h.assertTrue(cast(p, DarkAngel.FALLEN, "dark_angel_form") == AbilityWheel.Result.DONE && Flight.has(p)
+                && DarkAngelFallen.inForm(p), "Dark Angel Form: wings and flight");
+        h.assertTrue(cast(p, DarkAngel.FALLEN, "dark_angel_form") == AbilityWheel.Result.FREE && !DarkAngelFallen.inForm(p), "Ended, free");
+        Husk one = husk(h, 0.5, 2.5);
+        Husk two = husk(h, 2.5, 2.5);
+        h.assertTrue(cast(p, DarkAngel.FALLEN, "awaken_depravity") == AbilityWheel.Result.DONE && Taunt.isTaunted(one) && Taunt.isTaunted(two),
+                "Awaken Depravity: they turn on each other");
+        h.assertTrue(cast(p, DarkAngel.FALLEN, "monsters_of_darkness") == AbilityWheel.Result.DONE, "Monsters of Darkness");
+        int monsters = h.getLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(8),
+                m -> m.getPersistentData().contains(DarkAngelFallen.MONSTER_OF)).size();
+        h.assertTrue(monsters == DarkAngelFallen.MONSTERS_COUNT, "Four monsters, not " + monsters);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(one, "Pale Emperor", 7);
+        face(p, one.getEyePosition());
+        h.assertTrue(cast(p, DarkAngel.FALLEN, "grazed_power") == AbilityWheel.Result.REFUSED, "Nothing grazed yet");
+        h.assertTrue(cast(p, DarkAngel.FALLEN, "divine_grazing") == AbilityWheel.Result.DONE && DarkAngelFallen.grazed(p) != null
+                && DarkAngelFallen.grazed(p).pathway().equals("Pale Emperor"), "Divine Grazing takes one of its abilities");
         h.succeed();
     }
 }

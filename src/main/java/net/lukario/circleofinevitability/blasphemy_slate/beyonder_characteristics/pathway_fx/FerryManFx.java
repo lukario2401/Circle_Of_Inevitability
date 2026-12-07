@@ -157,16 +157,26 @@ public final class FerryManFx {
     public static final int WINGS_SHORTEST = WINGS_SPREAD + WING_BEAT + WINGS_FOLD;
 
     private static ModelFx wingModel() {
-        return ModelFx.of("ferry_man/pale_wing").frames(5).smooth().scale(1.4f).pivot(-10, 11.5f, 8).glow();
+        return wingModel(0);
+    }
+
+    /** The wing, tinted 'color' (0xAARRGGBB; 0 = its own pale white). */
+    private static ModelFx wingModel(int color) {
+        ModelFx wing = ModelFx.of("ferry_man/pale_wing").frames(5).smooth().scale(1.4f).pivot(-10, 11.5f, 8);
+        return color == 0 ? wing.glow() : wing.color(color);
     }
 
     /** One wing that unfolds, beats for as long as 'ticks' lasts and folds away in its last second. 1 = right, -1 = left. */
     private static ModelFx wingFor(int side, int ticks) {
+        return wingFor(side, ticks, 0);
+    }
+
+    private static ModelFx wingFor(int side, int ticks, int color) {
         int foldAt = ticks - WINGS_FOLD;
         // a model holds 64 keys at most: a very long time gets slower beats instead of more of them
         int beat = Math.max(WING_BEAT, (foldAt - WINGS_SPREAD) / 28 + 1);
 
-        ModelFx wing = wingModel().lifetime(ticks).fade(2, 6)
+        ModelFx wing = wingModel(color).lifetime(ticks).fade(2, 6)
                 .key(0, pose().right(0.16f * side).forward(-0.28f).scale(0.5f))     // on the back, small and folded
                 .during(0, 8, pose().scale(1f), Ease.OUT_BACK)
                 .during(3, 15, pose().frame(4), Ease.OUT);                           // unfolds
@@ -196,11 +206,16 @@ public final class FerryManFx {
      * takes them off early. Works with status/Flight: Flight.grant(player, 400); wings(sl, player, 400, "my_wings");
      */
     public static void wings(ServerLevel sl, Entity wearer, int ticks, String tag) {
+        wings(sl, wearer, ticks, tag, 0);
+    }
+
+    /** The same wings tinted 'color' (0xAARRGGBB): the Dark Angel's are near-black. 0 = pale white. */
+    public static void wings(ServerLevel sl, Entity wearer, int ticks, String tag, int color) {
         ParticleShapes.clearModels(sl, wearer, tag);
         if (ticks < WINGS_SHORTEST) return;
         Vec3 shoulders = new Vec3(0, wearer.getBbHeight() * 0.75, 0);
-        ParticleShapes.modelOnTurning(sl, wingFor(1, ticks).tag(tag), wearer, shoulders, 0f, 0f, 0f);
-        ParticleShapes.modelOnTurning(sl, wingFor(-1, ticks).tag(tag), wearer, shoulders, 0f, 0f, 0f);
+        ParticleShapes.modelOnTurning(sl, wingFor(1, ticks, color).tag(tag), wearer, shoulders, 0f, 0f, 0f);
+        ParticleShapes.modelOnTurning(sl, wingFor(-1, ticks, color).tag(tag), wearer, shoulders, 0f, 0f, 0f);
     }
 
     /** Folds away, now, the wings that were put on with this tag. */

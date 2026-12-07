@@ -13,7 +13,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
+import net.lukario.circleofinevitability.status.KeptSouls;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -34,11 +36,16 @@ import net.minecraftforge.fml.common.Mod;
  *                        Mass Degeneration 1
  *   4 Sin and Sacrifice  Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2,             DarkAngelSin
  *                        Sacrifice for Hope 0
+ *   5 Depraved Dependents Release Dependent 5, Command 5, Devour Dependent 4, Recall 4,             DarkAngelDependents
+ *                        Release All 1 (souls of the killed, status/KeptSouls)
+ *   6 Ocean of Darkness  Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1                   DarkAngelOcean
+ *   7 Fallen Angel       Dark Angel Form 1, Awaken Depravity 0, Monsters of Darkness 0,               DarkAngelFallen
+ *                        Divine Grazing 0, Grazed Power 0
  *
  * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a
  * .description(...) to the wheel below, and draw its icon in tools/model_gen/dark_angel/icons.py. Reusable parts
  * live outside: status/Betrayal (a servant or weapon turns on its owner), status/SinBond (bearing another's hits),
- * status/Madness, status/Phase. Looks and sounds: DarkAngelFx. Numbers: the top of each key's class.
+ * status/KeptSouls (souls kept by kind, called back as servants), status/Madness, status/Phase. Looks and sounds: DarkAngelFx. Numbers: the top of each key's class.
  * Design: docs/pathways/dark_angel/DARK_ANGEL.md.
  */
 public class DarkAngel {
@@ -96,7 +103,7 @@ public class DarkAngel {
             .entry("shadow_theft", DarkAngelFx.WHEEL + "shadow_theft", "Shadow Theft",
                     DarkAngelShadow.THEFT_SEQUENCE, DarkAngelShadow.THEFT_COST, DarkAngelShadow.THEFT_COOLDOWN, DarkAngelShadow::shadowTheft)
             .description("Tear out the shadow of the enemy you look at for 10 seconds: it is weakened, glows, takes 25% more damage, and its torn shadow claws it every second.")
-            .entry("enter_the_shadow_world", DarkAngelFx.WHEEL + "enter_the_shadow_world", "Enter the Shadow World",
+            .entry("enter_the_shadow_world", DarkAngelFx.WHEEL + "enter_the_shadow_world", "Shadow World",
                     DarkAngelShadow.WORLD_SEQUENCE, DarkAngelShadow.WORLD_COST, DarkAngelShadow.WORLD_COOLDOWN, DarkAngelShadow::enterTheShadowWorld)
             .description("Step into the Shadow World for 10 seconds: unseen, untouchable and fast, and every enemy near you glows. Striking or picking it again brings you out, and your next hit does double damage.")
             .free(DarkAngelShadow::inShadowWorld)
@@ -140,6 +147,65 @@ public class DarkAngel {
             .description("Fall to one heart: every ally within 16 blocks is fully healed and cleansed, and every enemy there loses the health you gave up, past every defense.")
             .notCopyable();
 
+    static final AbilityWheel DEPENDENTS = wheel("dark_angel_dependents", "Depraved Dependents")
+            .entry("release_dependent", DarkAngelFx.WHEEL + "release_dependent", "Release Dependent",
+                    DarkAngelDependents.RELEASE_SEQUENCE, DarkAngelDependents.RELEASE_COST, DarkAngelDependents.RELEASE_COOLDOWN, DarkAngelDependents::releaseDependent)
+            .description(player -> "Call the newest soul you keep out where you aim, as a Depraved Dependent: a dark copy of the creature that died, with its powers, obeying you for 60 seconds. "
+                    + (player == null ? "Every creature you kill leaves a soul."
+                    : "You keep " + KeptSouls.count(player, DarkAngelDependents.STORE) + " of " + DarkAngelDependents.cap(player) + " souls; every creature you kill leaves one."))
+            .entry("command", DarkAngelFx.WHEEL + "command", "Command",
+                    DarkAngelDependents.COMMAND_SEQUENCE, DarkAngelDependents.COMMAND_COST, DarkAngelDependents.COMMAND_COOLDOWN, DarkAngelDependents::command)
+            .description("Every Dependent of yours goes after the enemy you look at.")
+            .entry("devour_dependent", DarkAngelFx.WHEEL + "devour_dependent", "Devour Dependent",
+                    DarkAngelDependents.DEVOUR_SEQUENCE, 0, DarkAngelDependents.DEVOUR_COOLDOWN, DarkAngelDependents::devourDependent)
+            .description("Eat your nearest Dependent: you heal by the health it had and get a tenth of your spirituality back. Its soul is gone.")
+            .notCopyable()
+            .entry("recall", DarkAngelFx.WHEEL + "recall", "Recall",
+                    DarkAngelDependents.RECALL_SEQUENCE, 0, DarkAngelDependents.RECALL_COOLDOWN, DarkAngelDependents::recall)
+            .description("Take every Dependent back into you: their souls are kept again for later.")
+            .notCopyable()
+            .entry("release_all", DarkAngelFx.WHEEL + "release_all", "Release All",
+                    DarkAngelDependents.ALL_SEQUENCE, DarkAngelDependents.ALL_COST, DarkAngelDependents.ALL_COOLDOWN, DarkAngelDependents::releaseAll)
+            .description("Every soul you keep comes out at once around you as a Depraved Dependent.")
+            .notCopyable();
+
+    static final AbilityWheel OCEAN = wheel("dark_angel_ocean", "Ocean of Darkness")
+            .entry("sea_of_darkness", DarkAngelFx.WHEEL + "sea_of_darkness", "Sea of Darkness",
+                    DarkAngelOcean.SEA_SEQUENCE, DarkAngelOcean.SEA_COST, DarkAngelOcean.SEA_COOLDOWN, DarkAngelOcean::seaOfDarkness)
+            .description("Flood the ground where you aim with deep darkness for 15 seconds: arrows and shots fired into it are swallowed, and enemies inside are blinded, slowed, weakened and lose their targets.")
+            .entry("drowning_dark", DarkAngelFx.WHEEL + "drowning_dark", "Drowning Dark",
+                    DarkAngelOcean.DROWN_SEQUENCE, DarkAngelOcean.DROWN_COST, DarkAngelOcean.DROWN_COOLDOWN, DarkAngelOcean::drowningDark)
+            .description("Enemies in your Sea of Darkness sink and choke for 5 seconds: dragged down, unable to jump, hurt every second.")
+            .entry("return_the_swallowed", DarkAngelFx.WHEEL + "return_the_swallowed", "Return the Swallowed",
+                    DarkAngelOcean.RETURN_SEQUENCE, DarkAngelOcean.RETURN_COST, DarkAngelOcean.RETURN_COOLDOWN, DarkAngelOcean::returnTheSwallowed)
+            .description(player -> "Everything the sea swallowed is fired back at the nearest enemies, one dark bolt each"
+                    + (player == null ? "." : " (it holds " + DarkAngelOcean.swallowed(player) + " now)."));
+
+    static final AbilityWheel FALLEN = wheel("dark_angel_fallen", "Fallen Angel")
+            .entry("dark_angel_form", DarkAngelFx.WHEEL + "dark_angel_form", "Dark Angel Form",
+                    DarkAngelFallen.FORM_SEQUENCE, DarkAngelFallen.FORM_COST, DarkAngelFallen.FORM_COOLDOWN, DarkAngelFallen::darkAngelForm)
+            .description("Spread black wings for 60 seconds: you fly, shadow armor takes 30% off every hit, and enemies within 8 blocks lose their good effects every second. Pick it again to end it, free.")
+            .free(DarkAngelFallen::inForm)
+            .notCopyable()
+            .entry("awaken_depravity", DarkAngelFx.WHEEL + "awaken_depravity", "Awaken Depravity",
+                    DarkAngelFallen.DEPRAVITY_SEQUENCE, DarkAngelFallen.DEPRAVITY_COST, DarkAngelFallen.DEPRAVITY_COOLDOWN, DarkAngelFallen::awakenDepravity)
+            .description("Wake the depravity in everything within 48 blocks: mobs turn on each other, players are struck by three random curses, and all go toward madness.")
+            .entry("monsters_of_darkness", DarkAngelFx.WHEEL + "monsters_of_darkness", "Dark Monsters",
+                    DarkAngelFallen.MONSTERS_SEQUENCE, DarkAngelFallen.MONSTERS_COST, DarkAngelFallen.MONSTERS_COOLDOWN, DarkAngelFallen::monstersOfDarkness)
+            .description("Four monsters climb out of the darkness and fight for you for 60 seconds. One that falls rises again beside you 10 seconds later.")
+            .entry("divine_grazing", DarkAngelFx.WHEEL + "divine_grazing", "Divine Grazing",
+                    DarkAngelFallen.GRAZING_SEQUENCE, DarkAngelFallen.GRAZING_COST, DarkAngelFallen.GRAZING_COOLDOWN, DarkAngelFallen::divineGrazing)
+            .description("Tear one ability out of the living Beyonder you look at, wounding it. You keep it until you graze another (or die); Grazed Power casts it.")
+            .notCopyable()
+            .entry("grazed_power", DarkAngelFx.WHEEL + "grazed_power", "Grazed Power",
+                    DarkAngelFallen.GRAZING_SEQUENCE, 0, DarkAngelFallen.GRAZED_COOLDOWN, DarkAngelFallen::grazedPower)
+            .description(player -> {
+                var grazed = player == null ? null : DarkAngelFallen.grazed(player);
+                return "Cast the ability you took with Divine Grazing at its full power, for twice its own cost"
+                        + (player == null ? "." : grazed == null ? " (you hold none yet)." : " (now: " + grazed.name() + ", " + grazed.pathway() + ").");
+            })
+            .notCopyable();
+
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire()
                 .onCast(DarkAngelLanguage::named);
@@ -169,6 +235,21 @@ public class DarkAngel {
         if (ready(player, bypassClassCheck, ROSE_BISHOP)) SIN.press(player);
     }
 
+    /** Key 5: the Depraved Dependents wheel. */
+    public static void darkAngelDependents(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, SHEPHERD)) DEPENDENTS.press(player);
+    }
+
+    /** Key 6: the Ocean of Darkness wheel. */
+    public static void darkAngelOcean(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, PROFANE_PRESBYTER)) OCEAN.press(player);
+    }
+
+    /** Key 7: the Fallen Angel wheel. */
+    public static void darkAngelFallen(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, DARK_ANGEL)) FALLEN.press(player);
+    }
+
     // =========================
     // Events
     // =========================
@@ -182,6 +263,15 @@ public class DarkAngel {
             if (player.tickCount % 20 != 0 || !SoulCore.getPathway(player).equals(PATHWAY)) return;
             DarkAngelShadow.secondTick(player, sl);
             DarkAngelSin.secondTick(player, sl);
+            DarkAngelDependents.secondTick(player, sl);
+            DarkAngelFallen.secondTick(player, sl);
+        }
+
+        @SubscribeEvent
+        public static void onDarkAngelDeath(LivingDeathEvent event) {
+            if (event.getEntity().level().isClientSide()) return;
+            DarkAngelDependents.died(event);
+            DarkAngelFallen.died(event);
         }
 
         @SubscribeEvent
@@ -259,5 +349,7 @@ public class DarkAngel {
         DarkAngelShadow.clearState(player);
         DarkAngelDegeneration.clearState(player);
         DarkAngelSin.clearState(player);
+        DarkAngelOcean.clearState(player);
+        DarkAngelFallen.clearState(player);
     }
 }

@@ -18,6 +18,7 @@ public record AbilityGuide(String title, List<Card> cards) {
             "Apocalypse", DemonessGuide::guide,
             "Conqueror", ConquerorGuide::guide,
             "Profane Presbyter", ProfanePresbyterGuide::guide,
+            "Dark Angel", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGuide::guide,
             "Pale Emperor", PaleEmperorGuide::guide,
             "Prince Of Abolition", PrinceOfAbolitionGuide::guide);
 

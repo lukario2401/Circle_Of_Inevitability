@@ -308,4 +308,144 @@ public final class DarkAngelFx {
     static void healed(ServerLevel sl, LivingEntity ally) {
         ParticleShapes.burst(sl, SOUL, chest(ally), 10, 0.05, 0.12);
     }
+    // =========================
+    // Key 5: Depraved Dependents
+    // =========================
+
+    static void soulKept(ServerLevel sl, LivingEntity victim, LivingEntity keeper) {
+        ParticleShapes.line(sl, SOUL, chest(victim), chest(keeper), 2.0);
+        play(sl, victim.position(), SoundEvents.SOUL_ESCAPE, 0.8f, 0.7f);
+    }
+
+    static void dependentRises(ServerLevel sl, LivingEntity dependent) {
+        shadowPuff(sl, dependent.position(), 1.2);
+        SpellFx.risingRings(sl, dependent.position(), 0.9, dependent.getBbHeight(), 3, VIOLET);
+        play(sl, dependent.position(), SoundEvents.ZOMBIE_VILLAGER_CURE, 0.5f, 0.5f);
+    }
+
+    static void dependentAura(ServerLevel sl, LivingEntity dependent) {
+        ParticleShapes.burst(sl, SHADOW_MIST, dependent.position().add(0, 0.3, 0), 2, 0.01, 0.04);
+        ParticleShapes.burst(sl, SHADOW_MOTE, chest(dependent), 2, 0.02, 0.05);
+    }
+
+    static void commanded(ServerLevel sl, LivingEntity dependent, LivingEntity target) {
+        ParticleShapes.line(sl, CURSE, dependent.getEyePosition(), chest(target), 1.0);
+        play(sl, dependent.position(), SoundEvents.EVOKER_PREPARE_ATTACK, 0.5f, 0.6f);
+    }
+
+    static void devoured(ServerLevel sl, LivingEntity dependent, LivingEntity eater) {
+        ParticleShapes.line(sl, SOUL, chest(dependent), chest(eater), 3.0);
+        shadowPuff(sl, dependent.position(), 1.0);
+        play(sl, eater.position(), SoundEvents.GENERIC_EAT.value(), 0.8f, 0.5f);
+    }
+
+    static void releaseAll(ServerLevel sl, LivingEntity caster) {
+        SpellFx.shockRing(sl, caster.position(), 5.0, VIOLET, 16, 0);
+        ParticleShapes.burst(sl, SOUL, chest(caster), 40, 0.1, 0.4);
+        play(sl, caster.position(), SoundEvents.WITHER_SPAWN, 0.4f, 1.2f);
+    }
+
+    // =========================
+    // Key 6: Ocean of Darkness
+    // =========================
+
+    static void seaOfDarkness(ServerLevel sl, Vec3 ground, double radius, int ticks) {
+        SpellFx.shockRing(sl, ground, radius, VIOLET, 20, 0);
+        SpellFx.shockRing(sl, ground, radius * 0.6, VIOLET, 16, 4);
+        seaSurface(sl, ground, radius);
+        for (int i = 0; i < 120; i++) seaMist(sl, ground, radius, 0.6);
+        play(sl, ground, SoundEvents.AMBIENT_UNDERWATER_ENTER, 1.2f, 0.5f);
+        play(sl, ground, SoundEvents.WARDEN_EMERGE, 0.6f, 0.5f);
+    }
+
+    /** The sea's surface: a slow violet rune circle at its edge and a darker one inside. Laid again every 2 seconds. */
+    private static void seaSurface(ServerLevel sl, Vec3 ground, double radius) {
+        SpellFx.runeCircle(sl, ground, radius, VIOLET, 45, 0.6f);
+        SpellFx.runeCircle(sl, ground.add(0, 0.02, 0), radius * 0.55, 0xD03A1A52, 45, -0.9f);
+    }
+
+    private static void seaMist(ServerLevel sl, Vec3 ground, double radius, double height) {
+        double a = sl.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(sl.getRandom().nextDouble()) * radius;
+        ParticleShapes.spawn(sl, SHADOW_MIST, ground.add(Math.cos(a) * r, 0.1 + sl.getRandom().nextDouble() * height, Math.sin(a) * r));
+    }
+
+    /** Every 10 ticks while the sea lasts: a carpet of dark mist, a few rising wisps, and the surface again every 2 seconds. */
+    static void seaPulse(ServerLevel sl, Vec3 ground, double radius, int ticksLeft) {
+        for (int i = 0; i < 45; i++) seaMist(sl, ground, radius, 0.7);
+        for (int i = 0; i < 6; i++) seaMist(sl, ground, radius, 3.0);
+        if (ticksLeft % 40 < 10 && ticksLeft > 20) seaSurface(sl, ground, radius);
+        if (ticksLeft % 60 < 10) SpellFx.steadyRing(sl, ground, radius, 0x905A2A7A, 30, 0);
+    }
+
+    static void swallowed(ServerLevel sl, Vec3 at) {
+        ParticleShapes.burst(sl, SHADOW_MIST, at, 6, 0.02, 0.08);
+        play(sl, at, SoundEvents.GENERIC_SPLASH, 0.6f, 0.5f);
+    }
+
+    static void drowning(ServerLevel sl, LivingEntity enemy) {
+        ParticleShapes.burst(sl, SHADOW_MIST, enemy.position().add(0, 0.2, 0), 6, 0.02, 0.06);
+        ParticleShapes.burst(sl, ParticleFx.of("fx/bubble").color(0xC0402858).endColor(0x00100818).size(0.08f).lifetime(16, 6).gravity(-0.05f),
+                chest(enemy), 4, 0.02, 0.06);
+        play(sl, enemy.position(), SoundEvents.PLAYER_HURT_DROWN, 0.6f, 0.6f);
+    }
+
+    static void returned(ServerLevel sl, Vec3 from, LivingEntity target) {
+        ParticleShapes.line(sl, SHADOW_MOTE, from, chest(target), 3.0);
+        ParticleShapes.burst(sl, SHADOW_MIST, chest(target), 5, 0.03, 0.1);
+        play(sl, target.position(), SoundEvents.ARROW_HIT, 0.8f, 0.5f);
+    }
+
+    // =========================
+    // Key 7: Fallen Angel
+    // =========================
+
+    static void form(ServerLevel sl, LivingEntity caster) {
+        SpellFx.blast(sl, chest(caster), 2.5, VIOLET, FEATHER);
+        ParticleShapes.burst(sl, FEATHER, chest(caster), 30, 0.08, 0.3);
+        play(sl, caster.position(), SoundEvents.ENDER_DRAGON_FLAP, 1f, 0.6f);
+        play(sl, caster.position(), SoundEvents.BEACON_ACTIVATE, 0.8f, 0.5f);
+    }
+
+    static void formAura(ServerLevel sl, LivingEntity caster, double radius) {
+        ParticleShapes.burst(sl, FEATHER, chest(caster), 2, 0.02, 0.06);
+        ParticleShapes.ring(sl, SHADOW_MOTE, caster.position().add(0, 0.1, 0), radius, 10, 0.01);
+    }
+
+    static void stripped(ServerLevel sl, LivingEntity enemy) {
+        ParticleShapes.burst(sl, ROT_MOTE, chest(enemy), 8, 0.04, 0.12);
+        play(sl, enemy.position(), SoundEvents.BEACON_DEACTIVATE, 0.5f, 1.4f);
+    }
+
+    static void awakenDepravity(ServerLevel sl, LivingEntity caster, double radius) {
+        SpellFx.shockRing(sl, caster.position(), radius, SIN, 30, 0);
+        SpellFx.shockRing(sl, caster.position(), radius * 0.6, VIOLET, 24, 6);
+        SpellFx.blast(sl, chest(caster), 4.0, SIN, CURSE);
+        play(sl, caster.position(), SoundEvents.WITHER_SPAWN, 1f, 0.5f);
+        play(sl, caster.position(), SoundEvents.SCULK_SHRIEKER_SHRIEK, 1f, 0.4f);
+    }
+
+    static void depraved(ServerLevel sl, LivingEntity enemy) {
+        ParticleShapes.burst(sl, CURSE, enemy.getEyePosition(), 8, 0.03, 0.1);
+    }
+
+    static void monsterRises(ServerLevel sl, LivingEntity monster) {
+        shadowPuff(sl, monster.position(), 1.6);
+        SpellFx.risingRings(sl, monster.position(), 1.0, monster.getBbHeight(), 3, SHADOW);
+        play(sl, monster.position(), SoundEvents.WARDEN_EMERGE, 0.5f, 1.2f);
+    }
+
+    static void monsterFalls(ServerLevel sl, LivingEntity monster) {
+        shadowPuff(sl, monster.position(), 1.2);
+    }
+
+    static void divineGrazing(ServerLevel sl, LivingEntity caster, LivingEntity target) {
+        ParticleShapes.line(sl, SOUL, chest(target), chest(caster), 3.0);
+        SpellFx.blast(sl, chest(target), 1.5, ANGEL, SOUL);
+        play(sl, target.position(), SoundEvents.SOUL_ESCAPE, 1.2f, 0.4f);
+        play(sl, caster.position(), SoundEvents.BELL_RESONATE, 0.8f, 0.6f);
+    }
+
+    static void grazedCast(ServerLevel sl, LivingEntity caster) {
+        ParticleShapes.burst(sl, SOUL, chest(caster), 10, 0.05, 0.15);
+    }
 }

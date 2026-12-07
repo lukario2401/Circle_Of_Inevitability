@@ -268,6 +268,109 @@ def sacrifice_for_hope(c):
     c.drop(7, 0, RED, RED_L)
 
 
+# ---------- key 5: Depraved Dependents
+def release_dependent(c):
+    c.disc(5, 5, 3, PALE)
+    c.set(4, 4, SHADOW)
+    c.set(6, 4, SHADOW)
+    c.figure(9, 5, SHADOW, RED_L)
+    c.line(7, 7, 9, 9, VIOLET)
+
+
+def command(c):
+    c.figure(1, 5, SHADOW, RED_L)
+    c.figure(6, 5, SHADOW, RED_L)
+    c.line(11, 8, 15, 8, RED_L)
+    c.line(13, 6, 15, 8, RED_L)
+    c.line(13, 10, 15, 8, RED_L)
+
+
+def devour_dependent(c):
+    c.mouth(1, 6, SIN, BONE)
+    c.figure(10, 4, SHADOW, RED_L)
+
+
+def recall(c):
+    c.figure(5, 5, SHADOW_L, PALE)
+    for x, y in ((1, 2), (13, 2), (1, 12), (13, 12)):
+        c.disc(x + 1, y + 1, 1, PALE)
+    c.line(3, 4, 5, 6, VIOLET)
+    c.line(12, 4, 10, 6, VIOLET)
+
+
+def release_all(c):
+    for x, y in ((0, 6), (5, 2), (10, 6), (5, 8)):
+        c.figure(x, y, SHADOW, RED_L)
+
+
+# ---------- key 6: Ocean of Darkness
+def sea_of_darkness(c):
+    c.rect(0, 8, 15, 15, SHADOW)
+    for x in range(0, 16, 4):
+        c.rect(x, 7, x + 2, 7, SHADOW_L)
+    c.set(5, 11, VIOLET)
+    c.set(11, 13, VIOLET)
+    c.line(8, 1, 8, 6, STEEL)            # an arrow sinking in
+    c.set(7, 2, STEEL)
+    c.set(9, 2, STEEL)
+
+
+def drowning_dark(c):
+    c.rect(0, 6, 15, 15, SHADOW)
+    c.figure(5, 2, STEEL, OUTLINE)
+    c.rect(2, 4, 3, 5, PALE)
+    c.set(12, 3, PALE)
+
+
+def return_the_swallowed(c):
+    c.rect(0, 11, 15, 15, SHADOW)
+    for x in (3, 8, 13):
+        c.line(x, 10, x - 2, 2, VIOLET)
+        c.set(x - 2, 2, PALE)
+
+
+# ---------- key 7: Fallen Angel
+def dark_angel_form(c):
+    c.wing(0, 3, SHADOW)
+    c.wing(10, 3, SHADOW, flip=True)
+    c.figure(5, 4, SHADOW_L, RED_L)
+    c.ring(7, 1, 2, VIOLET)
+
+
+def awaken_depravity(c):
+    c.disc(8, 8, 3, RED)
+    c.set(8, 8, OUTLINE)
+    for a in range(6):
+        ang = a * math.pi / 3
+        c.line(8 + round(4 * math.cos(ang)), 8 + round(4 * math.sin(ang)),
+               8 + round(7 * math.cos(ang)), 8 + round(7 * math.sin(ang)), SIN)
+    c.ring(8, 8, 7, VIOLET)
+
+
+def monsters_of_darkness(c):
+    c.rect(2, 4, 13, 13, SHADOW)
+    c.rect(4, 2, 11, 4, SHADOW)
+    c.set(5, 7, RED_L)
+    c.set(10, 7, RED_L)
+    c.rect(5, 10, 10, 10, BONE)
+    c.set(6, 11, BONE)
+    c.set(9, 11, BONE)
+
+
+def divine_grazing(c):
+    c.figure(1, 4, STEEL, OUTLINE)
+    c.disc(12, 5, 2, PALE)
+    c.line(6, 7, 10, 5, PALE)
+    c.wing(9, 10, SHADOW_L)
+
+
+def grazed_power(c):
+    c.disc(8, 8, 4, PALE)
+    c.ring(8, 8, 6, VIOLET)
+    c.set(8, 8, RED_L)
+    c.set(7, 7, BONE)
+
+
 def pathway(c):
     c.wing(0, 3, SHADOW_L)
     c.wing(10, 3, SHADOW_L, flip=True)
@@ -280,6 +383,9 @@ ICONS = {f.__name__: f for f in [
     shadow_step, shadow_servant, shadow_theft, enter_the_shadow_world, shadow_of_the_sun,
     rebellious_flesh, turncoat_servants, traitor_weapon, backlash, mass_degeneration,
     bear_the_sin, blood_sacrifice, scapegoat, sin_returned, sacrifice_for_hope,
+    release_dependent, command, devour_dependent, recall, release_all,
+    sea_of_darkness, drowning_dark, return_the_swallowed,
+    dark_angel_form, awaken_depravity, monsters_of_darkness, divine_grazing, grazed_power,
 ]}
 
 
