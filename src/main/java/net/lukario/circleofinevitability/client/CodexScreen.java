@@ -47,7 +47,7 @@ public final class CodexScreen extends Screen {
     }
     private Optional<Identifier> icon(Row row) {
         return icons.computeIfAbsent(row.icon(),s->{
-            for(String candidate:new String[]{s,s.replace("ability_menus/",""),s.replace("dark_angel/","hanged_man/").replace("ability_menus/","")}) {
+            for(String candidate:new String[]{s,s.replace("ability_menus/",""),s.replace("profane_presbyter/","hanged_man/").replace("ability_menus/","")}) {
                 Identifier id=Identifier.fromNamespaceAndPath("circle_of_inevitability","textures/gui/"+candidate+".png");
                 if(minecraft.getResourceManager().getResource(id).isPresent())return Optional.of(id);
             }

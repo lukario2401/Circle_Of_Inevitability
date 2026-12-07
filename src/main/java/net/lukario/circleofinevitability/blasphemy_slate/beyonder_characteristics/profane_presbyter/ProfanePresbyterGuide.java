@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter;
 
 import net.lukario.circleofinevitability.menu.AbilityGuide;
 import net.lukario.circleofinevitability.menu.AbilityGuide.Card;
@@ -7,11 +7,11 @@ import net.lukario.circleofinevitability.menu.AbilityGuide.Gesture;
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.*;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.*;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
-public final class DarkAngelGuide {
-    private DarkAngelGuide() {}
+public final class ProfanePresbyterGuide {
+    private ProfanePresbyterGuide() {}
 
     public static AbilityGuide guide() {
         List<Card> cards = new ArrayList<>();
@@ -72,25 +72,25 @@ public final class DarkAngelGuide {
                 "For up to 20s deal 65% more damage. Each of two bodies can absorb a lethal blow, restoring you to 50% maximum health. "
                         + "Losing the second ends the form. Damage that bypasses the death ward still kills."));
 
-        for (var combo : DarkAngelCombos.ALL) {
+        for (var combo : ProfanePresbyterCombos.ALL) {
             var copy = switch (combo.key()) {
-                case "dark_angel_hangmans_snare" -> new Copy("shadow_lurking", "Find and bind the strongest nearby enemy.",
+                case "profane_presbyter_hangmans_snare" -> new Copy("shadow_lurking", "Find and bind the strongest nearby enemy.",
                         "Choose the eligible enemy with the most maximum health within 24 blocks, nearest on ties. Reveal for 3.7s. After 0.7s, root movement for 3s.");
-                case "dark_angel_choir_of_flesh" -> new Copy("whispers", "Make an enemy the voice of a weakening chorus.",
+                case "profane_presbyter_choir_of_flesh" -> new Copy("whispers", "Make an enemy the voice of a weakening chorus.",
                         "Aim within 24 blocks. After 1s the source and enemies within 6 blocks of it get Weakness II for 5s.");
-                case "dark_angel_carrion_bell" -> new Copy("listen", "Plant a bell that pulls nearby enemies together.",
+                case "profane_presbyter_carrion_bell" -> new Copy("listen", "Plant a bell that pulls nearby enemies together.",
                         "Aim at solid ground within 20 blocks. One bell lasts 20s and arms in 0.1s. An enemy within 1.5 blocks triggers it. "
                                 + "Pull enemies within 6 blocks toward the bell and reveal them for 3s.");
-                case "dark_angel_crimson_tithe" -> new Copy("ritual", "Mark a target to collect health with Flesh Bomb.",
+                case "profane_presbyter_crimson_tithe" -> new Copy("ritual", "Mark a target to collect health with Flesh Bomb.",
                         "Aim within 24 blocks. For 5s your next damaging Flesh Bomb blast on that target consumes your mark. "
                                 + "Heal for 25% of health and absorption actually lost, up to 12 health.");
-                case "dark_angel_shepherds_passage" -> new Copy("shadow_lurking", "Step through a shadow behind your target.",
+                case "profane_presbyter_shepherds_passage" -> new Copy("shadow_lurking", "Step through a shadow behind your target.",
                         "Aim within 16 blocks. After 0.2s move to safe ground behind the target. If the landing fails or the target slips out of range, regain the cost and cooldown.");
-                case "dark_angel_black_procession" -> new Copy("black_armor", "Raise a line of ribs to launch enemies.",
+                case "profane_presbyter_black_procession" -> new Copy("black_armor", "Raise a line of ribs to launch enemies.",
                         "Find ground 3, 6 and 9 blocks ahead. Ribs rise 0.25s apart. Each launches enemies within 2.2 blocks. Deal 32 damage once per enemy across all ribs.");
-                case DarkAngelCombos.REFRAIN -> new Copy("trinity", "Echo your next Whispers, Shadow Binding or Flesh Bomb.",
+                case ProfanePresbyterCombos.REFRAIN -> new Copy("trinity", "Echo your next Whispers, Shadow Binding or Flesh Bomb.",
                         "Cast an eligible normal form within 5s. It repeats after 0.4s for half damage. The echo halves the bind's root, the bomb's Wither or each whisper's debuff duration.");
-                default -> throw new IllegalStateException("Missing Dark Angel guide entry for " + combo.key());
+                default -> throw new IllegalStateException("Missing Profane Presbyter guide entry for " + combo.key());
             };
             cards.add(Card.combo("Combos", combo, "hanged_man/" + copy.icon(), copy.summary(), copy.details()));
         }

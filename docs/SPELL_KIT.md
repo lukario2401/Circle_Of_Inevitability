@@ -267,9 +267,9 @@ The prepare callback checks the target and returns a `Runnable` that performs th
 
 For a charged chord, use the `Combo` constructor that takes a metered `AbilityCharge.Rule`, a charge-feedback callback, and a three-argument prepare callback. The combo cost is the initial payment. The rule sets the cap, interval and subsequent installment cost. The server starts timing when the second key completes the chord. It pays once per interval, shows feedback on each payment, and fires once when either key is released, the cap is reached, or another installment is unaffordable. The prepare callback receives the paid charge and the caster’s aim at release. The shared handler records the cast and starts its cooldown on success. See `ApocalypseCombos` for Obsidian Lance.
 
-Dark Angel uses both input styles. At Sequence 7, press slots 1 and 3 together for Hangman's Snare. It reveals and roots the strongest enemy within 24 blocks for 3 seconds, costs 900 Spirituality, and has a 6-second cooldown. At Sequence 6, tap and release slot 2, then press slot 4 within the 8-tick combo window for Choir of Flesh. After a 1-second warning, the target and enemies within 6 blocks receive Weakness II for 5 seconds. It costs 1,500 Spirituality and has an 8-second cooldown.
+Profane Presbyter uses both input styles. At Sequence 7, press slots 1 and 3 together for Hangman's Snare. It reveals and roots the strongest enemy within 24 blocks for 3 seconds, costs 900 Spirituality, and has a 6-second cooldown. At Sequence 6, tap and release slot 2, then press slot 4 within the 8-tick combo window for Choir of Flesh. After a 1-second warning, the target and enemies within 6 blocks receive Weakness II for 5 seconds. It costs 1,500 Spirituality and has an 8-second cooldown.
 
-Five more Dark Angel combos use the same slot bindings. All times below assume 20 server ticks per second.
+Five more Profane Presbyter combos use the same slot bindings. All times below assume 20 server ticks per second.
 
 | Technique | Unlock | Input (slots) | Effect | Base cost / cooldown |
 | --- | --- | --- | --- | --- |
@@ -1027,7 +1027,7 @@ Every time a player spends spirituality on an ability (`SoulCore.setSpirituality
 
 ```java
 for (Residue.Cast cast : Residue.near(sl, center, 64, 1200)) {   // newest first
-    MyFx.trace(viewer, cast.at(), DarkAngel.pathwayColor(cast.pathway()));
+    MyFx.trace(viewer, cast.at(), ProfanePresbyter.pathwayColor(cast.pathway()));
 }
 ```
 
@@ -1240,7 +1240,7 @@ Echo.strength(entity)                                           // what its hits
 Echo.addSkip(cast -> ...)                                       // once: never repeated elsewhere (a door that moves you)
 ```
 
-For a one-use echo of selected spells, call `Echo.armNext(caster, key, windowTicks)`. After an eligible spell has paid and captured its target, direction or charge, call `Echo.repeatNext(caster, level, key, delayTicks, strength, replayEffect)`. It consumes the armed repeat once, scales damage through scheduled hits, and returns true when an afterimage should be shown. Replay the effect directly with the captured inputs. Supply shorter durations explicitly for control effects. See Dark Angel's `bindAt` and `throwBomb` for examples.
+For a one-use echo of selected spells, call `Echo.armNext(caster, key, windowTicks)`. After an eligible spell has paid and captured its target, direction or charge, call `Echo.repeatNext(caster, level, key, delayTicks, strength, replayEffect)`. It consumes the armed repeat once, scales damage through scheduled hits, and returns true when an afterimage should be shown. Replay the effect directly with the captured inputs. Supply shorter durations explicitly for control effects. See Profane Presbyter's `bindAt` and `throwBomb` for examples.
 
 `repeat` stands the caster on each spot for the moment of the cast (server only: nobody sees them move), casts it as a copy
 and puts them back; a copy that moved them itself puts them back properly. "Weaker" is every hit the caster makes while it

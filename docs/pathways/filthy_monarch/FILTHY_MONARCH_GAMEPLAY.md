@@ -104,7 +104,7 @@ Danger prediction uses current mob targeting and approach rather than attempting
 
 ## Extending the implementation
 
-See [reusable combat helpers](../../SPELL_KIT_LIFECYCLES.md) for channel, blood-price, ward/link ownership, attack-tempo, boss-cap, armor-wear and barrier examples. The earlier flame channel and fog now use those helpers, as do Dark Angel's ritual blood cost and Thunder God's armor-wearing rain and storms. The original APIs remain compatible with older pathways.
+See [reusable combat helpers](../../SPELL_KIT_LIFECYCLES.md) for channel, blood-price, ward/link ownership, attack-tempo, boss-cap, armor-wear and barrier examples. The earlier flame channel and fog now use those helpers, as do Profane Presbyter's ritual blood cost and Thunder God's armor-wearing rain and storms. The original APIs remain compatible with older pathways.
 
 ## Validation
 

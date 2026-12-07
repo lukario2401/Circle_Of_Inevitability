@@ -5,7 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
@@ -41,7 +41,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Beyonder mobs (docs/BEYONDER_MOBS.md): a mob that carries a Beyonder Characteristic of one Pathway and Sequence.
  * When it dies, the characteristic drops (item/BeyonderCharacteristicItem). Abilities that steal or copy powers from
- * a mob (Worm Of Time's Theft, Dark Angel's Grazing, Key Of Stars' Record) only find something in
+ * a mob (Worm Of Time's Theft, Profane Presbyter's Grazing, Key Of Stars' Record) only find something in
  * these, and only from their Pathway, up to their Sequence: ask Beyonders (blasphemy_slate/beyonder) for that.
  *
  * Which mobs, how often, which Pathway and Sequence, and how much stronger they get: BeyonderMobRules. Here is the
@@ -225,7 +225,7 @@ public final class BeyonderMobs {
 
     /** "Zombie (Hand Of Order, Sequence 7)", in its Pathway's color. */
     private static Component nameFor(LivingEntity entity, String pathway, int sequence) {
-        int rgb = DarkAngel.pathwayColor(pathway) & 0xFFFFFF;
+        int rgb = ProfanePresbyter.pathwayColor(pathway) & 0xFFFFFF;
         return Component.translatable("entity.circle_of_inevitability.beyonder_mob",
                         entity.getType().getDescription(), pathway, sequence)
                 .withStyle(style -> style.withColor(TextColor.fromRgb(rgb)));
@@ -295,7 +295,7 @@ public final class BeyonderMobs {
     private static void aura(ServerLevel sl, LivingEntity entity) {
         String pathway = pathway(entity);
         if (pathway == null) return;
-        int rgb = DarkAngel.pathwayColor(pathway) & 0xFFFFFF;
+        int rgb = ProfanePresbyter.pathwayColor(pathway) & 0xFFFFFF;
         double width = entity.getBbWidth();
         double height = entity.getBbHeight();
         sl.sendParticles(new DustParticleOptions(rgb, 0.8f),

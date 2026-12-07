@@ -45,8 +45,8 @@ public final class AbilityComboGameTest {
     static {
         FUNCTIONS.register("key_of_stars_replication", () -> KeyOfStarsReplicationTest::run);
         FUNCTIONS.register("apocalypse_combo_keys", () -> AbilityComboGameTest::apocalypse);
-        FUNCTIONS.register("dark_angel_techniques", () -> AbilityComboGameTest::techniques);
-        FUNCTIONS.register("dark_angel_ability_keys", () -> AbilityComboGameTest::darkAngel);
+        FUNCTIONS.register("profane_presbyter_techniques", () -> AbilityComboGameTest::techniques);
+        FUNCTIONS.register("profane_presbyter_ability_keys", () -> AbilityComboGameTest::profanePresbyter);
         FUNCTIONS.register("conqueror_ability_combos", () -> AbilityComboGameTest::run);
     }
 
@@ -130,10 +130,10 @@ public final class AbilityComboGameTest {
                 .thenSucceed();
     }
 
-    private static void darkAngel(GameTestHelper test) {
+    private static void profanePresbyter(GameTestHelper test) {
         Vec3 origin = test.absoluteVec(new Vec3(1.5, 35, 1.5));
         ServerPlayer player = player(test, origin);
-        SoulCore.setPathway(player, "Dark Angel");
+        SoulCore.setPathway(player, "Profane Presbyter");
         SoulCore.setSequence(player, 6);
         Mob source = target(test, origin.add(0, 0, 5));
         Mob nearby = target(test, origin.add(5.5, 0, 5));
@@ -147,12 +147,12 @@ public final class AbilityComboGameTest {
             SoulCore.setSpiritualityQuietly(player, 6400);
             AbilityKeys.input(player, 3, PRESS);
             AbilityKeys.input(player, 1, PRESS);
-            assertCombo(test, player, "dark_angel_hangmans_snare", 6400, 900);
+            assertCombo(test, player, "profane_presbyter_hangmans_snare", 6400, 900);
             release(player, 1);
             release(player, 3);
             tap(player, 2);
             tap(player, 4);
-            assertCombo(test, player, "dark_angel_choir_of_flesh", 5500, 1500);
+            assertCombo(test, player, "profane_presbyter_choir_of_flesh", 5500, 1500);
             test.assertFalse(nearby.hasEffect(MobEffects.WEAKNESS), "Choir gives an audible warning before it spreads");
         }).thenIdle(23).thenExecute(() -> {
             test.assertTrue(Root.isRooted(source) && !Root.isRooted(nearby), "Snare singles out the strongest enemy");
@@ -207,7 +207,7 @@ public final class AbilityComboGameTest {
             level.setBlockAndUpdate(block, Blocks.STONE.defaultBlockState());
         }
         ServerPlayer player = player(test, origin);
-        SoulCore.setPathway(player, "Dark Angel");
+        SoulCore.setPathway(player, "Profane Presbyter");
         SoulCore.setSequence(player, 3);
         SoulCore.setSpiritualityQuietly(player, 50000);
         Mob target = target(test, origin.add(0, 0, 5));
@@ -221,12 +221,12 @@ public final class AbilityComboGameTest {
             player.setXRot(0);
             target.setPos(bell.x, bell.y, bell.z);
             witness.setPos(bell.x + 3, bell.y, bell.z);
-            assertCombo(test, player, "dark_angel_carrion_bell", before, 800);
+            assertCombo(test, player, "profane_presbyter_carrion_bell", before, 800);
         }).thenIdle(7).thenExecute(() -> {
             test.assertTrue(witness.hasEffect(MobEffects.GLOWING) && (witness.getX() < origin.x + 2.99 || witness.getDeltaMovement().x < 0),
                     "Bell glow " + witness.hasEffect(MobEffects.GLOWING) + ", x offset " + (witness.getX() - origin.x)
-                            + ", velocity " + witness.getDeltaMovement() + ", traps " + Trap.count(player, "dark_angel_carrion_bell", 1));
-            test.assertTrue(Trap.count(player, "dark_angel_carrion_bell", 1) == 0, "The bell springs once");
+                            + ", velocity " + witness.getDeltaMovement() + ", traps " + Trap.count(player, "profane_presbyter_carrion_bell", 1));
+            test.assertTrue(Trap.count(player, "profane_presbyter_carrion_bell", 1) == 0, "The bell springs once");
             witness.discard();
             target.setPos(origin.x, origin.y, origin.z + 5);
             target.setDeltaMovement(Vec3.ZERO);
@@ -240,23 +240,23 @@ public final class AbilityComboGameTest {
             SoulCore.setSequence(player, 5);
             SoulCore.setSpiritualityQuietly(player, 10000);
             chord(player, 5, 3);
-            assertCombo(test, player, "dark_angel_shepherds_passage", 10000, 1800);
+            assertCombo(test, player, "profane_presbyter_shepherds_passage", 10000, 1800);
             passageWall(level, floor, Blocks.STONE);
         }).thenIdle(5).thenExecute(() -> {
             test.assertTrue(player.distanceToSqr(origin) < 0.01 && SoulCore.getSpirituality(player) >= 10000
-                    && Cooldowns.left(player, "dark_angel_shepherds_passage") == 0, "A closing passage refunds its cost and cooldown");
+                    && Cooldowns.left(player, "profane_presbyter_shepherds_passage") == 0, "A closing passage refunds its cost and cooldown");
             passageWall(level, floor, Blocks.AIR);
             SoulCore.setSequence(player, 3);
             float before = SoulCore.getSpirituality(player);
             chord(player, 5, 3);
-            assertCombo(test, player, "dark_angel_shepherds_passage", before, 1800);
+            assertCombo(test, player, "profane_presbyter_shepherds_passage", before, 1800);
             test.assertTrue(player.distanceToSqr(origin) < 0.01, "The whisper precedes teleportation");
         }).thenIdle(5).thenExecute(() -> {
             test.assertTrue(player.getZ() > target.getZ() + 1, "Passage lands behind the enemy");
             player.setPos(origin.x, origin.y, origin.z);
             float before = SoulCore.getSpirituality(player);
             chord(player, 4, 6);
-            assertCombo(test, player, "dark_angel_black_procession", before, 3600);
+            assertCombo(test, player, "profane_presbyter_black_procession", before, 3600);
         }).thenIdle(16).thenExecute(() -> {
             test.assertTrue(target.getHealth() == 968, "Overlapping ribs deal damage once");
             target.setPos(origin.x, origin.y, origin.z + 5);
@@ -265,10 +265,10 @@ public final class AbilityComboGameTest {
             float before = SoulCore.getSpirituality(player);
             tap(player, 1);
             tap(player, 4);
-            assertCombo(test, player, "dark_angel_crimson_tithe", before, 900);
+            assertCombo(test, player, "profane_presbyter_crimson_tithe", before, 900);
             tap(player, 5);
             tap(player, 7);
-            assertCombo(test, player, "dark_angel_trinity_refrain", before - 900, 7500);
+            assertCombo(test, player, "profane_presbyter_trinity_refrain", before - 900, 7500);
             AbilityKeys.input(player, 4, PRESS);
         }).thenIdle(42).thenExecute(() -> {
             release(player, 4);
@@ -276,7 +276,7 @@ public final class AbilityComboGameTest {
         }).thenIdle(39).thenExecute(() -> player.setHealth(2))
           .thenIdle(7).thenExecute(() -> {
             test.assertTrue(player.getHealth() >= 14 && player.getHealth() < 17
-                    && Marks.count(target, player, "dark_angel_crimson_tithe") == 0,
+                    && Marks.count(target, player, "profane_presbyter_crimson_tithe") == 0,
                     "Tithe heals six hearts and consumes the mark. Health " + player.getHealth());
         }).thenIdle(13).thenExecute(() -> {
             test.assertTrue(target.getHealth() <= 892 && target.getHealth() > 888,
@@ -286,7 +286,7 @@ public final class AbilityComboGameTest {
             target.setDeltaMovement(Vec3.ZERO);
             target.setHealth(1000);
             target.removeEffect(MobEffects.WITHER);
-            Cooldowns.reset(player, "dark_angel_trinity_refrain");
+            Cooldowns.reset(player, "profane_presbyter_trinity_refrain");
             tap(player, 5);
             tap(player, 7);
             tap(player, 3);
@@ -295,7 +295,7 @@ public final class AbilityComboGameTest {
             target.setHealth(1000);
             target.setPos(origin.x, origin.y, origin.z + 5);
             target.setDeltaMovement(Vec3.ZERO);
-            Cooldowns.reset(player, "dark_angel_trinity_refrain");
+            Cooldowns.reset(player, "profane_presbyter_trinity_refrain");
             tap(player, 5);
             tap(player, 7);
             tap(player, 2);

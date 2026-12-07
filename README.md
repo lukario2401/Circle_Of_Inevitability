@@ -11,7 +11,7 @@ sudden pains, a kill owed every few minutes, and a life that ebbs away. Every pi
 
 A Minecraft Forge mod by Luka (Lukario2401): a soul system (stage, tier, shards, Soul Essence, corruption)
 and beyonder characteristics to take on: Wanderer, Worm Of Time, Hand Of Order, Attendant Of Mysteries,
-Prince Of Abolition, Pale Emperor, Conqueror, Apocalypse (the Demoness), Dark Angel (the Hanged Man), Beauty Goddess (the Moon),
+Prince Of Abolition, Pale Emperor, Conqueror, Apocalypse (the Demoness), Profane Presbyter (the Hanged Man), Beauty Goddess (the Moon),
 Hand Of God (the Twilight Giant), Knight Of Misfortune, Abomination (the Chained), Knowledge Emperor (the Hermit), Illuminator (the Paragon), Star Dragon (the Condenser) and Key Of Stars (the Door).
 They come
 with abilities on seven keys, melee combos and their own particles, slashes and 3D effects.

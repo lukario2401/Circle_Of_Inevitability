@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.menu;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.DemonessGuide;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorGuide;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGuide;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGuide;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorGuide;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionGuide;
 import net.lukario.circleofinevitability.combat.AbilityCombos.Combo;
@@ -17,7 +17,7 @@ public record AbilityGuide(String title, List<Card> cards) {
     public static final Map<String, Supplier<AbilityGuide>> PATHWAYS = Map.of(
             "Apocalypse", DemonessGuide::guide,
             "Conqueror", ConquerorGuide::guide,
-            "Dark Angel", DarkAngelGuide::guide,
+            "Profane Presbyter", ProfanePresbyterGuide::guide,
             "Pale Emperor", PaleEmperorGuide::guide,
             "Prince Of Abolition", PrinceOfAbolitionGuide::guide);
 

@@ -11,7 +11,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.WandererMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTimeMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.beauty_goddess.BeautyGoddessMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMageMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteriesMobs;
@@ -57,7 +57,7 @@ public final class MobAbilities {
         WandererMobs.register();
         WormOfTimeMobs.register();
         ConquerorMobs.register();
-        DarkAngelMobs.register();
+        ProfanePresbyterMobs.register();
         BeautyGoddessMobs.register();
         FrenziedMageMobs.register();
         AttendantOfMysteriesMobs.register();

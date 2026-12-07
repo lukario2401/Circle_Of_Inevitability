@@ -11,7 +11,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteries;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.beauty_goddess.BeautyGoddess;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGod;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
@@ -322,21 +322,21 @@ public final class PathwayAbilities {
             new Ability("Apocalypse", 7, "Catastrophe", 3, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) disaster
                     (player, level, sl) -> Apocalypse.apocalypseCatastrophe(player, level, sl, true)),
 
-            // ---- Dark Angel ----
-            new Ability("Dark Angel", 1, "Divination", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarkAngel.hangedManDivination(player, level, sl, true)),
-            new Ability("Dark Angel", 2, "Whispers", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarkAngel.hangedManWhispers(player, level, sl, true)),
-            new Ability("Dark Angel", 3, "Shadow Binding", 7, SNEAK, OWN_PATHWAY_ONLY,  // the same key is the way back out of the shadow
-                    (player, level, sl) -> DarkAngel.hangedManShadowBinding(player, level, sl, true)),
-            new Ability("Dark Angel", 4, "Flesh Bomb", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarkAngel.hangedManFleshBomb(player, level, sl, true), DarkAngel.BOMB_CHARGE, Rule.INSTANT),
-            new Ability("Dark Angel", 5, "Grazing", 5, SNEAK, OWN_PATHWAY_ONLY,         // its slots and wheel are the Hanged Man's own
-                    (player, level, sl) -> DarkAngel.hangedManGrazing(player, level, sl, true)),
-            new Ability("Dark Angel", 6, "Cull of Spiritual Flesh", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarkAngel.hangedManCull(player, level, sl, true)),
-            new Ability("Dark Angel", 7, "Degeneration", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> DarkAngel.hangedManDegeneration(player, level, sl, true)),
+            // ---- Profane Presbyter ----
+            new Ability("Profane Presbyter", 1, "Divination", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> ProfanePresbyter.hangedManDivination(player, level, sl, true)),
+            new Ability("Profane Presbyter", 2, "Whispers", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> ProfanePresbyter.hangedManWhispers(player, level, sl, true)),
+            new Ability("Profane Presbyter", 3, "Shadow Binding", 7, SNEAK, OWN_PATHWAY_ONLY,  // the same key is the way back out of the shadow
+                    (player, level, sl) -> ProfanePresbyter.hangedManShadowBinding(player, level, sl, true)),
+            new Ability("Profane Presbyter", 4, "Flesh Bomb", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> ProfanePresbyter.hangedManFleshBomb(player, level, sl, true), ProfanePresbyter.BOMB_CHARGE, Rule.INSTANT),
+            new Ability("Profane Presbyter", 5, "Grazing", 5, SNEAK, OWN_PATHWAY_ONLY,         // its slots and wheel are the Hanged Man's own
+                    (player, level, sl) -> ProfanePresbyter.hangedManGrazing(player, level, sl, true)),
+            new Ability("Profane Presbyter", 6, "Cull of Spiritual Flesh", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> ProfanePresbyter.hangedManCull(player, level, sl, true)),
+            new Ability("Profane Presbyter", 7, "Degeneration", 3, SNEAK, STEALABLE,
+                    (player, level, sl) -> ProfanePresbyter.hangedManDegeneration(player, level, sl, true)),
 
             // ---- Beauty Goddess ----
             new Ability("Beauty Goddess", 1, "Medicine Concoction", 9, SNEAK, STEALABLE,

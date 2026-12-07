@@ -251,7 +251,7 @@ Written for the second half:
 | `Spells.addCostScale` / `costFor` | `combat/` | A rule for what every ability of every Pathway costs a player (`paySpirituality` and the wheels ask it). | Eroded, Enlightenment, the Aura, Mechanical Heaven |
 | `Cooldowns.addScale` / `scaled` | `combat/` | A rule for every cooldown a player starts, single keys and every wheel. | Mechanical Heaven |
 | `Appraisal.addImmunity` | `status/` | Nobody can mark what it names. | Reality Knowledge (0) |
-| `DarkAngel.pathwayColor` | `beyonder_characteristics/` | Now public: a Pathway's color. | Survey's residues |
+| `ProfanePresbyter.pathwayColor` | `beyonder_characteristics/` | Now public: a Pathway's color. | Survey's residues |
 
 ## Ideas left on the shelf
 
@@ -283,7 +283,7 @@ Ready to add later, not in the seven keys:
 
 ## What is built
 
-Every key, its growth at stronger Sequences, the passives from Savant (9) to Paragon (0) and the melee combo. Keys 1 to 3 and the passives are in `blasphemy_slate/beyonder_characteristics/illuminator/Illuminator.java`, the Workshop wheel (key 4) in `IlluminatorWorkshop.java`, the Astronomy wheel (key 5) in `IlluminatorAstronomy.java`, the Alchemy and Arcana wheel (key 6) in `IlluminatorAlchemy.java` and the Civilization wheel (key 7) in `IlluminatorCivilization.java` beside it. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL`, a row in [SEQUENCES.md](../SEQUENCES.md), `"Illuminator"` in `SequenceCommands.PATHWAYS` (so `/sequence pathway` offers it and its Beyonder Characteristics exist), the passives of Sequences 5 to 1 in `SequencePassives`, the combo in `MeleeCombos`, the color in `DarkAngel.pathwayColor`, the icon in `PathwayHudIcon`. Set the Pathway with `/sequence pathway <player> "Illuminator"`.
+Every key, its growth at stronger Sequences, the passives from Savant (9) to Paragon (0) and the melee combo. Keys 1 to 3 and the passives are in `blasphemy_slate/beyonder_characteristics/illuminator/Illuminator.java`, the Workshop wheel (key 4) in `IlluminatorWorkshop.java`, the Astronomy wheel (key 5) in `IlluminatorAstronomy.java`, the Alchemy and Arcana wheel (key 6) in `IlluminatorAlchemy.java` and the Civilization wheel (key 7) in `IlluminatorCivilization.java` beside it. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL`, a row in [SEQUENCES.md](../SEQUENCES.md), `"Illuminator"` in `SequenceCommands.PATHWAYS` (so `/sequence pathway` offers it and its Beyonder Characteristics exist), the passives of Sequences 5 to 1 in `SequencePassives`, the combo in `MeleeCombos`, the color in `ProfanePresbyter.pathwayColor`, the icon in `PathwayHudIcon`. Set the Pathway with `/sequence pathway <player> "Illuminator"`.
 
 How it works where the tables above do not say:
 - **Every Illuminator hit** goes through `Illuminator.hit(player, target, damage, Weakness kind)`, which is `Appraisal.strike`: on an enemy you Appraised it is 15% stronger (25% from Magister), and 50% more again when `kind` is its weakness. The kinds: the Flask and its acid are corrosion, the Rifle and Cannon pierce (a Rifle round on an Appraised enemy carries its weakness instead, so it always matches), the Star of Curses and Meteor Shower starlight, Blessing of Stars gravity. Exploit Flaw and the Brooch's burst have no kind (the bonus, never the match).
@@ -331,7 +331,7 @@ How it works where the tables above do not say:
 - Enlightenment Aura (1): any player within 16 of an Illuminator who counts them as an ally (the Illuminator too) spends 10% less on every ability (`Illuminator.auraCost`), and nausea and blindness put on them last half as long; gold motes on allies now and then.
 - Reality Knowledge (0): the Paragon's marks last twice as long; nobody can Appraise it, lock its abilities (`AbilityLock.addImmunity`) or build Study on it.
 
-**Growth finished with them:** Survey at Arcane Scholar shows, for the viewer alone and every second of the Survey's 8 seconds, where anyone else spent spirituality on an ability within reach in the last minute, in their Pathway's color (`combat/Residue`, `DarkAngel.pathwayColor`). The Rite covers the Alchemy and Arcana wheel from Sequence 4.
+**Growth finished with them:** Survey at Arcane Scholar shows, for the viewer alone and every second of the Survey's 8 seconds, where anyone else spent spirituality on an ability within reach in the last minute, in their Pathway's color (`combat/Residue`, `ProfanePresbyter.pathwayColor`). The Rite covers the Alchemy and Arcana wheel from Sequence 4.
 
 ## Looks, sounds and pictures
 

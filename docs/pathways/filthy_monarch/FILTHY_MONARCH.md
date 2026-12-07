@@ -16,7 +16,7 @@ Devils: malice, desire, blood and filth. The wiki calls it the Pathway of the cr
 
 It is a **combat Pathway**: most abilities are one press, one clearly named attack with damage, and the few that are not (forms, shields) make the next attacks hit harder. Say what it does in its name: a Fireball is a fireball, Die is a word that kills.
 
-Colors: venetian red for the Pathway (`0xC80815`, the wiki's symbol color), pale sulfur blue for the Abyss flame (`0x7FD8FF`, core `0xE6FAFF`), abyss black (`0x120A0E`), congealed blood (`0x8A0F1A`) and a sickly filth green-brown (`0x5C5A1E`). The Abyss fire is **pale blue and black, never red-orange**, so it does not look like Conqueror's fire. Soul color (Grazing, Beyonder mobs): sulfur blue `0xB07FD8FF`, not red, because Dark Angel's is already crimson.
+Colors: venetian red for the Pathway (`0xC80815`, the wiki's symbol color), pale sulfur blue for the Abyss flame (`0x7FD8FF`, core `0xE6FAFF`), abyss black (`0x120A0E`), congealed blood (`0x8A0F1A`) and a sickly filth green-brown (`0x5C5A1E`). The Abyss fire is **pale blue and black, never red-orange**, so it does not look like Conqueror's fire. Soul color (Grazing, Beyonder mobs): sulfur blue `0xB07FD8FF`, not red, because Profane Presbyter's is already crimson.
 
 **World rule (same as Prince Of Abolition and Thunder God): nothing here breaks or places real blocks.** Lava, swamps, sludge, fog and kingdoms are statuses with visuals. Fire is a look and a burning status on entities, not real fire on blocks.
 
@@ -277,14 +277,14 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 | `Offerings` (this Pathway) | Counter of kills in the last 60 seconds, 5 at most, with its `HudCounter`. | Killing Spree, Devil Worship |
 | Volley (combat/) | `Shot` fan with a count, a spread and optional light homing: `Volley.fan(shot, player, sl, from, look, count, spreadDegrees)`. | Sulfur Fireball, the Demon Form barrage, projections' fireballs |
 | Channel (combat/) | "Hold and pour": runs a tick function every N ticks for T seconds, keeps the caster still, ends on death, Silence or stun. | Flames of the Abyss, The Corroder, Abyssal Sea upkeep |
-| Blood price (`Spells.payBlood`) | Takes a share of the caster's current health, never kills, refuses below a floor. `DarkAngel.ritualCircle` does this by hand today. | Blood Burst, any later blood cost |
+| Blood price (`Spells.payBlood`) | Takes a share of the caster's current health, never kills, refuses below a floor. `ProfanePresbyter.ritualCircle` does this by hand today. | Blood Burst, any later blood cost |
 | Linked ward (`DeathWard`, extended) | `DeathWard.arm` with a condition (a target that must live), so the ward is void when the linked enemy dies. | Desire Symbiosis, Seed of Malice |
 | Filthy field (`Zone` flavor) | The "worse the longer they stay" rule: `Zone.onInside` with ticks inside raising `Corrosion` and armor wear. | Acid Swamp, Tide of Filth, Fogs, Corruption |
 | Wheel rules | `AbilityWheel` with `.pathway(...)`, `.sequenceBy(...)`, `.quickCastCooldown(false)` and `.quickCastCost(1)`; every entry `.entry(...)` then `.description(...)`; sneak opens, normal `quickCast`s. | Every wheel |
 
 ## Registration (when the code is written)
 
-For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Filthy Monarch"`, `PathwayAbilities.ALL` (seven lines; keys 1 to 3 are stealable with a sneak form, the four wheels are `OWN_PATHWAY_ONLY`), `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, `DarkAngel.pathwayColor` (one case for the soul color) and a row for Filthy Monarch in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 6, 7: 4. Suggested classes, like Thunder God's: `FilthyMonarch` (keys 1 to 3, events, shared), `FilthyMonarchDevil`, `FilthyMonarchDesire`, `FilthyMonarchTongue`, `FilthyMonarchBlood` (one per wheel), `FilthyMonarchFx` (only looks and sounds), `status/Depravity`.
+For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Filthy Monarch"`, `PathwayAbilities.ALL` (seven lines; keys 1 to 3 are stealable with a sneak form, the four wheels are `OWN_PATHWAY_ONLY`), `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, `ProfanePresbyter.pathwayColor` (one case for the soul color) and a row for Filthy Monarch in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 6, 7: 4. Suggested classes, like Thunder God's: `FilthyMonarch` (keys 1 to 3, events, shared), `FilthyMonarchDevil`, `FilthyMonarchDesire`, `FilthyMonarchTongue`, `FilthyMonarchBlood` (one per wheel), `FilthyMonarchFx` (only looks and sounds), `status/Depravity`.
 
 ## What needs looks, sounds and pictures
 

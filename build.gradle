@@ -56,7 +56,7 @@ minecraft {
             if (providers.gradleProperty('ritualTests').isPresent()) { args '--tests', 'circle_of_inevitability:ritual_*' }
             if (providers.gradleProperty('keyOfStarsTests').isPresent()) { args '--tests', 'circle_of_inevitability:key_of_stars_*' }
             if (providers.gradleProperty('cameraTests').isPresent()) { args '--tests', 'circle_of_inevitability:camera_*' }
-            if (providers.gradleProperty('darkAngelTests').isPresent()) { args '--tests', 'circle_of_inevitability:dark_angel_*' }
+            if (providers.gradleProperty('profanePresbyterTests').isPresent()) { args '--tests', 'circle_of_inevitability:profane_presbyter_*' }
             if (providers.gradleProperty('conquerorComboTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_ability_combos' }
             if (providers.gradleProperty('filthyMonarchTests').isPresent()) { args '--tests', 'circle_of_inevitability:filthy_monarch_*' }
             if (providers.gradleProperty('natureWalkerTests').isPresent()) { args '--tests', 'circle_of_inevitability:nature_walker_*' }

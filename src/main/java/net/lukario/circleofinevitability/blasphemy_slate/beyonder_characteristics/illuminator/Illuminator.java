@@ -18,7 +18,7 @@ import net.lukario.circleofinevitability.combat.TargetHealth;
 import net.lukario.circleofinevitability.combat.Zone;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
 import net.lukario.circleofinevitability.combat.Residue;
 import net.lukario.circleofinevitability.status.AbilityLock;
 import net.lukario.circleofinevitability.status.Appraisal;
@@ -966,7 +966,7 @@ public class Illuminator {
                 if (!Spells.casterStillHere(viewer, sl)) return;
                 for (Residue.Cast cast : Residue.near(sl, viewer.position(), reach, RESIDUE_AGE)) {
                     if (cast.caster().equals(viewer.getUUID())) continue;
-                    IlluminatorFx.surveyResidue(viewer, cast.at(), DarkAngel.pathwayColor(cast.pathway()));
+                    IlluminatorFx.surveyResidue(viewer, cast.at(), ProfanePresbyter.pathwayColor(cast.pathway()));
                 }
             });
         }

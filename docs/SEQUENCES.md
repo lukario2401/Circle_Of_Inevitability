@@ -6,7 +6,7 @@ The progression system, Lord of the Mysteries style. Acting, potions, ingredient
 
 | Word | Meaning | Where |
 | --- | --- | --- |
-| Pathway | The class a player follows, by its exact name: Wanderer, Worm Of Time, Hand Of Order, Attendant Of Mysteries, Frenzied Mage, Ferry Man, Conqueror, Apocalypse, Dark Angel, Beauty Goddess, Hand Of God, Knight Of Misfortune, Abomination, Prince Of Abolition, Knowledge Emperor, Illuminator, Star Dragon, Key Of Stars, Observer, Pale Emperor (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
+| Pathway | The class a player follows, by its exact name: Wanderer, Worm Of Time, Hand Of Order, Attendant Of Mysteries, Frenzied Mage, Ferry Man, Conqueror, Apocalypse, Profane Presbyter, Beauty Goddess, Hand Of God, Knight Of Misfortune, Abomination, Prince Of Abolition, Knowledge Emperor, Illuminator, Star Dragon, Key Of Stars, Observer, Pale Emperor (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
 | Sequence | 9 (weakest) down to 0 (strongest), stored directly. Everyone starts at 9. | `SoulCore.getSequence / setSequence` |
 | Digestion | 0 to 100 percent of the current Sequence. At 100 the player may run `/sequence advance`. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
 | Spirituality | The resource abilities spend (was "soul essence"; same numbers, same costs). | `SoulCore.getSpirituality / setSpirituality`, `Spells.paySpirituality` |
@@ -64,7 +64,7 @@ Keys: G = ability 1, H = 2, J = 3, K = 4, L = 5, N = 6, M = 7 (default bindings)
 | Pale Emperor | Sight 9 (Spirit Vision 9; sneak: Eye of Death 8) | Spirit Channeling 8 (wheel: Grasping Spirits 8, Illusory Eye, Frost Shadow, Earth Spirit 7, Goddess of the Lake 6, Pale Girl 5) | The Dead 6 (wheel: Resurrection, Language of the Dead, Spirit Swap 6, Withering Wind 4) | Underworld 5 (wheel: Door to the Underworld, Internal Underworld, Death Envoy 5, Sealing, Spirit Step 4) | Body of the Dead 7 (wheel: Zombie Disguise 7, Spirit Body, Reincarnation, Feathered Serpent 4) | Death 3 (wheel: Ferryman's Gaze, Hands of the Ferryman, Ferry Across the Styx 3, Absolute Death, Nation of the Dead, Pale-White Flame, King of the Dead 2) | Pale Emperor 1 (wheel: Death Decree, Pale World, Soul Control, Feather Seal, Pale Death 1, Eternal Sleep, Endpoint, Cycle of Reincarnation 0) |
 | Conqueror | Hunt 9 (wheel: Hunter's Trap, Explosive Charge, Poisoned Edge, Field Dressing 9, Provocation, Repugnant Aura 8) | Pyromancy 7 (wheel: Fire Ravens, Dash, Fireball, Compressed Fireball, Fire Infusion, Wall of Fire, Blazing Spear, Giant Fireball, Fire Enchant, Flame Bomb, all at 7) | Conspiracy 6 (wheel: Flame Transformation, Misdirection, Flame Parry, Weakness Investigation 6, Cull, Splitting Fireball 5) | Iron and Blood 4 (wheel: Galvanization, Iron Charge, Iron Blood, Remote Bombardment, Flame Sword in the Ground 4) | War 3 (wheel: Fog of War, War Banner, Sacrifice to the Essence of War 3) | Weather 2 (wheel: Storm of War, Hailstorm, War Cyclone, Lightning Tree, Meteor Shower, Tidal Hurricane 2) | Conquest 1 (wheel: Conquest, Banner of Conquest, Subjugation, Puppets into Soldiers, Spear of Destruction, Heaven-piercing Sword, Self-Sacrifice 1, Crimson Dominion, Spear of Judgement, Endless War, Conquer the Sealed 0) |
 | Apocalypse | Fatal Step 9 | Black Flame 8 | Mirror World 7 | Silk Weaver 6 (wheel: silks at 6, 5, 4, 3) | Plague 5 | Unaging 4 | Catastrophe 3 (wheel: disasters at 3, 2, 1) |
-| Dark Angel | Divination 9 | Whispers 8 | Shadow Binding 7 | Flesh Bomb 6 | Grazing 5 (7 slots of stolen abilities) | Cull of Spiritual Flesh 4 | Degeneration 3 |
+| Profane Presbyter | Divination 9 | Whispers 8 | Shadow Binding 7 | Flesh Bomb 6 | Grazing 5 (7 slots of stolen abilities) | Cull of Spiritual Flesh 4 | Degeneration 3 |
 | Beauty Goddess | Medicine Concoction 9 | Taming 8 | Wings of Darkness 7 | Potions 6 (wheel: potions at 6, 6, 5, 4) | Lunar Battlefield 5 | Gaze of Darkness 4 | Moon 3 (wheel: Door of Summoning 3, Creation 2, Beauty 1, Blood Moon 0) |
 | Hand Of God | Warrior's Charge 9 | Gladiator's Flurry 8 | Grandmaster's Edge 7 | Dawn 6 (wheel: Light of Dawn, Dawn Armor, Sword of Dawn, Hurricane of Light, all at 6) | Protection 5 | Demon Hunting 4 (wheel: Eye, Alchemy, Mind Concealment, Giant Form, all at 4) | Silver and Twilight 3 (wheel: Mercury 3, Silver Rapier 3, Light Concealment 3, Twilight Sword 2, Divine Right Hand 1, Passage of Time 0, Decay 0, Divine Kingdom 0) |
 | Abomination | Blood Chain 9 | Moonstruck 8 | Rending Pounce 7 | Zombie 6 (wheel: Raise the Dead, Grave Chill, Undying Flesh, Death Sentence, all at 6) | Wraith 5 (wheel: Mirror Step, Possession, Ghost Host, all at 5) | Chains 4 (wheel: Animate Objects 4, Grave Shackles 4, Thorned Mausoleum 0, Coffin of Ages 0, Thorn Garden 0) | Curses 3 (wheel: Curse by Connection 3, Cursed Artifact 3, Rite of Silence 3, Bane Mist 2, Ancient Blight 2, Abomination Form 1) |
@@ -106,7 +106,7 @@ Worm Of Time's complete key map, wheels, passive progression, costs and gameplay
 [WORM_OF_TIME.md](pathways/WORM_OF_TIME.md). Sneak + J enters initial parasitism (hiding and healing);
 normal J enters deep parasitism (drain and mob steering). Both leave with J again.
 
-Dark Angel's Grazing (L) keeps an ability from every Beyonder its owner kills (a player with a Pathway, or a Beyonder mob: one of its Pathway's abilities, up to its Sequence; [BEYONDER_MOBS.md](BEYONDER_MOBS.md)), in 7 slots that are kept for good (through death too). It casts the selected one whatever its Sequence, for three times that ability's own cost (`Beyonder.castUnbound(player, 3f, ...)`). Sneak + L picks the slot; by a soul that waits on its corpse (all slots full), it picks the slot that soul replaces.
+Profane Presbyter's Grazing (L) keeps an ability from every Beyonder its owner kills (a player with a Pathway, or a Beyonder mob: one of its Pathway's abilities, up to its Sequence; [BEYONDER_MOBS.md](BEYONDER_MOBS.md)), in 7 slots that are kept for good (through death too). It casts the selected one whatever its Sequence, for three times that ability's own cost (`Beyonder.castUnbound(player, 3f, ...)`). Sneak + L picks the slot; by a soul that waits on its corpse (all slots full), it picks the slot that soul replaces.
 
 ## Renaming a Pathway
 
@@ -114,12 +114,12 @@ A player's Pathway is saved as its name, so a new name has to be the same text i
 
 | Where | What |
 | --- | --- |
-| The Pathway's class, `PATHWAY` near the top (e.g. `DarkAngel.java`) | the name its abilities check |
+| The Pathway's class, `PATHWAY` near the top (e.g. `ProfanePresbyter.java`) | the name its abilities check |
 | `SequenceCommands.PATHWAYS` | the names `/sequence pathway` suggests (tab completion) |
 | `PathwayAbilities.ALL` | the first text of each of its seven lines (theft, Grazing) |
 | `SequencePassives` | any `effect("...")` / `custom("...")` line of that Pathway |
 | `PathwayHudIcon` | its icon, if it has one |
-| `DarkAngel.pathwayColor` | the color of its souls for Grazing |
+| `ProfanePresbyter.pathwayColor` | the color of its souls for Grazing |
 | this file | the tables above |
 
 Players who already have the old name keep it until `/sequence pathway <player> "<new name>"` sets the new one. The class and method names (`hangedManDivination`, `HangedManFx`) can stay as they are; only the text matters.

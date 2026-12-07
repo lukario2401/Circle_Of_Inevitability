@@ -309,7 +309,7 @@ New parts of the spell kit this Pathway brought, each usable by any other Pathwa
 | `Spells.strikeTrue` | A hit no raised shield, armor, Protection or Resistance softens | Decree |
 | `AbilityWheel.quickCastCostBy`, `noCooldownsWhen`, `costBy` | The first half's wheel options (recast price by Sequence, no cooldowns, a cost worked out at the cast) | all three wheels |
 
-Also changed in the first half: the seven key packets, `PathwayAbilities`, `SequenceCommands`, `SequencePassives` (Silver Tongue, Strength I, Presence), `MeleeCombos` and Dark Angel's soul colors know the Pathway, and `FrenziedMage.java` checks "Frenzied Mage" (it still checked the old name "Prince Of Abolition", so the two Pathways shared their keys).
+Also changed in the first half: the seven key packets, `PathwayAbilities`, `SequenceCommands`, `SequencePassives` (Silver Tongue, Strength I, Presence), `MeleeCombos` and Profane Presbyter's soul colors know the Pathway, and `FrenziedMage.java` checks "Frenzied Mage" (it still checked the old name "Prince Of Abolition", so the two Pathways shared their keys).
 
 ### Where the code differs from the design above
 

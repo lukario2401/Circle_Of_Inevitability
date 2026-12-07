@@ -49,7 +49,7 @@ DamageLimit.run(target, target.getMaxHealth() * .03f,
     () -> strikeTarget(target, damage));
 ```
 
-Blood payment directly reduces health, cannot leave less than one health, rejects non-finite values, and makes no change on refusal. Check all other cast prerequisites first. Health payment is not incoming damage: it does not trigger armor, links or hit effects. Dark Angel's existing ritual now uses the same absolute-price helper.
+Blood payment directly reduces health, cannot leave less than one health, rejects non-finite values, and makes no change on refusal. Check all other cast prerequisites first. Health payment is not incoming damage: it does not trigger armor, links or hit effects. Profane Presbyter's existing ritual now uses the same absolute-price helper.
 
 `wearArmor` affects the four armor slots through normal durability/Unbreaking/break handling. It is shared by Acid Swamp, the earlier Corrosive Fog, Thunder God's corrosive rain and its higher storm powers. It does not affect held equipment or terrain.
 

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "function": "circle_of_inevitability:dark_angel_techniques",
+  "function": "circle_of_inevitability:profane_presbyter_techniques",
   "max_ticks": 320,
   "required": true,
   "setup_ticks": 1,

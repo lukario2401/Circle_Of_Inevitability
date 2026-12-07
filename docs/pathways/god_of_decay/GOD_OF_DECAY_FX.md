@@ -27,7 +27,7 @@ Every ability has an `Ability` enum entry. `Ability.icon()` returns the wheel im
 path for `AbilityWheel.entry`. `status(player, ability, ticks)` shows a timed icon
 and HUD timer; `statusEnd` removes them early. Incubation is excluded from both
 visual status creation and sounds. Its wheel icon remains available for selection.
-The HUD pathway icon and Dark Angel's pathway color recognize `God Of Decay`.
+The HUD pathway icon and Profane Presbyter's pathway color recognize `God Of Decay`.
 
 Pass a unique, nonempty tag per cast to all its persistent models. They expire at
 `ticks`; call `end(level, entity, center, tag)` on each affected entity/location

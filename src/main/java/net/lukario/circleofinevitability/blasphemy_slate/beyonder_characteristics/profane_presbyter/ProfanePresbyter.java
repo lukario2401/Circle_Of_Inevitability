@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -86,9 +86,9 @@ import java.util.UUID;
  *
  * Nothing here breaks blocks or lights real fire. The numbers for every ability are right below.
  */
-public class DarkAngel {
+public class ProfanePresbyter {
 
-    static final String PATHWAY = "Dark Angel";
+    static final String PATHWAY = "Profane Presbyter";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -203,29 +203,29 @@ public class DarkAngel {
     // =========================
     // Saved on the player (game times are "until" this tick)
     // =========================
-    static final String RITUAL_UNTIL = "dark_angel_ritual_until";
-    static final String LISTEN_UNTIL = "dark_angel_listen_until";
-    static final String LURK_UNTIL = "dark_angel_lurk_until";
-    static final String CLOAK_UNTIL = "dark_angel_cloak_until";
-    static final String ARMOR_UNTIL = "dark_angel_armor_until";
-    static final String TRINITY_UNTIL = "dark_angel_trinity_until";
-    static final String TRINITY_LEFT = "dark_angel_trinity_bodies";
-    static final String TRINITY_ECHO = "dark_angel_trinity_echo";        // when the copies last flashed
+    static final String RITUAL_UNTIL = "profane_presbyter_ritual_until";
+    static final String LISTEN_UNTIL = "profane_presbyter_listen_until";
+    static final String LURK_UNTIL = "profane_presbyter_lurk_until";
+    static final String CLOAK_UNTIL = "profane_presbyter_cloak_until";
+    static final String ARMOR_UNTIL = "profane_presbyter_armor_until";
+    static final String TRINITY_UNTIL = "profane_presbyter_trinity_until";
+    static final String TRINITY_LEFT = "profane_presbyter_trinity_bodies";
+    static final String TRINITY_ECHO = "profane_presbyter_trinity_echo";        // when the copies last flashed
 
     // Grazing's slots: a compound with slot0..slot6 ("Pathway|key|sneak" or missing) and "selected".
     // Kept through death (copied over in onHangedManClone).
-    static final String GRAZING = "dark_angel_grazing";
+    static final String GRAZING = "profane_presbyter_grazing";
     static final String GRAZING_SELECTED = "selected";
-    static final String GRAZING_WHEEL = "dark_angel_grazing";            // the menu's id
+    static final String GRAZING_WHEEL = "profane_presbyter_grazing";            // the menu's id
 
     // Saved on whoever it is put on
-    static final String WHISPERED_UNTIL = "dark_angel_whispered_until";
-    static final String DEGENERATING_UNTIL = "dark_angel_degenerating_until";
+    static final String WHISPERED_UNTIL = "profane_presbyter_whispered_until";
+    static final String DEGENERATING_UNTIL = "profane_presbyter_degenerating_until";
 
     // Other names
-    static final String AMBUSH = "dark_angel_ambush";
-    static final Identifier ARMOR_SCALE = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "dark_angel_black_armor_scale");
-    static final Identifier ARMOR_FOOTING = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "dark_angel_black_armor_footing");
+    static final String AMBUSH = "profane_presbyter_ambush";
+    static final Identifier ARMOR_SCALE = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "profane_presbyter_black_armor_scale");
+    static final Identifier ARMOR_FOOTING = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "profane_presbyter_black_armor_footing");
 
     /** Who each caster's whispers are on right now (a new target ends the old whispers). Not saved. */
     static final Map<UUID, LivingEntity> WHISPERED = new HashMap<>();
@@ -440,7 +440,7 @@ public class DarkAngel {
         HangedManFx.status(player, Status.WHISPERS, WHISPERS_TICKS);
         if (target instanceof Mob mob) mob.setTarget(null);
         whisperTick(player, sl, target, until, false);
-        DarkAngelCombos.repeat(player, sl, () -> {
+        ProfanePresbyterCombos.repeat(player, sl, () -> {
             if (target.level() != sl || !target.isAlive() || target.getPersistentData().getLongOr(WHISPERED_UNTIL, 0L) != until) return;
             HangedManFx.choirVoice(sl, player, target);
             whisperTick(player, sl, target, until, true);
@@ -458,7 +458,7 @@ public class DarkAngel {
                 return;
             }
             if (target.getPersistentData().getLongOr(WHISPERED_UNTIL, 0L) != until) return;   // whispered again since
-            if (sl.getGameTime() > until + (echo ? DarkAngelCombos.ECHO_DELAY : 0)) {
+            if (sl.getGameTime() > until + (echo ? ProfanePresbyterCombos.ECHO_DELAY : 0)) {
                 if (echo) return;
                 target.getPersistentData().remove(WHISPERED_UNTIL);
                 WHISPERED.remove(player.getUUID(), target);
@@ -518,7 +518,7 @@ public class DarkAngel {
     static void shadowBinding(LivingEntity player, ServerLevel sl) {
         Vec3 ground = Spells.aimGround(player, sl, BINDING_RANGE);
         bindAt(player, sl, ground, false);
-        DarkAngelCombos.repeat(player, sl, () -> bindAt(player, sl, ground, true));
+        ProfanePresbyterCombos.repeat(player, sl, () -> bindAt(player, sl, ground, true));
     }
 
     private static void bindAt(LivingEntity player, ServerLevel sl, Vec3 ground, boolean echo) {
@@ -545,7 +545,7 @@ public class DarkAngel {
         Concealment.hide(player, LURK_TICKS + 5);                 // a little longer: lurkTick ends it
         player.addEffect(new MobEffectInstance(MobEffects.SPEED, LURK_TICKS, LURK_SPEED_LEVEL, false, false));
         // a hit straight out of the shadow (it brings you out too) counts as the ambush
-        EmpoweredHit.armAny(player, AMBUSH, LURK_TICKS + AMBUSH_WINDOW, DarkAngel::ambush);
+        EmpoweredHit.armAny(player, AMBUSH, LURK_TICKS + AMBUSH_WINDOW, ProfanePresbyter::ambush);
     }
 
     private static float ambush(LivingEntity attacker, LivingEntity target, float amount, ServerLevel sl) {
@@ -579,7 +579,7 @@ public class DarkAngel {
         }
         HangedManFx.lurkExit(sl, player);
         HangedManFx.statusEnd(player, Status.LURKING);
-        if (EmpoweredHit.isArmed(player, AMBUSH)) EmpoweredHit.armAny(player, AMBUSH, AMBUSH_WINDOW, DarkAngel::ambush);
+        if (EmpoweredHit.isArmed(player, AMBUSH)) EmpoweredHit.armAny(player, AMBUSH, AMBUSH_WINDOW, ProfanePresbyter::ambush);
     }
 
     /** Casting anything else brings you out of the shadow first. */
@@ -622,7 +622,7 @@ public class DarkAngel {
         Vec3 hand = HangedManFx.fleshBombHand(player, sl);
         Vec3 direction = Spells.aimFrom(player, sl, hand, BOMB_RANGE);
         throwBomb(player, sl, hand, direction, radius, peakDamage, BOMB_ROT_TICKS);
-        DarkAngelCombos.repeat(player, sl, () -> throwBomb(player, sl, hand, direction, radius, peakDamage, BOMB_ROT_TICKS / 2));
+        ProfanePresbyterCombos.repeat(player, sl, () -> throwBomb(player, sl, hand, direction, radius, peakDamage, BOMB_ROT_TICKS / 2));
     }
 
     private static void throwBomb(LivingEntity player, ServerLevel sl, Vec3 hand, Vec3 direction,
@@ -654,7 +654,7 @@ public class DarkAngel {
             float damage = enemy == stuckOn ? peakDamage : peakDamage * (BOMB_EDGE + (1f - BOMB_EDGE) * (float) near);
             float before = enemy.getHealth() + enemy.getAbsorptionAmount();
             Spells.strike(player, enemy, damage);
-            DarkAngelCombos.collectTithe(sl, player, enemy, before - enemy.getHealth() - enemy.getAbsorptionAmount());
+            ProfanePresbyterCombos.collectTithe(sl, player, enemy, before - enemy.getHealth() - enemy.getAbsorptionAmount());
             if (enemy.isAlive()) enemy.addEffect(new MobEffectInstance(MobEffects.WITHER, rotTicks, 0));
         }
     }
@@ -1158,7 +1158,7 @@ public class DarkAngel {
         data.putInt(TRINITY_LEFT, TRINITY_BODIES);
         HangedManFx.trinity(sl, player, TRINITY_TICKS);
         HangedManFx.status(player, Status.TRINITY, TRINITY_TICKS);
-        DeathWard.arm(player, TRINITY_TICKS, TRINITY_REVIVE_HEALTH, DarkAngel::bodyDiesInstead);
+        DeathWard.arm(player, TRINITY_TICKS, TRINITY_REVIVE_HEALTH, ProfanePresbyter::bodyDiesInstead);
     }
 
     /** A lethal blow: one of the other bodies dies in your place. While one is left, the next blow is covered too. */
@@ -1171,7 +1171,7 @@ public class DarkAngel {
         long remaining = data.getLongOr(TRINITY_UNTIL, 0L) - sl.getGameTime();
         if (left > 0 && remaining > 0) {
             player.sendSystemMessage(Component.literal("One of your bodies dies in your place. " + left + " left."));
-            DeathWard.arm(player, (int) remaining, TRINITY_REVIVE_HEALTH, DarkAngel::bodyDiesInstead);
+            DeathWard.arm(player, (int) remaining, TRINITY_REVIVE_HEALTH, ProfanePresbyter::bodyDiesInstead);
         } else {
             player.sendSystemMessage(Component.literal("Your last other body dies in your place."));
             endTrinity(player, sl);
@@ -1223,7 +1223,7 @@ public class DarkAngel {
 
     /** After a relog or a death: nothing of the timed casts is left over (their looks did not survive either). */
     private static void clearState(Player player) {
-        Marks.clear(player, DarkAngelCombos.REFRAIN);
+        Marks.clear(player, ProfanePresbyterCombos.REFRAIN);
         CompoundTag data = player.getPersistentData();
         if (data.contains(TRINITY_UNTIL) && DeathWard.isArmed(player)) DeathWard.disarm(player);   // died anyway (the void)
         for (String key : List.of(RITUAL_UNTIL, LISTEN_UNTIL, LURK_UNTIL, CLOAK_UNTIL, ARMOR_UNTIL,

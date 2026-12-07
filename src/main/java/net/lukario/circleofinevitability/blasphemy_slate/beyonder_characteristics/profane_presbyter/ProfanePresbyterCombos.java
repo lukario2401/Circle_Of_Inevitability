@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
@@ -30,38 +30,38 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-public final class DarkAngelCombos {
-    static final String REFRAIN = "dark_angel_trinity_refrain";
-    private static final String TITHE = "dark_angel_crimson_tithe";
-    private static final String PASSAGE = "dark_angel_shepherds_passage";
-    private static final String BELL = "dark_angel_carrion_bell";
+public final class ProfanePresbyterCombos {
+    static final String REFRAIN = "profane_presbyter_trinity_refrain";
+    private static final String TITHE = "profane_presbyter_crimson_tithe";
+    private static final String PASSAGE = "profane_presbyter_shepherds_passage";
+    private static final String BELL = "profane_presbyter_carrion_bell";
     static final int ECHO_DELAY = 8;
 
     public static final List<Combo> ALL = List.of(
-            new Combo(DarkAngel.PATHWAY, "dark_angel_hangmans_snare", "Hangman's Snare", 7,
-                    Input.CHORD, 1, 3, 900, 120, DarkAngelCombos::snare),
-            new Combo(DarkAngel.PATHWAY, "dark_angel_choir_of_flesh", "Choir of Flesh", 6,
-                    Input.SEQUENCE, 2, 4, 1500, 160, DarkAngelCombos::choir),
-            new Combo(DarkAngel.PATHWAY, BELL, "Carrion Bell", 7,
-                    Input.CHORD, 2, 3, 800, 160, DarkAngelCombos::bell),
-            new Combo(DarkAngel.PATHWAY, TITHE, "Crimson Tithe", 6,
-                    Input.SEQUENCE, 1, 4, 900, 200, DarkAngelCombos::tithe),
-            new Combo(DarkAngel.PATHWAY, PASSAGE, "Shepherd's Passage", 5,
-                    Input.CHORD, 3, 5, 1800, 200, DarkAngelCombos::passage),
-            new Combo(DarkAngel.PATHWAY, "dark_angel_black_procession", "Black Procession", 4,
-                    Input.CHORD, 4, 6, 3600, 240, DarkAngelCombos::procession),
-            new Combo(DarkAngel.PATHWAY, REFRAIN, "Trinity Refrain", 3,
-                    Input.SEQUENCE, 5, 7, 7500, 360, DarkAngelCombos::refrain));
+            new Combo(ProfanePresbyter.PATHWAY, "profane_presbyter_hangmans_snare", "Hangman's Snare", 7,
+                    Input.CHORD, 1, 3, 900, 120, ProfanePresbyterCombos::snare),
+            new Combo(ProfanePresbyter.PATHWAY, "profane_presbyter_choir_of_flesh", "Choir of Flesh", 6,
+                    Input.SEQUENCE, 2, 4, 1500, 160, ProfanePresbyterCombos::choir),
+            new Combo(ProfanePresbyter.PATHWAY, BELL, "Carrion Bell", 7,
+                    Input.CHORD, 2, 3, 800, 160, ProfanePresbyterCombos::bell),
+            new Combo(ProfanePresbyter.PATHWAY, TITHE, "Crimson Tithe", 6,
+                    Input.SEQUENCE, 1, 4, 900, 200, ProfanePresbyterCombos::tithe),
+            new Combo(ProfanePresbyter.PATHWAY, PASSAGE, "Shepherd's Passage", 5,
+                    Input.CHORD, 3, 5, 1800, 200, ProfanePresbyterCombos::passage),
+            new Combo(ProfanePresbyter.PATHWAY, "profane_presbyter_black_procession", "Black Procession", 4,
+                    Input.CHORD, 4, 6, 3600, 240, ProfanePresbyterCombos::procession),
+            new Combo(ProfanePresbyter.PATHWAY, REFRAIN, "Trinity Refrain", 3,
+                    Input.SEQUENCE, 5, 7, 7500, 360, ProfanePresbyterCombos::refrain));
 
     private static final int SNARE_TICKS = 60;
     private static final int CHOIR_WARNING = 20;
     private static final int CHOIR_WEAKNESS_TICKS = 100;
     private static final double CHOIR_RADIUS = 6;
 
-    private DarkAngelCombos() {}
+    private ProfanePresbyterCombos() {}
 
     private static Runnable snare(ServerPlayer caster, ServerLevel level) {
-        LivingEntity target = Spells.enemiesAround(caster, level, caster.position(), DarkAngel.DIVINATION_RADIUS).stream()
+        LivingEntity target = Spells.enemiesAround(caster, level, caster.position(), ProfanePresbyter.DIVINATION_RADIUS).stream()
                 .filter(enemy -> Spells.canBeChosen(caster, enemy))
                 .max(Comparator.comparingDouble(LivingEntity::getMaxHealth)
                         .thenComparingDouble(enemy -> -caster.distanceToSqr(enemy))).orElse(null);
@@ -70,7 +70,7 @@ public final class DarkAngelCombos {
             return null;
         }
         return () -> {
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             HangedManFx.divination(level, caster);
             HangedManFx.divinationReveal(level, target, SNARE_TICKS + HangedManFx.BIND_GRIPS);
             HangedManFx.bind(level, target, SNARE_TICKS + HangedManFx.BIND_GRIPS);
@@ -83,13 +83,13 @@ public final class DarkAngelCombos {
     }
 
     private static Runnable choir(ServerPlayer caster, ServerLevel level) {
-        LivingEntity source = Spells.aimEnemy(caster, level, DarkAngel.WHISPERS_RANGE);
+        LivingEntity source = Spells.aimEnemy(caster, level, ProfanePresbyter.WHISPERS_RANGE);
         if (source == null) {
             caster.sendOverlayMessage(Component.literal("The choir needs a voice."));
             return null;
         }
         return () -> {
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             HangedManFx.choirVoice(level, caster, source);
             Later.run(level, CHOIR_WARNING, () -> {
                 if (!Spells.casterStillHere(caster, level) || source.level() != level || !Spells.isEnemy(caster, source)) return;
@@ -105,7 +105,7 @@ public final class DarkAngelCombos {
         Vec3 ground = Spells.groundNear(caster, level, Spells.aimGround(caster, level, 20), 1);
         if (ground == null) return refuse(caster, "The bell needs solid ground.");
         return () -> {
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             HangedManFx.bellSet(level, ground);
             Trap.at(ground, 1.5).armsAfter(2).lasts(400).onSpring(first -> {
                 HangedManFx.bellRing(level, ground);
@@ -118,10 +118,10 @@ public final class DarkAngelCombos {
     }
 
     private static Runnable tithe(ServerPlayer caster, ServerLevel level) {
-        LivingEntity target = Spells.aimEnemy(caster, level, DarkAngel.BOMB_RANGE);
+        LivingEntity target = Spells.aimEnemy(caster, level, ProfanePresbyter.BOMB_RANGE);
         if (target == null) return refuse(caster, "Aim at someone to mark for the tithe.");
         return () -> {
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             Marks.add(target, caster, TITHE, 1, 100);
             HangedManFx.titheMark(level, target, caster, 100);
         };
@@ -142,7 +142,7 @@ public final class DarkAngelCombos {
         float before = SoulCore.getSpirituality(caster);
         return () -> {
             float paid = before - SoulCore.getSpirituality(caster);
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             HangedManFx.passageWhisper(level, feet);
             Later.run(level, 4, () -> {
                 if (!Spells.casterStillHere(caster, level)) return;
@@ -174,7 +174,7 @@ public final class DarkAngelCombos {
         }
         if (ribs.isEmpty()) return refuse(caster, "There is no ground for the procession.");
         return () -> {
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             Set<UUID> struck = new HashSet<>();
             for (int i = 0; i < ribs.size(); i++) {
                 Vec3 ground = ribs.get(i);
@@ -192,7 +192,7 @@ public final class DarkAngelCombos {
 
     private static Runnable refrain(ServerPlayer caster, ServerLevel level) {
         return () -> {
-            DarkAngel.riseFromShadow(caster, level);
+            ProfanePresbyter.riseFromShadow(caster, level);
             Echo.armNext(caster, REFRAIN, 100);
             HangedManFx.trinityEcho(level, caster);
         };
