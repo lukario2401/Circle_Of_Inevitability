@@ -852,6 +852,7 @@ public class ProfanePresbyter {
             case PrinceOfAbolition.PATHWAY -> 0xB0E0B04A;
             case "Ferry Man" -> 0xB0E8E4D0;
             case "Pale Emperor" -> 0xB0C9D8C5;
+            case "Dark Angel" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
             case "Conqueror" -> 0xB0FF4A1A;
             case "Apocalypse" -> 0xB0B050FF;
             case "Beauty Goddess" -> 0xB0DCE8FF;

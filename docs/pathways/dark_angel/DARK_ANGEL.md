@@ -1,0 +1,53 @@
+# Dark Angel
+
+The Hanged Man pathway seen from its angel (Lord of the Mysteries, Sequence 1), from Secrets Suppliant (9) to the
+Hanged Man (0). The older Hanged Man pathway with the classic Sequence 9 to 3 abilities is the **Profane Presbyter**
+(`profane_presbyter/`). Approved by luka on 2026-12-07 (proposal: "New Dark Angel pathway: ability proposal").
+
+Lore used (fan pathway guides; the Fandom wiki blocks automated reading): the Shadow of the Sun and the Shadow World,
+Degeneration (bodies, weapons, powers and servants turn on their owners), Profane Language, the ocean of darkness,
+Depraved Dependents (Grazed souls released as servants), Sin-bearing, Sacrifice, monsters of darkness that return.
+
+## Controls
+
+Every key is a wheel (`AbilityWheel.selectThenFire`): sneak + key chooses an entry, the key alone fires the last
+pick. Entries have their own cooldowns. Every damaging entry grows 15% for each Sequence past the one it unlocks at
+(`DarkAngel.growth`).
+
+## Keys
+
+| Key | Wheel | Entries (Sequence) | Class |
+| --- | --- | --- | --- |
+| 1 | Profane Language | Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4, Profane Sermon 2, Speak My Name 2 | `DarkAngelLanguage` |
+| 2 | Shadow | Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Enter the Shadow World 3, Shadow of the Sun 1 | `DarkAngelShadow` |
+| 3 | Degeneration | Rebellious Flesh 7, Turncoat Servants 5, Traitor Weapon 4, Backlash 3, Mass Degeneration 1 | `DarkAngelDegeneration` |
+| 4 | Sin and Sacrifice | Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2, Sacrifice for Hope 0 | `DarkAngelSin` |
+| 5 | Depraved Dependents | batch 2 | |
+| 6 | Ocean of Darkness | batch 2 | |
+| 7 | Fallen Angel | batch 2 | |
+
+What each entry does is its wheel hover text (the `.description(...)` in `DarkAngel.java`); its numbers are the
+constants at the top of its class.
+
+## Reusable helpers added
+
+- `status/Betrayal`: who a creature serves (tamer, Marionette master, Legion owner), `turnOnOwner`, and a weapon that
+  hurts its own wielder (`weapon(target, hits, ticks)`).
+- `status/SinBond`: one creature takes another's hits (as plain magic damage, so it works with PvP off) and the damage
+  is counted as borne sin (`bear`, `borne`, `takeBorne`).
+
+## Adding an ability
+
+1. Write the cast in the key's class (returns `AbilityWheel.Result`; refuse with a message when it has no target).
+2. Add `.entry(...)` and `.description(...)` to the wheel in `DarkAngel.java`.
+3. Draw its icon in `tools/model_gen/dark_angel/icons.py` and run
+   `python3 tools/model_gen/dark_angel/icons.py src/main/resources/assets/circle_of_inevitability`.
+4. Looks and sounds go in `DarkAngelFx`.
+
+Tests: `./gradlew runGameTestServer -PdarkAngelTests`.
+
+## Interpretation notes
+
+- Costs fit each Sequence's spirituality bar (Sequence 9 holds 20, so Word of Binding costs 15).
+- Shadow Theft: the stolen shadow is not a creature you can hit; instead it claws its owner every second.
+- Bear the Sin gives Resistance I instead of a flat 30% cut, since the hit itself is moved to you.

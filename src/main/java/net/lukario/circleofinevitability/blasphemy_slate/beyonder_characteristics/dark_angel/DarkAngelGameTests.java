@@ -1,0 +1,206 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel;
+
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.FollowerSummon;
+import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.root.Root;
+import net.lukario.circleofinevitability.status.Betrayal;
+import net.lukario.circleofinevitability.status.EmpoweredHit;
+import net.lukario.circleofinevitability.status.Marionette;
+import net.lukario.circleofinevitability.status.Phase;
+import net.lukario.circleofinevitability.status.Silence;
+import net.lukario.circleofinevitability.status.SinBond;
+import net.lukario.circleofinevitability.status.Taunt;
+import net.lukario.circleofinevitability.status.Vulnerable;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+/** The Dark Angel's wheels (docs/pathways/dark_angel/DARK_ANGEL.md). Run: ./gradlew runGameTestServer -PdarkAngelTests */
+public final class DarkAngelGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
+
+    static {
+        FUNCTIONS.register("dark_angel_language", () -> DarkAngelGameTests::language);
+        FUNCTIONS.register("dark_angel_shadow", () -> DarkAngelGameTests::shadow);
+        FUNCTIONS.register("dark_angel_degeneration", () -> DarkAngelGameTests::degeneration);
+        FUNCTIONS.register("dark_angel_sin", () -> DarkAngelGameTests::sin);
+        FUNCTIONS.register("dark_angel_descriptions", () -> DarkAngelGameTests::descriptions);
+    }
+
+    private DarkAngelGameTests() {}
+
+    static ServerPlayer player(GameTestHelper h, int sequence) {
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 0.5));
+        p.setPos(at.x, at.y, at.z);
+        net.minecraft.world.scores.Scoreboard board = h.getLevel().getScoreboard();
+        net.minecraft.world.scores.PlayerTeam team = board.getPlayerTeam("dark_angel_tests");
+        if (team == null) team = board.addPlayerTeam("dark_angel_tests");
+        board.addPlayerToTeam(p.getScoreboardName(), team);
+        SoulCore.setPathway(p, DarkAngel.PATHWAY);
+        SoulCore.setSequence(p, sequence);
+        full(p);
+        h.addCleanup(ok -> {
+            DarkAngelLanguage.clearState(p);
+            DarkAngelShadow.clearState(p);
+            DarkAngelDegeneration.clearState(p);
+            DarkAngelSin.clearState(p);
+            if (Phase.isPhased(p)) Phase.leave(p);
+            FollowerSummon.dismiss(p, DarkAngelShadow.SERVANT);
+            p.discard();
+        });
+        return p;
+    }
+
+    private static void full(ServerPlayer p) {
+        SoulCore.setSpiritualityQuietly(p, Float.MAX_VALUE);
+    }
+
+    private static void face(ServerPlayer p, Vec3 at) {
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, at);
+    }
+
+    private static Husk husk(GameTestHelper h, double x, double z) {
+        return h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(x, 1, z));
+    }
+
+    private static AbilityWheel.Result cast(ServerPlayer p, AbilityWheel wheel, String key) {
+        full(p);
+        return wheel.cast(p, wheel.entry(key), true);
+    }
+
+    /** Profane Language: binding roots, rot makes it frail, silence takes its voice, and the name grows with every cast. */
+    private static void language(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        Husk husk = husk(h, 1.5, 2.5);
+        face(p, husk.getEyePosition());
+        h.assertTrue(cast(p, DarkAngel.LANGUAGE, "word_of_binding") == AbilityWheel.Result.DONE && Root.isRooted(husk), "Word of Binding roots it");
+        h.assertTrue(cast(p, DarkAngel.LANGUAGE, "word_of_rot") == AbilityWheel.Result.DONE && Vulnerable.extra(husk) > 0f, "Word of Rot");
+        h.assertTrue(cast(p, DarkAngel.LANGUAGE, "word_of_silence") == AbilityWheel.Result.DONE && Silence.isSilenced(husk), "Word of Silence");
+        h.assertTrue(cast(p, DarkAngel.LANGUAGE, "speak_my_name") == AbilityWheel.Result.DONE, "Speak My Name");
+        cast(p, DarkAngel.LANGUAGE, "word_of_rot");
+        cast(p, DarkAngel.LANGUAGE, "word_of_binding");
+        int stacks = p.getPersistentData().getIntOr(DarkAngelLanguage.NAME_STACKS, 0);
+        h.assertTrue(stacks == 2, "Two casts after the name: 2 stacks, not " + stacks);
+        face(p, h.absoluteVec(new Vec3(1.5, 1, -8)));
+        h.assertTrue(cast(p, DarkAngel.LANGUAGE, "word_of_binding") == AbilityWheel.Result.REFUSED, "No one to hear: refused");
+        h.succeed();
+    }
+
+    /** Shadow: a step behind it, a torn shadow, the Shadow World and its ambush, and the Shadow of the Sun. */
+    private static void shadow(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        Husk husk = husk(h, 1.5, 3.5);
+        face(p, husk.getEyePosition());
+        double before = p.distanceTo(husk);
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "shadow_step") == AbilityWheel.Result.DONE && p.distanceTo(husk) < before,
+                "Shadow Step: out of its shadow");
+        face(p, husk.getEyePosition());
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "shadow_theft") == AbilityWheel.Result.DONE && Vulnerable.extra(husk) > 0f
+                && husk.hasEffect(MobEffects.WEAKNESS), "Shadow Theft");
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "shadow_servant") == AbilityWheel.Result.DONE
+                && FollowerSummon.isActive(p, DarkAngelShadow.SERVANT), "The shadow servant is out");
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "enter_the_shadow_world") == AbilityWheel.Result.DONE && Phase.isPhased(p), "Into the Shadow World");
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "enter_the_shadow_world") == AbilityWheel.Result.FREE && !Phase.isPhased(p)
+                && EmpoweredHit.isArmed(p, DarkAngelShadow.AMBUSH), "Out again, free, the ambush armed");
+        p.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
+        h.assertTrue(cast(p, DarkAngel.SHADOW, "shadow_of_the_sun") == AbilityWheel.Result.DONE && !p.hasEffect(MobEffects.POISON), "Cleansed");
+        p.addEffect(new MobEffectInstance(MobEffects.WITHER, 100));
+        h.assertTrue(!p.hasEffect(MobEffects.WITHER), "Nothing harmful takes while the Shadow of the Sun lasts");
+        h.succeed();
+    }
+
+    /** Degeneration: a servant turns on its master, a weapon on its wielder, a hit on its dealer, a crowd on itself. */
+    private static void degeneration(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        Husk other = husk(h, 0.5, 2.5);                         // a master who is not on your side
+        Mob skeleton = Marionette.spawnSummon(EntityTypes.SKELETON, other, h.getLevel(), h.absoluteVec(new Vec3(1.5, 1, 2.5)), 0f, 400);
+        h.assertTrue(skeleton != null && Betrayal.ownerOf(skeleton) == other, "A summon knows its master");
+        face(p, skeleton.getEyePosition());
+        AbilityWheel.Result turncoat = cast(p, DarkAngel.DEGENERATION, "turncoat_servants");
+        h.assertTrue(turncoat == AbilityWheel.Result.DONE && Marionette.isTurned(skeleton),
+                "Turncoat Servants: it turns on its master (" + turncoat + ", friend " + net.lukario.circleofinevitability.combat.Spells.isFriend(p, other)
+                        + ", servants " + Betrayal.servantsAround(h.getLevel(), skeleton.position(), 14) + ", legion " + net.lukario.circleofinevitability.status.Legion.isServant(skeleton) + ")");
+        skeleton.discard();
+        Husk husk = husk(h, 1.5, 2.5);
+        face(p, husk.getEyePosition());
+        h.assertTrue(cast(p, DarkAngel.DEGENERATION, "traitor_weapon") == AbilityWheel.Result.DONE && Betrayal.weaponCharges(husk) == 3, "Traitor Weapon");
+        float health = p.getHealth();
+        p.invulnerableTime = 0;
+        p.hurtServer(h.getLevel(), husk.damageSources().mobAttack(husk), 4f);
+        h.assertTrue(p.getHealth() == health && Betrayal.weaponCharges(husk) == 2, "Its blow hurts itself, not you");
+        h.assertTrue(cast(p, DarkAngel.DEGENERATION, "backlash") == AbilityWheel.Result.DONE, "Backlash");
+        Husk second = husk(h, 0.5, 2.5);
+        float huskBefore = second.getHealth();
+        p.invulnerableTime = 0;
+        p.hurtServer(h.getLevel(), second.damageSources().mobAttack(second), 4f);
+        h.assertTrue(p.getHealth() == health && second.getHealth() < huskBefore, "Backlash: the hit lands on its dealer");
+        h.assertTrue(cast(p, DarkAngel.DEGENERATION, "mass_degeneration") == AbilityWheel.Result.DONE
+                && Taunt.isTaunted(husk) && Taunt.isTaunted(second), "Mass Degeneration: they fight each other");
+        h.succeed();
+    }
+
+    /** Sin and Sacrifice: bearing an ally's hits, returning them, a scapegoat, blood, and the last sacrifice. */
+    private static void sin(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        ServerPlayer ally = h.makeMockServerPlayerInLevel();
+        ally.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        ally.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        Vec3 there = h.absoluteVec(new Vec3(1.5, 1, 2.5));
+        ally.setPos(there.x, there.y, there.z);
+        h.getLevel().getScoreboard().addPlayerToTeam(ally.getScoreboardName(), h.getLevel().getScoreboard().getPlayerTeam("dark_angel_tests"));
+        h.addCleanup(ok -> ally.discard());
+        face(p, ally.getEyePosition());
+        h.assertTrue(cast(p, DarkAngel.SIN, "bear_the_sin") == AbilityWheel.Result.DONE && SinBond.isBearing(p), "Bear the Sin");
+        Husk husk = husk(h, 2.5, 2.5);
+        float allyHealth = ally.getHealth();
+        ally.invulnerableTime = 0;
+        ally.hurtServer(h.getLevel(), husk.damageSources().mobAttack(husk), 6f);
+        h.assertTrue(ally.getHealth() == allyHealth && SinBond.borne(p) > 0f, "The ally's hit lands on you, and counts as sin ("
+                + allyHealth + " -> " + ally.getHealth() + ", borne " + SinBond.borne(p) + ", you " + p.getHealth() + ")");
+        h.assertTrue(cast(p, DarkAngel.SIN, "sin_returned") == AbilityWheel.Result.DONE && SinBond.borne(p) == 0f
+                && (!husk.isAlive() || husk.getHealth() < husk.getMaxHealth()), "Sin Returned");
+        h.assertTrue(cast(p, DarkAngel.SIN, "sin_returned") == AbilityWheel.Result.REFUSED, "No sin left: refused");
+        p.setHealth(p.getMaxHealth());
+        Husk goat = husk(h, 0.5, 2.5);
+        face(p, goat.getEyePosition());
+        h.assertTrue(cast(p, DarkAngel.SIN, "scapegoat") == AbilityWheel.Result.DONE, "Scapegoat");
+        p.invulnerableTime = 0;
+        p.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 1000f);
+        h.assertTrue(p.isAlive() && !goat.isAlive(), "The killing blow lands on the scapegoat");
+        p.setHealth(p.getMaxHealth());
+        h.assertTrue(cast(p, DarkAngel.SIN, "blood_sacrifice") == AbilityWheel.Result.DONE && p.getHealth() < p.getMaxHealth()
+                && p.hasEffect(MobEffects.STRENGTH), "Blood Sacrifice");
+        ally.setHealth(5f);
+        h.assertTrue(cast(p, DarkAngel.SIN, "sacrifice_for_hope") == AbilityWheel.Result.DONE && p.getHealth() == DarkAngelSin.HOPE_LEFT
+                && ally.getHealth() == ally.getMaxHealth(), "Sacrifice for Hope");
+        h.succeed();
+    }
+
+    /** Every entry has its hover text and an icon on disk. */
+    private static void descriptions(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        for (AbilityWheel wheel : java.util.List.of(DarkAngel.LANGUAGE, DarkAngel.SHADOW, DarkAngel.DEGENERATION, DarkAngel.SIN)) {
+            for (AbilityWheel.Entry entry : wheel.entries()) {
+                h.assertTrue(entry.described() && !entry.description(p).isBlank(), entry.key() + " has hover text");
+                String path = "/assets/circle_of_inevitability/textures/gui/" + entry.icon() + ".png";
+                h.assertTrue(DarkAngelGameTests.class.getResource(path) != null, entry.key() + " has an icon: " + path);
+            }
+        }
+        h.succeed();
+    }
+}

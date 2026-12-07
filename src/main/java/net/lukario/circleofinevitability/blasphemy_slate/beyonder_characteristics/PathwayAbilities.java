@@ -509,7 +509,16 @@ public final class PathwayAbilities {
             new Ability("Pale Emperor", 6, "Death", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDeath(player, level, sl, true)),
             new Ability("Pale Emperor", 7, "Pale Emperor", 1, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSovereign(player, level, sl, true)));
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSovereign(player, level, sl, true)),
+            // ---- Dark Angel (docs/pathways/dark_angel/DARK_ANGEL.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
+            new Ability("Dark Angel", 1, "Profane Language", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelLanguage(player, level, sl, true)),
+            new Ability("Dark Angel", 2, "Shadow", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelShadow(player, level, sl, true)),
+            new Ability("Dark Angel", 3, "Degeneration", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelDegeneration(player, level, sl, true)),
+            new Ability("Dark Angel", 4, "Sin and Sacrifice", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelSin(player, level, sl, true)));
 
 
 
