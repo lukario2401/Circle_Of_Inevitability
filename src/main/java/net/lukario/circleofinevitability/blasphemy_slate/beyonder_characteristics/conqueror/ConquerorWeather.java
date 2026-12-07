@@ -71,7 +71,6 @@ public final class ConquerorWeather {
         RandomSource random = player.getRandom();
         Vec3 crown = root.add(0, 24, 0);
         trunk(sl, crown, root, 10);
-        ConquerorLooks.cloud(sl, crown, TREE_REACH * 1.8, 50, 0xFFB8C0D8, 3f);
         Spells.sound(sl, root, SoundEvents.LIGHTNING_BOLT_IMPACT, 3f, .8f);
         for (LivingEntity hit : Spells.enemiesAround(player, sl, root, TREE_TRUNK_RADIUS)) {
             Spells.strike(player, hit, TREE_TRUNK_DAMAGE);
@@ -119,9 +118,6 @@ public final class ConquerorWeather {
         ConquerorLooks.say(sl, player.position(), "meteor_call", 1f, 1.1f);
         Vec3 slant = Spells.flatLook(player).scale(-0.35);   // they come in from behind you, over your head
         Vec3 sky = center.add(slant.scale(METEOR_HEIGHT * 0.95)).add(0, METEOR_HEIGHT * 0.95, 0);
-        int showerTicks = 30 + METEORS * METEOR_EVERY;      // the burning clouds the stones fall from
-        ConquerorLooks.cloud(sl, sky, METEOR_AREA * 2.6, showerTicks, 0xFFFF7A3A, 2f);
-        ConquerorLooks.cloud(sl, sky.add(0, 1.5, 0), METEOR_AREA * 2.0, showerTicks, 0xFF4A2A26, -1.5f);
         for (int i = 0; i < METEORS; i++) {
             int index = i;
             Later.run(sl, 10 + i * METEOR_EVERY, () -> {

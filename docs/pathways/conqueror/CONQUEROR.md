@@ -70,9 +70,9 @@ lightning) and violet (Sequence 1 and 0).
 - Sounds: `tools/model_gen/conqueror/sounds.py` synthesizes all 41 (`sounds/conqueror/*.ogg`, `sounds.json`, the
   subtitles). A new one: a `s_name()` function there, run it, add the name to `ModSounds.CONQUEROR`.
 - Models: `tools/model_gen/conqueror_models.py` (fire serpent, flame sword, meteor, destruction spear, war cloud,
-  war bolt, and the older ones). The weather is drawn with models, not particles: `ConquerorLooks.cloud`,
-  `boltDown`, `boltBetween`, `whirlwind`, `gale` and `hailstone` (the tornado and hailstone are the Demoness's, the
-  wave the Star Dragon's). Wall of Fire's wall is `ConquerorLooks.risenFlame`, the Attendant of Mysteries' flame model
+  war bolt, and the older ones). The weather is drawn with models, not particles: `ConquerorLooks.boltDown`, `boltBetween`, `whirlwind`, `gale` and `hailstone` (the tornado and hailstone are the Demoness's, the
+  wave the Star Dragon's). The Weather wheel draws no storm cloud (luka removed it 2026-12-07); the war cloud model
+  is still there through `WeatherFx.cloud` if a later ability wants one. Wall of Fire's wall is `ConquerorLooks.risenFlame`, the Attendant of Mysteries' flame model
   rising out of the ground.
 
 ## Conquered sealed artifacts

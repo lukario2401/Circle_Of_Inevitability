@@ -124,8 +124,6 @@ final class ConquerorLooks {
     /** The Spear of Destruction: black iron, a broad barbed head of violet fire, 3 blocks, tip up (a Shot). */
     static final ModelFx DESTRUCTION_SPEAR = ModelFx.of("conqueror/destruction_spear")
             .pivot(8, 8, 8).glow().unshaded().seeThrough().aura(0xB0A050FF, 0.14f, 3);
-    /** A flat storm cloud lit from below, 1 block wide at scale 1, pivot the middle of its underside. Tint it. */
-    static final ModelFx WAR_CLOUD = WeatherFx.CLOUD;
     /** A jagged bolt of lightning, 3 blocks tall at scale 1, pivot its lower end (the strike point). */
     static final ModelFx WAR_BOLT = WeatherFx.BOLT;
     /** The flame of a risen fire wall (the same flame the Attendant of Mysteries steps out of), 1 wide, 2 tall. */
@@ -170,11 +168,6 @@ final class ConquerorLooks {
     /** A bolt of lightning drawn from 'from' to 'to' (a branch of a lightning tree, a chain). */
     static void boltBetween(ServerLevel sl, Vec3 from, Vec3 to, int argb, int ticks) {
         WeatherFx.boltBetween(sl, from, to, argb, ticks);
-    }
-
-    /** A storm cloud 'width' blocks across hanging at 'center' for 'ticks', swelling in and thinning out. */
-    static void cloud(ServerLevel sl, Vec3 center, double width, int ticks, int argb, float spin) {
-        WeatherFx.cloud(sl, center, width, ticks, argb, spin);
     }
 
     /** One flame of a risen fire wall at 'ground': it bursts up out of the earth, burns 'ticks', and sinks. */
