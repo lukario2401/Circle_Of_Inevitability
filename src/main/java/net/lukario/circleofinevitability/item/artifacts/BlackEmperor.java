@@ -4,7 +4,11 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ArmorLoopholeBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.DistortedContractsBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ImperialTaxBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.KneelBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RemembranceBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.HierarchyBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LoopholeBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RealBriberyBoon;
@@ -34,7 +38,10 @@ import net.minecraft.world.entity.player.Player;
  * x2.1 on average; hits on you cut to 5-40%, about 17%), Everyone Has A Price (buy mobs with money), The Loophole
  * (cheat death every 2 minutes), Distorted Contracts (projectiles turn back, pets and vexes defect), Hierarchy
  * (weaker mobs cannot target you), Their Order (mausoleums, Seals and fields last twice as long; orders count double).
- * And two powers of its own (BlackEmperorPowers): Abolish a Rule (Sequence 1) and Write the Law (Sequence 0).
+ * And powers of its own: Abolish a Rule (Sequence 1) and Write the Law (Sequence 0) in BlackEmperorPowers, and the
+ * edicts in BlackEmperorEdicts (Bribe Death, Annulment, The Loyal Court, Usurp, Redefine, Pour Out Disorder).
+ * More boons: Imperial Tax (kills drop coins), A Loophole in Their Armor (every 5th blow ignores armor), Kneel
+ * (villagers and illagers kneel; illagers leave you be until Anarchy).
  * Its looks: BlackEmperorFx.
  *
  * Its meter is Disorder: 1 point every 8 s worn (and a little per cast):
@@ -64,11 +71,23 @@ public final class BlackEmperor {
     public static final TheirOrderBoon THEIR_ORDER = new TheirOrderBoon(2f, 2);
     public static final RealBriberyBoon BRIBERY = new RealBriberyBoon(8, 20 * 120, 150, 24, 20 * 6);
     public static final LoopholeBoon LOOPHOLE_BOON = new LoopholeBoon(20 * 120, 20 * 10);
+    public static final ImperialTaxBoon TAX = new ImperialTaxBoon(10, 27);
+    public static final ArmorLoopholeBoon ARMOR_LOOPHOLE = new ArmorLoopholeBoon(5);
+    public static final KneelBoon KNEEL = new KneelBoon(8, 20 * 4, 20 * 60, 20 * 10, ANARCHY, "Anarchy",
+            KneelBoon.VILLAGERS_AND_RAIDERS);
+    public static final RemembranceBoon REMEMBRANCE = new RemembranceBoon(BlackEmperorEdicts.ANNUL_SECONDS + 2,
+            "The crown remembers your last " + BlackEmperorEdicts.ANNUL_SECONDS + " seconds, for Annulment to undo.");
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Black Emperor")
             .pathway(PrinceOfAbolition.PATHWAY, 3, 6, 7)                                    // keys 3, 6, 7 are wheels
             .power(BlackEmperorPowers.ABOLISH_A_RULE)                                        // its own two, beyond the pathway
             .power(BlackEmperorPowers.WRITE_THE_LAW)
+            .power(BlackEmperorEdicts.POUR_OUT_DISORDER)                                     // and its edicts
+            .power(BlackEmperorEdicts.ANNULMENT)
+            .power(BlackEmperorEdicts.REDEFINE)
+            .power(BlackEmperorEdicts.BRIBE_DEATH)
+            .power(BlackEmperorEdicts.USURP)
+            .power(BlackEmperorEdicts.LOYAL_COURT)
             .worn()
             .meter("Disorder")
             .level(LEVELS[ORDER], 0, 0xD8B860)
@@ -90,6 +109,10 @@ public final class BlackEmperor {
             .boon(new DistortedContractsBoon(12, 20, 20 * 5))
             .boon(new HierarchyBoon(20 * 10))
             .boon(THEIR_ORDER)
+            .boon(TAX)
+            .boon(ARMOR_LOOPHOLE)
+            .boon(KNEEL)
+            .boon(REMEMBRANCE)
             .drawback(new TributeDrawback(sequence -> sequence == 0 ? 1 : sequence <= 2 ? .5 : sequence <= 4 ? .25 : .1, 1.5f))
             .drawback(new LoopholesDrawback(LOOPHOLE, new float[]{0, .15f, .25f, .35f}, CORRUPTION, ANARCHY, LEVELS))
             .drawback(new DistortedIntentDrawback(new float[]{.05f, .1f, .15f, .25f}, ANARCHY, LEVELS[ANARCHY],
@@ -134,6 +157,16 @@ public final class BlackEmperor {
                 @Override
                 public void refusedTarget(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.Mob mob) {
                     BlackEmperorFx.hierarchy(level, mob);
+                }
+
+                @Override
+                public void taxed(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity victim, int coins) {
+                    BlackEmperorFx.taxed(level, victim, coins);
+                }
+
+                @Override
+                public void armorLoophole(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity victim) {
+                    BlackEmperorFx.armorLoophole(level, victim);
                 }
             });
 

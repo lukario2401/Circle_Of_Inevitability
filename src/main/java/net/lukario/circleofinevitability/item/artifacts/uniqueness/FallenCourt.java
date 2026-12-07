@@ -23,6 +23,9 @@ public final class FallenCourt {
 
     static {
         Uniquenesses.addOwnAttacker(entity -> entity instanceof FallenCourtier courtier && courtier.hostile());
+        // a loyal courtier (the crown's Loyal Court) is on its owner's side: their abilities pass it by
+        net.lukario.circleofinevitability.combat.Spells.addAllyCheck((caster, other) -> other instanceof FallenCourtier courtier
+                && courtier.loyal() && caster.getUUID().equals(courtier.owner()));
     }
 
     private FallenCourt() {}

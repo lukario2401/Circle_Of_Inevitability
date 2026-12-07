@@ -50,6 +50,13 @@ public final class BlackEmperorGameTests {
         FUNCTIONS.register("black_emperor_mausoleum", () -> BlackEmperorGameTests::mausoleum);
         FUNCTIONS.register("black_emperor_abolish", () -> BlackEmperorGameTests::abolish);
         FUNCTIONS.register("black_emperor_write_law", () -> BlackEmperorGameTests::writeLaw);
+        FUNCTIONS.register("black_emperor_bribe_death", () -> BlackEmperorGameTests::bribeDeath);
+        FUNCTIONS.register("black_emperor_annulment", () -> BlackEmperorGameTests::annulment);
+        FUNCTIONS.register("black_emperor_loyal_court", () -> BlackEmperorGameTests::loyalCourt);
+        FUNCTIONS.register("black_emperor_usurp", () -> BlackEmperorGameTests::usurp);
+        FUNCTIONS.register("black_emperor_redefine", () -> BlackEmperorGameTests::redefine);
+        FUNCTIONS.register("black_emperor_pour_out", () -> BlackEmperorGameTests::pourOut);
+        FUNCTIONS.register("black_emperor_new_boons", () -> BlackEmperorGameTests::newBoons);
     }
     private BlackEmperorGameTests() {}
 
@@ -175,7 +182,8 @@ public final class BlackEmperorGameTests {
         ServerPlayer p = player(h, true);
         p.setNoGravity(false);
         h.assertTrue(BlackEmperor.COURT.wave(wielder(p)) == 1, "At Order one courtier rises");
-        var courtiers = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16));
+        var courtiers = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16),
+                c -> p.getUUID().equals(c.owner()));
         h.assertTrue(courtiers.size() == 1 && courtiers.getFirst().rank() == FallenCourtier.BARBARIAN, "A Barbarian");
         FallenCourtier barbarian = courtiers.getFirst();
         h.assertTrue(barbarian.demanding() && barbarian.price() == BlackEmperor.COURT.price(0), "It demands its tribute");
@@ -184,7 +192,8 @@ public final class BlackEmperorGameTests {
         h.assertTrue(barbarian.mood() == FallenCourtier.PAID, "Paid, it bows");
         U.setCorruption(p, 80);
         BlackEmperor.COURT.wave(wielder(p));
-        FallenCourtier other = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16), FallenCourtier::demanding).getFirst();
+        FallenCourtier other = p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16),
+                c -> c.demanding() && p.getUUID().equals(c.owner())).getFirst();
         other.turn("No.");
         h.assertTrue(other.hostile(), "Unpaid, it turns");
         p.invulnerableTime = 0;
@@ -339,5 +348,146 @@ public final class BlackEmperorGameTests {
                 h.succeed();
             });
         });
+    }
+
+    // ---------- the edicts (BlackEmperorEdicts) and the newer boons
+
+    /** A zombie standing still in front of the player, looked at. */
+    private static Mob target(GameTestHelper h, ServerPlayer p) {
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+        zombie.setNoAi(true);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
+        return zombie;
+    }
+
+    private static void bribeDeath(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        Mob zombie = target(h, p);
+        int price = BlackEmperorEdicts.lifePrice(zombie);
+        h.assertTrue(price == 5, "A full zombie (20 health) costs 5 coins (" + price + ")");
+        p.getInventory().add(new ItemStack(Items.EMERALD, 4));
+        h.assertFalse(BlackEmperorEdicts.BRIBE_DEATH.cast(p, p.level()), "Short of money: nothing happens");
+        h.assertTrue(zombie.isAlive() && Valuables.carried(p) == 4, "...and nothing is paid");
+        p.getInventory().add(new ItemStack(Items.EMERALD, 2));
+        h.assertTrue(BlackEmperorEdicts.BRIBE_DEATH.cast(p, p.level()), "Paid in full, it goes off");
+        h.assertTrue(!zombie.isAlive() && Valuables.carried(p) == 1, "Death took its price and the zombie");
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void annulment(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        h.assertFalse(BlackEmperorEdicts.ANNULMENT.cast(p, p.level()), "Nothing remembered yet: nothing to undo");
+        tick(p);                                                                   // the crown remembers this second
+        h.runAfterDelay(25, () -> {
+            p.setHealth(4);
+            p.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 1));
+            p.getFoodData().setFoodLevel(3);
+            h.assertTrue(BlackEmperorEdicts.ANNULMENT.cast(p, p.level()), "Annulment goes off");
+            h.assertTrue(p.getHealth() == p.getMaxHealth(), "Health is back (" + p.getHealth() + ")");
+            h.assertTrue(!p.hasEffect(MobEffects.POISON) && p.getFoodData().getFoodLevel() == 20, "The poison and the hunger never happened");
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    private static void loyalCourt(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        p.setNoGravity(false);
+        int price = BlackEmperorEdicts.courtPrice(BlackEmperorEdicts.courtRanks(BlackEmperor.ORDER));
+        h.assertTrue(price == 4, "Two Barbarians cost 4 coins at Order (" + price + ")");
+        p.getInventory().add(new ItemStack(Items.EMERALD, 4));
+        h.assertTrue(BlackEmperorEdicts.LOYAL_COURT.cast(p, p.level()), "The Court is paid");
+        var court = BlackEmperorEdicts.loyalCourtiers(p, p.level());
+        h.assertTrue(court.size() == 2 && court.stream().allMatch(c -> c.loyal() && !c.hostile()), "Two loyal courtiers rise");
+        h.assertTrue(Spells.isFriend(p, court.getFirst()), "They are on your side");
+        h.assertTrue(BlackEmperor.COURT.wave(wielder(p)) >= 0 && net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks
+                .FallenCourtDrawback.alive(wielder(p)) <= 1, "Loyal ones do not fill the demanding Court's places");
+        Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
+        Spells.strike(p, zombie, 1);
+        h.runAfterDelay(50, () -> {
+            h.assertTrue(court.stream().anyMatch(c -> c.getTarget() == zombie), "They fight whoever you fight");
+            for (FallenCourtier c : p.level().getEntitiesOfClass(FallenCourtier.class, p.getBoundingBox().inflate(16))) c.discard();
+            zombie.discard();
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    private static void usurp(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        Mob zombie = target(h, p);
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        zombie.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 1));
+        var ARMOR = net.minecraft.world.entity.ai.attributes.Attributes.ARMOR;
+        double armorBefore = zombie.getAttributeValue(ARMOR), ourArmor = p.getAttributeValue(ARMOR);
+        h.assertTrue(BlackEmperorEdicts.USURP.cast(p, p.level()), "Usurp goes off");
+        h.assertTrue(!zombie.hasEffect(MobEffects.STRENGTH), "It lost its Strength");
+        h.assertTrue(zombie.getAttributeValue(ARMOR) < armorBefore * .6, "It lost half its armor");
+        h.assertTrue(p.getAttributeValue(ARMOR) > ourArmor, "...and you have it");
+        h.runAfterDelay(3, () -> {                       // the crown's Entropy shortens a good effect, a tick later
+            h.assertTrue(p.hasEffect(MobEffects.STRENGTH), "Its Strength is yours now");
+            U.reset(p);
+            h.succeed();
+        });
+    }
+
+    private static void redefine(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        Mob zombie = target(h, p);
+        zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        h.assertTrue(BlackEmperorEdicts.REDEFINE.cast(p, p.level()), "Redefine goes off");
+        h.assertTrue(zombie.getMainHandItem().isEmpty(), "It dropped its sword");
+        h.assertTrue(net.lukario.circleofinevitability.status.Disarm.isDisarmed(zombie) && !zombie.canPickUpLoot(), "It cannot pick up");
+        h.assertTrue(net.lukario.circleofinevitability.status.AbilityLock.isLocked(zombie), "Its abilities are locked");
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void pourOut(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        Mob zombie = target(h, p);
+        U.setCorruption(p, 80);
+        h.assertTrue(BlackEmperorEdicts.POUR_OUT_DISORDER.cast(p, p.level()), "It goes off");
+        h.assertTrue(Math.abs(U.corruption(p) - 40) < 1e-6, "The Disorder halves (" + U.corruption(p) + ")");
+        h.assertTrue(!zombie.isAlive() || zombie.getHealth() < zombie.getMaxHealth(), "The zombie took the burst");
+        U.reset(p);
+        h.succeed();
+    }
+
+    private static void newBoons(GameTestHelper h) {
+        ServerPlayer p = player(h, true);
+        h.assertTrue(U.powers().stream().filter(power -> power.id().startsWith("black_emperor/")).count() == 8,
+                "The crown has its 8 own powers in the picker");
+        Mob zombie = target(h, p);
+        h.assertTrue(BlackEmperor.TAX.owed(zombie) == 2f && net.lukario.circleofinevitability.item.artifacts.uniqueness.boons
+                .ImperialTaxBoon.taxable(wielder(p), zombie), "A zombie owes 2 coins");
+        Mob cow = h.spawn(EntityTypes.COW, new BlockPos(1, 1, 1));
+        h.assertFalse(net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ImperialTaxBoon.taxable(wielder(p), cow), "A cow owes nothing");
+        BlackEmperor.TAX.killed(wielder(p), zombie);
+        h.assertTrue(!p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zombie.getBoundingBox().inflate(3),
+                item -> Valuables.is(item.getItem())).isEmpty(), "Its tax drops as coins");
+        zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        var swing = p.damageSources().playerAttack(p);
+        float through = net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ArmorLoopholeBoon.throughArmor(zombie, swing, 6);
+        h.assertTrue(through > 6, "Through armor, a blow is raised to make up for it (" + through + ")");
+        float last = 0;
+        for (int i = 0; i < 5; i++) last = BlackEmperor.ARMOR_LOOPHOLE.dealt(wielder(p), zombie, swing, 6);
+        h.assertTrue(last > 6, "The 5th blow ignores armor");
+        h.assertTrue(BlackEmperor.ARMOR_LOOPHOLE.dealt(wielder(p), zombie, swing, 6) == 6, "The 6th does not");
+        Mob pillager = h.spawn(EntityTypes.PILLAGER, new BlockPos(1, 1, 1));
+        h.assertTrue(BlackEmperor.KNEEL.refusesTarget(wielder(p), pillager), "An illager will not target you");
+        BlackEmperor.KNEEL.second(wielder(p));
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks
+                .has(pillager, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks.Kind.KNEELING),
+                "It kneels");
+        BlackEmperor.KNEEL.struck(wielder(p), pillager);
+        h.assertFalse(BlackEmperor.KNEEL.refusesTarget(wielder(p), pillager), "Unless you strike it");
+        U.setCorruption(p, 80);
+        h.assertFalse(BlackEmperor.KNEEL.worksFor(wielder(p)), "At Anarchy they revolt");
+        cow.discard();
+        pillager.discard();
+        U.reset(p);
+        h.succeed();
     }
 }

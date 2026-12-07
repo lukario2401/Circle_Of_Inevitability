@@ -70,4 +70,29 @@ public final class Valuables {
         stack.shrink(items);
         return items * value;
     }
+
+    /**
+     * Drops 'coins' worth of money at 'at' (a reward, a tax): diamonds for each 3 over 9, then emeralds and gold
+     * ingots. Returns the item entities dropped.
+     */
+    public static java.util.List<net.minecraft.world.entity.item.ItemEntity> drop(net.minecraft.server.level.ServerLevel level,
+                                                                                 net.minecraft.world.phys.Vec3 at, int coins) {
+        java.util.List<net.minecraft.world.entity.item.ItemEntity> dropped = new java.util.ArrayList<>();
+        int diamonds = coins > 9 ? (coins - 9) / 3 : 0;
+        int rest = coins - diamonds * 3;
+        int gold = rest / 2;
+        put(level, at, new ItemStack(Items.DIAMOND, diamonds), dropped);
+        put(level, at, new ItemStack(Items.GOLD_INGOT, gold), dropped);
+        put(level, at, new ItemStack(Items.EMERALD, rest - gold), dropped);
+        return dropped;
+    }
+
+    private static void put(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at, ItemStack stack,
+                            java.util.List<net.minecraft.world.entity.item.ItemEntity> dropped) {
+        if (stack.isEmpty()) return;
+        var item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, stack);
+        item.setDeltaMovement((level.getRandom().nextDouble() - .5) * .2, .25, (level.getRandom().nextDouble() - .5) * .2);
+        level.addFreshEntity(item);
+        dropped.add(item);
+    }
 }

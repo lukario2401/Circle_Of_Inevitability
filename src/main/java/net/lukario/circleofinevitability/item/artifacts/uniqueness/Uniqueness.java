@@ -114,6 +114,12 @@ public final class Uniqueness {
 
         /** A mob would have targeted the bearer and did not (HierarchyBoon). Called at most once a second per mob. */
         default void refusedTarget(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.Mob mob) {}
+
+        /** A kill paid its tax (ImperialTaxBoon): 'coins' fell from 'victim'. */
+        default void taxed(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity victim, int coins) {}
+
+        /** A blow found the gap in 'victim's armor (ArmorLoopholeBoon). */
+        default void armorLoophole(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity victim) {}
     }
 
     private static final List<Uniqueness> ALL = new ArrayList<>();

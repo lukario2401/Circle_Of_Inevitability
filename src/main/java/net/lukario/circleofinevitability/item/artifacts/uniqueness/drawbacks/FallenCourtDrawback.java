@@ -80,6 +80,6 @@ public final class FallenCourtDrawback implements UniquenessDrawback {
     /** The courtiers of this wielder still about. */
     public static int alive(Wielder w) {
         return w.level().getEntitiesOfClass(FallenCourtier.class, w.player().getBoundingBox().inflate(64),
-                c -> c.isAlive() && w.player().getUUID().equals(c.owner())).size();
+                c -> c.isAlive() && !c.loyal() && w.player().getUUID().equals(c.owner())).size();
     }
 }

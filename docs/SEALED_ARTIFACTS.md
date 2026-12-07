@@ -238,6 +238,15 @@ Its powers beyond the abilities:
 | Kills | Each kill heals half the victim's max health. |
 | **Abolish a Rule** (Sequence 1, Corruption) | Opens a list of the rules of the world, each twice: abolished **for you** and yours, or **against them** (your enemies), for 30 s within 12 blocks of you (it follows you). Gravity: no fall damage / they float up helplessly. Knockback: nothing knocks you back / they are thrown 3x as far. Fire: fire cannot hurt you / they burn and nothing puts it out. Healing: your wounds close by themselves / they cannot heal. Projectiles: shots pass through you / their shots end as they are fired. Effects: harmful effects fall away / their helpful ones do. 40 s cooldown. |
 | **Write the Law** (Sequence 0, Anarchy) | Opens a list of laws; pick up to 2 and they hold over the ground 16 blocks round you for 45 s, with four black tablets at the edge. No Passage (flying, elytra, teleports), No Ranged Attacks, No Healing, No Running, No Fleeing (dragged back in), No Raised Hand (blows at you or your allies do not land), No Abilities, No Hiding, No Resurrection. Each time an enemy breaks one, the gavel falls on it for 6 damage (3 more each time, up to 18) and it is Compromised for 5 s. You and yours are above the law. 60 s cooldown. |
+| Imperial Tax | Hostile mobs you kill drop a coin for every 10 of their max health (up to 27). Cows and villagers pay nothing. |
+| A Loophole in Their Armor | Every 5th blow you land with your own hand (not abilities or shots) ignores armor. |
+| Kneel | Villagers and illagers within 8 blocks kneel for 4 s (once a minute each). Illagers will not target you unless you struck them in the last 10 s. Stops at Anarchy. |
+| **The Loyal Court** (Sequence 4, Order) | Pay the Fallen Court to fight for you for 60 s: 2 Barbarians at Order (4 coins); Barbarian + Lawyer at Loophole (5); + Briber at Corruption (9); + Earl at Anarchy (17). They fight whoever you fight or what hurts you, follow you otherwise, and your abilities pass them by. Casting again sends the last ones away. 90 s cooldown. |
+| **Usurp** (Sequence 3, Order) | Take what the enemy you look at has (16 blocks): its helpful effects, and half its armor and attack (up to 10 armor, 8 attack) yours for 20 s while it goes without. 45 s cooldown. |
+| **Bribe Death** (Sequence 2, Corruption) | Pay a mob's life in coins (one per 4 health it has left, a boss over 150 max health 5x as much) and it dies. Short of money: nothing happens and nothing is paid. A player's life is not for sale: they lose half their max health instead. 30 s cooldown. |
+| **Annulment** (Sequence 1, Corruption) | Your health, absorption, hunger, effects, fire and air go back to how they were 5 s ago (the crown remembers while worn). 90 s cooldown. |
+| **Redefine** (Sequence 1, Corruption) | The enemy you look at (16 blocks) drops what it holds, and for 10 s cannot pick anything up or use abilities (on a player: no ability keys). 40 s cooldown. |
+| **Pour Out Disorder** (Sequence 0, Anarchy) | Everyone hostile within 8 blocks takes a quarter of your Disorder as damage (rolled by the Disordered Scales) and is Disordered for 5 s; your Disorder falls by half. The crown stays bound. 60 s cooldown. |
 
 Money ("coins"): an emerald, gold ingot or raw gold is 1, a diamond 3, a block 9 (a diamond block 27).
 
@@ -254,8 +263,10 @@ Money ("coins"): an emerald, gold ingot or raw gold is 1, a diamond 3, a block 9
 
 Death resets the disorder. Creative and spectator players gain disorder but suffer none of the downsides.
 
-All numbers are in `item/artifacts/BlackEmperor.java` (its own two powers in `BlackEmperorPowers.java`, every look and
-sound in `BlackEmperorFx.java`). The rule, law and tablet pictures and their list icons come from
+All numbers are in `item/artifacts/BlackEmperor.java` (Abolish a Rule and Write the Law in `BlackEmperorPowers.java`,
+the other cast powers, its edicts, in `BlackEmperorEdicts.java`, every look and sound in `BlackEmperorFx.java`). The
+edict icons come from `python tools/model_gen/black_emperor/edicts.py`; a new edict is a `UniquePower` added to
+`BlackEmperorEdicts` and `.power(...)` in `BlackEmperor`, plus its icon there. The rule, law and tablet pictures and their list icons come from
 `python tools/model_gen/black_emperor/laws.py`. The crown (item and worn model, atlas, HUD sigil) comes from
 `python tools/model_gen/black_emperor/crown.py`, the Fallen Court rig and skins from `fallen_court.py`.
 Tests: `./gradlew runGameTestServer -PblackEmperorTests`.

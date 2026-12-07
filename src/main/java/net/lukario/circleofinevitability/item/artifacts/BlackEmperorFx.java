@@ -331,4 +331,91 @@ public final class BlackEmperorFx {
         }
         sound(sl, center, ModSounds.ABOLITION_MAUSOLEUM_CRUMBLE, 1.2f, 1.0f);
     }
+
+    // =====================================================================================
+    // Edicts (BlackEmperorEdicts) and the newer boons
+    // =====================================================================================
+
+    /** Bribe Death: coins stream from the hand to the target, a gold gavel falls, and it is gone. */
+    public static void bribeDeath(ServerLevel sl, LivingEntity player, LivingEntity target, int coins) {
+        coinShot(sl, player, chestOf(target), true);
+        ParticleShapes.burst(sl, COIN, chestOf(target), Math.min(24, 6 + coins), 0.08, 0.25);
+        ModelFx mark = VERDICT_MARK.color(0xF0E0B04A).scale(1.1f).lifetime(24).fade(2, 12)
+                .key(0, pose().scale(0.3f).alpha(0f)).key(6, pose().scale(1f).alpha(1f), Ease.OUT_BACK)
+                .key(24, pose().scale(1.5f).up(0.8f), Ease.IN);
+        ParticleShapes.model(sl, mark, headOf(target).add(0, 0.6, 0), player.getYRot(), 0f, 0f);
+        SpellFx.shockRing(sl, target.position(), 2.5, 0xD0E0B04A, 10, 0);
+        ParticleShapes.burst(sl, JET_SMOKE, chestOf(target), 10, 0.03, 0.08);
+        sound(sl, target.position(), ModSounds.ABOLITION_BRIBE, 1.2f, 0.7f);
+        sound(sl, target.position(), ModSounds.ABOLITION_VERDICT, 1.0f, 0.6f);
+    }
+
+    /** Annulment: the crown's clock runs backwards over the wearer; keyholes fold back into them. */
+    public static void annulment(ServerLevel sl, LivingEntity player, boolean mended) {
+        Vec3 chest = chestOf(player);
+        for (int i = 0; i < 10; i++) {
+            double a = i * Math.PI * 2 / 10;
+            Vec3 from = chest.add(Math.cos(a) * 1.4, (i % 3) * 0.3 - 0.3, Math.sin(a) * 1.4);
+            ParticleShapes.spawn(sl, KEYHOLE.color(FOG_ARGB), from, chest.subtract(from).scale(0.12));
+        }
+        ParticleShapes.ring(sl, SECTION, player.position().add(0, 0.2, 0), 2.0, 14, -0.08);
+        ParticleShapes.burst(sl, mended ? GOLD_MOTE : VIOLET_MOTE, chest, 12, 0.03, 0.1);
+        seal(sl, player.position(), 2.0, 0xA0E8E8F0, 30, null);
+        sound(sl, player.position(), ModSounds.ABOLITION_ABOLITION, 1.1f, 1.4f);
+        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 0.8f, 1.6f);
+    }
+
+    /** The Loyal Court: a gold seal, a ring of crowns, a bell. (Each courtier's own rising is courtRises.) */
+    public static void loyalCourt(ServerLevel sl, LivingEntity player) {
+        seal(sl, player.position(), 3.0, 0xC0E0B04A, 40, null);
+        ParticleShapes.ring(sl, CROWN, player.position().add(0, 0.4, 0), 2.5, 12, 0.02);
+        Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 1.2f, 0.7f);
+        sound(sl, player.position(), ModSounds.ABOLITION_MAJESTY, 1.0f, 0.8f);
+    }
+
+    /** Usurp: a gold thread from its head to yours, a crown slides along it; it is left grey for 'ticks'. */
+    public static void usurp(ServerLevel sl, LivingEntity player, LivingEntity target, int ticks) {
+        ParticleShapes.slashBetween(sl, THREAD, headOf(target), headOf(player));
+        ParticleShapes.line(sl, GOLD_MOTE, headOf(target), headOf(player), 3);
+        ModelFx crown = CROWN_MODEL.scale(0.8f).lifetime(20).fade(2, 6)
+                .key(0, pose().alpha(0f)).key(4, pose().alpha(1f));
+        ParticleShapes.modelOnHead(sl, crown, player, 0.4, 0f, 0f, 0f);
+        compromised(sl, target, ticks, "black_emperor_usurp");
+        ParticleShapes.burst(sl, ASH_DUST, chestOf(target), 10, 0.03, 0.08);
+        sound(sl, player.position(), ModSounds.ABOLITION_CORONATION, 1.0f, 1.2f);
+    }
+
+    /** Redefine: its name is struck out; a grey seal under it, cogs off its head for 'ticks'. */
+    public static void redefine(ServerLevel sl, LivingEntity player, LivingEntity target, int ticks) {
+        ParticleShapes.line(sl, ASH_MOTE, player.getEyePosition(), headOf(target), 2);
+        disorder(sl, player, target, ticks, "black_emperor_redefine");
+        ParticleShapes.burst(sl, SECTION, headOf(target), 8, 0.05, 0.12);
+        SpellFx.shockRing(sl, target.position(), 1.8, 0xC0A0A0AA, 10, 0);
+        sound(sl, target.position(), ModSounds.ABOLITION_SEAL_BREAK, 1.1f, 0.8f);
+    }
+
+    /** Pour Out Disorder: the crown cracks open and violet bursts out across 'radius'. */
+    public static void pourOut(ServerLevel sl, LivingEntity player, double radius) {
+        levelReached(sl, player, ANARCHY_ARGB & 0xFFFFFF);
+        SpellFx.shockRing(sl, player.position(), radius, 0xE0C02870, 14, 0);
+        SpellFx.shockRing(sl, player.position(), radius * 0.6, 0xC0B890E8, 12, 4);
+        ParticleShapes.burst(sl, TWIST, chestOf(player), 20, 0.15, 0.4);
+        ParticleShapes.burst(sl, COG, chestOf(player), 16, 0.1, 0.35);
+        ParticleShapes.ring(sl, VIOLET_MOTE, player.position().add(0, 0.3, 0), 0.8, 24, radius / 10.0);
+        sound(sl, player.position(), ModSounds.ABOLITION_ENTROPY, 1.4f, 0.7f);
+        sound(sl, player.position(), ModSounds.ABOLITION_FRENZY, 1.0f, 0.8f);
+    }
+
+    /** Imperial Tax: coins jump out of the fallen with a chime. */
+    public static void taxed(ServerLevel sl, LivingEntity victim, int coins) {
+        ParticleShapes.burst(sl, COIN, chestOf(victim), Math.min(12, 3 + coins), 0.08, 0.2);
+        Spells.sound(sl, victim.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.6f);
+    }
+
+    /** A Loophole in Their Armor: a keyhole opens where the blow lands. */
+    public static void armorLoophole(ServerLevel sl, LivingEntity victim) {
+        ParticleShapes.burst(sl, KEYHOLE, chestOf(victim), 6, 0.04, 0.12);
+        ParticleShapes.burst(sl, SPARK, chestOf(victim), 8, 0.1, 0.25);
+        sound(sl, victim.position(), ModSounds.ABOLITION_EXPLOIT, 0.9f, 1.3f);
+    }
 }

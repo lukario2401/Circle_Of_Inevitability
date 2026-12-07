@@ -354,7 +354,7 @@ public final class PrinceOfAbolitionFallen {
     }
 
     /** One enemy kneels for 'ticks' (Majesty, and the Majesty pulse of a Rebirth). */
-    static void kneel(LivingEntity player, ServerLevel sl, LivingEntity enemy, int ticks) {
+    public static void kneel(LivingEntity player, ServerLevel sl, LivingEntity enemy, int ticks) {
         int lasts = PrinceOfAbolitionMarks.put(player, enemy, Kind.KNEELING, ticks);
         if (lasts <= 0) return;
         Root.apply(enemy, lasts, RootRestriction.JUMP, RootRestriction.ATTACK);
