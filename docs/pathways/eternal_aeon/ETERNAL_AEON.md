@@ -377,6 +377,32 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 
 **Adding one later** (a new creature, a new fragment kind, a new Form): draw it in `tools/model_gen/eternal_aeon/models.py`, `pictures.py` or `icons.py`, run `generate.py`, then add a constant (or an enum value in `Fragment`/`Form`) in `EternalAeonFx` and a line in `EternalAeonFxGallery`.
 
+## Built so far
+
+**Batch 1 (keys 1 to 3, Sequences 9 to 7) is on main.** Keys 4 to 7 are not built yet, and the Eternal Aeon has no Beyonder mob kit yet (`BeyonderMobRules.NO_MOB_PATHWAYS`), so no Eternal Aeon mobs spawn.
+
+| Piece | Code |
+| --- | --- |
+| Keys, wheels, hover texts, Beginning Process End, passives 9 to 7 | `eternal_aeon/EternalAeon` |
+| Dance wheel | `eternal_aeon/EternalAeonDance` |
+| Ritual Spells wheel | `eternal_aeon/EternalAeonRituals` (+ `client/EternalAeonGiftTooltip`) |
+| Contract Book (list, sneak opens the book) | `eternal_aeon/EternalAeonContracts` |
+| Bestiary, prices, possession side effects, Contract burdens | `eternal_aeon/bestiary/` (`Bestiary`, `BestiaryPowers`, `Price`, `SideEffect`, `ContractBurden`) |
+| A creature in another creature's hide | `status/Transformed` |
+| Circle of Inevitability altar deity | `data/.../ritual_deity/circle_of_inevitability.json` |
+| Tests | `EternalAeonGameTests`, `./gradlew runGameTestServer -PeternalAeonTests` |
+
+**Adding a creature** is one `creature(EntityTypes.X, status)` block in `Bestiary` (power, possession side effect, price, burden). A new burden or side effect is one enum constant. Beyonder mobs need no entry: their spells come from their soul, as with Grazing.
+
+**Defaults taken for the open questions** (each is one constant to flip):
+
+- Signing only while a spirit possesses you: `EternalAeonContracts.SIGN_ONLY_WHILE_POSSESSED = true`.
+- Burdens last while the Contract holds and linger a day after annulling: `BURDENS_PERMANENT = true`.
+- Beginning, Process, End is kept: `EternalAeon.END_POWER`, `END_COST`, `BEAD_WINDOW`.
+- An Enigmatic Dance at a Circle of Inevitability altar is a free prayer (friendship), not digestion. No acting rule was added.
+
+**Not built in batch 1:** Substitution moves Misfortune and hunting mobs onto the stand-in, but not other luck or fate effects yet (those arrive with Fate Fragments in batch 2). The Ascetic's thrown exorcism waits for key 4. The pathway uses vanilla sounds for now.
+
 ## Build plan
 
 It follows the Dark Angel and Pale Emperor layout: one class per wheel in `blasphemy_slate/beyonder_characteristics/eternal_aeon/`, numbers as constants at the top of each class, and every reusable piece written so other pathways can use it. Once approved, this doc becomes `docs/pathways/eternal_aeon/ETERNAL_AEON.md`.

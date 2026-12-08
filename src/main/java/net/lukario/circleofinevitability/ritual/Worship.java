@@ -179,6 +179,48 @@ public final class Worship {
         return true;
     }
 
+    // =========================
+    // For abilities (the Eternal Aeon's Enigmatic Dance and Contracts)
+    // =========================
+
+    /** The id of the deity this player worships ("circle_of_inevitability:circle_of_inevitability"), "" for none. */
+    public static String deityOf(ServerPlayer player) {
+        Worship worship = new Worship(player);
+        return worship.deity == null ? "" : worship.data.getStringOr("deity", "");
+    }
+
+    /** This player's friendship with the deity they worship (0 for none; an exalted worshipper counts as 100). */
+    public static int friendshipOf(ServerPlayer player) {
+        Worship worship = new Worship(player);
+        if (worship.deity == null) return 0;
+        return worship.exalted() ? MAX_FAVOUR : worship.friendship();
+    }
+
+    /** The nearest Ritual Table within 'radius' blocks, or null. */
+    public static BlockPos tableNear(ServerPlayer player, int radius) {
+        BlockPos at = player.blockPosition();
+        BlockPos best = null;
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-radius, -2, -radius), at.offset(radius, 2, radius))) {
+            if (!player.level().getBlockState(pos).is(RitualTableBlock.TABLE.get())) continue;
+            if (best == null || pos.distSqr(at) < best.distSqr(at)) best = pos.immutable();
+        }
+        return best;
+    }
+
+    /**
+     * A prayer offered by an ability instead of experience (a dance at the altar): the same friendship and the same
+     * five-minute wait as praying at the table. False if the wait is not over or the altar has no room for more.
+     */
+    public static boolean prayFree(ServerPlayer player, BlockPos table) {
+        Worship worship = new Worship(player);
+        if (worship.deity == null) return false;
+        int room = worship.room(RitualAltar.inspect(player.level(), table), false);
+        if (room <= 0 || worship.waitSeconds("prayer_ready") > 0) return false;
+        worship.data.putLong("prayer_ready", worship.time() + 20 * 300);
+        worship.earn(6, room);
+        return true;
+    }
+
     RitualTask task() { return deity.taskAt(data.getIntOr("task_index", 0)); }
 
     boolean boundHere(BlockPos pos) {

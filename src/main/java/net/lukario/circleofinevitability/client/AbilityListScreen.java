@@ -166,6 +166,15 @@ public final class AbilityListScreen extends Screen {
         });
     }
 
+    /** The enchanting table's glyphs (the "alt" font), for lists in a mystical language. */
+    private static final net.minecraft.network.chat.FontDescription GLYPHS =
+            new net.minecraft.network.chat.FontDescription.Resource(Identifier.withDefaultNamespace("alt"));
+
+    private void line(GuiGraphicsExtractor g, String text, boolean glyph, int x, int y, int color) {
+        if (!glyph) g.text(font, text, x, y, color);
+        else g.text(font, Component.literal(text).withStyle(style -> style.withFont(GLYPHS)), x, y, color);
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         this.minecraft.gui.hud.extractDeferredSubtitles();
@@ -197,9 +206,10 @@ public final class AbilityListScreen extends Screen {
                 tx += 24;
             }
             int right = x + w - (multi() ? 28 : 12);
-            g.text(font, font.plainSubstrByWidth(row.name(), Math.max(20, right - tx)), tx, yy + 4, row.locked() ? LOCKED : TEXT);
+            boolean glyph = list.glyphs() && index != hovered;
+            line(g, font.plainSubstrByWidth(row.name(), Math.max(20, right - tx)), glyph, tx, yy + 4, row.locked() ? LOCKED : TEXT);
             if (!row.detail().isEmpty())
-                g.text(font, font.plainSubstrByWidth(row.detail(), Math.max(20, right - tx)), tx, yy + 14,
+                line(g, font.plainSubstrByWidth(row.detail(), Math.max(20, right - tx)), glyph, tx, yy + 14,
                         row.locked() ? LOCKED : row.marked() ? GOLD : DIM);
             if (multi() && !row.locked()) g.text(font, picked ? "☑" : "☐", x + w - 22, yy + 9, picked ? GOLD : DIM);
             if (index == hovered) {

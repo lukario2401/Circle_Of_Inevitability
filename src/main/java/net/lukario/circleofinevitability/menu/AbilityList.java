@@ -38,6 +38,7 @@ import java.util.function.Consumer;
  * A side panel next to the list (shortcuts, favorites):
  *   .side("Favorites").sideRow("icons/fire", "Fire", "from: Husk").onSidePick((player, index) -> ...)
  * Right-click on a row (star it, say): .onAltPick((player, index) -> ...); the list closes, so reopen it there.
+ * .glyphs(true): rows in the enchanting table's glyphs until the mouse is over them (a contract, a forbidden text).
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class AbilityList {
@@ -65,6 +66,7 @@ public final class AbilityList {
     private final List<Row> sideRows = new ArrayList<>();
     private java.util.function.BiConsumer<ServerPlayer, Integer> sidePicked = (player, index) -> {};
     private java.util.function.BiConsumer<ServerPlayer, Integer> altPicked = null;
+    private boolean glyphs;
 
     /** In a choice: the next number is a side panel row. */
     public static final int SIDE_PICK = -1;
@@ -132,6 +134,12 @@ public final class AbilityList {
     /** Right-clicking a row: (player, its index). The list closes first; reopen it to show the change. */
     public AbilityList onAltPick(java.util.function.BiConsumer<ServerPlayer, Integer> picked) { this.altPicked = picked; return this; }
 
+    /**
+     * The rows are written in the enchanting table's glyphs and turn into plain words under the mouse (the Eternal
+     * Aeon's Contracts, in the Mystical Language of Fate). The title and hover text stay plain.
+     */
+    public AbilityList glyphs(boolean glyphs) { this.glyphs = glyphs; return this; }
+
     public AbilityList onCancel(Consumer<ServerPlayer> cancelled) { this.cancelled = cancelled; return this; }
 
     /** While it says true, a pick still goes through when the player got rooted (ABILITIES) with the list open. */
@@ -153,7 +161,7 @@ public final class AbilityList {
             side.add(new COpenAbilityListPacket.Row(row.icon().isEmpty() ? "" : ScreenImages.texture(row.icon()).toString(),
                     row.name(), row.detail(), row.description(), row.locked(), row.marked()));
         PacketHandler.sendToPlayer(new COpenAbilityListPacket(id, title, hint, confirmLabel, maxPicks, sent,
-                sideTitle, side, altPicked != null), serverPlayer);
+                sideTitle, side, altPicked != null, glyphs), serverPlayer);
     }
 
     /** The list this player has open, or null (for tests and for code that must not open a second one). */

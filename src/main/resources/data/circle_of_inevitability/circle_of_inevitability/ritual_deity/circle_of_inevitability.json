@@ -1,0 +1,103 @@
+{
+  "name": "The Circle of Inevitability",
+  "icon": "circle_of_inevitability:textures/gui/pathway_icons/eternal_aeon.png",
+  "domain": "What is fated comes back around. Dance for it, endure for it, and it answers.",
+  "offering": "minecraft:red_tulip",
+  "task": {
+    "kind": "statistic",
+    "description": "Endure: take twenty hearts of damage and live.",
+    "count": 400,
+    "reward": 12,
+    "cooldown_seconds": 240,
+    "statistic": "minecraft.custom:minecraft.damage_taken"
+  },
+  "blessing": {
+    "name": "The Turning Wheel",
+    "per_rank": "Dancer quiets the mind. Ascetic hardens the body. The Circle brings back what you lose.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "A dancer's step: 3% faster.",
+        "modifiers": [
+          { "attribute": "minecraft:movement_speed", "amount": 0.03, "operation": "add_multiplied_base" }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "Fate is lighter on you: one point of luck.",
+        "modifiers": [
+          { "attribute": "minecraft:luck", "amount": 1, "operation": "add_value" }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "The Ascetic's endurance: 5% knockback resistance.",
+        "modifiers": [
+          { "attribute": "minecraft:knockback_resistance", "amount": 0.05, "operation": "add_value" }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "The Circle closes your wounds: 4s of regeneration when badly hurt.",
+        "pulses": [
+          { "when": "wounded", "effect": "minecraft:regeneration", "ticks": 80 }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "One armor point, and the enemy you face is marked by fate.",
+        "modifiers": [
+          { "attribute": "minecraft:armor", "amount": 1, "operation": "add_value" }
+        ],
+        "pulses": [
+          { "when": "danger", "effect": "minecraft:glowing", "ticks": 80, "target_enemy": true }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "A further point of luck and 3% attack speed.",
+        "modifiers": [
+          { "attribute": "minecraft:luck", "amount": 1, "operation": "add_value" },
+          { "attribute": "minecraft:attack_speed", "amount": 0.03, "operation": "add_multiplied_base" }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "Inevitability: 4s of resistance in danger.",
+        "pulses": [
+          { "when": "danger", "effect": "minecraft:resistance", "ticks": 80 }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    { "item": "minecraft:red_tulip", "count": 4, "points": 8 },
+    { "item": "minecraft:resin_clump", "count": 3, "points": 12 }
+  ],
+  "rotation": [
+    {
+      "kind": "delivery",
+      "description": "Bring 8 red tulips to this altar and hand them in.",
+      "count": 8,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "item": "minecraft:red_tulip"
+    },
+    {
+      "kind": "procession",
+      "description": "Lure zombie, skeleton, husk into the eight-block ring. Approach them outside the ring first, then end them at the table yourself: what dies there goes round again.",
+      "count": 3,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [ "minecraft:zombie", "minecraft:skeleton", "minecraft:husk" ]
+    },
+    {
+      "kind": "delivery",
+      "description": "Bring 6 resin clumps to this altar and hand them in.",
+      "count": 6,
+      "reward": 12,
+      "cooldown_seconds": 180,
+      "item": "minecraft:resin_clump"
+    }
+  ]
+}

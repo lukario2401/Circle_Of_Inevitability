@@ -67,6 +67,7 @@ minecraft {
             if (providers.gradleProperty('observerTests').isPresent()) { args '--tests', 'circle_of_inevitability:observer_*' }
             if (providers.gradleProperty('paleEmperorTests').isPresent()) { args '--tests', 'circle_of_inevitability:pale_emperor_*' }
             if (providers.gradleProperty('darkAngelTests').isPresent()) { args '--tests', 'circle_of_inevitability:dark_angel_*' }
+            if (providers.gradleProperty('eternalAeonTests').isPresent()) { args '--tests', 'circle_of_inevitability:eternal_aeon_*' }
             if (providers.gradleProperty('beyonderMobTests').isPresent()) { args '--tests', 'circle_of_inevitability:beyonder_mob_*' }
             if (providers.gradleProperty('conquerorTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_*' }
             if (providers.gradleProperty('whiteAngelTests').isPresent()) { args '--tests', 'circle_of_inevitability:white_angel_*' }

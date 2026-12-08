@@ -50,6 +50,7 @@ public final class Beyonder {
 
     /** True if the player is at that Sequence or a stronger one (a lower number): hasSequence(p, 6) = "Sequence 6 or better". */
     public static boolean hasSequence(Player player, int sequence) {
+        if (cappedCaster != null && cappedCaster == player) return cappedSequence <= sequence;
         if (isCastingUnbound(player) && sequenceBoundCaster != player) return true;
         return SoulCore.getSequence(player) <= sequence;
     }
@@ -78,6 +79,23 @@ public final class Beyonder {
         try { return action.getAsBoolean(); }
         finally { sequenceBoundCaster = before; }
     }
+    private static Player cappedCaster;
+    private static int cappedSequence;
+
+    /**
+     * Runs 'action' as if this player were exactly at 'sequence': hasSequence answers by it, whatever their own
+     * Sequence and even inside castUnbound. For a power borrowed from something weaker (an Eternal Aeon Contract with a
+     * Sequence 7 Beyonder stays a Sequence 7 power at Sequence 3).
+     */
+    public static boolean castAs(Player player, int sequence, java.util.function.BooleanSupplier action) {
+        Player before = cappedCaster;
+        int sequenceBefore = cappedSequence;
+        cappedCaster = player;
+        cappedSequence = sequence;
+        try { return action.getAsBoolean(); }
+        finally { cappedCaster = before; cappedSequence = sequenceBefore; }
+    }
+
     private static boolean unboundCostWaived;
     private static float unboundCostMultiplier; // 0 = the cast is free; more = it costs that many times its own cost
 

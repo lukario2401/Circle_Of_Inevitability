@@ -105,6 +105,15 @@ public final class Misfortune {
     private static final List<Predicate<LivingEntity>> IMMUNE = new ArrayList<>();
     private static final List<Predicate<LivingEntity>> HALF = new ArrayList<>();
     private static final List<Listener> LISTENERS = new ArrayList<>();
+    private static final List<java.util.function.UnaryOperator<LivingEntity>> REDIRECTS = new ArrayList<>();
+
+    /**
+     * Misfortune meant for one creature lands on another instead (the Eternal Aeon's Substitution): the rule gives the
+     * stand-in, or the same target (or null) to leave it be.
+     */
+    public static void addRedirect(java.util.function.UnaryOperator<LivingEntity> redirect) {
+        REDIRECTS.add(redirect);
+    }
 
     private static final String RECOVERY = "next_mishap";
     private static LivingEntity mishapDamage;
@@ -141,6 +150,10 @@ public final class Misfortune {
 
     /** The same; catastrophe = its CALAMITY is a Catastrophe (stays on until the Misfortune ends). */
     public static int add(LivingEntity target, Player source, int levels, int max, int ticks, boolean catastrophe) {
+        for (java.util.function.UnaryOperator<LivingEntity> redirect : REDIRECTS) {
+            LivingEntity instead = redirect.apply(target);
+            if (instead != null && instead != target && instead.isAlive()) { target = instead; break; }
+        }
         if (target.level().isClientSide() || ticks <= 0 || levels <= 0 || !target.isAlive()) return 0;
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return 0;
         if (isImmune(target)) return 0;

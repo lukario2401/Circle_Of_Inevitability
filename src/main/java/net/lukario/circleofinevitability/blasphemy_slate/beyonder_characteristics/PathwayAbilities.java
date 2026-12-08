@@ -524,7 +524,14 @@ public final class PathwayAbilities {
             new Ability("Dark Angel", 6, "Ocean of Darkness", 4, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, sl, true)),
             new Ability("Dark Angel", 7, "Fallen Angel", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, sl, true)));
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, sl, true)),
+            // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): keys 1-3 built; 4-7 in later batches ----
+            new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonDance(player, level, sl, true)),
+            new Ability("Eternal Aeon", 2, "Ritual Spells", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonRituals(player, level, sl, true)),
+            new Ability("Eternal Aeon", 3, "Contract Book", 7, SNEAK, OWN_PATHWAY_ONLY,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonContracts(player, level, sl, true)));
 
 
 
