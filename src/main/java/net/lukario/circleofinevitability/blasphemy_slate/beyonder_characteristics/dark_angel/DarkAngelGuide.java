@@ -38,10 +38,10 @@ public final class DarkAngelGuide {
         cards.add(new Card("Passives", "Growth", DarkAngelFx.WHEEL + "speak_my_name", "Your powers grow as you advance.",
                 "Every damaging ability is " + pct(DarkAngel.GROWTH_PER_SEQUENCE) + " stronger for each Sequence past the one it unlocks at.",
                 DarkAngel.SECRETS_SUPPLIANT, 0, 0, PASSIVE, 0, 0));
-        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Beyonders you kill leave an ability in a Grazing slot.",
-                "From Sequence 5 (the Profane Presbyter's Grazing): killing a player or Beyonder mob lets you graze up to 3 of its abilities "
-                        + "and passives. You hold 7 at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept through death; "
-                        + "when full, each new one replaces one you pick.",
+        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Beyonders you kill leave their whole soul.",
+                "From Sequence 5 (the Profane Presbyter's Grazing): killing a player or Beyonder mob grazes its soul, with every ability "
+                        + "it had and its passives. You hold 7 souls at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept "
+                        + "through death; when full, a new soul replaces one you pick.",
                 DarkAngel.SHEPHERD, 0, 0, PASSIVE, 0, 0));
         return new AbilityGuide("Dark Angel", cards);
     }

@@ -682,7 +682,7 @@ public class ProfanePresbyter {
         if (!ready(player, bypassClassCheck, GRAZING_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
-            ProfanePresbyterGrazing.openReadyList(player);
+            ProfanePresbyterGrazing.openSoulList(player);
             return;
         }
         ProfanePresbyterGrazing.unleash(player, sl);

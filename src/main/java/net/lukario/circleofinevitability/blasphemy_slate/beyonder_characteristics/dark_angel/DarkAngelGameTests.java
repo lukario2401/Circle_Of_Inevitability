@@ -236,32 +236,37 @@ public final class DarkAngelGameTests {
         h.assertTrue(left == 50000f - cost, key + " costs " + cost + " once, but left " + left);
     }
 
-    /** Grazing: a kill offers abilities and passives, the store holds what the Sequence allows, ready slots grow at 3. */
+    /** Grazing: a kill grazes the whole soul, souls are kept by Sequence, ready slots grow at 3, passives work while ready. */
     private static void grazing(GameTestHelper h) {
         ServerPlayer p = player(h, 5);
         Husk mob = husk(h, 1.5, 2.5);
         h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(mob, "Pale Emperor", 5), "A Beyonder mob");
-        List<String> offered = ProfanePresbyterGrazing.offered(p, mob);
-        h.assertTrue(offered.stream().anyMatch(id -> !id.startsWith("passive/")), "Its abilities are offered: " + offered);
-        String passive = offered.stream().filter(id -> id.startsWith("passive/")).findFirst().orElse(null);
-        h.assertTrue(passive != null, "Its Pathway's passives are offered too: " + offered);
-        h.assertTrue(ProfanePresbyterGrazing.capacity(p) == 7 && ProfanePresbyterGrazing.readyMost(p) == 1, "Shepherd: 7 stored, 1 ready");
-        for (int i = 0; i < 7; i++) h.assertTrue(ProfanePresbyterGrazing.store(p, "test/" + i), "Room for " + (i + 1));
-        h.assertTrue(!ProfanePresbyterGrazing.store(p, "test/7"), "The eighth does not fit at Sequence 5");
+        ProfanePresbyterGrazing.Soul soul = ProfanePresbyterGrazing.soulOf(mob);
+        h.assertTrue(soul.abilities().stream().filter(id -> !id.startsWith("passive/")).count() > 1, "The soul holds all its abilities: " + soul.abilities());
+        String passive = soul.abilities().stream().filter(id -> id.startsWith("passive/")).findFirst().orElse(null);
+        h.assertTrue(passive != null, "...and its Pathway's passives: " + soul.abilities());
+        h.assertTrue(ProfanePresbyterGrazing.capacity(p) == 7 && ProfanePresbyterGrazing.readyMost(p) == 1, "Shepherd: 7 souls, 1 ready");
+        h.assertTrue(ProfanePresbyterGrazing.keep(p, soul), "The soul is kept");
+        h.assertTrue(ProfanePresbyterGrazing.ready(p).size() == 1, "The first soul's first power is ready at once");
+        for (int i = 1; i < 7; i++) h.assertTrue(ProfanePresbyterGrazing.keep(p, ProfanePresbyterGrazing.soulOf(mob)), "Room for soul " + (i + 1));
+        h.assertTrue(!ProfanePresbyterGrazing.keep(p, ProfanePresbyterGrazing.soulOf(mob)), "No eighth soul at Sequence 5");
         SoulCore.setSequence(p, 3);
-        h.assertTrue(ProfanePresbyterGrazing.capacity(p) == 13 && ProfanePresbyterGrazing.readyMost(p) == 3, "Trinity Templar: 13 stored, 3 ready");
-        h.assertTrue(ProfanePresbyterGrazing.store(p, passive), "Now there is room");
+        h.assertTrue(ProfanePresbyterGrazing.capacity(p) == 13 && ProfanePresbyterGrazing.readyMost(p) == 3, "Trinity Templar: 13 souls, 3 ready");
+        String ref = soul.ref(passive);
+        ProfanePresbyterGrazing.toggleFavorite(p, ref);
+        h.assertTrue(ProfanePresbyterGrazing.favorites(p).contains(ref), "A favorite");
         p.removeAllEffects();
-        ProfanePresbyterGrazing.setReady(p, List.of(passive));
+        ProfanePresbyterGrazing.setReady(p, List.of(ref));
         p.tickCount = 40;
         ProfanePresbyterGrazing.passivesTick(p);
         h.assertTrue(!p.getActiveEffects().isEmpty(), "A ready grazed passive works");
+        ProfanePresbyterGrazing.toggleReady(p, ref);
+        h.assertTrue(ProfanePresbyterGrazing.ready(p).isEmpty(), "Clicking a ready favorite unreadies it");
         p.removeAllEffects();
-        ProfanePresbyterGrazing.setReady(p, List.of("test/0"));
         p.tickCount = 60;
         ProfanePresbyterGrazing.passivesTick(p);
-        h.assertTrue(p.getActiveEffects().isEmpty(), "An unready passive does not");
-        h.assertTrue(!ProfanePresbyterGrazing.unleash(p, h.getLevel()), "Nothing real is ready: nothing goes off");
+        h.assertTrue(p.getActiveEffects().isEmpty(), "An unready passive does not work");
+        h.assertTrue(!ProfanePresbyterGrazing.unleash(p, h.getLevel()), "Nothing ready: nothing goes off");
         h.succeed();
     }
 

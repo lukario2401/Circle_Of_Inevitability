@@ -74,7 +74,7 @@ final class DarkAngelFallen {
     static final double GRAZING_RANGE = 24.0;
     static final float GRAZING_WOUND = 0.1f;                  // tearing it out takes this share of its max health
     static final int GRAZED_COOLDOWN = 100;
-    static final float GRAZED_COST_MULTIPLIER = 2f;           // the grazed power costs twice its own price
+    static final float GRAZED_COST_MULTIPLIER = 1f;           // its own price (luka: no extra cost on grazed powers)
     static final String GRAZED = "dark_angel_grazed";        // "Pathway|key"
 
     // =========================

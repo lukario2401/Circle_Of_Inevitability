@@ -34,7 +34,7 @@ public final class ProfanePresbyterGuide {
                         + "A stuck target takes full damage after 2s. Terrain or end of range bursts immediately. Half damage at the rim, Wither I for 4s."));
         cards.add(slot("Grazing", "soul", 5, PRESS, GRAZING_SEQUENCE, Card.VARIABLE_COST,
                 "Unleash every ready grazed ability at once.",
-                "Each ready ability goes off at 3× its own spirituality cost, with no Sequence gate and no cooldown. "
+                "Each ready ability goes off at its own spirituality cost, with no Sequence gate and no cooldown. "
                         + "Ready just one to unleash just one. Passives are not cast: they work while ready."));
         cards.add(slot("Cull of Spiritual Flesh", "replace", 6, PRESS, CULL_SEQUENCE, CULL_COST,
                 "Sweep through enemies and strip their defenses.",
@@ -60,10 +60,11 @@ public final class ProfanePresbyterGuide {
                 "Wrap yourself in flesh to heal and soften blows.",
                 "For 15s take 40% less damage and heal 1 health every 0.5s. Recast to remove for free. "
                         + "With Black Armor active, their reductions multiply and you take 21% of incoming damage."));
-        cards.add(slot("Ready Grazed Powers", "replace", 5, SNEAK, GRAZING_SEQUENCE, 0,
-                "Choose which grazed powers are ready.",
-                "A list of everything you grazed. Ready one below Sequence 3, up to three from Sequence 3 (Trinity Templar). "
-                        + "A grazed passive takes one of those slots and works only while it is ready."));
+        cards.add(slot("Grazed Souls", "replace", 5, SNEAK, GRAZING_SEQUENCE, 0,
+                "Pick a soul, then ready its powers.",
+                "A list of your grazed souls with your favorite powers beside it (click one to ready it). Pick a soul to see all its powers: "
+                        + "ready one below Sequence 3, up to three from Sequence 3 (Trinity Templar); right-click to favorite. "
+                        + "A grazed passive takes a ready slot and works only while it is ready."));
         cards.add(slot("Black Armor", "black_armor", 6, SNEAK, CULL_SEQUENCE, ARMOR_COST,
                 "Grow armored plates and brace against knockback.",
                 "For 20s, take 65% less damage, grow 25% larger, gain +0.6 knockback resistance and Strength II. Recast to remove for free."));
@@ -94,10 +95,10 @@ public final class ProfanePresbyterGuide {
             };
             cards.add(Card.combo("Combos", combo, "hanged_man/" + copy.icon(), copy.summary(), copy.details()));
         }
-        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Graze up to 3 powers from each Beyonder you kill.",
-                "Killing a player or Beyonder mob opens a list of its abilities and its Pathway's passives at its Sequence: graze up to 3. "
-                        + "You hold 7 at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept through death. "
-                        + "When full, each new one replaces one you pick (Esc keeps what you have).",
+        cards.add(new Card("Passives", "Soul Harvest", "hanged_man/soul", "Graze the whole soul of each Beyonder you kill.",
+                "Killing a player or Beyonder mob grazes its soul: every ability it had and its Pathway's passives at its Sequence. "
+                        + "You hold 7 souls at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept through death. "
+                        + "When full, a new soul asks which one it replaces (Esc lets it go).",
                 GRAZING_SEQUENCE, 0, 0, PASSIVE, 0, 0));
         return new AbilityGuide(PATHWAY, cards);
     }

@@ -201,7 +201,7 @@ public class DarkAngel {
                     DarkAngelFallen.GRAZING_SEQUENCE, 0, DarkAngelFallen.GRAZED_COOLDOWN, DarkAngelFallen::grazedPower)
             .description(player -> {
                 var grazed = player == null ? null : DarkAngelFallen.grazed(player);
-                return "Cast the ability you took with Divine Grazing at its full power, for twice its own cost"
+                return "Cast the ability you took with Divine Grazing at its full power, for its own cost"
                         + (player == null ? "." : grazed == null ? " (you hold none yet)." : " (now: " + grazed.name() + ", " + grazed.pathway() + ").");
             })
             .notCopyable();

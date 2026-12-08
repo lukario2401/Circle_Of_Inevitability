@@ -51,9 +51,23 @@ public final class AbilityListScreen extends Screen {
     @Override public boolean isPauseScreen() { return false; }
 
     private boolean multi() { return list.maxPicks() > 1; }
-    private int panelWidth() { return Math.min(380, width - 24); }
-    private int left() { return (width - panelWidth()) / 2; }
-    private int visible() { return Math.max(1, Math.min(list.rows().size(), (height - 40 - HEADER - FOOTER) / ROW)); }
+    private static final int SIDE_WIDTH = 140;
+    private static final int GAP = 8;
+
+    private boolean hasSide() { return !list.sideTitle().isEmpty(); }
+    private int panelWidth() { return Math.min(380, width - 24 - (hasSide() ? SIDE_WIDTH + GAP : 0)); }
+    private int left() { return (width - panelWidth() - (hasSide() ? SIDE_WIDTH + GAP : 0)) / 2; }
+    private int sideLeft() { return left() + panelWidth() + GAP; }
+    private int visible() {
+        int rows = Math.max(list.rows().size(), hasSide() ? Math.max(3, list.sideRows().size()) : 0);
+        return Math.max(1, Math.min(rows, (height - 40 - HEADER - FOOTER) / ROW));
+    }
+
+    private int sideAt(double x, double y) {
+        if (!hasSide() || x < sideLeft() + 6 || x >= sideLeft() + SIDE_WIDTH - 6 || y < rowsTop() || y >= bottom()) return -1;
+        int index = (int) ((y - rowsTop()) / ROW);
+        return index < list.sideRows().size() ? index : -1;
+    }
     private int top() { return Math.max(12, (height - (HEADER + visible() * ROW + FOOTER)) / 2); }
     private int rowsTop() { return top() + HEADER; }
     private int bottom() { return rowsTop() + visible() * ROW; }
@@ -91,7 +105,17 @@ public final class AbilityListScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT && list.altPick()) {
+            int index = rowAt(event.x(), event.y());
+            if (index >= 0) send(List.of(net.lukario.circleofinevitability.menu.AbilityList.ALT_PICK, index));
+            return true;
+        }
         if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
+        int side = sideAt(event.x(), event.y());
+        if (side >= 0) {
+            send(List.of(net.lukario.circleofinevitability.menu.AbilityList.SIDE_PICK, side));
+            return true;
+        }
         int[] b = button();
         if (multi() && event.x() >= b[0] && event.x() < b[2] && event.y() >= b[1] && event.y() < b[3]) {
             if (!picks.isEmpty()) send(List.copyOf(picks));
@@ -189,6 +213,33 @@ public final class AbilityListScreen extends Screen {
             int track = visible() * ROW, thumb = Math.max(8, track * visible() / list.rows().size());
             int sy = rowsTop + (track - thumb) * scroll / Math.max(1, list.rows().size() - visible());
             g.fill(x + w - 4, sy, x + w - 1, sy + thumb, GOLD);
+        }
+        if (hasSide()) {
+            int sx = sideLeft();
+            g.fill(sx, y, sx + SIDE_WIDTH, bottom + FOOTER, 0xF21C1820);
+            g.fill(sx, y, sx + SIDE_WIDTH, y + 2, GOLD);
+            g.text(font, font.plainSubstrByWidth(list.sideTitle(), SIDE_WIDTH - 16), sx + 8, y + 10, GOLD);
+            int sideHover = sideAt(mx, my);
+            for (int n = 0; n < visible() && n < list.sideRows().size(); n++) {
+                COpenAbilityListPacket.Row row = list.sideRows().get(n);
+                int yy = rowsTop + n * ROW;
+                g.fill(sx + 6, yy, sx + SIDE_WIDTH - 6, yy + ROW - 1, n == sideHover ? 0xFF38313F : 0xFF25212B);
+                int tx = sx + 10;
+                Optional<Identifier> icon = icon(row.icon());
+                if (icon.isPresent()) {
+                    g.blit(RenderPipelines.GUI_TEXTURED, icon.get(), tx, yy + 4, 0f, 0f, 18, 18, 18, 18, 18, 18, 0xFFFFFFFF);
+                    tx += 22;
+                }
+                g.text(font, font.plainSubstrByWidth(row.name(), sx + SIDE_WIDTH - 10 - tx), tx, yy + 4, TEXT);
+                if (!row.detail().isEmpty())
+                    g.text(font, font.plainSubstrByWidth(row.detail(), sx + SIDE_WIDTH - 10 - tx), tx, yy + 14, DIM);
+                if (n == sideHover)
+                    g.setTooltipForNextFrame(font, font.split(Component.literal(row.name()
+                            + (row.detail().isEmpty() ? "" : "\n" + row.detail())), Math.min(280, width - 24)), mx, my);
+            }
+            if (list.sideRows().isEmpty()) g.text(font, "None yet", sx + 10, rowsTop + 6, DIM);
+            else if (list.sideRows().size() > visible())
+                g.text(font, "+" + (list.sideRows().size() - visible()) + " more", sx + 10, bottom + 13, DIM);
         }
         String hint = !list.hint().isEmpty() ? list.hint()
                 : multi() ? "Click to pick up to " + list.maxPicks() + "   Scroll: browse   Esc: none"

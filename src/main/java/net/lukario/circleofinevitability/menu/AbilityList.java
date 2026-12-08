@@ -34,6 +34,10 @@ import java.util.function.Consumer;
  * maxPicks(1) (the default): clicking a row picks it at once. More: clicking toggles rows, and the confirm button
  * (or Enter) sends them. Esc closes without picking. The server checks every pick again (range, locked, count).
  * A list is usually built fresh each time it opens, so its rows can show this player's own state.
+ *
+ * A side panel next to the list (shortcuts, favorites):
+ *   .side("Favorites").sideRow("icons/fire", "Fire", "from: Husk").onSidePick((player, index) -> ...)
+ * Right-click on a row (star it, say): .onAltPick((player, index) -> ...); the list closes, so reopen it there.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class AbilityList {
@@ -57,6 +61,15 @@ public final class AbilityList {
     private Picked picked = (player, picks) -> {};
     private Consumer<ServerPlayer> cancelled = player -> {};
     private java.util.function.Predicate<ServerPlayer> castsWhileSilenced;   // true: picks go through a root's ABILITIES
+    private String sideTitle = "";
+    private final List<Row> sideRows = new ArrayList<>();
+    private java.util.function.BiConsumer<ServerPlayer, Integer> sidePicked = (player, index) -> {};
+    private java.util.function.BiConsumer<ServerPlayer, Integer> altPicked = null;
+
+    /** In a choice: the next number is a side panel row. */
+    public static final int SIDE_PICK = -1;
+    /** In a choice: the next number is a row that was right-clicked. */
+    public static final int ALT_PICK = -2;
 
     private AbilityList(String id) {
         this.id = id;
@@ -103,6 +116,22 @@ public final class AbilityList {
 
     public AbilityList onPick(Picked picked) { this.picked = picked; return this; }
 
+    /** A panel beside the list, with this title (shown even while it has no rows). */
+    public AbilityList side(String title) { this.sideTitle = title == null ? "" : title; return this; }
+
+    /** A row in the side panel. */
+    public AbilityList sideRow(String icon, String name, String detail) {
+        if (sideTitle.isEmpty()) sideTitle = " ";
+        sideRows.add(new Row(icon == null ? "" : icon, name, detail == null ? "" : detail, "", false, false));
+        return this;
+    }
+
+    /** Clicking a side row: (player, its index). The list closes first. */
+    public AbilityList onSidePick(java.util.function.BiConsumer<ServerPlayer, Integer> picked) { this.sidePicked = picked; return this; }
+
+    /** Right-clicking a row: (player, its index). The list closes first; reopen it to show the change. */
+    public AbilityList onAltPick(java.util.function.BiConsumer<ServerPlayer, Integer> picked) { this.altPicked = picked; return this; }
+
     public AbilityList onCancel(Consumer<ServerPlayer> cancelled) { this.cancelled = cancelled; return this; }
 
     /** While it says true, a pick still goes through when the player got rooted (ABILITIES) with the list open. */
@@ -119,7 +148,12 @@ public final class AbilityList {
             sent.add(new COpenAbilityListPacket.Row(row.icon().isEmpty() ? "" : ScreenImages.texture(row.icon()).toString(),
                     row.name(), row.detail(), row.description(), row.locked(), row.marked()));
         OPEN.put(serverPlayer.getUUID(), this);
-        PacketHandler.sendToPlayer(new COpenAbilityListPacket(id, title, hint, confirmLabel, maxPicks, sent), serverPlayer);
+        List<COpenAbilityListPacket.Row> side = new ArrayList<>();
+        for (Row row : sideRows)
+            side.add(new COpenAbilityListPacket.Row(row.icon().isEmpty() ? "" : ScreenImages.texture(row.icon()).toString(),
+                    row.name(), row.detail(), row.description(), row.locked(), row.marked()));
+        PacketHandler.sendToPlayer(new COpenAbilityListPacket(id, title, hint, confirmLabel, maxPicks, sent,
+                sideTitle, side, altPicked != null), serverPlayer);
     }
 
     /** The list this player has open, or null (for tests and for code that must not open a second one). */
@@ -142,6 +176,16 @@ public final class AbilityList {
         if (picks.isEmpty()) {
             OPEN.remove(player.getUUID());
             list.cancelled.accept(player);
+            return true;
+        }
+        if (picks.size() == 2 && (picks.get(0) == SIDE_PICK || picks.get(0) == ALT_PICK)) {
+            int index = picks.get(1);
+            boolean side = picks.get(0) == SIDE_PICK;
+            if (index < 0 || index >= (side ? list.sideRows.size() : list.rows.size())) return false;
+            if (!side && list.altPicked == null) return false;
+            OPEN.remove(player.getUUID());
+            if (side) list.sidePicked.accept(player, index);
+            else list.altPicked.accept(player, index);
             return true;
         }
         if (picks.size() > list.maxPicks || new LinkedHashSet<>(picks).size() != picks.size()) return false;

@@ -59,9 +59,9 @@ final class DarkAngelPresbyter {
             }
             case 5 -> {
                 form(wheel, 5, false, "grazing", "soul", "Grazing", GRAZING_SEQUENCE, 0,
-                        "Unleash every ready grazed ability at once, each for three times its own cost. Kill a Beyonder to graze up to 3 of its powers.");
-                form(wheel, 5, true, "grazing_wheel", "replace", "Ready Grazed Powers", GRAZING_SEQUENCE, 0,
-                        "Choose which grazed powers are ready: one, or up to three from Sequence 3. A grazed passive works only while it is ready.");
+                        "Unleash every ready grazed ability at once, at its own cost. Kill a Beyonder to graze its whole soul.");
+                form(wheel, 5, true, "grazing_wheel", "replace", "Grazed Souls", GRAZING_SEQUENCE, 0,
+                        "Your grazed souls, with your favorite powers beside them. Pick a soul to ready its powers (one, or three from Sequence 3); right-click a power to favorite it.");
                 combo(wheel, "profane_presbyter_shepherds_passage", "shadow_lurking",
                         "Step through the shadow of the enemy you look at and come out behind it.");
             }
