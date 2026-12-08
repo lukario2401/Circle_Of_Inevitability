@@ -267,6 +267,11 @@ public final class DarkAngelGameTests {
         ProfanePresbyterGrazing.passivesTick(p);
         h.assertTrue(p.getActiveEffects().isEmpty(), "An unready passive does not work");
         h.assertTrue(!ProfanePresbyterGrazing.unleash(p, h.getLevel()), "Nothing ready: nothing goes off");
+        ProfanePresbyterGrazing.setReady(p, List.of(ref));
+        int before = ProfanePresbyterGrazing.souls(p).size();
+        h.assertTrue(ProfanePresbyterGrazing.discard(p, soul.uid()) && ProfanePresbyterGrazing.souls(p).size() == before - 1
+                && ProfanePresbyterGrazing.ready(p).isEmpty() && ProfanePresbyterGrazing.favorites(p).isEmpty(),
+                "Discarding a soul forgets its ready powers and favorites");
         h.succeed();
     }
 

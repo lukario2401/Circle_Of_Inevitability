@@ -32,7 +32,7 @@ at Sequence 4 (Cull of Spiritual Flesh) and key 7 at Sequence 3 (Presbyter's Deg
 uncharged from the wheel. Grazing (`profane_presbyter/ProfanePresbyterGrazing`, shared with Profane Presbyter): a Beyonder kill grazes its
 whole soul (every ability it had and its Pathway's passives, `SequencePassives.of`). You hold 7/9/13/18/22/30 souls at
 Sequence 5/4/3/2/1/0 (wiki numbers; Sequence 0 has none, so 30 is ours). Sneak + Grazing opens the soul list with a
-Favorites panel beside it; a soul opens its powers, where you ready 1 (3 from Sequence 3) and right-click to favorite.
+Favorites panel beside it (right-click a soul to discard it, after a confirm); a soul opens its powers, where you ready 1 (3 from Sequence 3) and right-click to favorite.
 Grazing unleashes every ready ability at once at its own cost. A grazed passive works only while ready.
 
 What each entry does is its wheel hover text (the `.description(...)` in `DarkAngel.java`); its numbers are the

@@ -62,7 +62,7 @@ public final class ProfanePresbyterGuide {
                         + "With Black Armor active, their reductions multiply and you take 21% of incoming damage."));
         cards.add(slot("Grazed Souls", "replace", 5, SNEAK, GRAZING_SEQUENCE, 0,
                 "Pick a soul, then ready its powers.",
-                "A list of your grazed souls with your favorite powers beside it (click one to ready it). Pick a soul to see all its powers: "
+                "A list of your grazed souls with your favorite powers beside it (click one to ready it). Right-click a soul to discard it. Pick a soul to see all its powers: "
                         + "ready one below Sequence 3, up to three from Sequence 3 (Trinity Templar); right-click to favorite. "
                         + "A grazed passive takes a ready slot and works only while it is ready."));
         cards.add(slot("Black Armor", "black_armor", 6, SNEAK, CULL_SEQUENCE, ARMOR_COST,

@@ -39,7 +39,7 @@ import java.util.UUID;
  *   soul asks which one it replaces (Esc lets it go).
  * - Sneak + key: one list of every soul, and beside it your favorite abilities. Pick a soul: a second list with its
  *   abilities, where you ready up to readyMost (1, or 3 from Trinity Templar) and right-click to favorite. Click a
- *   favorite to ready (or unready) it straight away.
+ *   favorite to ready (or unready) it straight away. Right-click a soul to discard it (asks first).
  * - The key: every ready ability goes off at once, at its own cost (no Sequence gate, no cooldown).
  * - A grazed passive works only while it is ready, so it takes one of those slots.
  *
@@ -62,6 +62,7 @@ public final class ProfanePresbyterGrazing {
     private static final String LIST_SOULS = "profane_presbyter_souls";
     private static final String LIST_SOUL = "profane_presbyter_soul";
     private static final String LIST_REPLACE = "profane_presbyter_soul_replace";
+    private static final String LIST_DISCARD = "profane_presbyter_soul_discard";
     static final String PASSIVE = "passive/";
 
     /** One grazed soul. 'uid' names it in READY and FAVORITES, so replacing a soul forgets what pointed at it. */
@@ -320,7 +321,7 @@ public final class ProfanePresbyterGrazing {
         List<String> ready = ready(player);
         AbilityList list = AbilityList.create(LIST_SOULS)
                 .title("Grazed souls · " + souls.size() + "/" + capacity(player) + " · ready " + ready.size() + "/" + readyMost(player))
-                .hint("Click a soul: its powers   Favorite: click to ready")
+                .hint("Click a soul: its powers   Right-click: discard")
                 .side("Favorites");
         for (Soul soul : souls) {
             boolean anyReady = ready.stream().anyMatch(ref -> ref.startsWith(soul.uid() + "#"));
@@ -334,6 +335,7 @@ public final class ProfanePresbyterGrazing {
                     (ready.contains(ref) ? "ready · " : "") + (soul == null ? "" : soul.name()));
         }
         list.onPick((picker, picks) -> openSoul(picker, souls.get(picks.getFirst()).uid()));
+        list.onAltPick((picker, index) -> openDiscard(picker, souls.get(index)));
         list.onSidePick((picker, index) -> {
             String ref = favorites.get(index);
             toggleReady(picker, ref);
@@ -341,6 +343,29 @@ public final class ProfanePresbyterGrazing {
             openSoulList(picker);
         });
         list.open(player);
+    }
+
+    /** Right-click a soul: asks once, then lets it go (its ready powers and favorites go with it). */
+    private static void openDiscard(ServerPlayer player, Soul soul) {
+        AbilityList.create(LIST_DISCARD)
+                .title("Discard " + soul.name() + "'s soul? (" + describe(soul) + ")")
+                .hint("This cannot be undone   Esc: keep it")
+                .row(HangedManFx.WHEEL_EMPTY, "Discard it", "its powers, ready slots and favorites go with it")
+                .row(HangedManFx.WHEEL_SOUL, "Keep it", "")
+                .onPick((picker, picks) -> {
+                    if (picks.getFirst() == 0 && discard(picker, soul.uid())) tell(picker, "Let go of " + soul.name() + "'s soul.");
+                    openSoulListLater(picker);
+                })
+                .onCancel(ProfanePresbyterGrazing::openSoulListLater)
+                .open(player);
+    }
+
+    /** Lets a soul go: true if it was held. Its ready powers and favorites are forgotten. */
+    public static boolean discard(Player player, String uid) {
+        List<Soul> souls = new ArrayList<>(souls(player));
+        if (!souls.removeIf(s -> s.uid().equals(uid))) return false;
+        setSouls(player, souls);
+        return true;
     }
 
     /** "Pale Emperor: Grasping Spirits" fits the side panel better as "Grasping Spirits". */
