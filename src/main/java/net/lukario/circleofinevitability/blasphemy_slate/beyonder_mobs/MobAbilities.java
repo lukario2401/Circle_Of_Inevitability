@@ -68,6 +68,11 @@ public final class MobAbilities {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.FerryManMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarchMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEyeMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.AuthorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.ObserverMobs.register();
     }
 
     private MobAbilities() {}

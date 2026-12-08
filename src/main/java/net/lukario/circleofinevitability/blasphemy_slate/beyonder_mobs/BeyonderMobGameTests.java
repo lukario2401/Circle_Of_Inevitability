@@ -18,6 +18,7 @@ public final class BeyonderMobGameTests {
 
     static {
         FUNCTIONS.register("beyonder_mob_every_pathway", () -> BeyonderMobGameTests::everyPathway);
+        FUNCTIONS.register("beyonder_mob_kits_cast", () -> BeyonderMobGameTests::kitsCast);
     }
 
     private BeyonderMobGameTests() {}
@@ -38,5 +39,42 @@ public final class BeyonderMobGameTests {
         }
         h.assertTrue(empty.isEmpty(), "These Pathways' mobs have nothing to graze: " + empty);
         h.succeed();
+    }
+
+    /**
+     * Every Pathway has mob abilities, and each of them goes off (a Sequence 0 Husk at another Husk) without an error.
+     * Its cast may refuse (when() aside, some need room or a hurt friend), but never throw.
+     */
+    private static void kitsCast(GameTestHelper h) {
+        java.util.List<String> none = new java.util.ArrayList<>();
+        java.util.List<String> broken = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.world.entity.Entity> spawned = new java.util.ArrayList<>();
+        for (String pathway : SequenceCommands.PATHWAYS) {
+            java.util.List<MobAbility> kit = MobAbilities.of(pathway);
+            if (kit.isEmpty()) {
+                none.add(pathway);
+                continue;
+            }
+            for (MobAbility ability : kit) {
+                Husk mob = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 0.5));
+                Husk target = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 2.5));
+                BeyonderMobs.make(mob, pathway, 0);
+                mob.setTarget(target);
+                try {
+                    ability.cast().run(mob, target, h.getLevel());
+                } catch (RuntimeException e) {
+                    broken.add(ability.id() + ": " + e);
+                }
+                spawned.add(mob);
+                spawned.add(target);
+            }
+        }
+        h.assertTrue(broken.isEmpty(), "Mob abilities that threw: " + broken);
+        h.assertTrue(none.isEmpty(), "Pathways whose mobs cast nothing: " + none);
+        // the delayed parts (storms, zones, prophecies) run out while they all still stand
+        h.runAfterDelay(140, () -> {
+            for (net.minecraft.world.entity.Entity one : spawned) one.discard();
+            h.succeed();
+        });
     }
 }
