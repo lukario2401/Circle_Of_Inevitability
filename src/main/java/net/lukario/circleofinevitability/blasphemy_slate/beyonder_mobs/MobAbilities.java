@@ -65,6 +65,9 @@ public final class MobAbilities {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngelMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.FerryManMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelMobs.register();
     }
 
     private MobAbilities() {}

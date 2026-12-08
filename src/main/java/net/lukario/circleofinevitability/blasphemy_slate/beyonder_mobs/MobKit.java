@@ -130,4 +130,34 @@ public final class MobKit {
         if (!friends.contains(mob)) friends.add(mob);
         return friends;
     }
+
+    // =========================
+    // Servants
+    // =========================
+
+    /** True while it has fewer servants than BeyonderMobRules.MAX_SUMMONS (put it in the ability's when()). */
+    public static boolean canSummon(Mob mob) {
+        return net.lukario.circleofinevitability.status.Marionette.of(mob).size() < BeyonderMobRules.MAX_SUMMONS;
+    }
+
+    /**
+     * Up to 'count' servants of 'type' (never more than MAX_SUMMONS in all) round it, fighting for it for 'ticks' and
+     * then gone (status/Marionette summons: no drops, never Beyonders). 'each' runs on every one (null: nothing). How many came.
+     */
+    public static int summon(Mob mob, ServerLevel sl, net.minecraft.world.entity.EntityType<? extends Mob> type, int count,
+                             int ticks, int rgb, Consumer<Mob> each) {
+        int room = BeyonderMobRules.MAX_SUMMONS - net.lukario.circleofinevitability.status.Marionette.of(mob).size();
+        int came = 0;
+        for (int i = 0; i < Math.min(count, room); i++) {
+            double angle = (Math.PI * 2 * i) / Math.max(1, count);
+            Vec3 feet = mob.position().add(Math.cos(angle) * 1.8, 0, Math.sin(angle) * 1.8);
+            Mob servant = net.lukario.circleofinevitability.status.Marionette.spawnSummon(type, mob, sl, feet, mob.getYRot(), ticks);
+            if (servant == null) continue;
+            if (mob.getTarget() != null) servant.setTarget(mob.getTarget());
+            puff(sl, feet.add(0, 0.5, 0), rgb, 12, 0.4);
+            if (each != null) each.accept(servant);
+            came++;
+        }
+        return came;
+    }
 }
