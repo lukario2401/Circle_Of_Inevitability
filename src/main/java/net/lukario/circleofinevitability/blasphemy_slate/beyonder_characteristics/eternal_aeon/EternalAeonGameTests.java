@@ -25,7 +25,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The Eternal Aeon's keys 1 to 5 (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Run: ./gradlew runGameTestServer -PeternalAeonTests */
+/** The Eternal Aeon's seven keys (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Run: ./gradlew runGameTestServer -PeternalAeonTests */
 public final class EternalAeonGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -38,6 +38,9 @@ public final class EternalAeonGameTests {
         FUNCTIONS.register("eternal_aeon_rituals", () -> EternalAeonGameTests::rituals);
         FUNCTIONS.register("eternal_aeon_endurance", () -> EternalAeonGameTests::endurance);
         FUNCTIONS.register("eternal_aeon_fate", () -> EternalAeonGameTests::fate);
+        FUNCTIONS.register("eternal_aeon_circle", () -> EternalAeonGameTests::circle);
+        FUNCTIONS.register("eternal_aeon_form", () -> EternalAeonGameTests::form);
+        FUNCTIONS.register("eternal_aeon_trinity", () -> EternalAeonGameTests::trinity);
     }
 
     private EternalAeonGameTests() {}
@@ -54,6 +57,8 @@ public final class EternalAeonGameTests {
         h.addCleanup(ok -> {
             EternalAeonContracts.clearAll(p);
             EternalAeon.clearState(p);
+            var circle = net.lukario.circleofinevitability.status.Circle.ownedBy(p);
+            if (circle != null) circle.close();
             Zone.close(p, EternalAeonDance.WALL);
             Countdown.cancel(p);
             if (Transformed.isTransformed(p)) Transformed.end(p);
@@ -74,11 +79,11 @@ public final class EternalAeonGameTests {
     /** Every entry says what it does; neither wheel has cooldowns; the Bestiary holds its 14 creatures. */
     private static void descriptions(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
-        for (AbilityWheel wheel : List.of(EternalAeon.DANCE, EternalAeon.RITUALS, EternalAeon.ENDURANCE, EternalAeon.FATE)) {
+        for (AbilityWheel wheel : List.of(EternalAeon.DANCE, EternalAeon.RITUALS, EternalAeon.ENDURANCE, EternalAeon.FATE, EternalAeon.CIRCLE, EternalAeon.TRINITY)) {
             h.assertTrue(wheel.noCooldowns(p), wheel.id() + " has no cooldowns");
             for (AbilityWheel.Entry entry : wheel.entries())
                 h.assertTrue(entry.described() && !entry.description(p).isBlank(), entry.name() + " has hover text");
-            h.assertTrue(wheel.entries().size() <= 6 && !wheel.showsAsList(), wheel.id() + " is a ring");
+            h.assertTrue(wheel.showsAsList() == (wheel.entries().size() > AbilityWheel.LIST_ABOVE), wheel.id() + " is a ring, or a list when it holds more than 6");
         }
         h.assertTrue(Bestiary.all().size() == 14, "14 creatures in the Bestiary, not " + Bestiary.all().size());
         for (Creature creature : Bestiary.all())
@@ -225,6 +230,85 @@ public final class EternalAeonGameTests {
         h.assertTrue(cast(p, EternalAeon.FATE, "fate_appropriation") == AbilityWheel.Result.REFUSED, "No room for a fourth fragment");
         h.runAfterDelay(EternalAeonFate.DEATH_DELAY + 5, () -> {
             h.assertTrue(!husk.isAlive(), "The death came for it");
+            h.succeed();
+        });
+    }
+
+    /** The Circle: an enemy loops back each time, then its fate; a Circle of Self cheats a death; Present State. */
+    private static void circle(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        var sl = h.getLevel();
+        Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(1.5, 1, 2.5));
+        var draft = new EternalAeonCircle.Draft(EternalAeonCircle.Kind.ENEMY, husk, java.util.EnumSet.of(EternalAeonCircle.Trigger.ATTACKS),
+                java.util.EnumSet.of(net.lukario.circleofinevitability.status.Circle.Reset.BODY), 3, EternalAeonCircle.Fate.WEAKNESS, 0);
+        var c = EternalAeonCircle.draw(p, sl, draft);
+        h.assertTrue(net.lukario.circleofinevitability.status.Circle.on(husk) == c, "The husk is in the Circle");
+        husk.setHealth(5);
+        c.loop(husk);
+        h.assertTrue(husk.getHealth() >= 19.9f && c.loopsLeft() == 2, "Looped back whole, 2 loops left");
+        c.loop(husk);
+        c.loop(husk);
+        h.assertTrue(!c.isOpen() && husk.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "The last loop gave its fate");
+        var self = new EternalAeonCircle.Draft(EternalAeonCircle.Kind.SELF, p, java.util.EnumSet.of(EternalAeonCircle.Trigger.WOULD_DIE),
+                java.util.EnumSet.of(net.lukario.circleofinevitability.status.Circle.Reset.BODY), 3, EternalAeonCircle.Fate.SURVIVE, 0);
+        var mine = EternalAeonCircle.draw(p, sl, self);
+        p.hurtServer(sl, sl.damageSources().genericKill(), Float.MAX_VALUE);
+        h.assertTrue(p.isAlive() && p.getHealth() > 0 && mine.loopsLeft() == 2, "I would die: I loop instead (" + p.getHealth() + ")");
+        h.assertTrue(cast(p, EternalAeon.CIRCLE, "close_the_circle") == AbilityWheel.Result.FREE && !mine.isOpen(), "Closed, free, no fate");
+        SoulCore.setSequence(p, 3);
+        h.assertTrue(cast(p, EternalAeon.CIRCLE, "present_state") == AbilityWheel.Result.DONE, "Present State");
+        net.lukario.circleofinevitability.status.Madness.add(husk, p, 3);
+        h.assertTrue(net.lukario.circleofinevitability.status.Madness.get(p) == 0, "Madness slides off");
+        h.succeed();
+    }
+
+    /** The Mythical Creature Form: a giant, ended free; the Sinner's second body takes a killing blow once. */
+    private static void form(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        var sl = h.getLevel();
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "mythical_form") == AbilityWheel.Result.DONE
+                && EternalAeonForm.wearing(p) == EternalAeonFx.Form.INCOMPLETE, "The incomplete giant");
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "mythical_form") == AbilityWheel.Result.FREE && EternalAeonForm.wearing(p) == null, "Ended, free");
+        SoulCore.setSequence(p, 2);
+        cast(p, EternalAeon.ENDURANCE, "mythical_form");
+        h.assertTrue(EternalAeonForm.wearing(p) == EternalAeonFx.Form.SINNER, "The Sinner");
+        h.assertTrue(EternalAeonForm.secondBody(p, sl) && !EternalAeonForm.secondBody(p, sl), "The second body breaks once");
+        net.lukario.circleofinevitability.status.GiantForm.end(p);
+        h.succeed();
+    }
+
+    /** Past, Present, Future: a Suffering given back, sins counted, fates fixed, a way out, the Cycle, a past self. */
+    private static void trinity(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        var sl = h.getLevel();
+        Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(1.5, 1, 2.5));
+        Husk doomed = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
+        net.lukario.circleofinevitability.status.Sufferings.write(p, net.lukario.circleofinevitability.status.Sufferings.Kind.BLOW, 8, "a husk", null, null);
+        var one = net.lukario.circleofinevitability.status.Sufferings.of(p).getFirst();
+        EternalAeonTrinity.reenact(p, sl, one, husk, 1f);
+        h.assertTrue(husk.getHealth() <= 12.5f, "The suffering came back on it (" + husk.getHealth() + ")");
+        net.lukario.circleofinevitability.status.Ledger.write(husk, 20, 1, 0);
+        h.assertTrue(Math.abs(EternalAeonTrinity.sins(husk) - 20) < 0.01f, "Its sins: half of 20, and 10 for a life");
+        EternalAeonTrinity.fix(p, sl, husk, EternalAeonTrinity.Current.LIVE);
+        net.lukario.circleofinevitability.combat.Spells.strikeTrue(p, husk, 100);
+        h.assertTrue(husk.isAlive(), "It will live");
+        net.lukario.circleofinevitability.status.Seal.apply(p, 200);
+        h.assertTrue(EternalAeonTrinity.possibility(p, sl, p) >= 1 && !net.lukario.circleofinevitability.status.Seal.isSealed(p), "A way out");
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder.PastSelves.record(p);
+        EternalAeonTrinity.wearPastSelf(p, sl, new net.lukario.circleofinevitability.blasphemy_slate.beyonder.PastSelves.Self("Dark Angel", 5));
+        h.assertTrue(SoulCore.getPathway(p).equals("Dark Angel") && EternalAeonTrinity.depraved(p), "A past self, depraved");
+        EternalAeonTrinity.endPastSelf(p);
+        h.assertTrue(SoulCore.getPathway(p).equals(EternalAeon.PATHWAY) && SoulCore.getSequence(p) == 0, "Back to the present");
+        h.assertTrue(EternalAeonTrinity.inevitability(p, sl) && !EternalAeonTrinity.inevitability(p, sl), "Inevitability, once in 10 minutes");
+        var cycle = EternalAeonTrinity.greatCycle(p, sl, EternalAeonCircle.Fate.WEAKNESS);
+        h.assertTrue(cycle.has(doomed), "The Great Cycle holds them");
+        cycle.fulfil();
+        h.assertTrue(doomed.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "Its fate fell on them");
+        h.assertTrue(cast(p, EternalAeon.TRINITY, "every_suffering") == AbilityWheel.Result.DONE
+                && net.lukario.circleofinevitability.status.Sufferings.of(p).isEmpty(), "Every Suffering, and the ledger empties");
+        EternalAeonTrinity.name(p, sl, doomed, EternalAeonTrinity.End.DEATH);
+        h.runAfterDelay(EternalAeonTrinity.INEVITABLE_DELAY + 5, () -> {
+            h.assertTrue(!doomed.isAlive(), "It is inevitable");
             h.succeed();
         });
     }

@@ -60,6 +60,7 @@ final class SKeyPressAbilitySixUsed {
         starDragonStarShepherd(player,level,serverLevel,false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDeath(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonCircle(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerStrings(player, level, serverLevel, false);
     }
 }

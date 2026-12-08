@@ -331,8 +331,9 @@ final class EternalAeonFate {
                 new Vec3(0, target.getBbHeight() + 0.5, 0), DEATH_DELAY, tag);
         if (target instanceof ServerPlayer victim) Spells.tell(victim, Component.literal("Something is coming for you: " + one.note() + "."));
         Later.run(sl, DEATH_DELAY, () -> {
+            boolean broken = target.getPersistentData().getStringOr(DEATH_COMING, "").isEmpty();      // A New Possibility
             target.getPersistentData().remove(DEATH_COMING);
-            if (!target.isAlive()) return;
+            if (broken || !target.isAlive()) return;
             Spells.sound(sl, target.position(), SoundEvents.BELL_BLOCK, 1f, 0.4f);
             if (target instanceof Player) Spells.strikeTrue(caster, target, target.getMaxHealth() * DEATH_PLAYER);
             else if (Spells.isBoss(target)) Spells.strikeTrue(caster, target, target.getMaxHealth() * DEATH_BOSS);

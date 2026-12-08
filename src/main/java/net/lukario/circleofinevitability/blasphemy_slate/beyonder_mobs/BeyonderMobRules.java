@@ -43,7 +43,7 @@ public final class BeyonderMobRules {
     // (What a mob of it casts in a fight is its ...Mobs class, registered in MobAbilities. A Pathway without one still
     // spawns, carries its characteristic and can be grazed; it just fights with its claws.)
     // =========================
-    public static final List<String> NO_MOB_PATHWAYS = List.of("Eternal Aeon");   // until its mob kit (batch 3 of ETERNAL_AEON.md)
+    public static final List<String> NO_MOB_PATHWAYS = List.of();
 
     public static final List<String> MOB_PATHWAYS = SequenceCommands.PATHWAYS.stream()
             .filter(pathway -> !NO_MOB_PATHWAYS.contains(pathway))

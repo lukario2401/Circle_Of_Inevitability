@@ -32,13 +32,15 @@ import net.minecraftforge.fml.common.Mod;
  * (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Every key is a wheel: sneak + key chooses an entry, the key alone fires
  * the last pick. No entry has a cooldown: spirituality is the limit.
  *
- * Built so far (batches 1 and 2 of 3):
+ * Every key is built:
  *   1 Dance           Summoning Dance, Enigmatic Dance, Wall of Spirituality, Memory Dance, Rhythm Step (9)   EternalAeonDance
  *   2 Ritual Spells   Read Luck, Prophecy Spell, Misfortune Gift, Animal Hide, Substitution, Exorcism (8)      EternalAeonRituals
  *   3 Contract Book   a list: Sign a Contract, Annul a Contract, then one row per Contract (7)              EternalAeonContracts
  *   4 Endurance       Endure, Mental Compression, Strength Compression, Erupt (6), Pent-up         EternalAeonEndurance
  *   5 River of Fate   Fate Observation, Appropriation, Exchange, Magnified Fate, Fate Ritual (5)       EternalAeonFate
- * Keys 6 and 7 (The Circle, Past Present Future) and the Mythical Creature Form (key 4, Sequence 4) come in batch 3.
+ *   (key 4 also holds the Mythical Creature Form from Sequence 4)                                 EternalAeonForm
+ *   6 The Circle      Circle of Self / Another / Place, Close the Circle (4), Present State (3)       EternalAeonCircle
+ *   7 Past, Present, Future   a list of 10: Present, Past, Future and Cycle (3 to 0)             EternalAeonTrinity
  *
  * The Bestiary (bestiary/) is one declaration per creature for both the Summoning Dance and Contracts: add a creature
  * there. To add a wheel ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...)
@@ -162,7 +164,13 @@ public class EternalAeon {
             .entry("erupt", EternalAeonFx.icon("erupt"), "Erupt",
                     EternalAeonEndurance.ERUPT_SEQUENCE, EternalAeonEndurance.ERUPT_COST, 0, EternalAeonEndurance::erupt)
             .description("Let out everything you held in: a shockwave that grows with your Pent-up (34 damage over 9 blocks at 100), and 1% of your spirituality back for each Pent-up. Empties it.")
-            .costBy(EternalAeon::cost);
+            .costBy(EternalAeon::cost)
+            .entry("mythical_form", EternalAeonFx.icon("mythical_form"), "Mythical Form",
+                    EternalAeonForm.FORM_SEQUENCE, EternalAeonForm.FORM_COST, 0, EternalAeonForm::mythicalForm)
+            .description(EternalAeonForm::description)
+            .costBy(EternalAeon::cost)
+            .free(EternalAeonForm::inForm)
+            .notCopyable();
 
     static final AbilityWheel FATE = wheel("eternal_aeon_fate", "River of Fate")
             .entry("fate_observation", EternalAeonFx.icon("fate_observation"), "Fate Observation",
@@ -189,7 +197,84 @@ public class EternalAeon {
             .description("Needs a tulip. A 5-second rite on a creature you touched in the last 30 minutes, wherever it is: bend its fate for 10 minutes toward Misfortune, Fortune, Weariness, Peril or Solitude. You choose the direction, never the details.")
             .costBy(EternalAeon::cost);
 
+    static final AbilityWheel CIRCLE = wheel("eternal_aeon_circle", "The Circle")
+            .entry("circle_of_self", EternalAeonFx.icon("circle_of_self"), "Circle of Self",
+                    EternalAeonCircle.CIRCLE_SEQUENCE, EternalAeonCircle.SELF_COST, 0, EternalAeonCircle::circleOfSelf)
+            .description("Draw a Circle around yourself. When its trigger is met you return to how you were when you drew it. After the last loop, the Destined Fate you chose arrives.")
+            .costBy(EternalAeon::cost)
+            .free(EternalAeonForm::circlesFree)
+            .notCopyable()
+            .entry("circle_of_another", EternalAeonFx.icon("circle_of_another"), "Circle of Another",
+                    EternalAeonCircle.CIRCLE_SEQUENCE, EternalAeonCircle.ANOTHER_COST, 0, EternalAeonCircle::circleOfAnother)
+            .description("Draw a Circle around the creature you look at. Each time it meets the trigger it loops back to how it was. Creatures stronger than you shrug off half of it; two Sequences up it fails.")
+            .costBy(EternalAeon::cost)
+            .free(EternalAeonForm::circlesFree)
+            .notCopyable()
+            .entry("circle_of_place", EternalAeonFx.icon("circle_of_place"), "Circle of Place",
+                    EternalAeonCircle.CIRCLE_SEQUENCE, EternalAeonCircle.PLACE_COST, 0, EternalAeonCircle::circleOfPlace)
+            .description("Draw a Circle 48 blocks across. Enemies who reach its edge walk back in, and when its trigger is met everyone inside returns to how they were. Your side is left out.")
+            .costBy(EternalAeon::cost)
+            .free(EternalAeonForm::circlesFree)
+            .notCopyable()
+            .entry("close_the_circle", EternalAeonFx.icon("close_the_circle"), "Close the Circle",
+                    EternalAeonCircle.CIRCLE_SEQUENCE, 0, 0, EternalAeonCircle::closeTheCircle)
+            .description("End your Circle now. Its Destined Fate does not arrive.")
+            .notCopyable()
+            .entry("present_state", EternalAeonFx.icon("present_state"), "Present State",
+                    EternalAeonCircle.PRESENT_SEQUENCE, EternalAeonCircle.PRESENT_COST, 0, EternalAeonCircle::presentState)
+            .description("Fix your mind in the present for 30 seconds: fear, sleep, silence and madness slide off, and none of it sets off your own Circle.")
+            .costBy(EternalAeon::cost);
+
+    static final AbilityWheel TRINITY = wheel("eternal_aeon_trinity", "Past, Present, Future")
+            .entry("reenactment", EternalAeonFx.icon("reenactment"), "Present: Reenactment",
+                    EternalAeonTrinity.REENACT_SEQUENCE, EternalAeonTrinity.REENACT_COST, 0, EternalAeonTrinity::reenactment)
+            .description("Give one of your Sufferings back: a hurt you survived (10% of your health or more) is reproduced on the creature you look at, as strong as it was deep. Each can be given back three times.")
+            .costBy(EternalAeon::cost)
+            .notCopyable()
+            .entry("return_to_the_past", EternalAeonFx.icon("return_to_the_past"), "Past: Return to the Past",
+                    EternalAeonTrinity.PAST_SEQUENCE, EternalAeonTrinity.PAST_COST, 0, EternalAeonTrinity::returnToThePast)
+            .description("Step back into a moment up to 30 seconds ago (where you stood, your body, your spirituality), or wear one of your past selves for 30 seconds.")
+            .costBy(EternalAeon::cost)
+            .notCopyable()
+            .entry("sins_come_due", EternalAeonFx.icon("sins_come_due"), "Past: Sins Come Due",
+                    EternalAeonTrinity.SINS_SEQUENCE, EternalAeonTrinity.SINS_COST, 0, EternalAeonTrinity::sinsComeDue)
+            .description("Anchor a creature's past sins: it takes half of every harm it did in the last five minutes, and more for every life it took.")
+            .costBy(EternalAeon::cost)
+            .entry("false_cause", EternalAeonFx.icon("false_cause"), "Past: False Cause",
+                    EternalAeonTrinity.FALSE_SEQUENCE, EternalAeonTrinity.FALSE_COST, 0, EternalAeonTrinity::falseCause)
+            .description("Plant a false cause in a creature's past: an old wound, a sleepless week, a broken oath or a debt. It is washed away within a second, but what it caused stays.")
+            .costBy(EternalAeon::cost)
+            .entry("fixed_fate", EternalAeonFx.icon("fixed_fate"), "Future: Fixed Fate",
+                    EternalAeonTrinity.FIXED_SEQUENCE, EternalAeonTrinity.FIXED_COST, 0, EternalAeonTrinity::fixedFate)
+            .description("Fix up to three creatures onto one current: they will live, will not escape, will fall, or will miss. Fixing something greater than you lashes back.")
+            .costBy(EternalAeon::cost)
+            .entry("a_new_possibility", EternalAeonFx.icon("a_new_possibility"), "Future: A New Possibility",
+                    EternalAeonTrinity.NEW_SEQUENCE, EternalAeonTrinity.NEW_COST, 0, EternalAeonTrinity::aNewPossibility)
+            .description("Make a way out where there was none: seals, exile, locks, silence, stored damage, a coming death or an enemy's Circle break, for you or the ally you look at. Falling into lava or the void, you land on your last safe ground.")
+            .costBy(EternalAeon::cost)
+            .entry("through_the_river", EternalAeonFx.icon("through_the_river"), "Future: Through the River",
+                    EternalAeonTrinity.RIVER_SEQUENCE, EternalAeonTrinity.RIVER_COST, 0, EternalAeonTrinity::throughTheRiver)
+            .description("Dive into the River of Fate for 3 seconds, untouchable, then rise in holy light into the future you chose: unharmed, elsewhere, or unburdened. Once every 3 minutes.")
+            .costBy(EternalAeon::cost)
+            .entry("it_is_inevitable", EternalAeonFx.icon("it_is_inevitable"), "Cycle: It Is Inevitable",
+                    EternalAeonTrinity.CYCLE_SEQUENCE, EternalAeonTrinity.CYCLE_COST, 0, EternalAeonTrinity::itIsInevitable)
+            .description("Name the end of up to three creatures. In 30 seconds it comes, and nothing they do can stop it; only killing you can.")
+            .costBy(EternalAeon::cost)
+            .notCopyable()
+            .entry("the_great_cycle", EternalAeonFx.icon("the_great_cycle"), "Cycle: The Great Cycle",
+                    EternalAeonTrinity.CYCLE_SEQUENCE, EternalAeonTrinity.CYCLE_COST, 0, EternalAeonTrinity::theGreatCycle)
+            .description("Loop the whole battlefield: for 27 seconds every enemy within 64 blocks is sent back each time it acts, while you are not. Then one Destined Fate falls on them all.")
+            .costBy(EternalAeon::cost)
+            .notCopyable()
+            .entry("every_suffering", EternalAeonFx.icon("every_suffering"), "Cycle: Every Suffering",
+                    EternalAeonTrinity.CYCLE_SEQUENCE, EternalAeonTrinity.CYCLE_COST, 0, EternalAeonTrinity::everySuffering)
+            .description("The Calamity of the Aeon: every Suffering in your ledger is reenacted at once at 150% on every enemy within 32 blocks, and the ledger empties.")
+            .costBy(EternalAeon::cost)
+            .notCopyable();
+
     static {
+        EternalAeonCircle.init();
+        EternalAeonTrinity.init();
         EternalAeonEndurance.init();                         // Mental Compression's immunities and Suppression share
     }
 
@@ -222,6 +307,16 @@ public class EternalAeon {
     /** Key 4: the Endurance wheel. */
     public static void eternalAeonEndurance(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, ASCETIC)) ENDURANCE.press(player);
+    }
+
+    /** Key 6: The Circle wheel. */
+    public static void eternalAeonCircle(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, CIRCLE_INHABITANT)) CIRCLE.press(player);
+    }
+
+    /** Key 7: Past, Present, Future (a list: it has 10 entries). */
+    public static void eternalAeonTrinity(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, SUFFERER)) TRINITY.press(player);
     }
 
     /** Key 5: the River of Fate wheel. */
@@ -340,6 +435,7 @@ public class EternalAeon {
             EternalAeonRituals.secondTick(player, sl);
             EternalAeonEndurance.secondTick(player, sl);
             EternalAeonFate.secondTick(player, sl);
+            EternalAeonCircle.secondTick(player, sl);
             if (player.getPersistentData().getLongOr(BEADS_UNTIL, 0L) <= sl.getGameTime()
                     && player.getPersistentData().getIntOr(BEADS, 0) > 0) {
                 player.getPersistentData().putInt(BEADS, 0);
@@ -360,6 +456,7 @@ public class EternalAeon {
             var source = event.getSource();
             if (source.getEntity() instanceof LivingEntity attacker && source.getDirectEntity() == attacker)
                 BestiaryPowers.hit(attacker, event.getEntity());
+            EternalAeonMobs.hurt(event.getEntity(), event.getAmount());
             EternalAeonDance.hurt(event);
             EternalAeonRituals.hurt(event);
         }
@@ -429,5 +526,7 @@ public class EternalAeon {
         EternalAeonRituals.clearState(player);
         EternalAeonEndurance.clearState(player);
         EternalAeonFate.clearState(player);
+        EternalAeonCircle.clearState(player);
+        EternalAeonTrinity.clearState(player);
     }
 }

@@ -1,6 +1,6 @@
 # Eternal Aeon Pathway: Design
 
-*Circle Of Inevitability, docs/pathways/eternal_aeon/ETERNAL_AEON.md. Status: design proposal (2026-12-08), awaiting luka's approval; models and icons built (see Models and icons), no ability code yet. The working draft is the Claude Doc "Eternal Aeon Pathway: Design" (https://claude.ai/artifact/PBeSvgKoKmjhX3RTWuY1ij); keep the two in step. When the code is written, add a "What is built" section as in PALE_EMPEROR.md.*
+*Circle Of Inevitability, docs/pathways/eternal_aeon/ETERNAL_AEON.md. Status: built (2026-12-08), every key on main; see Built so far. The working draft is the Claude Doc "Eternal Aeon Pathway: Design" (https://claude.ai/artifact/PBeSvgKoKmjhX3RTWuY1ij); keep the two in step. When the code is written, add a "What is built" section as in PALE_EMPEROR.md.*
 
 ## At a glance
 
@@ -379,7 +379,7 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 
 ## Built so far
 
-**Batches 1 and 2 (keys 1 to 5, Sequences 9 to 5) are on main.** Keys 6 and 7 and the Mythical Creature Form (key 4, Sequence 4) come in batch 3, and the Eternal Aeon has no Beyonder mob kit yet (`BeyonderMobRules.NO_MOB_PATHWAYS`), so no Eternal Aeon mobs spawn.
+**All three batches are on main: every key, Sequence 9 to 0.** Eternal Aeon Beyonder mobs spawn and fight with their kit (`EternalAeonMobs`), and `/sequence` opens its field guide (`EternalAeonGuide`).
 
 | Piece | Code |
 | --- | --- |
@@ -390,6 +390,12 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 | Endurance wheel and Pent-up | `eternal_aeon/EternalAeonEndurance` |
 | River of Fate wheel and Fate Fragments | `eternal_aeon/EternalAeonFate` |
 | Magnified Fate rules (any pathway can use them) | `combat/MagnifiedFates` |
+| Mythical Creature Form (key 4, Sequence 4 up) | `eternal_aeon/EternalAeonForm` |
+| The Circle wheel, Present State, every Destined Fate and cheated death | `eternal_aeon/EternalAeonCircle` |
+| Past, Present, Future (a list of 10) and the passives of Sequences 3 to 0 | `eternal_aeon/EternalAeonTrinity` |
+| A loop for anything (any pathway) | `status/Circle` |
+| Hurts survived, harm done, past selves (any pathway) | `status/Sufferings`, `status/Ledger`, `beyonder/PastSelves` |
+| Mob kit, field guide | `EternalAeonMobs`, `EternalAeonGuide` |
 | Bestiary, prices, possession side effects, Contract burdens | `eternal_aeon/bestiary/` (`Bestiary`, `BestiaryPowers`, `Price`, `SideEffect`, `ContractBurden`) |
 | A creature in another creature's hide | `status/Transformed` |
 | Circle of Inevitability altar deity | `data/.../ritual_deity/circle_of_inevitability.json` |
@@ -413,6 +419,18 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 - River Sense shows the ribbon to you alone. The Fate Appropriator's shadow does not scare villagers yet.
 
 **Adding a Magnified Fate rule** is one line: `MagnifiedFates.add(name, (target, level) -> fits, (target, level, caster) -> outcome)` (or `addFirst` to put it ahead of the built-in ones). A new Fate Fragment kind is one value in `EternalAeonFx.Fragment` and a case in `EternalAeonFate.offers / take / give / weight`.
+
+**Batch 3 differs from the design in a few places:**
+
+- Circles are kept in memory: a restart, or the owner logging out, closes them (the design had "I would die" waiting through relogs for 100 days).
+- Return to the Past keeps your place and spirituality for the last 60 seconds itself (History only keeps 10). A past self swaps your Pathway and Sequence for 30 seconds and always swaps back (on time, on death and on login).
+- Present State and Mental Compression have no Charm to block, and Present State does not stop puppet control.
+- A New Possibility breaks Seals, Exile, ability locks, Silence, stored damage, a coming Death fragment and an enemy's Circle, and saves you from lava and the void. It does not break Enclosures, Decrees or hostile countdowns. With nothing to break, enemies within 24 blocks are slowed (Slowness II, 10 s) instead of "area powers at half speed".
+- The Present: hearing prayers to the Circle at a Ritual Table is not built.
+- Depraved Nature makes White Angel and Hand Of God hits 50% stronger on you; the extra Degeneration time is not built.
+- The Mythical Form is drawn with the giant models; the Sinner's "every hit lands twice" is one hit at 150%.
+
+**Adding a Circle trigger or fate** is one value in `EternalAeonCircle.Trigger` (and a `met(entity, Trigger.X)` where it happens) or `EternalAeonCircle.Fate` (and a case in `befall`). Any pathway can loop something with `status/Circle`.
 
 **Not built in batch 1:** Substitution moves Misfortune and hunting mobs onto the stand-in, but not other luck or fate effects yet (those arrive with Fate Fragments in batch 2). The Ascetic's thrown exorcism waits for key 4. The pathway uses vanilla sounds for now.
 

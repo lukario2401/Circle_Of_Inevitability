@@ -3287,3 +3287,18 @@ String what = MagnifiedFates.befall(caster, target, serverLevel);   // pick the 
 MagnifiedFates.add("It is stung", (t, sl) -> nearBees(t, sl), (t, sl, caster) -> t.hurt(...));   // a new rule
 MagnifiedFates.addFirst(...)                                        // ahead of the built-in ones
 ```
+
+### Circle (status/Circle)
+
+Loop a creature, or everyone in a place, back to how it was each time its trigger is met; after the last loop its Destined Fate arrives. What counts as a trigger is yours: call `loop(...)` when it happens.
+
+```java
+Circle circle = Circle.draw(owner, "self", EnumSet.of(Circle.Reset.BODY, Circle.Reset.PLACE), 3, (c, members) -> fate(members));
+circle.add(target);          // it will loop back to how it is now
+circle.loop(target);         // the trigger was met; circle.loopAll() for a place
+Circle.on(target)   Circle.ownedBy(owner)   circle.close()   circle.fulfil()
+```
+
+### Sufferings, Ledger, PastSelves
+
+`Sufferings.recordFor(player -> ...)` keeps the great hurts a player survived (kind, amount, who, the ability); `Ledger.harm / kills / playerKills(entity)` is the harm any creature did in the last five minutes; `PastSelves.of(player)` lists every Pathway and Sequence a player has held.
