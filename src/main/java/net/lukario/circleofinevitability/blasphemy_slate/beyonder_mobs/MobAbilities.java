@@ -36,7 +36,7 @@ import java.util.Map;
  *
  * To give mobs another ability of a Pathway that already has a ...Mobs class: one more MobAbilities.register(...)
  * in its register(). To give mobs a Pathway that has none yet: write its ...Mobs class the same way, add one line
- * to the static block below, and add the Pathway to BeyonderMobRules.MOB_PATHWAYS so mobs are rolled as it.
+ * to the static block below. (Mobs are rolled as every Pathway already: BeyonderMobRules.MOB_PATHWAYS.)
  */
 public final class MobAbilities {
 
@@ -62,6 +62,17 @@ public final class MobAbilities {
         FrenziedMageMobs.register();
         AttendantOfMysteriesMobs.register();
         ApocalypseMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngelMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.FerryManMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarchMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEyeMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.AuthorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.ObserverMobs.register();
     }
 
     private MobAbilities() {}

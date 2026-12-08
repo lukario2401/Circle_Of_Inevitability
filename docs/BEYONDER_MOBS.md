@@ -104,6 +104,10 @@ At the top of `BeyonderMobRules.java`, "Casting":
 
 An ability's own cooldown and weight are in its Pathway's `...Mobs` class.
 
+### A kit for a new Pathway (when its player abilities are written only for players)
+
+Write `NewPathwayMobs` in its package (copy `ThunderGodMobs`) and add `NewPathwayMobs.register();` to the static block of `MobAbilities`. `MobKit` has the pieces: `MobKit.ability(P, key, sneak, name, sequence, cooldown, range)` (cost by Sequence), `MobKit.damage(sequence)`, `bolt`, `burst`, `zone`, `volley`, `summon`/`canSummon`, `effect`. Mobs already spawn as the new Pathway without it (every Pathway in `SequenceCommands.PATHWAYS` does); they just only melee until it exists.
+
 ### Giving mobs another ability (one that is already made for players)
 
 1. Open the Pathway's `...Mobs` class (for a Pathway without one, copy `HandOfOrderMobs` into its package, and add `NewPathwayMobs.register();` to the static block of `MobAbilities`).
@@ -166,7 +170,7 @@ public static final Rule HOSTILE = Rule.chance(0.05)                           /
 - **How many are Beyonders**: the number in `Rule.chance(...)` (0.05 = 5%).
 - **How rare a Sequence is**: its weight. Weights are compared with each other in the same Rule, so 55 / 25 / 12 / 6 / 2 means 55%, 25%, 12%, 6%, 2%. Make a weight smaller to make it rarer, 0 to switch it off.
 - **Which Sequences**: add or remove `.sequence(...)` lines.
-- **Which Pathways**: `MOB_PATHWAYS`. Add a Pathway's name and mobs start being it.
+- **Which Pathways**: every Pathway in `SequenceCommands.PATHWAYS`, so a new Pathway spawns as mobs by itself. To keep one out, add its name to `NO_MOB_PATHWAYS`. What a Pathway's mobs cast is its `...Mobs` class (registered in `MobAbilities`); without one they still spawn, drop their characteristic and can be grazed, but only fight in melee.
 - **Bosses**: `BOSS` the same way.
 
 ## A custom mob later
@@ -231,5 +235,5 @@ A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with
 
 ## Not done yet
 
-- Mobs cast only the five abilities above. The rest of each Pathway's abilities need their mob versions (see "Giving mobs another ability").
+- Every Pathway has a mob kit now (the game test `-PbeyonderMobTests` fails if a Pathway has none). Some kits are the player abilities themselves (Frenzied Mage, Apocalypse...); the ones made 2026-12-08 (Thunder God, White Angel, God Of Decay, Ferry Man, Pale Emperor, Dark Angel, Filthy Monarch, Snake Of Mercury, Omniscient Eye, Author, Observer) are short mob versions built from `MobKit`, with each Pathway's own looks.
 - Mobs from spawners can be Beyonders too, so a spawner farm yields characteristics. If that is too generous, the roll can skip `EntitySpawnReason.SPAWNER` mobs.
