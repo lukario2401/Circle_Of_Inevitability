@@ -379,7 +379,7 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 
 ## Built so far
 
-**Batch 1 (keys 1 to 3, Sequences 9 to 7) is on main.** Keys 4 to 7 are not built yet, and the Eternal Aeon has no Beyonder mob kit yet (`BeyonderMobRules.NO_MOB_PATHWAYS`), so no Eternal Aeon mobs spawn.
+**Batches 1 and 2 (keys 1 to 5, Sequences 9 to 5) are on main.** Keys 6 and 7 and the Mythical Creature Form (key 4, Sequence 4) come in batch 3, and the Eternal Aeon has no Beyonder mob kit yet (`BeyonderMobRules.NO_MOB_PATHWAYS`), so no Eternal Aeon mobs spawn.
 
 | Piece | Code |
 | --- | --- |
@@ -387,6 +387,9 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 | Dance wheel | `eternal_aeon/EternalAeonDance` |
 | Ritual Spells wheel | `eternal_aeon/EternalAeonRituals` (+ `client/EternalAeonGiftTooltip`) |
 | Contract Book (list, sneak opens the book) | `eternal_aeon/EternalAeonContracts` |
+| Endurance wheel and Pent-up | `eternal_aeon/EternalAeonEndurance` |
+| River of Fate wheel and Fate Fragments | `eternal_aeon/EternalAeonFate` |
+| Magnified Fate rules (any pathway can use them) | `combat/MagnifiedFates` |
 | Bestiary, prices, possession side effects, Contract burdens | `eternal_aeon/bestiary/` (`Bestiary`, `BestiaryPowers`, `Price`, `SideEffect`, `ContractBurden`) |
 | A creature in another creature's hide | `status/Transformed` |
 | Circle of Inevitability altar deity | `data/.../ritual_deity/circle_of_inevitability.json` |
@@ -400,6 +403,16 @@ Readings I took: "models" meant every visual asset (box models, pictures, icons)
 - Burdens last while the Contract holds and linger a day after annulling: `BURDENS_PERMANENT = true`.
 - Beginning, Process, End is kept: `EternalAeon.END_POWER`, `END_COST`, `BEAD_WINDOW`.
 - An Enigmatic Dance at a Circle of Inevitability altar is a free prayer (friendship), not digestion. No acting rule was added.
+
+**Batch 2 differs from the design in a few places:**
+
+- Strength Compression is a 2-second compression (Slowness IV) instead of a held key, since wheel entries fire on a press. A quarter of your max spirituality floods back, not half: with half, at a full bar it paid for itself.
+- Mental Compression swallows Fear, Taunt and Madness. The mod has no general Charm status, so Charm is not covered.
+- A Death fragment given to a creature with more than 60 max health that is not a boss takes 40% of its max health, the same as a player.
+- Fate Observation prints its three columns (Past, Present, Future) in chat rather than on a card.
+- River Sense shows the ribbon to you alone. The Fate Appropriator's shadow does not scare villagers yet.
+
+**Adding a Magnified Fate rule** is one line: `MagnifiedFates.add(name, (target, level) -> fits, (target, level, caster) -> outcome)` (or `addFirst` to put it ahead of the built-in ones). A new Fate Fragment kind is one value in `EternalAeonFx.Fragment` and a case in `EternalAeonFate.offers / take / give / weight`.
 
 **Not built in batch 1:** Substitution moves Misfortune and hunting mobs onto the stand-in, but not other luck or fate effects yet (those arrive with Fate Fragments in batch 2). The Ascetic's thrown exorcism waits for key 4. The pathway uses vanilla sounds for now.
 

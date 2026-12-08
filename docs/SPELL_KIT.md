@@ -3277,3 +3277,13 @@ See [Nature Walker's extension guide](pathways/nature_walker/NATURE_WALKER_EXTEN
 `Growth` clocks, source-owned `Mutation`, `Healing.addScale`, attributed `Corrosion.onBite`,
 independently capped marionette groups, ward snapshot cleanup, and dynamic mob costs/cooldowns.
 These public helpers can be used without registering the Nature Walker pathway.
+
+### MagnifiedFates (combat/MagnifiedFates)
+
+Lean on a creature's next moments toward the misfortune its surroundings already hold. Rules are tried in order and the first that fits happens: near a drop it stumbles toward the edge, near lava or fire it catches fire, in water its air runs out, in a thunderstorm lightning finds it, another monster turns on it, it drops its weapon, in the dark it is blinded, at low health it trips, otherwise its next attack misses.
+
+```java
+String what = MagnifiedFates.befall(caster, target, serverLevel);   // pick the fitting rule and let it happen now
+MagnifiedFates.add("It is stung", (t, sl) -> nearBees(t, sl), (t, sl, caster) -> t.hurt(...));   // a new rule
+MagnifiedFates.addFirst(...)                                        // ahead of the built-in ones
+```

@@ -25,7 +25,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The Eternal Aeon's keys 1 to 3 (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Run: ./gradlew runGameTestServer -PeternalAeonTests */
+/** The Eternal Aeon's keys 1 to 5 (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Run: ./gradlew runGameTestServer -PeternalAeonTests */
 public final class EternalAeonGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -36,6 +36,8 @@ public final class EternalAeonGameTests {
         FUNCTIONS.register("eternal_aeon_beads", () -> EternalAeonGameTests::beads);
         FUNCTIONS.register("eternal_aeon_dance", () -> EternalAeonGameTests::dance);
         FUNCTIONS.register("eternal_aeon_rituals", () -> EternalAeonGameTests::rituals);
+        FUNCTIONS.register("eternal_aeon_endurance", () -> EternalAeonGameTests::endurance);
+        FUNCTIONS.register("eternal_aeon_fate", () -> EternalAeonGameTests::fate);
     }
 
     private EternalAeonGameTests() {}
@@ -72,7 +74,7 @@ public final class EternalAeonGameTests {
     /** Every entry says what it does; neither wheel has cooldowns; the Bestiary holds its 14 creatures. */
     private static void descriptions(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
-        for (AbilityWheel wheel : List.of(EternalAeon.DANCE, EternalAeon.RITUALS)) {
+        for (AbilityWheel wheel : List.of(EternalAeon.DANCE, EternalAeon.RITUALS, EternalAeon.ENDURANCE, EternalAeon.FATE)) {
             h.assertTrue(wheel.noCooldowns(p), wheel.id() + " has no cooldowns");
             for (AbilityWheel.Entry entry : wheel.entries())
                 h.assertTrue(entry.described() && !entry.description(p).isBlank(), entry.name() + " has hover text");
@@ -171,5 +173,59 @@ public final class EternalAeonGameTests {
         h.assertTrue(EternalAeonRituals.exorcise(p, sl, 1f) >= 2 && !vex.isAlive() && !husk.isAlive(), "The vex and the weak husk are banished");
         for (int q = 0; q < 4; q++) h.assertTrue(!EternalAeonRituals.answer(p, sl, q).isBlank(), "The dead answer question " + q);
         h.succeed();
+    }
+
+    /** Endurance: Endure braces, Mental Compression swallows fear as Pent-up, Erupt lets it all out, the giant grows. */
+    private static void endurance(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        var sl = h.getLevel();
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "endure") == AbilityWheel.Result.DONE && EternalAeonEndurance.enduring(p), "Enduring");
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "mental_compression") == AbilityWheel.Result.DONE && EternalAeonEndurance.compressing(p), "Compressing");
+        Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(1.5, 1, 2.5));
+        int before = EternalAeonEndurance.pent(p);
+        // (mock players count as creative, which Fear never touches, so Madness stands in for it here)
+        net.lukario.circleofinevitability.status.Madness.add(husk, p, 3);
+        h.assertTrue(net.lukario.circleofinevitability.status.Madness.get(p) == 0, "Madness does not take");
+        h.assertTrue(EternalAeonEndurance.pent(p) == before + EternalAeonEndurance.MENTAL_MADNESS_PENT, "The madness is stored as Pent-up");
+        h.assertTrue(net.lukario.circleofinevitability.item.artifacts.Suppression.of(p, "eternal_aeon_contracts") >= 0.3 - 1e-6,
+                "Burdens weigh 30% less");
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "mental_compression") == AbilityWheel.Result.FREE && !EternalAeonEndurance.compressing(p), "Let go, free");
+        EternalAeonEndurance.addPent(p, 1000);
+        h.assertTrue(EternalAeonEndurance.pent(p) == EternalAeonEndurance.PENT_MAX, "Pent-up stops at 100");
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "erupt") == AbilityWheel.Result.DONE, "Erupt");
+        h.assertTrue(EternalAeonEndurance.pent(p) == 0 && !husk.isAlive(), "Emptied, and the husk is gone (34 damage)");
+        EternalAeonEndurance.addPent(p, 40);
+        EternalAeonEndurance.release(p, sl);                 // mock players never tick: the 2 s hold is skipped
+        h.assertTrue(net.lukario.circleofinevitability.status.GiantForm.isGiant(p) && EternalAeonEndurance.pent(p) == 0, "A giant, Pent-up used");
+        h.assertTrue(cast(p, EternalAeon.ENDURANCE, "strength_compression") == AbilityWheel.Result.FREE
+                && !net.lukario.circleofinevitability.status.GiantForm.isGiant(p), "Shrunk back, free");
+        h.succeed();
+    }
+
+    /** River of Fate: take Fortune and Vigor, give them back, a given Death comes 5 s later, a fate bent by a ritual. */
+    private static void fate(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        var sl = h.getLevel();
+        Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(1.5, 1, 2.5));
+        Luck.set(husk, 30);
+        EternalAeonFate.finishTake(p, sl, husk, new EternalAeonFate.Held(EternalAeonFx.Fragment.FORTUNE, 0, ""));
+        h.assertTrue(EternalAeonFate.held(p).size() == 1 && Math.abs(Luck.balance(husk)) < 0.5, "Fortune taken, " + Luck.balance(husk) + " left");
+        EternalAeonFate.finishTake(p, sl, husk, new EternalAeonFate.Held(EternalAeonFx.Fragment.VIGOR, 0, ""));
+        h.assertTrue(husk.getMaxHealth() <= 16.01f, "A fifth of its life taken, max " + husk.getMaxHealth());
+        h.assertTrue(EternalAeonFate.exchange(p, sl, husk, 0, null) && Luck.balance(husk) > 29, "Fortune given back");
+        h.assertTrue(EternalAeonFate.held(p).size() == 1, "Vigor still held");
+        EternalAeonFate.exchange(p, sl, p, 0, null);
+        h.assertTrue(p.getMaxHealth() > 20.5f, "Vigor in your own body");
+        EternalAeonFate.keep(p, new EternalAeonFate.Held(EternalAeonFx.Fragment.DEATH, 20, "fell from a high place"));
+        h.assertTrue(EternalAeonFate.exchange(p, sl, husk, 0, null), "A death given");
+        EternalAeonFate.bend(p, husk, EternalAeonFate.Direction.PERIL, 400);
+        h.assertTrue(EternalAeonFate.bent(husk) == EternalAeonFate.Direction.PERIL, "Its fate is bent toward peril");
+        h.assertTrue(net.lukario.circleofinevitability.combat.MagnifiedFates.pick(husk, sl) != null, "Magnified Fate has a rule for it");
+        for (int i = 0; i < 4; i++) EternalAeonFate.keep(p, new EternalAeonFate.Held(EternalAeonFx.Fragment.YOUTH, 0, ""));
+        h.assertTrue(cast(p, EternalAeon.FATE, "fate_appropriation") == AbilityWheel.Result.REFUSED, "No room for a fourth fragment");
+        h.runAfterDelay(EternalAeonFate.DEATH_DELAY + 5, () -> {
+            h.assertTrue(!husk.isAlive(), "The death came for it");
+            h.succeed();
+        });
     }
 }

@@ -32,11 +32,13 @@ import net.minecraftforge.fml.common.Mod;
  * (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Every key is a wheel: sneak + key chooses an entry, the key alone fires
  * the last pick. No entry has a cooldown: spirituality is the limit.
  *
- * Built so far (batch 1 of 3):
+ * Built so far (batches 1 and 2 of 3):
  *   1 Dance           Summoning Dance, Enigmatic Dance, Wall of Spirituality, Memory Dance, Rhythm Step (9)   EternalAeonDance
  *   2 Ritual Spells   Read Luck, Prophecy Spell, Misfortune Gift, Animal Hide, Substitution, Exorcism (8)      EternalAeonRituals
  *   3 Contract Book   a list: Sign a Contract, Annul a Contract, then one row per Contract (7)              EternalAeonContracts
- * Keys 4 to 7 (Endurance, River of Fate, The Circle, Past Present Future) come in batches 2 and 3.
+ *   4 Endurance       Endure, Mental Compression, Strength Compression, Erupt (6), Pent-up         EternalAeonEndurance
+ *   5 River of Fate   Fate Observation, Appropriation, Exchange, Magnified Fate, Fate Ritual (5)       EternalAeonFate
+ * Keys 6 and 7 (The Circle, Past Present Future) and the Mythical Creature Form (key 4, Sequence 4) come in batch 3.
  *
  * The Bestiary (bestiary/) is one declaration per creature for both the Summoning Dance and Contracts: add a creature
  * there. To add a wheel ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...)
@@ -142,6 +144,55 @@ public class EternalAeon {
             .description("A 6-second rite: spirits, wraiths and other people's summons within 12 blocks are unmade, weak undead are banished and strong ones lose 30% of their health. Hold a name tag with a creature's true name to banish even a strong one.")
             .costBy(EternalAeon::ritualCost);
 
+    static final AbilityWheel ENDURANCE = wheel("eternal_aeon_endurance", "Endurance")
+            .entry("endure", EternalAeonFx.icon("endure"), "Endure",
+                    EternalAeonEndurance.ENDURE_SEQUENCE, EternalAeonEndurance.ENDURE_COST, 0, EternalAeonEndurance::endure)
+            .description("Brace for 5 seconds: no knockback, 30% less damage, and every point of damage you take is stored as 2 Pent-up.")
+            .costBy(EternalAeon::cost)
+            .entry("mental_compression", EternalAeonFx.icon("mental_compression"), "Mental Compression",
+                    EternalAeonEndurance.MENTAL_SEQUENCE, EternalAeonEndurance.MENTAL_COST, 0, EternalAeonEndurance::mentalCompression)
+            .description("Press your emotions and desires down. Fear, taunts and madness are stored as Pent-up instead of felt, and Contract burdens and sealed artifact downsides weigh 30% less. Pick it again to let go. Vent often: 30 seconds at full Pent-up and you snap.")
+            .costBy(EternalAeon::cost)
+            .free(EternalAeonEndurance::mentalOn)
+            .entry("strength_compression", EternalAeonFx.icon("strength_compression"), "Strength Compression",
+                    EternalAeonEndurance.STRENGTH_SEQUENCE, EternalAeonEndurance.STRENGTH_COST, 0, EternalAeonEndurance::strengthCompression)
+            .description("Compress your strength for 2 seconds, then let go: a quarter of your spirituality floods back and you swell into a giant for 90 seconds (5 more for every 10 Pent-up it uses). Weak and slow for 10 seconds afterwards. Pick it again to shrink back.")
+            .costBy(EternalAeon::cost)
+            .free(player -> player.getPersistentData().getBooleanOr(EternalAeonEndurance.GIANT, false))
+            .entry("erupt", EternalAeonFx.icon("erupt"), "Erupt",
+                    EternalAeonEndurance.ERUPT_SEQUENCE, EternalAeonEndurance.ERUPT_COST, 0, EternalAeonEndurance::erupt)
+            .description("Let out everything you held in: a shockwave that grows with your Pent-up (34 damage over 9 blocks at 100), and 1% of your spirituality back for each Pent-up. Empties it.")
+            .costBy(EternalAeon::cost);
+
+    static final AbilityWheel FATE = wheel("eternal_aeon_fate", "River of Fate")
+            .entry("fate_observation", EternalAeonFx.icon("fate_observation"), "Fate Observation",
+                    EternalAeonFate.OBSERVE_SEQUENCE, EternalAeonFate.OBSERVE_COST, 0, EternalAeonFate::fateObservation)
+            .description(player -> "Look at a creature within 32 blocks and read its River of Fate: its past, its present and what is coming."
+                    + (player != null && Beyonder.hasSequence(player, CIRCLE_INHABITANT) ? " You filter out the dangerous parts."
+                    : " Reading something two Sequences above you costs 2 Madness."))
+            .costBy(EternalAeon::cost)
+            .entry("fate_appropriation", EternalAeonFx.icon("fate_appropriation"), "Fate Appropriation",
+                    EternalAeonFate.TAKE_SEQUENCE, EternalAeonFate.TAKE_COST, 0, EternalAeonFate::fateAppropriation)
+            .description(player -> "Reach into a creature's River of Fate within 15 blocks and pull out a Fate Fragment: Fortune, Misfortune, Youth, Flight or Vigor, or a Death from a body that died in the last 30 seconds. Hold still and do not strike it; heavier and stronger fates take longer."
+                    + (player != null && Beyonder.hasSequence(player, CIRCLE_INHABITANT) ? " Instant after a Fate Observation of it." : ""))
+            .costBy(EternalAeon::cost)
+            .entry("fate_exchange", EternalAeonFx.icon("fate_exchange"), "Fate Exchange",
+                    EternalAeonFate.EXCHANGE_SEQUENCE, EternalAeonFate.EXCHANGE_COST, 0, EternalAeonFate::fateExchange)
+            .description("Put one of your Fate Fragments into the creature you look at (or yourself, looking at nothing) and take one of its fates back. The same kind swaps at once; different kinds take 6 seconds. A given Death comes for it 5 seconds later.")
+            .costBy(EternalAeon::cost)
+            .entry("magnified_fate", EternalAeonFx.icon("magnified_fate"), "Magnified Fate",
+                    EternalAeonFate.MAGNIFY_SEQUENCE, EternalAeonFate.MAGNIFY_COST, 0, EternalAeonFate::magnifiedFate)
+            .description("Lean on a creature's next ten seconds toward the misfortune its surroundings already hold: a stumble near a cliff, fire near lava, lightning in a storm, a monster turning on it, a dropped weapon, a missed blow.")
+            .costBy(EternalAeon::cost)
+            .entry("fate_ritual", EternalAeonFx.icon("fate_ritual"), "Fate Ritual",
+                    EternalAeonFate.RITUAL_SEQUENCE, EternalAeonFate.RITUAL_COST, 0, EternalAeonFate::fateRitual)
+            .description("Needs a tulip. A 5-second rite on a creature you touched in the last 30 minutes, wherever it is: bend its fate for 10 minutes toward Misfortune, Fortune, Weariness, Peril or Solitude. You choose the direction, never the details.")
+            .costBy(EternalAeon::cost);
+
+    static {
+        EternalAeonEndurance.init();                         // Mental Compression's immunities and Suppression share
+    }
+
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns()
                 .onCast((player, sl, entry) -> counted(player, sl));
@@ -166,6 +217,16 @@ public class EternalAeon {
         if (!ready(player, bypassClassCheck, CONTRACTEE) || !(player instanceof ServerPlayer serverPlayer)) return;
         if (player.isShiftKeyDown()) EternalAeonContracts.openBook(serverPlayer);
         else EternalAeonContracts.castReady(serverPlayer, sl);
+    }
+
+    /** Key 4: the Endurance wheel. */
+    public static void eternalAeonEndurance(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, ASCETIC)) ENDURANCE.press(player);
+    }
+
+    /** Key 5: the River of Fate wheel. */
+    public static void eternalAeonFate(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, FATE_APPROPRIATOR)) FATE.press(player);
     }
 
     // =========================
@@ -277,6 +338,8 @@ public class EternalAeon {
             EntitySight.tick(player);
             EternalAeonDance.secondTick(player, sl);
             EternalAeonRituals.secondTick(player, sl);
+            EternalAeonEndurance.secondTick(player, sl);
+            EternalAeonFate.secondTick(player, sl);
             if (player.getPersistentData().getLongOr(BEADS_UNTIL, 0L) <= sl.getGameTime()
                     && player.getPersistentData().getIntOr(BEADS, 0) > 0) {
                 player.getPersistentData().putInt(BEADS, 0);
@@ -364,5 +427,7 @@ public class EternalAeon {
         BestiaryPowers.clear(player);
         EternalAeonDance.clearState(player);
         EternalAeonRituals.clearState(player);
+        EternalAeonEndurance.clearState(player);
+        EternalAeonFate.clearState(player);
     }
 }
