@@ -39,7 +39,8 @@ import java.util.UUID;
  *   soul asks which one it replaces (Esc lets it go).
  * - Sneak + key: one list of every soul, and beside it your favorite abilities. Pick a soul: a second list with its
  *   abilities, where you ready up to readyMost (1, or 3 from Trinity Templar) and right-click to favorite. Click a
- *   favorite to ready (or unready) it straight away. Right-click a soul to discard it (asks first).
+ *   favorite to ready (or unready) it straight away. Right-click a soul to discard it (asks first). Souls and their
+ *   powers are listed strongest first (Sequence 0 at the top).
  * - The key: every ready ability goes off at once, at its own cost (no Sequence gate, no cooldown).
  * - A grazed passive works only while it is ready, so it takes one of those slots.
  *
@@ -238,6 +239,16 @@ public final class ProfanePresbyterGrazing {
         return power == null ? HangedManFx.WHEEL_EMPTY : power.icon();
     }
 
+    /** The Sequence an ability or passive unlocks at (10 if it is gone). */
+    static int sequenceOf(String id, Map<String, AbilityCatalog.Power> powers) {
+        if (isPassive(id)) {
+            SequencePassives.Passive passive = SequencePassives.byId(id);
+            return passive == null ? 10 : passive.sequence();
+        }
+        AbilityCatalog.Power power = powers.get(id);
+        return power == null ? 10 : power.sequence();
+    }
+
     private static String describe(Soul soul) {
         return (soul.pathway().isEmpty() ? "" : soul.pathway() + " · Sequence " + soul.sequence() + " · ")
                 + soul.abilities().size() + (soul.abilities().size() == 1 ? " power" : " powers");
@@ -256,7 +267,7 @@ public final class ProfanePresbyterGrazing {
                 .filter(p -> p.cast().copyable())
                 .filter(p -> p.cast().ability() == null || p.cast().entry() != null
                         || !wheelKeys.contains(p.cast().pathway() + "|" + p.cast().ability().name()))
-                .sorted(Comparator.comparingInt(AbilityCatalog.Power::sequence).reversed().thenComparing(AbilityCatalog.Power::name))
+                .sorted(Comparator.comparingInt(AbilityCatalog.Power::sequence).thenComparing(AbilityCatalog.Power::name))
                 .forEach(p -> ids.add(p.id()));
         String pathway = Beyonders.pathwayOf(victim);
         int sequence = Beyonders.sequenceOf(victim);
@@ -291,7 +302,7 @@ public final class ProfanePresbyterGrazing {
     }
 
     private static void openReplaceList(ServerPlayer player, Soul soul, ServerLevel sl, Vec3 corpse, String tag, int color) {
-        List<Soul> souls = souls(player);
+        List<Soul> souls = souls(player).stream().sorted(Comparator.comparingInt(Soul::sequence)).toList();
         AbilityList list = AbilityList.create(LIST_REPLACE)
                 .title("Your " + capacity(player) + " souls are full: graze " + soul.name() + " in place of...")
                 .hint("Click the soul to let go   Esc: let " + soul.name() + "'s soul go");
@@ -312,7 +323,8 @@ public final class ProfanePresbyterGrazing {
 
     /** Sneak: every soul, with your favorites beside them. */
     public static void openSoulList(Player player) {
-        List<Soul> souls = souls(player);
+        List<Soul> souls = souls(player).stream()                     // the strongest (lowest Sequence) first
+                .sorted(Comparator.comparingInt(Soul::sequence)).toList();
         if (souls.isEmpty()) {
             tell(player, "You have grazed no souls yet. Kill a Beyonder to graze its soul.");
             return;
@@ -382,28 +394,31 @@ public final class ProfanePresbyterGrazing {
         List<String> ready = ready(player);
         List<String> favorites = favorites(player);
         int most = readyMost(player);
+        List<String> abilities = soul.abilities().stream()             // the strongest (lowest Sequence) first
+                .sorted(Comparator.comparingInt((String id) -> sequenceOf(id, powers)).thenComparing(id -> name(id, powers)))
+                .toList();
         AbilityList list = AbilityList.create(LIST_SOUL).maxPicks(most).confirmLabel("Ready")
                 .title(soul.name() + "'s soul · " + describe(soul))
                 .hint((most == 1 ? "Click to ready" : "Pick up to " + most + " to ready") + "   Right-click: ★   Esc: back");
-        for (String id : soul.abilities()) {
+        for (String id : abilities) {
             String ref = soul.ref(id);
             List<String> marks = new ArrayList<>();
             if (ready.contains(ref)) marks.add("ready");
             if (favorites.contains(ref)) marks.add("★ favorite");
-            AbilityCatalog.Power power = powers.get(id);
-            if (power != null) marks.add("Sequence " + power.sequence());
+            int sequence = sequenceOf(id, powers);
+            if (sequence <= 9) marks.add("Sequence " + sequence);
             list.row(icon(id, powers), name(id, powers), String.join(" · ", marks))
                     .marked(ready.contains(ref))
                     .description(isPassive(id) ? "A passive: it works while it is ready, and takes a ready slot."
                             : "The Grazing key unleashes it while it is ready.");
         }
         list.onPick((picker, picks) -> {
-            List<String> chosen = picks.stream().map(i -> soul.ref(soul.abilities().get(i))).toList();
+            List<String> chosen = picks.stream().map(i -> soul.ref(abilities.get(i))).toList();
             setReady(picker, chosen);
             tell(picker, "Ready: " + String.join(", ", chosen.stream().map(ref -> name(idOf(ref), powers)).toList()) + ".");
         });
         list.onAltPick((picker, index) -> {
-            toggleFavorite(picker, soul.ref(soul.abilities().get(index)));
+            toggleFavorite(picker, soul.ref(abilities.get(index)));
             openSoul(picker, uid);
         });
         list.onCancel(ProfanePresbyterGrazing::openSoulListLater);

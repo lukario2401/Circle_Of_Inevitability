@@ -1,6 +1,6 @@
 {
   "type": "minecraft:function",
-  "environment": "minecraft:default",
+  "environment": "circle_of_inevitability:dark_angel_alone",
   "function": "circle_of_inevitability:dark_angel_servant",
   "max_ticks": 60,
   "required": true,
