@@ -1,9 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -30,7 +28,7 @@ import java.util.Map;
  *   - a hostile one (its class implements Enemy) is a HOSTILE Beyonder by itself, nothing to do;
  *   - to make it a boss, or give it its own odds, add a line to the static block at the bottom:
  *         register(ModEntities.MY_BOSS.get(), BOSS);
- *         register(ModEntities.MY_GHOUL.get(), Rule.chance(0.20).pathways(HandOfOrder.PATHWAY)
+ *         register(ModEntities.MY_GHOUL.get(), Rule.chance(0.20).pathways("Hand Of Order")
  *                 .sequence(8, 70, 0.5, 0.3).sequence(7, 30, 1.0, 0.5));
  *   - to keep a hostile mob from ever being one: register(EntityTypes.SILVERFISH, Rule.NEVER);
  *   (register can also be called from anywhere else, any time before the mob spawns, e.g. in common setup.)
@@ -40,12 +38,16 @@ public final class BeyonderMobRules {
     private BeyonderMobRules() {}
 
     // =========================
-    // The Pathways mobs can have. Add a Pathway's name here (as in SequenceCommands.PATHWAYS) and mobs start being it.
+    // The Pathways mobs can have: every Pathway in SequenceCommands.PATHWAYS, each as likely as the next, so a new
+    // Pathway spawns as mobs by itself once its name is there. To keep one out, add its name to NO_MOB_PATHWAYS.
+    // (What a mob of it casts in a fight is its ...Mobs class, registered in MobAbilities. A Pathway without one still
+    // spawns, carries its characteristic and can be grazed; it just fights with its claws.)
     // =========================
-    public static final List<String> MOB_PATHWAYS = List.of(
-            KeyOfStars.PATHWAY,         // "Key Of Stars"
-            HandOfOrder.PATHWAY,        // "Hand Of Order"
-            StarDragon.PATHWAY);        // "Star Dragon"
+    public static final List<String> NO_MOB_PATHWAYS = List.of();
+
+    public static final List<String> MOB_PATHWAYS = SequenceCommands.PATHWAYS.stream()
+            .filter(pathway -> !NO_MOB_PATHWAYS.contains(pathway))
+            .toList();
 
     // =========================
     // Every hostile mob

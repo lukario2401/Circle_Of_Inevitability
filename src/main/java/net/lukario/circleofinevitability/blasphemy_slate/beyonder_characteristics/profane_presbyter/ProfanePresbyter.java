@@ -706,6 +706,11 @@ public class ProfanePresbyter {
             case "Pale Emperor" -> 0xB0C9D8C5;
             case "Dark Angel" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
             case "Conqueror" -> 0xB0FF4A1A;
+            case "Nature Walker" -> 0xB0A3CA6F;                      // life green (nature_walker)
+            case "Author" -> 0xB0B4D4E8;                             // spirit blue (author)
+            case "White Angel" -> 0xB0FFF1B0;                        // holy light
+            case "Snake Of Mercury" -> 0xB0C9D3E0;                   // mercury silver (snake_of_mercury)
+            case "Knight Of Misfortune" -> 0xB05A2E8C;               // darkness (knight_of_misfortune)
             case "Apocalypse" -> 0xB0B050FF;
             case "Beauty Goddess" -> 0xB0DCE8FF;
             case HandOfGod.PATHWAY -> 0xB0FF7A1A;

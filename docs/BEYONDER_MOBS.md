@@ -166,7 +166,7 @@ public static final Rule HOSTILE = Rule.chance(0.05)                           /
 - **How many are Beyonders**: the number in `Rule.chance(...)` (0.05 = 5%).
 - **How rare a Sequence is**: its weight. Weights are compared with each other in the same Rule, so 55 / 25 / 12 / 6 / 2 means 55%, 25%, 12%, 6%, 2%. Make a weight smaller to make it rarer, 0 to switch it off.
 - **Which Sequences**: add or remove `.sequence(...)` lines.
-- **Which Pathways**: `MOB_PATHWAYS`. Add a Pathway's name and mobs start being it.
+- **Which Pathways**: every Pathway in `SequenceCommands.PATHWAYS`, so a new Pathway spawns as mobs by itself. To keep one out, add its name to `NO_MOB_PATHWAYS`. What a Pathway's mobs cast is its `...Mobs` class (registered in `MobAbilities`); without one they still spawn, drop their characteristic and can be grazed, but only fight in melee.
 - **Bosses**: `BOSS` the same way.
 
 ## A custom mob later

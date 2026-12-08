@@ -36,7 +36,7 @@ import java.util.Map;
  *
  * To give mobs another ability of a Pathway that already has a ...Mobs class: one more MobAbilities.register(...)
  * in its register(). To give mobs a Pathway that has none yet: write its ...Mobs class the same way, add one line
- * to the static block below, and add the Pathway to BeyonderMobRules.MOB_PATHWAYS so mobs are rolled as it.
+ * to the static block below. (Mobs are rolled as every Pathway already: BeyonderMobRules.MOB_PATHWAYS.)
  */
 public final class MobAbilities {
 
