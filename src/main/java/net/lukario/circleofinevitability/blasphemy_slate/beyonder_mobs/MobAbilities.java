@@ -62,6 +62,9 @@ public final class MobAbilities {
         FrenziedMageMobs.register();
         AttendantOfMysteriesMobs.register();
         ApocalypseMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngelMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayMobs.register();
     }
 
     private MobAbilities() {}
