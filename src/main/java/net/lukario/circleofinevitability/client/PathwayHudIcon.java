@@ -46,6 +46,7 @@ public class PathwayHudIcon {
         ICONS.put("Observer", icon("observer"));                        // shows once the Pathway exists (docs/pathways/observer/OBSERVER.md)
         ICONS.put("Dark Angel", icon("dark_angel"));                    // docs/pathways/dark_angel/DARK_ANGEL.md
         ICONS.put("Pale Emperor", icon("pale_emperor"));                // the Death pathway (docs/pathways/pale_emperor/PALE_EMPEROR.md)
+        ICONS.put("Eternal Aeon", icon("eternal_aeon"));                // shows once the Pathway exists (docs/pathways/eternal_aeon/ETERNAL_AEON.md)
     }
 
     private static Identifier icon(String fileName) {

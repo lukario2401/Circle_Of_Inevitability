@@ -1,6 +1,6 @@
 # Eternal Aeon Pathway: Design
 
-*Circle Of Inevitability, docs/pathways/eternal_aeon/ETERNAL_AEON.md. Status: design proposal (2026-12-08), awaiting luka's approval; no code yet. The working draft is the Claude Doc "Eternal Aeon Pathway: Design" (https://claude.ai/artifact/PBeSvgKoKmjhX3RTWuY1ij); keep the two in step. When the code is written, add a "What is built" section as in PALE_EMPEROR.md.*
+*Circle Of Inevitability, docs/pathways/eternal_aeon/ETERNAL_AEON.md. Status: design proposal (2026-12-08), awaiting luka's approval; models and icons built (see Models and icons), no ability code yet. The working draft is the Claude Doc "Eternal Aeon Pathway: Design" (https://claude.ai/artifact/PBeSvgKoKmjhX3RTWuY1ij); keep the two in step. When the code is written, add a "What is built" section as in PALE_EMPEROR.md.*
 
 ## At a glance
 
@@ -350,6 +350,32 @@ The Eternal Aeon reuses more than it adds: luck, misfortune, history, rewinds, c
 | `/sequence` field guide | `EternalAeonGuide`, built like `PaleEmperorGuide`: each wheel card uses its hover text, numbers come from `details(key)`. |
 
 Two ideas that reach beyond this pathway are under Questions for luka: compatible pathways for Characteristic switching, and a set bonus with the Vestments of the Inevitability.
+
+## Models and icons (built 2026-12-08)
+
+Every look the pathway needs is made, before the ability code, as with the Pale Emperor and Observer. Nothing here does anything in play yet: `EternalAeonFx` only shows things. See them with `/eternalaeonfx lineup`, `/eternalaeonfx all` or `/eternalaeonfx <name>`.
+
+![Box models](assets/models.png)
+![Pictures](assets/pictures.png)
+![Icons](assets/icons.png)
+![In game](assets/in_game.png)
+
+| Key | Box models (`models/model_fx/eternal_aeon/`) | Pictures |
+| --- | --- | --- |
+| 1 Dance | `dance_spirit` (the possessing spirit) | `thorn_sigil` (on the chest), `dance_ring`, `spirit_wall` + `spirit_wall_floor`, `memory_glimpse` |
+| 2 Ritual Spells | `tulip_bundle`, `gray_amber`, `animal_hide` | `luck_halo` (tint gold, ashen red, black, pink) |
+| 3 Contract Book | `contract_book` (3 frames: shut to open), `contract_quill` | `fate_glyphs` (the Mystical Language of Fate, animated) |
+| 4 Endurance | `compression_core` (3 frames: loose to crushed), the Mythical Form below | `erupt_ring` |
+| 5 River of Fate | `fate_fragment_<kind>` x6, `river_of_fate` (3 frames) | `fate_symbol`, `fixed_fate_line` |
+| 6 The Circle | `circle_ring`, `trinity_beads` (Beginning, Process, End) | `circle_of_place` + `circle_wall`, `loop_arrow`, `destined_fate` |
+| 7 Past, Present, Future | `suffering_ledger` (3 frames), `past_self`, `holy_pillar`, `redemption_bell`, `inevitable_crown` | `false_cause`, `inevitable_seal`, `great_cycle` |
+| Mythical Creature Form | `giant_incomplete` (4), `giant_sinner` (2), `giant_redemption` (1), `giant_aeon` (0): worn rigs drawn round the caster, `EternalAeonFx.giant(..., Form.forSequence(seq), ...)` | |
+
+Icons: one 16x16 icon per wheel entry (39, `EternalAeonFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Eternal Aeon" to it).
+
+Readings I took: "models" meant every visual asset (box models, pictures, icons) plus the Fx class and gallery that make them render, not the abilities. No sounds or particles of its own yet: vanilla sounds and the shared `fx/` particles will do until the ability code asks for more. The giant was put in `models.py` (the `giant_*` models) instead of a separate `giant.py`. Contract rows share one icon; a creature-specific icon is one function in `icons.py` if wanted.
+
+**Adding one later** (a new creature, a new fragment kind, a new Form): draw it in `tools/model_gen/eternal_aeon/models.py`, `pictures.py` or `icons.py`, run `generate.py`, then add a constant (or an enum value in `Fragment`/`Form`) in `EternalAeonFx` and a line in `EternalAeonFxGallery`.
 
 ## Build plan
 

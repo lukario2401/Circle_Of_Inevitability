@@ -1,0 +1,268 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.Form;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.Fragment;
+import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.particles.fx.ModelFx;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
+import net.lukario.circleofinevitability.screen.ScreenAnchor;
+import net.lukario.circleofinevitability.screen.ScreenImages;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.*;
+
+/**
+ * /eternalaeonfx: every Eternal Aeon model, picture and icon shown in front of you, so they can be checked before the
+ * ability code exists. Game masters only.
+ *
+ *   /eternalaeonfx all            every display one after another
+ *   /eternalaeonfx lineup         every box model at once, in rows in front of you (30 s)
+ *   /eternalaeonfx circle_ring    just that one (TAB lists the names)
+ *
+ * Displays on a target use the nearest mob within 12 blocks, or you when there is none. To add one, add a Case.
+ */
+@Mod.EventBusSubscriber(modid = "circle_of_inevitability")
+public final class EternalAeonFxGallery {
+
+    private EternalAeonFxGallery() {}
+
+    @FunctionalInterface
+    private interface Show {
+        void play(ServerLevel sl, Player viewer, LivingEntity target, Vec3 spot, float facing);
+    }
+
+    private record Case(String name, int ticks, Show show) {}
+
+    private static final int T = 100;
+
+    private static Case still(String name, ModelFx model, float scale, double up) {
+        return new Case(name, T, (sl, v, t, spot, yaw) ->
+                ParticleShapes.model(sl, model.scale(scale).lifetime(T).fade(6, 10), spot.add(0, up, 0), yaw, 0f, 0f));
+    }
+
+    private static Case frames(String name, ModelFx model, float scale, double up) {
+        return new Case(name, T, (sl, v, t, spot, yaw) -> unfold(sl, model, spot.add(0, up, 0), yaw, scale, 40, T));
+    }
+
+    private static Case flat(String name, ModelFx picture, double radius, int color) {
+        return new Case(name, T, (sl, v, t, spot, yaw) -> floor(sl, picture, spot, radius, color, T, 1f, null));
+    }
+
+    private static Case standing(String name, ModelFx picture, int color, float size) {
+        return new Case(name, T, (sl, v, t, spot, yaw) -> flash(sl, picture, spot.add(0, 1.5, 0), yaw, color, size, T));
+    }
+
+    private static final List<Case> CASES = buildCases();
+
+    private static List<Case> buildCases() {
+        List<Case> cases = new ArrayList<>(List.of(
+                // ---------- key 1: Dance
+                new Case("dance_spirit", T, (sl, v, t, spot, yaw) -> {
+                    ParticleShapes.model(sl, DANCE_SPIRIT.lifetime(T).fade(6, 20)
+                            .key(0, ModelFx.pose().up(1.5f)).key(T, ModelFx.pose().scale(0.3f).alpha(0f)), spot, yaw, 0f, 0f);
+                    sigilOnChest(sl, t, T, tagFor("sigil"));
+                }),
+                flat("dance_ring", DANCE_RING, 3, PATHWAY_COLOR),
+                new Case("spirit_wall", T, (sl, v, t, spot, yaw) -> {
+                    ParticleShapes.model(sl, SPIRIT_WALL.color(PATHWAY_COLOR).scale(6f, 2.5f, 6f).lifetime(T).fade(10, 10), spot, 0f, 0f, 0f);
+                    floor(sl, SPIRIT_WALL_FLOOR, spot, 3, PATHWAY_COLOR, T, 0f, null);
+                }),
+                standing("memory_glimpse", MEMORY_GLIMPSE, 0xFFFFFFFF, 1.5f),
+                standing("thorn_sigil", THORN_SIGIL, 0xFFFFFFFF, 1.5f),
+                // ---------- key 2: Ritual Spells
+                still("tulip_bundle", TULIP_BUNDLE, 1.2f, 1.0),
+                still("gray_amber", GRAY_AMBER_LUMP, 1.4f, 0.5),
+                new Case("animal_hide", T, (sl, v, t, spot, yaw) -> ParticleShapes.model(sl, ANIMAL_HIDE.scale(Math.max(1f, t.getBbWidth() * 1.4f))
+                        .lifetime(T).fade(4, 10).key(0, ModelFx.pose().up(2f)).key(12, ModelFx.pose(), ModelFx.Ease.OUT_BOUNCE), t.position(), t.getYRot(), 0f, 0f)),
+                new Case("luck_halo", T, (sl, v, t, spot, yaw) -> {
+                    int[] colors = {LUCK_GOLD, MISFORTUNE_RED, THORN_BLACK, LOVE_PINK};
+                    for (int i = 0; i < colors.length; i++) {
+                        int color = colors[i];
+                        Later.run(sl, i * 25, () -> ParticleShapes.modelOnHead(sl, LUCK_HALO.color(color).scale(0.7f).lifetime(25).fade(4, 4), t, 0.3, 0f, 0f, 0f));
+                    }
+                }),
+                // ---------- key 3: Contract Book
+                frames("contract_book", CONTRACT_BOOK, 1.4f, 1.0),
+                still("contract_quill", CONTRACT_QUILL, 1.0f, 1.0),
+                standing("fate_glyphs", FATE_GLYPHS, GRAY_AMBER, 2f),
+                // ---------- key 4: Endurance
+                frames("compression_core", COMPRESSION_CORE, 1.2f, 1.5),
+                flat("erupt_ring", ERUPT_RING, 4, PATHWAY_COLOR),
+                // ---------- key 5: River of Fate
+                new Case("river_of_fate", T, (sl, v, t, spot, yaw) -> river(sl, t, T, tagFor("river"))),
+                flat("fate_symbol", FATE_SYMBOL, 2, TULIP_CRIMSON),
+                new Case("fixed_fate_line", T, (sl, v, t, spot, yaw) -> {
+                    int[] colors = {LUCK_GOLD, PATHWAY_COLOR, TULIP_CRIMSON};
+                    for (int i = 0; i < 3; i++) {
+                        Vec3 to = spot.add((i - 1) * 2.0, 1.0, 0);
+                        fateLine(sl, v.position().add(0, 1.2, 0), to, 0.3f, colors[i], T);
+                    }
+                }),
+                // ---------- key 6: The Circle
+                new Case("circle_ring", T, (sl, v, t, spot, yaw) -> {
+                    circleRound(sl, t, T, tagFor("circle"));
+                    Later.run(sl, 40, () -> flash(sl, LOOP_ARROW, t.position().add(0, t.getBbHeight() + 0.8, 0), yaw, PATHWAY_COLOR, 1f, 20));
+                    Later.run(sl, 75, () -> flash(sl, DESTINED_FATE, t.position().add(0, t.getBbHeight() + 0.8, 0), yaw, 0xFFFFFFFF, 1.2f, 25));
+                }),
+                still("trinity_beads", TRINITY_BEADS.spin(4f), 1.5f, 1.5),
+                new Case("circle_of_place", T, (sl, v, t, spot, yaw) -> {
+                    floor(sl, CIRCLE_OF_PLACE, spot, 6, PATHWAY_COLOR, T, 0.3f, null);
+                    ParticleShapes.model(sl, CIRCLE_WALL.color(PATHWAY_COLOR).scale(12f, 3f, 12f).lifetime(T).fade(10, 10), spot, 0f, 0f, 0f);
+                }),
+                standing("loop_arrow", LOOP_ARROW, PATHWAY_COLOR, 1.2f),
+                standing("destined_fate", DESTINED_FATE, 0xFFFFFFFF, 1.5f),
+                // ---------- key 7: Past, Present, Future
+                frames("suffering_ledger", SUFFERING_LEDGER, 1.4f, 1.0),
+                still("past_self", PAST_SELF, 1.0f, 0.0),
+                standing("false_cause", FALSE_CAUSE, 0xFFFFFFFF, 1.5f),
+                still("holy_pillar", HOLY_PILLAR.scale(1.5f, 4f, 1.5f), 1f, 0.0),
+                new Case("redemption_bell", T, (sl, v, t, spot, yaw) -> ParticleShapes.model(sl, REDEMPTION_BELL.scale(1.2f).lifetime(T).fade(6, 10)
+                        .during(0, T, ModelFx.pose().roll(40f), ModelFx.Ease.IN_OUT), spot.add(0, 2.0, 0), yaw, 0f, 0f)),
+                new Case("inevitable", T, (sl, v, t, spot, yaw) -> {
+                    ParticleShapes.modelOnHead(sl, INEVITABLE_CROWN.spin(1f).lifetime(T).fade(6, 10), t, 0.4, 0f, 0f, 0f);
+                    floor(sl, INEVITABLE_SEAL, t.position(), 1.5, 0xFFFFFFFF, T, 1f, null);
+                }),
+                flat("great_cycle", GREAT_CYCLE, 6, PATHWAY_COLOR),
+                // ---------- pictures for the HUD
+                new Case("icons", 120, (sl, v, t, spot, yaw) -> {
+                    int columns = 10, size = 24, gap = 4;
+                    List<String> all = new ArrayList<>(WHEEL_ICONS);
+                    for (Fragment f : Fragment.values()) all.add(f.icon().substring(WHEEL.length()));
+                    for (int i = 0; i < all.size(); i++) {
+                        int x = (i % columns - (columns - 1) / 2) * (size + gap);
+                        int y = (i / columns) * (size + gap) - 70;
+                        ScreenImages.show(v, "ea_gallery_icon_" + i, icon(all.get(i)), ScreenAnchor.CENTER, x, y, size, 110);
+                    }
+                    ScreenImages.show(v, "ea_gallery_pathway", PATHWAY_ICON, ScreenAnchor.CENTER, 0, 80, 32, 110);
+                })));
+        for (Fragment f : Fragment.values()) {
+            cases.add(new Case("fragment_" + f.name().toLowerCase(Locale.ROOT), T,
+                    (sl, v, t, spot, yaw) -> fragment(sl, f, spot.add(0, 1.2, 0), T)));
+        }
+        for (Form f : Form.values()) {
+            cases.add(new Case("giant_" + f.name().toLowerCase(Locale.ROOT), T,
+                    (sl, v, t, spot, yaw) -> giant(sl, t, f, T, tagFor("giant"))));
+        }
+        return List.copyOf(cases);
+    }
+
+    /** The names /eternalaeonfx knows. */
+    public static List<String> names() {
+        List<String> names = new ArrayList<>();
+        names.add("all");
+        names.add("lineup");
+        for (Case c : CASES) names.add(c.name());
+        return names;
+    }
+
+    private static Vec3 ahead(float yaw) {
+        double a = Math.toRadians(yaw);
+        return new Vec3(-Math.sin(a), 0, Math.cos(a));
+    }
+
+    private static LivingEntity nearestTarget(ServerLevel sl, Player viewer) {
+        LivingEntity best = viewer;
+        double bestDistance = 12 * 12;
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, viewer.getBoundingBox().inflate(12))) {
+            if (e == viewer || !e.isAlive()) continue;
+            double d = e.distanceToSqr(viewer);
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = e;
+            }
+        }
+        return best;
+    }
+
+    private static boolean show(ServerLevel sl, Player viewer, String name) {
+        for (Case c : CASES) {
+            if (!c.name().equals(name)) continue;
+            Vec3 spot = viewer.position().add(ahead(viewer.getYRot()).scale(6));
+            c.show().play(sl, viewer, nearestTarget(sl, viewer), spot, viewer.getYRot() + 180f);
+            return true;
+        }
+        return false;
+    }
+
+    private static void all(ServerLevel sl, Player viewer) {
+        int at = 0;
+        for (Case c : CASES) {
+            Later.run(sl, at, () -> {
+                if (viewer.isAlive() && viewer.level() == sl) show(sl, viewer, c.name());
+            });
+            at += c.ticks() + 10;
+        }
+    }
+
+    /** Every box model at once, in rows 5 to 11 blocks ahead, facing the viewer, for 30 s. */
+    private static void lineup(ServerLevel sl, Player viewer) {
+        int ticks = 600;
+        List<ModelFx> row1 = List.of(DANCE_SPIRIT, TULIP_BUNDLE.scale(1.5f), GRAY_AMBER_LUMP.scale(1.5f), ANIMAL_HIDE,
+                CONTRACT_BOOK.key(0, ModelFx.pose().frame(2f)).scale(1.5f), SUFFERING_LEDGER.key(0, ModelFx.pose().frame(2f)).scale(1.5f),
+                CONTRACT_QUILL.scale(1.5f), COMPRESSION_CORE.scale(1.2f), TRINITY_BEADS.scale(2f), INEVITABLE_CROWN.scale(2f),
+                REDEMPTION_BELL.scale(1.4f));
+        List<ModelFx> row2 = new ArrayList<>();
+        for (Fragment f : Fragment.values()) row2.add(f.model().scale(1.4f));
+        row2.add(CIRCLE_RING);
+        row2.add(PAST_SELF);
+        row2.add(HOLY_PILLAR.scale(1f, 2f, 1f));
+        List<ModelFx> row3 = new ArrayList<>();
+        for (Form f : Form.values()) row3.add(f.model());
+        row3.add(RIVER_OF_FATE);
+        float yaw = viewer.getYRot();
+        Vec3 fwd = ahead(yaw), right = new Vec3(-fwd.z, 0, fwd.x);
+        List<List<ModelFx>> rows = List.of(row1, row2, row3);
+        double[] distances = {5, 8, 12};
+        double[] spacing = {1.6, 1.8, 2.8};
+        for (int r = 0; r < rows.size(); r++) {
+            List<ModelFx> row = rows.get(r);
+            for (int i = 0; i < row.size(); i++) {
+                double side = (i - (row.size() - 1) / 2.0) * spacing[r];
+                Vec3 at = viewer.position().add(fwd.scale(distances[r])).add(right.scale(side));
+                ModelFx m = row.get(i).lifetime(ticks).fade(6, 10);
+                ParticleShapes.model(sl, m, at, yaw + 180f, 0f, 0f);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("eternalaeonfx")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.argument("name", StringArgumentType.word())
+                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(names(), builder))
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            ServerLevel sl = ctx.getSource().getLevel();
+                            String name = StringArgumentType.getString(ctx, "name");
+                            if (name.equals("all")) {
+                                all(sl, player);
+                                return 1;
+                            }
+                            if (name.equals("lineup")) {
+                                lineup(sl, player);
+                                return 1;
+                            }
+                            if (!show(sl, player, name)) {
+                                ctx.getSource().sendFailure(Component.literal("No display called " + name + ". There are: " + String.join(", ", names())));
+                                return 0;
+                            }
+                            return 1;
+                        })));
+    }
+}
