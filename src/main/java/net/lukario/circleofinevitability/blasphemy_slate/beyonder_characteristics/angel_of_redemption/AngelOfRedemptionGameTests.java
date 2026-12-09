@@ -202,8 +202,13 @@ public final class AngelOfRedemptionGameTests {
         AngelOfRedemptionEndurance.addPent(p, 40);
         AngelOfRedemptionEndurance.release(p, sl);                 // mock players never tick: the 2 s hold is skipped
         h.assertTrue(net.lukario.circleofinevitability.status.GiantForm.isGiant(p) && AngelOfRedemptionEndurance.pent(p) == 0, "A giant, Pent-up used");
+        int exorcism = AngelOfRedemptionRituals.EXORCISM_RITE;
+        h.assertTrue(AngelOfRedemption.riteSeconds(p, exorcism) < exorcism, "A giant Ascetic prays its rites faster");
         h.assertTrue(cast(p, AngelOfRedemption.ENDURANCE, "strength_compression") == AbilityWheel.Result.FREE
                 && !net.lukario.circleofinevitability.status.GiantForm.isGiant(p), "Shrunk back, free");
+        h.assertTrue(AngelOfRedemption.riteSeconds(p, exorcism) == exorcism, "Untransformed at Sequence 6, rites take their full time");
+        SoulCore.setSequence(p, AngelOfRedemption.SHORT_RITES_SEQUENCE);
+        h.assertTrue(AngelOfRedemption.riteSeconds(p, exorcism) < exorcism, "From Sequence 5, rites are always shortened");
         h.succeed();
     }
 

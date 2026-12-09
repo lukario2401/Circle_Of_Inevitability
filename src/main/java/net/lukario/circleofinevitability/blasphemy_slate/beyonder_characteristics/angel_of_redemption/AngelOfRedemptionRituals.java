@@ -433,7 +433,7 @@ final class AngelOfRedemptionRituals {
             Spells.tell(player, Component.literal("It is too great to wear a hide."));
             return AbilityWheel.Result.REFUSED;
         }
-        int rite = ascetic ? HIDE_RITE_ASCETIC : HIDE_RITE;
+        int rite = AngelOfRedemption.riteSeconds(player, ascetic ? HIDE_RITE_ASCETIC : HIDE_RITE);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.ANIMAL_HIDE, target.position().add(0, target.getBbHeight() + 0.4, 0), player.getYRot(), 0xFFFFFFFF, 0.8f, rite * 20);
         Countdown.seconds(rite).colors(0xDCE2F4, 0xC2324B)
                 .keepWhile(() -> target.isAlive() && target.distanceTo(player) <= reach + 1)
@@ -467,7 +467,7 @@ final class AngelOfRedemptionRituals {
     static String hideDescription(ServerPlayer player) {
         boolean ascetic = player != null && Beyonder.hasSequence(player, AngelOfRedemption.ASCETIC);
         return "Wrap a creature in an animal hide (leather, rabbit hide, wool, a feather or a scute) and pray"
-                + (ascetic ? " for a moment: thrown up to 10 blocks," : " for 5 seconds within 3 blocks:")
+                + (ascetic ? " for a moment: thrown up to 10 blocks," : " for " + AngelOfRedemption.riteSeconds(player, HIDE_RITE) + " seconds within 3 blocks:")
                 + " it becomes that animal, mute and powerless, for 20 seconds (a player for 10). Aim at nothing to wear it yourself: hostile creatures ignore you. Pick it again to take it off.";
     }
 
@@ -551,8 +551,9 @@ final class AngelOfRedemptionRituals {
         float power = AngelOfRedemption.power(player, EXORCISM_SEQUENCE);
         String tag = AngelOfRedemptionFx.tagFor("exorcism");
         Vec3 spot = player.position();
-        AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, spot, EXORCISM_RANGE, AngelOfRedemptionFx.HOLY_GOLD, EXORCISM_RITE * 20 + 10, 1f, tag);
-        Countdown.seconds(EXORCISM_RITE).colors(0xFFF0C0, 0xC2324B)
+        int rite = AngelOfRedemption.riteSeconds(player, EXORCISM_RITE);
+        AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, spot, EXORCISM_RANGE, AngelOfRedemptionFx.HOLY_GOLD, rite * 20 + 10, 1f, tag);
+        Countdown.seconds(rite).colors(0xFFF0C0, 0xC2324B)
                 .onSecond(left -> Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 0.7f, 0.5f + left * 0.1f))
                 .keepWhile(player::isAlive)
                 .onFinish(() -> exorcise(player, sl, power))

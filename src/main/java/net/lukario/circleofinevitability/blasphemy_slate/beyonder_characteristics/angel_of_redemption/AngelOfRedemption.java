@@ -85,6 +85,12 @@ public class AngelOfRedemption {
     static final float RHYTHM_FALL = 0.7f;                   // 30% less fall damage
     static final double HUMILITY_DISCOUNT = 0.75;            // Ritual Spells cost 25% less...
     static final double HUMILITY_LONGER = 1.25;              // ...and last 25% longer
+
+    // Shortened rites: the Ascetic's transformation (Strength Compression's giant or the Mythical Form) hurries every
+    // ritual's prayer, and from SHORT_RITES_SEQUENCE on they are always shortened
+    static final double RITE_SHORTENED = 0.5;                // rites take half as long (rounded up, at least 1 second)
+    static final int SHORT_RITES_SEQUENCE = FATE_APPROPRIATOR;
+    static final String SHORTENED_NOTE = " Rites take half as long while you are transformed as an Ascetic (a giant or the Mythical Form), and always from Sequence 5.";
     static final int HUMILITY_STACKS = 9;                    // while you carry this many stacks or fewer
     private static final net.minecraft.resources.Identifier SPEED = Physique.id("eternal_aeon_rhythm_speed");
 
@@ -143,7 +149,7 @@ public class AngelOfRedemption {
             .notCopyable()
             .entry("exorcism", AngelOfRedemptionFx.icon("exorcism"), "Exorcism",
                     AngelOfRedemptionRituals.EXORCISM_SEQUENCE, AngelOfRedemptionRituals.EXORCISM_COST, 0, AngelOfRedemptionRituals::exorcism)
-            .description("A 6-second rite: spirits, wraiths and other people's summons within 12 blocks are unmade, weak undead are banished and strong ones lose 30% of their health. Hold a name tag with a creature's true name to banish even a strong one.")
+            .description(player -> riteWords(player, AngelOfRedemptionRituals.EXORCISM_RITE) + ": spirits, wraiths and other people's summons within 12 blocks are unmade, weak undead are banished and strong ones lose 30% of their health. Hold a name tag with a creature's true name to banish even a strong one." + SHORTENED_NOTE)
             .costBy(AngelOfRedemption::ritualCost);
 
     static final AbilityWheel ENDURANCE = wheel("angel_of_redemption_endurance", "Endurance")
@@ -194,7 +200,7 @@ public class AngelOfRedemption {
             .costBy(AngelOfRedemption::cost)
             .entry("fate_ritual", AngelOfRedemptionFx.icon("fate_ritual"), "Fate Ritual",
                     AngelOfRedemptionFate.RITUAL_SEQUENCE, AngelOfRedemptionFate.RITUAL_COST, 0, AngelOfRedemptionFate::fateRitual)
-            .description("Needs a tulip. A 5-second rite on a creature you touched in the last 30 minutes, wherever it is: bend its fate for 10 minutes toward Misfortune, Fortune, Weariness, Peril or Solitude. You choose the direction, never the details.")
+            .description(player -> "Needs a tulip. " + riteWords(player, AngelOfRedemptionFate.RITUAL_SECONDS) + " on a creature you touched in the last 30 minutes, wherever it is: bend its fate for 10 minutes toward Misfortune, Fortune, Weariness, Peril or Solitude. You choose the direction, never the details.")
             .costBy(AngelOfRedemption::cost);
 
     static final AbilityWheel CIRCLE = wheel("angel_of_redemption_circle", "The Circle")
@@ -367,6 +373,24 @@ public class AngelOfRedemption {
         for (int s = sequence - 1; s >= 0; s--) if (Beyonder.hasSequence(caster, s)) past++;
         float growth = 1f + GROWTH_PER_SEQUENCE * past;
         return caster instanceof Player player && isEnd(player) ? growth * END_POWER : growth;
+    }
+
+    /** True while this caster's rituals are shortened: transformed as an Ascetic, or always from SHORT_RITES_SEQUENCE. */
+    static boolean ritesShortened(Player player) {
+        if (player == null || !isAngelOfRedemption(player, ASCETIC)) return false;
+        return Beyonder.hasSequence(player, SHORT_RITES_SEQUENCE)
+                || player.getPersistentData().getBooleanOr(AngelOfRedemptionEndurance.GIANT, false)
+                || AngelOfRedemptionForm.inForm(player);
+    }
+
+    /** How many seconds of prayer a ritual takes for this caster (see ritesShortened). */
+    static int riteSeconds(Player player, int seconds) {
+        return ritesShortened(player) ? Math.max(1, (int) Math.ceil(seconds * RITE_SHORTENED)) : seconds;
+    }
+
+    /** The words a ritual's hover text uses for its length, e.g. "A 6-second rite" or "A 3-second rite". */
+    static String riteWords(ServerPlayer player, int seconds) {
+        return "A " + riteSeconds(player, seconds) + "-second rite";
     }
 
     /** A duration scaled for the caster: Humility makes Ritual Spells last longer. */

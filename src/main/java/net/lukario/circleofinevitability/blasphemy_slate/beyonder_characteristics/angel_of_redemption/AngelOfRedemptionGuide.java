@@ -43,7 +43,10 @@ public final class AngelOfRedemptionGuide {
         passive(cards, "Endurance and Humility", "exorcism", "Cold, nausea and hunger trouble you less.",
                 "Ritual Spells cost 25% less and last 25% longer while you wear nothing heavier than leather and carry 9 stacks or fewer. "
                         + "Luck Intuition shows a halo over what you look at.", AngelOfRedemption.ALMS_MONK);
-        passive(cards, "Ascetic's Endurance", "endure", "Cold never slows you; fear lasts half as long.", "", AngelOfRedemption.ASCETIC);
+        passive(cards, "Ascetic's Endurance", "endure", "Cold never slows you; fear lasts half as long.",
+                "While you are transformed (Strength Compression's giant or the Mythical Form) every rite takes half as long.", AngelOfRedemption.ASCETIC);
+        passive(cards, "Hurried Rites", "fate_ritual", "Your rites always take half as long.",
+                "Exorcism, Animal Hide and the Fate Ritual, transformed or not.", AngelOfRedemption.SHORT_RITES_SEQUENCE);
         passive(cards, "River Sense", "fate_observation", "Creatures carrying a fragment worth taking trail a river ribbon.",
                 "Only you see it, within " + (int) AngelOfRedemptionFate.RIVER_SENSE_RANGE + " blocks.", AngelOfRedemption.FATE_APPROPRIATOR);
         passive(cards, "The Present", "reenactment", "20% less damage; your great hurts are written down.",

@@ -653,8 +653,9 @@ final class AngelOfRedemptionFate {
         if (Countdown.isRunning(player)) return;
         String tag = AngelOfRedemptionFx.tagFor("fate_ritual");
         Vec3 spot = player.position();
-        AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, spot, 1.6, AngelOfRedemptionFx.TULIP_CRIMSON, RITUAL_SECONDS * 20 + 10, 2f, tag);
-        Countdown.seconds(RITUAL_SECONDS).colors(0xC2324B, 0xDCE2F4)
+        int seconds = AngelOfRedemption.riteSeconds(player, RITUAL_SECONDS);
+        AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, spot, 1.6, AngelOfRedemptionFx.TULIP_CRIMSON, seconds * 20 + 10, 2f, tag);
+        Countdown.seconds(seconds).colors(0xC2324B, 0xDCE2F4)
                 .onSecond(left -> Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 0.5f, 0.6f + left * 0.1f))
                 .keepWhile(() -> player.isAlive() && target.isAlive())
                 .onFinish(() -> {

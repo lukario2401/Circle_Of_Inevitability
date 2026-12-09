@@ -202,6 +202,7 @@ The Ascetic is defined by three words in the wiki: endurance, accumulation, erup
 - **Endure.** 5 s of knockback immunity and 30% less damage. Every point of damage taken adds 2 Pent-up.
 - **Mental Compression.** A toggle (picking it again lets go, free). While on, Fear, Charm, Rage, Taunt and Madness do not take; each one blocked adds 10 Pent-up (Madness 5 a point). Contract burdens and sealed artifact downsides are 30% weaker, through `Suppression` (the wiki says it makes Contracts, Mystical Items and Sealed Artifacts more bearable). The catch is the store: 30 s at 100 without venting and you snap.
 - **Strength Compression.** Hold up to 3 s (`AbilityCharge`), Slowness IV while you hold. Let go: up to half your spirituality refills at once, and you become a giant for 90 s (`GiantForm` 1.6x, Strength II, Speed I, Resistance I, +2 reach), the wiki's "fight a Dawn Paladin for 1 or 2 minutes". Each 10 Pent-up it uses adds 5 s. Afterwards Weakness and Slowness for 10 s.
+- **Shortened rites (2026-12-09, luka).** While the Ascetic is transformed (Strength Compression's giant, or the Mythical Form) every rite's prayer (Animal Hide, Exorcism, Fate Ritual) takes half as long, rounded up and at least 1 s. From Sequence 5 they are always shortened. Constants `RITE_SHORTENED` (0.5) and `SHORT_RITES_SEQUENCE` in AngelOfRedemption; a new rite only needs to wrap its seconds in `AngelOfRedemption.riteSeconds(player, seconds)`.
 - **Erupt.** A shockwave of 4 + Pent-up/20 blocks: 4 + 0.3 x Pent-up damage and a strong knockback (at 100: 34 damage over 9 blocks), and 1% of max spirituality back per Pent-up. Empties the store.
 - **Mythical Form.** See Mythical Creature Form below: incomplete at 4, two-headed at 2, three-headed at 1, a closed circle at 0.
 
@@ -215,7 +216,7 @@ From Sequence 5 every thinking creature trails an illusory River of Fate, shown 
 | Fate Appropriation | 5 | 2500 | Reach into a creature's River of Fate within 15 blocks and pull out a Fate Fragment. You cannot attack it while you take, and heavier fates take longer. |
 | Fate Exchange | 5 | 3000 | Put one of your Fate Fragments into a creature and take one of its fates back. The same kind swaps at once; different kinds take a few seconds. |
 | Magnified Fate | 5 | 1500 | Lean on a creature's next ten seconds toward the misfortune its surroundings already hold: a fall near a cliff, a fire near lava, lightning in a storm. |
-| Fate Ritual | 5 | 4000 + a tulip | A 5-second rite on a creature you are connected to, wherever it is: bend its fate for 10 minutes toward the direction you choose. You choose the direction, never the details. |
+| Fate Ritual | 5 | 4000 + a tulip | A 3-second rite (5 s, always shortened from Sequence 5) on a creature you are connected to, wherever it is: bend its fate for 10 minutes toward the direction you choose. You choose the direction, never the details. |
 
 **How they play**
 
@@ -313,6 +314,7 @@ Every Sequence also grows what came before (the "strengthened abilities" of the 
 | 8 | Luck Intuition | A faint luck halo over whatever you look at (Read Luck shows everything around). |
 | 7 | Contractee | 12% faster; Read Luck shows exact numbers; the Summoning Dance reaches higher-status spirits. |
 | 6 | Ascetic's Endurance | Cold never slows or freezes you; Fear and Charm last half as long even without Mental Compression. |
+| 5 | Hurried Rites | Rites (Animal Hide, Exorcism, Fate Ritual) always take half as long, not only while transformed. |
 | 5 | River Sense | Creatures within 16 blocks that carry a fragment worth taking show a faint river ribbon. Rhythm Step grows to 6 blocks and your twisting shadow scares villagers. |
 | 4 | Partial Godhood | Immune to Charm (the wiki: resist a Despair's charm); Fate Observation filters danger; Appropriation and Exchange are instant after a reading. |
 | 3 | The Present | 20% less direct damage. The Suffering ledger opens. You hear anyone within 256 blocks who prays to the Circle at a Ritual Table, and can answer with luck +10. |
