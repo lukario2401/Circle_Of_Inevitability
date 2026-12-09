@@ -33,6 +33,7 @@ import java.util.function.Consumer;
  *           .everySecond((giant, madness) -> ...)   // a stomp, an aura, the madness shown  (optional)
  *           .onMad(giant -> ...)               // madness reached 1: the form ends right after (optional)
  *           .onEnd((giant, why) -> ...)        // it ended, and why (Ending)            (optional)
+ *           .hidesBody()                       // the form is a worn model: only it is seen (HiddenBody)  (optional)
  *           .grow(player);
  *
  *   GiantForm.isGiant(entity)    GiantForm.madness(entity)    GiantForm.ticksLeft(entity)    GiantForm.end(entity)
@@ -72,6 +73,7 @@ public final class GiantForm {
     private Second everySecond;
     private Consumer<LivingEntity> onMad;
     private End onEnd;
+    private boolean hidesBody;
 
     /** One giant: its form and where it is. */
     private static final class Giant {
@@ -103,6 +105,10 @@ public final class GiantForm {
     public GiantForm everySecond(Second action) { this.everySecond = action; return this; }
     public GiantForm onMad(Consumer<LivingEntity> action) { this.onMad = action; return this; }
     public GiantForm onEnd(End action) { this.onEnd = action; return this; }
+    /** The entity's own body isn't drawn while it lasts, only the models worn on it (status/HiddenBody). */
+    public GiantForm hidesBody() { this.hidesBody = true; return this; }
+
+    private static final int BODY_HIDDEN_TICKS = 40;   // topped up every second while the form lasts
 
     /** The entity takes this form now (any form it had ends first, as REPLACED). */
     public void grow(LivingEntity entity) {
@@ -110,6 +116,7 @@ public final class GiantForm {
         if (GIANTS.containsKey(entity.getUUID())) finish(entity, Ending.REPLACED);
         GIANTS.put(entity.getUUID(), new Giant(this, sl.getGameTime()));
         body(entity, this);
+        if (hidesBody) HiddenBody.hide(entity, BODY_HIDDEN_TICKS);
     }
 
     // =========================
@@ -160,6 +167,7 @@ public final class GiantForm {
     private static void finish(LivingEntity entity, Ending why) {
         Giant giant = GIANTS.remove(entity.getUUID());
         body(entity, null);
+        if (giant != null && giant.form.hidesBody) HiddenBody.show(entity);
         if (giant == null || giant.form.onEnd == null) return;
         try {
             giant.form.onEnd.run(entity, why);
@@ -177,6 +185,7 @@ public final class GiantForm {
         }
         if (age == 0 || age % 20 != 0) return;
         body(entity, form);                                         // only changes what was changed by someone else
+        if (form.hidesBody) HiddenBody.hide(entity, BODY_HIDDEN_TICKS);
         if (form.madnessPerSecond > 0f) giant.madness = Math.min(1f, giant.madness + form.madnessPerSecond);
         try {
             if (form.everySecond != null) form.everySecond.run(entity, giant.madness);

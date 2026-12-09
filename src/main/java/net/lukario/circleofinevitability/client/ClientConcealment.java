@@ -27,6 +27,7 @@ public class ClientConcealment {
     private static final int WITHOUT_REMINDER = 30;
 
     private static final Map<Integer, Long> HIDDEN_UNTIL = new HashMap<>(); // entity id -> game time it shows again
+    private static final Map<Integer, Long> BODY_UNTIL = new HashMap<>();   // HiddenBody: only the body, models stay
 
     /** ticks = how long the entity stays hidden; 0 = draw it again now. */
     public static void set(int entityId, int ticks) {
@@ -36,6 +37,16 @@ public class ClientConcealment {
             return;
         }
         HIDDEN_UNTIL.put(entityId, minecraft.level.getGameTime() + Math.min(ticks, WITHOUT_REMINDER));
+    }
+
+    /** HiddenBody: the body isn't drawn, the 3D models worn on it still are. ticks 0 = draw it again now. */
+    public static void setBody(int entityId, int ticks) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (ticks <= 0 || minecraft.level == null) {
+            BODY_UNTIL.remove(entityId);
+            return;
+        }
+        BODY_UNTIL.put(entityId, minecraft.level.getGameTime() + Math.min(ticks, WITHOUT_REMINDER));
     }
 
     public static boolean isHidden(Entity entity) {
@@ -61,15 +72,15 @@ public class ClientConcealment {
     // entity of the same type drawn in that span is the one being drawn.)
     @SubscribeEvent
     public static boolean onClientConcealmentRender(RenderLivingEvent.Pre<?, ?, ?> event) {
-        return isHidden(event.getState());
+        return isHidden(event.getState(), HIDDEN_UNTIL) || isHidden(event.getState(), BODY_UNTIL);
     }
 
-    private static boolean isHidden(EntityRenderState state) {
-        if (HIDDEN_UNTIL.isEmpty()) return false;
+    private static boolean isHidden(EntityRenderState state, Map<Integer, Long> hiddenUntil) {
+        if (hiddenUntil.isEmpty()) return false;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return false;
         long now = minecraft.level.getGameTime();
-        for (Iterator<Map.Entry<Integer, Long>> it = HIDDEN_UNTIL.entrySet().iterator(); it.hasNext(); ) {
+        for (Iterator<Map.Entry<Integer, Long>> it = hiddenUntil.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, Long> hidden = it.next();
             if (now > hidden.getValue()) { // ran out, same as isHidden(int)
                 it.remove();
@@ -90,6 +101,9 @@ public class ClientConcealment {
 
     @SubscribeEvent
     public static void onClientConcealmentTick(TickEvent.ClientTickEvent.Post event) {
-        if (Minecraft.getInstance().level == null && !HIDDEN_UNTIL.isEmpty()) HIDDEN_UNTIL.clear(); // left the world
+        if (Minecraft.getInstance().level == null) { // left the world
+            HIDDEN_UNTIL.clear();
+            BODY_UNTIL.clear();
+        }
     }
 }

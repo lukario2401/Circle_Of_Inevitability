@@ -272,8 +272,10 @@ public final class AngelOfRedemptionGameTests {
         ServerPlayer p = player(h, 4);
         var sl = h.getLevel();
         h.assertTrue(cast(p, AngelOfRedemption.ENDURANCE, "mythical_form") == AbilityWheel.Result.DONE
-                && AngelOfRedemptionForm.wearing(p) == AngelOfRedemptionFx.Form.INCOMPLETE, "The incomplete giant");
-        h.assertTrue(cast(p, AngelOfRedemption.ENDURANCE, "mythical_form") == AbilityWheel.Result.FREE && AngelOfRedemptionForm.wearing(p) == null, "Ended, free");
+                && AngelOfRedemptionForm.wearing(p) == AngelOfRedemptionFx.Form.INCOMPLETE
+                && net.lukario.circleofinevitability.status.HiddenBody.isHidden(p), "The incomplete giant, only its model seen");
+        h.assertTrue(cast(p, AngelOfRedemption.ENDURANCE, "mythical_form") == AbilityWheel.Result.FREE && AngelOfRedemptionForm.wearing(p) == null
+                && !net.lukario.circleofinevitability.status.HiddenBody.isHidden(p), "Ended, free, body drawn again");
         SoulCore.setSequence(p, 2);
         cast(p, AngelOfRedemption.ENDURANCE, "mythical_form");
         h.assertTrue(AngelOfRedemptionForm.wearing(p) == AngelOfRedemptionFx.Form.SINNER, "The Sinner");

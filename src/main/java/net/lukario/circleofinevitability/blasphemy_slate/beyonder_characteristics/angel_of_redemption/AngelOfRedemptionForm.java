@@ -89,7 +89,7 @@ final class AngelOfRedemptionForm {
         player.getPersistentData().putBoolean(SECOND_BODY, form.ordinal() >= Form.SINNER.ordinal());
         player.getPersistentData().putInt(HITS_TAKEN, 0);
         player.getPersistentData().putFloat(WORST, 0);
-        GiantForm.of(scale(form)).reach(scale(form)).stepHeight(1.0).lasts(ticks)
+        GiantForm.of(scale(form)).reach(scale(form)).stepHeight(1.0).lasts(ticks).hidesBody()   // only the form's model is seen
                 .everySecond((giant, madness) -> {
                     giant.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 40, 1, false, false));
                     giant.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 0, false, false));
