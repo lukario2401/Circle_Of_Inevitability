@@ -26,7 +26,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Transformed: a creature made into another creature for a while, mute and powerless, then put back (the Eternal Aeon's
+ * Transformed: a creature made into another creature for a while, mute and powerless, then put back (the Angel Of Redemption's
  * Animal Hide; any curse that turns someone into a pig).
  *
  *   Transformed.into(target, EntityType.PIG, 400);       // true if it took

@@ -25,7 +25,7 @@ import java.util.function.Predicate;
  * Sufferings: a ledger of the great hurts a player survived (what it was, how deep, who did it, and the ability itself
  * when it was one), so that it can be given back. Only players something asks for are written down:
  *
- *   Sufferings.recordFor(player -> ...);      // whose hurts are kept (the Eternal Aeon's Sufferer: Sequence 3 and up)
+ *   Sufferings.recordFor(player -> ...);      // whose hurts are kept (the Angel Of Redemption's Sufferer: Sequence 3 and up)
  *   Sufferings.of(player)                     // deepest first
  *   Sufferings.use(player, suffering)         // one of its uses spent; gone after USES
  *   Sufferings.clear(player)

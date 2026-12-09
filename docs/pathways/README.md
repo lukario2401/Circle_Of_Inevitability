@@ -11,7 +11,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Author | [Design / gameplay](author/AUTHOR.md), [Assets](author/AUTHOR_ASSETS.md) |
 | Beauty Goddess | [Design / gameplay](BEAUTY_GODDESS.md) |
 | God Of Decay | [Design / gameplay](god_of_decay/GOD_OF_DECAY.md), [Fx](god_of_decay/GOD_OF_DECAY_FX.md) |
-| Eternal Aeon | [Design proposal](eternal_aeon/ETERNAL_AEON.md) (not built yet) |
+| Angel Of Redemption | [Design](angel_of_redemption/ANGEL_OF_REDEMPTION.md) (built) |
 | Hand Of God | [Design / gameplay](HAND_OF_GOD.md) |
 | Hand Of Order | [Design / gameplay](HAND_OF_ORDER.md) |
 | Illuminator | [Design / gameplay](ILLUMINATOR.md) |

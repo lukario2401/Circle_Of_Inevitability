@@ -108,7 +108,7 @@ public final class Misfortune {
     private static final List<java.util.function.UnaryOperator<LivingEntity>> REDIRECTS = new ArrayList<>();
 
     /**
-     * Misfortune meant for one creature lands on another instead (the Eternal Aeon's Substitution): the rule gives the
+     * Misfortune meant for one creature lands on another instead (the Angel Of Redemption's Substitution): the rule gives the
      * stand-in, or the same target (or null) to leave it be.
      */
     public static void addRedirect(java.util.function.UnaryOperator<LivingEntity> redirect) {

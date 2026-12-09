@@ -5,7 +5,7 @@ pixels each (one cell = 16 model pixels at 2 texture pixels per model pixel). A 
 material's cell that matches its size; a face listed in a cube's 'full' (or given another material through
 faces={...}) shows its whole cell, stretched (a face, a page, a symbol).
 
-The palette (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "In code"): slate ash 8C93A8 (the pathway color), thorn
+The palette (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "In code"): slate ash 8C93A8 (the pathway color), thorn
 black 1A161F, gray amber A8916B, and tulip crimson C2324B for every Destined Fate. The black thorn sigil is the
 recurring picture. The Mythical Creature Form is silvery-black.
 

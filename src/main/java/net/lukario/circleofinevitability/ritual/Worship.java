@@ -180,7 +180,7 @@ public final class Worship {
     }
 
     // =========================
-    // For abilities (the Eternal Aeon's Enigmatic Dance and Contracts)
+    // For abilities (the Angel Of Redemption's Enigmatic Dance and Contracts)
     // =========================
 
     /** The id of the deity this player worships ("circle_of_inevitability:circle_of_inevitability"), "" for none. */

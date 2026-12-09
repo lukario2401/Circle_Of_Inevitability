@@ -174,11 +174,11 @@ public final class SequencePassives {
         custom("Pale Emperor", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor::spiritPerception);                            // Spirit Medium: Spirit Perception
         effect("Pale Emperor", 5, MobEffects.RESISTANCE, 0);                                    // Gatekeeper: Gatekeeper's Senses
 
-        // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Passives by Sequence"). Also in EternalAeon itself:
+        // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "Passives by Sequence"). Also in AngelOfRedemption itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
-        // Contractee's speed (7); in EternalAeonDance: seeing the living through walls while you dance (9).
-        custom("Eternal Aeon", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon::endurance);       // Alms Monk: Endurance
-        custom("Eternal Aeon", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon::luckIntuition);   // Alms Monk: Luck Intuition
+        // Contractee's speed (7); in AngelOfRedemptionDance: seeing the living through walls while you dance (9).
+        custom("Angel Of Redemption", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption::endurance);       // Alms Monk: Endurance
+        custom("Angel Of Redemption", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption::luckIntuition);   // Alms Monk: Luck Intuition
     }
 
     // =========================

@@ -705,7 +705,7 @@ public class ProfanePresbyter {
             case "Ferry Man" -> 0xB0E8E4D0;
             case "Pale Emperor" -> 0xB0C9D8C5;
             case "Dark Angel" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
-            case "Eternal Aeon" -> 0xB08C93A8;                       // slate ash (eternal_aeon/EternalAeonFx)
+            case "Angel Of Redemption" -> 0xB08C93A8;                       // slate ash (eternal_aeon/AngelOfRedemptionFx)
             case "Conqueror" -> 0xB0FF4A1A;
             case "Nature Walker" -> 0xB0A3CA6F;                      // life green (nature_walker)
             case "Author" -> 0xB0B4D4E8;                             // spirit blue (author)

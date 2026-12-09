@@ -525,21 +525,21 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, sl, true)),
             new Ability("Dark Angel", 7, "Fallen Angel", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, sl, true)),
-            // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
-            new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonDance(player, level, sl, true)),
-            new Ability("Eternal Aeon", 2, "Ritual Spells", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonRituals(player, level, sl, true)),
-            new Ability("Eternal Aeon", 3, "Contract Book", 7, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonContracts(player, level, sl, true)),
-            new Ability("Eternal Aeon", 4, "Endurance", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonEndurance(player, level, sl, true)),
-            new Ability("Eternal Aeon", 5, "River of Fate", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonFate(player, level, sl, true)),
-            new Ability("Eternal Aeon", 6, "The Circle", 4, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonCircle(player, level, sl, true)),
-            new Ability("Eternal Aeon", 7, "Past, Present, Future", 3, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonTrinity(player, level, sl, true)));
+            // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md): all 7 keys built ----
+            new Ability("Angel Of Redemption", 1, "Dance", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionDance(player, level, sl, true)),
+            new Ability("Angel Of Redemption", 2, "Ritual Spells", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionRituals(player, level, sl, true)),
+            new Ability("Angel Of Redemption", 3, "Contract Book", 7, SNEAK, OWN_PATHWAY_ONLY,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionContracts(player, level, sl, true)),
+            new Ability("Angel Of Redemption", 4, "Endurance", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionEndurance(player, level, sl, true)),
+            new Ability("Angel Of Redemption", 5, "River of Fate", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionFate(player, level, sl, true)),
+            new Ability("Angel Of Redemption", 6, "The Circle", 4, SNEAK, OWN_PATHWAY_ONLY,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionCircle(player, level, sl, true)),
+            new Ability("Angel Of Redemption", 7, "Past, Present, Future", 3, SNEAK, OWN_PATHWAY_ONLY,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionTrinity(player, level, sl, true)));
 
 
 

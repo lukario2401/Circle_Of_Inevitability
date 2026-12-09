@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         eternal_aeon/contract_book_0,eternal_aeon/contract_book_2 eternal_aeon/giant_redemption
 
 Everything goes to models/model_fx/eternal_aeon/ and textures/model_fx/eternal_aeon/. Each JSON's "credit" says what it
-is, how big, where its pivot is and how to play it; EternalAeonFx.java holds a constant for each. The flat pictures
+is, how big, where its pivot is and how to play it; AngelOfRedemptionFx.java holds a constant for each. The flat pictures
 (the thorn sigil, rings on the ground, the Circle of Place, the Fixed Fate line) are made by pictures.py.
 
 The model writer is the one of ../pale_emperor/models.py (same atlas layout, same rules), copied here so the Pathways
@@ -20,7 +20,7 @@ Front = north (-Z) for everything that has a front; right = +X.
 Worn models (the Mythical Creature Form) put the wearer's feet at y = -16 and use the pivot 8,-16,8, so a player
 (32 pixels tall: head y 8..16, x 4..12, z 4..12) stands from -16 to 16 inside them.
 
-To add a model: a function returning (models, materials), one line in BUILDERS, a constant in EternalAeonFx.
+To add a model: a function returning (models, materials), one line in BUILDERS, a constant in AngelOfRedemptionFx.
 """
 import json
 import math

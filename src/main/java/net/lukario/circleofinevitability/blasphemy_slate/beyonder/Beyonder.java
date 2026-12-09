@@ -84,7 +84,7 @@ public final class Beyonder {
 
     /**
      * Runs 'action' as if this player were exactly at 'sequence': hasSequence answers by it, whatever their own
-     * Sequence and even inside castUnbound. For a power borrowed from something weaker (an Eternal Aeon Contract with a
+     * Sequence and even inside castUnbound. For a power borrowed from something weaker (an Angel Of Redemption Contract with a
      * Sequence 7 Beyonder stays a Sequence 7 power at Sequence 3).
      */
     public static boolean castAs(Player player, int sequence, java.util.function.BooleanSupplier action) {
