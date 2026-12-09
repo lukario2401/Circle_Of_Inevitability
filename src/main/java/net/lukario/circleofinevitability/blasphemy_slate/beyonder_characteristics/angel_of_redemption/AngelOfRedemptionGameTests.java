@@ -101,6 +101,11 @@ public final class AngelOfRedemptionGameTests {
         Creature enderman = Bestiary.byKey("minecraft:enderman");
         AngelOfRedemptionDance.possess(p, sl, enderman, null);
         h.assertTrue(AngelOfRedemptionDance.possessed(p), "The Enderman's spirit is in");
+        h.assertTrue(AngelOfRedemptionDance.possessionTicks(p) == 20 * (60 + 2 * 20), "A Contractee keeps a spirit 100 s");
+        h.assertTrue(cast(p, AngelOfRedemption.DANCE, "summoning_dance") == AbilityWheel.Result.FREE && !AngelOfRedemptionDance.possessed(p),
+                "Dancing again expels it");
+        h.assertTrue(cast(p, AngelOfRedemption.DANCE, "borrowed_power") == AbilityWheel.Result.REFUSED, "No spirit, no borrowed power");
+        AngelOfRedemptionDance.possess(p, sl, enderman, null);
         AngelOfRedemptionContracts.signContract(p);
         AbilityList terms = AbilityList.openFor(p);
         h.assertTrue(terms != null && terms.id().endsWith("_terms"), "The terms are open");
@@ -155,7 +160,7 @@ public final class AngelOfRedemptionGameTests {
         h.assertTrue(answered != null && answered.creature().key().equals("minecraft:slime"),
                 "The slime's spirit answered, not " + (answered == null ? "none" : answered.creature().key()));
         AngelOfRedemptionDance.possess(p, h.getLevel(), answered.creature(), answered.from());
-        h.assertTrue(cast(p, AngelOfRedemption.DANCE, "summoning_dance") == AbilityWheel.Result.DONE, "Elastic Body, borrowed");
+        h.assertTrue(cast(p, AngelOfRedemption.DANCE, "borrowed_power") == AbilityWheel.Result.DONE, "Elastic Body, borrowed");
         h.succeed();
     }
 
@@ -172,8 +177,10 @@ public final class AngelOfRedemptionGameTests {
         AngelOfRedemptionRituals.taken(husk, p.getOffhandItem(), null);
         h.assertTrue(!AngelOfRedemptionRituals.isGift(p.getOffhandItem()), "Taken by the husk: the gift is spent");
         h.assertTrue(Transformed.into(husk, EntityTypes.PIG, 100) && husk.isInvisible() && Transformed.bodyOf(husk) != null, "A husk in a pig's hide");
+        var pig = Transformed.bodyOf(husk);
+        h.assertTrue(pig.isAlive(), "The pig body was not thrown away as it joined the level (it would never leave the screen)");
         Transformed.end(husk);
-        h.assertTrue(!husk.isInvisible() && !Transformed.isTransformed(husk), "Back again");
+        h.assertTrue(!husk.isInvisible() && !Transformed.isTransformed(husk) && pig.isRemoved(), "Back again, the pig gone");
         Mob vex = h.spawnWithNoFreeWill(EntityTypes.VEX, new Vec3(0.5, 2, 2.5));
         h.assertTrue(AngelOfRedemptionRituals.exorcise(p, sl, 1f) >= 2 && !vex.isAlive() && !husk.isAlive(), "The vex and the weak husk are banished");
         for (int q = 0; q < 4; q++) h.assertTrue(!AngelOfRedemptionRituals.answer(p, sl, q).isBlank(), "The dead answer question " + q);

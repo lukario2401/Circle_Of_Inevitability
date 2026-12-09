@@ -31,7 +31,7 @@ Six small systems carry the whole pathway. The wheels below are just doors into 
 
 ### 1. The Bestiary (keys 1 and 3)
 
-One declaration per creature feeds both the Summoning Dance (a 25 s loan) and Contracts (kept for good). A creature declares its **status** (the Sequence it counts as), its **power**, the **side effect** of being possessed by it, the **price** of a Contract and the **burden** a Contract leaves. You can call or sign a creature whose status is at most one Sequence stronger than yours. The starting list (14 vanilla creatures plus every Beyonder mob) is under Key 3.
+One declaration per creature feeds both the Summoning Dance (a loan of 60 s, up to 4 minutes) and Contracts (kept for good). A creature declares its **status** (the Sequence it counts as), its **power**, the **side effect** of being possessed by it, the **price** of a Contract and the **burden** a Contract leaves. You can call or sign a creature whose status is at most one Sequence stronger than yours. The starting list (14 vanilla creatures plus every Beyonder mob) is under Key 3.
 
 ```java
 Bestiary.creature(EntityType.ENDERMAN, 7)
@@ -71,7 +71,7 @@ The Ascetic's **Pent-up** store, 0 to 100, shown as a small counter by the hotba
 
 ### 5. Fate Fragments (key 5)
 
-A Fate Fragment is a piece of a creature's fate, taken out and held in your body: 3 at Sequence 5 to 3, 6 at Sequence 2 and 1, 9 at Sequence 0. Heavier fates take longer to take, and the target must stay within 15 blocks while you hold the channel (you cannot attack it meanwhile, as in the wiki).
+A Fate Fragment is a piece of a creature's fate, taken out and held in your body: 3 at Sequence 5 to 3, 6 at Sequence 2 and 1, 9 at Sequence 0. Held fragments have no timer and are kept through death (copied on respawn, the counter shown again); they leave only when given away. Heavier fates take longer to take, and the target must stay within 15 blocks while you hold the channel (you cannot attack it meanwhile, as in the wiki).
 
 | Fragment | Taken from | Weight | What it carries |
 | --- | --- | --- | --- |
@@ -86,7 +86,7 @@ A target stronger than you (a boss, or a better Sequence) doubles the time for e
 
 ### 6. Circles (key 6) and Sufferings (key 7)
 
-**Circles** loop a target back to how it was until its loops run out, then a Destined Fate lands (full rules under Key 6). **Sufferings** are the Sufferer's ledger: from Sequence 3, every hit you survive that took 10% or more of your max health is written down (what it was, how much it hurt, who did it). The 9 deepest are kept. If it was an ability, the ability itself is remembered (`Casts`), so Reenactment can throw the very same spell back. A hit that killed you counts double once a Circle brings you back, so dying inside your own Circle is how a Sufferer arms the worst Reenactments.
+**Circles** loop a target back to how it was until its loops run out, then a Destined Fate lands (full rules under Key 6). While your Circle is open a counter by the hotbar tracks it ("Loop 1/3": loops spent out of all of them, red when the next loop is the last); a player inside someone else's Circle sees it too. Any Circle shows one with `circle.hud(icon, label)`; The Great Cycle leaves it off. **Sufferings** are the Sufferer's ledger: from Sequence 3, every hit you survive that took 10% or more of your max health is written down (what it was, how much it hurt, who did it). The 9 deepest are kept. If it was an ability, the ability itself is remembered (`Casts`), so Reenactment can throw the very same spell back. A hit that killed you counts double once a Circle brings you back, so dying inside your own Circle is how a Sufferer arms the worst Reenactments.
 
 ## The seven keys
 
@@ -110,7 +110,8 @@ The Dancer's whole power is ritual dance: spirituality radiates out, the mind go
 
 | Entry | Seq | Cost | Hover text |
 | --- | --- | --- | --- |
-| Summoning Dance | 9 | 10 + 2 hearts | Dance for 3 seconds and let a nearby creature's spirit possess you: you gain its power for 25 seconds. Some spirits bring side effects, and some will not leave. |
+| Summoning Dance | 9 | 10 + 2 hearts | Dance for 3 seconds and let a nearby creature's spirit possess you: you gain its power for 60 seconds (20 more per Sequence above 9). Some spirits bring side effects, and some will not leave on their own. Dance again to expel the spirit. |
+| Borrowed Power | 9 | the power's own | Cast the power of the spirit in you. |
 | Enigmatic Dance | 9 | 15 | A dance that appeases the Circle of Inevitability. The black thorn sigil burns on your chest and weakens hostile creatures around you for 10 seconds. |
 | Wall of Spirituality | 9 | 5 | A ring of spirituality 6 blocks across for 60 seconds. Spirits and summoned creatures cannot cross it, and dances inside it draw nothing unwanted. |
 | Memory Dance | 9 | All your spirituality | Dance over something that died in the last minute and glimpse one of its memories. You cannot ask it anything. |
@@ -118,7 +119,7 @@ The Dancer's whole power is ritual dance: spirituality radiates out, the mind go
 
 **How they play**
 
-- **Summoning Dance.** After the 3 s dance, the nearest Bestiary creature within 12 blocks possesses you (a wandering spirit of your reach if none is near). Its power is yours for 25 s and its side effect too. While possessed, this entry casts the borrowed power instead (free to pick), and passive powers such as Wall Crawl simply apply. A spirit lingers 10 s past its time 15% of the time, side effect included. A Beyonder mob lends one of its spells. Danger: danced outside a Wall of Spirituality, 1 time in 10 an unwanted guest answers too (a hostile vex beside you). Contractee (7): 16 blocks, 30 s, and higher-status creatures answer; Fate Appropriator (5): 24 blocks.
+- **Summoning Dance.** After the 3 s dance, the nearest Bestiary creature within 12 blocks possesses you (a wandering spirit of your reach if none is near). Its power is yours for 60 s at Sequence 9 plus 20 s for every Sequence above (4 minutes at Sequence 0; POSSESSION_SECONDS and POSSESSION_SECONDS_PER_SEQUENCE), and its side effect too. While possessed, picking the Summoning Dance again expels the spirit (free), and the Borrowed Power entry casts its power; passive powers such as Wall Crawl simply apply. A spirit lingers 10 s past its time 15% of the time, side effect included. A Beyonder mob lends one of its spells. Danger: danced outside a Wall of Spirituality, 1 time in 10 an unwanted guest answers too (a hostile vex beside you). Contractee (7): 16 blocks, and higher-status creatures answer; Fate Appropriator (5): 24 blocks.
 - **Enigmatic Dance.** A 2 s dance. Hostile mobs within 8 blocks get Weakness I and Slowness I for 10 s and lose track of you for 2 s (`Forgotten`); undead, spirits and summons get Weakness II. At a Ritual Table devoted to the Circle of Inevitability it also counts as a prayer (see Fit with existing systems). 12 blocks from Sequence 5.
 - **Wall of Spirituality.** A thin rune ring on the ground (`Zone` + `Wall` push). Vexes, phantoms, allays, other players' summons, marionettes and Legion servants are pushed back at its edge. Your own summons are let through.
 - **Memory Dance.** Needs a body from `Fallen` within 6 blocks. One memory at random: who killed it (they glow for 10 s if within 48 blocks, and a ghostly line runs from the body to where they stood), what killed it (the ability's name, from `Casts`), or its last sight (a 2 s glance through its eyes with the detached camera). Players' bodies show their death message. Needs `Fallen` to remember the killer, a small addition.
@@ -373,7 +374,7 @@ Every look the pathway needs is made, before the ability code, as with the Pale 
 | 7 Past, Present, Future | `suffering_ledger` (3 frames), `past_self`, `holy_pillar`, `redemption_bell`, `inevitable_crown` | `false_cause`, `inevitable_seal`, `great_cycle` |
 | Mythical Creature Form | `giant_incomplete` (4), `giant_sinner` (2), `giant_redemption` (1), `giant_aeon` (0): worn rigs drawn round the caster, `AngelOfRedemptionFx.giant(..., Form.forSequence(seq), ...)` | |
 
-Icons: one 16x16 icon per wheel entry (39, `AngelOfRedemptionFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Angel Of Redemption" to it).
+Icons: one 16x16 icon per wheel entry (40, `AngelOfRedemptionFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Angel Of Redemption" to it).
 
 Readings I took: "models" meant every visual asset (box models, pictures, icons) plus the Fx class and gallery that make them render, not the abilities. No sounds or particles of its own yet: vanilla sounds and the shared `fx/` particles will do until the ability code asks for more. The giant was put in `models.py` (the `giant_*` models) instead of a separate `giant.py`. Contract rows share one icon; a creature-specific icon is one function in `icons.py` if wanted.
 

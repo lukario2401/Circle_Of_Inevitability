@@ -198,8 +198,7 @@ final class AngelOfRedemptionFate {
         StringBuilder out = new StringBuilder();
         for (Held one : all) out.append(one.save()).append('\n');
         player.getPersistentData().putString(FRAGMENTS, out.toString());
-        if (all.isEmpty()) HudCounter.hide(player, FRAGMENT_COUNTER);
-        else HudCounter.show(player, FRAGMENT_COUNTER, all.getLast().kind().icon(), "Fate Fragments", all.size(), capacity(player), 0xDCE2F4);
+        showHeld(player);
     }
 
     static int capacity(Player player) {
@@ -769,12 +768,28 @@ final class AngelOfRedemptionFate {
         }
     }
 
+    /** After a relog or a death: a half-done take is dropped; the fragments held are kept and shown again. */
     static void clearState(Player player) {
         player.getPersistentData().remove(TAKING);
+        showHeld(player);
+    }
+
+    /** Puts the Fate Fragments counter on screen as the held fragments are (or takes it off when there are none). */
+    static void showHeld(Player player) {
+        List<Held> all = held(player);
+        if (all.isEmpty()) HudCounter.hide(player, FRAGMENT_COUNTER);
+        else HudCounter.show(player, FRAGMENT_COUNTER, all.getLast().kind().icon(), "Fate Fragments", all.size(), capacity(player), 0xDCE2F4);
     }
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class FateEvents {
+
+        /** Fate Fragments are kept through death (they have no timer either: they stay until given away). */
+        @SubscribeEvent
+        public static void onFateClone(net.minecraftforge.event.entity.player.PlayerEvent.Clone event) {
+            String held = event.getOriginal().getPersistentData().getStringOr(FRAGMENTS, "");
+            if (!held.isEmpty()) event.getEntity().getPersistentData().putString(FRAGMENTS, held);
+        }
 
         @SubscribeEvent
         public static void onFateLivingTick(LivingEvent.LivingTickEvent event) {

@@ -46,7 +46,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Key 1, Dance (Dancer 9): Summoning Dance, Enigmatic Dance, Wall of Spirituality, Memory Dance, Rhythm Step.
+ * Key 1, Dance (Dancer 9): Summoning Dance (dance again to expel the spirit), Borrowed Power, Enigmatic Dance, Wall of Spirituality, Memory Dance, Rhythm Step.
  * While you dance you see living things through walls (Rhythm Master).
  */
 final class AngelOfRedemptionDance {
@@ -59,7 +59,8 @@ final class AngelOfRedemptionDance {
     static final int SUMMON_BLOOD = 2;                       // and 2 hearts of blood
     static final int SUMMON_DANCE = 3;                       // seconds of dancing
     static final double SUMMON_RANGE = 12, SUMMON_RANGE_CONTRACTEE = 16, SUMMON_RANGE_APPROPRIATOR = 24;
-    static final int POSSESSION_TICKS = 500, POSSESSION_TICKS_CONTRACTEE = 600;
+    static final int POSSESSION_SECONDS = 60;                // a spirit stays 60 s at Sequence 9...
+    static final int POSSESSION_SECONDS_PER_SEQUENCE = 20;   // ...and 20 s more for every Sequence above (4 minutes at 0)
     static final float LINGER_CHANCE = 0.15f;                // a spirit lingers past its time
     static final int LINGER_TICKS = 200;
     static final float GUEST_CHANCE = 0.10f;                 // outside a Wall of Spirituality an unwanted guest answers too
@@ -115,8 +116,10 @@ final class AngelOfRedemptionDance {
     // =========================
 
     static AbilityWheel.Result summoningDance(ServerPlayer player, ServerLevel sl) {
-        Creature spirit = possessing(player);
-        if (spirit != null) return castBorrowed(player, sl, spirit);
+        if (possessing(player) != null) {                                    // dance again: the spirit is expelled
+            expel(player, sl);
+            return AbilityWheel.Result.FREE;
+        }
         if (Countdown.isRunning(player)) return busy(player);
         if (!Spells.payBlood(player, SUMMON_BLOOD * 2f, 0f)) {
             Spells.tell(player, Component.literal("You have no blood to spare for the dance."));
@@ -169,7 +172,7 @@ final class AngelOfRedemptionDance {
     static void possess(ServerPlayer player, ServerLevel sl, Creature creature, LivingEntity from) {
         endPossession(player, sl, false);
         var data = player.getPersistentData();
-        int ticks = Beyonder.hasSequence(player, AngelOfRedemption.CONTRACTEE) ? POSSESSION_TICKS_CONTRACTEE : POSSESSION_TICKS;
+        int ticks = possessionTicks(player);
         data.putString(POSSESSED, creature.key());
         data.putString(POSSESSED_NAME, creature.name());
         data.putLong(POSSESSED_UNTIL, sl.getGameTime() + ticks);
@@ -183,6 +186,32 @@ final class AngelOfRedemptionDance {
         Spells.sound(sl, player.position(), SoundEvents.ALLAY_ITEM_TAKEN, 1f, 0.6f);
         Spells.tell(player, Component.literal("The spirit of " + article(creature.name()) + " possesses you: " + creature.power().name()
                 + " for " + ticks / 20 + " seconds. Side effect: " + creature.possession().words() + "."));
+    }
+
+    /** How long a summoned spirit stays in this player: longer the higher their Sequence. */
+    static int possessionTicks(Player player) {
+        int above = Beyonder.WEAKEST_SEQUENCE - AngelOfRedemption.sequenceOf(player);
+        return 20 * (POSSESSION_SECONDS + POSSESSION_SECONDS_PER_SEQUENCE * Math.max(0, above));
+    }
+
+    /** Dancing again drives the spirit out, even one that would not leave. */
+    static void expel(ServerPlayer player, ServerLevel sl) {
+        AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.THORN_SIGIL, player.position().add(0, player.getBbHeight() / 2, 0),
+                player.getYRot(), AngelOfRedemptionFx.SLATE_LIGHT, 0.6f, 16);
+        Spells.sound(sl, player.position(), SoundEvents.ALLAY_ITEM_GIVEN, 1f, 0.6f);
+        String name = player.getPersistentData().getStringOr(POSSESSED_NAME, "the spirit");
+        endPossession(player, sl, false);
+        Spells.tell(player, Component.literal("You dance the spirit of " + article(name) + " out of you."));
+    }
+
+    /** Borrowed Power: casts the power of the spirit in you (it has its own cost). */
+    static AbilityWheel.Result borrowedPower(ServerPlayer player, ServerLevel sl) {
+        Creature spirit = possessing(player);
+        if (spirit == null) {
+            Spells.tell(player, Component.literal("No spirit is in you. Summon one with the Summoning Dance first."));
+            return AbilityWheel.Result.REFUSED;
+        }
+        return castBorrowed(player, sl, spirit);
     }
 
     /** The creature possessing this player now, or null. */
@@ -212,7 +241,7 @@ final class AngelOfRedemptionDance {
         }
     }
 
-    /** While possessed, the Summoning Dance casts the borrowed power at its own cost. */
+    /** While possessed, Borrowed Power casts the spirit's power at its own cost. */
     static AbilityWheel.Result castBorrowed(ServerPlayer player, ServerLevel sl, Creature spirit) {
         return AngelOfRedemptionContracts.castPower(player, sl, spirit.power(), spirit.status(), spirit.name())
                 ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;        // DONE: free (.free), but it counts as a bead
@@ -518,13 +547,22 @@ final class AngelOfRedemptionDance {
     }
 
     static String summonDescription(ServerPlayer player) {
-        String base = "Dance for 3 seconds (and 2 hearts of blood) and let a nearby creature's spirit possess you: you gain its power for 25 seconds. "
-                + "Some spirits bring side effects, and some will not leave.";
+        int seconds = (player == null ? 20 * POSSESSION_SECONDS : possessionTicks(player)) / 20;
+        String base = "Dance for 3 seconds (and 2 hearts of blood) and let a nearby creature's spirit possess you: you gain its power for "
+                + seconds + " seconds (longer the higher your Sequence). Cast it with Borrowed Power. "
+                + "Some spirits bring side effects, and some will not leave on their own. Dance again to expel the spirit.";
         if (player == null) return base;
         Creature spirit = possessing(player);
         if (spirit == null) return base;
-        return "The spirit of " + article(player.getPersistentData().getStringOr(POSSESSED_NAME, spirit.name())) + " is in you: picking this casts "
-                + spirit.power().name() + ". " + spirit.power().description();
+        return "The spirit of " + article(player.getPersistentData().getStringOr(POSSESSED_NAME, spirit.name()))
+                + " is in you: picking this dances it out of you.";
+    }
+
+    static String borrowedDescription(ServerPlayer player) {
+        Creature spirit = player == null ? null : possessing(player);
+        if (spirit == null) return "Cast the power of the spirit your Summoning Dance put in you. No spirit is in you now.";
+        return "Cast " + spirit.power().name() + ", the power of the spirit of "
+                + article(player.getPersistentData().getStringOr(POSSESSED_NAME, spirit.name())) + " in you. " + spirit.power().description();
     }
 
     static void clearState(Player player) {

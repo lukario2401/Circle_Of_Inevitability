@@ -39,6 +39,8 @@ import java.util.function.BiConsumer;
  *
  * One Circle per owner (drawing another closes the old one, no fate) and one per member. Kept in memory: a restart or
  * the owner logging out closes it.
+ *
+ *   circle.hud("some_pathway/icon", "Loop");   // the owner (and any player in it) sees "[icon] Loop 1/3" by the hotbar
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Circle {
@@ -88,6 +90,7 @@ public final class Circle {
     private final Map<UUID, Snapshot> members = new LinkedHashMap<>();
     private final Map<UUID, LivingEntity> bodies = new LinkedHashMap<>();
     private boolean open = true;
+    private String hudImage, hudLabel;                                 // null: no loop counter on screen
     /** Free for the caller: the center and radius of a place, the triggers chosen, anything. */
     public final Map<String, Object> notes = new HashMap<>();
 
@@ -139,6 +142,19 @@ public final class Circle {
         Circle circle = BY_OWNER.get(owner.getUUID());
         return circle != null && circle.open ? circle : null;
     }
+
+    /**
+     * Shows a loop counter by the hotbar (HudCounter) to the owner and to every player in it while it is open: the loops
+     * spent out of all of them, red when the next loop is the last. Leave it off for Circles with very many loops.
+     */
+    public Circle hud(String image, String label) {
+        this.hudImage = image;
+        this.hudLabel = label;
+        return this;
+    }
+
+    /** Loops already spent. */
+    public int loopsSpent() { return loops - left; }
 
     public boolean isOpen() { return open; }
     public int loopsLeft() { return left; }
@@ -217,9 +233,41 @@ public final class Circle {
                     20, 0.4, 0.6, 0.4, 0.05);
     }
 
+    // =========================
+    // The loop counter
+    // =========================
+
+    static final String HUD = "coi_circle_loops";
+    private static final Map<UUID, String> SHOWN = new HashMap<>();       // what each player's counter shows now
+
+    /** The Circle whose loops this player watches: their own, else the one they are in; only if it shows a counter. */
+    static Circle watched(Player player) {
+        Circle circle = ownedBy(player);
+        if (circle == null || circle.hudLabel == null) circle = on(player);
+        return circle != null && circle.hudLabel != null ? circle : null;
+    }
+
+    @SubscribeEvent
+    public static void onCircleHudTick(net.minecraftforge.event.TickEvent.PlayerTickEvent.Post event) {
+        if (!(event.player() instanceof ServerPlayer player) || player.tickCount % 4 != 0) return;
+        if (SHOWN.isEmpty() && BY_OWNER.isEmpty() && BY_MEMBER.isEmpty()) return;
+        Circle circle = watched(player);
+        String now = circle == null ? "" : circle.hudLabel + circle.loopsSpent() + "/" + circle.loops;
+        if (now.equals(SHOWN.getOrDefault(player.getUUID(), ""))) return;
+        if (circle == null) {
+            SHOWN.remove(player.getUUID());
+            net.lukario.circleofinevitability.combat.HudCounter.hide(player, HUD);
+            return;
+        }
+        SHOWN.put(player.getUUID(), now);
+        net.lukario.circleofinevitability.combat.HudCounter.show(player, HUD, circle.hudImage, circle.hudLabel,
+                circle.loopsSpent(), circle.loops, circle.left <= 1 ? 0xC2324B : 0xDCE2F4);
+    }
+
     @SubscribeEvent
     public static void onCircleLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Circle circle = BY_OWNER.get(event.getEntity().getUUID());
         if (circle != null) circle.close();
+        SHOWN.remove(event.getEntity().getUUID());
     }
 }

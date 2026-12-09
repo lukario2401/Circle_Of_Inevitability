@@ -340,6 +340,7 @@ final class AngelOfRedemptionCircle {
         Fate fate = draft.fate();
         Circle circle = Circle.draw(player, kindName(draft.kind()), draft.resets(), draft.loops(),
                 (c, members) -> fulfil(player, sl, c, fate, members));
+        circle.hud(AngelOfRedemptionFx.icon("the_great_cycle"), "Loop");       // "Loop 1/3" by the hotbar
         String tag = AngelOfRedemptionFx.tagFor("circle");
         circle.notes.put("kindName", kindName(draft.kind()));
         circle.notes.put("kind", draft.kind());

@@ -49,6 +49,7 @@ public final class Transformed {
     private record State(UUID original, UUID body, ServerLevel level, long until, boolean player, boolean powerless) {}
 
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
+    private static final java.util.Set<UUID> PENDING = new java.util.HashSet<>();   // bodies being added right now
 
     private Transformed() {}
 
@@ -76,7 +77,16 @@ public final class Transformed {
             body.setSilent(true);
             body.noPhysics = true;
         }
-        if (!sl.addFreshEntity(body)) return false;
+        // Marked before it joins the level: onTransformedJoin throws away animal bodies nobody is wearing, and a body
+        // thrown away while it joins stays on everyone's screen for good (a cow that never leaves)
+        PENDING.add(body.getUUID());
+        boolean added;
+        try {
+            added = sl.addFreshEntity(body);
+        } finally {
+            PENDING.remove(body.getUUID());
+        }
+        if (!added) return false;
         if (target instanceof Mob mob) {
             mob.setNoAi(true);
             mob.setInvisible(true);
@@ -169,6 +179,7 @@ public final class Transformed {
         if (entity.level().isClientSide() || isTransformed(entity)) return;
         if (entity instanceof Mob mob && mob.getPersistentData().getBooleanOr(HIDDEN, false)) unhide(mob);
         if (entity.getPersistentData().getBooleanOr(BODY, false)) {
+            if (PENDING.contains(entity.getUUID())) return;
             for (State state : ACTIVE.values()) if (state.body().equals(entity.getUUID())) return;
             entity.discard();
         }

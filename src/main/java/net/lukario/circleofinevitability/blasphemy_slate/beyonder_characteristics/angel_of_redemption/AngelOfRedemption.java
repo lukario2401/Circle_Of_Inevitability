@@ -33,7 +33,7 @@ import net.minecraftforge.fml.common.Mod;
  * the last pick. No entry has a cooldown: spirituality is the limit.
  *
  * Every key is built:
- *   1 Dance           Summoning Dance, Enigmatic Dance, Wall of Spirituality, Memory Dance, Rhythm Step (9)   AngelOfRedemptionDance
+ *   1 Dance           Summoning Dance, Borrowed Power, Enigmatic Dance, Wall of Spirituality, Memory Dance, Rhythm Step (9)   AngelOfRedemptionDance
  *   2 Ritual Spells   Read Luck, Prophecy Spell, Misfortune Gift, Animal Hide, Substitution, Exorcism (8)      AngelOfRedemptionRituals
  *   3 Contract Book   a list: Sign a Contract, Annul a Contract, then one row per Contract (7)              AngelOfRedemptionContracts
  *   4 Endurance       Endure, Mental Compression, Strength Compression, Erupt (6), Pent-up         AngelOfRedemptionEndurance
@@ -104,6 +104,10 @@ public class AngelOfRedemption {
             .description(AngelOfRedemptionDance::summonDescription)
             .free(AngelOfRedemptionDance::possessed)
             .costBy(AngelOfRedemption::cost)
+            .notCopyable()
+            .entry("borrowed_power", AngelOfRedemptionFx.icon("borrowed_power"), "Borrowed Power",
+                    AngelOfRedemptionDance.SUMMON_SEQUENCE, 0, 0, AngelOfRedemptionDance::borrowedPower)
+            .description(AngelOfRedemptionDance::borrowedDescription)
             .notCopyable()
             .entry("enigmatic_dance", AngelOfRedemptionFx.icon("enigmatic_dance"), "Enigmatic Dance",
                     AngelOfRedemptionDance.ENIGMA_SEQUENCE, AngelOfRedemptionDance.ENIGMA_COST, 0, AngelOfRedemptionDance::enigmaticDance)
@@ -541,10 +545,11 @@ public class AngelOfRedemption {
         return entity.position().add(0, entity.getBbHeight() * 0.65, 0);
     }
 
-    /** After a relog or a death: nothing of the timed casts is left over. Contracts and gifts are kept. */
+    /** After a relog or a death: nothing of the timed casts is left over. Contracts, gifts and Fate Fragments are kept. */
     static void clearState(Player player) {
         player.getPersistentData().remove(BEADS);
         player.getPersistentData().remove(BEADS_UNTIL);
+        HudCounter.hide(player, BEAD_COUNTER);                     // else a dead player's beads stay on screen
         BestiaryPowers.clear(player);
         AngelOfRedemptionDance.clearState(player);
         AngelOfRedemptionRituals.clearState(player);

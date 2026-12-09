@@ -164,7 +164,7 @@ public final class AngelOfRedemptionFx {
 
     /** Every wheel entry's icon, in the order of the design doc (keys 1 to 7). "contract" is the Contract rows'. */
     public static final List<String> WHEEL_ICONS = List.of(
-            "summoning_dance", "enigmatic_dance", "wall_of_spirituality", "memory_dance", "rhythm_step",
+            "summoning_dance", "borrowed_power", "enigmatic_dance", "wall_of_spirituality", "memory_dance", "rhythm_step",
             "read_luck", "prophecy_spell", "misfortune_gift", "animal_hide", "substitution", "exorcism",
             "sign_a_contract", "annul_a_contract", "contract",
             "endure", "mental_compression", "strength_compression", "erupt", "mythical_form",

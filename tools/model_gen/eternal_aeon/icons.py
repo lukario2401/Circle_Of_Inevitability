@@ -188,6 +188,16 @@ def summoning_dance(c):
     c.set(14, 9, SLATE)
 
 
+def borrowed_power(c):
+    c.ring(7, 8, 6.6, SLATE_D)
+    c.figure(5, 3, SLATE, SLATE_L)
+    c.disc(7, 7, 2, SLATE_L)
+    c.set(7, 7, WHITE)
+    c.line(11, 3, 14, 1, SLATE_L)
+    c.line(12, 6, 15, 5, SLATE_L)
+    c.line(3, 3, 0, 1, SLATE_L)
+
+
 def enigmatic_dance(c):
     c.figure(5, 3, THORN_L, CRIMSON)
     c.line(5, 6, 3, 4, THORN_L)
@@ -508,7 +518,7 @@ def pathway(c):
 
 
 ICONS = {f.__name__: f for f in [
-    summoning_dance, enigmatic_dance, wall_of_spirituality, memory_dance, rhythm_step,
+    summoning_dance, borrowed_power, enigmatic_dance, wall_of_spirituality, memory_dance, rhythm_step,
     read_luck, prophecy_spell, misfortune_gift, animal_hide, substitution, exorcism,
     sign_a_contract, annul_a_contract, contract,
     endure, mental_compression, strength_compression, erupt, mythical_form,
