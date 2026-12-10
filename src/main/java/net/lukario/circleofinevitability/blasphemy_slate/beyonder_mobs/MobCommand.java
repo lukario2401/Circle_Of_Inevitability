@@ -216,15 +216,19 @@ public final class MobCommand {
             lockButton(Lock.MOVEMENT),
             lockButton(Lock.ATTACKS),
             lockButton(Lock.FACING),
+            new Side("", mob -> "Show stats", mob -> onOff(MobStats.shown(mob)),
+                    "A live panel on your HUD while you look at it: health, spirituality, the hits it took, its target, locks, cooldowns and effects.", mob -> true,
+                    (player, mob) -> { MobStats.show(mob, !MobStats.shown(mob)); return true; }),
             new Side("", mob -> "Free casts", mob -> onOff(freeCasts(mob)),
                     "Abilities you pick here cost it nothing and ignore its cooldowns.", mob -> true,
                     (player, mob) -> { setFreeCasts(mob, !freeCasts(mob)); return true; }),
             new Side("", mob -> "Refill", mob -> "heal, spirit, cooldowns",
-                    "Heals it to full, fills its spirituality and clears its cooldowns.", mob -> true,
+                    "Heals it to full, fills its spirituality, clears its cooldowns and the damage count of its stats.", mob -> true,
                     (player, mob) -> {
                         mob.setHealth(mob.getMaxHealth());
                         MobSpirituality.fill(mob);
                         MobCasting.clearCooldowns(mob);
+                        MobStats.resetDamage(mob);
                         return true;
                     }),
             new Side("", mob -> "Send away", mob -> "end the friendship",
@@ -245,8 +249,8 @@ public final class MobCommand {
         List<Side> side = new ArrayList<>();
         for (Side button : SIDE) if (button.shown().test(mob)) side.add(button);
 
-        String spirit = BeyonderMobs.isBeyonder(mob)
-                ? "Spirituality " + Math.round(MobSpirituality.get(mob)) + "/" + Math.round(MobSpirituality.max(mob)) + ". " : "";
+        String spirit = "Health " + Math.round(mob.getHealth()) + "/" + Math.round(mob.getMaxHealth()) + ". "
+                + (BeyonderMobs.isBeyonder(mob) ? "Spirituality " + Math.round(MobSpirituality.get(mob)) + "/" + Math.round(MobSpirituality.max(mob)) + ". " : "");
         AbilityList list = AbilityList.create(LIST_ID).title(mob.getDisplayName().getString())
                 .hint(spirit + (abilities.isEmpty() ? "It has no abilities." : "Cast at what you look at."));
         for (MobAbility ability : abilities) {
@@ -271,7 +275,7 @@ public final class MobCommand {
         StringBuilder text = new StringBuilder("Seq " + ability.sequence() + " - " + Math.round(ability.cost(mob)) + " spirituality");
         if (ability.range() > 0) text.append(" - ").append(Math.round(ability.range())).append(" blocks");
         int left = MobCasting.cooldownLeft(mob, ability);
-        if (left > 0) text.append(" - ready in ").append(AbilityGuide.seconds(left));
+        if (left > 0) text.append(" - ready in ").append(MobStats.secs(left));
         else if (!MobSpirituality.has(mob, ability.cost(mob))) text.append(" - not enough spirituality");
         return text.toString();
     }

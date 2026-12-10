@@ -49,6 +49,7 @@ import java.util.List;
  *   /beyondermob unfriend <targets>                      they are no one's friend again
  *   /beyondermob lock <targets> movement|attacks|facing|all|free_casts [true|false]   training dummy locks (MobCommand)
  *   /beyondermob unlock <targets>                        every lock off
+ *   /beyondermob stats <targets> [true|false]            the live readout over them (MobStats)
  *   /beyondermob menu <mob>                              opens its command menu (also: sneak + right-click, empty hand)
  *   /beyondermob cast <mob> "<ability>" [target]         it casts that ability now (an id such as "Hand Of Order/1",
  *                                                        or its name), its spirituality and cooldowns aside: for testing
@@ -139,6 +140,13 @@ public final class BeyonderMobCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal("Unlocked " + finalCount + " mob(s)."), true);
                                     return count;
                                 })))
+
+                // /beyondermob stats <targets> [true|false]
+                .then(Commands.literal("stats")
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(ctx -> stats(ctx, null))
+                                .then(Commands.argument("on", BoolArgumentType.bool())
+                                        .executes(ctx -> stats(ctx, BoolArgumentType.getBool(ctx, "on"))))))
 
                 // /beyondermob menu <mob>
                 .then(Commands.literal("menu")
@@ -248,6 +256,7 @@ public final class BeyonderMobCommands {
             }
             if (mob instanceof Mob summoned && extra == Extra.DUMMY) {
                 for (MobCommand.Lock lock : MobCommand.Lock.values()) MobCommand.lock(summoned, lock, true, source.getEntity());
+                MobStats.show(summoned, true);
             }
             last = mob;
             made++;
@@ -314,6 +323,19 @@ public final class BeyonderMobCommands {
         ctx.getSource().sendSuccess(() -> Component.literal(finalMade + " mob(s) added " + player.getName().getString() + " as a friend"
                 + (finalRefused > 0 ? " (" + finalRefused + " refused)" : "") + ". Sneak + right-click one with an empty hand to command it."), true);
         return made;
+    }
+
+    /** on == null: each one flips. */
+    private static int stats(CommandContext<CommandSourceStack> ctx, Boolean on) throws CommandSyntaxException {
+        int count = 0;
+        for (LivingEntity living : mobs(ctx)) {
+            if (!(living instanceof Mob mob)) continue;
+            MobStats.show(mob, on == null ? !MobStats.shown(mob) : on);
+            count++;
+        }
+        int finalCount = count;
+        ctx.getSource().sendSuccess(() -> Component.literal("Stats " + (on == null ? "flipped" : on ? "shown" : "hidden") + " on " + finalCount + " mob(s)."), true);
+        return count;
     }
 
     private static int lock(CommandContext<CommandSourceStack> ctx, boolean on) throws CommandSyntaxException {

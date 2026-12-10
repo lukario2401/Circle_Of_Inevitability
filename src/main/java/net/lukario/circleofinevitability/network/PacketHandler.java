@@ -51,6 +51,9 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CWhiteAngelLabelPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CWhiteAngelLabelPacket::encode).decoder(CWhiteAngelLabelPacket::new)
                 .consumerMainThread(CWhiteAngelLabelPacket::handle).add();
+        INSTANCE.messageBuilder(CMobStatsPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CMobStatsPacket::encode).decoder(CMobStatsPacket::new)
+                .consumerMainThread(CMobStatsPacket::handle).add();
         // Server -> Client
         INSTANCE.messageBuilder(CShowHudOverlayPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CShowHudOverlayPacket::encode)

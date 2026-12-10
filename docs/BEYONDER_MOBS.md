@@ -227,6 +227,7 @@ Op level 2:
 | `/beyondermob unfriend <targets>` | They are no one's friend again |
 | `/beyondermob lock <targets> movement\|attacks\|facing\|all\|free_casts [true\|false]` | Turns a lock on (or off) |
 | `/beyondermob unlock <targets>` | Every lock off |
+| `/beyondermob stats <targets> [true\|false]` | Shows (or hides) the live stats readout over them |
 | `/beyondermob menu <mob>` | Opens its command menu |
 
 Examples:
@@ -245,7 +246,8 @@ A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with
 `MobFriends` and `MobCommand` (in `beyonder_mobs`).
 
 - **Friend** (command only: `/beyondermob friend`, or `summon ... friend`): it never targets or hurts you or your side, fights what you hit and what hits you (else the nearest monster), follows you (teleports past 32 blocks) or stays where told, never despawns, and is on your `/friend` list so your spells spare it. Up to `MobFriends.MAX_FRIENDS` (5) around at once.
-- **Command menu**: sneak + right-click the mob with an empty hand (its friend, or anyone with cheats for any Beyonder mob), or `/beyondermob menu`. A list of every ability its Pathway and Sequence give it; picking one makes it cast it at what you look at (else what it fights, else you if it is not your friend). Side panel: Follow, Stay, Lock movement, Lock attacks, Lock facing, Free casts, Refill (health, spirituality, cooldowns), Send away. Another button is one line in `MobCommand.SIDE`.
+- **Command menu**: sneak + right-click the mob with an empty hand (its friend, or anyone with cheats for any Beyonder mob), or `/beyondermob menu`. A list of every ability its Pathway and Sequence give it; picking one makes it cast it at what you look at (else what it fights, else you if it is not your friend). Side panel: Follow, Stay, Lock movement, Lock attacks, Lock facing, Show stats, Free casts, Refill (health, spirituality, cooldowns), Send away. Another button is one line in `MobCommand.SIDE`.
+- **Stats** (`MobStats`; menu, `/beyondermob stats <targets> [true|false]`, on for dummy summons): a live panel on the right of the HUD, for the mob you look at (or the nearest within 12 blocks): health, absorption, armor, spirituality and its regen, the last hit (how much, by whom), damage taken since the last Refill and per second, its target, friend, locks, cooldowns and effects.
 - **Dummy locks** (saved with the mob): movement (no walking or flying; knockback still moves it), attacks (no target, no melee, no casting on its own; ordered casts still go), facing (keeps one direction; from the menu it turns to face you first), free casts (ordered casts cost nothing and skip cooldowns).
 
 ## Not done yet

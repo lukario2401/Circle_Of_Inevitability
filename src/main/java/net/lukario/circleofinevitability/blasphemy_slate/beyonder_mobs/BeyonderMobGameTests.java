@@ -141,6 +141,14 @@ public final class BeyonderMobGameTests {
                 if (MobCommand.order(p, mob, ability).getString().contains(" casts ")) { cast = true; break; }
             }
             h.assertTrue(cast, "It casts on order");
+            Husk shown = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 0.5));
+            h.addCleanup(ok -> shown.discard());
+            BeyonderMobs.make(shown, "Hand Of Order", 7);
+            MobCommand.lock(shown, MobCommand.Lock.MOVEMENT, true, null);
+            MobStats.show(shown, true);
+            shown.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 3f);
+            String stats = MobStats.text(shown);
+            h.assertTrue(stats.contains("❤") && stats.contains("Last hit ") && stats.contains("Locked"), "Stats readout: " + stats.replace("\n", " / "));
             MobCommand.unlockAll(mob);
             h.assertTrue(!MobCommand.movementLocked(mob) && !MobCommand.attacksLocked(mob), "Unlocked");
             h.succeed();
