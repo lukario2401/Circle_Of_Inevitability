@@ -137,7 +137,7 @@ public final class BeyonderMobGameTests {
         h.runAfterDelay(60, () -> {
             h.assertTrue(mob.getTarget() == null, "Still no target");
             h.assertTrue(mob.position().subtract(start).horizontalDistance() < 0.3, "It did not walk: " + mob.position().subtract(start));
-            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(mob.getYHeadRot() - yaw)) < 1f, "It did not turn");
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(mob.getYHeadRot() - yaw)) < 1f, "It did not turn: " + yaw + " -> " + mob.getYHeadRot());
             boolean cast = false;
             for (MobAbility ability : MobAbilities.knownBy(mob)) {
                 if (MobCommand.order(p, mob, ability).getString().contains(" casts ")) { cast = true; break; }
@@ -230,7 +230,23 @@ public final class BeyonderMobGameTests {
         h.addCleanup(ok -> second.discard());
         h.assertTrue(!MobFriends.befriend(second, p), "The friend limit holds");
         MobFriends.MAX_FRIENDS = limit;
+        Husk plain = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 4.5));
+        BeyonderMobs.clear(plain);
+        Husk other = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4.5, 1, 4.5));
+        BeyonderMobs.clear(other);
+        h.addCleanup(ok -> { plain.discard(); other.discard(); });
+        h.assertTrue(MobCommand.setTarget(plain, other) && MobCommand.setTarget(plain) == other, "A set target");
+        h.assertTrue(MobCommand.targetFor(p, plain) == other, "Ordered casts go at its set target");
+        plain.setTarget(p);
+        h.assertTrue(plain.getTarget() == other, "It keeps its set target: " + plain.getTarget());
+        h.assertTrue(!MobCommand.setTarget(mob, p), "A friend cannot target its friend");
+        MobCommand.openTarget(p, plain);
+        list = net.lukario.circleofinevitability.menu.AbilityList.openFor(p);
+        h.assertTrue(list != null && list.rows().size() >= 3, "The target list");
         h.runAfterDelay(20, () -> {
+            h.assertTrue(plain.getTarget() == other, "Still on its set target");
+            MobCommand.setTarget(plain, null);
+            h.assertTrue(MobCommand.setTarget(plain) == null, "Target cleared");
             h.assertTrue(mob.getTarget() == enemy, "It goes after what it was told to attack: " + mob.getTarget() + " focus " + MobFriends.focus(mob) + " friend " + MobFriends.isFriendMob(mob) + " enemy alive " + enemy.isAlive());
             MobFriends.unfriend(mob);
             h.succeed();

@@ -57,6 +57,9 @@ import java.util.UUID;
  *   Lock.AUTO_REFILL  AUTO_REFILL_DELAY after the last hit it refills health, spirituality and cooldowns
  * The ones marked 'dummy' are on for a dummy summon and for "lock all".
  *
+ * Set target (Target in the menu, /beyondermob target): it fights that one until it dies or gets TARGET_RANGE away;
+ * picked abilities and its repeat cast go at it. MobCommand.setTarget(mob, targetOrNull);  MobCommand.setTarget(mob)
+ *
  * Repeat cast: it casts one ability at one target every few seconds, by itself (an order, so locks do not stop it).
  *
  *   MobCommand.lock(mob, Lock.MOVEMENT, true, facingPlayerOrNull);  MobCommand.locked(mob, Lock.ATTACKS)
@@ -180,6 +183,49 @@ public final class MobCommand {
     }
 
     // =========================
+    // Its set target
+    // =========================
+
+    private static final String TARGET = "Target";
+    /** Its set target is let go past this distance (or when it dies, or leaves the dimension). */
+    public static double TARGET_RANGE = 64.0;
+
+    /**
+     * It fights 'target' (null: lets go) until it dies or gets away: abilities picked in the menu and its repeat cast
+     * go at it too. With its attacks locked it only aims there. A friend never takes one on its friend's side.
+     * False if it cannot have that target.
+     */
+    public static boolean setTarget(Mob mob, LivingEntity target) {
+        if (target == null) {
+            CompoundTag tag = tag(mob);
+            if (tag != null) tag.remove(TARGET);
+            if (MobFriends.isFriendMob(mob)) MobFriends.attack(mob, null);
+            if (!attacksLocked(mob)) MobFriends.aim(mob, null);
+            tidy(mob);
+            return true;
+        }
+        if (target == mob || !target.isAlive() || target.level() != mob.level()) return false;
+        if (MobFriends.isFriendMob(mob) && MobFriends.onSideOf(mob, target)) return false;
+        orCreate(mob).store(TARGET, UUIDUtil.CODEC, target.getUUID());
+        mob.setPersistenceRequired();
+        if (MobFriends.isFriendMob(mob)) MobFriends.attack(mob, target);
+        if (!attacksLocked(mob)) MobFriends.aim(mob, target);
+        return true;
+    }
+
+    /** Its set target while it is still there, else null (and it is let go). */
+    public static LivingEntity setTarget(Mob mob) {
+        CompoundTag tag = tag(mob);
+        if (tag == null || !tag.contains(TARGET) || !(mob.level() instanceof ServerLevel sl)) return null;
+        UUID id = tag.read(TARGET, UUIDUtil.CODEC).orElse(null);
+        if (id != null && sl.getEntity(id) instanceof LivingEntity living && living.isAlive() && !living.isSpectator()
+                && living.distanceToSqr(mob) <= TARGET_RANGE * TARGET_RANGE) return living;
+        tag.remove(TARGET);
+        tidy(mob);
+        return null;
+    }
+
+    // =========================
     // Abilities it may not cast on its own
     // =========================
 
@@ -290,9 +336,11 @@ public final class MobCommand {
     // Casting on order
     // =========================
 
-    /** What the player points at within AIM_RANGE, else what it is fighting, else the player (when not its friend). */
+    /** Its set target (Target in the menu), else what the player points at within AIM_RANGE, else what it is fighting, else the player (when not its friend). */
     public static LivingEntity targetFor(ServerPlayer player, Mob mob) {
         ServerLevel sl = player.level();
+        LivingEntity set = setTarget(mob);
+        if (set != null) return set;                                        // the target picked in its menu
         LivingEntity aimed = Spells.aimLiving(player, sl, AIM_RANGE, false, other -> other != mob);
         if (aimed != null) return aimed;
         LivingEntity fighting = MobSpells.fightTarget(mob);
@@ -357,6 +405,10 @@ public final class MobCommand {
             orderButton(MobFriends.Order.FOLLOW),
             orderButton(MobFriends.Order.GUARD),
             orderButton(MobFriends.Order.STAY),
+            new Side(mob -> "Target", mob -> setTarget(mob) == null ? "none set" : setTarget(mob).getDisplayName().getString(),
+                    "Pick who it fights: what you look at, you, or anything near it. Abilities you pick here and its repeat cast go at it too.",
+                    mob -> true, mob -> setTarget(mob) != null,
+                    (player, mob) -> { openTarget(player, mob); return false; }),
             new Side(mob -> "Repeat cast", mob -> {
                         MobAbility repeat = repeating(mob);
                         return repeat == null ? "off" : repeat.name() + ", every " + MobStats.secs(repeatEvery(mob));
@@ -509,7 +561,7 @@ public final class MobCommand {
         if (aimed != null) {
             side.add(new FriendsButton("Attack", aimed.getDisplayName().getString(),
                     "They all go after what you were looking at when you opened this, until it dies or gets away.",
-                    (p, mob) -> MobFriends.attack(mob, aimed)));
+                    (p, mob) -> setTarget(mob, aimed)));
         }
         for (MobFriends.Order order : MobFriends.Order.values()) {
             side.add(new FriendsButton("All " + order.label.toLowerCase(Locale.ROOT), "", order.description,
@@ -556,6 +608,57 @@ public final class MobCommand {
 
     private record FriendsButton(String name, String detail, String description, java.util.function.BiPredicate<ServerPlayer, Mob> press) {}
 
+    /** How far around the mob the target list looks. */
+    public static double TARGET_LIST_RANGE = 32.0;
+    /** The most creatures the target list shows (the nearest). */
+    public static int TARGET_LIST_SIZE = 40;
+
+    /** Pick its target: what you look at, you, or a creature near it (nearest first); the side panel lets go. */
+    public static void openTarget(ServerPlayer player, Mob mob) {
+        List<LivingEntity> choices = new ArrayList<>();
+        List<String> why = new ArrayList<>();
+        LivingEntity aimed = aimLoosely(player, other -> other != mob);
+        if (aimed != null) { choices.add(aimed); why.add("what you look at"); }
+        if (!choices.contains(player)) { choices.add(player); why.add("you"); }
+        List<LivingEntity> near = mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(TARGET_LIST_RANGE),
+                e -> e != mob && e.isAlive() && !e.isSpectator() && !choices.contains(e));
+        near.sort(java.util.Comparator.comparingDouble(mob::distanceToSqr));
+        for (LivingEntity e : near.subList(0, Math.min(TARGET_LIST_SIZE, near.size()))) { choices.add(e); why.add(""); }
+
+        LivingEntity current = setTarget(mob);
+        boolean friend = MobFriends.isFriendMob(mob);
+        AbilityList list = AbilityList.create(LIST_ID).title(mob.getDisplayName().getString() + ": target")
+                .hint(attacksLocked(mob) ? "Attacks locked: it only aims its casts there" : "Pick who it fights");
+        for (int i = 0; i < choices.size(); i++) {
+            LivingEntity e = choices.get(i);
+            boolean side = friend && MobFriends.onSideOf(mob, e);
+            String detail = (why.get(i).isEmpty() ? "" : why.get(i) + " - ") + Math.round(mob.distanceTo(e)) + " blocks from it - ❤ "
+                    + Math.round(e.getHealth()) + "/" + Math.round(e.getMaxHealth());
+            list.row("", e.getDisplayName().getString(), side ? "on your side - " + detail : detail)
+                    .description(side ? "A friend never fights its friend's side." : "It goes after this one until it dies or gets more than "
+                            + Math.round(TARGET_RANGE) + " blocks away.")
+                    .locked(side).marked(e == current);
+        }
+        List<Side> side = List.of(
+                new Side(m -> "Clear", m -> setTarget(m) == null ? "none set" : "let " + setTarget(m).getDisplayName().getString() + " go",
+                        "It stops going after its set target and chooses for itself again.", m -> true, m -> false,
+                        (p, m) -> { setTarget(m, null); return true; }),
+                new Side(m -> "Back", m -> "to its abilities", "The abilities and orders again.", m -> true, m -> false,
+                        (p, m) -> { openMenu(p, m); return false; }));
+        list.side("Target");
+        addSide(list, side, mob);
+        list.onPick((p, picks) -> {
+            if (picks.isEmpty() || !mob.isAlive() || !mayCommand(p, mob)) return;
+            LivingEntity target = choices.get(picks.getFirst());
+            p.sendOverlayMessage(Component.literal(setTarget(mob, target)
+                    ? mob.getDisplayName().getString() + " targets " + target.getDisplayName().getString() + "."
+                    : mob.getDisplayName().getString() + " cannot target " + target.getDisplayName().getString() + "."));
+            openMenu(p, mob);
+        });
+        list.onSidePick((p, index) -> pressSide(p, mob, side, index, () -> openTarget(p, mob)));
+        list.open(player);
+    }
+
     /** Its locks and dummy settings: one row per Lock, click to flip. */
     public static void openSettings(ServerPlayer player, Mob mob) {
         List<Lock> locks = List.of(Lock.values());
@@ -591,7 +694,7 @@ public final class MobCommand {
         List<MobAbility> abilities = MobAbilities.knownBy(mob);
         MobAbility current = repeating(mob);
         AbilityList list = AbilityList.create(LIST_ID).title(mob.getDisplayName().getString() + ": repeat cast")
-                .hint("Pick one: cast every " + MobStats.secs(repeatEvery(mob)) + " at your aim (else you)");
+                .hint("Pick one: cast every " + MobStats.secs(repeatEvery(mob)) + " at its target, else your aim");
         for (MobAbility ability : abilities) {
             list.row(icon(ability), ability.name(), detail(mob, ability)).description(description(player, ability))
                     .marked(current != null && current.id().equals(ability.id()));
@@ -616,7 +719,8 @@ public final class MobCommand {
         list.onPick((p, picks) -> {
             if (picks.isEmpty() || !mob.isAlive() || !mayCommand(p, mob)) return;
             MobAbility ability = abilities.get(picks.getFirst());
-            LivingEntity target = Spells.aimLiving(p, p.level(), AIM_RANGE, false, other -> other != mob);
+            LivingEntity target = setTarget(mob);
+            if (target == null) target = Spells.aimLiving(p, p.level(), AIM_RANGE, false, other -> other != mob);
             if (target == null && !MobFriends.isFriendOf(mob, p)) target = p;
             if (ability.range() > 0 && target == null) {
                 p.sendOverlayMessage(Component.literal("Look at something for " + mob.getDisplayName().getString() + " to aim " + ability.name() + " at."));
@@ -693,7 +797,7 @@ public final class MobCommand {
         CompoundTag tag = tag(entity);
         if (tag == null) return;
         for (Lock lock : Lock.values()) if (tag.getBooleanOr(lock.key, false)) return;
-        if (tag.contains(REPEAT) || tag.contains(OFF) || tag.getIntOr(REPEAT_EVERY, REPEAT_INTERVALS[2]) != REPEAT_INTERVALS[2]) return;
+        if (tag.contains(REPEAT) || tag.contains(OFF) || tag.contains(TARGET) || tag.getIntOr(REPEAT_EVERY, REPEAT_INTERVALS[2]) != REPEAT_INTERVALS[2]) return;
         entity.getPersistentData().remove(TAG);
     }
 
@@ -720,6 +824,10 @@ public final class MobCommand {
             }
         }
         if (tag.getBooleanOr(Lock.ATTACKS.key, false) && mob.getTarget() != null) MobFriends.aim(mob, null);
+        if (tag.contains(TARGET) && !tag.getBooleanOr(Lock.ATTACKS.key, false) && (mob.tickCount + mob.getId()) % 10 == 0) {
+            LivingEntity set = setTarget(mob);
+            if (set != null && mob.getTarget() != set) MobFriends.aim(mob, set);
+        }
         if (tag.getBooleanOr(Lock.AUTO_REFILL.key, false) && mob.level() instanceof ServerLevel sl
                 && sl.getGameTime() - tag.getLongOr(HURT_AT, 0L) >= AUTO_REFILL_DELAY && needsRefill(mob)) {
             refill(mob, false);
@@ -727,19 +835,37 @@ public final class MobCommand {
         }
         if (tag.contains(REPEAT) && mob.level() instanceof ServerLevel sl) repeatTick(mob, sl, tag);
         if (tag.getBooleanOr(Lock.FACING.key, false)) {
-            float yaw = tag.getFloatOr(YAW, mob.getYRot());
-            float pitch = tag.getFloatOr(PITCH, 0f);
-            mob.setYRot(yaw);
-            mob.setYHeadRot(yaw);
-            mob.setYBodyRot(yaw);
-            mob.setXRot(pitch);
-            mob.yRotO = yaw;
-            mob.yHeadRotO = yaw;
-            mob.yBodyRotO = yaw;
-            mob.xRotO = pitch;
-            Vec3 ahead = mob.getEyePosition().add(Vec3.directionFromRotation(pitch, yaw).scale(8));
-            mob.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 360f, 360f);
+            face(mob, tag);
+            FACING_NOW.add(mob);                                             // again once its AI has looked around
         }
+    }
+
+    private static final java.util.Set<Mob> FACING_NOW = new java.util.LinkedHashSet<>();
+
+    private static void face(Mob mob, CompoundTag tag) {
+        float yaw = tag.getFloatOr(YAW, mob.getYRot());
+        float pitch = tag.getFloatOr(PITCH, 0f);
+        mob.setYRot(yaw);
+        mob.setYHeadRot(yaw);
+        mob.setYBodyRot(yaw);
+        mob.setXRot(pitch);
+        mob.yRotO = yaw;
+        mob.yHeadRotO = yaw;
+        mob.yBodyRotO = yaw;
+        mob.xRotO = pitch;
+        Vec3 ahead = mob.getEyePosition().add(Vec3.directionFromRotation(pitch, yaw).scale(8));
+        mob.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 360f, 360f);
+    }
+
+    // Facing locked: its look goals (a player nearby) turn its head during its tick; turn it back after.
+    @SubscribeEvent
+    public static void onFacingLockedPostTick(net.minecraftforge.event.TickEvent.LevelTickEvent.Post event) {
+        if (FACING_NOW.isEmpty() || event.level().isClientSide()) return;
+        for (Mob mob : FACING_NOW) {
+            CompoundTag tag = tag(mob);
+            if (mob.isAlive() && mob.level() == event.level() && tag != null && tag.getBooleanOr(Lock.FACING.key, false)) face(mob, tag);
+        }
+        FACING_NOW.removeIf(mob -> mob.level() == event.level() || !mob.isAlive());
     }
 
     private static boolean needsRefill(Mob mob) {
@@ -772,7 +898,10 @@ public final class MobCommand {
     // Attacks locked: it picks no target at all...
     @SubscribeEvent
     public static boolean onLockedMobTarget(LivingChangeTargetEvent event) {
-        return event.getNewTarget() != null && attacksLocked(event.getEntity()) && !MobFriends.isAiming();
+        if (event.getNewTarget() == null || MobFriends.isAiming() || !(event.getEntity() instanceof Mob mob)) return false;
+        if (attacksLocked(mob)) return true;
+        LivingEntity set = setTarget(mob);                                   // ...and with a set target, no other
+        return set != null && event.getNewTarget() != set;
     }
 
     @SubscribeEvent

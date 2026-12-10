@@ -136,6 +136,8 @@ public final class MobStats {
         List<String> state = new ArrayList<>();
         LivingEntity target = mob.getTarget();
         state.add("§7Target: §f" + (target == null ? "none" : target.getDisplayName().getString()));
+        LivingEntity set = MobCommand.setTarget(mob);
+        if (set != null && set != target) state.add("§7(set: §f" + set.getDisplayName().getString() + "§7)");
         if (MobFriends.isFriendMob(mob)) {
             var owner = MobFriends.owner(mob);
             state.add("§aFriend of " + (owner == null ? "someone away" : owner.getName().getString()) + " (" + MobFriends.order(mob).label + ")");

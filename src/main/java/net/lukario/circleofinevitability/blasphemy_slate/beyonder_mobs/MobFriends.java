@@ -200,6 +200,10 @@ public final class MobFriends {
     /** It goes after this one (Attack in the friends list) until it dies, leaves or is out of FOCUS_RANGE. */
     public static boolean attack(Mob mob, LivingEntity target) {
         CompoundTag tag = tag(mob);
+        if (tag != null && target == null) {                                 // let go
+            tag.remove(FOCUS);
+            return true;
+        }
         if (tag == null || target == null || target == mob || onSideOf(mob, target) || MobCommand.attacksLocked(mob)) return false;
         tag.store(FOCUS, UUIDUtil.CODEC, target.getUUID());
         aim(mob, target);

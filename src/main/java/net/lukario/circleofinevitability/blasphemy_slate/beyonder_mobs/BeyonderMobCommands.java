@@ -198,6 +198,35 @@ public final class BeyonderMobCommands {
                                     return became;
                                 })))
 
+                // /beyondermob target <mobs> <target>   /beyondermob target <mobs> clear
+                .then(Commands.literal("target")
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .then(Commands.literal("clear")
+                                        .executes(ctx -> {
+                                            int count = 0;
+                                            for (LivingEntity living : mobs(ctx)) {
+                                                if (living instanceof Mob mob && MobCommand.setTarget(mob, null)) count++;
+                                            }
+                                            int finalCount = count;
+                                            ctx.getSource().sendSuccess(() -> Component.literal("Cleared the target of " + finalCount + " mob(s)."), true);
+                                            return count;
+                                        }))
+                                .then(Commands.argument("target", EntityArgument.entity())
+                                        .executes(ctx -> {
+                                            if (!(EntityArgument.getEntity(ctx, "target") instanceof LivingEntity target)) {
+                                                ctx.getSource().sendFailure(Component.literal("Only a living creature can be a target."));
+                                                return 0;
+                                            }
+                                            int count = 0;
+                                            for (LivingEntity living : mobs(ctx)) {
+                                                if (living instanceof Mob mob && MobCommand.setTarget(mob, target)) count++;
+                                            }
+                                            int finalCount = count;
+                                            ctx.getSource().sendSuccess(() -> Component.literal(finalCount + " mob(s) now target ")
+                                                    .append(target.getDisplayName()), true);
+                                            return count;
+                                        }))))
+
                 // /beyondermob friends   (the Friends list key opens it too, for anyone)
                 .then(Commands.literal("friends")
                         .executes(ctx -> {

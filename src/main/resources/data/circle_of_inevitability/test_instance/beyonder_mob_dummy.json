@@ -1,6 +1,6 @@
 {
   "type": "minecraft:function",
-  "environment": "minecraft:default",
+  "environment": "circle_of_inevitability:beyonder_mob_dummy_alone",
   "function": "circle_of_inevitability:beyonder_mob_dummy",
   "max_ticks": 400,
   "required": true,
