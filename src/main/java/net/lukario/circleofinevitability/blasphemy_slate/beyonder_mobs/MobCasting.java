@@ -140,10 +140,22 @@ public final class MobCasting {
 
     /** Encounter-specific recovery, while retaining every shared casting check. */
     public static boolean tryCast(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl, int recoveryTicks) {
+        return checkedCast(mob, ability, target, sl, recoveryTicks, true);
+    }
+
+    /**
+     * A cast a player ordered (MobCommand's menu): every check of tryCast but when() (the player judges whether it is
+     * worth it), with the usual pause after it. True if it went off.
+     */
+    public static boolean orderedCast(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl) {
+        return checkedCast(mob, ability, target, sl, BeyonderMobRules.CAST_PAUSE, false);
+    }
+
+    private static boolean checkedCast(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl, int recoveryTicks, boolean askWhen) {
         if (mob == null || ability == null || sl == null || mob.level() != sl) return false;
         if (whyNot(mob, ability) != Refusal.NONE || !inReach(mob, ability, target)) return false;
-        if (ability.when() != null && !ability.when().test(mob, target, sl)) return false;
-        if (net.lukario.circleofinevitability.combat.HeldActions.defer(mob, () -> tryCast(mob, ability, target, sl, recoveryTicks))) return true;
+        if (askWhen && ability.when() != null && !ability.when().test(mob, target, sl)) return false;
+        if (net.lukario.circleofinevitability.combat.HeldActions.defer(mob, () -> checkedCast(mob, ability, target, sl, recoveryTicks, askWhen))) return true;
         float castCost=ability.cost(mob);int castCooldown=ability.cooldown(mob);
         boolean wentOff;
         MobAbility registered = MobAbilities.byId(ability.id());
@@ -227,6 +239,7 @@ public final class MobCasting {
 
     /** In a fight, maybe one cast: a weighted pick among what it can cast at its target right now. */
     private static void think(Mob mob, ServerLevel sl) {
+        if (MobCommand.attacksLocked(mob)) return;                          // a dummy: it casts only when told to
         LivingEntity target = MobSpells.fightTarget(mob);
         if (target == null || pauseLeft(mob) > 0) return;
         if (mob.getRandom().nextDouble() >= BeyonderMobRules.CAST_CHANCE) return;

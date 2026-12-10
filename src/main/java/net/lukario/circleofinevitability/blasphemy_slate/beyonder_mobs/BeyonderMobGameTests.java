@@ -19,6 +19,8 @@ public final class BeyonderMobGameTests {
     static {
         FUNCTIONS.register("beyonder_mob_every_pathway", () -> BeyonderMobGameTests::everyPathway);
         FUNCTIONS.register("beyonder_mob_kits_cast", () -> BeyonderMobGameTests::kitsCast);
+        FUNCTIONS.register("beyonder_mob_friend", () -> BeyonderMobGameTests::friend);
+        FUNCTIONS.register("beyonder_mob_dummy", () -> BeyonderMobGameTests::dummy);
     }
 
     private BeyonderMobGameTests() {}
@@ -74,6 +76,73 @@ public final class BeyonderMobGameTests {
         // the delayed parts (storms, zones, prophecies) run out while they all still stand
         h.runAfterDelay(140, () -> {
             for (net.minecraft.world.entity.Entity one : spawned) one.discard();
+            h.succeed();
+        });
+    }
+
+    private static net.minecraft.server.level.ServerPlayer player(GameTestHelper h) {
+        String name = "cmd" + java.util.UUID.randomUUID().toString().substring(0, 6);
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name), false);
+        var p = new net.minecraft.server.level.ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
+        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
+        p.setPos(at.x, at.y, at.z);
+        p.setNoGravity(true);
+        h.addCleanup(ok -> h.getLevel().getServer().getPlayerList().remove(p));
+        return p;
+    }
+
+    /** A friend never targets its friend, sides with them, is on their Friends list, and lets go when sent away. */
+    private static void friend(GameTestHelper h) {
+        var p = player(h);
+        Husk mob = h.spawn(EntityTypes.HUSK, new Vec3(0.5, 1, 0.5));
+        Husk other = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 0.5));
+        h.addCleanup(ok -> { mob.discard(); other.discard(); });
+        BeyonderMobs.make(mob, "Hand Of Order", 5);
+        h.assertTrue(MobFriends.befriend(mob, p), "It befriends the player");
+        h.assertTrue(MobFriends.isFriendOf(mob, p) && net.lukario.circleofinevitability.combat.Friends.contains(p, mob), "Saved both ways");
+        mob.setTarget(p);
+        h.assertTrue(mob.getTarget() == null, "It cannot target its friend");
+        h.assertTrue(!MobSpells.isEnemy(mob, p) && MobSpells.isFriend(mob, p), "Its spells spare its friend");
+        h.assertTrue(net.lukario.circleofinevitability.combat.Spells.isFriend(p, mob), "Its friend's spells spare it");
+        h.assertTrue(MobSpells.isEnemy(mob, other), "Monsters are its enemies");
+        MobFriends.setOrder(mob, MobFriends.Order.STAY);
+        h.assertTrue(MobFriends.order(mob) == MobFriends.Order.STAY, "It takes orders");
+        MobCommand.openMenu(p, mob);
+        var list = net.lukario.circleofinevitability.menu.AbilityList.openFor(p);
+        h.assertTrue(list != null && list.rows().size() == MobAbilities.knownBy(mob).size(), "The menu lists its abilities");
+        MobFriends.unfriend(mob);
+        h.assertTrue(!MobFriends.isFriendMob(mob) && !net.lukario.circleofinevitability.combat.Friends.contains(p, mob), "Sent away");
+        h.succeed();
+    }
+
+    /** A dummy (every lock on) does not walk, target or turn, and still casts what it is told to. */
+    private static void dummy(GameTestHelper h) {
+        var p = player(h);
+        Husk mob = h.spawn(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
+        h.addCleanup(ok -> mob.discard());
+        BeyonderMobs.make(mob, "Hand Of Order", 0);
+        for (MobCommand.Lock lock : MobCommand.Lock.values()) MobCommand.lock(mob, lock, true, null);
+        MobCommand.setFreeCasts(mob, true);
+        Vec3 start = mob.position();
+        float yaw = mob.getYHeadRot();
+        mob.setTarget(p);
+        h.assertTrue(mob.getTarget() == null, "Attacks locked: no target");
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(mob.getTarget() == null, "Still no target");
+            h.assertTrue(mob.position().subtract(start).horizontalDistance() < 0.3, "It did not walk: " + mob.position().subtract(start));
+            h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(mob.getYHeadRot() - yaw)) < 1f, "It did not turn");
+            boolean cast = false;
+            for (MobAbility ability : MobAbilities.knownBy(mob)) {
+                if (MobCommand.order(p, mob, ability).getString().contains(" casts ")) { cast = true; break; }
+            }
+            h.assertTrue(cast, "It casts on order");
+            MobCommand.unlockAll(mob);
+            h.assertTrue(!MobCommand.movementLocked(mob) && !MobCommand.attacksLocked(mob), "Unlocked");
             h.succeed();
         });
     }

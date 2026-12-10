@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -43,6 +44,12 @@ import java.util.List;
  *   /beyondermob clear <targets>                         makes them plain mobs again
  *   /beyondermob reroll <targets>                        clears them and rolls again by their Rule (BeyonderMobRules)
  *   /beyondermob info <target>                           what it is, and which abilities can be taken from it
+ *   /beyondermob summon ... [pos] [count] friend|dummy   ...as your friend, or as a dummy (every lock on, facing you)
+ *   /beyondermob friend <targets> [player]               they add you (or that player) as a friend (MobFriends)
+ *   /beyondermob unfriend <targets>                      they are no one's friend again
+ *   /beyondermob lock <targets> movement|attacks|facing|all|free_casts [true|false]   training dummy locks (MobCommand)
+ *   /beyondermob unlock <targets>                        every lock off
+ *   /beyondermob menu <mob>                              opens its command menu (also: sneak + right-click, empty hand)
  *   /beyondermob cast <mob> "<ability>" [target]         it casts that ability now (an id such as "Hand Of Order/1",
  *                                                        or its name), its spirituality and cooldowns aside: for testing
  *
@@ -80,7 +87,70 @@ public final class BeyonderMobCommands {
                                                         .executes(ctx -> summon(ctx, Vec3Argument.getVec3(ctx, "pos"), 1))
                                                         .then(Commands.argument("count", IntegerArgumentType.integer(1, MAX_SUMMON))
                                                                 .executes(ctx -> summon(ctx, Vec3Argument.getVec3(ctx, "pos"),
-                                                                        IntegerArgumentType.getInteger(ctx, "count")))))))))
+                                                                        IntegerArgumentType.getInteger(ctx, "count")))
+                                                                .then(Commands.literal("friend")
+                                                                        .executes(ctx -> summon(ctx, Vec3Argument.getVec3(ctx, "pos"),
+                                                                                IntegerArgumentType.getInteger(ctx, "count"), Extra.FRIEND)))
+                                                                .then(Commands.literal("dummy")
+                                                                        .executes(ctx -> summon(ctx, Vec3Argument.getVec3(ctx, "pos"),
+                                                                                IntegerArgumentType.getInteger(ctx, "count"), Extra.DUMMY)))))))))
+
+                // /beyondermob friend <targets> [player]   /beyondermob unfriend <targets>
+                .then(Commands.literal("friend")
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(ctx -> befriend(ctx, ctx.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> befriend(ctx, EntityArgument.getPlayer(ctx, "player"))))))
+                .then(Commands.literal("unfriend")
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(ctx -> {
+                                    int count = 0;
+                                    for (LivingEntity living : mobs(ctx)) {
+                                        if (living instanceof Mob mob && MobFriends.isFriendMob(mob)) {
+                                            MobFriends.unfriend(mob);
+                                            count++;
+                                        }
+                                    }
+                                    int finalCount = count;
+                                    ctx.getSource().sendSuccess(() -> Component.literal(finalCount + " mob(s) are no longer anyone's friend."), true);
+                                    return count;
+                                })))
+
+                // /beyondermob lock <targets> movement|attacks|facing|all [true|false]   /beyondermob unlock <targets>
+                .then(Commands.literal("lock")
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .then(Commands.argument("what", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                List.of("movement", "attacks", "facing", "all", "free_casts"), builder))
+                                        .executes(ctx -> lock(ctx, true))
+                                        .then(Commands.argument("on", BoolArgumentType.bool())
+                                                .executes(ctx -> lock(ctx, BoolArgumentType.getBool(ctx, "on")))))))
+                .then(Commands.literal("unlock")
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(ctx -> {
+                                    int count = 0;
+                                    for (LivingEntity living : mobs(ctx)) {
+                                        if (living instanceof Mob mob) {
+                                            MobCommand.unlockAll(mob);
+                                            count++;
+                                        }
+                                    }
+                                    int finalCount = count;
+                                    ctx.getSource().sendSuccess(() -> Component.literal("Unlocked " + finalCount + " mob(s)."), true);
+                                    return count;
+                                })))
+
+                // /beyondermob menu <mob>
+                .then(Commands.literal("menu")
+                        .then(Commands.argument("mob", EntityArgument.entity())
+                                .executes(ctx -> {
+                                    if (!(EntityArgument.getEntity(ctx, "mob") instanceof Mob mob)) {
+                                        ctx.getSource().sendFailure(Component.literal("Only a mob can be commanded."));
+                                        return 0;
+                                    }
+                                    MobCommand.openMenu(ctx.getSource().getPlayerOrException(), mob);
+                                    return 1;
+                                })))
 
                 // /beyondermob set <targets> "<Pathway>" <sequence>
                 .then(Commands.literal("set")
@@ -143,7 +213,14 @@ public final class BeyonderMobCommands {
         );
     }
 
+    /** What else a summon is: a friend of whoever ran it, or a dummy (every lock on, facing whoever ran it). */
+    private enum Extra { NONE, FRIEND, DUMMY }
+
     private static int summon(CommandContext<CommandSourceStack> ctx, Vec3 at, int count) {
+        return summon(ctx, at, count, Extra.NONE);
+    }
+
+    private static int summon(CommandContext<CommandSourceStack> ctx, Vec3 at, int count, Extra extra) {
         CommandSourceStack source = ctx.getSource();
         Identifier id = IdentifierArgument.getId(ctx, "entity");
         String pathway = StringArgumentType.getString(ctx, "pathway_name");
@@ -163,6 +240,15 @@ public final class BeyonderMobCommands {
         for (int i = 0; i < count; i++) {
             LivingEntity mob = BeyonderMobs.summon(sl, type, at, pathway, sequence);
             if (mob == null) break;                                  // the same type fails the same way every time
+            if (mob instanceof Mob summoned && extra == Extra.FRIEND) {
+                if (!(source.getEntity() instanceof Player player) || !MobFriends.befriend(summoned, player)) {
+                    source.sendFailure(Component.literal("It could not befriend you (run it as a player, with fewer than "
+                            + MobFriends.MAX_FRIENDS + " friends around)."));
+                }
+            }
+            if (mob instanceof Mob summoned && extra == Extra.DUMMY) {
+                for (MobCommand.Lock lock : MobCommand.Lock.values()) MobCommand.lock(summoned, lock, true, source.getEntity());
+            }
             last = mob;
             made++;
         }
@@ -211,6 +297,48 @@ public final class BeyonderMobCommands {
         MobAbility cast = ability;
         source.sendSuccess(() -> Component.literal("Cast " + cast.name() + "."), false);
         return 1;
+    }
+
+    private static int befriend(CommandContext<CommandSourceStack> ctx, Player player) throws CommandSyntaxException {
+        int made = 0, refused = 0;
+        for (LivingEntity living : mobs(ctx)) {
+            if (living instanceof Mob mob && MobFriends.befriend(mob, player)) made++;
+            else refused++;
+        }
+        int finalMade = made, finalRefused = refused;
+        if (made == 0) {
+            ctx.getSource().sendFailure(Component.literal("No mob befriended " + player.getName().getString()
+                    + " (another player's friend already, or they have " + MobFriends.MAX_FRIENDS + " friends around)."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(finalMade + " mob(s) added " + player.getName().getString() + " as a friend"
+                + (finalRefused > 0 ? " (" + finalRefused + " refused)" : "") + ". Sneak + right-click one with an empty hand to command it."), true);
+        return made;
+    }
+
+    private static int lock(CommandContext<CommandSourceStack> ctx, boolean on) throws CommandSyntaxException {
+        String what = StringArgumentType.getString(ctx, "what").toLowerCase(java.util.Locale.ROOT);
+        List<MobCommand.Lock> locks = switch (what) {
+            case "movement" -> List.of(MobCommand.Lock.MOVEMENT);
+            case "attacks" -> List.of(MobCommand.Lock.ATTACKS);
+            case "facing" -> List.of(MobCommand.Lock.FACING);
+            case "all", "free_casts" -> List.of(MobCommand.Lock.values());
+            default -> null;
+        };
+        if (locks == null) {
+            ctx.getSource().sendFailure(Component.literal("Lock movement, attacks, facing, all or free_casts."));
+            return 0;
+        }
+        int count = 0;
+        for (LivingEntity living : mobs(ctx)) {
+            if (!(living instanceof Mob mob)) continue;
+            if (what.equals("free_casts")) MobCommand.setFreeCasts(mob, on);
+            else for (MobCommand.Lock lock : locks) MobCommand.lock(mob, lock, on, ctx.getSource().getEntity());
+            count++;
+        }
+        int finalCount = count;
+        ctx.getSource().sendSuccess(() -> Component.literal((on ? "Locked " : "Unlocked ") + what + " on " + finalCount + " mob(s)."), true);
+        return count;
     }
 
     /** "zombie" for minecraft:zombie, the full id for any other mod's mob. */

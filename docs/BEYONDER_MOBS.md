@@ -221,6 +221,13 @@ Op level 2:
 | `/beyondermob clear <targets>` | Plain mobs again |
 | `/beyondermob reroll <targets>` | Clears them and rolls again by their Rule |
 | `/beyondermob info <target>` | Its Pathway, Sequence, what can be taken from it, its spirituality, and each ability it can cast (ready, or why not) |
+| `/beyondermob summon ... [pos] [count] friend` | Summons them as your friends |
+| `/beyondermob summon ... [pos] [count] dummy` | Summons them as training dummies (every lock on, facing you) |
+| `/beyondermob friend <targets> [player]` | They add you (or that player) as a friend |
+| `/beyondermob unfriend <targets>` | They are no one's friend again |
+| `/beyondermob lock <targets> movement\|attacks\|facing\|all\|free_casts [true\|false]` | Turns a lock on (or off) |
+| `/beyondermob unlock <targets>` | Every lock off |
+| `/beyondermob menu <mob>` | Opens its command menu |
 
 Examples:
 
@@ -232,6 +239,14 @@ Examples:
 ```
 
 A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with the health, damage, name and aura of its Sequence, and drops its characteristic when it dies like any other. A mob from another mod is named by its full id (`mymod:ghoul`). The Sequence is not limited by the mob's Rule: a zombie can be Sequence 0.
+
+## Friends and the command menu
+
+`MobFriends` and `MobCommand` (in `beyonder_mobs`).
+
+- **Friend** (command only: `/beyondermob friend`, or `summon ... friend`): it never targets or hurts you or your side, fights what you hit and what hits you (else the nearest monster), follows you (teleports past 32 blocks) or stays where told, never despawns, and is on your `/friend` list so your spells spare it. Up to `MobFriends.MAX_FRIENDS` (5) around at once.
+- **Command menu**: sneak + right-click the mob with an empty hand (its friend, or anyone with cheats for any Beyonder mob), or `/beyondermob menu`. A list of every ability its Pathway and Sequence give it; picking one makes it cast it at what you look at (else what it fights, else you if it is not your friend). Side panel: Follow, Stay, Lock movement, Lock attacks, Lock facing, Free casts, Refill (health, spirituality, cooldowns), Send away. Another button is one line in `MobCommand.SIDE`.
+- **Dummy locks** (saved with the mob): movement (no walking or flying; knockback still moves it), attacks (no target, no melee, no casting on its own; ordered casts still go), facing (keeps one direction; from the menu it turns to face you first), free casts (ordered casts cost nothing and skip cooldowns).
 
 ## Not done yet
 

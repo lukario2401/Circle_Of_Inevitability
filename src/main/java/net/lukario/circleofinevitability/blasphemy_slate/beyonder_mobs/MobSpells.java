@@ -61,6 +61,7 @@ public final class MobSpells {
     public static boolean isEnemy(Mob caster, LivingEntity other) {
         if (other == null || other == caster || !other.isAlive() || other.isSpectator() || other instanceof ArmorStand) return false;
         if (Concealment.isHidden(other)) return false;
+        if (MobFriends.isFriendMob(caster)) return MobFriends.isEnemyOfFriend(caster, other);     // a player's friend
         if (caster.isAlliedTo(other)) return false;                               // same team
         if (other == caster.getTarget() || other == caster.getLastHurtByMob()) return true;
         if (other instanceof Mob hunter && hunter.getTarget() == caster) return true;
@@ -75,6 +76,7 @@ public final class MobSpells {
     public static boolean isFriend(Mob caster, LivingEntity other) {
         if (other == null || !other.isAlive() || other.isSpectator() || other instanceof ArmorStand) return false;
         if (other == caster || other == caster.getVehicle() || other.getVehicle() == caster) return true;
+        if (MobFriends.isFriendMob(caster)) return MobFriends.onSideOf(caster, other);           // a player's friend: their side
         if (caster.isAlliedTo(other)) return true;
         if (other instanceof OwnableEntity owned && owned.getOwnerReference() != null
                 && caster.getUUID().equals(owned.getOwnerReference().getUUID())) return true;
