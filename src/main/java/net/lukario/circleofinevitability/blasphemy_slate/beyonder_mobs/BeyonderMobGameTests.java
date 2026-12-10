@@ -23,6 +23,7 @@ public final class BeyonderMobGameTests {
         FUNCTIONS.register("beyonder_mob_dummy", () -> BeyonderMobGameTests::dummy);
         FUNCTIONS.register("beyonder_mob_dummy_tools", () -> BeyonderMobGameTests::dummyTools);
         FUNCTIONS.register("beyonder_mob_friend_tools", () -> BeyonderMobGameTests::friendTools);
+        FUNCTIONS.register("beyonder_mob_friend_support", () -> BeyonderMobGameTests::friendSupport);
     }
 
     private BeyonderMobGameTests() {}
@@ -251,6 +252,33 @@ public final class BeyonderMobGameTests {
             MobFriends.unfriend(mob);
             h.succeed();
         });
+    }
+
+    /** A Snake Of Mercury friend's helping abilities go on its player: Bestow Luck and Words of Fortune. */
+    private static void friendSupport(GameTestHelper h) {
+        var p = player(h);
+        p.setXRot(-90f);                                                // looking up: at nothing
+        Husk mob = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
+        h.addCleanup(ok -> mob.discard());
+        BeyonderMobs.make(mob, "Snake Of Mercury", 2);
+        h.assertTrue(MobFriends.befriend(mob, p), "It befriends the player");
+        MobCommand.setFreeCasts(mob, true);
+        net.lukario.circleofinevitability.status.Luck.set(p, 0);
+        MobAbility bestow = MobAbilities.byId("Snake Of Mercury/3/bestow_luck");
+        h.assertTrue(bestow != null && bestow.isSupport() && MobAbilities.knownBy(mob).contains(bestow), "It knows Bestow Luck");
+        h.assertTrue(MobCommand.targetFor(p, mob, bestow) == p, "A helping ability goes on its player");
+        h.assertTrue(MobCasting.supportTarget(mob, bestow) == p, "On its own too");
+        String said = MobCommand.order(p, mob, bestow).getString();
+        double luck = net.lukario.circleofinevitability.status.Luck.balance(p);
+        h.assertTrue(luck > 0, "Its player's luck went up: " + luck + " (" + said + ")");
+        MobAbility words = MobAbilities.byId("Snake Of Mercury/6/words_bless");
+        said = MobCommand.order(p, mob, words).getString();
+        h.assertTrue(net.lukario.circleofinevitability.status.Luck.balance(p) > luck, "Words of Fortune: " + said);
+        h.assertTrue(p.getPersistentData().getLongOr("snake_power_blessing", 0L) > h.getLevel().getGameTime(), "Blessed");
+        long wheels = MobAbilities.of("Snake Of Mercury").stream().filter(a -> !a.entry().isEmpty()).count();
+        h.assertTrue(wheels >= 15, "Its wheel abilities: " + wheels);
+        MobFriends.unfriend(mob);
+        h.succeed();
     }
 
     private static final int AUTO_WAIT = 100;

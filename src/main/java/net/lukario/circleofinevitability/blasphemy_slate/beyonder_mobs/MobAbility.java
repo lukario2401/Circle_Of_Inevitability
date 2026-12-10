@@ -52,6 +52,8 @@ public final class MobAbility {
     private int cooldown = 100;
     private double range = 16.0;                        // 0 = any range (a cast on itself)
     private boolean sight;
+    private boolean support;                            // it helps: cast on an ally (its friend's player), not an enemy
+    private String description = "";
     private int weight = 10;
     private When when;
     private Cast cast;
@@ -112,6 +114,16 @@ public final class MobAbility {
     /** It must see its target (no walls between). */
     public MobAbility sight() { this.sight = true; return this; }
 
+    /**
+     * It helps rather than harms (a blessing, a heal, a ward): its target is an ally, never its enemy. Ordered from
+     * the menu it goes on what you look at, else on you; on its own a friend casts it on its player, any other mob on
+     * itself. cast() gets that ally as 'target'.
+     */
+    public MobAbility support() { this.support = true; return this; }
+
+    /** The menu's hover text for the mob version (else the wheel entry's or the guide's text is shown). */
+    public MobAbility describe(String text) { this.description = text == null ? "" : text; return this; }
+
     /** How likely it is picked among the ones it can cast now (default 10; 20 = twice as likely). */
     public MobAbility weight(int weight) { this.weight = Math.max(0, weight); return this; }
 
@@ -124,7 +136,7 @@ public final class MobAbility {
         MobAbility out = new MobAbility(pathway, key, sneak).entry(entry).named(name).sequence(sequence)
                 .cost(cost).cooldown(cooldown).range(range).weight(weight).when(when).cast(cast);
         out.previousId = previousId;
-        out.sight = sight;out.costRule=costRule;out.cooldownRule=cooldownRule;
+        out.sight = sight;out.support = support;out.description = description;out.costRule=costRule;out.cooldownRule=cooldownRule;
         return out;
     }
 
@@ -143,6 +155,8 @@ public final class MobAbility {
     public int cooldown() { return cooldown; }
     public double range() { return range; }
     public boolean needsSight() { return sight; }
+    public boolean isSupport() { return support; }
+    public String description() { return description; }
     public int weight() { return weight; }
     public When when() { return when; }
     public Cast cast() { return cast; }

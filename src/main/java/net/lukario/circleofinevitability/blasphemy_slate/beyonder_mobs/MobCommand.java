@@ -348,12 +348,23 @@ public final class MobCommand {
         return MobFriends.isFriendOf(mob, player) ? null : player;
     }
 
-    /** It casts the ability at targetFor(player). Returns the line to tell the player. */
+    /** For a helping ability (MobAbility.support): what the player points at within AIM_RANGE, else the player. */
+    public static LivingEntity allyFor(ServerPlayer player, Mob mob) {
+        LivingEntity aimed = Spells.aimLiving(player, player.level(), AIM_RANGE, false, other -> other != mob);
+        return aimed != null ? aimed : player;
+    }
+
+    /** Where the menu sends this ability: allyFor for a helping one, else targetFor. */
+    public static LivingEntity targetFor(ServerPlayer player, Mob mob, MobAbility ability) {
+        return ability.isSupport() ? allyFor(player, mob) : targetFor(player, mob);
+    }
+
+    /** It casts the ability at targetFor(player, mob, ability). Returns the line to tell the player. */
     public static Component order(ServerPlayer player, Mob mob, MobAbility ability) {
         ServerLevel sl = player.level();
         String name = mob.getDisplayName().getString();
         if (!mob.isAlive() || mob.level() != sl) return Component.literal(name + " is not here.");
-        LivingEntity target = targetFor(player, mob);
+        LivingEntity target = targetFor(player, mob, ability);
         if (ability.range() > 0 && target == null) return Component.literal("Look at something for " + name + " to aim " + ability.name() + " at.");
         if (freeCasts(mob)) {
             MobCasting.Refusal why = MobCasting.forceCast(mob, ability, target, sl);
@@ -373,9 +384,10 @@ public final class MobCommand {
 
     private static Component cast(Mob mob, MobAbility ability, LivingEntity target) {
         // A friend keeps fighting what it was told to hit (unless its attacks are locked).
-        if (target != null && !attacksLocked(mob) && MobFriends.isFriendMob(mob) && !MobFriends.onSideOf(mob, target)) MobFriends.aim(mob, target);
+        if (target != null && !ability.isSupport() && !attacksLocked(mob) && MobFriends.isFriendMob(mob) && !MobFriends.onSideOf(mob, target)) MobFriends.aim(mob, target);
+        String on = target == null || ability.range() <= 0 && !ability.isSupport() ? "" : ability.isSupport() ? " on " : " at ";
         return Component.literal(mob.getDisplayName().getString() + " casts " + ability.name()
-                + (target == null || ability.range() <= 0 ? "." : " at " + target.getDisplayName().getString() + "."));
+                + (on.isEmpty() ? "." : on + (target == mob ? "itself" : target.getDisplayName().getString()) + "."));
     }
 
     // =========================
@@ -719,7 +731,7 @@ public final class MobCommand {
         list.onPick((p, picks) -> {
             if (picks.isEmpty() || !mob.isAlive() || !mayCommand(p, mob)) return;
             MobAbility ability = abilities.get(picks.getFirst());
-            LivingEntity target = setTarget(mob);
+            LivingEntity target = ability.isSupport() ? allyFor(p, mob) : setTarget(mob);
             if (target == null) target = Spells.aimLiving(p, p.level(), AIM_RANGE, false, other -> other != mob);
             if (target == null && !MobFriends.isFriendOf(mob, p)) target = p;
             if (ability.range() > 0 && target == null) {
@@ -728,7 +740,7 @@ public final class MobCommand {
             }
             repeat(mob, ability, target, repeatEvery(mob));
             p.sendOverlayMessage(Component.literal(mob.getDisplayName().getString() + " casts " + ability.name()
-                    + (target == null || ability.range() <= 0 ? "" : " at " + target.getDisplayName().getString())
+                    + (target == null || ability.range() <= 0 && !ability.isSupport() ? "" : (ability.isSupport() ? " on " : " at ") + target.getDisplayName().getString())
                     + " every " + MobStats.secs(repeatEvery(mob)) + "."));
         });
         list.onSidePick((p, index) -> pressSide(p, mob, side, index, () -> openRepeat(p, mob)));
@@ -745,6 +757,12 @@ public final class MobCommand {
     }
 
     private static String description(ServerPlayer player, MobAbility ability) {
+        String help = ability.isSupport() ? "\nHelps: picked here it goes on what you look at, else on you." : "";
+        if (!ability.description().isEmpty()) return ability.description() + help;
+        return playerDescription(player, ability) + help;
+    }
+
+    private static String playerDescription(ServerPlayer player, MobAbility ability) {
         if (!ability.entry().isEmpty()) {
             AbilityWheel wheel = AbilityCatalog.wheelFor(ability.pathway(), ability.entry());
             AbilityWheel.Entry entry = wheel == null ? null : wheel.entry(ability.entry());

@@ -244,24 +244,36 @@ public final class MobCasting {
         if (MobCommand.attacksLocked(mob)) return;                          // a dummy: it casts only when told to
         LivingEntity target = MobSpells.fightTarget(mob);
         if (target == null || pauseLeft(mob) > 0) return;
-        if (mob.getRandom().nextDouble() >= BeyonderMobRules.CAST_CHANCE) return;
+        // Told to fight one (MobCommand.setTarget): it keeps at it, casting whatever is ready, every time it thinks.
+        boolean relentless = MobCommand.setTarget(mob) == target;
+        if (!relentless && mob.getRandom().nextDouble() >= BeyonderMobRules.CAST_CHANCE) return;
         List<MobAbility> choices = new ArrayList<>();
+        List<LivingEntity> aims = new ArrayList<>();
         int total = 0;
         for (MobAbility ability : MobAbilities.knownBy(mob)) {
-            if (ability.weight() <= 0 || !MobCommand.castsOnItsOwn(mob, ability) || !canCast(mob, ability) || !inReach(mob, ability, target)) continue;
-            if (ability.when() != null && !ability.when().test(mob, target, sl)) continue;
+            LivingEntity aim = ability.isSupport() ? supportTarget(mob, ability) : target;
+            if (ability.weight() <= 0 || !MobCommand.castsOnItsOwn(mob, ability) || !canCast(mob, ability) || !inReach(mob, ability, aim)) continue;
+            if (ability.when() != null && !ability.when().test(mob, aim, sl)) continue;
             choices.add(ability);
+            aims.add(aim);
             total += ability.weight();
         }
         if (choices.isEmpty() || total <= 0) return;
         int roll = mob.getRandom().nextInt(total);
-        for (MobAbility ability : choices) {
-            roll -= ability.weight();
+        for (int i = 0; i < choices.size(); i++) {
+            roll -= choices.get(i).weight();
             if (roll < 0) {
-                tryCast(mob, ability, target, sl);
+                tryCast(mob, choices.get(i), aims.get(i), sl);
                 return;
             }
         }
+    }
+
+    /** Who a helping ability (MobAbility.support) goes on when it casts by itself: a friend's player, else itself. */
+    public static LivingEntity supportTarget(Mob mob, MobAbility ability) {
+        LivingEntity owner = MobFriends.isFriendMob(mob) ? MobFriends.owner(mob) : null;
+        if (owner != null && owner.isAlive() && inReach(mob, ability, owner)) return owner;
+        return mob;
     }
 
     // =========================

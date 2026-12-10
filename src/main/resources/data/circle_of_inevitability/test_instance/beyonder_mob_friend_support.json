@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "circle_of_inevitability:beyonder_mob_friend_support_alone",
+  "function": "circle_of_inevitability:beyonder_mob_friend_support",
+  "max_ticks": 400,
+  "required": true,
+  "setup_ticks": 1,
+  "structure": "forge:empty3x3x3"
+}
