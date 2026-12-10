@@ -37,6 +37,7 @@ import java.util.function.Consumer;
  *
  * A side panel next to the list (shortcuts, favorites):
  *   .side("Favorites").sideRow("icons/fire", "Fire", "from: Husk").onSidePick((player, index) -> ...)
+ *   .sideDescription("hover text").sideMarked(true)   // for the side row added last; the panel scrolls when long
  * Right-click on a row (star it, say): .onAltPick((player, index) -> ...); the list closes, so reopen it there.
  * .glyphs(true): rows in the enchanting table's glyphs until the mouse is over them (a contract, a forbidden text).
  */
@@ -126,6 +127,21 @@ public final class AbilityList {
         if (sideTitle.isEmpty()) sideTitle = " ";
         sideRows.add(new Row(icon == null ? "" : icon, name, detail == null ? "" : detail, "", false, false));
         return this;
+    }
+
+    private AbilityList lastSide(java.util.function.UnaryOperator<Row> change) {
+        if (!sideRows.isEmpty()) sideRows.set(sideRows.size() - 1, change.apply(sideRows.getLast()));
+        return this;
+    }
+
+    /** Hover text for the side row added last. */
+    public AbilityList sideDescription(String description) {
+        return lastSide(r -> new Row(r.icon(), r.name(), r.detail(), description == null ? "" : description, r.locked(), r.marked()));
+    }
+
+    /** The side row added last is drawn highlighted (a toggle that is on, the current order). */
+    public AbilityList sideMarked(boolean marked) {
+        return lastSide(r -> new Row(r.icon(), r.name(), r.detail(), r.description(), r.locked(), marked));
     }
 
     /** Clicking a side row: (player, its index). The list closes first. */

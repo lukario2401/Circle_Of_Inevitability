@@ -60,6 +60,9 @@ public class ClientForgeHandler {
         if (gameplay && !detached && minecraft.hasSingleplayerServer() && (dashPressed || burstPressed)) {
             PacketHandler.sendToServer(new SLegacyAbilityPacket(dashPressed, burstPressed));
         }
+        if (CameraChordInput.click(net.lukario.circleofinevitability.client.MobFriendsKeybindClient.FRIENDS_KEY) && gameplay && !detached) {
+            PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SMobFriendsPacket());
+        }
         if (CameraChordInput.click(MonocleKeybindClient.GAZE_KEY) && gameplay && !detached) {
             PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SMonocleGazePacket());
         }

@@ -162,6 +162,7 @@ public final class MobCasting {
         float coverage = mob instanceof DirectedCaster && registered != null ? Math.max(registered.cost(mob), castCost) : castCost;
         MobSpirituality.prepaid(mob, coverage);                      // the player code it runs may pay for itself
         try {
+            MobStats.noteCast(mob, ability);                          // before: its hits land while it runs
             wentOff = ability.cast().run(mob, target, sl);
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("A mob ability failed: {} cast by {}", ability, mob, e);
@@ -193,6 +194,7 @@ public final class MobCasting {
         boolean wentOff;
         MobSpirituality.prepaid(mob, Float.MAX_VALUE);                     // a test cast spends nothing
         try {
+            MobStats.noteCast(mob, ability);                          // before: its hits land while it runs
             wentOff = ability.cast().run(mob, target, sl);
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("A mob ability failed: {} cast by {}", ability, mob, e);
@@ -246,7 +248,7 @@ public final class MobCasting {
         List<MobAbility> choices = new ArrayList<>();
         int total = 0;
         for (MobAbility ability : MobAbilities.knownBy(mob)) {
-            if (ability.weight() <= 0 || !canCast(mob, ability) || !inReach(mob, ability, target)) continue;
+            if (ability.weight() <= 0 || !MobCommand.castsOnItsOwn(mob, ability) || !canCast(mob, ability) || !inReach(mob, ability, target)) continue;
             if (ability.when() != null && !ability.when().test(mob, target, sl)) continue;
             choices.add(ability);
             total += ability.weight();

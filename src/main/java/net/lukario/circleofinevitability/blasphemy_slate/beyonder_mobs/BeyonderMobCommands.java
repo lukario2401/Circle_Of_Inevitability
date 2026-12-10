@@ -117,12 +117,14 @@ public final class BeyonderMobCommands {
                                     return count;
                                 })))
 
-                // /beyondermob lock <targets> movement|attacks|facing|all [true|false]   /beyondermob unlock <targets>
+                // /beyondermob lock <targets> movement|attacks|facing|free_casts|unkillable|auto_refill|all [true|false]
+                // /beyondermob unlock <targets>
                 .then(Commands.literal("lock")
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .then(Commands.argument("what", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                                List.of("movement", "attacks", "facing", "all", "free_casts"), builder))
+                                                java.util.stream.Stream.concat(java.util.Arrays.stream(MobCommand.Lock.values()).map(lock -> lock.word),
+                                                        java.util.stream.Stream.of("all")), builder))
                                         .executes(ctx -> lock(ctx, true))
                                         .then(Commands.argument("on", BoolArgumentType.bool())
                                                 .executes(ctx -> lock(ctx, BoolArgumentType.getBool(ctx, "on")))))))
@@ -196,6 +198,46 @@ public final class BeyonderMobCommands {
                                     return became;
                                 })))
 
+                // /beyondermob friends   (the Friends list key opens it too, for anyone)
+                .then(Commands.literal("friends")
+                        .executes(ctx -> {
+                            MobCommand.openFriends(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+
+                // /beyondermob friendlimit [n]   (saved in the common config)
+                .then(Commands.literal("friendlimit")
+                        .executes(ctx -> {
+                            ctx.getSource().sendSuccess(() -> Component.literal("A player can have " + MobFriends.MAX_FRIENDS + " friends around at once."), false);
+                            return MobFriends.MAX_FRIENDS;
+                        })
+                        .then(Commands.argument("limit", IntegerArgumentType.integer(1, 100))
+                                .executes(ctx -> {
+                                    int limit = IntegerArgumentType.getInteger(ctx, "limit");
+                                    net.lukario.circleofinevitability.Config.setBeyonderMobFriendLimit(limit);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("A player can have " + limit + " friends around at once now."), true);
+                                    return limit;
+                                })))
+
+                // /beyondermob repeat <mob> "<ability>" [target] [seconds]   /beyondermob repeat <mob> stop
+                .then(Commands.literal("repeat")
+                        .then(Commands.argument("mob", EntityArgument.entity())
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> {
+                                            if (EntityArgument.getEntity(ctx, "mob") instanceof Mob mob) MobCommand.stopRepeat(mob);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("It repeats nothing now."), true);
+                                            return 1;
+                                        }))
+                                .then(Commands.argument("ability", StringArgumentType.string())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                MobAbilities.all().stream().map(ability -> "\"" + ability.id() + "\""), builder))
+                                        .executes(ctx -> repeat(ctx, null, 0))
+                                        .then(Commands.argument("target", EntityArgument.entity())
+                                                .executes(ctx -> repeat(ctx, EntityArgument.getEntity(ctx, "target"), 0))
+                                                .then(Commands.argument("seconds", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.05f, 600f))
+                                                        .executes(ctx -> repeat(ctx, EntityArgument.getEntity(ctx, "target"),
+                                                                Math.round(com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "seconds") * 20))))))))
+
                 // /beyondermob cast <mob> "<ability>" [target]
                 .then(Commands.literal("cast")
                         .then(Commands.argument("mob", EntityArgument.entity())
@@ -255,7 +297,7 @@ public final class BeyonderMobCommands {
                 }
             }
             if (mob instanceof Mob summoned && extra == Extra.DUMMY) {
-                for (MobCommand.Lock lock : MobCommand.Lock.values()) MobCommand.lock(summoned, lock, true, source.getEntity());
+                for (MobCommand.Lock lock : MobCommand.Lock.values()) if (lock.dummy) MobCommand.lock(summoned, lock, true, source.getEntity());
                 MobStats.show(summoned, true);
             }
             last = mob;
@@ -277,14 +319,9 @@ public final class BeyonderMobCommands {
      * Makes the mob cast that ability now, whatever its spirituality and cooldowns say (MobCasting.forceCast). Its
      * target: the one given, else what it is fighting, else whoever ran the command.
      */
-    private static int cast(CommandContext<CommandSourceStack> ctx, Entity given) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        Entity entity = EntityArgument.getEntity(ctx, "mob");
+    /** The ability named by the "ability" argument (its id, or its name among the mob's Pathway), or null (told). */
+    private static MobAbility abilityArg(CommandContext<CommandSourceStack> ctx, Mob mob) {
         String id = StringArgumentType.getString(ctx, "ability");
-        if (!(entity instanceof Mob mob)) {
-            source.sendFailure(Component.literal("Only a mob can cast this way."));
-            return 0;
-        }
         MobAbility ability = MobAbilities.byId(id);
         if (ability == null) {
             for (MobAbility one : MobAbilities.of(BeyonderMobs.pathway(mob))) {
@@ -292,9 +329,38 @@ public final class BeyonderMobCommands {
             }
         }
         if (ability == null) {
-            source.sendFailure(Component.literal("No mob ability is called \"" + id + "\" (use an id such as \"Hand Of Order/1\")."));
+            ctx.getSource().sendFailure(Component.literal("No mob ability is called \"" + id + "\" (use an id such as \"Hand Of Order/1\")."));
+        }
+        return ability;
+    }
+
+    /** /beyondermob repeat: target given, else whoever ran it. every: ticks (0 = the mob's current choice). */
+    private static int repeat(CommandContext<CommandSourceStack> ctx, Entity given, int every) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        if (!(EntityArgument.getEntity(ctx, "mob") instanceof Mob mob)) {
+            source.sendFailure(Component.literal("Only a mob can cast this way."));
             return 0;
         }
+        MobAbility ability = abilityArg(ctx, mob);
+        if (ability == null) return 0;
+        LivingEntity target = given instanceof LivingEntity living ? living
+                : source.getEntity() instanceof LivingEntity runner && runner != mob ? runner : null;
+        int ticks = every > 0 ? every : MobCommand.repeatEvery(mob);
+        MobCommand.repeat(mob, ability, target, ticks);
+        source.sendSuccess(() -> Component.literal(mob.getDisplayName().getString() + " casts " + ability.name()
+                + " every " + MobStats.secs(ticks) + "."), true);
+        return 1;
+    }
+
+    private static int cast(CommandContext<CommandSourceStack> ctx, Entity given) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Entity entity = EntityArgument.getEntity(ctx, "mob");
+        if (!(entity instanceof Mob mob)) {
+            source.sendFailure(Component.literal("Only a mob can cast this way."));
+            return 0;
+        }
+        MobAbility ability = abilityArg(ctx, mob);
+        if (ability == null) return 0;
         LivingEntity target = given instanceof LivingEntity living ? living : MobSpells.fightTarget(mob);
         if (target == null && source.getEntity() instanceof LivingEntity runner && runner != mob) target = runner;
         MobCasting.Refusal why = MobCasting.forceCast(mob, ability, target, source.getLevel());
@@ -340,22 +406,21 @@ public final class BeyonderMobCommands {
 
     private static int lock(CommandContext<CommandSourceStack> ctx, boolean on) throws CommandSyntaxException {
         String what = StringArgumentType.getString(ctx, "what").toLowerCase(java.util.Locale.ROOT);
-        List<MobCommand.Lock> locks = switch (what) {
-            case "movement" -> List.of(MobCommand.Lock.MOVEMENT);
-            case "attacks" -> List.of(MobCommand.Lock.ATTACKS);
-            case "facing" -> List.of(MobCommand.Lock.FACING);
-            case "all", "free_casts" -> List.of(MobCommand.Lock.values());
-            default -> null;
-        };
-        if (locks == null) {
-            ctx.getSource().sendFailure(Component.literal("Lock movement, attacks, facing, all or free_casts."));
+        List<MobCommand.Lock> locks = new java.util.ArrayList<>();
+        if (what.equals("all")) {
+            for (MobCommand.Lock lock : MobCommand.Lock.values()) if (lock.dummy) locks.add(lock);
+        } else if (MobCommand.Lock.byWord(what) != null) {
+            locks.add(MobCommand.Lock.byWord(what));
+        } else {
+            List<String> words = new java.util.ArrayList<>();
+            for (MobCommand.Lock lock : MobCommand.Lock.values()) words.add(lock.word);
+            ctx.getSource().sendFailure(Component.literal("Lock " + String.join(", ", words) + " or all."));
             return 0;
         }
         int count = 0;
         for (LivingEntity living : mobs(ctx)) {
             if (!(living instanceof Mob mob)) continue;
-            if (what.equals("free_casts")) MobCommand.setFreeCasts(mob, on);
-            else for (MobCommand.Lock lock : locks) MobCommand.lock(mob, lock, on, ctx.getSource().getEntity());
+            for (MobCommand.Lock lock : locks) MobCommand.lock(mob, lock, on, ctx.getSource().getEntity());
             count++;
         }
         int finalCount = count;

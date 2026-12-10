@@ -225,8 +225,11 @@ Op level 2:
 | `/beyondermob summon ... [pos] [count] dummy` | Summons them as training dummies (every lock on, facing you) |
 | `/beyondermob friend <targets> [player]` | They add you (or that player) as a friend |
 | `/beyondermob unfriend <targets>` | They are no one's friend again |
-| `/beyondermob lock <targets> movement\|attacks\|facing\|all\|free_casts [true\|false]` | Turns a lock on (or off) |
-| `/beyondermob unlock <targets>` | Every lock off |
+| `/beyondermob lock <targets> movement\|attacks\|facing\|free_casts\|unkillable\|auto_refill\|all [true\|false]` | Turns a setting on (or off); `all` = every dummy setting |
+| `/beyondermob unlock <targets>` | Every setting off, no repeat cast |
+| `/beyondermob repeat <mob> "<ability>" [target] [seconds]` | It casts that ability at the target (else you) every few seconds; `repeat <mob> stop` ends it |
+| `/beyondermob friends` | Your friends list (also the key U, "Beyonder mob friends list", for anyone) |
+| `/beyondermob friendlimit [n]` | Shows or sets how many friends a player can have around (saved as `beyonderMobFriendLimit` in the common config) |
 | `/beyondermob stats <targets> [true\|false]` | Shows (or hides) the live stats readout over them |
 | `/beyondermob menu <mob>` | Opens its command menu |
 
@@ -245,10 +248,15 @@ A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with
 
 `MobFriends` and `MobCommand` (in `beyonder_mobs`).
 
-- **Friend** (command only: `/beyondermob friend`, or `summon ... friend`): it never targets or hurts you or your side, fights what you hit and what hits you (else the nearest monster), follows you (teleports past 32 blocks) or stays where told, never despawns, and is on your `/friend` list so your spells spare it. Up to `MobFriends.MAX_FRIENDS` (5) around at once.
-- **Command menu**: sneak + right-click the mob with an empty hand (its friend, or anyone with cheats for any Beyonder mob), or `/beyondermob menu`. A list of every ability its Pathway and Sequence give it; picking one makes it cast it at what you look at (else what it fights, else you if it is not your friend). Side panel: Follow, Stay, Lock movement, Lock attacks, Lock facing, Show stats, Free casts, Refill (health, spirituality, cooldowns), Send away. Another button is one line in `MobCommand.SIDE`.
-- **Stats** (`MobStats`; menu, `/beyondermob stats <targets> [true|false]`, on for dummy summons): a live panel on the right of the HUD, for the mob you look at (or the nearest within 12 blocks): health, absorption, armor, spirituality and its regen, the last hit (how much, by whom), damage taken since the last Refill and per second, its target, friend, locks, cooldowns and effects.
-- **Dummy locks** (saved with the mob): movement (no walking or flying; knockback still moves it), attacks (no target, no melee, no casting on its own; ordered casts still go), facing (keeps one direction; from the menu it turns to face you first), free casts (ordered casts cost nothing and skip cooldowns).
+- **Friend** (command only: `/beyondermob friend`, or `summon ... friend`): it never targets or hurts you or your side, fights what you hit and what hits you (else the nearest monster; never a mob with its attacks locked, so it leaves training dummies alone unless told to Attack), follows you (teleports past 32 blocks) or stays where told, never despawns, and is on your `/friend` list so your spells spare it. Up to `MobFriends.MAX_FRIENDS` (5) around at once.
+- **Command menu**: sneak + right-click the mob with an empty hand (its friend, or anyone with cheats for any Beyonder mob), or `/beyondermob menu`, or click it in the friends list. A list of every ability its Pathway and Sequence give it; click one to make it cast it at what you look at (else what it fights, else you if it is not your friend). Right-click one to turn it off (or on) for what it casts on its own (`MobCommand.castsOnItsOwn`); orders and its repeat cast still use it. Side panel (`MobCommand.SIDE`, one line per button, each with hover text): Follow, Guard, Stay (friends), Repeat cast, Pathway & Sequence, Settings, Show stats, Refill, Send away. The side panel scrolls when it is long.
+  - **Repeat cast**: pick an ability; it casts it every 1/2/3/5/10 s (the side button cycles `MobCommand.REPEAT_INTERVALS`) at what you looked at, else you. Its cooldowns and spirituality apply unless Free casts is on.
+  - **Pathway & Sequence**: pick a Pathway (it becomes one at its current Sequence); Stronger / Weaker change the Sequence.
+  - **Settings**: one row per `MobCommand.Lock` (click to flip), plus Make it a dummy, All off.
+- **Orders** (`MobFriends.Order`): Follow (fights what you fight), Guard (follows, fights only what attacks you or it), Stay (holds the spot). Attack (friends list): they go after what you looked at as you opened the list (under the crosshair, else within `MobCommand.AIM_SLACK_DEGREES`, 6°) (`MobFriends.attack`), up to `FOCUS_RANGE` (64) away, until it dies.
+- **Friends list** (`MobCommand.openFriends`; key U or `/beyondermob friends`): every friend with its Pathway, health, distance and order; click one for its menu from afar. Side: Attack, All follow, All guard, All stay, Call to me (same dimension).
+- **Stats** (`MobStats`; menu, `/beyondermob stats <targets> [true|false]`, on for dummy summons): a live panel on the right of the HUD, for the mob you look at (or the nearest within 12 blocks): health, absorption, armor, spirituality and its regen, damage taken since the last Refill and per second, the last `LOG_SIZE` (5) hits with what dealt each (`MobStats.sourceOf`: the dealer's last ability within 10 s, melee, or the damage type), damage per source, its target, friend, settings, repeat cast, cooldowns and effects.
+- **Settings** (`MobCommand.Lock`, saved with the mob; another is one line in the enum): movement (no walking or flying; knockback still moves it), attacks (no target, no melee, no casting on its own; ordered casts still go), facing (keeps one direction; from the menu it turns to face you first), free casts (ordered and repeat casts cost nothing and skip cooldowns), unkillable (health never below 1; `/kill` and the void still kill it), auto-refill (`AUTO_REFILL_DELAY`, 3 s, after the last hit: health, spirituality, cooldowns; the damage count is kept). A dummy summon and `lock all` turn on the ones marked `dummy` (all but free casts).
 
 ## Not done yet
 

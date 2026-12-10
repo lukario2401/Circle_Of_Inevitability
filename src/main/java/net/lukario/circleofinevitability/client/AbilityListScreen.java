@@ -37,6 +37,7 @@ public final class AbilityListScreen extends Screen {
     private final List<Integer> picks = new ArrayList<>();
     private final Map<String, Optional<Identifier>> icons = new HashMap<>();
     private int scroll;
+    private int sideScroll;
     private boolean answered;
 
     private AbilityListScreen(COpenAbilityListPacket list) {
@@ -65,13 +66,16 @@ public final class AbilityListScreen extends Screen {
 
     private int sideAt(double x, double y) {
         if (!hasSide() || x < sideLeft() + 6 || x >= sideLeft() + SIDE_WIDTH - 6 || y < rowsTop() || y >= bottom()) return -1;
-        int index = (int) ((y - rowsTop()) / ROW);
+        int index = sideScroll + (int) ((y - rowsTop()) / ROW);
         return index < list.sideRows().size() ? index : -1;
     }
     private int top() { return Math.max(12, (height - (HEADER + visible() * ROW + FOOTER)) / 2); }
     private int rowsTop() { return top() + HEADER; }
     private int bottom() { return rowsTop() + visible() * ROW; }
-    private void clamp() { scroll = Math.clamp(scroll, 0, Math.max(0, list.rows().size() - visible())); }
+    private void clamp() {
+        scroll = Math.clamp(scroll, 0, Math.max(0, list.rows().size() - visible()));
+        sideScroll = Math.clamp(sideScroll, 0, Math.max(0, list.sideRows().size() - visible()));
+    }
 
     /** The confirm button: x0, y0, x1, y1. */
     private int[] button() {
@@ -98,7 +102,8 @@ public final class AbilityListScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double dx, double dy) {
-        scroll -= (int) Math.signum(dy) * 2;
+        if (hasSide() && x >= sideLeft()) sideScroll -= (int) Math.signum(dy) * 2;
+        else scroll -= (int) Math.signum(dy) * 2;
         clamp();
         return true;
     }
@@ -230,10 +235,13 @@ public final class AbilityListScreen extends Screen {
             g.fill(sx, y, sx + SIDE_WIDTH, y + 2, GOLD);
             g.text(font, font.plainSubstrByWidth(list.sideTitle(), SIDE_WIDTH - 16), sx + 8, y + 10, GOLD);
             int sideHover = sideAt(mx, my);
-            for (int n = 0; n < visible() && n < list.sideRows().size(); n++) {
-                COpenAbilityListPacket.Row row = list.sideRows().get(n);
+            for (int n = 0; n < visible() && sideScroll + n < list.sideRows().size(); n++) {
+                int index = sideScroll + n;
+                COpenAbilityListPacket.Row row = list.sideRows().get(index);
                 int yy = rowsTop + n * ROW;
-                g.fill(sx + 6, yy, sx + SIDE_WIDTH - 6, yy + ROW - 1, n == sideHover ? 0xFF38313F : 0xFF25212B);
+                g.fill(sx + 6, yy, sx + SIDE_WIDTH - 6, yy + ROW - 1,
+                        row.marked() ? 0xFF4C4028 : index == sideHover ? 0xFF38313F : 0xFF25212B);
+                if (row.marked()) g.fill(sx + 6, yy, sx + 8, yy + ROW - 1, GOLD);
                 int tx = sx + 10;
                 Optional<Identifier> icon = icon(row.icon());
                 if (icon.isPresent()) {
@@ -242,14 +250,20 @@ public final class AbilityListScreen extends Screen {
                 }
                 g.text(font, font.plainSubstrByWidth(row.name(), sx + SIDE_WIDTH - 10 - tx), tx, yy + 4, TEXT);
                 if (!row.detail().isEmpty())
-                    g.text(font, font.plainSubstrByWidth(row.detail(), sx + SIDE_WIDTH - 10 - tx), tx, yy + 14, DIM);
-                if (n == sideHover)
+                    g.text(font, font.plainSubstrByWidth(row.detail(), sx + SIDE_WIDTH - 10 - tx), tx, yy + 14, row.marked() ? GOLD : DIM);
+                if (index == sideHover)
                     g.setTooltipForNextFrame(font, font.split(Component.literal(row.name()
-                            + (row.detail().isEmpty() ? "" : "\n" + row.detail())), Math.min(280, width - 24)), mx, my);
+                            + (row.detail().isEmpty() ? "" : "\n" + row.detail())
+                            + (row.description().isEmpty() ? "" : "\n" + row.description())), Math.min(280, width - 24)), mx, my);
             }
             if (list.sideRows().isEmpty()) g.text(font, "None yet", sx + 10, rowsTop + 6, DIM);
-            else if (list.sideRows().size() > visible())
-                g.text(font, "+" + (list.sideRows().size() - visible()) + " more", sx + 10, bottom + 13, DIM);
+            else if (list.sideRows().size() > visible()) {
+                int track = visible() * ROW, thumb = Math.max(8, track * visible() / list.sideRows().size());
+                int sy = rowsTop + (track - thumb) * sideScroll / Math.max(1, list.sideRows().size() - visible());
+                g.fill(sx + SIDE_WIDTH - 4, sy, sx + SIDE_WIDTH - 1, sy + thumb, GOLD);
+                int below = list.sideRows().size() - visible() - sideScroll;
+                if (below > 0) g.text(font, "+" + below + " more (scroll)", sx + 10, bottom + 13, DIM);
+            }
         }
         String hint = !list.hint().isEmpty() ? list.hint()
                 : multi() ? "Click to pick up to " + list.maxPicks() + "   Scroll: browse   Esc: none"

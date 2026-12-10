@@ -71,6 +71,7 @@ public final class MobFriends {
 
     public enum Order {
         FOLLOW("Follow", "Walks after you and fights what you fight."),
+        GUARD("Guard", "Walks after you, but fights only what attacks you or it (and what you tell it to attack)."),
         STAY("Stay", "Holds this spot and only fights what comes near it.");
 
         public final String label, description;
@@ -84,6 +85,9 @@ public final class MobFriends {
     private static final String TAG = "circle_of_inevitability_mob_friend";
     private static final String OWNER = "Owner";
     private static final String ORDER = "Order";
+    private static final String FOCUS = "Focus";
+    /** How far a friend chases what it was told to attack. */
+    public static double FOCUS_RANGE = 64.0;
     private static final String STAY_X = "StayX", STAY_Y = "StayY", STAY_Z = "StayZ";
     private static final int THINK = 10;
 
@@ -193,6 +197,38 @@ public final class MobFriends {
         if (order == Order.STAY) mob.getNavigation().stop();
     }
 
+    /** It goes after this one (Attack in the friends list) until it dies, leaves or is out of FOCUS_RANGE. */
+    public static boolean attack(Mob mob, LivingEntity target) {
+        CompoundTag tag = tag(mob);
+        if (tag == null || target == null || target == mob || onSideOf(mob, target) || MobCommand.attacksLocked(mob)) return false;
+        tag.store(FOCUS, UUIDUtil.CODEC, target.getUUID());
+        aim(mob, target);
+        return true;
+    }
+
+    /** What it was told to attack, while that is still there; else null. */
+    public static LivingEntity focus(Mob mob) {
+        CompoundTag tag = tag(mob);
+        if (tag == null || !(mob.level() instanceof ServerLevel sl)) return null;
+        UUID id = tag.read(FOCUS, UUIDUtil.CODEC).orElse(null);
+        if (id == null) return null;
+        if (sl.getEntity(id) instanceof LivingEntity living && living.isAlive() && !onSideOf(mob, living)
+                && living.distanceToSqr(mob) <= FOCUS_RANGE * FOCUS_RANGE) return living;
+        tag.remove(FOCUS);
+        return null;
+    }
+
+    /** It appears next to its friend (same dimension only). True if it moved. */
+    public static boolean callTo(Mob mob, Player owner) {
+        if (mob.level() != owner.level() || !(mob.level() instanceof ServerLevel sl)) return false;
+        mob.getNavigation().stop();
+        Vec3 behind = owner.position().add(owner.getLookAngle().multiply(-1.5, 0, -1.5));
+        mob.teleportTo(behind.x, owner.getY(), behind.z);
+        if (order(mob) == Order.STAY) setOrder(mob, Order.STAY);           // it stays here now
+        sl.sendParticles(ParticleTypes.PORTAL, mob.getX(), mob.getY() + mob.getBbHeight() / 2, mob.getZ(), 20, 0.3, 0.5, 0.3, 0.2);
+        return true;
+    }
+
     /**
      * On its friend's side, so it must leave them alone and its helping abilities may reach them: its friend, the
      * friend's other friends and marionettes, and whatever Spells.isFriend says is on the friend's side.
@@ -210,6 +246,7 @@ public final class MobFriends {
     static boolean isEnemyOfFriend(Mob friend, LivingEntity other) {
         if (other == friend || onSideOf(friend, other)) return false;
         if (other == friend.getTarget() || other == friend.getLastHurtByMob()) return true;
+        if (MobCommand.attacksLocked(other)) return false;                  // its spells spare training dummies
         if (other instanceof Mob hunter && (hunter.getTarget() == friend || onSideOf(friend, hunter.getTarget()))) return true;
         Player owner = owner(friend);
         if (owner != null && (other == owner.getLastHurtMob() || other == owner.getLastHurtByMob())) return true;
@@ -247,12 +284,22 @@ public final class MobFriends {
     private static boolean canFight(Mob mob, LivingEntity target, Vec3 around) {
         if (target == null || target == mob || !target.isAlive() || target.isSpectator() || target.level() != mob.level()) return false;
         if (onSideOf(mob, target) || Concealment.isHidden(target)) return false;
+        if (MobCommand.attacksLocked(target)) return false;                  // a training dummy is no threat (Attack still sends it)
         if (target instanceof Player player && player.getAbilities().invulnerable) return false;
         double reach = SEEK_RANGE * 1.5;
         return target.position().distanceToSqr(around) <= reach * reach;
     }
 
     private static LivingEntity pickTarget(Mob mob, Player owner, ServerLevel sl, Vec3 around) {
+        LivingEntity focus = focus(mob);
+        if (focus != null) return focus;                                                              // what it was told to attack
+        if (order(mob) == Order.GUARD) {
+            if (owner != null && canFight(mob, owner.getLastHurtByMob(), around)) return owner.getLastHurtByMob();
+            if (canFight(mob, mob.getLastHurtByMob(), around)) return mob.getLastHurtByMob();
+            if (canFight(mob, mob.getTarget(), around) && mob.getTarget() instanceof Mob hunter
+                    && (hunter.getTarget() == mob || hunter.getTarget() == owner)) return mob.getTarget();
+            return null;
+        }
         if (owner != null) {
             if (canFight(mob, owner.getLastHurtMob(), around)) return owner.getLastHurtMob();          // what its friend hit
             if (canFight(mob, owner.getLastHurtByMob(), around)) return owner.getLastHurtByMob();      // what hit its friend

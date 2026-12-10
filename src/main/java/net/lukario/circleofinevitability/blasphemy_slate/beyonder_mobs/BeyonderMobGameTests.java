@@ -21,6 +21,8 @@ public final class BeyonderMobGameTests {
         FUNCTIONS.register("beyonder_mob_kits_cast", () -> BeyonderMobGameTests::kitsCast);
         FUNCTIONS.register("beyonder_mob_friend", () -> BeyonderMobGameTests::friend);
         FUNCTIONS.register("beyonder_mob_dummy", () -> BeyonderMobGameTests::dummy);
+        FUNCTIONS.register("beyonder_mob_dummy_tools", () -> BeyonderMobGameTests::dummyTools);
+        FUNCTIONS.register("beyonder_mob_friend_tools", () -> BeyonderMobGameTests::friendTools);
     }
 
     private BeyonderMobGameTests() {}
@@ -146,12 +148,94 @@ public final class BeyonderMobGameTests {
             BeyonderMobs.make(shown, "Hand Of Order", 7);
             MobCommand.lock(shown, MobCommand.Lock.MOVEMENT, true, null);
             MobStats.show(shown, true);
-            shown.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 3f);
+            shown.invulnerableTime = 0;
+            boolean hurt = shown.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 3f);
             String stats = MobStats.text(shown);
-            h.assertTrue(stats.contains("❤") && stats.contains("Last hit ") && stats.contains("Locked"), "Stats readout: " + stats.replace("\n", " / "));
+            h.assertTrue(stats.contains("❤") && stats.contains("Taken ") && stats.contains("generic") && stats.contains("On: movement"), "Stats readout (hurt " + hurt + "): " + stats.replace("\n", " / "));
             MobCommand.unlockAll(mob);
             h.assertTrue(!MobCommand.movementLocked(mob) && !MobCommand.attacksLocked(mob), "Unlocked");
             h.succeed();
         });
     }
+
+    /** Unkillable, auto-refill, the damage log and repeat cast. */
+    private static void dummyTools(GameTestHelper h) {
+        var p = player(h);
+        var sl = h.getLevel();
+        Husk mob = h.spawn(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
+        h.addCleanup(ok -> mob.discard());
+        BeyonderMobs.make(mob, "Thunder God", 7);                       // (plain bolts: nothing that reaches the tests next to it)
+        for (MobCommand.Lock lock : MobCommand.Lock.values()) if (lock.dummy) MobCommand.lock(mob, lock, true, null);
+        MobStats.show(mob, true);
+        float max = mob.getMaxHealth();
+        mob.hurtServer(sl, sl.damageSources().playerAttack(p), max * 5);
+        h.assertTrue(mob.isAlive() && mob.getHealth() >= 1f && mob.getHealth() < max, "Unkillable: alive at " + mob.getHealth());
+        mob.invulnerableTime = 0;
+        mob.hurtServer(sl, sl.damageSources().magic(), 2f);
+        String stats = MobStats.text(mob);
+        h.assertTrue(stats.contains("By source:") && stats.contains("melee") && stats.contains("magic"), "Damage log: " + stats.replace("\n", " / "));
+        h.assertTrue(stats.contains("unkillable") && stats.contains("auto refill"), "Its settings show: " + stats.replace("\n", " / "));
+
+        MobAbility repeated = MobAbilities.byId("Thunder God/3");
+        h.assertTrue(repeated != null && MobAbilities.knownBy(mob).contains(repeated), "It knows Water Lash");
+        Husk aim = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 6.5));
+        BeyonderMobs.clear(aim);
+        h.addCleanup(ok -> aim.discard());
+        MobCommand.lock(mob, MobCommand.Lock.FREE_CASTS, true, null);
+        MobCommand.repeat(mob, repeated, aim, 20);
+        h.assertTrue(MobCommand.repeating(mob) == repeated && MobCommand.repeatTarget(mob) == aim, "It repeats " + repeated.name());
+        h.runAfterDelay(AUTO_WAIT, () -> {
+            h.assertTrue(mob.getHealth() >= max, "Auto-refill healed it: " + mob.getHealth() + "/" + max + " time " + sl.getGameTime() + " tag " + mob.getPersistentData().getCompoundOrEmpty("circle_of_inevitability_mob_command"));
+            h.assertTrue(aim.getHealth() < aim.getMaxHealth(), "The repeat cast hit its target");
+            MobCommand.unlockAll(mob);
+            h.assertTrue(MobCommand.repeating(mob) == null && !MobCommand.locked(mob, MobCommand.Lock.UNKILLABLE), "All off");
+            h.succeed();
+        });
+    }
+
+    /** The friends list, Attack, Guard, ability toggles and the Pathway menu. */
+    private static void friendTools(GameTestHelper h) {
+        var p = player(h);
+        Husk mob = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 0.5));
+        Husk enemy = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4.5, 1, 0.5));
+        BeyonderMobs.clear(enemy);                                      // (a rolled Pathway may keep mobs off it)
+        h.addCleanup(ok -> { mob.discard(); enemy.discard(); });
+        BeyonderMobs.make(mob, "Thunder God", 9);
+        h.assertTrue(MobFriends.befriend(mob, p), "It befriends the player");
+        MobFriends.setOrder(mob, MobFriends.Order.GUARD);               // (it leaves the tests next to it alone)
+
+        MobCommand.openFriends(p);
+        var list = net.lukario.circleofinevitability.menu.AbilityList.openFor(p);
+        h.assertTrue(list != null && list.rows().size() == 1 && list.rows().getFirst().name().equals(mob.getDisplayName().getString()), "The friends list");
+
+        MobFriends.setOrder(mob, MobFriends.Order.GUARD);
+        h.assertTrue(MobFriends.order(mob) == MobFriends.Order.GUARD, "Guard order");
+        h.assertTrue(MobFriends.attack(mob, enemy) && MobFriends.focus(mob) == enemy, "Told to attack (focus " + MobFriends.focus(mob) + ")");
+        h.assertTrue(mob.getTarget() == enemy, "Aimed at once: " + mob.getTarget());
+        h.assertTrue(!MobFriends.attack(mob, p), "Never told to attack its friend");
+
+        MobAbility first = MobAbilities.knownBy(mob).getFirst();
+        MobCommand.setCastsOnItsOwn(mob, first, false);
+        h.assertTrue(!MobCommand.castsOnItsOwn(mob, first), "Ability off on its own");
+        MobCommand.setCastsOnItsOwn(mob, first, true);
+        h.assertTrue(MobCommand.castsOnItsOwn(mob, first), "Ability on again");
+
+        MobCommand.openPathway(p, mob);
+        list = net.lukario.circleofinevitability.menu.AbilityList.openFor(p);
+        h.assertTrue(list != null && list.rows().size() == SequenceCommands.PATHWAYS.size(), "The Pathway list");
+
+        int limit = MobFriends.MAX_FRIENDS;
+        MobFriends.MAX_FRIENDS = 1;
+        Husk second = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 2.5));
+        h.addCleanup(ok -> second.discard());
+        h.assertTrue(!MobFriends.befriend(second, p), "The friend limit holds");
+        MobFriends.MAX_FRIENDS = limit;
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(mob.getTarget() == enemy, "It goes after what it was told to attack: " + mob.getTarget() + " focus " + MobFriends.focus(mob) + " friend " + MobFriends.isFriendMob(mob) + " enemy alive " + enemy.isAlive());
+            MobFriends.unfriend(mob);
+            h.succeed();
+        });
+    }
+
+    private static final int AUTO_WAIT = 100;
 }

@@ -24,6 +24,12 @@ public class PacketHandler {
                 .consumerMainThread(SKeyPressSpawnEntityPacket::handle)
                 .add();
 
+        INSTANCE.messageBuilder(SMobFriendsPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SMobFriendsPacket::encode)
+                .decoder(SMobFriendsPacket::new)
+                .consumerMainThread(SMobFriendsPacket::handle)
+                .add();
+
         INSTANCE.messageBuilder(SMonocleGazePacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SMonocleGazePacket::encode)
                 .decoder(SMonocleGazePacket::new)

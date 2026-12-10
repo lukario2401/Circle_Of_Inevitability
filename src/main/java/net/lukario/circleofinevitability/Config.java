@@ -23,6 +23,10 @@ public class Config
             .comment("Seconds without damage to a target before its gold cumulative damage resets. Players can override with /damagefx reset <seconds>.")
             .defineInRange("damageFxResetSeconds", 5, 1, 3600);
 
+    private static final ForgeConfigSpec.IntValue BEYONDER_MOB_FRIEND_LIMIT = BUILDER
+            .comment("The most Beyonder mob friends one player can have around at once. /beyondermob friendlimit <n> changes it in game.")
+            .defineInRange("beyonderMobFriendLimit", 5, 1, 100);
+
     private static final ForgeConfigSpec.BooleanValue LOG_DIRT_BLOCK = BUILDER
             .comment("Whether to log the dirt block on common setup")
             .define("logDirtBlock", true);
@@ -53,11 +57,23 @@ public class Config
         return obj instanceof final String itemName && ForgeRegistries.ITEMS.containsKey(Identifier.tryParse(itemName));
     }
 
+    /** Sets the Beyonder mob friend limit now and saves it to the config file. */
+    public static void setBeyonderMobFriendLimit(int limit) {
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends.MAX_FRIENDS = limit;
+        try {
+            BEYONDER_MOB_FRIEND_LIMIT.set(limit);
+            BEYONDER_MOB_FRIEND_LIMIT.save();
+        } catch (RuntimeException e) {
+            CircleOfInevitability.LOGGER.warn("Could not save the Beyonder mob friend limit", e);   // (no config loaded: tests)
+        }
+    }
+
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
     {
         if (event.getConfig().getSpec() != SPEC) return;
         damageFxResetSeconds = DAMAGE_FX_RESET_SECONDS.get();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends.MAX_FRIENDS = BEYONDER_MOB_FRIEND_LIMIT.get();
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();
