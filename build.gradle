@@ -101,6 +101,10 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('unlit-road-gametest')
                 args '--tests', 'circle_of_inevitability:unlit_road_*'
             }
+            if (providers.gradleProperty('unbrokenCircleTests').isPresent()) {
+                workingDir = layout.buildDirectory.dir('unbroken-circle-gametest')
+                args '--tests', 'circle_of_inevitability:unbroken_circle_*'
+            }
             if (providers.gradleProperty('artifactTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('artifact-gametest')
                 args '--tests', 'circle_of_inevitability:artifact_*'

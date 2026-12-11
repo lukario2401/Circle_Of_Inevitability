@@ -55,6 +55,8 @@ public final class ModItems {
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID).rarity(Rarity.EPIC));
     public static final RegistryObject<Item> UNLIT_ROAD = net.lukario.circleofinevitability.item.artifacts.UnlitRoad.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID).rarity(Rarity.EPIC));
+    public static final RegistryObject<Item> UNBROKEN_CIRCLE = net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

@@ -58,6 +58,9 @@ public interface UniquenessBoon {
     /** The wielder killed 'victim'. */
     default void killed(Wielder wielder, LivingEntity victim) {}
 
+    /** A uniqueness that turns by itself (Uniqueness.turns) turned from mode 'from' into mode 'to'. */
+    default void turned(Wielder wielder, int from, int to) {}
+
     /** Whether this boon works for this wielder now. */
     default boolean worksFor(Wielder wielder) {
         return wielder.empowered() && wielder.corruptionLevel() >= minLevel();

@@ -143,6 +143,8 @@ public final class Uniqueness {
     private net.minecraft.world.entity.EquipmentSlot wornSlot = net.minecraft.world.entity.EquipmentSlot.HEAD;
     private float armor = -1, toughness, knockbackResistance, inventoryShare = 1f;
     private int modeSwitchCooldown = 20 * 3;
+    private int[] turnSeconds;
+    private boolean glides;
     private net.lukario.circleofinevitability.item.tooltip.HiddenTooltip tooltip;
     private String meter = "Corruption";
     private float dealtMin = -1, dealtMax, dealtSkew = 1, takenMin = -1, takenMax, takenSkew = 1;
@@ -278,6 +280,24 @@ public final class Uniqueness {
 
     public int modeSwitchCooldown() { return modeSwitchCooldown; }
 
+    /**
+     * Its modes turn by themselves, like a circle (The Unbroken Circle): mode 0 lasts secondsPerMode[0] seconds worn
+     * (or carried, if it is not onlyWhenWorn), then mode 1, ... and after the last, mode 0 again (one whole circle).
+     * Right-click in hand no longer switches it. Every boon hears UniquenessBoon.turned and every downside
+     * UniquenessDrawback.modeSwitched at each turn. The HUD counts down the seconds left in the current mode.
+     */
+    public Uniqueness turns(int... secondsPerMode) { this.turnSeconds = secondsPerMode.clone(); return this; }
+
+    public boolean turnsByItself() { return turnSeconds != null; }
+
+    /** How long mode 'mode' lasts when it turns by itself (seconds). */
+    public int turnSeconds(int mode) {
+        return turnSeconds == null || turnSeconds.length == 0 ? 0 : turnSeconds[Math.min(mode, turnSeconds.length - 1)];
+    }
+
+    /** Worn in the chest slot, it lets the wearer glide like an elytra (and never wears out). */
+    public Uniqueness glides() { this.glides = true; return this; }
+
     /** The mode index of this stack (0 when it has none, or for an empty stack). */
     public int mode(ItemStack stack) {
         if (stack.isEmpty()) return 0;
@@ -383,6 +403,7 @@ public final class Uniqueness {
                         .setAsset(ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID,
                                 Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, id)))
                         .setEquipSound(SoundEvents.ARMOR_EQUIP_GOLD).build());
+        if (glides) properties = properties.component(net.minecraft.core.component.DataComponents.GLIDER, net.minecraft.util.Unit.INSTANCE);
         Item.Properties finalProperties = properties;
         item = items.register(id, () -> new UniquenessItem(finalProperties, this));
         return item;
@@ -512,6 +533,7 @@ public final class Uniqueness {
      */
     public void second(ServerLevel level, ServerPlayer player, ItemStack carried) {
         if (modes) {
+            if (turnsByItself()) turn(level, player, carried);
             tickPowers(new Wielder(this, level, player, carried, 0, mode(carried), state(player)));
             return;
         }
@@ -541,6 +563,55 @@ public final class Uniqueness {
         }
         showHud(player, corruption, !carried.isEmpty());
         tickPowers(new Wielder(this, level, player, carried, corruption, now, state));
+    }
+
+    // ---------- modes that turn by themselves (turns)
+
+    public static final String TURN_LEFT = "turn_left", CIRCLES = "circles";
+
+    /** One second of a turning uniqueness: count down while it works for them, turn to the next mode at 0. */
+    private void turn(ServerLevel level, ServerPlayer player, ItemStack carried) {
+        String hud = id + "_turn";
+        if (carried.isEmpty()) {
+            HudCounter.hide(player, hud);
+            return;
+        }
+        CompoundTag state = state(player);
+        int mode = mode(carried);
+        int left = state.getIntOr(TURN_LEFT, turnSeconds(mode));
+        Wielder wielder = new Wielder(this, level, player, carried, 0, mode, state);
+        if (wielder.empowered()) {
+            if (--left <= 0) {
+                mode = (mode + 1) % levels.size();
+                turnTo(level, player, carried, mode);
+                left = turnSeconds(mode);
+            }
+            state.putInt(TURN_LEFT, left);
+        }
+        Level now = level(mode);
+        HudCounter.show(player, hud, hudIcon, wielder.empowered() ? now.name() : now.name() + " (still)", Math.max(0, left),
+                turnSeconds(mode), now.rgb());
+    }
+
+    /**
+     * Turns 'carried' into mode 'to' now (a turning uniqueness's own clock, a downside resetting it, a command, a test):
+     * the message, the look, every downside's modeSwitched and every boon's turned. Turning into mode 0 from the last
+     * mode closes a circle (state CIRCLES counts them).
+     */
+    public void turnTo(ServerLevel level, ServerPlayer player, ItemStack carried, int to) {
+        int from = mode(carried);
+        setMode(carried, to);
+        CompoundTag state = state(player);
+        state.putInt(TURN_LEFT, turnSeconds(to));
+        if (to == 0 && from == levels.size() - 1) state.putInt(CIRCLES, state.getIntOr(CIRCLES, 0) + 1);
+        Level mode = level(to);
+        player.sendOverlayMessage(Component.literal(name + ": ").append(mode.label()));
+        effects.levelReached(level, player, mode);
+        Wielder wielder = new Wielder(this, level, player, carried, 0, to, state);
+        for (UniquenessDrawback drawback : drawbacks)
+            if (UniquenessItem.active(drawback, wielder)) drawback.modeSwitched(wielder, to);
+        for (UniquenessBoon boon : boons)
+            if (boon.worksFor(wielder)) boon.turned(wielder, from, to);
     }
 
     /** Every boon's and downside's second(). */
