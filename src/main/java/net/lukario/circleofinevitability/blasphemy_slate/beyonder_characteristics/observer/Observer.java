@@ -194,7 +194,9 @@ public class Observer {
             .costBy((player, cost) -> costFor(player, cost, "ink_servants"))
             .entry("painting_world", ObserverFx.WHEEL_PAINTING_WORLD, "Painting World",
                     ObserverTerritory.WORLD_SEQUENCE, ObserverTerritory.WORLD_COST, 0, ObserverTerritory::paintingWorld)
-            .description("Open a pocket world where you aim: enemies inside cannot walk out or teleport, and your Paintings take them at once. Cast again from inside to end it.")
+            .description(player -> "Open a pocket world where you aim: enemies inside cannot walk out or teleport, and your Paintings take them at once. Cast again from inside to end it."
+                    + (player != null && grown(player, DIMENSIONAL_SHADOW)
+                    ? " Complete now: enemies cannot hide in it, and you and your allies inside recover spirituality 50% faster." : ""))
             .free(player -> ObserverTerritory.inWorld(player, player))           // ending it from inside
             .costBy((player, cost) -> costFor(player, cost, "painting_world"))
             .onCast((player, sl, entry) -> afterCast(player, entry.key()));
@@ -486,6 +488,7 @@ public class Observer {
             if (player.tickCount % 20 == 0) {
                 ObserverStrings.tick(sl);
                 ObserverTerritory.servantsTick(viewer, sl);
+                ObserverTerritory.worldRegen(viewer, sl);
             }
         }
 

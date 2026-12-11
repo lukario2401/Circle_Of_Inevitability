@@ -37,6 +37,9 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Key 1, the Territory wheel (docs/pathways/observer/OBSERVER.md, "Key 1: Territory"): Totem Territory and Borrowed
  * Power (Shaman 9), Ink Servants and Painting World (Pixie 5).
@@ -112,8 +115,9 @@ final class ObserverTerritory {
     // A canvas opens where you aim (WORLD_AIM) and a pocket world of WORLD_RADIUS round it stands for WORLD_TICKS
     // (combat/Enclosure): enemies inside cannot walk out (they come back in at the other side) and cannot teleport.
     // Paintings are taken at once inside it. Cast again from inside: it ends (free). Complete from Dimensional
-    // Shadow (2): WORLD_RADIUS_SHADOW, WORLD_TICKS_SHADOW and Rules against the enemy (no passage, no hiding: Decree);
-    // from Observer (1): WORLD_RADIUS_OBSERVER, WORLD_TICKS_OBSERVER.
+    // Shadow (2): WORLD_RADIUS_SHADOW, WORLD_TICKS_SHADOW, Rules against the enemy (no passage, no hiding: Decree) and
+    // casters inside (you and your allies) recover spirituality WORLD_REGEN faster; from Observer (1):
+    // WORLD_RADIUS_OBSERVER, WORLD_TICKS_OBSERVER.
     // =========================
     static final int WORLD_SEQUENCE = Observer.PIXIE;
     static final int WORLD_COST = 3000;
@@ -125,9 +129,10 @@ final class ObserverTerritory {
     static final double WORLD_RADIUS_OBSERVER = 36.0;
     static final int WORLD_TICKS_OBSERVER = 1200;
     static final String WORLD = "observer_painting_world";              // the Enclosure's and the Decree's name
+    static final float WORLD_REGEN = 0.5f;                               // +50% spirituality regen inside a complete world
 
-    /** Where each owner's Painting World stands. */
-    private record World(Vec3 center, double radius, double height, String tag) {}
+    /** Where each owner's Painting World stands, and whether it is complete (Dimensional Shadow, 2). */
+    private record World(Vec3 center, double radius, double height, String tag, boolean complete) {}
 
     private static final java.util.Map<java.util.UUID, World> WORLDS = new java.util.HashMap<>();
 
@@ -432,7 +437,7 @@ final class ObserverTerritory {
         Vec3 center = Spells.groundAt(player, sl, Spells.aimPoint(player, sl, WORLD_AIM));
         closeWorld(player);
         String tag = ObserverFx.tagFor("painting_world");
-        WORLDS.put(player.getUUID(), new World(center, radius, height, tag));
+        WORLDS.put(player.getUUID(), new World(center, radius, height, tag, complete));
         ObserverFx.paintingWorld(sl, center, radius, ticks, complete, tag);
         Enclosure.at(center, radius)
                 .height(height)
@@ -460,6 +465,21 @@ final class ObserverTerritory {
                     .write(player, sl, WORLD);
         }
         return AbilityWheel.Result.DONE;
+    }
+
+    /**
+     * Once a second, for the owner: in a complete world every caster inside on the owner's side (the owner, allies,
+     * Beyonder mobs on their side) recovers spirituality WORLD_REGEN faster. Never enemies, never an incomplete world.
+     */
+    static void worldRegen(ServerPlayer owner, ServerLevel sl) {
+        World world = WORLDS.get(owner.getUUID());
+        if (world == null || !world.complete() || owner.level() != sl) return;
+        List<LivingEntity> casters = new ArrayList<>(Spells.alliesAround(owner, sl, world.center(), world.radius()));
+        casters.add(owner);
+        for (LivingEntity one : casters) {
+            if (!inWorld(owner, one)) continue;
+            Spells.giveSpirituality(one, Spells.spiritualityRegenOf(one) * 20f * WORLD_REGEN);
+        }
     }
 
     static void closeWorld(LivingEntity player) {
