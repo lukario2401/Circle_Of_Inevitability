@@ -20,7 +20,8 @@ import net.minecraftforge.registries.RegistryObject;
  * Knowledge Emperor ones by tools/model_gen/knowledge_emperor/sounds.py, the Illuminator ones by
  * tools/model_gen/illuminator/sounds.py, the Star Dragon ones by tools/model_gen/star_dragon/sounds.py, the Observer ones by
  * tools/model_gen/observer/sounds.py (the OBSERVER map), the Pale Emperor ones by tools/model_gen/pale_emperor/sounds.py
- * (the PALE_EMPEROR map) and the Key Of Stars
+ * (the PALE_EMPEROR map), the Angel Of Redemption ones by tools/model_gen/eternal_aeon/sounds.py (the ANGEL_OF_REDEMPTION
+ * map) and the Key Of Stars
  * ones by tools/model_gen/key_of_stars/sounds.py, which write
  * the .ogg files, sounds.json and the subtitles' names.
  */
@@ -994,6 +995,44 @@ public final class ModSounds {
     public static SoundEvent conqueror(String name) {
         RegistryObject<SoundEvent> sound = CONQUEROR.get(name);
         if (sound == null) throw new IllegalArgumentException("No Conqueror sound called " + name);
+        return sound.get();
+    }
+
+    // ---------- Angel Of Redemption (tools/model_gen/eternal_aeon/sounds.py writes the files, sounds.json and the
+    // subtitles; keys 4-7 are drawn in sounds_fate.py next to it). Asset names keep the pathway's old name, eternal_aeon.
+
+    /**
+     * The Angel Of Redemption's (Circle of Inevitability pathway) sounds by name: event "eternal_aeon.<name>". Play one
+     * with AngelOfRedemptionFx.sound(sl, at, "loop", 1f, 1f) or ModSounds.angelOfRedemption("loop"). A new sound: its
+     * s_ function and subtitle in tools/model_gen/eternal_aeon/sounds.py (or sounds_fate.py), run it, and its name here.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> ANGEL_OF_REDEMPTION = group("eternal_aeon",
+            // Beginning, Process, End; key 1 Dance
+            "bead", "the_end", "summoning_dance", "possession", "expel", "borrowed_power", "unwanted_guest",
+            "enigmatic_dance", "altar_prayer", "spirit_wall", "spirit_wall_end", "spirit_repelled", "memory_dance",
+            "memory_glimpse", "rhythm_step", "dance_beat",
+            // key 2 Ritual Spells
+            "read_luck", "prophecy_spell", "prophecy_answer", "misfortune_gift", "misfortune_taken", "animal_hide",
+            "animal_hide_end", "substitution", "rite_chant", "exorcism", "banish",
+            // key 3 Contract Book, the mob kit
+            "contract_book", "contract_sign", "contract_annul", "contract_call", "burden", "mob_bolt",
+            // key 4 Endurance and the Mythical Form
+            "endure", "absorb", "mental_compression", "mental_release", "strength_compression", "giant_swell",
+            "giant_shrink", "erupt", "snap", "mythical_form", "mythical_form_end", "second_body",
+            // key 5 River of Fate
+            "fate_observation", "fate_pull", "fate_fragment", "fate_exchange", "death_coming", "magnified_fate",
+            "fate_bent",
+            // key 6 The Circle
+            "circle_drawn", "loop", "destined_fate", "circle_closed", "present_state",
+            // key 7 Past, Present, Future
+            "reenactment", "return_to_the_past", "past_self", "sins_come_due", "false_cause", "fixed_fate",
+            "a_new_possibility", "river_dive", "river_rise", "it_is_inevitable", "inevitable_end", "great_cycle",
+            "every_suffering", "redemption", "inevitability");
+
+    /** One of the Angel Of Redemption's sounds (see ANGEL_OF_REDEMPTION). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent angelOfRedemption(String name) {
+        RegistryObject<SoundEvent> sound = ANGEL_OF_REDEMPTION.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Angel Of Redemption sound called " + name);
         return sound.get();
     }
 

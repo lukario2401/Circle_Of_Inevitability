@@ -8,6 +8,8 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityTextPrompt;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.particles.fx.ParticleFx;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Dispel;
@@ -18,12 +20,10 @@ import net.lukario.circleofinevitability.status.Misfortune;
 import net.lukario.circleofinevitability.status.Transformed;
 import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
@@ -141,7 +141,7 @@ final class AngelOfRedemptionRituals {
         showHalos(player, sl);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.TULIP_BUNDLE, player.position().add(Spells.flatLook(player)).add(0, 1, 0),
                 player.getYRot(), AngelOfRedemptionFx.TULIP_CRIMSON, 0.6f, 30);
-        Spells.sound(sl, player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 0.8f);
+        readLuckLook(sl, player);
         return AbilityWheel.Result.DONE;
     }
 
@@ -151,7 +151,10 @@ final class AngelOfRedemptionRituals {
 
     private static void showHalos(ServerPlayer player, ServerLevel sl) {
         for (LivingEntity near : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(READ_RANGE),
-                e -> e != player && e.isAlive() && !e.isInvisible())) halo(sl, near, 45, 1f);
+                e -> e != player && e.isAlive() && !e.isInvisible())) {
+            halo(sl, near, 45, 1f);
+            fortuneLook(player, near);
+        }
     }
 
     /** The color of a creature's fortune: gold, ashen red, black (a disaster coming), pink (love), or a faint slate. */
@@ -203,8 +206,7 @@ final class AngelOfRedemptionRituals {
         if (dead instanceof Mob mob) mob.setTarget(null);
         Root.apply(dead, PROPHECY_FROZEN, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.ATTACK);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.TULIP_BUNDLE, dead.getEyePosition(), player.getYRot(), AngelOfRedemptionFx.TULIP_CRIMSON, 0.5f, 30);
-        sl.sendParticles(ParticleTypes.SOUL, dead.getX(), dead.getEyeY(), dead.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
-        Spells.sound(sl, dead.position(), SoundEvents.ZOMBIE_VILLAGER_CURE, 0.6f, 0.6f);
+        prophecyLook(sl, player, dead);
         askTheDead(player, dead);
         return AbilityWheel.Result.DONE;
     }
@@ -224,6 +226,7 @@ final class AngelOfRedemptionRituals {
         for (String question : QUESTIONS) list.row(AngelOfRedemptionFx.icon("prophecy_spell"), question, "");
         list.onPick((asker, picks) -> {
             if (!(asker.level() instanceof ServerLevel sl)) return;
+            answerLook(sl, dead);
             boolean named = false;
             for (int pick : picks) {
                 if (pick == 4) named = true;
@@ -326,7 +329,7 @@ final class AngelOfRedemptionRituals {
         Misfortune.clear(player);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.GRAY_AMBER_LUMP, player.position().add(Spells.flatLook(player).scale(0.7)).add(0, 1, 0),
                 player.getYRot(), AngelOfRedemptionFx.MISFORTUNE_RED, 0.6f, 30);
-        Spells.sound(sl, player.position(), SoundEvents.SOUL_ESCAPE.value(), 1f, 0.7f);
+        giftLook(sl, player);
         Spells.tell(player, Component.literal("Your misfortune is in the " + gift.getHoverName().getString()
                 + ". Let someone take it who should not."));
         return AbilityWheel.Result.DONE;
@@ -352,6 +355,7 @@ final class AngelOfRedemptionRituals {
         if (giver.equals(taker.getStringUUID()) || (thrower != null && thrower.equals(taker.getUUID()))) return;   // it is theirs
         CustomData.update(DataComponents.CUSTOM_DATA, stack, all -> all.remove(GIFT));
         if (tag.getLongOr("until", 0L) <= sl.getGameTime()) return;      // it sank back into its giver already
+        takenLook(sl, taker);
         double luck = tag.getDoubleOr("luck", 0);
         int levels = tag.getIntOr("levels", 0);
         String id = tag.getStringOr("id", "");
@@ -403,6 +407,7 @@ final class AngelOfRedemptionRituals {
             Transformed.end(player);
             Unnoticed.end(player);
             player.getPersistentData().remove(DISGUISE);
+            hideLook(sl, player, false);
             return AbilityWheel.Result.FREE;
         }
         if (Countdown.isRunning(player)) {
@@ -426,6 +431,7 @@ final class AngelOfRedemptionRituals {
             Unnoticed.hide(player, ticks);
             player.getPersistentData().putLong(DISGUISE, sl.getGameTime() + ticks);
             AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.ANIMAL_HIDE, player.position().add(0, 1, 0), player.getYRot(), 0xFFFFFFFF, 1f, 20);
+            hideLook(sl, player, true);
             Spells.tell(player, Component.literal("You wear the hide. Hostile creatures ignore you until you strike. Pick it again to take it off."));
             return AbilityWheel.Result.DONE;
         }
@@ -436,13 +442,12 @@ final class AngelOfRedemptionRituals {
         int rite = AngelOfRedemption.riteSeconds(player, ascetic ? HIDE_RITE_ASCETIC : HIDE_RITE);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.ANIMAL_HIDE, target.position().add(0, target.getBbHeight() + 0.4, 0), player.getYRot(), 0xFFFFFFFF, 0.8f, rite * 20);
         Countdown.seconds(rite).colors(0xDCE2F4, 0xC2324B)
+                .onSecond(left -> riteLook(sl, player, rite - left))
                 .keepWhile(() -> target.isAlive() && target.distanceTo(player) <= reach + 1)
                 .onFinish(() -> {
                     int ticks = AngelOfRedemption.ritualTicks(player, target instanceof Player ? HIDE_PLAYER_TICKS : HIDE_MOB_TICKS);
-                    if (Transformed.into(target, animal, ticks)) {
-                        sl.sendParticles(ParticleTypes.POOF, target.getX(), target.getY() + 0.5, target.getZ(), 20, 0.4, 0.4, 0.4, 0.02);
-                        Spells.sound(sl, target.position(), SoundEvents.EVOKER_PREPARE_WOLOLO, 0.8f, 1.2f);
-                    } else Spells.tell(player, Component.literal("The hide will not take."));
+                    if (Transformed.into(target, animal, ticks)) hideLook(sl, target, true);
+                    else Spells.tell(player, Component.literal("The hide will not take."));
                 })
                 .onCancel(() -> Spells.tell(player, Component.literal("The rite was broken.")))
                 .start(player);
@@ -503,7 +508,7 @@ final class AngelOfRedemptionRituals {
         player.getPersistentData().putLong(SUB_UNTIL, sl.getGameTime() + ticks);
         AngelOfRedemptionFx.fateLine(sl, player.getEyePosition(), stand.getEyePosition(), 0.15f, AngelOfRedemptionFx.GRAY_AMBER, 40);
         AngelOfRedemptionFx.sigilOnChest(sl, stand, 60, AngelOfRedemptionFx.tagFor("substitute"));
-        Spells.sound(sl, stand.position(), SoundEvents.VILLAGER_CELEBRATE, 1f, 0.8f);
+        substitutionLook(sl, player, stand);
         Spells.tell(player, Component.literal("For " + ticks / 1200 + " minutes " + stand.getName().getString() + " lives as you."));
         return AbilityWheel.Result.DONE;
     }
@@ -554,7 +559,7 @@ final class AngelOfRedemptionRituals {
         int rite = AngelOfRedemption.riteSeconds(player, EXORCISM_RITE);
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, spot, EXORCISM_RANGE, AngelOfRedemptionFx.HOLY_GOLD, rite * 20 + 10, 1f, tag);
         Countdown.seconds(rite).colors(0xFFF0C0, 0xC2324B)
-                .onSecond(left -> Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 0.7f, 0.5f + left * 0.1f))
+                .onSecond(left -> riteLook(sl, player, rite - left))
                 .keepWhile(player::isAlive)
                 .onFinish(() -> exorcise(player, sl, power))
                 .onCancel(() -> {
@@ -590,7 +595,7 @@ final class AngelOfRedemptionRituals {
             }
         }
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.ERUPT_RING, player.position(), EXORCISM_RANGE, AngelOfRedemptionFx.HOLY_GOLD, 24, 0f, null);
-        Spells.sound(sl, player.position(), SoundEvents.BEACON_DEACTIVATE, 1f, 0.6f);
+        exorcismLook(sl, player);
         Spells.tell(player, Component.literal(banished == 0 ? "Nothing here answers to your rite." : "Exorcised " + banished + "."));
         return banished;
     }
@@ -603,7 +608,7 @@ final class AngelOfRedemptionRituals {
     }
 
     private static void banish(ServerLevel sl, LivingEntity entity) {
-        sl.sendParticles(ParticleTypes.SOUL, entity.getX(), entity.getY() + entity.getBbHeight() / 2, entity.getZ(), 16, 0.3, 0.5, 0.3, 0.05);
+        banishLook(sl, entity);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.THORN_SIGIL, entity.position().add(0, entity.getBbHeight() / 2, 0), 0f, AngelOfRedemptionFx.HOLY_GOLD, 0.7f, 16);
         if (Dispel.isConjured(entity)) Dispel.unmake(entity);
         else entity.discard();
@@ -663,5 +668,105 @@ final class AngelOfRedemptionRituals {
             if (isGift(mob.getMainHandItem())) taken(mob, mob.getMainHandItem(), null);
             if (isGift(mob.getOffhandItem())) taken(mob, mob.getOffhandItem(), null);
         }
+    }
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    /** Read Luck: clovers and beads spill round the reader. */
+    static void readLuckLook(ServerLevel sl, ServerPlayer player) {
+        Vec3 chest = AngelOfRedemption.chest(player);
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.CLOVER, chest, 10, 0.05, 0.14);
+        AngelOfRedemptionFx.beadRing(sl, player, 9, AngelOfRedemptionFx.LUCK_GOLD);
+        AngelOfRedemptionFx.sound(sl, player.position(), "read_luck", 1f, 1f);
+    }
+
+    /** What the reader alone sees over a creature's head: its fortune as a clover, a crack, a thorn, a petal or a mote. */
+    static void fortuneLook(ServerPlayer reader, LivingEntity entity) {
+        int color = fortuneColor(entity);
+        ParticleFx look = color == AngelOfRedemptionFx.LUCK_GOLD ? AngelOfRedemptionFx.CLOVER
+                : color == AngelOfRedemptionFx.MISFORTUNE_RED ? AngelOfRedemptionFx.CRACK
+                : color == AngelOfRedemptionFx.THORN_BLACK ? AngelOfRedemptionFx.THORN.gravity(0.02f).color(0xFF2A2230)
+                : color == AngelOfRedemptionFx.LOVE_PINK ? AngelOfRedemptionFx.PETAL.color(AngelOfRedemptionFx.LOVE_PINK)
+                : AngelOfRedemptionFx.MOTE;
+        Vec3 head = entity.position().add(0, entity.getBbHeight() + 0.5, 0);
+        for (int i = 0; i < 2; i++)
+            ParticleShapes.spawnFor(reader, look, head.add((entity.getRandom().nextDouble() - 0.5) * 0.6, 0, (entity.getRandom().nextDouble() - 0.5) * 0.6),
+                    new Vec3(0, 0.02, 0));
+    }
+
+    /** The concoction poured into an undead's mouth: a tulip, drops, and its spirit stirring. */
+    static void prophecyLook(ServerLevel sl, ServerPlayer player, LivingEntity dead) {
+        Vec3 mouth = dead.getEyePosition().add(0, -0.15, 0);
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.TULIP, mouth.add(0, 0.6, 0));
+        for (int i = 0; i < 8; i++)
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.DROP.color(AngelOfRedemptionFx.SEPIA), mouth.add(0, 0.5 + i * 0.05, 0), new Vec3(0, -0.04, 0));
+        AngelOfRedemptionFx.spiritSwirl(sl, mouth, 5, 1.2, false);
+        AngelOfRedemptionFx.sound(sl, dead.position(), "prophecy_spell", 1f, 1f);
+    }
+
+    /** The dead answers. */
+    static void answerLook(ServerLevel sl, LivingEntity dead) {
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.SPIRIT, dead.getEyePosition(), 3, 0.2, 0.03);
+        AngelOfRedemptionFx.sound(sl, dead.position(), "prophecy_answer", 1f, 1f);
+    }
+
+    /** Bad luck prayed into the item in the off hand. */
+    static void giftLook(ServerLevel sl, ServerPlayer player) {
+        Vec3 hand = player.position().add(Spells.flatLook(player).scale(0.5)).add(Spells.rightOf(player).scale(-0.35)).add(0, 1, 0);
+        for (int i = 0; i < 12; i++) {
+            Vec3 from = hand.add((sl.getRandom().nextDouble() - 0.5) * 2, 0.6 + sl.getRandom().nextDouble(), (sl.getRandom().nextDouble() - 0.5) * 2);
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.ASH, from, hand.subtract(from).scale(0.06));
+        }
+        AngelOfRedemptionFx.cracks(sl, hand, AngelOfRedemptionFx.MISFORTUNE_RED, 4, 0.25);
+        AngelOfRedemptionFx.sound(sl, player.position(), "misfortune_gift", 1f, 1f);
+    }
+
+    /** Someone took a gift that was not theirs: its misfortune clings to them. */
+    static void takenLook(ServerLevel sl, LivingEntity taker) {
+        AngelOfRedemptionFx.cracks(sl, AngelOfRedemption.chest(taker), AngelOfRedemptionFx.MISFORTUNE_RED, 6, 0.4);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, taker.position().add(0, taker.getBbHeight(), 0), 10, 0.4, 0.02);
+        AngelOfRedemptionFx.sound(sl, taker.position(), "misfortune_taken", 0.8f, 1f);
+    }
+
+    private static final int HIDE_BROWN = 0xFF8B5A3C;
+
+    /** A hide pulled over (or shed): scraps of hide and a rustle. */
+    static void hideLook(ServerLevel sl, LivingEntity entity, boolean on) {
+        Vec3 middle = entity.position().add(0, entity.getBbHeight() * 0.5, 0);
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.SCRAP.color(HIDE_BROWN).endColor(0x008B5A3C), middle, on ? 14 : 10, 0.04, 0.12);
+        if (on) AngelOfRedemptionFx.sigilOnChest(sl, entity, 20, AngelOfRedemptionFx.tagFor("hide"));
+        AngelOfRedemptionFx.sound(sl, entity.position(), on ? "animal_hide" : "animal_hide_end", 1f, 1f);
+    }
+
+    /** One second of a rite (Exorcism, Animal Hide): the chant and a bell, a little higher each second. */
+    static void riteLook(ServerLevel sl, ServerPlayer player, int second) {
+        AngelOfRedemptionFx.beadRing(sl, player, 6, AngelOfRedemptionFx.SLATE_LIGHT);
+        AngelOfRedemptionFx.sound(sl, player.position(), "rite_chant", 0.8f, 0.94f + second * 0.04f);
+    }
+
+    /** Two lives bound into one: the River runs from you into the one who lives as you. */
+    static void substitutionLook(ServerLevel sl, ServerPlayer player, LivingEntity stand) {
+        AngelOfRedemptionFx.fateStream(sl, AngelOfRedemption.chest(player), AngelOfRedemption.chest(stand), AngelOfRedemptionFx.GRAY_AMBER, 5);
+        AngelOfRedemptionFx.beadRing(sl, stand, 8, AngelOfRedemptionFx.GRAY_AMBER);
+        AngelOfRedemptionFx.sound(sl, stand.position(), "substitution", 1f, 1f);
+    }
+
+    /** The Exorcism's release: holy light out of the ring. */
+    static void exorcismLook(ServerLevel sl, ServerPlayer player) {
+        AngelOfRedemptionFx.holyColumn(sl, player.position(), 2.5, 6, 40);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.HOLY_MOTE.gravity(0f), player.position().add(0, 0.4, 0), 1, 36, 0.45);
+        AngelOfRedemptionFx.ripples(sl, player.position().add(0, 0.2, 0), AngelOfRedemptionFx.HOLY_GOLD, 3);
+        AngelOfRedemptionFx.sound(sl, player.position(), "exorcism", 1f, 1f);
+    }
+
+    /** A spirit or undead unmade: it rises away in holy light. */
+    static void banishLook(ServerLevel sl, LivingEntity entity) {
+        Vec3 middle = entity.position().add(0, entity.getBbHeight() * 0.5, 0);
+        for (int i = 0; i < 6; i++)
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.SPIRIT, middle.add((sl.getRandom().nextDouble() - 0.5) * 0.6, 0, (sl.getRandom().nextDouble() - 0.5) * 0.6),
+                    new Vec3(0, 0.12 + sl.getRandom().nextDouble() * 0.08, 0));
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.HOLY_MOTE, middle, 10, 0.4, 0.05);
+        AngelOfRedemptionFx.sound(sl, entity.position(), "banish", 0.8f, 1f);
     }
 }

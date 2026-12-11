@@ -363,12 +363,26 @@ public class AngelOfRedemption {
             beads = 0;
             AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.LOOP_ARROW, player.position().add(0, player.getBbHeight() + 0.6, 0),
                     player.getYRot(), AngelOfRedemptionFx.TULIP_CRIMSON, 0.8f, 24);
-            Spells.sound(sl, player.position(), net.minecraft.sounds.SoundEvents.BELL_RESONATE, 0.6f, 1.4f);
-        }
+            endLook(sl, player);
+        } else beadLook(sl, player, beads);
         data.putInt(BEADS, beads);
         data.putLong(BEADS_UNTIL, now + BEAD_WINDOW);
         HudCounter.show(player, BEAD_COUNTER, AngelOfRedemptionFx.icon("the_great_cycle"),
                 beads == 2 ? "The End" : "Beads", beads, 3, beads == 2 ? 0xC2324B : 0xDCE2F4);
+    }
+
+    /** Beginning or Process: a bead slides along the string (only the caster hears it click). */
+    static void beadLook(ServerLevel sl, ServerPlayer player, int beads) {
+        AngelOfRedemptionFx.beadRing(sl, player, beads, beads == 2 ? AngelOfRedemptionFx.TULIP_CRIMSON : AngelOfRedemptionFx.SLATE_LIGHT);
+        AngelOfRedemptionFx.soundFor(player, "bead", 0.5f, beads == 2 ? 1.12f : 1f);
+    }
+
+    /** The End: the third bead closes the string, thorns and petals fall. */
+    static void endLook(ServerLevel sl, ServerPlayer player) {
+        AngelOfRedemptionFx.beadRing(sl, player, 3, AngelOfRedemptionFx.TULIP_CRIMSON);
+        AngelOfRedemptionFx.thornBurst(sl, player.position().add(0, player.getBbHeight() + 0.6, 0), 8, 0.16);
+        AngelOfRedemptionFx.petals(sl, player.position(), 1.2, 2.4, 8);
+        AngelOfRedemptionFx.sound(sl, player.position(), "the_end", 0.8f, 1f);
     }
 
     /** How much stronger an ability unlocked at 'sequence' lands for this caster now (growth, and a third more on the End). */

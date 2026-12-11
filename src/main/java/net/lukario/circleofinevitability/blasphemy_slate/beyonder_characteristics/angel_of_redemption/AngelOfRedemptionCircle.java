@@ -24,7 +24,6 @@ import net.lukario.circleofinevitability.status.Slumber;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -185,6 +184,7 @@ final class AngelOfRedemptionCircle {
             Spells.tell(player, Component.literal("You have no Circle drawn."));
             return AbilityWheel.Result.REFUSED;
         }
+        closedLook(sl, player, mine);
         ended(player, sl, mine);
         mine.close();
         Spells.tell(player, Component.literal("You close the Circle. Its fate will not come."));
@@ -341,6 +341,7 @@ final class AngelOfRedemptionCircle {
         Circle circle = Circle.draw(player, kindName(draft.kind()), draft.resets(), draft.loops(),
                 (c, members) -> fulfil(player, sl, c, fate, members));
         circle.hud(AngelOfRedemptionFx.icon("the_great_cycle"), "Loop");       // "Loop 1/3" by the hotbar
+        circle.onLoop(AngelOfRedemptionFx::loopBack);                          // loop arrows, a clock running back, the loop sound
         String tag = AngelOfRedemptionFx.tagFor("circle");
         circle.notes.put("kindName", kindName(draft.kind()));
         circle.notes.put("kind", draft.kind());
@@ -360,7 +361,8 @@ final class AngelOfRedemptionCircle {
             circle.notes.put("origin", draft.target().position());
             AngelOfRedemptionFx.circleRound(sl, draft.target(), 20 * 60 * 60, tag);
         }
-        Spells.sound(sl, draft.target().position(), SoundEvents.BELL_RESONATE, 1f, 0.6f);
+        drawnLook(sl, draft.kind() == Kind.PLACE ? player.position() : draft.target().position(),
+                draft.kind() == Kind.PLACE ? PLACE_RADIUS : Math.max(0.8, draft.target().getBbWidth() + 0.4));
         Spells.tell(player, Component.literal("The Circle is drawn: " + draft.loops() + " loops, then " + fate.title.toLowerCase(Locale.ROOT) + "."));
         return circle;
     }
@@ -380,7 +382,7 @@ final class AngelOfRedemptionCircle {
                     e -> e.isAlive() && (e == player || Spells.isFriend(player, e)) && e.position().distanceTo(center) <= PLACE_RADIUS);
         }
         for (LivingEntity target : targets) befall(player, sl, target, fate);
-        Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 1f, 0.5f);
+        AngelOfRedemptionFx.sound(sl, center != null ? center : player.position(), "destined_fate", 1.5f, 1f);
         Spells.tell(player, Component.literal("The Circle closes: " + fate.title.toLowerCase(Locale.ROOT) + "."));
     }
 
@@ -388,6 +390,7 @@ final class AngelOfRedemptionCircle {
     static void befall(ServerPlayer player, ServerLevel sl, LivingEntity target, Fate fate) {
         if (!target.isAlive()) return;
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.DESTINED_FATE, target.getEyePosition().add(0, 0.7, 0), target.getYRot(), AngelOfRedemptionFx.TULIP_CRIMSON, 0.8f, 40);
+        destinedLook(sl, target, fate);
         switch (fate) {
             case SURVIVE -> {
                 target.setHealth(target.getMaxHealth());
@@ -539,7 +542,7 @@ final class AngelOfRedemptionCircle {
         Silence.lift(player);
         if (Slumber.isAsleep(player)) Slumber.wake(player);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.TRINITY_BEADS, player.getEyePosition().add(0, 0.6, 0), player.getYRot(), AngelOfRedemptionFx.SLATE_LIGHT, 0.6f, 30);
-        Spells.sound(sl, player.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 1.4f);
+        presentLook(sl, player);
         Spells.tell(player, Component.literal("Your mind is fixed in the present."));
         return AbilityWheel.Result.DONE;
     }
@@ -548,6 +551,59 @@ final class AngelOfRedemptionCircle {
     static boolean presentState(Player player) {
         return player.getPersistentData().getLongOr(PRESENT_UNTIL, 0L) > player.level().getGameTime()
                 || AngelOfRedemptionForm.presentAlways(player);
+    }
+
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    /** A Circle drawn round a creature or a place: loop arrows turning round its edge, thorns at its heart. */
+    static void drawnLook(ServerLevel sl, Vec3 center, double radius) {
+        Vec3 ground = center.add(0, 0.3, 0);
+        int count = (int) Math.min(48, Math.max(10, radius * 6));
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.LOOP, ground, radius, count, 0);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.gravity(0f), ground, radius, count * 2, 0.01);
+        AngelOfRedemptionFx.thornBurst(sl, ground.add(0, 0.6, 0), 10, 0.25);
+        AngelOfRedemptionFx.sound(sl, center, "circle_drawn", 1f, 1f);
+    }
+
+    private static boolean kindFate(Fate fate) {
+        return switch (fate) {
+            case SURVIVE, PREVAIL, ESCAPE, STRENGTH, REBIRTH, SANCTUARY -> true;
+            default -> false;
+        };
+    }
+
+    /** One Destined Fate arriving on one creature: holy light for a kind fate, thorns and the end mark for a cruel one. */
+    static void destinedLook(ServerLevel sl, LivingEntity target, Fate fate) {
+        Vec3 chest = target.position().add(0, target.getBbHeight() * 0.55, 0);
+        if (kindFate(fate)) {
+            AngelOfRedemptionFx.holyColumn(sl, target.position(), 0.8, 3, 24);
+            AngelOfRedemptionFx.petals(sl, target.position(), 1.2, 2.5, 10);
+        } else {
+            AngelOfRedemptionFx.thornBurst(sl, chest, 14, 0.3);
+            AngelOfRedemptionFx.cracks(sl, chest, AngelOfRedemptionFx.TULIP_CRIMSON, 5, 0.4);
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.MARK, target.getEyePosition().add(0, 0.9, 0));
+        }
+        AngelOfRedemptionFx.ripples(sl, chest, kindFate(fate) ? AngelOfRedemptionFx.HOLY_GOLD : AngelOfRedemptionFx.TULIP_CRIMSON, 2);
+    }
+
+    /** A Circle closed early: its light falls still round everyone in it. */
+    static void closedLook(ServerLevel sl, ServerPlayer player, Circle circle) {
+        if (circle.notes.get("center") instanceof Vec3 c)
+            ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.gravity(0.03f), c.add(0, 0.6, 0), PLACE_RADIUS, 40, 0);
+        for (LivingEntity member : circle.members())
+            ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.gravity(0.03f), member.position().add(0, 0.8, 0),
+                    Math.max(0.8, member.getBbWidth() + 0.4), 14, 0);
+        AngelOfRedemptionFx.sound(sl, player.position(), "circle_closed", 1f, 1f);
+    }
+
+    /** Fixed in the present: a clock that has stopped over your head, and a ring of still light. */
+    static void presentLook(ServerLevel sl, ServerPlayer player) {
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.CLOCK.spin(0f).lifetime(30), player.getEyePosition().add(0, 0.9, 0));
+        AngelOfRedemptionFx.ripples(sl, AngelOfRedemption.chest(player), AngelOfRedemptionFx.SLATE_LIGHT, 2);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.gravity(0f).friction(0.6f), AngelOfRedemption.chest(player), 0.9, 16, 0.02);
+        AngelOfRedemptionFx.sound(sl, player.position(), "present_state", 1f, 1f);
     }
 
     static void init() {}

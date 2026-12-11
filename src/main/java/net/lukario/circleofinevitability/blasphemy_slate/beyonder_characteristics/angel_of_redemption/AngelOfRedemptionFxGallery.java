@@ -5,9 +5,12 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.Fragment;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
+import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.screen.ScreenAnchor;
 import net.lukario.circleofinevitability.screen.ScreenImages;
+import net.lukario.circleofinevitability.sounds.ModSounds;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
@@ -27,14 +30,19 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.*;
 
 /**
- * /angelofredemptionfx: every Angel Of Redemption model, picture and icon shown in front of you, so they can be checked before the
- * ability code exists. Game masters only.
+ * /angelofredemptionfx: every Angel Of Redemption model, picture, icon, particle and sound shown (or played) in front of you,
+ * so they can be checked without casting anything. Game masters only.
  *
  *   /angelofredemptionfx all            every display one after another
  *   /angelofredemptionfx lineup         every box model at once, in rows in front of you (30 s)
  *   /angelofredemptionfx circle_ring    just that one (TAB lists the names)
+ *   /angelofredemptionfx particles      every particle at once, in two rows in front of you (10 s, names in chat)
+ *   /angelofredemptionfx looks          the shared particle looks (thorn burst, petals, loop, River...) one after another
+ *   /angelofredemptionfx sound loop     one of the pathway's sounds (TAB lists the 72 names)
+ *   /angelofredemptionfx sounds         every sound one after another, each named in chat (about 4 minutes)
  *
- * Displays on a target use the nearest mob within 12 blocks, or you when there is none. To add one, add a Case.
+ * Displays on a target use the nearest mob within 12 blocks, or you when there is none. To add one, add a Case; a new
+ * particle goes in PARTICLES, a new shared look in LOOKS, and a new sound needs nothing here (it is read from ModSounds).
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class AngelOfRedemptionFxGallery {
@@ -166,6 +174,9 @@ public final class AngelOfRedemptionFxGallery {
         List<String> names = new ArrayList<>();
         names.add("all");
         names.add("lineup");
+        names.add("particles");
+        names.add("looks");
+        names.add("sounds");
         for (Case c : CASES) names.add(c.name());
         return names;
     }
@@ -240,10 +251,112 @@ public final class AngelOfRedemptionFxGallery {
         }
     }
 
+    // =====================================================================================
+    // Particles, shared looks and sounds
+    // =====================================================================================
+
+    private record Named<T>(String name, T value) {}
+
+    /** Every particle of the pathway, in the order /angelofredemptionfx particles shows them (left to right). */
+    private static final List<Named<ParticleFx>> PARTICLES = List.of(
+            new Named<>("thorn", THORN), new Named<>("sigil", SIGIL), new Named<>("petal", PETAL), new Named<>("tulip", TULIP),
+            new Named<>("bead", BEAD), new Named<>("loop", LOOP), new Named<>("thread", THREAD), new Named<>("drop", DROP),
+            new Named<>("shard", SHARD), new Named<>("seal", SEAL), new Named<>("scrap", SCRAP), new Named<>("spirit", SPIRIT),
+            new Named<>("clover", CLOVER), new Named<>("crack", CRACK), new Named<>("memory", MEMORY), new Named<>("clock", CLOCK),
+            new Named<>("bell", BELL), new Named<>("ripple", RIPPLE), new Named<>("mark", MARK), new Named<>("mote", MOTE),
+            new Named<>("holy_mote", HOLY_MOTE), new Named<>("ash", ASH));
+
+    @FunctionalInterface
+    private interface Look {
+        void play(ServerLevel sl, Player viewer, LivingEntity target, Vec3 spot);
+    }
+
+    /** The shared looks in AngelOfRedemptionFx, one after another at the spot ahead (or on the nearest mob). */
+    private static final List<Named<Look>> LOOKS = List.of(
+            new Named<>("thornBurst", (sl, v, t, spot) -> thornBurst(sl, spot.add(0, 1, 0), 24, 0.4)),
+            new Named<>("petals", (sl, v, t, spot) -> petals(sl, spot, 2, 3, 30)),
+            new Named<>("beadRing", (sl, v, t, spot) -> beadRing(sl, t, 9, SLATE_LIGHT)),
+            new Named<>("loopBack (with its sound)", (sl, v, t, spot) -> loopBack(t)),
+            new Named<>("fateStream", (sl, v, t, spot) -> fateStream(sl, v.getEyePosition().add(0, -0.4, 0), spot.add(0, 1, 0), RIVER_BLUE, 5)),
+            new Named<>("scriptRise", (sl, v, t, spot) -> scriptRise(sl, spot.add(0, 1, 0), 16, 0.8, GRAY_AMBER)),
+            new Named<>("spiritSwirl in", (sl, v, t, spot) -> spiritSwirl(sl, spot.add(0, 1, 0), 10, 1.6, true)),
+            new Named<>("spiritSwirl out", (sl, v, t, spot) -> spiritSwirl(sl, spot.add(0, 1, 0), 10, 1.6, false)),
+            new Named<>("holyColumn", (sl, v, t, spot) -> holyColumn(sl, spot, 1.2, 5, 50)),
+            new Named<>("shards (each Fate Fragment's color)", (sl, v, t, spot) -> {
+                Fragment[] all = Fragment.values();
+                for (int i = 0; i < all.length; i++) shards(sl, spot.add((i - 2.5) * 0.8, 1.2, 0), all[i].color(), 8, 0.2);
+            }),
+            new Named<>("cracks", (sl, v, t, spot) -> cracks(sl, spot.add(0, 1, 0), MISFORTUNE_RED, 8, 0.6)),
+            new Named<>("memories", (sl, v, t, spot) -> memories(sl, spot.add(0, 1, 0), 10, 0.8)),
+            new Named<>("ripples", (sl, v, t, spot) -> ripples(sl, spot.add(0, 1, 0), SLATE_LIGHT, 3)),
+            new Named<>("bells", (sl, v, t, spot) -> bells(sl, spot.add(0, 1, 0), 10, 0.6)));
+
+    private static void tellGray(Player viewer, String text) {
+        viewer.sendSystemMessage(Component.literal(text).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Every particle at once, each from its own spot in two rows 5 blocks ahead, again and again for 10 s. */
+    private static void particles(ServerLevel sl, Player viewer) {
+        float yaw = viewer.getYRot();
+        Vec3 fwd = ahead(yaw), right = new Vec3(-fwd.z, 0, fwd.x);
+        Vec3 middle = viewer.position().add(fwd.scale(5));
+        int perRow = (PARTICLES.size() + 1) / 2;
+        List<Vec3> spots = new ArrayList<>();
+        for (int i = 0; i < PARTICLES.size(); i++)
+            spots.add(middle.add(right.scale((i % perRow - (perRow - 1) / 2.0) * 0.8)).add(0, i < perRow ? 2.4 : 1.2, 0));
+        for (int tick = 0; tick < 200; tick += 6)
+            Later.run(sl, tick, () -> {
+                for (int i = 0; i < PARTICLES.size(); i++)
+                    ParticleShapes.spawn(sl, PARTICLES.get(i).value(), spots.get(i), new Vec3(0, 0.02, 0));
+            });
+        List<String> top = new ArrayList<>(), bottom = new ArrayList<>();
+        for (int i = 0; i < PARTICLES.size(); i++) (i < perRow ? top : bottom).add(PARTICLES.get(i).name());
+        tellGray(viewer, "Top row, left to right: " + String.join(", ", top));
+        tellGray(viewer, "Bottom row: " + String.join(", ", bottom));
+    }
+
+    /** The shared looks, one every 2.5 s, each named in chat. */
+    private static void looks(ServerLevel sl, Player viewer) {
+        for (int i = 0; i < LOOKS.size(); i++) {
+            Named<Look> one = LOOKS.get(i);
+            Later.run(sl, i * 50, () -> {
+                if (!viewer.isAlive() || viewer.level() != sl) return;
+                tellGray(viewer, one.name());
+                one.value().play(sl, viewer, nearestTarget(sl, viewer), viewer.position().add(ahead(viewer.getYRot()).scale(5)));
+            });
+        }
+    }
+
+    /** Every sound one after another (3.5 s apart), each named in chat as it plays. */
+    private static void sounds(ServerLevel sl, ServerPlayer viewer) {
+        List<String> names = new ArrayList<>(ModSounds.ANGEL_OF_REDEMPTION.keySet());
+        for (int i = 0; i < names.size(); i++) {
+            String name = names.get(i);
+            int number = i + 1;
+            Later.run(sl, i * 70, () -> {
+                if (!viewer.isAlive() || viewer.level() != sl) return;
+                tellGray(viewer, number + "/" + names.size() + "  " + name);
+                soundFor(viewer, name, 1f, 1f);
+            });
+        }
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("angelofredemptionfx")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("sound")
+                        .then(Commands.argument("sound", StringArgumentType.word())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(ModSounds.ANGEL_OF_REDEMPTION.keySet(), builder))
+                                .executes(ctx -> {
+                                    String sound = StringArgumentType.getString(ctx, "sound");
+                                    if (!ModSounds.ANGEL_OF_REDEMPTION.containsKey(sound)) {
+                                        ctx.getSource().sendFailure(Component.literal("No sound called " + sound + "."));
+                                        return 0;
+                                    }
+                                    soundFor(ctx.getSource().getPlayerOrException(), sound, 1f, 1f);
+                                    return 1;
+                                })))
                 .then(Commands.argument("name", StringArgumentType.word())
                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(names(), builder))
                         .executes(ctx -> {
@@ -256,6 +369,18 @@ public final class AngelOfRedemptionFxGallery {
                             }
                             if (name.equals("lineup")) {
                                 lineup(sl, player);
+                                return 1;
+                            }
+                            if (name.equals("particles")) {
+                                particles(sl, player);
+                                return 1;
+                            }
+                            if (name.equals("looks")) {
+                                looks(sl, player);
+                                return 1;
+                            }
+                            if (name.equals("sounds")) {
+                                sounds(sl, player);
                                 return 1;
                             }
                             if (!show(sl, player, name)) {

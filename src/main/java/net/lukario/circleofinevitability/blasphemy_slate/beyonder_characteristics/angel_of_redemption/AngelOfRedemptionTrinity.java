@@ -14,6 +14,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.Suppression;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.AbilityLock;
@@ -37,7 +38,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -207,7 +207,7 @@ final class AngelOfRedemptionTrinity {
             default -> { }
         }
         Spells.strike(player, target, damage);
-        Spells.sound(sl, target.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 0.6f, 1.3f);
+        reenactLook(sl, target);
     }
 
     // =========================
@@ -237,18 +237,26 @@ final class AngelOfRedemptionTrinity {
 
     /** Steps back 'seconds' into the past: place, body and spirituality. False if nothing that old is known. */
     static boolean back(ServerPlayer player, ServerLevel sl, int seconds) {
+        return back(player, sl, seconds, "return_to_the_past");
+    }
+
+    /** The same, with its own sound (Inevitability has a bigger one). */
+    static boolean back(ServerPlayer player, ServerLevel sl, int seconds, String sound) {
         Moment then = momentAgo(player, seconds);
         if (then == null || then.dimension() != sl.dimension()) {
             Spells.tell(player, Component.literal("That moment is out of your reach."));
             return false;
         }
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.PAST_SELF, player.position(), player.getYRot(), AngelOfRedemptionFx.SEPIA, 1f, 30);
+        leftLook(sl, player);
         player.teleportTo(then.place().x, then.place().y, then.place().z);
         player.setYRot(then.yRot());
         player.fallDistance = 0;
         Rewind.restore(player, seconds);
         if (Beyonder.maxSpirituality(player) > 0) SoulCore.setSpirituality(player, Math.max(SoulCore.getSpirituality(player), then.spirituality()));
-        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 1f, 0.5f);
+        AngelOfRedemptionFx.loopLook(sl, player);
+        AngelOfRedemptionFx.memories(sl, AngelOfRedemption.chest(player), 6, 0.6);
+        AngelOfRedemptionFx.sound(sl, player.position(), sound, 1f, 1f);
         return true;
     }
 
@@ -273,6 +281,7 @@ final class AngelOfRedemptionTrinity {
         SoulCore.setPathway(player, self.pathway());
         SoulCore.setSequence(player, self.sequence());
         AngelOfRedemptionFx.wear(sl, player, AngelOfRedemptionFx.PAST_SELF.fade(6, 10), Vec3.ZERO, PAST_SELF_TICKS, "eternal_aeon_past_self");
+        pastSelfLook(sl, player);
         Spells.tell(player, Component.literal("You are " + self.describe() + " again, for 30 seconds."));
     }
 
@@ -308,7 +317,7 @@ final class AngelOfRedemptionTrinity {
         float damage = sins * (depraved(player) ? DEPRAVED : 1f) * AngelOfRedemption.power(player, SINS_SEQUENCE);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.FALSE_CAUSE, target.getEyePosition().add(0, 0.6, 0), player.getYRot(), AngelOfRedemptionFx.THORN_BLACK, 0.7f, 30);
         Spells.strikeTrue(player, target, damage);
-        Spells.sound(sl, target.position(), SoundEvents.BELL_BLOCK, 1f, 0.4f);
+        sinsLook(sl, target);
         return AbilityWheel.Result.DONE;
     }
 
@@ -351,6 +360,7 @@ final class AngelOfRedemptionTrinity {
         if (!target.isAlive()) return;
         target.getPersistentData().putLong(FALSE_READY, sl.getGameTime() + FALSE_EVERY);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.MEMORY_GLIMPSE, target.getEyePosition().add(0, 0.5, 0), player.getYRot(), AngelOfRedemptionFx.SEPIA, 0.7f, 20);
+        falseCauseLook(sl, target);
         switch (cause) {
             case OLD_WOUND -> {
                 Physique.keep(target, Attributes.MAX_HEALTH, OLD_WOUND, -0.3, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, true);
@@ -438,6 +448,7 @@ final class AngelOfRedemptionTrinity {
             default -> { }
         }
         AngelOfRedemptionFx.fateLine(sl, player.getEyePosition(), target.getEyePosition(), 0.15f, AngelOfRedemptionFx.HOLY_GOLD, 20);
+        fixedLook(sl, target);
     }
 
     static Current fixedOn(LivingEntity entity) {
@@ -468,7 +479,7 @@ final class AngelOfRedemptionTrinity {
             Spells.tell(player, Component.literal("A way out opens where there was none."));
         }
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.HOLY_PILLAR, target.position(), 0f, AngelOfRedemptionFx.HOLY_GOLD, 1f, 30);
-        Spells.sound(sl, target.position(), SoundEvents.BEACON_ACTIVATE, 1f, 1.5f);
+        possibilityLook(sl, target);
         return AbilityWheel.Result.DONE;
     }
 
@@ -534,6 +545,7 @@ final class AngelOfRedemptionTrinity {
         Phase.enter(player, RIVER_DIVE, "eternal_aeon_river");
         Invulnerable.grant(player, RIVER_DIVE);
         AngelOfRedemptionFx.river(sl, player, RIVER_DIVE, "eternal_aeon_dive");
+        diveLook(sl, player);
         Later.run(sl, RIVER_DIVE, () -> rise(player, sl, future, elsewhere));
     }
 
@@ -557,7 +569,7 @@ final class AngelOfRedemptionTrinity {
             }
         }
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.HOLY_PILLAR, player.position(), 0f, AngelOfRedemptionFx.HOLY_GOLD, 1.2f, 40);
-        Spells.sound(sl, player.position(), SoundEvents.BEACON_POWER_SELECT, 1f, 1.2f);
+        riseLook(sl, player);
     }
 
     // =========================
@@ -607,6 +619,7 @@ final class AngelOfRedemptionTrinity {
         AngelOfRedemptionFx.wear(sl, target, AngelOfRedemptionFx.INEVITABLE_SEAL.color(AngelOfRedemptionFx.TULIP_CRIMSON).scale(0.7f).fade(6, 10),
                 new Vec3(0, target.getBbHeight() + 0.6, 0), INEVITABLE_DELAY, AngelOfRedemptionFx.tagFor("inevitable"));
         if (target instanceof ServerPlayer victim) Spells.tell(victim, Component.literal("Your end has been named. It comes in 30 seconds."));
+        namedLook(sl, target);
         Later.run(sl, INEVITABLE_DELAY, () -> {
             if (!player.isAlive() || player.isRemoved()) return;
             land(player, target, end);
@@ -629,7 +642,7 @@ final class AngelOfRedemptionTrinity {
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 300, 2));
         }
         target.getPersistentData().remove("eternal_aeon_inevitable");
-        Spells.sound(tl, target.position(), SoundEvents.BELL_BLOCK, 1.5f, 0.3f);
+        endLook(tl, target);
     }
 
     static AbilityWheel.Result theGreatCycle(ServerPlayer player, ServerLevel sl) {
@@ -655,11 +668,12 @@ final class AngelOfRedemptionTrinity {
                 });
         circle.notes.put("triggers", java.util.EnumSet.of(AngelOfRedemptionCircle.Trigger.ATTACKS, AngelOfRedemptionCircle.Trigger.CASTS));
         circle.notes.put("owner", player);
+        circle.onLoop(AngelOfRedemptionFx::loopBack);
         for (LivingEntity enemy : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(GREAT_CYCLE_RANGE),
                 e -> e != player && e.isAlive() && !Spells.isFriend(player, e) && e.distanceTo(player) <= GREAT_CYCLE_RANGE))
             circle.add(enemy);
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.GREAT_CYCLE, player.position(), 12, AngelOfRedemptionFx.PATHWAY_COLOR, GREAT_CYCLE_TICKS, 2f, null);
-        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 2f, 0.4f);
+        greatCycleLook(sl, player, circle.members());
         Later.run(sl, GREAT_CYCLE_TICKS, circle::fulfil);
         return circle;
     }
@@ -676,8 +690,139 @@ final class AngelOfRedemptionTrinity {
             for (LivingEntity enemy : enemies) reenact(player, sl, one.byKind(), enemy, 1.5f);
         Sufferings.clear(player);
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.ERUPT_RING, player.position(), EVERY_SUFFERING_RANGE, AngelOfRedemptionFx.SEPIA, 30, 3f, null);
+        everySufferingLook(sl, player);
         Spells.tell(player, Component.literal("The Calamity of the Aeon: every suffering, given back at once."));
         return AbilityWheel.Result.DONE;
+    }
+
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    private static final String REENACT_SOUND_AT = "eternal_aeon_reenact_sound_at";
+
+    /** A Suffering given back: sepia memories and cracks burst off the one who suffers it. Mobs use it too. */
+    static void reenactLook(ServerLevel sl, LivingEntity target) {
+        Vec3 chest = AngelOfRedemption.chest(target);
+        AngelOfRedemptionFx.memories(sl, chest, 5, 0.5);
+        AngelOfRedemptionFx.cracks(sl, chest, AngelOfRedemptionFx.SEPIA, 4, 0.4);
+        if (target.getPersistentData().getLongOr(REENACT_SOUND_AT, -1L) == sl.getGameTime()) return;    // one sound a tick (Every Suffering)
+        target.getPersistentData().putLong(REENACT_SOUND_AT, sl.getGameTime());
+        AngelOfRedemptionFx.sound(sl, target.position(), "reenactment", 1f, 1f);
+    }
+
+    /** Where you stood before stepping back: memories and loop arrows left behind. */
+    static void leftLook(ServerLevel sl, LivingEntity who) {
+        AngelOfRedemptionFx.memories(sl, AngelOfRedemption.chest(who), 8, 0.5);
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.LOOP, AngelOfRedemption.chest(who), 4, 0.02, 0.06);
+    }
+
+    /** Wearing a past self: sepia memories swirl round you. */
+    static void pastSelfLook(ServerLevel sl, LivingEntity who) {
+        Vec3 chest = AngelOfRedemption.chest(who);
+        for (int i = 0; i < 12; i++) {
+            double a = Math.PI * 2 * i / 12;
+            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.MEMORY, chest.add(out.scale(1.1)).add(0, (i % 3 - 1) * 0.4, 0),
+                    new Vec3(-out.z, 0.01, out.x).scale(0.1));
+        }
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.SEPIA), chest, 10, 0.5, 0.03);
+        AngelOfRedemptionFx.sound(sl, who.position(), "past_self", 1f, 1f);
+    }
+
+    /** Past sins anchored: black thorns and ash close in on the sinner. */
+    static void sinsLook(ServerLevel sl, LivingEntity target) {
+        Vec3 chest = AngelOfRedemption.chest(target);
+        for (int i = 0; i < 16; i++) {
+            Vec3 out = new Vec3(sl.getRandom().nextDouble() - 0.5, sl.getRandom().nextDouble() - 0.3, sl.getRandom().nextDouble() - 0.5).normalize().scale(1.6);
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.THORN.gravity(0f), chest.add(out), out.scale(-0.09));
+        }
+        AngelOfRedemptionFx.cracks(sl, chest, AngelOfRedemptionFx.TULIP_CRIMSON, 4, 0.4);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, target.getEyePosition().add(0, 0.4, 0), 8, 0.4, 0.02);
+        AngelOfRedemptionFx.sound(sl, target.position(), "sins_come_due", 1f, 1f);
+    }
+
+    /** A false cause planted: a memory that never was drifts into its head, and something cracks. */
+    static void falseCauseLook(ServerLevel sl, LivingEntity target) {
+        Vec3 head = target.getEyePosition();
+        for (int i = 0; i < 6; i++) {
+            Vec3 from = head.add((sl.getRandom().nextDouble() - 0.5) * 2, 0.8 + sl.getRandom().nextDouble() * 0.6, (sl.getRandom().nextDouble() - 0.5) * 2);
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.MEMORY.gravity(0f), from, head.subtract(from).scale(0.07));
+        }
+        AngelOfRedemptionFx.cracks(sl, head, AngelOfRedemptionFx.SEPIA, 3, 0.3);
+        AngelOfRedemptionFx.sound(sl, target.position(), "false_cause", 1f, 1f);
+    }
+
+    /** Fixed onto a current: threads of the River pulled taut round it. */
+    static void fixedLook(ServerLevel sl, LivingEntity target) {
+        Vec3 chest = AngelOfRedemption.chest(target);
+        AngelOfRedemptionFx.fateStream(sl, chest.add(0, -1, 0), chest.add(0, 1.2, 0), AngelOfRedemptionFx.HOLY_GOLD, 6);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.THREAD.color(AngelOfRedemptionFx.HOLY_GOLD), chest, 0.7, 8, 0);
+        AngelOfRedemptionFx.sound(sl, target.position(), "fixed_fate", 1f, 1f);
+    }
+
+    /** A way out where there was none: holy light and petals, and its bonds falling away. */
+    static void possibilityLook(ServerLevel sl, LivingEntity target) {
+        AngelOfRedemptionFx.holyColumn(sl, target.position(), 1, 4, 40);
+        AngelOfRedemptionFx.petals(sl, target.position(), 1.5, 3, 14);
+        AngelOfRedemptionFx.ripples(sl, AngelOfRedemption.chest(target), AngelOfRedemptionFx.HOLY_GOLD, 2);
+        AngelOfRedemptionFx.sound(sl, target.position(), "a_new_possibility", 1f, 1f);
+    }
+
+    /** Diving into the River of Fate: a splash of its drops and rings spreading where you went in. */
+    static void diveLook(ServerLevel sl, LivingEntity who) {
+        Vec3 feet = who.position().add(0, 0.2, 0);
+        ParticleShapes.cone(sl, AngelOfRedemptionFx.DROP, feet, new Vec3(0, 1, 0), 70, 24, 0.15, 0.35);
+        AngelOfRedemptionFx.ripples(sl, feet, AngelOfRedemptionFx.RIVER_BLUE, 3);
+        AngelOfRedemptionFx.sound(sl, who.position(), "river_dive", 1f, 1f);
+    }
+
+    /** Rising out of it in holy light. */
+    static void riseLook(ServerLevel sl, LivingEntity who) {
+        AngelOfRedemptionFx.holyColumn(sl, who.position(), 1, 5, 40);
+        ParticleShapes.cone(sl, AngelOfRedemptionFx.DROP, who.position().add(0, 0.3, 0), new Vec3(0, 1, 0), 50, 16, 0.1, 0.3);
+        AngelOfRedemptionFx.sound(sl, who.position(), "river_rise", 1f, 1f);
+    }
+
+    /** An end named: the thorny end mark over it and thorns closing in. */
+    static void namedLook(ServerLevel sl, LivingEntity target) {
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.MARK.lifetime(50), target.getEyePosition().add(0, 1.1, 0));
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.THORN.gravity(0f), AngelOfRedemption.chest(target), 1.2, 12, -0.05);
+        AngelOfRedemptionFx.sound(sl, target.position(), "it_is_inevitable", 1.2f, 1f);
+    }
+
+    /** The named end comes: a great burst of thorns and crimson. */
+    static void endLook(ServerLevel sl, LivingEntity target) {
+        Vec3 chest = AngelOfRedemption.chest(target);
+        AngelOfRedemptionFx.thornBurst(sl, chest, 30, 0.5);
+        AngelOfRedemptionFx.cracks(sl, chest, AngelOfRedemptionFx.TULIP_CRIMSON, 8, 0.6);
+        AngelOfRedemptionFx.petals(sl, target.position(), 1.5, 2.5, 16);
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.MARK.size(0.5f).endSize(0.8f), target.getEyePosition().add(0, 0.6, 0));
+        AngelOfRedemptionFx.sound(sl, target.position(), "inevitable_end", 1.5f, 1f);
+    }
+
+    /** The Great Cycle turns: loop arrows round its edge and round everyone caught in it. */
+    static void greatCycleLook(ServerLevel sl, ServerPlayer player, List<LivingEntity> caught) {
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.LOOP.lifetime(30, 10), player.position().add(0, 0.4, 0), 12, 48, 0);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.gravity(0f), player.position().add(0, 0.4, 0), 2, 40, 0.4);
+        for (LivingEntity one : caught) AngelOfRedemptionFx.loopLook(sl, one);
+        AngelOfRedemptionFx.sound(sl, player.position(), "great_cycle", 2f, 1f);
+    }
+
+    /** The Calamity of the Aeon: every suffering bursts out of you at once. */
+    static void everySufferingLook(ServerLevel sl, ServerPlayer player) {
+        Vec3 chest = AngelOfRedemption.chest(player);
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.MEMORY, chest, 30, 0.2, 0.6);
+        AngelOfRedemptionFx.thornBurst(sl, chest, 30, 0.7);
+        AngelOfRedemptionFx.ripples(sl, chest, AngelOfRedemptionFx.SEPIA, 4);
+        AngelOfRedemptionFx.sound(sl, player.position(), "every_suffering", 2f, 1f);
+    }
+
+    /** An ally redeemed: a bell of light over them and holy light rising. */
+    static void redeemLook(ServerLevel sl, LivingEntity saved) {
+        AngelOfRedemptionFx.holyColumn(sl, saved.position(), 0.8, 4, 30);
+        AngelOfRedemptionFx.bells(sl, saved.getEyePosition().add(0, 0.6, 0), 6, 0.4);
+        AngelOfRedemptionFx.sound(sl, saved.position(), "redemption", 1.2f, 1f);
     }
 
     // =========================
@@ -704,7 +849,7 @@ final class AngelOfRedemptionTrinity {
             angel.getPersistentData().putLong(REDEEM_READY, sl.getGameTime() + REDEEM_EVERY);
             dead.setHealth(dead.getMaxHealth() * 0.3f);
             AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.REDEMPTION_BELL, dead.getEyePosition().add(0, 0.8, 0), 0f, AngelOfRedemptionFx.HOLY_GOLD, 0.7f, 30);
-            angel.playSound(SoundEvents.BELL_BLOCK, 1f, 1.4f);
+            redeemLook(sl, dead);
             Spells.tell(angel, Component.literal(dead.getName().getString() + " is redeemed."));
             return true;
         }
@@ -717,7 +862,7 @@ final class AngelOfRedemptionTrinity {
         if (player.getPersistentData().getLongOr(INEVITABILITY_READY, 0L) > sl.getGameTime()) return false;
         player.getPersistentData().putLong(INEVITABILITY_READY, sl.getGameTime() + INEVITABILITY_EVERY);
         player.setHealth(player.getMaxHealth() * 0.25f);
-        back(player, sl, INEVITABILITY_BACK);
+        back(player, sl, INEVITABILITY_BACK, "inevitability");
         if (player.getHealth() <= 0) player.setHealth(player.getMaxHealth() * 0.25f);
         Spells.tell(player, Component.literal("It is not yet your end. The Circle turns back."));
         return true;

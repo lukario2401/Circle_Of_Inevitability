@@ -356,7 +356,7 @@ Two ideas that reach beyond this pathway are under Questions for luka: compatibl
 
 ## Models and icons (built 2026-12-08)
 
-Every look the pathway needs is made, before the ability code, as with the Pale Emperor and Observer. Nothing here does anything in play yet: `AngelOfRedemptionFx` only shows things. See them with `/eternalaeonfx lineup`, `/eternalaeonfx all` or `/eternalaeonfx <name>`.
+Every look the pathway needs is made, before the ability code, as with the Pale Emperor and Observer. Nothing here does anything in play yet: `AngelOfRedemptionFx` only shows things. See them with `/angelofredemptionfx lineup`, `/angelofredemptionfx all` or `/angelofredemptionfx <name>`.
 
 ![Box models](assets/models.png)
 ![Pictures](assets/pictures.png)
@@ -376,9 +376,44 @@ Every look the pathway needs is made, before the ability code, as with the Pale 
 
 Icons: one 16x16 icon per wheel entry (40, `AngelOfRedemptionFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Angel Of Redemption" to it).
 
-Readings I took: "models" meant every visual asset (box models, pictures, icons) plus the Fx class and gallery that make them render, not the abilities. No sounds or particles of its own yet: vanilla sounds and the shared `fx/` particles will do until the ability code asks for more. The giant was put in `models.py` (the `giant_*` models) instead of a separate `giant.py`. Contract rows share one icon; a creature-specific icon is one function in `icons.py` if wanted.
+Readings I took: "models" meant every visual asset (box models, pictures, icons) plus the Fx class and gallery that make them render, not the abilities. Sounds and particles came later: see Particles and sounds below. The giant was put in `models.py` (the `giant_*` models) instead of a separate `giant.py`. Contract rows share one icon; a creature-specific icon is one function in `icons.py` if wanted.
 
 **Adding one later** (a new creature, a new fragment kind, a new Form): draw it in `tools/model_gen/eternal_aeon/models.py`, `pictures.py` or `icons.py`, run `generate.py`, then add a constant (or an enum value in `Fragment`/`Form`) in `AngelOfRedemptionFx` and a line in `AngelOfRedemptionFxGallery`.
+
+## Particles and sounds (built 2026-12-11)
+
+Every ability, the beads, the Contract burdens and the mob kit now have their own particles and generated sounds instead of vanilla ones. Check them without casting anything:
+
+| Command | Shows |
+| --- | --- |
+| `/angelofredemptionfx particles` | every particle at once, in two rows in front of you for 10 s (names in chat) |
+| `/angelofredemptionfx looks` | the shared looks (thorn burst, petals, bead ring, loop, River stream, script, spirits, holy column, shards, cracks, memories, ripples, bells) one after another |
+| `/angelofredemptionfx sound <name>` | one sound (TAB lists all 72) |
+| `/angelofredemptionfx sounds` | every sound one after another, each named in chat (about 4 minutes) |
+
+![Particles](assets/particles.png)
+
+**Particles** (24 textures in `textures/particle/fx/eternal_aeon/`, drawn by `tools/model_gen/eternal_aeon/particles.py`; top row of the sheet on dark, bottom on sky): `thorn`, `thorn_sigil`, `petal_0/1`, `tulip`, `bead`, `loop`, `fate_thread`, `fate_drop`, `shard` (tinted by `Fragment.color()`), `script_0..2` (the contract script), `seal`, `scrap`, `spirit_0/1`, `clover`, `crack`, `memory`, `clock`, `bell`, `ripple`, `mark` (an end named). They are `ParticleFx` constants in `AngelOfRedemptionFx` (`THORN`, `SIGIL`, `PETAL`... plus `MOTE`, `HOLY_MOTE` and `ASH` from the shared `fx/` set), and the shared looks built from them sit under them (`thornBurst`, `petals`, `beadRing`, `loopLook`/`loopBack`, `fateStream`, `scriptRise`, `spiritSwirl`, `holyColumn`, `shards`, `cracks`, `memories`, `ripples`, `bells`).
+
+**Sounds** (72 events `eternal_aeon.<name>`, files in `sounds/eternal_aeon/`, all generated from scratch by `tools/model_gen/eternal_aeon/sounds.py` for keys 1 to 3 and `sounds_fate.py` for keys 4 to 7). One palette runs through them: a bronze bell tuned to D, chimes in D minor pentatonic (holy light turns the chord major), dances as bare-foot stamps, a hand drum and ankle bells, rites as a low monk chant with a small hand bell, fate as flowing water with glassy partials, loops as sounds played backwards, contracts as quill, paper and wax, endurance as stone pressure, heartbeats and booms. Java plays them with `AngelOfRedemptionFx.sound(level, at, "name", volume, pitch)` (everyone near hears it) or `soundFor(player, ...)` (only that player, for readings and visions); the names are `ModSounds.ANGEL_OF_REDEMPTION`.
+
+| Where | Sounds |
+| --- | --- |
+| Beads | `bead`, `the_end` |
+| Key 1 Dance | `summoning_dance`, `dance_beat`, `possession`, `expel`, `borrowed_power`, `unwanted_guest`, `enigmatic_dance`, `altar_prayer`, `spirit_wall`, `spirit_wall_end`, `spirit_repelled`, `memory_dance`, `memory_glimpse`, `rhythm_step` |
+| Key 2 Ritual Spells | `read_luck`, `prophecy_spell`, `prophecy_answer`, `misfortune_gift`, `misfortune_taken`, `animal_hide`, `animal_hide_end`, `substitution`, `rite_chant` (every second of a rite, also the Fate Ritual), `exorcism`, `banish` |
+| Key 3 Contract Book | `contract_book`, `contract_sign`, `contract_annul`, `contract_call`, `burden` |
+| Key 4 Endurance and the Form | `endure`, `absorb`, `mental_compression`, `mental_release`, `strength_compression`, `giant_swell`, `giant_shrink`, `erupt`, `snap`, `mythical_form`, `mythical_form_end`, `second_body` |
+| Key 5 River of Fate | `fate_observation`, `fate_pull`, `fate_fragment`, `fate_exchange`, `death_coming`, `magnified_fate`, `fate_bent` |
+| Key 6 The Circle | `circle_drawn`, `loop` (every time a Circle sends someone back), `destined_fate`, `circle_closed`, `present_state` |
+| Key 7 and passives | `reenactment`, `return_to_the_past`, `past_self`, `sins_come_due`, `false_cause`, `fixed_fate`, `a_new_possibility`, `river_dive`, `river_rise`, `it_is_inevitable`, `inevitable_end`, `great_cycle`, `every_suffering`, `redemption`, `inevitability` |
+| Mobs | `mob_bolt`, and the same looks as the players' abilities |
+
+Each ability class keeps its own looks at its bottom, under "Looks and sounds" (`AngelOfRedemptionDance.stepLook`, `AngelOfRedemptionEndurance.eruptLook`, `AngelOfRedemptionFate.magnifyLook`...), so the mob kit calls the same ones. A new reusable hook came with it: `status/Circle.onLoop(look)` replaces the plain portal puff when a Circle sends someone back, for any pathway's Circles (here the loop arrows, a clock running back and the `loop` sound).
+
+Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' own sounds and particles (a bat's screech, a blaze's shot), a reenacted explosion still explodes, the Short Fuse burden still goes off like a creeper and the witch-cackle side effect still cackles.
+
+**Adding one later.** A sound: write an `s_<name>()` function in `sounds.py` (keys 1 to 3) or `sounds_fate.py` (keys 4 to 7) with its subtitle, add the name to `ModSounds.ANGEL_OF_REDEMPTION`, run `python3 tools/model_gen/eternal_aeon/sounds.py src/main/resources/assets/circle_of_inevitability --only <name>` (needs numpy, scipy and ffmpeg) and play it with `AngelOfRedemptionFx.sound(...)`; the gallery finds it by itself. A particle: draw it in `particles.py` (a character grid in `ART` or a function in `DRAWN`), run `generate.py <assets> --only particles`, then add a `ParticleFx` constant in `AngelOfRedemptionFx` and a line in the gallery's `PARTICLES`.
 
 ## Built so far
 

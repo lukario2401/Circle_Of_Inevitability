@@ -13,6 +13,7 @@ import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.Suppression;
 import net.lukario.circleofinevitability.menu.AbilityList;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.ritual.Worship;
 import net.lukario.circleofinevitability.status.Exile;
 import net.lukario.circleofinevitability.status.Forgotten;
@@ -22,7 +23,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -225,9 +225,11 @@ public final class AngelOfRedemptionContracts {
             }
         });
         list.open(player);
-        if (player.level() instanceof ServerLevel sl)
+        if (player.level() instanceof ServerLevel sl) {
             AngelOfRedemptionFx.unfold(sl, AngelOfRedemptionFx.CONTRACT_BOOK, player.position().add(Spells.flatLook(player).scale(0.8)).add(0, 1.2, 0),
                     player.getYRot(), 0.6f, 8, 30);
+            bookLook(sl, player);
+        }
     }
 
     /** The key alone: the readied Contract's power, at its own cost. */
@@ -245,7 +247,10 @@ public final class AngelOfRedemptionContracts {
             Spells.tell(player, Component.literal("The Contract with " + contract.name() + " no longer answers."));
             return;
         }
-        if (castPower(player, sl, creature.power(), contract.status(), contract.name())) AngelOfRedemption.counted(player, sl);
+        if (castPower(player, sl, creature.power(), contract.status(), contract.name())) {
+            callLook(sl, player);
+            AngelOfRedemption.counted(player, sl);
+        }
     }
 
     /**
@@ -350,9 +355,11 @@ public final class AngelOfRedemptionContracts {
         });
         list.onCancel(picker -> TERMS.remove(picker.getUUID()));
         list.open(player);
-        if (player.level() instanceof ServerLevel sl)
+        if (player.level() instanceof ServerLevel sl) {
             AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.FATE_GLYPHS, player.getEyePosition().add(Spells.flatLook(player).scale(1.2)),
                     player.getYRot(), AngelOfRedemptionFx.SLATE_LIGHT, 0.9f, 40);
+            AngelOfRedemptionFx.scriptRise(sl, player.getEyePosition().add(Spells.flatLook(player).scale(1.2)), 8, 0.6, AngelOfRedemptionFx.SLATE_LIGHT);
+        }
     }
 
     /** Once: luck decides whether the price moves a step down, a step up or not at all. */
@@ -413,8 +420,7 @@ public final class AngelOfRedemptionContracts {
         Vec3 front = player.position().add(Spells.flatLook(player).scale(0.9)).add(0, 1.1, 0);
         AngelOfRedemptionFx.unfold(sl, AngelOfRedemptionFx.CONTRACT_BOOK, front, player.getYRot(), 0.7f, 10, 50);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.CONTRACT_QUILL, front.add(0, 0.4, 0), player.getYRot(), AngelOfRedemptionFx.THORN_BLACK, 0.7f, 40);
-        Spells.sound(sl, player.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 0.7f);
-        Spells.sound(sl, player.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 0.8f, 0.6f);
+        signLook(sl, player, front);
         Spells.tell(player, Component.literal("Contract signed with " + creature.name() + ": " + creature.power().name()
                 + " is yours. Burden: " + creature.burden().words() + "."));
         AngelOfRedemption.counted(player, sl);
@@ -453,9 +459,11 @@ public final class AngelOfRedemptionContracts {
         Map<ContractBurden, Long> lingering = lingering(player);
         lingering.merge(gone.burden(), player.level().getGameTime() + BURDEN_LINGERS, Math::max);
         setLingering(player, lingering);
-        if (player.level() instanceof ServerLevel sl)
+        if (player.level() instanceof ServerLevel sl) {
             AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.FATE_GLYPHS, player.getEyePosition().add(Spells.flatLook(player)), player.getYRot(),
                     AngelOfRedemptionFx.TULIP_CRIMSON, 0.8f, 24);
+            annulLook(sl, player);
+        }
         Spells.tell(player, Component.literal("The Contract with " + gone.name() + " is torn. Its burden lingers for a day."));
         return true;
     }
@@ -556,5 +564,42 @@ public final class AngelOfRedemptionContracts {
         public static void onContractsLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             TERMS.remove(event.getEntity().getUUID());
         }
+    }
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    private static Vec3 bookSpot(ServerPlayer player) {
+        return player.position().add(Spells.flatLook(player).scale(0.9)).add(0, 1.2, 0);
+    }
+
+    /** The Contract Book opens: its script lifts off the pages. */
+    static void bookLook(ServerLevel sl, ServerPlayer player) {
+        AngelOfRedemptionFx.scriptRise(sl, bookSpot(player), 6, 0.3, AngelOfRedemptionFx.GRAY_AMBER);
+        AngelOfRedemptionFx.sound(sl, player.position(), "contract_book", 0.8f, 1f);
+    }
+
+    /** A Contract's power answers: the script runs from the book into your hand. */
+    static void callLook(ServerLevel sl, ServerPlayer player) {
+        Vec3 hand = player.position().add(Spells.flatLook(player).scale(0.5)).add(Spells.rightOf(player).scale(0.35)).add(0, 1.1, 0);
+        AngelOfRedemptionFx.scriptRise(sl, hand, 5, 0.25, AngelOfRedemptionFx.GRAY_AMBER);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.SPIRIT, hand, 2, 0.2, 0.03);
+        AngelOfRedemptionFx.sound(sl, player.position(), "contract_call", 0.8f, 1f);
+    }
+
+    /** A Contract signed: the script written, the seal pressed. */
+    static void signLook(ServerLevel sl, ServerPlayer player, Vec3 front) {
+        AngelOfRedemptionFx.scriptRise(sl, front, 12, 0.4, AngelOfRedemptionFx.GRAY_AMBER);
+        net.lukario.circleofinevitability.combat.Later.run(sl, 24, () -> {
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.SEAL, front);
+            AngelOfRedemptionFx.thornBurst(sl, front, 6, 0.12);
+        });
+        AngelOfRedemptionFx.sound(sl, player.position(), "contract_sign", 1f, 1f);
+    }
+
+    /** A Contract torn up. */
+    static void annulLook(ServerLevel sl, ServerPlayer player) {
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.SCRAP, bookSpot(player), 16, 0.05, 0.16);
+        AngelOfRedemptionFx.sound(sl, player.position(), "contract_annul", 1f, 1f);
     }
 }

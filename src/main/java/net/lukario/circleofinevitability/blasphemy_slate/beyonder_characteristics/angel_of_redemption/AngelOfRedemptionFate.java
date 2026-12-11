@@ -27,7 +27,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
@@ -329,11 +328,12 @@ final class AngelOfRedemptionFate {
         AngelOfRedemptionFx.wear(sl, target, AngelOfRedemptionFx.DESTINED_FATE.color(AngelOfRedemptionFx.TULIP_CRIMSON).scale(0.6f).fade(4, 6),
                 new Vec3(0, target.getBbHeight() + 0.5, 0), DEATH_DELAY, tag);
         if (target instanceof ServerPlayer victim) Spells.tell(victim, Component.literal("Something is coming for you: " + one.note() + "."));
+        AngelOfRedemptionFx.sound(sl, target.position(), "death_coming", 1f, 1f);
         Later.run(sl, DEATH_DELAY, () -> {
             boolean broken = target.getPersistentData().getStringOr(DEATH_COMING, "").isEmpty();      // A New Possibility
             target.getPersistentData().remove(DEATH_COMING);
             if (broken || !target.isAlive()) return;
-            Spells.sound(sl, target.position(), SoundEvents.BELL_BLOCK, 1f, 0.4f);
+            deathLook(sl, target);
             if (target instanceof Player) Spells.strikeTrue(caster, target, target.getMaxHealth() * DEATH_PLAYER);
             else if (Spells.isBoss(target)) Spells.strikeTrue(caster, target, target.getMaxHealth() * DEATH_BOSS);
             else if (target.getMaxHealth() <= DEATH_KILLS_UP_TO) Spells.strikeTrue(caster, target, target.getHealth() + target.getMaxHealth());
@@ -354,7 +354,7 @@ final class AngelOfRedemptionFate {
         player.getPersistentData().putString(OBSERVED, target.getStringUUID());
         player.getPersistentData().putLong(OBSERVED_AT, sl.getGameTime());
         ParticleShapes.modelOnFor(player, AngelOfRedemptionFx.RIVER_OF_FATE.lifetime(OBSERVE_TICKS).fade(6, 10), target, new Vec3(0, 0.05, 0), target.getYRot(), 0f, 0f);
-        Spells.sound(sl, player.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 0.6f);
+        observeLook(player, target);
         int theirs = Beyonders.sequenceOf(target);
         boolean greater = theirs >= 0 && theirs <= AngelOfRedemption.sequenceOf(player) - 2 || Spells.isBoss(target);
         for (Component line : reading(player, sl, target, greater)) player.sendSystemMessage(line);
@@ -433,7 +433,7 @@ final class AngelOfRedemptionFate {
             String cause = body.cause() == null || body.cause().isBlank() ? "a death" : body.cause();
             keep(player, new Held(Fragment.DEATH, body.maxHealth(), cause));
             AngelOfRedemptionFx.fragment(sl, Fragment.DEATH, body.where().add(0, 0.8, 0), 30);
-            Spells.sound(sl, body.where(), SoundEvents.SOUL_ESCAPE.value(), 1f, 0.6f);
+            takeLook(sl, player, body.where().add(0, 0.8, 0), Fragment.DEATH);
             Spells.tell(player, Component.literal("You take the way it died: " + cause + "."));
             return AbilityWheel.Result.DONE;
         }
@@ -478,7 +478,8 @@ final class AngelOfRedemptionFate {
         String tag = AngelOfRedemptionFx.tagFor("take");
         AngelOfRedemptionFx.river(sl, target, seconds * 20 + 10, tag);
         Countdown.seconds(seconds).colors(0xDCE2F4, 0xC2324B)
-                .onSecond(left -> Spells.sound(sl, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 0.6f + left * 0.05f))
+                .onSecond(left -> AngelOfRedemptionFx.sound(sl, target.position(), "fate_pull", 0.8f, Math.max(0.7f, 1.25f - left * 0.06f)))
+                .onTick(left -> { if (left % 4 == 0) pullLook(sl, player, target, one.kind()); })
                 .keepWhile(() -> player.isAlive() && target.isAlive() && target.distanceTo(player) <= TAKE_RANGE
                         && player.getPersistentData().contains(TAKING))
                 .onFinish(() -> {
@@ -503,7 +504,7 @@ final class AngelOfRedemptionFate {
         take(target, one);
         keep(player, one);
         AngelOfRedemptionFx.fragment(sl, one.kind(), AngelOfRedemption.chest(target).add(0, 0.6, 0), 30);
-        Spells.sound(sl, player.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 0.8f, 0.8f);
+        takeLook(sl, player, AngelOfRedemption.chest(target).add(0, 0.6, 0), one.kind());
         Spells.tell(player, Component.literal("You take " + one.describe() + " from " + target.getName().getString() + "."));
         AngelOfRedemption.counted(player, sl);
     }
@@ -575,7 +576,7 @@ final class AngelOfRedemptionFate {
         setHeld(player, mine);
         give(player, target, given, sl);
         if (back != null) keep(player, back);
-        Spells.sound(sl, target.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
+        exchangeLook(sl, player, target, given.kind(), back == null ? null : back.kind());
         Spells.tell(player, Component.literal("You give " + given.describe() + (back == null ? "" : " and take back " + back.describe()) + "."));
         AngelOfRedemption.counted(player, sl);
         return true;
@@ -593,7 +594,7 @@ final class AngelOfRedemptionFate {
         }
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.FATE_SYMBOL, target.getEyePosition().add(0, 0.7, 0), player.getYRot(),
                 AngelOfRedemptionFx.TULIP_CRIMSON, 0.6f, 30);
-        Spells.sound(sl, target.position(), SoundEvents.AMETHYST_BLOCK_HIT, 1f, 0.5f);
+        magnifyLook(sl, target);
         int when = player.getRandom().nextInt(MAGNIFY_WINDOW);
         Later.run(sl, when, () -> {
             if (!target.isAlive()) return;
@@ -655,7 +656,7 @@ final class AngelOfRedemptionFate {
         int seconds = AngelOfRedemption.riteSeconds(player, RITUAL_SECONDS);
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, spot, 1.6, AngelOfRedemptionFx.TULIP_CRIMSON, seconds * 20 + 10, 2f, tag);
         Countdown.seconds(seconds).colors(0xC2324B, 0xDCE2F4)
-                .onSecond(left -> Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 0.5f, 0.6f + left * 0.1f))
+                .onSecond(left -> AngelOfRedemptionRituals.riteLook(sl, player, seconds - left))
                 .keepWhile(() -> player.isAlive() && target.isAlive())
                 .onFinish(() -> {
                     if (!hasTulip(player)) return;
@@ -690,6 +691,7 @@ final class AngelOfRedemptionFate {
         if (target.level() instanceof ServerLevel tl) {
             AngelOfRedemptionFx.sigilOnChest(tl, target, 60, AngelOfRedemptionFx.tagFor("bent"));
             AngelOfRedemptionFx.flash(tl, AngelOfRedemptionFx.FATE_SYMBOL, target.getEyePosition().add(0, 0.7, 0), target.getYRot(), AngelOfRedemptionFx.TULIP_CRIMSON, 0.6f, 40);
+            bentLook(tl, target, direction);
         }
         Spells.tell(caster, Component.literal(target.getName().getString() + "'s fate bends toward " + direction.title.toLowerCase(Locale.ROOT) + "."));
         if (caster.level() instanceof ServerLevel sl) AngelOfRedemption.counted(caster, sl);
@@ -709,6 +711,78 @@ final class AngelOfRedemptionFate {
         } catch (IllegalArgumentException broken) {
             return null;
         }
+    }
+
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    /** Only the observer sees it: threads and drops of the creature's River of Fate flowing round its feet. */
+    static void observeLook(ServerPlayer player, LivingEntity target) {
+        var random = player.getRandom();
+        Vec3 feet = target.position().add(0, 0.15, 0);
+        double r = Math.max(0.8, target.getBbWidth() + 0.4);
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * 2 * i / 16;
+            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
+            ParticleShapes.spawnFor(player, i % 2 == 0 ? AngelOfRedemptionFx.THREAD : AngelOfRedemptionFx.DROP.gravity(0f),
+                    feet.add(out.scale(r)).add(0, random.nextDouble() * 0.3, 0), new Vec3(-out.z, 0.01, out.x).scale(0.08));
+        }
+        AngelOfRedemptionFx.soundFor(player, "fate_observation", 0.9f, 1f);
+    }
+
+    /** Each moment of the channel: the fragment's color flows out of the target into you. */
+    static void pullLook(ServerLevel sl, ServerPlayer player, LivingEntity target, Fragment kind) {
+        AngelOfRedemptionFx.fateStream(sl, AngelOfRedemption.chest(target), AngelOfRedemption.chest(player), kind.color(), 1.5);
+    }
+
+    /** A Fate Fragment comes free at 'at': shards in its color burst and fly into the taker. */
+    static void takeLook(ServerLevel sl, ServerPlayer player, Vec3 at, Fragment kind) {
+        AngelOfRedemptionFx.shards(sl, at, kind.color(), 14, 0.25);
+        AngelOfRedemptionFx.fateStream(sl, at, AngelOfRedemption.chest(player), kind.color(), 4);
+        if (kind == Fragment.DEATH) AngelOfRedemptionFx.spiritSwirl(sl, at, 5, 1, false);
+        AngelOfRedemptionFx.sound(sl, at, "fate_fragment", 1f, 1f);
+    }
+
+    /** Two fates trade places: one stream to the target in the given fragment's color, one back in the other's. */
+    static void exchangeLook(ServerLevel sl, ServerPlayer player, LivingEntity target, Fragment given, Fragment back) {
+        if (target != player) {
+            AngelOfRedemptionFx.fateStream(sl, AngelOfRedemption.chest(player), AngelOfRedemption.chest(target), given.color(), 4);
+            if (back != null) AngelOfRedemptionFx.fateStream(sl, AngelOfRedemption.chest(target), AngelOfRedemption.chest(player), back.color(), 4);
+        }
+        AngelOfRedemptionFx.shards(sl, AngelOfRedemption.chest(target), given.color(), 10, 0.2);
+        AngelOfRedemptionFx.sound(sl, target.position(), "fate_exchange", 1f, 1f);
+    }
+
+    /** The given Death lands: thorns, ash and the end mark over it, and a deeper toll. */
+    static void deathLook(ServerLevel sl, LivingEntity target) {
+        Vec3 chest = AngelOfRedemption.chest(target);
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.MARK, target.getEyePosition().add(0, 0.8, 0));
+        AngelOfRedemptionFx.thornBurst(sl, chest, 16, 0.35);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, chest, 14, 0.5, 0.03);
+        AngelOfRedemptionFx.sound(sl, target.position(), "death_coming", 1.2f, 0.75f);
+    }
+
+    /** Misfortune leaned on: red cracks and ash gathering over the creature. Mobs use it too. */
+    static void magnifyLook(ServerLevel sl, LivingEntity target) {
+        Vec3 head = target.getEyePosition().add(0, 0.4, 0);
+        AngelOfRedemptionFx.cracks(sl, AngelOfRedemption.chest(target), AngelOfRedemptionFx.MISFORTUNE_RED, 6, 0.45);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, head, 10, 0.4, 0.01);
+        AngelOfRedemptionFx.sound(sl, target.position(), "magnified_fate", 1f, 1f);
+    }
+
+    /** A fate bent by the Fate Ritual, the look leaning the way it was bent. */
+    static void bentLook(ServerLevel sl, LivingEntity target, Direction direction) {
+        Vec3 chest = AngelOfRedemption.chest(target);
+        switch (direction) {
+            case FORTUNE -> ParticleShapes.burst(sl, AngelOfRedemptionFx.CLOVER, chest, 10, 0.04, 0.12);
+            case MISFORTUNE -> AngelOfRedemptionFx.cracks(sl, chest, AngelOfRedemptionFx.MISFORTUNE_RED, 6, 0.4);
+            case WEARINESS -> AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, chest, 14, 0.5, 0.02);
+            case PERIL -> AngelOfRedemptionFx.thornBurst(sl, chest, 10, 0.3);
+            case SOLITUDE -> AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE, chest, 12, 0.6, 0.04);
+        }
+        AngelOfRedemptionFx.fateStream(sl, chest.add(0, -0.8, 0), chest.add(0, 0.9, 0), AngelOfRedemptionFx.TULIP_CRIMSON, 6);
+        AngelOfRedemptionFx.sound(sl, target.position(), "fate_bent", 1f, 1f);
     }
 
     // =========================

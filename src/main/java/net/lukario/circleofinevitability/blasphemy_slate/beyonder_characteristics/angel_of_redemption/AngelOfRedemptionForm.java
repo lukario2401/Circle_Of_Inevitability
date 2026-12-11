@@ -6,17 +6,18 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.Prediction;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.status.Fear;
 import net.lukario.circleofinevitability.status.GiantForm;
 import net.lukario.circleofinevitability.status.Madness;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -101,7 +102,10 @@ final class AngelOfRedemptionForm {
                 .onEnd((giant, why) -> {
                     giant.getPersistentData().remove(WEARING);
                     giant.getPersistentData().remove(SECOND_BODY);
-                    if (giant.level() instanceof ServerLevel level) net.lukario.circleofinevitability.particles.fx.ParticleShapes.clearModels(level, giant, tag);
+                    if (giant.level() instanceof ServerLevel level) {
+                        ParticleShapes.clearModels(level, giant, tag);
+                        if (why != GiantForm.Ending.DIED && why != GiantForm.Ending.REPLACED) formEndLook(level, giant);
+                    }
                     if (form == Form.INCOMPLETE && why != GiantForm.Ending.DIED && why != GiantForm.Ending.REPLACED) {
                         giant.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));
                         giant.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 0));
@@ -114,7 +118,7 @@ final class AngelOfRedemptionForm {
             for (LivingEntity near : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SINNER_FEAR_RANGE),
                     e -> e != player && e.isAlive() && !Spells.isFriend(player, e)))
                 Fear.apply(near, player, SINNER_FEAR);
-        Spells.sound(sl, player.position(), SoundEvents.WARDEN_EMERGE, 1f, 0.7f);
+        formLook(sl, player, form);
         Spells.tell(player, Component.literal(switch (form) {
             case INCOMPLETE -> "Your body swells into an unfinished giant.";
             case SINNER -> "Two heads, two bodies: the Sinner rises.";
@@ -147,9 +151,41 @@ final class AngelOfRedemptionForm {
         if (!dead.getPersistentData().getBooleanOr(SECOND_BODY, false) || wearing(dead) == null) return false;
         dead.getPersistentData().putBoolean(SECOND_BODY, false);
         dead.setHealth(dead.getMaxHealth() * 0.3f);
-        Spells.sound(sl, dead.position(), SoundEvents.WARDEN_DEATH, 1f, 1.2f);
+        secondBodyLook(sl, dead);
         if (dead instanceof ServerPlayer p) Spells.tell(p, Component.literal("Your second body breaks in your place."));
         return true;
+    }
+
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    /** The form rises: thorns burst out, petals rain, and from the Angel of Redemption on holy light climbs round it. */
+    static void formLook(ServerLevel sl, LivingEntity who, Form form) {
+        double size = scale(form);
+        Vec3 middle = who.position().add(0, size * 0.9, 0);
+        AngelOfRedemptionFx.thornBurst(sl, middle, 24 + form.ordinal() * 8, 0.5 + size * 0.08);
+        AngelOfRedemptionFx.petals(sl, who.position(), size * 1.2, size * 2.2, 30 + form.ordinal() * 10);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.PATHWAY_COLOR).gravity(0f), who.position().add(0, 0.3, 0), 0.8, 36, size * 0.08);
+        if (form.ordinal() >= Form.REDEMPTION.ordinal()) AngelOfRedemptionFx.holyColumn(sl, who.position(), size * 0.8, size * 3, 50);
+        AngelOfRedemptionFx.sound(sl, who.position(), "mythical_form", 1.5f, 1.05f - form.ordinal() * 0.05f);
+    }
+
+    /** The form unravels: its thorns fall away and ash drifts down. */
+    static void formEndLook(ServerLevel sl, LivingEntity who) {
+        Vec3 middle = who.position().add(0, who.getBbHeight() * 0.6, 0);
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.THORN, middle, 20, 0.1, 0.3);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, middle, 24, who.getBbWidth(), 0.03);
+        AngelOfRedemptionFx.sound(sl, who.position(), "mythical_form_end", 1.2f, 1f);
+    }
+
+    /** The Sinner's second body breaks in your place: slate shards and red cracks burst off you. */
+    static void secondBodyLook(ServerLevel sl, LivingEntity who) {
+        Vec3 chest = who.position().add(0, who.getBbHeight() * 0.55, 0);
+        AngelOfRedemptionFx.shards(sl, chest, AngelOfRedemptionFx.PATHWAY_COLOR, 30, 0.45);
+        AngelOfRedemptionFx.cracks(sl, chest, AngelOfRedemptionFx.TULIP_CRIMSON, 10, who.getBbWidth() * 0.6);
+        AngelOfRedemptionFx.ripples(sl, chest, AngelOfRedemptionFx.SLATE_LIGHT, 2);
+        AngelOfRedemptionFx.sound(sl, who.position(), "second_body", 1.2f, 1f);
     }
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)

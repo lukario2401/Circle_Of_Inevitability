@@ -91,6 +91,7 @@ public final class Circle {
     private final Map<UUID, LivingEntity> bodies = new LinkedHashMap<>();
     private boolean open = true;
     private String hudImage, hudLabel;                                 // null: no loop counter on screen
+    private java.util.function.Consumer<LivingEntity> loopLook;        // null: the plain reverse-portal puff
     /** Free for the caller: the center and radius of a place, the triggers chosen, anything. */
     public final Map<String, Object> notes = new HashMap<>();
 
@@ -150,6 +151,15 @@ public final class Circle {
     public Circle hud(String image, String label) {
         this.hudImage = image;
         this.hudLabel = label;
+        return this;
+    }
+
+    /**
+     * How a member looks (and sounds) when it loops back, called right after it is reset. Without one it gives off a
+     * plain puff of reverse-portal particles. A Pathway sets its own, e.g. AngelOfRedemptionFx::loopBack.
+     */
+    public Circle onLoop(java.util.function.Consumer<LivingEntity> look) {
+        this.loopLook = look;
         return this;
     }
 
@@ -228,7 +238,8 @@ public final class Circle {
             Luck.set(member, then.luck());
             if (then.misfortune() == 0) Misfortune.clear(member);
         }
-        if (member.level() instanceof ServerLevel sl)
+        if (loopLook != null) loopLook.accept(member);
+        else if (member.level() instanceof ServerLevel sl)
             sl.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, member.getX(), member.getY() + 1, member.getZ(),
                     20, 0.4, 0.6, 0.4, 0.05);
     }

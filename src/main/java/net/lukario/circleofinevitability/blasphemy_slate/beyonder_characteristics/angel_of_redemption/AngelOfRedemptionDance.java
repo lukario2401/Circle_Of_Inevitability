@@ -12,6 +12,7 @@ import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Zone;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.ritual.Worship;
 import net.lukario.circleofinevitability.status.Dispel;
 import net.lukario.circleofinevitability.status.FallGuard;
@@ -19,12 +20,10 @@ import net.lukario.circleofinevitability.status.Fear;
 import net.lukario.circleofinevitability.status.Forgotten;
 import net.lukario.circleofinevitability.status.Invulnerable;
 import net.lukario.circleofinevitability.status.Marionette;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -125,9 +124,10 @@ final class AngelOfRedemptionDance {
             Spells.tell(player, Component.literal("You have no blood to spare for the dance."));
             return AbilityWheel.Result.REFUSED;
         }
-        dance(player, sl, SUMMON_DANCE, () -> {
+        dance(player, sl, SUMMON_DANCE, "summoning_dance", () -> {
             Answer answered = answer(player, sl);
             if (answered == null) {
+                AngelOfRedemptionFx.spiritSwirl(sl, player.position().add(0, 1, 0), 4, 2.5, false);
                 Spells.tell(player, Component.literal("No spirit answers your dance."));
                 return;
             }
@@ -183,7 +183,7 @@ final class AngelOfRedemptionDance {
         Vec3 source = from != null ? from.position().add(0, from.getBbHeight() / 2, 0) : player.position().add(Spells.flatLook(player).scale(3)).add(0, 1, 0);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.THORN_SIGIL, source, player.getYRot(), AngelOfRedemptionFx.SLATE_LIGHT, 0.6f, 16);
         AngelOfRedemptionFx.wear(sl, player, AngelOfRedemptionFx.DANCE_SPIRIT.scale(0.9f).fade(8, 10), new Vec3(0, 0.1, 0), ticks, SPIRIT_TAG);
-        Spells.sound(sl, player.position(), SoundEvents.ALLAY_ITEM_TAKEN, 1f, 0.6f);
+        possessionLook(sl, player, source);
         Spells.tell(player, Component.literal("The spirit of " + article(creature.name()) + " possesses you: " + creature.power().name()
                 + " for " + ticks / 20 + " seconds. Side effect: " + creature.possession().words() + "."));
     }
@@ -198,7 +198,7 @@ final class AngelOfRedemptionDance {
     static void expel(ServerPlayer player, ServerLevel sl) {
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.THORN_SIGIL, player.position().add(0, player.getBbHeight() / 2, 0),
                 player.getYRot(), AngelOfRedemptionFx.SLATE_LIGHT, 0.6f, 16);
-        Spells.sound(sl, player.position(), SoundEvents.ALLAY_ITEM_GIVEN, 1f, 0.6f);
+        leavingLook(sl, player, 1f);
         String name = player.getPersistentData().getStringOr(POSSESSED_NAME, "the spirit");
         endPossession(player, sl, false);
         Spells.tell(player, Component.literal("You dance the spirit of " + article(name) + " out of you."));
@@ -243,8 +243,10 @@ final class AngelOfRedemptionDance {
 
     /** While possessed, Borrowed Power casts the spirit's power at its own cost. */
     static AbilityWheel.Result castBorrowed(ServerPlayer player, ServerLevel sl, Creature spirit) {
-        return AngelOfRedemptionContracts.castPower(player, sl, spirit.power(), spirit.status(), spirit.name())
-                ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;        // DONE: free (.free), but it counts as a bead
+        if (!AngelOfRedemptionContracts.castPower(player, sl, spirit.power(), spirit.status(), spirit.name()))
+            return AbilityWheel.Result.REFUSED;
+        borrowedLook(sl, player);
+        return AbilityWheel.Result.DONE;                                    // DONE: free (.free), but it counts as a bead
     }
 
     /** The spirit leaves (time, a death, signing it). */
@@ -261,7 +263,10 @@ final class AngelOfRedemptionDance {
         data.remove(POSSESSED_FROM);
         data.remove(LINGERED);
         AngelOfRedemptionFx.wear(sl, player, AngelOfRedemptionFx.DANCE_SPIRIT, Vec3.ZERO, 0, SPIRIT_TAG);
-        if (tell) Spells.tell(player, Component.literal("The spirit of " + article(name) + " leaves you."));
+        if (tell) {
+            leavingLook(sl, player, 0.6f);
+            Spells.tell(player, Component.literal("The spirit of " + article(name) + " leaves you."));
+        }
     }
 
     /** Danced outside a Wall of Spirituality, something unwanted answers too. */
@@ -273,6 +278,7 @@ final class AngelOfRedemptionDance {
         vex.setLimitedLife(600);
         sl.addFreshEntity(vex);
         vex.setTarget(player);
+        guestLook(sl, at);
         Spells.tell(player, Component.literal("Something else answered your dance."));
     }
 
@@ -283,15 +289,16 @@ final class AngelOfRedemptionDance {
     static AbilityWheel.Result enigmaticDance(ServerPlayer player, ServerLevel sl) {
         if (Countdown.isRunning(player)) return busy(player);
         float power = AngelOfRedemption.power(player, ENIGMA_SEQUENCE);
-        dance(player, sl, ENIGMA_DANCE, () -> {
+        dance(player, sl, ENIGMA_DANCE, null, () -> {
             double radius = Beyonder.hasSequence(player, AngelOfRedemption.FATE_APPROPRIATOR) ? ENIGMA_RADIUS_APPROPRIATOR : ENIGMA_RADIUS;
             int ticks = Math.round(ENIGMA_TICKS * power);
             AngelOfRedemptionFx.sigilOnChest(sl, player, 40, AngelOfRedemptionFx.tagFor("enigma"));
             AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.DANCE_RING, player.position(), radius, AngelOfRedemptionFx.THORN_BLACK, 40, 2f, null);
-            Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 0.8f, 0.5f);
+            enigmaLook(sl, player, radius);
             for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), radius)) {
                 if (!(enemy instanceof Mob mob) || !(mob instanceof net.minecraft.world.entity.monster.Enemy) && !spiritLike(mob)) continue;
                 boolean unseen = mob.is(EntityTypeTags.UNDEAD) || spiritLike(mob);
+                weakenedLook(sl, mob);
                 mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, unseen ? 1 : 0));
                 mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 0));
                 Forgotten.apply(mob, player, ENIGMA_FORGET);
@@ -307,7 +314,9 @@ final class AngelOfRedemptionDance {
             if (!CIRCLE_DEITY.equals(Worship.deityOf(player))) return;
             var table = Worship.tableNear(player, ALTAR_REACH);
             if (table == null) return;
-            Spells.tell(player, Component.literal(Worship.prayFree(player, table)
+            boolean heard = Worship.prayFree(player, table);
+            if (heard) prayerLook((ServerLevel) player.level(), player);
+            Spells.tell(player, Component.literal(heard
                     ? "The Circle of Inevitability accepts your dance as a prayer."
                     : "The Circle has heard you already. Dance for it again later."));
         }
@@ -332,10 +341,16 @@ final class AngelOfRedemptionDance {
                 .scale((float) (WALL_RADIUS * 2), 2f, (float) (WALL_RADIUS * 2)).lifetime(ticks).fade(10, 10).tag(tag), center, 0f, 0f, 0f);
         Zone.at(center, WALL_RADIUS).height(3).lasts(ticks).every(2)
                 .affects(e -> e != player && spiritLike(e) && !Marionette.isMarionetteOf(e, player))
-                .onInside((entity, inside) -> Spells.push(entity, center, 0.6, 0.1))
-                .onEnd(() -> net.lukario.circleofinevitability.particles.fx.ParticleShapes.clearModels(sl, center, tag))
+                .onInside((entity, inside) -> {
+                    Spells.push(entity, center, 0.6, 0.1);
+                    repelledLook(sl, entity);
+                })
+                .onEnd(() -> {
+                    net.lukario.circleofinevitability.particles.fx.ParticleShapes.clearModels(sl, center, tag);
+                    wallLook(sl, center, false);
+                })
                 .open(player, sl, WALL);
-        Spells.sound(sl, center, SoundEvents.BEACON_ACTIVATE, 0.6f, 1.6f);
+        wallLook(sl, center, true);
         return AbilityWheel.Result.DONE;
     }
 
@@ -366,7 +381,7 @@ final class AngelOfRedemptionDance {
             Spells.tell(player, Component.literal("Nothing has died here in the last minute."));
             return AbilityWheel.Result.REFUSED;
         }
-        dance(player, sl, MEMORY_DANCE, () -> remember(player, sl, memory));
+        dance(player, sl, MEMORY_DANCE, "memory_dance", () -> remember(player, sl, memory));
         return AbilityWheel.Result.DONE;
     }
 
@@ -388,6 +403,7 @@ final class AngelOfRedemptionDance {
     /** One memory at random: who killed it, what killed it, or its last sight. */
     static void remember(ServerPlayer player, ServerLevel sl, Memory memory) {
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.MEMORY_GLIMPSE, memory.where().add(0, 1.2, 0), player.getYRot(), AngelOfRedemptionFx.SEPIA, 1.2f, 50);
+        glimpseLook(sl, memory.where());
         int roll = player.getRandom().nextInt(memory.killer() != null ? 3 : 2);
         switch (roll) {
             case 0 -> {                                                     // what killed it
@@ -451,12 +467,11 @@ final class AngelOfRedemptionDance {
             Spells.tell(player, Component.literal("No room to step."));
             return AbilityWheel.Result.REFUSED;
         }
-        sl.sendParticles(ParticleTypes.CLOUD, from.x, from.y + 0.2, from.z, 8, 0.2, 0.1, 0.2, 0.02);
         player.teleportTo(landing.x, landing.y, landing.z);
         Invulnerable.grant(player, STEP_UNTOUCHABLE);
         FallGuard.protect(player, 60);
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.THORN_SIGIL, from.add(0, 1, 0), player.getYRot(), AngelOfRedemptionFx.THORN_BLACK, 0.5f, 10);
-        Spells.sound(sl, landing, SoundEvents.WOOL_STEP, 1f, 1.4f);
+        stepLook(sl, from, landing);
         if (far)                                                           // your shadow twists: villagers flee it
             for (AbstractVillager villager : sl.getEntitiesOfClass(AbstractVillager.class, player.getBoundingBox().inflate(STEP_SCARES)))
                 Fear.apply(villager, player, 80);
@@ -469,7 +484,13 @@ final class AngelOfRedemptionDance {
 
     /** A dance: 'seconds' of it (the dance ring, the sigil, the living seen through walls), then 'done'. */
     static void dance(ServerPlayer player, ServerLevel sl, int seconds, Runnable done) {
+        dance(player, sl, seconds, null, done);
+    }
+
+    /** The same, opening with one of the pathway's sounds ('song', or null for only the beat). */
+    static void dance(ServerPlayer player, ServerLevel sl, int seconds, String song, Runnable done) {
         int ticks = seconds * 20;
+        if (song != null) AngelOfRedemptionFx.sound(sl, player.position(), song, 1f, 1f);
         String tag = AngelOfRedemptionFx.tagFor("dance");
         Vec3 spot = player.position();
         player.getPersistentData().putLong(DANCING, sl.getGameTime() + ticks);
@@ -478,10 +499,7 @@ final class AngelOfRedemptionDance {
         for (LivingEntity near : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(DANCE_SIGHT), e -> e != player && e.isAlive()))
             EntitySight.show(player, near, ticks + 20);
         Countdown.seconds(seconds).silent()
-                .onTick(left -> {
-                    if (left % 5 == 0) sl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1, player.getZ(), 6, 0.6, 0.6, 0.6, 0.5);
-                    if (left % 10 == 0) Spells.sound(sl, player.position(), SoundEvents.NOTE_BLOCK_CHIME.value(), 0.5f, 0.6f + left / 40f);
-                })
+                .onTick(left -> beatLook(sl, player, left, ticks))
                 .keepWhile(player::isAlive)
                 .onFinish(() -> {
                     player.getPersistentData().remove(DANCING);
@@ -568,5 +586,110 @@ final class AngelOfRedemptionDance {
     static void clearState(Player player) {
         if (player instanceof ServerPlayer serverPlayer && player.level() instanceof ServerLevel sl) endPossession(serverPlayer, sl, false);
         player.getPersistentData().remove(DANCING);
+    }
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    /** One tick of a dance: ankle bells and motes on the beat, a drum every half second that quickens to the end. */
+    static void beatLook(ServerLevel sl, ServerPlayer player, int left, int ticks) {
+        if (left % 5 == 0) {
+            AngelOfRedemptionFx.bells(sl, player.position().add(0, 0.2, 0), 2, 0.35);
+            double a = left * 0.7;
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.MOTE, player.position().add(Math.cos(a) * 0.9, 0.3, Math.sin(a) * 0.9),
+                    new Vec3(-Math.sin(a) * 0.05, 0.06, Math.cos(a) * 0.05));
+        }
+        if (left % 10 == 0)
+            AngelOfRedemptionFx.sound(sl, player.position(), "dance_beat", 0.6f, 0.9f + 0.25f * (1f - left / (float) ticks));
+    }
+
+    /** A spirit drawn out of where it was and into the dancer. */
+    static void possessionLook(ServerLevel sl, ServerPlayer player, Vec3 source) {
+        Vec3 chest = AngelOfRedemption.chest(player);
+        AngelOfRedemptionFx.fateStream(sl, source, chest, AngelOfRedemptionFx.SLATE_LIGHT, 5);
+        AngelOfRedemptionFx.spiritSwirl(sl, chest, 8, 2.2, true);
+        AngelOfRedemptionFx.sound(sl, player.position(), "possession", 1f, 1f);
+    }
+
+    /** The spirit going out of the dancer (expelled, or leaving by itself, quieter). */
+    static void leavingLook(ServerLevel sl, ServerPlayer player, float volume) {
+        AngelOfRedemptionFx.spiritSwirl(sl, AngelOfRedemption.chest(player), 6, 2.5, false);
+        AngelOfRedemptionFx.sound(sl, player.position(), "expel", volume, 1f);
+    }
+
+    /** A borrowed power flaring through the body (the creature's own sound plays too). */
+    static void borrowedLook(ServerLevel sl, ServerPlayer player) {
+        Vec3 chest = AngelOfRedemption.chest(player);
+        ParticleShapes.burst(sl, AngelOfRedemptionFx.SPIRIT, chest, 4, 0.04, 0.1);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE, chest, 8, 0.4, 0.06);
+        AngelOfRedemptionFx.sound(sl, player.position(), "borrowed_power", 0.7f, 1f);
+    }
+
+    /** Something unwanted came with the dance. */
+    static void guestLook(ServerLevel sl, Vec3 at) {
+        AngelOfRedemptionFx.cracks(sl, at, AngelOfRedemptionFx.MISFORTUNE_RED, 5, 0.6);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, at, 12, 0.5, 0.03);
+        AngelOfRedemptionFx.sound(sl, at, "unwanted_guest", 1f, 1f);
+    }
+
+    /** The Enigmatic Dance lands: thorns thrown out over the whole ring. */
+    static void enigmaLook(ServerLevel sl, ServerPlayer player, double radius) {
+        Vec3 ground = player.position().add(0, 0.3, 0);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.THORN.gravity(0.05f).lifetime(Math.max(14, (int) (radius * 3))), ground, 0.8,
+                28, radius / Math.max(14, radius * 3));
+        AngelOfRedemptionFx.thornBurst(sl, AngelOfRedemption.chest(player), 10, 0.25);
+        AngelOfRedemptionFx.sound(sl, player.position(), "enigmatic_dance", 1f, 1f);
+    }
+
+    /** A hostile creature the Enigmatic Dance weakens. */
+    static void weakenedLook(ServerLevel sl, LivingEntity mob) {
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.SIGIL.color(AngelOfRedemptionFx.PATHWAY_COLOR), AngelOfRedemption.chest(mob));
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.THORN, mob.position().add(0, mob.getBbHeight() * 0.8, 0), 3, 0.3, 0.05);
+    }
+
+    /** The dance accepted as a prayer at a Circle altar. */
+    static void prayerLook(ServerLevel sl, ServerPlayer player) {
+        AngelOfRedemptionFx.holyColumn(sl, player.position(), 0.8, 3, 14);
+        AngelOfRedemptionFx.petals(sl, player.position(), 1.5, 2.5, 10);
+        AngelOfRedemptionFx.sound(sl, player.position(), "altar_prayer", 1f, 1f);
+    }
+
+    /** The Spirit Wall rising (or falling), a ring of spirit light round its edge. */
+    static void wallLook(ServerLevel sl, Vec3 center, boolean rising) {
+        for (int i = 0; i < 32; i++) {
+            double a = Math.PI * 2 * i / 32;
+            Vec3 at = center.add(Math.cos(a) * WALL_RADIUS, rising ? 0.2 : 1.6, Math.sin(a) * WALL_RADIUS);
+            ParticleShapes.spawn(sl, i % 4 == 0 ? AngelOfRedemptionFx.SPIRIT : AngelOfRedemptionFx.MOTE, at,
+                    new Vec3(0, rising ? 0.09 : -0.05, 0));
+        }
+        AngelOfRedemptionFx.sound(sl, center, rising ? "spirit_wall" : "spirit_wall_end", 0.9f, 1f);
+    }
+
+    private static final String REPELLED_AT = "eternal_aeon_repelled_at";
+
+    /** A spirit turned back at the Spirit Wall (at most once a second each). */
+    static void repelledLook(ServerLevel sl, Entity entity) {
+        long now = sl.getGameTime();
+        if (now - entity.getPersistentData().getLongOr(REPELLED_AT, 0L) < 20) return;
+        entity.getPersistentData().putLong(REPELLED_AT, now);
+        Vec3 at = entity.position().add(0, entity.getBbHeight() * 0.5, 0);
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.RIPPLE, at);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE, at, 6, 0.3, 0.06);
+        AngelOfRedemptionFx.sound(sl, at, "spirit_repelled", 0.8f, 1f);
+    }
+
+    /** The memory shows itself where the creature died. */
+    static void glimpseLook(ServerLevel sl, Vec3 where) {
+        AngelOfRedemptionFx.memories(sl, where.add(0, 1, 0), 10, 0.6);
+        AngelOfRedemptionFx.sound(sl, where, "memory_glimpse", 1f, 1f);
+    }
+
+    /** Rhythm Step: the dancer's afterimage left behind, bells where they land. */
+    static void stepLook(ServerLevel sl, Vec3 from, Vec3 landing) {
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.PATHWAY_COLOR), from.add(0, 1, 0), 12, 0.35, 0.03);
+        AngelOfRedemptionFx.fateStream(sl, from.add(0, 0.3, 0), landing.add(0, 0.3, 0), AngelOfRedemptionFx.SLATE_LIGHT, 3);
+        AngelOfRedemptionFx.bells(sl, landing.add(0, 0.2, 0), 4, 0.3);
+        ParticleShapes.spawn(sl, AngelOfRedemptionFx.RIPPLE.color(AngelOfRedemptionFx.PATHWAY_COLOR), landing.add(0, 0.1, 0));
+        AngelOfRedemptionFx.sound(sl, landing, "rhythm_step", 1f, 1f);
     }
 }

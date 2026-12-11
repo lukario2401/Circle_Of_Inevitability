@@ -15,8 +15,8 @@ import net.lukario.circleofinevitability.status.Taunt;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.core.particles.ParticleTypes;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -128,8 +128,7 @@ final class AngelOfRedemptionEndurance {
     private static boolean swallow(ServerPlayer player, int amount) {
         if (ASKING.get()) return true;                       // a question only, nothing applied
         addPent(player, amount);
-        if (player.level() instanceof ServerLevel sl)
-            sl.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 1.2, player.getZ(), 6, 0.2, 0.2, 0.2, 0.01);
+        if (player.level() instanceof ServerLevel sl) absorbLook(sl, player);
         return true;
     }
 
@@ -143,7 +142,7 @@ final class AngelOfRedemptionEndurance {
         String tag = AngelOfRedemptionFx.tagFor("endure");
         AngelOfRedemptionFx.wear(sl, player, AngelOfRedemptionFx.COMPRESSION_CORE.scale(0.5f).fade(3, 6),
                 new Vec3(0, player.getBbHeight() * 0.6, 0), ticks, tag);
-        Spells.sound(sl, player.position(), SoundEvents.ANVIL_PLACE, 0.5f, 0.6f);
+        endureLook(sl, player);
         Spells.tell(player, Component.literal("You brace yourself and endure."));
         return AbilityWheel.Result.DONE;
     }
@@ -160,7 +159,7 @@ final class AngelOfRedemptionEndurance {
         if (compressing(player)) {
             player.getPersistentData().remove(MENTAL);
             Spells.tell(player, Component.literal("You let your feelings back up."));
-            Spells.sound(sl, player.position(), SoundEvents.BEACON_DEACTIVATE, 0.5f, 1.2f);
+            mentalLook(sl, player, false);
             return AbilityWheel.Result.FREE;
         }
         player.getPersistentData().putBoolean(MENTAL, true);
@@ -170,7 +169,7 @@ final class AngelOfRedemptionEndurance {
         }
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.THORN_SIGIL, AngelOfRedemption.chest(player).add(Spells.flatLook(player).scale(0.4)),
                 player.getYRot(), AngelOfRedemptionFx.GRAY_AMBER, 0.6f, 20);
-        Spells.sound(sl, player.position(), SoundEvents.BEACON_ACTIVATE, 0.5f, 0.7f);
+        mentalLook(sl, player, true);
         Spells.tell(player, Component.literal("You press your fear and your desires down. Vent often."));
         return AbilityWheel.Result.DONE;
     }
@@ -203,8 +202,9 @@ final class AngelOfRedemptionEndurance {
                 .key(0, net.lukario.circleofinevitability.particles.fx.ModelFx.pose().frame(0f))
                 .key(STRENGTH_HOLD * 20, net.lukario.circleofinevitability.particles.fx.ModelFx.pose().frame(2f)),
                 new Vec3(0, player.getBbHeight() * 0.6, 0), STRENGTH_HOLD * 20 + 4, tag);
+        AngelOfRedemptionFx.sound(sl, player.position(), "strength_compression", 1f, 1f);
         Countdown.seconds(STRENGTH_HOLD).colors(0xA8916B, 0xC2324B)
-                .onSecond(left -> Spells.sound(sl, player.position(), SoundEvents.ANVIL_LAND, 0.3f, 0.5f + left * 0.1f))
+                .onTick(left -> compressLook(sl, player, left))
                 .keepWhile(player::isAlive)
                 .onFinish(() -> release(player, sl))
                 .start(player);
@@ -230,6 +230,7 @@ final class AngelOfRedemptionEndurance {
                 .onEnd((giant, why) -> {
                     giant.getPersistentData().remove(GIANT);
                     if (why == GiantForm.Ending.REPLACED || why == GiantForm.Ending.DIED) return;
+                    if (giant.level() instanceof ServerLevel gl) shrinkLook(gl, giant);
                     giant.removeEffect(MobEffects.STRENGTH);
                     giant.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, AFTERMATH_TICKS, 0));
                     giant.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, AFTERMATH_TICKS, 0));
@@ -237,7 +238,7 @@ final class AngelOfRedemptionEndurance {
                 })
                 .grow(player);
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.ERUPT_RING, player.position(), 3, AngelOfRedemptionFx.GRAY_AMBER, 20, 4f, null);
-        Spells.sound(sl, player.position(), SoundEvents.WARDEN_SONIC_BOOM, 0.6f, 0.5f);
+        swellLook(sl, player);
         Spells.tell(player, Component.literal("Your compressed strength bursts out: you swell into a giant."));
     }
 
@@ -261,8 +262,7 @@ final class AngelOfRedemptionEndurance {
         float max = Beyonder.maxSpirituality(player);
         SoulCore.setSpirituality(player, Math.min(max, SoulCore.getSpirituality(player) + max * ERUPT_REFUND_PER_PENT * held));
         AngelOfRedemptionFx.floor(sl, AngelOfRedemptionFx.ERUPT_RING, player.position(), radius, AngelOfRedemptionFx.GRAY_AMBER, 24, 6f, null);
-        sl.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 1, player.getZ(), 2 + held / 25, radius / 3, 0.3, radius / 3, 0);
-        Spells.sound(sl, player.position(), SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.7f);
+        eruptLook(sl, player, radius, held);
         if (held == 0) Spells.tell(player, Component.literal("You had nothing pent up: a small shove."));
         player.getPersistentData().putInt("eternal_aeon_last_erupt_hit", hit);
         return AbilityWheel.Result.DONE;
@@ -301,8 +301,97 @@ final class AngelOfRedemptionEndurance {
             Spells.strike(player, nearest, SNAP_DAMAGE);
             player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         }
-        Spells.sound(sl, player.position(), SoundEvents.RAVAGER_ROAR, 0.6f, 1.3f);
+        snapLook(sl, player, nearest);
         Spells.tell(player, Component.literal("You snap and lash out."));
+    }
+
+    // =========================
+    // Looks and sounds (particles in AngelOfRedemptionFx, sounds in sounds/eternal_aeon/)
+    // =========================
+
+    private static final String ABSORB_AT = "eternal_aeon_absorb_sound_at";
+
+    /** Gray-amber motes drawn in from all round to a spot (something pressed down into you). */
+    private static void drawIn(ServerLevel sl, Vec3 to, int count, double from, int color) {
+        RandomSource random = sl.getRandom();
+        for (int i = 0; i < count; i++) {
+            Vec3 out = new Vec3(random.nextDouble() - 0.5, random.nextDouble() - 0.5, random.nextDouble() - 0.5).normalize()
+                    .scale(from * (0.6 + random.nextDouble() * 0.4));
+            ParticleShapes.spawn(sl, AngelOfRedemptionFx.MOTE.color(color).gravity(0f), to.add(out), out.scale(-0.075));
+        }
+    }
+
+    /** A hit or a feeling swallowed into Pent-up: motes sucked into the chest and a muffled thud (the thud at most twice a second). */
+    static void absorbLook(ServerLevel sl, LivingEntity who) {
+        drawIn(sl, AngelOfRedemption.chest(who), 8, 1.4, AngelOfRedemptionFx.GRAY_AMBER);
+        long now = sl.getGameTime();
+        if (now - who.getPersistentData().getLongOr(ABSORB_AT, 0L) < 10) return;
+        who.getPersistentData().putLong(ABSORB_AT, now);
+        AngelOfRedemptionFx.sound(sl, who.position(), "absorb", 0.7f, 1f);
+    }
+
+    /** Bracing: dust at the feet and a ring of amber settling in. */
+    static void endureLook(ServerLevel sl, LivingEntity who) {
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.GRAY_AMBER).gravity(0f), who.position().add(0, 0.1, 0), 1.4, 24, -0.05);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, who.position().add(0, 0.2, 0), 10, 0.6, 0.03);
+        AngelOfRedemptionFx.sound(sl, who.position(), "endure", 1f, 1f);
+    }
+
+    /** Feelings pressed down (on) or let back up (off): motes pressed into the head, or let out of it. */
+    static void mentalLook(ServerLevel sl, LivingEntity who, boolean on) {
+        Vec3 head = who.getEyePosition();
+        if (on) {
+            drawIn(sl, head, 14, 1.6, AngelOfRedemptionFx.SLATE_LIGHT);
+            drawIn(sl, head, 6, 1.2, AngelOfRedemptionFx.TULIP_CRIMSON);
+        } else {
+            AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE, head, 16, 0.3, 0.08);
+            AngelOfRedemptionFx.ripples(sl, head, AngelOfRedemptionFx.SLATE_LIGHT, 1);
+        }
+        AngelOfRedemptionFx.sound(sl, who.position(), on ? "mental_compression" : "mental_release", 1f, 1f);
+    }
+
+    /** Each tick of Strength Compression: amber drawn into the core, cracks flashing as it fills up. */
+    static void compressLook(ServerLevel sl, LivingEntity who, int ticksLeft) {
+        if (ticksLeft % 2 == 0) drawIn(sl, AngelOfRedemption.chest(who), 3, 1.8, AngelOfRedemptionFx.GRAY_AMBER);
+        if (ticksLeft % 10 == 0) AngelOfRedemptionFx.cracks(sl, AngelOfRedemption.chest(who), AngelOfRedemptionFx.GRAY_AMBER, 2, 0.5);
+    }
+
+    /** Swelling into a giant: a shockwave of amber, thorns and rings of light. */
+    static void swellLook(ServerLevel sl, LivingEntity who) {
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.GRAY_AMBER).gravity(0f), who.position().add(0, 0.3, 0), 0.8, 40, 0.3);
+        AngelOfRedemptionFx.thornBurst(sl, AngelOfRedemption.chest(who), 18, 0.6);
+        AngelOfRedemptionFx.ripples(sl, AngelOfRedemption.chest(who), AngelOfRedemptionFx.GRAY_AMBER, 3);
+        AngelOfRedemptionFx.sound(sl, who.position(), "giant_swell", 1.2f, 1f);
+    }
+
+    /** Shrinking back: amber leaking out and falling. */
+    static void shrinkLook(ServerLevel sl, LivingEntity who) {
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.GRAY_AMBER).gravity(0.02f), AngelOfRedemption.chest(who), 20, 0.8, 0.05);
+        AngelOfRedemptionFx.motes(sl, AngelOfRedemptionFx.ASH, who.position().add(0, who.getBbHeight() * 0.6, 0), 10, 0.8, 0.02);
+        AngelOfRedemptionFx.sound(sl, who.position(), "giant_shrink", 1f, 1f);
+    }
+
+    /**
+     * Everything held in let out at once: a shockwave of amber, thorns, cracks and rings of light, bigger and deeper
+     * the more was held ('held' Pent-up, PENT_MAX at most). Mobs use it too.
+     */
+    static void eruptLook(ServerLevel sl, LivingEntity who, double radius, int held) {
+        float full = Math.min(1f, held / (float) PENT_MAX);
+        Vec3 feet = who.position().add(0, 0.25, 0);
+        ParticleShapes.ring(sl, AngelOfRedemptionFx.MOTE.color(AngelOfRedemptionFx.GRAY_AMBER).gravity(0f).size(0.12f), feet, 0.6,
+                32 + held / 3, radius / 11);
+        AngelOfRedemptionFx.thornBurst(sl, AngelOfRedemption.chest(who), 10 + held / 4, 0.4 + full * 0.5);
+        AngelOfRedemptionFx.cracks(sl, feet, AngelOfRedemptionFx.GRAY_AMBER, 3 + held / 12, Math.min(radius, 5) * 0.5);
+        AngelOfRedemptionFx.ripples(sl, AngelOfRedemption.chest(who), AngelOfRedemptionFx.GRAY_AMBER, 2 + Math.round(full * 2));
+        AngelOfRedemptionFx.sound(sl, who.position(), "erupt", 0.7f + full * 0.6f, 1.15f - full * 0.25f);
+    }
+
+    /** You snap: red cracks over you and at whoever you lash out at. */
+    static void snapLook(ServerLevel sl, LivingEntity who, LivingEntity at) {
+        AngelOfRedemptionFx.cracks(sl, AngelOfRedemption.chest(who), AngelOfRedemptionFx.TULIP_CRIMSON, 8, 0.6);
+        AngelOfRedemptionFx.thornBurst(sl, AngelOfRedemption.chest(who), 10, 0.4);
+        if (at != null) AngelOfRedemptionFx.cracks(sl, AngelOfRedemption.chest(at), AngelOfRedemptionFx.TULIP_CRIMSON, 5, 0.4);
+        AngelOfRedemptionFx.sound(sl, who.position(), "snap", 1f, 1f);
     }
 
     static void clearState(Player player) {

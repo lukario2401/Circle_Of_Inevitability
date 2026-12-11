@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -101,8 +102,10 @@ public enum ContractBurden {
     /** You took a hit of 'amount' (after armor): what the burden does about it. */
     public void hit(ServerPlayer p, ServerLevel sl, float amount, double weight) {
         if (weight <= 0) return;
-        if (this == SORROW && p.getRandom().nextDouble() < 0.2 * weight)
+        if (this == SORROW && p.getRandom().nextDouble() < 0.2 * weight) {
             p.addEffect(SideEffect.quiet(MobEffects.SLOWNESS, 60, 0));
+            weighs(p, sl);
+        }
         if (this == SHORT_FUSE && amount >= 4f) {
             var data = p.getPersistentData();
             int heavy = data.getIntOr("eternal_aeon_short_fuse", 0) + 1;
@@ -110,11 +113,18 @@ public enum ContractBurden {
                 heavy = 0;
                 sl.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION, p.getX(), p.getY() + 1, p.getZ(), 1, 0, 0, 0, 0);
                 Spells.sound(sl, p.position(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.3f);
+                weighs(p, sl);
                 for (LivingEntity near : Spells.enemiesAround(p, sl, p.position(), 3)) Spells.strike(p, near, 3f);
                 Spells.strikeTrue(p, p, (float) (2 * weight));
             }
             data.putInt("eternal_aeon_short_fuse", heavy);
         }
+    }
+
+    /** A burden weighing on you, seen and heard (a crack, a few scraps of the torn script, a dull chain). */
+    static void weighs(ServerPlayer p, ServerLevel sl) {
+        AngelOfRedemptionFx.cracks(sl, p.position().add(0, p.getBbHeight() * 0.6, 0), AngelOfRedemptionFx.GRAY_AMBER, 3, 0.3);
+        AngelOfRedemptionFx.sound(sl, p.position(), "burden", 0.6f, 1f);
     }
 
     /** You cast an ability. */

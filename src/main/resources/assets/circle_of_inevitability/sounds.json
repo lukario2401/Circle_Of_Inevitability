@@ -7946,5 +7946,581 @@
         "name": "circle_of_inevitability:conqueror/conquer_sealed"
       }
     ]
+  },
+  "eternal_aeon.bead": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.bead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/bead"
+      }
+    ]
+  },
+  "eternal_aeon.the_end": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.the_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/the_end"
+      }
+    ]
+  },
+  "eternal_aeon.summoning_dance": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.summoning_dance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/summoning_dance"
+      }
+    ]
+  },
+  "eternal_aeon.possession": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.possession",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/possession"
+      }
+    ]
+  },
+  "eternal_aeon.expel": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.expel",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/expel"
+      }
+    ]
+  },
+  "eternal_aeon.borrowed_power": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.borrowed_power",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/borrowed_power"
+      }
+    ]
+  },
+  "eternal_aeon.unwanted_guest": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.unwanted_guest",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/unwanted_guest"
+      }
+    ]
+  },
+  "eternal_aeon.enigmatic_dance": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.enigmatic_dance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/enigmatic_dance"
+      }
+    ]
+  },
+  "eternal_aeon.altar_prayer": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.altar_prayer",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/altar_prayer"
+      }
+    ]
+  },
+  "eternal_aeon.spirit_wall": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.spirit_wall",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/spirit_wall"
+      }
+    ]
+  },
+  "eternal_aeon.spirit_wall_end": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.spirit_wall_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/spirit_wall_end"
+      }
+    ]
+  },
+  "eternal_aeon.spirit_repelled": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.spirit_repelled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/spirit_repelled"
+      }
+    ]
+  },
+  "eternal_aeon.memory_dance": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.memory_dance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/memory_dance"
+      }
+    ]
+  },
+  "eternal_aeon.memory_glimpse": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.memory_glimpse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/memory_glimpse"
+      }
+    ]
+  },
+  "eternal_aeon.rhythm_step": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.rhythm_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/rhythm_step"
+      }
+    ]
+  },
+  "eternal_aeon.dance_beat": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.dance_beat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/dance_beat"
+      }
+    ]
+  },
+  "eternal_aeon.read_luck": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.read_luck",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/read_luck"
+      }
+    ]
+  },
+  "eternal_aeon.prophecy_spell": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.prophecy_spell",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/prophecy_spell"
+      }
+    ]
+  },
+  "eternal_aeon.prophecy_answer": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.prophecy_answer",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/prophecy_answer"
+      }
+    ]
+  },
+  "eternal_aeon.misfortune_gift": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.misfortune_gift",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/misfortune_gift"
+      }
+    ]
+  },
+  "eternal_aeon.misfortune_taken": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.misfortune_taken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/misfortune_taken"
+      }
+    ]
+  },
+  "eternal_aeon.animal_hide": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.animal_hide",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/animal_hide"
+      }
+    ]
+  },
+  "eternal_aeon.animal_hide_end": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.animal_hide_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/animal_hide_end"
+      }
+    ]
+  },
+  "eternal_aeon.substitution": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.substitution",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/substitution"
+      }
+    ]
+  },
+  "eternal_aeon.rite_chant": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.rite_chant",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/rite_chant"
+      }
+    ]
+  },
+  "eternal_aeon.exorcism": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.exorcism",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/exorcism"
+      }
+    ]
+  },
+  "eternal_aeon.banish": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.banish",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/banish"
+      }
+    ]
+  },
+  "eternal_aeon.contract_book": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.contract_book",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/contract_book"
+      }
+    ]
+  },
+  "eternal_aeon.contract_sign": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.contract_sign",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/contract_sign"
+      }
+    ]
+  },
+  "eternal_aeon.contract_annul": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.contract_annul",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/contract_annul"
+      }
+    ]
+  },
+  "eternal_aeon.contract_call": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.contract_call",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/contract_call"
+      }
+    ]
+  },
+  "eternal_aeon.burden": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.burden",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/burden"
+      }
+    ]
+  },
+  "eternal_aeon.mob_bolt": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.mob_bolt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/mob_bolt"
+      }
+    ]
+  },
+  "eternal_aeon.endure": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.endure",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/endure"
+      }
+    ]
+  },
+  "eternal_aeon.absorb": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.absorb",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/absorb"
+      }
+    ]
+  },
+  "eternal_aeon.mental_compression": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.mental_compression",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/mental_compression"
+      }
+    ]
+  },
+  "eternal_aeon.mental_release": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.mental_release",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/mental_release"
+      }
+    ]
+  },
+  "eternal_aeon.strength_compression": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.strength_compression",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/strength_compression"
+      }
+    ]
+  },
+  "eternal_aeon.giant_swell": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.giant_swell",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/giant_swell"
+      }
+    ]
+  },
+  "eternal_aeon.giant_shrink": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.giant_shrink",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/giant_shrink"
+      }
+    ]
+  },
+  "eternal_aeon.erupt": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.erupt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/erupt"
+      }
+    ]
+  },
+  "eternal_aeon.snap": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.snap",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/snap"
+      }
+    ]
+  },
+  "eternal_aeon.mythical_form": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.mythical_form",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/mythical_form"
+      }
+    ]
+  },
+  "eternal_aeon.mythical_form_end": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.mythical_form_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/mythical_form_end"
+      }
+    ]
+  },
+  "eternal_aeon.second_body": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.second_body",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/second_body"
+      }
+    ]
+  },
+  "eternal_aeon.fate_observation": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.fate_observation",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/fate_observation"
+      }
+    ]
+  },
+  "eternal_aeon.fate_pull": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.fate_pull",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/fate_pull"
+      }
+    ]
+  },
+  "eternal_aeon.fate_fragment": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.fate_fragment",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/fate_fragment"
+      }
+    ]
+  },
+  "eternal_aeon.fate_exchange": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.fate_exchange",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/fate_exchange"
+      }
+    ]
+  },
+  "eternal_aeon.death_coming": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.death_coming",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/death_coming"
+      }
+    ]
+  },
+  "eternal_aeon.magnified_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.magnified_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/magnified_fate"
+      }
+    ]
+  },
+  "eternal_aeon.fate_bent": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.fate_bent",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/fate_bent"
+      }
+    ]
+  },
+  "eternal_aeon.circle_drawn": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.circle_drawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/circle_drawn"
+      }
+    ]
+  },
+  "eternal_aeon.loop": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.loop",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/loop"
+      }
+    ]
+  },
+  "eternal_aeon.destined_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.destined_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/destined_fate"
+      }
+    ]
+  },
+  "eternal_aeon.circle_closed": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.circle_closed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/circle_closed"
+      }
+    ]
+  },
+  "eternal_aeon.present_state": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.present_state",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/present_state"
+      }
+    ]
+  },
+  "eternal_aeon.reenactment": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.reenactment",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/reenactment"
+      }
+    ]
+  },
+  "eternal_aeon.return_to_the_past": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.return_to_the_past",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/return_to_the_past"
+      }
+    ]
+  },
+  "eternal_aeon.past_self": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.past_self",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/past_self"
+      }
+    ]
+  },
+  "eternal_aeon.sins_come_due": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.sins_come_due",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/sins_come_due"
+      }
+    ]
+  },
+  "eternal_aeon.false_cause": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.false_cause",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/false_cause"
+      }
+    ]
+  },
+  "eternal_aeon.fixed_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.fixed_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/fixed_fate"
+      }
+    ]
+  },
+  "eternal_aeon.a_new_possibility": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.a_new_possibility",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/a_new_possibility"
+      }
+    ]
+  },
+  "eternal_aeon.river_dive": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.river_dive",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/river_dive"
+      }
+    ]
+  },
+  "eternal_aeon.river_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.river_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/river_rise"
+      }
+    ]
+  },
+  "eternal_aeon.it_is_inevitable": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.it_is_inevitable",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/it_is_inevitable"
+      }
+    ]
+  },
+  "eternal_aeon.inevitable_end": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.inevitable_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/inevitable_end"
+      }
+    ]
+  },
+  "eternal_aeon.great_cycle": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.great_cycle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/great_cycle"
+      }
+    ]
+  },
+  "eternal_aeon.every_suffering": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.every_suffering",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/every_suffering"
+      }
+    ]
+  },
+  "eternal_aeon.redemption": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.redemption",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/redemption"
+      }
+    ]
+  },
+  "eternal_aeon.inevitability": {
+    "subtitle": "subtitles.circle_of_inevitability.eternal_aeon.inevitability",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:eternal_aeon/inevitability"
+      }
+    ]
   }
 }
