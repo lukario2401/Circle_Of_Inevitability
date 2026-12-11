@@ -589,8 +589,8 @@ public final class Uniqueness {
             state.putInt(TURN_LEFT, left);
         }
         Level now = level(mode);
-        HudCounter.show(player, hud, hudIcon, wielder.empowered() ? now.name() : now.name() + " (still)", Math.max(0, left),
-                turnSeconds(mode), now.rgb());
+        // Standing still (not worn): the counter goes grey instead of growing a longer label.
+        HudCounter.show(player, hud, hudIcon, now.name(), Math.max(0, left), turnSeconds(mode), wielder.empowered() ? now.rgb() : 0x808080);
     }
 
     /**
@@ -609,7 +609,10 @@ public final class Uniqueness {
         effects.levelReached(level, player, mode);
         Wielder wielder = new Wielder(this, level, player, carried, 0, to, state);
         for (UniquenessDrawback drawback : drawbacks)
-            if (UniquenessItem.active(drawback, wielder)) drawback.modeSwitched(wielder, to);
+            if (UniquenessItem.active(drawback, wielder)) {
+                drawback.modeSwitched(wielder, to);
+                drawback.turned(wielder, from, to);
+            }
         for (UniquenessBoon boon : boons)
             if (boon.worksFor(wielder)) boon.turned(wielder, from, to);
     }

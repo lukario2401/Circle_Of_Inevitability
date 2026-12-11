@@ -76,6 +76,9 @@ public interface UniquenessDrawback {
     /** The wielder switched it into mode 'to'. */
     default void modeSwitched(Wielder wielder, int to) {}
 
+    /** A uniqueness that turns by itself (Uniqueness.turns) turned from mode 'from' into 'to' (after modeSwitched). */
+    default void turned(Wielder wielder, int from, int to) {}
+
     /** The wielder died (while it applied). Called before the uniqueness forgets their corruption. */
     default void died(Wielder wielder) {}
 }

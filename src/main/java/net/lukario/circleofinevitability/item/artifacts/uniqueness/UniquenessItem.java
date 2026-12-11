@@ -66,8 +66,23 @@ public class UniquenessItem extends SealedArtifactItem {
     @Override
     protected boolean activate(ServerLevel level, ServerPlayer player, ItemStack stack) {
         if (uniqueness.turnsByItself()) {
-            player.sendOverlayMessage(Component.literal(uniqueness.name() + " turns at its own pace. No hand can hurry it."));
-            return false;
+            // No hand can turn it, so right-click in hand puts it on (swapping whatever is worn there), like armour.
+            EquipmentSlot slot = uniqueness.wornSlot();
+            ItemStack worn = player.getItemBySlot(slot);
+            if (worn == stack) {
+                player.sendOverlayMessage(Component.literal(uniqueness.name() + " turns at its own pace. No hand can hurry it."));
+                return false;
+            }
+            net.minecraft.world.InteractionHand hand = player.getMainHandItem() == stack
+                    ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
+            // Copies, as the Monocle does: the use that is running still owns the stack in hand.
+            player.setItemSlot(slot, stack.copy());
+            player.setItemInHand(hand, worn.copy());
+            Spells.sound(level, player.position(), SoundEvents.ARMOR_EQUIP_GOLD.value(), 1f, 1f);
+            // A held right-click repeats every 4 ticks: keep what came off from swapping straight back.
+            ItemStack off = player.getItemInHand(hand);
+            if (!off.isEmpty()) player.getCooldowns().addCooldown(off, 10);
+            return true;
         }
         if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);
         UniquePower power = uniqueness.selected(player);
