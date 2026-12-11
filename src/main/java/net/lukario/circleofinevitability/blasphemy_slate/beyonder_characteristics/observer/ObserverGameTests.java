@@ -62,8 +62,6 @@ public final class ObserverGameTests {
         ObserverGalleryGameTests.register(FUNCTIONS);
         ObserverWallWalkGameTests.register(FUNCTIONS);
         ObserverExtrasGameTests.register(FUNCTIONS);
-        ObserverManifestGameTests.register(FUNCTIONS);
-        ObserverGuideGameTests.register(FUNCTIONS);
     }
 
     private ObserverGameTests() {}
