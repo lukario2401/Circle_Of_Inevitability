@@ -36,8 +36,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -125,6 +127,69 @@ final class ObserverCanvas {
     record Spot(Vec3 at, Vec3 facing) {}
 
     // =========================
+    // The Canvas entries: what each hangs and how (the Gallery folds and unfolds them through this)
+    // =========================
+
+    /**
+     * Hangs one Painting now (no painting strokes): at 'spot', 'strength' times as strong, 'aged' ticks into a life of
+     * 'lasts' ticks (0: the usual length for this painter). Null if it could not hang (no life left, the painter gone).
+     */
+    @FunctionalInterface
+    interface Hanger {
+        Painting.Hung hang(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts);
+    }
+
+    /** A Canvas entry: its wheel key, name, canvas, Sequence, cost and wheel picture, and how it hangs. */
+    record Kind(String key, String name, ObserverFx.Painting look, int sequence, int cost, String icon, Hanger hanger) {
+        /** What its hung Paintings are called in combat/Painting. */
+        String hungKind() {
+            return "observer_" + key;
+        }
+    }
+
+    static final Kind RIOT_KIND = new Kind("riot_of_colours", "Riot of Colours", ObserverFx.Painting.RIOT_OF_COLOURS,
+            RIOT_SEQUENCE, RIOT_COST, ObserverFx.WHEEL_RIOT_OF_COLOURS, ObserverCanvas::hangRiot);
+    static final Kind ITCHING_KIND = new Kind("itching_house", "Itching House", ObserverFx.Painting.ITCHING_HOUSE,
+            ITCHING_SEQUENCE, ITCHING_COST, ObserverFx.WHEEL_ITCHING_HOUSE, ObserverCanvas::hangItching);
+    static final Kind SUN_KIND = new Kind("golden_sun", "Golden Sun", ObserverFx.Painting.GOLDEN_SUN,
+            SUN_SEQUENCE, SUN_COST, ObserverFx.WHEEL_GOLDEN_SUN, ObserverCanvas::hangGoldenSun);
+    static final Kind STORM_KIND = new Kind("boat_in_a_storm", "Boat in a Storm", ObserverFx.Painting.BOAT_IN_A_STORM,
+            STORM_SEQUENCE, STORM_COST, ObserverFx.WHEEL_BOAT_IN_A_STORM, ObserverCanvas::hangStorm);
+    static final Kind PORTRAIT_KIND = new Kind("self_portrait", "Self Portrait", ObserverFx.Painting.SELF_PORTRAIT,
+            PORTRAIT_SEQUENCE, PORTRAIT_COST, ObserverFx.WHEEL_SELF_PORTRAIT, ObserverCanvas::hangPortrait);
+    static final Kind FIST_KIND = new Kind("giants_fist", "Giant's Fist", ObserverFx.Painting.GIANTS_FIST,
+            FIST_SEQUENCE, FIST_COST, ObserverFx.WHEEL_GIANTS_FIST, ObserverCanvas::hangFist);
+
+    /** Every Canvas entry, in wheel order. A new Painting entry: a Kind here, and the Gallery folds it too. */
+    static final List<Kind> KINDS = List.of(RIOT_KIND, ITCHING_KIND, SUN_KIND, STORM_KIND, PORTRAIT_KIND, FIST_KIND);
+
+    /** The Canvas entry with this wheel key, or null. */
+    static Kind kind(String key) {
+        for (Kind kind : KINDS) {
+            if (kind.key().equals(key)) return kind;
+        }
+        return null;
+    }
+
+    /** The Canvas entry a hung Painting belongs to (by its kind in combat/Painting), or null for any other Painting. */
+    static Kind kindOfHung(String hungKind) {
+        for (Kind kind : KINDS) {
+            if (kind.hungKind().equals(hungKind)) return kind;
+        }
+        return null;
+    }
+
+    /** A hung canvas of these entries: which entry, and the tag its model was drawn under (to take it away). */
+    record Hanging(Kind kind, String tag) {}
+
+    private static final Map<String, Hanging> HANGING = new HashMap<>();
+
+    /** What a hung Painting of these entries is, or null (someone else's kind, or already down). */
+    static Hanging hanging(Painting.Hung hung) {
+        return HANGING.get(hung.id());
+    }
+
+    // =========================
     // Painting and hanging
     // =========================
 
@@ -176,37 +241,66 @@ final class ObserverCanvas {
         });
     }
 
-    /** A Painting that has to be seen: hangs, waits for the stare, then 'seen' (with the canvas's power by then). */
-    private static Painting.Hung hangSeen(LivingEntity player, ServerLevel sl, Spot spot, ObserverFx.Painting look, String kind,
+    /**
+     * A Painting that has to be seen: hangs (aged ticks into a life of 'lasts', 0 for this painter's usual), waits for the
+     * stare, then 'seen' (with the canvas's power by then).
+     */
+    private static Painting.Hung hangSeen(LivingEntity player, ServerLevel sl, Spot spot, Kind kind, int aged, int lasts,
                                           Painting.Seen seen, Painting.Seen keepLooking) {
-        String tag = ObserverFx.tagFor(kind);
-        int lasts = hangTicks(player);
-        ObserverFx.hang(sl, look, spot.at(), spot.facing(), lasts, tag);
-        Painting painting = Painting.of(kind)
-                .lasts(lasts).stare(stareTicks(player)).range(STARE_RANGE).halfAngle(STARE_ANGLE)
+        int life = lasts > 0 ? lasts : hangTicks(player);
+        if (aged >= life) return null;
+        String tag = ObserverFx.tagFor(kind.hungKind());
+        ObserverFx.Painting look = kind.look();
+        Painting painting = Painting.of(kind.hungKind())
+                .lasts(life).aged(aged).stare(stareTicks(player)).range(STARE_RANGE).halfAngle(STARE_ANGLE)
                 .onStare((hung, viewer, progress) -> ObserverFx.paintingStare(sl, look, hung.spot(), viewer, progress))
                 .onSeen((hung, viewer) -> {
                     ObserverFx.paintingSeen(sl, look, hung.spot(), viewer);
                     seen.run(hung, viewer);
                 })
-                .onEnd((hung, spent) -> ObserverFx.paintingEnd(sl, look, hung.spot(), tag, spent));
+                .onEnd((hung, spent) -> ended(sl, kind, hung, tag, spent, null));
         if (keepLooking != null) painting.keeps().onKeepLooking(keepLooking);
-        return painting.hang(player, sl, spot.at(), spot.facing(), MAX_EACH);
+        return onWall(sl, kind, spot, tag, painting.hang(player, sl, spot.at(), spot.facing(), MAX_EACH));
     }
 
-    /** A field Painting: hangs for 'lasts', and 'field' every second from the moment it hangs. */
-    private static Painting.Hung hangField(LivingEntity player, ServerLevel sl, Spot spot, ObserverFx.Painting look, String kind,
-                                           int lasts, int max, Painting.Field field, Runnable ended) {
-        String tag = ObserverFx.tagFor(kind);
-        ObserverFx.hang(sl, look, spot.at(), spot.facing(), lasts, tag);
-        return Painting.of(kind)
-                .lasts(lasts)
+    /** A field Painting: hangs for 'lasts' (aged ticks into it), and 'field' every second from the moment it hangs. */
+    private static Painting.Hung hangField(LivingEntity player, ServerLevel sl, Spot spot, Kind kind, int lasts, int aged,
+                                           int max, Painting.Field field, Runnable ended) {
+        if (aged >= lasts) return null;
+        String tag = ObserverFx.tagFor(kind.hungKind());
+        Painting painting = Painting.of(kind.hungKind())
+                .lasts(lasts).aged(aged)
                 .onField(20, field)
-                .onEnd((hung, spent) -> {
-                    ObserverFx.paintingEnd(sl, look, hung.spot(), tag, spent);
-                    if (ended != null) ended.run();
-                })
-                .hang(player, sl, spot.at(), spot.facing(), max);
+                .onEnd((hung, spent) -> ended(sl, kind, hung, tag, spent, ended));
+        return onWall(sl, kind, spot, tag, painting.hang(player, sl, spot.at(), spot.facing(), max));
+    }
+
+    /** It hangs: the canvas is drawn (as dim as it has faded) and remembered until it comes down. */
+    private static Painting.Hung onWall(ServerLevel sl, Kind kind, Spot spot, String tag, Painting.Hung hung) {
+        if (hung == null) return null;
+        ObserverFx.hang(sl, kind.look(), spot.at(), spot.facing(), hung.ticksLeft(), tag, hung.power());
+        HANGING.put(hung.id(), new Hanging(kind, tag));
+        return hung;
+    }
+
+    /** It came down. Taken down whole (folded into a Gallery), the fold is the look: no fading. */
+    private static void ended(ServerLevel sl, Kind kind, Painting.Hung hung, String tag, boolean spent, Runnable also) {
+        HANGING.remove(hung.id());
+        if (!hung.wasTakenDown()) ObserverFx.paintingEnd(sl, kind.look(), hung.spot(), tag, spent);
+        if (also != null) also.run();
+    }
+
+    /**
+     * Every Canvas entry: the Gallery first (the canvas aimed at folds, or one of this kind unfolds, both free), else a
+     * new one is painted where you aim and hung when the painting is done.
+     */
+    private static AbilityWheel.Result cast(ServerPlayer player, ServerLevel sl, Kind kind) {
+        AbilityWheel.Result gallery = ObserverGallery.first(player, sl, kind);
+        if (gallery != null) return gallery;
+        Spot spot = spotFor(player, sl);
+        float strength = strength(player);
+        paintThen(player, sl, kind.look(), spot, () -> kind.hanger().hang(player, sl, spot, strength, 0, 0));
+        return AbilityWheel.Result.DONE;
     }
 
     /** One line on what a hung Painting is: who made it, what it does, how long it has left (Read Intent, Painter's Eye). */
@@ -229,10 +323,11 @@ final class ObserverCanvas {
     // =========================
 
     static AbilityWheel.Result riotOfColours(ServerPlayer player, ServerLevel sl) {
-        Spot spot = spotFor(player, sl);
-        float strength = strength(player);
-        paintThen(player, sl, ObserverFx.Painting.RIOT_OF_COLOURS, spot, () -> hangSeen(player, sl, spot,
-                ObserverFx.Painting.RIOT_OF_COLOURS, "observer_riot_of_colours",
+        return cast(player, sl, RIOT_KIND);
+    }
+
+    static Painting.Hung hangRiot(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts) {
+        return hangSeen(player, sl, spot, RIOT_KIND, aged, lasts,
                 (hung, victim) -> {
                     float power = hung.power() * strength;
                     String tag = ObserverFx.tagFor("riot");
@@ -248,8 +343,7 @@ final class ObserverCanvas {
                     if (Marks.count(victim, RIOT) <= 0) return;                  // the riot has passed
                     int madness = Madness.add(player, victim, 1);
                     ObserverFx.madness(sl, victim, madness);
-                }));
-        return AbilityWheel.Result.DONE;
+                });
     }
 
     /** Madness at its height (status/Madness) on one struck by the Riot: it collapses into Slumber. */
@@ -265,10 +359,11 @@ final class ObserverCanvas {
     // =========================
 
     static AbilityWheel.Result itchingHouse(ServerPlayer player, ServerLevel sl) {
-        Spot spot = spotFor(player, sl);
-        float strength = strength(player);
-        paintThen(player, sl, ObserverFx.Painting.ITCHING_HOUSE, spot, () -> hangSeen(player, sl, spot,
-                ObserverFx.Painting.ITCHING_HOUSE, "observer_itching_house",
+        return cast(player, sl, ITCHING_KIND);
+    }
+
+    static Painting.Hung hangItching(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts) {
+        return hangSeen(player, sl, spot, ITCHING_KIND, aged, lasts,
                 (hung, victim) -> {
                     float power = hung.power() * strength;
                     String tag = ObserverFx.tagFor("itching");
@@ -280,8 +375,7 @@ final class ObserverCanvas {
                     ObserverFx.itching(sl, victim, ITCHING_TICKS, tag);
                     ObserverFx.status(victim, Status.ITCHING, ITCHING_TICKS);
                     Later.run(sl, ITCHING_TICKS, () -> ObserverFx.itchingEnd(sl, victim, tag));
-                }, null));
-        return AbilityWheel.Result.DONE;
+                }, null);
     }
 
     /** Every tick, for every player: one who itches cannot sprint. */
@@ -294,18 +388,20 @@ final class ObserverCanvas {
     // =========================
 
     static AbilityWheel.Result goldenSun(ServerPlayer player, ServerLevel sl) {
-        Spot spot = spotFor(player, sl);
-        float strength = strength(player);
-        paintThen(player, sl, ObserverFx.Painting.GOLDEN_SUN, spot, () -> {
-            Vec3 ground = Spells.groundAt(player, sl, spot.at());
-            String tag = ObserverFx.tagFor("golden_sun_field");
-            ObserverFx.goldenSun(sl, ground, SUN_RADIUS, SUN_TICKS, tag);
-            Set<UUID> unmade = new HashSet<>();
-            hangField(player, sl, spot, ObserverFx.Painting.GOLDEN_SUN, "observer_golden_sun", SUN_TICKS, MAX_EACH,
-                    hung -> sunPulse(player, sl, ground, hung.power() * strength, unmade),
-                    () -> ObserverFx.goldenSunEnd(sl, ground, tag));
-        });
-        return AbilityWheel.Result.DONE;
+        return cast(player, sl, SUN_KIND);
+    }
+
+    static Painting.Hung hangGoldenSun(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts) {
+        int life = lasts > 0 ? lasts : SUN_TICKS;
+        if (aged >= life) return null;
+        Vec3 ground = Spells.groundAt(player, sl, spot.at());
+        String tag = ObserverFx.tagFor("golden_sun_field");
+        Set<UUID> unmade = new HashSet<>();
+        Painting.Hung hung = hangField(player, sl, spot, SUN_KIND, life, aged, MAX_EACH,
+                h -> sunPulse(player, sl, ground, h.power() * strength, unmade),
+                () -> ObserverFx.goldenSunEnd(sl, ground, tag));
+        if (hung != null) ObserverFx.goldenSun(sl, ground, SUN_RADIUS, hung.ticksLeft(), tag);
+        return hung;
     }
 
     private static void sunPulse(LivingEntity player, ServerLevel sl, Vec3 ground, float power, Set<UUID> unmade) {
@@ -346,33 +442,35 @@ final class ObserverCanvas {
     // =========================
 
     static AbilityWheel.Result boatInAStorm(ServerPlayer player, ServerLevel sl) {
-        Spot spot = spotFor(player, sl);
-        float strength = strength(player);
-        paintThen(player, sl, ObserverFx.Painting.BOAT_IN_A_STORM, spot, () -> {
-            Vec3 ground = Spells.groundAt(player, sl, spot.at());
-            String tag = ObserverFx.tagFor("storm_field");
-            ObserverFx.boatInAStorm(sl, ground, STORM_RADIUS, STORM_TICKS, tag);
-            int[] wave = {0};
-            hangField(player, sl, spot, ObserverFx.Painting.BOAT_IN_A_STORM, "observer_boat_in_a_storm", STORM_TICKS, MAX_EACH,
-                    hung -> {
-                        ObserverFx.stormWave(sl, ground, STORM_RADIUS, wave[0]++ * 90f);
-                        float power = hung.power() * strength;
-                        for (LivingEntity one : Spells.livingAround(player, sl, ground, STORM_RADIUS)) one.clearFire();
-                        if (player.position().distanceTo(ground) <= STORM_RADIUS) {
-                            player.clearFire();
-                            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 50, 0));
-                        }
-                        for (LivingEntity ally : Spells.alliesAround(player, sl, ground, STORM_RADIUS)) {
-                            ally.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 50, 0));
-                        }
-                        for (LivingEntity enemy : Spells.enemiesAround(player, sl, ground, STORM_RADIUS)) {
-                            enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1));
-                            Spells.push(enemy, ground, STORM_SHOVE * power, 0.25);
-                        }
-                    },
-                    () -> ObserverFx.boatInAStormEnd(sl, ground, tag));
-        });
-        return AbilityWheel.Result.DONE;
+        return cast(player, sl, STORM_KIND);
+    }
+
+    static Painting.Hung hangStorm(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts) {
+        int life = lasts > 0 ? lasts : STORM_TICKS;
+        if (aged >= life) return null;
+        Vec3 ground = Spells.groundAt(player, sl, spot.at());
+        String tag = ObserverFx.tagFor("storm_field");
+        int[] wave = {0};
+        Painting.Hung hung = hangField(player, sl, spot, STORM_KIND, life, aged, MAX_EACH,
+                h -> {
+                    ObserverFx.stormWave(sl, ground, STORM_RADIUS, wave[0]++ * 90f);
+                    float power = h.power() * strength;
+                    for (LivingEntity one : Spells.livingAround(player, sl, ground, STORM_RADIUS)) one.clearFire();
+                    if (player.position().distanceTo(ground) <= STORM_RADIUS) {
+                        player.clearFire();
+                        player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 50, 0));
+                    }
+                    for (LivingEntity ally : Spells.alliesAround(player, sl, ground, STORM_RADIUS)) {
+                        ally.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 50, 0));
+                    }
+                    for (LivingEntity enemy : Spells.enemiesAround(player, sl, ground, STORM_RADIUS)) {
+                        enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1));
+                        Spells.push(enemy, ground, STORM_SHOVE * power, 0.25);
+                    }
+                },
+                () -> ObserverFx.boatInAStormEnd(sl, ground, tag));
+        if (hung != null) ObserverFx.boatInAStorm(sl, ground, STORM_RADIUS, hung.ticksLeft(), tag);
+        return hung;
     }
 
     // =========================
@@ -384,6 +482,8 @@ final class ObserverCanvas {
     }
 
     static AbilityWheel.Result selfPortrait(ServerPlayer player, ServerLevel sl) {
+        Painting.Hung aimed = ObserverGallery.foldTarget(player);
+        if (aimed != null) return ObserverGallery.fold(player, sl, aimed);              // folding comes first, close up
         List<Painting.Hung> mine = Painting.of(player, "observer_self_portrait");
         if (!mine.isEmpty()) {
             Painting.Hung portrait = mine.getFirst();
@@ -396,14 +496,16 @@ final class ObserverCanvas {
             ObserverFx.selfPortraitLook(sl, portrait.spot(), portrait.facing());
             return AbilityWheel.Result.FREE;
         }
-        Spot spot = spotFor(player, sl);
-        paintThen(player, sl, ObserverFx.Painting.SELF_PORTRAIT, spot, () -> {
-            ObserverFx.status(player, Status.SELF_PORTRAIT, PORTRAIT_TICKS);
-            hangField(player, sl, spot, ObserverFx.Painting.SELF_PORTRAIT, "observer_self_portrait", PORTRAIT_TICKS, 1,
-                    hung -> { },
-                    () -> ObserverFx.statusEnd(player, Status.SELF_PORTRAIT));
-        });
-        return AbilityWheel.Result.DONE;
+        return cast(player, sl, PORTRAIT_KIND);
+    }
+
+    static Painting.Hung hangPortrait(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts) {
+        int life = lasts > 0 ? lasts : PORTRAIT_TICKS;
+        Painting.Hung hung = hangField(player, sl, spot, PORTRAIT_KIND, life, aged, 1,
+                h -> { },
+                () -> ObserverFx.statusEnd(player, Status.SELF_PORTRAIT));
+        if (hung != null) ObserverFx.status(player, Status.SELF_PORTRAIT, hung.ticksLeft());
+        return hung;
     }
 
     /** After every cast of a player with a Self Portrait hung near: it is cast again from the portrait, at half. */
@@ -423,10 +525,11 @@ final class ObserverCanvas {
     // =========================
 
     static AbilityWheel.Result giantsFist(ServerPlayer player, ServerLevel sl) {
-        Spot spot = spotFor(player, sl);
-        float strength = strength(player);
-        paintThen(player, sl, ObserverFx.Painting.GIANTS_FIST, spot, () -> hangSeen(player, sl, spot,
-                ObserverFx.Painting.GIANTS_FIST, "observer_giants_fist",
+        return cast(player, sl, FIST_KIND);
+    }
+
+    static Painting.Hung hangFist(LivingEntity player, ServerLevel sl, Spot spot, float strength, int aged, int lasts) {
+        return hangSeen(player, sl, spot, FIST_KIND, aged, lasts,
                 (hung, victim) -> {
                     float power = hung.power() * strength;
                     Vec3 ground = Spells.groundAt(player, sl, victim.position().add(0, 0.5, 0));
@@ -439,7 +542,6 @@ final class ObserverCanvas {
                             Root.apply(enemy, FIST_ROOT, RootRestriction.MOVE);
                         }
                     });
-                }, null));
-        return AbilityWheel.Result.DONE;
+                }, null);
     }
 }

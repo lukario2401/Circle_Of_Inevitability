@@ -101,6 +101,12 @@ public final class ObserverFxGallery {
                     hang(sl, Painting.GOLDEN_SUN, canvas, toward(canvas, v), 60, tag);
                     Later.run(sl, 30, () -> foldPainting(sl, Painting.GOLDEN_SUN, canvas, v, tag));
                 }),
+                new Case("gallery_unfold", 70, false, (sl, v, t, spot) -> {
+                    Vec3 canvas = canvasAt(spot);
+                    String tag = tagFor("unfold");
+                    unfoldPainting(sl, Painting.RIOT_OF_COLOURS, canvas, v);
+                    hang(sl, Painting.RIOT_OF_COLOURS, canvas, toward(canvas, v), 60, tag, 0.8f);   // a canvas that had faded a little
+                }),
 
                 // ---------- Observation
                 new Case("observation", 120, false, (sl, v, t, spot) -> {

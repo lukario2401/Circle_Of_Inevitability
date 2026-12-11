@@ -31,6 +31,8 @@ import java.util.function.Predicate;
  *           .onKeepLooking((hung, viewer) -> ...)         // ...every second one of them keeps looking after
  *           .onField(20, hung -> ...)                     // a field Painting: this every 20 ticks from the moment it hangs
  *           .onEnd((hung, spent) -> ...)                  // spent (it took hold) or faded (its time, the owner gone, replaced)
+ *           .aged(300)                                    // optional: it starts 300 ticks into its life (one taken
+ *                                                         // down and hung again goes on where it was)
  *           .hang(player, sl, spot, facing, 3);           // this owner may have 3 of this kind at once (a fourth
  *                                                         // replaces the oldest); returns the Hung, or null
  *
@@ -41,7 +43,9 @@ import java.util.function.Predicate;
  *   Painting.addStareRule((viewer, hung, ticks) -> ...)   // Observation cuts it, a Painting World makes it instant
  *
  *   Painting.of(owner, kind)    Painting.near(sl, spot, 16)    Painting.at(sl, spot, 4)    Painting.clear(owner, kind)
- *   hung.end()   hung.spend()   hung.ticksLeft()   hung.spot()   hung.facing()   hung.owner()
+ *   hung.end()   hung.spend()   hung.ticksLeft()   hung.age()   hung.spot()   hung.facing()   hung.owner()
+ *   hung.takeDown()            // taken off the wall whole (folded, carried away): onEnd runs with spent false and
+ *   hung.wasTakenDown()        // ...this true, so the end can skip its fading look
  *
  * A Painting has no look of its own: draw the canvas when you hang it (it is told nothing when it is drawn), and take
  * it away in onEnd. It ends when its owner dies, logs out or leaves the dimension. Not saved: a restart takes them down.
@@ -93,6 +97,7 @@ public final class Painting {
     private double range = 20.0;
     private double halfAngle = 55.0;
     private boolean keeps = false;
+    private int aged = 0;
     private int fieldEvery = 0;
     private Predicate<LivingEntity> viewers = null;
     private Stare onStare;
@@ -123,6 +128,9 @@ public final class Painting {
 
     public Painting keeps() { this.keeps = true; return this; }
 
+    /** It starts 'ticks' into its life: that much faded and that much shorter (one hung again after being taken down). */
+    public Painting aged(int ticks) { this.aged = Math.max(0, ticks); return this; }
+
     public Painting viewers(Predicate<LivingEntity> who) { this.viewers = who; return this; }
 
     public Painting onStare(Stare action) { this.onStare = action; return this; }
@@ -145,7 +153,7 @@ public final class Painting {
      * kind at once; one more replaces the oldest (it fades). Null if the owner is not in that level.
      */
     public Hung hang(LivingEntity owner, ServerLevel sl, Vec3 spot, Vec3 facing, int max) {
-        if (owner.level() != sl || !owner.isAlive()) return null;
+        if (owner.level() != sl || !owner.isAlive() || aged >= lasts) return null;
         List<Hung> mine = of(owner, kind);
         while (max > 0 && mine.size() >= max) mine.remove(0).finish(false);
         Hung hung = new Hung(this, owner, sl, spot, facing.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : facing.normalize());
@@ -168,6 +176,7 @@ public final class Painting {
         private final Set<UUID> taken = new HashSet<>();
         private int age;
         private boolean over;
+        private boolean takenDown;
 
         private Hung(Painting painting, LivingEntity owner, ServerLevel level, Vec3 spot, Vec3 facing) {
             this.painting = painting;
@@ -176,6 +185,7 @@ public final class Painting {
             this.spot = spot;
             this.facing = facing;
             this.born = level.getGameTime();
+            this.age = painting.aged;
         }
 
         public String kind() { return painting.kind; }
@@ -188,6 +198,10 @@ public final class Painting {
         public int lasts() { return painting.lasts; }
         public boolean isOver() { return over; }
         public boolean isField() { return painting.onField != null; }
+        /** How many ticks of its life have gone (counting the life it had before, if it was hung again). */
+        public int age() { return age; }
+        /** True once it was taken down whole (takeDown) rather than faded or spent. */
+        public boolean wasTakenDown() { return takenDown; }
 
         public int ticksLeft() {
             return over ? 0 : Math.max(0, painting.lasts - age);
@@ -206,6 +220,13 @@ public final class Painting {
         /** Takes it down: spent. */
         public void spend() {
             finish(true);
+        }
+
+        /** Takes it off the wall whole (folded, carried away): onEnd is told spent = false, and wasTakenDown() is true. */
+        public void takeDown() {
+            if (over) return;
+            takenDown = true;
+            finish(false);
         }
 
         private void finish(boolean spent) {

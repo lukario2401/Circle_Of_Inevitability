@@ -222,29 +222,41 @@ public class Observer {
             .selectThenFire().noCooldowns()
             .entry("riot_of_colours", ObserverFx.WHEEL_RIOT_OF_COLOURS, "Riot of Colours",
                     ObserverCanvas.RIOT_SEQUENCE, ObserverCanvas.RIOT_COST, 0, ObserverCanvas::riotOfColours)
-            .description("Hang a Painting: whoever looks at it gets Nausea, falters and gains Madness, more every second they keep looking, until they collapse into sleep.")
+            .description(player -> "Hang a Painting: whoever looks at it gets Nausea, falters and gains Madness, more every second they keep looking, until they collapse into sleep."
+                    + ObserverGallery.line(player, ObserverCanvas.RIOT_KIND))
+            .free(player -> ObserverGallery.freeCast(player, ObserverCanvas.RIOT_KIND))      // folding or unfolding
             .costBy((player, cost) -> costFor(player, cost, "riot_of_colours"))
             .entry("itching_house", ObserverFx.WHEEL_ITCHING_HOUSE, "Itching House",
                     ObserverCanvas.ITCHING_SEQUENCE, ObserverCanvas.ITCHING_COST, 0, ObserverCanvas::itchingHouse)
-            .description("Hang a Painting: whoever looks at it is struck by irresistible itching, weakened, faltering, slowed and unable to sprint.")
+            .description(player -> "Hang a Painting: whoever looks at it is struck by irresistible itching, weakened, faltering, slowed and unable to sprint."
+                    + ObserverGallery.line(player, ObserverCanvas.ITCHING_KIND))
+            .free(player -> ObserverGallery.freeCast(player, ObserverCanvas.ITCHING_KIND))      // folding or unfolding
             .costBy((player, cost) -> costFor(player, cost, "itching_house"))
             .entry("golden_sun", ObserverFx.WHEEL_GOLDEN_SUN, "Golden Sun",
                     ObserverCanvas.SUN_SEQUENCE, ObserverCanvas.SUN_COST, 0, ObserverCanvas::goldenSun)
-            .description("A field Painting of a golden sun: allies inside are warmed and cleansed, evil and undead burn and cannot heal, and enemy summons are unmade.")
+            .description(player -> "A field Painting of a golden sun: allies inside are warmed and cleansed, evil and undead burn and cannot heal, and enemy summons are unmade."
+                    + ObserverGallery.line(player, ObserverCanvas.SUN_KIND))
+            .free(player -> ObserverGallery.freeCast(player, ObserverCanvas.SUN_KIND))      // folding or unfolding
             .costBy((player, cost) -> costFor(player, cost, "golden_sun"))
             .entry("boat_in_a_storm", ObserverFx.WHEEL_BOAT_IN_A_STORM, "Boat in a Storm",
                     ObserverCanvas.STORM_SEQUENCE, ObserverCanvas.STORM_COST, 0, ObserverCanvas::boatInAStorm)
-            .description("A field Painting of a stormy sea: fires go out and allies are fire resistant, while enemies are slowed and shoved back by a wave every second.")
+            .description(player -> "A field Painting of a stormy sea: fires go out and allies are fire resistant, while enemies are slowed and shoved back by a wave every second."
+                    + ObserverGallery.line(player, ObserverCanvas.STORM_KIND))
+            .free(player -> ObserverGallery.freeCast(player, ObserverCanvas.STORM_KIND))      // folding or unfolding
             .costBy((player, cost) -> costFor(player, cost, "boat_in_a_storm"))
             .entry("self_portrait", ObserverFx.WHEEL_SELF_PORTRAIT, "Self Portrait",
                     ObserverCanvas.PORTRAIT_SEQUENCE, ObserverCanvas.PORTRAIT_COST, 0, ObserverCanvas::selfPortrait)
-            .description("Hang a portrait of yourself: every ability you cast is repeated from it at half power. Cast again while it hangs to look through it.")
-            .free(ObserverCanvas::hasPortrait)                                    // looking through the one that hangs
+            .description(player -> "Hang a portrait of yourself: every ability you cast is repeated from it at half power. Cast again while it hangs to look through it."
+                    + ObserverGallery.line(player, ObserverCanvas.PORTRAIT_KIND))
+            .free(player -> ObserverCanvas.hasPortrait(player)                    // looking through the one that hangs,
+                    || ObserverGallery.freeCast(player, ObserverCanvas.PORTRAIT_KIND))  // folding or unfolding
             .notCopyable()
             .costBy((player, cost) -> costFor(player, cost, "self_portrait"))
             .entry("giants_fist", ObserverFx.WHEEL_GIANTS_FIST, "Giant's Fist",
                     ObserverCanvas.FIST_SEQUENCE, ObserverCanvas.FIST_COST, 0, ObserverCanvas::giantsFist)
-            .description("Hang a Painting of a giant: whoever looks at it is smashed by a huge fist, heavily damaged, made Heavy and rooted.")
+            .description(player -> "Hang a Painting of a giant: whoever looks at it is smashed by a huge fist, heavily damaged, made Heavy and rooted."
+                    + ObserverGallery.line(player, ObserverCanvas.FIST_KIND))
+            .free(player -> ObserverGallery.freeCast(player, ObserverCanvas.FIST_KIND))      // folding or unfolding
             .costBy((player, cost) -> costFor(player, cost, "giants_fist"))
             .onCast((player, sl, entry) -> afterCast(player, entry.key()));
 

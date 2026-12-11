@@ -636,10 +636,19 @@ public final class ObserverFx {
      * (the plan's one-third fade): the canvas dims a little toward the end.
      */
     public static void hang(ServerLevel sl, Painting painting, Vec3 spot, Vec3 facing, int ticks, String tag) {
+        hang(sl, painting, spot, facing, ticks, tag, 1f);
+    }
+
+    /**
+     * The same for a canvas that has already lost some of its power ('power', 1 fresh, down to two thirds at the end of
+     * its life): it starts that dim and keeps dimming over the 'ticks' it has left. A folded Painting hung again.
+     */
+    public static void hang(ServerLevel sl, Painting painting, Vec3 spot, Vec3 facing, int ticks, String tag, float power) {
         float[] angles = facingAngles(facing);
+        float from = Math.max(0.67f, Math.min(1f, power));
         ModelFx canvas = painting.canvas.scale(CANVAS_SCALE).lifetime(ticks).fade(0, 16).tag(tag)
                 .key(0, pose().scale(0.2f).alpha(0f))
-                .key(6, pose().scale(1.05f).alpha(1f), Ease.OUT_BACK)
+                .key(6, pose().scale(1.05f).alpha(from), Ease.OUT_BACK)
                 .key(10, pose().scale(1f))
                 .key(Math.max(11, ticks), pose().alpha(0.67f));
         ParticleShapes.model(sl, canvas, spot, angles[0], angles[1], 0f);
@@ -694,6 +703,29 @@ public final class ObserverFx {
         ParticleShapes.model(sl, folding, canvas, yawToward(canvas, painter.position()) + 180f, 0f, 0f);
         ParticleShapes.line(sl, FOLD, canvas, handOf(painter, sl), 2.0);
         sound(sl, canvas, "fold_space", 0.5f, 1.4f);
+    }
+
+    /**
+     * The Gallery: a folded canvas opens out of the painter's hand and flies to 'canvas', where it hangs at once (call
+     * hang(...) for the canvas itself; this is only the unfolding).
+     */
+    public static void unfoldPainting(ServerLevel sl, Painting painting, Vec3 canvas, LivingEntity painter) {
+        Vec3 hand = handOf(painter, sl);
+        ParticleShapes.line(sl, FOLD, hand, canvas, 2.0);
+        ParticleShapes.burst(sl, PAGE, hand, 3, 0.02, 0.05);
+        ParticleShapes.burst(sl, SPLAT.color(painting.accent), canvas, 6, 0.03, 0.08);
+        sound(sl, hand, "fold_space", 0.5f, 1.7f);
+    }
+
+    /** The Gallery burns with its keeper: a few folded canvases catch fire round the body. */
+    public static void galleryBurns(ServerLevel sl, LivingEntity keeper, int folded) {
+        Vec3 chest = chestOf(keeper);
+        for (int i = 0; i < Math.max(1, folded) * 3; i++) {
+            ParticleShapes.spawn(sl, PAGE, within(chest, 0.6, 0), new Vec3(0, 0.04, 0));
+        }
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME, chest.x, chest.y, chest.z, 6 * Math.max(1, folded),
+                0.3, 0.4, 0.3, 0.01);
+        sound(sl, chest, "painting_fade", 0.8f, 0.7f);
     }
 
     // =====================================================================================
