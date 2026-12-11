@@ -330,6 +330,73 @@ softened and is not undone by It Was Only a Dream. `/uniqueness mode 0|1` sets t
 All numbers are in `item/artifacts/UnlitRoad.java`. The boots (item and worn model, atlas, the microsleep and
 paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests: `./gradlew runGameTestServer -PunlitRoadTests`.
 
+## The Unbroken Circle (Uniqueness)
+
+**Item id:** `circle_of_inevitability:unbroken_circle_uniqueness`
+
+```text
+/give @s circle_of_inevitability:unbroken_circle_uniqueness
+```
+
+The Uniqueness of the Angel Of Redemption Pathway: a pale gold halo worn on the back, held up by two white wings that
+spread from the shoulder blades, with three rose marks on the ring (Beginning, Process and End) and a thin mantle over
+the shoulders. Like The Unlit Road **it lends no abilities and casts nothing**. It turns, and whoever wears it turns
+with it. Its armour: **20 armour, 16 toughness, 40% knockback resistance**, and always 20% less damage taken, x1.2
+damage dealt and a twentieth of each kill's maximum health back. **It glides like an elytra** that never wears out.
+
+- **Wear it** (chest slot). **Its powers work only while it is worn.** Carried anywhere else, every price still reaches
+  you at **40%** (rarer, weaker).
+- **Three phases that turn by themselves**: **Beginning (90 s)**, then **Process (90 s)**, then **End (60 s)**, then
+  Beginning again. One whole turn (4 minutes) is a **circle**. No hand can hurry it: right-clicking it does nothing but
+  say so. **It turns only while worn**: carried and not worn, the circle stands still in the phase it was in (and that
+  phase's prices still reach you at 40%). A counter by the hotbar shows the phase and the seconds left ("(still)" when it
+  is not turning). Each new phase rings out, draws a ring of light round you and names itself in chat.
+- **The tooltip hides most of itself**: the lore and the current phase always show; hold **Shift** for its powers (each
+  marked with its phase), **Alt** for its price, **Ctrl** for the details. **Every price line stays scrambled until you
+  have paid that price once** (kept on the item).
+
+| Power | When | Effect |
+| --- | --- | --- |
+| Destined Fate | Every 3rd circle | As every 3rd circle closes (End turning into Beginning), your fate is fixed: full health, fire and every harmful effect gone, 8 hearts of Absorption for 120 s, and for 5 s nothing can hurt you (the Circle's own price still can). |
+| The Ledger of Sufferings | Always | Every wound you take is written down, with who dealt it. When the End begins the ledger is redeemed: you heal 60% of everything written, and everyone who wrote in it (alive, within 48 blocks) takes 100% of what they dealt to you. Then the ledger is clean. The Circle's own damage is never written. |
+| Return to the Beginning | Once a circle | When the Beginning starts, the Circle marks where you stand and your health. Once in every circle a killing blow does not kill: you are back at that mark (if you are in the same dimension) with the health you had then (at least 50%), fire and harmful effects gone. It does not save you from the Circle's own damage. |
+| Wings of Redemption | Always | You glide like an elytra and no fall can hurt you. While gliding the wings beat by themselves every 3 s and push you on. |
+| What Was Endures | Beginning | Resistance II and Regeneration I. |
+| Pent-up Power | Beginning, released at the End | What you endure in the Beginning (after the armour and protection) is held inside you, up to 20 hearts. When the End begins it bursts out: an 8 block shockwave dealing 150% of it (as your blow, so your damage counts) and throwing everything back. It strikes monsters, mobs hunting you and players not allied to you; pets, villagers and peaceful animals are spared. |
+| The Dance Goes On | Process | Speed II, Haste II and Jump Boost I. |
+| Repetition | Process | Every 3rd blow you strike happens again half a second later, at 60% of its strength (the echo is not counted and never repeats). |
+| Fate Fragments | Process, spent at the End | Every creature with at least 10 maximum health you kill in the Process leaves a fragment of its fate (at most 9). When the End begins they are all spent: each gives +4 luck and +10% to every blow until the End is over. Leaving the End forgets them. |
+| The Ending Comes | End | Strength II. |
+| The Destined End | End | A blow that leaves a creature at 20% of its maximum health or less ends it. Players and bosses (the Wither, the Ender Dragon) take double damage from that blow instead. |
+| Redeem Another | Always | Sneak + right-click a hurt player, villager or tamed animal with an empty main hand: it is healed of up to 10 hearts, and those wounds are written into your ledger (so the End redeems them for you too). You feel 50% of them at once (never below half a heart). Once every 30 s. |
+
+The phase effects are refreshed every second and run out a couple of seconds after their phase ends (or after you take
+the Circle off).
+
+| Price | When | Effect |
+| --- | --- | --- |
+| **The Circle's Dance** (tasks and backlash) | Always | The Circle hums a tune and asks a step of you, with a timer on the action bar: every 60-120 s in the Beginning, 45-90 s in the Process, 30-60 s in the End (rarer from the inventory). Steps: leap 4 times (8 s), bow 3 times (6 s), hold still 3 s (10 s), raise your hand twice (8 s); or no leaping for 20 s, keep moving for 15 s, strike nothing for 15 s. From the Process: strike 3 times (10 s), do not bow for 20 s. In the End: leap 7 times (8 s), stand still 6 s (12 s), touch nothing for 30 s. Miss a step and **you relive your last wound** (the last one in the ledger, at least 1 heart), 50% more for each step missed in a row, at most 8 hearts. |
+| Made to Endure | Beginning, Process | Every healing that is not a spell reaches you at 50% only (carried and not worn, the loss is smaller). |
+| The Echo of Pain | Process | Every 30 s your last wound happens again at 50% (at least half a heart, at most 4 hearts). |
+| Déjà Vu | Process | What you finish eating or drinking has a 35% chance to happen twice: a second one is taken from your inventory for nothing, or, if you have none, the first gives you no food at all. |
+| The Circle Must Close | End | Take it off during the End (or put it away, or drop it) and the circle breaks: 6 hearts of damage nothing softens, the ledger is lost, and the circle starts again from the Beginning. Dying in the End does not count. |
+| Every Circle Ends Something | Every circle | End a life in every circle. If you kill nothing before the End turns back into the Beginning, the circle ends a part of you: 2 hearts, 2 more for each empty circle in a row, at most 8. Nothing softens it. |
+| The Past Reclaims | Each Beginning | When the circle begins again, so does everything: your good effects that run out are taken back, and 1 experience level with them. |
+| The Contract with the Circle | Always | No bed takes you, except in the first 15 s of a new circle (the Beginning's first 15 s; wider from the inventory). Refused, you are told how many seconds until the circle closes. |
+| Sufferings Owed | Always | Take it off with sufferings still unredeemed in the ledger and the ledger closes on you: 20 s later 50% of them comes back as damage nothing softens (at most 10 hearts; it leaves you at least half a heart). Putting it back on does not cancel the debt; only death does. If it is still in your inventory when the debt falls due you pay 40% of it, put away entirely you pay it whole. |
+
+Creative and spectator players get the powers but none of the prices. The Circle's own damage (a relived wound, the
+echo, a broken or empty circle, sufferings owed) is never softened and never written in the ledger. Death clears the
+Dance's streak and any debt owed.
+
+`/uniqueness mode 0|1|2` sets the phase of the one you carry (0 Beginning, 1 Process, 2 End). It counts as a real turn:
+the ledger is redeemed, the Beginning is marked, the fragments and pent-up power are spent, and going from 2 to 0
+closes a circle.
+
+All numbers are in `item/artifacts/UnbrokenCircle.java`; the powers are in `item/artifacts/uniqueness/boons/` and the
+prices in `item/artifacts/uniqueness/drawbacks/`. The halo (item and worn model, atlas) comes from
+`python tools/model_gen/unbroken_circle/halo.py`. Tests: `./gradlew runGameTestServer -PunbrokenCircleTests`.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
@@ -523,6 +590,59 @@ public static final Uniqueness MY_BOOTS = Uniqueness.create("my_boots", "The Nam
 - `WornJsonModel.factory("my/thing.worn.json")` draws any worn piece from a generator's JSON (one cube list per body part).
 - New boon hooks: `dealt`, `taken`, `visibility`, `landed`, `killed`, `idle`; new downside hooks: `refusesModeSwitch`, `modeSwitched`.
 
+### Uniquenesses that turn by themselves (like The Unbroken Circle)
+
+Modes need not be switched by hand. `.turns(seconds...)` makes them turn by themselves: mode 0 lasts the first number
+of seconds, then mode 1, and after the last one mode 0 again (one **circle**). With `.onlyWhenWorn(...)` it turns only
+while worn. Right-click no longer switches it, and the HUD counts down the seconds left in the mode:
+
+```java
+public static final Uniqueness MY_HALO = Uniqueness.create("my_halo", "The Name")
+        .worn(EquipmentSlot.CHEST)
+        .armor(20, 16, .4f)
+        .glides()                                                // chest slot: glides like an elytra that never wears out
+        .onlyWhenWorn(.4f)
+        .mode("Beginning", 0xF2E2A8).mode("Process", 0xA9CBEF).mode("End", 0xE0707E)
+        .turns(90, 90, 60)                                       // seconds per mode, in order; then it begins again
+        .boon(new PhaseEffectsBoon("What Was Endures", 0, "in the Beginning you endure: Resistance II.")
+                .effect(MobEffects.RESISTANCE, 1))               // effects held only in mode 0 (-1: every mode)
+        .boon(new RepetitionBoon(1, 3, .6f, 10))                 // a power for one mode reads w.corruptionLevel()
+        .drawback(new EchoOfPainDrawback(1, 30, .5f, 4));        // a downside for one mode overrides appliesAt(mode)
+```
+
+- **`Uniqueness.turns(int... secondsPerMode)`** declares it; `turnsByItself()` and `turnSeconds(mode)` read it back.
+- **`Uniqueness.turnTo(level, player, stack, to)`** turns it now, exactly as its own clock does: the message and
+  `Effects.levelReached` look, then every downside's `modeSwitched` and every boon's `turned`. Turning from the last mode
+  into mode 0 closes a circle, counted in the state as `Uniqueness.CIRCLES`; the seconds left are in `Uniqueness.TURN_LEFT`.
+  The `/uniqueness mode` command, downsides that reset the circle, and tests all go through it.
+- **`UniquenessBoon.turned(wielder, from, to)`**: a boon's hook for each turn (redeem something, mark a place, release
+  what was stored). `UniquenessDrawback.modeSwitched(wielder, to)`: the same for a downside (it also runs for hand-switched
+  modes).
+- **`PhaseEffectsBoon(name, mode, text).effect(effect, amplifier)...`**: potion effects held for as long as it is in one
+  mode, with no code.
+- **`Uniqueness.glides()`**: worn in the chest slot, it is an elytra that never wears out (pair it with `WingsBoon` for
+  no fall damage and a beat every few seconds while gliding).
+
+Ready-made pieces it added (each takes the modes it acts in, so any turning uniqueness can reuse them): boons
+`LedgerOfSufferingsBoon` (others read it with `lastWound`, `total`, `clear`), `ReturnToBeginningBoon`, `DestinedFateBoon`
+(every nth circle), `PhaseEffectsBoon`, `RepetitionBoon`, `DestinedEndBoon`, `WingsBoon`, `RedeemAnotherBoon`,
+`FateFragmentsBoon`, `PentUpPowerBoon`; downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `UnclosedCircleDrawback`,
+`EveryCircleEndsDrawback`, `PastReclaimsDrawback`, `ContractWithTheCircleDrawback`, `SufferingsOwedDrawback`,
+`DejaVuDrawback`, and `RelivedWoundBacklash` for a `DemandsDrawback`.
+
+**Adding to The Unbroken Circle** is one line in `UnbrokenCircle.java`:
+
+- a new phase: one more `.mode("Name", rgb)` and its seconds in `PHASE_SECONDS` (used by `.turns(...)`);
+- a new power or price: one more `.boon(...)` or `.drawback(...)` (write a new `UniquenessBoon` / `UniquenessDrawback`
+  only if none of the ready-made ones fits); a phase-only set of effects is one `PhaseEffectsBoon` line; to mark a new
+  one-phase power in the tooltip, add it to `phaseOf`;
+- a new step of the Dance: one `.demand(...)` line in `DANCE` (or inside `.from(PHASE, ...)` for a later phase).
+
+The tooltip lists every boon and downside by itself (prices scrambled until paid). Its look comes from
+`python tools/model_gen/unbroken_circle/halo.py` (Pillow required), which writes the worn model
+(`unbroken_circle/halo.worn.json`, drawn by `WornJsonModel` through `UniquenessClient.WORN_MODELS`), the 3-D item model
+and the shared texture atlas.
+
 The Sun Brooch's original 32px icon can be regenerated with `python tools/item_art/sun_brooch.py`
 (Pillow required). This affects only that icon; it does not generate other artifacts' resources.
 
@@ -537,7 +657,11 @@ Build with `./gradlew build`. Run the artifact game tests with:
 ./gradlew runGameTestServer -PredPriestTests
 ./gradlew runGameTestServer -PblackEmperorTests
 ./gradlew runGameTestServer -PunlitRoadTests
+./gradlew runGameTestServer -PunbrokenCircleTests
 ```
+
+The Unbroken Circle tests check that it turns by itself only while worn, that right-click does not switch it, the
+ledger, Return to the Beginning, Repetition, the Destined End, a broken circle, an empty circle and Made to Endure.
 
 They check no-pathway activation, undead damage/reveal, neutral-animal safety, self cleansing,
 shared duplicate/offhand cooldowns, refused-use costs, persisted state placement, cooldown expiry,

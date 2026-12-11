@@ -396,7 +396,8 @@ public final class Uniquenesses {
                                     for (Uniqueness u : Uniqueness.all()) {
                                         ItemStack stack = SealedArtifacts.carried(player, u.id());
                                         if (!u.hasModes() || stack.isEmpty() || mode >= u.levels().size()) continue;
-                                        u.setMode(stack, mode);
+                                        if (u.turnsByItself()) u.turnTo(player.level(), player, stack, mode);   // as if it turned: redeems, marks...
+                                        else u.setMode(stack, mode);
                                         ctx.getSource().sendSuccess(() -> Component.literal(u.name() + ": " + u.level(mode).name()), false);
                                         set++;
                                     }

@@ -65,6 +65,10 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean activate(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.turnsByItself()) {
+            player.sendOverlayMessage(Component.literal(uniqueness.name() + " turns at its own pace. No hand can hurry it."));
+            return false;
+        }
         if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);
         UniquePower power = uniqueness.selected(player);
         if (power == null) return false;
@@ -166,6 +170,7 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean sneakUse(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.turnsByItself()) return activate(level, player, stack);
         if (uniqueness.hasModes()) {
             switchMode(level, player, stack, -1);
             return true;
