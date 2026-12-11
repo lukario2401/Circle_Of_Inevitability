@@ -50,6 +50,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Take max health away bit by bit and give it back the same way (a curse that eats someone's life, armor that feeds on its wearer) | [`MaxHealthDrain`](#maxhealthdrain) | `status/` |
 | Something that must be fed a kill every so often or it punishes its bearer, with warnings and a clock on screen | [`KillToll`](#killtoll) | `status/` |
 | Let a player fly for a while | [`Flight`](#flight) | `status/` |
+| Walls do not stop a player: they fly through solid blocks without becoming a spectator, and are put out safely when it ends (a shadow form, a ghost) | [`WallWalk`](#wallwalk) | `status/` |
 | Carry a player fast along their look for a while, and know which enemies they passed (wings, a dive, a leap on the wind) | [`Glide`](#glide) | `status/` |
 | Spread someone over many small bodies: blows kill those instead, and only the last one falling lets damage through (a bat swarm, a flock of paper birds) | [`Swarm`](#swarm) | `status/` |
 | Wings (or anything worn) that turn with the player | `ParticleShapes.modelOnTurning`, `FerryManFx.wings(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
@@ -105,6 +106,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Who is looking at a point or an entity, and a stare that has to be held (pictures that take whoever looks, "do not look at it") | `Gaze.looking`, `Gaze.lookingAt`, `Gaze.watchers`, `Gaze.stare` (see its class comment) | `combat/` |
 | "I have studied you": levels one watcher builds on one enemy by keeping it in sight (it cannot hide, hits lead it and do more, it cannot teleport) | `Observation.watch`, `raise`, `level`, `spend`, `addListener` (see its class comment) | `status/` |
 | A picture hung in the world that takes hold of the enemy who keeps it in view, fading over its life; or a field that works from the moment it hangs | `Painting.of(kind)...hang(owner, sl, spot, facing, max)`, `Painting.near`, `Painting.addStareRule` (see its class comment) | `combat/` |
+| Take a hung picture down whole and hang it again later with the life it had left (folded, carried, rolled up) | `hung.age()`, `hung.takeDown()`, `Painting...aged(ticks)` (see `Painting`'s class comment), with a [`Scrolls` pouch](#scrolls) to carry it | `combat/` |
 | One home ground per owner with a bonus inside it (cheaper casts, faster spirituality, an intruder alarm) | `Territory.at(ground, r)...open(owner, sl)`, `Territory.inside`, `Territory.addCostScale`, `Territory.addRegen` (see its class comment) | `combat/` |
 | Between the Spirit World and reality: hidden, untouchable and flying until you act (any attack, item use or cast brings you back); an ally can go along; powers that can see it | `Phase.enter(entity, ticks, source)`, `Phase.bring`, `Phase.leave`, `Phase.addSeer`, `Phase.seenBy`, `Phase.addCastException` (see its class comment) | `status/` |
 | Creatures carried in a place of one's own (a Dimension in the body, a menagerie): lodged by type, health and name, let out as summons that go back in if they live | `Hostel.lodge(player, mob, max)`, `Hostel.release(player, sl, feet, ticks)`, `Hostel.places`, `Hostel.count` (see its class comment) | `status/` |
@@ -1826,6 +1828,20 @@ Scrolls.addListener((player, pouch) -> MyFx.showPouch(player, pouch));  // the p
 
 `pouch(player)` (a copy), `size`, `isFull(player, capacity)`, `lastCast(player)` (a `Kind` or null), `clear`, `show(player)` (tell the listeners again, after a relog). A spell returns `true` when it went off and `false` when it found nothing to do. The pouch and the last cast are kept in the player's persistent data, so they survive a relog; dying burns them. Keys that are no longer registered are left out when the pouch is read, so register every kind before any pouch is read (Knowledge Emperor does it in its events' static block).
 
+**Pouches of their own.** The calls above all use the one pouch every player carries (`Scrolls.DEFAULT`, Knowledge Emperor's). Anything else that keeps spells on paper gets its own pouch by name, saved apart and shown by its own listeners, so two Pathways (or an artifact) never mix their scrolls. Each scroll in it can carry a short note (how strong it was written, how much life a folded Painting had left), without commas or `|`:
+
+```java
+static final Scrolls.Pouch FOLDER = Scrolls.pouch("my_pathway_folder");   // the same pouch for the same name
+
+Scrolls.Entry dropped = FOLDER.add(player, "my_pathway_hex", "250", 3);  // with a note; a full pouch drops its oldest
+Scrolls.Entry one = FOLDER.take(player, "my_pathway_hex");   // the oldest of that kind, or null
+one.key();  one.note();  one.kind();
+FOLDER.putBack(player, one);                                 // unused: back in front
+FOLDER.addListener((player, keys) -> MyFx.showFolder(player, keys));
+```
+
+Also `takeOldest`, `entries`, `keys`, `count(player, key)`, `size`, `isFull`, `clear`, `show`. Every pouch is kept through relogging, burnt on death, and shown to its listeners again on login and respawn. The Observer's Gallery is one (`ObserverGallery`: folded Paintings with their age as the note).
+
 ### Dispel
 
 Everything that keeps someone safe, off at once. Knowledge Emperor's Erase (`KnowledgeEmperorKnowledge.erase`).
@@ -2510,6 +2526,17 @@ BeautyGoddessFx.wings(sl, player, 50, "my_pathway_wings"); // something to show 
 ```
 
 `Glide.isGliding(entity)`, `ticksLeft(entity)`, `end(player)` (lands them now; the callback still runs). Looking down dives faster (at most `Glide.MAX_DIVE`), looking up climbs. The landing after it is safe for `Glide.LANDING_GUARD_TICKS`. Not saved: dying or logging out drops the glide without its callback. Used by Wings of Darkness (`wings`, `wingsBurst` in `BeautyGoddess.java`).
+
+### WallWalk
+
+A player passes through solid blocks the way a spectator does, without becoming one: the hotbar, items and abilities keep working, and there is no spectator menu.
+
+```java
+WallWalk.start(player, "my_pathway_walk");    // until stopped: pair it with what grants it (a Form, a Phase)
+WallWalk.stop(player, "my_pathway_walk");     // ends it only if this source started it (stop(player) ends any)
+```
+
+`WallWalk.isOn(player)`, `source(player)`. Walls only give way while the player flies or is already inside blocks, so on the ground in the open they walk as usual and never sink through the floor. Inside blocks they always fly (flight is lent while they are inside if they have none of their own) and nothing smothers them; they cannot leave the bottom of the world or cross the world border. When it ends inside blocks they are put out at the nearest spot where they fit (`OUT_SEARCH` blocks, else on top of the ground above) and the fall after is safe (`FALL_GUARD_TICKS`). It ends on death, logout and a change of dimension, and is not saved. `client/ClientWallWalk` and `network/CWallWalkPacket` are the part that runs on the player's own client; you should not need to touch them. Used by the Observer's Phase in the complete Shadow Form (`updateWallWalk` in `ObserverDimension.java`).
 
 ### Swarm
 
