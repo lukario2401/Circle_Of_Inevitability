@@ -8,7 +8,11 @@ are game adaptations rather than claims about the novels' numerical rules.
 ## Obtaining and using artifacts
 
 Open the **Sealed Artifacts** creative tab or use `/give` with an item's id. Artifacts currently have
-no crafting recipes, survival loot source or Curios requirement. They work with any pathway, including
+no crafting recipes or Curios requirement. The only survival source is for the **Uniquenesses** (The Red Priest, The
+Black Emperor, The Unlit Road, The Unbroken Circle): a Beyonder mob of the matching Pathway (Conqueror, Prince Of
+Abolition, Knight Of Misfortune, Angel Of Redemption) killed by a player drops it beside its characteristic, always at
+Sequence 0 and 25% of the time at Sequence 1. Only bosses reach those Sequences (docs/BEYONDER_MOBS.md); the odds and
+the Pathway-to-Uniqueness list are in `blasphemy_slate/beyonder_mobs/BeyonderMobRules.java` (`UNIQUENESSES`). They work with any pathway, including
 players without a pathway. Right-click in either hand to activate. Tooltips explain powers and risks.
 They stack to one and resist fire as dropped items; they can still be lost to other normal item hazards.
 

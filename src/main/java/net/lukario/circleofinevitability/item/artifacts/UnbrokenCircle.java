@@ -48,6 +48,9 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
  * TURNS by itself (Uniqueness.turns) through Beginning, Process and End, and then begins again: one circle.
  * Every number lives here; the mechanics are the reusable boons and downsides of item/artifacts/uniqueness.
  * Its look: tools/model_gen/unbroken_circle/halo.py. docs/SEALED_ARTIFACTS.md describes it for players.
+ * In survival it drops from an Angel Of Redemption Beyonder mob of Sequence 1 or 0 killed by a player
+ * (BeyonderMobRules.UNIQUENESSES, like its sister uniquenesses); its own damage type is in the damage_type tags
+ * bypasses_armor/enchantments/shield and no_knockback, so its price is never softened.
  *
  *   Beginning (90 s)  you endure (Resistance, Regeneration) and what you endure is pent up; you are marked for the
  *                     Return; the past takes back your gains; a bed takes you only in its first seconds

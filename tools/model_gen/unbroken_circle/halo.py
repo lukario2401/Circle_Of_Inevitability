@@ -62,7 +62,9 @@ def body():
     add((-.35, .75, -2.85), (.7, .7, .15), 'mark')                        # a rose stone in it
     add((-4.4, 1.0, 1.95), (8.8, 3.4, .5), 'mantle')                      # falling down the back
     add((-4.45, 4.3, 1.9), (8.9, .35, .6), 'halo')                        # its gold hem
-    # the halo: a ring of short segments, a bright inner line on its back face
+    # the halo: a ring of short segments, a bright inner line on its back face. It hangs on the HEAD part (same pivot,
+    # the neck, so the same pixels): it follows the head and never clips through it, even gliding.
+    body_add, add = add, head_add
     cx, cy, cz = HALO_CENTER
     for i in range(HALO_SEGMENTS):
         a = 2 * math.pi * i / HALO_SEGMENTS
@@ -76,6 +78,7 @@ def body():
         x, y = cx + math.cos(a) * HALO_RADIUS, cy - math.sin(a) * HALO_RADIUS
         add((x - 1.0, y - 1.0, cz - .5), (2.0, 2.0, 1.0), 'mark')
         add((x - .45, y - .45, cz - .62), (.9, .9, 1.24), 'halo_glow')    # a light at its heart, both sides
+    add = body_add
     # the bone of light that holds the halo to the back, between the wings
     add((-.5, cy + HALO_RADIUS - .4, 2.3), (1.0, 1.2, cz - 2.6), 'bone')
     # the wings: an arm rising from the shoulder blade, feathers hanging from it to a curved trailing edge
@@ -109,8 +112,17 @@ def body():
     return b
 
 
+HEAD = []                          # the halo's cubes (filled by body())
+
+
+def head_add(o, s, r):
+    HEAD.append(([round(v, 3) for v in o], [round(v, 3) for v in s], r))
+
+
 def boxes():
-    return {'body': body()}
+    HEAD.clear()
+    b = body()
+    return {'body': b, 'head': list(HEAD)}
 
 
 def paint(region, x, y):
@@ -156,7 +168,7 @@ def item_model(parts):
 
     k = .62
     elements = []
-    for (ox, oy, oz), (sx, sy, sz), region in parts['body']:
+    for (ox, oy, oz), (sx, sy, sz), region in parts['body'] + parts['head']:
         frm = [8 + k * ox, k * (13 - (oy + sy)) + 1.5, 8 + k * (oz - 3)]
         to = [8 + k * (ox + sx), k * (13 - oy) + 1.5, 8 + k * (oz + sz - 3)]
         faces = {f: {'texture': '#atlas', 'uv': uv(region)} for f in ('north', 'south', 'east', 'west', 'up', 'down')}

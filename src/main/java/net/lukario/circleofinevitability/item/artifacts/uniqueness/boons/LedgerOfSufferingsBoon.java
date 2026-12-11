@@ -106,7 +106,8 @@ public final class LedgerOfSufferingsBoon implements UniquenessBoon {
         for (var entry : owed.entrySet()) {
             if (!(level.getEntity(entry.getKey()) instanceof LivingEntity author) || !author.isAlive()
                     || author.distanceToSqr(player) > radius * radius) continue;
-            author.hurtServer(level, level.damageSources().indirectMagic(player, player), entry.getValue() * repayShare);
+            // Plain magic with no attacker: the repayment is exactly what was written, never boosted by the wielder's might.
+            author.hurtServer(level, level.damageSources().magic(), entry.getValue() * repayShare);
             Vec3 a = player.position().add(0, 1.2, 0), b = author.position().add(0, author.getBbHeight() / 2, 0);
             for (int s = 0; s <= 12; s++) {
                 Vec3 p = a.lerp(b, s / 12.0);

@@ -34,8 +34,8 @@ public final class EveryCircleEndsDrawback implements UniquenessDrawback {
     }
 
     @Override
-    public void modeSwitched(Wielder w, int to) {
-        if (to != 0) return;
+    public void turned(Wielder w, int from, int to) {
+        if (to != 0 || from != w.uniqueness().levels().size() - 1) return;     // only a circle closing (End -> Beginning)
         boolean ended = w.state().getBooleanOr(ENDED, false);
         w.state().putBoolean(ENDED, false);
         if (ended) {

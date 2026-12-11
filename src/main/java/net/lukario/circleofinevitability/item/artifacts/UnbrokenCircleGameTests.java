@@ -129,13 +129,16 @@ public final class UnbrokenCircleGameTests {
         ItemStack held = circle(p).copy();
         p.getInventory().clearContent();
         p.setItemSlot(EquipmentSlot.MAINHAND, held);
+        p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
         ItemStack inHand = p.getMainHandItem();
         SealedArtifactItem item = (SealedArtifactItem) inHand.getItem();
-        h.assertTrue(item.useFrom(p.level(), p, inHand, false) == InteractionResult.FAIL && U.mode(inHand) == BEGINNING,
-                "Right-click in hand does not turn it");
-        h.assertTrue(item.useFrom(p.level(), p, inHand, true) == InteractionResult.FAIL && U.mode(inHand) == BEGINNING,
-                "...nor sneak + right-click");
-        h.succeed();
+        item.useFrom(p.level(), p, inHand, false);
+        h.runAfterDelay(3, () -> {                                  // the swap happens a tick later
+            ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
+            h.assertTrue(chest.is(U.item()) && U.mode(chest) == BEGINNING, "Right-click in hand puts it on, its phase unchanged");
+            h.assertTrue(p.getMainHandItem().is(net.minecraft.world.item.Items.IRON_CHESTPLATE), "...and what was worn goes to the hand");
+            h.succeed();
+        });
     }
 
     private static void ledger(GameTestHelper h) {
@@ -257,6 +260,10 @@ public final class UnbrokenCircleGameTests {
         U.setMode(circle(p), END);
         turnTo(p, BEGINNING);
         h.assertTrue(p.getHealth() <= 20 - 7.9f && p.getHealth() >= 20 - 8.1f, "Two in a row: 4 hearts (" + p.getHealth() + ")");
+        p.setHealth(20);
+        U.setMode(circle(p), PROCESS);
+        turnTo(p, BEGINNING);                                   // /uniqueness mode 0 from the Process: no circle closed
+        h.assertTrue(p.getHealth() == 20, "Only a circle closing from the End costs (" + p.getHealth() + ")");
 
         // A fresh wielder (every 3rd circle is a Destined Fate that nothing touches: DestinedFateBoon).
         p = player(h, true, END);
