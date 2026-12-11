@@ -58,6 +58,12 @@ public final class ObserverGameTests {
         FUNCTIONS.register("observer_sublunary", () -> ObserverGameTests::sublunary);
         FUNCTIONS.register("observer_painting_world", () -> ObserverGameTests::paintingWorld);
         FUNCTIONS.register("observer_passives", () -> ObserverGameTests::passives);
+        // the later parts each keep their tests in a class of their own
+        ObserverGalleryGameTests.register(FUNCTIONS);
+        ObserverWallWalkGameTests.register(FUNCTIONS);
+        ObserverExtrasGameTests.register(FUNCTIONS);
+        ObserverManifestGameTests.register(FUNCTIONS);
+        ObserverGuideGameTests.register(FUNCTIONS);
     }
 
     private ObserverGameTests() {}
