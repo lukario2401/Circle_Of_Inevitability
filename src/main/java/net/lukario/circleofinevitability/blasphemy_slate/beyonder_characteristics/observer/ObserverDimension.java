@@ -14,6 +14,7 @@ import net.lukario.circleofinevitability.status.Form;
 import net.lukario.circleofinevitability.status.Hostel;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.Phase;
+import net.lukario.circleofinevitability.status.WallWalk;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -132,11 +133,19 @@ final class ObserverDimension {
     static final String ASCENSION_HUD = "observer_ascension";
     static final String MADNESS_HUD = "observer_shadow_madness";
 
+    // =========================
+    // Walking through walls (Dimensional Shadow 2)
+    // Phased in the complete Shadow Form, walls give way: status/WallWalk while both last. You fly through them (Phase
+    // lends flight); on the ground in the open you walk as usual. Coming back inside a wall puts you out beside it.
+    // =========================
+    static final String WALL_WALK = "observer_wall_walk";
+
     static {
         // the toggle itself (and the ritual hidden in Phase) do not bring the caster back
         Phase.addCastException(cast -> cast.entry() != null
                 && ("phase".equals(cast.entry().key()) || "higher_revival".equals(cast.entry().key())));
         Phase.addListener((entity, why) -> {
+            if (entity instanceof Player player) updateWallWalk(player);       // out of the Phase: walls hold again
             if (!(entity.level() instanceof ServerLevel sl)) return;
             ObserverFx.phaseOut(sl, entity);
             ObserverFx.statusEnd(entity, Status.PHASE);
@@ -170,6 +179,7 @@ final class ObserverDimension {
         }
         ObserverFx.phaseIn(sl, player);
         ObserverFx.statusForever(player, Status.PHASE);
+        updateWallWalk(player);
         if (Observer.grown(player, Observer.VISITOR)) {
             LivingEntity ally = null;
             double best = Double.MAX_VALUE;
@@ -409,7 +419,7 @@ final class ObserverDimension {
         ObserverFx.status(player, Status.SHADOW_FORM, ticks);
         HudCounter.show(player, ASCENSION_HUD, "observer/shadow_form", "Dimension", 0, maxAscension, 0xBEB4FF);
         if (!complete) HudCounter.show(player, MADNESS_HUD, "observer/shadow_weakness", "Madness", 0, 100, 0xC83030);
-        return AbilityWheel.Result.DONE;
+        return AbilityWheel.Result.DONE;               // casting it ends a Phase, so walls give way only once Phase follows
     }
 
     private static void shadowSecond(Player player, long started, boolean complete, int maxAscension) {
@@ -429,6 +439,7 @@ final class ObserverDimension {
     }
 
     private static void shadowEnded(Player player, Form.Ending why) {
+        WallWalk.stop(player, WALL_WALK);
         String tag = player.getPersistentData().getStringOr(SHADOW_TAG, "");
         boolean mad = player.getPersistentData().getIntOr(SHADOW_MAD, 0) >= 100;
         player.getPersistentData().remove(SHADOW_TAG);
@@ -451,6 +462,29 @@ final class ObserverDimension {
         }
     }
 
+    // =========================
+    // Walking through walls
+    // =========================
+
+    /** True while walls give way: phased, in the Shadow Form, and it is complete (Dimensional Shadow, 2). */
+    static boolean wallWalks(Player player) {
+        return isPhased(player) && inShadowForm(player) && Observer.grown(player, Observer.DIMENSIONAL_SHADOW);
+    }
+
+    /** Starts or ends the walk to match (when a Phase begins or ends, when the Shadow Form ends, and every 10 ticks). */
+    static void updateWallWalk(Player player) {
+        boolean on = WALL_WALK.equals(WallWalk.source(player));
+        if (wallWalks(player)) {
+            if (on) return;
+            WallWalk.start(player, WALL_WALK);
+            if (player instanceof ServerPlayer sp) {
+                sp.sendOverlayMessage(Component.literal("Walls give way: fly into them to pass through."));
+            }
+        } else if (on) {
+            WallWalk.stop(player);
+        }
+    }
+
     /** Ascension: the Shadow's ability hits do more. */
     static void hurt(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player) || !Spells.isSpellHit(event.getEntity())) return;
@@ -464,6 +498,7 @@ final class ObserverDimension {
 
     static void tick(ServerPlayer player, ServerLevel sl) {
         wingsTick(player, sl);
+        updateWallWalk(player);
         if (player.tickCount % 20 != 0) return;
         phaseUpkeep(player);
         if (isPhased(player)) ObserverFx.phaseTick(player);

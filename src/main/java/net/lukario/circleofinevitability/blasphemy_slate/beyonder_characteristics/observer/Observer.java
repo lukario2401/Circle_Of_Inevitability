@@ -297,7 +297,9 @@ public class Observer {
             .selectThenFire().noCooldowns()
             .entry("phase", ObserverFx.WHEEL_PHASE, "Phase",
                     ObserverDimension.PHASE_SEQUENCE, ObserverDimension.PHASE_COST, 0, ObserverDimension::phase)
-            .description("Slip between the Spirit World and reality: invisible, untouchable and flying. Any attack, item or cast brings you back. Costs spirituality every second.")
+            .description(player -> "Slip between the Spirit World and reality: invisible, untouchable and flying. Any attack, item or cast brings you back. Costs spirituality every second."
+                    + (player != null && grown(player, DIMENSIONAL_SHADOW)
+                    ? " Phased in your complete Shadow Form (take the form first), you fly through walls." : ""))
             .free(ObserverDimension::isPhased)                                    // coming back
             .notCopyable()
             .costBy((player, cost) -> ObserverDimension.phaseCost(player, costFor(player, cost, "phase")))

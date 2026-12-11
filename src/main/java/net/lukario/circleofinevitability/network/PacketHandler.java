@@ -182,6 +182,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CSurgePacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CSurgePacket::encode).decoder(CSurgePacket::new)
                 .consumerMainThread(CSurgePacket::handle).add();
+        // Server -> Client: the player walks through walls now, or no longer (see status/WallWalk)
+        INSTANCE.messageBuilder(CWallWalkPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CWallWalkPacket::encode).decoder(CWallWalkPacket::new)
+                .consumerMainThread(CWallWalkPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

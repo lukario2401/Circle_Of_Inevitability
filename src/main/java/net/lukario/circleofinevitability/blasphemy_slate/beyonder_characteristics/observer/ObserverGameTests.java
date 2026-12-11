@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Countdown;
 import net.lukario.circleofinevitability.combat.FollowerSummon;
@@ -104,6 +105,9 @@ public final class ObserverGameTests {
 
     private static Zombie zombie(GameTestHelper h, double x, double z) {
         Zombie zombie = h.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(x, 1, z));
+        // a plain zombie: rolled now (1 in 20 would become a Beyonder on its first tick, healed to a new maximum)
+        BeyonderMobs.roll(zombie);
+        BeyonderMobs.clear(zombie);
         return zombie;
     }
 
