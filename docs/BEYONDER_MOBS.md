@@ -40,6 +40,8 @@ Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, sum
 
 When it dies, the characteristic of its Pathway and Sequence drops where it fell. If it fell over the void (no ground within 64 blocks below, like the Ender Dragon over the End), it drops at the killer's feet instead. One body drops one characteristic. A death undone by a death ward drops nothing.
 
+Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tier VI sealed artifact: Conqueror's Red Priest, Prince Of Abolition's Black Emperor, Knight Of Misfortune's Unlit Road, Angel Of Redemption's Unbroken Circle) also drops it, where the characteristic fell: always at Sequence 0, 25% of the time at Sequence 1, never weaker. Only bosses reach those Sequences. `UNIQUENESSES`, `UNIQUENESS_DROP_CHANCE` in `BeyonderMobRules`.
+
 ## What can be taken from it
 
 | Ability | From a player with a Pathway | From a Beyonder mob | From any other mob |

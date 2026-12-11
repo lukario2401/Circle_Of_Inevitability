@@ -2,6 +2,11 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.item.ModItems;
+import net.minecraft.world.item.Item;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -13,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * Which mobs are Beyonders, how often, of which Pathway, of which Sequence, and how much stronger it makes them
@@ -88,6 +94,33 @@ public final class BeyonderMobRules {
 
     /** Mobs an ability called up (Marionette.summon: The Fallen, Zombie...) are never Beyonders and drop nothing. */
     public static boolean SUMMONS_NEVER = true;
+
+    // =========================
+    // A Pathway's Uniqueness (a tier VI sealed artifact, item/artifacts/): a Beyonder mob of that Pathway at one of the
+    // strongest Sequences may drop it beside its characteristic, but only when a player kills it. Only bosses reach
+    // Sequence 1 and 0 (BOSS), so this is the rarest drop there is. A new uniqueness: one line in UNIQUENESSES.
+    // =========================
+
+    /** Each Pathway's Uniqueness (the Pathway's name, as in SequenceCommands.PATHWAYS). */
+    public static final Map<String, Supplier<? extends Item>> UNIQUENESSES = Map.of(
+            "Conqueror", ModItems.RED_PRIEST,                                // the Red Priest, a war spear
+            PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR,               // the Black Emperor, a crown
+            KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD,                 // the Unlit Road (Darkness), boots
+            AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE);            // the Unbroken Circle, a halo
+
+    /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
+    public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};
+
+    /** The chance a Beyonder mob of this Sequence drops its Pathway's Uniqueness (0: never). */
+    public static double uniquenessDropChance(int sequence) {
+        return sequence >= 0 && sequence < UNIQUENESS_DROP_CHANCE.length ? UNIQUENESS_DROP_CHANCE[sequence] : 0;
+    }
+
+    /** The Uniqueness a Beyonder mob of this Pathway may drop, or null if the Pathway has none (yet). */
+    public static Item uniquenessOf(String pathway) {
+        Supplier<? extends Item> item = pathway == null ? null : UNIQUENESSES.get(pathway);
+        return item == null ? null : item.get();
+    }
 
     // =========================
     // Casting (MobCasting, MobSpirituality; which abilities: MobAbilities)

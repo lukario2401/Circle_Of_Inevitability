@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -40,7 +41,8 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Beyonder mobs (docs/BEYONDER_MOBS.md): a mob that carries a Beyonder Characteristic of one Pathway and Sequence.
- * When it dies, the characteristic drops (item/BeyonderCharacteristicItem). Abilities that steal or copy powers from
+ * When it dies, the characteristic drops (item/BeyonderCharacteristicItem); killed by a player at Sequence 1 or 0, its
+ * Pathway's Uniqueness may drop too (BeyonderMobRules.UNIQUENESSES). Abilities that steal or copy powers from
  * a mob (Worm Of Time's Theft, Profane Presbyter's Grazing, Key Of Stars' Record) only find something in
  * these, and only from their Pathway, up to their Sequence: ask Beyonders (blasphemy_slate/beyonder) for that.
  *
@@ -261,6 +263,21 @@ public final class BeyonderMobs {
             at = killer.position().add(0, 0.5, 0);
         }
         ItemEntity item = new ItemEntity(sl, at.x, at.y, at.z, stack);
+        item.setPickUpDelay(10);
+        sl.addFreshEntity(item);
+        dropUniqueness(sl, pathway, sequence, at, killer);
+    }
+
+    /**
+     * Killed by a player, a Beyonder mob of one of the strongest Sequences may drop its Pathway's Uniqueness too
+     * (BeyonderMobRules.UNIQUENESSES, UNIQUENESS_DROP_CHANCE), where its characteristic fell.
+     */
+    private static void dropUniqueness(ServerLevel sl, String pathway, int sequence, Vec3 at, Entity killer) {
+        if (!(killer instanceof Player)) return;
+        Item uniqueness = BeyonderMobRules.uniquenessOf(pathway);
+        double chance = BeyonderMobRules.uniquenessDropChance(sequence);
+        if (uniqueness == null || chance <= 0 || sl.getRandom().nextDouble() >= chance) return;
+        ItemEntity item = new ItemEntity(sl, at.x, at.y, at.z, new ItemStack(uniqueness));
         item.setPickUpDelay(10);
         sl.addFreshEntity(item);
     }
