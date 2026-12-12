@@ -78,6 +78,31 @@ public final class MobAbilities {
 
     private MobAbilities() {}
 
+    private static boolean filled;                                      // MobAutoKit ran (or is running)
+
+    /**
+     * Once, the first time anything asks: every ability of every Pathway that has no hand-made mob version yet gets a
+     * short one (MobAutoKit), so a mob knows all its Pathway's powers, wheels included.
+     */
+    private static void fill() {
+        if (filled) return;
+        filled = true;
+        try {
+            MobAutoKit.fill();
+        } catch (RuntimeException | LinkageError e) {
+            CircleOfInevitability.LOGGER.error("Could not fill in the mob abilities", e);
+        }
+    }
+
+    /** The registered ones of a Pathway as they stand, without filling (for MobAutoKit). */
+    static List<MobAbility> registeredOf(String pathway) {
+        List<MobAbility> found = new ArrayList<>();
+        for (MobAbility ability : ALL) {
+            if (ability.pathway().equals(pathway)) found.add(ability);
+        }
+        return found;
+    }
+
     /**
      * Adds a mob ability (one with the same Pathway, key and form is replaced). Refused, with a line in the log, if
      * it has no cast() or its Pathway does not exist.
@@ -99,6 +124,7 @@ public final class MobAbilities {
     /** The cost of the cheapest mob ability that Pathway knows at that Sequence (0 if none). Remembered. */
     public static float cheapestCost(String pathway, int sequence) {
         if (pathway == null || sequence < 0) return 0f;
+        fill();
         return CHEAPEST.computeIfAbsent(pathway + "/" + sequence, key -> {
             float cheapest = Float.MAX_VALUE;
             for (MobAbility ability : ALL) {
@@ -112,11 +138,13 @@ public final class MobAbilities {
 
     /** Every mob ability, in the order they were registered. */
     public static List<MobAbility> all() {
+        fill();
         return List.copyOf(ALL);
     }
 
     /** The mob abilities of one Pathway (empty for one that has none). */
     public static List<MobAbility> of(String pathway) {
+        fill();
         List<MobAbility> found = new ArrayList<>();
         for (MobAbility ability : ALL) {
             if (ability.pathway().equals(pathway)) found.add(ability);
@@ -126,6 +154,7 @@ public final class MobAbilities {
 
     /** The one with that id ("Hand Of Order/1/sneak", MobAbility.id), or null. */
     public static MobAbility byId(String id) {
+        fill();
         for (MobAbility ability : ALL) {
             if (ability.id().equals(id) || ability.storageId().equals(id)) return ability;
         }
@@ -139,6 +168,7 @@ public final class MobAbilities {
      */
     public static MobAbility forCast(Casts.Cast cast) {
         if (cast == null || cast.pathway() == null) return null;
+        fill();
         if (cast.entry() != null) {
             for (MobAbility ability : ALL) {
                 if (ability.pathway().equals(cast.pathway()) && ability.entry().equals(cast.entry().key())) return ability;
@@ -159,6 +189,7 @@ public final class MobAbilities {
         String pathway = BeyonderMobs.pathway(mob);
         int sequence = BeyonderMobs.sequence(mob);
         if (pathway == null || sequence < 0) return found;
+        fill();
         for (MobAbility ability : ALL) {
             if (ability.pathway().equals(pathway) && sequence <= ability.sequence()) found.add(ability);
         }

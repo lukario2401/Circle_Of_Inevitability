@@ -88,6 +88,42 @@ What a mob's ability deals to a player is halved (`DAMAGE_TO_PLAYERS`): the play
 
 `/beyondermob info <mob>` shows its spirituality and each ability it knows, with "ready" or why not.
 
+### Every ability
+
+A Beyonder mob knows **every** ability its Pathway and Sequence give a player: each key in both its normal and its sneak
+form, each entry of each wheel, and each two-key combo. `MobAutoKit` (in `beyonder_mobs`) fills in, the first time
+`MobAbilities` is asked, every one a Pathway's `...Mobs` class has no hand-made version of:
+
+- **Wheel entries**: every entry of every wheel of the Pathway, with the entry's own name, Sequence and icon (its menu
+  hover text is the wheel's), at most the player's cost, and at least the player's cooldown. The wheel's key is the
+  key a hand-made entry of it is on, else the key named like the wheel. A wheel that serves several keys
+  (`..._basic`) gives each entry the key of its Sequence.
+- **Keys without a wheel**: the normal form, and the sneak form (named by the Pathway's guide where it has one, else
+  "Name (sneak)"), unless the `...Mobs` class already has a version of it.
+- **Combos** (`AbilityCombos`): one each, on the combo's first key.
+
+It never replaces a hand-made version: one with the same id, wheel entry or name is skipped, and a hand-made one
+registered later replaces the filler of the same id. A filled ability is a short `MobKit` version in its Pathway's
+color, of the kind its name (else its wheel description) says it is:
+
+| Kind | Words (some) | What the mob does | Mob cooldown at least |
+| --- | --- | --- | --- |
+| Bolt | anything else: spear, blade, fire, lightning... | a line to its target and a hit (fire words set it alight) | 4 s |
+| Area | storm, wave, burst, field, meteor, around... | close: a burst round itself; further: a zone under its target that strikes 3 times | 10 s |
+| Control | bind, chain, seal, halt, decree, dream, charm... | its target held (as a root) and slowed, and a light hit | 10 s |
+| Curse | curse, decay, plague, blood, theft, doom... | poison (wither from Sequence 5) and weakness, and a light hit | 10 s |
+| Light | light, sun, holy, radiance, justice... | a hit, glowing and a moment's blindness | 6 s |
+| Insight | read, sight, divination, record, mark... | its target glows and is weakened (marked) | 8 s |
+| Support | heal, bless, ward, shield, luck... | heals and strengthens an ally (`support()`: its friend's player, else itself) | 15 s |
+| Self | form, rage, armor, body, conceal... | strength, resistance and speed on itself (invisible for concealment words) | 25 s |
+| Mobility | teleport, dash, door, travel, wings... | far: steps up to its target and strikes; close and hurt: steps away | 6 s |
+| Summon | summon, raise, servant, army, wraith... | two servants (three from Sequence 4) for 30 s, within `MAX_SUMMONS` | 30 s |
+
+A key's sneak form takes another kind than its normal form where it can (a bolt's sneak form is an area...). Damage
+and cost go by Sequence (`MobKit.damage`, `MobKit.cost`). `MobAutoKit.ENABLED = false` keeps only the hand-made ones.
+To give a filled one its real behaviour, register a hand-made version in the Pathway's `...Mobs` class with the same
+Pathway, key and entry: it takes its place.
+
 ### Tuning casting
 
 At the top of `BeyonderMobRules.java`, "Casting":
@@ -264,5 +300,7 @@ A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with
 
 ## Not done yet
 
+- Every ability of every Pathway, wheels included, is castable by its mobs now (`MobAutoKit`, "Every ability"
+  above). The ones still filled in rather than hand-made only have the short `MobKit` version of their kind.
 - Every Pathway has a mob kit now (the game test `-PbeyonderMobTests` fails if a Pathway has none). Some kits are the player abilities themselves (Frenzied Mage, Apocalypse...); the ones made 2026-12-08 (Thunder God, White Angel, God Of Decay, Ferry Man, Pale Emperor, Dark Angel, Filthy Monarch, Snake Of Mercury, Omniscient Eye, Author, Observer) are short mob versions built from `MobKit`, with each Pathway's own looks.
 - Mobs from spawners can be Beyonders too, so a spawner farm yields characteristics. If that is too generous, the roll can skip `EntitySpawnReason.SPAWNER` mobs.

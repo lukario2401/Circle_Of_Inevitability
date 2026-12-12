@@ -74,6 +74,11 @@ public final class AbilityCombos {
 
     private AbilityCombos() {}
 
+    /** Every combo of every Pathway. */
+    public static List<Combo> all() {
+        return ALL;
+    }
+
     public static List<Combo> startingWith(String pathway, int sequence, int slot) {
         return ALL.stream().filter(combo -> available(combo, pathway, sequence) && combo.startsWith(slot)).toList();
     }
