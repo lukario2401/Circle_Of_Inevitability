@@ -43,11 +43,11 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
 import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Kind.USE;
 
 /**
- * The Unbroken Circle: the Uniqueness of the Angel Of Redemption Pathway, a pale halo on the wearer's back, held by
- * two folded wings. Like The Unlit Road it lends no abilities and casts nothing, but no hand chooses its mode: it
+ * The Unbroken Circle: the Uniqueness of the Angel Of Redemption Pathway, the Circle of Inevitability made iron: a
+ * Ring of Fate around the waist, a clock wheel on the back, gorget, pauldrons and a chain of fate. Like The Unlit Road it lends no abilities and casts nothing, but no hand chooses its mode: it
  * TURNS by itself (Uniqueness.turns) through Beginning, Process and End, and then begins again: one circle.
  * Every number lives here; the mechanics are the reusable boons and downsides of item/artifacts/uniqueness.
- * Its look: tools/model_gen/unbroken_circle/halo.py. docs/SEALED_ARTIFACTS.md describes it for players.
+ * Its look: tools/model_gen/unbroken_circle/circle.py. docs/SEALED_ARTIFACTS.md describes it for players.
  * In survival it drops from an Angel Of Redemption Beyonder mob of Sequence 1 or 0 killed by a player
  * (BeyonderMobRules.UNIQUENESSES, like its sister uniquenesses); its own damage type is in the damage_type tags
  * bypasses_armor/enchantments/shield and no_knockback, so its price is never softened.

@@ -342,9 +342,10 @@ paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests
 /give @s circle_of_inevitability:unbroken_circle_uniqueness
 ```
 
-The Uniqueness of the Angel Of Redemption Pathway: a pale gold halo worn on the back, held up by two white wings that
-spread from the shoulder blades, with three rose marks on the ring (Beginning, Process and End) and a thin mantle over
-the shoulders. Like The Unlit Road **it lends no abilities and casts nothing**. It turns, and whoever wears it turns
+The Uniqueness of the Angel Of Redemption Pathway: the Circle of Inevitability made iron. A dark iron Ring of Fate
+hangs level around the waist with twelve crimson hours and three slate stones (Beginning, Process and End); a small
+clock wheel with three hands (past, present, future) sits on the upper back; an iron gorget, iron pauldrons and a chain
+of fate across the chest. It glides like an elytra, though it has no wings. Like The Unlit Road **it lends no abilities and casts nothing**. It turns, and whoever wears it turns
 with it. Its armour: **20 armour, 16 toughness, 40% knockback resistance**, and always 20% less damage taken, x1.2
 damage dealt and a twentieth of each kill's maximum health back. **It glides like an elytra** that never wears out.
 
@@ -398,8 +399,8 @@ the ledger is redeemed, the Beginning is marked, the fragments and pent-up power
 closes a circle.
 
 All numbers are in `item/artifacts/UnbrokenCircle.java`; the powers are in `item/artifacts/uniqueness/boons/` and the
-prices in `item/artifacts/uniqueness/drawbacks/`. The halo (item and worn model, atlas) comes from
-`python tools/model_gen/unbroken_circle/halo.py`. Tests: `./gradlew runGameTestServer -PunbrokenCircleTests`.
+prices in `item/artifacts/uniqueness/drawbacks/`. The look (item and worn model, atlas) comes from
+`python tools/model_gen/unbroken_circle/circle.py`. Tests: `./gradlew runGameTestServer -PunbrokenCircleTests`.
 
 ## Suppressing downsides
 
@@ -643,8 +644,8 @@ Ready-made pieces it added (each takes the modes it acts in, so any turning uniq
 - a new step of the Dance: one `.demand(...)` line in `DANCE` (or inside `.from(PHASE, ...)` for a later phase).
 
 The tooltip lists every boon and downside by itself (prices scrambled until paid). Its look comes from
-`python tools/model_gen/unbroken_circle/halo.py` (Pillow required), which writes the worn model
-(`unbroken_circle/halo.worn.json`, drawn by `WornJsonModel` through `UniquenessClient.WORN_MODELS`), the 3-D item model
+`python tools/model_gen/unbroken_circle/circle.py` (Pillow required), which writes the worn model
+(`unbroken_circle/circle.worn.json`, drawn by `WornJsonModel` through `UniquenessClient.WORN_MODELS`), the 3-D item model
 and the shared texture atlas.
 
 The Sun Brooch's original 32px icon can be regenerated with `python tools/item_art/sun_brooch.py`

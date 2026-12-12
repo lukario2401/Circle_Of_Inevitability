@@ -25,7 +25,7 @@ public final class UniquenessClient {
     private static final Map<String, Supplier<HumanoidModel<?>>> WORN_MODELS = Map.of(
             net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID, BlackEmperorCrownModel::create,
             net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID, WornJsonModel.factory("unlit_road/boots.worn.json"),
-            net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.ID, WornJsonModel.factory("unbroken_circle/halo.worn.json"));
+            net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.ID, WornJsonModel.factory("unbroken_circle/circle.worn.json"));
 
     private UniquenessClient() {}
 
