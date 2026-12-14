@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Pent-up Power: every wound the wielder endures in mode 'storeMode' is held back inside them (after the protection;
- * at most 'maxStored' health points). When a turning uniqueness turns into mode 'releaseMode', all of it bursts out:
+ * at most 'maxStored' health points). Every 'everySeconds' of that mode (or once full) all of it bursts out:
  * a shockwave of 'radius' blocks dealing 'releaseShare' of it (as the wielder's blow, so their might counts) and
  * throwing everything back. It strikes monsters, mobs that hunt the wielder and players not allied to them; their pets,
  * villagers and peaceful animals are spared. Nothing endured: nothing released.
@@ -23,13 +23,15 @@ import net.minecraft.world.entity.player.Player;
 public final class PentUpPowerBoon implements UniquenessBoon {
     public static final String STORED = "pent_up_power";
 
-    private final int storeMode, releaseMode;
+    static final String CLOCK = "pent_up_clock";
+    private final int storeMode, everySeconds;
     private final float releaseShare, maxStored;
     private final double radius;
 
-    public PentUpPowerBoon(int storeMode, int releaseMode, float releaseShare, float maxStored, double radius) {
+    /** Stores in 'storeMode' and bursts every 'everySeconds' of it (sooner when full). Only in that mode. */
+    public PentUpPowerBoon(int storeMode, int everySeconds, float releaseShare, float maxStored, double radius) {
         this.storeMode = storeMode;
-        this.releaseMode = releaseMode;
+        this.everySeconds = Math.max(1, everySeconds);
         this.releaseShare = releaseShare;
         this.maxStored = maxStored;
         this.radius = radius;
@@ -43,8 +45,8 @@ public final class PentUpPowerBoon implements UniquenessBoon {
     @Override
     public Component describe() {
         return Component.literal("Pent-up Power: what you endure in the Beginning is held inside you (up to " + Math.round(maxStored / 2)
-                + " hearts). When the End begins it bursts out: a " + (int) radius + "-block shockwave dealing "
-                + Math.round(releaseShare * 100) + "% of it to your foes.");
+                + " hearts) and bursts out every " + everySeconds + " s (at once when full): a " + (int) radius
+                + "-block shockwave dealing " + Math.round(releaseShare * 100) + "% of it to your foes.");
     }
 
     @Override
@@ -55,8 +57,23 @@ public final class PentUpPowerBoon implements UniquenessBoon {
     }
 
     @Override
+    public void second(Wielder w) {
+        if (w.corruptionLevel() != storeMode) return;
+        int clock = w.state().getIntOr(CLOCK, 0) + 1;
+        if (clock < everySeconds && stored(w) < maxStored) {
+            w.state().putInt(CLOCK, clock);
+            return;
+        }
+        w.state().putInt(CLOCK, 0);
+        release(w);
+    }
+
+    @Override
     public void turned(Wielder w, int from, int to) {
-        if (to == releaseMode) release(w);
+        if (to == storeMode) {                                              // a fresh start: nothing held from before
+            w.state().remove(STORED);
+            w.state().putInt(CLOCK, 0);
+        }
     }
 
     /** Lets it all out now. Returns how many were struck. */
@@ -87,7 +104,7 @@ public final class PentUpPowerBoon implements UniquenessBoon {
                     player.getZ() + Math.sin(a) * radius * .6, 1, 0, 0, 0, 0);
         }
         level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1f, .7f);
-        player.sendSystemMessage(Component.literal("What you endured bursts out of you: " + Math.round(stored) / 2.0 + " hearts of pent-up power.")
+        player.sendOverlayMessage(Component.literal("What you endured bursts out of you: " + Math.round(stored) / 2.0 + " hearts of pent-up power.")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         w.reveal(this);
         return struck;

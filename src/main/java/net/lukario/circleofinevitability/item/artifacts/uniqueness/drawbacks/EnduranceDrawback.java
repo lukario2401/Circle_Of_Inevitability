@@ -27,7 +27,7 @@ public final class EnduranceDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("Made to Endure: until the End, every healing reaches you at " + Math.round(share * 100) + "% only. You are meant to suffer first.");
+        return Component.literal("Made to Endure: " + (modes.length == 0 ? "in every phase" : "until the End") + ", every healing reaches you at " + Math.round(share * 100) + "% only. You are meant to suffer first.");
     }
 
     @Override

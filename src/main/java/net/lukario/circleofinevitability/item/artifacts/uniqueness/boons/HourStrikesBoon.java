@@ -15,7 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Hour Strikes: every phase, every 'everyNth' blow the wielder strikes by hand strikes the hour. A crimson clock
+ * The Hour Strikes: in mode 'mode' (the Present), every 'everyNth' blow the wielder strikes by hand strikes the hour. A crimson clock
  * face opens under the one struck and every foe within 'radius' of it (the one struck too) takes 'share' of that blow
  * again as the wielder's magic and is thrown back. The last blow before it ticks, so it can be timed.
  */
@@ -23,15 +23,18 @@ public final class HourStrikesBoon implements UniquenessBoon {
     static final String COUNT = "hour_strikes_count";
     private static boolean striking;
 
-    private final int everyNth;
+    private final int mode, everyNth;
     private final float share;
     private final double radius;
 
-    public HourStrikesBoon(int everyNth, float share, double radius) {
+    public HourStrikesBoon(int mode, int everyNth, float share, double radius) {
+        this.mode = mode;
         this.everyNth = Math.max(2, everyNth);
         this.share = share;
         this.radius = radius;
     }
+
+    public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -42,7 +45,7 @@ public final class HourStrikesBoon implements UniquenessBoon {
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
         ServerPlayer player = w.player();
-        if (striking || amount <= 0 || source.getDirectEntity() != player) return amount;
+        if (striking || amount <= 0 || source.getDirectEntity() != player || w.corruptionLevel() != mode) return amount;
         int count = w.state().getIntOr(COUNT, 0) + 1;
         w.state().putInt(COUNT, count % everyNth);
         if (count == everyNth - 1) AngelOfRedemptionFx.soundFor(player, "present_state", .6f, 1.5f);   // one more

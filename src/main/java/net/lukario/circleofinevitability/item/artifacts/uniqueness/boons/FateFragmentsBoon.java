@@ -18,6 +18,8 @@ import net.minecraft.world.phys.Vec3;
  * turns into mode 'spendMode', every fragment is spent at once: each one gives 'luckPerFragment' luck (status/Luck)
  * and makes every blow of that mode 'damagePerFragment' stronger (0.1 = +10% each). Leaving that mode forgets them.
  *
+ * With gatherMode == spendMode each fragment is spent the moment it is gathered, and all are forgotten as the mode ends.
+ *
  * Others read the fragments with held(w) / spent(w).
  */
 public final class FateFragmentsBoon implements UniquenessBoon {
@@ -41,6 +43,10 @@ public final class FateFragmentsBoon implements UniquenessBoon {
 
     @Override
     public Component describe() {
+        if (gatherMode == spendMode)
+            return Component.literal("Fate Fragments: in the End, every creature you kill leaves a fragment of its fate (at most " + max
+                    + "): each gives " + (int) luckPerFragment + " luck and +" + Math.round(damagePerFragment * 100)
+                    + "% to every blow until the End is over.");
         return Component.literal("Fate Fragments: in the Process, every creature you kill leaves a fragment of its fate (at most " + max
                 + "). When the End begins they are spent: each gives " + (int) luckPerFragment + " luck and +"
                 + Math.round(damagePerFragment * 100) + "% to every blow until the End is over.");
@@ -56,6 +62,10 @@ public final class FateFragmentsBoon implements UniquenessBoon {
         int held = held(w);
         if (held >= max) return;
         w.state().putInt(HELD, held + 1);
+        if (gatherMode == spendMode) {                                    // spent at once
+            w.state().putInt(SPENT, held + 1);
+            Luck.add(w.player(), luckPerFragment);
+        }
         var level = w.level();
         Vec3 a = victim.position().add(0, victim.getBbHeight() / 2, 0), b = w.player().position().add(0, 1.2, 0);
         for (int s = 0; s <= 10; s++) {
@@ -64,7 +74,8 @@ public final class FateFragmentsBoon implements UniquenessBoon {
         }
         AngelOfRedemptionFx.flash(level, AngelOfRedemptionFx.FATE_SYMBOL, a, w.player().getYRot(), AngelOfRedemptionFx.LUCK_GOLD, .8f, 20);
         w.hear(SoundEvents.AMETHYST_CLUSTER_BREAK, .7f, 1.6f);
-        w.player().sendOverlayMessage(Component.literal("A fragment of its fate is yours. (" + (held + 1) + "/" + max + ")")
+        w.player().sendOverlayMessage(Component.literal("A fragment of its fate is yours. (" + (held + 1) + "/" + max + ")"
+                        + (gatherMode == spendMode ? " +" + Math.round(damagePerFragment * (held + 1) * 100) + "% to every blow" : ""))
                 .withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC));
         w.reveal(this);
     }
@@ -72,6 +83,11 @@ public final class FateFragmentsBoon implements UniquenessBoon {
     @Override
     public void turned(Wielder w, int from, int to) {
         if (from == spendMode) w.state().remove(SPENT);
+        if (gatherMode == spendMode) {                                    // nothing carries over from one End to the next
+            if (from == spendMode || to == spendMode) w.state().remove(HELD);
+            if (to == spendMode) w.state().remove(SPENT);
+            return;
+        }
         if (to != spendMode) return;
         int held = held(w);
         w.state().remove(HELD);

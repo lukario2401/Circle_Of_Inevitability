@@ -363,39 +363,44 @@ The Uniqueness of the Angel Of Redemption Pathway: the Circle of Inevitability m
 hangs level around the waist with twelve crimson hours and three slate stones (Beginning, Process and End); a small
 clock wheel with three hands (past, present, future) sits on the upper back; an iron gorget, iron pauldrons and a chain
 of fate across the chest. It glides like an elytra, though it has no wings. Like The Unlit Road **it lends no abilities and casts nothing**. It turns, and whoever wears it turns
-with it. Its armour: **20 armour, 16 toughness, 40% knockback resistance**, and always 20% less damage taken, x1.2
-damage dealt and a twentieth of each kill's maximum health back. **It glides like an elytra** that never wears out.
+with it. Its armour: **20 armour, 16 toughness, 40% knockback resistance**, in every phase. **It glides like an elytra** that
+never wears out, in every phase too: both are the item itself, not powers.
 
 - **Wear it** (chest slot). **Its powers work only while it is worn.** Carried anywhere else, every price still reaches
   you at **40%** (rarer, weaker).
 - **Three phases that turn by themselves**: **Beginning (90 s)**, then **Process (90 s)**, then **End (60 s)**, then
   Beginning again. One whole turn (4 minutes) is a **circle**. No hand can hurry it: right-clicking it does nothing but
-  say so. **It turns only while worn**: carried and not worn, the circle stands still in the phase it was in (and that
-  phase's prices still reach you at 40%). A counter by the hotbar shows the phase and the seconds left ("(still)" when it
+  say so. **It turns only while worn**: carried and not worn, the circle stands still in the phase it was in (and its
+  prices still reach you at 40%). A counter by the hotbar shows the phase and the seconds left ("(still)" when it
   is not turning). Each new phase rings out, draws a ring of light and the great cycle round you, shows its name and what
   it gives across the screen, and names itself in chat.
 - **The tooltip hides most of itself**: the lore and the current phase always show; hold **Shift** for its powers (each
   marked with its phase), **Alt** for its price, **Ctrl** for the details. **Every price line stays scrambled until you
   have paid that price once** (kept on the item).
+- **The Beginning is the past, the Process the present, the End the future.** **Every power belongs to exactly one
+  phase and works only in it**; no power works in two. **Every price is paid in all three phases.**
 
 | Power | When | Effect |
 | --- | --- | --- |
-| Destined Fate | Every 3rd circle | As every 3rd circle closes (End turning into Beginning), your fate is fixed: full health, fire and every harmful effect gone, 8 hearts of Absorption for 120 s, and for 5 s nothing can hurt you (the Circle's own price still can). |
-| The Ledger of Sufferings | Always | Every wound you take is written down, with who dealt it. When the End begins the ledger is redeemed: you heal 60% of everything written, and everyone who wrote in it (alive, within 48 blocks) takes 100% of what they dealt to you. Then the ledger is clean. The Circle's own damage is never written. |
-| Return to the Beginning | Once a circle | When the Beginning starts, the Circle marks where you stand and your health. Once in every circle a killing blow does not kill: you are back at that mark (if you are in the same dimension) with the health you had then (at least 50%), fire and harmful effects gone. It does not save you from the Circle's own damage. |
-| Wings of Redemption | Always | You glide like an elytra and no fall can hurt you. While gliding the wings beat by themselves every 3 s and push you on. |
-| The Twelve Hours | Beginning | Twelve golden hours turn round your waist, a clock face anyone can see. Each blow a creature lands on you spends one: it hits at 50% with a chime and the attacker is thrown back. One hour comes back every 4 s; they are all back when the Beginning starts. |
-| What Was Endures | Beginning | Resistance II and Regeneration I. |
-| Pent-up Power | Beginning, released at the End | What you endure in the Beginning (after the armour and protection) is held inside you, up to 20 hearts. When the End begins it bursts out: an 8 block shockwave dealing 150% of it (as your blow, so your damage counts) and throwing everything back. It strikes monsters, mobs hunting you and players not allied to you; pets, villagers and peaceful animals are spared. |
-| The Dance Goes On | Process | Speed II, Haste II and Jump Boost I. |
-| Fated Step | Process | 25% of the blows a creature aims at you were seen coming: they miss entirely and a pale afterimage of you stays where they would have landed (at most once every 2 s). |
-| Repetition | Process | Every 3rd blow you strike happens again half a second later, at 60% of its strength, with a pale echo of you and the loop's arrows round the one struck (the echo is not counted and never repeats). |
-| Fate Fragments | Process, spent at the End | Every creature with at least 10 maximum health you kill in the Process leaves a fragment of its fate (at most 9). When the End begins they are all spent: each gives +4 luck and +10% to every blow until the End is over. Leaving the End forgets them. |
-| The Ending Comes | End | Strength II. |
-| The Destined End | End | A blow that leaves a creature at 20% of its maximum health or less ends it. Players and bosses (the Wither, the Ender Dragon) take double damage from that blow instead. |
-| The Tolling Bell | End | A crimson bell hangs over you and tolls every 4 s (the first a second into the End): a ring spreads 7 blocks and every foe in it (monsters, mobs hunting you, players not allied to you) takes 3 hearts, Slowness II and Glowing for 3 s. |
-| The Hour Strikes | Always | Every 12th blow you strike by hand strikes the hour: a crimson clock face opens under the one struck and every foe within 4 blocks of it (the one struck too) takes that blow again and is thrown back. The blow before it ticks, so you can time it. |
-| Redeem Another | Always | Sneak + right-click a hurt player, villager or tamed animal with an empty main hand: it is healed of up to 10 hearts, and those wounds are written into your ledger (so the End redeems them for you too). You feel 50% of them at once (never below half a heart). Once every 30 s. |
+| What Was Endures | Beginning (past) | Resistance II and Regeneration II, and every blow that reaches you lands at 60% (the Circle's own damage excepted). |
+| The Twelve Hours | Beginning (past) | Twelve golden hours turn round your waist, a clock face anyone can see. Each blow a creature lands on you spends one: it hits at 50% with a chime and the attacker is thrown back. One hour comes back every 4 s; they are all back when the Beginning starts. |
+| What Was Undone | Beginning (past) | Every 12 s your health goes back to what it was 4 s before, if it was higher then: the loop's look and sound, and the wounds simply never happened. |
+| Pent-up Power | Beginning (past) | What you endure (after the armour and protection) is held inside you, up to 20 hearts. Every 10 s, or at once when it is full, it bursts out: an 8 block shockwave dealing 200% of it (as your blow, so your damage counts) and throwing everything back. It strikes monsters, mobs hunting you and players not allied to you; pets, villagers and peaceful animals are spared. |
+| Return to the Beginning | Beginning (past) | When the Beginning starts, the Circle marks where you stand and your health. Once in every circle a killing blow in the Beginning does not kill: you are back at that mark (if you are in the same dimension) with the health you had then (at least 50%), fire and harmful effects gone. It does not save you from the Circle's own damage. |
+| Destined Fate | Beginning (past), every 3rd circle | As every 3rd circle begins again, your fate is fixed: full health, fire and every harmful effect gone, 8 hearts of Absorption for 90 s, and for 5 s nothing can hurt you (the Circle's own price still can). |
+| The Dance Goes On | Process (present) | Speed II, Haste II and Jump Boost II, and each kill gives back a tenth of its maximum health. |
+| Fated Step | Process (present) | 35% of the blows a creature aims at you were seen coming: they miss entirely and a pale afterimage of you stays where they would have landed (at most once every 2 s). |
+| Repetition | Process (present) | Every 3rd blow you strike happens again half a second later, at 80% of its strength, with a pale echo of you and the loop's arrows round the one struck (the echo is not counted and never repeats). |
+| The Hour Strikes | Process (present) | Every 8th blow you strike by hand strikes the hour: a crimson clock face opens under the one struck and every foe within 4 blocks of it (the one struck too) takes that blow again and is thrown back. The blow before it ticks, so you can time it. |
+| Wings of Redemption | Process (present) | No fall can hurt you, and while gliding the wings beat by themselves every 3 s and push you on. |
+| Redeem Another | Process (present) | Sneak + right-click a hurt player, villager or tamed animal with an empty main hand: it is healed of up to 10 hearts, and those wounds are written into your ledger (so the End redeems them for you too). You feel 50% of them at once (never below half a heart). Once every 30 s. |
+| The Ending Comes | End (future) | Strength II, and every blow you strike lands 30% harder. |
+| The Ledger of Sufferings | End (future) | Every wound you take is written down, with who dealt it. When the End begins the ledger is redeemed: you heal 80% of everything written, and everyone who wrote in it (alive, within 48 blocks) takes 150% of what they dealt to you. Then the ledger is clean. The Circle's own damage is never written. |
+| The Destined End | End (future) | A blow that leaves a creature at 30% of its maximum health or less ends it. Players and bosses (the Wither, the Ender Dragon) take double damage from that blow instead. |
+| The Tolling Bell | End (future) | A crimson bell hangs over you and tolls every 4 s (the first a second into the End): a ring spreads 7 blocks and every foe in it (monsters, mobs hunting you, players not allied to you) takes 3 hearts, Slowness II and Glowing for 3 s. |
+| Foreseen | End (future) | Every foe within 16 blocks glows through walls with a crimson mark over it, and your blows land 15% harder on them. |
+| Death Foretold | End (future) | Each creature you kill passes its end on: a crimson line of fate leaps to the nearest foe within 8 blocks, which takes 35% of its maximum health (players and bosses at most 6 hearts). If that kills it, the line leaps on, up to 3 times. |
+| Fate Fragments | End (future) | Every creature with at least 10 maximum health you kill leaves a fragment of its fate (at most 9): each gives +2 luck and +10% to every blow until the End is over. Leaving the End forgets them. |
 
 The phase effects are refreshed every second and run out a couple of seconds after their phase ends (or after you take
 the Circle off).
@@ -403,13 +408,13 @@ the Circle off).
 | Price | When | Effect |
 | --- | --- | --- |
 | **The Circle's Dance** (tasks and backlash) | Always | The Circle hums a tune and asks a step of you, with a timer on the action bar: every 60-120 s in the Beginning, 45-90 s in the Process, 30-60 s in the End (rarer from the inventory). Steps: leap 4 times (8 s), bow 3 times (6 s), hold still 3 s (10 s), raise your hand twice (8 s); or no leaping for 20 s, keep moving for 15 s, strike nothing for 15 s. From the Process: strike 3 times (10 s), do not bow for 20 s. In the End: leap 7 times (8 s), stand still 6 s (12 s), touch nothing for 30 s. Miss a step and **you relive your last wound** (the last one in the ledger, at least 1 heart), 50% more for each step missed in a row, at most 8 hearts. |
-| Made to Endure | Beginning, Process | Every healing that is not a spell reaches you at 50% only (carried and not worn, the loss is smaller). Grey ash and a line on the action bar tell you so, at most every 20 s. |
-| The Echo of Pain | Process | Every 30 s your last wound happens again at 50% (at least half a heart, at most 4 hearts). |
-| Time Stutters | Process | Every 25-45 s the Circle turns back too far: you are pulled back to where you stood 3 s ago (only on your feet, in the same world, 1.5 to 12 blocks away; never while gliding, riding or swimming). It hurts nothing. Rarer from the inventory. |
-| Déjà Vu | Process | What you finish eating or drinking has a 35% chance to happen twice: a second one is taken from your inventory for nothing, or, if you have none, the first gives you no food at all. |
-| The Circle Must Close | End | Take it off during the End (or put it away, or drop it) and the circle breaks: 6 hearts of damage nothing softens, the ledger is lost, and the circle starts again from the Beginning. Dying in the End does not count. |
-| Every Circle Ends Something | Every circle | End a life in every circle. If you kill nothing before the End turns back into the Beginning, the circle ends a part of you: 2 hearts, 2 more for each empty circle in a row, at most 8. Nothing softens it. |
-| The Past Reclaims | Each Beginning | When the circle begins again, so does everything: your good effects that run out are taken back, and 1 experience level with them. |
+| Made to Endure | Always | Every healing that is not a spell reaches you at 50% only (carried and not worn, the loss is smaller). Grey ash and a line on the action bar tell you so, at most every 20 s. |
+| The Echo of Pain | Always | Every 40 s your last wound happens again at 50% (at least half a heart, at most 4 hearts). |
+| Time Stutters | Always | Every 30-50 s the Circle turns back too far: you are pulled back to where you stood 3 s ago (only on your feet, in the same world, 1.5 to 12 blocks away; never while gliding, riding or swimming). It hurts nothing. Rarer from the inventory. |
+| Déjà Vu | Always | What you finish eating or drinking has a 25% chance to happen twice: a second one is taken from your inventory for nothing, or, if you have none, the first gives you no food at all. |
+| The Circle Must Close | Always | Take it off in any phase (or put it away, or drop it) and the circle breaks: 4 hearts of damage nothing softens, the ledger is lost, and the circle starts again from the Beginning. Dying does not count. |
+| Every Circle Ends Something | Always | End a life in every circle. If you kill nothing before the End turns back into the Beginning, the circle ends a part of you: 2 hearts, 2 more for each empty circle in a row, at most 8. Nothing softens it. |
+| The Past Reclaims | Always | Each time the Circle turns, your good effects that run out are taken back; when the circle begins again, 1 experience level with them. |
 | The Contract with the Circle | Always | No bed takes you, except in the first 15 s of a new circle (the Beginning's first 15 s; wider from the inventory). Refused, you are told how many seconds until the circle closes. |
 | Sufferings Owed | Always | Take it off with sufferings still unredeemed in the ledger and the ledger closes on you: 20 s later 50% of them comes back as damage nothing softens (at most 10 hearts; it leaves you at least half a heart). Putting it back on does not cancel the debt; only death does. If it is still in your inventory when the debt falls due you pay 40% of it, put away entirely you pay it whole. |
 
@@ -418,7 +423,7 @@ echo, a broken or empty circle, sufferings owed) is never softened and never wri
 Dance's streak and any debt owed.
 
 `/uniqueness mode 0|1|2` sets the phase of the one you carry (0 Beginning, 1 Process, 2 End). It counts as a real turn:
-the ledger is redeemed, the Beginning is marked, the fragments and pent-up power are spent, and going from 2 to 0
+the ledger is redeemed, the Beginning is marked, the fragments are forgotten, and going from 2 to 0
 closes a circle.
 
 All numbers are in `item/artifacts/UnbrokenCircle.java`; the powers are in `item/artifacts/uniqueness/boons/` and the
@@ -659,7 +664,8 @@ public static final Uniqueness MY_HALO = Uniqueness.create("my_halo", "The Name"
 Ready-made pieces it added (each takes the modes it acts in, so any turning uniqueness can reuse them): boons
 `LedgerOfSufferingsBoon` (others read it with `lastWound`, `total`, `clear`), `ReturnToBeginningBoon`, `DestinedFateBoon`
 (every nth circle), `PhaseEffectsBoon`, `RepetitionBoon`, `DestinedEndBoon`, `WingsBoon`, `RedeemAnotherBoon`,
-`FateFragmentsBoon`, `PentUpPowerBoon`; downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `UnclosedCircleDrawback`,
+`FateFragmentsBoon`, `PentUpPowerBoon`, `WhatWasUndoneBoon`, `ForeseenBoon`, `DeathForetoldBoon`, `InModeBoon` (gates any
+boon to one phase); downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `UnclosedCircleDrawback`,
 `EveryCircleEndsDrawback`, `PastReclaimsDrawback`, `ContractWithTheCircleDrawback`, `SufferingsOwedDrawback`,
 `DejaVuDrawback`, and `RelivedWoundBacklash` for a `DemandsDrawback`.
 
@@ -667,8 +673,10 @@ Ready-made pieces it added (each takes the modes it acts in, so any turning uniq
 
 - a new phase: one more `.mode("Name", rgb)` and its seconds in `PHASE_SECONDS` (used by `.turns(...)`);
 - a new power or price: one more `.boon(...)` or `.drawback(...)` (write a new `UniquenessBoon` / `UniquenessDrawback`
-  only if none of the ready-made ones fits); a phase-only set of effects is one `PhaseEffectsBoon` line; to mark a new
-  one-phase power in the tooltip, add it to `phaseOf`;
+  only if none of the ready-made ones fits); every power belongs to one phase: a phase-only set of effects is one
+  `PhaseEffectsBoon` line (it also takes `.taken`, `.dealt` and `.killHeal`), any other ready-made power goes in an
+  `InModeBoon(PHASE, ...)` unless it takes a phase itself; add a new one to `phaseOf` for the tooltip. Prices apply in
+  every phase;
 - a new step of the Dance: one `.demand(...)` line in `DANCE` (or inside `.from(PHASE, ...)` for a later phase).
 
 The tooltip lists every boon and downside by itself (prices scrambled until paid). Its look comes from
@@ -694,7 +702,8 @@ Build with `./gradlew build`. Run the artifact game tests with:
 ```
 
 The Unbroken Circle tests check that it turns by itself only while worn, that right-click does not switch it, the
-ledger, Return to the Beginning, Repetition, the Destined End, a broken circle, an empty circle and Made to Endure.
+ledger, Return to the Beginning, Repetition, the Destined End, a broken circle (in any phase), an empty circle, Made to
+Endure (in every phase), the Twelve Hours, the Tolling Bell, What Was Undone (only in the past) and Death Foretold.
 
 They check no-pathway activation, undead damage/reveal, neutral-animal safety, self cleansing,
 shared duplicate/offhand cooldowns, refused-use costs, persisted state placement, cooldown expiry,

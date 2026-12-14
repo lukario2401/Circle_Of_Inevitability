@@ -45,6 +45,8 @@ public final class UnbrokenCircleGameTests {
         FUNCTIONS.register("unbroken_circle_endurance", () -> UnbrokenCircleGameTests::endurance);
         FUNCTIONS.register("unbroken_circle_twelve_hours", () -> UnbrokenCircleGameTests::twelveHours);
         FUNCTIONS.register("unbroken_circle_tolling_bell", () -> UnbrokenCircleGameTests::tollingBell);
+        FUNCTIONS.register("unbroken_circle_what_was_undone", () -> UnbrokenCircleGameTests::whatWasUndone);
+        FUNCTIONS.register("unbroken_circle_death_foretold", () -> UnbrokenCircleGameTests::deathForetold);
     }
     private UnbrokenCircleGameTests() {}
 
@@ -150,12 +152,12 @@ public final class UnbrokenCircleGameTests {
         U.state(p).putLong(net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.FatedStepBoon.READY, Long.MAX_VALUE);   // no lucky miss
         p.hurtServer(p.level(), p.damageSources().mobAttack(husk), 10);
         float written = LedgerOfSufferingsBoon.total(wielder(p));
-        h.assertTrue(written > 7.9f && written < 8.1f, "The wound is written (after the Circle's 20%): " + written);
+        h.assertTrue(written > 9.9f && written < 10.1f, "The wound is written whole (the Process softens nothing): " + written);
         h.assertTrue(LedgerOfSufferingsBoon.lastWound(wielder(p)) == written, "...as the last wound too");
         p.setHealth(5);
         turnTo(p, END);
-        h.assertTrue(p.getHealth() > 5 + written * .6f - .1f, "Turning into the End heals 60% of it: " + p.getHealth());
-        h.assertTrue(husk.getHealth() <= 200 - written + .1f, "...and the author pays it all back: " + husk.getHealth());
+        h.assertTrue(p.getHealth() > 5 + written * .8f - .1f, "Turning into the End heals 80% of it: " + p.getHealth());
+        h.assertTrue(husk.getHealth() <= 200 - written * 1.5f + .1f, "...and the author pays it back 150%: " + husk.getHealth());
         h.assertTrue(LedgerOfSufferingsBoon.total(wielder(p)) == 0, "The ledger is clean");
         float health = p.getHealth();
         turnTo(p, BEGINNING);
@@ -206,8 +208,8 @@ public final class UnbrokenCircleGameTests {
     private static void destinedEnd(GameTestHelper h) {
         ServerPlayer end = player(h, true, END);
         Mob doomed = husk(h, 100, 30);
-        strike(end, doomed, 10);                                         // 30 - 12 = 18: under 20%
-        h.assertTrue(!doomed.isAlive(), "In the End, a blow that leaves it under 20% ends it (" + doomed.getHealth() + ")");
+        strike(end, doomed, 10);                                         // 30 - 10 x 1.3 x 1.15 = 15: under 30%
+        h.assertTrue(!doomed.isAlive(), "In the End, a blow that leaves it under 30% ends it (" + doomed.getHealth() + ")");
         Mob healthy = husk(h, 100, 100);
         strike(end, healthy, 10);
         h.assertTrue(healthy.isAlive() && healthy.getHealth() > 80, "A blow that leaves more is only a blow");
@@ -230,11 +232,11 @@ public final class UnbrokenCircleGameTests {
         off.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         off.getInventory().add(chest);
         seconds(off, 1);
-        h.assertTrue(off.getHealth() <= 20 - 11.9f, "Taken off in the End: 6 hearts (" + off.getHealth() + ")");
+        h.assertTrue(off.getHealth() <= 20 - 7.9f, "Taken off in the End: 4 hearts (" + off.getHealth() + ")");
         h.assertTrue(U.mode(circle(off)) == BEGINNING, "...and the circle begins again");
         h.assertTrue(LedgerOfSufferingsBoon.total(wielder(off)) == 0, "...and the ledger is lost");
         seconds(off, 1);
-        h.assertTrue(off.getHealth() <= 20 - 11.9f && off.getHealth() > 20 - 12.1f, "Once");
+        h.assertTrue(off.getHealth() <= 20 - 7.9f && off.getHealth() > 20 - 8.1f, "Once");
 
         // The End closing on its own, worn: no harm.
         ServerPlayer kept = player(h, true, END);
@@ -244,13 +246,13 @@ public final class UnbrokenCircleGameTests {
         seconds(kept, 1);
         h.assertTrue(kept.getHealth() == 20, "Worn through the End's turn: no break (" + kept.getHealth() + ")");
 
-        // Put away altogether (a chest, the ground): that breaks it too.
-        ServerPlayer away = player(h, true, END);
+        // Put away altogether (a chest, the ground), and in the Process: that breaks it too, in every phase.
+        ServerPlayer away = player(h, true, PROCESS);
         seconds(away, 1);
         away.setHealth(20);
         away.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
         seconds(away, 1);
-        h.assertTrue(away.getHealth() <= 20 - 11.9f, "Put away in the End: 6 hearts as well (" + away.getHealth() + ")");
+        h.assertTrue(away.getHealth() <= 20 - 7.9f, "Put away in the Process: 4 hearts as well (" + away.getHealth() + ")");
         h.succeed();
     }
 
@@ -292,7 +294,7 @@ public final class UnbrokenCircleGameTests {
         ServerPlayer end = player(h, true, END);
         end.setHealth(4);
         end.heal(4);
-        h.assertTrue(Math.abs(end.getHealth() - 8) < .01f, "In the End it is whole (" + end.getHealth() + ")");
+        h.assertTrue(Math.abs(end.getHealth() - 6) < .01f, "In the End too: every price in every phase (" + end.getHealth() + ")");
         ServerPlayer carried = player(h, false, BEGINNING);
         carried.setHealth(4);
         carried.heal(4);
@@ -307,7 +309,7 @@ public final class UnbrokenCircleGameTests {
         husk.setPos(p.getX() + 1, p.getY(), p.getZ());
         p.hurtServer(p.level(), p.damageSources().mobAttack(husk), 10);
         float written = LedgerOfSufferingsBoon.total(wielder(p));
-        h.assertTrue(written > 3.9f && written < 4.1f, "An hour halves the blow (after the Circle's 20%): " + written);
+        h.assertTrue(written > 2.9f && written < 3.1f, "An hour halves the blow, and the Beginning lets 60% land: " + written);
         h.assertTrue(U.state(p).getIntOr(net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TwelveHoursBoon.HOURS, -1) == 11,
                 "...and one hour is spent");
         h.succeed();
@@ -321,5 +323,32 @@ public final class UnbrokenCircleGameTests {
         h.assertTrue(husk.getHealth() < 100, "The bell strikes a monster near you (" + husk.getHealth() + ")");
         h.assertTrue(husk.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "...and slows it");
         h.succeed();
+    }
+
+    private static void whatWasUndone(GameTestHelper h) {
+        ServerPlayer p = player(h, true, BEGINNING);
+        turnTo(p, BEGINNING);
+        seconds(p, 11);                                                  // whole for 11 s
+        p.setHealth(8);
+        seconds(p, 1);                                                   // the 12th second turns the wound back
+        h.assertTrue(p.getHealth() > 19.9f, "What was done is undone (" + p.getHealth() + ")");
+        ServerPlayer present = player(h, true, PROCESS);
+        seconds(present, 11);
+        present.setHealth(8);
+        seconds(present, 1);
+        h.assertTrue(present.getHealth() < 9, "Only in the past (" + present.getHealth() + ")");
+        h.succeed();
+    }
+
+    private static void deathForetold(GameTestHelper h) {
+        ServerPlayer p = player(h, true, END);
+        Mob next = husk(h, 100, 100);
+        Mob prey = husk(h, 20, 20);
+        strike(p, prey, 1000);
+        h.assertTrue(!prey.isAlive(), "A life ends in the End");
+        h.runAfterDelay(10, () -> {
+            h.assertTrue(next.getHealth() <= 66, "...and its death leaps to the next foe (" + next.getHealth() + ")");
+            h.succeed();
+        });
     }
 }

@@ -30,7 +30,7 @@ public final class DejaVuDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("Déjà Vu: in the Process you have lived every moment before. What you eat or drink has a "
+        return Component.literal("Déjà Vu: " + (mode < 0 ? "you" : "in the Process you") + " have lived every moment before. What you eat or drink has a "
                 + Math.round(chance * 100) + "% chance to happen twice: a second one is used up for nothing, or, if you have none, the first does you no good.");
     }
 

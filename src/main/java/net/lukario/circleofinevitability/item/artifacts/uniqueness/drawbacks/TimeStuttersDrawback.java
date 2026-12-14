@@ -36,7 +36,7 @@ public final class TimeStuttersDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("Time Stutters: in the Process, every so often the Circle turns back too far and pulls you "
+        return Component.literal("Time Stutters: " + (mode < 0 ? "in every phase" : "in the Process") + ", every so often the Circle turns back too far and pulls you "
                 + "back to where you stood " + backSeconds + " s ago.");
     }
 

@@ -30,7 +30,7 @@ public final class EchoOfPainDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("The Echo of Pain: while the Circle is in its Process, every " + everySeconds
+        return Component.literal("The Echo of Pain: " + (mode < 0 ? "in every phase" : "while the Circle is in its Process") + ", every " + everySeconds
                 + " s your last wound happens again, at " + Math.round(share * 100) + "% (at most " + (int) maxHearts + " hearts).");
     }
 

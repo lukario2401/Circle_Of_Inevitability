@@ -12,7 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 /**
  * The Circle Must Close: taking a turning uniqueness (Uniqueness.turns) off while it is in mode 'lockedMode' breaks the
  * circle: 'hearts' hearts of damage that nothing softens, the ledger (LedgerOfSufferingsBoon) is lost, and the circle
- * starts again from mode 0.
+ * starts again from mode 0. lockedMode -1: every mode (taking it off at any time breaks the circle).
  */
 public final class UnclosedCircleDrawback implements UniquenessDrawback {
     static final String WORN_IN_LOCK = "circle_worn_in_lock";
@@ -26,13 +26,14 @@ public final class UnclosedCircleDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("The Circle Must Close: take it off during the End and the circle breaks: " + (int) hearts
+        return Component.literal("The Circle Must Close: take it off " + (lockedMode < 0 ? "before the circle closes" : "during the End")
+                + " and the circle breaks: " + (int) hearts
                 + " hearts of damage, the ledger is lost and the circle starts again.");
     }
 
     @Override
     public void second(Wielder w) {
-        boolean locked = w.worn() && w.corruptionLevel() == lockedMode;
+        boolean locked = w.worn() && (lockedMode < 0 || w.corruptionLevel() == lockedMode);
         if (locked) {
             w.state().putBoolean(WORN_IN_LOCK, true);
             return;

@@ -21,6 +21,7 @@ public final class PhaseEffectsBoon implements UniquenessBoon {
     private final String name, text;
     private final int mode;
     private final List<Effect> effects = new ArrayList<>();
+    private float taken = 1, dealt = 1, killHeal = 0;
 
     public PhaseEffectsBoon(String name, int mode, String text) {
         this.name = name;
@@ -34,7 +35,35 @@ public final class PhaseEffectsBoon implements UniquenessBoon {
         return this;
     }
 
+    /** In its mode, damage taken is multiplied by 'share' (.6: 40% less). */
+    public PhaseEffectsBoon taken(float share) { this.taken = share; return this; }
+
+    /** In its mode, damage dealt is multiplied by 'multiplier'. */
+    public PhaseEffectsBoon dealt(float multiplier) { this.dealt = multiplier; return this; }
+
+    /** In its mode, each kill heals this share of the victim's maximum health. */
+    public PhaseEffectsBoon killHeal(float share) { this.killHeal = share; return this; }
+
     public int mode() { return mode; }
+
+    private boolean in(Wielder w) { return mode < 0 || w.corruptionLevel() == mode; }
+
+    @Override
+    public float taken(Wielder w, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return in(w) && !source.is(w.uniqueness().damageType()) ? amount * taken : amount;
+    }
+
+    @Override
+    public float dealt(Wielder w, net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        return in(w) ? amount * dealt : amount;
+    }
+
+    @Override
+    public void killed(Wielder w, net.minecraft.world.entity.LivingEntity victim) {
+        if (!in(w) || killHeal <= 0) return;
+        net.lukario.circleofinevitability.combat.Healing.apply(w.player(), victim.getMaxHealth() * killHeal);
+        w.level().sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, w.player().getX(), w.player().getY() + 2, w.player().getZ(), 3, .3, .1, .3, 0);
+    }
 
     @Override
     public Component describe() {
@@ -43,7 +72,7 @@ public final class PhaseEffectsBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
-        if (mode >= 0 && w.corruptionLevel() != mode) return;
+        if (!in(w)) return;
         for (Effect e : effects)
             w.player().addEffect(new MobEffectInstance(e.effect(), 50, e.amplifier(), true, false, true));
     }

@@ -40,6 +40,9 @@ public final class LedgerOfSufferingsBoon implements UniquenessBoon {
         this.radius = radius;
     }
 
+    /** The mode it is redeemed as (for tooltips): its power belongs to that mode alone; writing is only bookkeeping. */
+    public int redeemMode() { return redeemMode; }
+
     @Override
     public Component describe() {
         return Component.literal("The Ledger of Sufferings: every wound you take is written down. When the Circle turns to its End, "
