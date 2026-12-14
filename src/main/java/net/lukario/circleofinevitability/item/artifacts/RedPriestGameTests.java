@@ -32,6 +32,7 @@ public final class RedPriestGameTests {
         FUNCTIONS.register("red_priest_corruption", () -> RedPriestGameTests::corruption);
         FUNCTIONS.register("red_priest_gates", () -> RedPriestGameTests::gates);
         FUNCTIONS.register("red_priest_might", () -> RedPriestGameTests::might);
+        FUNCTIONS.register("uniqueness_carried_armor", () -> RedPriestGameTests::carriedArmor);
         FUNCTIONS.register("red_priest_downsides", () -> RedPriestGameTests::downsides);
         FUNCTIONS.register("red_priest_soldiers", () -> RedPriestGameTests::soldiers);
         FUNCTIONS.register("red_priest_final_conquest", () -> RedPriestGameTests::finalConquest);
@@ -226,5 +227,34 @@ public final class RedPriestGameTests {
             U.reset(p);
             h.succeed();
         });
+    }
+
+    /** The Red Priest lends +32 armour, +24 toughness in either hand; the Black Emperor +16, +12 anywhere on you; never twice. */
+    private static void carriedArmor(GameTestHelper h) {
+        ServerPlayer p = player(h, false);
+        double armor = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        double tough = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS);
+        var spear = RedPriest.UNIQUENESS.item();
+        p.getInventory().setItem(9, new ItemStack(spear));                       // a pocket, not the hotbar
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessArmor.apply(p);
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor, "The spear in a pocket lends nothing");
+        p.getInventory().clearContent();
+        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(spear));
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(spear));
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessArmor.apply(p);
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor + 32
+                        && p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) == tough + 24,
+                "In hand: +32 armour, +24 toughness, once for two spears");
+        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        p.getInventory().add(new ItemStack(BlackEmperor.UNIQUENESS.item()));
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessArmor.apply(p);
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor + 16
+                        && p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) == tough + 12,
+                "The crown anywhere on you: +16 armour, +12 toughness, and the spear's is gone");
+        p.getInventory().clearContent();
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessArmor.apply(p);
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor, "Put away: nothing");
+        h.succeed();
     }
 }

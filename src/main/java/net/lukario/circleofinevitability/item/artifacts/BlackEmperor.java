@@ -104,6 +104,7 @@ public final class BlackEmperor {
             .damageTaken(.05f, .4f, 2f)                                                       // ...and in your favour: avg 17%
             .killHeal(.5f)                                                                    // half the victim's max health
             .hudIcon("black_emperor/disorder")
+            .armorWhile(Uniqueness.Carry.INVENTORY, 16, 12)                                   // anywhere on you: armour, toughness
             .boon(BRIBERY)
             .boon(LOOPHOLE_BOON)
             .boon(new DistortedContractsBoon(12, 20, 20 * 5))
@@ -169,6 +170,10 @@ public final class BlackEmperor {
                     BlackEmperorFx.armorLoophole(level, victim);
                 }
             });
+
+    static {
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Prince Of Abolition Pathway"));
+    }
 
     private BlackEmperor() {}
 

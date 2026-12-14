@@ -178,7 +178,12 @@ The Uniqueness of the Conqueror Pathway, a "tier 6" sealed artifact: a crimson a
 damage, +1.5 reach, held and stabbed like a vanilla spear). Carried, it lends **every Conqueror ability** plus ten of
 its own, cast every **0.2 s** for no spirituality. Use casts the selected ability; **sneak + use** opens the picker,
 which lists Sequence 0 first, shows your corruption and locks what your level cannot reach yet. While you carry it you take **90% less damage**,
-deal **double damage**, and every kill **heals you by the victim's maximum health**.
+deal **double damage**, and every kill **heals you by the victim's maximum health**. **Held in either hand** it also
+gives **+32 armour and +24 armour toughness** (once, however many you hold; gone as soon as it leaves your hands).
+
+Its tooltip follows the newer style: the lore, tier and how to use it always; hold **Shift** for its powers, **Alt**
+for its price (each line scrambled until you have paid it, marked with the level it starts at), **Ctrl** for the
+meter, the gates and the numbers.
 
 | Own ability | Sequence | Cooldown | Effect |
 | --- | --- | --- | --- |
@@ -227,7 +232,9 @@ and a pair of tipped scales hanging from its front spire. **Wear it** (it goes i
 on you it works too). It lends **every Prince Of Abolition ability**: Verdict, Brute Force, Distort and Disorder with
 their sneak forms, and every entry of the Bribe, Fallen and Sovereign wheels. Abilities are cast every **0.2 s** for no
 spirituality. The **Uniqueness key (default R)** casts the selected ability from the worn crown; **sneak + R** opens
-the list (Sequence 0 first, locked rows greyed out). Right-click with it in hand works too.
+the list (Sequence 0 first, locked rows greyed out). Right-click with it in hand works too. **Anywhere on you** (worn,
+in a hand or in the inventory) it gives **+16 armour and +12 armour toughness**, once however many you carry. Its
+tooltip is in the same newer style as the Red Priest's (Shift powers, Alt price, Ctrl details).
 
 Its powers beyond the abilities:
 

@@ -96,6 +96,7 @@ public final class RedPriest {
             .killHeal(1f)                                                                     // the victim's max health
             .weapon(12, -2.6f, 1.5f)                                                          // a spear: reach +1.5
             .spear()                                                                          // held and stabbed like one
+            .armorWhile(Uniqueness.Carry.HANDS, 32, 24)                                       // held in either hand: armour, toughness
             .hudIcon("red_priest/corruption")
             .drawback(SOLDIERS)
             .drawback(new ProvokerAuraDrawback(new int[]{12, 16, 24, 32}, HIGH, EXTREME))
@@ -122,6 +123,10 @@ public final class RedPriest {
                     Spells.sound(level, at, SoundEvents.RAID_HORN.value(), 1f, .6f);
                 }
             });
+
+    static {
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Conqueror Pathway"));
+    }
 
     private RedPriest() {}
 }

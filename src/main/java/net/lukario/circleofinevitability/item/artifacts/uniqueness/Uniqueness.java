@@ -240,6 +240,61 @@ public final class Uniqueness {
 
     public net.minecraft.world.entity.EquipmentSlot wornSlot() { return wornSlot; }
 
+    /** Where an armour bonus (armorWhile) holds: held in either hand, or anywhere on the player. */
+    public enum Carry {
+        HANDS("held in either hand"), INVENTORY("anywhere in your inventory");
+        private final String words;
+        Carry(String words) { this.words = words; }
+        public String words() { return words; }
+    }
+
+    private Carry carryArmorWhere;
+    private float carryArmor, carryToughness;
+
+    /**
+     * Armour and toughness while it is held in a hand or anywhere on the player (UniquenessArmor applies it every
+     * tick, once however many copies there are, and takes it away the tick the condition stops).
+     */
+    public Uniqueness armorWhile(Carry where, float armor, float toughness) {
+        this.carryArmorWhere = where;
+        this.carryArmor = armor;
+        this.carryToughness = toughness;
+        return this;
+    }
+
+    public Carry carryArmorWhere() { return carryArmorWhere; }
+    public float carryArmor() { return carryArmor; }
+    public float carryToughness() { return carryToughness; }
+
+    /** The abilities of its own, beyond the Pathway's. */
+    public List<UniquePower> ownPowers() { return List.copyOf(extraPowers); }
+
+    /** The Pathways whose abilities it lends. */
+    public List<String> pathways() { return List.copyOf(pathways); }
+
+    /** "Sequence 1-2 needs High, Sequence 0 needs Extreme", or "" if every ability is open from the first level. */
+    public String gatesText() {
+        StringBuilder gates = new StringBuilder();
+        for (int i = 1; i < levels.size(); i++) {
+            List<Integer> sequences = new ArrayList<>();
+            for (int sequence = 0; sequence <= 9; sequence++) if (requiredLevel(sequence) == i) sequences.add(sequence);
+            if (sequences.isEmpty()) continue;
+            if (!gates.isEmpty()) gates.append(", ");
+            gates.append("Sequence ").append(sequences.size() == 1 ? sequences.getFirst()
+                    : sequences.getFirst() + "-" + sequences.getLast()).append(" needs ").append(levels.get(i).name());
+        }
+        return gates.toString();
+    }
+
+    /** The disordered scales in words (damageDealt(min, max, skew)), or "" when its damage is fixed. */
+    public String scalesText() {
+        if (dealtMin < 0) return "";
+        return "Disordered Scales: your blows deal x" + dealtMin + " to x" + dealtMax + " (about x"
+                + String.format(java.util.Locale.ROOT, "%.1f", dealtMin + (dealtMax - dealtMin) / (1 + dealtSkew)) + ")"
+                + (takenMin >= 0 ? "; hits on you are cut to " + Math.round(takenMin * 100) + "-" + Math.round(takenMax * 100)
+                + "% (about " + Math.round(100 * (takenMin + (takenMax - takenMin) / (1 + takenSkew))) + "%)" : "") + ".";
+    }
+
     /** Armour points, toughness and knockback resistance (0..1) while worn. */
     public Uniqueness armor(float armor, float toughness, float knockbackResistance) {
         this.armor = armor;
