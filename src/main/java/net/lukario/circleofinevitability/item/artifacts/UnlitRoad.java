@@ -10,28 +10,41 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.AllThingsRestBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.AmbushBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ConcealedBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.CrawlingDarkBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.DreamHarvestBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.EternalSlumberBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.EvernightBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ForgottenWoundsBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.GraspingDarkBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.NightLandsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.NightStrengthBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.NightTendrilsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.NightWalkerBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.NightmarePrintsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.OnlyADreamBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ShadowSlipBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ShroudAnotherBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.SleepOfTheWorldBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.SurgeBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TentacleGuardBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.Tentacles;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TurnedFleshBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.VeilBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DebtOfNightDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DemandsDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DreamBleedDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.EvernightSpreadsDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.FedTentaclesDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.FoundAlwaysDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.ForgottenDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.HiddenFromYouDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.HiddenFromYourselfDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.HungryNightDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LightAversionDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.NightWontLetGoDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.ParalysisBacklash;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.SleeplessDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.WillfulTentaclesDrawback;
 import net.lukario.circleofinevitability.item.tooltip.HiddenTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -104,6 +117,9 @@ public final class UnlitRoad {
             Surge.profile().ramp(20 * 4, 20 * 2).limit(1f).walk(1f)                          // Active
                     .flight(FLY, .6f, 1.15f).hits(.25f, 10, 20, 10));                        // 12 .. 23 blocks/s, 5 .. 10 hearts
 
+    /** Fed Tentacles: every lash of the wielder's tentacles feeds on them (wired to Tentacles.onLash below). */
+    static final FedTentaclesDrawback FED = new FedTentaclesDrawback(1.0f, 2f);       // food exhaustion a lash; starving: 1 heart
+
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Unlit Road")
             .worn(EquipmentSlot.FEET)
             .armor(20, 20, .6f)                                                              // insane on their own
@@ -126,6 +142,13 @@ public final class UnlitRoad {
             .boon(new OnlyADreamBoon(new int[]{20 * 180, 20 * 90}, 5))
             .boon(new NightLandsBoon(4, 6, new float[]{0, 1.5f}))
             .boon(SURGE)
+            // ---- concealment, darkness and tentacles
+            .boon(new NightTendrilsBoon(new int[]{2, 4}, new float[]{3, 4}, new double[]{5, 7}))   // tentacles from your back
+            .boon(new GraspingDarkBoon(new double[]{6, 10}, 40, new int[]{20 * 8, 20 * 12}, 2, ACTIVE, 20f))  // from the ground
+            .boon(new CrawlingDarkBoon())
+            .boon(new VeilBoon(2, new int[]{4, 0}, 30, 2f))                               // Active: vanish for as long as you like
+            .boon(new ShroudAnotherBoon(20 * 18, 30))
+            .boon(new TentacleGuardBoon(24, 20 * 10))                                     // blocks 24 damage every 10 s
             // ---- Active only
             .boon(new ShadowSlipBoon(ACTIVE, .3f))
             .boon(new NightmarePrintsBoon(ACTIVE, 10))
@@ -133,6 +156,7 @@ public final class UnlitRoad {
             .boon(new DreamHarvestBoon(ACTIVE, .25f, 4))
             .boon(new ForgottenWoundsBoon(ACTIVE, 20 * 8, 20 * 5, 4))
             .boon(new AmbushBoon(ACTIVE, 2f))
+            .boon(new TurnedFleshBoon(ACTIVE, 2, 16, 20 * 6, 6, 6f, 20 * 10))            // tentacles from sleeping mobs
             // ---- the price: Slumbering (and Active, harder)
             .drawback(DEMANDS)
             .drawback(new SleeplessDrawback(new int[]{150, 90}, 3, MICROSLEEP))
@@ -141,6 +165,11 @@ public final class UnlitRoad {
             .drawback(new EvernightSpreadsDrawback(new int[]{6, 3}, new int[]{8, 12}))
             .drawback(new ForgottenDrawback(60, new float[]{.15f, .3f}, ACTIVE))
             .drawback(new DreamBleedDrawback(new float[]{1 / 40f, 1 / 25f}, new float[]{1 / 60f, 1 / 35f}, new float[]{3, 5}))
+            .drawback(new WillfulTentaclesDrawback(30, 60, 4f, 8, ACTIVE))                  // 2 hearts at whatever is nearest
+            .drawback(FED)
+            .drawback(new HiddenFromYouDrawback(new float[]{1 / 40f, 1 / 25f}, 16, 20 * 3))
+            .drawback(new HiddenFromYourselfDrawback(100, 140, new int[]{20 * 5, 20 * 10}))
+            .drawback(new FoundAlwaysDrawback(20 * 10, 24))
             // ---- Active only
             .drawback(new NightWontLetGoDrawback(ACTIVE, SLUMBERING))
             .drawback(new DebtOfNightDrawback(ACTIVE, 1, 6, 20 * 180))
@@ -161,6 +190,7 @@ public final class UnlitRoad {
         Darkness.addOverride(entity -> entity instanceof ServerPlayer player && wornActive(player));
         Surge.addSource(SURGE.whenWorn(UNIQUENESS));
         UNIQUENESS.tooltip(tooltip());
+        Tentacles.onLash((w, target) -> { if (w.uniqueness() == UNIQUENESS) FED.lashed(w, target); });
     }
 
     private UnlitRoad() {}

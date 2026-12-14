@@ -309,12 +309,19 @@ simply is the night. Its armour alone is insane: **20 armour, 20 toughness, 60% 
 | It Was Only a Dream | Once every 3 minutes a killing blow was a dream: you wake where you stood 5 s ago, at half health, harmful effects gone. | Every 90 s. |
 | The Night Lands With You | No fall damage. A fall of 4+ blocks blinds and slows enemies around you. | ...and hurts them 1.5 a block fallen. |
 | Surging Dark | Hold sprint and you go faster and faster (4 s to the top). From a third of the way your feet leave the ground and you fly where you look, 11 to 15 blocks/s, through open air too. You dissolve into darkness as you go, legs first, then arms and body, but the head always stays. What you pass through takes 5 to 10 hearts (each at most every 0.5 s). Let go of sprint and it ebbs back the way it came; let go of forward or hit a wall and it is all gone at once. Walls still stop you. The landing never hurts. | Up to 23 blocks/s and all the way: at the top nothing of you is left to see, only darkness. |
+| Night's Tendrils | In light 6 or less, 2 shadow tentacles grow from your back and lash the nearest hostile mob within 5 blocks once a second for 1.5 hearts, as your own blow (your might counts). They sink back in brighter light or while you are hidden. | 4 tentacles, 2 lashes a second, 7 blocks, 2 hearts. |
+| Grasping Dark | Every second, tentacles rise out of dark ground (light 6 or less) under up to 2 hostile mobs within 6 blocks and hold them in place for 2 s. The same mob again after 8 s. | 10 blocks, any ground, and they drag what they seize under the earth and crush it (10 hearts in all, your kill). Again after 12 s. |
+| Crawling Dark | In the dark, walk into a wall to climb it (sneak to hold still on it) and sneak under a ceiling to cling to it. No fall damage while the tentacles hold on. | Anywhere (it brings its own night). |
+| Veil | Sneak and stand still 2 s in the dark and you vanish: unseen, untouchable and untargetable for 4 s. Your first blow out of it, or any blow in the 3 s after it ends, does x2. 30 s before it hides you again. | For as long as you like: let go of sneak, then sneak still 2 s again to come back. |
+| Shroud Another | Sneak + right-click a player, villager or tamed animal with an empty hand: the dark hides it for 18 s. Once every 30 s. | |
+| Wrapped in Night | When something hurts you, tentacles wrap round you and take the blow: up to 24 damage (12 hearts) every 10 s, counted from the first blow they take. A timer by the hotbar shows when they are spent. The void and /kill go through. | |
 | Shadow Slip | | 30% of melee blows (scaled by the dark) meet only shadow: you stand behind whoever swung. |
 | Footprints of Nightmare | | Your path stays black for 10 s; enemies on it are blinded, slowed and wither. |
 | The World Sleeps | | Ordinary mobs never notice you on their own; only those you hurt in the last 10 s can hunt you. |
 | Dream Harvest | | What dies asleep or of Eternal Slumber gives you 25% of your health and 4 golden hearts. |
 | Forgotten Wounds | | 8 s unhurt: every 5 s your harmful effects are forgotten and you heal 2 hearts. |
 | Out of the Dark | | Blows at mobs that are not hunting you strike x2. |
+| Turned Flesh | | A hostile mob within 16 blocks that you have put to sleep, or drowsed twice, grows tentacles of its own for 6 s and lashes the nearest other hostile mob within 6 blocks every second for 3 hearts. Not bosses. The same mob again 10 s after. |
 
 | Price | Slumbering | Active |
 | --- | --- | --- |
@@ -324,6 +331,11 @@ simply is the night. Its armour alone is insane: **20 armour, 20 toughness, 60% 
 | Evernight Spreads | Every 6 s a light within 8 blocks goes out: torches, lanterns and end rods fall, candles, campfires, furnaces and lamps go dark. Glowstone and the like are left alone. | Every 3 s within 12. |
 | Concealed From the World | Traders do not know you (no trades). Worn, every minute a tamed pet nearby may forget you (15%). | 30%, and every nightfall the world forgets your bed (spawn point). |
 | Dream Bleed | Now and then you are hit by nothing (the flinch and sound, no wound), and now and then a real wound of up to 1.5 hearts opens silently (never kills). | More often, up to 2.5 hearts. |
+| Willful Tentacles | Every 30-60 s a tentacle lashes the nearest living thing within 8 blocks that you can see, friend or foe, villager or pet, for 2 hearts of the boots' own damage. If you were hidden, it gives you away. | Players too. |
+| Fed Tentacles | Every lash of your tentacles (yours or willful) feeds on your hunger. Once you are starving, each lash costs you a heart instead. | |
+| Hidden From You | Now and then (1 in 40 a second) a hostile mob within 16 blocks, one hunting you first, vanishes from your eyes alone for 3 s. It is still there and can still hit you; everyone else sees it. | 1 in 25 a second. |
+| Hidden From Yourself | Every 100-140 s your whole HUD (health, hunger, hotbar and the rest) is gone for 5 s. | 10 s. |
+| Found Always | A blow aimed at you while you are hidden (an arrow, a blast, another player) finds you: you are revealed and it lands, you glow for 10 s, the Veil cannot hide you for 10 s, and every hostile mob within 24 blocks turns on you. | |
 | The Night Will Not Let Go | | Once awake, it cannot be lulled back to sleep at night. |
 | The Debt of Night | | Every kill costs a heart of maximum health for 3 minutes (at most 6). |
 | The Hungry Night | | Your hunger never stops draining. |
@@ -331,7 +343,8 @@ simply is the night. Its armour alone is insane: **20 armour, 20 toughness, 60% 
 Creative and spectator players get the powers but none of the prices. Its own damage (paralysis, burns) is never
 softened and is not undone by It Was Only a Dream. `/uniqueness mode 0|1` sets the mode of the one you carry.
 
-All numbers are in `item/artifacts/UnlitRoad.java`. The boots (item and worn model, atlas, the microsleep and
+All numbers are in `item/artifacts/UnlitRoad.java`. The tentacles (growing them on anyone, lashing, rising from the
+ground, wrapping round a body) are `item/artifacts/uniqueness/boons/Tentacles.java`, usable by anything. The boots (item and worn model, atlas, the microsleep and
 paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests: `./gradlew runGameTestServer -PunlitRoadTests`.
 
 ## The Unbroken Circle (Uniqueness)
@@ -554,7 +567,7 @@ rests, blood price, burning blood, hunted, whispers, the storm, lose yourself, f
 Emperor's tribute, loopholes, distorted intent, avarice, lawless, the Fallen Court, entropy, disorder of the mind,
 abolished, the law catches up, the Emperor's Mausoleum); a new one implements `UniquenessDrawback`, whose hooks
 (`second`, `cast`, `blocksCast`, `distort`, `piercesProtection`, `lethalHit`, `failsTotem`, `refusesToss`, `ate`,
-`killed`, `healed`, `refusesSleep`, `refusesMenu`, `swallows`, `died`) are all optional. `Wielder` gives each hook the corruption,
+`killed`, `healed`, `refusesSleep`, `refusesMenu`, `swallows`, `died`, `attacked`) are all optional. `Wielder` gives each hook the corruption,
 level, saved state and `at(values)` for per-level numbers. Shadow soldiers (`ShadowSoldier.rise`) can be raised
 by anything: hunters, loyal allies, illusions, or a Usurper.
 
@@ -593,7 +606,12 @@ public static final Uniqueness MY_BOOTS = Uniqueness.create("my_boots", "The Nam
   client `LookFlight.steer(player, speed)` and `PlayerDissolve.set(id, amount, ticks, Style)` (a player coming apart into
   particles part by part; a new look is one more `Style`).
 - `WornJsonModel.factory("my/thing.worn.json")` draws any worn piece from a generator's JSON (one cube list per body part).
-- New boon hooks: `dealt`, `taken`, `visibility`, `landed`, `killed`, `idle`; new downside hooks: `refusesModeSwitch`, `modeSwitched`.
+- New boon hooks: `dealt`, `taken`, `visibility`, `landed`, `killed`, `idle`; new downside hooks: `refusesModeSwitch`, `modeSwitched`,
+  `attacked` (a blow aimed at the wielder, heard before status/Concealment can turn it away).
+- **Tentacles** (`uniqueness/boons/Tentacles`): `grow`/`retract` on any body, `lash` (as the wielder's blow or the
+  uniqueness's own damage; `onLash` listeners hear every lash), `fromGround` and `wrap`.
+- **HUD blackout**: `PacketHandler.sendToPlayer(new CHudBlackoutPacket(ticks), player)` hides a player's HUD for a while
+  (`client/ClientHudBlackout`, the F1 switch; a player who pressed F1 themselves keeps it hidden).
 
 ### Uniquenesses that turn by themselves (like The Unbroken Circle)
 

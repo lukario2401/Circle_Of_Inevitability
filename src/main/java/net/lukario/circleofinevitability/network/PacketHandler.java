@@ -14,7 +14,7 @@ public class PacketHandler {
 
     private static final SimpleChannel INSTANCE = ChannelBuilder.named(
                     Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "main"))
-            .networkProtocolVersion(15)
+            .networkProtocolVersion(16)
             .simpleChannel();
 
     public static void register() {
@@ -186,6 +186,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CWallWalkPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CWallWalkPacket::encode).decoder(CWallWalkPacket::new)
                 .consumerMainThread(CWallWalkPacket::handle).add();
+        // Server -> Client: the HUD is hidden for a while (the Unlit Road's Hidden From Yourself, client/ClientHudBlackout)
+        INSTANCE.messageBuilder(CHudBlackoutPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CHudBlackoutPacket::encode).decoder(CHudBlackoutPacket::new)
+                .consumerMainThread(CHudBlackoutPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

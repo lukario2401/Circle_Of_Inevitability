@@ -43,6 +43,12 @@ public interface UniquenessDrawback {
     /** The wielder is hit. True: this hit gets through the uniqueness's protection whole (a loophole). */
     default boolean piercesProtection(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) { return false; }
 
+    /**
+     * Something attacks the wielder, before anything can turn the blow away (status/Concealment included), so a
+     * downside can still hear of a blow aimed at them while they are hidden. Called only while it bites.
+     */
+    default void attacked(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) {}
+
     /** A blow is about to kill the wielder (after armour, before any ward or totem). */
     default void lethalHit(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) {}
 

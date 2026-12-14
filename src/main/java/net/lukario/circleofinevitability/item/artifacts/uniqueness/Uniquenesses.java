@@ -12,6 +12,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -148,6 +149,18 @@ public final class Uniquenesses {
             for (UniquenessBoon boon : wielder.uniqueness().boons())
                 if (boon.worksFor(wielder)) event.setAmount(boon.taken(wielder, event.getSource(), event.getAmount()));
         }
+    }
+
+    /**
+     * Something attacks a wielder: the downsides that care hear of it first. HIGHEST, so it runs before
+     * status/Concealment (HIGH) cancels a blow aimed at someone hidden.
+     */
+    @SubscribeEvent(priority = Priority.HIGHEST)
+    public static void onUniquenessAttacked(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        for (Wielder wielder : suffering(player))
+            for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+                if (UniquenessItem.bites(drawback, wielder)) drawback.attacked(wielder, event.getSource());
     }
 
     private static boolean pierced(Wielder wielder, DamageSource source) {
