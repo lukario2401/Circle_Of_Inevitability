@@ -8,12 +8,16 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.DestinedEndBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.DestinedFateBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.FateFragmentsBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.FatedStepBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.HourStrikesBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LedgerOfSufferingsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PentUpPowerBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PhaseEffectsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RedeemAnotherBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RepetitionBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ReturnToBeginningBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TollingBellBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TwelveHoursBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.WingsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.ContractWithTheCircleDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.DejaVuDrawback;
@@ -24,6 +28,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.Eve
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.PastReclaimsDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.RelivedWoundBacklash;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.SufferingsOwedDrawback;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.TimeStuttersDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.UnclosedCircleDrawback;
 import net.lukario.circleofinevitability.item.tooltip.HiddenTooltip;
 import net.minecraft.ChatFormatting;
@@ -52,12 +57,13 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
  * (BeyonderMobRules.UNIQUENESSES, like its sister uniquenesses); its own damage type is in the damage_type tags
  * bypasses_armor/enchantments/shield and no_knockback, so its price is never softened.
  *
- *   Beginning (90 s)  you endure (Resistance, Regeneration) and what you endure is pent up; you are marked for the
+ *   Beginning (90 s)  you endure (Resistance, Regeneration, twelve hours that take blows) and what you endure is pent up; you are marked for the
  *                     Return; the past takes back your gains; a bed takes you only in its first seconds
- *   Process   (90 s)  you dance (Speed, Haste, Jump Boost), every 3rd blow repeats, kills leave fate fragments;
- *                     your last wound echoes; what you eat may happen twice (deja vu)
+ *   Process   (90 s)  you dance (Speed, Haste, Jump Boost), blows may miss you, every 3rd blow repeats, kills leave fate
+ *                     fragments; your last wound echoes; what you eat may happen twice (deja vu); time stutters back
+ *   Always            every 12th blow strikes the hour
  *   End       (60 s)  the ledger is redeemed, the pent-up power bursts out, the fragments are spent; the destined
- *                     end; it must not be taken off
+ *                     end; a bell tolls for your foes; it must not be taken off
  *   Every circle must end a life, or it ends a part of you; every 3rd closes with a destined fate. You may take the
  *   wounds of others into your ledger; take it off with the ledger unredeemed and the sufferings are owed.
  *   The Circle's Dance asks steps of you all along.
@@ -113,6 +119,9 @@ public final class UnbrokenCircle {
             .killHeal(.05f)
             // ---- every phase (Destined Fate first: a hit it stops is never written in the ledger nor pent up)
             .boon(new DestinedFateBoon(3, 8, 120, 5))                                         // every nth circle, absorption hearts, its s, untouchable s
+            // (these two also come before the ledger: a blow they turn aside is written as it landed)
+            .boon(new TwelveHoursBoon(BEGINNING, 12, 4, .5f, 1.1))                            // hours, s to regain one, share that lands, knockback
+            .boon(new FatedStepBoon(PROCESS, .25f, 40))                                       // chance a blow misses, cooldown ticks
             .boon(LEDGER)
             .boon(new ReturnToBeginningBoon(BEGINNING, .5f))
             .boon(new WingsBoon("Wings of Redemption", 3, .9))
@@ -125,6 +134,8 @@ public final class UnbrokenCircle {
             .boon(new PhaseEffectsBoon("The Ending Comes", END, "in the End you are its hand: Strength II.")
                     .effect(MobEffects.STRENGTH, 1))
             .boon(new DestinedEndBoon(END, .2f))
+            .boon(new TollingBellBoon(END, 4, 6f, 7, 60))                                     // every s, damage, radius, slow+glow ticks
+            .boon(new HourStrikesBoon(12, 1f, 4))                                             // every nth blow by hand, share again, radius
             // ---- the second wave
             .boon(new RedeemAnotherBoon(LEDGER, 30, 10, .5f))                                // cooldown s, max hearts taken, share felt
             .boon(new FateFragmentsBoon(PROCESS, END, 9, 10, .1f, 4))                         // gather, spend, max, min victim hp, +dmg each, luck each
@@ -139,6 +150,7 @@ public final class UnbrokenCircle {
             .drawback(new ContractWithTheCircleDrawback(BEGINNING, 15))                       // a bed only in the first 15 s of a circle
             .drawback(new SufferingsOwedDrawback(20, .5f, 10))                                // due after s, share of the ledger, max hearts
             .drawback(new DejaVuDrawback(PROCESS, .35f))                                      // chance each meal or drink happens twice
+            .drawback(new TimeStuttersDrawback(PROCESS, 25, 45, 3, 12))                       // every 25-45 s, back 3 s, at most 12 blocks
             .effects(new Uniqueness.Effects() {
                 @Override
                 public void levelReached(ServerLevel level, ServerPlayer player, Uniqueness.Level reached) {
@@ -154,6 +166,19 @@ public final class UnbrokenCircle {
                         level.sendParticles(phase == END ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD,
                                 player.getX() + Math.cos(a) * 1.6, player.getY() + .2, player.getZ() + Math.sin(a) * 1.6, 1, 0, .02, 0, 0);
                     }
+                    // The phase is announced on screen, with what it gives.
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(6, 40, 14));
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(
+                            Component.literal(reached.name()).withStyle(s -> s.withColor(reached.rgb()))));
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                            Component.literal(switch (phase) {
+                                case BEGINNING -> "Endure. Twelve hours guard you.";
+                                case PROCESS -> "Dance. Blows miss you, and yours repeat.";
+                                default -> "The bell tolls for your foes.";
+                            }).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.floor(level,
+                            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.GREAT_CYCLE,
+                            player.position(), 3.5, 0xFF000000 | reached.rgb(), 40, 3f, null);
                     player.sendSystemMessage(Component.literal(switch (phase) {
                         case BEGINNING -> "The Circle begins again. Endure.";
                         case PROCESS -> "The Circle turns. The dance goes on.";
@@ -212,6 +237,9 @@ public final class UnbrokenCircle {
         if (boon instanceof DestinedEndBoon) return END;
         if (boon instanceof FateFragmentsBoon fragments) return fragments.gatherMode();
         if (boon instanceof PentUpPowerBoon pentUp) return pentUp.storeMode();
+        if (boon instanceof TwelveHoursBoon hours) return hours.mode();
+        if (boon instanceof FatedStepBoon step) return step.mode();
+        if (boon instanceof TollingBellBoon bell) return bell.mode();
         return -1;
     }
 }

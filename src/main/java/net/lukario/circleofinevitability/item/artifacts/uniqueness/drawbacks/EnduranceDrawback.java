@@ -11,6 +11,7 @@ import java.util.Arrays;
  * Carried but not worn, the loss shrinks with Wielder.strength().
  */
 public final class EnduranceDrawback implements UniquenessDrawback {
+    static final String SHOWN = "endurance_shown";
     private final float share;
     private final int[] modes;
 
@@ -32,7 +33,18 @@ public final class EnduranceDrawback implements UniquenessDrawback {
     @Override
     public float healed(Wielder w, float amount) {
         float kept = 1 - (1 - share) * w.strength();
-        if (kept < 1) w.reveal(this);
+        if (kept < 1 && amount > 0) {
+            w.reveal(this);
+            long now = w.level().getGameTime();
+            if (now >= w.state().getLongOr(SHOWN, 0L)) {                       // say so, at most every 20 s
+                w.state().putLong(SHOWN, now + 400);
+                var player = w.player();
+                w.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ASH, player.getX(), player.getY() + 1, player.getZ(), 14, .3, .5, .3, .01);
+                w.hear(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .5f, .4f);
+                player.sendOverlayMessage(Component.literal("The Circle takes " + Math.round((1 - kept) * 100) + "% of your healing. You are meant to endure.")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+            }
+        }
         return amount * kept;
     }
 }

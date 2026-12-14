@@ -94,7 +94,7 @@ public final class PentUpPowerBoon implements UniquenessBoon {
     }
 
     /** Monsters, mobs hunting the wielder and players not allied to them. */
-    private static boolean foe(Player wielder, LivingEntity e) {
+    static boolean foe(Player wielder, LivingEntity e) {
         if (e instanceof Player other) return !other.isAlliedTo(wielder) && !other.isSpectator() && !other.isCreative();
         if (e instanceof Mob mob && mob.getTarget() == wielder) return true;
         return e instanceof Enemy;

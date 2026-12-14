@@ -372,7 +372,8 @@ damage dealt and a twentieth of each kill's maximum health back. **It glides lik
   Beginning again. One whole turn (4 minutes) is a **circle**. No hand can hurry it: right-clicking it does nothing but
   say so. **It turns only while worn**: carried and not worn, the circle stands still in the phase it was in (and that
   phase's prices still reach you at 40%). A counter by the hotbar shows the phase and the seconds left ("(still)" when it
-  is not turning). Each new phase rings out, draws a ring of light round you and names itself in chat.
+  is not turning). Each new phase rings out, draws a ring of light and the great cycle round you, shows its name and what
+  it gives across the screen, and names itself in chat.
 - **The tooltip hides most of itself**: the lore and the current phase always show; hold **Shift** for its powers (each
   marked with its phase), **Alt** for its price, **Ctrl** for the details. **Every price line stays scrambled until you
   have paid that price once** (kept on the item).
@@ -383,13 +384,17 @@ damage dealt and a twentieth of each kill's maximum health back. **It glides lik
 | The Ledger of Sufferings | Always | Every wound you take is written down, with who dealt it. When the End begins the ledger is redeemed: you heal 60% of everything written, and everyone who wrote in it (alive, within 48 blocks) takes 100% of what they dealt to you. Then the ledger is clean. The Circle's own damage is never written. |
 | Return to the Beginning | Once a circle | When the Beginning starts, the Circle marks where you stand and your health. Once in every circle a killing blow does not kill: you are back at that mark (if you are in the same dimension) with the health you had then (at least 50%), fire and harmful effects gone. It does not save you from the Circle's own damage. |
 | Wings of Redemption | Always | You glide like an elytra and no fall can hurt you. While gliding the wings beat by themselves every 3 s and push you on. |
+| The Twelve Hours | Beginning | Twelve golden hours turn round your waist, a clock face anyone can see. Each blow a creature lands on you spends one: it hits at 50% with a chime and the attacker is thrown back. One hour comes back every 4 s; they are all back when the Beginning starts. |
 | What Was Endures | Beginning | Resistance II and Regeneration I. |
 | Pent-up Power | Beginning, released at the End | What you endure in the Beginning (after the armour and protection) is held inside you, up to 20 hearts. When the End begins it bursts out: an 8 block shockwave dealing 150% of it (as your blow, so your damage counts) and throwing everything back. It strikes monsters, mobs hunting you and players not allied to you; pets, villagers and peaceful animals are spared. |
 | The Dance Goes On | Process | Speed II, Haste II and Jump Boost I. |
-| Repetition | Process | Every 3rd blow you strike happens again half a second later, at 60% of its strength (the echo is not counted and never repeats). |
+| Fated Step | Process | 25% of the blows a creature aims at you were seen coming: they miss entirely and a pale afterimage of you stays where they would have landed (at most once every 2 s). |
+| Repetition | Process | Every 3rd blow you strike happens again half a second later, at 60% of its strength, with a pale echo of you and the loop's arrows round the one struck (the echo is not counted and never repeats). |
 | Fate Fragments | Process, spent at the End | Every creature with at least 10 maximum health you kill in the Process leaves a fragment of its fate (at most 9). When the End begins they are all spent: each gives +4 luck and +10% to every blow until the End is over. Leaving the End forgets them. |
 | The Ending Comes | End | Strength II. |
 | The Destined End | End | A blow that leaves a creature at 20% of its maximum health or less ends it. Players and bosses (the Wither, the Ender Dragon) take double damage from that blow instead. |
+| The Tolling Bell | End | A crimson bell hangs over you and tolls every 4 s (the first a second into the End): a ring spreads 7 blocks and every foe in it (monsters, mobs hunting you, players not allied to you) takes 3 hearts, Slowness II and Glowing for 3 s. |
+| The Hour Strikes | Always | Every 12th blow you strike by hand strikes the hour: a crimson clock face opens under the one struck and every foe within 4 blocks of it (the one struck too) takes that blow again and is thrown back. The blow before it ticks, so you can time it. |
 | Redeem Another | Always | Sneak + right-click a hurt player, villager or tamed animal with an empty main hand: it is healed of up to 10 hearts, and those wounds are written into your ledger (so the End redeems them for you too). You feel 50% of them at once (never below half a heart). Once every 30 s. |
 
 The phase effects are refreshed every second and run out a couple of seconds after their phase ends (or after you take
@@ -398,8 +403,9 @@ the Circle off).
 | Price | When | Effect |
 | --- | --- | --- |
 | **The Circle's Dance** (tasks and backlash) | Always | The Circle hums a tune and asks a step of you, with a timer on the action bar: every 60-120 s in the Beginning, 45-90 s in the Process, 30-60 s in the End (rarer from the inventory). Steps: leap 4 times (8 s), bow 3 times (6 s), hold still 3 s (10 s), raise your hand twice (8 s); or no leaping for 20 s, keep moving for 15 s, strike nothing for 15 s. From the Process: strike 3 times (10 s), do not bow for 20 s. In the End: leap 7 times (8 s), stand still 6 s (12 s), touch nothing for 30 s. Miss a step and **you relive your last wound** (the last one in the ledger, at least 1 heart), 50% more for each step missed in a row, at most 8 hearts. |
-| Made to Endure | Beginning, Process | Every healing that is not a spell reaches you at 50% only (carried and not worn, the loss is smaller). |
+| Made to Endure | Beginning, Process | Every healing that is not a spell reaches you at 50% only (carried and not worn, the loss is smaller). Grey ash and a line on the action bar tell you so, at most every 20 s. |
 | The Echo of Pain | Process | Every 30 s your last wound happens again at 50% (at least half a heart, at most 4 hearts). |
+| Time Stutters | Process | Every 25-45 s the Circle turns back too far: you are pulled back to where you stood 3 s ago (only on your feet, in the same world, 1.5 to 12 blocks away; never while gliding, riding or swimming). It hurts nothing. Rarer from the inventory. |
 | Déjà Vu | Process | What you finish eating or drinking has a 35% chance to happen twice: a second one is taken from your inventory for nothing, or, if you have none, the first gives you no food at all. |
 | The Circle Must Close | End | Take it off during the End (or put it away, or drop it) and the circle breaks: 6 hearts of damage nothing softens, the ledger is lost, and the circle starts again from the Beginning. Dying in the End does not count. |
 | Every Circle Ends Something | Every circle | End a life in every circle. If you kill nothing before the End turns back into the Beginning, the circle ends a part of you: 2 hearts, 2 more for each empty circle in a row, at most 8. Nothing softens it. |

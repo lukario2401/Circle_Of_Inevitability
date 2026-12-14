@@ -43,6 +43,8 @@ public final class UnbrokenCircleGameTests {
         FUNCTIONS.register("unbroken_circle_unclosed", () -> UnbrokenCircleGameTests::unclosed);
         FUNCTIONS.register("unbroken_circle_every_circle_ends", () -> UnbrokenCircleGameTests::everyCircleEnds);
         FUNCTIONS.register("unbroken_circle_endurance", () -> UnbrokenCircleGameTests::endurance);
+        FUNCTIONS.register("unbroken_circle_twelve_hours", () -> UnbrokenCircleGameTests::twelveHours);
+        FUNCTIONS.register("unbroken_circle_tolling_bell", () -> UnbrokenCircleGameTests::tollingBell);
     }
     private UnbrokenCircleGameTests() {}
 
@@ -145,6 +147,7 @@ public final class UnbrokenCircleGameTests {
         ServerPlayer p = player(h, true, PROCESS);
         Mob husk = husk(h, 200, 200);
         husk.setPos(p.getX() + 1, p.getY(), p.getZ());
+        U.state(p).putLong(net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.FatedStepBoon.READY, Long.MAX_VALUE);   // no lucky miss
         p.hurtServer(p.level(), p.damageSources().mobAttack(husk), 10);
         float written = LedgerOfSufferingsBoon.total(wielder(p));
         h.assertTrue(written > 7.9f && written < 8.1f, "The wound is written (after the Circle's 20%): " + written);
@@ -294,6 +297,29 @@ public final class UnbrokenCircleGameTests {
         carried.setHealth(4);
         carried.heal(4);
         h.assertTrue(Math.abs(carried.getHealth() - 7.2f) < .01f, "Only carried, 40% of the loss (" + carried.getHealth() + ")");
+        h.succeed();
+    }
+
+    private static void twelveHours(GameTestHelper h) {
+        ServerPlayer p = player(h, true, BEGINNING);
+        turnTo(p, BEGINNING);                                            // the hours are full as the Beginning begins
+        Mob husk = husk(h, 200, 200);
+        husk.setPos(p.getX() + 1, p.getY(), p.getZ());
+        p.hurtServer(p.level(), p.damageSources().mobAttack(husk), 10);
+        float written = LedgerOfSufferingsBoon.total(wielder(p));
+        h.assertTrue(written > 3.9f && written < 4.1f, "An hour halves the blow (after the Circle's 20%): " + written);
+        h.assertTrue(U.state(p).getIntOr(net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.TwelveHoursBoon.HOURS, -1) == 11,
+                "...and one hour is spent");
+        h.succeed();
+    }
+
+    private static void tollingBell(GameTestHelper h) {
+        ServerPlayer p = player(h, true, PROCESS);
+        Mob husk = husk(h, 100, 100);
+        turnTo(p, END);                                                  // the first toll comes a second into the End
+        seconds(p, 1);
+        h.assertTrue(husk.getHealth() < 100, "The bell strikes a monster near you (" + husk.getHealth() + ")");
+        h.assertTrue(husk.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "...and slows it");
         h.succeed();
     }
 }
