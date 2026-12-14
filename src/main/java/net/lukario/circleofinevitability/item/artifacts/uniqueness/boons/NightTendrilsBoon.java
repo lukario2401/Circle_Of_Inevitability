@@ -1,32 +1,46 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.surge.Surge;
 import net.lukario.circleofinevitability.item.armor.TentacleCombat;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.status.Concealment;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
-import java.util.Comparator;
-import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Night's Tendrils: in the dark (Tentacles.inDark) 'count' shadow tentacles (by mode) grow out of the wielder's back
- * and stay there, and every second they lash the nearest hostile mobs within 'range': one lash a second for two
- * tentacles, two for four. Each lash is the wielder's own blow of 'damage' (their might counts). In the light, hidden
- * (Concealment) or put away, the tentacles sink back in.
+ * Night's Tendrils: in the dark (Tentacles.inDark) 'count' shadow tentacles (by mode) grow out of the wielder's back,
+ * the Inevitability armor's own tentacles in the same place, and strike the nearest hostile mob within 'range' the way
+ * the armor's do (TentacleCombat: a windup, the blow, a recovery), one strike a second for two tentacles, two for
+ * four, of 'damage' as the wielder's blow. The boots carry how many are out (SHOWN) for their model; the strikes run
+ * through TentacleCombat's rig, so they share one cooldown with any tentacle armor (the armor comes first).
+ *
+ * In the light, hidden (Concealment), surging (turned into darkness) or flying, the tentacles sink back in and strike
+ * nothing; the model hides them then too.
  */
 public final class NightTendrilsBoon implements UniquenessBoon {
-    static final String TAG = "tendrils_tag", UNTIL = "tendrils_until", COUNT = "tendrils_count";
-    /** How long one growth of the tentacles is shown; they are grown again a second before it ends. */
-    private static final int SHOWN = 20 * 60;
-    /** Ticks between the lashes of one second. */
-    private static final int STAGGER = 8;
+    /** On the worn boots' CUSTOM_DATA: how many tentacles stand out of the back (absent: none). Read by the model. */
+    public static final String SHOWN = "coi_unlit_tendrils";
+    /** A strike's windup and whole length, in ticks, as the armor's (a little quicker, so four can strike twice a second). */
+    private static final int WINDUP = 5, ANIMATION = 10;
+
+    /** Who has the tentacles out right now, renewed every second: how they strike, and for whom. */
+    private record Armed(TentacleCombat.Profile profile, Wielder wielder, long until) {}
+    private static final Map<UUID, Armed> ARMED = new ConcurrentHashMap<>();
+
+    static {
+        TentacleCombat.addRig(NightTendrilsBoon::rig);
+    }
 
     private final int[] count;
     private final float[] damage;
@@ -41,9 +55,10 @@ public final class NightTendrilsBoon implements UniquenessBoon {
     @Override
     public Component describe() {
         return Component.literal("Night's Tendrils: in the dark " + count[0] + " shadow tentacles (Active " + count[count.length - 1]
-                + ") grow from your back and lash the nearest hostile mobs within " + (int) range[0] + " blocks (Active "
-                + (int) range[range.length - 1] + "), " + lashes(count[0]) + " lash a second (Active " + lashes(count[count.length - 1])
-                + ") of " + hearts(damage[0]) + " hearts (Active " + hearts(damage[damage.length - 1]) + "), as your own blow.");
+                + ") grow from your back, like the Inevitability armor's, and strike the nearest hostile mob within "
+                + (int) range[0] + " blocks (Active " + (int) range[range.length - 1] + "), " + lashes(count[0])
+                + " strike a second (Active " + lashes(count[count.length - 1]) + ") of " + hearts(damage[0])
+                + " hearts (Active " + hearts(damage[damage.length - 1]) + "). They sink back in while you fly or turn into darkness.");
     }
 
     static int lashes(int tentacles) {
@@ -58,27 +73,16 @@ public final class NightTendrilsBoon implements UniquenessBoon {
     @Override
     public void second(Wielder w) {
         ServerPlayer player = w.player();
-        if (!Tentacles.inDark(player) || Concealment.isHidden(player)) {
+        if (!w.worn() || !out(player)) {
             putAway(w);
             return;
         }
         int tentacles = w.at(count);
-        show(w, tentacles);
-        double reach = w.at(range);
-        List<LivingEntity> targets = w.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
-                        e -> TentacleCombat.hostile(player, e) && player.distanceToSqr(e) <= reach * reach && player.hasLineOfSight(e))
-                .stream().sorted(Comparator.<LivingEntity>comparingDouble(player::distanceToSqr).thenComparingInt(Entity::getId)).toList();
-        int lashes = Math.min(lashes(tentacles), targets.size());
-        float hit = w.at(damage);
-        for (int i = 0; i < lashes; i++) {
-            LivingEntity target = targets.get(i);
-            int index = i % Math.max(1, tentacles);
-            Later.run(w.level(), 2 + i * STAGGER, () -> {
-                if (!player.isAlive() || !target.isAlive() || target.level() != player.level() || Concealment.isHidden(player)
-                        || player.distanceToSqr(target) > (reach + 1) * (reach + 1)) return;
-                Tentacles.lash(w, target, hit, index, true);
-            });
-        }
+        TentacleCombat.Profile profile = new TentacleCombat.Profile(w.at(range), w.at(damage),
+                Math.max(ANIMATION, 20 / lashes(tentacles)), WINDUP, ANIMATION);
+        // Renewed each second; a little over, so a late second never drops a strike in its windup.
+        ARMED.put(player.getUUID(), new Armed(profile, w, w.level().getGameTime() + 30));
+        show(w.stack(), tentacles);
     }
 
     @Override
@@ -86,28 +90,67 @@ public final class NightTendrilsBoon implements UniquenessBoon {
         putAway(w);
     }
 
-    /** The tentacles stand out of the back: grown again when their time is nearly up or their number changed. */
-    private static void show(Wielder w, int tentacles) {
-        CompoundTag state = w.state();
-        ServerLevel level = w.level();
-        long now = level.getGameTime();
-        String tag = state.getStringOr(TAG, "");
-        if (!tag.isEmpty() && now < state.getLongOr(UNTIL, 0L) - 20 && state.getIntOr(COUNT, 0) == tentacles) return;
-        if (!tag.isEmpty()) Tentacles.retract(level, w.player(), tag);
-        tag = "unlit_tendrils_" + w.player().getId() + "_" + now;
-        Tentacles.grow(level, w.player(), tentacles, SHOWN, tag, .5f);
-        state.putString(TAG, tag);
-        state.putLong(UNTIL, now + SHOWN);
-        state.putInt(COUNT, tentacles);
+    /** Whether the tentacles can stand out now: in the dark, not hidden, not turned into darkness, not flying. */
+    private static boolean out(ServerPlayer player) {
+        return Tentacles.inDark(player) && !Concealment.isHidden(player) && Surge.level(player) <= 0
+                && !player.getAbilities().flying && !player.isFallFlying();
+    }
+
+    private static void show(ItemStack boots, int tentacles) {
+        CustomData data = boots.get(DataComponents.CUSTOM_DATA);
+        if (data != null && data.copyTag().getIntOr(SHOWN, 0) == tentacles) return;   // only sync a change
+        CustomData.update(DataComponents.CUSTOM_DATA, boots, tag -> tag.putInt(SHOWN, tentacles));
     }
 
     private static void putAway(Wielder w) {
-        CompoundTag state = w.state();
-        String tag = state.getStringOr(TAG, "");
-        if (tag.isEmpty()) return;
-        Tentacles.retract(w.level(), w.player(), tag);
-        state.remove(TAG);
-        state.remove(UNTIL);
-        state.remove(COUNT);
+        ARMED.remove(w.player().getUUID());
+        ItemStack boots = w.stack();
+        CustomData data = boots.isEmpty() ? null : boots.get(DataComponents.CUSTOM_DATA);
+        if (data != null && data.copyTag().contains(SHOWN))
+            CustomData.update(DataComponents.CUSTOM_DATA, boots, tag -> tag.remove(SHOWN));
+    }
+
+    /** TentacleCombat asks every tick: this wearer's tentacles, or null. */
+    private static TentacleCombat.Rig rig(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return null;
+        Armed armed = ARMED.get(player.getUUID());
+        if (armed == null) return null;
+        Wielder w = armed.wielder();
+        if (w.player() != player || player.level() != w.level() || w.level().getGameTime() > armed.until()) {
+            ARMED.remove(player.getUUID());
+            return null;
+        }
+        // Checked each tick too, so taking flight or dissolving stops a strike at once.
+        if (!w.worn() || !out(player)) return null;
+        return new TentacleCombat.Rig(w.stack(), w.uniqueness().wornSlot(), armed.profile(), TentacleCombat::hostile, impact(w));
+    }
+
+    /** As the armor's strike, but marked as a tentacle's lash and told to the Tentacles listeners (Fed Tentacles). */
+    private static TentacleCombat.Impact impact(Wielder w) {
+        return new TentacleCombat.Impact() {
+            @Override
+            public boolean hurt(ServerLevel level, LivingEntity wearer, LivingEntity target, DamageSource source, float amount) {
+                return Tentacles.asLash(() -> target.hurtServer(level, source, amount));
+            }
+
+            @Override
+            public void landed(ServerLevel level, LivingEntity wearer, LivingEntity target) {
+                TentacleCombat.TENTACLES.landed(level, wearer, target);
+                Tentacles.landed(w, target);
+            }
+        };
+    }
+
+    /**
+     * When the wielder's tentacles stand out of their back (the boots show some), the boots' model lashes one of them
+     * at 'target' and this returns true; otherwise false (the caller draws its own lash).
+     */
+    public static boolean showLash(Wielder w, LivingEntity target) {
+        if (!w.worn()) return false;
+        ItemStack boots = w.stack();
+        CustomData data = boots.get(DataComponents.CUSTOM_DATA);
+        if (data == null || data.copyTag().getIntOr(SHOWN, 0) <= 0 || !out(w.player())) return false;
+        TentacleCombat.showStrike(w.level(), boots, target, 3, 9);
+        return true;
     }
 }

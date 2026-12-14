@@ -309,7 +309,7 @@ simply is the night. Its armour alone is insane: **20 armour, 20 toughness, 60% 
 | It Was Only a Dream | Once every 3 minutes a killing blow was a dream: you wake where you stood 5 s ago, at half health, harmful effects gone. | Every 90 s. |
 | The Night Lands With You | No fall damage. A fall of 4+ blocks blinds and slows enemies around you. | ...and hurts them 1.5 a block fallen. |
 | Surging Dark | Hold sprint and you go faster and faster (4 s to the top). From a third of the way your feet leave the ground and you fly where you look, 11 to 15 blocks/s, through open air too. You dissolve into darkness as you go, legs first, then arms and body, but the head always stays. What you pass through takes 5 to 10 hearts (each at most every 0.5 s). Let go of sprint and it ebbs back the way it came; let go of forward or hit a wall and it is all gone at once. Walls still stop you. The landing never hurts. | Up to 23 blocks/s and all the way: at the top nothing of you is left to see, only darkness. |
-| Night's Tendrils | In light 6 or less, 2 shadow tentacles grow from your back and lash the nearest hostile mob within 5 blocks once a second for 1.5 hearts, as your own blow (your might counts). They sink back in brighter light or while you are hidden. | 4 tentacles, 2 lashes a second, 7 blocks, 2 hearts. |
+| Night's Tendrils | In light 6 or less, 2 shadow tentacles grow from your back, the Inevitability armor's own tentacles in the same place, and strike the nearest hostile mob within 5 blocks the way the armor's do (a windup, then the blow), once a second for 1.5 hearts. They sink back in brighter light, while you are hidden, while you turn into darkness (surge) and while you fly (creative or elytra). In first person you see each strike as whips of shadow reaching to the mob. A tentacle armor's strikes come first, sharing one cooldown. | 4 tentacles, 2 lashes a second, 7 blocks, 2 hearts. |
 | Grasping Dark | Every second, tentacles rise out of dark ground (light 6 or less) under up to 2 hostile mobs within 6 blocks and hold them in place for 2 s. The same mob again after 8 s. | 10 blocks, any ground, and they drag what they seize under the earth and crush it (10 hearts in all, your kill). Again after 12 s. |
 | Crawling Dark | In the dark, walk into a wall to climb it (sneak to hold still on it) and sneak under a ceiling to cling to it. No fall damage while the tentacles hold on. | Anywhere (it brings its own night). |
 | Veil | Sneak and stand still 2 s in the dark and you vanish: unseen, untouchable and untargetable for 4 s. Your first blow out of it, or any blow in the 3 s after it ends, does x2. 30 s before it hides you again. | For as long as you like: let go of sneak, then sneak still 2 s again to come back. |
@@ -344,7 +344,11 @@ Creative and spectator players get the powers but none of the prices. Its own da
 softened and is not undone by It Was Only a Dream. `/uniqueness mode 0|1` sets the mode of the one you carry.
 
 All numbers are in `item/artifacts/UnlitRoad.java`. The tentacles (growing them on anyone, lashing, rising from the
-ground, wrapping round a body) are `item/artifacts/uniqueness/boons/Tentacles.java`, usable by anything. The boots (item and worn model, atlas, the microsleep and
+ground, wrapping round a body) are `item/artifacts/uniqueness/boons/Tentacles.java`, usable by anything. Night's
+Tendrils strikes through `TentacleCombat.addRig` (any item can lend the armor's strike loop that way) and draws the
+armor's tentacle model from `client/armor/ArmorTentacles.java` on the boots (`client/uniqueness/UnlitRoadBootsModel.java`);
+the first-person whips are `client/uniqueness/UnlitRoadTendrilsClient.java`. While the tentacles are out, Willful
+Tentacles' lash is drawn by them too. The boots (item and worn model, atlas, the microsleep and
 paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests: `./gradlew runGameTestServer -PunlitRoadTests`.
 
 ## The Unbroken Circle (Uniqueness)

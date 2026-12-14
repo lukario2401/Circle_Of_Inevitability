@@ -24,11 +24,16 @@ import java.util.List;
  * offsets: what the model generators in tools/model_gen write (unlit_road/boots.py). Parts not listed are empty.
  * A new worn uniqueness needs only its JSON and one line in UniquenessClient:  WornJsonModel.factory("my/thing.worn.json").
  */
-public final class WornJsonModel extends HumanoidModel<HumanoidRenderState> {
+public class WornJsonModel extends HumanoidModel<HumanoidRenderState> {
     private static final List<String> PARTS = List.of("head", "body", "right_arm", "left_arm", "right_leg", "left_leg");
 
     private WornJsonModel(LayerDefinition layer) {
-        super(layer.bakeRoot());
+        this(layer.bakeRoot());
+    }
+
+    /** For a model with parts of its own (layer(geometry, extra)): its baked root. */
+    protected WornJsonModel(net.minecraft.client.model.geom.ModelPart root) {
+        super(root);
     }
 
     /** A factory for UniquenessClient.WORN_MODELS (reads the file again each time, so a resource reload shows). */
@@ -48,7 +53,12 @@ public final class WornJsonModel extends HumanoidModel<HumanoidRenderState> {
         };
     }
 
-    private static LayerDefinition layer(Identifier geometry) {
+    static LayerDefinition layer(Identifier geometry) {
+        return layer(geometry, root -> {});
+    }
+
+    /** As layer(geometry), with 'extra' adding parts of its own under the root (UnlitRoadBootsModel's tentacles). */
+    static LayerDefinition layer(Identifier geometry, java.util.function.Consumer<PartDefinition> extra) {
         JsonObject json;
         try (Reader reader = Minecraft.getInstance().getResourceManager().getResourceOrThrow(geometry).openAsReader()) {
             json = JsonParser.parseReader(reader).getAsJsonObject();
@@ -75,6 +85,7 @@ public final class WornJsonModel extends HumanoidModel<HumanoidRenderState> {
             PartDefinition defined = root.addOrReplaceChild(part, cubes, pose(part));
             if (part.equals("head")) defined.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
         }
+        extra.accept(root);
         var texture = json.getAsJsonArray("texture_size");
         return LayerDefinition.create(mesh, texture.get(0).getAsInt(), texture.get(1).getAsInt());
     }

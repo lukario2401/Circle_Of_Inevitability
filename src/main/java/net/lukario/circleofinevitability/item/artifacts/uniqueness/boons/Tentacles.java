@@ -67,18 +67,31 @@ public final class Tentacles {
      */
     public static void lash(Wielder w, LivingEntity target, float damage, int index, boolean asBlow) {
         ServerLevel level = w.level();
-        KnightOfMisfortuneFx.limbLash(level, w.player(), target, index);
-        if (asBlow) {
-            lashing = true;
-            try {
-                Spells.strike(w.player(), target, damage);
-            } finally {
-                lashing = false;
-            }
-        } else {
+        if (!NightTendrilsBoon.showLash(w, target)) KnightOfMisfortuneFx.limbLash(level, w.player(), target, index);
+        if (asBlow) asLash(() -> {
+            Spells.strike(w.player(), target, damage);
+            return true;
+        });
+        else {
             target.invulnerableTime = 0;
             target.hurtServer(level, w.uniqueness().damage(level), damage);
         }
+        landed(w, target);
+    }
+
+    /** Deals 'blow' marked as a tentacle's lash (so VeilBoon and the like don't take it for the wielder's own). */
+    public static boolean asLash(java.util.function.BooleanSupplier blow) {
+        boolean was = lashing;
+        lashing = true;
+        try {
+            return blow.getAsBoolean();
+        } finally {
+            lashing = was;
+        }
+    }
+
+    /** Tells the listeners that one of the wielder's tentacles lashed 'target' (lash does this itself). */
+    public static void landed(Wielder w, LivingEntity target) {
         for (BiConsumer<Wielder, LivingEntity> listener : LASHED) listener.accept(w, target);
     }
 
