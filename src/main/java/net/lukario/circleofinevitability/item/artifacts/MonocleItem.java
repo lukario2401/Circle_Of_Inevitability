@@ -141,7 +141,7 @@ public final class MonocleItem extends SealedArtifactItem {
     @Override
     public void carriedTick(ServerLevel level, ServerPlayer player, ItemStack carried) {
         boolean worn = wearing(player);
-        boolean exempt = player.isCreative() || player.isSpectator() || Conquered.isConquered(player);
+        boolean exempt = player.isCreative() || player.isSpectator() || Conquered.isConquered(player) || Suppression.complete(player);
         int before = lost(player);
         // Suppressed (Suppression): worn, a share of the seconds are not lost.
         int gain = !worn ? -1 : exempt || Suppression.dilate(player, ID, ID + "/lost") ? 1 : 0;
@@ -400,13 +400,13 @@ public final class MonocleItem extends SealedArtifactItem {
         if (stage(lost) >= 3 && !player.isShiftKeyDown() && target instanceof Mob mob && !Spells.isFriend(player, mob)) {
             if (pullThreads(level, player, mob)) {
                 state.putLong(GAZE_READY, now + THREADS_COOLDOWN);
-                if (!player.isCreative()) setLost(player, lost + Suppression.scale(player, ID, THREADS_COST));
+                if (!player.isCreative() && !Suppression.complete(player)) setLost(player, lost + Suppression.scale(player, ID, THREADS_COST));
                 return;
             }
         }
         inspect(level, player, target);
         state.putLong(GAZE_READY, now + GAZE_COOLDOWN);
-        if (!player.isCreative()) setLost(player, lost + Suppression.scale(player, ID, GAZE_COST));
+        if (!player.isCreative() && !Suppression.complete(player)) setLost(player, lost + Suppression.scale(player, ID, GAZE_COST));
     }
 
     static boolean pullThreads(ServerLevel level, ServerPlayer player, Mob mob) {

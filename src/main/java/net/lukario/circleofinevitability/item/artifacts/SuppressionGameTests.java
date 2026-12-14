@@ -25,6 +25,7 @@ public final class SuppressionGameTests {
         FUNCTIONS.register("artifact_suppression_values", () -> SuppressionGameTests::values);
         FUNCTIONS.register("artifact_suppression_monocle", () -> SuppressionGameTests::monocle);
         FUNCTIONS.register("artifact_suppression_corruption", () -> SuppressionGameTests::corruption);
+        FUNCTIONS.register("artifact_suppression_unshadowed_helmet", () -> SuppressionGameTests::unshadowedHelmet);
     }
     private SuppressionGameTests() {}
 
@@ -114,6 +115,25 @@ public final class SuppressionGameTests {
         double full = priest.corruption(plain), held = priest.corruption(emperor);
         h.assertTrue(near(full, 10 * priest.gainPerSecond()), "Unsuppressed corruption grows at full speed (" + full + ")");
         h.assertTrue(near(held, 10 * priest.gainPerSecond() * .45), "Death Sequence 0 (55%): corruption grows at 45% (" + held + ")");
+        h.succeed();
+    }
+
+    /** The Unshadowed helmet spares its wearer every downside completely; the powers stay. */
+    private static void unshadowedHelmet(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        Uniqueness circle = UnbrokenCircle.UNIQUENESS;
+        p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(circle.item()));
+        p.setHealth(4);
+        p.heal(4);
+        h.assertTrue(Math.abs(p.getHealth() - 6) < .01f, "Bare-headed, Made to Endure halves the healing (" + p.getHealth() + ")");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(net.lukario.circleofinevitability.item.ModItems.UNSHADOWED_HELMET.get()));
+        h.assertTrue(Suppression.complete(p), "The helmet is worn");
+        var wielder = circle.wielder(h.getLevel(), p, p.getItemBySlot(EquipmentSlot.CHEST));
+        h.assertTrue(wielder.exempt() && !wielder.suffering(), "...so no downside acts on them");
+        h.assertTrue(wielder.empowered(), "...while the powers still work");
+        p.setHealth(4);
+        p.heal(4);
+        h.assertTrue(Math.abs(p.getHealth() - 8) < .01f, "With the helmet, healing is whole (" + p.getHealth() + ")");
         h.succeed();
     }
 }

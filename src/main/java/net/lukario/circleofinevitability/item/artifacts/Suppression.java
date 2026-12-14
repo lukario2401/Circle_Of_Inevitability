@@ -22,7 +22,7 @@ import java.util.function.IntToDoubleFunction;
  * How much of a sealed artifact's downsides a bearer holds back: 0 (none) .. MAX. Some Pathways (Darkness, Death) and
  * some uniquenesses (worn or carried) suppress what sealed artifacts do to their bearer; the stronger the Beyonder
  * (lower Sequence), the more. Sources stack multiplicatively (1 - (1-a)(1-b)...) and stop at MAX, so a downside never
- * goes away completely.
+ * goes away completely. The one exception is complete(): the Unshadowed helmet spares its wearer every downside.
  *
  * Every sealed artifact reads it in one place, so its downsides need no code of their own:
  *  - a uniqueness's or storing artifact's downside's second() runs less often (dilate): its clocks, meters and
@@ -77,6 +77,15 @@ public final class Suppression {
     /** Any other source (an ability, an effect, an item...). */
     public static void source(Source source) {
         SOURCES.add(source);
+    }
+
+    /**
+     * True while this player is wholly spared every sealed artifact's downsides: they wear the Unshadowed helmet. The
+     * powers still work. Every downside already asks Wielder.exempt / Bearer.exempt (or its artifact's own exempt
+     * check) before it bites, and each of those asks this too, so a new artifact that follows them is covered.
+     */
+    public static boolean complete(Player player) {
+        return net.lukario.circleofinevitability.item.armor.UnshadowedArmor.wearing(player, net.minecraft.world.entity.EquipmentSlot.HEAD);
     }
 
     /** The share of artifact 'artifactId's downsides this player suppresses now: 0 .. MAX. */

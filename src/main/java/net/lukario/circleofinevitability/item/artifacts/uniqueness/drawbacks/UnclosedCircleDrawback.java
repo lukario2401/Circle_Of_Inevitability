@@ -41,6 +41,7 @@ public final class UnclosedCircleDrawback implements UniquenessDrawback {
         if (!w.state().getBooleanOr(WORN_IN_LOCK, false)) return;
         w.state().putBoolean(WORN_IN_LOCK, false);
         if (w.worn()) return;                                       // it turned on while worn: the circle closed properly
+        if (w.exempt()) return;                                     // spared: nothing breaks
         var player = w.player();
         LedgerOfSufferingsBoon.clear(w);
         if (!w.stack().isEmpty()) {
@@ -48,7 +49,6 @@ public final class UnclosedCircleDrawback implements UniquenessDrawback {
             w.state().putInt(Uniqueness.TURN_LEFT, w.uniqueness().turnSeconds(0));
         }
         // Not w.suffering(): put away in a chest or dropped, it is no longer carried, and that breaks the circle too.
-        if (w.exempt()) return;
         player.invulnerableTime = 0;
         player.hurtServer(w.level(), w.uniqueness().damage(w.level()), hearts * 2);
         w.level().sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1, player.getZ(), 30, .4, .6, .4, .3);

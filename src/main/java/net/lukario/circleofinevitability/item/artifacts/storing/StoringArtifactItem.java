@@ -66,7 +66,7 @@ public class StoringArtifactItem extends SealedArtifactItem {
         }
         Bearer bearer = artifact.bearer(level, player, stack);
         for (ArtifactDrawback drawback : artifact.drawbacksAt(tier)) {
-            if (Suppression.resists(player, artifact.id())) continue;      // held off this time (item/artifacts/Suppression)
+            if (bearer.exempt() || Suppression.resists(player, artifact.id())) continue;      // spared, or held off this time (Suppression)
             Component refusal = drawback.blocksCast(bearer);
             if (refusal != null) {
                 player.sendSystemMessage(refusal);
@@ -86,7 +86,7 @@ public class StoringArtifactItem extends SealedArtifactItem {
         }
         artifact.effects().cast(level, player, power);
         for (ArtifactDrawback drawback : artifact.drawbacksAt(tier))
-            if (!Suppression.resists(player, artifact.id())) drawback.cast(bearer, power);
+            if (!bearer.exempt() && !Suppression.resists(player, artifact.id())) drawback.cast(bearer, power);
         return true;
     }
 

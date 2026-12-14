@@ -56,10 +56,8 @@ public final class DebtOfNightDrawback implements UniquenessDrawback {
         long now = w.level().getGameTime();
         int before = debts.size();
         debts.removeIf(tag -> tag instanceof LongTag t && t.longValue() <= now);
-        if (debts.size() != before) {
-            w.state().put(DEBTS, debts);
-            apply(w, debts);
-        }
+        if (debts.size() != before) w.state().put(DEBTS, debts);
+        apply(w, w.exempt() ? new ListTag() : debts);              // spared: the lost hearts come back while it lasts
     }
 
     private void apply(Wielder w, ListTag debts) {

@@ -38,6 +38,7 @@ public class TentacleArmorItem extends Item {
             case LEGGINGS -> "leggings";
             default -> "boots";
         };
+        if (UnshadowedArmor.SET.equals(setId) && type == ArmorType.HELMET) return prefix + "helmet";
         return prefix + (type == ArmorType.CHESTPLATE || DeathArmor.SET.equals(setId) ? "power" : "set");
     }
     private static ChatFormatting color(String setId) {

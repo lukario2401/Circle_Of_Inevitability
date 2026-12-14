@@ -23,9 +23,10 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
         return state.getBooleanOr(Uniqueness.BOUND, false);
     }
 
-    /** Creative and spectator players are spared the downsides (corruption still grows so the gates can be tried). */
+    /** Creative and spectator players (and the Conquered, and whoever wears the Unshadowed helmet) are spared the downsides (corruption still grows so the gates can be tried). */
     public boolean exempt() {
-        return player.isCreative() || player.isSpectator() || net.lukario.circleofinevitability.item.artifacts.Conquered.isConquered(player);
+        return player.isCreative() || player.isSpectator() || net.lukario.circleofinevitability.item.artifacts.Conquered.isConquered(player)
+                || net.lukario.circleofinevitability.item.artifacts.Suppression.complete(player);
     }
 
     /** True when the downsides act on them: carried (or bound to them) and not exempt. */

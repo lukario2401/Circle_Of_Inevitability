@@ -440,7 +440,13 @@ artifacts do to them, and so does **The Unlit Road**. The stronger the Beyonder,
 | Darkness or Death, Sequence 9 .. 0 | 10% at Sequence 9, 5% more for each Sequence above, 55% at Sequence 0 |
 | The Unlit Road | 30% worn, 12% carried in the inventory; never its own downsides |
 
-Sources stack (1 - (1-a)(1-b)), up to **85%**: some of the price is always paid. Suppressed, an artifact's
+Sources stack (1 - (1-a)(1-b)), up to **85%**: some of the price is always paid.
+
+**The Unshadowed Halo Helm** is the one exception: while you wear it, **no sealed artifact's downside touches you at
+all** (every uniqueness, the storing artifacts, the Monocle and the Sun Brooch), just as in creative. Their powers
+still work. A uniqueness's corruption still grows while you wear it, so its stronger powers still wake, but it cannot
+take root in you; the Night's debt gives back its lost hearts while the helm is on, and taking the Unbroken Circle off
+does not break the circle. It is `Suppression.complete(player)`, which `Wielder.exempt` and `Bearer.exempt` ask. Suppressed, an artifact's
 downsides run fewer of their seconds (clocks, meters and lingering effects slow down by that share), corruption,
 heat and the Monocle's lost time grow by the share left, the Unlit Road's demands come more rarely, and a refusal or
 price (a swallowed input, a closed menu, no sleep, a blocked or twisted cast, a cost per cast) fails with the

@@ -546,7 +546,9 @@ public final class Uniqueness {
         corruption = Math.clamp(corruption, 0, MAX);
         state.putDouble(CORRUPTION, corruption);
         int now = levelAt(corruption);
-        if (!carried.isEmpty() && !bound && now >= noReturnFrom) {
+        // It cannot take root in whoever wears the Unshadowed helmet (Suppression.complete); the corruption still grows,
+        // so the stronger powers still wake.
+        if (!carried.isEmpty() && !bound && now >= noReturnFrom && !net.lukario.circleofinevitability.item.artifacts.Suppression.complete(player)) {
             state.putBoolean(BOUND, true);
             player.sendSystemMessage(Component.literal(name + " has taken root in you. You can no longer put it away.")
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
