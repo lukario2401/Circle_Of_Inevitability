@@ -574,7 +574,8 @@ All numbers are in `item/artifacts/Justiciar.java`; the court (Charged, innocenc
 Jurisdiction check) is `item/artifacts/JusticiarCourt.java`, the Brass Book's laws `item/artifacts/JusticiarLaws.java`,
 the six abilities `item/artifacts/JusticiarPowers.java`,
 and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawbacks/`. The look reuses the Hand Of
-Order effects (`HandOfOrderFx`). Tests: `./gradlew runGameTestServer -PjusticiarTests`.
+Order effects (`HandOfOrderFx`); the 3-D sword and book models come from
+`tools/model_gen/justiciar/models.py`. Tests: `./gradlew runGameTestServer -PjusticiarTests`.
 
 ## Suppressing downsides
 
