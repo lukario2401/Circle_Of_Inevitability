@@ -92,6 +92,9 @@ public final class Uniqueness {
 
         // The looks of the shared boons and downsides (each has a plain look by default; override to give yours).
 
+        /** It changed shape into 'form' (Uniqueness.form). */
+        default void formChanged(ServerLevel level, ServerPlayer player, Form form) {}
+
         /** A price was paid (TributeDrawback): 'coins' taken. */
         default void paid(ServerLevel level, ServerPlayer player, int coins) {}
 
@@ -439,6 +442,8 @@ public final class Uniqueness {
     /** The picture next to the corruption counter on the HUD (textures/gui/<image>.png). */
     public Uniqueness hudIcon(String image) { this.hudIcon = image; return this; }
 
+    public String hudIcon() { return hudIcon; }
+
     public Uniqueness drawback(UniquenessDrawback drawback) { drawbacks.add(drawback); return this; }
 
     private float suppresses;
@@ -752,6 +757,131 @@ public final class Uniqueness {
         state.putBoolean(BOUND, false);
         state.putInt(LEVEL_SEEN, -1);
         HudCounter.hide(player, id + "_corruption");
+    }
+
+    // ---------- forms (a second shape on top of its meter: The Justiciar's sword and brass book)
+
+    public static final String FORM = "uniqueness_form";
+
+    /**
+     * One shape it can take, kept on the item: its name, its colour, and whether it is still a weapon in that shape
+     * (a book is not: its attack damage and speed are taken off the stack while it is one).
+     */
+    public record Form(String name, int rgb, boolean weapon, String hint) {
+        public Component label() {
+            return Component.literal(name).withStyle(s -> s.withColor(TextColor.fromRgb(rgb)));
+        }
+    }
+
+    private final List<Form> forms = new ArrayList<>();
+    private final java.util.Map<String, Integer> powerForms = new java.util.HashMap<>();
+    private final java.util.IdentityHashMap<Object, Integer> partForms = new java.util.IdentityHashMap<>();
+    private int formSwitchCooldown = 20 * 3;
+
+    /**
+     * Gives it another shape (declare the first, the one it starts in, first). Unlike modes, forms sit beside the meter:
+     * the corruption and its levels go on as before. The ability list (sneak + use) gets a first row that changes the
+     * form; abilities, boons and downsides declared with a form (power/boon/drawback(form, ...)) work only in it, the
+     * rest in every form. The item model can read the form: custom model data flag 0 is on in every form past the first.
+     */
+    public Uniqueness form(String name, int rgb, boolean weapon, String hint) {
+        forms.add(new Form(name, rgb, weapon, hint));
+        return this;
+    }
+
+    public boolean hasForms() { return forms.size() > 1; }
+
+    public List<Form> forms() { return List.copyOf(forms); }
+
+    public Form form(int index) {
+        return forms.isEmpty() ? new Form(name, 0xFFFFFF, true, "") : forms.get(Math.clamp(index, 0, forms.size() - 1));
+    }
+
+    /** Ticks after a change of form before it can change again (3 s if not set). */
+    public Uniqueness formSwitchCooldown(int ticks) { this.formSwitchCooldown = Math.max(0, ticks); return this; }
+
+    public int formSwitchCooldown() { return formSwitchCooldown; }
+
+    /** Lends one more ability of its own that answers only in this form. */
+    public Uniqueness power(int form, UniquePower power) {
+        extraPowers.add(power);
+        powerForms.put(power.id(), form);
+        return this;
+    }
+
+    /** A boon that works only in this form (outside it, it is idle, as if put away). */
+    public Uniqueness boon(int form, UniquenessBoon boon) {
+        boons.add(boon);
+        partForms.put(boon, form);
+        return this;
+    }
+
+    /** A downside that acts only in this form. */
+    public Uniqueness drawback(int form, UniquenessDrawback drawback) {
+        drawbacks.add(drawback);
+        partForms.put(drawback, form);
+        return this;
+    }
+
+    /** The only form this ability answers in, or -1 for every form. */
+    public int powerForm(UniquePower power) {
+        return powerForms.getOrDefault(power.id(), -1);
+    }
+
+    /** The only form this boon or downside works in, or -1 for every form. */
+    public int partForm(Object boonOrDrawback) {
+        return partForms.getOrDefault(boonOrDrawback, -1);
+    }
+
+    /** True if this boon or downside works in the form the wielder's stack is in now. */
+    public boolean inForm(Object boonOrDrawback, Wielder wielder) {
+        int only = partForm(boonOrDrawback);
+        return only < 0 || only == wielder.form();
+    }
+
+    /** True if this ability answers in 'form'. */
+    public boolean answersIn(UniquePower power, int form) {
+        int only = powerForm(power);
+        return only < 0 || only == form;
+    }
+
+    /** The form index of this stack (0 when it has none, or for an empty stack). */
+    public int form(ItemStack stack) {
+        if (stack.isEmpty() || forms.size() < 2) return 0;
+        int form = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getIntOr(FORM, 0);
+        return Math.clamp(form, 0, forms.size() - 1);
+    }
+
+    /** Puts this stack in a form: the saved index, the model flag, and its weapon stats on or off. */
+    public void setForm(ItemStack stack, int form) {
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack,
+                tag -> tag.putInt(FORM, form));
+        if (form > 0) stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
+                new net.minecraft.world.item.component.CustomModelData(List.of(), List.of(true), List.of(), List.of()));
+        else stack.remove(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA);
+        var attributes = net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS;
+        if (form(form).weapon()) stack.set(attributes, new ItemStack(stack.getItem()).get(attributes));
+        else stack.set(attributes, ItemAttributeModifiers.EMPTY);
+    }
+
+    /** The ability last picked in this form, else the strongest one the meter reaches that answers in it. */
+    public UniquePower selectedInForm(ServerPlayer player, int form) {
+        UniquePower power = power(state(player).getStringOr(SELECTED + "_form_" + form, ""));
+        if (power != null && answersIn(power, form)) return power;
+        int now = levelAt(corruption(player));
+        UniquePower fallback = null;
+        for (UniquePower each : powers()) {
+            if (!answersIn(each, form)) continue;
+            if (requiredLevel(each.sequence()) <= now) return each;
+            fallback = each;
+        }
+        return fallback;
+    }
+
+    /** Picks the ability use casts while it is in this form (each form keeps its own pick). */
+    public void selectInForm(ServerPlayer player, int form, UniquePower power) {
+        state(player).putString(SELECTED + "_form_" + form, power.id());
     }
 
     // ---------- tooltip

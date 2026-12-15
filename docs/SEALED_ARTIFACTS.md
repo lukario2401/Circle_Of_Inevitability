@@ -511,8 +511,68 @@ the sword is **bound**.
 Death resets the Law. Creative and spectator players, and whoever wears the Unshadowed Halo Helm, gain Law but suffer
 none of the downsides.
 
+### Its two forms: the Sword of Judgment and the Brass Book
+
+The Justiciar has two forms. **Sneak + use** opens its ability list; the **first row** changes it into the other form
+(at most once every 3 s). The tooltip shows the form it is in. The Law meter, its levels, the lent Hand Of Order
+abilities, the damage it shields you from, the x1.75 damage, the kill heal and the armour while held are the same in
+both forms, and so are the seven downsides above.
+
+- **Sword of Judgment** (the first form): the longsword described above, with Summons, Balance the Scales, Final
+  Judgment and the five boons.
+- **Brass Book** (the second form, after the **Trunsoest Brass Book**, Sealed Artifact 0-02 of the novel, the book of
+  brass pages that the Justiciar Uniqueness turned into): a closed book bound in brass sheets. It has **no blade** (no
+  attack damage), but while you carry it open it writes **laws** over the ground round you. The sword's powers and
+  boons do not work in this form, and the book's do not work as a sword.
+
+**How the laws work.** You write a law with **Write a Law**. It is announced in chat to every player in reach and
+binds **2 s** later. The book reaches **24 / 32 / 40 / 48 blocks** round you and holds **1 / 2 / 3 / 5 laws** at once
+(Statute, Verdict, Sentence, Absolute); writing one more strikes out the oldest. A law kept secret is no law: while
+you are invisible, nothing is enforced. Laws bind every player who is not your own (not creative or spectator) and
+everything guilty (monsters, the Charged, whatever hunts you). Allies and the innocent are not bound. Every breaker
+stands **Charged** for 30 s.
+
+| Law | Broken by |
+| --- | --- |
+| None May Approach the Book | coming within 4 blocks of you |
+| None May Take to the Air | staying off the ground for 2 s (flying, gliding, levitating, flying mobs) |
+| No Missile May Be Loosed | shooting or throwing anything |
+| None May Step Through Space | teleporting from or into reach (pearls, chorus fruit, endermen, abilities; not commands) |
+| No Blood Shall Be Spilled | hurting any living thing |
+| No Harm Shall Come to the Book | hurting you (always in force while the book is open, from The Most Precious Item) |
+
+Each breach of one law by one offender climbs a ladder, at most once every 2 s; a law forgets an offender after 60 s
+of good behaviour. The punishment comes from an invisible enforcer and nothing softens it:
+
+1. **The lash**: 4 damage and a moment's Slowness.
+2. **The flogging**: three lashes.
+3. **Death by hanging**: hoisted by an invisible rope and held still for 3 s, strangled for 2 every half second.
+4. **The death sentence**: an ordinary creature dies. A boss or a player takes 40 damage instead and its ladder starts
+   over.
+
+| Brass Book ability | Sequence | Cooldown | Effect |
+| --- | --- | --- | --- |
+| Write a Law | 7 | 2 s | Opens the list of laws: pick one to write it, or pick a written one to strike it out. |
+| Death by Hanging | 2 | 30 s | The one you look at (32 blocks), if it has broken a law, is hanged for 5 s, strangled for 3 every half second; a non-boss under 30% at the end dies. |
+| All the Following Rules Are Ineffective | 0 | 60 s | Within 32 blocks every rule but yours is void: enemies lose every effect and are held still for 6 s, their shots fall and their fields end. The book's own laws are wiped too. |
+
+| Brass Book boon | Effect |
+| --- | --- |
+| Laws in mercury | The laws above, written over the ground round you. |
+| The most precious item | One law is always written: No Harm Shall Come to the Book. |
+
+| Brass Book downside | Effect |
+| --- | --- |
+| The law binds its maker | Your own laws judge you too (fly under None May Take to the Air and you are lashed). Your death sentence is 30 damage. |
+| It writes itself | Every 150 s (120, 90, then 60 s by level) the open book writes a law of its own choosing, pushing out your oldest if it is full. |
+| No loopholes | Strike out a law within 60 s of writing it and you have broken it yourself. |
+| Its condition must not change | Close the book (draw the sword) while laws are written in it and you are lashed 4 for each law. |
+
+The Unshadowed Halo Helm, creative and spectator players hold back the book's downsides like the sword's.
+
 All numbers are in `item/artifacts/Justiciar.java`; the court (Charged, innocence, the Scales' ledger and the
-Jurisdiction check) is `item/artifacts/JusticiarCourt.java`, the three abilities `item/artifacts/JusticiarPowers.java`,
+Jurisdiction check) is `item/artifacts/JusticiarCourt.java`, the Brass Book's laws `item/artifacts/JusticiarLaws.java`,
+the six abilities `item/artifacts/JusticiarPowers.java`,
 and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawbacks/`. The look reuses the Hand Of
 Order effects (`HandOfOrderFx`). Tests: `./gradlew runGameTestServer -PjusticiarTests`.
 

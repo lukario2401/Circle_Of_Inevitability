@@ -87,7 +87,7 @@ public class UniquenessItem extends SealedArtifactItem {
             return true;
         }
         if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);
-        UniquePower power = uniqueness.selected(player);
+        UniquePower power = uniqueness.hasForms() ? uniqueness.selectedInForm(player, uniqueness.form(stack)) : uniqueness.selected(player);
         if (power == null) return false;
         Wielder wielder = uniqueness.wielder(level, player, stack);
         int needs = uniqueness.requiredLevel(power.sequence());
@@ -197,7 +197,7 @@ public class UniquenessItem extends SealedArtifactItem {
 
     /** A downside acts on this wielder now: it applies at their level and they suffer (carried or bound, not creative). */
     public static boolean active(UniquenessDrawback drawback, Wielder wielder) {
-        return wielder.suffering() && drawback.appliesAt(wielder.corruptionLevel());
+        return wielder.suffering() && drawback.appliesAt(wielder.corruptionLevel()) && wielder.uniqueness().inForm(drawback, wielder);
     }
 
     /**
@@ -223,7 +223,7 @@ public class UniquenessItem extends SealedArtifactItem {
             switchMode(level, player, stack, -1);
             return true;
         }
-        openPicker(player);
+        openPicker(player, stack);
         return true;
     }
 
@@ -261,6 +261,45 @@ public class UniquenessItem extends SealedArtifactItem {
         return true;
     }
 
+    // ---------- forms (Uniqueness.form)
+
+    /**
+     * Changes its shape into form 'to' (the first row of its ability list): every downside may refuse, then a cooldown,
+     * the message, the look, every old-form downside's formSwitched and every boon's formSwitched.
+     */
+    public boolean switchForm(ServerLevel level, ServerPlayer player, ItemStack stack, int to) {
+        if (!uniqueness.hasForms()) return false;
+        String readyKey = "form_ready";
+        long left = uniqueness.state(player).getLongOr(readyKey, 0L) - level.getGameTime();
+        if (left > 0) {
+            player.sendOverlayMessage(Component.literal(uniqueness.name() + " can change again in " + (left + 19) / 20 + " s."));
+            return false;
+        }
+        int from = uniqueness.form(stack);
+        to = Math.floorMod(to, uniqueness.forms().size());
+        if (to == from) return false;
+        Wielder before = uniqueness.wielder(level, player, stack);
+        List<UniquenessDrawback> acting = new java.util.ArrayList<>();
+        for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
+            if (!active(drawback, before)) continue;
+            acting.add(drawback);
+            if (!bites(drawback, before)) continue;
+            Component refusal = drawback.refusesFormSwitch(before, to);
+            if (refusal != null) {
+                player.sendOverlayMessage(refusal);
+                return false;
+            }
+        }
+        uniqueness.setForm(stack, to);
+        uniqueness.state(player).putLong(readyKey, level.getGameTime() + uniqueness.formSwitchCooldown());
+        player.sendOverlayMessage(Component.literal(uniqueness.name() + ": ").append(uniqueness.form(to).label()));
+        Wielder now = uniqueness.wielder(level, player, stack);
+        for (UniquenessDrawback drawback : acting) drawback.formSwitched(now, from, to);
+        for (UniquenessBoon boon : uniqueness.boons()) boon.formSwitched(now, from, to);
+        uniqueness.effects().formChanged(level, player, uniqueness.form(to));
+        return true;
+    }
+
     // ---------- tooltip (Uniqueness.tooltip)
 
     @Override
@@ -273,6 +312,18 @@ public class UniquenessItem extends SealedArtifactItem {
 
     /** Every ability it lends; the ones the corruption does not reach yet are greyed out with the level they need. */
     public void openPicker(ServerPlayer player) {
+        openPicker(player, ItemStack.EMPTY);
+    }
+
+    /**
+     * The ability list of 'stack'. One with forms (Uniqueness.form) gets a first row that changes its shape, greys out
+     * the abilities of its other forms, and keeps one pick per form.
+     */
+    public void openPicker(ServerPlayer player, ItemStack stack) {
+        if (uniqueness.hasForms() && !stack.isEmpty()) {
+            openFormPicker(player, stack);
+            return;
+        }
         List<UniquePower> powers = uniqueness.powers();
         double corruption = uniqueness.corruption(player);
         int now = uniqueness.levelAt(corruption);
@@ -297,6 +348,61 @@ public class UniquenessItem extends SealedArtifactItem {
             uniqueness.select(picker, power);
             picker.sendOverlayMessage(Component.literal(uniqueness.name() + ": " + power.name() + " is ready."));
         }).open(player);
+    }
+
+    private void openFormPicker(ServerPlayer player, ItemStack stack) {
+        List<UniquePower> powers = uniqueness.powers();
+        double corruption = uniqueness.corruption(player);
+        int now = uniqueness.levelAt(corruption);
+        int form = uniqueness.form(stack);
+        int next = (form + 1) % uniqueness.forms().size();
+        UniquePower selected = uniqueness.selectedInForm(player, form);
+        String meter = uniqueness.meter().toLowerCase(java.util.Locale.ROOT);
+        AbilityList list = AbilityList.create(uniqueness.id() + "_select")
+                .title(uniqueness.name() + " · " + uniqueness.form(form).name() + " · " + meter + " " + uniqueness.level(now).name()
+                        + " " + (int) corruption + "/100 · pick the ability to cast")
+                .hint(hint(now));
+        list.row(icon(uniqueness.hudIcon()), "Change into the " + uniqueness.form(next).name(),
+                "its other form · " + uniqueness.formSwitchCooldown() / 20 + " s before it can change back");
+        list.description(uniqueness.form(next).hint());
+        for (UniquePower power : powers) {
+            int needs = uniqueness.requiredLevel(power.sequence());
+            boolean otherForm = !uniqueness.answersIn(power, form);
+            boolean locked = needs > now || otherForm;
+            String detail = (otherForm ? uniqueness.form(uniqueness.powerForm(power)).name() + " only · " : "")
+                    + "Sequence " + power.sequence()
+                    + (needs > now ? " · needs " + uniqueness.level(needs).name() + " " + meter : "")
+                    + (power.ownCooldown() > 0 ? " · " + power.ownCooldown() / 20 + " s cooldown" : "")
+                    + (power == selected ? " · selected" : "");
+            list.row(icon(power), power.name(), detail).locked(locked).marked(power == selected);
+            if (!power.description().isEmpty()) list.description(power.description());
+        }
+        list.onPick((picker, picks) -> {
+            int pick = picks.getFirst();
+            if (pick == 0) {
+                ItemStack held = heldCopy(picker, uniqueness);
+                if (!held.isEmpty() && picker.level() instanceof ServerLevel sl) switchForm(sl, picker, held, uniqueness.form(held) + 1);
+                return;
+            }
+            UniquePower power = powers.get(pick - 1);
+            ItemStack held = heldCopy(picker, uniqueness);
+            int in = uniqueness.form(held);
+            if (!uniqueness.answersIn(power, in)) {
+                picker.sendOverlayMessage(Component.literal(power.name() + " answers only in the ")
+                        .append(uniqueness.form(uniqueness.powerForm(power)).label()).append(Component.literal(".")));
+                return;
+            }
+            if (uniqueness.requiredLevel(power.sequence()) > uniqueness.levelAt(uniqueness.corruption(picker))) return;
+            uniqueness.selectInForm(picker, in, power);
+            picker.sendOverlayMessage(Component.literal(uniqueness.name() + ": " + power.name() + " is ready."));
+        }).open(player);
+    }
+
+    /** The copy the picker meant: the one in either hand, else any carried copy (EMPTY: none). */
+    private static ItemStack heldCopy(ServerPlayer player, Uniqueness uniqueness) {
+        for (ItemStack hand : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()})
+            if (hand.getItem() instanceof UniquenessItem item && item.uniqueness == uniqueness) return hand;
+        return net.lukario.circleofinevitability.item.artifacts.SealedArtifacts.carried(player, uniqueness.id());
     }
 
     /**
@@ -346,7 +452,11 @@ public class UniquenessItem extends SealedArtifactItem {
 
     /** The catalog icon if the mod has that picture, else a generic one. */
     public static String icon(UniquePower power) {
-        String icon = power.icon();
+        return icon(power.icon());
+    }
+
+    /** This gui picture if the mod has it, else a generic one. */
+    public static String icon(String icon) {
         String path = "/assets/" + CircleOfInevitability.MOD_ID + "/textures/gui/" + icon + ".png";
         return icon != null && !icon.contains(":") && UniquenessItem.class.getResource(path) != null ? icon : DEFAULT_ICON;
     }

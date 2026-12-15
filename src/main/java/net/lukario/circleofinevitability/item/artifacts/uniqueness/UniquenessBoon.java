@@ -61,8 +61,11 @@ public interface UniquenessBoon {
     /** A uniqueness that turns by itself (Uniqueness.turns) turned from mode 'from' into mode 'to'. */
     default void turned(Wielder wielder, int from, int to) {}
 
-    /** Whether this boon works for this wielder now. */
+    /** It changed shape (Uniqueness.form) from form 'from' into 'to'. Called for every boon, working or not. */
+    default void formSwitched(Wielder wielder, int from, int to) {}
+
+    /** Whether this boon works for this wielder now (and in the form the uniqueness is in, if it was given one). */
     default boolean worksFor(Wielder wielder) {
-        return wielder.empowered() && wielder.corruptionLevel() >= minLevel();
+        return wielder.empowered() && wielder.corruptionLevel() >= minLevel() && wielder.uniqueness().inForm(this, wielder);
     }
 }

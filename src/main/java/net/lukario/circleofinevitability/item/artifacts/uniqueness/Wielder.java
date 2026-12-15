@@ -80,6 +80,11 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
                 player.getX(), player.getEyeY(), player.getZ(), volume, pitch, player.getRandom().nextLong()));
     }
 
+    /** The form its stack is in now (Uniqueness.form): 0 for one without forms, or when it is not on them. */
+    public int form() {
+        return uniqueness.form(stack);
+    }
+
     public String levelName() {
         return uniqueness.level(corruptionLevel).name();
     }

@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
+import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.minecraft.ChatFormatting;
@@ -24,6 +25,12 @@ import java.util.List;
  *  Summons            (Sequence 5)  the one you look at is pulled before you, held still and Charged.
  *  Balance the Scales (Sequence 2)  if they are healthier than you (as a share of their health), you trade.
  *  Final Judgment     (Sequence 0)  every guilty thing within 32 blocks is struck; the weak are executed.
+ *
+ * And the three of its Brass Book form (JusticiarLaws):
+ *
+ *  Write a Law                                (Sequence 7)  write a law in the open book, or strike one out.
+ *  Death by Hanging                           (Sequence 2)  one who broke a law is hoisted, strangled, and the weak die.
+ *  All the Following Rules Are Ineffective    (Sequence 0)  every rule round you is void: effects, zones, shots, laws.
  */
 public final class JusticiarPowers {
     public static final double SUMMONS_RANGE = 24, SUMMONS_DISTANCE = 2;
@@ -47,7 +54,89 @@ public final class JusticiarPowers {
             "Justiciar: every guilty thing within 32 blocks (monsters, the Charged, whatever hunts you) is struck for 40; those under 30% are executed.",
             JusticiarPowers::finalJudgment);
 
+    public static final UniquePower WRITE_A_LAW = UniquePower.choosing("justiciar/write_a_law", "Write a Law",
+            "ability_menus/hand_of_order/contract", 7, 20 * 2,
+            "Brass Book: write a law over the ground round you (none may approach, fly, shoot, teleport or spill blood), or strike one out. "
+                    + "It is announced and binds 2 s later.",
+            JusticiarPowers::openLaws);
+    public static final double HANGING_RANGE = 32;
+    public static final UniquePower DEATH_BY_HANGING = UniquePower.of("justiciar/death_by_hanging", "Death by Hanging",
+            "ability_menus/hand_of_order/execution", 2, 20 * 30,
+            "Brass Book: one you look at who broke a law of the book (32 blocks) is hoisted by an invisible rope for 5 s and strangled; "
+                    + "if it is left under 30% (not a boss or a player) it dies.",
+            JusticiarPowers::deathByHanging);
+    public static final double INEFFECTIVE_RADIUS = 32;
+    public static final int INEFFECTIVE_HOLD = 20 * 6;
+    public static final UniquePower RULES_INEFFECTIVE = UniquePower.of("justiciar/rules_ineffective", "All the Following Rules Are Ineffective",
+            "ability_menus/hand_of_order/imperative_reality", 0, 20 * 60,
+            "Brass Book: within 32 blocks every rule but the book's own is void: your enemies lose every effect, are held still for 6 s, "
+                    + "their shots fall and their fields end. The book's own laws are wiped too.",
+            JusticiarPowers::rulesIneffective);
+
     private JusticiarPowers() {}
+
+    // ---------- the Brass Book
+
+    private static void openLaws(ServerPlayer player, ServerLevel sl, Runnable done) {
+        if (!JusticiarLaws.open(player)) {
+            player.sendOverlayMessage(Component.literal("The Brass Book is not open yet.").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        List<JusticiarLaws.Law> written = JusticiarLaws.written(player);
+        int cap = JusticiarLaws.cap(player);
+        List<JusticiarLaws.Law> laws = JusticiarLaws.Law.writables();
+        AbilityList list = AbilityList.create("justiciar_write_a_law")
+                .title("Write a Law · " + written.size() + " of " + cap + " written")
+                .hint(written.size() >= cap ? "The book is full: a new law strikes out the oldest. Striking one out within "
+                        + Justiciar.LOOPHOLE_TICKS / 20 + " s of writing it is a loophole." : "A law binds everyone in reach who is not yours, and the guilty.");
+        for (JusticiarLaws.Law law : laws) {
+            boolean in = written.contains(law);
+            list.row("ability_menus/hand_of_order/" + LAW_ICONS[law.ordinal()], law.title,
+                    in ? "written · pick to strike it out" : "whoever would " + law.breaks).marked(in);
+            list.description("Breakers are lashed, then flogged, then hanged, then sentenced to death.");
+        }
+        list.onPick((picker, picks) -> {
+            JusticiarLaws.Law law = laws.get(picks.getFirst());
+            boolean went = JusticiarLaws.written(picker).contains(law) ? JusticiarLaws.strike(picker, law, true)
+                    : JusticiarLaws.write(picker, law, false);
+            if (went) done.run();
+        }).open(player);
+    }
+
+    /** The picture of each law's row (in JusticiarLaws.Law order). */
+    private static final String[] LAW_ICONS = {"prohibition_passage", "imprison", "divide_battlefield",
+            "exile", "death", "maintain_secrecy"};
+
+    static boolean deathByHanging(ServerPlayer player, ServerLevel sl) {
+        LivingEntity target = Spells.aimEnemy(player, sl, HANGING_RANGE);
+        if (target == null) return false;
+        if (!JusticiarLaws.lawbreaker(player, target)) {
+            player.sendOverlayMessage(Component.literal(target.getDisplayName().getString() + " has broken none of the book's laws.")
+                    .withStyle(ChatFormatting.GRAY));
+            return false;
+        }
+        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.EXECUTE);
+        JusticiarLaws.hang(sl, target, Justiciar.HANGING_POWER_TICKS, Justiciar.HANGING_POWER_DAMAGE, true);
+        return true;
+    }
+
+    static boolean rulesIneffective(ServerPlayer player, ServerLevel sl) {
+        Vec3 center = player.position();
+        String tag = "justiciar_rules_ineffective";
+        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.REALITY, .8f, true);
+        HandOfOrderFx.reality(sl, player, center, INEFFECTIVE_RADIUS, INEFFECTIVE_HOLD, tag);
+        Later.run(sl, INEFFECTIVE_HOLD, () -> HandOfOrderFx.realityEnd(sl, center, INEFFECTIVE_RADIUS, tag));
+        for (LivingEntity one : Spells.enemiesAround(player, sl, center, INEFFECTIVE_RADIUS)) {
+            if (one instanceof ArmorStand) continue;
+            one.removeAllEffects();
+            Root.apply(one, Spells.holdLength(one, INEFFECTIVE_HOLD), RootRestriction.EVERYTHING);
+            HandOfOrderFx.quelled(sl, one);
+        }
+        for (var shot : Spells.hostileShotsAround(player, sl, center, INEFFECTIVE_RADIUS)) shot.discard();
+        net.lukario.circleofinevitability.combat.Zone.closeNear(sl, center, INEFFECTIVE_RADIUS, owner -> owner != player && !Spells.isFriend(player, owner));
+        JusticiarLaws.repealAll(player);
+        return true;
+    }
 
     static boolean summons(ServerPlayer player, ServerLevel sl) {
         LivingEntity target = Spells.aimEnemy(player, sl, SUMMONS_RANGE);

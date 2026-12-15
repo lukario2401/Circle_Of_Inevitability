@@ -30,24 +30,35 @@ public final class MeterTooltip {
                 .line(Component.literal(u.isWorn()
                         ? "Wear it. Uniqueness key (R): cast the selected ability; sneak + key: choose one."
                         : "Right-click: cast the selected ability. Sneak + right-click: choose one.").withStyle(ChatFormatting.GRAY))
+                .line(stack -> !u.hasForms() ? null : Component.literal("Form: ").withStyle(ChatFormatting.GRAY)
+                        .append(u.form(u.form(stack)).label())
+                        .append(Component.literal(" · sneak + right-click, first row: change into the "
+                                + u.form((u.form(stack) + 1) % u.forms().size()).name()).withStyle(ChatFormatting.DARK_GRAY)))
                 .line(stack -> u.carryArmorWhere() == null ? null
                         : Component.literal("+" + whole(u.carryArmor()) + " Armor, +" + whole(u.carryToughness()) + " Armor Toughness while "
                         + u.carryArmorWhere().words()).withStyle(ChatFormatting.BLUE))
                 .section(HiddenTooltip.Key.SHIFT, "its powers", s -> {
-                    s.line(Component.literal("+ Every " + String.join(" and ", u.pathways()) + " ability, cast every "
-                            + seconds(u.cooldown()) + " for no spirituality" + ownPowers(u) + ".").withStyle(ChatFormatting.GOLD));
+                    s.line(Component.literal("+ Every " + String.join(" and ", u.pathways()) + " ability" + (u.hasForms() ? " (every form)" : "")
+                            + ", cast every " + seconds(u.cooldown()) + " for no spirituality" + ownPowers(u, -1) + ".").withStyle(ChatFormatting.GOLD));
                     if (!u.scalesText().isEmpty())
                         s.line(Component.literal("+ " + u.scalesText()).withStyle(ChatFormatting.GOLD));
                     else s.line(Component.literal("+ " + stats(u)).withStyle(ChatFormatting.GOLD));
-                    for (UniquenessBoon boon : u.boons())
-                        s.line(Component.literal("+ " + (boon.minLevel() > 0 ? "[" + levels.get(boon.minLevel()).name() + "] " : "")
-                                + UnlitRoad.brief(boon.describe())).withStyle(boon.minLevel() > 0 ? ChatFormatting.YELLOW : ChatFormatting.GOLD));
+                    boons(s, u, -1);
+                    for (int f = 0; u.hasForms() && f < u.forms().size(); f++) {
+                        int form = f;
+                        s.line(stack -> Component.literal(u.form(form).name() + (u.form(stack) == form ? " (now)" : "") + ":"
+                                + ownPowers(u, form).replaceFirst("^, and \\d+ of its own:", "") + ".")
+                                .withStyle(u.form(stack) == form ? ChatFormatting.WHITE : ChatFormatting.GRAY, ChatFormatting.UNDERLINE));
+                        boons(s, u, form);
+                    }
                 })
                 .section(HiddenTooltip.Key.ALT, "its price", s -> {
                     s.line(Component.literal("Unknown lines show themselves once you have paid them.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
                     for (UniquenessDrawback drawback : u.drawbacks()) {
                         int from = Math.min(drawback.minLevel(), levels.size() - 1);
-                        s.secret(drawback.getClass().getSimpleName(), Component.literal("• " + (from > 0 ? "[" + levels.get(from).name() + "] " : "")
+                        int only = u.partForm(drawback);
+                        s.secret(drawback.getClass().getSimpleName(), Component.literal("• " + (only >= 0 ? "[" + u.form(only).name() + "] " : "")
+                                + (from > 0 ? "[" + levels.get(from).name() + "] " : "")
                                 + UnlitRoad.brief(drawback.describe())).withStyle(from > 0 ? ChatFormatting.RED : ChatFormatting.DARK_RED));
                     }
                     if (u.noReturnFrom() < levels.size())
@@ -61,6 +72,7 @@ public final class MeterTooltip {
                     if (!u.gatesText().isEmpty())
                         s.line(Component.literal("Stronger abilities wait: " + u.gatesText() + ".").withStyle(ChatFormatting.GRAY));
                     if (!u.scalesText().isEmpty()) s.line(Component.literal("Always: " + stats(u)).withStyle(ChatFormatting.GRAY));
+                    if (u.hasForms()) s.line(Component.literal(forms(u)).withStyle(ChatFormatting.GRAY));
                     s.line(Component.literal("The counter by the hotbar shows the " + u.meter().toLowerCase(java.util.Locale.ROOT)
                             + " and its level. Command: /uniqueness meter <0-100>.").withStyle(ChatFormatting.DARK_GRAY));
                     s.line(Component.literal("The tooltip shows each power and price in short; docs/SEALED_ARTIFACTS.md has them whole.").withStyle(ChatFormatting.DARK_GRAY));
@@ -68,9 +80,29 @@ public final class MeterTooltip {
                 .line(Component.translatable("tooltip.circle_of_inevitability." + id + ".containment").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    /** ", and its own: A, B and C" (or nothing). */
-    private static String ownPowers(Uniqueness u) {
-        List<String> names = u.ownPowers().stream().map(UniquePower::name).toList();
+    /** The boons of one form (-1: those of every form), one line each; another form's are grey. */
+    private static void boons(HiddenTooltip.Section s, Uniqueness u, int form) {
+        List<Uniqueness.Level> levels = u.levels();
+        for (UniquenessBoon boon : u.boons()) {
+            if (u.partForm(boon) != form) continue;
+            String text = "+ " + (boon.minLevel() > 0 ? "[" + levels.get(boon.minLevel()).name() + "] " : "") + UnlitRoad.brief(boon.describe());
+            ChatFormatting color = boon.minLevel() > 0 ? ChatFormatting.YELLOW : ChatFormatting.GOLD;
+            s.line(stack -> Component.literal(text).withStyle(form < 0 || u.form(stack) == form ? color : ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    /** "Its forms: A (a weapon), B (no blade). Each change takes 3 s to settle; laws and prices of a form hold only in it." */
+    private static String forms(Uniqueness u) {
+        StringBuilder text = new StringBuilder("Its forms: ");
+        for (int i = 0; i < u.forms().size(); i++)
+            text.append(i == 0 ? "" : ", ").append(u.form(i).name()).append(u.form(i).weapon() ? " (a weapon)" : " (no blade)");
+        return text.append(". It can change again ").append(seconds(u.formSwitchCooldown()))
+                .append(" after a change; the powers and prices marked with a form hold only in it.").toString();
+    }
+
+    /** ", and its own: A, B and C" (or nothing); with a form (0+), only the abilities that answer only in it. */
+    private static String ownPowers(Uniqueness u, int form) {
+        List<String> names = u.ownPowers().stream().filter(p -> u.powerForm(p) == form).map(UniquePower::name).toList();
         if (names.isEmpty()) return "";
         return ", and " + names.size() + " of its own: " + (names.size() < 2 ? names.getFirst()
                 : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast());

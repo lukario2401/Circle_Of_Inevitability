@@ -85,6 +85,15 @@ public interface UniquenessDrawback {
     /** A uniqueness that turns by itself (Uniqueness.turns) turned from mode 'from' into 'to' (after modeSwitched). */
     default void turned(Wielder wielder, int from, int to) {}
 
+    /** The wielder tries to change its shape (Uniqueness.form) into form 'to'. Non-null refuses, with this message. */
+    default Component refusesFormSwitch(Wielder wielder, int to) { return null; }
+
+    /**
+     * The wielder changed its shape from 'from' into 'to'. Called for each downside that acted in the old form; 'wielder'
+     * already reads the new form, so check wielder.suffering() and Suppression.resists yourself, not UniquenessItem.bites.
+     */
+    default void formSwitched(Wielder wielder, int from, int to) {}
+
     /** The wielder died (while it applied). Called before the uniqueness forgets their corruption. */
     default void died(Wielder wielder) {}
 }
