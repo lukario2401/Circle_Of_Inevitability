@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
 import net.lukario.circleofinevitability.item.ModItems;
@@ -106,7 +107,8 @@ public final class BeyonderMobRules {
             "Conqueror", ModItems.RED_PRIEST,                                // the Red Priest, a war spear
             PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR,               // the Black Emperor, a crown
             KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD,                 // the Unlit Road (Darkness), boots
-            AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE);            // the Unbroken Circle, a halo
+            AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE,             // the Unbroken Circle, a halo
+            HandOfOrder.PATHWAY, ModItems.JUSTICIAR);                        // the Justiciar, a brass longsword
 
     /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
     public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};

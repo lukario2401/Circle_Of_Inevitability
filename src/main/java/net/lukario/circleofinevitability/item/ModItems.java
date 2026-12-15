@@ -57,6 +57,9 @@ public final class ModItems {
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID).rarity(Rarity.EPIC));
     public static final RegistryObject<Item> UNBROKEN_CIRCLE = net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.ID).rarity(Rarity.EPIC));
+    /** The Justiciar, the Uniqueness of the Hand Of Order Pathway: a brass longsword (item/artifacts/Justiciar). */
+    public static final RegistryObject<Item> JUSTICIAR = net.lukario.circleofinevitability.item.artifacts.Justiciar.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.Justiciar.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

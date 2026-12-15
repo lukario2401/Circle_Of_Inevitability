@@ -9,8 +9,8 @@ are game adaptations rather than claims about the novels' numerical rules.
 
 Open the **Sealed Artifacts** creative tab or use `/give` with an item's id. Artifacts currently have
 no crafting recipes or Curios requirement. The only survival source is for the **Uniquenesses** (The Red Priest, The
-Black Emperor, The Unlit Road, The Unbroken Circle): a Beyonder mob of the matching Pathway (Conqueror, Prince Of
-Abolition, Knight Of Misfortune, Angel Of Redemption) killed by a player drops it beside its characteristic, always at
+Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Conqueror, Prince Of
+Abolition, Knight Of Misfortune, Angel Of Redemption, Hand Of Order) killed by a player drops it beside its characteristic, always at
 Sequence 0 and 25% of the time at Sequence 1. Only bosses reach those Sequences (docs/BEYONDER_MOBS.md); the odds and
 the Pathway-to-Uniqueness list are in `blasphemy_slate/beyonder_mobs/BeyonderMobRules.java` (`UNIQUENESSES`). They work with any pathway, including
 players without a pathway. Right-click in either hand to activate. Tooltips explain powers and risks.
@@ -436,6 +436,59 @@ closes a circle.
 All numbers are in `item/artifacts/UnbrokenCircle.java`; the powers are in `item/artifacts/uniqueness/boons/` and the
 prices in `item/artifacts/uniqueness/drawbacks/`. The look (item and worn model, atlas) comes from
 `python tools/model_gen/unbroken_circle/circle.py`. Tests: `./gradlew runGameTestServer -PunbrokenCircleTests`.
+
+## The Justiciar (Uniqueness)
+
+**Item id:** `circle_of_inevitability:justiciar_uniqueness`
+
+```text
+/give @s circle_of_inevitability:justiciar_uniqueness
+```
+
+The Uniqueness of the Hand Of Order Pathway: a brass and white-gold longsword whose crossguard is a pair of scales
+(15 attack damage, +1 reach). Carried, it lends **every Hand Of Order ability** plus three of its own, cast every
+**0.2 s** for no spirituality (use casts, sneak + use opens the picker). While you carry it you take **85% less
+damage**, deal **x1.75 damage**, and every kill heals you by **40% of the victim's maximum health**. **Held in either
+hand** it also gives **+28 armour and +20 armour toughness**. Tooltip: **Shift** for its powers, **Alt** for its price,
+**Ctrl** for the meter, the gates and the numbers.
+
+Its court keeps one idea: some things are **Charged**. Whoever hurts you, whatever you Summon and every Convict the
+Docket names stands Charged for a while (it glows). Everything that is not a monster, not Charged and not hunting you
+is **innocent**.
+
+| Own ability | Sequence | Cooldown | Effect |
+| --- | --- | --- | --- |
+| Final Judgment | 0 | 45 s | Every guilty thing within 32 blocks (monsters, the Charged, whatever hunts you; nearest 12) is struck by the fist of the law for 40 damage that nothing softens. Non-bosses under 30% are executed. |
+| Balance the Scales | 2 | 60 s | If the one you look at (24 blocks) has a larger share of its health left than you, you trade shares. A boss or player loses at most 30% of its health this way. |
+| Summons | 5 | 8 s | The one you look at (24 blocks) is pulled before you (bosses stay where they are), held still for 1.5 s and Charged for 30 s. |
+
+| Boon | From | Effect |
+| --- | --- | --- |
+| Charged | Statute | Whoever hurts you glows for 30 s and takes x1.5 damage from you. |
+| The Scales Tip | Statute | The more maximum health a foe has than you, the harder you hit it: x(1 + extra / yours x 0.25), up to x2.5. |
+| Sentence Carried Out | Statute | A blow that leaves a Charged foe under 20% executes it. Bosses and players take x1.5 instead, once every 10 s. |
+| Overruled | Verdict | Once every 20 s, a blow from someone that would take more than 20% of your health does nothing, and they are Halted for 2 s. |
+| Jurisdiction | Verdict | No one else can teleport within 24 blocks of you, in or out (pearls, chorus fruit, endermen, shulkers). Commands still work. |
+
+**Law** (0 to 100, shown left of the hotbar) grows by 1 every 8 s carried and a little per cast (0.05 for Sequence
+5-9 abilities up to 0.5 for Sequence 0). Put away, it fades by 0.5 a second, unless it has reached Absolute: from then
+the sword is **bound**.
+
+| Level | From | Abilities | Downsides (each adds to the ones above) |
+| --- | --- | --- | --- |
+| Statute | 0 | Sequence 3-9 | **Due process**: you cannot strike the innocent (animals, villagers, players and neutral mobs that did nothing to you) until they are Charged. **Contempt of court**: kill an innocent by any means and a gavel falls on you (4, 8, 12, then 20 damage that nothing softens, with Slowness and Weakness; the count resets after 5 quiet minutes). |
+| Verdict | 25 | | **Nothing hidden from the law**: you glow, and invisibility will not take. **The scales must balance**: every 60 s (45 s at Sentence, 30 s at Absolute) you take 4% (6%, 8%) of the damage you dealt since, never more than 40% of your health at once. |
+| Sentence | 50 | Sequence 1-2 | **The docket**: every 120 s (90 s at Absolute) a Convict is named within 24 blocks (a monster if there is one). Kill it within 60 s and the Law falls by 2; fail and you take 10 (14) damage, Weakness II for 30 s and +3 Law. |
+| Absolute | 75 | Sequence 0 | Bound for good. **You lose yourself**: acts on their own and swallowed inputs (10% to 30%). |
+| 100 | 100 | | **The final verdict**: a 3 minute clock (each guilty kill buys 10 s). At zero the fist of the law falls on you. |
+
+Death resets the Law. Creative and spectator players, and whoever wears the Unshadowed Halo Helm, gain Law but suffer
+none of the downsides.
+
+All numbers are in `item/artifacts/Justiciar.java`; the court (Charged, innocence, the Scales' ledger and the
+Jurisdiction check) is `item/artifacts/JusticiarCourt.java`, the three abilities `item/artifacts/JusticiarPowers.java`,
+and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawbacks/`. The look reuses the Hand Of
+Order effects (`HandOfOrderFx`). Tests: `./gradlew runGameTestServer -PjusticiarTests`.
 
 ## Suppressing downsides
 
