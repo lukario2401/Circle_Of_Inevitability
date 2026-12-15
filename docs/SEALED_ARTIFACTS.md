@@ -369,15 +369,14 @@ paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests
 The Uniqueness of the Angel Of Redemption Pathway: the Circle of Inevitability made iron. A dark iron Ring of Fate
 hangs level around the waist with twelve crimson hours and three slate stones (Beginning, Process and End); a small
 clock wheel with three hands (past, present, future) sits on the upper back; an iron gorget, iron pauldrons and a chain
-of fate across the chest. It glides like an elytra, though it has no wings. Like The Unlit Road **it lends no abilities and casts nothing**. It turns, and whoever wears it turns
-with it. Its armour: **20 armour, 16 toughness, 40% knockback resistance**, in every phase. **It glides like an elytra** that
+of fate across the chest. It glides like an elytra, though it has no wings. It turns, and whoever wears it turns
+with it: **each phase is one state of the Circle of Inevitability and lends that state's abilities** (see below). Its armour: **20 armour, 16 toughness, 40% knockback resistance**, in every phase. **It glides like an elytra** that
 never wears out, in every phase too: both are the item itself, not powers.
 
 - **Wear it** (chest slot). **Its powers work only while it is worn.** Carried anywhere else, every price still reaches
   you at **40%** (rarer, weaker).
 - **Three phases that turn by themselves**: **Beginning (90 s)**, then **Process (90 s)**, then **End (60 s)**, then
-  Beginning again. One whole turn (4 minutes) is a **circle**. No hand can hurry it: right-clicking it does nothing but
-  say so. **It turns only while worn**: carried and not worn, the circle stands still in the phase it was in (and its
+  Beginning again. One whole turn (4 minutes) is a **circle**. No hand can hurry it: right-click only puts it on. **It turns only while worn**: carried and not worn, the circle stands still in the phase it was in (and its
   prices still reach you at 40%). A counter by the hotbar shows the phase and the seconds left ("(still)" when it
   is not turning). Each new phase rings out, draws a ring of light and the great cycle round you, shows its name and what
   it gives across the screen, and names itself in chat.
@@ -386,6 +385,33 @@ never wears out, in every phase too: both are the item itself, not powers.
   have paid that price once** (kept on the item).
 - **The Beginning is the past, the Process the present, the End the future.** **Every power belongs to exactly one
   phase and works only in it**; no power works in two. **Every price is paid in all three phases.**
+
+### The three states: abilities
+
+The Eternal Aeon's trinity, as the Pathway has it (key 7): the **past is the Sinner**, the **present the Sufferer**, the
+**future the Angel of Redemption** (the Circle of Inevitability page of the LotM wiki puts them in that order). Worn,
+the **Uniqueness key (default R)** casts the ability picked for the phase the Circle is in; **sneak + R** opens the
+list to pick one (the other phases' abilities are greyed out). Each phase keeps its own pick; unpicked, the first one
+answers. An ability of another phase never answers, and each has its own cooldown. They are the Pathway's own abilities
+at full strength.
+
+| Ability | State (phase) | Cooldown | Effect |
+| --- | --- | --- | --- |
+| Return to the Past | Sinner (Beginning) | 30 s | Pick a moment 5, 10, 20 or 30 s ago: you are back where you stood then, with the health and spirituality you had. The Circle keeps that minute only while worn. |
+| Sins Come Due | Sinner (Beginning) | 20 s | The creature you look at (32 blocks) takes, as true damage, everything it has dealt to others; its sins are then forgotten. Refused (and free) if it has none. |
+| False Cause | Sinner (Beginning) | 8 s | Pick a false cause and plant it in the creature you look at: an old wound (30% less max health for 60 s), a sleepless week (Slowness II, Weakness, Mining Fatigue for 20 s), a broken oath (Luck -50, more Misfortune) or a debt (its abilities cost double; a creature cannot cast for 6 s). The River washes the cause away at once. A creature can carry a new one every 30 s. |
+| Present State | Sufferer (Process) | always on | You stand only in the present: desire, fear, madness, sleep and silence slide off you. |
+| Reenactment | Sufferer (Process) | 10 s | Pick one of the great hurts you lived through (each took at least a tenth of your health; worn, the Circle writes them down): the creature you look at suffers it in full. Each hurt can be given back 3 times. |
+| Fixed Fate | Angel of Redemption (End) | 45 s | Pick a current (will live: cannot drop below 1 heart for 2 min; will not escape: no teleports or going 16 blocks away for 60 s; will fall: no healing and +25% damage taken for 30 s; will miss: half its attacks miss for 20 s), then up to three creatures around you, yourself included. Fixing the fate of an angel (Sequence 1 or 0) or a boss lashes back at you. |
+| A New Possibility | Angel of Redemption (End) | 40 s | A new tributary of fate for the ally you look at (or you): seals, exile, ability locks, silence, stored damage and a foretold death are broken. If nothing bound them, every foe within 24 blocks is slowed instead. |
+| Through the River | Angel of Redemption (End) | 3 min | Dive into the River of Fate and come out in holy light: unharmed (full health, every bad effect gone) or elsewhere (where you look, up to 64 blocks). |
+| Redemption Instinct | Angel of Redemption (End) | always on, 5 min | An ally within 24 blocks who would die is redeemed instead, once every 5 minutes. |
+
+Not lent: past selves (Return to the Past), Unburdened (Through the River, which would silence the Circle's own price)
+and It Is Inevitable. To give the Sinner the present and the Sufferer the past instead, swap `SINNER_PHASE` and
+`SUFFERER_PHASE` in `UnbrokenCircle.java`.
+
+### Powers and price by phase
 
 | Power | When | Effect |
 | --- | --- | --- |
@@ -431,7 +457,7 @@ Dance's streak and any debt owed.
 
 `/uniqueness mode 0|1|2` sets the phase of the one you carry (0 Beginning, 1 Process, 2 End). It counts as a real turn:
 the ledger is redeemed, the Beginning is marked, the fragments are forgotten, and going from 2 to 0
-closes a circle.
+closes a circle. It also changes which state's abilities answer the key.
 
 All numbers are in `item/artifacts/UnbrokenCircle.java`; the powers are in `item/artifacts/uniqueness/boons/` and the
 prices in `item/artifacts/uniqueness/drawbacks/`. The look (item and worn model, atlas) comes from
@@ -722,6 +748,10 @@ public static final Uniqueness MY_HALO = Uniqueness.create("my_halo", "The Name"
 - **`UniquenessBoon.turned(wielder, from, to)`**: a boon's hook for each turn (redeem something, mark a place, release
   what was stored). `UniquenessDrawback.modeSwitched(wielder, to)`: the same for a downside (it also runs for hand-switched
   modes).
+- **`Uniqueness.power(power, mode)`** lends an ability that works only in one mode: worn, the Uniqueness key casts the
+  one picked for the mode it is in (`selectedIn` / `selectIn`, one pick per mode), and sneak + key opens a list with
+  the other modes' abilities greyed out (`powerMode`, `powersIn`). Body-worn uniquenesses (chest, legs, feet) answer
+  the key only if they turn by themselves and lend abilities.
 - **`PhaseEffectsBoon(name, mode, text).effect(effect, amplifier)...`**: potion effects held for as long as it is in one
   mode, with no code.
 - **`Uniqueness.glides()`**: worn in the chest slot, it is an elytra that never wears out (pair it with `WingsBoon` for
@@ -743,6 +773,9 @@ boon to one phase); downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `Unclos
   `PhaseEffectsBoon` line (it also takes `.taken`, `.dealt` and `.killHeal`), any other ready-made power goes in an
   `InModeBoon(PHASE, ...)` unless it takes a phase itself; add a new one to `phaseOf` for the tooltip. Prices apply in
   every phase;
+- a new ability of a state: one `UniquePower` constant and one `.power(IT, PHASE)` line (the Pathway's abilities are
+  reached through `AngelOfRedemptionLent`); a state passive is a boon in an `InModeBoon(PHASE, ...)`, like
+  `PresentStateBoon` and `RedemptionInstinctBoon`;
 - a new step of the Dance: one `.demand(...)` line in `DANCE` (or inside `.from(PHASE, ...)` for a later phase).
 
 The tooltip lists every boon and downside by itself (prices scrambled until paid). Its look comes from
@@ -769,7 +802,8 @@ Build with `./gradlew build`. Run the artifact game tests with:
 
 The Unbroken Circle tests check that it turns by itself only while worn, that right-click does not switch it, the
 ledger, Return to the Beginning, Repetition, the Destined End, a broken circle (in any phase), an empty circle, Made to
-Endure (in every phase), the Twelve Hours, the Tolling Bell, What Was Undone (only in the past) and Death Foretold.
+Endure (in every phase), the Twelve Hours, the Tolling Bell, What Was Undone (only in the past), Death Foretold, and
+the three states (which abilities each phase lends, one pick per phase, the Present State only in the present).
 
 They check no-pathway activation, undead damage/reveal, neutral-animal safety, self cleansing,
 shared duplicate/offhand cooldowns, refused-use costs, persisted state placement, cooldown expiry,

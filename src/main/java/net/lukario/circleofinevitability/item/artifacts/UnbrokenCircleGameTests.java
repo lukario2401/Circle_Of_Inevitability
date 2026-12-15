@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LedgerOfSufferingsBoon;
@@ -47,6 +48,7 @@ public final class UnbrokenCircleGameTests {
         FUNCTIONS.register("unbroken_circle_tolling_bell", () -> UnbrokenCircleGameTests::tollingBell);
         FUNCTIONS.register("unbroken_circle_what_was_undone", () -> UnbrokenCircleGameTests::whatWasUndone);
         FUNCTIONS.register("unbroken_circle_death_foretold", () -> UnbrokenCircleGameTests::deathForetold);
+        FUNCTIONS.register("unbroken_circle_states", () -> UnbrokenCircleGameTests::states);
     }
     private UnbrokenCircleGameTests() {}
 
@@ -350,5 +352,33 @@ public final class UnbrokenCircleGameTests {
             h.assertTrue(next.getHealth() <= 66, "...and its death leaps to the next foe (" + next.getHealth() + ")");
             h.succeed();
         });
+    }
+
+    /** Each phase lends one state's abilities: the key casts only those, each phase keeps its own pick, and the
+     *  Present State and the Redemption Instinct hold only in theirs. */
+    private static void states(GameTestHelper h) {
+        h.assertTrue(U.powersIn(UnbrokenCircle.SINNER_PHASE).equals(java.util.List.of(UnbrokenCircle.RETURN_TO_THE_PAST,
+                UnbrokenCircle.SINS_COME_DUE, UnbrokenCircle.FALSE_CAUSE)), "The past lends the Sinner's three");
+        h.assertTrue(U.powersIn(UnbrokenCircle.SUFFERER_PHASE).equals(java.util.List.of(UnbrokenCircle.REENACTMENT)),
+                "The present lends Reenactment");
+        h.assertTrue(U.powersIn(UnbrokenCircle.ANGEL_PHASE).equals(java.util.List.of(UnbrokenCircle.FIXED_FATE,
+                UnbrokenCircle.A_NEW_POSSIBILITY, UnbrokenCircle.THROUGH_THE_RIVER)), "The future lends the Angel's three");
+
+        ServerPlayer p = player(h, true, UnbrokenCircle.SINNER_PHASE);
+        h.assertTrue(U.selectedIn(p, UnbrokenCircle.SINNER_PHASE) == UnbrokenCircle.RETURN_TO_THE_PAST, "Unpicked, the first answers");
+        U.selectIn(p, UnbrokenCircle.SINNER_PHASE, UnbrokenCircle.FALSE_CAUSE);
+        h.assertTrue(U.selectedIn(p, UnbrokenCircle.SINNER_PHASE) == UnbrokenCircle.FALSE_CAUSE
+                && U.selectedIn(p, UnbrokenCircle.ANGEL_PHASE) == UnbrokenCircle.FIXED_FATE, "Each phase keeps its own pick");
+        U.selectIn(p, UnbrokenCircle.ANGEL_PHASE, UnbrokenCircle.REENACTMENT);
+        h.assertTrue(U.selectedIn(p, UnbrokenCircle.ANGEL_PHASE) == UnbrokenCircle.FIXED_FATE, "A pick from another phase is ignored");
+
+        seconds(p, 1);
+        h.assertFalse(AngelOfRedemptionLent.inPresentState(p),
+                "No Present State in the past");
+        turnTo(p, UnbrokenCircle.SUFFERER_PHASE);
+        seconds(p, 1);
+        h.assertTrue(AngelOfRedemptionLent.inPresentState(p),
+                "The Present State holds in the present");
+        h.succeed();
     }
 }

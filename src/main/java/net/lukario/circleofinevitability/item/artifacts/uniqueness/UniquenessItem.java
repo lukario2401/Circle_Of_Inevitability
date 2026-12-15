@@ -70,6 +70,8 @@ public class UniquenessItem extends SealedArtifactItem {
             EquipmentSlot slot = uniqueness.wornSlot();
             ItemStack worn = player.getItemBySlot(slot);
             if (worn == stack) {
+                // Worn: the key (or this) casts the ability picked for the mode it is in, if it lends any.
+                if (!uniqueness.powers().isEmpty()) return castInMode(level, player, stack);
                 player.sendOverlayMessage(Component.literal(uniqueness.name() + " turns at its own pace. No hand can hurry it."));
                 return false;
             }
@@ -96,6 +98,26 @@ public class UniquenessItem extends SealedArtifactItem {
                     .append(Component.literal(").")));
             return false;
         }
+        return castPower(level, player, stack, wielder, power);
+    }
+
+    /**
+     * A worn uniqueness that turns by itself: the ability selected for the mode it is in now (Uniqueness.selectedIn).
+     * An ability of another mode never answers; each mode keeps its own pick.
+     */
+    private boolean castInMode(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        int mode = uniqueness.mode(stack);
+        UniquePower power = uniqueness.selectedIn(player, mode);
+        if (power == null) {
+            player.sendOverlayMessage(Component.literal("Nothing of " + uniqueness.name() + " answers in the ")
+                    .append(uniqueness.level(mode).label()).append(Component.literal(".")));
+            return false;
+        }
+        return castPower(level, player, stack, uniqueness.wielder(level, player, stack), power);
+    }
+
+    /** Casts 'power' now: its own cooldown, every downside's refusal and twist, then the cast and its price. */
+    private boolean castPower(ServerLevel level, ServerPlayer player, ItemStack stack, Wielder wielder, UniquePower power) {
         String readyKey = "ready_" + power.id();
         long left = wielder.state().getLongOr(readyKey, 0L) - level.getGameTime();
         if (left > 0) {
@@ -157,9 +179,14 @@ public class UniquenessItem extends SealedArtifactItem {
      * main hand, else the off hand. Returns false if they have none there.
      */
     public static boolean castFromKey(ServerLevel level, ServerPlayer player, boolean sneak) {
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
+        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
+                EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
             ItemStack stack = player.getItemBySlot(slot);
             if (stack.getItem() instanceof UniquenessItem item) {
+                // Worn on the body (not the head), only one that turns by itself and lends abilities answers the key.
+                boolean body = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
+                if (body && (!item.uniqueness.turnsByItself() || item.uniqueness.powers().isEmpty()
+                        || item.uniqueness.wornSlot() != slot)) continue;
                 item.useFrom(level, player, stack, sneak);
                 return true;
             }
@@ -185,7 +212,13 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean sneakUse(ServerLevel level, ServerPlayer player, ItemStack stack) {
-        if (uniqueness.turnsByItself()) return activate(level, player, stack);
+        if (uniqueness.turnsByItself()) {
+            if (!uniqueness.powers().isEmpty() && player.getItemBySlot(uniqueness.wornSlot()) == stack) {
+                openModePicker(player, stack);
+                return true;
+            }
+            return activate(level, player, stack);
+        }
         if (uniqueness.hasModes()) {
             switchMode(level, player, stack, -1);
             return true;
@@ -262,6 +295,40 @@ public class UniquenessItem extends SealedArtifactItem {
             UniquePower power = powers.get(picks.getFirst());
             if (uniqueness.requiredLevel(power.sequence()) > uniqueness.levelAt(uniqueness.corruption(picker))) return;
             uniqueness.select(picker, power);
+            picker.sendOverlayMessage(Component.literal(uniqueness.name() + ": " + power.name() + " is ready."));
+        }).open(player);
+    }
+
+    /**
+     * The list of a worn uniqueness that turns by itself: every ability it lends, those of other modes greyed out with
+     * the mode they answer in. The pick is kept for the mode it is in now (Uniqueness.selectIn).
+     */
+    public void openModePicker(ServerPlayer player, ItemStack stack) {
+        List<UniquePower> powers = uniqueness.powers();
+        int mode = uniqueness.mode(stack);
+        UniquePower selected = uniqueness.selectedIn(player, mode);
+        AbilityList list = AbilityList.create(uniqueness.id() + "_select")
+                .title(uniqueness.name() + " · " + uniqueness.level(mode).name() + " · pick what its key casts now")
+                .hint("Each ability answers in one phase only. Each phase keeps its own pick.");
+        for (UniquePower power : powers) {
+            int only = uniqueness.powerMode(power);
+            boolean locked = only >= 0 && only != mode;
+            String detail = (only >= 0 ? uniqueness.level(only).name() + " only" : "every phase")
+                    + " · Sequence " + power.sequence()
+                    + (power.ownCooldown() > 0 ? " · " + power.ownCooldown() / 20 + " s cooldown" : "")
+                    + (power == selected ? " · selected" : "");
+            list.row(icon(power), power.name(), detail).locked(locked).marked(power == selected);
+            if (!power.description().isEmpty()) list.description(power.description());
+        }
+        list.onPick((picker, picks) -> {
+            UniquePower power = powers.get(picks.getFirst());
+            int only = uniqueness.powerMode(power);
+            if (only >= 0 && only != mode) {
+                picker.sendOverlayMessage(Component.literal(power.name() + " answers only in the ")
+                        .append(uniqueness.level(only).label()).append(Component.literal(".")));
+                return;
+            }
+            uniqueness.selectIn(picker, mode, power);
             picker.sendOverlayMessage(Component.literal(uniqueness.name() + ": " + power.name() + " is ready."));
         }).open(player);
     }

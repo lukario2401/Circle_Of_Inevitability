@@ -129,6 +129,7 @@ public final class Uniqueness {
     private final List<String> pathways = new ArrayList<>();
     private final java.util.Map<String, java.util.Set<Integer>> wheelKeysOf = new java.util.HashMap<>();
     private final List<UniquePower> extraPowers = new ArrayList<>();
+    private final java.util.Map<String, Integer> powerModes = new java.util.HashMap<>();
     private final List<Level> levels = new ArrayList<>();
     private final List<UniquenessDrawback> drawbacks = new ArrayList<>();
     private IntUnaryOperator gate = sequence -> 0;
@@ -187,6 +188,28 @@ public final class Uniqueness {
 
     /** Lends one more ability, written for it. */
     public Uniqueness power(UniquePower power) { extraPowers.add(power); return this; }
+
+    /**
+     * Lends one more ability that works only in one mode (a uniqueness with modes, such as one that turns by itself):
+     * the Uniqueness key casts the selected ability of the mode it is in, and the list greys out the others.
+     */
+    public Uniqueness power(UniquePower power, int mode) {
+        extraPowers.add(power);
+        powerModes.put(power.id(), mode);
+        return this;
+    }
+
+    /** The only mode this ability works in, or -1 for every mode. */
+    public int powerMode(UniquePower power) {
+        return powerModes.getOrDefault(power.id(), -1);
+    }
+
+    /** The abilities that work in this mode, in list order. */
+    public List<UniquePower> powersIn(int mode) {
+        List<UniquePower> list = new ArrayList<>();
+        for (UniquePower power : powers()) if (powerMode(power) < 0 || powerMode(power) == mode) list.add(power);
+        return list;
+    }
 
     /** The next corruption level: from this corruption on (0..100). Declare them lowest first; the first starts at 0. */
     public Uniqueness level(String name, double from, int rgb) { levels.add(new Level(name, from, rgb)); return this; }
@@ -574,6 +597,19 @@ public final class Uniqueness {
         int now = levelAt(corruption(player));
         for (UniquePower each : powers()) if (requiredLevel(each.sequence()) <= now) return each;
         return powers().isEmpty() ? null : powers().getLast();
+    }
+
+    /** The ability last selected for this mode, else the first that works in it (null: none does). Each mode keeps its own. */
+    public UniquePower selectedIn(ServerPlayer player, int mode) {
+        UniquePower power = power(state(player).getStringOr(SELECTED + "_" + mode, ""));
+        if (power != null && (powerMode(power) < 0 || powerMode(power) == mode)) return power;
+        List<UniquePower> here = powersIn(mode);
+        return here.isEmpty() ? null : here.getFirst();
+    }
+
+    /** Selects an ability for one mode (selectedIn): the key casts it whenever the uniqueness is in that mode. */
+    public void selectIn(ServerPlayer player, int mode, UniquePower power) {
+        state(player).putString(SELECTED + "_" + mode, power.id());
     }
 
     public void select(ServerPlayer player, UniquePower power) {

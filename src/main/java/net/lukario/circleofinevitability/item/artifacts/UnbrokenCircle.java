@@ -1,8 +1,11 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.demands.Demand;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.DeathForetoldBoon;
@@ -16,6 +19,8 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.InModeB
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LedgerOfSufferingsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PentUpPowerBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PhaseEffectsBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PresentStateBoon;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RedemptionInstinctBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RedeemAnotherBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.RepetitionBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ReturnToBeginningBoon;
@@ -35,6 +40,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.Suf
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.TimeStuttersDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.UnclosedCircleDrawback;
 import net.lukario.circleofinevitability.item.tooltip.HiddenTooltip;
+import net.lukario.circleofinevitability.status.Sufferings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -53,8 +59,16 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
 
 /**
  * The Unbroken Circle: the Uniqueness of the Angel Of Redemption Pathway, the Circle of Inevitability made iron: a
- * Ring of Fate around the waist, a clock wheel on the back, gorget, pauldrons and a chain of fate. Like The Unlit Road it lends no abilities and casts nothing, but no hand chooses its mode: it
- * TURNS by itself (Uniqueness.turns) through Beginning, Process and End, and then begins again: one circle.
+ * Ring of Fate around the waist, a clock wheel on the back, gorget, pauldrons and a chain of fate. No hand chooses its
+ * mode: it TURNS by itself (Uniqueness.turns) through Beginning, Process and End, and then begins again: one circle.
+ * Each phase is one of the three states of the Circle of Inevitability (the Eternal Aeon trinity, keys 7 of the
+ * Pathway) and lends that state's abilities, cast with the Uniqueness key while worn (sneak + key: pick one):
+ *   the past, the Sinner (Seq 2): Return to the Past, Sins Come Due, False Cause
+ *   the present, the Sufferer (Seq 3): Reenactment, and the Present State always on
+ *   the future, the Angel of Redemption (Seq 1): Fixed Fate, A New Possibility, Through the River, and the
+ *     Redemption Instinct always on
+ * The wiki (Circle of Inevitability) puts the Sinner in the past and the Sufferer in the present; to swap them, swap
+ * SINNER_PHASE and SUFFERER_PHASE. The abilities themselves are the Pathway's own (AngelOfRedemptionLent).
  * Every number lives here; the mechanics are the reusable boons and downsides of item/artifacts/uniqueness.
  * Its look: tools/model_gen/unbroken_circle/circle.py. docs/SEALED_ARTIFACTS.md describes it for players.
  * In survival it drops from an Angel Of Redemption Beyonder mob of Sequence 1 or 0 killed by a player
@@ -88,6 +102,40 @@ public final class UnbrokenCircle {
     static final int BEGINNING_RGB = 0xF2E2A8, PROCESS_RGB = 0xA9CBEF, END_RGB = 0xE0707E;
     /** Seconds each phase lasts, worn: Beginning, Process, End. */
     static final int[] PHASE_SECONDS = {90, 90, 60};
+    /** Which phase lends which state's abilities: the past, the present, the future (see the javadoc). */
+    public static final int SINNER_PHASE = BEGINNING, SUFFERER_PHASE = PROCESS, ANGEL_PHASE = END;
+    /** Reenactment gives back this share of the suffering picked (the Pathway's Sufferer: 1). */
+    static final float REENACT_STRENGTH = 1f;
+
+    // ---- the abilities each state lends (UniquePower: id, name, icon, Sequence, own cooldown ticks, words, what it does)
+    public static final UniquePower RETURN_TO_THE_PAST = UniquePower.choosing("unbroken_circle/return_to_the_past", "Return to the Past",
+            AngelOfRedemptionFx.icon("return_to_the_past"), 2, 20 * 30,
+            "Sinner: pick a moment 5, 10, 20 or 30 s ago; you stand where you stood then, with the body you had.",
+            (player, level, done) -> AngelOfRedemptionLent.returnToThePast(player, level, done));
+    public static final UniquePower SINS_COME_DUE = UniquePower.of("unbroken_circle/sins_come_due", "Sins Come Due",
+            AngelOfRedemptionFx.icon("sins_come_due"), 2, 20 * 20,
+            "Sinner: the one you look at pays at once for the harm it has done (its past sins become its present).",
+            AngelOfRedemptionLent::sinsComeDue);
+    public static final UniquePower FALSE_CAUSE = UniquePower.choosing("unbroken_circle/false_cause", "False Cause",
+            AngelOfRedemptionFx.icon("false_cause"), 2, 20 * 8,
+            "Sinner: plant a false cause in the one you look at; its outcome happens, then the River washes the cause away.",
+            (player, level, done) -> AngelOfRedemptionLent.falseCause(player, level, done));
+    public static final UniquePower REENACTMENT = UniquePower.choosing("unbroken_circle/reenactment", "Reenactment",
+            AngelOfRedemptionFx.icon("reenactment"), 3, 20 * 10,
+            "Sufferer: pick a great hurt you lived through (worn, the Circle writes them down); the one you look at suffers it in full.",
+            (player, level, done) -> AngelOfRedemptionLent.reenactment(player, level, REENACT_STRENGTH, done));
+    public static final UniquePower FIXED_FATE = UniquePower.choosing("unbroken_circle/fixed_fate", "Fixed Fate",
+            AngelOfRedemptionFx.icon("fixed_fate"), 1, 20 * 45,
+            "Angel of Redemption: pick a current of fate and up to three around you; it is fixed for them. An angel or a boss lashes back.",
+            (player, level, done) -> AngelOfRedemptionLent.fixedFate(player, level, done));
+    public static final UniquePower A_NEW_POSSIBILITY = UniquePower.of("unbroken_circle/a_new_possibility", "A New Possibility",
+            AngelOfRedemptionFx.icon("a_new_possibility"), 1, 20 * 40,
+            "Angel of Redemption: a new tributary of fate: the catastrophe nearest you is slowed and turned aside.",
+            AngelOfRedemptionLent::aNewPossibility);
+    public static final UniquePower THROUGH_THE_RIVER = UniquePower.choosing("unbroken_circle/through_the_river", "Through the River",
+            AngelOfRedemptionFx.icon("through_the_river"), 1, 0,
+            "Angel of Redemption: dive into the River of Fate and come out in holy light, the past shed: unharmed, or elsewhere.",
+            (player, level, done) -> AngelOfRedemptionLent.throughTheRiver(player, level, done));
 
     public static final LedgerOfSufferingsBoon LEDGER = new LedgerOfSufferingsBoon(END, .8f, 1.5f, 48);
 
@@ -120,6 +168,16 @@ public final class UnbrokenCircle {
             .mode("End", END_RGB)
             .turns(PHASE_SECONDS)
             .cooldown(0)
+            // ---- the abilities: each answers the Uniqueness key only in its state's phase
+            .power(RETURN_TO_THE_PAST, SINNER_PHASE)
+            .power(SINS_COME_DUE, SINNER_PHASE)
+            .power(FALSE_CAUSE, SINNER_PHASE)
+            .power(REENACTMENT, SUFFERER_PHASE)
+            .power(FIXED_FATE, ANGEL_PHASE)
+            .power(A_NEW_POSSIBILITY, ANGEL_PHASE)
+            .power(THROUGH_THE_RIVER, ANGEL_PHASE)
+            .boon(new InModeBoon(SUFFERER_PHASE, new PresentStateBoon()))
+            .boon(new InModeBoon(ANGEL_PHASE, new RedemptionInstinctBoon()))
             // Each power belongs to one phase and works only there (past = Beginning, present = Process, future = End);
             // every price is paid in all three. Order matters for the hits: Destined Fate first (a hit it stops is never
             // written in the ledger nor pent up), then what turns a blow aside, then the ledger, which writes what landed.
@@ -182,9 +240,9 @@ public final class UnbrokenCircle {
                             Component.literal(reached.name()).withStyle(s -> s.withColor(reached.rgb()))));
                     player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
                             Component.literal(switch (phase) {
-                                case BEGINNING -> "The past: endure. Twelve hours guard you, and wounds are undone.";
-                                case PROCESS -> "The present: dance. Blows miss you, and yours repeat.";
-                                default -> "The future: the bell tolls, and their deaths are foretold.";
+                                case BEGINNING -> "The past" + state(BEGINNING) + ": endure. Twelve hours guard you, and wounds are undone.";
+                                case PROCESS -> "The present" + state(PROCESS) + ": dance. Blows miss you, and yours repeat.";
+                                default -> "The future" + state(END) + ": the bell tolls, and their deaths are foretold.";
                             }).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
                     net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.floor(level,
                             net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.GREAT_CYCLE,
@@ -199,6 +257,23 @@ public final class UnbrokenCircle {
 
     static {
         UNIQUENESS.tooltip(tooltip());
+        // Worn, the Circle keeps what Reenactment and Return to the Past need: the great hurts and the last minute.
+        Sufferings.recordFor(UnbrokenCircle::wears);
+        AngelOfRedemptionLent.rememberFor(UnbrokenCircle::wears);
+    }
+
+    /** True while this player wears the Circle. */
+    static boolean wears(net.minecraft.world.entity.player.Player player) {
+        return player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem item
+                && item.uniqueness() == UNIQUENESS;
+    }
+
+    /** ", the Sinner" for the phase that lends the Sinner's abilities, and so on. */
+    private static String state(int phase) {
+        if (phase == SINNER_PHASE) return ", the Sinner";
+        if (phase == SUFFERER_PHASE) return ", the Sufferer";
+        if (phase == ANGEL_PHASE) return ", the Angel of Redemption";
+        return "";
     }
 
     private UnbrokenCircle() {}
@@ -217,6 +292,12 @@ public final class UnbrokenCircle {
                         .append(Component.literal(" (it turns by itself, worn: " + PHASE_SECONDS[0] + " s, " + PHASE_SECONDS[1] + " s, "
                                 + PHASE_SECONDS[2] + " s)").withStyle(ChatFormatting.DARK_GRAY)))
                 .section(HiddenTooltip.Key.SHIFT, "its powers", s -> {
+                    for (UniquePower power : UNIQUENESS.powers()) {
+                        int phase = UNIQUENESS.powerMode(power);
+                        s.line(Component.literal("» [" + phaseName(phase) + "] " + power.name() + ": " + power.description()
+                                + (power.ownCooldown() > 0 ? " (" + power.ownCooldown() / 20 + " s)" : ""))
+                                .withStyle(ChatFormatting.AQUA));
+                    }
                     for (UniquenessBoon boon : UNIQUENESS.boons()) {
                         int phase = phaseOf(boon);
                         Component line = Component.literal((phase < 0 ? "+ " : "+ [" + phaseName(phase) + "] ") + UnlitRoad.brief(boon.describe()))
@@ -235,6 +316,9 @@ public final class UnbrokenCircle {
                         .line(Component.literal("Beginning " + PHASE_SECONDS[0] + " s, Process " + PHASE_SECONDS[1] + " s, End " + PHASE_SECONDS[2]
                                 + " s; then it begins again. The counter by the hotbar shows the phase and the seconds left.").withStyle(ChatFormatting.GRAY))
                         .line(Component.literal("Beginning is the past, Process the present, End the future. Each power works only in its own phase; every price is paid in all three. It glides like an elytra in every phase.").withStyle(ChatFormatting.GRAY))
+                        .line(Component.literal("Worn, the Uniqueness key casts the ability picked for the phase it is in; sneak + key picks one. Each phase keeps its own pick, and an ability of another phase never answers.").withStyle(ChatFormatting.GRAY))
+                        .line(Component.literal(phaseName(SINNER_PHASE) + " lends the Sinner (Sequence 2), " + phaseName(SUFFERER_PHASE)
+                                + " the Sufferer (Sequence 3), " + phaseName(ANGEL_PHASE) + " the Angel of Redemption (Sequence 1).").withStyle(ChatFormatting.GRAY))
                         .line(Component.literal("Commands: /uniqueness mode 0|1|2 (the phase).").withStyle(ChatFormatting.DARK_GRAY))
                         .line(Component.literal("The tooltip shows each power and price in short; docs/SEALED_ARTIFACTS.md has them whole.").withStyle(ChatFormatting.DARK_GRAY)))
                 .line(Component.translatable("tooltip.circle_of_inevitability." + ID + ".containment").withStyle(ChatFormatting.DARK_GRAY));

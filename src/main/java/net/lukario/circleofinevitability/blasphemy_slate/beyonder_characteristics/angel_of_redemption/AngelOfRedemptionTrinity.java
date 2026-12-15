@@ -426,9 +426,14 @@ final class AngelOfRedemptionTrinity {
     }
 
     static void fix(ServerPlayer player, ServerLevel sl, LivingEntity target, Current current) {
+        fix(player, sl, target, current, target != player && AngelOfRedemptionCircle.above(player, target) >= 1);
+    }
+
+    /** The same, with whether it lashes back decided by the caller (a lent Fixed Fate judges by its own rule). */
+    static void fix(ServerPlayer player, ServerLevel sl, LivingEntity target, Current current, boolean lashesBack) {
         if (!target.isAlive()) return;
         int ticks = current.ticks;
-        if (target != player && AngelOfRedemptionCircle.above(player, target) >= 1) {
+        if (lashesBack) {
             ticks /= 2;
             Spells.strikeTrue(player, player, player.getMaxHealth() * 0.2f);
             Spells.tell(player, Component.literal("Fixing something greater than you lashes back."));
@@ -844,7 +849,8 @@ final class AngelOfRedemptionTrinity {
         }
         if (dead.getPersistentData().getBooleanOr("eternal_aeon_inevitable", false)) return false;
         for (ServerPlayer angel : sl.players()) {
-            if (angel == dead || !AngelOfRedemption.isAngelOfRedemption(angel, AngelOfRedemption.ANGEL_OF_REDEMPTION) || angel.distanceTo(dead) > REDEEM_RANGE
+            boolean instinct = AngelOfRedemption.isAngelOfRedemption(angel, AngelOfRedemption.ANGEL_OF_REDEMPTION) || AngelOfRedemptionLent.redemptionLent(angel);
+            if (angel == dead || !instinct || angel.distanceTo(dead) > REDEEM_RANGE
                     || !Spells.isFriend(angel, dead) || angel.getPersistentData().getLongOr(REDEEM_READY, 0L) > sl.getGameTime()) continue;
             angel.getPersistentData().putLong(REDEEM_READY, sl.getGameTime() + REDEEM_EVERY);
             dead.setHealth(dead.getMaxHealth() * 0.3f);
@@ -872,8 +878,9 @@ final class AngelOfRedemptionTrinity {
     static void everySecond(ServerPlayer player, ServerLevel sl) {
         var data = player.getPersistentData();
         if (data.contains(PAST_SELF_UNTIL) && data.getLongOr(PAST_SELF_UNTIL, 0L) <= sl.getGameTime()) endPastSelf(player);
-        if (!SoulCore.getPathway(player).equals(AngelOfRedemption.PATHWAY) && !inPastSelf(player)) return;
-        if (!Beyonder.hasSequence(player, AngelOfRedemption.SINNER) && !inPastSelf(player)) {
+        boolean lent = AngelOfRedemptionLent.remembered(player);       // a Uniqueness lending Return to the Past
+        if (!lent && !SoulCore.getPathway(player).equals(AngelOfRedemption.PATHWAY) && !inPastSelf(player)) return;
+        if (!lent && !Beyonder.hasSequence(player, AngelOfRedemption.SINNER) && !inPastSelf(player)) {
             if (player.onGround()) data.putString(SAFE, player.getX() + "," + player.getY() + "," + player.getZ());
             return;
         }
