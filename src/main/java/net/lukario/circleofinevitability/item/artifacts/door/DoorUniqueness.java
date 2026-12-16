@@ -173,8 +173,8 @@ public final class DoorUniqueness {
         String pathway = seen.pathwayId() == null || seen.pathwayId().isEmpty() ? "an unknown Pathway" : "the " + seen.pathwayId() + " Pathway";
         return UniquePower.of(id, seen.name().getString(), seenIcon(seen), seen.sequence(),
                 0,
-                "Seen: " + pathway + ", Sequence " + seen.sequence() + ". The key opens onto the moment you saw it and casts it as it was cast. "
-                        + seconds(DoorSeen.recovery(seen.sequence())) + " recovery.",
+                "Seen: " + pathway + ", Sequence " + seen.sequence() + ". The key opens onto the moment you saw it and casts it as it was cast."
+                        + (DoorSeen.recovery(seen.sequence()) > 0 ? " " + seconds(DoorSeen.recovery(seen.sequence())) + " recovery." : " No recovery."),
                 (player, level) -> DoorSharpenedMemory.cast(player, seen, SEEN_STRENGTH));   // sharpened in the key form
     }
 
@@ -221,10 +221,8 @@ public final class DoorUniqueness {
                         .line(Component.literal("Open a Door reaches " + (int) DoorTeleport.AIM_REACH + " blocks where you aim; after a trip it rests "
                                 + seconds(DoorTeleport.REST_MIN) + " to " + seconds(DoorTeleport.REST_MAX) + ", longer the further you went.")
                                 .withStyle(ChatFormatting.GRAY))
-                        .line(Component.literal("A seen ability waits after each cast: Sequence 0 " + seconds(DoorSeen.recovery(0)) + ", 1 "
-                                + seconds(DoorSeen.recovery(1)) + ", 2 " + seconds(DoorSeen.recovery(2)) + ", 3 " + seconds(DoorSeen.recovery(3))
-                                + ", 4 " + seconds(DoorSeen.recovery(4)) + ", 5 " + seconds(DoorSeen.recovery(5)) + ", 6-9 "
-                                + seconds(DoorSeen.recovery(6)) + " to " + seconds(DoorSeen.recovery(9)) + ".").withStyle(ChatFormatting.GRAY))
+                        .line(Component.literal(DoorSeen.RECOVERY_ON ? "A seen ability waits after each cast, longer the stronger its Sequence."
+                                : "Seen abilities have no recovery: only the key's 0.2 s between any two casts.").withStyle(ChatFormatting.GRAY))
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.spirit").withStyle(ChatFormatting.GRAY))
                         .line(Component.literal("Sneak + R: its first rows unseal it into the key or the leggings, change it into its other form, or seal it again. "
                                 + "Each change takes " + DoorUnsealed.seconds(DoorUnsealed.SWAP_TICKS) + ", with no attacks, blocking or casts meanwhile. "
