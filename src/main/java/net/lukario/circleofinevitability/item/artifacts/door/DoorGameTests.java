@@ -44,6 +44,14 @@ public final class DoorGameTests {
         FUNCTIONS.register("door_wild_never_hidden", () -> DoorWildCastingTests::neverHidden);
         FUNCTIONS.register("door_wild_exempt", () -> DoorWildCastingTests::exempt);
         FUNCTIONS.register("door_wild_never_kills", () -> DoorWildCastingTests::neverKills);
+        // standing still (DoorStillness; its tests live in DoorStillnessTests)
+        FUNCTIONS.register("door_stillness_clock", () -> DoorStillnessTests::clock);
+        FUNCTIONS.register("door_stillness_jiggle", () -> DoorStillnessTests::jiggle);
+        FUNCTIONS.register("door_stillness_inactive", () -> DoorStillnessTests::inactive);
+        FUNCTIONS.register("door_stillness_held_shut", () -> DoorStillnessTests::heldShut);
+        FUNCTIONS.register("door_stillness_drop_and_escape", () -> DoorStillnessTests::dropAndEscape);
+        FUNCTIONS.register("door_stillness_hold_breaks", () -> DoorStillnessTests::holdBreaks);
+        FUNCTIONS.register("door_stillness_freed_otherwise", () -> DoorStillnessTests::freedOtherwise);
     }
     private DoorGameTests() {}
 

@@ -190,6 +190,11 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CHudBlackoutPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CHudBlackoutPacket::encode).decoder(CHudBlackoutPacket::new)
                 .consumerMainThread(CHudBlackoutPacket::handle).add();
+        // Server -> Client: the Door's stillness timer and the way out of the void (item/artifacts/door/DoorStillness)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
