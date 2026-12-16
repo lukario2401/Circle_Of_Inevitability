@@ -76,6 +76,12 @@ import java.util.UUID;
  * door (attention down to BANISHED_ATTENTION, and it stays away for BANISH_COOLDOWN_SECONDS, but it may strike back);
  * meet its eye for MEET_SECONDS and it is gone at once, at a price (MEET_DAMAGE, nausea, darkness); put the Door away,
  * put on the Unshadowed helmet, die, or change worlds, and it leaves.
+ *
+ * Unsealed (DoorUnsealed: the key form or the leggings), every one of the Door's downsides hits harder by
+ * DoorUnsealed.downsideScale (unsealedScale here, 1 while sealed, clamped to SCALE_MAX). Here: every gain of
+ * attention (doors, the spirit world, casts) is that many times bigger, and the odds that a door lets something out
+ * (WORM_CHANCE, up to WORM_CHANCE_CAP) and that the Watcher comes (MANIFEST_PER_SECOND) rise with it. Fading, the
+ * stages, the Watcher's acts and every way to end it stay the same. The Unshadowed helmet still turns it all off.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class DoorWatcher {
@@ -117,6 +123,11 @@ public final class DoorWatcher {
     public static final float HIDE_ATTENTION = 20, LEAVE_ATTENTION = 15;
     public static final int MEET_SECONDS = 3, MEET_NAUSEA = 20 * 8, MEET_DARKNESS = 20 * 5;
     public static final float MEET_DAMAGE = 12, MEET_ATTENTION = 40;
+    // ---- unsealed (DoorUnsealed.downsideScale)
+    /** The most an unsealed Door may make its downsides worse (a guard against a bad scale). */
+    public static final float SCALE_MAX = 3f;
+    /** A door never lets something out of the stars more often than this, however unsealed. */
+    public static final float WORM_CHANCE_CAP = .3f;
 
     // ---- saved with the Door's per-player state
     static final String ATTENTION = "door_watch_attention", QUIET = "door_watch_quiet", COOLDOWN = "door_watch_cooldown",
@@ -144,6 +155,9 @@ public final class DoorWatcher {
     /** Bearers whose last door let the Watcher out: it comes next second, whatever the odds. */
     private static final Map<UUID, Boolean> CALLED = new HashMap<>();
 
+    /** Where the unsealed scale comes from. A seam for the game tests (they swap it and put it back). */
+    static java.util.function.ToDoubleFunction<Player> scaleSource = DoorUnsealed::downsideScale;
+
     public static final UniquenessDrawback DRAWBACK = new Drawback();
 
     private static final List<String> WHISPERS = List.of(
@@ -168,6 +182,19 @@ public final class DoorWatcher {
     /** True when the Door's downsides reach 'p': they carry it, are not exempt (Unshadowed helmet), not creative. */
     public static boolean suffers(Player p) {
         return !p.isCreative() && !p.isSpectator() && DoorUniqueness.carried(p) && !DoorUniqueness.exempt(p);
+    }
+
+    /**
+     * How much harder the Door's downsides hit 'p' now: 1 while the Door is sealed, DoorUnsealed.downsideScale once it
+     * is unsealed (never below 1, never above SCALE_MAX). 1 for anyone the downsides spare (DoorUniqueness.exempt:
+     * the Unshadowed helmet, creative...). Every Door downside (Someone Is Watching, Lost Coordinates, the Wild Door,
+     * standing still) reads its scale here.
+     */
+    public static float unsealedScale(@Nullable Player p) {
+        if (p == null || DoorUniqueness.exempt(p)) return 1f;
+        double scale = scaleSource.applyAsDouble(p);
+        if (!(scale > 1)) return 1f;                                // NaN, sealed, or a scale that would soften it
+        return (float) Math.min(SCALE_MAX, scale);
     }
 
     /** The bearer's latest Wielder (null before the Door's first second with them). */
@@ -225,10 +252,11 @@ public final class DoorWatcher {
     public static void doorOpened(ServerPlayer p, ServerLevel sl, Vec3 at, double distance) {
         Wielder w = wielder(p);
         if (w == null || !suffers(p)) return;
-        gain(w.state(), (DOOR + (float) Math.min(DOOR_DISTANCE_CAP, distance * DOOR_PER_BLOCK)) * sky(sl, p));
+        float scale = unsealedScale(p);
+        gain(w.state(), doorAttention(distance) * sky(sl, p) * scale);
         int stage = stage(attention(w.state()));
         if (stage < NOTICED || !UniquenessItem.bites(DRAWBACK, w)) return;
-        if (p.getRandom().nextFloat() >= WORM_CHANCE[stage] * w.strength()) return;
+        if (p.getRandom().nextFloat() >= wormChance(stage, w.strength(), scale)) return;
         w.reveal(DRAWBACK);
         if (stage >= SEEN && !watcherOut(p) && p.getRandom().nextFloat() < WATCHER_OUT_OF_DOOR) {
             CALLED.put(p.getUUID(), true);
@@ -237,6 +265,22 @@ public final class DoorWatcher {
             letOutWorms(sl, p, at, WORMS_MIN + p.getRandom().nextInt(WORMS_MAX - WORMS_MIN + 1));
             p.sendOverlayMessage(Component.literal("Your door let something out of the stars.").withStyle(ChatFormatting.DARK_PURPLE));
         }
+    }
+
+    /** The attention one door aimed 'distance' blocks away draws, before the sky and the unsealed scale. */
+    public static float doorAttention(double distance) {
+        return DOOR + (float) Math.min(DOOR_DISTANCE_CAP, distance * DOOR_PER_BLOCK);
+    }
+
+    /** The chance a door lets something out of the stars at 'stage', for a Door at 'strength' and unsealed 'scale'. */
+    public static float wormChance(int stage, float strength, float scale) {
+        float chance = WORM_CHANCE[Math.clamp(stage, 0, WORM_CHANCE.length - 1)] * strength;
+        return scale > 1f ? Math.min(WORM_CHANCE_CAP, chance * scale) : chance;
+    }
+
+    /** The chance each second that the Watcher comes at Seen, for a Door at 'strength' and unsealed 'scale'. */
+    public static float manifestChance(float strength, float scale) {
+        return MANIFEST_PER_SECOND * Math.max(.25f, strength) * Math.max(1f, scale);
     }
 
     /** Adds attention (clamped to 0..MAX) and resets the quiet count when it grows. */
@@ -290,7 +334,8 @@ public final class DoorWatcher {
             }
             return;
         }
-        if (DoorHidden.isHidden(p)) gain(state, HIDDEN_PER_SECOND * sky(sl, p));
+        float scale = unsealedScale(p);
+        if (DoorHidden.isHidden(p)) gain(state, HIDDEN_PER_SECOND * sky(sl, p) * scale);
         int quiet = state.getIntOr(QUIET, 0) + 1;
         state.putInt(QUIET, quiet);
         if (quiet > QUIET_SECONDS && !watcherOut(p)) gain(state, -(covered(sl, p) ? DECAY_COVERED : DECAY));
@@ -311,7 +356,7 @@ public final class DoorWatcher {
             tickWatch(w, watch);
         } else if (CALLED.remove(p.getUUID()) != null
                 || stage >= SEEN && state.getIntOr(COOLDOWN, 0) <= 0
-                && (stage >= BEHELD || p.getRandom().nextFloat() < MANIFEST_PER_SECOND * Math.max(.25f, w.strength()))) {
+                && (stage >= BEHELD || p.getRandom().nextFloat() < manifestChance(w.strength(), scale))) {
             if (UniquenessItem.bites(self, w)) manifest(w, stage >= BEHELD);
         }
     }
@@ -749,7 +794,8 @@ public final class DoorWatcher {
         public Component describe() {
             return Component.literal("Someone is watching: every door and every step through the spirit world draws the eye of something "
                     + "among the stars. It whispers, then watches, then opens a door of its own: its gaze hurts, its reach drags you, "
-                    + "it scrambles your doors and lets Worms of Star out. Hide from the sky, strike it, or meet its eye to end it.");
+                    + "it scrambles your doors and lets Worms of Star out. Hide from the sky, strike it, or meet its eye to end it. "
+                    + "Unsealed, the stars notice you faster.");
         }
 
         @Override
@@ -759,7 +805,8 @@ public final class DoorWatcher {
 
         @Override
         public void cast(Wielder w, UniquePower power) {
-            if (UniquenessItem.active(this, w) && !DoorUniqueness.exempt(w.player())) gain(w.state(), CAST * sky(w.level(), w.player()));
+            if (UniquenessItem.active(this, w) && !DoorUniqueness.exempt(w.player()))
+                gain(w.state(), CAST * sky(w.level(), w.player()) * unsealedScale(w.player()));
         }
 
         @Override

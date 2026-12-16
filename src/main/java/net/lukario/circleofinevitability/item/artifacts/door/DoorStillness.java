@@ -53,6 +53,12 @@ import java.util.UUID;
  *
  * Every number is a constant here. It does nothing while DoorUniqueness.exempt (the Unshadowed helmet...) or while
  * the drawback does not apply (creative, spectator, not carried): the clock resets.
+ *
+ * Unsealed (DoorUnsealed), the floor grows thin sooner: the whisper and the grace are divided by rate(scale), which
+ * takes UNSEALED_SHARE of DoorWatcher.unsealedScale (a scale of 1.5: whisper at 16 s, timer at 24 s), never below
+ * MIN_WHISPER_SECONDS and MIN_GRACE_SECONDS. The timer itself always runs its full TIMER_SECONDS from the second it
+ * appears (it never jumps when the Door is sealed or unsealed under it), and the void, the exit Door and LOST_SECONDS
+ * stay as they are, so the way out is as fair as ever.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DoorStillness {
@@ -77,6 +83,10 @@ public final class DoorStillness {
     public static final int LAST_CHANCE_TICKS = 20 * 30;
     /** Coming back through the exit, the clock starts again from 0, and this long they cannot be dropped again (s). */
     public static final int RETURN_GRACE_SECONDS = 10;
+    /** How much of the unsealed scale shortens the whisper and the grace (DoorWatcher.unsealedScale). */
+    public static final float UNSEALED_SHARE = .5f;
+    /** However unsealed, at least this long still before the whisper, and before the timer (s). */
+    public static final int MIN_WHISPER_SECONDS = 8, MIN_GRACE_SECONDS = 15;
 
     /** The drawback core adds to the Door Uniqueness. */
     public static final UniquenessDrawback DRAWBACK = new Drawback();
@@ -89,6 +99,7 @@ public final class DoorStillness {
         Vec3 anchor;
         ResourceKey<Level> dimension;
         int still;              // seconds within MOVE_RADIUS of anchor
+        int timerFrom;          // the still second the timer appeared (it always runs TIMER_SECONDS from there)
         int returnGrace;        // seconds left in which no drop happens (after coming back)
         boolean whispered, shown;
     }
@@ -108,7 +119,7 @@ public final class DoorStillness {
         public Component describe() {
             return Component.literal("You cannot stand still: stay in one place for " + GRACE_SECONDS + " s and a timer appears; still "
                     + TIMER_SECONDS + " s later, the floor opens and you drop into the void just under the bedrock. One Door there leads "
-                    + "back; reach it within " + LOST_SECONDS + " s or fall.");
+                    + "back; reach it within " + LOST_SECONDS + " s or fall. Unsealed, the timer comes sooner.");
         }
 
         @Override
@@ -158,7 +169,10 @@ public final class DoorStillness {
         }
         clock.still++;
 
-        if (clock.still >= GRACE_SECONDS + TIMER_SECONDS) {
+        float scale = DoorWatcher.unsealedScale(p);
+        int grace = graceSeconds(scale), whisper = whisperSeconds(scale);
+
+        if (clock.shown && clock.still - clock.timerFrom >= TIMER_SECONDS) {
             if (!bites.getAsBoolean()) {                 // something held the Door shut (partial suppression)
                 clock.still = 0;
                 clock.whispered = false;
@@ -170,23 +184,43 @@ public final class DoorStillness {
             drop(p);
             return Outcome.DROPPED;
         }
-        if (clock.still >= GRACE_SECONDS) {
-            int left = GRACE_SECONDS + TIMER_SECONDS - clock.still;
+        if (clock.shown || clock.still >= grace) {
+            boolean starting = !clock.shown;
+            if (starting) clock.timerFrom = clock.still;
+            int left = TIMER_SECONDS - (clock.still - clock.timerFrom);
             DoorStillnessFx.showTimer(p, left);
             DoorStillnessFx.tick(p, left);
-            if (!clock.shown) {
+            if (starting) {
                 clock.shown = true;
                 DoorStillnessFx.timerStarted(p);
                 return Outcome.TIMER_STARTED;
             }
             return Outcome.TICKING;
         }
-        if (clock.still >= WHISPER_SECONDS && !clock.whispered) {
+        if (clock.still >= whisper && !clock.whispered) {
             clock.whispered = true;
             DoorStillnessFx.whisper(p);
             return Outcome.WHISPER;
         }
         return Outcome.STILL;
+    }
+
+    /** How many times sooner the floor grows thin for an unsealed 'scale' (1 sealed; 1.25 at a scale of 1.5). */
+    public static float rate(float scale) {
+        return scale > 1f ? 1f + (scale - 1f) * UNSEALED_SHARE : 1f;
+    }
+
+    /** Seconds still before the timer appears, for an unsealed 'scale' (GRACE_SECONDS while sealed). */
+    public static int graceSeconds(float scale) {
+        if (!(scale > 1f)) return GRACE_SECONDS;
+        return Math.max(MIN_GRACE_SECONDS, Math.round(GRACE_SECONDS / rate(scale)));
+    }
+
+    /** Seconds still before the quiet warning, for an unsealed 'scale' (WHISPER_SECONDS while sealed). Always before the timer. */
+    public static int whisperSeconds(float scale) {
+        if (!(scale > 1f)) return WHISPER_SECONDS;
+        int whisper = Math.max(MIN_WHISPER_SECONDS, Math.round(WHISPER_SECONDS / rate(scale)));
+        return Math.min(whisper, graceSeconds(scale) - 1);
     }
 
     /** Seconds 'p' has stood still so far (0 when moving, not carrying, or unknown). */

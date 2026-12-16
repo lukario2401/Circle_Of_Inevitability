@@ -32,6 +32,12 @@ public final class DoorUnsealedGameTests {
         // 8 sealing mobs
         // 9 random debuffs, Lost Footing
         // 10 downside scaling
+        FUNCTIONS.register("door_unsealed_downside_scale", () -> DoorUnsealedDownsideTests::scale);
+        FUNCTIONS.register("door_unsealed_downside_watch_faster", () -> DoorUnsealedDownsideTests::watchFaster);
+        FUNCTIONS.register("door_unsealed_downside_lost_more", () -> DoorUnsealedDownsideTests::lostMore);
+        FUNCTIONS.register("door_unsealed_downside_wild_sooner", () -> DoorUnsealedDownsideTests::wildSooner);
+        FUNCTIONS.register("door_unsealed_downside_still_sooner", () -> DoorUnsealedDownsideTests::stillSooner);
+        FUNCTIONS.register("door_unsealed_downside_still_no_jump", () -> DoorUnsealedDownsideTests::stillNoJump);
     }
 
     private DoorUnsealedGameTests() {}

@@ -61,6 +61,11 @@ import java.util.function.Predicate;
  * to where they stood. A wild cast can hurt them, never kill them outright.
  *
  * DoorUniqueness.exempt (Unshadowed helmet, creative...) turns it all off and drops a wind-up in progress.
+ *
+ * Unsealed (DoorUnsealed), it opens a bit more often: the gap between two wild casts is divided by rate(scale), which
+ * takes only UNSEALED_SHARE of DoorWatcher.unsealedScale (a scale of 1.5 makes the gaps 1.3 times shorter). The rest
+ * after a strong ability, the angel and saint locks, the warnings and the strength of the cast do not change. A gap
+ * already counting down when the Door is unsealed runs out as it was; the next one is shorter.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DoorWildCasting {
@@ -87,6 +92,8 @@ public final class DoorWildCasting {
     static final double RANGE = 16;
     private static final double DEGREES = 180.0 / Math.PI;
     static final int SAFE_TICKS = 100;
+    /** How much of the unsealed scale reaches the gaps ("a bit more often", not the full scale). */
+    static final float UNSEALED_SHARE = .6f;
 
     /** Where a wild cast points. */
     enum Aim { ENEMY, ANYONE, RANDOM, SELF }
@@ -125,7 +132,8 @@ public final class DoorWildCasting {
         public Component describe() {
             return Component.literal("Wild Door: now and then the Door opens by itself and a power you have seen comes "
                     + "through, weaker, at whatever is near, a random way, or you. Stronger powers come rarely and creak "
-                    + "open slowly, so you see them coming. Never while you walk the spirit world.");
+                    + "open slowly, so you see them coming. Never while you walk the spirit world. "
+                    + "Unsealed, it opens a bit more often.");
         }
 
         @Override
@@ -230,8 +238,13 @@ public final class DoorWildCasting {
 
     private static void schedule(ServerPlayer player, CompoundTag state, float strength, long now, int rest) {
         int gap = GAP_MIN + player.getRandom().nextInt(GAP_MAX - GAP_MIN + 1);
-        gap = Math.round(gap / strength);                        // from the inventory it comes rarer
+        gap = Math.round(gap / strength / rate(DoorWatcher.unsealedScale(player)));   // rarer from the inventory, sooner unsealed
         state.putLong(NEXT, now + (gap + rest) * 20L);
+    }
+
+    /** How many times sooner wild casts come for an unsealed 'scale' (1 sealed; 1.3 at a scale of 1.5). */
+    static float rate(float scale) {
+        return scale > 1f ? 1f + (scale - 1f) * UNSEALED_SHARE : 1f;
     }
 
     /** Drops a wind-up in progress (put away, exempt, died). The schedule itself is kept. */

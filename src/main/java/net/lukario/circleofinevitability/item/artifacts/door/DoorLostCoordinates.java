@@ -51,12 +51,17 @@ import java.util.UUID;
  *
  * One miss in DISORIENT_CHANCE leaves the bearer dizzy when they arrive (nausea, slowness and the stars turning over
  * on their screen). The Unshadowed helmet (DoorUniqueness.exempt), creative and spectator players are spared.
+ *
+ * Unsealed (DoorUnsealed), doors miss more often: the chance is multiplied by DoorWatcher.unsealedScale and may climb
+ * to MISS_CAP_UNSEALED instead of MISS_CAP (scaled). Where a miss lands, and how safe it is, do not change.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class DoorLostCoordinates {
     // ---- how often a door misses (chances, added up, at most MISS_CAP)
     public static final float MISS_CHANCE = .12f, MISS_PER_BLOCK = .004f, MISS_DISTANCE_CAP = .2f, MISS_HIDDEN = .15f,
             MISS_PER_ATTENTION = .002f, MISS_WATCHER_OUT = .15f, MISS_CAP = .75f;
+    /** The most a door may miss while the Door is unsealed (a sealed Door stops at MISS_CAP). */
+    public static final float MISS_CAP_UNSEALED = .85f;
     // ---- how far it misses (blocks)
     public static final double OFFSET_MIN = 2, OFFSET_PER_BLOCK = .08, OFFSET_MAX = 10, HIDDEN_OFFSET = 1.5, ASTRAY_OFFSET = 24;
     /** Of the misses: how many open onto the wrong star (far off), and how many leave you dizzy. */
@@ -118,7 +123,16 @@ public final class DoorLostCoordinates {
         if (DoorHidden.isHidden(p)) chance += MISS_HIDDEN;
         chance += DoorWatcher.attention(p) * MISS_PER_ATTENTION;
         if (DoorWatcher.watcherOut(p)) chance += MISS_WATCHER_OUT;
-        return Math.min(MISS_CAP, chance);
+        return scaled(chance, DoorWatcher.unsealedScale(p));
+    }
+
+    /**
+     * A raw miss chance made worse by an unsealed Door's 'scale' (1 = sealed: unchanged), then capped: MISS_CAP while
+     * sealed, MISS_CAP_UNSEALED while unsealed.
+     */
+    public static float scaled(float chance, float scale) {
+        if (!(scale > 1f)) return Math.min(MISS_CAP, chance);
+        return Math.min(MISS_CAP_UNSEALED, chance * scale);
     }
 
     /**
@@ -268,7 +282,8 @@ public final class DoorLostCoordinates {
         public Component describe() {
             return Component.literal("Lost coordinates: your doors sometimes open off target (" + Math.round(MISS_CHANCE * 100)
                     + "% and up: more over long distances, from the spirit world and while something watches you), "
-                    + "never into a wall or lava. Now and then one opens onto the wrong star, or leaves you dizzy.");
+                    + "never into a wall or lava. Now and then one opens onto the wrong star, or leaves you dizzy. "
+                    + "Unsealed, they miss more often.");
         }
 
         @Override
