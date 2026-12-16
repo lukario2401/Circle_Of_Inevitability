@@ -34,6 +34,14 @@ public final class DoorUnsealedGameTests {
         FUNCTIONS.register("door_unsealed_revolving_rest", () -> DoorRevolvingTests::rest);
         FUNCTIONS.register("door_unsealed_revolving_casts", () -> DoorRevolvingTests::casts);
         // 5 pants stats, Slipped Through, Steady Spirit
+        FUNCTIONS.register("door_unsealed_pants_stats", () -> DoorPantsTests::stats);
+        FUNCTIONS.register("door_unsealed_pants_no_free_heal", () -> DoorPantsTests::noFreeHeal);
+        FUNCTIONS.register("door_unsealed_pants_relog", () -> DoorPantsTests::relog);
+        FUNCTIONS.register("door_unsealed_slipped_melee_only", () -> DoorPantsTests::slippedMeleeOnly);
+        FUNCTIONS.register("door_unsealed_slipped_misses", () -> DoorPantsTests::slippedMisses);
+        FUNCTIONS.register("door_unsealed_slipped_rate", () -> DoorPantsTests::slippedRate);
+        FUNCTIONS.register("door_unsealed_steady_heal_and_burst", () -> DoorPantsTests::steadyHealAndBurst);
+        FUNCTIONS.register("door_unsealed_steady_rules", () -> DoorPantsTests::steadyRules);
         // 6 Returned to Sender, Last Exit
         // 7 Threshold Wall
         // 8 sealing mobs
