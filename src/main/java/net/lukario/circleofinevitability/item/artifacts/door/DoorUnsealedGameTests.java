@@ -51,6 +51,15 @@ public final class DoorUnsealedGameTests {
         FUNCTIONS.register("door_unsealed_steady_heal_and_burst", () -> DoorPantsTests::steadyHealAndBurst);
         FUNCTIONS.register("door_unsealed_steady_rules", () -> DoorPantsTests::steadyRules);
         // 6 Returned to Sender, Last Exit
+        FUNCTIONS.register("door_unsealed_return_arrow", () -> DoorReturnAndExitTests::returnArrow);
+        FUNCTIONS.register("door_unsealed_return_kinds", () -> DoorReturnAndExitTests::returnKinds);
+        FUNCTIONS.register("door_unsealed_return_never_twice", () -> DoorReturnAndExitTests::returnNeverTwice);
+        FUNCTIONS.register("door_unsealed_return_friends_and_cap", () -> DoorReturnAndExitTests::returnFriendsAndCap);
+        FUNCTIONS.register("door_unsealed_return_no_sender", () -> DoorReturnAndExitTests::returnNoSender);
+        FUNCTIONS.register("door_unsealed_last_exit_saves", () -> DoorReturnAndExitTests::lastExitSaves);
+        FUNCTIONS.register("door_unsealed_last_exit_refuses", () -> DoorReturnAndExitTests::lastExitRefuses);
+        FUNCTIONS.register("door_unsealed_last_exit_avoids_lava", () -> DoorReturnAndExitTests::lastExitAvoidsLava);
+        FUNCTIONS.register("door_unsealed_last_exit_void", () -> DoorReturnAndExitTests::lastExitVoid);
         // 7 Threshold Wall
         // 8 sealing mobs
         FUNCTIONS.register("door_unsealed_seal_and_release", () -> DoorSealTests::sealAndRelease);
