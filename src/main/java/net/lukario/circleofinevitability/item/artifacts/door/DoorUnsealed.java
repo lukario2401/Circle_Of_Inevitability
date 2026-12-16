@@ -618,6 +618,19 @@ public final class DoorUnsealed {
         finish(p, key, to);
     }
 
+    /** Tests: ends this player's change of form now, as if its 1.5 s had passed. False if none was under way. */
+    static boolean finishNow(ServerPlayer p) {
+        ItemStack key = keyStack(p);
+        if (key.isEmpty() || !tag(key).contains(SWAP_UNTIL)) return false;
+        finish(p, key, swapTarget(key));
+        return true;
+    }
+
+    /** Tests: lets the next change start at once (forgets the gap after the last one). */
+    static void ready(ServerPlayer p) {
+        DoorUniqueness.UNIQUENESS.state(p).remove(FORM_READY);
+    }
+
     /** True if the change can no longer end where it was meant to (the key picked up on the cursor). A full inventory
      *  is fine at the end: finish() drops the key at your feet rather than lose it. */
     private static boolean cannotFinish(ServerPlayer p, ItemStack key, Form to) {

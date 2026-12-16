@@ -23,6 +23,11 @@ public final class DoorUnsealedGameTests {
     static {
         // 1 core (DoorUnsealed)
         FUNCTIONS.register("door_unsealed_starts_sealed", () -> DoorUnsealedGameTests::startsSealed);
+        FUNCTIONS.register("door_unsealed_core_unseal_key", () -> DoorUnsealedCoreTests::unsealKey);
+        FUNCTIONS.register("door_unsealed_core_leggings", () -> DoorUnsealedCoreTests::leggings);
+        FUNCTIONS.register("door_unsealed_core_seal_again", () -> DoorUnsealedCoreTests::sealAgain);
+        FUNCTIONS.register("door_unsealed_core_form_rules", () -> DoorUnsealedCoreTests::formRules);
+        FUNCTIONS.register("door_unsealed_core_exempt_at_once", () -> DoorUnsealedCoreTests::exemptAtOnce);
         // 2 key stats + Door Thrust
         FUNCTIONS.register("door_unsealed_key_stats_only_in_key_form", () -> DoorKeyTests::statsOnlyInKeyForm);
         FUNCTIONS.register("door_unsealed_key_swap_pauses", () -> DoorKeyTests::swapPauses);
