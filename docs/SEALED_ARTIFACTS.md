@@ -682,9 +682,20 @@ Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl** for the detai
 
 | In its list | Sequence | Cooldown | What it does |
 | --- | --- | --- | --- |
-| Open a Door | 5 | 2 s | A door of starlight onto wherever you want to go (`DoorTeleport`). |
-| Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`); see below. Cast it again and you come out where you walked to. While you are in it, R only ever takes you out, whatever is picked. |
+| Open a Door | 5 | 1 to 10 s, by distance | A door of starlight onto wherever you want to go (`DoorTeleport`); see below. |
+| Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`); see below. Cast it again and you come out where you walked to. In it you can still Open a Door, and nobody sees the Doors; seen abilities wait until you step out. |
 | Every ability you have seen | its own | its recovery (below) | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast whole, free, at the Sequence you saw it cast at. |
+
+**Open a Door** (`DoorTeleport`) goes by where you look. Aim at a spot (up to 640 blocks, in loaded world; at open sky,
+the ground under the far point) and you step out of a Door there. Aim at a creature within 96 blocks and you come out
+behind it. Aim within 5 degrees of a place you marked, at any distance, and you go there (a gold star shows while you
+aim at one). Look straight up for the Door list: Back (where you last left through a Door), your marked places in
+every dimension, your bed, world spawn, where you last died and every other player, plus Mark this place, Mark where
+you look and Go to coordinates (`x y z`, `x z` for the ground there, `~` for your own, a dimension name, or a place's
+or person's name). Every landing is checked (room to stand, no lava, fire, magma, cactus, powder snow or void below),
+allies touching you come along, there is no fall damage for 3 s, and a Teleport root stops it. Each Door goes through
+Lost Coordinates. The Door then rests 1 s plus a tick per 16 blocks travelled, at most 10 s (10 s into another
+dimension); that rest is its only wait.
 
 **Seeing** (`DoorSeen`): any ability that goes off near you, a player's or a Beyonder mob's, of any Pathway, is
 learned if you carry the key and witness it (within 32 blocks, in line of sight, facing the caster, the Omniscient
@@ -1022,7 +1033,7 @@ Four builder calls, all unset by default:
   abilities). `Uniqueness.powers(player)` is the fixed list plus these, and the picker, R and the selected power all
   read it; `power(player, id)` looks one up. Rows may be built anew each time, so the picker compares them by id.
 - `.redirect((player, power) -> power)` turns a cast into another just before it goes off, ahead of its cooldown or
-  any downside (in the spirit world every pick becomes Spirit World, which takes you out).
+  any downside. Unset, nothing is turned; the key does not use it now.
 - `.noMeter(hint)` for a uniqueness with no meter at all: no HUD counter, no level messages, and the list shows the
   hint in place of the meter. Pair it with `.corruption(0, s -> 0, 0)`.
 - `.keyFromInventory()` lets the Uniqueness key (R) find it anywhere in the inventory when nothing in a hand or worn

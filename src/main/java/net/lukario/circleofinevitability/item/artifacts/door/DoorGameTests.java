@@ -180,7 +180,7 @@ public final class DoorGameTests {
         h.succeed();
     }
 
-    /** Outside the spirit world R casts what is picked; inside it, every pick only takes you out. */
+    /** R casts what is picked, in the spirit world too: Open a Door still works there (travel unseen), nothing is redirected. */
     private static void redirect(GameTestHelper h) {
         ServerPlayer p = player(h);
         p.getInventory().add(key());
@@ -189,11 +189,13 @@ public final class DoorGameTests {
         h.assertTrue(U.redirected(p, DoorUniqueness.SPIRIT_WORLD) == DoorUniqueness.SPIRIT_WORLD, "The Spirit World stays itself");
         DoorHidden.toggle(p);
         if (DoorHidden.isHidden(p)) {
-            h.assertTrue(U.redirected(p, DoorUniqueness.OPEN_A_DOOR) == DoorUniqueness.SPIRIT_WORLD,
-                    "In the spirit world, Open a Door only takes you out");
+            h.assertTrue(U.redirected(p, DoorUniqueness.OPEN_A_DOOR) == DoorUniqueness.OPEN_A_DOOR,
+                    "In the spirit world, Open a Door is still Open a Door");
             DoorHidden.forceExit(p);
             h.assertTrue(!DoorHidden.isHidden(p), "Forced out");
         }
+        h.assertTrue(DoorUniqueness.OPEN_A_DOOR.ownCooldown() == 0 && DoorUniqueness.SPIRIT_WORLD.ownCooldown() == 0,
+                "The key adds no wait of its own to Open a Door or the Spirit World");
         U.reset(p);
         h.succeed();
     }

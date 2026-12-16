@@ -34,7 +34,7 @@ import java.util.List;
  *   Open a Door      go wherever you want (DoorTeleport, its own task)
  *   Spirit World     step into the spirit world and back out (DoorHidden, its own task): nothing touches you and you
  *                    touch nothing, nobody sees you and you see them; you walk on, and come out where you walked to.
- *                    While you are in it the key only ever takes you out (Uniqueness.redirect), whatever is picked.
+ *                    In it you can still Open a Door (travel unseen); seen abilities wait until you step out.
  *   every ability you have seen cast (DoorSeen, its own task), one row each, cast as you saw it (strength 1). Each
  *                    waits its own recovery, longer the stronger its Sequence (DoorSeen.recovery, the only wait).
  *
@@ -52,10 +52,10 @@ public final class DoorUniqueness {
     /** Starlight: the key's glow, its messages and its sparks. */
     public static final int STARLIGHT_RGB = 0xA9C4FF, NIGHT_RGB = 0x2A2F6E;
 
-    /** Seconds Open a Door waits before it opens again. */
-    public static final int OPEN_A_DOOR_COOLDOWN = 20 * 2;
-    /** Ticks before Spirit World answers again (in or out), so one press never does both. */
-    public static final int SPIRIT_WORLD_COOLDOWN = 20;
+    /** Open a Door adds no wait of its own: DoorTeleport's rest (longer after longer trips) is the only one. */
+    public static final int OPEN_A_DOOR_COOLDOWN = 0;
+    /** Spirit World adds no wait of its own: DoorHidden.TOGGLE_GAP (1 s, so one press never does both) is the only one. */
+    public static final int SPIRIT_WORLD_COOLDOWN = 0;
     /** Seen abilities cast from R go off at this strength (DoorSeen.cast). Wild casts use their own, lower one. */
     public static final float SEEN_STRENGTH = 1f;
     /** Every seen row's id starts with this, then the ability's id. */
@@ -64,7 +64,8 @@ public final class DoorUniqueness {
     // ---- its two own abilities (UniquePower: id, name, icon, Sequence, own cooldown ticks, words, what it does)
     public static final UniquePower OPEN_A_DOOR = UniquePower.of("door/open_a_door", "Open a Door", "door/open_a_door", 5,
             OPEN_A_DOOR_COOLDOWN,
-            "Turn the key in the air and a door of starlight opens onto wherever you want to go.",
+            "Turn the key in the air and a door of starlight opens onto wherever you look: a spot, a creature, a place you marked. "
+                    + "Look straight up for the list of places, or type coordinates.",
             (player, level) -> DoorTeleport.cast(player));
     public static final UniquePower SPIRIT_WORLD = UniquePower.of("door/spirit_world", "Spirit World", "door/spirit_world", 4,
             SPIRIT_WORLD_COOLDOWN,
@@ -81,7 +82,6 @@ public final class DoorUniqueness {
             .power(OPEN_A_DOOR)
             .power(SPIRIT_WORLD)
             .playerPowers(DoorUniqueness::seenPowers)                                         // one row per seen ability
-            .redirect(DoorUniqueness::redirect)                                               // in the spirit world: only out
             // ---- the price (each built by its own task; each asks exempt() first)
             .drawback(DoorStillness.DRAWBACK)                                                 // stand still: the void
             .drawback(DoorLostCoordinates.DRAWBACK)                                           // doors open off target
@@ -180,11 +180,6 @@ public final class DoorUniqueness {
         return "door/seen";
     }
 
-    /** In the spirit world the key only takes you out, whatever is picked (Uniqueness.redirect). */
-    static UniquePower redirect(ServerPlayer player, UniquePower power) {
-        return power != SPIRIT_WORLD && DoorHidden.isHidden(player) ? SPIRIT_WORLD : power;
-    }
-
     // ---------- tooltip
 
     /** The tooltip in the Unbroken Circle's layout: lore always, powers behind Shift, the price behind Alt, details behind Ctrl. */
@@ -207,6 +202,9 @@ public final class DoorUniqueness {
                 })
                 .section(HiddenTooltip.Key.CTRL, "the details", s -> s
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.key").withStyle(ChatFormatting.GRAY))
+                        .line(Component.literal("Open a Door reaches " + (int) DoorTeleport.AIM_REACH + " blocks where you aim; after a trip it rests "
+                                + seconds(DoorTeleport.REST_MIN) + " to " + seconds(DoorTeleport.REST_MAX) + ", longer the further you went.")
+                                .withStyle(ChatFormatting.GRAY))
                         .line(Component.literal("A seen ability waits after each cast: Sequence 0 " + seconds(DoorSeen.recovery(0)) + ", 1 "
                                 + seconds(DoorSeen.recovery(1)) + ", 2 " + seconds(DoorSeen.recovery(2)) + ", 3 " + seconds(DoorSeen.recovery(3))
                                 + ", 4 " + seconds(DoorSeen.recovery(4)) + ", 5 " + seconds(DoorSeen.recovery(5)) + ", 6-9 "
