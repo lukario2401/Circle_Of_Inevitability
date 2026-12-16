@@ -110,7 +110,9 @@ public final class BeyonderMobRules {
             KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD,                 // the Unlit Road (Darkness), boots
             AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE,             // the Unbroken Circle, a halo
             HandOfOrder.PATHWAY, ModItems.JUSTICIAR,                         // the Justiciar, a brass longsword
-            PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN);                    // the Death Lantern, a soul lantern
+            PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN,                     // the Death Lantern, a soul lantern
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
+            ModItems.DOOR);                                                  // the Key With No Door, a starlight key
 
     /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
     public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};

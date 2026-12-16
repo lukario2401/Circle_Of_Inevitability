@@ -118,6 +118,7 @@ public class UniquenessItem extends SealedArtifactItem {
 
     /** Casts 'power' now: its own cooldown, every downside's refusal and twist, then the cast and its price. */
     private boolean castPower(ServerLevel level, ServerPlayer player, ItemStack stack, Wielder wielder, UniquePower power) {
+        power = uniqueness.redirected(player, power);       // Uniqueness.redirect: what the key really does now
         String readyKey = "ready_" + power.id();
         long left = wielder.state().getLongOr(readyKey, 0L) - level.getGameTime();
         if (left > 0) {
@@ -187,6 +188,14 @@ public class UniquenessItem extends SealedArtifactItem {
                 boolean body = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
                 if (body && (!item.uniqueness.turnsByItself() || item.uniqueness.powers().isEmpty()
                         || item.uniqueness.wornSlot() != slot)) continue;
+                item.useFrom(level, player, stack, sneak);
+                return true;
+            }
+        }
+        // A uniqueness that answers its key from anywhere on you (Uniqueness.keyFromInventory: The Key With No Door).
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.getItem() instanceof UniquenessItem item && item.uniqueness.answersKeyFromInventory()) {
                 item.useFrom(level, player, stack, sneak);
                 return true;
             }
@@ -324,13 +333,13 @@ public class UniquenessItem extends SealedArtifactItem {
             openFormPicker(player, stack);
             return;
         }
-        List<UniquePower> powers = uniqueness.powers();
+        List<UniquePower> powers = uniqueness.powers(player);       // its playerPowers too (Uniqueness.playerPowers)
         double corruption = uniqueness.corruption(player);
         int now = uniqueness.levelAt(corruption);
         UniquePower selected = uniqueness.selected(player);
         Uniqueness.Level level = uniqueness.level(now);
         AbilityList list = AbilityList.create(uniqueness.id() + "_select")
-                .title(uniqueness.name() + (uniqueness.meterHidden() ? ""
+                .title(uniqueness.name() + (uniqueness.meterHidden() || uniqueness.hasNoMeter() ? ""
                         : " · " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) + " " + level.name() + " " + (int) corruption + "/100")
                         + " · pick the ability to cast")
                 .hint(hint(now));
@@ -340,8 +349,8 @@ public class UniquenessItem extends SealedArtifactItem {
             String detail = "Sequence " + power.sequence()
                     + (locked ? " · needs " + uniqueness.level(needs).name() + " " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) : "")
                     + (power.ownCooldown() > 0 ? " · " + power.ownCooldown() / 20 + " s cooldown" : "")
-                    + (power == selected ? " · selected" : "");
-            list.row(icon(power), power.name(), detail).locked(locked).marked(power == selected);
+                    + (same(power, selected) ? " · selected" : "");
+            list.row(icon(power), power.name(), detail).locked(locked).marked(same(power, selected));
             if (!power.description().isEmpty()) list.description(power.description());
         }
         list.onPick((picker, picks) -> {
@@ -350,6 +359,11 @@ public class UniquenessItem extends SealedArtifactItem {
             uniqueness.select(picker, power);
             picker.sendOverlayMessage(Component.literal(uniqueness.name() + ": " + power.name() + " is ready."));
         }).open(player);
+    }
+
+    /** The same ability (by id: playerPowers are made afresh for every list). */
+    private static boolean same(UniquePower a, @Nullable UniquePower b) {
+        return a == b || (a != null && b != null && a.id().equals(b.id()));
     }
 
     private void openFormPicker(ServerPlayer player, ItemStack stack) {
@@ -443,6 +457,7 @@ public class UniquenessItem extends SealedArtifactItem {
     }
 
     private String hint(int now) {
+        if (uniqueness.hasNoMeter()) return uniqueness.noMeterHint();
         if (uniqueness.meterHidden()) {                        // no numbers and no current level: read it by colour
             StringBuilder text = new StringBuilder("Its " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) + " deepens: ");
             for (int i = 0; i < uniqueness.levels().size(); i++) text.append(i == 0 ? "" : " → ").append(uniqueness.levels().get(i).name());

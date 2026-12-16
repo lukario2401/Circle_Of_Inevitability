@@ -156,6 +156,10 @@ public final class Uniqueness {
     private String hudIcon = "";
     private Effects effects = new Effects() {};
     private List<UniquePower> powers;
+    private java.util.function.Function<ServerPlayer, List<UniquePower>> playerPowers;
+    private java.util.function.BiFunction<ServerPlayer, UniquePower, UniquePower> redirect;
+    private String noMeterHint;
+    private boolean keyFromInventory;
     private RegistryObject<Item> item;
 
     private Uniqueness(String id, String name) {
@@ -483,6 +487,40 @@ public final class Uniqueness {
 
     public String hudIcon() { return hudIcon; }
 
+    /**
+     * Abilities that differ from player to player (The Key With No Door: every ability its bearer has seen cast), added
+     * after the fixed ones. Ask for them with powers(player); powers() still lists only the fixed ones.
+     */
+    public Uniqueness playerPowers(java.util.function.Function<ServerPlayer, List<UniquePower>> more) { this.playerPowers = more; return this; }
+
+    /**
+     * Turns a cast into another just before it goes off, before its cooldown or any downside is asked (The Key With No
+     * Door: while you walk the spirit world, its key only takes you out). Return 'power' to leave it as it is.
+     */
+    public Uniqueness redirect(java.util.function.BiFunction<ServerPlayer, UniquePower, UniquePower> redirect) { this.redirect = redirect; return this; }
+
+    /** The ability that really goes off when 'power' is cast (redirect). */
+    public UniquePower redirected(ServerPlayer player, UniquePower power) {
+        if (redirect == null || power == null) return power;
+        UniquePower to = redirect.apply(player, power);
+        return to == null ? power : to;
+    }
+
+    /**
+     * It has no meter at all (The Key With No Door): nothing grows, no counter by the hotbar, no level messages, no
+     * meter in the ability list (whose hint line is 'pickerHint' instead). Pair it with .corruption(0, s -> 0, 0).
+     */
+    public Uniqueness noMeter(String pickerHint) { this.noMeterHint = pickerHint; return this; }
+
+    public boolean hasNoMeter() { return noMeterHint != null; }
+
+    public String noMeterHint() { return noMeterHint == null ? "" : noMeterHint; }
+
+    /** The Uniqueness key also finds it anywhere in the inventory, not only in a hand (after every worn and held one). */
+    public Uniqueness keyFromInventory() { this.keyFromInventory = true; return this; }
+
+    public boolean answersKeyFromInventory() { return keyFromInventory; }
+
     public Uniqueness drawback(UniquenessDrawback drawback) { drawbacks.add(drawback); return this; }
 
     private float suppresses;
@@ -598,6 +636,26 @@ public final class Uniqueness {
         return null;
     }
 
+    /** Everything it lends this player: the fixed powers(), then its playerPowers for them. */
+    public List<UniquePower> powers(ServerPlayer player) {
+        if (playerPowers == null || player == null) return powers();
+        List<UniquePower> list = new ArrayList<>(powers());
+        try {
+            List<UniquePower> more = playerPowers.apply(player);
+            if (more != null) list.addAll(more);
+        } catch (RuntimeException e) {
+            CircleOfInevitability.LOGGER.error("The abilities {} lends one player failed", id, e);
+        }
+        return list;
+    }
+
+    /** One of the abilities it lends this player (powers(player)), by id. */
+    public UniquePower power(ServerPlayer player, String powerId) {
+        if (playerPowers == null) return power(powerId);
+        for (UniquePower power : powers(player)) if (power.id().equals(powerId)) return power;
+        return null;
+    }
+
     // ---------- the wielder's corruption (saved per player, survives relogging)
 
     public CompoundTag state(ServerPlayer player) {
@@ -636,11 +694,12 @@ public final class Uniqueness {
 
     /** The selected ability (shared by every copy on this player), or else the strongest one the corruption reaches. */
     public UniquePower selected(ServerPlayer player) {
-        UniquePower power = power(state(player).getStringOr(SELECTED, ""));
+        UniquePower power = power(player, state(player).getStringOr(SELECTED, ""));
         if (power != null) return power;
         int now = levelAt(corruption(player));
-        for (UniquePower each : powers()) if (requiredLevel(each.sequence()) <= now) return each;
-        return powers().isEmpty() ? null : powers().getLast();
+        List<UniquePower> all = powers(player);
+        for (UniquePower each : all) if (requiredLevel(each.sequence()) <= now) return each;
+        return all.isEmpty() ? null : all.getLast();
     }
 
     /** The ability last selected for this mode, else the first that works in it (null: none does). Each mode keeps its own. */
@@ -690,7 +749,7 @@ public final class Uniqueness {
             Spells.sound(level, player.position(), SoundEvents.WITHER_SPAWN, .5f, .6f);
         }
         int seen = state.getIntOr(LEVEL_SEEN, -1);
-        if (now != seen && (!carried.isEmpty() || corruption <= 0)) {
+        if (now != seen && (!carried.isEmpty() || corruption <= 0) && !hasNoMeter()) {
             state.putInt(LEVEL_SEEN, now);
             if (now > seen && !carried.isEmpty() && meterHidden()) {
                 int colour = meterColour(corruption);
@@ -786,7 +845,7 @@ public final class Uniqueness {
     /** The corruption counter next to the hotbar: "High 63/100" in the level's colour, with the meter's picture. */
     public void showHud(ServerPlayer player, double corruption, boolean carried) {
         String key = id + "_corruption";
-        if (!carried && corruption <= 0) {
+        if (hasNoMeter() || (!carried && corruption <= 0)) {
             HudCounter.hide(player, key);
             return;
         }

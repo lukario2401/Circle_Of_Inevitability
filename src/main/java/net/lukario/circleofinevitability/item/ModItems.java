@@ -64,6 +64,10 @@ public final class ModItems {
      *  (item/artifacts/death/DeathLantern). */
     public static final RegistryObject<Item> DEATH_LANTERN = net.lukario.circleofinevitability.item.artifacts.death.DeathLantern.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.death.DeathLantern.ID).rarity(Rarity.EPIC));
+    /** The Key With No Door, the Uniqueness of the Door (Key Of Stars) Pathway: a starlight key that answers R from
+     *  anywhere on you (item/artifacts/door/DoorUniqueness). */
+    public static final RegistryObject<Item> DOOR = net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

@@ -663,6 +663,53 @@ draws it with its real textures (`--pose idle|cast|reap|guard`, `--sealed`) with
 `DeathServantModel` animates it (the jaw, the trailing cloth, the circling souls, the seal shown only while sealed).
 Game tests: `./gradlew runGameTestServer -PdeathServantTests`.
 
+## The Key With No Door (Uniqueness)
+
+**Item id:** `circle_of_inevitability:door_uniqueness`
+
+```text
+/give @s circle_of_inevitability:door_uniqueness
+```
+
+The Uniqueness of the Door Pathway (the Key Of Stars in code, `KeyOfStars.PATHWAY`): a key of black iron and
+starlight. Its bow is an eight-pointed star with an open keyhole full of night sky; its bit is a tiny door frame
+standing half open, with starlight in the gap. It is a real 3-D model in the hand, in the inventory and on the ground,
+held upright like the Justiciar's sword. Beyonder mobs of the Door Pathway can drop it (`BeyonderMobRules`).
+
+It works from **anywhere on you** (a hand, the hotbar, the inventory, even the cursor): **R** (the Uniqueness key, as
+for the Unbroken Circle) casts what is picked, **sneak + R** opens its list to pick; right-click in the hand works too.
+Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl** for the details.
+
+| In its list | Sequence | Cooldown | What it does |
+| --- | --- | --- | --- |
+| Open a Door | 5 | 2 s | A door of starlight onto wherever you want to go (`DoorTeleport`). |
+| Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`): nothing can touch you and you touch nothing, no one sees you and you see everyone. You walk about as usual; cast it again and you come out where you walked to. While you are in it, R only ever takes you out, whatever is picked. |
+| Every ability you have seen | its own | by its Sequence | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast as you saw it at full strength. |
+
+A seen ability waits after a cast by its Sequence, so the strong ones come slowly:
+
+| Sequence | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Seconds | 60 | 40 | 30 | 20 | 14 | 10 | 6 | 4 | 3 | 2 |
+
+It has **no meter**: no corruption, no levels, nothing to bind you, and it never takes root (no "held too long"
+corruption). It changes no damage either way. Its price is four downsides, each built in its own class:
+
+| Downside | Class | Effect |
+| --- | --- | --- |
+| You can't stand still | `DoorStillness` | Stand still too long and a timer appears; let it run out and you fall into the void just below bedrock, not so deep that you can't climb out. |
+| Lost coordinates | `DoorLostCoordinates` | Your doors don't always open where you aimed. |
+| Someone is watching | `DoorWatcher` | Something watches you while you carry it. |
+| Wild casting | `DoorWildCasting` | The abilities you have seen go off by themselves now and then, at random; the higher the Sequence, the rarer and the longer between. |
+
+Creative and spectator players and whoever wears the Unshadowed Halo Helm (`Suppression.complete`) keep every power
+and pay none of the price (`DoorUniqueness.exempt`).
+
+Model: `tools/model_gen/door/models.py` writes `models/item/door_uniqueness.json`, its texture
+`textures/item/door_uniqueness_model.png`, the flat `textures/item/door_uniqueness.png` (particles) and the pictures
+of its list in `textures/gui/door/` (`key` for the HUD and the list, `open_a_door`, `spirit_world`, `seen`). Game
+tests: `./gradlew runGameTestServer -PdoorTests` (`DoorGameTests`, shared by all its parts).
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
@@ -949,6 +996,20 @@ shifts colour" in the new colour, the ability list drops the number and level fr
 the levels as a coloured legend with no numbers. The level gates and level-marked powers and prices still work as
 usual. `Uniqueness.meterColour(value)` gives the colour for anything else that wants to show it.
 
+### A list of its own for every player, and a key that answers from the inventory (The Key With No Door)
+
+Four builder calls, all unset by default:
+
+- `.playerPowers(player -> List<UniquePower>)` adds rows to the ability list that differ per player (the key's seen
+  abilities). `Uniqueness.powers(player)` is the fixed list plus these, and the picker, R and the selected power all
+  read it; `power(player, id)` looks one up. Rows may be built anew each time, so the picker compares them by id.
+- `.redirect((player, power) -> power)` turns a cast into another just before it goes off, ahead of its cooldown or
+  any downside (in the spirit world every pick becomes Spirit World, which takes you out).
+- `.noMeter(hint)` for a uniqueness with no meter at all: no HUD counter, no level messages, and the list shows the
+  hint in place of the meter. Pair it with `.corruption(0, s -> 0, 0)`.
+- `.keyFromInventory()` lets the Uniqueness key (R) find it anywhere in the inventory when nothing in a hand or worn
+  slot answers.
+
 ## Validation
 
 Build with `./gradlew build`. Run the artifact game tests with:
@@ -961,6 +1022,7 @@ Build with `./gradlew build`. Run the artifact game tests with:
 ./gradlew runGameTestServer -PblackEmperorTests
 ./gradlew runGameTestServer -PunlitRoadTests
 ./gradlew runGameTestServer -PunbrokenCircleTests
+./gradlew runGameTestServer -PdoorTests
 ```
 
 The Unbroken Circle tests check that it turns by itself only while worn, that right-click does not switch it, the
