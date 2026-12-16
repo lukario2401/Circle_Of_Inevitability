@@ -22,7 +22,7 @@ Writes
   equipment/door_leggings.json            the equipment asset (DoorUnsealed.LEGGINGS_ASSET)
   items/door_uniqueness.json              the key's item model: flag 1 leggings, flag 0 the unsealed key, else sealed
   textures/gui/door/unsealed_key.png, leggings.png   the form rows of the key's list
-  textures/gui/door/ambush_door.png, swap_places.png   the rows of Ambush Door and Swap Places (DoorUnsealed)
+  textures/gui/door/ambush_door.png, swap_places.png, seal_away.png   the rows of Ambush Door, Swap Places and Seal Away (DoorUnsealed)
   and a preview picture: /mnt/project-files/door-unsealed/leggings_preview.png when that folder exists, else next to
   this script.
 """
@@ -379,6 +379,21 @@ def draw_swap(size):
     return img
 
 
+def draw_seal(size):
+    """Seal Away: a shut door of dark wood with a silver lock plate and a starlight keyhole."""
+    img = Image.new('RGBA', (size, size))
+    d = ImageDraw.Draw(img)
+    s = size / 32
+    d.rectangle([6 * s, 2 * s, 26 * s, 30 * s], fill=GOLD + (255,))
+    d.rectangle([8 * s, 4 * s, 24 * s, 30 * s], fill=(58, 40, 30, 255))
+    for y in (9, 22):
+        d.rectangle([8 * s, y * s, 24 * s, (y + 1) * s], fill=(30, 30, 44, 255))      # iron bands
+    d.rectangle([13 * s, 13 * s, 19 * s, 20 * s], fill=SILVER + (255,))
+    d.ellipse([15 * s, 14 * s, 17 * s, 16 * s], fill=STARLIGHT + (255,))
+    d.rectangle([15.5 * s, 16 * s, 16.5 * s, 19 * s], fill=STARLIGHT + (255,))
+    return img
+
+
 # ---------- a preview picture: the leggings on a grey figure, turned three-quarters
 
 def preview(cubes, tex, out):
@@ -485,6 +500,7 @@ def main():
     draw_leggings(32).save(gui / 'leggings.png')
     draw_ambush(32).save(gui / 'ambush_door.png')
     draw_swap(32).save(gui / 'swap_places.png')
+    draw_seal(32).save(gui / 'seal_away.png')
     shared = Path('/mnt/project-files/door-unsealed')
     out = preview(cubes, tex, (shared if shared.is_dir() else HERE) / 'leggings_preview.png')
     print(len(m['elements']), 'key elements;', sum(len(c) for c in cubes.values()), 'leggings cubes; preview', out)

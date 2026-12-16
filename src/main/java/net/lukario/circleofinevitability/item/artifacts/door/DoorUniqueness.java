@@ -82,6 +82,7 @@ public final class DoorUniqueness {
             .power(OPEN_A_DOOR)
             .power(SPIRIT_WORLD)
             // ---- unsealed (door-unsealed/CONTRACT.md): each answers only in its form (DoorUnsealed.only)
+            .power(DoorUnsealed.only(DoorUnsealed.SEAL_AWAY, DoorUnsealed.Form.KEY, DoorUnsealed.Form.PANTS))
             .power(DoorUnsealed.only(DoorUnsealed.AMBUSH_DOOR, DoorUnsealed.Form.KEY))
             .power(DoorUnsealed.only(DoorUnsealed.SWAP_PLACES, DoorUnsealed.Form.KEY))
             .power(DoorUnsealed.only(DoorRevolving.POWER, DoorUnsealed.Form.KEY))

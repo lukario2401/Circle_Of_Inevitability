@@ -133,6 +133,14 @@ public final class DoorUnsealed {
                     + "Friend or foe; a mob comes out muddled. Key form only. " + DoorSwap.REST / 20 + " s to swap again.",
             (player, level) -> DoorSwap.cast(player));
 
+    /** Seal Away (DoorSeal): a door opens behind the mob you look at and takes it. Both unsealed forms; its wait is DoorSeal's. */
+    public static final UniquePower SEAL_AWAY = UniquePower.of("door/unsealed/seal_away", "Seal Away", "door/seal_away", 4, 0,
+            "Turn the key on the mob you look at, up to " + (int) DoorSeal.RANGE + " blocks away: a door opens behind it, takes it and shuts. In the key form the door is a cell "
+                    + "that wears it down and gives you its body if it dies there; in the leggings it is a shelter that keeps it out "
+                    + "longer and hardens you while anything is sealed. Up to " + DoorSeal.MAX_SEALED + " at once. Unsealed only. "
+                    + DoorSeal.COOLDOWN / 20 + " s to seal again.",
+            (player, level) -> DoorSeal.cast(player));
+
     /** The leggings' look when worn (assets/.../equipment/door_leggings.json). */
     public static final ResourceKey<EquipmentAsset> LEGGINGS_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID,
             Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "door_leggings"));
@@ -331,6 +339,7 @@ public final class DoorUnsealed {
             p.sendOverlayMessage(Component.literal("You put the Leggings of the Threshold back on.").withStyle(s -> s.withColor(TextColor.fromRgb(to.rgb()))));
             return;
         }
+        if (to == Form.SEALED) DoorSeal.releaseAll(p);                     // every door it shut opens again
         // The seal breaks: the stars look up (their attention, kept with the rest of the Door's state).
         if (from == Form.SEALED && !DoorUniqueness.exempt(p)) DoorWatcher.gain(state, UNSEAL_ATTENTION);
         Component message = switch (to) {
