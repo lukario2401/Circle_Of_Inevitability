@@ -769,6 +769,70 @@ of its list in `textures/gui/door/` (`key` for the HUD and the list, `open_a_doo
 tests: `./gradlew runGameTestServer -PdoorTests` runs every Door test (`door_*`, registered in `DoorGameTests` and
 the parts' own test classes); `-PdoorSeenTests` and `-PdoorHiddenTests` run one part's.
 
+### The Door unsealed
+
+The key above is the Door **sealed**: the seal is your own restraint, and you can break it. The first rows of its
+list (sneak + R) are its forms (`DoorUnsealed`):
+
+| Row | When | What it does |
+| --- | --- | --- |
+| Unseal it: the Key | sealed | The key in your hand, built for damage. |
+| Unseal it: the Leggings | sealed | The key opens round you into the **Leggings of the Threshold**, worn in the leggings slot, built for defence. |
+| Change into the Key / the Leggings | unsealed | Its other form. |
+| Seal it again | unsealed | Back to the sealed key. Every mob it sealed away comes out. |
+| Put the leggings back on | leggings taken off | Puts them back in the leggings slot. |
+
+Every change takes **1.5 s**: the key turns in a lock that is not there (a ring of starlight closes round you and a
+door outline draws itself in front of you). Meanwhile you cannot attack, raise a shield or use an item (held as a Root
+holds them, `Root.addHold`), and nothing in the list casts. There is half a second after a change before the next can
+start. Breaking the seal draws the stars' eye: **+15 attention** (`DoorWatcher`). While unsealed, the four downsides
+bite **1.5 times as hard** (`DoorUnsealed.downsideScale`): the watching grows faster, Doors miss more often and further,
+seen abilities go off sooner and the floor opens sooner under you (part 10, `DoorUnsealedDownsideTests`). Whoever the
+price spares (creative, the Unshadowed Halo Helm) changes form at once, draws no eye and pays no price.
+
+The form is kept on the key's own stack, so it goes wherever the key goes. The leggings are the same item made
+wearable and moved into the leggings slot (your old leggings take the key's place); they count only while worn.
+Taken off they sleep: the Door counts as sealed until you wear them again or change them back. Each form keeps its own
+pick in the list; a row of another form shows greyed with the form it answers in. The item is named for its form
+("The Key With No Door (Unsealed)", "Leggings of the Threshold (Unsealed Door)") and its tooltip shows the form.
+
+**The key** (held in the main hand):
+
+| What | Class | Effect |
+| --- | --- | --- |
+| Its weight | `DoorKeyStats` | +20 attack damage, +3 attack speed, 25% chance of a 1.5x critical on a charged swing, and half of every key blow ignores armour. |
+| Door Thrust | `DoorThrust` | Every third swing that lands, a door opens behind the target and the same blow lands again from behind (at most once every 0.75 s). |
+| Sharpened Memory | `DoorSharpenedMemory` | Seen abilities cast from the key's list hit 40% harder (strength x1.4). |
+| Ambush Door (R) | `DoorAmbush` | Aim at a creature up to 32 blocks away: you come out of a door at its back and your next blow within 5 s does double damage. 8 s rest. |
+| Swap Places (R) | `DoorSwap` | You and the creature you aim at (up to 40 blocks) trade places through two doors; a mob comes out muddled. 6 s rest. |
+| Revolving Door (R) | `DoorRevolving` | A ring of eight doors revolves round you and strikes everything within 4 blocks (8 damage plus half your attack damage, at most 40), spinning it out. 8 s rest. |
+
+**The leggings** (worn in the leggings slot):
+
+| What | Class | Effect |
+| --- | --- | --- |
+| Their weight | `DoorPantsStats` | 16 armour, 10 toughness, 80% knockback resistance, +8 hearts. |
+| Slipped Through | `DoorSlipped` | A quarter of the melee blows aimed at you pass through a small door and miss. |
+| Returned to Sender | `DoorReturnToSender` | Shots that would hit you go into a door and come out of another in front of the shooter, flying back at them (at most 10 a second; more are swallowed). |
+| Steady Spirit | `DoorSteadySpirit` | In the Spirit World you heal half a heart every 2 s; stepping out after at least 1 s in gives 5 s of Resistance II (at most once every 20 s). |
+| Threshold Wall (R) | `DoorFracture` | A wall of fractured space that shields you like a barrier. |
+| Last Exit | `DoorLastExit` | A hit that would kill you opens a door under you instead: you come out about 20 blocks back with two hearts. Once every 5 minutes. |
+
+**Both forms:**
+
+| What | Class | Effect |
+| --- | --- | --- |
+| Seal Away (R) | `DoorSeal` | A door opens behind the mob you look at (up to 24 blocks) and takes it out of the world, up to 3 at once, 12 s to seal again. In the key form the door is a cell (2 damage plus 5% of its health a second, at most 24; if it dies its body falls out to you, with your kill credit) for 20 s; in the leggings a shelter for 45 s, and you have Resistance I (II with two or more sealed). Bosses stay out much less; players, the dragon, the Watcher and your friends cannot be sealed. It comes back when its time is up, when you seal the Door again, die, log out or lose the key. |
+| Random debuffs | `DoorDebuffs` | Key: 22% of your blows give the target a debuff. Leggings: 30% of blows (18% of shots) give the attacker one. Slowness, Weakness, Blindness, Wither, Mining Fatigue, Levitation, Glowing, or **Lost Footing** (a small door drops them 3 to 6 blocks away, never anywhere unsafe). A short wait between debuffs; bosses get half the chance and are never lifted or thrown. |
+
+Model: `tools/model_gen/door_unsealed/leggings.py` writes the unsealed key (`models/item/door_uniqueness_unsealed.json`
+and its texture), the worn 3-D leggings (`door_unsealed/leggings.worn.json`, read by `WornJsonModel`), their atlas
+(`textures/item/door_leggings.png`, `textures/entity/equipment/humanoid_leggings/door_leggings.png`), the equipment
+asset `equipment/door_leggings.json`, the leggings item model, the item model that picks the look from the stack's
+custom model data (flag 0 the unsealed key, flag 1 the leggings) and the list's pictures (`unsealed_key`, `leggings`,
+`ambush_door`, `swap_places`, `seal_away`). Game tests: `./gradlew runGameTestServer -PdoorUnsealedTests` runs every
+`door_unsealed_*` test (registered in `DoorUnsealedGameTests`, one block per part).
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
@@ -1057,7 +1121,7 @@ usual. `Uniqueness.meterColour(value)` gives the colour for anything else that w
 
 ### A list of its own for every player, and a key that answers from the inventory (The Key With No Door)
 
-Four builder calls, all unset by default:
+Six builder calls, all unset by default:
 
 - `.playerPowers(player -> List<UniquePower>)` adds rows to the ability list that differ per player (the key's seen
   abilities). `Uniqueness.powers(player)` is the fixed list plus these, and the picker, R and the selected power all
@@ -1068,6 +1132,9 @@ Four builder calls, all unset by default:
   hint in place of the meter. Pair it with `.corruption(0, s -> 0, 0)`.
 - `.keyFromInventory()` lets the Uniqueness key (R) find it anywhere in the inventory when nothing in a hand or worn
   slot answers.
+- `.picker((player, stack) -> ...)` replaces the sneak + R list with one of its own (the Door's form rows come first).
+- `.guard((player, power) -> Component)` is asked before every cast, after `redirect`: a non-null answer refuses the
+  cast and is shown on the action bar (the Door refuses everything while the key turns, and rows of another form).
 
 ## Validation
 
