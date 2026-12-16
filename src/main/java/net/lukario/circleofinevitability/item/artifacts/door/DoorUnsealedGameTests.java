@@ -53,6 +53,14 @@ public final class DoorUnsealedGameTests {
         // 6 Returned to Sender, Last Exit
         // 7 Threshold Wall
         // 8 sealing mobs
+        FUNCTIONS.register("door_unsealed_seal_and_release", () -> DoorSealTests::sealAndRelease);
+        FUNCTIONS.register("door_unsealed_seal_key_bites", () -> DoorSealTests::keyBites);
+        FUNCTIONS.register("door_unsealed_seal_key_kills", () -> DoorSealTests::keyKills);
+        FUNCTIONS.register("door_unsealed_seal_pants_resistance", () -> DoorSealTests::pantsResistance);
+        FUNCTIONS.register("door_unsealed_seal_bosses", () -> DoorSealTests::bosses);
+        FUNCTIONS.register("door_unsealed_seal_time_runs_out", () -> DoorSealTests::timeRunsOut);
+        FUNCTIONS.register("door_unsealed_seal_let_go", () -> DoorSealTests::letGo);
+        FUNCTIONS.register("door_unsealed_seal_refuses", () -> DoorSealTests::refuses);
         // 9 random debuffs, Lost Footing
         FUNCTIONS.register("door_unsealed_debuff_pool", () -> DoorDebuffsTests::pool);
         FUNCTIONS.register("door_unsealed_debuff_effects", () -> DoorDebuffsTests::effects);
