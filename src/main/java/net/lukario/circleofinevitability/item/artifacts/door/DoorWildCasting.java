@@ -336,7 +336,7 @@ public final class DoorWildCasting {
         boolean went;
         try {
             turn(player, facing[0], facing[1], facing[0]);
-            went = caster.cast(player, seen, Mth.clamp(strength, .1f, 1f));
+            went = caster.cast(player, seen, Mth.clamp(strength, .1f, .99f));   // below 1: DoorSeen treats it as wild (silent, no recovery)
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("Door: wild cast of {} failed", seen.abilityId(), e);
             went = false;
