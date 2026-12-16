@@ -56,6 +56,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.JusticiarGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.death.DeathServantGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.death.DeathLanternGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.door.DoorSeenGameTests.FUNCTIONS.register(modEventBus);
         MountGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodHigherGameTests.FUNCTIONS.register(modEventBus);
