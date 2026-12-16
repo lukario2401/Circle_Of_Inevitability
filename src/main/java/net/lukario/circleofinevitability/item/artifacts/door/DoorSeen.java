@@ -363,7 +363,7 @@ public final class DoorSeen {
         for (ServerPlayer bearer : List.copyOf(sl.players())) {
             if (bearer == caster || !bearer.isAlive() || bearer.isSpectator()) continue;
             if (!DoorUniqueness.carried(bearer) || !witnesses(bearer, caster)) continue;
-            Learned learned = learn(bearer, cast, caster);
+            Learned learned = learnQuietly(bearer, cast, caster);
             tell(bearer, sl, caster, cast, learned);
         }
     }

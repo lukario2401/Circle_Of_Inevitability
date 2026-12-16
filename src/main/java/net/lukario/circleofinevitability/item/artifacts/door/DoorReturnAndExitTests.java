@@ -9,6 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
@@ -66,7 +67,7 @@ final class DoorReturnAndExitTests {
 
     /** A still zombie 'south' blocks south of the bearer, removed after the test: someone to have shot. */
     static Mob shooter(GameTestHelper h, ServerPlayer bearer, double south) {
-        Mob mob = (Mob) EntityType.ZOMBIE.create(h.getLevel(), EntitySpawnReason.TRIGGERED);
+        Mob mob = (Mob) EntityTypes.ZOMBIE.create(h.getLevel(), EntitySpawnReason.TRIGGERED);
         mob.setNoAi(true);
         mob.setPos(bearer.getX(), bearer.getY(), bearer.getZ() + south);
         h.getLevel().addFreshEntity(mob);
@@ -97,6 +98,14 @@ final class DoorReturnAndExitTests {
         for (Projectile one : returned(h, around, 32)) one.discard();
     }
 
+    /** An arrow's base damage (26.2 has a setter but no getter): read back from its saved data. */
+    static double baseDamage(GameTestHelper h, AbstractArrow arrow) {
+        net.minecraft.world.level.storage.TagValueOutput saved = net.minecraft.world.level.storage.TagValueOutput
+                .createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, h.getLevel().registryAccess());
+        arrow.saveWithoutId(saved);
+        return saved.buildResult().getDoubleOr("damage", -1);
+    }
+
     // ---------- Returned to Sender
 
     /** An arrow aimed at the bearer comes out of a Door in front of its shooter, theirs now, flying straight at them. */
@@ -104,7 +113,7 @@ final class DoorReturnAndExitTests {
         floor(h, -2, 4, -2, 10);
         ServerPlayer p = bearer(h);
         Mob zombie = shooter(h, p, 8);
-        Projectile arrow = shot(h, EntityType.ARROW, p, zombie);
+        Projectile arrow = shot(h, EntityTypes.ARROW, p, zombie);
         if (arrow instanceof AbstractArrow a) a.setBaseDamage(7.5);
         float health = p.getHealth();
         h.assertTrue(DoorReturnToSender.active(p), "Leggings worn: the Door takes shots");
@@ -114,10 +123,10 @@ final class DoorReturnAndExitTests {
         List<Projectile> back = returned(h, zombie.position(), 12);
         h.assertTrue(back.size() == 1, "Exactly one copy comes back out: " + back.size());
         Projectile copy = back.get(0);
-        h.assertTrue(copy.getType() == EntityType.ARROW && copy.getUUID() != arrow.getUUID() && !copy.getUUID().equals(arrow.getUUID()),
+        h.assertTrue(copy.getType() == EntityTypes.ARROW && copy.getUUID() != arrow.getUUID() && !copy.getUUID().equals(arrow.getUUID()),
                 "The copy is an arrow with its own id");
         h.assertTrue(copy.getOwner() == p, "The returned arrow is the bearer's (kill credit)");
-        h.assertTrue(copy instanceof AbstractArrow a && Math.abs(a.getBaseDamage() - 7.5) < 1.0E-3, "It keeps its damage");
+        h.assertTrue(copy instanceof AbstractArrow a && Math.abs(baseDamage(h, a) - 7.5) < 1.0E-3, "It keeps its damage");
         Vec3 aim = DoorReturnToSender.aimAt(zombie);
         h.assertTrue(copy.position().distanceTo(zombie.position()) <= DoorReturnToSender.EXIT_GAP + 2.0,
                 "It comes out in front of the shooter: " + copy.position());
@@ -133,26 +142,26 @@ final class DoorReturnAndExitTests {
         floor(h, -2, 4, -2, 10);
         ServerPlayer p = bearer(h);
         Mob zombie = shooter(h, p, 8);
-        Projectile fireball = shot(h, EntityType.FIREBALL, p, zombie);
+        Projectile fireball = shot(h, EntityTypes.FIREBALL, p, zombie);
         h.assertTrue(DoorReturnToSender.handle(p, fireball) == DoorReturnToSender.Outcome.RETURNED, "A fireball goes back");
         List<Projectile> back = returned(h, zombie.position(), 12);
-        h.assertTrue(back.size() == 1 && back.get(0).getType() == EntityType.FIREBALL && back.get(0).getOwner() == p,
+        h.assertTrue(back.size() == 1 && back.get(0).getType() == EntityTypes.FIREBALL && back.get(0).getOwner() == p,
                 "As a fireball, the bearer's");
         clearReturned(h, zombie.position());
 
-        Projectile trident = shot(h, EntityType.TRIDENT, p, zombie);
+        Projectile trident = shot(h, EntityTypes.TRIDENT, p, zombie);
         h.assertTrue(DoorReturnToSender.handle(p, trident) == DoorReturnToSender.Outcome.RETURNED, "A trident goes back");
         back = returned(h, zombie.position(), 12);
         h.assertTrue(back.size() == 1 && back.get(0).getOwner() == zombie, "A trident stays its thrower's (Loyalty, pickup)");
         clearReturned(h, zombie.position());
 
-        Projectile pearl = shot(h, EntityType.ENDER_PEARL, p, zombie);
+        Projectile pearl = shot(h, EntityTypes.ENDER_PEARL, p, zombie);
         h.assertTrue(DoorReturnToSender.handle(p, pearl) == DoorReturnToSender.Outcome.RETURNED, "A pearl goes back");
         back = returned(h, zombie.position(), 12);
         h.assertTrue(back.size() == 1 && back.get(0).getOwner() == zombie, "A pearl stays its thrower's: it takes them nowhere");
         clearReturned(h, zombie.position());
 
-        Projectile bullet = shot(h, EntityType.SHULKER_BULLET, p, zombie);
+        Projectile bullet = shot(h, EntityTypes.SHULKER_BULLET, p, zombie);
         h.assertTrue(DoorReturnToSender.handle(p, bullet) == DoorReturnToSender.Outcome.SWALLOWED && bullet.isRemoved(),
                 "A homing shulker bullet is swallowed");
         h.assertTrue(returned(h, zombie.position(), 12).isEmpty(), "And nothing comes back for it");
@@ -164,24 +173,24 @@ final class DoorReturnAndExitTests {
         floor(h, -2, 4, -2, 10);
         ServerPlayer p = bearer(h);
         Mob zombie = shooter(h, p, 8);
-        Projectile again = shot(h, EntityType.ARROW, p, zombie);
+        Projectile again = shot(h, EntityTypes.ARROW, p, zombie);
         again.getPersistentData().putBoolean(DoorReturnToSender.RETURNED, true);
         h.assertTrue(DoorReturnToSender.handle(p, again) == DoorReturnToSender.Outcome.NONE && !again.isRemoved(),
                 "A shot a Door already sent back lands: two bearers cannot bounce it for ever");
 
-        Projectile own = shot(h, EntityType.ARROW, p, p);
+        Projectile own = shot(h, EntityTypes.ARROW, p, p);
         h.assertTrue(DoorReturnToSender.handle(p, own) == DoorReturnToSender.Outcome.NONE, "The bearer's own shot is left alone");
 
         ItemStack legs = p.getItemBySlot(EquipmentSlot.LEGS);
         long until = h.getLevel().getGameTime() + 40;
         CustomData.update(DataComponents.CUSTOM_DATA, legs, tag -> tag.putLong(DoorUnsealed.SWAP_UNTIL, until));
-        Projectile during = shot(h, EntityType.ARROW, p, zombie);
+        Projectile during = shot(h, EntityTypes.ARROW, p, zombie);
         h.assertTrue(!DoorReturnToSender.active(p) && DoorReturnToSender.handle(p, during) == DoorReturnToSender.Outcome.NONE,
                 "While the form changes, shots land");
         CustomData.update(DataComponents.CUSTOM_DATA, legs, tag -> tag.remove(DoorUnsealed.SWAP_UNTIL));
 
         DoorUnsealed.setForm(legs, DoorUnsealed.Form.SEALED);
-        Projectile sealed = shot(h, EntityType.ARROW, p, zombie);
+        Projectile sealed = shot(h, EntityTypes.ARROW, p, zombie);
         h.assertTrue(DoorReturnToSender.handle(p, sealed) == DoorReturnToSender.Outcome.NONE, "A sealed key returns nothing");
         h.assertTrue(returned(h, zombie.position(), 16).isEmpty(), "Nothing came back at all");
         h.succeed();
@@ -191,22 +200,22 @@ final class DoorReturnAndExitTests {
     static void returnFriendsAndCap(GameTestHelper h) {
         floor(h, -2, 4, -2, 10);
         ServerPlayer p = bearer(h);
-        TamableAnimal wolf = (TamableAnimal) EntityType.WOLF.create(h.getLevel(), EntitySpawnReason.TRIGGERED);
+        TamableAnimal wolf = (TamableAnimal) EntityTypes.WOLF.create(h.getLevel(), EntitySpawnReason.TRIGGERED);
         wolf.setNoAi(true);
         wolf.setPos(p.getX(), p.getY(), p.getZ() + 6);
         wolf.tame(p);
         h.getLevel().addFreshEntity(wolf);
         h.addCleanup(ok -> wolf.discard());
-        Projectile friendly = shot(h, EntityType.SNOWBALL, p, wolf);
+        Projectile friendly = shot(h, EntityTypes.SNOWBALL, p, wolf);
         h.assertTrue(DoorReturnToSender.handle(p, friendly) == DoorReturnToSender.Outcome.PASSED && !friendly.isRemoved(),
                 "A friend's shot slips through and flies on");
 
         Mob zombie = shooter(h, p, 8);
         for (int i = 0; i < DoorReturnToSender.PER_SECOND; i++) {
-            Projectile arrow = shot(h, EntityType.ARROW, p, zombie);
+            Projectile arrow = shot(h, EntityTypes.ARROW, p, zombie);
             h.assertTrue(DoorReturnToSender.handle(p, arrow) == DoorReturnToSender.Outcome.RETURNED, "Shot " + (i + 1) + " goes back");
         }
-        Projectile extra = shot(h, EntityType.ARROW, p, zombie);
+        Projectile extra = shot(h, EntityTypes.ARROW, p, zombie);
         h.assertTrue(DoorReturnToSender.handle(p, extra) == DoorReturnToSender.Outcome.SWALLOWED && extra.isRemoved(),
                 "One more in the same second is swallowed: still no hit");
         clearReturned(h, zombie.position());
@@ -217,7 +226,7 @@ final class DoorReturnAndExitTests {
     static void returnNoSender(GameTestHelper h) {
         floor(h, -2, 4, -2, 10);
         ServerPlayer p = bearer(h);
-        Projectile arrow = shot(h, EntityType.ARROW, p, null);
+        Projectile arrow = shot(h, EntityTypes.ARROW, p, null);
         Vec3 came = arrow.getDeltaMovement();
         h.assertTrue(DoorReturnToSender.handle(p, arrow) == DoorReturnToSender.Outcome.RETURNED, "Still sent back");
         List<Projectile> back = returned(h, p.position(), 6);

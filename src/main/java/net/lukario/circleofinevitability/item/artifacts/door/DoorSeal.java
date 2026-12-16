@@ -273,8 +273,8 @@ public final class DoorSeal {
         remember(p.getUUID(), target, tag);
 
         DoorSealFx.sealed(sl, target, at, doorYaw, ticks, key, fxTag(target));
-        p.displayClientMessage(Component.translatable("circle_of_inevitability.door.unsealed.seal.done",
-                target.getDisplayName(), Cooldowns.seconds(ticks)), true);
+        p.sendOverlayMessage(Component.translatable("circle_of_inevitability.door.unsealed.seal.done",
+                target.getDisplayName(), Cooldowns.seconds(ticks)));
         return true;
     }
 
@@ -295,9 +295,9 @@ public final class DoorSeal {
         else DoorSealFx.released(sl, mob, at, tag.getFloatOr(YAW, mob.getYRot()), fxTag(mob));
         ServerPlayer owner = bearer == null ? null : sl.getServer().getPlayerList().getPlayer(bearer);
         if (owner != null && why != Why.BEARER_GONE)
-            owner.displayClientMessage(Component.translatable(why == Why.BROKEN_OUT
+            owner.sendOverlayMessage(Component.translatable(why == Why.BROKEN_OUT
                     ? "circle_of_inevitability.door.unsealed.seal.broken" : "circle_of_inevitability.door.unsealed.seal.back",
-                    mob.getDisplayName()), true);
+                    mob.getDisplayName()));
     }
 
     /**
@@ -328,11 +328,11 @@ public final class DoorSeal {
         mob.hurtServer(sl, sl.damageSources().indirectMagic(bearer, bearer), Float.MAX_VALUE);
         if (mob.isAlive()) {
             // something kept it alive (a totem, a boss phase): it simply stumbles out, as hurt as it was
-            bearer.displayClientMessage(Component.translatable("circle_of_inevitability.door.unsealed.seal.survived",
-                    mob.getDisplayName()), true);
+            bearer.sendOverlayMessage(Component.translatable("circle_of_inevitability.door.unsealed.seal.survived",
+                    mob.getDisplayName()));
         } else {
-            bearer.displayClientMessage(Component.translatable("circle_of_inevitability.door.unsealed.seal.died",
-                    mob.getDisplayName()), true);
+            bearer.sendOverlayMessage(Component.translatable("circle_of_inevitability.door.unsealed.seal.died",
+                    mob.getDisplayName()));
         }
     }
 
@@ -571,7 +571,7 @@ public final class DoorSeal {
     }
 
     private static void refuse(ServerPlayer p, Component why) {
-        p.displayClientMessage(why, true);
+        p.sendOverlayMessage(why);
         DoorTeleportFx.refused(p);
     }
 }

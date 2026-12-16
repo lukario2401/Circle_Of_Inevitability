@@ -207,7 +207,7 @@ public final class DoorRevolving {
     }
 
     private static boolean refuse(ServerPlayer p, String why) {
-        p.displayClientMessage(Component.literal(why), true);
+        p.sendOverlayMessage(Component.literal(why));
         DoorTeleportFx.refused(p);
         return false;
     }

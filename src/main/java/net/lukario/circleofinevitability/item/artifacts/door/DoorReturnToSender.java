@@ -17,6 +17,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -87,11 +88,11 @@ public final class DoorReturnToSender {
     static final String COUNT = "circle_of_inevitability_door_return_count";     // ...and how many went back in it
 
     /** Shots that cannot be sent back: they home in whatever their owner. The Door swallows them. */
-    private static final Set<EntityType<?>> SWALLOWED = Set.of(EntityType.SHULKER_BULLET);
+    private static final Set<EntityType<?>> SWALLOWED = Set.of(EntityTypes.SHULKER_BULLET);
     /** Shots a Door lets straight through: a fishing hook. */
-    private static final Set<EntityType<?>> PASSED = Set.of(EntityType.FISHING_BOBBER);
+    private static final Set<EntityType<?>> PASSED = Set.of(EntityTypes.FISHING_BOBBER);
     /** Shots that come back still belonging to their sender (Loyalty, pickup; a pearl taking its thrower nowhere). */
-    private static final Set<EntityType<?>> KEEP_SENDER = Set.of(EntityType.TRIDENT, EntityType.ENDER_PEARL);
+    private static final Set<EntityType<?>> KEEP_SENDER = Set.of(EntityTypes.TRIDENT, EntityTypes.ENDER_PEARL);
 
     /** What a Door did with a shot (tests read it from 'handle'). */
     public enum Outcome { NONE, PASSED, RETURNED, SWALLOWED }

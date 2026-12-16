@@ -554,13 +554,13 @@ public final class DoorFracture {
     }
 
     private static boolean refuse(ServerPlayer p, String key, String fallback, Object... args) {
-        p.displayClientMessage(Component.translatableWithFallback(LANG + key, fallback, args), true);
+        p.sendOverlayMessage(Component.translatableWithFallback(LANG + key, fallback, args));
         DoorTeleportFx.refused(p);
         return false;
     }
 
     private static void tell(ServerPlayer p, String key, String fallback) {
-        p.displayClientMessage(Component.translatableWithFallback(LANG + key, fallback), true);
+        p.sendOverlayMessage(Component.translatableWithFallback(LANG + key, fallback));
     }
 
     /** Forgets every open fracture without effects (tests). */

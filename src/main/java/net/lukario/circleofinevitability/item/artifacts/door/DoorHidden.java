@@ -340,7 +340,7 @@ public final class DoorHidden {
     }
 
     private static void say(ServerPlayer p, String key) {
-        p.displayClientMessage(Component.translatable(key), true);
+        p.sendOverlayMessage(Component.translatable(key));
     }
 
     // =========================
@@ -482,10 +482,7 @@ public final class DoorHidden {
         return isHidden(event.getEntity());
     }
 
-    @SubscribeEvent
-    public static boolean onDoorHiddenInteract(PlayerInteractEvent.EntityInteract event) {
-        return isHidden(event.getEntity());
-    }
+    // (Forge 65 has no EntityInteract event: EntityInteractSpecific below is fired for every entity right-click.)
 
     @SubscribeEvent
     public static boolean onDoorHiddenInteractAt(PlayerInteractEvent.EntityInteractSpecific event) {
