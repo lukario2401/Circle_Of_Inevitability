@@ -25,7 +25,14 @@ public final class DoorUnsealedGameTests {
         FUNCTIONS.register("door_unsealed_starts_sealed", () -> DoorUnsealedGameTests::startsSealed);
         // 2 key stats + Door Thrust
         // 3 Ambush Door, Sharpened Memory, Swap Places
-        // 4 Revolving Door
+        // 4 Revolving Door (its tests live in DoorRevolvingTests)
+        FUNCTIONS.register("door_unsealed_revolving_targets", () -> DoorRevolvingTests::targets);
+        FUNCTIONS.register("door_unsealed_revolving_strikes", () -> DoorRevolvingTests::strikes);
+        FUNCTIONS.register("door_unsealed_revolving_timing", () -> DoorRevolvingTests::timing);
+        FUNCTIONS.register("door_unsealed_revolving_damage", () -> DoorRevolvingTests::damage);
+        FUNCTIONS.register("door_unsealed_revolving_refuses", () -> DoorRevolvingTests::refuses);
+        FUNCTIONS.register("door_unsealed_revolving_rest", () -> DoorRevolvingTests::rest);
+        FUNCTIONS.register("door_unsealed_revolving_casts", () -> DoorRevolvingTests::casts);
         // 5 pants stats, Slipped Through, Steady Spirit
         // 6 Returned to Sender, Last Exit
         // 7 Threshold Wall
