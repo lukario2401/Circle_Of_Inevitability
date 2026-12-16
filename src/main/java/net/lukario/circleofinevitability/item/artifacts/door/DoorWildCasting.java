@@ -478,6 +478,7 @@ public final class DoorWildCasting {
         ServerLevel level = (ServerLevel) player.level();
         if (player.getY() >= level.getMinY() - 4 || !guard.dimension().equals(level.dimension().identifier().toString())) return;
         if (guard.from().y < level.getMinY() + 1) return;                // they were already down there (the stillness drop)
+        if (DoorStillness.isLost(player)) return;                         // the stillness drop put them there on purpose
         if (Teleport.of(player).ignoringTeleportRoots().fallGuard(60).go(level, guard.from())) {
             player.sendOverlayMessage(Component.literal("The Door pulls you back before the void can.")
                     .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
