@@ -1,0 +1,611 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor;
+
+import net.lukario.circleofinevitability.combat.Fallen;
+import net.lukario.circleofinevitability.combat.Gate;
+import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.combat.Zone;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
+import net.lukario.circleofinevitability.root.Freeze;
+import net.lukario.circleofinevitability.root.Root;
+import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.status.Appraisal;
+import net.lukario.circleofinevitability.status.Burial;
+import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.status.ConjuredArmor;
+import net.lukario.circleofinevitability.status.Exposed;
+import net.lukario.circleofinevitability.status.Fear;
+import net.lukario.circleofinevitability.status.Marionette;
+import net.lukario.circleofinevitability.status.NoHeal;
+import net.lukario.circleofinevitability.status.Silence;
+import net.lukario.circleofinevitability.status.Slumber;
+import net.lukario.circleofinevitability.status.Substitute;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+/**
+ * The Death Uniqueness's servant (item/artifacts/death/DeathServant) casting the Pale Emperor's Sequence 9 to 5
+ * abilities on its own, through this public door into the pathway's package-private numbers, helpers and looks.
+ * Used only by item/artifacts/death/ServantAbilitiesLower: the player's own wheels are untouched.
+ *
+ * Every cast takes 'caster' (the servant, who casts and deals the hits), 'owner' (the lantern's bearer, whose side it
+ * fights for) and 'power' (DeathLantern.power: 1 awake, 0.5 sealed), which scales damage, reach and time.
+ * 'foe' says who is fair game, so nothing here hurts a villager or the owner's pets by the player's wider rule.
+ */
+public final class LowerServantLent {
+
+    private LowerServantLent() {}
+
+    /** Persistent keys on the servant. */
+    static final String CHANTING = "coi_death_servant_chanting_until";
+    /** Persistent key on what the servant raised or let out: the owner's UUID (counted per owner). */
+    public static final String RISEN = "coi_death_servant_risen";
+    public static final String UNLEASHED = "coi_death_servant_unleashed";
+    /** Persistent key on the owner and the servant while the Zombie Disguise holds: game time it ends. */
+    public static final String GUISE_UNTIL = "coi_death_servant_guise_until";
+
+    static final String FROST_ARMOR = "coi_death_servant_frost_armor";
+    static final String FROST_ZONE = "coi_death_servant_frost_shadow";
+    static final String EYE_ZONE = "coi_death_servant_illusory_eye";
+    static final String EARTH_ZONE = "coi_death_servant_earth_spirit";
+    static final String LAKE_ZONE = "coi_death_servant_lake";
+
+    /** Corpse Collector's Knowledge: the undead and spirits take this much more. */
+    public static final float UNDEAD_KNOWLEDGE = PaleEmperor.UNDEAD_KNOWLEDGE;
+
+    // =========================
+    // Shared
+    // =========================
+
+    /** The undead and spirits (Gloom, Knowledge, the Disguise). */
+    public static boolean isDead(LivingEntity entity) {
+        return PaleEmperor.isDead(entity);
+    }
+
+    /** An ability hit of the servant: the Eye of Death's mark counts. */
+    public static void hit(LivingEntity caster, LivingEntity target, float damage) {
+        PaleEmperor.hit(caster, target, damage);
+    }
+
+    private static float scaled(float base, float power) {
+        return base * Math.max(0f, power);
+    }
+
+    /** 1 awake, 0.75 sealed: reach and size shrink less than damage does. */
+    private static double reach(double base, float power) {
+        return base * (0.5 + 0.5 * Math.min(1f, Math.max(0f, power)));
+    }
+
+    private static int time(int base, float power) {
+        return Math.max(20, Math.round(base * (0.5f + 0.5f * Math.min(1f, Math.max(0f, power)))));
+    }
+
+    private static ServerPlayer viewer(Player owner) {
+        return owner instanceof ServerPlayer sp ? sp : null;
+    }
+
+    // =========================
+    // Spirit Vision (Corpse Collector 9): for a while the owner sees everything alive round the servant through walls
+    // (the undead sickly green); the hidden within VISION_PULL of it are dragged out.
+    // =========================
+
+    public static void spiritVision(LivingEntity caster, Player owner, ServerLevel sl, float power, Predicate<LivingEntity> foe) {
+        int ticks = time(PaleEmperorSight.VISION_TICKS, power);
+        double range = reach(PaleEmperorSight.VISION_RANGE_MEDIUM, power);
+        ServerPlayer viewer = viewer(owner);
+        if (viewer != null) PaleEmperorFx.status(viewer, PaleEmperorFx.Status.SPIRIT_VISION, ticks);
+        ParticleShapes.clearModels(sl, caster, "coi_servant_vision");
+        visionBeat(caster, owner, sl, range, foe, 0, ticks);
+    }
+
+    private static void visionBeat(LivingEntity caster, Player owner, ServerLevel sl, double range, Predicate<LivingEntity> foe,
+                                   int tick, int ticks) {
+        if (tick >= ticks || !Spells.casterStillHere(caster, sl) || owner == null || !owner.isAlive()) return;
+        ServerPlayer viewer = viewer(owner);
+        for (LivingEntity one : Spells.livingAround(caster, sl, caster.position(), range)) {
+            if (one == owner) continue;
+            if (viewer != null) PaleEmperorFx.spiritVisionSees(viewer, one, isDead(one) || Spells.isEvil(one));
+            boolean hostile = Concealment.isHidden(one) ? !Spells.isFriend(owner, one) : foe.test(one);
+            if (hostile && one.distanceTo(caster) <= PaleEmperorSight.VISION_PULL) Exposed.apply(one, 20);
+        }
+        Later.run(sl, 10, () -> visionBeat(caster, owner, sl, range, foe, tick + 10, ticks));
+    }
+
+    // =========================
+    // Eye of Death (Gravedigger 8): the target's node is found for the servant and its owner alike
+    // =========================
+
+    public static void eyeOfDeath(LivingEntity caster, Player owner, LivingEntity target, ServerLevel sl, float power) {
+        int ticks = time(PaleEmperorSight.EYE_TICKS, power);
+        String soul = PaleEmperorSight.SOULS.of(target);
+        float bonus = (soul.equals("dead") ? PaleEmperorSight.EYE_BONUS_DEAD : PaleEmperorSight.EYE_BONUS) * Math.min(1f, power);
+        Appraisal.mark(caster, target, soul, ticks, bonus);
+        if (owner != null) Appraisal.mark(owner, target, soul, ticks, bonus);
+        ServerPlayer viewer = viewer(owner);
+        if (viewer != null) PaleEmperorFx.deathRead(viewer, target, ticks);
+        PaleEmperorFx.status(target, PaleEmperorFx.Status.SEEN_BY_DEATH, ticks);
+    }
+
+    public static boolean isMarkedBy(LivingEntity caster, LivingEntity target) {
+        return Appraisal.isMarked(caster, target);
+    }
+
+    // =========================
+    // Grasping Spirits (Gravedigger 8): hands rise round the target, claw it and hold it, then it is slowed
+    // =========================
+
+    public static void graspingSpirits(LivingEntity caster, LivingEntity target, ServerLevel sl, float power) {
+        int hands = 2 + Math.round(2 * Math.min(1f, power));
+        int hold = Spells.holdLength(target, Math.round(PaleEmperorSpirits.GRASP_HOLD * (0.5f + power)));
+        int slow = PaleEmperorSpirits.GRASP_SLOW;
+        float claw = scaled(4f, power);
+        PaleEmperorFx.graspingSpirits(sl, target, hands);
+        Later.run(sl, PaleEmperorFx.GRASP_CLOSES, () -> {
+            if (!target.isAlive() || !Spells.casterStillHere(caster, sl)) return;
+            hit(caster, target, claw);
+            Root.apply(target, hold, RootRestriction.MOVE, RootRestriction.JUMP);
+            Later.run(sl, hold, () -> {
+                if (target.isAlive()) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, slow, 1));
+            });
+        });
+    }
+
+    // =========================
+    // Illusory Eye (Spirit Medium 7): an eye over the fight; the owner sees all within it, a chime for each newcomer,
+    // and no enemy under it can hide
+    // =========================
+
+    public static void illusoryEye(LivingEntity caster, Player owner, LivingEntity target, ServerLevel sl, float power,
+                                   Predicate<LivingEntity> foe) {
+        Vec3 ground = Spells.groundUnder(caster, sl, target);
+        Vec3 eye = ground.add(0, PaleEmperorSpirits.EYE_HEIGHT, 0);
+        double sees = reach(PaleEmperorSpirits.EYE_SEES, power);
+        int ticks = time(PaleEmperorSpirits.EYE_TICKS, power);
+        String tag = PaleEmperorFx.tagFor("servant_illusory_eye");
+        ServerPlayer viewer = viewer(owner);
+        PaleEmperorFx.illusoryEye(sl, eye, sees, ticks, tag);
+        if (viewer != null) PaleEmperorFx.status(viewer, PaleEmperorFx.Status.ILLUSORY_EYE, ticks);
+        Set<UUID> seen = new HashSet<>();
+        Zone.at(ground, sees)
+                .height(sees)
+                .lasts(ticks)
+                .every(10)
+                .affects(one -> one != caster && one != owner && one.isAlive())
+                .onEnter(one -> {
+                    if (viewer != null && seen.add(one.getUUID())) PaleEmperorFx.eyeChime(viewer, one.position());
+                })
+                .onInside((one, inside) -> {
+                    if (viewer != null) PaleEmperorFx.illusoryEyeSees(viewer, one);
+                    if (Concealment.isHidden(one) ? owner != null && !Spells.isFriend(owner, one) : foe.test(one)) Exposed.apply(one, 20);
+                })
+                .onEnd(() -> {
+                    PaleEmperorFx.illusoryEyeEnd(sl, eye, tag);
+                    if (viewer != null) PaleEmperorFx.statusEnd(viewer, PaleEmperorFx.Status.ILLUSORY_EYE);
+                })
+                .open(caster, sl, EYE_ZONE);
+    }
+
+    // =========================
+    // Frost Shadow (Spirit Medium 7): the frost spirit wraps the servant: ice armor on it, a freezing ring round it,
+    // and a first great scythe sweep in front of it
+    // =========================
+
+    public static boolean hasFrost(LivingEntity caster) {
+        return ConjuredArmor.isWorn(caster, FROST_ARMOR);
+    }
+
+    public static void frostShadow(LivingEntity caster, ServerLevel sl, float power, Predicate<LivingEntity> foe) {
+        int ticks = time(PaleEmperorSpirits.FROST_TICKS, power);
+        double radius = reach(PaleEmperorSpirits.FROST_RADIUS, power);
+        String tag = PaleEmperorFx.tagFor("servant_frost_shadow");
+        PaleEmperorFx.frostShadow(sl, caster, radius, ticks, tag);
+        ConjuredArmor.of(FROST_ARMOR).lasts(ticks)
+                .cut(PaleEmperorSpirits.FROST_CUT * Math.min(1f, power))
+                .absorption(scaled(PaleEmperorSpirits.FROST_ABSORPTION, power))
+                .wear(caster);
+        // the first swing of the scythe
+        PaleEmperorFx.frostScytheSwing(sl, caster, ticks, tag);
+        Vec3 look = Spells.flatLook(caster);
+        float damage = scaled(PaleEmperorSpirits.FROST_DAMAGE, power);
+        for (LivingEntity enemy : Spells.livingAround(caster, sl, caster.position(), PaleEmperorSpirits.FROST_ARC)) {
+            if (!foe.test(enemy)) continue;
+            Vec3 to = enemy.position().subtract(caster.position());
+            if (to.horizontalDistanceSqr() > 0.01 && look.dot(new Vec3(to.x, 0, to.z).normalize()) < 0.0) continue;
+            hit(caster, enemy, damage);
+            Freeze.apply(enemy, Spells.holdLength(enemy, PaleEmperorSpirits.FROST_FREEZE));
+            PaleEmperorFx.frozen(sl, enemy);
+        }
+        float bite = scaled(2f, power);
+        Zone.around(caster, radius)
+                .lasts(ticks)
+                .every(10)
+                .affects(foe)
+                .onInside((enemy, inside) -> {
+                    Spells.keepEffect(enemy, MobEffects.SLOWNESS, 1, 30);
+                    enemy.setTicksFrozen(Math.min(enemy.getTicksRequiredToFreeze() + 40, enemy.getTicksFrozen() + 20));
+                    if (inside % 20 == 0 && enemy.distanceTo(caster) <= 2.5) hit(caster, enemy, bite);   // close enough to be cut
+                })
+                .onEnd(() -> {
+                    PaleEmperorFx.frostShadowEnd(sl, caster, tag);
+                    ConjuredArmor.takeOff(caster, FROST_ARMOR);
+                })
+                .open(caster, sl, FROST_ZONE);
+    }
+
+    // =========================
+    // Earth Spirit (Spirit Medium 7): the servant pays with its own blood (EARTH_BLOOD, never its last), the ground
+    // under the target turns to swamp, and the target is dragged under
+    // =========================
+
+    public static boolean canBleed(LivingEntity caster) {
+        return caster.getHealth() > PaleEmperorSpirits.EARTH_BLOOD + 1f;
+    }
+
+    public static void earthSpirit(LivingEntity caster, LivingEntity target, ServerLevel sl, float power, Predicate<LivingEntity> foe) {
+        Vec3 spot = Spells.groundUnder(caster, sl, target);
+        caster.setHealth(Math.max(1f, caster.getHealth() - PaleEmperorSpirits.EARTH_BLOOD));          // the blood price
+        double radius = reach(PaleEmperorSpirits.EARTH_RADIUS, power);
+        int ticks = time(PaleEmperorSpirits.EARTH_TICKS, power);
+        String tag = PaleEmperorFx.tagFor("servant_earth_spirit");
+        PaleEmperorFx.earthSpirit(sl, caster, spot, target, radius, ticks, tag);
+        Zone.at(spot, radius)
+                .height(3)
+                .lasts(ticks)
+                .every(10)
+                .affects(foe)
+                .onInside((enemy, inside) -> {
+                    Spells.keepEffect(enemy, MobEffects.SLOWNESS, 2, 30);
+                    Root.apply(enemy, 12, RootRestriction.JUMP);
+                })
+                .onEnd(() -> PaleEmperorFx.earthSpiritEnd(sl, spot, tag))
+                .open(caster, sl, EARTH_ZONE);
+        int under = Math.round(PaleEmperorSpirits.EARTH_UNDER * Math.min(1f, power));
+        Later.run(sl, PaleEmperorFx.EARTH_GRASPS, () -> {
+            if (!target.isAlive() || !Spells.casterStillHere(caster, sl) || !Burial.canBury(target)) return;
+            PaleEmperorFx.swampDrag(sl, target);
+            Burial.bury(target, PaleEmperorSpirits.EARTH_SINK, Spells.holdLength(target, Math.max(10, under)));
+        });
+    }
+
+    // =========================
+    // Zombie Disguise (Spirit Medium 7): the servant wears the guise and spreads it over its owner: the undead lose
+    // them both (unless struck by them first), and Decay comes off. The rule is in ServantLowerEvents (death package).
+    // =========================
+
+    public static boolean isGuised(LivingEntity entity) {
+        return PaleEmperor.isActive(entity, GUISE_UNTIL);
+    }
+
+    public static void zombieDisguise(LivingEntity caster, Player owner, ServerLevel sl, float power) {
+        int ticks = time(PaleEmperorBody.ZOMBIE_TICKS / 3, power);           // 30 s awake, 22 s sealed
+        for (LivingEntity wearer : owner != null ? List.of(caster, owner) : List.of(caster)) {
+            String tag = PaleEmperorFx.tagFor("servant_zombie_disguise");
+            wearer.getPersistentData().putLong(GUISE_UNTIL, sl.getGameTime() + ticks);
+            PaleEmperorFx.zombieDisguise(sl, wearer, ticks, tag);
+            if (net.lukario.circleofinevitability.status.Decay.isDecaying(wearer)) net.lukario.circleofinevitability.status.Decay.cure(wearer);
+            Later.run(sl, ticks, () -> PaleEmperorFx.zombieDisguiseEnd(sl, wearer, tag));
+        }
+        // the dead already hunting them turn away now
+        for (LivingEntity one : Spells.livingAround(caster, sl, caster.position(), 16)) {
+            if (one instanceof Mob mob && isDead(mob) && (mob.getTarget() == caster || mob.getTarget() == owner)
+                    && mob.getLastHurtByMob() != caster && mob.getLastHurtByMob() != owner) {
+                mob.setTarget(null);
+                mob.getNavigation().stop();
+            }
+        }
+    }
+
+    // =========================
+    // Goddess of the Lake (Spirit Guide 6): a foggy lake under the target: foes drawn in, slowed, then afraid of the
+    // owner; the owner and their allies on it lose fear and sleep
+    // =========================
+
+    public static void goddessOfTheLake(LivingEntity caster, Player owner, LivingEntity target, ServerLevel sl, float power,
+                                        Predicate<LivingEntity> foe) {
+        Vec3 spot = Spells.groundUnder(caster, sl, target);
+        double radius = PaleEmperorSpirits.LAKE_RADIUS * (0.75 + 0.25 * Math.min(1f, power));
+        int ticks = time(PaleEmperorSpirits.LAKE_TICKS, power);
+        String tag = PaleEmperorFx.tagFor("servant_lake");
+        PaleEmperorFx.goddessOfTheLake(sl, spot, radius, ticks, tag);
+        LivingEntity scary = owner != null ? owner : caster;
+        Set<UUID> afraid = new HashSet<>();
+        Zone.at(spot, radius)
+                .height(3)
+                .lasts(ticks)
+                .every(10)
+                .affects(one -> one != caster && one.isAlive())
+                .onInside((one, inside) -> {
+                    if (one == owner || owner != null && Spells.isFriend(owner, one)) {
+                        calm(one);
+                        return;
+                    }
+                    if (!foe.test(one)) return;
+                    Spells.pull(one, spot, PaleEmperorSpirits.LAKE_PULL, 0);
+                    Spells.keepEffect(one, MobEffects.SLOWNESS, 0, 30);
+                    PaleEmperorFx.lakeDraws(sl, one, spot);
+                    if (inside >= PaleEmperorSpirits.LAKE_FEAR_AFTER && afraid.add(one.getUUID()))
+                        Fear.apply(one, scary, time(PaleEmperorSpirits.LAKE_FEAR, power));
+                })
+                .onEnd(() -> PaleEmperorFx.lakeEnd(sl, spot, tag))
+                .open(caster, sl, LAKE_ZONE);
+    }
+
+    private static void calm(LivingEntity ally) {
+        if (Fear.isAfraid(ally)) Fear.end(ally);
+        if (Slumber.isAsleep(ally) || Slumber.isLimp(ally)) Slumber.wake(ally);
+    }
+
+    // =========================
+    // Resurrection (Spirit Guide 6): the freshest dead near the servant stand up and fight for the owner (summons of
+    // the owner, not the Legion, so any lantern bearer can have them), up to 'most' at a time. No dead: one skeleton
+    // claws out under the target.
+    // =========================
+
+    /** How many the servant has raised for this owner that still stand. */
+    public static int risenFor(Player owner, String key) {
+        int count = 0;
+        for (Mob mob : Marionette.of(owner)) {
+            if (owner.getUUID().toString().equals(mob.getPersistentData().getStringOr(key, ""))) count++;
+        }
+        return count;
+    }
+
+    public static boolean freshDeadNear(LivingEntity caster, ServerLevel sl) {
+        return !Fallen.near(sl, caster.position(), PaleEmperorDead.RAISE_RANGE, PaleEmperorDead.RAISE_FRESH).isEmpty();
+    }
+
+    public static void resurrection(LivingEntity caster, Player owner, LivingEntity target, ServerLevel sl, float power, int most) {
+        int room = most - risenFor(owner, RISEN);
+        if (room <= 0) return;
+        int ticks = time(PaleEmperor.SERVANT_TICKS, power);
+        int raised = 0;
+        for (Fallen.Body body : Fallen.near(sl, caster.position(), PaleEmperorDead.RAISE_RANGE, PaleEmperorDead.RAISE_FRESH)) {
+            if (raised >= room) break;
+            if (!Fallen.take(body)) continue;
+            raised++;
+            PaleEmperorFx.resurrection(sl, body.where());
+            Later.run(sl, PaleEmperorFx.RESURRECTION_RISES, () -> {
+                if (!Spells.casterStillHere(caster, sl) || !owner.isAlive()) return;
+                Mob risen = Fallen.rise(body, owner, sl, ticks);
+                if (risen != null) raised(owner, sl, risen, ticks, target);
+            });
+        }
+        if (raised > 0 || target == null) return;
+        Vec3 ground = Spells.groundUnder(caster, sl, target).add(Spells.flatLook(caster).scale(-1.5));
+        PaleEmperorFx.resurrection(sl, ground);
+        Later.run(sl, PaleEmperorFx.RESURRECTION_RISES, () -> {
+            if (!Spells.casterStillHere(caster, sl) || !owner.isAlive()) return;
+            Mob risen = Marionette.spawnSummon(EntityTypes.SKELETON, owner, sl, ground, caster.getYRot(), ticks);
+            if (risen != null) raised(owner, sl, risen, ticks, target);
+        });
+    }
+
+    private static void raised(Player owner, ServerLevel sl, Mob risen, int ticks, LivingEntity target) {
+        risen.getPersistentData().putString(RISEN, owner.getUUID().toString());
+        NoHeal.apply(risen, ticks);
+        PaleEmperorFx.rise(sl, risen);
+        if (target != null && target.isAlive()) risen.setTarget(target);
+    }
+
+    // =========================
+    // Language of the Dead (Spirit Guide 6): the servant chants at the target while it stays in its sight. A weak mob's
+    // spirit is pulled loose and it fights for the owner a while; anything stronger is held, struck past its wards and
+    // silenced.
+    // =========================
+
+    public static boolean isChanting(LivingEntity caster) {
+        return PaleEmperor.isActive(caster, CHANTING);
+    }
+
+    public static void languageOfTheDead(LivingEntity caster, Player owner, LivingEntity target, ServerLevel sl, float power) {
+        int chant = PaleEmperorDead.CHANT;
+        String tag = PaleEmperorFx.tagFor("servant_language");
+        caster.getPersistentData().putLong(CHANTING, sl.getGameTime() + chant);
+        PaleEmperorFx.languageOfTheDead(sl, caster, target, chant, tag);
+        chantBeat(caster, owner, sl, target, chant, 0, tag, power);
+    }
+
+    private static boolean heard(LivingEntity caster, LivingEntity target) {
+        return target.isAlive() && caster.isAlive() && caster.level() == target.level()
+                && caster.distanceTo(target) <= PaleEmperorDead.LANGUAGE_RANGE && caster.hasLineOfSight(target);
+    }
+
+    private static void chantBeat(LivingEntity caster, Player owner, ServerLevel sl, LivingEntity target, int chant, int tick,
+                                  String tag, float power) {
+        if (!Spells.casterStillHere(caster, sl) || !heard(caster, target)) {
+            caster.getPersistentData().remove(CHANTING);
+            ParticleShapes.clearModels(sl, caster.position().add(0, 0.05, 0), tag);
+            return;
+        }
+        if (tick < chant) {
+            Later.run(sl, 2, () -> chantBeat(caster, owner, sl, target, chant, tick + 2, tag, power));
+            return;
+        }
+        caster.getPersistentData().remove(CHANTING);
+        float takes = PaleEmperorDead.TAKES * Math.min(1f, power);
+        int taken = time(PaleEmperorDead.TAKEN_TICKS, power);
+        if (owner != null && target instanceof Mob mob && !Spells.isNaturalBoss(mob) && mob.getMaxHealth() <= takes
+                && Marionette.controlInGroup(mob, owner, taken, "coi_death_servant_taken", 2)) {
+            PaleEmperorFx.spiritPulled(sl, caster, mob, true);
+            return;
+        }
+        PaleEmperorFx.spiritPulled(sl, caster, target, false);
+        float damage = scaled(PaleEmperorDead.LANGUAGE_DAMAGE, power);
+        Later.run(sl, PaleEmperorFx.PULL_TICKS / 2, () -> {
+            if (!target.isAlive()) return;
+            Root.apply(target, Spells.holdLength(target, PaleEmperorDead.LANGUAGE_HOLD), RootRestriction.MOVE, RootRestriction.JUMP);
+            PaleEmperor.hitThrough(caster, target, damage);
+            Silence.apply(target, PaleEmperorDead.LANGUAGE_SILENCE);
+        });
+    }
+
+    // =========================
+    // Spirit Swap (Spirit Guide 6): the servant flies to its owner's side and binds their spirits: for a while the next
+    // blow meant for the owner lands on the servant, and a silence laid on the owner passes to it (PaleEmperorDead.swapTick
+    // runs for every player and ends it). The places are not traded: the servant may be in the air.
+    // =========================
+
+    public static boolean isSwapped(LivingEntity owner) {
+        return PaleEmperorDead.isSwapped(owner);
+    }
+
+    public static void spiritSwap(Mob caster, Player owner, ServerLevel sl, float power) {
+        Vec3 beside = Teleport.standNear(caster, sl, owner.position().add(Spells.flatLook(owner).scale(-1.2)).add(0, 0.5, 0), 3);
+        if (beside != null && caster.distanceTo(owner) > 3) Teleport.of(caster).go(sl, beside);
+        int ticks = time(PaleEmperorDead.SWAP_TICKS, power);
+        String tag = PaleEmperorFx.tagFor("servant_spirit_swap");
+        owner.getPersistentData().putLong(PaleEmperorDead.SWAP_UNTIL, sl.getGameTime() + ticks);
+        owner.getPersistentData().putString(PaleEmperorDead.SWAP_WITH, caster.getUUID().toString());
+        owner.getPersistentData().putString(PaleEmperorDead.SWAP_TAG, tag);
+        PaleEmperorFx.spiritSwap(sl, owner, caster, ticks, tag);
+        Substitute.arm(owner, ticks, 1, (saved, source, amount, level) -> {
+            if (!caster.isAlive()) return;
+            caster.hurt(source, amount);
+            PaleEmperorFx.spiritSwapTakes(level, caster);
+        });
+        if (Fear.isAfraid(owner)) Fear.end(owner);                              // sleep and fear go to the servant
+        if (Slumber.isAsleep(owner) || Slumber.isLimp(owner)) Slumber.wake(owner);
+    }
+
+    // =========================
+    // Pale Girl (Gatekeeper 5): she clings to the owner: sleep, fear, silence and blindness end and do not take, and
+    // whoever strikes them in melee is chilled (PaleEmperorSpirits.bearerTick / hurt / blocks run for anyone)
+    // =========================
+
+    public static boolean hasGirl(LivingEntity bearer) {
+        return PaleEmperorSpirits.hasGirl(bearer);
+    }
+
+    public static void paleGirl(Player owner, ServerLevel sl, float power) {
+        int ticks = time(PaleEmperorSpirits.GIRL_TICKS, power);
+        String old = owner.getPersistentData().getStringOr(PaleEmperorSpirits.GIRL_TAG, "");
+        if (!old.isEmpty()) PaleEmperorFx.paleGirlEnd(sl, owner, old);
+        String tag = PaleEmperorFx.tagFor("servant_pale_girl");
+        owner.getPersistentData().putLong(PaleEmperorSpirits.GIRL_UNTIL, sl.getGameTime() + ticks);
+        owner.getPersistentData().putString(PaleEmperorSpirits.GIRL_TAG, tag);
+        PaleEmperorFx.paleGirl(sl, owner, ticks, tag);
+        boolean any = false;
+        if (Slumber.isAsleep(owner) || Slumber.isLimp(owner)) { Slumber.wake(owner); any = true; }
+        if (Fear.isAfraid(owner)) { Fear.end(owner); any = true; }
+        if (Silence.isSilenced(owner)) { Silence.lift(owner); any = true; }
+        if (owner.hasEffect(MobEffects.BLINDNESS)) { owner.removeEffect(MobEffects.BLINDNESS); any = true; }
+        if (any) PaleEmperorFx.paleGirlChill(sl, owner);
+    }
+
+    public static boolean troubled(LivingEntity bearer) {
+        return Slumber.isAsleep(bearer) || Slumber.isLimp(bearer) || Fear.isAfraid(bearer) || Silence.isSilenced(bearer)
+                || bearer.hasEffect(MobEffects.BLINDNESS);
+    }
+
+    // =========================
+    // Door to the Underworld (Gatekeeper 5): slammed down under the target, it pulls the servant's enemies in; weak
+    // mobs never come back, the rest are spat out with a share of their life gone
+    // =========================
+
+    public static double doorRadius(float power) {
+        return reach(PaleEmperorUnderworld.DOOR_RADIUS, power);
+    }
+
+    public static void doorToTheUnderworld(LivingEntity caster, LivingEntity target, ServerLevel sl, float power) {
+        Vec3 ground = Spells.groundUnder(caster, sl, target);
+        double radius = doorRadius(power);
+        int ticks = PaleEmperorUnderworld.DOOR_TICKS;
+        float yaw = caster.getYRot();
+        String tag = PaleEmperorFx.tagFor("servant_door");
+        PaleEmperorFx.doorMark(sl, caster);
+        Later.run(sl, PaleEmperorFx.DOOR_MARK_SLAMS, () -> {
+            if (!Spells.casterStillHere(caster, sl)) return;
+            PaleEmperorFx.doorToTheUnderworld(sl, ground, yaw, ticks + PaleEmperorFx.DOOR_OPEN, false, tag);
+            Gate.at(ground, radius)
+                    .opensAfter(PaleEmperorFx.DOOR_OPEN).lasts(ticks)
+                    .pulls(PaleEmperorUnderworld.DOOR_PULL).behind(PaleEmperorUnderworld.DOOR_BEHIND)
+                    .toll(PaleEmperorUnderworld.DOOR_TOLL * Math.min(1f, power))
+                    .bossToll(PaleEmperorUnderworld.DOOR_BOSS_TOLL * Math.min(1f, power))
+                    .keeps(PaleEmperorUnderworld.DOOR_KEEPS * Math.min(1f, power))
+                    .drinksClouds()
+                    .onPulse(left -> PaleEmperorFx.doorPull(sl, ground, radius))
+                    .onTaken(victim -> PaleEmperorFx.pulledIn(sl, victim, ground, PaleEmperorUnderworld.DOOR_BEHIND))
+                    .onBack(victim -> PaleEmperorFx.spatOut(sl, victim))
+                    .onKept(victim -> {
+                        PaleEmperorFx.spatOut(sl, victim);
+                        PaleEmperorFx.crumble(sl, victim);
+                    })
+                    .onEnd(() -> PaleEmperorFx.doorEnd(sl, ground, yaw, false, tag))
+                    .open(caster, sl);
+        });
+    }
+
+    // =========================
+    // Internal Underworld (Gatekeeper 5), the servant's way: it throws open the Door in its own brow and the spirits
+    // kept behind it pour out at the target, vexes that serve the owner a short while
+    // =========================
+
+    public static void unleashTheDead(LivingEntity caster, Player owner, LivingEntity target, ServerLevel sl, float power, int count) {
+        Vec3 spot = Spells.groundUnder(caster, sl, target);
+        PaleEmperorFx.internalUnleash(sl, caster, spot);
+        int ticks = time(400, power);
+        for (int i = 0; i < count; i++) {
+            Vec3 at = Spells.spotAround(spot, caster.getYRot() + i * (360f / Math.max(1, count)), 1.5).add(0, 1.0, 0);
+            Mob spirit = Marionette.spawnSummon(EntityTypes.VEX, owner, sl, at, caster.getYRot(), ticks);
+            if (spirit == null) continue;
+            spirit.getPersistentData().putString(UNLEASHED, owner.getUUID().toString());
+            PaleEmperorFx.rise(sl, spirit);
+            spirit.setTarget(target);
+        }
+    }
+
+    // =========================
+    // Death Envoy (Gatekeeper 5): the servant's arm turns illusory and reaches the target: numbed and weakened, its
+    // spirit torn at, held; one under half health is crushed for far more
+    // =========================
+
+    public static void deathEnvoy(LivingEntity caster, LivingEntity target, ServerLevel sl, float power) {
+        PaleEmperorFx.deathEnvoy(sl, caster, target);
+        Later.run(sl, PaleEmperorFx.ENVOY_REACHES, () -> {
+            if (!target.isAlive() || !Spells.casterStillHere(caster, sl)) return;
+            if (caster.distanceTo(target) > PaleEmperorUnderworld.ENVOY_RANGE + 2 || !caster.hasLineOfSight(target)) return;
+            boolean squashed = target.getHealth() < target.getMaxHealth() / 2f;
+            int numb = time(PaleEmperorUnderworld.ENVOY_NUMB, power);
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, numb, 3));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, numb, 0));
+            PaleEmperorFx.envoyExtract(sl, caster, target, squashed);
+            hit(caster, target, scaled(squashed ? PaleEmperorUnderworld.ENVOY_SQUASH : PaleEmperorUnderworld.ENVOY_DAMAGE, power));
+            if (target.isAlive()) Root.apply(target, Spells.holdLength(target, PaleEmperorUnderworld.ENVOY_HOLD),
+                    RootRestriction.MOVE, RootRestriction.JUMP);
+        });
+    }
+
+    public static double envoyRange() {
+        return PaleEmperorUnderworld.ENVOY_RANGE;
+    }
+
+    // =========================
+    // Looks the death package borrows
+    // =========================
+
+    public static void withering(ServerLevel sl, LivingEntity target) {
+        PaleEmperorFx.withering(sl, target);
+    }
+
+    public static void doorMark(ServerLevel sl, LivingEntity caster) {
+        PaleEmperorFx.doorMark(sl, caster);
+    }
+
+    public static void spiritFade(ServerLevel sl, Vec3 at) {
+        PaleEmperorFx.spiritFade(sl, at);
+    }
+}
