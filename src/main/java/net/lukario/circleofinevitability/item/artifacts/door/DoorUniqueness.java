@@ -86,6 +86,7 @@ public final class DoorUniqueness {
             .power(DoorUnsealed.only(DoorUnsealed.AMBUSH_DOOR, DoorUnsealed.Form.KEY))
             .power(DoorUnsealed.only(DoorUnsealed.SWAP_PLACES, DoorUnsealed.Form.KEY))
             .power(DoorUnsealed.only(DoorRevolving.POWER, DoorUnsealed.Form.KEY))
+            .power(DoorUnsealed.only(DoorFracture.POWER, DoorUnsealed.Form.PANTS))
             .playerPowers(DoorUniqueness::seenPowers)                                         // one row per seen ability
             // ---- the price (each built by its own task; each asks exempt() first)
             .drawback(DoorStillness.DRAWBACK)                                                 // stand still: the void

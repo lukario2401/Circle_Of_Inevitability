@@ -815,7 +815,7 @@ pick in the list; a row of another form shows greyed with the form it answers in
 | Slipped Through | `DoorSlipped` | A quarter of the melee blows aimed at you pass through a small door and miss. |
 | Returned to Sender | `DoorReturnToSender` | Shots that would hit you go into a door and come out of another in front of the shooter, flying back at them (at most 10 a second; more are swallowed). |
 | Steady Spirit | `DoorSteadySpirit` | In the Spirit World you heal half a heart every 2 s; stepping out after at least 1 s in gives 5 s of Resistance II (at most once every 20 s). |
-| Threshold Wall (R) | `DoorFracture` | A wall of fractured space that shields you like a barrier. |
+| Threshold Wall (R) | `DoorFracture` | A wall of fractured space that shields you like a barrier. Looking ahead: three panes 2.2 blocks in front for 8 s, strength 90. Looking down: a ring of 8 panes 2.8 blocks round you for 6 s, strength 70. It stops shots, hits that cross a pane and bodies that are not yours or a friend's; too much strain shatters it. As it closes, 25% of the strain it held (at most 12) springs back at whoever stands within 5 blocks beyond it. Cast again to close it at once; it also closes if you leave the leggings form or go more than 24 blocks away. 16 s to crack again. |
 | Last Exit | `DoorLastExit` | A hit that would kill you opens a door under you instead: you come out about 20 blocks back with two hearts. Once every 5 minutes. |
 
 **Both forms:**

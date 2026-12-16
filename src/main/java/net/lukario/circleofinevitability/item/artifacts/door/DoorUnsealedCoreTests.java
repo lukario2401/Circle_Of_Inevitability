@@ -107,6 +107,9 @@ final class DoorUnsealedCoreTests {
         var own = DoorUniqueness.UNIQUENESS.ownPowers();
         h.assertTrue(own.contains(DoorUnsealed.SEAL_AWAY) && own.contains(DoorUnsealed.AMBUSH_DOOR) && own.contains(DoorUnsealed.SWAP_PLACES)
                 && own.contains(DoorRevolving.POWER), "All of them are in the key's list");
+        h.assertTrue(DoorUnsealed.answersIn(DoorFracture.POWER, pants) && !DoorUnsealed.answersIn(DoorFracture.POWER, key)
+                && !DoorUnsealed.answersIn(DoorFracture.POWER, sealed) && own.contains(DoorFracture.POWER),
+                "Threshold Wall answers in the leggings form only");
         h.succeed();
     }
 
