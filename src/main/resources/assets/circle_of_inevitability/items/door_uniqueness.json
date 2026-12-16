@@ -1,6 +1,24 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "circle_of_inevitability:item/door_uniqueness"
+    "type": "minecraft:condition",
+    "property": "minecraft:custom_model_data",
+    "index": 1,
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "circle_of_inevitability:item/door_uniqueness_leggings"
+    },
+    "on_false": {
+      "type": "minecraft:condition",
+      "property": "minecraft:custom_model_data",
+      "index": 0,
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "circle_of_inevitability:item/door_uniqueness_unsealed"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "circle_of_inevitability:item/door_uniqueness"
+      }
+    }
   }
 }
