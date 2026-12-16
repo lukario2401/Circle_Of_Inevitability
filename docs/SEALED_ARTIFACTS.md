@@ -683,8 +683,23 @@ Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl** for the detai
 | In its list | Sequence | Cooldown | What it does |
 | --- | --- | --- | --- |
 | Open a Door | 5 | 2 s | A door of starlight onto wherever you want to go (`DoorTeleport`). |
-| Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`): nothing can touch you and you touch nothing, no one sees you and you see everyone. You walk about as usual; cast it again and you come out where you walked to. While you are in it, R only ever takes you out, whatever is picked. |
-| Every ability you have seen | its own | its recovery (below) | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast as you saw it at full strength. |
+| Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`); see below. Cast it again and you come out where you walked to. While you are in it, R only ever takes you out, whatever is picked. |
+| Every ability you have seen | its own | its recovery (below) | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast whole, free, at the Sequence you saw it cast at. |
+
+**Seeing** (`DoorSeen`): any ability that goes off near you, a player's or a Beyonder mob's, of any Pathway, is
+learned if you carry the key and witness it (within 32 blocks, in line of sight, facing the caster, the Omniscient
+Eye's rule), unless you are blinded or the caster is invisible to you. You learn in the spirit world too. What you
+have seen is kept with you, not the key: it survives relogging and death, and a new bearer starts with their own.
+Abilities that only work for their own Pathway, or wheel entries marked not copyable, are remembered as sealed: you
+are told once, and they never show in the list. Nothing is cast from it while you are in the spirit world, while your
+abilities are locked, or while a Root holds you.
+
+**The spirit world** (`DoorHidden`): nobody sees you (body, armour, held items, name tag, shadow, particles,
+footsteps), mobs forget you and cannot pick you again, and other walkers see each other faintly. Nothing touches you
+(no damage except the void and `/kill`, no knockback, no harmful effects; arrows, spells and blasts pass through) and
+you touch nothing (no blows, no picking up, no blocks, no trading, riding or plates; eating and drinking still work).
+You walk, sprint, jump and fly as usual and come out where you walked to, pushed out of a wall if you ended in one. A
+Decree against Concealment pulls you out. Logging out, dying or losing the key brings you out too.
 
 A seen ability cast from R waits one recovery for that ability alone, by its Sequence, so the strong ones come slowly.
 It is the only wait (besides the key's 0.2 s between any two casts): `DoorSeen.cast` starts it (`DoorSeen.recovery`),
@@ -699,10 +714,10 @@ corruption). It changes no damage either way. Its price is four downsides, each 
 
 | Downside | Class | Effect |
 | --- | --- | --- |
-| You can't stand still | `DoorStillness` | Stand still too long and a timer appears; let it run out and you fall into the void just below bedrock, not so deep that you can't climb out. |
+| You can't stand still | `DoorStillness` | Stay within 3 blocks of one spot for 20 s and the floor "feels thin"; at 30 s a timer appears on screen; 10 s later the floor opens and you drop 3 blocks below the bottom of the world. There the Door holds you up (you hover and can move), and one exit Door glows 18 to 26 blocks away: reach it within 60 s to come back to where you dropped from (10 s of grace after), or leave any other way (your own Open a Door, a pearl). If the time runs out you fall slowly for 30 s, then into the void, which kills. Turning, jumping and shuffling don't count as moving; menus, sleep and being stuck do. Taking you down pulls you out of the spirit world first. |
 | Lost coordinates | `DoorLostCoordinates` | Your doors don't always open where you aimed. |
 | Someone is watching | `DoorWatcher` | Something watches you while you carry it. |
-| Wild casting | `DoorWildCasting` | The abilities you have seen go off by themselves now and then, at random; the higher the Sequence, the rarer and the longer between. |
+| Wild casting | `DoorWildCasting` | Every 35 to 75 s (longer when the key is only in the inventory) a seen ability comes through by itself at 35% (Sequence 0) to 60% (Sequence 9) strength, at the nearest enemy, the nearest living thing, a random way or you. A Sequence 9 ability is 200 times as likely as a Sequence 0; Sequence 0-2 come at most once every 15 minutes, 3-4 once every 5, and a strong one is followed by a rest of up to 5 minutes. It warns first: a creaking Door and a countdown of 1 s (Sequence 9) to 8 s (Sequence 0), naming weak abilities and only "something vast" for strong ones. Never in the spirit world (a wind-up holds until 2 s after you step out). For 5 s after, your own blows, falls and blasts cannot take you below one heart. |
 
 Creative and spectator players and whoever wears the Unshadowed Halo Helm (`Suppression.complete`) keep every power
 and pay none of the price (`DoorUniqueness.exempt`).
@@ -710,7 +725,8 @@ and pay none of the price (`DoorUniqueness.exempt`).
 Model: `tools/model_gen/door/models.py` writes `models/item/door_uniqueness.json`, its texture
 `textures/item/door_uniqueness_model.png`, the flat `textures/item/door_uniqueness.png` (particles) and the pictures
 of its list in `textures/gui/door/` (`key` for the HUD and the list, `open_a_door`, `spirit_world`, `seen`). Game
-tests: `./gradlew runGameTestServer -PdoorTests` (`DoorGameTests`, shared by all its parts).
+tests: `./gradlew runGameTestServer -PdoorTests` runs every Door test (`door_*`, registered in `DoorGameTests` and
+the parts' own test classes); `-PdoorSeenTests` and `-PdoorHiddenTests` run one part's.
 
 ## Suppressing downsides
 
@@ -1025,6 +1041,8 @@ Build with `./gradlew build`. Run the artifact game tests with:
 ./gradlew runGameTestServer -PunlitRoadTests
 ./gradlew runGameTestServer -PunbrokenCircleTests
 ./gradlew runGameTestServer -PdoorTests
+./gradlew runGameTestServer -PdoorSeenTests
+./gradlew runGameTestServer -PdoorHiddenTests
 ```
 
 The Unbroken Circle tests check that it turns by itself only while worn, that right-click does not switch it, the
