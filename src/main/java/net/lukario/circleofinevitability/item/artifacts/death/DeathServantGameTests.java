@@ -7,7 +7,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -89,12 +89,23 @@ public final class DeathServantGameTests {
             public boolean canUse(DeathServant s, Player o, @Nullable LivingEntity t) { return true; }
             public void use(DeathServant s, Player o, @Nullable LivingEntity t) { used[0]++; }
         };
-        float food = p.getFoodData().getExhaustionLevel();
+        float food = exhaustion(p);
         h.assertTrue(servant.cast(h.getLevel(), p, null, test, h.getLevel().getGameTime()), "It casts");
         h.assertTrue(used[0] == 1, "The ability ran");
         h.assertTrue(servant.cooldownLeft(test) == 100, "Its cooldown started (awake: as written)");
-        h.assertTrue(p.getFoodData().getExhaustionLevel() > food, "Every cast tires its owner");
+        h.assertTrue(exhaustion(p) > food, "Every cast tires its owner");
         servant.discard();
         h.succeed();
+    }
+
+    /** FoodData has no getter for exhaustion on 26.2; the dev game runs with official names, so read the field. */
+    private static float exhaustion(Player p) {
+        try {
+            java.lang.reflect.Field f = net.minecraft.world.food.FoodData.class.getDeclaredField("exhaustionLevel");
+            f.setAccessible(true);
+            return f.getFloat(p.getFoodData());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
