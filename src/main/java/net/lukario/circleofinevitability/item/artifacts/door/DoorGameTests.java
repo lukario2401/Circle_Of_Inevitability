@@ -69,6 +69,14 @@ public final class DoorGameTests {
         FUNCTIONS.register("door_watch_manifest_and_banish", () -> DoorDownsideTests::manifestAndBanish);
         FUNCTIONS.register("door_watch_stray_closes", () -> DoorDownsideTests::strayCloses);
         FUNCTIONS.register("door_watch_worms", () -> DoorDownsideTests::worms);
+
+        FUNCTIONS.register("door_key_ambush_behind", () -> DoorKeyAbilitiesTests::ambushBehind);
+        FUNCTIONS.register("door_key_ambush_double_blow", () -> DoorKeyAbilitiesTests::ambushDoubleBlow);
+        FUNCTIONS.register("door_key_ambush_refused", () -> DoorKeyAbilitiesTests::ambushRefused);
+        FUNCTIONS.register("door_key_ambush_wall", () -> DoorKeyAbilitiesTests::ambushWall);
+        FUNCTIONS.register("door_key_swap_trades", () -> DoorKeyAbilitiesTests::swapTrades);
+        FUNCTIONS.register("door_key_swap_refused", () -> DoorKeyAbilitiesTests::swapRefused);
+        FUNCTIONS.register("door_key_sharpened", () -> DoorKeyAbilitiesTests::sharpened);
     }
     private DoorGameTests() {}
 
