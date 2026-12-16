@@ -1,0 +1,61 @@
+package net.lukario.circleofinevitability.item.artifacts.door;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.DeferredRegister;
+
+import java.util.function.Consumer;
+
+/**
+ * Real-server checks for the unsealed Door (door-unsealed/CONTRACT.md). Run with -PdoorUnsealedTests (every name starts
+ * with door_unsealed_, so -PdoorTests runs them too). Registered by CircleOfInevitability; register nowhere else.
+ *
+ * Shared by the ten parts of the unsealed Door: each part adds its own lines in the static block (one
+ * FUNCTIONS.register each, under its part's comment), its own test methods (here or in a class of its own), and a
+ * test_instance JSON named door_unsealed_*.json. Only add lines; never change another part's.
+ */
+public final class DoorUnsealedGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
+    static {
+        // 1 core (DoorUnsealed)
+        FUNCTIONS.register("door_unsealed_starts_sealed", () -> DoorUnsealedGameTests::startsSealed);
+        // 2 key stats + Door Thrust
+        // 3 Ambush Door, Sharpened Memory, Swap Places
+        // 4 Revolving Door
+        // 5 pants stats, Slipped Through, Steady Spirit
+        // 6 Returned to Sender, Last Exit
+        // 7 Threshold Wall
+        // 8 sealing mobs
+        // 9 random debuffs, Lost Footing
+        // 10 downside scaling
+    }
+
+    private DoorUnsealedGameTests() {}
+
+    /** A real survival player on the test's level, standing still in the air (DoorGameTests.player). */
+    public static ServerPlayer player(GameTestHelper h) {
+        return DoorGameTests.player(h);
+    }
+
+    /** A fresh key, sealed. */
+    public static ItemStack key() {
+        return DoorGameTests.key();
+    }
+
+    // ---------- 1 core
+
+    /** A new key is sealed, nothing is changing, and the downsides keep their sealed strength. */
+    private static void startsSealed(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        h.assertTrue(DoorUnsealed.form(p) == DoorUnsealed.Form.SEALED && !DoorUnsealed.unsealed(p), "No key: sealed");
+        p.getInventory().add(key());
+        h.assertTrue(DoorUnsealed.form(p) == DoorUnsealed.Form.SEALED, "A new key is sealed");
+        h.assertTrue(!DoorUnsealed.swapping(p), "Nothing is changing");
+        h.assertTrue(DoorUnsealed.downsideScale(p) == 1f, "Sealed, the downsides are as they were");
+        h.succeed();
+    }
+}

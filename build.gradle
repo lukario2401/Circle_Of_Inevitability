@@ -129,6 +129,10 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('door-hidden-gametest')
                 args '--tests', 'circle_of_inevitability:door_hidden_*'
             }
+            if (providers.gradleProperty('doorUnsealedTests').isPresent()) {
+                workingDir = layout.buildDirectory.dir('door-unsealed-gametest')
+                args '--tests', 'circle_of_inevitability:door_unsealed_*'
+            }
             if (providers.gradleProperty('artifactTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('artifact-gametest')
                 args '--tests', 'circle_of_inevitability:artifact_*'
