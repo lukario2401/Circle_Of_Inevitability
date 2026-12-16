@@ -78,6 +78,11 @@ public final class DoorSeen {
 
     /** Recovery of one ability after a deliberate cast, by its Sequence (index 0 = Sequence 0 ... 9 = Sequence 9). */
     static final int[] RECOVERY = {600, 400, 300, 200, 140, 100, 70, 50, 30, 20};
+    /**
+     * False: seen abilities cast from R have no recovery at all (luka, 2026-12-16: "remove the cd"); the key's 0.2 s
+     * between any two casts is the only wait. Set true to bring RECOVERY back.
+     */
+    static final boolean RECOVERY_ON = false;
     /** An ability of this Sequence or stronger is Angel-level (gold page, gold name). */
     static final int ANGEL_LEVEL = 2;
     /** Strength is kept inside these bounds (wild casts below 1, deliberate casts 1). */
@@ -187,7 +192,7 @@ public final class DoorSeen {
                     .withStyle(ChatFormatting.GRAY));
             return false;
         }
-        if (deliberate) Cooldowns.start(player, COOLDOWN + s.abilityId(), recovery(power.sequence()));
+        if (deliberate && recovery(power.sequence()) > 0) Cooldowns.start(player, COOLDOWN + s.abilityId(), recovery(power.sequence()));
         CompoundTag entry = entry(player, s.abilityId());
         if (entry != null) entry.putInt(USED, entry.getIntOr(USED, 0) + 1);
         KeyOfStarsFx.replication(sl, player);
@@ -230,12 +235,12 @@ public final class DoorSeen {
 
     /** Ticks until a deliberate cast of 's' is ready again (0 = ready). */
     public static int recoveryLeft(ServerPlayer player, Seen s) {
-        return s == null ? 0 : Cooldowns.left(player, COOLDOWN + s.abilityId());
+        return s == null || !RECOVERY_ON ? 0 : Cooldowns.left(player, COOLDOWN + s.abilityId());
     }
 
     /** The recovery a deliberate cast of an ability of this Sequence starts. */
     public static int recovery(int sequence) {
-        return RECOVERY[Math.max(0, Math.min(RECOVERY.length - 1, sequence))];
+        return RECOVERY_ON ? RECOVERY[Math.max(0, Math.min(RECOVERY.length - 1, sequence))] : 0;
     }
 
     /** One seen ability by its id, if this player has seen it and it can be cast. */
@@ -318,7 +323,7 @@ public final class DoorSeen {
                 + " · seen " + (times == 1 ? "once" : times + " times")
                 + (from.isEmpty() ? "" : " (last from " + from + ")")
                 + " · " + (left > 0 ? "ready in " + Cooldowns.seconds(left) : "ready")
-                + " · " + Cooldowns.seconds(recovery(s.sequence())) + " recovery";
+                + (recovery(s.sequence()) > 0 ? " · " + Cooldowns.seconds(recovery(s.sequence())) + " recovery" : "");
     }
 
     /** The same as a Uniqueness power (id "door/seen/" + abilityId): it casts deliberately at full strength. */

@@ -699,7 +699,7 @@ Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl** for the detai
 | --- | --- | --- | --- |
 | Open a Door | 5 | 1 to 10 s, by distance | A door of starlight onto wherever you want to go (`DoorTeleport`); see below. |
 | Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`); see below. Cast it again and you come out where you walked to. In it you can still Open a Door, and nobody sees the Doors; seen abilities wait until you step out. |
-| Every ability you have seen | its own | its recovery (below) | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast whole, free, at the Sequence you saw it cast at. |
+| Every ability you have seen | its own | none (below) | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast whole, free, at the Sequence you saw it cast at. |
 
 **Open a Door** (`DoorTeleport`) goes by where you look. Aim at a spot (up to 640 blocks, in loaded world; at open sky,
 the ground under the far point) and you step out of a Door there. Aim at a creature within 96 blocks and you come out
@@ -727,9 +727,9 @@ you touch nothing (no blows, no picking up, no blocks, no trading, riding or pla
 You walk, sprint, jump and fly as usual and come out where you walked to, pushed out of a wall if you ended in one. A
 Decree against Concealment pulls you out. Logging out, dying or losing the key brings you out too.
 
-A seen ability cast from R waits one recovery for that ability alone, by its Sequence, so the strong ones come slowly.
-It is the only wait (besides the key's 0.2 s between any two casts): `DoorSeen.cast` starts it (`DoorSeen.recovery`),
-and the key's rows add no cooldown of their own. Wild casts neither wait for it nor start it.
+A seen ability cast from R has **no recovery** (luka, 2026-12-16): the key's 0.2 s between any two casts is the only
+wait. The old per-Sequence recovery is kept switched off in `DoorSeen.RECOVERY_ON`; set it true to bring back this table
+(`DoorSeen.recovery`, started by `DoorSeen.cast`, one recovery for that ability alone; wild casts never wait for it):
 
 | Sequence | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

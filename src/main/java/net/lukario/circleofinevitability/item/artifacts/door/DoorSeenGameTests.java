@@ -188,7 +188,8 @@ public final class DoorSeenGameTests {
         h.assertTrue(DoorSeen.blocked(p, s) == null, "Seen and free: castable");
 
         Cooldowns.start(p, DoorSeen.COOLDOWN + id, 200);
-        h.assertTrue(DoorSeen.blocked(p, s) != null, "Recovering: a deliberate cast waits");
+        h.assertTrue(!DoorSeen.RECOVERY_ON ? DoorSeen.blocked(p, s) == null : DoorSeen.blocked(p, s) != null,
+                "Recovering: a deliberate cast waits (no recovery at all while RECOVERY_ON is off)");
         h.assertTrue(DoorSeen.blocked(p, s, false) == null, "A wild cast does not wait");
         Cooldowns.reset(p, DoorSeen.COOLDOWN + id);
 
@@ -198,8 +199,9 @@ public final class DoorSeenGameTests {
         Root.apply(p, 100, RootRestriction.ABILITIES);
         h.assertTrue(DoorSeen.blocked(p, s) != null && !DoorSeen.cast(p, s, 1f), "Held: refused");
 
-        h.assertTrue(DoorSeen.recovery(0) > DoorSeen.recovery(5) && DoorSeen.recovery(5) > DoorSeen.recovery(9),
-                "Deeper Sequences recover longer");
+        h.assertTrue(!DoorSeen.RECOVERY_ON ? DoorSeen.recovery(0) == 0 && DoorSeen.recovery(9) == 0
+                        : DoorSeen.recovery(0) > DoorSeen.recovery(5) && DoorSeen.recovery(5) > DoorSeen.recovery(9),
+                "No recovery (RECOVERY_ON off), else deeper Sequences recover longer");
         h.succeed();
     }
 

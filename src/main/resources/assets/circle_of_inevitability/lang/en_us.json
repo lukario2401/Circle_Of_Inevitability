@@ -188,7 +188,7 @@
   "death.attack.circle_of_inevitability.door_uniqueness": "%1$s stepped through a door that led nowhere",
   "death.attack.circle_of_inevitability.door_uniqueness.player": "%1$s stepped through a door that led nowhere",
   "tooltip.circle_of_inevitability.door.use": "Carry it anywhere. Uniqueness key (R): cast what is picked; sneak + R: pick. Right-click in hand works too.",
-  "tooltip.circle_of_inevitability.door.seen": "» Every ability you have seen cast: one row each in its list, cast as you saw it, each with its own recovery.",
+  "tooltip.circle_of_inevitability.door.seen": "» Every ability you have seen cast: one row each in its list, cast as you saw it, with no recovery.",
   "tooltip.circle_of_inevitability.door.key": "It answers R from a hand, the hotbar or anywhere in your inventory. It keeps one pick for you; the first time, Open a Door.",
   "tooltip.circle_of_inevitability.door.spirit": "In the spirit world you can still Open a Door, and nobody sees it; seen abilities wait until you step out. You come out where you walked to.",
   "tooltip.circle_of_inevitability.door.meter": "No meter, no corruption, no binding: it never takes root. Whoever wears the Unshadowed Halo Helm is spared its price.",
