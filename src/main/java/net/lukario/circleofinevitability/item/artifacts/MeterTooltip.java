@@ -66,14 +66,26 @@ public final class MeterTooltip {
                                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
                 })
                 .section(HiddenTooltip.Key.CTRL, "the details", s -> {
-                    s.line(Component.literal(meter(u)).withStyle(ChatFormatting.GRAY));
-                    s.line(Component.literal("It grows 1 point every " + Math.round(1 / u.gainPerSecond()) + " s carried, and a little with each cast; "
-                            + "put away before it takes root, it fades " + u.recoverPerSecond() + " a second.").withStyle(ChatFormatting.GRAY));
+                    if (u.meterHidden()) {                     // read by colour alone: no numbers, the colours in order
+                        net.minecraft.network.chat.MutableComponent legend = Component.literal("Its " + u.meter().toLowerCase(java.util.Locale.ROOT)
+                                + " shows only as a colour, deepening: ").withStyle(ChatFormatting.GRAY);
+                        for (int i = 0; i < levels.size(); i++)
+                            legend.append(Component.literal(i == 0 ? "" : " → ").withStyle(ChatFormatting.GRAY)).append(levels.get(i).label());
+                        s.line(legend);
+                        s.line(Component.literal("It deepens while you carry it and with each cast; put away before it takes root, it pales "
+                                + "again. You have to judge how far it has gone by the colour.").withStyle(ChatFormatting.GRAY));
+                    } else {
+                        s.line(Component.literal(meter(u)).withStyle(ChatFormatting.GRAY));
+                        s.line(Component.literal("It grows 1 point every " + Math.round(1 / u.gainPerSecond()) + " s carried, and a little with each cast; "
+                                + "put away before it takes root, it fades " + u.recoverPerSecond() + " a second.").withStyle(ChatFormatting.GRAY));
+                    }
                     if (!u.gatesText().isEmpty())
                         s.line(Component.literal("Stronger abilities wait: " + u.gatesText() + ".").withStyle(ChatFormatting.GRAY));
                     if (!u.scalesText().isEmpty()) s.line(Component.literal("Always: " + stats(u)).withStyle(ChatFormatting.GRAY));
                     if (u.hasForms()) s.line(Component.literal(forms(u)).withStyle(ChatFormatting.GRAY));
-                    s.line(Component.literal("The counter by the hotbar shows the " + u.meter().toLowerCase(java.util.Locale.ROOT)
+                    s.line(Component.literal(u.meterHidden()
+                            ? "By the hotbar its " + u.meter().toLowerCase(java.util.Locale.ROOT) + " burns in that colour, with no number."
+                            : "The counter by the hotbar shows the " + u.meter().toLowerCase(java.util.Locale.ROOT)
                             + " and its level. Command: /uniqueness meter <0-100>.").withStyle(ChatFormatting.DARK_GRAY));
                     s.line(Component.literal("The tooltip shows each power and price in short; docs/SEALED_ARTIFACTS.md has them whole.").withStyle(ChatFormatting.DARK_GRAY));
                 })

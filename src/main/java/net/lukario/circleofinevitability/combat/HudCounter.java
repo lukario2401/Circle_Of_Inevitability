@@ -17,11 +17,15 @@ import net.minecraft.world.entity.player.Player;
  * again whenever the number changes. The picture is under textures/gui/ (like ScreenImages: without .png); "" draws
  * none. max <= 0 shows the number alone ("Order 4"). Several counters with different names stand one above another,
  * to the LEFT of the hotbar (the clocks of HudTimer are on its right). Only that player sees it; it stays until it is
- * hidden or they log out. It only SHOWS a number: what the number does is the Pathway's to do.
+ * hidden or they log out. It only SHOWS a number: what the number does is the Pathway's to do. With max COLOUR_ONLY
+ * it shows no number at all: the label in the colour and the picture tinted with it (a meter read by colour alone).
  */
 public final class HudCounter {
 
     private HudCounter() {}
+
+    /** As 'max': draw no number, only the label (in the colour) and the picture tinted with the colour. */
+    public static final int COLOUR_ONLY = -1;
 
     /** Shows (or updates) the counter on this player's screen. 'rgb' = 0xRRGGBB, the color of the number. */
     public static void show(Player player, String name, String image, String label, int value, int max, int rgb) {

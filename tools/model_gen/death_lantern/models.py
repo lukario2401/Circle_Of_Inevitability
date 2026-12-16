@@ -7,10 +7,14 @@
   Sealed  the same lantern wrapped in two iron chains with a padlock on the front, a paper seal pasted across the
           glass, and the flame shrunk to a dim ember.
 
+The flame, its glow, the ember and the glass streaks are painted in greys and tinted in game (tintindex 0) with the
+colour of the bearer's flame meter (DeathLantern.colour: bone white, teal, grave green, underworld violet), which the
+bearer never sees as a number. items/death_lantern.json takes the tint from the stack's custom_model_data colour 0.
+
 Run from any directory: python tools/model_gen/death_lantern/models.py   (Pillow required)
 Writes models/item/death_lantern.json (awake), models/item/death_lantern_sealed.json, their shared texture
 textures/item/death_lantern_model.png, the flat picture textures/item/death_lantern.png (particles) and the HUD icon
-textures/gui/death_lantern/pallor.png. items/death_lantern.json picks the sealed model while the stack's
+textures/gui/death_lantern/flame.png (tinted with the same colour on the HUD). items/death_lantern.json picks the sealed model while the stack's
 custom_model_data flag 0 is on (DeathLanternBoons.Seal sets it whenever the lantern is not in the off hand).
 
 Model space is Minecraft's: pixels, +Y up, every coordinate inside -16..32. The lantern stands on y = 0 centred on
@@ -91,7 +95,7 @@ def paint():
         if x in (0, 15) or y in (0, 15):
             return IRON_DARK + (255,)
         if (x + y) % 11 in (0, 1):
-            return (214, 244, 228, 150)
+            return (236, 236, 236, 150)
         return (0, 0, 0, 0)
     fill('glass', glass)
 
@@ -99,14 +103,14 @@ def paint():
     def flame(x, y):
         d = abs(x - 7.5) / 7.5
         t = d + (1 - y / 15) * .25 + .1 * math.sin(y * 1.3 + x)
-        return mix(PALE, RIM, t * 1.1)
+        return mix((255, 255, 255), (150, 150, 150), t * 1.1)
     fill('flame', flame)
 
     def glow(x, y):
         d = math.hypot(x - 7.5, y - 7.5) / 10
-        return mix(SPIRIT, RIM, d) + (int(170 - 120 * d),)
+        return mix((255, 255, 255), (190, 190, 190), d) + (int(170 - 120 * d),)
     fill('glow', glow)
-    fill('flame_dim', lambda x, y: mix((120, 170, 140), (40, 80, 60), abs(x - 7.5) / 7.5 + noise(.1)))
+    fill('flame_dim', lambda x, y: mix((150, 150, 150), (60, 60, 60), abs(x - 7.5) / 7.5 + noise(.1)))
 
     # Soul embers: dark sand with blue-green sparks.
     fill('ember', lambda x, y: (RIM if rnd.random() < .12 else tuple(v + noise(8) for v in (62, 48, 38))))
@@ -155,11 +159,17 @@ def paint():
     return img
 
 
+TINTED = {'glass', 'flame', 'glow', 'flame_dim'}       # tinted in game with the flame's colour
+
+
 def cube(frm, to, zone, rot=None, faces=None, light=0, shade=True):
     faces = faces or {}
     el = {'from': [round(v, 3) for v in frm], 'to': [round(v, 3) for v in to], 'faces': {}}
     for face in ('north', 'east', 'south', 'west', 'up', 'down'):
-        el['faces'][face] = {'uv': zone_uv(faces.get(face, zone)), 'texture': '#all'}
+        z = faces.get(face, zone)
+        el['faces'][face] = {'uv': zone_uv(z), 'texture': '#all'}
+        if z in TINTED:
+            el['faces'][face]['tintindex'] = 0
     if rot:
         angle, axis, origin = rot
         el['rotation'] = {'angle': angle, 'axis': axis, 'origin': [round(v, 3) for v in origin]}
@@ -262,10 +272,9 @@ def icon(size, scale):
     rect(5, 3, 11, 4, (30, 32, 34, 255))             # roof
     rect(4, 4, 12, 5, (58, 62, 64, 255))
     rect(4, 5, 12, 13, (30, 32, 34, 255))            # frame
-    rect(5, 5, 11, 13, (120, 170, 150, 255))         # glass
-    rect(7, 7, 9, 12, PALE + (255,))                  # flame
-    rect(6, 9, 10, 12, RIM + (255,))
-    rect(7, 8, 9, 12, PALE + (255,))
+    rect(5, 5, 11, 13, (150, 150, 150, 255))         # glass (grey: the HUD tints it)
+    rect(6, 9, 10, 12, (205, 205, 205, 255))         # flame (white heart, grey rim)
+    rect(7, 7, 9, 12, (255, 255, 255, 255))
     rect(3, 13, 13, 15, (58, 62, 64, 255))           # foot
     rect(7, 13, 9, 15, BONE + (255,))                # skull
     return img
@@ -282,7 +291,7 @@ def main():
     icon(32, 2).save(ASSETS / f'textures/item/{NAME}.png')
     gui = ASSETS / 'textures/gui/death_lantern'
     gui.mkdir(parents=True, exist_ok=True)
-    icon(16, 1).save(gui / 'pallor.png')
+    icon(16, 1).save(gui / 'flame.png')
     for name, m in ((NAME, model(False)), (NAME + '_sealed', model(True))):
         check(m)
         out = ASSETS / f'models/item/{name}.json'

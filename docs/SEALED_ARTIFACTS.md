@@ -603,7 +603,7 @@ Where you keep it decides how strongly it works (`DeathLantern.state(player)` an
 
 Sealed **never switches anything off**, it only weakens it. Through `Uniqueness.potency` every number scales by the
 power: awake you take **80% less damage**, deal **x1.75 damage** and every kill heals **30% of the victim's maximum
-health**; sealed that is 40% less, x1.375 and 15%. Sealed it casts every 0.4 s, its Pallor grows half as fast, and
+health**; sealed that is 40% less, x1.375 and 15%. Sealed it casts every 0.4 s, its flame deepens half as fast, and
 every boon and downside below works at half (the numbers in brackets). Death's servant (built by the servant's own
 code) reads the same state and power.
 
@@ -618,9 +618,23 @@ code) reads the same state and power.
 | Withering Touch | Pale Flame | Your blows give the living Wither II (I) for 3 s and hit the undead 60% (30%) harder. |
 | Undying | Ferryman's Light | Under 30% health you get Regeneration II (I) for 6 s and a small heal. Once every 40 s. |
 
-**Pallor** (0 to 100, shown left of the hotbar) grows by 1 every 8 s carried (awake; half that sealed) and a little per
-cast (0.05 for Sequence 5-9 abilities up to 0.5 for Sequence 0). Put away, it fades by 0.5 a second, unless it has
-reached Eternal Sleep: from then the lantern is **bound**.
+Its meter is the **Flame** (0 to 100), and **its bearer never sees it as a number**. Left of the hotbar there is only
+the word "Flame" and the lantern picture, both in the flame's colour; the lantern's own flame and glass take the same
+colour, in the hand and in the inventory; reaching a new level only says that the flame shifts colour; the tooltip
+and the ability list name no number and no current level. You judge how deep it has gone by the colour, which blends
+in 20 steps (one every 5 points):
+
+| Flame | Colour | Level |
+| --- | --- | --- |
+| 0 | bone white (`#E8F0FF`) | Flicker |
+| 25 | pale teal (`#8FE3C8`) | Pale Flame |
+| 50 | grave green (`#4FC86A`) | Ferryman's Light |
+| 75 | underworld violet (`#8A4CD0`) | Eternal Sleep |
+| 100 | near-black violet (`#3A1466`) | (eternal sleep starts) |
+
+It grows by 1 every 8 s carried (awake; half that sealed) and a little per cast (0.05 for Sequence 5-9 abilities up to
+0.5 for Sequence 0). Put away, it pales by 0.5 a second, unless it has reached Eternal Sleep: from then the lantern is
+**bound**. Operators can still set it with `/uniqueness meter <0-100>`.
 
 | Level | From | Abilities | Downsides (each adds to the ones above) |
 | --- | --- | --- | --- |
@@ -628,14 +642,15 @@ reached Eternal Sleep: from then the lantern is **bound**.
 | Pale Flame | 25 | | **Death calls**: all healing on you is 40% weaker (20%). **No waking**: you cannot sleep. |
 | Ferryman's Light | 50 | Sequence 1-2 | **The underworld reaches**: every 40 s (25 s at Eternal Sleep) pale hands drag at you: Slowness III for 3 s and 2 hearts (sealed, half as often and 1 heart). |
 | Eternal Sleep | 75 | Sequence 0 | Bound for good. **You lose yourself**: acts on their own and swallowed inputs (10% to 30%). |
-| 100 | 100 | | **Eternal sleep**: a 3 minute clock (each kill buys 10 s). At zero you fall asleep beside the lantern and do not wake. |
+| 100 | 100 | | **Eternal sleep**: once the flame burns as deep as it can, a 3 minute clock (each kill buys 10 s). At zero you fall asleep beside the lantern and do not wake. |
 
-Death resets the Pallor. Creative and spectator players, and whoever wears the Unshadowed Halo Helm,
-gain Pallor but suffer none of the downsides.
+Death resets the flame. Creative and spectator players, and whoever wears the Unshadowed Halo Helm,
+feed the flame but suffer none of the downsides.
 
 Model: `tools/model_gen/death_lantern/models.py` writes `models/item/death_lantern.json` (awake) and
 `models/item/death_lantern_sealed.json`; `items/death_lantern.json` picks the sealed one while custom_model_data flag 0
-is on, which `DeathLantern.showSealed` sets. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
+is on and tints the flame and glass (tintindex 0) with custom_model_data colour 0. `DeathLantern.appearance` sets both
+from the Seal boon every second, only when they change. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
 
 The servant's look: a floating, hooded skull in Death's colours (bone, a pale-white flame with a green rim, the Pale
 Emperor's green). Its robe is open over a ribcage with the flame burning inside; it has a high collar, bone spikes and
@@ -925,6 +940,14 @@ it shields (`1 + (taken - 1) x potency`), its might (`1 + (dealt - 1) x potency`
 cast cooldown (divided by the potency, at most x4) and `Wielder.strength()`, which every boon and downside already
 reads. Unset, it is 1 and nothing changes. The Death Lantern sets it to `DeathLantern::power` (1 in the off hand, 0.5
 anywhere else).
+
+### A meter read by colour alone (the Death Lantern's flame)
+
+`.hiddenMeter(value -> 0xRRGGBB)` hides a meter's number and current level from its bearer: the HUD counter shows
+only the meter's name and picture in that colour (`HudCounter.COLOUR_ONLY`), a new level only sends "its <meter>
+shifts colour" in the new colour, the ability list drops the number and level from its title, and the tooltip shows
+the levels as a coloured legend with no numbers. The level gates and level-marked powers and prices still work as
+usual. `Uniqueness.meterColour(value)` gives the colour for anything else that wants to show it.
 
 ## Validation
 

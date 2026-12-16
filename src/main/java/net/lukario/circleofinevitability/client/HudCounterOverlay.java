@@ -28,14 +28,16 @@ public class HudCounterOverlay {
     private static final int LINE = ICON + 2;
     private static final int LABEL_COLOR = 0xD0D0D0;
 
-    private record Counter(Identifier image, String label, String number, int color) {}
+    private record Counter(Identifier image, String label, String number, int color, boolean tinted) {}
 
     /** In the order they were shown: the oldest is the lowest. */
     private static final Map<String, Counter> COUNTERS = new LinkedHashMap<>();
 
     public static void show(String name, String image, String label, int value, int max, int color) {
-        String number = max > 0 ? value + "/" + max : String.valueOf(value);
-        COUNTERS.put(name, new Counter(image.isEmpty() ? null : ScreenImages.texture(image), label, number, color));
+        boolean colourOnly = max == net.lukario.circleofinevitability.combat.HudCounter.COLOUR_ONLY;
+        // Colour only: the label takes the number's place (and colour), and nothing else is written.
+        String number = colourOnly ? label : max > 0 ? value + "/" + max : String.valueOf(value);
+        COUNTERS.put(name, new Counter(image.isEmpty() ? null : ScreenImages.texture(image), colourOnly ? "" : label, number, color, colourOnly));
     }
 
     public static void hide(String name) {
@@ -71,7 +73,7 @@ public class HudCounterOverlay {
             if (counter.image() != null) {
                 int iconX = labelX - 3 - ICON;
                 guiGraphics.blit(RenderPipelines.GUI_TEXTURED, counter.image(), iconX, y, 0f, 0f,
-                        ICON, ICON, ICON, ICON, ICON, ICON, 0xFFFFFFFF);
+                        ICON, ICON, ICON, ICON, ICON, ICON, counter.tinted() ? 0xFF000000 | (counter.color() & 0xFFFFFF) : 0xFFFFFFFF);
             }
             y -= LINE + 2;                                                // the next one above it
         }

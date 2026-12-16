@@ -165,7 +165,7 @@
   "death.attack.circle_of_inevitability.justiciar_uniqueness.player": "%1$s was sentenced by the Justiciar",
   "item.circle_of_inevitability.death_lantern": "The Death Lantern (Uniqueness)",
   "tooltip.circle_of_inevitability.death_lantern.power": "The Uniqueness of the Death Pathway: a lantern of blackened iron that burns with Death's pale flame. It lends every Death Pathway ability, raises a servant of Death at your side, and lights the way the dead must walk. Hold it in your off hand and it is awake; anywhere else in your inventory it is sealed, and everything it gives you is weaker.",
-  "tooltip.circle_of_inevitability.death_lantern.containment": "The pale flame draws you towards the Underworld the longer it burns, and the cold settles in its bearer first. Put it away before Eternal Sleep and the pallor fades; from Eternal Sleep on, Death keeps you.",
+  "tooltip.circle_of_inevitability.death_lantern.containment": "The pale flame draws you towards the Underworld the longer it burns, and the cold settles in its bearer first. You never see how deep it has gone, only the colour of its flame. Put it away before Eternal Sleep and the flame pales again; from Eternal Sleep on, Death keeps you.",
   "death.attack.circle_of_inevitability.death_lantern": "%1$s followed the Death Lantern into the Underworld",
   "death.attack.circle_of_inevitability.death_lantern.player": "%1$s followed the Death Lantern into the Underworld",
   "entity.circle_of_inevitability.fallen_courtier": "Fallen Courtier",

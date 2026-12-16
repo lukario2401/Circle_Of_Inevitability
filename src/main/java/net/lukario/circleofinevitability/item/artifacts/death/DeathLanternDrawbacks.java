@@ -201,7 +201,7 @@ public final class DeathLanternDrawbacks {
     }
 
     /**
-     * Eternal sleep: at a full Pallor a clock starts. When it runs out the lantern takes its bearer: they die in their
+     * Eternal sleep: at a full flame (100) a clock starts. When it runs out the lantern takes its bearer: they die in their
      * sleep. Each kill made meanwhile pushes the end back by a few seconds (never past the start).
      */
     public static final class EternalSleep implements UniquenessDrawback {
@@ -209,7 +209,7 @@ public final class DeathLanternDrawbacks {
 
         @Override
         public Component describe() {
-            return Component.literal("Eternal sleep: at 100 Pallor you have " + DeathLantern.ETERNAL_SLEEP_SECONDS / 60 + " minutes (each kill buys "
+            return Component.literal("Eternal sleep: once the flame has burnt as deep as it can, you have " + DeathLantern.ETERNAL_SLEEP_SECONDS / 60 + " minutes (each kill buys "
                     + DeathLantern.ETERNAL_SLEEP_KILL_BUYS + " s). Then you fall asleep and do not wake.");
         }
 

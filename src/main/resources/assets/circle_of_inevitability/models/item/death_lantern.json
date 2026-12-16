@@ -500,7 +500,8 @@
             12,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -509,7 +510,8 @@
             12,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -518,7 +520,8 @@
             12,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -527,7 +530,8 @@
             12,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -704,7 +708,8 @@
             4,
             8
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -713,7 +718,8 @@
             4,
             8
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -722,7 +728,8 @@
             4,
             8
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -731,7 +738,8 @@
             4,
             8
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -740,7 +748,8 @@
             4,
             8
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -749,7 +758,8 @@
             4,
             8
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         }
       },
       "light_emission": 15,
@@ -774,7 +784,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -783,7 +794,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -792,7 +804,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -801,7 +814,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -810,7 +824,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -819,7 +834,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         }
       },
       "light_emission": 15,
@@ -844,7 +860,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "east": {
           "uv": [
@@ -853,7 +870,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "south": {
           "uv": [
@@ -862,7 +880,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "west": {
           "uv": [
@@ -871,7 +890,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "up": {
           "uv": [
@@ -880,7 +900,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         },
         "down": {
           "uv": [
@@ -889,7 +910,8 @@
             16,
             4
           ],
-          "texture": "#all"
+          "texture": "#all",
+          "tintindex": 0
         }
       },
       "light_emission": 15,

@@ -330,7 +330,9 @@ public class UniquenessItem extends SealedArtifactItem {
         UniquePower selected = uniqueness.selected(player);
         Uniqueness.Level level = uniqueness.level(now);
         AbilityList list = AbilityList.create(uniqueness.id() + "_select")
-                .title(uniqueness.name() + " · " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) + " " + level.name() + " " + (int) corruption + "/100 · pick the ability to cast")
+                .title(uniqueness.name() + (uniqueness.meterHidden() ? ""
+                        : " · " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) + " " + level.name() + " " + (int) corruption + "/100")
+                        + " · pick the ability to cast")
                 .hint(hint(now));
         for (UniquePower power : powers) {
             int needs = uniqueness.requiredLevel(power.sequence());
@@ -359,8 +361,9 @@ public class UniquenessItem extends SealedArtifactItem {
         UniquePower selected = uniqueness.selectedInForm(player, form);
         String meter = uniqueness.meter().toLowerCase(java.util.Locale.ROOT);
         AbilityList list = AbilityList.create(uniqueness.id() + "_select")
-                .title(uniqueness.name() + " · " + uniqueness.form(form).name() + " · " + meter + " " + uniqueness.level(now).name()
-                        + " " + (int) corruption + "/100 · pick the ability to cast")
+                .title(uniqueness.name() + " · " + uniqueness.form(form).name()
+                        + (uniqueness.meterHidden() ? "" : " · " + meter + " " + uniqueness.level(now).name() + " " + (int) corruption + "/100")
+                        + " · pick the ability to cast")
                 .hint(hint(now));
         list.row(icon(uniqueness.hudIcon()), "Change into the " + uniqueness.form(next).name(),
                 "its other form · " + uniqueness.formSwitchCooldown() / 20 + " s before it can change back");
@@ -440,6 +443,11 @@ public class UniquenessItem extends SealedArtifactItem {
     }
 
     private String hint(int now) {
+        if (uniqueness.meterHidden()) {                        // no numbers and no current level: read it by colour
+            StringBuilder text = new StringBuilder("Its " + uniqueness.meter().toLowerCase(java.util.Locale.ROOT) + " deepens: ");
+            for (int i = 0; i < uniqueness.levels().size(); i++) text.append(i == 0 ? "" : " → ").append(uniqueness.levels().get(i).name());
+            return text.append(". Judge it by the colour.").toString();
+        }
         StringBuilder text = new StringBuilder("Levels: ");
         List<Uniqueness.Level> levels = uniqueness.levels();
         for (int i = 0; i < levels.size(); i++) {

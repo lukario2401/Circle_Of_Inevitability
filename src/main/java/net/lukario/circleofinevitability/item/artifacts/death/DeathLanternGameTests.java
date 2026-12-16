@@ -5,7 +5,6 @@ import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +25,7 @@ public final class DeathLanternGameTests {
         FUNCTIONS.register("death_lantern_state", () -> DeathLanternGameTests::state);
         FUNCTIONS.register("death_lantern_potency", () -> DeathLanternGameTests::potency);
         FUNCTIONS.register("death_lantern_unshadowed", () -> DeathLanternGameTests::unshadowed);
+        FUNCTIONS.register("death_lantern_colour", () -> DeathLanternGameTests::colour);
     }
     private DeathLanternGameTests() {}
 
@@ -66,16 +66,16 @@ public final class DeathLanternGameTests {
         h.assertTrue(DeathLantern.power(p) == DeathLantern.SEALED_POWER, "Sealed is half power");
         SealedArtifacts.tickCarried(p.level(), p);
         ItemStack carried = SealedArtifacts.carried(p, U.id());
-        h.assertTrue(carried.has(DataComponents.CUSTOM_MODEL_DATA), "Sealed shows the chained model");
+        h.assertTrue(DeathLantern.looksSealed(carried), "Sealed shows the chained model");
 
         p.getInventory().clearContent();
         ItemStack lantern = new ItemStack(ModItems.DEATH_LANTERN.get());
-        DeathLantern.showSealed(lantern, true);
+        DeathLantern.appearance(lantern, true, DeathLantern.colour(0));
         p.setItemInHand(InteractionHand.OFF_HAND, lantern);
         h.assertTrue(DeathLantern.state(p) == DeathLantern.State.AWAKE && DeathLantern.power(p) == DeathLantern.AWAKE_POWER,
                 "In the off hand it is awake at full power");
         SealedArtifacts.tickCarried(p.level(), p);
-        h.assertTrue(!p.getOffhandItem().has(DataComponents.CUSTOM_MODEL_DATA), "Awake shows the burning model");
+        h.assertTrue(!DeathLantern.looksSealed(p.getOffhandItem()), "Awake shows the burning model");
 
         p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DEATH_LANTERN.get()));
@@ -118,6 +118,27 @@ public final class DeathLanternGameTests {
         cold.second(wielder(p));
         h.assertTrue(p.getMaxHealth() < full, "Without the helmet, the cold takes hearts");
         cold.died(wielder(p));
+        U.reset(p);
+        h.succeed();
+    }
+
+    /** No number anywhere: the flame is read by colour, and the lantern's own flame takes that colour. */
+    private static void colour(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.DEATH_LANTERN.get()));
+        h.assertTrue(U.meterHidden(), "The flame is a hidden meter");
+        h.assertTrue(DeathLantern.colour(0) == DeathLantern.FLAME_COLOURS[0] && DeathLantern.colour(100) == DeathLantern.FLAME_COLOURS[4],
+                "It runs from the first colour to the last");
+        h.assertTrue(DeathLantern.colour(26) == DeathLantern.colour(25) && DeathLantern.colour(30) != DeathLantern.colour(25),
+                "It moves in steps of 5");
+        int shades = (int) java.util.stream.IntStream.rangeClosed(0, 100).map(DeathLantern::colour).distinct().count();
+        h.assertTrue(shades == 21, "21 shades from 0 to 100");
+        SealedArtifacts.tickCarried(p.level(), p);
+        h.assertTrue(DeathLantern.shownColour(p.getOffhandItem()) == DeathLantern.colour(p), "The lantern burns in the flame's colour");
+        U.setCorruption(p, 60);
+        SealedArtifacts.tickCarried(p.level(), p);
+        h.assertTrue(DeathLantern.shownColour(p.getOffhandItem()) == DeathLantern.colour(p)
+                && DeathLantern.colour(p) != DeathLantern.colour(0), "As the flame deepens, the lantern's colour follows it");
         U.reset(p);
         h.succeed();
     }

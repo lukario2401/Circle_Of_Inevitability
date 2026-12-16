@@ -5,11 +5,25 @@
     "index": 0,
     "on_true": {
       "type": "minecraft:model",
-      "model": "circle_of_inevitability:item/death_lantern_sealed"
+      "model": "circle_of_inevitability:item/death_lantern_sealed",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 15266047
+        }
+      ]
     },
     "on_false": {
       "type": "minecraft:model",
-      "model": "circle_of_inevitability:item/death_lantern"
+      "model": "circle_of_inevitability:item/death_lantern",
+      "tints": [
+        {
+          "type": "minecraft:custom_model_data",
+          "index": 0,
+          "default": 15266047
+        }
+      ]
     }
   }
 }

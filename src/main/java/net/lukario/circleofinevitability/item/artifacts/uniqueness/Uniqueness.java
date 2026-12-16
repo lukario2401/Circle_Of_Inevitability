@@ -426,6 +426,24 @@ public final class Uniqueness {
 
     public String meter() { return meter; }
 
+    private java.util.function.DoubleToIntFunction hiddenMeter;
+
+    /**
+     * Hides the meter's number and level from its bearer (The Death Lantern): the HUD shows only the meter's name and
+     * its picture in a colour that follows the meter ('colour' gives 0xRRGGBB for a value 0..100), the level messages
+     * only say that the colour changed, the ability list and the tooltip name no number and no current level. The
+     * bearer has to judge it by the colour.
+     */
+    public Uniqueness hiddenMeter(java.util.function.DoubleToIntFunction colour) { this.hiddenMeter = colour; return this; }
+
+    /** True if the meter is read by colour alone (hiddenMeter). */
+    public boolean meterHidden() { return hiddenMeter != null; }
+
+    /** The colour of this meter value: the hiddenMeter colour, or else the colour of its level. */
+    public int meterColour(double corruption) {
+        return hiddenMeter != null ? hiddenMeter.applyAsInt(Math.clamp(corruption, 0, MAX)) : level(levelAt(corruption)).rgb();
+    }
+
     /**
      * Instead of a flat damageDealt: every blow is multiplied by a roll between min and max. skew < 1 leans the rolls
      * toward max, > 1 toward min (the average is min + (max - min) / (1 + skew)).
@@ -674,7 +692,12 @@ public final class Uniqueness {
         int seen = state.getIntOr(LEVEL_SEEN, -1);
         if (now != seen && (!carried.isEmpty() || corruption <= 0)) {
             state.putInt(LEVEL_SEEN, now);
-            if (now > seen && !carried.isEmpty()) {
+            if (now > seen && !carried.isEmpty() && meterHidden()) {
+                int colour = meterColour(corruption);
+                player.sendSystemMessage(Component.literal(name + ": its " + meter.toLowerCase(java.util.Locale.ROOT) + " shifts colour.")
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(colour))));
+                effects.levelReached(level, player, level(now));
+            } else if (now > seen && !carried.isEmpty()) {
                 player.sendSystemMessage(Component.literal(name + ": " + meter.toLowerCase(java.util.Locale.ROOT) + " is ").append(level(now).label())
                         .append(Component.literal(".")).withStyle(ChatFormatting.GRAY));
                 effects.levelReached(level, player, level(now));
@@ -765,6 +788,10 @@ public final class Uniqueness {
         String key = id + "_corruption";
         if (!carried && corruption <= 0) {
             HudCounter.hide(player, key);
+            return;
+        }
+        if (meterHidden()) {                                   // no number, no level: the name and picture in its colour
+            HudCounter.show(player, key, hudIcon, meter, 0, HudCounter.COLOUR_ONLY, meterColour(corruption));
             return;
         }
         Level level = level(levelAt(corruption));

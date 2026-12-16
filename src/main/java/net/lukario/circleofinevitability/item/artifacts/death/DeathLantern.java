@@ -27,7 +27,7 @@ import java.util.List;
  *
  * Its state (state / power, read by the Death servant):
  *  AWAKE   in the off hand: everything at full strength.
- *  SEALED  anywhere else in the inventory (the main hand too): its might, protection, kill healing, boons, Pallor
+ *  SEALED  anywhere else in the inventory (the main hand too): its might, protection, kill healing, boons, flame
  *          growth and most prices at half (Uniqueness.potency), casts half as fast, and the flame gutters.
  *  NONE    not on them.
  *
@@ -36,12 +36,14 @@ import java.util.List;
  * (sealed: 40% less, x1.375, 15%). A Death servant rises at your side while you carry it (the servant is its own task:
  * DeathServant reads state and power).
  *
- * Its meter is Pallor, 1 point every 8 s carried awake (every 16 s sealed), and a little per cast:
+ * Its meter is the Flame, 1 point every 8 s carried awake (every 16 s sealed), and a little per cast. Its bearer never
+ * sees it as a number or a level (Uniqueness.hiddenMeter): the flame on the HUD and the lantern's own flame and glass
+ * take the colour of colour(flame), from bone white through teal and grave green to underworld violet:
  *  Flicker            0+  Sequence 3-9. Cold of the grave (fewer hearts), the living recoil, the flame gutters (sealed).
  *  Pale Flame        25+  + death calls (less healing), no sleep; the Withering Touch wakes.
  *  Ferryman's Light  50+  Sequence 1-2. + the underworld reaches for you; Undying wakes.
  *  Eternal Sleep     75+  Sequence 0. Bound for good. You lose yourself. At 100: eternal sleep in 3 minutes.
- * Put away before Eternal Sleep, the Pallor fades 0.5 a second.
+ * Put away before Eternal Sleep, the flame pales 0.5 a second.
  */
 public final class DeathLantern {
     public static final String ID = "death_lantern";
@@ -52,6 +54,11 @@ public final class DeathLantern {
     public enum State { NONE, SEALED, AWAKE }
 
     public static final float AWAKE_POWER = 1f, SEALED_POWER = .5f;
+
+    /** The flame's colour at 0, 25, 50, 75 and 100: the levels start at the first four. Read only by colour. */
+    static final int[] FLAME_COLOURS = {0xE8F0FF, 0x8FE3C8, 0x4FC86A, 0x8A4CD0, 0x3A1466};
+    /** The colour moves in steps of this much flame (so the item is not re-sent every second). */
+    static final double FLAME_COLOUR_STEP = 5;
 
     // ---------- boons (awake numbers; sealed they are multiplied by SEALED_POWER unless said otherwise)
     public static final int SOULS_MAX_AWAKE = 24, SOULS_MAX_SEALED = 12;     // souls the lantern holds
@@ -96,11 +103,12 @@ public final class DeathLantern {
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Death Lantern")
             .pathway(PaleEmperor.PATHWAY, 2, 3, 4, 5, 6, 7)                                  // keys 2-7 are wheels
-            .meter("Pallor")
-            .level(LEVELS[FLICKER], 0, 0xC9D8C5)
-            .level(LEVELS[PALE_FLAME], 25, 0xF2F6EE)
-            .level(LEVELS[FERRYMANS_LIGHT], 50, 0x6ED282)
-            .level(LEVELS[ETERNAL_SLEEP], 75, 0x8CE05A)
+            .meter("Flame")
+            .hiddenMeter(DeathLantern::colour)                                                // no number: judge it by colour
+            .level(LEVELS[FLICKER], 0, FLAME_COLOURS[0])
+            .level(LEVELS[PALE_FLAME], 25, FLAME_COLOURS[1])
+            .level(LEVELS[FERRYMANS_LIGHT], 50, FLAME_COLOURS[2])
+            .level(LEVELS[ETERNAL_SLEEP], 75, FLAME_COLOURS[3])
             .gate(sequence -> sequence == 0 ? ETERNAL_SLEEP : sequence <= 2 ? FERRYMANS_LIGHT : FLICKER)
             .noReturnFrom(ETERNAL_SLEEP)
             .corruption(1 / 8.0,                                                              // per second carried (awake)
@@ -111,7 +119,7 @@ public final class DeathLantern {
             .damageDealt(1.75f)
             .killHeal(.3f)
             .potency(DeathLantern::power)                                                     // sealed: half of everything
-            .hudIcon("death_lantern/pallor")
+            .hudIcon("death_lantern/flame")
             .boon(SEAL)
             .boon(SERVANT)
             .boon(PALE_LIGHT)
@@ -179,17 +187,50 @@ public final class DeathLantern {
         };
     }
 
-    /** Shows the sealed model (chains, padlock, paper seal, a dim ember) while sealed and the burning lantern while awake:
-     *  items/death_lantern.json picks the model by custom_model_data flag 0. Only touches the stack when it changes. */
-    public static void showSealed(ItemStack stack, boolean sealed) {
-        if (!isLantern(stack)) return;
-        boolean shown = stack.has(DataComponents.CUSTOM_MODEL_DATA);
-        if (shown == sealed) return;
-        if (sealed) stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(true), List.of(), List.of()));
-        else stack.remove(DataComponents.CUSTOM_MODEL_DATA);
+    /** The flame's colour for this much flame (0..100): a blend between FLAME_COLOURS, in steps of FLAME_COLOUR_STEP. */
+    public static int colour(double flame) {
+        double stepped = Math.floor(Math.clamp(flame, 0, 100) / FLAME_COLOUR_STEP) * FLAME_COLOUR_STEP;
+        double at = stepped / 25;
+        int from = Math.min((int) at, FLAME_COLOURS.length - 2);
+        double t = at - from;
+        int a = FLAME_COLOURS[from], b = FLAME_COLOURS[from + 1], rgb = 0;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            int ca = a >> shift & 0xFF, cb = b >> shift & 0xFF;
+            rgb |= (int) Math.round(ca + (cb - ca) * t) << shift;
+        }
+        return rgb;
     }
 
-    /** The Pallor level index (0 Flicker .. 3 Eternal Sleep) of this player. */
+    /** The flame's colour for this player. */
+    public static int colour(ServerPlayer player) {
+        return colour(UNIQUENESS.corruption(player));
+    }
+
+    /**
+     * Dresses the stack: the sealed model (chains, padlock, paper seal, a dim ember) or the burning one, its flame and
+     * glass tinted with the flame's colour. items/death_lantern.json picks the model by custom_model_data flag 0 and
+     * tints by colour 0. Only touches the stack when its look changes.
+     */
+    public static void appearance(ItemStack stack, boolean sealed, int rgb) {
+        if (!isLantern(stack)) return;
+        CustomModelData now = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+        if (now != null && now.flags().equals(List.of(sealed)) && now.colors().equals(List.of(rgb))) return;
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(sealed), List.of(), List.of(rgb)));
+    }
+
+    /** True if the stack shows the sealed model. */
+    public static boolean looksSealed(ItemStack stack) {
+        CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+        return data != null && !data.flags().isEmpty() && data.flags().getFirst();
+    }
+
+    /** The colour the stack's flame is tinted with (the first colour when it was never set). */
+    public static int shownColour(ItemStack stack) {
+        CustomModelData data = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+        return data == null || data.colors().isEmpty() ? FLAME_COLOURS[0] : data.colors().getFirst();
+    }
+
+    /** The flame's level index (0 Flicker .. 3 Eternal Sleep) of this player (never shown to them as such). */
     public static int level(ServerPlayer player) {
         return UNIQUENESS.levelAt(UNIQUENESS.corruption(player));
     }

@@ -43,7 +43,7 @@ public final class DeathLanternBoons {
         public Component describe() {
             return Component.literal("The seal: in your off hand the lantern is awake and everything works at full strength. "
                     + "Anywhere else in your inventory it is sealed: its might, protection, kill healing, boons and most prices act "
-                    + "at half, it casts half as fast and its Pallor grows half as fast.");
+                    + "at half, it casts half as fast and its flame deepens half as fast.");
         }
 
         @Override
@@ -60,7 +60,8 @@ public final class DeathLanternBoons {
                     Spells.sound(w.level(), player.position(), awake ? SoundEvents.SOUL_ESCAPE.value() : SoundEvents.FIRE_EXTINGUISH, .8f, awake ? .7f : 1.4f);
                 }
             }
-            if (now != DeathLantern.State.NONE) DeathLantern.showSealed(w.stack(), now == DeathLantern.State.SEALED);
+            if (now != DeathLantern.State.NONE)
+                DeathLantern.appearance(w.stack(), now == DeathLantern.State.SEALED, DeathLantern.colour(w.corruption()));
             Vec3 at = DeathLantern.lanternPos(player);
             if (now == DeathLantern.State.AWAKE)
                 w.level().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 2, .04, .06, .04, .005);
