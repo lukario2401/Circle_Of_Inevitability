@@ -119,6 +119,11 @@ public class UniquenessItem extends SealedArtifactItem {
     /** Casts 'power' now: its own cooldown, every downside's refusal and twist, then the cast and its price. */
     private boolean castPower(ServerLevel level, ServerPlayer player, ItemStack stack, Wielder wielder, UniquePower power) {
         power = uniqueness.redirected(player, power);       // Uniqueness.redirect: what the key really does now
+        Component guarded = uniqueness.refusal(player, power);  // Uniqueness.guard: refused before anything is spent
+        if (guarded != null) {
+            player.sendOverlayMessage(guarded);
+            return false;
+        }
         String readyKey = "ready_" + power.id();
         long left = wielder.state().getLongOr(readyKey, 0L) - level.getGameTime();
         if (left > 0) {
@@ -329,6 +334,10 @@ public class UniquenessItem extends SealedArtifactItem {
      * the abilities of its other forms, and keeps one pick per form.
      */
     public void openPicker(ServerPlayer player, ItemStack stack) {
+        if (uniqueness.picker() != null) {                      // a list of its own (Uniqueness.picker)
+            uniqueness.picker().accept(player, stack);
+            return;
+        }
         if (uniqueness.hasForms() && !stack.isEmpty()) {
             openFormPicker(player, stack);
             return;

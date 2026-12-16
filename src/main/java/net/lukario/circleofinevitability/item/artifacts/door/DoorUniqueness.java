@@ -87,6 +87,9 @@ public final class DoorUniqueness {
             .drawback(DoorLostCoordinates.DRAWBACK)                                           // doors open off target
             .drawback(DoorWatcher.DRAWBACK)                                                   // someone is watching
             .drawback(DoorWildCasting.DRAWBACK)                                               // seen abilities go off by themselves
+            // ---- unsealed (door-unsealed/CONTRACT.md): the form rows head its list; nothing casts while the key turns
+            .picker(DoorUnsealed::openList)
+            .guard(DoorUnsealed::refusal)
             .effects(new Uniqueness.Effects() {
                 @Override
                 public void cast(ServerLevel level, ServerPlayer player, UniquePower power) {

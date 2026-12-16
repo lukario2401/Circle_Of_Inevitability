@@ -535,6 +535,37 @@ public final class Uniqueness {
 
     public Uniqueness effects(Effects effects) { this.effects = effects; return this; }
 
+    // ---------- a list and a guard of its own (The Key With No Door's forms; both unset by default)
+
+    private java.util.function.BiConsumer<ServerPlayer, ItemStack> picker;
+    private java.util.function.BiFunction<ServerPlayer, UniquePower, Component> guard;
+
+    /**
+     * Opens this list instead of the usual one when its bearer sneaks + uses it (or presses sneak + R). 'stack' is the
+     * copy they used (EMPTY when the list was opened without one). Unset, the usual list opens.
+     */
+    public Uniqueness picker(java.util.function.BiConsumer<ServerPlayer, ItemStack> picker) { this.picker = picker; return this; }
+
+    public java.util.function.BiConsumer<ServerPlayer, ItemStack> picker() { return picker; }
+
+    /**
+     * Asked before every cast from the item or the key, after redirect and before any cooldown or downside: non-null
+     * refuses the cast with that message (nothing is spent). Unlike a downside's blocksCast it also holds for the
+     * exempt (creative, the Unshadowed helmet). Unset, nothing is refused.
+     */
+    public Uniqueness guard(java.util.function.BiFunction<ServerPlayer, UniquePower, Component> guard) { this.guard = guard; return this; }
+
+    /** The guard's refusal of this cast now, or null. */
+    public Component refusal(ServerPlayer player, UniquePower power) {
+        if (guard == null || player == null || power == null) return null;
+        try {
+            return guard.apply(player, power);
+        } catch (RuntimeException e) {
+            CircleOfInevitability.LOGGER.error("The guard of {} failed", id, e);
+            return null;
+        }
+    }
+
     /** Registers its item (one per uniqueness: there is only one of each in the world, in spirit). */
     public RegistryObject<Item> register(DeferredRegister<Item> items, Item.Properties properties) {
         if (attackDamage >= 0) {
