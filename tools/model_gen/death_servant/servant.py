@@ -79,9 +79,9 @@ def servant():
     # ---- the scythe, held upright in the right hand (the hand is at y 9.5 of the arm)
     rig.bone('scythe', 'right_arm', (0, 9.5, 0), [box(-0.5, -16, -0.5, 1, 30, 1, 'shaft'),
                                                   box(-1, -16, -1, 2, 1, 2, 'iron'),
-                                                  box(-0.5, -17, -11, 1, 2, 11, 'blade'),
-                                                  box(-0.5, -15, -10, 1, 1, 9, 'edge'),
-                                                  box(-0.5, -16, -12, 1, 3, 1, 'edge'),
+                                                  box(-0.5, -17, -14, 1, 2, 14, 'blade'),
+                                                  box(-0.5, -15, -13, 1, 1, 12, 'edge'),
+                                                  box(-0.5, -16, -15, 1, 4, 1, 'edge'),
                                                   box(-0.5, 14, -0.5, 1, 1, 1, 'soulfire')])
     return rig
 

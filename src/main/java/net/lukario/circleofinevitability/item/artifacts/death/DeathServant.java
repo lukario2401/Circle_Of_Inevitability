@@ -122,6 +122,9 @@ public class DeathServant extends PathfinderMob {
         return i >= 0 && i < all.length ? all[i] : ServantMode.FOLLOW;
     }
 
+    /** For tests: what it is doing (normally chosen twice a second). */
+    void setMode(ServantMode mode) { entityData.set(MODE, mode.ordinal()); }
+
     /** The enemy it watches over its owner against while it guards (null otherwise). */
     public @Nullable LivingEntity threat() { return threat; }
 
@@ -368,7 +371,7 @@ public class DeathServant extends PathfinderMob {
     /** Just behind its owner's right shoulder, bobbing a little. */
     private Vec3 shoulder(Player owner) {
         Vec3 right = Spells.rightOf(owner), back = Spells.flatLook(owner).scale(-1);
-        return owner.position().add(right.scale(1.3)).add(back.scale(.9)).add(0, 1.1 + Math.sin(tickCount * .08) * .15, 0);
+        return owner.position().add(right.scale(1.3)).add(back.scale(.9)).add(0, .5 + Math.sin(tickCount * .08) * .15, 0);
     }
 
     private void follow(Player owner) {

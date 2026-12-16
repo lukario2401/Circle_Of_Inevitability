@@ -109,6 +109,10 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('justiciar-gametest')
                 args '--tests', 'circle_of_inevitability:justiciar_*'
             }
+            if (providers.gradleProperty('deathServantTests').isPresent()) {
+                workingDir = layout.buildDirectory.dir('death-servant-gametest')
+                args '--tests', 'circle_of_inevitability:death_servant_*'
+            }
             if (providers.gradleProperty('artifactTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('artifact-gametest')
                 args '--tests', 'circle_of_inevitability:artifact_*'

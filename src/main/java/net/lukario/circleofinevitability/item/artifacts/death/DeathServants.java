@@ -130,7 +130,7 @@ public final class DeathServants {
         ServerLevel sl = (ServerLevel) owner.level();
         DeathServant servant = new DeathServant(SERVANT.get(), sl);
         servant.setOwner(owner);
-        Vec3 at = owner.position().add(Spells.rightOf(owner).scale(1.3)).add(Spells.flatLook(owner).scale(-.9)).add(0, 1.1, 0);
+        Vec3 at = owner.position().add(Spells.rightOf(owner).scale(1.3)).add(Spells.flatLook(owner).scale(-.9)).add(0, .5, 0);
         servant.snapTo(at.x, at.y, at.z, owner.getYRot(), 0);
         servant.setYHeadRot(owner.getYRot());
         sl.addFreshEntity(servant);
