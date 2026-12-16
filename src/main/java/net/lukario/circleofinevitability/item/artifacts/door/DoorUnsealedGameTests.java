@@ -24,6 +24,14 @@ public final class DoorUnsealedGameTests {
         // 1 core (DoorUnsealed)
         FUNCTIONS.register("door_unsealed_starts_sealed", () -> DoorUnsealedGameTests::startsSealed);
         // 2 key stats + Door Thrust
+        FUNCTIONS.register("door_unsealed_key_stats_only_in_key_form", () -> DoorKeyTests::statsOnlyInKeyForm);
+        FUNCTIONS.register("door_unsealed_key_swap_pauses", () -> DoorKeyTests::swapPauses);
+        FUNCTIONS.register("door_unsealed_key_armor_math", () -> DoorKeyTests::armorMath);
+        FUNCTIONS.register("door_unsealed_key_armor_pierce", () -> DoorKeyTests::armorPierceInGame);
+        FUNCTIONS.register("door_unsealed_key_only_swings", () -> DoorKeyTests::onlySwings);
+        FUNCTIONS.register("door_unsealed_key_crit_rules", () -> DoorKeyTests::critRules);
+        FUNCTIONS.register("door_unsealed_thrust_every_third", () -> DoorKeyTests::thrustEveryThird);
+        FUNCTIONS.register("door_unsealed_thrust_misses", () -> DoorKeyTests::thrustMisses);
         // 3 Ambush Door, Sharpened Memory, Swap Places
         // 4 Revolving Door (its tests live in DoorRevolvingTests)
         FUNCTIONS.register("door_unsealed_revolving_targets", () -> DoorRevolvingTests::targets);
