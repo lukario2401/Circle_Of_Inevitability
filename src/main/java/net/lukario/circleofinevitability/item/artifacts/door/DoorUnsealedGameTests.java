@@ -54,6 +54,13 @@ public final class DoorUnsealedGameTests {
         // 7 Threshold Wall
         // 8 sealing mobs
         // 9 random debuffs, Lost Footing
+        FUNCTIONS.register("door_unsealed_debuff_pool", () -> DoorDebuffsTests::pool);
+        FUNCTIONS.register("door_unsealed_debuff_effects", () -> DoorDebuffsTests::effects);
+        FUNCTIONS.register("door_unsealed_debuff_rules", () -> DoorDebuffsTests::rules);
+        FUNCTIONS.register("door_unsealed_debuff_hits", () -> DoorDebuffsTests::hits);
+        FUNCTIONS.register("door_unsealed_lost_footing_safe", () -> DoorDebuffsTests::lostFootingSafe);
+        FUNCTIONS.register("door_unsealed_lost_footing_nowhere", () -> DoorDebuffsTests::lostFootingNowhere);
+        FUNCTIONS.register("door_unsealed_lost_footing_later", () -> DoorDebuffsTests::lostFootingLater);
         // 10 downside scaling
         FUNCTIONS.register("door_unsealed_downside_scale", () -> DoorUnsealedDownsideTests::scale);
         FUNCTIONS.register("door_unsealed_downside_watch_faster", () -> DoorUnsealedDownsideTests::watchFaster);
