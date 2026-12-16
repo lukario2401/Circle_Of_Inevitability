@@ -48,6 +48,7 @@ public class CircleOfInevitability
         Mounts.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldiers.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourt.ENTITIES.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.death.DeathServants.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.BlackEmperorGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.UnlitRoadGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.UnbrokenCircleGameTests.FUNCTIONS.register(modEventBus);
@@ -100,6 +101,7 @@ public class CircleOfInevitability
 
     private void commonSetup(final FMLCommonSetupEvent event){
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.death.DeathServants::registerAbilities);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodEvents::initialize);

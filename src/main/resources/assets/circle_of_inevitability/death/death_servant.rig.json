@@ -1,0 +1,64 @@
+{
+  "texture_size": [256, 128],
+  "bones": [
+    {"name": "body", "parent": null, "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4.5, 0, -2.5], "size": [9, 12, 5], "uv": [51, 0], "material": "robe"},
+        {"origin": [-1, 0.5, -2.8], "size": [2, 11, 1], "uv": [172, 0], "material": "trim"},
+        {"origin": [-5, 8, -3], "size": [10, 2, 6], "uv": [129, 32], "material": "chain"}
+    ]},
+    {"name": "lamp", "parent": "body", "pivot": [3.5, 9.5, -3], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1, 0, -1], "size": [2, 1, 2], "uv": [93, 44], "material": "iron"},
+        {"origin": [-1, 1, -1], "size": [2, 3, 2], "uv": [66, 44], "material": "soulfire"},
+        {"origin": [-1.5, 4, -1.5], "size": [3, 1, 3], "uv": [75, 44], "material": "iron"}
+    ]},
+    {"name": "mantle", "parent": "body", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-6, -0.5, -3.5], "size": [12, 4, 7], "uv": [179, 0], "material": "robe_dark"},
+        {"origin": [-6, 3, -3.5], "size": [12, 1, 7], "uv": [162, 32], "material": "trim"}
+    ]},
+    {"name": "tail1", "parent": "body", "pivot": [0, 12, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-4, 0, -2.3], "size": [8, 5, 5], "uv": [41, 32], "material": "robe"}
+    ]},
+    {"name": "tail2", "parent": "tail1", "pivot": [0, 5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3, 0, -1.8], "size": [6, 5, 4], "uv": [89, 32], "material": "robe"}
+    ]},
+    {"name": "tail3", "parent": "tail2", "pivot": [0, 5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-2, 0, -1.3], "size": [4, 5, 3], "uv": [201, 32], "material": "robe_hem"}
+    ]},
+    {"name": "head", "parent": null, "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-3.5, -7.5, -3.5], "size": [7, 7, 7], "uv": [80, 0], "material": "bone"},
+        {"origin": [-3, -5, -3.7], "size": [2, 2, 1], "uv": [102, 44], "material": "socket"},
+        {"origin": [1, -5, -3.7], "size": [2, 2, 1], "uv": [109, 44], "material": "socket"},
+        {"origin": [-2.5, -1.5, -3.8], "size": [5, 2, 1], "uv": [116, 44], "material": "bone_dark"}
+    ]},
+    {"name": "eyes", "parent": "head", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-2.5, -4.5, -3.9], "size": [1, 1, 1], "uv": [138, 44], "material": "eye"},
+        {"origin": [1.5, -4.5, -3.9], "size": [1, 1, 1], "uv": [143, 44], "material": "eye"}
+    ]},
+    {"name": "hood", "parent": "head", "pivot": [0, 0, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-5, -9, -5], "size": [10, 1, 10], "uv": [0, 32], "material": "robe_dark"},
+        {"origin": [-5, -8, -5], "size": [1, 8, 10], "uv": [5, 0], "material": "robe"},
+        {"origin": [4, -8, -5], "size": [1, 8, 10], "uv": [28, 0], "material": "robe"},
+        {"origin": [-4, -8, 4], "size": [8, 8, 1], "uv": [110, 32], "material": "robe"},
+        {"origin": [-4, -8.5, -5.5], "size": [8, 1, 1], "uv": [148, 44], "material": "trim"},
+        {"origin": [-2, -10.5, 1.5], "size": [4, 2, 4], "uv": [23, 44], "material": "robe_dark"}
+    ]},
+    {"name": "right_arm", "parent": null, "pivot": [-6, 1, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-2.5, -1.5, -2.5], "size": [4, 9, 5], "uv": [109, 0], "material": "robe"},
+        {"origin": [-3.0, 6, -3], "size": [5, 2, 6], "uv": [216, 32], "material": "trim"},
+        {"origin": [-1.5, 8, -1.5], "size": [3, 3, 3], "uv": [40, 44], "material": "bone"}
+    ]},
+    {"name": "left_arm", "parent": null, "pivot": [6, 1, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-1.5, -1.5, -2.5], "size": [4, 9, 5], "uv": [128, 0], "material": "robe"},
+        {"origin": [-2.0, 6, -3], "size": [5, 2, 6], "uv": [0, 44], "material": "trim"},
+        {"origin": [-1.5, 8, -1.5], "size": [3, 3, 3], "uv": [53, 44], "material": "bone"}
+    ]},
+    {"name": "scythe", "parent": "right_arm", "pivot": [0, 9.5, 0], "rotation": [0, 0, 0], "cubes": [
+        {"origin": [-0.5, -16, -0.5], "size": [1, 30, 1], "uv": [0, 0], "material": "shaft"},
+        {"origin": [-1, -16, -1], "size": [2, 1, 2], "uv": [129, 44], "material": "iron"},
+        {"origin": [-0.5, -17, -11], "size": [1, 2, 11], "uv": [147, 0], "material": "blade"},
+        {"origin": [-0.5, -15, -10], "size": [1, 1, 9], "uv": [68, 32], "material": "edge"},
+        {"origin": [-0.5, -16, -12], "size": [1, 3, 1], "uv": [88, 44], "material": "edge"},
+        {"origin": [-0.5, 14, -0.5], "size": [1, 1, 1], "uv": [167, 44], "material": "soulfire"}
+    ]}
+  ]
+}
