@@ -60,7 +60,7 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected int cooldownFor(ServerPlayer player, ItemStack stack) {
-        return uniqueness.cooldown();
+        return Math.round(uniqueness.cooldown() / Math.max(.25f, uniqueness.potency(player)));
     }
 
     @Override

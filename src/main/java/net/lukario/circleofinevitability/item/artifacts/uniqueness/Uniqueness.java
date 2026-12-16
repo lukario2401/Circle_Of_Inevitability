@@ -341,6 +341,27 @@ public final class Uniqueness {
 
     public boolean onlyWhenWorn() { return onlyWhenWorn; }
 
+    private java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player> potency;
+
+    /**
+     * How much of its might reaches this player now, 0..1 (1 if not set): a sealed one (The Death Lantern, anywhere but
+     * the off hand) gives that share of its protection, might, kill healing and corruption growth, casts that much
+     * slower, and its downsides act at that share (Wielder.strength). Read on the server, every time it is needed.
+     */
+    public Uniqueness potency(java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player> potency) {
+        this.potency = potency;
+        return this;
+    }
+
+    public float potency(net.minecraft.world.entity.player.Player player) {
+        return potency == null ? 1f : (float) Math.clamp(potency.applyAsDouble(player), 0, 1);
+    }
+
+    /** A might multiplier at this potency: x1.75 at half potency is x1.375. */
+    public static float atPotency(float multiplier, float potency) {
+        return 1 + (multiplier - 1) * potency;
+    }
+
     public float inventoryShare() { return inventoryShare; }
 
     /**
@@ -637,7 +658,7 @@ public final class Uniqueness {
         double corruption = corruption(player);
         boolean bound = bound(player);
         if (carried.isEmpty() && bound) carried = UniquenessItem.recall(this, level, player);
-        if (!carried.isEmpty()) corruption += net.lukario.circleofinevitability.item.artifacts.Suppression.scale(player, id, gainPerSecond);
+        if (!carried.isEmpty()) corruption += net.lukario.circleofinevitability.item.artifacts.Suppression.scale(player, id, gainPerSecond * potency(player));
         else corruption -= recoverPerSecond;
         corruption = Math.clamp(corruption, 0, MAX);
         state.putDouble(CORRUPTION, corruption);

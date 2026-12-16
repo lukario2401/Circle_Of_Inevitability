@@ -131,7 +131,8 @@ public final class Uniquenesses {
     public static void onUniquenessMight(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer attacker) || attacker == event.getEntity()) return;
         for (Wielder wielder : carried(attacker))
-            if (wielder.empowered()) event.setAmount(event.getAmount() * wielder.uniqueness().rollDealt(attacker.getRandom()));
+            if (wielder.empowered()) event.setAmount(event.getAmount() * Uniqueness.atPotency(
+                    wielder.uniqueness().rollDealt(attacker.getRandom()), wielder.uniqueness().potency(attacker)));
         for (var boon : boons(attacker))
             event.setAmount(boon.getValue().dealt(boon.getKey(), event.getEntity(), event.getSource(), event.getAmount()));
         for (var boon : boons(attacker)) boon.getValue().struck(boon.getKey(), event.getEntity());
@@ -145,7 +146,8 @@ public final class Uniquenesses {
         for (Wielder wielder : carried(player)) {
             if (!wielder.empowered() || event.getSource().is(wielder.uniqueness().damageType())) continue;
             if (pierced(wielder, event.getSource())) continue;
-            event.setAmount(event.getAmount() * wielder.uniqueness().rollTaken(player.getRandom()));
+            event.setAmount(event.getAmount() * Uniqueness.atPotency(wielder.uniqueness().rollTaken(player.getRandom()),
+                    wielder.uniqueness().potency(player)));
             for (UniquenessBoon boon : wielder.uniqueness().boons())
                 if (boon.worksFor(wielder)) event.setAmount(boon.taken(wielder, event.getSource(), event.getAmount()));
         }
@@ -211,7 +213,7 @@ public final class Uniquenesses {
                 || victim instanceof ArmorStand || !killer.isAlive()) return;
         for (var boon : boons(killer)) boon.getValue().killed(boon.getKey(), victim);
         for (Wielder wielder : carried(killer)) {
-            float heal = wielder.empowered() ? victim.getMaxHealth() * wielder.uniqueness().killHeal() : 0;
+            float heal = wielder.empowered() ? victim.getMaxHealth() * wielder.uniqueness().killHeal() * wielder.uniqueness().potency(killer) : 0;
             if (heal > 0) Healing.apply(killer, heal);
             for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
                 if (UniquenessItem.active(drawback, wielder)) drawback.killed(wielder, victim);

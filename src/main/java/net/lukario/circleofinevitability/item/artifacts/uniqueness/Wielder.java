@@ -50,7 +50,7 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
      */
     public float strength() {
         if (!carried() && !bound()) return 0f;
-        return !uniqueness.onlyWhenWorn() || worn() ? 1f : uniqueness.inventoryShare();
+        return (!uniqueness.onlyWhenWorn() || worn() ? 1f : uniqueness.inventoryShare()) * uniqueness.potency(player);
     }
 
     /** A value at the current strength: 'full' worn, 'full' x inventoryShare from the inventory. */

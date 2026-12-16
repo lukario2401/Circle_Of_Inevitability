@@ -577,6 +577,66 @@ and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawb
 Order effects (`HandOfOrderFx`); the 3-D sword and book models come from
 `tools/model_gen/justiciar/models.py`. Tests: `./gradlew runGameTestServer -PjusticiarTests`.
 
+## The Death Lantern (Uniqueness)
+
+**Item id:** `circle_of_inevitability:death_lantern`
+
+```text
+/give @s circle_of_inevitability:death_lantern
+```
+
+The Uniqueness of the Death (Pale Emperor) Pathway: a soul lantern of blackened iron with a bone skull in its foot,
+bone spikes and white feathers on its roof, burning with Death's pale-white flame. It is a real 3-D model in the hand,
+in the inventory and on the ground. Carried, it lends **every Death Pathway ability**, cast every **0.2 s** for no
+spirituality (use casts, sneak + use opens the picker). Tooltip: **Shift** for its powers, **Alt** for its price,
+**Ctrl** for the meter, the gates and the numbers.
+
+### Awake and sealed
+
+Where you keep it decides how strongly it works (`DeathLantern.state(player)` and `DeathLantern.power(player)`):
+
+| Where | State | Power |
+| --- | --- | --- |
+| Off hand | **Awake**: the flame burns whole, the model glows | 1.0 |
+| Anywhere else on you (main hand, hotbar, inventory, the cursor) | **Sealed**: the model is wrapped in chains with a padlock and a paper seal, the flame shrinks to an ember | 0.5 |
+| Not on you | None | 0 |
+
+Sealed **never switches anything off**, it only weakens it. Through `Uniqueness.potency` every number scales by the
+power: awake you take **80% less damage**, deal **x1.75 damage** and every kill heals **30% of the victim's maximum
+health**; sealed that is 40% less, x1.375 and 15%. Sealed it casts every 0.4 s, its Pallor grows half as fast, and
+every boon and downside below works at half (the numbers in brackets). Death's servant (built by the servant's own
+code) reads the same state and power.
+
+| Boon | From | Effect |
+| --- | --- | --- |
+| The Seal | Flicker | The awake/sealed switch above, with a message, a sound and soul-fire at the lantern. |
+| Death's Servant | Flicker | A servant of Death attends you while you carry the lantern and fights for you (`DeathServant`, `DeathServants`). |
+| Pale Light | Flicker | The undead never pick you as a target unless you strike them (they then hold a grudge for 10 s). Sealed, those within 8 blocks still do. |
+| Soul Harvest | Flicker | Every kill puts a soul in the lantern (a player or a boss, 5). It holds 24 awake, 12 sealed. |
+| Last Light | Flicker | A blow that would kill you is paid with 6 souls (12 sealed): you stand up with 40% of your health (20%) and Resistance V for 2 s. Once every 2 minutes. |
+| Spirit Sight | Flicker | Monsters and the undead within 32 blocks (16) glow through walls, the invisible too. |
+| Withering Touch | Pale Flame | Your blows give the living Wither II (I) for 3 s and hit the undead 60% (30%) harder. |
+| Undying | Ferryman's Light | Under 30% health you get Regeneration II (I) for 6 s and a small heal. Once every 40 s. |
+
+**Pallor** (0 to 100, shown left of the hotbar) grows by 1 every 8 s carried (awake; half that sealed) and a little per
+cast (0.05 for Sequence 5-9 abilities up to 0.5 for Sequence 0). Put away, it fades by 0.5 a second, unless it has
+reached Eternal Sleep: from then the lantern is **bound**.
+
+| Level | From | Abilities | Downsides (each adds to the ones above) |
+| --- | --- | --- | --- |
+| Flicker | 0 | Sequence 3-9 | **Cold of the grave**: 3 fewer hearts (1.5 sealed). **The living recoil**: villagers will not trade with you (sealed, half the time). **The flame gutters**: while sealed, every 30 s the flame eats a soul, or 1.5 hearts of you when it holds none. Awake it never starves, so keeping it sealed has its own cost. |
+| Pale Flame | 25 | | **Death calls**: all healing on you is 40% weaker (20%). **No waking**: you cannot sleep. |
+| Ferryman's Light | 50 | Sequence 1-2 | **The underworld reaches**: every 40 s (25 s at Eternal Sleep) pale hands drag at you: Slowness III for 3 s and 2 hearts (sealed, half as often and 1 heart). |
+| Eternal Sleep | 75 | Sequence 0 | Bound for good. **You lose yourself**: acts on their own and swallowed inputs (10% to 30%). |
+| 100 | 100 | | **Eternal sleep**: a 3 minute clock (each kill buys 10 s). At zero you fall asleep beside the lantern and do not wake. |
+
+Death resets the Pallor. Creative and spectator players, and whoever wears the Unshadowed Halo Helm,
+gain Pallor but suffer none of the downsides.
+
+Model: `tools/model_gen/death_lantern/models.py` writes `models/item/death_lantern.json` (awake) and
+`models/item/death_lantern_sealed.json`; `items/death_lantern.json` picks the sealed one while custom_model_data flag 0
+is on, which `DeathLantern.showSealed` sets. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
@@ -846,6 +906,14 @@ and the shared texture atlas.
 
 The Sun Brooch's original 32px icon can be regenerated with `python tools/item_art/sun_brooch.py`
 (Pillow required). This affects only that icon; it does not generate other artifacts' resources.
+
+### Potency: weakening a whole uniqueness at once (the Death Lantern's seal)
+
+`.potency(player -> 0..1)` scales a uniqueness by where or how it is held without switching anything off: the damage
+it shields (`1 + (taken - 1) x potency`), its might (`1 + (dealt - 1) x potency`), its kill heal, its meter growth, its
+cast cooldown (divided by the potency, at most x4) and `Wielder.strength()`, which every boon and downside already
+reads. Unset, it is 1 and nothing changes. The Death Lantern sets it to `DeathLantern::power` (1 in the off hand, 0.5
+anywhere else).
 
 ## Validation
 

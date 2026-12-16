@@ -60,6 +60,10 @@ public final class ModItems {
     /** The Justiciar, the Uniqueness of the Hand Of Order Pathway: a brass longsword (item/artifacts/Justiciar). */
     public static final RegistryObject<Item> JUSTICIAR = net.lukario.circleofinevitability.item.artifacts.Justiciar.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.Justiciar.ID).rarity(Rarity.EPIC));
+    /** The Death Lantern, the Uniqueness of the Death (Pale Emperor) Pathway: a soul lantern, awake in the off hand
+     *  (item/artifacts/death/DeathLantern). */
+    public static final RegistryObject<Item> DEATH_LANTERN = net.lukario.circleofinevitability.item.artifacts.death.DeathLantern.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.death.DeathLantern.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.minecraft.world.item.Item;
@@ -108,7 +109,8 @@ public final class BeyonderMobRules {
             PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR,               // the Black Emperor, a crown
             KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD,                 // the Unlit Road (Darkness), boots
             AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE,             // the Unbroken Circle, a halo
-            HandOfOrder.PATHWAY, ModItems.JUSTICIAR);                        // the Justiciar, a brass longsword
+            HandOfOrder.PATHWAY, ModItems.JUSTICIAR,                         // the Justiciar, a brass longsword
+            PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN);                    // the Death Lantern, a soul lantern
 
     /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
     public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};
