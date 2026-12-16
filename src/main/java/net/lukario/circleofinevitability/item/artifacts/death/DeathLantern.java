@@ -1,6 +1,5 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.MeterTooltip;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
@@ -31,8 +30,8 @@ import java.util.List;
  *          growth and most prices at half (Uniqueness.potency), casts half as fast, and the flame gutters.
  *  NONE    not on them.
  *
- * Carried, it lends every Pale Emperor ability (keys 2-7 are wheels), cast every 0.2 s awake (0.4 s sealed) for no
- * spirituality. Awake you take 80% less damage, deal x1.75 and each kill heals 30% of the victim's maximum health
+ * It lends no Pathway abilities (luka, 2026-12-16): its Death servant casts them, and its one ability, Spirit's
+ * Favourites (ServantFavourites), stars the ones the servant should prefer. Awake you take 80% less damage, deal x1.75 and each kill heals 30% of the victim's maximum health
  * (sealed: 40% less, x1.375, 15%). A Death servant rises at your side while you carry it (the servant is its own task:
  * DeathServant reads state and power).
  *
@@ -102,7 +101,7 @@ public final class DeathLantern {
     public static final DeathLanternDrawbacks.EternalSleep ETERNAL = new DeathLanternDrawbacks.EternalSleep();
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Death Lantern")
-            .pathway(PaleEmperor.PATHWAY, 2, 3, 4, 5, 6, 7)                                  // keys 2-7 are wheels
+            .power(ServantFavourites.POWER)                                                   // star the servant's favourites
             .meter("Flame")
             .hiddenMeter(DeathLantern::colour)                                                // no number: judge it by colour
             .level(LEVELS[FLICKER], 0, FLAME_COLOURS[0])

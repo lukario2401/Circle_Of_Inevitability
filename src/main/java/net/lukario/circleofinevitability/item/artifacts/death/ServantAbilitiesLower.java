@@ -178,7 +178,7 @@ public final class ServantAbilitiesLower {
     // =========================
 
     private static int mostRisen(float power) {
-        return power >= 1f ? 3 : 1;
+        return power >= 1f ? 3 : 1;                         // awake (sealed stays below 1 even at full corruption)
     }
 
     private static boolean undeadHunting(DeathServant servant, Player owner, ServerLevel sl) {

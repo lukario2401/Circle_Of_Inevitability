@@ -38,7 +38,9 @@ public final class MeterTooltip {
                         : Component.literal("+" + whole(u.carryArmor()) + " Armor, +" + whole(u.carryToughness()) + " Armor Toughness while "
                         + u.carryArmorWhere().words()).withStyle(ChatFormatting.BLUE))
                 .section(HiddenTooltip.Key.SHIFT, "its powers", s -> {
-                    s.line(Component.literal("+ Every " + String.join(" and ", u.pathways()) + " ability" + (u.hasForms() ? " (every form)" : "")
+                    if (u.pathways().isEmpty())                         // lends only its own (the Death Lantern)
+                        s.line(Component.literal("+ No Pathway abilities" + ownPowers(u, -1) + ".").withStyle(ChatFormatting.GOLD));
+                    else s.line(Component.literal("+ Every " + String.join(" and ", u.pathways()) + " ability" + (u.hasForms() ? " (every form)" : "")
                             + ", cast every " + seconds(u.cooldown()) + " for no spirituality" + ownPowers(u, -1) + ".").withStyle(ChatFormatting.GOLD));
                     if (!u.scalesText().isEmpty())
                         s.line(Component.literal("+ " + u.scalesText()).withStyle(ChatFormatting.GOLD));

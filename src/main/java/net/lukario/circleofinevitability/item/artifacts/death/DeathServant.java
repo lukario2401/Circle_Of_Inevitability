@@ -54,7 +54,19 @@ public class DeathServant extends PathfinderMob {
     public static final double MAX_HEALTH = 80, ARMOR = 8;
     public static final float MELEE_DAMAGE = 10f, BOLT_DAMAGE = 7f;
     public static final double MELEE_REACH = 2.6, BOLT_RANGE = 28, LEASH = 24, BLINK = 40, TARGET_RANGE = 20;
-    public static final int MELEE_COOLDOWN = 20, BOLT_COOLDOWN = 25, GUARD_COOLDOWN = 30, CAST_GAP = 40;
+    public static final int MELEE_COOLDOWN = 20, BOLT_COOLDOWN = 25, GUARD_COOLDOWN = 30;
+    /** Ticks between two of its casts (awake; sealed x SEALED_CAST_GAP), and how often it looks for one. */
+    public static final int CAST_GAP = 10, CAST_CHECK = 5;
+    public static final float SEALED_CAST_GAP = 1.75f;
+    /** Every ability's own cooldown is multiplied by this (it casts far more often than a Beyonder would). */
+    public static final float ABILITY_COOLDOWN = .5f;
+    /** What each cast tires its owner (food exhaustion; 4 = one hunger point), an ULTIMATE more. */
+    public static final float CAST_HUNGER = .5f, ULTIMATE_HUNGER = 4f;
+    // ---- corruption (the lantern's Flame, 0..100) makes it stronger; each grows evenly up to these at 100
+    /** Extra might (damage, health, armour; reach and time stay capped): +75% at 100 Flame. */
+    public static final float CORRUPTION_MIGHT = .75f;
+    /** Shorter gap between casts and shorter ability cooldowns: 40% less at 100 Flame. */
+    public static final float CORRUPTION_HASTE = .4f;
     public static final float GUARD_SHARE = .5f, SEALED_GUARD_SHARE = .8f;
     public static final float SEALED_COOLDOWN = 1.5f, SUNLIGHT = .75f;
     public static final float ULTIMATE_LIFE = .1f;
@@ -66,6 +78,8 @@ public class DeathServant extends PathfinderMob {
     private @Nullable UUID ownerId;
     private final Map<String, Long> readyAt = new HashMap<>();
     private long nextCastAt;
+    private double flame;                                  // its owner's corruption (0..100), read once a second
+    private float statsFor = -1;                           // the power its health and armour were last set for
     private int meleeCooldown, boltCooldown, guardCooldown;
     private @Nullable LivingEntity threat;
     private boolean sunlit, leaving;
@@ -97,11 +111,32 @@ public class DeathServant extends PathfinderMob {
     /** The lantern is in its owner's off hand (synced, so the client draws it awake too). */
     public boolean awake() { return entityData.get(AWAKE); }
 
-    /** DeathLantern.power(owner): 1 awake, .5 sealed, 0 without. Scale damage and radius by it. */
+    /**
+     * DeathLantern.power(owner) (1 awake, .5 sealed, 0 without) times might() (more with corruption). Scale damage and
+     * radius by it; cap reach and time at 1 (Math.min(1f, power)) as the casts do.
+     */
     public float power() {
         if (level().isClientSide()) return awake() ? 1f : .5f;
         Player owner = owner();
-        return owner == null ? 0f : DeathLantern.power(owner);
+        return owner == null ? 0f : DeathLantern.power(owner) * might();
+    }
+
+    /** Its owner's corruption, 0..1 (read once a second; 0 on the client). */
+    public float corruption() {
+        return (float) Math.clamp(flame / 100.0, 0, 1);
+    }
+
+    /** For tests: its owner's corruption, as if read from the lantern. */
+    void setFlame(double flame) { this.flame = flame; }
+
+    /** How much corruption strengthens it: 1 at no Flame, 1 + CORRUPTION_MIGHT at 100. */
+    public float might() {
+        return 1f + CORRUPTION_MIGHT * corruption();
+    }
+
+    /** How much corruption hastens it: 1 at no Flame, 1 - CORRUPTION_HASTE at 100 (multiplies gaps and cooldowns). */
+    public float haste() {
+        return 1f - CORRUPTION_HASTE * corruption();
     }
 
     /** Plays the scythe swing (seen by everyone near). */
@@ -188,10 +223,10 @@ public class DeathServant extends PathfinderMob {
             return;
         }
         boolean awakeNow = DeathLantern.state(owner) == DeathLantern.State.AWAKE;
-        if (awakeNow != awake() || tickCount == 1) {
-            entityData.set(AWAKE, awakeNow);
-            applyStats();
-        }
+        if (tickCount % 20 == 1 && owner instanceof net.minecraft.server.level.ServerPlayer sp)
+            flame = DeathLantern.UNIQUENESS.corruption(sp);
+        if (awakeNow != awake()) entityData.set(AWAKE, awakeNow);
+        if (Math.abs(power() - statsFor) > .02f) applyStats();
         if (tickCount % 20 == 0) sunlit = Spells.inDaylight(sl, blockPosition());
         if (meleeCooldown > 0) meleeCooldown--;
         if (boltCooldown > 0) boltCooldown--;
@@ -215,12 +250,13 @@ public class DeathServant extends PathfinderMob {
             case VOLLEY -> volley(sl, owner, target);
             case GUARD -> guard(owner);
         }
-        if (tickCount % 10 == 5) tryCast(sl, owner, target);
+        if (tickCount % CAST_CHECK == 0) tryCast(sl, owner, target);
     }
 
-    /** Health and armour follow the lantern: full while awake, scaled down by power() while sealed. */
+    /** Health and armour follow power(): full while awake, less sealed, more with corruption. */
     private void applyStats() {
-        float p = Math.max(.25f, power());
+        statsFor = power();
+        float p = Math.max(.25f, statsFor);
         float ratio = getMaxHealth() > 0 ? getHealth() / getMaxHealth() : 1f;
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(MAX_HEALTH * p);
         getAttribute(Attributes.ARMOR).setBaseValue(ARMOR * p);
@@ -516,21 +552,36 @@ public class DeathServant extends PathfinderMob {
         return w;
     }
 
-    /** Twice a second it may cast one ability: picked at random among the ready ones that fit, weighted by role. */
+    /**
+     * Every CAST_CHECK ticks it may cast one ability. First its owner's favourites (ServantFavourites: it listens
+     * only some of the time), else one picked at random among the ready ones that fit, weighted by role.
+     */
     private void tryCast(ServerLevel sl, Player owner, @Nullable LivingEntity target) {
         long now = level().getGameTime();
         if (now < nextCastAt) return;
-        List<ServantAbility> ready = new ArrayList<>();
+        java.util.Set<String> favourites = owner instanceof net.minecraft.server.level.ServerPlayer sp
+                ? ServantFavourites.of(sp) : java.util.Set.of();
+        List<ServantAbility> ready = new ArrayList<>(), favouritesReady = new ArrayList<>();
         for (ServantAbility ability : ServantAbilities.all()) {
             if (ability.requiresAwake() && !awake()) continue;
             if (readyAt.getOrDefault(ability.id(), 0L) > now) continue;
-            if (!suits(ability.role(), owner, target)) continue;
+            boolean favourite = favourites.contains(ability.id());
+            boolean suits = suits(ability.role(), owner, target);
+            if (!suits && !favourite) continue;
             try {
-                if (ability.canUse(this, owner, target)) ready.add(ability);
+                if (ability.canUse(this, owner, target)) {
+                    if (suits) ready.add(ability);
+                    if (favourite) favouritesReady.add(ability);
+                }
             } catch (RuntimeException e) {
                 CircleOfInevitability.LOGGER.error("Death servant ability {} failed in canUse", ability.id(), e);
                 readyAt.put(ability.id(), now + 200);
             }
+        }
+        ServantAbility favourite = ServantFavourites.pick(random, awake(), favouritesReady);
+        if (favourite != null) {
+            cast(sl, owner, target, favourite, now);
+            return;
         }
         if (ready.isEmpty()) return;
         double total = 0;
@@ -555,8 +606,8 @@ public class DeathServant extends PathfinderMob {
                 readyAt.put(ability.id(), now + 100);
                 return false;
             }
-            owner.causeFoodExhaustion(4f);
-        } else if (!owner.isCreative()) owner.causeFoodExhaustion(1.5f);
+            owner.causeFoodExhaustion(ULTIMATE_HUNGER);
+        } else if (!owner.isCreative()) owner.causeFoodExhaustion(CAST_HUNGER);
         castVisual(20);
         swingVisual();
         try {
@@ -564,9 +615,9 @@ public class DeathServant extends PathfinderMob {
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("Death servant ability {} failed", ability.id(), e);
         }
-        long cooldown = Math.max(20, ability.cooldownTicks());
+        long cooldown = Math.max(20, Math.round(ability.cooldownTicks() * ABILITY_COOLDOWN * haste()));
         readyAt.put(ability.id(), now + (awake() ? cooldown : Math.round(cooldown * SEALED_COOLDOWN)));
-        nextCastAt = now + (awake() ? CAST_GAP : Math.round(CAST_GAP * 1.75f));
+        nextCastAt = now + Math.max(2, Math.round(CAST_GAP * haste() * (awake() ? 1f : SEALED_CAST_GAP)));
         return true;
     }
 

@@ -28,6 +28,8 @@ public final class DeathServantGameTests {
         FUNCTIONS.register("death_servant_leaves", () -> DeathServantGameTests::leaves);
         FUNCTIONS.register("death_servant_guards", () -> DeathServantGameTests::guards);
         FUNCTIONS.register("death_servant_casts", () -> DeathServantGameTests::casts);
+        FUNCTIONS.register("death_servant_favourites", () -> DeathServantGameTests::favourites);
+        FUNCTIONS.register("death_servant_corruption", () -> DeathServantGameTests::corruption);
     }
     private DeathServantGameTests() {}
 
@@ -92,8 +94,41 @@ public final class DeathServantGameTests {
         float food = exhaustion(p);
         h.assertTrue(servant.cast(h.getLevel(), p, null, test, h.getLevel().getGameTime()), "It casts");
         h.assertTrue(used[0] == 1, "The ability ran");
-        h.assertTrue(servant.cooldownLeft(test) == 100, "Its cooldown started (awake: as written)");
+        h.assertTrue(servant.cooldownLeft(test) == Math.round(100 * DeathServant.ABILITY_COOLDOWN), "Its cooldown started (awake: x ABILITY_COOLDOWN)");
         h.assertTrue(exhaustion(p) > food, "Every cast tires its owner");
+        servant.discard();
+        h.succeed();
+    }
+
+    private static void favourites(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        ServantAbility a = ServantAbilities.all().get(0), b = ServantAbilities.all().get(1);
+        h.assertTrue(ServantFavourites.of(p).isEmpty(), "No favourites at first");
+        h.assertTrue(ServantFavourites.toggle(p, a.id()) && ServantFavourites.toggle(p, b.id()), "Starred two");
+        h.assertTrue(ServantFavourites.of(p).equals(new java.util.LinkedHashSet<>(java.util.List.of(a.id(), b.id()))), "Both are saved");
+        h.assertTrue(!ServantFavourites.toggle(p, a.id()) && ServantFavourites.of(p).size() == 1, "Unstarred one");
+        var random = net.minecraft.util.RandomSource.create(7);
+        int listened = 0, firsts = 0, tries = 4000;
+        for (int i = 0; i < tries; i++) {
+            ServantAbility pick = ServantFavourites.pick(random, true, java.util.List.of(a, b));
+            if (pick != null) listened++;
+            if (pick == a) firsts++;
+        }
+        float rate = listened / (float) tries;
+        h.assertTrue(Math.abs(rate - ServantFavourites.LISTENS) < .04f, "It listens about LISTENS of the time: " + rate);
+        h.assertTrue(Math.abs(firsts / (float) listened - .5f) < .05f, "Each of two favourites comes about half the time");
+        h.assertTrue(ServantFavourites.pick(random, true, java.util.List.of()) == null, "No ready favourite: it picks for itself");
+        h.assertTrue(!ServantFavourites.name("spirit_vision").isEmpty(), "Names come from the English file");
+        h.succeed();
+    }
+
+    private static void corruption(GameTestHelper h) {
+        ServerPlayer p = player(h);
+        DeathServant servant = DeathServants.summon(p);
+        h.assertTrue(servant.might() == 1f && servant.haste() == 1f, "No flame: as written");
+        servant.setFlame(100);
+        h.assertTrue(Math.abs(servant.might() - (1 + DeathServant.CORRUPTION_MIGHT)) < 1e-4, "Full flame: mightier");
+        h.assertTrue(Math.abs(servant.haste() - (1 - DeathServant.CORRUPTION_HASTE)) < 1e-4, "Full flame: faster");
         servant.discard();
         h.succeed();
     }

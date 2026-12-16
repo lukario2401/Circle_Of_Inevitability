@@ -81,7 +81,8 @@ public final class DeathLanternBoons {
         public Component describe() {
             return Component.literal("Death's servant: a servant of Death attends you while you carry the lantern. It flies to your foes, "
                     + "strikes them from afar, stands in front of you to take blows and casts the Death Pathway's abilities and more "
-                    + "of its own. Sealed, it is weaker.");
+                    + "of its own, your starred favourites most of all (Spirit's Favourites). The deeper the flame, the stronger it grows. "
+                    + "Sealed, it is weaker.");
         }
     }
 

@@ -419,7 +419,7 @@ public final class ServantAbilitiesUpper {
         if (rightHandWanted(servant, owner, sl)) {
             servant.getPersistentData().putLong(RIGHT_READY, sl.getGameTime() + RIGHT_REST);
             UpperDeathCast.face(servant, owner);
-            owner.heal((owner.getMaxHealth() - owner.getHealth()) * 0.5f * servant.power());
+            owner.heal((owner.getMaxHealth() - owner.getHealth()) * 0.5f * Math.min(1f, servant.power()));
             Decay.cure(owner);
             Corrosion.remove(owner);
             Pallor.end(owner);
@@ -918,7 +918,7 @@ public final class ServantAbilitiesUpper {
         if (target instanceof Player victim && !Form.current(victim).isEmpty()) Form.end(victim);
         if (GiantForm.isGiant(target)) GiantForm.end(target);
         unmakeItsOwn(sl, target);
-        float wearShare = PALE_DEATH_WEAR * servant.power();
+        float wearShare = PALE_DEATH_WEAR * Math.min(1f, servant.power());
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack stack = target.getItemBySlot(slot);
             if (stack.isEmpty() || !stack.isDamageableItem()) continue;

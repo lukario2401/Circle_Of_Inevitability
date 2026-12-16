@@ -587,8 +587,8 @@ Order effects (`HandOfOrderFx`); the 3-D sword and book models come from
 
 The Uniqueness of the Death (Pale Emperor) Pathway: a soul lantern of blackened iron with a bone skull in its foot,
 bone spikes and white feathers on its roof, burning with Death's pale-white flame. It is a real 3-D model in the hand,
-in the inventory and on the ground. Carried, it lends **every Death Pathway ability**, cast every **0.2 s** for no
-spirituality (use casts, sneak + use opens the picker). Tooltip: **Shift** for its powers, **Alt** for its price,
+in the inventory and on the ground. It lends **no Pathway abilities**: its Death servant casts them for you. Its one
+ability, **Spirit's Favourites** (use), lets you star the ones the servant should prefer (see the servant below). Tooltip: **Shift** for its powers, **Alt** for its price,
 **Ctrl** for the meter, the gates and the numbers.
 
 ### Awake and sealed
@@ -651,6 +651,14 @@ Model: `tools/model_gen/death_lantern/models.py` writes `models/item/death_lante
 `models/item/death_lantern_sealed.json`; `items/death_lantern.json` picks the sealed one while custom_model_data flag 0
 is on and tints the flame and glass (tintindex 0) with custom_model_data colour 0. `DeathLantern.appearance` sets both
 from the Seal boon every second, only when they change. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
+
+How the servant casts: every 0.25 s it may cast, at least 0.5 s apart (sealed 0.875 s), and every ability waits half its
+listed cooldown. **Spirit's Favourites** (the lantern's only ability: right-click it) opens a list of all its abilities: click one to
+star or unstar it. Each cast it listens 65% of the time (45% sealed) and casts one of your starred abilities that is
+ready, picked evenly, so the more you star the less often each comes; otherwise it picks for itself. Favourites skip its
+own "does this fit the moment" check but not the ability's own. **Corruption strengthens it**: at 100 Flame +75% damage,
+health and armour, and 40% shorter gaps and cooldowns (growing evenly from 0). Each cast costs you 0.5 exhaustion
+(an ultimate 4 and a tenth of your life). Every number is at the top of `DeathServant` and `ServantFavourites`.
 
 The servant's look: a floating, hooded skull in Death's colours (bone, a pale-white flame with a green rim, the Pale
 Emperor's green). Its robe is open over a ribcage with the flame burning inside; it has a high collar, bone spikes and
