@@ -59,6 +59,16 @@ public final class DoorGameTests {
         FUNCTIONS.register("door_teleport_safe_landing", () -> DoorTeleportGameTests::safeLanding);
         FUNCTIONS.register("door_teleport_go", () -> DoorTeleportGameTests::go);
         FUNCTIONS.register("door_teleport_rooted", () -> DoorTeleportGameTests::rooted);
+        // Lost Coordinates and Someone Is Watching (DoorLostCoordinates, DoorWatcher; their tests live in DoorDownsideTests)
+        FUNCTIONS.register("door_lost_harmful", () -> DoorDownsideTests::harmful);
+        FUNCTIONS.register("door_lost_lands_safe", () -> DoorDownsideTests::landsSafe);
+        FUNCTIONS.register("door_lost_nowhere_to_go", () -> DoorDownsideTests::nowhereToGo);
+        FUNCTIONS.register("door_lost_skew_rules", () -> DoorDownsideTests::skewRules);
+        FUNCTIONS.register("door_lost_scrambled", () -> DoorDownsideTests::scrambled);
+        FUNCTIONS.register("door_watch_attention", () -> DoorDownsideTests::attention);
+        FUNCTIONS.register("door_watch_manifest_and_banish", () -> DoorDownsideTests::manifestAndBanish);
+        FUNCTIONS.register("door_watch_stray_closes", () -> DoorDownsideTests::strayCloses);
+        FUNCTIONS.register("door_watch_worms", () -> DoorDownsideTests::worms);
     }
     private DoorGameTests() {}
 

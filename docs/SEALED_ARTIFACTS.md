@@ -733,6 +733,36 @@ corruption). It changes no damage either way. Its price is four downsides, each 
 Creative and spectator players and whoever wears the Unshadowed Halo Helm (`Suppression.complete`) keep every power
 and pay none of the price (`DoorUniqueness.exempt`).
 
+**Lost coordinates** (`DoorLostCoordinates`): every Door that Open a Door or the shared `DoorTeleport.to` opens asks
+`DoorLostCoordinates.skew` where you really step out (the stillness drop does not). A Door misses 12% of the time,
+plus 0.4% per block of the trip (at most 20% more), 15% more from the spirit world, more the harder you are watched
+(0.2% per point of attention, 15% more while its Watcher is out), at most 75%. A miss lands 2 blocks plus 0.08 per
+block of the trip off target (at most 10, half as far again from the spirit world), and 8% of misses go far astray,
+about 24 blocks. A miss never lands inside blocks, in or beside lava, in fire, magma, cactus, powder snow, berry bushes,
+cobwebs or portals, outside the world border or past the world's top or bottom, and on solid ground when you aimed at
+the ground; with no such spot near, the Door opens where you aimed. One miss in five leaves you dizzy (nausea, slowness
+and stars wheeling round the edge of your sight). Suppression can hold a miss off.
+
+**Someone is watching** (`DoorWatcher`): something among the stars notices the Door. Its attention (0 to 100, kept
+with you) grows with every Door (6, plus 1 per 16 blocks, at most 4 more), every second in the spirit world (1.5) and
+every cast from the key (2); half again under the open night sky, half as much under a roof. After 30 quiet seconds it
+eases by 0.5 a second (1.5 under a roof), and 3 a second while the key is put away. At 20 you are **Noticed**
+(whispers only you hear), at 45 **Watched** (a starry veil at the edge of your screen, glints of light around you), at
+70 **Seen** (eyes open in the veil) and at 95 **Beheld** (more eyes, nearer). From Noticed on a Door may let Worms of Star out where
+it opens (4% to 20% by stage: 2 to 4 glowing endermites that come for you and crumble after 30 s, never in Peaceful).
+From Seen on its **Watcher** may come (3% a second, at once when Beheld, or following you out of a Door): a door of
+starlight hanging in the air 10 to 16 blocks away (6 when Beheld), with a great eye in it that follows you. Every 8 to
+14 s (5 to 9 when Beheld) it acts: its gaze (darkness, slowness and 6 to 10 damage no armour stops, never below one
+heart), a reach that pulls you 5 blocks toward it, Worms of Star, scrambling your stars (your next 2 Doors miss), or
+starlight that makes you glow for 20 s; in the spirit world it reaches in and drags you out. It ends when it has seen
+enough (40 s, 60 when Beheld), when you hide from the sky out of its sight for 10 s, when you hold its eye for 3 s
+(nausea, darkness and 12 damage, but it looks away and stays gone twice as long), or when you strike it for 30 damage
+(it is driven back through its door, your attention drops to 25 and it stays away 3 minutes). It is never hurt by
+falls, walls, fire or water and never despawns on its own; it goes with the key, your death, logging out or a change
+of world. Model: `tools/model_gen/door_watcher/watcher.py` (with `preview.py`) writes `door/door_watcher.rig.json` and
+`textures/entity/door/watcher(_emissive).png`; `screens.py` writes the veils `textures/gui/door/watched_1..3.png` and
+`lost_stars.png`.
+
 Model: `tools/model_gen/door/models.py` writes `models/item/door_uniqueness.json`, its texture
 `textures/item/door_uniqueness_model.png`, the flat `textures/item/door_uniqueness.png` (particles) and the pictures
 of its list in `textures/gui/door/` (`key` for the HUD and the list, `open_a_door`, `spirit_world`, `seen`). Game

@@ -49,6 +49,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldiers.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourt.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.death.DeathServants.ENTITIES.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.door.DoorWatcher.ENTITIES.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.BlackEmperorGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.UnlitRoadGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.UnbrokenCircleGameTests.FUNCTIONS.register(modEventBus);
