@@ -118,6 +118,21 @@ public final class DoorUnsealed {
     /** Attention the stars pay when the seal is broken (DoorWatcher, 0..100). */
     public static final float UNSEAL_ATTENTION = 15f;
 
+    // ---------- the R entries core makes for parts that give only a cast (DoorAmbush, DoorSwap)
+
+    /** Ambush Door (DoorAmbush): out of a door at a creature's back, your next blow doubled. Key form only. */
+    public static final UniquePower AMBUSH_DOOR = UniquePower.of("door/unsealed/ambush_door", "Ambush Door", "door/ambush_door", 4, 0,
+            "Aim at a creature up to " + (int) DoorAmbush.REACH + " blocks away: a door snaps shut on you and you step out of another right at its back. "
+                    + "Your next blow within " + DoorAmbush.ARMED_TICKS / 20 + " s lands twice as hard. Key form only. "
+                    + DoorAmbush.REST / 20 + " s to open again.",
+            (player, level) -> DoorAmbush.cast(player));
+
+    /** Swap Places (DoorSwap): you and the creature you look at trade places through two doors. Key form only. */
+    public static final UniquePower SWAP_PLACES = UniquePower.of("door/unsealed/swap_places", "Swap Places", "door/swap_places", 4, 0,
+            "Aim at a creature up to " + (int) DoorSwap.REACH + " blocks away: a door opens where each of you stands, and you trade places. "
+                    + "Friend or foe; a mob comes out muddled. Key form only. " + DoorSwap.REST / 20 + " s to swap again.",
+            (player, level) -> DoorSwap.cast(player));
+
     /** The leggings' look when worn (assets/.../equipment/door_leggings.json). */
     public static final ResourceKey<EquipmentAsset> LEGGINGS_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID,
             Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "door_leggings"));
@@ -209,6 +224,10 @@ public final class DoorUnsealed {
         if (form == Form.SEALED) stack.remove(DataComponents.CUSTOM_MODEL_DATA);
         else stack.set(DataComponents.CUSTOM_MODEL_DATA,
                 new CustomModelData(List.of(), List.of(form == Form.KEY, form == Form.PANTS), List.of(), List.of()));
+        // Its name follows its form (lang: item.circle_of_inevitability.door_uniqueness.key / .leggings).
+        if (form == Form.SEALED) stack.remove(DataComponents.ITEM_NAME);
+        else stack.set(DataComponents.ITEM_NAME, Component.translatable("item.circle_of_inevitability.door_uniqueness."
+                + (form == Form.KEY ? "key" : "leggings")));
         if (form == Form.PANTS) stack.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.LEGS)
                 .setAsset(LEGGINGS_ASSET).setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE).build());
         else stack.remove(DataComponents.EQUIPPABLE);

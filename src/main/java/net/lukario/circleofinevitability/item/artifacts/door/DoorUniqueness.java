@@ -81,6 +81,10 @@ public final class DoorUniqueness {
             .hudIcon("door/key")
             .power(OPEN_A_DOOR)
             .power(SPIRIT_WORLD)
+            // ---- unsealed (door-unsealed/CONTRACT.md): each answers only in its form (DoorUnsealed.only)
+            .power(DoorUnsealed.only(DoorUnsealed.AMBUSH_DOOR, DoorUnsealed.Form.KEY))
+            .power(DoorUnsealed.only(DoorUnsealed.SWAP_PLACES, DoorUnsealed.Form.KEY))
+            .power(DoorUnsealed.only(DoorRevolving.POWER, DoorUnsealed.Form.KEY))
             .playerPowers(DoorUniqueness::seenPowers)                                         // one row per seen ability
             // ---- the price (each built by its own task; each asks exempt() first)
             .drawback(DoorStillness.DRAWBACK)                                                 // stand still: the void
@@ -169,7 +173,7 @@ public final class DoorUniqueness {
                 0,
                 "Seen: " + pathway + ", Sequence " + seen.sequence() + ". The key opens onto the moment you saw it and casts it as it was cast. "
                         + seconds(DoorSeen.recovery(seen.sequence())) + " recovery.",
-                (player, level) -> DoorSeen.cast(player, seen, SEEN_STRENGTH));
+                (player, level) -> DoorSharpenedMemory.cast(player, seen, SEEN_STRENGTH));   // sharpened in the key form
     }
 
     /** The ability's own picture if the catalog knows it, else the key's keyhole. */
@@ -190,18 +194,25 @@ public final class DoorUniqueness {
         return HiddenTooltip.create()
                 .line(Component.translatable("tooltip.circle_of_inevitability." + ID + ".power").withStyle(ChatFormatting.GRAY))
                 .line(Component.literal("Tier VI · Uniqueness · the Door Pathway").withStyle(ChatFormatting.GOLD))
+                .line(stack -> Component.literal("Form: ").withStyle(ChatFormatting.GRAY).append(DoorUnsealed.form(stack).label()))
                 .line(Component.translatable("tooltip.circle_of_inevitability.door.use").withStyle(ChatFormatting.GRAY))
                 .section(HiddenTooltip.Key.SHIFT, "its powers", s -> {
-                    for (UniquePower power : UNIQUENESS.powers())
-                        s.line(Component.literal("» " + power.name() + ": " + power.description()
+                    for (UniquePower power : UNIQUENESS.powers()) {
+                        String only = DoorUnsealed.onlyText(power);
+                        s.line(Component.literal("» " + power.name() + (only.isEmpty() ? "" : " (" + only + ")") + ": " + brief(Component.literal(power.description()))
                                 + (power.ownCooldown() > 0 ? " (" + seconds(power.ownCooldown()) + ")" : "")).withStyle(ChatFormatting.AQUA));
+                    }
                     s.line(Component.translatable("tooltip.circle_of_inevitability.door.seen").withStyle(ChatFormatting.AQUA));
+                    s.line(Component.translatable("tooltip.circle_of_inevitability.door.unsealed.key").withStyle(ChatFormatting.WHITE));
+                    s.line(Component.translatable("tooltip.circle_of_inevitability.door.unsealed.leggings").withStyle(ChatFormatting.BLUE));
                     for (UniquenessBoon boon : UNIQUENESS.boons())
                         s.line(Component.literal("+ " + brief(boon.describe())).withStyle(ChatFormatting.GOLD));
                 })
                 .section(HiddenTooltip.Key.ALT, "its price", s -> {
                     for (UniquenessDrawback drawback : UNIQUENESS.drawbacks())
                         s.line(Component.literal("• " + brief(drawback.describe())).withStyle(ChatFormatting.DARK_RED));
+                    s.line(Component.literal("• Unsealed, all four bite " + DoorUnsealed.DOWNSIDE_SCALE + " times as hard, and breaking the seal draws the stars' eye.")
+                            .withStyle(ChatFormatting.DARK_RED));
                 })
                 .section(HiddenTooltip.Key.CTRL, "the details", s -> s
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.key").withStyle(ChatFormatting.GRAY))
@@ -213,6 +224,10 @@ public final class DoorUniqueness {
                                 + ", 4 " + seconds(DoorSeen.recovery(4)) + ", 5 " + seconds(DoorSeen.recovery(5)) + ", 6-9 "
                                 + seconds(DoorSeen.recovery(6)) + " to " + seconds(DoorSeen.recovery(9)) + ".").withStyle(ChatFormatting.GRAY))
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.spirit").withStyle(ChatFormatting.GRAY))
+                        .line(Component.literal("Sneak + R: its first rows unseal it into the key or the leggings, change it into its other form, or seal it again. "
+                                + "Each change takes " + DoorUnsealed.seconds(DoorUnsealed.SWAP_TICKS) + ", with no attacks, blocking or casts meanwhile. "
+                                + "Each form keeps its own pick.").withStyle(ChatFormatting.GRAY))
+                        .line(Component.translatable("tooltip.circle_of_inevitability.door.unsealed.worn").withStyle(ChatFormatting.GRAY))
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.meter").withStyle(ChatFormatting.GRAY))
                         .line(Component.literal("The tooltip shows each power and price in short; docs/SEALED_ARTIFACTS.md has them whole.").withStyle(ChatFormatting.DARK_GRAY)))
                 .line(Component.translatable("tooltip.circle_of_inevitability." + ID + ".containment").withStyle(ChatFormatting.DARK_GRAY));

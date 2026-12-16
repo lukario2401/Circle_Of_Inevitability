@@ -22,6 +22,7 @@ Writes
   equipment/door_leggings.json            the equipment asset (DoorUnsealed.LEGGINGS_ASSET)
   items/door_uniqueness.json              the key's item model: flag 1 leggings, flag 0 the unsealed key, else sealed
   textures/gui/door/unsealed_key.png, leggings.png   the form rows of the key's list
+  textures/gui/door/ambush_door.png, swap_places.png   the rows of Ambush Door and Swap Places (DoorUnsealed)
   and a preview picture: /mnt/project-files/door-unsealed/leggings_preview.png when that folder exists, else next to
   this script.
 """
@@ -351,6 +352,33 @@ def draw_unsealed_key(size):
     return img
 
 
+def draw_ambush(size):
+    """Ambush Door: a starlight door, and a dark figure stepping out of it at a red-eyed creature's back."""
+    img = door.draw_door(size, True)
+    d = ImageDraw.Draw(img)
+    s = size / 32
+    d.rectangle([17 * s, 9 * s, 21 * s, 26 * s], fill=(16, 18, 40, 255))           # you, stepping out
+    d.ellipse([17 * s, 5 * s, 21 * s, 9 * s], fill=(16, 18, 40, 255))
+    d.rectangle([24 * s, 11 * s, 30 * s, 27 * s], fill=(60, 64, 70, 255))           # its back
+    d.rectangle([22 * s, 15 * s, 24 * s, 16 * s], fill=(255, 255, 255, 255))         # the blow
+    return img
+
+
+def draw_swap(size):
+    """Swap Places: two small doors with arrows crossing between them."""
+    img = Image.new('RGBA', (size, size))
+    d = ImageDraw.Draw(img)
+    s = size / 32
+    for x0 in (2, 20):
+        d.rectangle([x0 * s, 6 * s, (x0 + 10) * s, 28 * s], fill=GOLD + (255,))
+        d.rectangle([(x0 + 2) * s, 8 * s, (x0 + 8) * s, 28 * s], fill=clamp(mix((255, 255, 255), STARLIGHT, .4)) + (255,))
+    d.line([10 * s, 12 * s, 22 * s, 12 * s], fill=(255, 255, 255, 255), width=max(1, int(2 * s)))
+    d.polygon([(22 * s, 9 * s), (26 * s, 12 * s), (22 * s, 15 * s)], fill=(255, 255, 255, 255))
+    d.line([10 * s, 21 * s, 22 * s, 21 * s], fill=STARLIGHT + (255,), width=max(1, int(2 * s)))
+    d.polygon([(10 * s, 18 * s), (6 * s, 21 * s), (10 * s, 24 * s)], fill=STARLIGHT + (255,))
+    return img
+
+
 # ---------- a preview picture: the leggings on a grey figure, turned three-quarters
 
 def preview(cubes, tex, out):
@@ -455,6 +483,8 @@ def main():
     gui = ASSETS / 'textures/gui/door'
     draw_unsealed_key(16).save(gui / 'unsealed_key.png')
     draw_leggings(32).save(gui / 'leggings.png')
+    draw_ambush(32).save(gui / 'ambush_door.png')
+    draw_swap(32).save(gui / 'swap_places.png')
     shared = Path('/mnt/project-files/door-unsealed')
     out = preview(cubes, tex, (shared if shared.is_dir() else HERE) / 'leggings_preview.png')
     print(len(m['elements']), 'key elements;', sum(len(c) for c in cubes.values()), 'leggings cubes; preview', out)
