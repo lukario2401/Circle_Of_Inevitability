@@ -52,6 +52,13 @@ public final class DoorGameTests {
         FUNCTIONS.register("door_stillness_drop_and_escape", () -> DoorStillnessTests::dropAndEscape);
         FUNCTIONS.register("door_stillness_hold_breaks", () -> DoorStillnessTests::holdBreaks);
         FUNCTIONS.register("door_stillness_freed_otherwise", () -> DoorStillnessTests::freedOtherwise);
+        // Open a Door (DoorTeleport; its tests live in DoorTeleportGameTests)
+        FUNCTIONS.register("door_teleport_coordinates", () -> DoorTeleportGameTests::coordinates);
+        FUNCTIONS.register("door_teleport_places", () -> DoorTeleportGameTests::places);
+        FUNCTIONS.register("door_teleport_to", () -> DoorTeleportGameTests::to);
+        FUNCTIONS.register("door_teleport_safe_landing", () -> DoorTeleportGameTests::safeLanding);
+        FUNCTIONS.register("door_teleport_go", () -> DoorTeleportGameTests::go);
+        FUNCTIONS.register("door_teleport_rooted", () -> DoorTeleportGameTests::rooted);
     }
     private DoorGameTests() {}
 
