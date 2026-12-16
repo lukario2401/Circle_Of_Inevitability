@@ -25,9 +25,10 @@ import java.util.Set;
 /**
  * The Death servant's favourites: abilities its owner asks it to use. It does not always listen.
  *
- * Each time the servant casts, it first rolls LISTENS (awake) or LISTENS_SEALED: on a hit it casts one of its owner's
- * favourites that is ready and makes sense (canUse), picked evenly among them, so the more favourites the less often
- * each one comes. On a miss (or when no favourite is ready) it picks any ready ability as before (DeathServant.tryCast).
+ * Each time the servant casts, it first rolls listens(awake, corruption): LISTENS (awake) or LISTENS_SEALED, plus up
+ * to LISTENS_CORRUPTION more at 100 Flame. On a hit it casts one of its owner's favourites that is ready and makes
+ * sense (canUse), so the more favourites the less often each one comes. They are not picked evenly: a deeper (lower
+ * number) Sequence weighs less (weight(sequence)), so the strongest favourites come least often. On a miss (or when no favourite is ready) it picks any ready ability as before (DeathServant.tryCast).
  * A favourite skips the situation check (role) the servant makes for its own picks: its owner asked for it.
  *
  * Set from the lantern's own ability "Spirit's Favourites" (a list: click a row to star or unstar it). Saved in the
@@ -35,8 +36,12 @@ import java.util.Set;
  * two numbers below.
  */
 public final class ServantFavourites {
-    /** Chance the servant casts a favourite (when one is ready), lantern awake / sealed. */
-    public static final float LISTENS = .65f, LISTENS_SEALED = .45f;
+    /** Chance the servant casts a favourite (when one is ready), lantern awake / sealed, with no Flame. */
+    public static final float LISTENS = .45f, LISTENS_SEALED = .3f;
+    /** How much more it listens at 100 Flame (grows evenly): .45 -> .9 awake, .3 -> .75 sealed. */
+    public static final float LISTENS_CORRUPTION = .45f;
+    /** Each Sequence deeper than 9 makes a favourite this much less likely: weight 1 / (1 + DEEPER * (9 - sequence)). */
+    public static final float DEEPER = .25f;
 
     static final String KEY = "servant_favourites";
 
@@ -74,18 +79,31 @@ public final class ServantFavourites {
         return now;
     }
 
-    /** The chance the servant listens right now. */
-    public static float listens(boolean awake) {
-        return awake ? LISTENS : LISTENS_SEALED;
+    /** The chance the servant listens, for its lantern's state and its owner's corruption (0..1). */
+    public static float listens(boolean awake, float corruption) {
+        return Math.min(1f, (awake ? LISTENS : LISTENS_SEALED) + LISTENS_CORRUPTION * Math.clamp(corruption, 0f, 1f));
+    }
+
+    /** How likely a favourite of this Sequence is against the others: 1 at Sequence 9 (and its own, -1), less deeper. */
+    public static float weight(int sequence) {
+        return sequence < 0 ? 1f : 1f / (1f + DEEPER * (9 - Math.min(9, sequence)));
     }
 
     /**
-     * The servant's choice before its own: one of 'favouritesReady' picked evenly, if it listens this time; otherwise
-     * (or with none ready) null, and it picks for itself.
+     * The servant's choice before its own: one of 'favouritesReady' (weighed by weight(sequence)), if it listens this
+     * time; otherwise (or with none ready) null, and it picks for itself.
      */
-    public static @Nullable ServantAbility pick(RandomSource random, boolean awake, List<ServantAbility> favouritesReady) {
-        if (favouritesReady.isEmpty() || random.nextFloat() >= listens(awake)) return null;
-        return favouritesReady.get(random.nextInt(favouritesReady.size()));
+    public static @Nullable ServantAbility pick(RandomSource random, boolean awake, float corruption,
+                                                List<ServantAbility> favouritesReady) {
+        if (favouritesReady.isEmpty() || random.nextFloat() >= listens(awake, corruption)) return null;
+        float total = 0;
+        for (ServantAbility ability : favouritesReady) total += weight(ability.sequence());
+        float roll = random.nextFloat() * total;
+        for (ServantAbility ability : favouritesReady) {
+            roll -= weight(ability.sequence());
+            if (roll <= 0) return ability;
+        }
+        return favouritesReady.getLast();
     }
 
     // =========================
@@ -96,15 +114,16 @@ public final class ServantFavourites {
         Set<String> favourites = of(player);
         List<ServantAbility> all = new ArrayList<>(ServantAbilities.all());
         all.sort(Comparator.comparingInt((ServantAbility a) -> a.sequence() < 0 ? 10 : a.sequence()).reversed());
-        int each = favourites.isEmpty() ? 0 : Math.round(listens(true) * 100f / favourites.size());
+        float corruption = (float) Math.clamp(DeathLantern.UNIQUENESS.corruption(player) / 100.0, 0, 1);
+        float listens = listens(true, corruption), total = 0;       // shown for the lantern awake (off hand)
+        for (ServantAbility ability : all) if (favourites.contains(ability.id())) total += weight(ability.sequence());
         AbilityList list = AbilityList.create("death_lantern_favourites")
-                .title("Spirit's Favourites · " + favourites.size() + " starred"
-                        + (favourites.isEmpty() ? "" : ", about " + each + "% each"))
-                .hint("Click to star or unstar. It listens " + Math.round(LISTENS * 100) + "% of the time ("
-                        + Math.round(LISTENS_SEALED * 100) + "% sealed); otherwise it picks for itself.");
+                .title("Spirit's Favourites · " + favourites.size() + " starred · it listens " + Math.round(listens * 100) + "%")
+                .hint("Click to star or unstar. Awake numbers (it listens less sealed). The deeper the flame, the more it listens; "
+                        + "deeper Sequences come less often.");
         for (ServantAbility ability : all) {
             boolean starred = favourites.contains(ability.id());
-            String detail = (starred ? "★ Favourite · " : "")
+            String detail = (starred ? "★ " + Math.round(listens * 100 * weight(ability.sequence()) / total) + "% of casts · " : "")
                     + (ability.sequence() < 0 ? "Its own" : "Sequence " + ability.sequence())
                     + " · " + role(ability.role()) + (ability.requiresAwake() ? " · awake only" : "");
             list.row(icon(ability.id()), name(ability.id()), detail).marked(starred).description(description(ability.id()));
@@ -154,6 +173,8 @@ public final class ServantFavourites {
 
     /** The ability's English name, or its id in words. */
     public static String name(String id) {
+        String ferry = ServantAbilitiesFerryMan.name(id);
+        if (ferry != null) return ferry;
         var value = lang().get(langKey(id));
         if (value != null) return value.getAsString();
         StringBuilder words = new StringBuilder();
@@ -163,13 +184,50 @@ public final class ServantFavourites {
     }
 
     static String description(String id) {
+        String ferry = ServantAbilitiesFerryMan.description(id);
+        if (ferry != null) return "Ferry Man. " + ferry;
         var value = lang().get(langKey(id) + ".desc");
         return value == null ? "" : value.getAsString();
     }
 
-    /** The Pale Emperor's icon of the same name when there is one, else the lantern's flame. */
+    private static java.util.Map<String, String> wheelIcons;
+
+    /** The icon the Pale Emperor's (or the Ferry Man's) own ability of that name shows on its wheel, by lower-case name. */
+    private static synchronized java.util.Map<String, String> wheelIcons() {
+        if (wheelIcons == null) {
+            wheelIcons = new java.util.HashMap<>();
+            for (var power : net.lukario.circleofinevitability.combat.AbilityCatalog.all().values()) {
+                String pathway = power.cast().pathway();
+                if (power.icon() == null || power.icon().isEmpty()) continue;
+                if (pathway.equals(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.PATHWAY))
+                    wheelIcons.put(key(bare(power.name())), power.icon());
+                else if (pathway.equals(ServantAbilitiesFerryMan.PATHWAY)) wheelIcons.putIfAbsent(key(bare(power.name())), power.icon());
+            }
+        }
+        return wheelIcons;
+    }
+
+    /** "Pale Emperor: Spirit Vision" -> "Spirit Vision". */
+    private static String bare(String label) {
+        int colon = label.lastIndexOf(": ");
+        return colon < 0 ? label : label.substring(colon + 2);
+    }
+
+    private static String key(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
+    /** The icon of the Pale Emperor (or Ferry Man) ability of the same name, else a Pale Emperor texture of that id, else the flame. */
     static String icon(String id) {
-        String path = "/assets/" + CircleOfInevitability.MOD_ID + "/textures/gui/pale_emperor/" + id + ".png";
-        return ServantFavourites.class.getResource(path) != null ? "pale_emperor/" + id : "death_lantern/flame";
+        String menu = "ability_menus/pale_emperor/" + id;
+        if (exists(menu)) return menu;                                    // the Pale Emperor wheel's own icon
+        String wheel = wheelIcons().get(key(name(id)));
+        if (wheel != null && exists(wheel)) return wheel;
+        return exists("pale_emperor/" + id) ? "pale_emperor/" + id : "death_lantern/flame";
+    }
+
+    private static boolean exists(String icon) {
+        return !icon.contains(":") && ServantFavourites.class.getResource(
+                "/assets/" + CircleOfInevitability.MOD_ID + "/textures/gui/" + icon + ".png") != null;
     }
 }

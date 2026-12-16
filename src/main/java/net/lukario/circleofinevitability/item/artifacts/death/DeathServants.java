@@ -73,6 +73,7 @@ public final class DeathServants {
     public static void registerAbilities() {
         ServantAbilitiesLower.registerAll();
         ServantAbilitiesUpper.registerAll();
+        ServantAbilitiesFerryMan.registerAll();
         CircleOfInevitability.LOGGER.info("Death servant: {} abilities", ServantAbilities.all().size());
     }
 

@@ -108,16 +108,24 @@ public final class DeathServantGameTests {
         h.assertTrue(ServantFavourites.of(p).equals(new java.util.LinkedHashSet<>(java.util.List.of(a.id(), b.id()))), "Both are saved");
         h.assertTrue(!ServantFavourites.toggle(p, a.id()) && ServantFavourites.of(p).size() == 1, "Unstarred one");
         var random = net.minecraft.util.RandomSource.create(7);
-        int listened = 0, firsts = 0, tries = 4000;
+        ServantAbility shallow = ServantAbilities.byId("spirit_vision"), deep = ServantAbilities.byId("eternal_sleep");
+        int listened = 0, shallows = 0, tries = 6000;
         for (int i = 0; i < tries; i++) {
-            ServantAbility pick = ServantFavourites.pick(random, true, java.util.List.of(a, b));
+            ServantAbility pick = ServantFavourites.pick(random, true, 0f, java.util.List.of(shallow, deep));
             if (pick != null) listened++;
-            if (pick == a) firsts++;
+            if (pick == shallow) shallows++;
         }
         float rate = listened / (float) tries;
-        h.assertTrue(Math.abs(rate - ServantFavourites.LISTENS) < .04f, "It listens about LISTENS of the time: " + rate);
-        h.assertTrue(Math.abs(firsts / (float) listened - .5f) < .05f, "Each of two favourites comes about half the time");
-        h.assertTrue(ServantFavourites.pick(random, true, java.util.List.of()) == null, "No ready favourite: it picks for itself");
+        h.assertTrue(Math.abs(rate - ServantFavourites.LISTENS) < .04f, "No flame: it listens about LISTENS of the time: " + rate);
+        float share = ServantFavourites.weight(shallow.sequence())
+                / (ServantFavourites.weight(shallow.sequence()) + ServantFavourites.weight(deep.sequence()));
+        h.assertTrue(Math.abs(shallows / (float) listened - share) < .04f, "A deeper favourite comes less often");
+        h.assertTrue(ServantFavourites.listens(true, 1f) > ServantFavourites.listens(true, 0f), "More flame, it listens more");
+        h.assertTrue(ServantFavourites.pick(random, true, 0f, java.util.List.of()) == null, "No ready favourite: it picks for itself");
+        h.assertTrue(ServantAbilities.all().stream().anyMatch(x -> x.id().startsWith("ferry_man_")), "It knows the Ferry Man's abilities");
+        h.assertTrue(ServantFavourites.icon("spirit_vision").equals("ability_menus/pale_emperor/spirit_vision"),
+                "Pale Emperor abilities show the Pale Emperor wheel's icon");
+        h.assertTrue(ServantFavourites.name("ferry_man_bone_spikes").equals("Bone Spikes"), "Ferry Man names come from its mob kit");
         h.assertTrue(!ServantFavourites.name("spirit_vision").isEmpty(), "Names come from the English file");
         h.succeed();
     }

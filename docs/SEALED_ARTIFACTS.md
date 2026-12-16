@@ -652,13 +652,18 @@ Model: `tools/model_gen/death_lantern/models.py` writes `models/item/death_lante
 is on and tints the flame and glass (tintindex 0) with custom_model_data colour 0. `DeathLantern.appearance` sets both
 from the Seal boon every second, only when they change. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
 
-How the servant casts: every 0.25 s it may cast, at least 0.5 s apart (sealed 0.875 s), and every ability waits half its
-listed cooldown. **Spirit's Favourites** (the lantern's only ability: right-click it) opens a list of all its abilities: click one to
-star or unstar it. Each cast it listens 65% of the time (45% sealed) and casts one of your starred abilities that is
-ready, picked evenly, so the more you star the less often each comes; otherwise it picks for itself. Favourites skip its
-own "does this fit the moment" check but not the ability's own. **Corruption strengthens it**: at 100 Flame +75% damage,
-health and armour, and 40% shorter gaps and cooldowns (growing evenly from 0). Each cast costs you 0.5 exhaustion
-(an ultimate 4 and a tenth of your life). Every number is at the top of `DeathServant` and `ServantFavourites`.
+How the servant casts: every 0.25 s it may cast, at least 1 s apart (sealed 1.75 s), and every ability waits 70% of its
+listed cooldown. Besides the Pale Emperor's abilities it knows the **Ferry Man's** (the old Death Pathway's mob kit:
+Underworld Chain, Door of the Dead, Bone Serpent, Spear Skull, Bone Spikes, Wings of Death, Wraiths;
+`ServantAbilitiesFerryMan`). **Spirit's Favourites** (the lantern's only ability: right-click it) opens a list of all
+its abilities, with the Pale Emperor wheel's icons: click one to star or unstar it. Each cast it listens 45% of the time
+(30% sealed), **up to 45% more the deeper the Flame** (90% / 75% at 100), and casts one of your starred abilities that
+is ready; otherwise it picks for itself. Among your favourites **deeper Sequences come less often**: weight
+1 / (1 + 0.25 x (9 - Sequence)), so a Sequence 9 favourite comes about 3 times as often as a Sequence 0 one. The list
+shows each starred ability's share of casts. Favourites skip its own "does this fit the moment" check but not the
+ability's own. **Corruption strengthens it**: at 100 Flame +75% damage, health and armour, and 40% shorter gaps and
+cooldowns (growing evenly from 0). Each cast costs you 0.5 exhaustion (an ultimate 4 and a tenth of your life). Every
+number is at the top of `DeathServant` and `ServantFavourites`.
 
 The servant's look: a floating, hooded skull in Death's colours (bone, a pale-white flame with a green rim, the Pale
 Emperor's green). Its robe is open over a ribcage with the flame burning inside; it has a high collar, bone spikes and

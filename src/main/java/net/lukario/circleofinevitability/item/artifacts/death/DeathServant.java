@@ -56,10 +56,10 @@ public class DeathServant extends PathfinderMob {
     public static final double MELEE_REACH = 2.6, BOLT_RANGE = 28, LEASH = 24, BLINK = 40, TARGET_RANGE = 20;
     public static final int MELEE_COOLDOWN = 20, BOLT_COOLDOWN = 25, GUARD_COOLDOWN = 30;
     /** Ticks between two of its casts (awake; sealed x SEALED_CAST_GAP), and how often it looks for one. */
-    public static final int CAST_GAP = 10, CAST_CHECK = 5;
+    public static final int CAST_GAP = 20, CAST_CHECK = 5;
     public static final float SEALED_CAST_GAP = 1.75f;
     /** Every ability's own cooldown is multiplied by this (it casts far more often than a Beyonder would). */
-    public static final float ABILITY_COOLDOWN = .5f;
+    public static final float ABILITY_COOLDOWN = .7f;
     /** What each cast tires its owner (food exhaustion; 4 = one hunger point), an ULTIMATE more. */
     public static final float CAST_HUNGER = .5f, ULTIMATE_HUNGER = 4f;
     // ---- corruption (the lantern's Flame, 0..100) makes it stronger; each grows evenly up to these at 100
@@ -578,7 +578,7 @@ public class DeathServant extends PathfinderMob {
                 readyAt.put(ability.id(), now + 200);
             }
         }
-        ServantAbility favourite = ServantFavourites.pick(random, awake(), favouritesReady);
+        ServantAbility favourite = ServantFavourites.pick(random, awake(), corruption(), favouritesReady);
         if (favourite != null) {
             cast(sl, owner, target, favourite, now);
             return;
