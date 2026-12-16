@@ -1,21 +1,31 @@
 """The Door unsealed (door-unsealed/CONTRACT.md): the art of its two new forms.
 
-The unsealed key   the sealed key's own shape (door/models.py key()), woken: starlight runs in cracks through the black
-                   iron, the keyhole and the collar burn brighter, eight motes circle the star bow instead of four, the
-                   door at the bit stands wide open and pours light, and three more motes climb the shaft.
+The unsealed key   the sealed key (door/models.py key(unsealed=True)), woken: starlight cracks run through the black
+                   iron and the ring, the keyhole burns open, the door at the bit stands wide with light pouring out
+                   and sparks drifting from it, an edge of night with a white-hot rim runs up the shaft's other side
+                   (it is built for damage), and eight motes circle the bow instead of four.
 
 The Leggings of the Threshold   the key opened round your legs, built for defence:
-  the trousers     night sky cloth, deep indigo with stars, a seam of starlight down each outer side
-  the belt         black iron with silver studs, its buckle an eight-pointed silver star round a keyhole full of night
-  the tassets      two iron plates hanging over the front of the thighs, edged in silver
-  the thighs       on the outer side of each thigh, a small door frame of pale gold with starlight in the gap
-  the knees        round black-iron knee plates, each with a silver star stud
-  the hem          a silver band where the leggings end above the boots
-  the key          the little key itself hangs from the belt at the right hip, on a short silver ring
+  the trousers     night-sky cloth, deep indigo with stars and a faint weave, lighter at the hip; a pressed crease down
+                   the front and a seam of starlight down the back of each outer side
+  the belt         dark leather between silver edges, silver studs; its buckle an eight-pointed silver star round a
+                   keyhole of night
+  the faulds       three stepped iron lames over the front of each thigh, each edged in silver, the top one engraved
+                   with a star
+  the door plates  on the outer side of each thigh, an iron plate carrying a tiny gold door frame (posts, lintel,
+                   a pointed top) with starlight shining out of the gap
+  the knees        iron poleyns with a silver rim, a starlit boss in the middle and a fan-shaped wing on the outside
+  the hem          a thin silver band where the leggings end above the boots
+  the coat tails   two short flaps of the night cloth hanging behind from the belt, hemmed in silver
+  the key          the little key itself hangs from the belt at the right hip on a silver ring
+
+Every cube has its own patch of the texture, painted face by face (front, sides, top), so a plate shows its silver
+edge and its engraving where they belong. The texture is drawn at twice the declared size (128 x 128 texels as
+256 x 256 pixels) for finer detail.
 
 Run from any directory: python tools/model_gen/door_unsealed/leggings.py   (Pillow required)
 Writes
-  models/item/door_uniqueness_unsealed.json + textures/item/door_uniqueness_unsealed_model.png   the unsealed key
+  models/item/door_uniqueness_unsealed.json   the unsealed key (it shares the sealed key's texture sheet)
   door_unsealed/leggings.worn.json        the worn leggings, in body/leg-model pixels, read by WornJsonModel
   models/item/door_uniqueness_leggings.json   the leggings as a 3-D item (the PANTS form in the inventory)
   textures/item/door_leggings.png and textures/entity/equipment/humanoid_leggings/door_leggings.png   their atlas
@@ -23,8 +33,7 @@ Writes
   items/door_uniqueness.json              the key's item model: flag 1 leggings, flag 0 the unsealed key, else sealed
   textures/gui/door/unsealed_key.png, leggings.png   the form rows of the key's list
   textures/gui/door/ambush_door.png, swap_places.png, seal_away.png   the rows of Ambush Door, Swap Places and Seal Away (DoorUnsealed)
-  and a preview picture: /mnt/project-files/door-unsealed/leggings_preview.png when that folder exists, else next to
-  this script.
+tools/model_gen/door/preview.py draws all of them without the game.
 """
 import json
 import math
@@ -45,6 +54,7 @@ KEY = 'door_uniqueness'
 LEGGINGS = 'door_leggings'
 
 IRON, IRON_LIGHT, SILVER, STARLIGHT, NIGHT, GOLD = door.IRON, door.IRON_LIGHT, door.SILVER, door.STARLIGHT, door.NIGHT, door.GOLD
+SILVER_DARK, GOLD_DARK, WHITE = door.SILVER_DARK, door.GOLD_DARK, door.WHITE
 clamp, mix = door.clamp, door.mix
 
 
@@ -52,73 +62,9 @@ clamp, mix = door.clamp, door.mix
 # The unsealed key
 # =====================================================================================
 
-def unsealed_texture():
-    """The sealed key's texture, woken: cracks of starlight through the iron, a brighter keyhole and collar."""
-    img = door.paint()
-    px = img.load()
-    rnd = random.Random(77)
-    size = door.TEX
-
-    def zone_box(name):
-        u0, v0, _, _ = door.zone_uv(name)
-        return u0 * size // 16, v0 * size // 16
-
-    # Cracks: short random walks of starlight over the iron zones.
-    for name in ('iron', 'studs', 'star_face', 'iron_edge'):
-        x0, y0 = zone_box(name)
-        for _ in range(3):
-            x, y = rnd.randrange(16), rnd.randrange(16)
-            for step in range(14):
-                if 0 <= x < 16 and 0 <= y < 16:
-                    t = step / 14
-                    px[x0 + x, y0 + y] = clamp(mix((255, 255, 255), STARLIGHT, t)) + (255,)
-                x += rnd.choice((-1, 0, 1))
-                y += rnd.choice((0, 1, 1))
-    # Keyhole, collar and gap a step brighter.
-    for name, amount in (('keyhole', .25), ('collar', .35), ('gap', .2), ('night', .15)):
-        x0, y0 = zone_box(name)
-        for y in range(16):
-            for x in range(16):
-                r, g, b, a = px[x0 + x, y0 + y]
-                px[x0 + x, y0 + y] = clamp(mix((r, g, b), (255, 255, 255), amount)) + (a,)
-    return img
-
-
-def unsealed_key():
-    els = door.key()
-    # The door at the bit swings wide open: the leaf is the last-but-two element in door.key().
-    for el in els:
-        rot = el.get('rotation')
-        if rot and rot['axis'] == 'y' and rot['angle'] == -45:
-            rot['angle'] = -22.5                        # a model rotation must be a multiple of 22.5; with the
-            el['from'][2] -= .6                         # leaf drawn back and out it reads as wide open
-            el['to'][2] -= .6
-        if el['faces']['north']['uv'] == door.zone_uv('keyhole'):
-            el['light_emission'] = 15
-        if el['faces']['north']['uv'] == door.zone_uv('collar'):
-            el['light_emission'] = 15
-    # Eight motes round the bow (the sealed key has four, on the diagonals) and three up the shaft.
-    for i in range(8):
-        a = math.pi * 2 * i / 8 + math.pi / 8
-        cx, cy = 8 + math.cos(a) * 6.1, door.BOW_Y + math.sin(a) * 6.1
-        if not (-16 < cx < 32 and -16 < cy < 32):
-            continue
-        els.append(door.cube((cx - .35, cy - .35, 7.65), (cx + .35, cy + .35, 8.35), 'mote',
-                             rot=(45, 'z', (cx, cy, 8)), light=15, shade=False))
-    for cy, dx in ((13.5, -1.4), (16.2, 1.5), (20.5, -1.3)):
-        cx = 8 + dx
-        els.append(door.cube((cx - .3, cy - .3, 7.7), (cx + .3, cy + .3, 8.3), 'mote',
-                             rot=(45, 'z', (cx, cy, 8)), light=15, shade=False))
-    # A thread of starlight through the open door, out past the frame.
-    els.append(door.cube((12.6, 18.9, 7.9), (14.4, 23.1, 8.1), 'gap', light=15, shade=False))
-    return els
-
-
 def unsealed_key_model():
-    m = door.model()
-    m['credit'] = 'Generated by tools/model_gen/door_unsealed/leggings.py'
-    m['textures'] = {'all': f'{NS}item/{KEY}_unsealed_model', 'particle': f'{NS}item/{KEY}'}
-    m['elements'] = unsealed_key()
+    m = door.model(unsealed=True)
+    m['credit'] = 'Generated by tools/model_gen/door_unsealed/leggings.py (door/models.py key(unsealed=True))'
     return m
 
 
@@ -126,185 +72,306 @@ def unsealed_key_model():
 # The Leggings of the Threshold
 # =====================================================================================
 
-W, H = 128, 64
-REGIONS = {'cloth': (0, 0), 'iron': (32, 0), 'silver': (64, 0), 'gold': (96, 0),
-           'gap': (0, 16), 'keyhole': (32, 16), 'belt': (64, 16), 'mote': (96, 16),
-           'seam': (0, 32), 'knee': (32, 32), 'tasset': (64, 32), 'leaf': (96, 32)}
+W, H = 128, 128          # texels, as the model reads them
+RES = 2                  # pixels per texel in the PNG
+
+
+class Cube:
+    """One box of the worn model: origin and size in its part's pixels (y down), a material (a painter), which of its
+    x faces is the outer side, and its own texture patch (u, v) set by pack()."""
+
+    def __init__(self, part, origin, size, material, name):
+        self.part, self.origin, self.size, self.material, self.name = part, origin, size, material, name
+        self.uv = None
+
+    @property
+    def outer_face(self):
+        return 'x1' if self.part == 'left_leg' else 'x0'
+
+    def footprint(self):
+        w, h, d = (math.ceil(v) for v in self.size)
+        return 2 * (d + w) + 1, d + h + 1
 
 
 def leg(side):
-    """One leg's cubes, (origin, size, region) in leg pixels (y down from the hip, the knee near 6).
-    side -1 = right leg (its outer face at -x), +1 = left leg (mirrored)."""
-    b = []
+    """One leg's cubes, side -1 = right leg (its outer face at -x), +1 = left leg (mirrored)."""
+    part = 'right_leg' if side < 0 else 'left_leg'
+    out = []
 
-    def add(o, sz, r):
+    def add(name, o, sz, material):
         x, y, z = o
         sx, sy, sz_ = sz
         if side > 0:
             x = -(x + sx)
-        b.append(([round(x, 3), round(y, 3), round(z, 3)], [round(sx, 3), round(sy, 3), round(sz_, 3)], r))
+        out.append(Cube(part, [round(x, 3), round(y, 3), round(z, 3)], [round(sx, 3), round(sy, 3), round(sz_, 3)],
+                        material, f'{part}_{name}'))
 
-    add((-2.35, -.1, -2.35), (4.7, 9.9, 4.7), 'cloth')                 # the trouser leg, hip to above the boot
-    add((-2.45, 9.2, -2.45), (4.9, .6, 4.9), 'silver')                 # the hem
-    add((-2.5, 1.2, -.35), (.2, 7.6, .7), 'seam')                      # the starlight seam down the outer side
-    # the knee plate and its star stud
-    add((-2.1, 4.9, -2.75), (4.2, 2.4, .45), 'knee')
-    add((-.35, 5.75, -2.95), (.7, .7, .25), 'silver')
-    add((-.15, 5.35, -2.95), (.3, 1.5, .22), 'silver')
-    add((-.75, 5.95, -2.95), (1.5, .3, .22), 'silver')
-    # the tasset hanging over the front of the thigh
-    add((-2.2, -.4, -2.7), (4.4, 3.3, .35), 'tasset')
-    add((-2.2, 2.75, -2.75), (4.4, .25, .4), 'silver')
-    # a door frame on the outer thigh: two posts, a lintel, a threshold, the light in the gap and the leaf half open
-    ox = -2.55
-    add((ox, .9, -1.55), (.25, 3.8, .35), 'gold')
-    add((ox, .9, 1.2), (.25, 3.8, .35), 'gold')
-    add((ox, .9, -1.55), (.25, .35, 3.1), 'gold')
-    add((ox, 4.35, -1.55), (.25, .35, 3.1), 'gold')
-    add((ox + .05, 1.25, -1.2), (.15, 3.1, 1.4), 'gap')
-    add((ox - .2, 1.25, .2), (.25, 3.1, 1.0), 'leaf')
-    return b
+    add('cloth', (-2.3, -.1, -2.3), (4.6, 9.4, 4.6), 'cloth')                   # the trouser leg, hip to above the boot
+    add('hem', (-2.42, 8.85, -2.42), (4.84, .55, 4.84), 'hem')                  # the silver hem
+    # three stepped lames over the front of the thigh
+    add('lame1', (-2.4, -.55, -2.8), (4.8, 1.9, .55), 'lame_top')
+    add('lame2', (-2.3, 1.2, -2.7), (4.6, 1.7, .45), 'lame')
+    add('lame3', (-2.15, 2.75, -2.6), (4.3, 1.45, .35), 'lame')
+    # the door plate on the outer thigh, and its little gold frame standing proud of it
+    add('door_plate', (-2.78, .15, -1.95), (.5, 4.5, 3.9), 'door_plate')
+    add('door_post_front', (-2.98, .75, -1.45), (.22, 3.75, .38), 'gold')
+    add('door_post_back', (-2.98, .75, 1.07), (.22, 3.75, .38), 'gold')
+    add('door_lintel', (-2.98, .45, -1.55), (.22, .38, 3.1), 'gold')
+    add('door_peak', (-2.98, .05, -.75), (.22, .42, 1.5), 'gold')
+    add('door_step', (-3.02, 4.45, -1.65), (.26, .3, 3.3), 'gold')
+    # the knee: a poleyn, a starlit boss, a fan on the outside
+    add('knee', (-2.05, 4.95, -2.85), (4.1, 2.7, .55), 'knee')
+    add('knee_boss', (-.5, 5.8, -3.12), (1.0, 1.0, .3), 'boss')
+    add('knee_wing', (-2.85, 5.1, -1.7), (.5, 2.4, 2.6), 'wing')
+    return out
 
 
 def body():
-    """The belt round the waist (body pixels: y down from the neck, the waist at 12), the buckle and the hanging key."""
-    b = []
+    """The waist, the belt and buckle, the coat tails and the little key at the right hip (body pixels: y down from
+    the neck, the waist at 12)."""
+    out = []
 
-    def add(o, sz, r):
-        b.append(([round(v, 3) for v in o], [round(v, 3) for v in sz], r))
+    def add(name, o, sz, material):
+        out.append(Cube('body', [round(v, 3) for v in o], [round(v, 3) for v in sz], material, f'body_{name}'))
 
-    add((-4.55, 10.3, -2.55), (9.1, 2.0, 5.1), 'belt')
-    add((-4.6, 10.2, -2.6), (9.2, .3, 5.2), 'silver')
-    # the buckle: an eight-pointed star (a plus and a smaller cross) round a keyhole of night
-    add((-1.4, 10.0, -2.85), (2.8, 2.4, .3), 'silver')
-    add((-.7, 9.4, -2.9), (1.4, 3.6, .3), 'silver')
-    add((-2.0, 10.5, -2.9), (4.0, 1.4, .3), 'silver')
-    add((-.55, 10.4, -3.05), (1.1, 1.6, .2), 'keyhole')
-    # the little key at the right hip: a silver ring on the belt, an iron shaft, its gold bit
-    add((-4.95, 11.4, -.4), (.35, .8, .8), 'silver')
-    add((-4.95, 12.2, -.15), (.3, 2.6, .3), 'iron')
-    add((-4.95, 14.0, .15), (.3, .7, .7), 'gold')
-    add((-5.05, 12.5, -.55), (.25, .25, .25), 'mote')
-    return b
+    add('waist', (-4.35, 8.7, -2.35), (8.7, 3.6, 4.7), 'cloth_waist')
+    add('belt', (-4.6, 9.7, -2.6), (9.2, 1.7, 5.2), 'belt')
+    # the buckle: a silver plate, a tall and a wide arm (an eight-pointed star) and the keyhole of night
+    add('buckle', (-1.3, 9.45, -2.85), (2.6, 2.2, .3), 'silver')
+    add('buckle_v', (-.45, 8.75, -3.02), (.9, 3.6, .22), 'silver')
+    add('buckle_h', (-1.85, 10.1, -3.02), (3.7, .9, .22), 'silver')
+    add('keyhole', (-.5, 9.85, -3.18), (1.0, 1.3, .2), 'keyhole')
+    # the coat tails behind
+    add('tail_right', (-4.25, 11.0, 2.4), (3.95, 4.2, .4), 'tail')
+    add('tail_left', (.3, 11.0, 2.4), (3.95, 4.2, .4), 'tail')
+    # the little key at the right hip: a silver ring on the belt, an iron shaft, a star bow, a gold bit
+    add('key_ring', (-4.98, 11.2, -.45), (.36, .9, .9), 'silver')
+    add('key_shaft', (-4.92, 12.0, -.15), (.3, 2.5, .3), 'iron')
+    add('key_bit', (-4.94, 12.5, .15), (.3, .7, .65), 'gold')
+    add('key_bow', (-5.02, 14.4, -.55), (.42, 1.1, 1.1), 'keyhole')
+    return out
 
 
 def parts():
-    return {'body': body(), 'right_leg': leg(-1), 'left_leg': leg(1)}
+    return body() + leg(-1) + leg(1)
 
 
-def paint_region(region, x, y, rnd):
-    if region == 'cloth':
-        # night sky: deep indigo, darker toward the hem, with small stars
-        t = y / 15
-        base = mix((34, 32, 86), (12, 12, 36), t)
-        r = rnd.random()
-        if r < .025:
-            return (255, 255, 255, 255)
-        if r < .06:
-            return clamp(mix(STARLIGHT, (255, 255, 255), rnd.random() * .5)) + (255,)
-        if x % 8 == 4:
-            base = mix(base, (60, 64, 130), .35)                       # faint panel seams
-        return clamp(tuple(v + rnd.uniform(-3, 3) for v in base)) + (255,)
-    if region == 'seam':
-        return clamp(mix((255, 255, 255), STARLIGHT, .3 + .4 * abs(math.sin(y * .7)))) + (255,)
-    if region in ('iron', 'knee', 'tasset'):
-        edge = min(x, y, 31 - x, 15 - y)
-        if region == 'tasset' and (y >= 13 or x in (0, 31)):
-            return clamp(SILVER) + (255,)
-        if region == 'knee' and edge == 0:
-            return clamp(SILVER) + (255,)
-        base = mix(IRON_LIGHT, IRON, min(1, edge / 3))
-        if rnd.random() < .03:
-            base = mix(base, STARLIGHT, .45)                           # flecks of starlight in the metal
-        return clamp(tuple(v + rnd.uniform(-4, 4) for v in base)) + (255,)
-    if region == 'silver':
-        s = .85 + .2 * math.sin(x * .6) ** 2
-        return clamp(tuple(v * s for v in (206, 214, 236))) + (255,)
-    if region == 'gold':
-        return clamp(tuple(v + rnd.uniform(-5, 5) for v in (mix(GOLD, (160, 140, 90), .5) if x % 5 == 0 else GOLD))) + (255,)
-    if region == 'gap':
-        return clamp(mix((255, 255, 255), STARLIGHT, abs(x - 15.5) / 16)) + (255,)
-    if region == 'keyhole':
-        return clamp(door.stars(rnd, x, y, NIGHT, .14)) + (255,)
-    if region == 'belt':
-        if y in (0, 15):
-            return clamp(SILVER) + (255,)
-        if x % 6 == 3 and y % 6 == 3:
-            return (236, 242, 255, 255)                                 # silver studs
-        return clamp(tuple(v + rnd.uniform(-3, 3) for v in (26, 26, 38))) + (255,)
-    if region == 'mote':
-        return clamp(mix((255, 255, 255), STARLIGHT, .3)) + (255,)
-    if region == 'leaf':
-        if x % 6 in (0, 5) or y in (0, 15):
-            return clamp(mix(GOLD, (120, 100, 60), .3)) + (255,)
-        return clamp(tuple(v + rnd.uniform(-4, 4) for v in (58, 40, 30))) + (255,)
-    return 0, 0, 0, 0
+def pack(cubes):
+    """Shelf-packs every cube's box-UV patch into the W x H sheet."""
+    x = y = row = 0
+    for c in sorted(cubes, key=lambda c: -c.footprint()[1]):
+        fw, fh = c.footprint()
+        if x + fw > W:
+            x, y, row = 0, y + row, 0
+        c.uv = (x, y)
+        x += fw
+        row = max(row, fh)
+    assert y + row <= H, 'the leggings atlas is full'
 
 
-def atlas():
+def face_rects(c):
+    """The box-UV rectangles of a cube's faces (texels, as ModelPart lays them out), by role."""
+    u, v = c.uv
+    w, h, d = c.size
+    rects = {'top': (u + d, v, w, d), 'bottom': (u + d + w, v, w, d),
+             'x0': (u, v + d, d, h), 'front': (u + d, v + d, w, h),
+             'x1': (u + d + w, v + d, d, h), 'back': (u + 2 * d + w, v + d, w, h)}
+    out = {}
+    for name, r in rects.items():
+        role = name
+        if name in ('x0', 'x1'):
+            role = 'outer' if name == c.outer_face else 'inner'
+        out[role] = r
+    return out
+
+
+# ---------- the painters: (material, face role, fx, fy in 0..1 across the face, face size in texels) -> colour
+
+def cloth_px(rnd, fx, fy, role, top_light=.0):
+    """Night-sky cloth: indigo, lighter toward the hip, a faint diagonal weave and small stars."""
+    base = mix((40, 38, 98), (14, 14, 40), fy * .9 + top_light)
+    weave = (math.sin((fx * 40 + fy * 60)) + 1) / 2
+    base = mix(base, (52, 50, 120), weave * .12)
+    r = rnd.random()
+    if r < .012:
+        return WHITE
+    if r < .035:
+        return mix(STARLIGHT, WHITE, rnd.random() * .5)
+    return tuple(v + rnd.uniform(-3, 3) for v in base)
+
+
+def paint(material, role, fx, fy, fw, fh, rnd):
+    if material in ('cloth', 'cloth_waist', 'tail'):
+        c = cloth_px(rnd, fx, fy, role, -.25 if material == 'cloth_waist' else 0)
+        if material == 'cloth':
+            if role == 'front' and abs(fx - .5) < .5 / fw:                       # the pressed crease
+                c = mix(c, (70, 70, 140), .6)
+            if role == 'outer' and abs(fx - .85) < .7 / fw and fy > .45:         # a seam of starlight
+                c = mix(WHITE, STARLIGHT, .3 + .3 * math.sin(fy * 20))
+            if fy > .96:
+                c = mix(c, (8, 8, 20), .5)
+        if material == 'tail':
+            if fy > .88:
+                return mix(SILVER, WHITE, .2) if fy < .95 else SILVER_DARK      # its silver hem
+            if role == 'back' and (abs(fx - .5) < .06 and fy > .3):
+                c = mix(c, STARLIGHT, .5)                                       # a line of light up its middle
+        return c
+    if material == 'hem':
+        return mix(WHITE, SILVER_DARK, fy * .8) if role not in ('top', 'bottom') else SILVER
+    if material in ('lame', 'lame_top'):
+        if role == 'top':
+            return mix(SILVER, SILVER_DARK, .5)
+        if role == 'bottom':
+            return IRON
+        if role == 'front':
+            ex, ey = min(fx, 1 - fx) * fw, (1 - fy) * fh
+            if ey < .32:
+                return mix(SILVER, SILVER_DARK, ey / .32)                        # the silver edge at the bottom
+            if ex < .22:
+                return mix(SILVER_DARK, IRON, .3)
+            base = mix((86, 94, 128), IRON, min(1, fy * 1.2))                    # lit at the top, dark below
+            if material == 'lame_top':                                          # an engraved star in the middle
+                dx, dy = (fx - .5) * fw, (fy - .42) * fh
+                if abs(dx) + abs(dy) < .55 or (abs(dx) < .18 and abs(dy) < .8) or (abs(dy) < .18 and abs(dx) < .8):
+                    return mix(STARLIGHT, WHITE, .4)
+            return tuple(v + rnd.uniform(-3, 3) for v in base)
+        return mix(SILVER_DARK, IRON, .3)
+    if material == 'door_plate':
+        if role == 'outer':
+            # iron, with the doorway lit inside the gold frame (the frame itself is geometry)
+            in_door = .26 < fx < .74 and .16 < fy < .97
+            if in_door:
+                gap = fx > .52                                                  # the leaf stands ajar: light at the gap
+                if gap:
+                    return mix(WHITE, STARLIGHT, (fx - .52) / .22)
+                return (64, 44, 30) if (fx * fw) % 1 > .2 else (48, 32, 22)    # the dark leaf
+            edge = min(fx * fw, (1 - fx) * fw, fy * fh, (1 - fy) * fh)
+            if edge < .3:
+                return SILVER
+            return tuple(v + rnd.uniform(-3, 3) for v in mix(IRON_LIGHT, IRON, min(1, edge / 1.2)))
+        return SILVER_DARK
+    if material == 'gold':
+        return tuple(v + rnd.uniform(-5, 5) for v in (mix(GOLD, (255, 240, 190), .4) if role in ('outer', 'top', 'front')
+                                                      else GOLD_DARK))
+    if material == 'knee':
+        if role == 'front':
+            ex, ey = min(fx, 1 - fx) * fw, min(fy, 1 - fy) * fh
+            if min(ex, ey) < .28:
+                return SILVER if fy < .5 else SILVER_DARK
+            d = math.hypot((fx - .5) * fw, (fy - .5) * fh)
+            if abs(d - 1.05) < .14:                                              # an engraved ring round the boss
+                return mix(SILVER_DARK, IRON_LIGHT, .5)
+            a = math.atan2((fy - .5) * fh, (fx - .5) * fw)
+            if d > 1.2 and abs(math.sin(a * 4)) < .1:                            # rays out from it
+                return mix(IRON_LIGHT, SILVER_DARK, .5)
+            return tuple(v + rnd.uniform(-3, 3) for v in mix((84, 92, 126), IRON, fy))
+        return SILVER_DARK if role != 'top' else SILVER
+    if material == 'boss':
+        if role in ('front',):
+            d = abs(fx - .5) + abs(fy - .5)
+            if d < .14:
+                return WHITE
+            return mix(STARLIGHT, (60, 80, 170), d * 2) if d < .42 else SILVER_DARK     # a starlit gem in silver
+        return SILVER_DARK
+    if material == 'wing':
+        if role == 'outer':
+            # a fan: ribs spreading from the front-bottom corner, silver between iron
+            a = math.atan2(1 - fy, fx + .05)
+            rib = (a * 10) % 1 < .25
+            edge = (1 - fy) * fh < .3 or fx * fw < .3 or (1 - fx) * fw < .3
+            if edge:
+                return SILVER
+            return mix(SILVER, IRON_LIGHT, .3) if rib else tuple(v + rnd.uniform(-3, 3) for v in IRON)
+        return SILVER_DARK
+    if material == 'belt':
+        if fy < .14 or fy > .86:
+            return mix(SILVER, WHITE, .2) if fy < .14 else SILVER_DARK
+        if role in ('front', 'back', 'outer', 'inner') and (fx * fw) % 2.2 < .45 and abs(fy - .5) < .14:
+            return (236, 242, 255)                                              # studs
+        return tuple(v + rnd.uniform(-3, 3) for v in (30, 26, 34))
+    if material == 'silver':
+        t = ((fx * fw + fy * fh * .6) % 3) / 3
+        return mix((246, 250, 255), (150, 160, 190), t * .7) if role != 'bottom' else SILVER_DARK
+    if material == 'keyhole':
+        if role in ('front', 'outer', 'inner', 'back'):
+            dx, dy = fx - .5, fy - .38
+            if math.hypot(dx * fw, dy * fh) < .32 or (fy > .38 and abs(dx) * fw < .12 + (fy - .38) * .3 * fh / fh):
+                return door.stars(rnd, 0, 0, NIGHT, .3)
+            return SILVER
+        return SILVER
+    if material == 'iron':
+        return tuple(v + rnd.uniform(-3, 3) for v in mix(IRON_LIGHT, IRON, fy))
+    return 255, 0, 255
+
+
+def atlas(cubes):
+    """Paints every face of every cube into its patch. First the faces exactly, then a one-pixel margin round each
+    (only where nothing is painted yet), since UVs are fractional and a face may touch the next texel."""
     rnd = random.Random(1926)
-    img = Image.new('RGBA', (W, H))
-    for name, (ox, oy) in REGIONS.items():
-        for y in range(16):
-            for x in range(32):
-                img.putpixel((ox + x, oy + y), paint_region(name, x, y, rnd))
+    img = Image.new('RGBA', (W * RES, H * RES), (0, 0, 0, 0))
+    px = img.load()
+    for margin in (0, 1):
+        for c in cubes:
+            for role, (x, y, w, h) in face_rects(c).items():
+                x0, y0 = int(math.floor(x * RES)) - margin, int(math.floor(y * RES)) - margin
+                x1, y1 = int(math.ceil((x + w) * RES)) + margin, int(math.ceil((y + h) * RES)) + margin
+                for py in range(max(0, y0), min(H * RES, y1)):
+                    for pxx in range(max(0, x0), min(W * RES, x1)):
+                        if px[pxx, py][3]:
+                            continue
+                        fx = min(1, max(0, (pxx + .5) / RES - x) / max(w, 1e-6))
+                        fy = min(1, max(0, (py + .5) / RES - y) / max(h, 1e-6))
+                        px[pxx, py] = clamp(paint(c.material, role, fx, fy, w, h, rnd)[:3]) + (255,)
     return img
-
-
-def check_uv(cubes):
-    """A cube's box UV must fit in its 32x16 region."""
-    for part, list_ in cubes.items():
-        for o, s, r in list_:
-            sx, sy, sz = (math.ceil(v) for v in s)
-            assert 2 * (sx + sz) <= 32 and sz + sy <= 16, (part, s, r)
 
 
 # ---------- the leggings as one figure (body pixels: x across, y down from the neck, z front to back)
 
 LEG_SHIFT = {'right_leg': (-1.9, 12, 0), 'left_leg': (1.9, 12, 0), 'body': (0, 0, 0)}
-
-
-def figure(cubes):
-    """Every cube in body pixels: [(origin, size, region)]."""
-    out = []
-    for part, list_ in cubes.items():
-        dx, dy, dz = LEG_SHIFT[part]
-        for (ox, oy, oz), s, r in list_:
-            out.append(((ox + dx, oy + dy, oz + dz), s, r))
-    return out
+GLOWS = ('keyhole', 'boss')
 
 
 def leggings_item_model(cubes):
-    k = 1.2
+    """The PANTS form in the inventory and the hand: the same cubes as a block model, the legs spread a little."""
+    k = 1.15
+    spread = {'right_leg': -.45, 'left_leg': .45, 'body': 0}
 
-    def uv(region, s):
-        x, y = REGIONS[region]
-        sx, sy, sz = s
-        u0, v0 = x + math.ceil(sz), y + math.ceil(sz)
-        u1, v1 = min(x + 32, u0 + max(1, math.ceil(sx))), min(y + 16, v0 + max(1, math.ceil(sy)))
-        return [round(u0 * 16 / W, 4), round(v0 * 16 / H, 4), round(u1 * 16 / W, 4), round(v1 * 16 / H, 4)]
+    def uv(rect):
+        x, y, w, h = rect
+        return [round(x * 16 / W, 4), round(y * 16 / H, 4), round((x + w) * 16 / W, 4), round((y + h) * 16 / H, 4)]
 
     elements = []
-    for (ox, oy, oz), s, region in figure(cubes):
-        sx, sy, sz = s
-        frm = [8 + k * ox, k * (22.6 - (oy + sy)), 8 + k * oz]
-        to = [8 + k * (ox + sx), k * (22.6 - oy), 8 + k * (oz + sz)]
-        faces = {f: {'texture': '#atlas', 'uv': uv(region, s)} for f in ('north', 'south', 'east', 'west', 'up', 'down')}
-        el = {'from': [round(v, 3) for v in frm], 'to': [round(v, 3) for v in to], 'faces': faces}
-        if region in ('gap', 'keyhole', 'seam', 'mote'):
+    for c in cubes:
+        dx, dy, dz = LEG_SHIFT[c.part]
+        dx += spread[c.part]
+        (ox, oy, oz), (sx, sy, sz) = c.origin, c.size
+        ox, oy, oz = ox + dx, oy + dy, oz + dz
+        # entity pixels (x to the wearer's left, y down, z backward) -> block pixels (the item faces north, -z)
+        frm = [8 - k * (ox + sx), k * (22.4 - (oy + sy)), 8 + k * oz]
+        to = [8 - k * ox, k * (22.4 - oy), 8 + k * (oz + sz)]
+        r = face_rects(c)
+        west, east = ('outer', 'inner') if c.outer_face == 'x0' else ('inner', 'outer')
+        faces = {'north': r['front'], 'south': r['back'], 'up': r['top'], 'down': r['bottom'],
+                 'east': r[west], 'west': r[east]}
+        el = {'from': [round(v, 3) for v in frm], 'to': [round(v, 3) for v in to],
+              'faces': {f: {'texture': '#atlas', 'uv': uv(rect)} for f, rect in faces.items()}}
+        if c.material in GLOWS:
             el['light_emission'] = 12
         elements.append(el)
     for e in elements:
         for i in range(3):
             assert -16 <= e['from'][i] <= 32 and -16 <= e['to'][i] <= 32, e
+    ys = [v for e in elements for v in (e['from'][1], e['to'][1])]
+    lift = round(8 - (min(ys) + max(ys)) / 2, 2)
     return {
         'credit': 'Generated by tools/model_gen/door_unsealed/leggings.py',
+        'texture_size': [W, H],
         'textures': {'atlas': NS + 'item/' + LEGGINGS, 'particle': NS + 'item/' + LEGGINGS},
         'elements': elements,
         'display': {
-            'gui': {'rotation': [20, -30, 0], 'translation': [0, 0.5, 0], 'scale': [0.7, 0.7, 0.7]},
+            'gui': {'rotation': [15, 155, 0], 'translation': [0, lift * .62, 0], 'scale': [0.62, 0.62, 0.62]},
             'ground': {'translation': [0, 2, 0], 'scale': [0.4, 0.4, 0.4]},
-            'fixed': {'rotation': [0, 180, 0], 'scale': [0.75, 0.75, 0.75]},
+            'fixed': {'rotation': [0, 180, 0], 'translation': [0, lift * .7, 0], 'scale': [0.7, 0.7, 0.7]},
             'head': {'translation': [0, -16, 0], 'scale': [0.8, 0.8, 0.8]},
             'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.4, 0.4, 0.4]},
             'thirdperson_lefthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.4, 0.4, 0.4]},
@@ -321,21 +388,25 @@ def draw_leggings(size):
     d = ImageDraw.Draw(img)
     s = size / 32
     cloth, dark = (40, 38, 100, 255), (20, 20, 52, 255)
-    d.rectangle([7 * s, 3 * s, 25 * s - 1, 7 * s], fill=(30, 30, 44, 255), outline=SILVER + (255,))       # belt
     d.polygon([(7 * s, 8 * s), (15 * s, 8 * s), (14 * s, 29 * s), (8 * s, 29 * s)], fill=cloth, outline=dark)
     d.polygon([(17 * s, 8 * s), (25 * s, 8 * s), (24 * s, 29 * s), (18 * s, 29 * s)], fill=cloth, outline=dark)
-    d.rectangle([8 * s, 27 * s, 14 * s, 29 * s], fill=SILVER + (255,))                                      # hems
+    d.rectangle([7 * s, 3 * s, 25 * s - 1, 7 * s], fill=(30, 26, 34, 255), outline=SILVER + (255,))     # belt
+    for x0 in (7, 17):                                                                                  # lames
+        for k, y in enumerate((8, 11)):
+            d.rectangle([(x0 + k * .5) * s, y * s, (x0 + 8 - k * .5) * s - 1, (y + 2) * s], fill=(52, 56, 80, 255))
+            d.line([(x0 + k * .5) * s, (y + 2) * s, (x0 + 8 - k * .5) * s - 1, (y + 2) * s], fill=SILVER + (255,))
+    d.rectangle([8 * s, 27 * s, 14 * s, 29 * s], fill=SILVER + (255,))                                  # hems
     d.rectangle([18 * s, 27 * s, 24 * s, 29 * s], fill=SILVER + (255,))
-    for cx in (11, 21):                                                                                     # knee stars
-        d.rectangle([(cx - .5) * s, 17 * s, (cx + .5) * s, 21 * s], fill=SILVER + (255,))
-        d.rectangle([(cx - 2) * s, 18.5 * s, (cx + 2) * s, 19.5 * s], fill=SILVER + (255,))
-    d.rectangle([14 * s, 2 * s, 18 * s, 8 * s], fill=SILVER + (255,))                                       # buckle
-    d.rectangle([15.2 * s, 3.5 * s, 16.8 * s, 6.5 * s], fill=NIGHT + (255,))
-    d.rectangle([8 * s, 10 * s, 9 * s, 14 * s], fill=GOLD + (255,))                                         # a door
-    d.rectangle([9 * s, 10 * s, 10.5 * s, 14 * s], fill=(255, 255, 255, 255))
+    for cx in (11, 21):                                                                                 # knees
+        d.rectangle([(cx - 3) * s, 17 * s, (cx + 3) * s, 21 * s], fill=(52, 56, 80, 255), outline=SILVER + (255,))
+        d.rectangle([(cx - .5) * s, 18.5 * s, (cx + .5) * s, 19.5 * s], fill=STARLIGHT + (255,))
+    d.polygon([(16 * s, 2 * s), (18 * s, 5 * s), (16 * s, 8 * s), (14 * s, 5 * s)], fill=SILVER + (255,))  # buckle
+    d.rectangle([15.5 * s, 4 * s, 16.5 * s, 6 * s], fill=NIGHT + (255,))
+    d.rectangle([5 * s, 12 * s, 7 * s, 16 * s], fill=GOLD + (255,))                                    # a door
+    d.rectangle([5.5 * s, 13 * s, 6.5 * s, 16 * s], fill=(255, 255, 255, 255))
     rnd = random.Random(5)
     for _ in range(int(10 * s)):
-        x, y = rnd.randrange(int(8 * s), int(24 * s)), rnd.randrange(int(9 * s), int(26 * s))
+        x, y = rnd.randrange(int(8 * s), int(24 * s)), rnd.randrange(int(22 * s), int(27 * s))
         if img.getpixel((x, y)) == cloth:
             img.putpixel((x, y), (255, 255, 255, 255))
     return img
@@ -348,7 +419,7 @@ def draw_unsealed_key(size):
     for _ in range(size):                                         # a halo of starlight motes round it
         x, y = rnd.randrange(size), rnd.randrange(size)
         if px[x, y][3] == 0 and rnd.random() < .35:
-            px[x, y] = clamp(mix((255, 255, 255), STARLIGHT, rnd.random())) + (255,)
+            px[x, y] = clamp(mix(WHITE, STARLIGHT, rnd.random())) + (255,)
     return img
 
 
@@ -371,7 +442,7 @@ def draw_swap(size):
     s = size / 32
     for x0 in (2, 20):
         d.rectangle([x0 * s, 6 * s, (x0 + 10) * s, 28 * s], fill=GOLD + (255,))
-        d.rectangle([(x0 + 2) * s, 8 * s, (x0 + 8) * s, 28 * s], fill=clamp(mix((255, 255, 255), STARLIGHT, .4)) + (255,))
+        d.rectangle([(x0 + 2) * s, 8 * s, (x0 + 8) * s, 28 * s], fill=clamp(mix(WHITE, STARLIGHT, .4)) + (255,))
     d.line([10 * s, 12 * s, 22 * s, 12 * s], fill=(255, 255, 255, 255), width=max(1, int(2 * s)))
     d.polygon([(22 * s, 9 * s), (26 * s, 12 * s), (22 * s, 15 * s)], fill=(255, 255, 255, 255))
     d.line([10 * s, 21 * s, 22 * s, 21 * s], fill=STARLIGHT + (255,), width=max(1, int(2 * s)))
@@ -394,93 +465,28 @@ def draw_seal(size):
     return img
 
 
-# ---------- a preview picture: the leggings on a grey figure, turned three-quarters
-
-def preview(cubes, tex, out):
-    S = 1100
-    scale = 44
-    img = Image.new('RGBA', (S, S), (24, 26, 40, 255))
-    # a faint grey figure for scale: legs and lower body
-    figure_cubes = [((-4, 6, -2), (8, 6, 4), None), ((-3.9, 12, -2), (3.8, 12, 4), None), ((.1, 12, -2), (3.8, 12, 4), None)]
-    yaw, pitch = math.radians(-35), math.radians(-18)
-
-    def project(p):
-        x, y, z = p
-        x1 = x * math.cos(yaw) - z * math.sin(yaw)
-        z1 = x * math.sin(yaw) + z * math.cos(yaw)
-        y1 = y * math.cos(pitch) - z1 * math.sin(pitch)
-        z2 = y * math.sin(pitch) + z1 * math.cos(pitch)
-        return S / 2 + x1 * scale, S * .5 + (y1 - 16) * scale, z2
-
-    light = {'north': .95, 'south': .6, 'east': .7, 'west': .85, 'up': 1.0, 'down': .45}
-    polys = []
-
-    def faces(o, s):
-        x0, y0, z0 = o
-        x1, y1, z1 = x0 + s[0], y0 + s[1], z0 + s[2]
-        return {
-            'north': [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)],
-            'south': [(x1, y0, z1), (x0, y0, z1), (x0, y1, z1), (x1, y1, z1)],
-            'west': [(x0, y0, z1), (x0, y0, z0), (x0, y1, z0), (x0, y1, z1)],
-            'east': [(x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)],
-            'up': [(x0, y0, z1), (x1, y0, z1), (x1, y0, z0), (x0, y0, z0)],
-            'down': [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)],
-        }
-
-    texpx = tex.load()
-    for o, s, region in figure_cubes + figure(cubes):
-        for name, quad in faces(o, s).items():
-            pts = [project(p) for p in quad]
-            # back faces away (screen winding)
-            area = sum(pts[i][0] * pts[(i + 1) % 4][1] - pts[(i + 1) % 4][0] * pts[i][1] for i in range(4))
-            if area >= 0:
-                continue
-            depth = sum(p[2] for p in pts) / 4
-            polys.append((depth, quad, pts, region, light[name]))
-    polys.sort(key=lambda p: (p[3] is not None, -p[0]))          # the grey figure first: it is inside
-    draw = ImageDraw.Draw(img)
-    for depth, quad, pts, region, shade in polys:
-        if region is None:
-            draw.polygon([(p[0], p[1]) for p in pts], fill=(88, 92, 104, 255), outline=(70, 72, 82, 255))
-            continue
-        ox, oy = REGIONS[region]
-        glow = region in ('gap', 'keyhole', 'seam', 'mote')
-        n = 24
-        a, b, c, d = pts
-        for i in range(n):
-            for j in range(n):
-                u0, u1, v0, v1 = i / n, (i + 1) / n, j / n, (j + 1) / n
-
-                def at(u, v):
-                    top = (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
-                    bot = (d[0] + (c[0] - d[0]) * u, d[1] + (c[1] - d[1]) * u)
-                    return top[0] + (bot[0] - top[0]) * v, top[1] + (bot[1] - top[1]) * v
-                col = texpx[ox + min(31, int((i + .5) / n * 32)), oy + min(15, int((j + .5) / n * 16))]
-                k = 1.0 if glow else shade
-                draw.polygon([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)],
-                             fill=clamp(tuple(v * k for v in col[:3])) + (255,))
-    img = img.resize((S // 2, S // 2), Image.LANCZOS)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out)
-    return out
-
-
 def main():
-    # the unsealed key
-    unsealed_texture().save(ASSETS / f'textures/item/{KEY}_unsealed_model.png')
+    # the unsealed key (its texture is the sealed key's sheet, which has the cracked zones)
     m = unsealed_key_model()
     door.check(m)
     (ASSETS / f'models/item/{KEY}_unsealed.json').write_text(json.dumps(m, indent=2) + '\n', encoding='utf-8')
+    old = ASSETS / f'textures/item/{KEY}_unsealed_model.png'
+    if old.exists():
+        old.unlink()
     # the leggings
     cubes = parts()
-    check_uv(cubes)
-    tex = atlas()
+    pack(cubes)
+    tex = atlas(cubes)
     for path in (f'textures/item/{LEGGINGS}.png', f'textures/entity/equipment/humanoid_leggings/{LEGGINGS}.png'):
         (ASSETS / path).parent.mkdir(parents=True, exist_ok=True)
         tex.save(ASSETS / path, optimize=True)
+    by_part = {}
+    for c in cubes:
+        by_part.setdefault(c.part, []).append({'origin': c.origin, 'size': c.size, 'region': c.name})
     worn = {'credit': 'Generated by tools/model_gen/door_unsealed/leggings.py', 'texture_size': [W, H],
-            'regions': {k: list(v) for k, v in REGIONS.items()},
-            'parts': {part: [{'origin': o, 'size': s, 'region': r} for o, s, r in list_] for part, list_ in cubes.items()}}
+            'glow_regions': [c.name for c in cubes if c.material in GLOWS],
+            'regions': {c.name: [c.uv[0], c.uv[1]] for c in cubes},
+            'parts': {p: by_part[p] for p in ('body', 'right_leg', 'left_leg')}}
     (ASSETS / 'door_unsealed').mkdir(exist_ok=True)
     (ASSETS / 'door_unsealed/leggings.worn.json').write_text(json.dumps(worn, indent=1) + '\n')
     (ASSETS / f'models/item/{KEY}_leggings.json').write_text(json.dumps(leggings_item_model(cubes), indent=1) + '\n')
@@ -501,9 +507,7 @@ def main():
     draw_ambush(32).save(gui / 'ambush_door.png')
     draw_swap(32).save(gui / 'swap_places.png')
     draw_seal(32).save(gui / 'seal_away.png')
-    shared = Path('/mnt/project-files/door-unsealed')
-    out = preview(cubes, tex, (shared if shared.is_dir() else HERE) / 'leggings_preview.png')
-    print(len(m['elements']), 'key elements;', sum(len(c) for c in cubes.values()), 'leggings cubes; preview', out)
+    print(len(m['elements']), 'key elements;', len(cubes), 'leggings cubes. Preview: python tools/model_gen/door/preview.py')
 
 
 if __name__ == '__main__':

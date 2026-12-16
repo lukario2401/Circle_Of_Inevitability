@@ -36,7 +36,7 @@ STARLIGHT = (169, 196, 255)
 WHITE = (255, 255, 255)
 GOLD = (255, 217, 138)
 
-SIZE = 128            # texture pixels of a pane
+SIZE = 192            # texture pixels of a pane
 SS = 2                # drawn at twice the size, then shrunk (smooth edges)
 STEPS = 6             # growth steps of the pane
 TWINKLE = 4           # animation frames of each texture
@@ -144,73 +144,96 @@ def jagged(p0, p1, rnd, steps, wobble):
     return pts
 
 
+RINGS = [0.13, 0.27, 0.43, 0.6, 0.77, 0.92, 1.0]     # the ring cracks, as a share of the reach at each angle
+
+
 class Web:
-    """The shards of one pane, as glass breaks: cells round seed points that crowd in near the point of impact and
-    stretch outward along the rays from it (a Voronoi diagram with a radial pull). A cell belongs to the pane when its
-    seed lies inside a jagged, slightly tall outline, so the rim follows the shards' own edges. Pixels of the big
-    (SS times) image."""
+    """How space breaks, like a struck pane of glass: long radial cracks from the point of impact, ring cracks
+    joining them (a spider's web), a few branches, and the cells between them: facets of glass, some tilted to catch
+    the light, some fallen out (holes onto the night behind). Pixels of the big (SS times) image."""
 
     def __init__(self, size, seed):
         rnd = random.Random(seed)
         self.size = S = size
-        self.center = (S / 2 + rnd.uniform(-0.05, 0.05) * S, S / 2 + rnd.uniform(-0.06, 0.02) * S)
-        cx, cy = self.center
-        # the outline: how far the fracture reaches at each angle (tall, uneven, with spikes)
-        self.lobes = [(rnd.uniform(0.6, 1.0), rnd.randint(3, 7), rnd.uniform(0, math.tau)) for _ in range(3)]
-        seeds = []
-        while len(seeds) < 78:
-            a = rnd.uniform(0, math.tau)
-            r = (rnd.random() ** 1.6) * self.outline(a) * 1.08      # crowded near the impact
-            if r < S * 0.025:
-                continue
-            seeds.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
-        for k in range(44):                                                   # the void round it, so the rim is torn
-            a = math.tau * k / 44 + rnd.uniform(-0.05, 0.05)
-            r = min(self.outline(a) * rnd.uniform(1.12, 1.35), self.size * 0.5)
-            seeds.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
-        self.seeds = np.array(seeds)
-        ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
-        best = np.full((S, S), np.inf, np.float32)
-        label = np.zeros((S, S), np.int32)
-        for i, (sx, sy) in enumerate(seeds):
-            ux, uy = sx - cx, sy - cy
-            L = math.hypot(ux, uy) or 1
-            ux, uy = ux / L, uy / L
-            vx, vy = xs - sx, ys - sy
-            along = vx * ux + vy * uy
-            across = -vx * uy + vy * ux
-            d = along * along * 0.32 + across * across                # stretched along the ray: long glass shards
-            m = d < best
-            best[m] = d[m]
-            label[m] = i
-        self.label = label
-        self.seed_r = np.hypot(self.seeds[:, 0] - cx, self.seeds[:, 1] - cy)
-        self.seed_a = np.arctan2(self.seeds[:, 1] - cy, self.seeds[:, 0] - cx)
-        inside = np.array([self.seed_r[i] <= self.outline(self.seed_a[i]) for i in range(len(seeds))])
-        # a few cells at the rim fell out: holes with torn bright edges
-        rim = self.seed_r > np.percentile(self.seed_r[inside], 70)
-        self.missing = set(i for i in range(len(seeds)) if inside[i] and rim[i] and rnd.random() < 0.22)
-        self.inside = inside
-        self.reach_max = float(max(self.seed_r[inside]))
-        self.tint = [rnd.choice((NIGHT, INDIGO, VIOLET, (24, 30, 80), (18, 16, 56))) for _ in seeds]
-        self.offset = [(rnd.uniform(0, S), rnd.uniform(0, S)) for _ in seeds]
-        self.sheen = [rnd.uniform(0.0, 0.16) for _ in seeds]
-        # the great cracks: rays from the impact out past the rim
-        self.rays = []
-        for k in range(rnd.randint(4, 6)):
-            a = rnd.uniform(0, math.tau)
-            end = self.outline(a) * rnd.uniform(1.0, 1.12)
-            pts = jagged(self.center, (cx + math.cos(a) * end, cy + math.sin(a) * end), rnd, 7, S * 0.018)
-            self.rays.append(pts)
         self.rnd = rnd
+        self.center = (S / 2 + rnd.uniform(-.04, .04) * S, S / 2 + rnd.uniform(-.05, .02) * S)
+        cx, cy = self.center
+        self.lobes = [(rnd.uniform(.6, 1.0), rnd.randint(3, 7), rnd.uniform(0, math.tau)) for _ in range(3)]
+        # the radial cracks: angles round the impact, not too even
+        n = rnd.randint(10, 12)
+        base = rnd.uniform(0, math.tau)
+        self.angles = sorted((base + math.tau * k / n + rnd.uniform(-.22, .22) * math.tau / n) % math.tau for k in range(n))
+        # the point where ray k meets ring j (a little wobble on each, so the cells are not regular)
+        self.node = {}
+        for k, a in enumerate(self.angles):
+            for j, f in enumerate(RINGS):
+                r = self.outline(a) * f * (1 + (rnd.uniform(-.07, .07) if j < len(RINGS) - 1 else rnd.uniform(-.04, .08)))
+                a2 = a + (rnd.uniform(-.05, .05) if j else 0)
+                self.node[(k, j)] = (cx + math.cos(a2) * r, cy + math.sin(a2) * r)
+        # crack lines: (polyline, the reach at which it is fully grown, width at its start, width at its end)
+        self.cracks = []
+        for k in range(n):
+            pts = [self.center]
+            for j in range(len(RINGS)):
+                pts += jagged(pts[-1], self.node[(k, j)], rnd, 3, S * .006)[1:]
+            end = self.outline(self.angles[k]) * rnd.uniform(1.02, 1.12)
+            pts.append((cx + math.cos(self.angles[k]) * end, cy + math.sin(self.angles[k]) * end))
+            self.cracks.append(('ray', pts, 3.2, 1.2))
+        self.segments = {}
+        for j in range(1, len(RINGS) - 1):
+            for k in range(n):
+                if rnd.random() < (.25 if j < 3 else .5 if j < 5 else .75):
+                    continue                                                  # some rings stay unbroken there
+                p0, p1 = self.node[(k, j)], self.node[((k + 1) % n, j)]
+                # a ring crack bows a little toward the impact and wanders
+                mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+                bow = rnd.uniform(.0, .12)
+                mid = (mx + (cx - mx) * bow, my + (cy - my) * bow)
+                pts = jagged(p0, mid, rnd, 3, S * .009)[:-1] + jagged(mid, p1, rnd, 3, S * .009)
+                self.segments[(k, j)] = True
+                self.cracks.append(('ring', pts, 1.8, 1.8))
+        for _ in range(rnd.randint(5, 8)):                                    # branches off the rays
+            k = rnd.randrange(n)
+            j = rnd.randint(2, len(RINGS) - 2)
+            p0 = self.node[(k, j)]
+            a = self.angles[k] + rnd.choice((-1, 1)) * rnd.uniform(.25, .5)
+            L = self.outline(a) * rnd.uniform(.12, .25)
+            pts = jagged(p0, (p0[0] + math.cos(a) * L, p0[1] + math.sin(a) * L), rnd, 4, S * .006)
+            self.cracks.append(('branch', pts, 1.5, .8))
+        # the cells: (ray k, band j) between ray k and k+1, ring j and j+1 (band 0 is a triangle at the impact)
+        self.cells = []
+        for k in range(n):
+            k2 = (k + 1) % n
+            for j in range(len(RINGS) - 1):
+                if j == 0:
+                    poly = [self.center, self.node[(k, 0)], self.node[(k2, 0)]]
+                else:
+                    poly = [self.node[(k, j - 1)], self.node[(k, j)], self.node[(k2, j)], self.node[(k2, j - 1)]]
+                if j == 0:
+                    pass
+                outer = max(math.hypot(x - cx, y - cy) for x, y in poly)
+                hole = (1 <= j <= 4 and rnd.random() < .16) or (j == 1 and rnd.random() < .2)
+                self.cells.append({
+                    'poly': poly, 'band': j, 'outer': outer,
+                    'sheen': rnd.random() ** 2,                               # how much light this facet catches
+                    'tilt': rnd.uniform(0, math.tau),                         # the way its sheen runs
+                    'hole': hole, 'hole_at': rnd.uniform(.35, .9),            # it falls out once grown this far
+                    'twinkle': rnd.uniform(0, math.tau)})
+            # the ragged margin beyond the last ring: a fading lip of glass
+            poly = [self.node[(k, len(RINGS) - 2)], self.node[(k, len(RINGS) - 1)],
+                    self.node[(k2, len(RINGS) - 1)], self.node[(k2, len(RINGS) - 2)]]
+            self.cells.append({'poly': poly, 'band': len(RINGS) - 1, 'outer': max(math.hypot(x - cx, y - cy) for x, y in poly),
+                               'sheen': rnd.random() * .3, 'tilt': rnd.uniform(0, math.tau), 'hole': False,
+                               'hole_at': 2, 'twinkle': 0, 'lip': True})
+        self.reach_max = max(c['outer'] for c in self.cells)
 
     def outline(self, a):
         S = self.size
-        r = 0.355
+        r = 0.38
         for amp, n, ph in self.lobes:
-            r += 0.035 * amp * math.sin(n * a + ph)
-        r *= 1.0 + 0.16 * abs(math.sin(a))                                   # taller than wide
-        return S * min(0.43, r)
+            r += 0.03 * amp * math.sin(n * a + ph)
+        r *= 1.0 + 0.12 * abs(math.sin(a))                                    # a little taller than wide
+        return S * min(0.46, r)
 
 
 def clip_line(pts, reach_px, center):
@@ -234,93 +257,156 @@ _SKY = {}
 
 def _sky(S, seed):
     if (S, seed) not in _SKY:
-        _, stars = star_field(S * 2, 900, seed + 1)
-        _SKY[(S, seed)] = (stars, nebula(S * 2, seed + 2, VIOLET), nebula(S * 2, seed + 3, (60, 90, 190)))
+        _, stars = star_field(S, 260, seed + 1)
+        _SKY[(S, seed)] = (stars, nebula(S, seed + 2, VIOLET), nebula(S, seed + 3, (60, 90, 190)))
     return _SKY[(S, seed)]
 
 
+def shown_cells(web, grown):
+    reach = grown * web.reach_max * 1.02
+    return [c for c in web.cells if c['outer'] <= reach or (c.get('lip') and grown >= .99)]
+
+
+def is_hole(c, grown):
+    return c['hole'] and grown >= c['hole_at']
+
+
 def paint_pane(web, grown, phase, seed):
-    """One frame of a pane: 'grown' (0..1) of it has cracked open, 'phase' (0..1) is the twinkle and pulse."""
+    """The front layer of one frame: tinted facets of broken glass, the holes left open (the void layer behind shows
+    through them), and the cracks blazing white with a starlight glow and a faint split of colour at their edges.
+    'grown' (0..1) of it has cracked, 'phase' (0..1) is the pulse."""
     S = web.size
-    reach_px = grown * web.reach_max * 1.02
-    stars, neb, neb2 = _sky(S, seed)
-    shown = np.array([web.inside[i] and i not in web.missing and web.seed_r[i] <= reach_px
-                      for i in range(len(web.seeds))])
-    # the night in every shard, each looking at the sky from a shifted place (a broken pane)
-    sky = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    for i in np.nonzero(shown)[0]:
-        mask = Image.fromarray(((web.label == i) * 255).astype(np.uint8), 'L')
-        ox, oy = web.offset[i]
-        t = web.tint[i]
-        cell = Image.new('RGBA', (S, S), t + (238,))
-        cell.alpha_composite(neb.crop((int(ox), int(oy), int(ox) + S, int(oy) + S)))
-        cell.alpha_composite(neb2.crop((int(oy), int(ox), int(oy) + S, int(ox) + S)))
-        draw_stars(ImageDraw.Draw(cell), stars, phase, (-ox, -oy))
-        if web.sheen[i] > 0.05:                                               # light catching the glass
-            sh = Image.new('RGBA', (S, S), (200, 215, 255, int(255 * web.sheen[i] * 0.5)))
-            cell.alpha_composite(sh)
-        sky.paste(cell, (0, 0), mask)
-    # the seams: every edge between two shards, and between a shard and nothing (the torn rim)
-    lab = np.where(shown[web.label], web.label, -1)
-    edge = np.zeros((S, S), bool)
-    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
-        a = lab
-        b = np.roll(np.roll(lab, dy, 0), dx, 1)
-        diff = (a != b) & ((a >= 0) | (b >= 0))
-        edge |= diff
-    edge_img = Image.fromarray((edge * 255).astype(np.uint8), 'L')
-    pulse = 0.75 + 0.25 * math.sin(phase * math.tau)
-    glow_a = edge_img.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(4))
-    glow = Image.new('RGBA', (S, S), STARLIGHT + (0,))
-    glow.putalpha(glow_a.point(lambda v: int(min(255, v * 0.95 * pulse))))
-    core = Image.new('RGBA', (S, S), (235, 242, 255, 0))
-    core.putalpha(edge_img.point(lambda v: 240 if v > 0 else 0))
-    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    img.alpha_composite(sky)
-    img.alpha_composite(glow)
-    img.alpha_composite(core)
-    # the great cracks: white-hot rays from the point of impact
-    d = ImageDraw.Draw(img)
-    rays = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    dr = ImageDraw.Draw(rays)
-    for pts in web.rays:
-        pts = clip_line(pts, reach_px * 1.05, web.center)
-        if len(pts) < 2:
-            continue
-        dr.line(pts, fill=STARLIGHT + (int(170 * pulse),), width=8, joint='curve')
-    img.alpha_composite(rays.filter(ImageFilter.GaussianBlur(4)))
-    for pts in web.rays:
-        pts = clip_line(pts, reach_px * 1.05, web.center)
-        if len(pts) >= 2:
-            d.line(pts, fill=WHITE + (255,), width=2, joint='curve')
-    # the point of impact: a white star with a soft halo
+    reach_px = grown * web.reach_max * 1.04
     cx, cy = web.center
-    r = S * (0.02 + 0.01 * pulse) * (0.6 + 0.4 * min(1, grown * 3))
+    pulse = 0.78 + 0.22 * math.sin(phase * math.tau)
+    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    # the glass: each facet tinted, a sheen running across it the way it tilts
+    ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
+    for c in shown_cells(web, grown):
+        if is_hole(c, grown):
+            continue
+        mask = Image.new('L', (S, S), 0)
+        ImageDraw.Draw(mask).polygon(c['poly'], fill=255)
+        m = np.asarray(mask).astype(np.float32) / 255
+        if not m.any():
+            continue
+        px_, py_ = np.mean([p[0] for p in c['poly']]), np.mean([p[1] for p in c['poly']])
+        g = ((xs - px_) * math.cos(c['tilt']) + (ys - py_) * math.sin(c['tilt'])) / (S * .12)
+        sheen = np.clip(.5 + .5 * g, 0, 1) * c['sheen']
+        a = 46 + 80 * sheen + 10 * math.sin(phase * math.tau + c['twinkle'])
+        if c.get('lip'):                                                      # the outer lip fades out
+            d = np.hypot(xs - cx, ys - cy)
+            a = a * np.clip(1.2 - (d - c['outer'] * .7) / (c['outer'] * .35), 0, 1)
+        layer = np.zeros((S, S, 4), np.float32)
+        layer[..., 0] = 150 + 90 * sheen
+        layer[..., 1] = 170 + 75 * sheen
+        layer[..., 2] = 255
+        layer[..., 3] = a * m
+        img.alpha_composite(Image.fromarray(layer.clip(0, 255).astype(np.uint8), 'RGBA'))
+    # the holes: a dark lip inside each, the thickness of the broken glass
+    lip = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    dl = ImageDraw.Draw(lip)
+    for c in shown_cells(web, grown):
+        if is_hole(c, grown):
+            dl.line(c['poly'] + [c['poly'][0]], fill=(10, 10, 34, 220), width=7, joint='curve')
+    img.alpha_composite(lip.filter(ImageFilter.GaussianBlur(1.5)))
+    # the cracks
+    lines = []
+    for kind, pts, w0, w1 in web.cracks:
+        cut = clip_line(pts, reach_px * (1.06 if kind == 'ray' else 1.0), web.center)
+        if kind != 'ray' and max(math.hypot(x - cx, y - cy) for x, y in pts) > reach_px:
+            continue
+        if len(cut) >= 2:
+            lines.append((kind, cut, w0, w1))
+    glow = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    dg = ImageDraw.Draw(glow)
+    for kind, pts, w0, w1 in lines:
+        dg.line(pts, fill=STARLIGHT + (int(150 * pulse),), width=int(9 if kind == 'ray' else 6), joint='curve')
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(5)))
+    split = Image.new('RGBA', (S, S), (0, 0, 0, 0))                           # the colours parting at the edges
+    ds = ImageDraw.Draw(split)
+    for kind, pts, w0, w1 in lines:
+        ds.line([(x + 2, y) for x, y in pts], fill=(110, 235, 255, 90), width=2, joint='curve')
+        ds.line([(x - 2, y + 1) for x, y in pts], fill=(235, 120, 255, 80), width=2, joint='curve')
+    img.alpha_composite(split.filter(ImageFilter.GaussianBlur(.6)))
+    d = ImageDraw.Draw(img)
+    for kind, pts, w0, w1 in lines:                                         # the white-hot cores, thinner outward
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            t = math.hypot(a[0] - cx, a[1] - cy) / max(1, web.reach_max)
+            w = max(1, int(round(w0 + (w1 - w0) * min(1, t))))
+            d.line([a, b], fill=WHITE + (255,), width=w)
+    # the point of impact: a white star in a soft halo, a pinprick of night at its heart
+    r = S * (.022 + .008 * pulse) * (.6 + .4 * min(1, grown * 3))
     halo = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).ellipse([cx - r * 4, cy - r * 4, cx + r * 4, cy + r * 4], fill=STARLIGHT + (150,))
-    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(r * 1.5)))
+    ImageDraw.Draw(halo).ellipse([cx - r * 5, cy - r * 5, cx + r * 5, cy + r * 5], fill=STARLIGHT + (170,))
+    img.alpha_composite(halo.filter(ImageFilter.GaussianBlur(r * 1.8)))
     d = ImageDraw.Draw(img)
     for ang in range(0, 180, 45):
-        a = math.radians(ang + phase * 20)
-        L = r * (3.4 if ang % 90 == 0 else 1.9)
+        a = math.radians(ang + phase * 22)
+        L = r * (3.8 if ang % 90 == 0 else 2.2)
         d.line([(cx - math.cos(a) * L, cy - math.sin(a) * L), (cx + math.cos(a) * L, cy + math.sin(a) * L)],
-               fill=WHITE + (235,), width=3)
+               fill=WHITE + (240,), width=3)
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE + (255,))
+    d.ellipse([cx - r * .35, cy - r * .35, cx + r * .35, cy + r * .35], fill=NIGHT + (255,))
     return img
+
+
+def paint_void(web, grown, phase, seed):
+    """The void layer: the night behind space, only where glass has fallen out, each hole rimmed in white like the
+    cracks (it stands a hair in front of the front layer seen from outside, so it carries its own rim). Deep indigo,
+    drifting nebula, twinkling stars."""
+    S = web.size
+    stars, neb, neb2 = _sky(S, seed)
+    mask = Image.new('L', (S, S), 0)
+    dm = ImageDraw.Draw(mask)
+    any_hole = False
+    for c in shown_cells(web, grown):
+        if is_hole(c, grown):
+            dm.polygon(c['poly'], fill=255)
+            any_hole = True
+    if any_hole:                                                              # (the impact's pinprick is the front's)
+        mask = mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8))
+    sky = Image.new('RGBA', (S, S), (8, 8, 26, 248))
+    shift = int(phase * S * .05)
+    sky.alpha_composite(neb.transform(neb.size, Image.AFFINE, (1, 0, shift, 0, 1, 0)))
+    sky.alpha_composite(neb2)
+    draw_stars(ImageDraw.Draw(sky), stars, phase)
+    out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    out.paste(sky, (0, 0), mask)
+    pulse = 0.78 + 0.22 * math.sin(phase * math.tau)
+    rim = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(rim)
+    for c in shown_cells(web, grown):
+        if is_hole(c, grown):
+            dr.line(c['poly'] + [c['poly'][0]], fill=STARLIGHT + (int(150 * pulse),), width=6, joint='curve')
+    out.alpha_composite(rim.filter(ImageFilter.GaussianBlur(3)))
+    d = ImageDraw.Draw(out)
+    for c in shown_cells(web, grown):
+        if is_hole(c, grown):
+            d.line(c['poly'] + [c['poly'][0]], fill=WHITE + (255,), width=2, joint='curve')
+    return out
 
 
 def pane_textures(assets, seed=7):
     web = Web(SIZE * SS, seed)
-    grown = [0.12, 0.3, 0.5, 0.7, 0.88, 1.0]
+    grown = [0.1, 0.28, 0.48, 0.68, 0.86, 1.0]
     names = []
     for step in range(STEPS):
         frames = [shrink(paint_pane(web, grown[step], f / TWINKLE, seed), SIZE) for f in range(TWINKLE)]
         name = f'fracture_{step}'
         w, h = save_texture(assets, name, frames, 4)
         names.append(save_model(assets, name, name,
-                                f'Step {step} of 6 of a pane of cracked space: a web of white-hot cracks round a point of '
-                                'impact, shards of the night sky between them, 1 block square, standing. Pivot 8,8,8. '
-                                'ModelFx.of("door/fracture").frames(6). .glow().unshaded().seeThrough()', w, h))
+                                f'Step {step} of 6 of a pane of cracked space, the front layer: facets of faintly lit '
+                                'glass between white-hot radial and ring cracks, the fallen-out pieces left open, 1 block '
+                                'square, standing. Pivot 8,8,8. ModelFx.of("door/fracture").frames(6). '
+                                '.glow().unshaded().seeThrough()', w, h))
+        frames = [shrink(paint_void(web, grown[step], f / TWINKLE, seed), SIZE) for f in range(TWINKLE)]
+        name = f'fracture_void_{step}'
+        w, h = save_texture(assets, name, frames, 5)
+        names.append(save_model(assets, name, name,
+                                f'Step {step} of 6 of a pane of cracked space, the back layer: the night behind it, only '
+                                'where the glass has fallen out. Play it a little behind door/fracture with the same '
+                                'keys. ModelFx.of("door/fracture_void").frames(6). .glow().unshaded().seeThrough()', w, h))
     return names, web
 
 
@@ -366,28 +452,41 @@ def impact_textures(assets, seed=21):
 
 
 def shard_texture(assets, seed=33):
+    """A loose shard of the broken pane: faint glass with a bright edge, one face catching the light, and a speck of
+    the night inside it."""
     S = 32 * SS
     rnd = random.Random(seed)
-    poly = [(S * .5, S * .04), (S * .86, S * .42), (S * .66, S * .96), (S * .22, S * .78), (S * .12, S * .3)]
+    poly = [(S * .52, S * .03), (S * .9, S * .46), (S * .62, S * .97), (S * .2, S * .74), (S * .1, S * .28)]
     poly = [(x + rnd.uniform(-3, 3), y + rnd.uniform(-3, 3)) for x, y in poly]
-    _, stars = star_field(S, 26, seed)
+    _, stars = star_field(S, 10, seed)
     frames = []
     for f in range(TWINKLE):
-        cell = Image.new('RGBA', (S, S), INDIGO + (240,))
-        cell.alpha_composite(nebula(S, seed, VIOLET))
-        draw_stars(ImageDraw.Draw(cell), stars, f / TWINKLE)
+        ph = f / TWINKLE
         mask = Image.new('L', (S, S), 0)
         ImageDraw.Draw(mask).polygon(poly, fill=255)
+        ys, xs = np.mgrid[0:S, 0:S].astype(np.float32)
+        sheen = np.clip((xs + ys) / (2 * S) * 1.4 - .2 + .25 * math.sin(ph * math.tau), 0, 1)
+        cell = np.zeros((S, S, 4), np.float32)
+        cell[..., 0] = 150 + 100 * sheen
+        cell[..., 1] = 170 + 80 * sheen
+        cell[..., 2] = 255
+        cell[..., 3] = 70 + 110 * sheen
         img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-        img.paste(cell, (0, 0), mask)
+        img.paste(Image.fromarray(cell.astype(np.uint8), 'RGBA'), (0, 0), mask)
+        speck = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        ImageDraw.Draw(speck).polygon([(S * .4, S * .4), (S * .56, S * .48), (S * .44, S * .62)], fill=NIGHT + (230,))
+        img.alpha_composite(speck)
+        draw_stars(ImageDraw.Draw(img), [(S * .47, S * .5, 1.6, WHITE, 0, False)], ph)
         d = ImageDraw.Draw(img)
-        d.line(poly + [poly[0]], fill=STARLIGHT + (255,), width=4, joint='curve')
+        glow = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).line(poly + [poly[0]], fill=STARLIGHT + (200,), width=6, joint='curve')
+        img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(2)))
         d.line(poly + [poly[0]], fill=WHITE + (255,), width=2, joint='curve')
         frames.append(shrink(img, 32))
     w, h = save_texture(assets, 'fracture_shard', frames, 3)
     return save_model(assets, 'fracture_shard', 'fracture_shard',
-                      'One loose shard of the night sky with bright edges, 1 block square, standing. Pivot 8,8,8. '
-                      'Drifts round the rim of the fracture and showers down when it shatters. '
+                      'One loose shard of the broken pane: faint glass with a white edge and a speck of night, 1 block '
+                      'square, standing. Pivot 8,8,8. Drifts off the fracture and tumbles down when it shatters. '
                       '.glow().unshaded().seeThrough()', w, h)
 
 
@@ -422,60 +521,55 @@ def icon(assets):
 # ---------------------------------------------------------------------------------------------- preview
 
 def preview(out_path, web, seed=7):
-    """A picture for people: the fracture standing in a dark night field in front of a figure, three panes in an arc,
-    impacts on it, and the six growth steps along the bottom."""
+    """A picture for people: three panes standing in a day-lit field (so the see-through glass shows), the void layer
+    a little behind and off to one side as when seen at a slant, a bearer in front, and the six growth steps along the
+    bottom (front and void together)."""
     W, H = 1600, 1000
-    bg = Image.new('RGBA', (W, H), (8, 9, 20, 255))
+    bg = Image.new('RGBA', (W, H), (0, 0, 0, 255))
     d = ImageDraw.Draw(bg)
-    for y in range(H):                                                        # dusk sky to dark ground
-        t = y / H
-        col = tuple(int(a + (b - a) * t) for a, b in zip((18, 20, 48), (6, 6, 12)))
-        d.line([(0, y), (W, y)], fill=col + (255,))
-    d.rectangle([0, 700, W, H], fill=(20, 24, 22, 255))
-    for x in range(0, W, 40):
-        d.line([(x, 700), (x - 120, H)], fill=(30, 36, 32, 255))
-    _, stars = star_field(W, 160, 99)
-    draw_stars(d, [(x, y * 0.6, r * .7, c, p, b) for x, y, r, c, p, b in stars], 0.3)
-    full = paint_pane(web, 1.0, 0.2, seed)
-    glow = full.copy().filter(ImageFilter.GaussianBlur(14))
-    panes = [((800, 400), 620, 0), ((395, 430), 330, 1), ((1205, 430), 330, -1)]
+    for y in range(H):
+        t = y / 620
+        d.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * min(1, t)) for a, b in zip((120, 165, 235), (190, 215, 250))) + (255,))
+    d.rectangle([0, 620, W, H], fill=(92, 140, 62, 255))
+    rnd = random.Random(3)
+    for _ in range(900):                                                      # grass texture
+        x, y = rnd.randrange(W), rnd.randrange(620, H)
+        d.rectangle([x, y, x + 6, y + 6], fill=(rnd.randint(70, 110), rnd.randint(120, 160), rnd.randint(50, 75), 255))
+    for bx in (180, 1300):                                                    # two trees for something behind
+        d.rectangle([bx, 420, bx + 40, 620], fill=(100, 76, 46, 255))
+        d.rectangle([bx - 80, 300, bx + 120, 440], fill=(60, 110, 40, 255))
+    front = paint_pane(web, 1.0, .2, seed)
+    void = paint_void(web, 1.0, .2, seed)
+    panes = [((800, 380), 640, 0), ((380, 410), 360, 1), ((1220, 410), 360, -1)]
     for (cx, cy), size, side in panes:
-        p = full.resize((size, int(size * .95)), Image.LANCZOS)
-        g = glow.resize((size, int(size * .95)), Image.LANCZOS)
-        if side:                                                              # the wings turn toward the viewer:
-            p = p.resize((int(size * .7), p.size[1]), Image.LANCZOS)          # seen at an angle, narrower
-            g = g.resize(p.size, Image.LANCZOS)
+        p = front.resize((size, size), Image.LANCZOS)
+        v = void.resize((size, size), Image.LANCZOS)
+        if side:                                                              # the wings turn toward the viewer
+            p = p.resize((int(size * .7), size), Image.LANCZOS)
+            v = v.resize(p.size, Image.LANCZOS)
             if side < 0:
-                p, g = p.transpose(Image.FLIP_LEFT_RIGHT), g.transpose(Image.FLIP_LEFT_RIGHT)
-        bg.alpha_composite(g, (cx - g.size[0] // 2, cy - g.size[1] // 2))
+                p, v = p.transpose(Image.FLIP_LEFT_RIGHT), v.transpose(Image.FLIP_LEFT_RIGHT)
+        off = 10 * (side or 1)
+        bg.alpha_composite(v, (cx - v.size[0] // 2 + off, cy - v.size[1] // 2 - 4))
         bg.alpha_composite(p, (cx - p.size[0] // 2, cy - p.size[1] // 2))
     imp = Image.open(out_path + '.impact.png') if os.path.exists(out_path + '.impact.png') else None
     if imp:
-        for x, y, s in [(700, 330, 110), (900, 470, 90), (1180, 380, 70)]:
-            bg.alpha_composite(imp.crop((0, 0, 64, 64)).resize((s, s), Image.LANCZOS), (x - s // 2, y - s // 2))
-    # the bearer, seen from behind: a dark figure in front of the wall
-    fig = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    df = ImageDraw.Draw(fig)
-    df.rectangle([760, 600, 840, 780], fill=(12, 12, 18, 255))
-    df.rectangle([772, 540, 828, 600], fill=(14, 14, 20, 255))
-    df.rectangle([748, 610, 762, 720], fill=(12, 12, 18, 255))
-    df.rectangle([838, 610, 852, 720], fill=(12, 12, 18, 255))
-    df.rectangle([768, 780, 795, 880], fill=(30, 34, 70, 255))               # the leggings
-    df.rectangle([805, 780, 832, 880], fill=(30, 34, 70, 255))
-    df.line([(768, 800), (795, 800)], fill=STARLIGHT + (255,), width=2)
-    df.line([(805, 800), (832, 800)], fill=STARLIGHT + (255,), width=2)
-    bg.alpha_composite(fig)
-    # arrows stopped in it
-    for x, y in [(560, 380), (1000, 300)]:
-        d = ImageDraw.Draw(bg)
-        d.line([(x - 60, y - 10), (x, y)], fill=(120, 90, 60, 255), width=4)
-        d.ellipse([x - 14, y - 14, x + 14, y + 14], outline=WHITE + (200,), width=2)
-    # the growth steps
-    strip = Image.new('RGBA', (W, 140), (0, 0, 0, 170))
-    for s, g in enumerate([0.12, 0.3, 0.5, 0.7, 0.88, 1.0]):
-        p = paint_pane(web, g, 0.2, seed).resize((120, 120), Image.LANCZOS)
-        strip.alpha_composite(p, (60 + s * 250, 10))
-    bg.alpha_composite(strip, (0, H - 140))
+        for x, y, sz in [(690, 300, 110), (930, 470, 90), (1200, 360, 70)]:
+            bg.alpha_composite(imp.crop((0, 0, 64, 64)).resize((sz, sz), Image.LANCZOS), (x - sz // 2, y - sz // 2))
+    df = ImageDraw.Draw(bg)                                                   # the bearer, from behind
+    df.rectangle([760, 600, 840, 780], fill=(40, 50, 70, 255))
+    df.rectangle([772, 540, 828, 600], fill=(60, 44, 30, 255))
+    df.rectangle([748, 610, 762, 720], fill=(40, 50, 70, 255))
+    df.rectangle([838, 610, 852, 720], fill=(40, 50, 70, 255))
+    df.rectangle([768, 780, 795, 880], fill=(30, 34, 80, 255))
+    df.rectangle([805, 780, 832, 880], fill=(30, 34, 80, 255))
+    strip = Image.new('RGBA', (W, 150), (20, 22, 34, 230))
+    for k, g in enumerate([0.1, 0.28, 0.48, 0.68, 0.86, 1.0]):
+        tile = Image.new('RGBA', (130, 130), (110, 150, 210, 255))
+        tile.alpha_composite(paint_void(web, g, .2, seed).resize((130, 130), Image.LANCZOS))
+        tile.alpha_composite(paint_pane(web, g, .2, seed).resize((130, 130), Image.LANCZOS))
+        strip.alpha_composite(tile, (60 + k * 250, 10))
+    bg.alpha_composite(strip, (0, H - 150))
     bg.convert('RGB').save(out_path)
 
 

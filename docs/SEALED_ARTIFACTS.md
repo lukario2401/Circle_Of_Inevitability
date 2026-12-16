@@ -671,10 +671,12 @@ Game tests: `./gradlew runGameTestServer -PdeathServantTests`.
 /give @s circle_of_inevitability:door_uniqueness
 ```
 
-The Uniqueness of the Door Pathway (the Key Of Stars in code, `KeyOfStars.PATHWAY`): a key of black iron and
-starlight. Its bow is an eight-pointed star with an open keyhole full of night sky; its bit is a tiny door frame
-standing half open, with starlight in the gap. It is a real 3-D model in the hand, in the inventory and on the ground,
-held upright like the Justiciar's sword. Beyonder mobs of the Door Pathway can drop it (`BeyonderMobRules`).
+The Uniqueness of the Door Pathway (the Key Of Stars in code, `KeyOfStars.PATHWAY`): a key of black iron, silver and
+starlight. Its bow is an octagonal silver ring round an eight-pointed iron star, with a raised keyhole plate full of
+night sky in the middle and starlight gems on the ring; a faceted collar with a burning band, an octagonal shaft with a
+starlit silver band and a star finial; its bit is a tiny gold door under a pointed pediment, standing ajar with
+starlight in the gap, and three stepped wards under it. It is a real 3-D model in the hand, in the inventory (filling
+the slot corner to corner) and on the ground, held upright like the Justiciar's sword. Beyonder mobs of the Door Pathway can drop it (`BeyonderMobRules`).
 
 It works from **anywhere on you** (a hand, the hotbar, the inventory, even the cursor): **R** (the Uniqueness key, as
 for the Unbroken Circle) casts what is picked, **sneak + R** opens its list to pick; right-click in the hand works too.
@@ -764,8 +766,11 @@ of world. Model: `tools/model_gen/door_watcher/watcher.py` (with `preview.py`) w
 `lost_stars.png`.
 
 Model: `tools/model_gen/door/models.py` writes `models/item/door_uniqueness.json`, its texture
-`textures/item/door_uniqueness_model.png`, the flat `textures/item/door_uniqueness.png` (particles) and the pictures
-of its list in `textures/gui/door/` (`key` for the HUD and the list, `open_a_door`, `spirit_world`, `seen`). Game
+`textures/item/door_uniqueness_model.png` (one 128 px sheet of 16 px zones, which also holds the unsealed key's
+cracked zones), the flat `textures/item/door_uniqueness.png` (particles) and the pictures of its list in
+`textures/gui/door/` (`key` for the HUD and the list, `open_a_door`, `spirit_world`, `seen`).
+`python tools/model_gen/door/preview.py out.png` draws the sealed key, the unsealed key and the leggings (worn and as an
+item) with their real textures without starting the game. Game
 tests: `./gradlew runGameTestServer -PdoorTests` runs every Door test (`door_*`, registered in `DoorGameTests` and
 the parts' own test classes); `-PdoorSeenTests` and `-PdoorHiddenTests` run one part's.
 
@@ -815,7 +820,7 @@ pick in the list; a row of another form shows greyed with the form it answers in
 | Slipped Through | `DoorSlipped` | A quarter of the melee blows aimed at you pass through a small door and miss. |
 | Returned to Sender | `DoorReturnToSender` | Shots that would hit you go into a door and come out of another in front of the shooter, flying back at them (at most 10 a second; more are swallowed). |
 | Steady Spirit | `DoorSteadySpirit` | In the Spirit World you heal half a heart every 2 s; stepping out after at least 1 s in gives 5 s of Resistance II (at most once every 20 s). |
-| Threshold Wall (R) | `DoorFracture` | A wall of fractured space that shields you like a barrier. Looking ahead: three panes 2.2 blocks in front for 8 s, strength 90. Looking down: a ring of 8 panes 2.8 blocks round you for 6 s, strength 70. It stops shots, hits that cross a pane and bodies that are not yours or a friend's; too much strain shatters it. As it closes, 25% of the strain it held (at most 12) springs back at whoever stands within 5 blocks beyond it. Cast again to close it at once; it also closes if you leave the leggings form or go more than 24 blocks away. 16 s to crack again. |
+| Threshold Wall (R) | `DoorFracture` | A wall of fractured space (looks: space cracked like struck glass, see-through facets between white-hot cracks, some pieces fallen out onto the night behind) that shields you like a barrier. Looking ahead: three panes 2.2 blocks in front for 8 s, strength 90. Looking down: a ring of 8 panes 2.8 blocks round you for 6 s, strength 70. It stops shots, hits that cross a pane and bodies that are not yours or a friend's; too much strain shatters it. As it closes, 25% of the strain it held (at most 12) springs back at whoever stands within 5 blocks beyond it. Cast again to close it at once; it also closes if you leave the leggings form or go more than 24 blocks away. 16 s to crack again. |
 | Last Exit | `DoorLastExit` | A hit that would kill you opens a door under you instead: you come out about 20 blocks back with two hearts. Once every 5 minutes. |
 
 **Both forms:**
@@ -825,13 +830,24 @@ pick in the list; a row of another form shows greyed with the form it answers in
 | Seal Away (R) | `DoorSeal` | A door opens behind the mob you look at (up to 24 blocks) and takes it out of the world, up to 3 at once, 12 s to seal again. In the key form the door is a cell (2 damage plus 5% of its health a second, at most 24; if it dies its body falls out to you, with your kill credit) for 20 s; in the leggings a shelter for 45 s, and you have Resistance I (II with two or more sealed). Bosses stay out much less; players, the dragon, the Watcher and your friends cannot be sealed. It comes back when its time is up, when you seal the Door again, die, log out or lose the key. |
 | Random debuffs | `DoorDebuffs` | Key: 22% of your blows give the target a debuff. Leggings: 30% of blows (18% of shots) give the attacker one. Slowness, Weakness, Blindness, Wither, Mining Fatigue, Levitation, Glowing, or **Lost Footing** (a small door drops them 3 to 6 blocks away, never anywhere unsafe). A short wait between debuffs; bosses get half the chance and are never lifted or thrown. |
 
-Model: `tools/model_gen/door_unsealed/leggings.py` writes the unsealed key (`models/item/door_uniqueness_unsealed.json`
-and its texture), the worn 3-D leggings (`door_unsealed/leggings.worn.json`, read by `WornJsonModel`), their atlas
+Model: `tools/model_gen/door_unsealed/leggings.py` writes the unsealed key (`models/item/door_uniqueness_unsealed.json`:
+the sealed key woken, `key(unsealed=True)` in `door/models.py`: starlight cracks, the keyhole burning open, the door
+flung wide with sparks, an edge of night up the shaft), the worn 3-D leggings (belt and star buckle, three stepped
+lames and a door plate on each thigh, knee poleyns with a starlit boss and a fan, a silver hem, coat tails and the
+little key at the hip; every cube has its own patch of the texture, painted face by face at twice the declared
+resolution) (`door_unsealed/leggings.worn.json`, read by `WornJsonModel`), their atlas
 (`textures/item/door_leggings.png`, `textures/entity/equipment/humanoid_leggings/door_leggings.png`), the equipment
 asset `equipment/door_leggings.json`, the leggings item model, the item model that picks the look from the stack's
 custom model data (flag 0 the unsealed key, flag 1 the leggings) and the list's pictures (`unsealed_key`, `leggings`,
 `ambush_door`, `swap_places`, `seal_away`). Game tests: `./gradlew runGameTestServer -PdoorUnsealedTests` runs every
 `door_unsealed_*` test (registered in `DoorUnsealedGameTests`, one block per part).
+
+Threshold Wall's look: `tools/model_gen/door/fracture.py` (`--preview out.png` for a picture) paints
+`door/fracture_0..5` (the front layer: faint see-through facets of glass, some catching the light, between radial and
+ring cracks that blaze white with a starlight glow and a faint split of colour, growing in six steps from a star-point)
+and `door/fracture_void_0..5` (the night behind it, only where pieces fell out, each hole rimmed in white), plus
+`fracture_impact` and `fracture_shard`. `DoorFractureFx` plays both layers of every pane, the void a hair further from
+the bearer, and shows each pane one of four ways (turned over and/or mirrored) so neighbouring panes differ.
 
 ## Suppressing downsides
 

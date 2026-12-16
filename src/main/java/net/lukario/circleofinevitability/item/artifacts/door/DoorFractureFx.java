@@ -22,8 +22,11 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * How the Threshold Wall looks and sounds (DoorFracture). Everything is sent from the server with the mod's own
  * effects, so there is no renderer to keep in step:
- *   door/fracture_0..5   a pane of night glass, its cracks spreading from frame 0 (a star-point) to 5 (the whole pane);
- *                        shards of indigo space with starlight leaking through every seam, twinkling (animated texture)
+ *   door/fracture_0..5   a pane of space cracked like struck glass, from frame 0 (a star-point) to 5 (the whole pane):
+ *                        faint see-through facets between white-hot radial and ring cracks, the light splitting into
+ *                        colour at their edges, some pieces fallen out (animated: the cracks pulse)
+ *   door/fracture_void_0..5  the night behind it, only where the pieces fell out, each hole rimmed in white;
+ *                        played a hair further from the bearer than the front layer
  *   door/fracture_impact a white star of fresh cracks where something struck it
  *   door/fracture_shard  one loose shard, for the edges and for the shattering
  * All painted by tools/model_gen/door/fracture.py.
@@ -38,6 +41,13 @@ final class DoorFractureFx {
 
     /** The pane: 1 block square, standing, facing +Z; pivot its middle. */
     static final ModelFx PANE = ModelFx.of("door/fracture").frames(6).pivot(8, 8, 8).glow().unshaded().seeThrough();
+    static final ModelFx VOID = ModelFx.of("door/fracture_void").frames(6).pivot(8, 8, 8).glow().unshaded().seeThrough();
+    /**
+     * How far behind the front layer (away from the bearer) the void layer stands, in blocks: just enough that the
+     * bearer sees the night through the holes and not the glass over it. Seen from outside it is a hair in front, so
+     * door/fracture_void carries its own white rim round each hole.
+     */
+    private static final double VOID_DEPTH = 0.04;
     static final ModelFx IMPACT = ModelFx.of("door/fracture_impact").pivot(8, 8, 8).glow().unshaded().seeThrough();
     static final ModelFx SHARD = ModelFx.of("door/fracture_shard").pivot(8, 8, 8).glow().unshaded().seeThrough();
 
@@ -81,10 +91,12 @@ final class DoorFractureFx {
         int i = 0;
         for (Pane pane : f.panes) {
             int delay = f.shape == DoorFracture.Shape.WALL ? (i == 0 ? 0 : 1) : i % 2;   // the middle first, then the wings
-            ModelFx fx = pane(pane).tag(f.tag).lifetime(life).delay(delay).fade(1, 0)
-                    .key(0, ModelFx.pose().frame(0).scale(0.35f).alpha(0.4f))
-                    .key(DoorFracture.GROW, ModelFx.pose().frame(5).scale(1f).alpha(1f), Ease.OUT_BACK);
-            ParticleShapes.model(sl, fx, pane.center(), pane.yaw(), 0f, 0f);
+            for (boolean back : new boolean[]{true, false}) {
+                ModelFx fx = sized(back ? VOID : PANE, pane).tag(f.tag).lifetime(life).delay(delay).fade(1, 0)
+                        .key(0, ModelFx.pose().frame(0).scale(0.35f).alpha(0.4f))
+                        .key(DoorFracture.GROW, ModelFx.pose().frame(5).scale(1f).alpha(1f), Ease.OUT_BACK);
+                ParticleShapes.model(sl, fx, layer(pane, back), yaw(pane, i), 0f, roll(i));
+            }
             // the first crack bursts out of its middle
             ParticleShapes.burst(sl, TWINKLE, pane.center(), 6, 0.04, 0.14);
             ParticleShapes.burst(sl, SLIVER, pane.center(), 4, 0.03, 0.1);
@@ -96,9 +108,26 @@ final class DoorFractureFx {
         Later.run(sl, 3, () -> Spells.sound(sl, mid, SoundEvents.GLASS_BREAK, 0.45f, wobble(1.6f)));
     }
 
-    /** The pane model sized to a pane. */
-    private static ModelFx pane(Pane pane) {
-        return PANE.scale((float) (pane.halfWidth() * 2 * OVERSIZE), (float) (pane.halfHeight() * 2 * OVERSIZE), 1f);
+    /** A layer's model sized to a pane. */
+    private static ModelFx sized(ModelFx layer, Pane pane) {
+        return layer.scale((float) (pane.halfWidth() * 2 * OVERSIZE), (float) (pane.halfHeight() * 2 * OVERSIZE), 1f);
+    }
+
+    /**
+     * Each pane is the same picture shown one of four ways (upside down, and/or from its other face, which mirrors
+     * it), so neighbouring panes never look alike. Both layers of a pane use the same way.
+     */
+    private static float roll(int index) {
+        return (index % 2) * 180f;
+    }
+
+    private static float yaw(Pane pane, int index) {
+        return pane.yaw() + ((index / 2) % 2) * 180f;
+    }
+
+        /** Where a layer stands: the front at the pane, the void a little further out from the bearer. */
+    private static Vec3 layer(Pane pane, boolean back) {
+        return back ? pane.center().add(pane.normal().scale(VOID_DEPTH)) : pane.center();
     }
 
     // =========================
@@ -173,10 +202,13 @@ final class DoorFractureFx {
         ServerLevel sl = f.level;
         clear(f);
         for (Pane pane : f.panes) {
-            ModelFx closing = pane(pane).lifetime(9).fade(0, 3)
-                    .key(0, ModelFx.pose().frame(5).scale(1f))
-                    .key(7, ModelFx.pose().frame(0).scale(0.15f).alpha(0.8f), Ease.IN);
-            ParticleShapes.model(sl, closing, pane.center(), pane.yaw(), 0f, 0f);
+            for (boolean back : new boolean[]{true, false}) {
+                ModelFx closing = sized(back ? VOID : PANE, pane).lifetime(9).fade(0, 3)
+                        .key(0, ModelFx.pose().frame(5).scale(1f))
+                        .key(7, ModelFx.pose().frame(0).scale(0.15f).alpha(0.8f), Ease.IN);
+                int k = f.panes.indexOf(pane);
+                ParticleShapes.model(sl, closing, layer(pane, back), yaw(pane, k), 0f, roll(k));
+            }
             Vec3 a = pane.center().add(pane.right().scale(-pane.halfWidth()));
             Vec3 b = pane.center().add(pane.right().scale(pane.halfWidth()));
             Later.run(sl, 6, () -> {
