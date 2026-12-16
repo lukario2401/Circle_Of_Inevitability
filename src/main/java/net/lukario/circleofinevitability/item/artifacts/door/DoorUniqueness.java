@@ -36,7 +36,7 @@ import java.util.List;
  *                    touch nothing, nobody sees you and you see them; you walk on, and come out where you walked to.
  *                    While you are in it the key only ever takes you out (Uniqueness.redirect), whatever is picked.
  *   every ability you have seen cast (DoorSeen, its own task), one row each, cast as you saw it (strength 1). Each
- *                    waits its own cooldown, longer the stronger its Sequence (SEEN_COOLDOWN_SECONDS).
+ *                    waits its own recovery, longer the stronger its Sequence (DoorSeen.recovery, the only wait).
  *
  * Its price (each its own task, wired in here): you cannot stand still (DoorStillness: a timer, then the void just
  * under bedrock), Lost Coordinates (DoorLostCoordinates: a door may open off target), Someone Is Watching
@@ -56,8 +56,6 @@ public final class DoorUniqueness {
     public static final int OPEN_A_DOOR_COOLDOWN = 20 * 2;
     /** Ticks before Spirit World answers again (in or out), so one press never does both. */
     public static final int SPIRIT_WORLD_COOLDOWN = 20;
-    /** A seen ability cast from R waits this many seconds before it answers again, by its Sequence 0..9. */
-    public static final int[] SEEN_COOLDOWN_SECONDS = {60, 40, 30, 20, 14, 10, 6, 4, 3, 2};
     /** Seen abilities cast from R go off at this strength (DoorSeen.cast). Wild casts use their own, lower one. */
     public static final float SEEN_STRENGTH = 1f;
     /** Every seen row's id starts with this, then the ability's id. */
@@ -139,9 +137,12 @@ public final class DoorUniqueness {
 
     // ---------- the key's list
 
-    /** Seconds a seen ability of this Sequence waits after a cast from R (SEEN_COOLDOWN_SECONDS). */
-    public static int seenCooldownSeconds(int sequence) {
-        return SEEN_COOLDOWN_SECONDS[Math.clamp(sequence, 0, SEEN_COOLDOWN_SECONDS.length - 1)];
+    /**
+     * Seconds a seen ability of this Sequence waits after a cast from R. The one wait is DoorSeen's own recovery
+     * (DoorSeen.recovery, started by DoorSeen.cast); the key's rows add none of their own.
+     */
+    public static double seenCooldownSeconds(int sequence) {
+        return DoorSeen.recovery(sequence) / 20.0;
     }
 
     /** One row of the key's list for every ability this player has seen cast (DoorSeen), strongest Sequence first. */
@@ -158,12 +159,13 @@ public final class DoorUniqueness {
         return rows;
     }
 
-    /** The row of one seen ability: cast at SEEN_STRENGTH, its own cooldown by Sequence. */
+    /** The row of one seen ability: cast at SEEN_STRENGTH; its only wait is DoorSeen's recovery, so no ownCooldown. */
     static UniquePower seenPower(DoorSeen.Seen seen, String id) {
         String pathway = seen.pathwayId() == null || seen.pathwayId().isEmpty() ? "an unknown Pathway" : "the " + seen.pathwayId() + " Pathway";
         return UniquePower.of(id, seen.name().getString(), seenIcon(seen), seen.sequence(),
-                20 * seenCooldownSeconds(seen.sequence()),
-                "Seen: " + pathway + ", Sequence " + seen.sequence() + ". The key opens onto the moment you saw it and casts it as it was cast.",
+                0,
+                "Seen: " + pathway + ", Sequence " + seen.sequence() + ". The key opens onto the moment you saw it and casts it as it was cast. "
+                        + seconds(DoorSeen.recovery(seen.sequence())) + " recovery.",
                 (player, level) -> DoorSeen.cast(player, seen, SEEN_STRENGTH));
     }
 
@@ -205,10 +207,10 @@ public final class DoorUniqueness {
                 })
                 .section(HiddenTooltip.Key.CTRL, "the details", s -> s
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.key").withStyle(ChatFormatting.GRAY))
-                        .line(Component.literal("A seen ability waits after each cast: Sequence 0 " + SEEN_COOLDOWN_SECONDS[0] + " s, 1 "
-                                + SEEN_COOLDOWN_SECONDS[1] + " s, 2 " + SEEN_COOLDOWN_SECONDS[2] + " s, 3 " + SEEN_COOLDOWN_SECONDS[3]
-                                + " s, 4 " + SEEN_COOLDOWN_SECONDS[4] + " s, 5 " + SEEN_COOLDOWN_SECONDS[5] + " s, 6-9 "
-                                + SEEN_COOLDOWN_SECONDS[6] + " to " + SEEN_COOLDOWN_SECONDS[9] + " s.").withStyle(ChatFormatting.GRAY))
+                        .line(Component.literal("A seen ability waits after each cast: Sequence 0 " + seconds(DoorSeen.recovery(0)) + ", 1 "
+                                + seconds(DoorSeen.recovery(1)) + ", 2 " + seconds(DoorSeen.recovery(2)) + ", 3 " + seconds(DoorSeen.recovery(3))
+                                + ", 4 " + seconds(DoorSeen.recovery(4)) + ", 5 " + seconds(DoorSeen.recovery(5)) + ", 6-9 "
+                                + seconds(DoorSeen.recovery(6)) + " to " + seconds(DoorSeen.recovery(9)) + ".").withStyle(ChatFormatting.GRAY))
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.spirit").withStyle(ChatFormatting.GRAY))
                         .line(Component.translatable("tooltip.circle_of_inevitability.door.meter").withStyle(ChatFormatting.GRAY))
                         .line(Component.literal("The tooltip shows each power and price in short; docs/SEALED_ARTIFACTS.md has them whole.").withStyle(ChatFormatting.DARK_GRAY)))

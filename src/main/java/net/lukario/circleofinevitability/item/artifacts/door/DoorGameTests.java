@@ -146,18 +146,17 @@ public final class DoorGameTests {
         h.succeed();
     }
 
-    /** A seen ability's row: its own id, its Sequence, and a cooldown that grows with the strength of the Sequence. */
+    /** A seen ability's row: its own id, Sequence and name, and only one wait: DoorSeen's recovery, none of the row's own. */
     private static void seenRows(GameTestHelper h) {
         DoorSeen.Seen seen = new DoorSeen.Seen("test:ability", "Key Of Stars", 7, Component.literal("Test Step"));
         UniquePower row = DoorUniqueness.seenPower(seen, DoorUniqueness.SEEN_PREFIX + seen.abilityId());
         h.assertTrue(row.id().equals("door/seen/test:ability") && row.sequence() == 7 && row.name().equals("Test Step"),
                 "The row keeps the ability's id, Sequence and name");
-        h.assertTrue(row.ownCooldown() == 20 * DoorUniqueness.seenCooldownSeconds(7), "Its cooldown comes from its Sequence");
-        for (int s = 1; s < DoorUniqueness.SEEN_COOLDOWN_SECONDS.length; s++)
-            h.assertTrue(DoorUniqueness.seenCooldownSeconds(s - 1) > DoorUniqueness.seenCooldownSeconds(s),
+        h.assertTrue(row.ownCooldown() == 0, "The row adds no cooldown: DoorSeen.cast starts the one recovery");
+        h.assertTrue(DoorUniqueness.seenCooldownSeconds(7) * 20 == DoorSeen.recovery(7), "What the key shows is DoorSeen's recovery");
+        for (int s = 1; s <= 9; s++)
+            h.assertTrue(DoorSeen.recovery(s - 1) > DoorSeen.recovery(s),
                     "Higher Sequences (lower numbers) wait longer: " + (s - 1) + " vs " + s);
-        h.assertTrue(DoorUniqueness.seenCooldownSeconds(-3) == DoorUniqueness.SEEN_COOLDOWN_SECONDS[0]
-                && DoorUniqueness.seenCooldownSeconds(42) == DoorUniqueness.SEEN_COOLDOWN_SECONDS[9], "Out-of-range Sequences clamp");
         ServerPlayer p = player(h);
         p.getInventory().add(key());
         List<UniquePower> list = U.powers(p);

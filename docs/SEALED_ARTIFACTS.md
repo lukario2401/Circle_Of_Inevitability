@@ -684,13 +684,15 @@ Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl** for the detai
 | --- | --- | --- | --- |
 | Open a Door | 5 | 2 s | A door of starlight onto wherever you want to go (`DoorTeleport`). |
 | Spirit World | 4 | 1 s | You step into the spirit world (`DoorHidden`): nothing can touch you and you touch nothing, no one sees you and you see everyone. You walk about as usual; cast it again and you come out where you walked to. While you are in it, R only ever takes you out, whatever is picked. |
-| Every ability you have seen | its own | by its Sequence | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast as you saw it at full strength. |
+| Every ability you have seen | its own | its recovery (below) | One row for each ability you have seen cast (`DoorSeen`), strongest Sequence first, cast as you saw it at full strength. |
 
-A seen ability waits after a cast by its Sequence, so the strong ones come slowly:
+A seen ability cast from R waits one recovery for that ability alone, by its Sequence, so the strong ones come slowly.
+It is the only wait (besides the key's 0.2 s between any two casts): `DoorSeen.cast` starts it (`DoorSeen.recovery`),
+and the key's rows add no cooldown of their own. Wild casts neither wait for it nor start it.
 
 | Sequence | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Seconds | 60 | 40 | 30 | 20 | 14 | 10 | 6 | 4 | 3 | 2 |
+| Seconds | 30 | 20 | 15 | 10 | 7 | 5 | 3.5 | 2.5 | 1.5 | 1 |
 
 It has **no meter**: no corruption, no levels, nothing to bind you, and it never takes root (no "held too long"
 corruption). It changes no damage either way. Its price is four downsides, each built in its own class:
