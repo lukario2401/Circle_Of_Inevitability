@@ -164,7 +164,8 @@ public class UniquenessItem extends SealedArtifactItem {
             wentOff = false;
         }
         if (!wentOff) {
-            player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
+            // A power that told its own reason keeps it on screen (Uniqueness.powersExplainRefusals)
+            if (!uniqueness.explainsRefusals()) player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
             return false;
         }
         charge(level, player, wielder, power, readyKey);

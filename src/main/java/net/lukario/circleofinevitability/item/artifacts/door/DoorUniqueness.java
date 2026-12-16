@@ -77,6 +77,7 @@ public final class DoorUniqueness {
             .corruption(0, sequence -> 0, 0)                                                  // no meter: nothing grows
             .noMeter("Open a Door, the Spirit World, and every ability you have seen cast. R casts the pick; sneak + R picks.")
             .keyFromInventory()                                                               // R finds it anywhere on you
+            .powersExplainRefusals()                                                          // each power says why it refused (rest, aim...)
             .cooldown(4)                                                                      // 0.2 s between any two casts
             .hudIcon("door/key")
             .power(OPEN_A_DOOR)

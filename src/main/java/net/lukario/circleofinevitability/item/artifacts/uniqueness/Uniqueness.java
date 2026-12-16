@@ -160,6 +160,7 @@ public final class Uniqueness {
     private java.util.function.BiFunction<ServerPlayer, UniquePower, UniquePower> redirect;
     private String noMeterHint;
     private boolean keyFromInventory;
+    private boolean powersExplainRefusals;
     private RegistryObject<Item> item;
 
     private Uniqueness(String id, String name) {
@@ -520,6 +521,15 @@ public final class Uniqueness {
     public Uniqueness keyFromInventory() { this.keyFromInventory = true; return this; }
 
     public boolean answersKeyFromInventory() { return keyFromInventory; }
+
+    /**
+     * Its powers say themselves why they did not go off ("ready again in 8 s", "aim at a creature"...), so a power that
+     * returns false is not followed by the generic "found nothing to act on", which would cover their own reason on
+     * the action bar (The Key With No Door: a second cast while resting showed only the generic line).
+     */
+    public Uniqueness powersExplainRefusals() { this.powersExplainRefusals = true; return this; }
+
+    public boolean explainsRefusals() { return powersExplainRefusals; }
 
     public Uniqueness drawback(UniquenessDrawback drawback) { drawbacks.add(drawback); return this; }
 
