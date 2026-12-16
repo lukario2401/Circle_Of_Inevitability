@@ -637,6 +637,17 @@ Model: `tools/model_gen/death_lantern/models.py` writes `models/item/death_lante
 `models/item/death_lantern_sealed.json`; `items/death_lantern.json` picks the sealed one while custom_model_data flag 0
 is on, which `DeathLantern.showSealed` sets. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
 
+The servant's look: a floating, hooded skull in Death's colours (bone, a pale-white flame with a green rim, the Pale
+Emperor's green). Its robe is open over a ribcage with the flame burning inside; it has a high collar, bone spikes and
+white feathers on its shoulders (the lantern's roof), a short tattered cape, a chain belt with a skull buckle, a little
+copy of the lantern at its hip, bone arms in bell sleeves, a scythe with a curved, glowing-edged blade in one hand and
+an open claw for the other, and a skirt torn into seven strips over a wisp of flame. Awake, three souls circle it.
+Sealed, it is greyed and wrapped like the sealed lantern: two chains, a padlock on its chest and a paper seal over its
+face. The rig and textures come from `tools/model_gen/death_servant/servant.py`; `tools/model_gen/death_servant/preview.py`
+draws it with its real textures (`--pose idle|cast|reap|guard`, `--sealed`) without starting the game.
+`DeathServantModel` animates it (the jaw, the trailing cloth, the circling souls, the seal shown only while sealed).
+Game tests: `./gradlew runGameTestServer -PdeathServantTests`.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
