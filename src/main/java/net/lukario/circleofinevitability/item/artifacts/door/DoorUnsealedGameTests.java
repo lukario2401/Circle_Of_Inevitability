@@ -66,6 +66,13 @@ public final class DoorUnsealedGameTests {
         FUNCTIONS.register("door_unsealed_last_exit_avoids_lava", () -> DoorReturnAndExitTests::lastExitAvoidsLava);
         FUNCTIONS.register("door_unsealed_last_exit_void", () -> DoorReturnAndExitTests::lastExitVoid);
         // 7 Threshold Wall
+        FUNCTIONS.register("door_unsealed_fracture_shapes", () -> DoorFractureTests::shapes);
+        FUNCTIONS.register("door_unsealed_fracture_blocks_hits", () -> DoorFractureTests::blocksHits);
+        FUNCTIONS.register("door_unsealed_fracture_stops_projectiles", () -> DoorFractureTests::stopsProjectiles);
+        FUNCTIONS.register("door_unsealed_fracture_holds_bodies", () -> DoorFractureTests::holdsBodies);
+        FUNCTIONS.register("door_unsealed_fracture_shatters", () -> DoorFractureTests::shatters);
+        FUNCTIONS.register("door_unsealed_fracture_cast_seal_rest", () -> DoorFractureTests::castSealRest);
+        FUNCTIONS.register("door_unsealed_fracture_refuses_and_leash", () -> DoorFractureTests::refusesAndLeash);
         // 8 sealing mobs
         FUNCTIONS.register("door_unsealed_seal_and_release", () -> DoorSealTests::sealAndRelease);
         FUNCTIONS.register("door_unsealed_seal_key_bites", () -> DoorSealTests::keyBites);

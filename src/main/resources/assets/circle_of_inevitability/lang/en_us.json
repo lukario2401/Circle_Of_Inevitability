@@ -1,4 +1,9 @@
 {
+  "circle_of_inevitability.door.unsealed.fracture.turning": "The key is still changing its form.",
+  "circle_of_inevitability.door.unsealed.fracture.form": "The Threshold Wall answers only while you wear the leggings.",
+  "circle_of_inevitability.door.unsealed.fracture.hidden": "In the Spirit World there is no space here to crack.",
+  "circle_of_inevitability.door.unsealed.fracture.rest": "Space is still settling: the wall cracks again in %s s.",
+  "circle_of_inevitability.door.unsealed.fracture.shattered": "The wall took too much and shatters.",
   "circle_of_inevitability.door.hidden.enter": "You step through into the Spirit World. Nothing here can touch you, and you can touch nothing.",
   "circle_of_inevitability.door.hidden.exit": "You step back into the world, where you walked to.",
   "circle_of_inevitability.door.hidden.lost": "Without the Door, the Spirit World lets you go.",
