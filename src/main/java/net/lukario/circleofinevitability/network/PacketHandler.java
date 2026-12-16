@@ -195,6 +195,11 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::handle).add();
+        // Server -> Client: a player walks in the Door's Spirit World, or no longer (item/artifacts/door/DoorHidden)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

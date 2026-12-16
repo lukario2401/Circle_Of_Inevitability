@@ -90,6 +90,7 @@ public final class Concealment {
     }
 
     public static boolean isHidden(Entity entity) {
+        if (net.lukario.circleofinevitability.item.artifacts.door.DoorHidden.isHidden(entity)) return true;      // the Door's Spirit World hides deeper still
         return entity != null && entity.getPersistentData().contains(TAG);
     }
 
@@ -103,6 +104,7 @@ public final class Concealment {
         CompoundTag tag = concealTag(entity);
         if (tag == null) return;
         entity.getPersistentData().remove(TAG);
+        if (net.lukario.circleofinevitability.item.artifacts.door.DoorHidden.isHidden(entity)) return;           // still in the Spirit World: stays unseen, no fog
         if (!tag.getBooleanOr(HAD_INVISIBILITY, false)) entity.removeEffect(MobEffects.INVISIBILITY);
         if (entity.level() instanceof ServerLevel sl) {
             PacketHandler.sendToAllClients(new CConcealPacket(entity.getId(), 0));
@@ -133,10 +135,12 @@ public final class Concealment {
             }
         }
         // told again every REFRESH ticks, so players who only just came near stop drawing it too
+        if (net.lukario.circleofinevitability.item.artifacts.door.DoorHidden.isHidden(entity)) return;           // DoorHidden tells the games itself (walkers see walkers)
         PacketHandler.sendToAllClients(new CConcealPacket(entity.getId(), ticksLeft));
     }
 
     private static void fog(ServerLevel sl, LivingEntity entity) {
+        if (net.lukario.circleofinevitability.item.artifacts.door.DoorHidden.isHidden(entity)) return;           // no fog to give a walker away
         if (!SHOW_PARTICLES) return;
         ParticleShapes.burst(sl, FOG, entity.getBoundingBox().getCenter(), 22, 0.02, 0.12);
     }

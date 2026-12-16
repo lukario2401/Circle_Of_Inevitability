@@ -3,6 +3,8 @@
   "minVersion": "0.8.7",
   "package": "net.lukario.circleofinevitability.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["CameraMixin", "CameraPickMixin", "MouseHandlerMixin", "MinecraftResizeMixin", "PlayerDissolveMixin", "ArmorDissolveMixin"],
+  "mixins": ["DoorHiddenPushMixin", "DoorHiddenTriggerMixin"],
+  "client": ["CameraMixin", "CameraPickMixin", "MouseHandlerMixin", "MinecraftResizeMixin", "PlayerDissolveMixin", "ArmorDissolveMixin",
+    "DoorHiddenSprintMixin"],
   "injectors": { "defaultRequire": 1 }
 }

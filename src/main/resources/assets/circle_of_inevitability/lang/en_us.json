@@ -1,4 +1,12 @@
 {
+  "circle_of_inevitability.door.hidden.enter": "You step through into the Spirit World. Nothing here can touch you, and you can touch nothing.",
+  "circle_of_inevitability.door.hidden.exit": "You step back into the world, where you walked to.",
+  "circle_of_inevitability.door.hidden.lost": "Without the Door, the Spirit World lets you go.",
+  "circle_of_inevitability.door.hidden.forbidden": "A Decree forbids concealment here. The Spirit World closes.",
+  "circle_of_inevitability.door.hidden.sleeping": "You cannot cross while you sleep.",
+  "circle_of_inevitability.door.hidden.hud": "Spirit World",
+  "circle_of_inevitability.door.hidden.name": "Spirit World",
+  "circle_of_inevitability.door.hidden.desc": "Step into the spirit world beside this one: nobody sees you and nothing touches you, but you touch nothing either. Walk where you like and use it again to come out there.",
   "ability.circle_of_inevitability.death_servant.spirit_vision": "Spirit Vision",
   "ability.circle_of_inevitability.death_servant.spirit_vision.desc": "You see every creature around the servant through walls for a while; the hidden near it are pulled into the open.",
   "ability.circle_of_inevitability.death_servant.collectors_hook": "Collector's Hook",

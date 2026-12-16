@@ -58,6 +58,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.death.DeathLanternGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorSeenGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenGameTests.FUNCTIONS.register(modEventBus);
         MountGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodHigherGameTests.FUNCTIONS.register(modEventBus);
@@ -110,6 +111,7 @@ public class CircleOfInevitability
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayEvents::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.door.DoorHidden::initialize);
 
     }
 
