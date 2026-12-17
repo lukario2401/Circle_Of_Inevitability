@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.combat.Echo;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.minecraft.core.BlockPos;
@@ -34,14 +35,7 @@ public final class DoorKeyAbilitiesTests {
         var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "door-key-test"), false);
         ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation());
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
+        TestKit.joinAndPlace(h, p, cookie, new Vec3(1.5, 1, 1.5), GameType.SURVIVAL, true);
         face(p, -90f);                                          // facing +x (east)
         DoorAmbush.rested(p);
         DoorSwap.rested(p);

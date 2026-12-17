@@ -35,16 +35,14 @@ public final class ShroudAnotherBoon implements UniquenessBoon {
         var player = w.player();
         if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()
                 || !(target instanceof LivingEntity other) || !other.isAlive() || !RedeemAnotherBoon.redeemable(other)) return false;
-        long now = w.level().getGameTime();
-        long readyAt = w.state().getLongOr(READY_AT, 0L);
-        if (now < readyAt) {
-            player.sendOverlayMessage(Component.literal("The dark is not ready to hide another. " + (readyAt - now + 19) / 20 + " s.")
+        if (!w.isReady(READY_AT)) {
+            player.sendOverlayMessage(Component.literal("The dark is not ready to hide another. " + (w.cooldownLeft(READY_AT) + 19) / 20 + " s.")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return true;
         }
         Concealment.hide(other, ticks);
         if (!Concealment.isHidden(other)) return true;            // a Decree forbade it
-        w.state().putLong(READY_AT, now + cooldownSeconds * 20L);
+        w.cooldown(READY_AT, cooldownSeconds * 20);
         Tentacles.wrap(w.level(), other, 20);
         w.hear(SoundEvents.SCULK_CLICKING, .8f, .6f);
         w.reveal(this);

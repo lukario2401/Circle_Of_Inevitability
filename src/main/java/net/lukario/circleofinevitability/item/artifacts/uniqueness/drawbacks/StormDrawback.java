@@ -66,8 +66,7 @@ public final class StormDrawback implements UniquenessDrawback {
         bolt.setVisualOnly(onThem);
         level.addFreshEntity(bolt);
         if (onThem) {
-            player.invulnerableTime = 0;
-            player.hurtServer(level, w.uniqueness().damage(level), damage);
+            w.hurt(damage);
             player.igniteForSeconds(3);
             player.sendOverlayMessage(Component.literal("The storm remembers you.").withStyle(ChatFormatting.GOLD));
         }

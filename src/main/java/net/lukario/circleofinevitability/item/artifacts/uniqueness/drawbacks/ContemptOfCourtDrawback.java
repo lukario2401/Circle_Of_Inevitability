@@ -50,8 +50,7 @@ public final class ContemptOfCourtDrawback implements UniquenessDrawback {
         HandOfOrderFx.judged(w.level(), player, Math.min(4, count));
         Later.run(w.level(), 6, () -> {
             if (!player.isAlive()) return;
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), amount);
+            w.hurt(amount);
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, sentenceTicks, Math.min(2, count - 1)));
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, sentenceTicks, Math.min(2, count - 1)));
             player.sendOverlayMessage(Component.literal("Contempt of court. The innocent were yours to protect.")

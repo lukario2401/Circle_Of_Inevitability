@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import java.util.function.Consumer;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.*;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.*;
 import net.minecraft.core.registries.Registries;
@@ -41,16 +42,8 @@ public final class WhiteAngelGameTests {
             h.getLevel(),
             cookie.gameProfile(),
             cookie.clientInformation());
-    var connection =
-        new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-    new io.netty.channel.embedded.EmbeddedChannel(connection);
-    h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-    p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-    p.setNoGravity(true);
-    p.connection.handleAcceptPlayerLoad(
-        new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-    var at = h.absoluteVec(new Vec3(x, 11, z));
-    p.setPos(at.x, at.y, at.z);
+    TestKit.joinAndPlace(
+        h, p, cookie, new Vec3(x, 11, z), net.minecraft.world.level.GameType.SURVIVAL, true);
     SoulCore.setPathway(p, WhiteAngel.PATHWAY);
     SoulCore.setSequence(p, sequence);
     SoulCore.setSpiritualityQuietly(
@@ -332,16 +325,13 @@ public final class WhiteAngelGameTests {
             h.getLevel(),
             cookie.gameProfile(),
             cookie.clientInformation());
-    var connection =
-        new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-    new io.netty.channel.embedded.EmbeddedChannel(connection);
-    h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-    p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-    p.setNoGravity(true);
-    p.connection.handleAcceptPlayerLoad(
-        new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-    var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
-    p.setPos(at.x, at.y, at.z);
+    TestKit.joinAndPlace(
+        h,
+        p,
+        cookie,
+        new net.minecraft.world.phys.Vec3(1.5, 1, 1.5),
+        net.minecraft.world.level.GameType.SURVIVAL,
+        true);
     SoulCore.setPathway(p, "White Angel");
     SoulCore.setSequence(p, 4);
     SoulCore.setSpiritualityQuietly(p, 20000);

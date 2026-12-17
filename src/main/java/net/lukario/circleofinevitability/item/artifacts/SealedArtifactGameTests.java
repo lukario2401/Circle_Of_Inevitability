@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
@@ -54,14 +55,7 @@ public final class SealedArtifactGameTests {
         var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "artifact-test-player"), false);
         TestPlayer p = new TestPlayer(h.getLevel(), cookie);
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
+        TestKit.joinAndPlace(h, p, cookie, new Vec3(1.5, 1, 1.5), GameType.SURVIVAL, true);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SUN_BROOCH.get()));
         h.addCleanup(ok -> p.discard());
         return p;

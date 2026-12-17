@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Cooldowns;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.AbilityLock;
@@ -17,7 +18,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Husk;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -51,21 +51,7 @@ public final class DoorSeenGameTests {
     private DoorSeenGameTests() {}
 
     private static ServerPlayer player(GameTestHelper h, String name) {
-        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name), false);
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
-            @Override public boolean isClientAuthoritative() { return false; }
-        };
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, .5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
-        h.addCleanup(ok -> p.discard());
-        return p;
+        return TestKit.player(h, name);
     }
 
     /** The first copyable power of a Pathway in the catalog. */

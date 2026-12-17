@@ -393,13 +393,7 @@ public final class DoorWatcher {
     }
 
     private static void whisper(Wielder w, int stage) {
-        CompoundTag state = w.state();
-        int count = state.getIntOr(WHISPER, 0) + 1;
-        if (count < WHISPER_SECONDS[stage]) {
-            state.putInt(WHISPER, count);
-            return;
-        }
-        state.putInt(WHISPER, 0);
+        if (!w.every(WHISPER, WHISPER_SECONDS[stage])) return;
         if (!UniquenessItem.bites(DRAWBACK, w) || !w.roll(.6f)) return;
         ServerPlayer p = w.player();
         RandomSource random = p.getRandom();

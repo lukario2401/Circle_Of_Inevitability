@@ -6,6 +6,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
 import net.lukario.circleofinevitability.combat.*;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.*;
 import net.lukario.circleofinevitability.status.*;
@@ -64,15 +65,11 @@ public final class FilthyMonarchGameTests {
         var cookie=net.minecraft.server.network.CommonListenerCookie.createInitial(
                 new com.mojang.authlib.GameProfile(UUID.randomUUID(),"filthy"+UUID.randomUUID().toString().substring(0,6)),false);
         var p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),cookie.gameProfile(),cookie.clientInformation());
-        var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection,p,cookie);
-        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);p.setNoGravity(true);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         int slot=HEIGHTS.computeIfAbsent(h,ignored->nextHeight++);
-        Vec3 at=h.absoluteVec(new Vec3(x+slot*256,48,1.5));
-        h.getLevel().getChunkAt(BlockPos.containing(at));
-        p.setPos(at.x,at.y,at.z);p.setYRot(0);p.setXRot(0);
+        Vec3 relative=new Vec3(x+slot*256,48,1.5);
+        h.getLevel().getChunkAt(BlockPos.containing(h.absoluteVec(relative)));
+        TestKit.joinAndPlace(h,p,cookie,relative,net.minecraft.world.level.GameType.SURVIVAL,true);
+        p.setYRot(0);p.setXRot(0);
         SoulCore.setPathway(p,PATHWAY);SoulCore.setSequence(p,sequence);fund(p);
         initialize();h.onEachTick(p::doTick);
         h.addCleanup(ok->{clear(p);h.getLevel().getServer().getPlayerList().remove(p);});return p;

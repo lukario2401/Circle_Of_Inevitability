@@ -145,12 +145,11 @@ public final class DeathLanternBoons {
         @Override
         public boolean savesFromDeath(Wielder w, DamageSource source) {
             if (w.state().getBooleanOr(DeathLanternDrawbacks.TAKEN, false) || source.is(w.uniqueness().damageType())) return false;
-            long now = w.level().getGameTime();
-            if (w.state().getLongOr(LAST_LIGHT_READY, 0L) > now) return false;
+            if (!w.isReady(LAST_LIGHT_READY)) return false;
             int need = awake(w) ? DeathLantern.LAST_LIGHT_SOULS_AWAKE : DeathLantern.LAST_LIGHT_SOULS_SEALED;
             if (w.state().getIntOr(SOULS, 0) < need) return false;
             w.state().putInt(SOULS, w.state().getIntOr(SOULS, 0) - need);
-            w.state().putLong(LAST_LIGHT_READY, now + DeathLantern.LAST_LIGHT_COOLDOWN);
+            w.cooldown(LAST_LIGHT_READY, DeathLantern.LAST_LIGHT_COOLDOWN);
             ServerPlayer player = w.player();
             player.setHealth(Math.max(1f, player.getMaxHealth() * DeathLantern.LAST_LIGHT_HEALTH * power(w)));
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 4, true, false));
@@ -230,9 +229,7 @@ public final class DeathLanternBoons {
         public void second(Wielder w) {
             ServerPlayer player = w.player();
             if (player.getHealth() >= player.getMaxHealth() * DeathLantern.UNDYING_BELOW) return;
-            long now = w.level().getGameTime();
-            if (w.state().getLongOr(UNDYING_READY, 0L) > now) return;
-            w.state().putLong(UNDYING_READY, now + DeathLantern.UNDYING_COOLDOWN);
+            if (!w.ready(UNDYING_READY, DeathLantern.UNDYING_COOLDOWN)) return;
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, DeathLantern.UNDYING_TICKS, awake(w) ? 1 : 0, true, true));
             Healing.apply(player, 2f * power(w));
             Vec3 at = player.position();

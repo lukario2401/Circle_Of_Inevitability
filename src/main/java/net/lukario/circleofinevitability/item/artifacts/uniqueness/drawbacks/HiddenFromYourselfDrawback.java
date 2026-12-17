@@ -33,16 +33,10 @@ public final class HiddenFromYourselfDrawback implements UniquenessDrawback {
     @Override
     public void second(Wielder w) {
         if (!w.suffering()) return;
-        long now = w.level().getGameTime();
-        long next = w.state().getLongOr(NEXT, 0L);
-        if (next == 0L || now >= next) {
-            int seconds = minSeconds + w.player().getRandom().nextInt(Math.max(1, maxSeconds - minSeconds + 1));
-            w.state().putLong(NEXT, now + seconds * 20L);
-            if (next == 0L || !UniquenessItem.bites(this, w)) return;
-            int blackout = Math.round(w.scaled(w.at(ticks)));
-            if (blackout <= 0) return;
-            PacketHandler.sendToPlayer(new CHudBlackoutPacket(blackout), w.player());
-            w.reveal(this);
-        }
+        if (!w.randomly(NEXT, minSeconds, maxSeconds) || !UniquenessItem.bites(this, w)) return;
+        int blackout = Math.round(w.scaled(w.at(ticks)));
+        if (blackout <= 0) return;
+        PacketHandler.sendToPlayer(new CHudBlackoutPacket(blackout), w.player());
+        w.reveal(this);
     }
 }

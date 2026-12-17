@@ -37,17 +37,11 @@ public final class EchoOfPainDrawback implements UniquenessDrawback {
     @Override
     public void second(Wielder w) {
         if (!UniquenessItem.bites(this, w)) return;
-        int clock = w.state().getIntOr(CLOCK, 0) + 1;
-        if (clock < everySeconds) {
-            w.state().putInt(CLOCK, clock);
-            return;
-        }
-        w.state().putInt(CLOCK, 0);
+        if (!w.every(CLOCK, everySeconds)) return;
         float wound = LedgerOfSufferingsBoon.lastWound(w);
         if (wound <= 0) return;
         var player = w.player();
-        player.invulnerableTime = 0;
-        player.hurtServer(w.level(), w.uniqueness().damage(w.level()), Math.min(maxHearts * 2, Math.max(1f, wound * share * w.strength())));
+        w.hurt(Math.min(maxHearts * 2, Math.max(1f, wound * share * w.strength())));
         w.level().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY() + 1, player.getZ(), 5, .3, .4, .3, .1);
         w.hear(SoundEvents.AMETHYST_BLOCK_CHIME, .8f, .5f);
         player.sendOverlayMessage(Component.literal("It happens again.").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));

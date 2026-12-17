@@ -42,10 +42,8 @@ public final class EvernightSpreadsDrawback implements UniquenessDrawback {
     public void second(Wielder w) {
         if (!w.suffering()) return;
         ServerLevel level = w.level();
-        long now = level.getGameTime();
-        if (now < w.state().getLongOr(NEXT, 0L)) return;
         float slower = w.worn() ? 1 : 3;
-        w.state().putLong(NEXT, now + (long) (w.at(everySeconds) * 20 * slower));
+        if (!w.ready(NEXT, (int) (w.at(everySeconds) * 20 * slower))) return;
         int r = w.worn() ? w.at(radius) : Math.max(2, w.at(radius) / 2);
         BlockPos center = w.player().blockPosition();
         List<BlockPos> lights = new ArrayList<>();

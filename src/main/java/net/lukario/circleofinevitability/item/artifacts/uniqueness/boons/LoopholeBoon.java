@@ -30,14 +30,14 @@ public final class LoopholeBoon implements UniquenessBoon {
     }
 
     public boolean ready(Wielder w) {
-        return w.level().getGameTime() >= w.state().getLongOr(READY, 0L);
+        return w.isReady(READY);
     }
 
     @Override
     public boolean savesFromDeath(Wielder w, DamageSource source) {
         if (!ready(w) || source.is(w.uniqueness().damageType())) return false;      // its own price is never waived
         ServerPlayer player = w.player();
-        w.state().putLong(READY, w.level().getGameTime() + cooldownTicks);
+        w.cooldown(READY, cooldownTicks);
         player.setHealth(1);
         player.invulnerableTime = 20;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;

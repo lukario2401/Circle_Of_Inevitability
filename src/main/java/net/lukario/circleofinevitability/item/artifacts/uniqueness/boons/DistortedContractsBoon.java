@@ -40,18 +40,15 @@ public final class DistortedContractsBoon implements UniquenessBoon {
 
     @Override
     public boolean deflects(Wielder w, Projectile shot) {
-        long now = w.level().getGameTime();
         Entity sender = shot.getOwner();
-        if (sender == w.player() || now < w.state().getLongOr(SHOT_READY, 0L)) return false;
-        w.state().putLong(SHOT_READY, now + shotCooldownTicks);
+        if (sender == w.player() || !w.ready(SHOT_READY, shotCooldownTicks)) return false;
         PrinceOfAbolition.distortShot(w.player(), w.level(), shot);
         return true;
     }
 
     @Override
     public void second(Wielder w) {
-        long now = w.level().getGameTime();
-        if (now < w.state().getLongOr(PET_READY, 0L)) return;
+        if (!w.isReady(PET_READY)) return;
         ServerPlayer player = w.player();
         for (Mob mob : w.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius), Mob::isAlive)) {
             if (mob instanceof TamableAnimal pet && pet.isTame() && !pet.isOwnedBy(player)) {
@@ -63,7 +60,7 @@ public final class DistortedContractsBoon implements UniquenessBoon {
                 vex.setOwner(null);
                 vex.setTarget(summoner);
             } else continue;
-            w.state().putLong(PET_READY, now + contractCooldownTicks);
+            w.cooldown(PET_READY, contractCooldownTicks);
             PrinceOfAbolitionFx.distortShot(w.level(), player, mob.position().add(0, mob.getBbHeight() / 2, 0), player.position());
             player.sendOverlayMessage(Component.literal("Its contract bends: " + mob.getName().getString() + " is yours now.").withStyle(ChatFormatting.LIGHT_PURPLE));
             return;

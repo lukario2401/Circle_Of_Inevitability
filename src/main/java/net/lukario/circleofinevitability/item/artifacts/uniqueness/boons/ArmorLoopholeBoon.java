@@ -47,12 +47,7 @@ public final class ArmorLoopholeBoon implements UniquenessBoon {
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
         if (!ownBlow(w, victim, source)) return amount;
-        int count = w.state().getIntOr(COUNT, 0) + 1;
-        if (count < every) {
-            w.state().putInt(COUNT, count);
-            return amount;
-        }
-        w.state().putInt(COUNT, 0);
+        if (!w.every(COUNT, every)) return amount;
         w.uniqueness().effects().armorLoophole(w.level(), w.player(), victim);
         return throughArmor(victim, source, amount);
     }

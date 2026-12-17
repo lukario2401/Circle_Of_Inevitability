@@ -66,8 +66,7 @@ public final class SufferingsOwedDrawback implements UniquenessDrawback {
         float pay = Math.min(maxHearts * 2, owed) * (w.stack().isEmpty() ? 1f : w.strength());
         pay = Math.min(pay, player.getHealth() - 1);
         if (pay <= 0) return;
-        player.invulnerableTime = 0;
-        player.hurtServer(w.level(), w.uniqueness().damage(w.level()), pay);
+        w.hurt(pay);
         w.level().sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY() + 1, player.getZ(), 8, .3, .4, .3, .1);
         w.hear(SoundEvents.BOOK_PAGE_TURN, 1f, .5f);
         player.sendSystemMessage(Component.literal("Your sufferings come due: " + Math.round(pay) / 2.0 + " hearts.")

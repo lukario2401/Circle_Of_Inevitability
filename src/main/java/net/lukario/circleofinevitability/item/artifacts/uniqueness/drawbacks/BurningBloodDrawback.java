@@ -57,12 +57,10 @@ public final class BurningBloodDrawback implements UniquenessDrawback {
             player.sendOverlayMessage(Component.literal("Your blood boils over.").withStyle(ChatFormatting.GOLD));
         }
         if (player.isOnFire() && burnDamage > 0) {
-            player.invulnerableTime = 0;
-            player.hurtServer(level, w.uniqueness().damage(level), burnDamage);
+            w.hurt(burnDamage);
         }
         if (player.isInWaterOrRain() && w.at(waterDamage) > 0) {
-            player.invulnerableTime = 0;
-            player.hurtServer(level, w.uniqueness().damage(level), w.at(waterDamage));
+            w.hurt(w.at(waterDamage));
             level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1, player.getZ(), 6, .3, .5, .3, .02);
             Spells.sound(level, player.position(), SoundEvents.FIRE_EXTINGUISH, .5f, 1.4f);
         }

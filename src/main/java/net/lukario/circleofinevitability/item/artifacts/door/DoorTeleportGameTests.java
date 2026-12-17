@@ -1,12 +1,12 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -24,22 +24,11 @@ public final class DoorTeleportGameTests {
     // =========================
 
     private static ServerPlayer player(GameTestHelper h) {
-        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "door-teleport-test"), false);
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation());
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
+        ServerPlayer p = TestKit.player(h).name("door-teleport-test").at(1.5, 1, 1.5).clientAuthoritative().leaveOnCleanup().spawn();
         p.setYRot(-90f);                                        // facing +x (east)
         p.setXRot(0f);
         DoorTeleport.rested(p);
         DoorTeleportPlaces.clear(p);
-        h.addCleanup(ok -> h.getLevel().getServer().getPlayerList().remove(p));
         return p;
     }
 

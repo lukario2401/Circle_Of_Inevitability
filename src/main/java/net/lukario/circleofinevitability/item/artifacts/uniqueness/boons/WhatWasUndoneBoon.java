@@ -52,12 +52,7 @@ public final class WhatWasUndoneBoon implements UniquenessBoon {
         float then = past.getFloatOr("s" + backSeconds, 0f);
         past.putFloat("s0", player.getHealth());
         w.state().put(PAST, past);
-        int clock = w.state().getIntOr(CLOCK, 0) + 1;
-        if (clock < everySeconds) {
-            w.state().putInt(CLOCK, clock);
-            return;
-        }
-        w.state().putInt(CLOCK, 0);
+        if (!w.every(CLOCK, everySeconds)) return;
         if (then <= player.getHealth() + .5f || !player.isAlive()) return;
         float undone = Math.min(player.getMaxHealth(), then) - player.getHealth();
         player.setHealth(Math.min(player.getMaxHealth(), then));

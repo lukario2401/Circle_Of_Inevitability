@@ -2,13 +2,11 @@ package net.lukario.circleofinevitability.item.armor;
 
 import com.mojang.authlib.GameProfile;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -38,12 +36,7 @@ public final class UnshadowedArmorGameTests {
     private static ServerPlayer player(GameTestHelper h) {
         var cookie=CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Sun"+UUID.randomUUID().toString().substring(0,6)),false);
         ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),cookie.gameProfile(),cookie.clientInformation());
-        Connection connection=new Connection(PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection,p,cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-        Vec3 at=h.absoluteVec(new Vec3(4.5,2,4.5));p.setPos(at.x,at.y,at.z);p.setNoGravity(true);
+        TestKit.joinAndPlace(h,p,cookie,new Vec3(4.5,2,4.5),GameType.SURVIVAL,true);
         p.setItemSlot(EquipmentSlot.CHEST,new ItemStack(ModItems.UNSHADOWED_CHESTPLATE.get()));
         // Embedded test connections do not drive the player's tick; doTick runs Forge's living tick hook.
         h.onEachTick(p::doTick);

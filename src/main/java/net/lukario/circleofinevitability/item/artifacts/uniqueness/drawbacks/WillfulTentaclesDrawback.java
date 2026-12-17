@@ -45,14 +45,7 @@ public final class WillfulTentaclesDrawback implements UniquenessDrawback {
     @Override
     public void second(Wielder w) {
         if (!w.suffering()) return;
-        long now = w.level().getGameTime();
-        long next = w.state().getLongOr(NEXT, 0L);
-        if (next == 0L) {                                         // the first count starts now
-            schedule(w, now);
-            return;
-        }
-        if (now < next) return;
-        schedule(w, now);
+        if (!w.randomly(NEXT, minSeconds, maxSeconds)) return;   // the first call only starts the count
         if (!UniquenessItem.bites(this, w)) return;
         ServerPlayer player = w.player();
         boolean players = w.corruptionLevel() >= playersFrom;
@@ -66,10 +59,5 @@ public final class WillfulTentaclesDrawback implements UniquenessDrawback {
         Tentacles.lash(w, target, w.scaled(damage), player.getRandom().nextInt(4), false);
         player.sendOverlayMessage(Component.literal("A tentacle lashes out on its own.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         w.reveal(this);
-    }
-
-    private void schedule(Wielder w, long now) {
-        int seconds = minSeconds + w.player().getRandom().nextInt(Math.max(1, maxSeconds - minSeconds + 1));
-        w.state().putLong(NEXT, now + seconds * 20L);
     }
 }

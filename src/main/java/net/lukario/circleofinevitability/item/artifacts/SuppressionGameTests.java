@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -11,8 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
@@ -30,21 +29,7 @@ public final class SuppressionGameTests {
     private SuppressionGameTests() {}
 
     private static ServerPlayer player(GameTestHelper h) {
-        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "suppression-test"), false);
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
-            @Override public boolean isClientAuthoritative() { return false; }
-        };
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, .5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
-        h.addCleanup(ok -> p.discard());
-        return p;
+        return TestKit.player(h, "suppression-test");
     }
 
     private static void beyonder(ServerPlayer p, String pathway, int sequence) {

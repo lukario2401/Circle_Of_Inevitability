@@ -2,14 +2,12 @@ package net.lukario.circleofinevitability.item.armor;
 
 import com.mojang.authlib.GameProfile;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.status.Concealment;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.effect.MobEffects;
@@ -37,12 +35,7 @@ public final class GrayFogArmorGameTests {
     private static ServerPlayer player(GameTestHelper h, EquipmentSlot slot) {
         var cookie=CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "Fog"+UUID.randomUUID().toString().substring(0,6)),false);
         ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),cookie.gameProfile(),cookie.clientInformation());
-        Connection connection=new Connection(PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection,p,cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-        Vec3 at=h.absoluteVec(new Vec3(4.5,2,4.5));p.setPos(at.x,at.y,at.z);p.setNoGravity(true);
+        TestKit.joinAndPlace(h,p,cookie,new Vec3(4.5,2,4.5),GameType.SURVIVAL,true);
         if(slot!=null)p.setItemSlot(slot,new ItemStack(item(slot)));
         // Embedded test connections do not drive the player's tick; doTick runs Forge's living tick hook.
         h.onEachTick(p::doTick);

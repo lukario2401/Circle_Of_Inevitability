@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,14 +21,7 @@ final class DoorStillnessTests {
         ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
             @Override public boolean isClientAuthoritative() { return false; }
         };
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, 1.5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
+        TestKit.joinAndPlace(h, p, cookie, new Vec3(1.5, 1, 1.5), GameType.SURVIVAL, true);
         h.addCleanup(ok -> {
             p.getPersistentData().remove(DoorStillness.LOST);
             DoorStillness.reset(p);

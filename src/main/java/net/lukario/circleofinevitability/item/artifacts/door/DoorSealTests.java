@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.status.Exile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -8,7 +9,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
  * Game test bodies for Seal Away (DoorSeal). Registered as door_unsealed_seal_* lines in DoorUnsealedGameTests' static
@@ -34,13 +34,9 @@ public final class DoorSealTests {
 
     /** A husk with no mind of its own, 3 blocks in front of the player, with this much health. */
     private static Mob husk(GameTestHelper h, ServerPlayer p, float health) {
-        Mob mob = h.spawn(EntityTypes.HUSK, new BlockPos(1, 1, 1));
-        mob.setNoAi(true);
+        Mob mob = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1), health, health);
         mob.setNoGravity(true);
         mob.setPos(p.getX(), p.getY(), p.getZ() + 3);
-        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
-        mob.setHealth(health);
-        h.addCleanup(ok -> mob.discard());
         return mob;
     }
 

@@ -49,8 +49,7 @@ public final class UnclosedCircleDrawback implements UniquenessDrawback {
             w.state().putInt(Uniqueness.TURN_LEFT, w.uniqueness().turnSeconds(0));
         }
         // Not w.suffering(): put away in a chest or dropped, it is no longer carried, and that breaks the circle too.
-        player.invulnerableTime = 0;
-        player.hurtServer(w.level(), w.uniqueness().damage(w.level()), hearts * 2);
+        w.hurt(hearts * 2);
         w.level().sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1, player.getZ(), 30, .4, .6, .4, .3);
         w.hear(SoundEvents.ANVIL_BREAK, .7f, .6f);
         player.sendSystemMessage(Component.literal("You broke the Circle before it closed. It begins again, and it remembers.")

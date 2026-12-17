@@ -33,8 +33,7 @@ public final class FedTentaclesDrawback implements UniquenessDrawback {
         if (player.getFoodData().getFoodLevel() > 0) {
             player.causeFoodExhaustion(w.scaled(exhaustion));
         } else {
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), w.scaled(starving));
+            w.hurt(w.scaled(starving));
             player.sendOverlayMessage(Component.literal("Starved, the tentacles feed on you.").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         }
         w.reveal(this);

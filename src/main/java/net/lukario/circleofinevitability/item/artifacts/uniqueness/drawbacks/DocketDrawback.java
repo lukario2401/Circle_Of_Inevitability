@@ -107,8 +107,7 @@ public final class DocketDrawback implements UniquenessDrawback {
         w.uniqueness().addCorruption(player, penalty);
         Later.run(w.level(), 8, () -> {
             if (!player.isAlive()) return;
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), amount);
+            w.hurt(amount);
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 30, 1));
             player.sendSystemMessage(Component.literal("The sentence went uncarried. The court finds against you.")
                     .withStyle(ChatFormatting.RED));

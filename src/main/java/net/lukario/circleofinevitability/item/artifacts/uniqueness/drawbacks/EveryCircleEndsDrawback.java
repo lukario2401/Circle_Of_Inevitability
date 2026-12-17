@@ -45,8 +45,7 @@ public final class EveryCircleEndsDrawback implements UniquenessDrawback {
         int empty = w.state().getIntOr(EMPTY, 0) + 1;
         w.state().putInt(EMPTY, empty);
         var player = w.player();
-        player.invulnerableTime = 0;
-        player.hurtServer(w.level(), w.uniqueness().damage(w.level()), Math.min(maxHearts, hearts * empty) * 2 * w.strength());
+        w.hurt(Math.min(maxHearts, hearts * empty) * 2 * w.strength());
         w.level().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1, player.getZ(), 20, .3, .6, .3, .02);
         w.hear(SoundEvents.BELL_BLOCK, 1f, .4f);
         player.sendSystemMessage(Component.literal("Nothing ended in this circle. So the circle ends a part of you.")

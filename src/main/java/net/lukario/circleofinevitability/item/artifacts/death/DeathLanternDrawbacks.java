@@ -93,12 +93,7 @@ public final class DeathLanternDrawbacks {
                 w.state().putInt(GUTTER, 0);
                 return;
             }
-            int count = w.state().getIntOr(GUTTER, 0) + 1;
-            if (count < DeathLantern.GUTTER_SECONDS) {
-                w.state().putInt(GUTTER, count);
-                return;
-            }
-            w.state().putInt(GUTTER, 0);
+            if (!w.every(GUTTER, DeathLantern.GUTTER_SECONDS)) return;
             if (!UniquenessItem.bites(this, w)) return;
             ServerPlayer player = w.player();
             w.reveal(this);
@@ -108,8 +103,7 @@ public final class DeathLanternDrawbacks {
                 player.sendOverlayMessage(Component.literal("The sealed flame eats a soul. Souls left: " + DeathLantern.souls(player))
                         .withStyle(ChatFormatting.GRAY));
             } else {
-                player.invulnerableTime = 0;
-                player.hurtServer(w.level(), w.uniqueness().damage(w.level()), DeathLantern.GUTTER_DAMAGE);
+                w.hurt(DeathLantern.GUTTER_DAMAGE);
                 w.level().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 6, .1, .1, .1, .02);
                 player.sendOverlayMessage(Component.literal("The starving flame feeds on you. Hold it in your off hand, or feed it souls.")
                         .withStyle(ChatFormatting.DARK_RED));
@@ -180,18 +174,12 @@ public final class DeathLanternDrawbacks {
                 w.state().putInt(HANDS, 0);
                 return;
             }
-            int count = w.state().getIntOr(HANDS, 0) + 1;
-            if (count < every) {
-                w.state().putInt(HANDS, count);
-                return;
-            }
-            w.state().putInt(HANDS, 0);
+            if (!w.every(HANDS, every)) return;
             if (!UniquenessItem.bites(this, w) || !w.roll(1f)) return;
             ServerPlayer player = w.player();
             w.reveal(this);
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DeathLantern.HANDS_SLOW_TICKS, 2, true, true));
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), DeathLantern.HANDS_DAMAGE * Math.max(.5f, w.strength()));
+            w.hurt(DeathLantern.HANDS_DAMAGE * Math.max(.5f, w.strength()));
             Vec3 at = player.position();
             w.level().sendParticles(ParticleTypes.SCULK_SOUL, at.x, at.y + .1, at.z, 14, .5, .1, .5, .02);
             Spells.sound(w.level(), at, SoundEvents.SCULK_SHRIEKER_SHRIEK, .6f, .5f);

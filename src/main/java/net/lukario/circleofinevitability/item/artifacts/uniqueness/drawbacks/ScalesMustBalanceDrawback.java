@@ -49,12 +49,7 @@ public final class ScalesMustBalanceDrawback implements UniquenessDrawback {
             JusticiarCourt.forgive(w.player());
             return;
         }
-        int clock = w.state().getIntOr(CLOCK, 0) + 1;
-        if (clock < w.at(everySeconds)) {
-            w.state().putInt(CLOCK, clock);
-            return;
-        }
-        w.state().putInt(CLOCK, 0);
+        if (!w.every(CLOCK, w.at(everySeconds))) return;
         ServerPlayer player = w.player();
         float owed = Math.min(JusticiarCourt.collect(player) * w.at(share), player.getMaxHealth() * capShare);
         if (owed < 1f || !UniquenessItem.bites(this, w)) return;
@@ -62,8 +57,7 @@ public final class ScalesMustBalanceDrawback implements UniquenessDrawback {
         HandOfOrderFx.speak(w.level(), player, HandOfOrderFx.Word.BALANCE, 0.55f, false);
         Later.run(w.level(), 10, () -> {
             if (!player.isAlive()) return;
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), owed);
+            w.hurt(owed);
             player.sendOverlayMessage(Component.literal("The scales balance: " + Math.round(owed) + " owed, " + Math.round(owed) + " paid.")
                     .withStyle(ChatFormatting.GOLD));
         });

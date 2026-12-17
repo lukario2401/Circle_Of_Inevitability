@@ -2,7 +2,9 @@ package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LedgerOfSufferingsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ReturnToBeginningBoon;
@@ -15,9 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -56,24 +56,11 @@ public final class UnbrokenCircleGameTests {
 
     /** A survival test player with the Circle in phase 'mode', worn on the chest ('worn') or in the inventory. */
     private static ServerPlayer player(GameTestHelper h, boolean worn, int mode) {
-        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "unbroken-circle-test"), false);
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
-            @Override public boolean isClientAuthoritative() { return false; }
-        };
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, .5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
+        ServerPlayer p = TestKit.player(h, "unbroken-circle-test");
         ItemStack circle = new ItemStack(U.item());
         U.setMode(circle, mode);
         if (worn) p.setItemSlot(EquipmentSlot.CHEST, circle);
         else p.getInventory().add(circle);
-        h.addCleanup(ok -> p.discard());
         return p;
     }
 
@@ -81,14 +68,10 @@ public final class UnbrokenCircleGameTests {
         return SealedArtifacts.carried(p, U.id());
     }
 
-    private static Wielder wielder(ServerPlayer p) {
-        return U.wielder(p.level(), p, circle(p));
-    }
+    private static Wielder wielder(ServerPlayer p) { return UniquenessTestKit.wielder(p, U); }
 
     /** 'n' seconds of the Circle, as the carrying tick would run them. */
-    private static void seconds(ServerPlayer p, int n) {
-        for (int i = 0; i < n; i++) U.second(p.level(), p, circle(p));
-    }
+    private static void seconds(ServerPlayer p, int n) { UniquenessTestKit.seconds(p, U, n); }
 
     private static void turnTo(ServerPlayer p, int to) {
         U.turnTo(p.level(), p, circle(p), to);
@@ -96,11 +79,7 @@ public final class UnbrokenCircleGameTests {
 
     /** A still husk (no sunburn) with 'max' health, of which it has 'health'. */
     private static Mob husk(GameTestHelper h, float max, float health) {
-        Mob husk = h.spawn(EntityTypes.HUSK, new BlockPos(1, 1, 1));
-        husk.setNoAi(true);
-        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(max);
-        husk.setHealth(health);
-        return husk;
+        return TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1), max, health);
     }
 
     private static void strike(ServerPlayer p, Mob victim, float amount) {

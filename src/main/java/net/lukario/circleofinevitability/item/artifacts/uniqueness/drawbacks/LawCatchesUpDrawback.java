@@ -56,8 +56,7 @@ public final class LawCatchesUpDrawback implements UniquenessDrawback {
         PrinceOfAbolitionFx.verdict(w.level(), player, player);
         Later.run(w.level(), PrinceOfAbolitionFx.VERDICT_LANDS, () -> {
             if (!player.isAlive()) return;
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), amount);
+            w.hurt(amount);
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 3));
             player.sendOverlayMessage(Component.literal("GUILTY.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         });

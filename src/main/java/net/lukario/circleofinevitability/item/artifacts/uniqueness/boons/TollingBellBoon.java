@@ -50,12 +50,7 @@ public final class TollingBellBoon implements UniquenessBoon {
     @Override
     public void second(Wielder w) {
         if (w.corruptionLevel() != mode) return;
-        int clock = w.state().getIntOr(CLOCK, 0) + 1;
-        if (clock < everySeconds) {
-            w.state().putInt(CLOCK, clock);
-            return;
-        }
-        w.state().putInt(CLOCK, 0);
+        if (!w.every(CLOCK, everySeconds)) return;
         toll(w);
     }
 

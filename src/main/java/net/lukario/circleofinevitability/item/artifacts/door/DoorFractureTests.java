@@ -1,11 +1,11 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -30,13 +30,9 @@ final class DoorFractureTests {
 
     /** A husk with no mind of its own, 'dx' / 'dz' blocks from the player, 100 health, removed when the test ends. */
     private static Mob husk(GameTestHelper h, ServerPlayer p, double dx, double dz) {
-        Mob mob = h.spawn(EntityTypes.HUSK, new BlockPos(1, 1, 1));
-        mob.setNoAi(true);
+        Mob mob = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1), 100, 100);
         mob.setNoGravity(true);
         mob.setPos(p.getX() + dx, p.getY(), p.getZ() + dz);
-        mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
-        mob.setHealth(100);
-        h.addCleanup(ok -> mob.discard());
         return mob;
     }
 

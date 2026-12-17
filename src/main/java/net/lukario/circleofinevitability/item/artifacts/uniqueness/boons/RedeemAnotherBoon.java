@@ -58,21 +58,18 @@ public final class RedeemAnotherBoon implements UniquenessBoon {
             player.sendOverlayMessage(Component.literal("It does not suffer. There is nothing to redeem.").withStyle(ChatFormatting.GRAY));
             return true;
         }
-        long now = w.level().getGameTime();
-        long readyAt = w.state().getLongOr(READY_AT, 0L);
-        if (now < readyAt) {
-            player.sendOverlayMessage(Component.literal("The Circle has not turned enough. " + (readyAt - now + 19) / 20 + " s.")
+        if (!w.isReady(READY_AT)) {
+            player.sendOverlayMessage(Component.literal("The Circle has not turned enough. " + (w.cooldownLeft(READY_AT) + 19) / 20 + " s.")
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return true;
         }
         float healed = Healing.apply(player, other, wounds);
         if (healed <= 0) return true;
-        w.state().putLong(READY_AT, now + cooldownSeconds * 20L);
+        w.cooldown(READY_AT, cooldownSeconds * 20);
         ledger.taken(w, w.level().damageSources().magic(), healed);       // written down, redeemed at the End
         float felt = Math.min(healed * selfShare, player.getHealth() - 1);
         if (felt > 0) {
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), felt);
+            w.hurt(felt);
         }
         Vec3 a = other.position().add(0, other.getBbHeight() / 2, 0), b = player.position().add(0, 1.2, 0);
         for (int s = 0; s <= 12; s++) {

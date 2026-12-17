@@ -41,9 +41,8 @@ public final class FatedStepBoon implements UniquenessBoon {
                 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
         Entity attacker = source.getEntity();
         if (attacker == null || attacker == w.player()) return amount;
-        long now = w.level().getGameTime();
-        if (now < w.state().getLongOr(READY, 0L) || !w.roll(chance)) return amount;
-        w.state().putLong(READY, now + cooldownTicks);
+        if (!w.isReady(READY) || !w.roll(chance)) return amount;
+        w.cooldown(READY, cooldownTicks);
         ServerPlayer player = w.player();
         AngelOfRedemptionFx.flash(w.level(), AngelOfRedemptionFx.PAST_SELF, player.position(), player.getYRot(),
                 AngelOfRedemptionFx.SLATE_LIGHT, player.getBbHeight() / 1.8f, 18);

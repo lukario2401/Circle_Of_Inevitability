@@ -35,9 +35,7 @@ public final class EnduranceDrawback implements UniquenessDrawback {
         float kept = 1 - (1 - share) * w.strength();
         if (kept < 1 && amount > 0) {
             w.reveal(this);
-            long now = w.level().getGameTime();
-            if (now >= w.state().getLongOr(SHOWN, 0L)) {                       // say so, at most every 20 s
-                w.state().putLong(SHOWN, now + 400);
+            if (w.ready(SHOWN, 400)) {                                          // say so, at most every 20 s
                 var player = w.player();
                 w.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ASH, player.getX(), player.getY() + 1, player.getZ(), 14, .3, .5, .3, .01);
                 w.hear(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, .5f, .4f);

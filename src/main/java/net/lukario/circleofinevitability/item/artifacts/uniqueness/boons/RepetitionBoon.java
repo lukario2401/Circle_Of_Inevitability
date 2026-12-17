@@ -41,9 +41,7 @@ public final class RepetitionBoon implements UniquenessBoon {
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
         if (repeating || amount <= 0 || (mode >= 0 && w.corruptionLevel() != mode)) return amount;
-        int count = w.state().getIntOr(COUNT, 0) + 1;
-        w.state().putInt(COUNT, count % everyNth);
-        if (count < everyNth) return amount;
+        if (!w.every(COUNT, everyNth)) return amount;
         var player = w.player();
         var level = w.level();
         float again = amount * share;

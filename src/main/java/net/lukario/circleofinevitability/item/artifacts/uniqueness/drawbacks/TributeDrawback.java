@@ -45,8 +45,7 @@ public final class TributeDrawback implements UniquenessDrawback {
         if (short_ < owed) w.uniqueness().effects().paid(w.level(), w.player(), owed - short_);
         if (short_ <= 0) return;
         w.uniqueness().effects().couldNotPay(w.level(), w.player());
-        w.player().invulnerableTime = 0;
-        w.player().hurtServer(w.level(), w.uniqueness().damage(w.level()), short_ * healthPerCoin);
+        w.hurt(short_ * healthPerCoin);
         w.player().sendOverlayMessage(Component.literal("You could not pay. It took its price in blood.").withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

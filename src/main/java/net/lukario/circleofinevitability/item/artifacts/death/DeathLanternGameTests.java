@@ -1,9 +1,11 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -11,8 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
@@ -32,30 +32,12 @@ public final class DeathLanternGameTests {
     private static final Uniqueness U = DeathLantern.UNIQUENESS;
 
     private static ServerPlayer player(GameTestHelper h) {
-        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "lantern-test"), false);
-        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
-            @Override public boolean isClientAuthoritative() { return false; }
-        };
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
-        p.setGameMode(GameType.SURVIVAL);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at = h.absoluteVec(new Vec3(1.5, 1, .5));
-        p.setPos(at.x, at.y, at.z);
-        p.setNoGravity(true);
-        h.addCleanup(ok -> p.discard());
-        return p;
+        return TestKit.player(h, "lantern-test");
     }
 
-    private static Wielder wielder(ServerPlayer p) {
-        return U.wielder(p.level(), p, SealedArtifacts.carried(p, U.id()));
-    }
+    private static Wielder wielder(ServerPlayer p) { return UniquenessTestKit.wielder(p, U); }
 
-    private static <T> T drawback(Class<T> type) {
-        return U.drawbacks().stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
-    }
+    private static <T> T drawback(Class<T> type) { return UniquenessTestKit.drawback(U, type); }
 
     /** Off hand: awake at full power and the burning model. Elsewhere: sealed at half and the sealed model. None: 0. */
     private static void state(GameTestHelper h) {

@@ -63,14 +63,11 @@ public final class TwelveHoursBoon implements UniquenessBoon {
         if (w.corruptionLevel() != mode) return;
         int left = left(w);
         if (left < hours) {
-            int clock = w.state().getIntOr(CLOCK, 0) + 1;
-            if (clock >= regainSeconds) {
-                clock = 0;
+            if (w.every(CLOCK, regainSeconds)) {
                 left++;
                 w.state().putInt(HOURS, left);
                 AngelOfRedemptionFx.soundFor(w.player(), "bead", .5f, 1.6f);
             }
-            w.state().putInt(CLOCK, clock);
         }
         // The clock face, drawn four times a second so it turns smoothly.
         ServerLevel level = w.level();

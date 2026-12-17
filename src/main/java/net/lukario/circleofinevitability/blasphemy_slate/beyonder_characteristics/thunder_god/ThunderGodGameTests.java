@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.combat.*;
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
@@ -50,13 +51,8 @@ public final class ThunderGodGameTests {
         var profile=new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(),"thunder_"+nextArena);
         var cookie=net.minecraft.server.network.CommonListenerCookie.createInitial(profile,false);
         ServerPlayer p=new ServerPlayer(h.getLevel().getServer(),h.getLevel(),profile,cookie.clientInformation());
-        var connection=new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection,p,cookie);
-        p.setGameMode(GameType.SURVIVAL);p.getFoodData().setFoodLevel(10);
-        p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
-        Vec3 at=h.absoluteVec(new Vec3(1.5,40+nextArena++*512,1.5));p.setPos(at.x,at.y,at.z);
-        p.setNoGravity(true);p.setYRot(0);p.setXRot(0);
+        TestKit.joinAndPlace(h,p,cookie,new Vec3(1.5,40+nextArena++*512,1.5),GameType.SURVIVAL,true);
+        p.getFoodData().setFoodLevel(10);p.setYRot(0);p.setXRot(0);
         SoulCore.setPathway(p,PATHWAY);SoulCore.setSequence(p,sequence);SoulCore.setSpiritualityQuietly(p,Float.MAX_VALUE);
         ThunderGodEvents.initialize();
         h.addCleanup(ok->{clear(p);h.getLevel().getServer().getPlayerList().remove(p);});return p;

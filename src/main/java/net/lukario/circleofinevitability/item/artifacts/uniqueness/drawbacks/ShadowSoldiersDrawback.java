@@ -40,12 +40,7 @@ public final class ShadowSoldiersDrawback implements UniquenessDrawback {
             w.state().putInt(CLOCK, 0);
             return;
         }
-        int clock = w.state().getIntOr(CLOCK, 0) + 1;
-        if (clock < w.at(everySeconds)) {
-            w.state().putInt(CLOCK, clock);
-            return;
-        }
-        w.state().putInt(CLOCK, 0);
+        if (!w.every(CLOCK, w.at(everySeconds))) return;
         wave(w);
     }
 

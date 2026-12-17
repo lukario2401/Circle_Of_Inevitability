@@ -82,7 +82,7 @@ public final class VeilBoon implements UniquenessBoon {
         }
 
         if (stillFor < stillSeconds || !Tentacles.inDark(player) || Concealment.isHidden(player)) return;
-        if (now < state.getLongOr(READY, 0L) || now < state.getLongOr(BARRED_UNTIL, 0L)) return;
+        if (!w.isReady(READY) || !w.isReady(BARRED_UNTIL)) return;
         int ticks = w.at(seconds) == 0 ? RENEW : w.at(seconds) * 20;
         Concealment.hide(player, ticks);
         if (!Concealment.isHidden(player)) return;                // a Decree forbade it
@@ -119,7 +119,7 @@ public final class VeilBoon implements UniquenessBoon {
         state.putBoolean(RELEASED, false);
         state.putInt(STILL, 0);
         state.putLong(STRIKE, now + STRIKE_TICKS);
-        state.putLong(READY, now + cooldownSeconds * 20L);
+        w.cooldown(READY, cooldownSeconds * 20);
         HudTimer.show(w.player(), "veil", "Veil", cooldownSeconds * 20, 0x6A4AA0);
     }
 

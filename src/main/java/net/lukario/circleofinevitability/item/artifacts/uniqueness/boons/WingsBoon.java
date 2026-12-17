@@ -36,13 +36,10 @@ public final class WingsBoon implements UniquenessBoon {
             w.state().putInt(BEAT, 0);
             return;
         }
-        int beat = w.state().getIntOr(BEAT, 0) + 1;
-        if (beat >= boostSeconds) {
-            beat = 0;
+        if (w.every(BEAT, boostSeconds)) {
             player.setDeltaMovement(player.getDeltaMovement().add(player.getLookAngle().scale(push)));
             player.hurtMarked = true;
             w.hear(net.minecraft.sounds.SoundEvents.ENDER_DRAGON_FLAP, .5f, 1.6f);
         }
-        w.state().putInt(BEAT, beat);
     }
 }

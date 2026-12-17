@@ -50,9 +50,9 @@ public final class OnlyADreamBoon implements UniquenessBoon {
 
     @Override
     public boolean savesFromDeath(Wielder w, DamageSource source) {
-        if (w.level().getGameTime() < w.state().getLongOr(READY, 0L) || source.is(w.uniqueness().damageType())) return false;
+        if (!w.isReady(READY) || source.is(w.uniqueness().damageType())) return false;
         var player = w.player();
-        w.state().putLong(READY, w.level().getGameTime() + w.at(cooldownTicks));
+        w.cooldown(READY, w.at(cooldownTicks));
         player.setHealth(player.getMaxHealth() / 2);
         player.invulnerableTime = 30;
         player.clearFire();

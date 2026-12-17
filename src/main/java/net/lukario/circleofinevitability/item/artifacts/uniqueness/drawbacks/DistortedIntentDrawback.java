@@ -42,8 +42,7 @@ public final class DistortedIntentDrawback implements UniquenessDrawback {
         if (player.getRandom().nextFloat() >= w.at(chance)) return power;
         if (w.corruptionLevel() >= backfireFrom && player.getRandom().nextBoolean()) {
             PrinceOfAbolitionFx.disorder(w.level(), player, player, 20, w.key("backfire"));
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), (float) backfire.applyAsDouble(power.sequence()));
+            w.hurt((float) backfire.applyAsDouble(power.sequence()));
             player.sendOverlayMessage(Component.literal(power.name() + " is distorted, and turns on you.").withStyle(ChatFormatting.DARK_PURPLE));
             return null;
         }
