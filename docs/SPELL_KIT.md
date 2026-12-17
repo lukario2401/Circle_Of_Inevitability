@@ -1436,6 +1436,7 @@ EdgeGuard.groundWithin(level, feetBlock, 2)              // ground at most 2 blo
 ```
 
 Used by the Fool's Clown Body (no knockback off ledges).
+
 ## Binding: a hold built hit by hit
 
 One entity (the holder) builds a hold on another (the target) one hit at a time. Each `tighten` adds a stack, up to
