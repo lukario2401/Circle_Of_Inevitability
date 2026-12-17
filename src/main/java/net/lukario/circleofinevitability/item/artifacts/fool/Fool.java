@@ -81,6 +81,9 @@ public final class Fool {
             .boon(FoolMarionettes.THREADS)
             // (end of part 7)
             // ---- part 8: Historical Projection, Historical Borrowing, Gray Fog
+            .boon(FoolHistoricalProjection.BOON)
+            .boon(FoolHistoricalBorrowing.BOON)
+            .boon(FoolGrayFog.BOON)
             // (end of part 8)
             // ---- part 9: Miracle, Resurrection (the last two death saves, in this order), Grafting
             .boon(FoolMiracle.BOON)
