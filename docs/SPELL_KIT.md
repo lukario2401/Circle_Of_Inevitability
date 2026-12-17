@@ -169,6 +169,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
 | Leap clear of a blow or a shot to a landing spot they fit in (never off a cliff or into a wall); a shot dodged once is not rolled again | [`Dodge`](#dodge-leap-clear-of-a-blow) | `combat/` |
 | Is this a big hit (a floor and a share of max health); dust from the block underfoot ("the blow passes into the ground") | [`BigHits`](#bighits-is-this-a-big-hit) | `combat/` |
+| Make a mob that chases someone give up and forget them, and not pick them again for a while (unless it recognizes them up close or they hit it); count how long each chasing mob has not seen them | [`LoseTrack`](#losetrack-a-mob-loses-track-of-its-target) | `combat/` |
+| Show one player (only) a mob's health over its head, without changing the mob's real name | [`HealthTags`](#healthtags-health-over-a-mobs-head-for-one-player) | `combat/` |
+| Would a push of N blocks this way carry someone off an edge, or stop at a wall first? | [`EdgeGuard`](#edgeguard-would-this-push-carry-them-off-an-edge) | `combat/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1320,6 +1323,55 @@ BigHits.ground(player)   BigHits.groundState(sl, player)   // the block they sta
 ```
 
 Used by the Fool's Damage Transfer ("half the blow passes into the ground").
+## LoseTrack: a mob loses track of its target
+
+A mob that was chasing someone gives up: its target, its brain's attack target and anger at them are dropped and it stops
+walking. `ignore` then keeps it from picking them again for a while; the window ends early when they come within
+'recognizeWithin' blocks in its sight, or when they hurt it. The unseen counters are for "lose sight of me for N seconds"
+powers: call `countUnseen` once a second per mob.
+
+```java
+for (Mob mob : LoseTrack.chasing(player, 48)) {          // mobs whose target is the player, nearest first
+    if (LoseTrack.countUnseen(player, mob) < 3) continue; // +1 while it cannot see them, back to 0 when it can
+    LoseTrack.forget(mob, player);                        // drops target, attack memory and anger; stops its path
+    LoseTrack.ignore(mob, player, 200, 3);                // 10 s it will not pick them, unless within 3 blocks in sight
+}
+LoseTrack.keepUnseen(player, chasing)                     // drop counters of mobs no longer chasing
+LoseTrack.resetUnseen(player)                             // the power stopped: start every count over
+LoseTrack.ignoring(mob, player) / stopIgnoring(mob, player)
+LoseTrack.isTargeting(mob, player)                        // its target, or its brain's attack target
+```
+
+Counters clear on logout, death and changing dimension; ignore windows on death. Used by the Fool's Faceless; any
+"gray fog", stealth or forgetfulness power can use it.
+
+## HealthTags: health over a mob's head for one player
+
+The viewer alone sees "Name ❤ 7 / 20" floating over the mob (a name packet sent only to them); the mob's real name and
+everyone else's view are untouched, and the real name is sent back when the tag goes.
+
+```java
+HealthTags.show(viewer, mob);                            // also call it again to refresh the numbers
+HealthTags.keepOnly(viewer, mobsNearby);                 // show these, put the real name back on every other
+HealthTags.hide(viewer, mob);  HealthTags.clear(viewer);
+HealthTags.shownTo(viewer)                                // entity ids with a tag now
+HealthTags.text(mob)                                      // the tag's text
+```
+
+Cleared on logout and changing dimension. Used by the Fool's Spirit Vision.
+
+## EdgeGuard: would this push carry them off an edge?
+
+Walks the push in 0.4-block steps from the feet: a wall at the feet or head stops it (false); a spot with no ground within
+'maxDrop' blocks below means a fall (true). A one-block step down with maxDrop 1 or more is not a fall.
+
+```java
+EdgeGuard.wouldFallOff(player, awayFromAttacker, 3, 2)   // a knockback of 3 blocks: off an edge deeper than 2?
+EdgeGuard.wouldFallOff(level, feet, direction, 3, 2)     // the same from any spot
+EdgeGuard.groundWithin(level, feetBlock, 2)              // ground at most 2 blocks under this block
+```
+
+Used by the Fool's Clown Body (no knockback off ledges).
 
 ## Casts: who cast what
 
