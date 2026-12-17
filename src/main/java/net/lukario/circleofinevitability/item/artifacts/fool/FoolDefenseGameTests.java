@@ -3,7 +3,6 @@ package net.lukario.circleofinevitability.item.artifacts.fool;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.combat.Threats;
-import net.lukario.circleofinevitability.item.artifacts.RedPriest;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -24,8 +23,7 @@ import java.util.function.Consumer;
 
 /**
  * Real-server checks for Danger Intuition and Damage Transfer (part 4 of the Fool). The boons' own logic is tested
- * through package hooks that take the dice roll, so nothing here depends on luck. Until the Fool's mask is on main the
- * wielder is a stand-in (the Red Priest held in hand): the boons only read the wielder's state, strength and player.
+ * through package hooks that take the dice roll, so nothing here depends on luck. The wielder wears the Fool's mask.
  * Named artifact_fool_*, so -PartifactTests runs them.
  */
 public final class FoolDefenseGameTests {
@@ -40,15 +38,15 @@ public final class FoolDefenseGameTests {
     private FoolDefenseGameTests() {}
 
     /** The uniqueness the test wielders carry (any will do: the boons read only the wielder). */
-    private static final Uniqueness STAND_IN = RedPriest.UNIQUENESS;
+    private static final Uniqueness MASK = Fool.UNIQUENESS;
 
     private static Wielder wielder(GameTestHelper h, String name, double x, double z) {
-        ServerPlayer p = UniquenessTestKit.bearer(h, STAND_IN, UniquenessTestKit.Hold.HAND, name);
+        ServerPlayer p = UniquenessTestKit.bearer(h, MASK, UniquenessTestKit.Hold.WORN, name);
         p.setPos(h.absoluteVec(new Vec3(x, 1, z)));
         p.setYRot(0f);                                                  // facing south (+z)
         p.setYHeadRot(0f);
         p.invulnerableTime = 0;
-        return UniquenessTestKit.wielder(p, STAND_IN);
+        return UniquenessTestKit.wielder(p, MASK);
     }
 
     private static void floor(GameTestHelper h) {

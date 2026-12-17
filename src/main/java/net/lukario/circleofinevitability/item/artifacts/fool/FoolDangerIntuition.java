@@ -4,7 +4,6 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Dodge;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Threats;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -42,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * off anyway). Cornered, riding or held in place you can't flip, and the hit lands as usual (the rest is not spent).
  *
  * Works while the Fool's mask works for you (the boon's worksFor: worn, at the corruption level its Sequence needs);
- * part 1 registers it on the Fool's Uniqueness with .boon(FoolDangerIntuition.BOON). Melee is caught on
+ * Fool registers it (.boon(FoolDangerIntuition.BOON)). Melee is caught on
  * LivingAttackEvent here; shots through the boon's deflects hook (the shot flies on past). Chances scale with
  * Wielder.strength().
  */
@@ -89,7 +88,7 @@ public final class FoolDangerIntuition implements UniquenessBoon {
 
     @Override
     public int minLevel() {
-        return StandardMeter.gate(SEQUENCE);
+        return Fool.gate(SEQUENCE);
     }
 
     @Override

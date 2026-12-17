@@ -64,6 +64,8 @@ public final class Fool {
             // ---- part 3: Spirit Vision, Clown Body, Underwater Breathing, Faceless
             // (end of part 3)
             // ---- part 4: Danger Intuition, Damage Transfer
+            .boon(FoolDangerIntuition.BOON)
+            .boon(FoolDamageTransfer.BOON)
             // (end of part 4)
             // ---- part 5: Paper Figurine Substitute, Marionette Interchange (first two death saves, in this order)
             // (end of part 5)

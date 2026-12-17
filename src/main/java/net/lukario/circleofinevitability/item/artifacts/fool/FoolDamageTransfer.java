@@ -2,7 +2,6 @@ package net.lukario.circleofinevitability.item.artifacts.fool;
 
 import net.lukario.circleofinevitability.combat.BigHits;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -22,7 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
  * or the mask's own price (Uniquenesses never hands that to a boon's taken hook).
  *
  * It runs in the boon's taken hook (LivingHurtEvent, after the uniqueness's protection), so a blow that Danger
- * Intuition already dodged never reaches it. Part 1 registers it with .boon(FoolDamageTransfer.BOON).
+ * Intuition already dodged never reaches it. Fool registers it (.boon(FoolDamageTransfer.BOON)).
  */
 public final class FoolDamageTransfer implements UniquenessBoon {
     public static final FoolDamageTransfer BOON = new FoolDamageTransfer();
@@ -48,7 +47,7 @@ public final class FoolDamageTransfer implements UniquenessBoon {
 
     @Override
     public int minLevel() {
-        return StandardMeter.gate(SEQUENCE);
+        return Fool.gate(SEQUENCE);
     }
 
     @Override
