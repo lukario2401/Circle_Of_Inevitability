@@ -164,6 +164,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Roots on someone last longer or shorter while something is true (feet no hold keeps for long) | [`Root.addDurationScale`](#root-and-freeze-immunities) | `root/` |
 | Know when an ability's aiming was turned away from an Unreadable entity (turn the search back) | [`Unreadable.addTurnedAwayListener`](#unreadable) | `status/` |
 | Teleport someone into another dimension; find a dimension's level from its name | [`Teleport.goTo`, `Teleport.levelNamed`](#teleport-from-here-to-there) | `combat/` |
+| Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
+| Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1227,6 +1229,46 @@ ServerLevel there = Teleport.levelNamed(server, anchor.dimension());   // a dime
 ```
 
 `Spells.blinkSpot` (toward the crosshair) and `Spells.freeSpotNear` (to the side) find where to go.
+
+## StandBack: standing back up after a save
+
+What a save from death does once it has decided to save (a `UniquenessBoon.savesFromDeath`, a ward, a resurrection).
+The save decides WHETHER (its price, its charges, the shared rules in `DeathSaves.allowed`); `StandBack` does the HOW, so
+every save looks after the player the same way. It never moves them unless asked.
+
+```java
+StandBack.up(player, .5f, StandBack.GRACE);       // half health (at least 1, never lowered), harmful effects and fire off,
+                                                  // fall reset, full air, Resistance V for 2 s, mobs within 24 blocks forget them
+StandBack.lose(level, player, 16);                // only: every mob within 16 blocks that hunted them stops (how many)
+Vec3 back = StandBack.spotNear(player, diedAt);   // a safe place there or within 8 blocks (no lava, fire or void); below the
+                                                  // world it looks above where they fell. Null: none (save in place, or not at all)
+if (back != null) StandBack.place(player, back);  // through Teleport (a root or Decree still holds them: false), fall guarded
+StandBack.safeHere(player)                        // they stand somewhere safe right now
+```
+
+Used by the Fool's Miracle and Resurrection.
+
+## Graft: an attack sent back at its sender
+
+A shot turned round onto its shooter, or a blow landing on the one who struck instead. The caller rolls its own chance and
+checks friends; `Graft` only sends. A shot sent back is marked and a blow sent back is a thorns hit, so two wielders who
+both reflect never bounce one attack between them.
+
+```java
+// a UniquenessBoon.deflects (a shot is about to hit the wielder): true = skip the hit
+if (shot.getOwner() instanceof LivingEntity shooter && !Graft.grafted(shot)) return Graft.projectileBack(shot, shooter, player);
+// an exact copy (damage, potion, pierce) comes out 1.6 blocks in front of the shooter aimed at their body; the original is
+// gone; the kill is the player's (a trident or ender pearl keeps its owner). False: nothing changed
+
+// a UniquenessBoon.taken (a blow lands on the wielder)
+LivingEntity attacker = Graft.attackerOf(source);       // the living attacker, null for falls, fire, explosions, hits sent back
+if (attacker != null && Graft.blowBack(player, attacker, amount)) return 0;   // a thorns hit from the player; they take none
+
+Graft.copy(sl, shot)                                     // an exact copy of any shot, not yet in the world (null if it will not copy)
+Graft.isSentBack(source)                                 // a hit that was itself sent back: never send it again
+```
+
+Used by the Fool's Grafting.
 
 ## Casts: who cast what
 
