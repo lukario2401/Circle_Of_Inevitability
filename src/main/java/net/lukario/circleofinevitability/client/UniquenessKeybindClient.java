@@ -7,7 +7,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** The Uniqueness key (default R): casts with a worn Uniqueness (a crown), sneak + key chooses. Polled in ClientForgeHandler. */
+/** The Uniqueness key (default R): casts with a worn or held Uniqueness, sneak + key chooses (with more than one, which one R uses: UniquenessKey). Polled in ClientForgeHandler. */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability", value = Dist.CLIENT)
 public final class UniquenessKeybindClient {
     public static KeyMapping UNIQUENESS_KEY;

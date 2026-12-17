@@ -100,6 +100,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.SuppressionGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.HelperKitGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.CastHelpersGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessKeyGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.CreepingHungerGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.MonocleGameTests.FUNCTIONS.register(modEventBus);
         SnakeOfMercuryGameTests.FUNCTIONS.register(modEventBus);

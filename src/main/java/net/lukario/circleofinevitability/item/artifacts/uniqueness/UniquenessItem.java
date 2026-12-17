@@ -184,32 +184,12 @@ public class UniquenessItem extends SealedArtifactItem {
     }
 
     /**
-     * The Uniqueness key: casts (or, sneaking, opens the list of) the uniqueness worn on the head, else the one in the
-     * main hand, else the off hand. Returns false if they have none there.
+     * The Uniqueness key: casts (or, sneaking, opens the list of) the Uniqueness the key reaches: worn, held, or one
+     * that answers from anywhere on you. With more than one, sneak + key picks which one the key uses (UniquenessKey).
+     * Returns false if they have none there.
      */
     public static boolean castFromKey(ServerLevel level, ServerPlayer player, boolean sneak) {
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET,
-                EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (stack.getItem() instanceof UniquenessItem item) {
-                // Worn on the body (not the head), only one that turns by itself and lends abilities answers the key.
-                boolean body = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
-                if (body && (!item.uniqueness.turnsByItself() || item.uniqueness.powers().isEmpty()
-                        || item.uniqueness.wornSlot() != slot)) continue;
-                item.useFrom(level, player, stack, sneak);
-                return true;
-            }
-        }
-        // A uniqueness that answers its key from anywhere on you (Uniqueness.keyFromInventory: The Key With No Door).
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.getItem() instanceof UniquenessItem item && item.uniqueness.answersKeyFromInventory()) {
-                item.useFrom(level, player, stack, sneak);
-                return true;
-            }
-        }
-        player.sendOverlayMessage(Component.literal("You wear and hold no Uniqueness."));
-        return false;
+        return UniquenessKey.press(level, player, sneak);
     }
 
     /** A downside acts on this wielder now: it applies at their level and they suffer (carried or bound, not creative). */
