@@ -4,7 +4,6 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.MeterTooltip;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.LoseYourselfDrawback;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -102,18 +101,9 @@ public final class DeathLantern {
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Death Lantern")
             .power(ServantFavourites.POWER)                                                   // star the servant's favourites
-            .meter("Flame")
+            .standardMeter("Flame", LEVELS, FLAME_COLOURS[0], FLAME_COLOURS[1],               // StandardMeter: bound from Eternal Sleep,
+                    FLAME_COLOURS[2], FLAME_COLOURS[3])                                       // casts every 0.2 s awake, 0.4 s sealed
             .hiddenMeter(DeathLantern::colour)                                                // no number: judge it by colour
-            .level(LEVELS[FLICKER], 0, FLAME_COLOURS[0])
-            .level(LEVELS[PALE_FLAME], 25, FLAME_COLOURS[1])
-            .level(LEVELS[FERRYMANS_LIGHT], 50, FLAME_COLOURS[2])
-            .level(LEVELS[ETERNAL_SLEEP], 75, FLAME_COLOURS[3])
-            .gate(sequence -> sequence == 0 ? ETERNAL_SLEEP : sequence <= 2 ? FERRYMANS_LIGHT : FLICKER)
-            .noReturnFrom(ETERNAL_SLEEP)
-            .corruption(1 / 8.0,                                                              // per second carried (awake)
-                    sequence -> sequence == 0 ? .5 : sequence <= 2 ? .25 : sequence <= 4 ? .1 : .05,  // per cast
-                    .5)                                                                       // faded per second put away
-            .cooldown(4)                                                                      // 0.2 s awake, 0.4 s sealed
             .damageTaken(.2f)                                                                 // 80% less awake
             .damageDealt(1.75f)
             .killHeal(.3f)
@@ -163,7 +153,7 @@ public final class DeathLantern {
 
     /** True if this stack is the Death Lantern. */
     public static boolean isLantern(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() instanceof UniquenessItem item && item.uniqueness() == UNIQUENESS;
+        return UNIQUENESS.is(stack);
     }
 
     /** AWAKE in the off hand, SEALED anywhere else on the player, NONE when they do not carry it. Client and server. */

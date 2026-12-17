@@ -264,8 +264,7 @@ public final class UnbrokenCircle {
 
     /** True while this player wears the Circle. */
     static boolean wears(net.minecraft.world.entity.player.Player player) {
-        return player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem item
-                && item.uniqueness() == UNIQUENESS;
+        return UNIQUENESS.wornBy(player);
     }
 
     /** ", the Sinner" for the phase that lends the Sinner's abilities, and so on. */

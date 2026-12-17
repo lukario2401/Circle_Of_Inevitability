@@ -3,9 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 import net.lukario.circleofinevitability.combat.surge.Surge;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -49,9 +47,8 @@ public final class SurgeBoon implements UniquenessBoon {
     /** A Surge source: the profile for the mode the uniqueness is in, while it is worn in its slot (and works). */
     public java.util.function.Function<net.minecraft.server.level.ServerPlayer, Surge.@org.jspecify.annotations.Nullable Profile> whenWorn(Uniqueness uniqueness) {
         return player -> {
-            EquipmentSlot slot = uniqueness.wornSlot() == null ? EquipmentSlot.HEAD : uniqueness.wornSlot();
-            ItemStack worn = player.getItemBySlot(slot);
-            if (!(worn.getItem() instanceof UniquenessItem item) || item.uniqueness() != uniqueness) return null;
+            ItemStack worn = uniqueness.wornStack(player);
+            if (worn.isEmpty()) return null;
             return profile(uniqueness.mode(worn));
         };
     }

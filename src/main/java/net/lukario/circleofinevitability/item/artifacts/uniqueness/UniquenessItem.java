@@ -430,7 +430,7 @@ public class UniquenessItem extends SealedArtifactItem {
     /** The copy the picker meant: the one in either hand, else any carried copy (EMPTY: none). */
     private static ItemStack heldCopy(ServerPlayer player, Uniqueness uniqueness) {
         for (ItemStack hand : new ItemStack[]{player.getMainHandItem(), player.getOffhandItem()})
-            if (hand.getItem() instanceof UniquenessItem item && item.uniqueness == uniqueness) return hand;
+            if (uniqueness.is(hand)) return hand;
         return net.lukario.circleofinevitability.item.artifacts.SealedArtifacts.carried(player, uniqueness.id());
     }
 
@@ -547,7 +547,7 @@ public class UniquenessItem extends SealedArtifactItem {
         for (Slot slot : player.containerMenu.slots) {
             if (slot.container == player.getInventory()) continue;
             ItemStack in = slot.getItem();
-            if (in.getItem() instanceof UniquenessItem item && item.uniqueness == uniqueness) {
+            if (uniqueness.is(in)) {
                 found = in.copy();
                 slot.set(ItemStack.EMPTY);
                 break;
@@ -555,7 +555,7 @@ public class UniquenessItem extends SealedArtifactItem {
         }
         if (found.isEmpty()) {
             for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(64),
-                    e -> e.getItem().getItem() instanceof UniquenessItem item && item.uniqueness == uniqueness)) {
+                    e -> uniqueness.is(e.getItem()))) {
                 found = entity.getItem().copy();
                 entity.discard();
                 break;

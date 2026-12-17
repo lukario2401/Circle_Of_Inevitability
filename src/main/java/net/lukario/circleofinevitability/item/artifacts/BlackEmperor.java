@@ -89,17 +89,7 @@ public final class BlackEmperor {
             .power(BlackEmperorEdicts.USURP)
             .power(BlackEmperorEdicts.LOYAL_COURT)
             .worn()
-            .meter("Disorder")
-            .level(LEVELS[ORDER], 0, 0xD8B860)
-            .level(LEVELS[LOOPHOLE], 25, 0xB890E8)
-            .level(LEVELS[CORRUPTION], 50, 0x9040D0)
-            .level(LEVELS[ANARCHY], 75, 0xC02870)
-            .gate(sequence -> sequence == 0 ? ANARCHY : sequence <= 2 ? CORRUPTION : ORDER)
-            .noReturnFrom(ANARCHY)
-            .corruption(1 / 8.0,                                                              // per second carried
-                    sequence -> sequence == 0 ? .5 : sequence <= 2 ? .25 : sequence <= 4 ? .1 : .05,  // per cast
-                    .5)                                                                       // faded per second put away
-            .cooldown(4)                                                                      // 0.2 s
+            .standardMeter("Disorder", LEVELS, 0xD8B860, 0xB890E8, 0x9040D0, 0xC02870)      // StandardMeter: bound from Anarchy
             .damageDealt(.5f, 3f, .6f)                                                        // Disordered Scales: avg x2.06
             .damageTaken(.05f, .4f, 2f)                                                       // ...and in your favour: avg 17%
             .killHeal(.5f)                                                                    // half the victim's max health

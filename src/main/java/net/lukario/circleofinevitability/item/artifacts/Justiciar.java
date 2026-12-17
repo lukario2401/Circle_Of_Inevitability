@@ -120,17 +120,7 @@ public final class Justiciar {
             .power(BOOK, JusticiarPowers.WRITE_A_LAW)                                        // the book's own three
             .power(BOOK, JusticiarPowers.DEATH_BY_HANGING)
             .power(BOOK, JusticiarPowers.RULES_INEFFECTIVE)
-            .meter("Law")
-            .level(LEVELS[STATUTE], 0, 0xC9A24B)
-            .level(LEVELS[VERDICT], 25, 0xF0D68C)
-            .level(LEVELS[SENTENCE], 50, 0xE07050)
-            .level(LEVELS[ABSOLUTE], 75, 0xFFF3D0)
-            .gate(sequence -> sequence == 0 ? ABSOLUTE : sequence <= 2 ? SENTENCE : STATUTE)
-            .noReturnFrom(ABSOLUTE)
-            .corruption(1 / 8.0,                                                              // per second carried
-                    sequence -> sequence == 0 ? .5 : sequence <= 2 ? .25 : sequence <= 4 ? .1 : .05,  // per cast
-                    .5)                                                                       // faded per second put away
-            .cooldown(4)                                                                      // 0.2 s
+            .standardMeter("Law", LEVELS, 0xC9A24B, 0xF0D68C, 0xE07050, 0xFFF3D0)           // StandardMeter: bound from Absolute
             .damageTaken(.15f)                                                                // 85% less
             .damageDealt(1.75f)
             .killHeal(.4f)                                                                    // 40% of the victim's max health

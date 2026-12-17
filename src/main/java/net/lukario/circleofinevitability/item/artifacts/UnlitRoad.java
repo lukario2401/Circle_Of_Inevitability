@@ -211,9 +211,8 @@ public final class UnlitRoad {
 
     /** True while this player wears the boots awake. */
     public static boolean wornActive(ServerPlayer player) {
-        ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
-        return feet.getItem() instanceof net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem item
-                && item.uniqueness() == UNIQUENESS && UNIQUENESS.mode(feet) == ACTIVE;
+        ItemStack feet = UNIQUENESS.wornStack(player);
+        return !feet.isEmpty() && UNIQUENESS.mode(feet) == ACTIVE;
     }
 
     /** The tooltip: lore and mode always, the powers behind Shift, the price behind Alt (scrambled until met), details behind Ctrl. */

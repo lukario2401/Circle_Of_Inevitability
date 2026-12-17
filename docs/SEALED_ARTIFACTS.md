@@ -991,6 +991,33 @@ public static final Uniqueness MY_UNIQUENESS = Uniqueness.create("my_uniqueness"
         .effects(new Uniqueness.Effects() { ... });              // optional particles/sounds
 ```
 
+The four with a Pathway and a meter (the Red Priest, the Justiciar, the Black Emperor, the Death Lantern) share
+one meter, declared in one call (`uniqueness/StandardMeter`): four levels from 0, 25, 50 and 75, Sequence 0 needs
+the last and Sequence 1-2 the third, bound from the last, 1/8 a second carried, .5 / .25 / .1 / .05 per cast,
+.5 faded a second away, a cast every 0.2 s. It replaces `.meter/.level/.gate/.noReturnFrom/.corruption/.cooldown`:
+
+```java
+        .standardMeter("Law", new String[]{"Statute", "Verdict", "Sentence", "Absolute"},
+                0xC9A24B, 0xF0D68C, 0xE07050, 0xFFF3D0)
+```
+
+`u.is(stack)` asks whether a stack is this uniqueness, `u.wornBy(player)` / `u.wornStack(player)` whether it is
+worn in its slot.
+
+A downside that ends things at a full meter (final conquest, the final verdict, the Emperor's Mausoleum, eternal
+sleep) runs on `uniqueness/DoomClock`: it counts on the HUD, warns at 60/30/10 s, lets kills buy time and calls its
+end; `Wielder.killOutright()`, `DoomClock.takeAway(w)` and `DoomClock.tellNearby(w, news)` cover the usual end.
+
+```java
+    private final DoomClock clock = DoomClock.of(CLOCK, "my_end", "My end", 0xFF3020, 180)
+            .starts(w -> w.player().sendSystemMessage(Component.literal("Three minutes.")))
+            .warns(left -> Component.literal(left + " seconds left."))
+            .ends(w -> w.killOutright());           // .endsOnce() if the end takes a while; .pausedWhile(...) to hold it
+    public void second(Wielder w) { clock.second(this, w); }
+    public void killed(Wielder w, LivingEntity victim) { clock.buy(w, 10); }
+    public void died(Wielder w) { clock.stop(w); }
+```
+
 More options, used by the Black Emperor:
 
 ```java

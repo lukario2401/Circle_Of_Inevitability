@@ -1,6 +1,0 @@
--d
-/tmp/jc
--proc:none
-net/lukario/circleofinevitability/item/artifacts/uniqueness/DoomClock.java
-net/lukario/circleofinevitability/item/artifacts/uniqueness/StandardMeter.java
-net/lukario/circleofinevitability/item/artifacts/MeterHelpersGameTests.java

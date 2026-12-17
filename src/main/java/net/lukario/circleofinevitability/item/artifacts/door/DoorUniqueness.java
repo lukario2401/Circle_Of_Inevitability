@@ -8,7 +8,6 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.tooltip.HiddenTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -142,7 +141,7 @@ public final class DoorUniqueness {
 
     /** True for a stack of the key. */
     public static boolean isKey(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() instanceof UniquenessItem item && item.uniqueness() == UNIQUENESS;
+        return UNIQUENESS.is(stack);
     }
 
     // ---------- the key's list

@@ -1,9 +1,8 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.DoomClock;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -205,7 +204,15 @@ public final class DeathLanternDrawbacks {
      * sleep. Each kill made meanwhile pushes the end back by a few seconds (never past the start).
      */
     public static final class EternalSleep implements UniquenessDrawback {
-        private static final int[] WARN_AT = {60, 30, 10};
+        private final DoomClock clock = DoomClock.of(CLOCK, "eternal_sleep", "Eternal sleep", 0x8CE05A, DeathLantern.ETERNAL_SLEEP_SECONDS)
+                .starts(w -> {
+                    w.reveal(this);
+                    w.player().sendSystemMessage(Component.literal("The pale flame fills you. You grow so tired: "
+                            + DeathLantern.ETERNAL_SLEEP_SECONDS / 60 + " minutes until you sleep for good. Send others before you.")
+                            .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD));
+                })
+                .warns(left -> Component.literal(left + " seconds until you sleep.").withStyle(ChatFormatting.AQUA))
+                .ends(this::take);
 
         @Override
         public Component describe() {
@@ -215,56 +222,31 @@ public final class DeathLanternDrawbacks {
 
         @Override
         public void second(Wielder w) {
-            ServerPlayer player = w.player();
-            String timer = w.key("eternal_sleep");
-            if (!UniquenessItem.active(this, w) || w.corruption() < Uniqueness.MAX) {
-                if (w.state().getIntOr(CLOCK, 0) > 0) HudTimer.hide(player, timer);
-                w.state().putInt(CLOCK, 0);
-                return;
-            }
-            int clock = w.state().getIntOr(CLOCK, 0) + 1;
-            w.state().putInt(CLOCK, clock);
-            int left = DeathLantern.ETERNAL_SLEEP_SECONDS - clock;
-            if (clock == 1) {
-                w.reveal(this);
-                player.sendSystemMessage(Component.literal("The pale flame fills you. You grow so tired: "
-                        + DeathLantern.ETERNAL_SLEEP_SECONDS / 60 + " minutes until you sleep for good. Send others before you.")
-                        .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD));
-            }
-            HudTimer.show(player, timer, "Eternal sleep", Math.max(0, left) * 20, 0x8CE05A);
-            for (int warn : WARN_AT)
-                if (left == warn) player.sendSystemMessage(Component.literal(warn + " seconds until you sleep.").withStyle(ChatFormatting.AQUA));
-            if (left <= 0) take(w);
+            clock.second(this, w);
         }
 
         /** The lantern takes them now. */
         public void take(Wielder w) {
-            ServerPlayer player = w.player();
             w.state().putBoolean(TAKEN, true);
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), Float.MAX_VALUE);
-            if (player.isAlive()) player.kill(w.level());
+            w.killOutright();
         }
 
         @Override
         public void killed(Wielder w, LivingEntity victim) {
-            int clock = w.state().getIntOr(CLOCK, 0);
-            if (clock > 0) w.state().putInt(CLOCK, Math.max(1, clock - DeathLantern.ETERNAL_SLEEP_KILL_BUYS));
+            clock.buy(w, DeathLantern.ETERNAL_SLEEP_KILL_BUYS);
         }
 
         @Override
         public void died(Wielder w) {
             ServerPlayer player = w.player();
-            HudTimer.hide(player, w.key("eternal_sleep"));
-            w.state().putInt(CLOCK, 0);
+            clock.stop(w);
             if (!w.state().getBooleanOr(TAKEN, false)) return;
             w.state().putBoolean(TAKEN, false);
             Vec3 at = player.position();
             w.level().sendParticles(ParticleTypes.SOUL, at.x, at.y + 1, at.z, 60, .6, 1, .6, .04);
             Spells.sound(w.level(), at, SoundEvents.SOUL_ESCAPE.value(), 2f, .4f);
-            Component news = Component.literal(player.getName().getString() + " fell asleep beside " + w.uniqueness().name()
-                    + " and did not wake.").withStyle(ChatFormatting.DARK_AQUA);
-            for (ServerPlayer near : w.level().players()) if (near.distanceToSqr(player) < 128 * 128) near.sendSystemMessage(news);
+            DoomClock.tellNearby(w, Component.literal(player.getName().getString() + " fell asleep beside " + w.uniqueness().name()
+                    + " and did not wake.").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 }

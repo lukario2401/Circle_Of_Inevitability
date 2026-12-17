@@ -81,16 +81,8 @@ public final class RedPriest {
             .power(UniquePower.of("red_priest/endless_war", "Endless War", "red_priest/endless_war", 0, 20 * 60,
                     "Red Priest: for 30 s you gain Strength II and Speed II, and everyone you kill rises again as your shadow soldier (up to 8).",
                     ConquerorHigher::endlessWar))
-            .level("Low", 0, 0xD8B060)
-            .level("Medium", 25, 0xE8902E)
-            .level("High", 50, 0xE8452A)
-            .level("Extreme", 75, 0xC0102E)
-            .gate(sequence -> sequence == 0 ? EXTREME : sequence <= 2 ? HIGH : LOW)
-            .noReturnFrom(EXTREME)
-            .corruption(1 / 8.0,                                                              // per second carried
-                    sequence -> sequence == 0 ? .5 : sequence <= 2 ? .25 : sequence <= 4 ? .1 : .05,  // per cast
-                    .5)                                                                       // faded per second put away
-            .cooldown(4)                                                                      // 0.2 s
+            .standardMeter("Corruption", new String[]{"Low", "Medium", "High", "Extreme"},   // StandardMeter: levels at 0/25/50/75,
+                    0xD8B060, 0xE8902E, 0xE8452A, 0xC0102E)                              // gates, price, bound from Extreme, 0.2 s
             .damageTaken(.1f)                                                                 // 90% less
             .damageDealt(2f)
             .killHeal(1f)                                                                     // the victim's max health

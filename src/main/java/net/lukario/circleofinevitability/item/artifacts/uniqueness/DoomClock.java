@@ -25,8 +25,8 @@ import java.util.function.Predicate;
  *   public void killed(Wielder w, LivingEntity victim) { clock.buy(w, killBuys); }
  *   public void died(Wielder w) { clock.stop(w); }
  *
- * And for the end itself: slay(w) kills them by the uniqueness, takeAway(w) takes it off them (to give to what rises),
- * tellNearby(w, news) tells everyone within 128 blocks.
+ * And for the end itself: Wielder.killOutright() kills them by the uniqueness, takeAway(w) takes it off them (to give
+ * to what rises), tellNearby(w, news) tells everyone within 128 blocks.
  */
 public final class DoomClock {
     /** The seconds left at which it warns, unless warnAt says otherwise. */
@@ -120,14 +120,6 @@ public final class DoomClock {
     public void stop(Wielder w) {
         HudTimer.hide(w.player(), timer(w));
         w.state().putInt(stateKey, 0);
-    }
-
-    /** Kills the wielder by the uniqueness itself, past any protection (and outright if that was not enough). */
-    public static void slay(Wielder w) {
-        ServerPlayer player = w.player();
-        player.invulnerableTime = 0;
-        player.hurtServer(w.level(), w.uniqueness().damage(w.level()), Float.MAX_VALUE);
-        if (player.isAlive()) player.kill(w.level());
     }
 
     /** Takes the uniqueness off the wielder: returns a copy to hand to whatever rises (EMPTY if they had none). */

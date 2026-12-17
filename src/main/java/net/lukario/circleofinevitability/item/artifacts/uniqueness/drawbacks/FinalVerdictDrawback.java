@@ -1,12 +1,10 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
-import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarCourt;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.DoomClock;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -20,13 +18,22 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class FinalVerdictDrawback implements UniquenessDrawback {
     public static final String CLOCK = "verdict_clock", FALLING = "verdict_falling";
-    private static final int[] WARN_AT = {60, 30, 10};
 
     private final int seconds, killBuys;
+    private final DoomClock clock;
 
     public FinalVerdictDrawback(int seconds, int killBuys) {
         this.seconds = seconds;
         this.killBuys = killBuys;
+        this.clock = DoomClock.of(CLOCK, "final_verdict", "Final verdict", 0xB03030, seconds)
+                .pausedWhile(w -> w.state().getBooleanOr(FALLING, false))     // the fist is already falling
+                .starts(w -> {
+                    w.player().sendSystemMessage(Component.literal("The Justiciar has judged every case but yours. "
+                            + seconds / 60 + " minutes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                    w.reveal(this);
+                })
+                .warns(left -> Component.literal(left + " seconds until your sentence. Judge the guilty.").withStyle(ChatFormatting.RED))
+                .ends(this::execute);
     }
 
     public int seconds() { return seconds; }
@@ -39,27 +46,7 @@ public final class FinalVerdictDrawback implements UniquenessDrawback {
 
     @Override
     public void second(Wielder w) {
-        ServerPlayer player = w.player();
-        String timer = w.key("final_verdict");
-        if (!UniquenessItem.active(this, w) || w.corruption() < Uniqueness.MAX) {
-            if (w.state().getIntOr(CLOCK, 0) > 0) HudTimer.hide(player, timer);
-            w.state().putInt(CLOCK, 0);
-            return;
-        }
-        if (w.state().getBooleanOr(FALLING, false)) return;
-        int clock = w.state().getIntOr(CLOCK, 0) + 1;
-        w.state().putInt(CLOCK, clock);
-        int left = seconds - clock;
-        if (clock == 1) {
-            player.sendSystemMessage(Component.literal("The Justiciar has judged every case but yours. "
-                    + seconds / 60 + " minutes.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-            w.reveal(this);
-        }
-        HudTimer.show(player, timer, "Final verdict", Math.max(0, left) * 20, 0xB03030);
-        for (int warn : WARN_AT)
-            if (left == warn) player.sendSystemMessage(Component.literal(warn + " seconds until your sentence. Judge the guilty.")
-                    .withStyle(ChatFormatting.RED));
-        if (left <= 0) execute(w);
+        clock.second(this, w);
     }
 
     /** The sentence is carried out on the wielder now (the fist falls a moment later). */
@@ -72,22 +59,18 @@ public final class FinalVerdictDrawback implements UniquenessDrawback {
             w.state().putInt(CLOCK, 0);
             if (!player.isAlive()) return;
             HandOfOrderFx.executionStrike(w.level(), player, player, true);
-            player.invulnerableTime = 0;
-            player.hurtServer(w.level(), w.uniqueness().damage(w.level()), Float.MAX_VALUE);
-            if (player.isAlive()) player.kill(w.level());
+            w.killOutright();
         });
     }
 
     @Override
     public void killed(Wielder w, LivingEntity victim) {
-        int clock = w.state().getIntOr(CLOCK, 0);
-        if (clock > 0 && JusticiarCourt.guilty(w.player(), victim)) w.state().putInt(CLOCK, Math.max(1, clock - killBuys));
+        if (clock.running(w) && JusticiarCourt.guilty(w.player(), victim)) clock.buy(w, killBuys);
     }
 
     @Override
     public void died(Wielder w) {
-        HudTimer.hide(w.player(), w.key("final_verdict"));
-        w.state().putInt(CLOCK, 0);
+        clock.stop(w);
         w.state().putBoolean(FALLING, false);
     }
 }
