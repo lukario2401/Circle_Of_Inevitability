@@ -76,6 +76,10 @@ public final class Fool {
             .boon(FoolInterchange.BOON)
             // (end of part 5)
             // ---- part 6: Paper Daggers, Air Bullet, Flaming Jump, Illusion
+            .boon(FoolPaperDaggers.BOON)
+            .boon(FoolAirBullet.BOON)
+            .boon(FoolFlamingJump.BOON)
+            .boon(FoolIllusion.BOON)
             // (end of part 6)
             // ---- part 7: Spirit Body Threads
             .boon(FoolMarionettes.THREADS)

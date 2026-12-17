@@ -31,20 +31,20 @@ import java.util.function.Consumer;
 /**
  * Real-server checks for the Fool's four fight tricks (Paper Daggers, Air Bullet, Flaming Jump, Illusion) and the
  * shared helpers they brought (FireSpots, Supplies, CurrentFoe, Lure). The chance rolls are left out: each test calls
- * what a roll would set off. Named artifact_fool_*, so -PartifactTests runs them.
+ * what a roll would set off. The helpers are named artifact_helpers_* (-PartifactTests), the tricks fool_* (-PfoolTests).
  */
 public final class FoolFightGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
     static {
-        FUNCTIONS.register("artifact_fool_fire_spots", () -> FoolFightGameTests::fireSpots);
-        FUNCTIONS.register("artifact_fool_supplies", () -> FoolFightGameTests::supplies);
-        FUNCTIONS.register("artifact_fool_current_foe", () -> FoolFightGameTests::currentFoe);
-        FUNCTIONS.register("artifact_fool_lure", () -> FoolFightGameTests::lure);
-        FUNCTIONS.register("artifact_fool_paper_daggers", () -> FoolFightGameTests::paperDaggers);
-        FUNCTIONS.register("artifact_fool_air_bullet", () -> FoolFightGameTests::airBullet);
-        FUNCTIONS.register("artifact_fool_flaming_jump", () -> FoolFightGameTests::flamingJump);
-        FUNCTIONS.register("artifact_fool_illusion", () -> FoolFightGameTests::illusion);
+        FUNCTIONS.register("artifact_helpers_fire_spots", () -> FoolFightGameTests::fireSpots);
+        FUNCTIONS.register("artifact_helpers_supplies", () -> FoolFightGameTests::supplies);
+        FUNCTIONS.register("artifact_helpers_current_foe", () -> FoolFightGameTests::currentFoe);
+        FUNCTIONS.register("artifact_helpers_lure", () -> FoolFightGameTests::lure);
+        FUNCTIONS.register("fool_paper_daggers", () -> FoolFightGameTests::paperDaggers);
+        FUNCTIONS.register("fool_air_bullet", () -> FoolFightGameTests::airBullet);
+        FUNCTIONS.register("fool_flaming_jump", () -> FoolFightGameTests::flamingJump);
+        FUNCTIONS.register("fool_illusion", () -> FoolFightGameTests::illusion);
     }
     private FoolFightGameTests() {}
 
