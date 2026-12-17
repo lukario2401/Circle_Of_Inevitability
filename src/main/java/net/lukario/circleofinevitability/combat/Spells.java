@@ -75,6 +75,11 @@ import java.util.function.Predicate;
  *   BlockPos mirror = Spells.reflectionAimed(player, sl, 32, 3);    // the reflection nearest the crosshair, or null
  *   if (Spells.isFullMoonNight(sl)) ...                             // night, and the moon is full
  *   Spells.looseThingsAround(player, sl, spot, 16)                  // dropped items, arrows, boats... to throw (combat/Hurled)
+ *   Spells.foesAround(player, sl, spot, 6)                          // monsters, mobs hunting the player, players not on their team
+ *   Spells.nearest(list, spot)                                      // the one of them nearest a point (or an entity)
+ *   if (Spells.isGreat(target)) ...                                 // a player or a boss
+ *   Spells.execute(player, target)                                  // a strikeThrough of lethal(target), then dead outright
+ *   Spells.face(servant, target.getEyePosition())                   // turns it to look there (faceNow: no turning between)
  *
  * "Enemy" means: anything alive except the caster, what the caster rides or owns (pets, tamed horses), the
  * caster's marionettes, team mates, armor stands, spectators and whoever is concealed. Add your own rule with
@@ -1099,5 +1104,83 @@ public final class Spells {
     /** False once the caster died, logged out or went to another dimension: spells that stay around them stop then. */
     public static boolean casterStillHere(LivingEntity player, ServerLevel sl) {
         return player.isAlive() && !player.isRemoved() && player.level() == sl;
+    }
+
+    // =========================
+    // Foes, the nearest one, the great, an execution, a face turned (shared by the Uniquenesses)
+    // =========================
+
+    /**
+     * A wielder's foe, narrower than isEnemy: a monster (Enemy), a mob hunting the wielder, or a player not on their
+     * team (and neither in creative nor a spectator). Cows, villagers and friends' pets are left alone.
+     */
+    public static boolean isFoe(Player wielder, LivingEntity other) {
+        if (other instanceof Player player) return !player.isAlliedTo(wielder) && !player.isSpectator() && !player.isCreative();
+        if (other instanceof Mob mob && mob.getTarget() == wielder) return true;
+        return other instanceof Enemy;
+    }
+
+    /** Every live foe (isFoe) of the wielder whose feet are within 'radius' of 'center', the wielder never. */
+    public static List<LivingEntity> foesAround(Player wielder, ServerLevel sl, Vec3 center, double radius) {
+        double r2 = radius * radius;
+        return sl.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
+                e -> e != wielder && e.isAlive() && e.distanceToSqr(center) <= r2 && isFoe(wielder, e));
+    }
+
+    /** The one nearest to 'point' (feet), or null when there are none; on a tie the first of them. */
+    public static <T extends Entity> T nearest(Iterable<T> among, Vec3 point) {
+        T best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (T one : among) {
+            double d = one.distanceToSqr(point);
+            if (d < bestDistance) {
+                best = one;
+                bestDistance = d;
+            }
+        }
+        return best;
+    }
+
+    /** The one nearest to 'to' (feet to feet), or null when there are none; on a tie the first of them. */
+    public static <T extends Entity> T nearest(Iterable<T> among, Entity to) {
+        return nearest(among, to.position());
+    }
+
+    /** Someone great: a player or a boss (isBoss). What an execution, a sentence or a soul-taking spares or treats apart. */
+    public static boolean isGreat(LivingEntity one) {
+        return one instanceof Player || isBoss(one);
+    }
+
+    /** A blow that kills whatever it lands on in full: its health, its absorption hearts and a thousand more. */
+    public static float lethal(LivingEntity target) {
+        return target.getHealth() + target.getAbsorptionAmount() + 1000f;
+    }
+
+    /** An execution: a strikeThrough of lethal(target), and if that still left it alive, it dies outright. */
+    public static void execute(LivingEntity caster, LivingEntity target) {
+        strikeThrough(caster, target, lethal(target));
+        if (target.isAlive() && target.level() instanceof ServerLevel sl) target.kill(sl);
+    }
+
+    /** The pitch that looks along a direction (negative: up). */
+    public static float pitchOf(Vec3 direction) {
+        return (float) -Math.toDegrees(Math.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z)));
+    }
+
+    /** Turns 'who' from its eyes toward 'point': its yaw, pitch, head and (a living body) its body. */
+    public static void face(Entity who, Vec3 point) {
+        Vec3 d = point.subtract(who.getEyePosition());
+        float yaw = yawOf(d), pitch = pitchOf(d);
+        who.setYRot(yaw);
+        who.setXRot(pitch);
+        who.setYHeadRot(yaw);
+        if (who instanceof LivingEntity living) living.yBodyRot = yaw;
+    }
+
+    /** face(who, point), and no turning in between: the last tick's look is set to it too (a sudden snap). */
+    public static void faceNow(Entity who, Vec3 point) {
+        face(who, point);
+        who.yRotO = who.getYRot();
+        who.xRotO = who.getXRot();
     }
 }

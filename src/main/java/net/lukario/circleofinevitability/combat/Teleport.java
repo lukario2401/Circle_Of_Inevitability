@@ -34,7 +34,8 @@ import java.util.List;
  *   Vec3 spot = Teleport.standNear(entity, sl, wanted, 3)   // the nearest spot within 3 blocks where it fits, or null
  *   Teleport.WallPass pass = Teleport.throughWall(player, sl, 6)   // a wall right ahead, no thicker than 6 blocks:
  *                                                      // pass.face() where it starts, pass.exit() the far side; or null
- * (Spells.blinkSpot and Spells.freeSpotNear find spots toward the crosshair and to the side.)
+ * (Spells.blinkSpot and Spells.freeSpotNear find spots toward the crosshair and to the side; combat/SafeSpots finds
+ * safe places to land or stand: nearest, landing, randomStandSpot.)
  *
  * Something that should know about every teleport made through here (a Safe Landing, a trail left behind):
  *   Teleport.addListener((entity, from, to) -> ...)    // once, in a static block
