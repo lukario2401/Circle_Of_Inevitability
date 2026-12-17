@@ -102,6 +102,100 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
         return perLevel[Math.clamp(corruptionLevel, 0, perLevel.length - 1)];
     }
 
+    // =========================
+    // Shortcuts for boons and downsides (all state lives in state(): prefix your keys)
+    // =========================
+
+    /**
+     * A clock for second() hooks: true once every 'seconds' calls, false the others. Counts in state() under 'key',
+     * and starts over each time it answers true. 1 or less: true every call.
+     *
+     *   if (!w.every(CLOCK, w.at(everySeconds))) return;   // what used to be getIntOr + 1, compare, putInt
+     */
+    public boolean every(String key, int seconds) {
+        int clock = state.getIntOr(key, 0) + 1;
+        if (clock < seconds) {
+            state.putInt(key, clock);
+            return false;
+        }
+        state.putInt(key, 0);
+        return true;
+    }
+
+    /** Starts an every(...) clock over from nothing (the next true is a full 'seconds' away). */
+    public void resetEvery(String key) {
+        state.putInt(key, 0);
+    }
+
+    /**
+     * A cooldown kept in state(): true (and armed for 'ticks') when it was ready, false while it still waits.
+     *
+     *   if (!w.ready(READY, 20 * 30)) return;              // a once-every-30-seconds power
+     */
+    public boolean ready(String key, int ticks) {
+        if (!isReady(key)) return false;
+        cooldown(key, ticks);
+        return true;
+    }
+
+    /** True when the cooldown under 'key' has run out (or never started), without starting it. */
+    public boolean isReady(String key) {
+        return level.getGameTime() >= state.getLongOr(key, 0L);
+    }
+
+    /** Starts the cooldown under 'key': isReady answers false for 'ticks' from now. */
+    public void cooldown(String key, int ticks) {
+        state.putLong(key, level.getGameTime() + ticks);
+    }
+
+    /** Ticks left on the cooldown under 'key' (0 when ready). */
+    public int cooldownLeft(String key) {
+        return (int) Math.max(0L, state.getLongOr(key, 0L) - level.getGameTime());
+    }
+
+    /**
+     * A random moment for second() hooks: true once each time a random wait of 'minSeconds' to 'maxSeconds' runs out,
+     * then a new wait is drawn. The first call only draws the first wait. The moment is kept in state() under 'key'.
+     */
+    public boolean randomly(String key, int minSeconds, int maxSeconds) {
+        return randomly(key, minSeconds, maxSeconds, false);
+    }
+
+    /**
+     * As randomly(key, min, max), and with 'rarerWhenWeaker' each wait is divided by strength() (at least 0.25), so it
+     * comes rarer when merely carried.
+     */
+    public boolean randomly(String key, int minSeconds, int maxSeconds, boolean rarerWhenWeaker) {
+        long now = level.getGameTime();
+        long next = state.getLongOr(key, 0L);
+        if (next != 0L && now < next) return false;
+        int seconds = minSeconds + player.getRandom().nextInt(Math.max(1, maxSeconds - minSeconds + 1));
+        if (rarerWhenWeaker) seconds = Math.round(seconds / Math.max(.25f, strength()));
+        state.putLong(key, now + seconds * 20L);
+        return next != 0L;
+    }
+
+    /** Forgets the random moment under 'key': the next randomly(...) call draws a new wait. */
+    public void resetRandomly(String key) {
+        state.remove(key);
+    }
+
+    /**
+     * Hurts the wielder with the uniqueness's own damage (its death message), through the hurt cooldown so every price
+     * lands. True if it hurt.
+     */
+    public boolean hurt(float amount) {
+        player.invulnerableTime = 0;
+        return player.hurtServer(level, uniqueness.damage(level), amount);
+    }
+
+    /** Kills the wielder with the uniqueness's own damage, even through a totem's worth of health. */
+    public void killOutright() {
+        player.invulnerableTime = 0;
+        player.hurtServer(level, uniqueness.damage(level), Float.MAX_VALUE);
+        if (player.isAlive()) player.kill(level);
+    }
+
     /** A per-uniqueness name for HUD counters, timers and screen images: "red_priest_storm". */
     public String key(String suffix) {
         return uniqueness.id() + "_" + suffix;
