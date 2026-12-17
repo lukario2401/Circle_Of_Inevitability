@@ -78,6 +78,7 @@ public final class Fool {
             // ---- part 6: Paper Daggers, Air Bullet, Flaming Jump, Illusion
             // (end of part 6)
             // ---- part 7: Spirit Body Threads
+            .boon(FoolMarionettes.THREADS)
             // (end of part 7)
             // ---- part 8: Historical Projection, Historical Borrowing, Gray Fog
             // (end of part 8)
@@ -104,6 +105,7 @@ public final class Fool {
 
     static {
         UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, PATHWAY));
+        FoolInterchange.marionettesOf = FoolMarionettes::of;          // part 7: Interchange swaps with thread marionettes
     }
 
     private Fool() {}
