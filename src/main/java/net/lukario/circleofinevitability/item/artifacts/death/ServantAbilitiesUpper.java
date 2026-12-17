@@ -35,6 +35,7 @@ import net.lukario.circleofinevitability.status.Seal;
 import net.lukario.circleofinevitability.status.Silence;
 import net.lukario.circleofinevitability.status.Slumber;
 import net.lukario.circleofinevitability.status.Unreadable;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -244,7 +245,7 @@ public final class ServantAbilitiesUpper {
     static final String SPIRIT_UNTIL = "coi_death_servant_spirit_body_until";
 
     private static boolean canSpiritBody(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
-        if (servant.getPersistentData().getLongOr(SPIRIT_UNTIL, 0L) > sl.getGameTime()) return false;
+        if (Timers.active(servant, SPIRIT_UNTIL)) return false;
         if (servant.getHealth() < servant.getMaxHealth() * 0.7f) return true;
         int hunting = 0;
         for (LivingEntity one : UpperDeathCast.foesAround(servant, owner, sl, servant.position(), 12)) {
@@ -256,13 +257,13 @@ public final class ServantAbilitiesUpper {
     private static void spiritBody(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         int ticks = UpperDeathCast.ticks(servant, SPIRIT_TICKS);
         String tag = PaleEmperorFx.tagFor("servant_spirit_body");
-        servant.getPersistentData().putLong(SPIRIT_UNTIL, sl.getGameTime() + ticks);
+        Timers.start(servant, SPIRIT_UNTIL, ticks);
         servant.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 2));
         Unreadable.apply(servant, ticks, SPIRIT_UNREADABLE);
         PaleEmperorFx.spiritBody(sl, servant, ticks, tag);
         Later.run(sl, ticks, () -> {
             PaleEmperorFx.spiritBodyEnd(sl, servant, tag);
-            servant.getPersistentData().remove(SPIRIT_UNTIL);
+            Timers.clear(servant, SPIRIT_UNTIL);
         });
     }
 
@@ -350,21 +351,21 @@ public final class ServantAbilitiesUpper {
     static final String GAZE_UNTIL = "coi_death_servant_gaze_until";
 
     private static boolean canGaze(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
-        if (servant.getPersistentData().getLongOr(GAZE_UNTIL, 0L) > sl.getGameTime()) return false;
+        if (Timers.active(servant, GAZE_UNTIL)) return false;
         return UpperDeathCast.nearestFoe(servant, owner, sl, MET_RANGE) != null;
     }
 
     private static void ferrymansGaze(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         int ticks = UpperDeathCast.ticks(servant, GAZE_TICKS);
         String tag = PaleEmperorFx.tagFor("servant_gaze");
-        servant.getPersistentData().putLong(GAZE_UNTIL, sl.getGameTime() + ticks);
+        Timers.start(servant, GAZE_UNTIL, ticks);
         PaleEmperorFx.ferrymansGaze(sl, servant, ticks, tag);
         gazeBeat(servant, owner, sl, 0, ticks, tag);
     }
 
     private static void gazeBeat(DeathServant servant, Player owner, ServerLevel sl, int tick, int ticks, String tag) {
         if (tick >= ticks || !servant.isAlive() || !owner.isAlive()) {
-            servant.getPersistentData().remove(GAZE_UNTIL);
+            Timers.clear(servant, GAZE_UNTIL);
             PaleEmperorFx.ferrymansGazeEnd(sl, servant, tag);
             return;
         }
@@ -430,16 +431,16 @@ public final class ServantAbilitiesUpper {
         if (target == null) return;
         UpperDeathCast.face(servant, target);
         long now = sl.getGameTime();
-        boolean holding = target.getPersistentData().getLongOr(TOUCHED_UNTIL, 0L) > now;
+        boolean holding = Timers.of(target.getPersistentData(), now).active(TOUCHED_UNTIL);
         int touches = (holding ? target.getPersistentData().getIntOr(TOUCHES, 0) : 0) + (servant.awake() ? 2 : 1);
         target.getPersistentData().putInt(TOUCHES, touches);
-        target.getPersistentData().putLong(TOUCHED_UNTIL, now + HANDS_TICKS);
+        Timers.of(target.getPersistentData(), now).start(TOUCHED_UNTIL, HANDS_TICKS);
         Decay.apply(target, HANDS_TICKS, Math.min(Decay.MAX_DEPTH, Decay.depth(target) + HANDS_ROT));
         NoHeal.apply(target, HANDS_TICKS);
         PaleEmperorFx.handLeft(sl, servant, target, Math.min(HANDS_CLAIM, touches), HANDS_TICKS);
         if (touches < HANDS_CLAIM) return;
         target.getPersistentData().remove(TOUCHES);
-        target.getPersistentData().remove(TOUCHED_UNTIL);
+        Timers.clear(target, TOUCHED_UNTIL);
         PaleEmperorFx.claimed(sl, target);
         if (UpperDeathCast.weakMob(target, Float.MAX_VALUE)) UpperDeathCast.kill(servant, target);
         else UpperDeathCast.hitThrough(servant, target, target.getMaxHealth() * (Spells.isBoss(target) ? HANDS_BOSS_TOLL : HANDS_TOLL) * servant.power());

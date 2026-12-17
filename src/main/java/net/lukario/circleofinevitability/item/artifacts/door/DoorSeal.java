@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Exile;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -194,7 +195,7 @@ public final class DoorSeal {
     /** Ticks until this sealed mob comes back on its own (0 if it is not sealed). */
     public static int ticksLeft(Entity e) {
         if (!isSealed(e)) return 0;
-        return (int) Math.max(0, tag(e).getLongOr(UNTIL, 0L) - e.level().getGameTime());
+        return Timers.of(tag(e), e.level().getGameTime()).left(UNTIL);
     }
 
     /** The UUID of whoever sealed it, or null. */
@@ -246,7 +247,7 @@ public final class DoorSeal {
         CompoundTag tag = new CompoundTag();
         tag.putString(BEARER, p.getUUID().toString());
         tag.putLong(SINCE, now);
-        tag.putLong(UNTIL, now + ticks);
+        Timers.of(tag, now).start(UNTIL, ticks);
         tag.putLong(HURT, now);
         tag.putBoolean(BOSS, boss);
         tag.putString(DIMENSION, sl.dimension().toString());

@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -202,13 +203,13 @@ public final class DoorDebuffs {
         if (!(bearer.level() instanceof ServerLevel sl) || victim.level() != sl) return null;
         long now = sl.getGameTime();
         if (bearer.getPersistentData().getLongOr(BEARER_READY, 0L) > now) return null;
-        if (victim.getPersistentData().getLongOr(VICTIM_GRACE_UNTIL, 0L) > now) return null;
+        if (Timers.active(victim, VICTIM_GRACE_UNTIL)) return null;
         if (Spells.isBoss(victim)) chance *= BOSS_CHANCE;
         if (random.nextDouble() >= chance) return null;
         Debuff given = give(bearer, victim, sl, random);
         if (given == null) return null;
         bearer.getPersistentData().putLong(BEARER_READY, now + cooldown);
-        victim.getPersistentData().putLong(VICTIM_GRACE_UNTIL, now + VICTIM_GRACE);
+        Timers.start(victim, VICTIM_GRACE_UNTIL, VICTIM_GRACE);
         return given;
     }
 
@@ -411,7 +412,7 @@ public final class DoorDebuffs {
         for (LivingEntity e : entities) {
             if (e == null) continue;
             e.getPersistentData().remove(BEARER_READY);
-            e.getPersistentData().remove(VICTIM_GRACE_UNTIL);
+            Timers.clear(e, VICTIM_GRACE_UNTIL);
         }
     }
 

@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessIte
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -188,7 +189,7 @@ public final class DoorUnsealed {
     /** True during the 1.5 s change of form: no attacks, no blocking, no casts. Readable on the client too (the stack syncs). */
     public static boolean swapping(Player p) {
         ItemStack key = keyStack(p);
-        return !key.isEmpty() && tag(key).getLongOr(SWAP_UNTIL, 0L) > p.level().getGameTime();
+        return !key.isEmpty() && Timers.of(key, p.level()).active(SWAP_UNTIL);
     }
 
     /** 1.0 sealed; DOWNSIDE_SCALE (1.5) unsealed: the stars notice faster, doors miss more, random casts come more often. */
@@ -599,15 +600,15 @@ public final class DoorUnsealed {
         if (player.level().isClientSide() || CHANGING.isEmpty() || !CHANGING.contains(player.getUUID())) return;
         if (!(player instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel sl)) return;
         ItemStack key = keyStack(p);
-        if (key.isEmpty() || !tag(key).contains(SWAP_UNTIL) || !p.isAlive()) {
+        if (key.isEmpty() || !Timers.of(key, sl).has(SWAP_UNTIL) || !p.isAlive()) {
             abort(p);
             return;
         }
         if (p.isUsingItem()) p.stopUsingItem();                     // a shield raised before it began comes down
-        long left = tag(key).getLongOr(SWAP_UNTIL, 0L) - sl.getGameTime();
+        int left = Timers.of(key, sl).left(SWAP_UNTIL);
         Form to = swapTarget(key);
         if (left > 0) {
-            turning(sl, p, to, (int) left);
+            turning(sl, p, to, left);
             return;
         }
         if (cannotFinish(p, key, to)) {

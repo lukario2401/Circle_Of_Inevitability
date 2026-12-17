@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.status.Slumber;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +58,7 @@ public final class TurnedFleshBoon implements UniquenessBoon {
         // the turned ones lash, or their time is up
         for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(radius * 2),
                 m -> owner.equals(m.getPersistentData().getStringOr(BY, "")))) {
-            if (now >= mob.getPersistentData().getLongOr(UNTIL, 0L)) end(level, mob, now);
+            if (!Timers.of(mob.getPersistentData(), now).active(UNTIL)) end(level, mob, now);
             else whip(level, player, mob);
         }
         // new ones
@@ -71,7 +72,7 @@ public final class TurnedFleshBoon implements UniquenessBoon {
             String tag = "unlit_turned_" + mob.getId() + "_" + now;
             data.putString(BY, owner);
             data.putString(TAG, tag);
-            data.putLong(UNTIL, now + ticks);
+            Timers.of(data, now).start(UNTIL, ticks);
             Tentacles.grow(level, mob, 4, ticks + 10, tag, .45f * Math.max(.6f, mob.getBbHeight() / 1.8f));
         }
     }
@@ -91,7 +92,7 @@ public final class TurnedFleshBoon implements UniquenessBoon {
         Tentacles.retract(level, mob, data.getStringOr(TAG, ""));
         data.remove(BY);
         data.remove(TAG);
-        data.remove(UNTIL);
+        Timers.of(data, now).clear(UNTIL);
         data.putLong(AGAIN, now + againTicks);
     }
 }

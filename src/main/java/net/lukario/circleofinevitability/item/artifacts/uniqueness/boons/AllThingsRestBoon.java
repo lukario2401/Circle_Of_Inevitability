@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.status.Slumber;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -54,7 +55,7 @@ public final class AllThingsRestBoon implements UniquenessBoon {
         for (LivingEntity enemy : Spells.enemiesAround(player, w.level(), at, w.at(radius))) {
             if (enemy instanceof Mob mob && !Spells.isBoss(mob)) {
                 if (!Slumber.isAsleep(mob) && Slumber.put(mob, sleepTicks, Slumber.Kind.SLEEP))
-                    mob.getPersistentData().putLong(LULLED, w.level().getGameTime() + sleepTicks);
+                    Timers.of(mob.getPersistentData(), w.level().getGameTime()).start(LULLED, sleepTicks);
             } else {
                 enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, false, true));
                 enemy.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 40, 1, false, true));

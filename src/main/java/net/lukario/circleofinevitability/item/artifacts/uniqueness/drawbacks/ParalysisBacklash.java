@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.screen.ScreenImages;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -44,8 +45,7 @@ public final class ParalysisBacklash implements DemandsDrawback.Backlash {
         var player = w.player();
         int ticks = Math.round(Math.min(maxSeconds, seconds + streak - 1) * 20 * Math.max(.5f, w.strength()));
         float hurt = w.scaled(Math.min(maxDamage, damage * streak));
-        long until = w.level().getGameTime() + ticks;
-        w.state().putLong(UNTIL, until);
+        Timers.of(w).start(UNTIL, ticks);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         var jump = player.getAttribute(Attributes.JUMP_STRENGTH);
         if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(FREEZE, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -67,7 +67,7 @@ public final class ParalysisBacklash implements DemandsDrawback.Backlash {
 
     @Override
     public boolean swallows(Wielder w) {
-        boolean frozen = w.state().getLongOr(UNTIL, 0L) > w.level().getGameTime();
+        boolean frozen = Timers.of(w).active(UNTIL);
         if (!frozen) release(w.player());                 // a relog or an unload lost the release: let them go
         return frozen;
     }

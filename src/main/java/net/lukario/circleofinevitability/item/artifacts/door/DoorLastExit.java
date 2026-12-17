@@ -13,6 +13,7 @@ import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.sounds.ModSounds;
 import net.lukario.circleofinevitability.status.Decree;
 import net.lukario.circleofinevitability.status.FallGuard;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -108,7 +109,7 @@ public final class DoorLastExit {
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onDoorLastExitGrace(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer bearer) || !(bearer.level() instanceof ServerLevel sl)) return false;
-        if (bearer.getPersistentData().getLongOr(GRACE_UNTIL, 0L) <= sl.getGameTime()) return false;
+        if (!Timers.active(bearer, GRACE_UNTIL)) return false;
         DamageSource source = event.getSource();
         return !source.is(DamageTypes.GENERIC_KILL) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
@@ -131,7 +132,7 @@ public final class DoorLastExit {
         var data = bearer.getPersistentData();
         if (!bearer.isCreative()) data.putLong(READY_AT, now + COOLDOWN);
         data.putBoolean(TOLD, false);
-        data.putLong(GRACE_UNTIL, now + GRACE);
+        Timers.start(bearer, GRACE_UNTIL, GRACE);
 
         bearer.setHealth(Math.min(bearer.getMaxHealth(), HEALTH));
         bearer.clearFire();
@@ -142,7 +143,7 @@ public final class DoorLastExit {
         boolean went = Teleport.of(bearer).ignoringTeleportRoots().fallGuard(FALL_GUARD).goTo(sl, out);
         if (!went) {                                                         // the teleport refused after all: die
             data.remove(READY_AT);
-            data.remove(GRACE_UNTIL);
+            Timers.clear(bearer, GRACE_UNTIL);
             return false;
         }
         bearer.setDeltaMovement(Vec3.ZERO);
@@ -181,7 +182,7 @@ public final class DoorLastExit {
     public static void reset(Player bearer) {
         var data = bearer.getPersistentData();
         data.remove(READY_AT);
-        data.remove(GRACE_UNTIL);
+        Timers.clear(bearer, GRACE_UNTIL);
         data.putBoolean(TOLD, true);
     }
 

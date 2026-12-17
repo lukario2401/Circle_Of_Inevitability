@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.network.CConcealPacket;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,13 +53,13 @@ public final class HiddenFromYouDrawback implements UniquenessDrawback {
         int id = state.getIntOr(ID, -1);
         if (id >= 0) {                                            // one is hidden from them now: remind, or show it again
             Entity mob = w.level().getEntity(id);
-            long until = state.getLongOr(UNTIL, 0L);
-            if (mob == null || !mob.isAlive() || now >= until || !w.suffering()) {
+            Timers.Holder timer = Timers.of(state, now);
+            if (mob == null || !mob.isAlive() || !timer.active(UNTIL) || !w.suffering()) {
                 if (mob == null || !Concealment.isHidden(mob)) PacketHandler.sendToPlayer(new CConcealPacket(id, 0), player);
                 state.remove(ID);
-                state.remove(UNTIL);
+                timer.clear(UNTIL);
             } else {
-                PacketHandler.sendToPlayer(new CConcealPacket(id, (int) Math.min(REMIND, until - now)), player);
+                PacketHandler.sendToPlayer(new CConcealPacket(id, Math.min(REMIND, timer.left(UNTIL))), player);
             }
             return;
         }
@@ -70,7 +71,7 @@ public final class HiddenFromYouDrawback implements UniquenessDrawback {
                 .orElse(null);
         if (mob == null) return;
         state.putInt(ID, mob.getId());
-        state.putLong(UNTIL, now + ticks);
+        Timers.of(state, now).start(UNTIL, ticks);
         PacketHandler.sendToPlayer(new CConcealPacket(mob.getId(), Math.min(REMIND, ticks)), player);
         w.reveal(this);
     }

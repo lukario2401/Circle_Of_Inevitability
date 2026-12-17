@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.status.Slumber;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +34,7 @@ public final class DreamHarvestBoon implements UniquenessBoon {
 
     @Override
     public void killed(Wielder w, LivingEntity victim) {
-        boolean lulled = victim.getPersistentData().getLongOr(AllThingsRestBoon.LULLED, 0L) > w.level().getGameTime();
+        boolean lulled = Timers.of(victim.getPersistentData(), w.level().getGameTime()).active(AllThingsRestBoon.LULLED);
         if (!lulled && !Slumber.isAsleep(victim) && !EternalSlumberBoon.ended(victim)) return;
         var player = w.player();
         Healing.apply(player, player.getMaxHealth() * healShare);

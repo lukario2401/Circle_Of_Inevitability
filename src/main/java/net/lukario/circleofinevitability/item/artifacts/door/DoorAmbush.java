@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.combat.PlayerMap;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -238,19 +239,19 @@ public final class DoorAmbush {
     public static void armed(ServerPlayer p, LivingEntity target) {
         if (p == null || !(p.level() instanceof ServerLevel sl)) return;
         boolean was = isArmed(p);
-        p.getPersistentData().putLong(ARMED_UNTIL, sl.getGameTime() + ARMED_TICKS);
+        Timers.start(p, ARMED_UNTIL, ARMED_TICKS);
         if (!was) DoorKeyAbilitiesFx.armed(sl, p, ARMED_TICKS);
         p.sendOverlayMessage(Component.literal("Your next blow lands from behind: double damage.")
                 .withStyle(s -> s.withColor(0xFFD98A)));
     }
 
     public static boolean isArmed(Player p) {
-        return p != null && p.getPersistentData().getLongOr(ARMED_UNTIL, 0L) > p.level().getGameTime();
+        return p != null && Timers.active(p, ARMED_UNTIL);
     }
 
     /** Forgets the double blow (it landed, the form changed, a test). */
     public static void disarm(ServerPlayer p) {
-        p.getPersistentData().remove(ARMED_UNTIL);
+        Timers.clear(p, ARMED_UNTIL);
         if (p.level() instanceof ServerLevel sl) DoorKeyAbilitiesFx.disarmed(sl, p);
     }
 
@@ -280,7 +281,7 @@ public final class DoorAmbush {
             return;
         }
         event.setAmount(event.getAmount() * BLOW);
-        p.getPersistentData().remove(ARMED_UNTIL);
+        Timers.clear(p, ARMED_UNTIL);
         if (p.level() instanceof ServerLevel sl) DoorKeyAbilitiesFx.backstab(sl, p, victim);
     }
 
@@ -291,10 +292,10 @@ public final class DoorAmbush {
     @SubscribeEvent
     public static void onDoorAmbushPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel sl)) return;
-        long until = p.getPersistentData().getLongOr(ARMED_UNTIL, 0L);
-        if (until != 0L && until <= sl.getGameTime()) disarm(p);            // it ran out
+        boolean armed = Timers.active(p, ARMED_UNTIL);
+        if (Timers.ranOut(p, ARMED_UNTIL)) disarm(p);                       // it ran out
         if (!keyForm(p)) {
-            if (until != 0L && until > sl.getGameTime()) disarm(p);         // the key left the hand
+            if (armed) disarm(p);                                           // the key left the hand
             WAS_INSIDE.remove(p.getUUID());
             return;
         }
@@ -328,14 +329,14 @@ public final class DoorAmbush {
     @SubscribeEvent
     public static void onDoorAmbushDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
-            p.getPersistentData().remove(ARMED_UNTIL);                    // WAS_INSIDE forgets them by itself
+            Timers.clear(p, ARMED_UNTIL);                                 // WAS_INSIDE forgets them by itself
         }
     }
 
     @SubscribeEvent
     public static void onDoorAmbushLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
-            p.getPersistentData().remove(ARMED_UNTIL);                    // WAS_INSIDE forgets them by itself
+            Timers.clear(p, ARMED_UNTIL);                                 // WAS_INSIDE forgets them by itself
         }
     }
 }

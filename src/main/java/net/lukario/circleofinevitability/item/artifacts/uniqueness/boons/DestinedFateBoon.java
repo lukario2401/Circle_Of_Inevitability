@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -41,7 +42,7 @@ public final class DestinedFateBoon implements UniquenessBoon {
 
     /** True while the wielder cannot be hurt. */
     public static boolean untouchable(Wielder w) {
-        return w.level().getGameTime() < w.state().getLongOr(UNTIL, 0L);
+        return Timers.of(w).active(UNTIL);
     }
 
     @Override
@@ -61,7 +62,7 @@ public final class DestinedFateBoon implements UniquenessBoon {
                 .map(MobEffectInstance::getEffect).toList().forEach(player::removeEffect);
         if (absorptionHearts > 0)
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, absorptionSeconds * 20, Math.max(0, absorptionHearts / 2 - 1)));
-        w.state().putLong(UNTIL, w.level().getGameTime() + untouchableSeconds * 20L);
+        Timers.of(w).start(UNTIL, untouchableSeconds * 20);
         AngelOfRedemptionFx.flash(w.level(), AngelOfRedemptionFx.DESTINED_FATE, player.position().add(0, 1.2, 0), player.getYRot(),
                 AngelOfRedemptionFx.HOLY_GOLD, 2f, 40);
         w.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 60, .6, 1, .6, .08);

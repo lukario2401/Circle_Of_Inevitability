@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.minecraft.world.entity.player.Player;
+import net.lukario.circleofinevitability.combat.Timers;
 
 /**
  * A player's sealed artifacts are Conquered: for a while their downsides are cancelled, the way a Red Priest makes a
@@ -21,8 +22,7 @@ public final class Conquered {
     private Conquered() {}
 
     public static void conquer(Player player, int ticks) {
-        long until = player.level().getGameTime() + ticks;
-        player.getPersistentData().putLong(UNTIL, Math.max(until, player.getPersistentData().getLongOr(UNTIL, 0L)));
+        Timers.extend(player, UNTIL, ticks);                // never shortens a longer one
     }
 
     public static boolean isConquered(Player player) {
@@ -30,15 +30,15 @@ public final class Conquered {
     }
 
     public static int ticksLeft(Player player) {
-        long left = player.getPersistentData().getLongOr(UNTIL, 0L) - player.level().getGameTime();
-        if (left > 20L * 60 * 60) {                         // a clock from another world
-            player.getPersistentData().remove(UNTIL);
+        int left = Timers.left(player, UNTIL);
+        if (left > 20 * 60 * 60) {                          // a clock from another world
+            Timers.clear(player, UNTIL);
             return 0;
         }
-        return (int) Math.max(0, left);
+        return left;
     }
 
     public static void end(Player player) {
-        player.getPersistentData().remove(UNTIL);
+        Timers.clear(player, UNTIL);
     }
 }

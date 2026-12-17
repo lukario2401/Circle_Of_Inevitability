@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
 
@@ -37,7 +38,7 @@ public final class ConcealedBoon implements UniquenessBoon {
             data.putInt(LOST, lost);
             if (lost < forgetSeconds) continue;
             data.remove(LOST);
-            data.putLong(FORGOT, w.level().getGameTime() + graceTicks);
+            Timers.of(data, w.level().getGameTime()).start(FORGOT, graceTicks);
             mob.setTarget(null);
             mob.getNavigation().stop();
         }
@@ -45,11 +46,11 @@ public final class ConcealedBoon implements UniquenessBoon {
 
     @Override
     public boolean refusesTarget(Wielder w, Mob mob) {
-        return mob.getPersistentData().getLongOr(FORGOT, 0L) > w.level().getGameTime() && mob.getLastHurtByMob() != w.player();
+        return Timers.of(mob.getPersistentData(), w.level().getGameTime()).active(FORGOT) && mob.getLastHurtByMob() != w.player();
     }
 
     @Override
     public void struck(Wielder w, net.minecraft.world.entity.LivingEntity victim) {
-        victim.getPersistentData().remove(FORGOT);
+        Timers.clear(victim, FORGOT);
     }
 }

@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityTextPrompt;
 import net.lukario.circleofinevitability.status.Anchors;
 import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -188,7 +189,7 @@ public final class DoorTeleport {
         int inside = otherWorld ? INSIDE_WORLDS : Math.min(INSIDE_MAX, (int) (way / INSIDE_BLOCKS_PER_TICK));
         long now = here.getGameTime();
         if (!player.isCreative()) player.getPersistentData().putLong(REST_UNTIL, now + restFor(otherWorld, way));
-        player.getPersistentData().putLong(TRIP_UNTIL, now + DoorTeleportFx.ENTERED + inside + 2);
+        Timers.startUntil(player, TRIP_UNTIL, now + DoorTeleportFx.ENTERED + inside + 2);
         DoorTeleportPlaces.setBack(player, here, from, player.getYRot());
 
         boolean seen = !hidden(player);
@@ -236,13 +237,13 @@ public final class DoorTeleport {
 
     /** They are inside a Door right now (between stepping in and out). */
     public static boolean inside(Player player) {
-        return player.getPersistentData().getLongOr(TRIP_UNTIL, 0L) > player.level().getGameTime();
+        return Timers.active(player, TRIP_UNTIL);
     }
 
     /** Lets the Door open again at once (tests, an admin). */
     public static void rested(Player player) {
         player.getPersistentData().remove(REST_UNTIL);
-        player.getPersistentData().remove(TRIP_UNTIL);
+        Timers.clear(player, TRIP_UNTIL);
     }
 
     // =========================
