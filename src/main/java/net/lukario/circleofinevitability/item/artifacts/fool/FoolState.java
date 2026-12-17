@@ -1,7 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.fool;
 
 import net.lukario.circleofinevitability.combat.History;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -12,7 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
  *
  *  wishes        part 9 (Miracle): hostile kills near villagers add them, a Miracle spends them.
  *  worn streak   part 1 (FoolCore): seconds worn without a long break; part 10 (Losing Yourself) reads it.
- *  bizarreness   the meter itself (corruption 0..100): parts add with bizarre(...), by the amounts below.
  *  health ago    not kept here: combat/History records every player's health for the last 10 s (healthAgo reads it).
  *
  * Kept by their parts, not here (see /mnt/project-files/fool/CONTRACT.md): Paper Figurine charges (part 5,
@@ -27,10 +25,6 @@ public final class FoolState {
     public static final int MAX_WISHES = 20;
     /** A worn streak survives taking the mask off for this long (ticks); after that it starts again from 0. */
     public static final int WORN_BREAK_TICKS = 20 * 60;
-
-    /** What each event adds to Bizarreness (0..100), before the wielder's strength. */
-    public static final double BIZARRENESS_PER_MIRACLE = 15, BIZARRENESS_PER_RESURRECTION = 10,
-            BIZARRENESS_PER_MARIONETTE = 4, BIZARRENESS_PER_PROJECTION = 1.5, BIZARRENESS_PER_FIGURINE = 1;
 
     private FoolState() {}
 
@@ -82,27 +76,6 @@ public final class FoolState {
     public static void resetWorn(ServerPlayer player) {
         of(player).remove(WORN_SECONDS);
         of(player).remove(WORN_LAST);
-    }
-
-    // ---------- Bizarreness (the meter)
-
-    /** Bizarreness now, 0..100. */
-    public static double bizarreness(ServerPlayer player) {
-        return Fool.UNIQUENESS.corruption(player);
-    }
-
-    /**
-     * Adds Bizarreness for something the mask did (BIZARRENESS_PER_...), times the wielder's strength (so a mask merely
-     * carried adds less). A negative amount takes some away (a strong kill, part 10).
-     */
-    public static void bizarre(Wielder wielder, double amount) {
-        double scaled = amount > 0 ? amount * Math.max(wielder.strength(), Fool.INVENTORY_SHARE) : amount;
-        Fool.UNIQUENESS.addCorruption(wielder.player(), scaled);
-    }
-
-    /** As bizarre(wielder, amount), for code that has only the player. */
-    public static void bizarre(ServerPlayer player, double amount) {
-        bizarre(Fool.wielder(player), amount);
     }
 
     // ---------- health a few seconds ago (part 8, Historical Borrowing)

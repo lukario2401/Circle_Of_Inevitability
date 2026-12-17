@@ -879,23 +879,29 @@ third-person view.
 It has **nothing to cast**: R passes it by and every power is always on or goes off by itself when something happens
 (being hit, falling low, killing, fleeing). Its powers work only while it is **worn**; anywhere else in your inventory
 they sleep, but its prices are still paid at half. Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl**
-for the meter, the gates and the numbers.
+for the numbers.
 
-### Bizarreness and what it wakes
+### No meter: the five minute countdown
 
-Its meter is **Bizarreness** (the standard meter: +1 every 8 s carried, fading 0.5 a second once put away). Miracles,
-Resurrections, new marionettes and historical projections add more. Its powers follow the Fool Pathway's Sequences:
+It has **no meter**: every power works from the moment you put it on. Its powers follow the Fool Pathway's Sequences
+only in name:
 
-| Level | From | Sequences | Powers |
-| --- | --- | --- | --- |
-| Composed | 0 | 9-7 | Spirit Vision, Danger Intuition, Clown Body, Paper Daggers, Paper Figurine Substitute, Underwater Breathing, Air Bullet, Flaming Jump, Illusion, Damage Transfer |
-| Odd | 25 | 6-3 | Faceless, Spirit Body Threads, Marionette Interchange, Historical Projection, Historical Borrowing, Gray Fog |
-| Bizarre | 50 | 2-1 | Miracle, Resurrection, Grafting |
-| Unravelling | 75 | 0 | Bound for good. At 100 the Bizarreness countdown starts: strong kills push it back, and at its end you lose yourself |
+| Sequences | Powers |
+| --- | --- |
+| 9-7 | Spirit Vision, Danger Intuition, Clown Body, Paper Daggers, Paper Figurine Substitute, Underwater Breathing, Air Bullet, Flaming Jump, Illusion, Damage Transfer |
+| 6-3 | Faceless, Spirit Body Threads, Marionette Interchange, Historical Projection, Historical Borrowing, Gray Fog |
+| 2-1 | Miracle, Resurrection, Grafting |
+
+Its price is **Losing Control**: while it is on you a **5 minute** countdown runs on the HUD. **Every kill** (yours or
+one of your marionettes') sets it back to 5 minutes. Put the mask away (out of your inventory) and the countdown holds
+its place. When it reaches 0 you lose control: you die, and worms of spirit burst from your body.
+
+**Spirit Body Threads spread:** a mob one of your marionettes hits becomes your marionette at once, while you hold
+fewer than 3; with no room left, the hit only tightens its threads.
 
 When a blow would kill you, the saves are tried in this order: Paper Figurine Substitute, then Marionette Interchange,
-then Miracle, then Resurrection. Its prices are Seer's Frailty, Worms of Spirit, Losing Yourself (it grows the longer
-you keep it on) and the Bizarreness countdown.
+then Miracle, then Resurrection. Its other prices are Seer's Frailty, Worms of Spirit and Losing Yourself (it grows
+the longer you keep it on).
 
 ## Suppressing downsides
 

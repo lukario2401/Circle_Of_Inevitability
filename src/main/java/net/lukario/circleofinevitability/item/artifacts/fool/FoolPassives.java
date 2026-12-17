@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * The Fool's always-on powers (part 3 of fool/CONTRACT.md): Spirit Vision (Sequence 9), Clown Body (8), Underwater
  * Breathing (7) and Faceless (6), registered on the mask in Fool.UNIQUENESS. Each works only while the mask is worn and
- * its Bizarreness has reached the level its Sequence needs (Fool.gate).
+ * its Sequence's gate allows it (Fool.gate: always, the mask has no meter).
  */
 public final class FoolPassives {
     public static final FoolSpiritVision SPIRIT_VISION = new FoolSpiritVision();

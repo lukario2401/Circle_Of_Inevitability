@@ -30,6 +30,7 @@ public final class FoolMarionettesGameTests {
         FUNCTIONS.register("artifact_fool_threads_rules", () -> FoolMarionettesGameTests::rules);
         FUNCTIONS.register("artifact_fool_threads_slow", () -> FoolMarionettesGameTests::slow);
         FUNCTIONS.register("artifact_fool_threads_claim", () -> FoolMarionettesGameTests::claim);
+        FUNCTIONS.register("artifact_fool_threads_spread", () -> FoolMarionettesGameTests::spread);
     }
 
     private FoolMarionettesGameTests() {}
@@ -87,6 +88,20 @@ public final class FoolMarionettesGameTests {
         h.assertTrue(held.size() == FoolMarionettes.MAX && held.getFirst() == b, "of() lists all MAX, nearest first");
         h.assertTrue(FoolMarionettes.nearest(p, 16) == b && FoolMarionettes.nearest(p, .1) == null, "nearest honours the range");
         h.assertTrue(!FoolMarionettes.canTake(p, a), "A marionette cannot be threaded again");
+        h.succeed();
+    }
+
+    /** A marionette's hit takes the mob it hit, while there is room; with none left it is not taken. */
+    private static void spread(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        ServerPlayer p = TestKit.player(h, "fool-spread", new Vec3(0, 1, 0));
+        Husk a = husk(h, 2, 2), b = husk(h, 1, 0), c = husk(h, 0, 2), d = husk(h, 2, 0);
+        h.addCleanup(ok -> FoolMarionettes.GROUP.releaseAll(p));
+        h.assertTrue(FoolMarionettes.claim(sl, p, a), "The first is taken by hand");
+        h.assertTrue(FoolMarionettes.spreads(sl, p, a, b) && FoolMarionettes.isMarionetteOf(b, p), "Its hit takes the next at once");
+        h.assertTrue(FoolMarionettes.spreads(sl, p, b, c) && FoolMarionettes.isMarionetteOf(c, p), "And that one's hit the next");
+        h.assertTrue(!FoolMarionettes.spreads(sl, p, a, d) && !Marionette.isMarionette(d), "Past MAX none is taken");
+        h.assertTrue(!FoolMarionettes.spreads(sl, p, a, b), "A marionette is not taken twice");
         h.succeed();
     }
 }

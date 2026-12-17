@@ -227,8 +227,12 @@ public final class Uniquenesses {
 
     private static void died(ServerLevel level, ServerPlayer player) {
         for (Uniqueness uniqueness : Uniqueness.all()) {
-            if (!uniqueness.hasModes() && uniqueness.corruption(player) <= 0 && !uniqueness.bound(player)) continue;
-            Wielder wielder = uniqueness.wielder(level, player, SealedArtifacts.carried(player, uniqueness.id()));
+            ItemStack carried = SealedArtifacts.carried(player, uniqueness.id());
+            // one with no meter (The Fool's Mask, The Key With No Door) never has corruption: its downsides still hear
+            // of the death while it is carried
+            boolean noMeterCarried = uniqueness.hasNoMeter() && !carried.isEmpty();
+            if (!uniqueness.hasModes() && !noMeterCarried && uniqueness.corruption(player) <= 0 && !uniqueness.bound(player)) continue;
+            Wielder wielder = uniqueness.wielder(level, player, carried);
             for (UniquenessDrawback drawback : uniqueness.drawbacks()) {
                 try {
                     if (drawback.appliesAt(wielder.corruptionLevel())) drawback.died(wielder);

@@ -21,15 +21,14 @@ import net.minecraft.world.phys.Vec3;
  * Worn on the head its powers work; anywhere else in the inventory they sleep, but its prices are still paid at
  * INVENTORY_SHARE (Uniqueness.onlyWhenWorn).
  *
- * Its meter is Bizarreness (Uniqueness.standardMeter: 1/8 a second carried, fades 0.5 a second put away, no return
- * from the last level). Miracles, Resurrections and new marionettes add to it (FoolState.BIZARRENESS_PER_...). Its
- * powers follow the wiki's Sequences, and Fool.gate says which level each Sequence needs:
- *  Composed     0+  Sequence 9-7: Spirit Vision, Danger Intuition, Clown Body, Paper Daggers, Paper Figurine
- *                   Substitute, Underwater Breathing, Air Bullet, Flaming Jump, Illusion, Damage Transfer.
- *  Odd         25+  Sequence 6-3: Faceless, Spirit Body Threads, Marionette Interchange, Historical Projection,
- *                   Historical Borrowing, Gray Fog.
- *  Bizarre     50+  Sequence 2-1: Miracle, Resurrection, Grafting.
- *  Unravelling 75+  Sequence 0 (none yet). Bound for good; at 100 the Bizarreness countdown starts (part 10).
+ * It has no meter (luka 2026-12-17: the Bizarreness meter is gone): every power works from the moment it is worn,
+ * Sequence 9 to 1 alike. Its price instead is Losing Control (FoolDownsides): a 5 minute countdown that every kill
+ * sets back to the start; when it reaches 0 its wearer dies. Its powers still name their Sequence (from the wiki):
+ *  Sequence 9-7: Spirit Vision, Danger Intuition, Clown Body, Paper Daggers, Paper Figurine Substitute, Underwater
+ *                Breathing, Air Bullet, Flaming Jump, Illusion, Damage Transfer.
+ *  Sequence 6-3: Faceless, Spirit Body Threads, Marionette Interchange, Historical Projection, Historical Borrowing,
+ *                Gray Fog.
+ *  Sequence 2-1: Miracle, Resurrection, Grafting.
  *
  * Each power is a boon or a downside in its own file (parts 3-10, see /mnt/project-files/fool/CONTRACT.md); this
  * class only wires them, in this order (it matters: the first boon that saves you from death wins, so Paper Figurine
@@ -42,10 +41,8 @@ public final class Fool {
     /** As the tooltip names it ("the Uniqueness of ..."). */
     public static final String PATHWAY = "the Fool Pathway";
 
-    public static final int COMPOSED = 0, ODD = 1, BIZARRE = 2, UNRAVELLING = 3;
-    static final String[] LEVELS = {"Composed", "Odd", "Bizarre", "Unravelling"};
-    /** The meter's colours: mask white, fog lilac, Sefirah violet, a bruised red. */
-    static final int[] COLOURS = {0xD8D8D8, 0xA9A3BF, 0x8C6CC0, 0xB0304E};
+    /** The one level there is (no meter): every power's gate. */
+    public static final int COMPOSED = 0;
 
     /** Carried but not worn: its powers sleep and its prices are paid at this share. */
     public static final float INVENTORY_SHARE = .5f;
@@ -57,9 +54,10 @@ public final class Fool {
             .worn()                                                    // the head slot
             .onlyWhenWorn(INVENTORY_SHARE)
             .passive()                                                 // nothing to cast: R passes it by
-            .standardMeter("Bizarreness", LEVELS, COLOURS[0], COLOURS[1], COLOURS[2], COLOURS[3])
-            .gate(Fool::gate)                                          // after standardMeter, so this gate wins
-            .hudIcon("fool/bizarreness")
+            .corruption(0, sequence -> 0, 0)                          // no meter: nothing grows
+            .noMeter("Nothing to cast: its powers work by themselves while you wear it.")
+            .gate(Fool::gate)
+            .hudIcon("fool/mask")
             .boon(CORE)
             // ---- part 3: Spirit Vision, Clown Body, Underwater Breathing, Faceless
             .boon(FoolPassives.SPIRIT_VISION)
@@ -94,7 +92,7 @@ public final class Fool {
             .boon(FoolResurrection.BOON)
             .boon(FoolGrafting.BOON)
             // (end of part 9)
-            // ---- part 10 (downsides): Seer's Frailty, Worms of Spirit, Losing Yourself, Bizarreness countdown
+            // ---- part 10 (downsides): Seer's Frailty, Worms of Spirit, Losing Yourself, Losing Control (5 min, kills reset)
             .drawback(new FoolDownsides.SeersFrailty())
             .drawback(new FoolDownsides.WormsOfSpirit())
             .drawback(new FoolDownsides.LosingYourself())
@@ -118,13 +116,11 @@ public final class Fool {
     private Fool() {}
 
     /**
-     * The Bizarreness level a power of this Sequence needs: Sequence 9-7 the first, 6-3 the second, 2-1 the third,
-     * 0 the last. Parts read it through their uniqueness (wielder.uniqueness().requiredLevel(sequence)) or with this.
+     * The level a power of this Sequence needs: always the first, since the mask has no meter (every power works while
+     * it is worn). Kept so that a future gate (by Sequence, by time worn...) is one change here. Parts read it through
+     * their uniqueness (wielder.uniqueness().requiredLevel(sequence)) or with this.
      */
     public static int gate(int sequence) {
-        if (sequence <= 0) return UNRAVELLING;
-        if (sequence <= 2) return BIZARRE;
-        if (sequence <= 6) return ODD;
         return COMPOSED;
     }
 
@@ -133,7 +129,7 @@ public final class Fool {
         return UNIQUENESS.wornBy(player);
     }
 
-    /** True while its powers work for them: worn (or bound to them) and the meter is high enough for this Sequence. */
+    /** True while its powers work for them: worn (or bound to them), at the level this Sequence needs (Fool.gate). */
     public static boolean has(ServerPlayer player, int sequence) {
         Wielder wielder = wielder(player);
         return wielder.empowered() && wielder.corruptionLevel() >= UNIQUENESS.requiredLevel(sequence);

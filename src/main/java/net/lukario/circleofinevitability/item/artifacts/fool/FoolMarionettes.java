@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.fool;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends;
 import net.lukario.circleofinevitability.combat.Binding;
+import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -38,9 +40,9 @@ import java.util.UUID;
  * over status/Marionette, so they fight, follow and count as your allies the way every marionette does. Hits from
  * your own side (your marionettes, pets, friends) do not count as "someone else". The look is in FoolThreadsFx.
  *
- * Every new marionette fills the Bizarreness meter by BIZARRENESS_PER_MARIONETTE, and each one you keep adds
- * BIZARRENESS_PER_HELD_MINUTE a minute. Take the mask off (or the power stops working) for RELEASE_GRACE_SECONDS and
- * every marionette is let go.
+ * The threads spread (luka 2026-12-17): a mob one of your marionettes hits becomes your marionette too, at once
+ * (spreads()), as long as you hold fewer than MAX; with no room left its hit only tightens the threads, like yours.
+ * Take the mask off (or the power stops working) for RELEASE_GRACE_SECONDS and every marionette is let go.
  *
  * For other parts:
  *   FoolMarionettes.of(player)                 // alive, loaded, in the player's world, nearest first
@@ -73,8 +75,6 @@ public final class FoolMarionettes {
     public static final int TOP_UP_EVERY_SECONDS = 30, LINK_EVERY_SECONDS = 5;
     /** Links are drawn to marionettes this close. */
     public static final double LINK_RANGE = 24;
-    /** Bizarreness (the Uniqueness's meter) per new marionette, and per marionette kept a minute. */
-    public static final double BIZARRENESS_PER_MARIONETTE = 2.0, BIZARRENESS_PER_HELD_MINUTE = .25;
     /** Seconds the power may stop working before every marionette is let go. */
     public static final int RELEASE_GRACE_SECONDS = 5;
 
@@ -174,10 +174,7 @@ public final class FoolMarionettes {
         mob.setPersistenceRequired();                           // a marionette does not wander off into nothing
         FoolThreadsFx.claimed(sl, player, mob);
         Wielder wielder = wielder(player);
-        if (wielder != null) {
-            wielder.uniqueness().addCorruption(player, BIZARRENESS_PER_MARIONETTE);
-            wielder.reveal(THREADS);
-        }
+        if (wielder != null) wielder.reveal(THREADS);
         player.sendOverlayMessage(Component.literal(mob.getDisplayName().getString() + " is your marionette ("
                 + GROUP.count(player) + "/" + MAX + ")."));
         return true;
@@ -189,7 +186,6 @@ public final class FoolMarionettes {
 
     /** The passive itself: hits tighten threads; once a second it keeps your marionettes and fills the meter. */
     public static final class Threads implements UniquenessBoon {
-        private static final String HELD_MINUTE = "fool_threads_held_minute";
         private static final String TOP_UP = "fool_threads_top_up";
         private static final String LINK = "fool_threads_link";
 
@@ -199,7 +195,7 @@ public final class FoolMarionettes {
         public Component describe() {
             return Component.literal("Spirit Body Threads (Sequence " + SEQUENCE + "): every hit tightens a mob's threads and "
                     + "slows it more. If no one else hurts it for " + QUIET_SECONDS + " s it becomes your marionette ("
-                    + MAX + " at most).");
+                    + MAX + " at most). Whatever your marionettes hit becomes one too.");
         }
 
         /** Sequence 5, through whatever gate the Uniqueness declares (the standard meter: from the start). */
@@ -219,8 +215,6 @@ public final class FoolMarionettes {
             ServerPlayer player = wielder.player();
             List<Mob> held = GROUP.of(player);
             if (held.isEmpty()) return;
-            if (wielder.every(HELD_MINUTE, 60))
-                wielder.uniqueness().addCorruption(player, BIZARRENESS_PER_HELD_MINUTE * held.size());
             if (wielder.every(TOP_UP, TOP_UP_EVERY_SECONDS))
                 for (Mob mob : held) if (Marionette.ticksLeft(mob) < TOP_UP_BELOW) GROUP.take(mob, player, MARIONETTE_TICKS);
             if (wielder.every(LINK, LINK_EVERY_SECONDS))
@@ -257,8 +251,48 @@ public final class FoolMarionettes {
         Marionette.release(mob);
     }
 
+    /**
+     * The threads spread: when one of a player's marionettes hits a mob, that mob is taken too (the tick after, if it
+     * lived through the hit), or, with no room left, its threads tighten as if the player had hit it.
+     */
+    @SubscribeEvent
+    public static void onFoolMarionetteHit(LivingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel sl) || !(event.getSource().getEntity() instanceof Mob attacker)) return;
+        ServerPlayer player = ownerOf(sl, attacker);
+        if (player == null || !(victim instanceof Mob mob) || !canTake(player, mob)) return;
+        Later.run(sl, 1, () -> spreads(sl, player, attacker, mob));
+    }
+
+    /** The online owner whose power works, of 'marionette' if it is one of this group's; else null. */
+    static @Nullable ServerPlayer ownerOf(ServerLevel sl, Entity marionette) {
+        if (!GROUP.isMember(marionette)) return null;
+        UUID owner = Marionette.masterId(marionette);
+        ServerPlayer player = owner == null ? null : sl.getServer().getPlayerList().getPlayer(owner);
+        return player != null && working(player) ? player : null;
+    }
+
+    /** 'from' (one of the player's marionettes) hit 'mob': it is taken now, or its threads tighten. True if taken. */
+    public static boolean spreads(ServerLevel sl, ServerPlayer player, Mob from, Mob mob) {
+        if (!mob.isAlive() || !canTake(player, mob)) return false;
+        if (GROUP.full(player)) {
+            THREAD_HOLD.tighten(player, mob);
+            return false;
+        }
+        THREAD_HOLD.letGo(mob);
+        if (!claim(sl, player, mob)) return false;
+        FoolThreadsFx.spread(sl, from, mob);
+        if (from.getTarget() == mob) from.setTarget(null);
+        return true;
+    }
+
     @SubscribeEvent
     public static void onFoolMarionetteDeath(LivingDeathEvent event) {
         STOPPED_SINCE.remove(event.getEntity().getUUID());
+        // a kill by one of your marionettes steadies you like your own (FoolDownsides.LosingControl)
+        if (event.getEntity().level() instanceof ServerLevel sl && event.getSource().getEntity() instanceof Mob killer) {
+            ServerPlayer player = ownerOf(sl, killer);
+            if (player != null) FoolDownsides.LosingControl.marionetteKilled(player);
+        }
     }
 }

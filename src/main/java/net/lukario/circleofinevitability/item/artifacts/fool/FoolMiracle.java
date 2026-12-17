@@ -32,8 +32,7 @@ import java.util.function.BiConsumer;
  * WISHES_NEEDED Wishes, the next blow that would kill you becomes a miracle instead: you stand up at full health
  * (StandBack), foes within THROW_RADIUS are thrown away, and the Wishes are spent. Wishes come out a little distorted,
  * so a random harmless oddity happens too (ODDITIES: flowers burst from the grass, a cake falls at your feet, bells
- * ring out of nowhere, the thrown foes glow, you drift up like a feather, paper snows down). Each Miracle fills the
- * Bizarreness meter by FoolState.BIZARRENESS_PER_MIRACLE (times the wielder's strength, FoolState.bizarre).
+ * ring out of nowhere, the thrown foes glow, you drift up like a feather, paper snows down).
  *
  * A death save: it asks FoolDeaths.allowed first (no /kill, nothing that strikes through every protection, never the mask's own price),
  * and part 1 orders it after the Paper Figurine and Marionette Interchange and before Resurrection. It works from the
@@ -56,8 +55,6 @@ public final class FoolMiracle implements UniquenessBoon {
     public static final double THROW_RADIUS = 8;
     /** How hard (blocks per tick sideways) and how high they are thrown. */
     public static final double THROW_STRENGTH = 1.8, THROW_LIFT = .7;
-    /** What one Miracle adds to the Bizarreness meter (0..100, before strength): part 1's amount. */
-    public static final double MIRACLE_BIZARRENESS = FoolState.BIZARRENESS_PER_MIRACLE;
     /** Seconds the oddities that last (glow, drift, snow) go on. */
     public static final int ODDITY_SECONDS = 8;
 
@@ -80,7 +77,7 @@ public final class FoolMiracle implements UniquenessBoon {
     public Component describe() {
         return Component.literal("Miracle (Sequence " + SEQUENCE + "): each hostile you kill near villagers adds a Wish (at most "
                 + WISHES_MAX + "). With " + WISHES_NEEDED + ", the next blow that would kill you becomes a miracle: full health, the foes "
-                + "around you thrown away, and something odd but harmless happens. Fills the Bizarreness meter.");
+                + "around you thrown away, and something odd but harmless happens.");
     }
 
     // ---------- Wishes
@@ -144,7 +141,6 @@ public final class FoolMiracle implements UniquenessBoon {
         List<LivingEntity> thrown = Spells.foesAround(player, level, player.position(), THROW_RADIUS).stream()
                 .filter(foe -> !Spells.isFriend(player, foe)).toList();
         for (LivingEntity foe : thrown) Spells.push(foe, player.position(), THROW_STRENGTH, THROW_LIFT);
-        FoolState.bizarre(w, MIRACLE_BIZARRENESS);
 
         FoolMiracleFx.miracle(level, player);
         Oddity oddity = oddity(player.getRandom()::nextInt);

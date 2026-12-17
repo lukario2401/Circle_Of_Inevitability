@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * and stand up again where you died, at half health, unseen for a moment, with every mob that hunted you losing track
  * of you. It works RESURRECTIONS_PER_DAY times; the count starts again one full in-game day (DAY_TICKS) after the first
  * resurrection of the run. Where you died is no place to stand (the void, lava), you come back at the nearest safe
- * spot instead (StandBack.spotNear). Each resurrection fills the Bizarreness meter by FoolState.BIZARRENESS_PER_RESURRECTION (FoolState.bizarre).
+ * spot instead (StandBack.spotNear).
  *
  * A death save: it asks FoolDeaths.allowed first, and part 1 orders it last, after the Paper Figurine, Marionette
  * Interchange and Miracle, so a Miracle that is ready is used before a resurrection.
@@ -40,8 +40,6 @@ public final class FoolResurrection implements UniquenessBoon {
     public static final int UNSEEN_TICKS = 60;
     /** Ticks the world stays dark for you while you come back together. */
     public static final int DARK_TICKS = 20;
-    /** What one resurrection adds to the Bizarreness meter (0..100, before strength): part 1's amount. */
-    public static final double RESURRECTION_BIZARRENESS = FoolState.BIZARRENESS_PER_RESURRECTION;
 
     /** Wielder.state keys: resurrections used since the day started, and the game time the day started. */
     public static final String USED = "fool_resurrections", SINCE = "fool_resurrection_since";
@@ -59,7 +57,7 @@ public final class FoolResurrection implements UniquenessBoon {
     @Override
     public Component describe() {
         return Component.literal("Resurrection (Sequence " + SEQUENCE + "): when you would die, you come back where you fell, "
-                + RESURRECTIONS_PER_DAY + " times a day. Fills the Bizarreness meter.");
+                + RESURRECTIONS_PER_DAY + " times a day.");
     }
 
     // ---------- the daily count
@@ -108,7 +106,6 @@ public final class FoolResurrection implements UniquenessBoon {
         player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, UNSEEN_TICKS, 0, true, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, DARK_TICKS, 0, true, false));
         fog(level, player.position());
-        FoolState.bizarre(w, RESURRECTION_BIZARRENESS);
 
         int left = left(w);
         player.sendSystemMessage(Component.literal("You come back together out of the fog. "

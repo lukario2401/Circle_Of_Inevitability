@@ -6,7 +6,6 @@ import net.lukario.circleofinevitability.combat.KillMemory;
 import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.Projection;
 import net.lukario.circleofinevitability.combat.TestKit;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -41,27 +40,27 @@ public final class FoolHistoryGameTests {
 
     private static final Uniqueness MASK = Fool.UNIQUENESS;
 
-    /** A player wearing the mask, at Odd (Sequence 6-3 awake). */
+    /** A player wearing the mask (every Sequence awake: it has no meter). */
     private static ServerPlayer wearer(GameTestHelper h, String name) {
         ServerPlayer p = UniquenessTestKit.bearer(h, MASK, UniquenessTestKit.Hold.WORN, name);
-        MASK.setCorruption(p, StandardMeter.from(Fool.ODD));
         h.addCleanup(ok -> MASK.reset(p));
         return p;
     }
 
-    /** The three are on the mask, sleep while it is Composed and wake at Odd. */
+    /** The three are on the mask, sleep while it is only carried and work once worn. */
     private static void gate(GameTestHelper h) {
         h.assertTrue(UniquenessTestKit.boon(MASK, FoolHistoricalProjection.class) == FoolHistoricalProjection.BOON
                 && UniquenessTestKit.boon(MASK, FoolHistoricalBorrowing.class) == FoolHistoricalBorrowing.BOON
                 && UniquenessTestKit.boon(MASK, FoolGrayFog.class) == FoolGrayFog.BOON, "All three are wired on the mask");
-        ServerPlayer p = UniquenessTestKit.bearer(h, MASK, UniquenessTestKit.Hold.WORN, "fool-history-gate");
-        Wielder composed = UniquenessTestKit.wielder(p, MASK);
-        h.assertTrue(!FoolHistoricalProjection.BOON.worksFor(composed) && !FoolHistoricalBorrowing.BOON.worksFor(composed)
-                && !FoolGrayFog.BOON.worksFor(composed), "Composed: Sequence 3 sleeps");
-        MASK.setCorruption(p, StandardMeter.from(Fool.ODD));
-        Wielder odd = UniquenessTestKit.wielder(p, MASK);
-        h.assertTrue(FoolHistoricalProjection.BOON.worksFor(odd) && FoolHistoricalBorrowing.BOON.worksFor(odd)
-                && FoolGrayFog.BOON.worksFor(odd), "Odd: Sequence 3 works");
+        ServerPlayer p = UniquenessTestKit.bearer(h, MASK, UniquenessTestKit.Hold.INVENTORY, "fool-history-gate");
+        Wielder carried = UniquenessTestKit.wielder(p, MASK);
+        h.assertTrue(!FoolHistoricalProjection.BOON.worksFor(carried) && !FoolHistoricalBorrowing.BOON.worksFor(carried)
+                && !FoolGrayFog.BOON.worksFor(carried), "Carried: Sequence 3 sleeps");
+        p.getInventory().clearContent();
+        UniquenessTestKit.give(p, MASK, UniquenessTestKit.Hold.WORN, 0);
+        Wielder worn = UniquenessTestKit.wielder(p, MASK);
+        h.assertTrue(FoolHistoricalProjection.BOON.worksFor(worn) && FoolHistoricalBorrowing.BOON.worksFor(worn)
+                && FoolGrayFog.BOON.worksFor(worn), "Worn: Sequence 3 works at once");
         MASK.reset(p);
         h.succeed();
     }

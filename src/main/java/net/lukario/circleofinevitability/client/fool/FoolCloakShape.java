@@ -10,6 +10,8 @@ import net.lukario.circleofinevitability.client.uniqueness.QuadMesh.Rect;
  * -z). Plain Java so tools/tests/WornLookTest.java can check it without the game; FoolCloak draws it.
  *
  * Texture: textures/entity/fool/cloak.png, 64 x 64 (tools/item_art/fool_cloak.py paints it). Regions below.
+ * v2 (2026-12-17): the hood is a pointed cowl (HOOD_PROFILE) with a back that bulges, not a box; the texture is
+ * painted at 4 texels a unit.
  * The front stays open: under the hood and inside the cape there is only shadow, and the mask (drawn by the mask's own
  * model) floats in the hood's opening.
  */
@@ -28,7 +30,7 @@ public final class FoolCloakShape {
     // its strap reaches x 4.7 and its knot z 5.4, so the hood is wider than both and the mask stands just out of it)
     public static final float HOOD_X = 5f, HOOD_TOP = -9.1f, HOOD_BOTTOM = .4f, HOOD_FRONT = -5f, HOOD_BACK = 5.7f;
     /** The rim round the face: how wide its top bar and its side bars are. */
-    public static final float RIM_TOP = .9f, RIM_SIDE = .8f;
+    public static final float RIM_TOP = .9f, RIM_SIDE = .7f;
     /** The hood's point hanging at the back, and how far it droops (pixels). */
     public static final float TIP_WIDTH = 3.2f, TIP_LENGTH = 2.4f, TIP_DROOP = 2.2f;
 
@@ -42,29 +44,66 @@ public final class FoolCloakShape {
 
     private FoolCloakShape() {}
 
+    /**
+     * The hood's outline seen from the front (x, y), from the bottom left over the peak to the bottom right: a pointed
+     * cowl rather than a box (v2, luka 2026-12-17). It runs straight back from HOOD_FRONT to HOOD_BACK.
+     */
+    public static final float[][] HOOD_PROFILE = {
+            {-5f, HOOD_BOTTOM}, {-5.4f, -4.6f}, {-4.5f, -8.2f}, {-2.4f, -9.6f}, {0f, -10.4f},
+            {2.4f, -9.6f}, {4.5f, -8.2f}, {5.4f, -4.6f}, {5f, HOOD_BOTTOM}};
+    /** The middle the hood's outline is measured from (the rim leans in toward it, the back closes on it). */
+    public static final float HOOD_MIDDLE_Y = -4.5f;
+    /** How far the back of the hood bulges past HOOD_BACK at its middle. */
+    public static final float HOOD_BACK_BULGE = 1.2f;
+
     /** The hood, in head pixels. 'droop' 0..1 lowers its point (0 straight back, 1 hanging down). */
     public static void hood(QuadMesh mesh, float droop) {
-        // the hood itself: an open-fronted, open-bottomed box with a shadowy inside
-        mesh.box(-HOOD_X, HOOD_TOP, HOOD_FRONT, HOOD_X, HOOD_BOTTOM, HOOD_BACK, HOOD_OUT, HOOD_IN,
-                QuadMesh.OPEN_FRONT | QuadMesh.OPEN_BOTTOM);
-        // the rim round the face: a top bar and two side bars, facing forward
-        float z = HOOD_FRONT;
-        mesh.quad(p(-HOOD_X, HOOD_TOP, z), p(HOOD_X, HOOD_TOP, z), p(HOOD_X, HOOD_TOP + RIM_TOP, z),
-                p(-HOOD_X, HOOD_TOP + RIM_TOP, z), HOOD_RIM, 0, 0, -1);
-        mesh.quad(p(-HOOD_X, HOOD_TOP + RIM_TOP, z), p(-HOOD_X + RIM_SIDE, HOOD_TOP + RIM_TOP, z),
-                p(-HOOD_X + RIM_SIDE, HOOD_BOTTOM, z), p(-HOOD_X, HOOD_BOTTOM, z), HOOD_RIM, 0, 0, -1);
-        mesh.quad(p(HOOD_X - RIM_SIDE, HOOD_TOP + RIM_TOP, z), p(HOOD_X, HOOD_TOP + RIM_TOP, z),
-                p(HOOD_X, HOOD_BOTTOM, z), p(HOOD_X - RIM_SIDE, HOOD_BOTTOM, z), HOOD_RIM, 0, 0, -1);
+        float[][] o = HOOD_PROFILE;
+        int n = o.length;
+        // the sides and crown: one panel per edge of the outline, outside cloth and shadowy inside
+        for (int i = 0; i + 1 < n; i++) {
+            float[] f0 = p(o[i][0], o[i][1], HOOD_FRONT), f1 = p(o[i + 1][0], o[i + 1][1], HOOD_FRONT);
+            float[] b0 = p(o[i][0], o[i][1], HOOD_BACK), b1 = p(o[i + 1][0], o[i + 1][1], HOOD_BACK);
+            float mx = (o[i][0] + o[i + 1][0]) / 2, my = (o[i][1] + o[i + 1][1]) / 2 - HOOD_MIDDLE_Y;
+            float u0 = 16f * i / (n - 1), u1 = 16f * (i + 1) / (n - 1);
+            mesh.quad(f0, f1, b1, b0, QuadMesh.rect(HOOD_OUT.u() + u0, HOOD_OUT.v(), u1 - u0, HOOD_OUT.height()), mx, my, 0);
+            mesh.quad(f1, f0, b0, b1, QuadMesh.rect(HOOD_IN.u() + u0 * 14 / 16, HOOD_IN.v(), (u1 - u0) * 14 / 16, HOOD_IN.height()), -mx, -my, 0);
+        }
+        // the back: closes on a point that bulges out behind the head
+        float[] back = p(0, HOOD_MIDDLE_Y, HOOD_BACK + HOOD_BACK_BULGE);
+        for (int i = 0; i + 1 < n; i++) {
+            float[] b0 = p(o[i][0], o[i][1], HOOD_BACK), b1 = p(o[i + 1][0], o[i + 1][1], HOOD_BACK);
+            mesh.quad(b0, b1, back, back.clone(), HOOD_OUT, 0, 0, 1);
+            mesh.quad(b1, b0, back, back.clone(), HOOD_IN, 0, 0, -1);
+        }
+        // the rim round the face: a silver band along the opening, leaning in a little toward the middle
+        for (int i = 0; i + 1 < n; i++) {
+            float[] a0 = o[i], a1 = o[i + 1];
+            float[] i0 = inset(a0, i == 0 ? 0 : RIM_SIDE), i1 = inset(a1, i + 1 == n - 1 ? 0 : RIM_SIDE);
+            if (i == 0) i0 = p(a0[0] + RIM_SIDE, a0[1], 0);
+            if (i + 1 == n - 1) i1 = p(a1[0] - RIM_SIDE, a1[1], 0);
+            float z = HOOD_FRONT - .02f;
+            mesh.quad(p(a0[0], a0[1], z), p(a1[0], a1[1], z), p(i1[0], i1[1], z), p(i0[0], i0[1], z), HOOD_RIM, 0, 0, -1);
+        }
         // the point at the back: a little pyramid from the top back edge, drooping
         float d = Math.clamp(droop, 0f, 1f);
-        float baseTop = HOOD_TOP + .6f, baseBottom = baseTop + TIP_WIDTH;
-        float[] tl = p(-TIP_WIDTH / 2, baseTop, HOOD_BACK), tr = p(TIP_WIDTH / 2, baseTop, HOOD_BACK);
-        float[] br = p(TIP_WIDTH / 2, baseBottom, HOOD_BACK), bl = p(-TIP_WIDTH / 2, baseBottom, HOOD_BACK);
-        float[] tip = p(0, baseTop + TIP_WIDTH * .3f + TIP_DROOP * d, HOOD_BACK + TIP_LENGTH * (1 - .35f * d));
+        float baseTop = -9.4f, baseBottom = baseTop + TIP_WIDTH;
+        float tipZ = HOOD_BACK + .3f;
+        float[] tl = p(-TIP_WIDTH / 2, baseTop, tipZ), tr = p(TIP_WIDTH / 2, baseTop, tipZ);
+        float[] br = p(TIP_WIDTH / 2, baseBottom, tipZ), bl = p(-TIP_WIDTH / 2, baseBottom, tipZ);
+        float[] tip = p(0, baseTop + TIP_WIDTH * .3f + TIP_DROOP * d, tipZ + TIP_LENGTH * (1 - .35f * d));
         tri(mesh, tl, tr, tip, 0, -1, 1);
         tri(mesh, tr, br, tip, 1, 0, 1);
         tri(mesh, br, bl, tip, 0, 1, 1);
         tri(mesh, bl, tl, tip, -1, 0, 1);
+    }
+
+    /** A point of the hood's outline moved 'by' pixels toward its middle (0, HOOD_MIDDLE_Y). */
+    private static float[] inset(float[] at, float by) {
+        float dx = -at[0], dy = HOOD_MIDDLE_Y - at[1];
+        float length = (float) Math.sqrt(dx * dx + dy * dy);
+        if (length < 1e-4f) return p(at[0], at[1], 0);
+        return p(at[0] + dx / length * by, at[1] + dy / length * by, 0);
     }
 
     /** The mantle, in body pixels: a short closed collar of cloth over the shoulders, open below. */

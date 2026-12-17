@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
  *  - someone else hurts it: one thread snaps; the hold slips: all of them snap;
  *  - it becomes yours: the threads pull in to a ring at its feet, a puff of gray fog, the marionette's control bar
  *    (status/Marionette) drops over it;
+ *  - a marionette's hit took another: a taut thread jumps from the marionette to it;
  *  - held marionettes: now and then a faint thread from your hand to each, so you can see whose they are.
  */
 final class FoolThreadsFx {
@@ -123,6 +124,13 @@ final class FoolThreadsFx {
         SpellFx.tether(sl, TAUT_THREAD, () -> SpellFx.handOf(holder, sl), () -> SpellFx.topOf(mob, sl), LINK_TICKS);
         Spells.sound(sl, feet, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, .7f, 1.6f);
         Spells.sound(sl, feet, SoundEvents.AMETHYST_CLUSTER_BREAK, .6f, .7f);
+    }
+
+    /** One marionette's hit made 'mob' a marionette too: a taut thread jumps from it to the new one. */
+    static void spread(ServerLevel sl, Mob from, Mob mob) {
+        SpellFx.tether(sl, TAUT_THREAD, () -> SpellFx.middleOf(from, sl), () -> SpellFx.middleOf(mob, sl), LINK_TICKS);
+        ParticleShapes.burst(sl, SNAP, mob.position().add(0, mob.getBbHeight() + .3, 0), 10, .03, .14);
+        Spells.sound(sl, mob.position(), SoundEvents.CHAIN_PLACE, .8f, 1.3f);
     }
 
     /** The faint link from the holder's hand to a held marionette. */

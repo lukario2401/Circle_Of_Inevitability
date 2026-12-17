@@ -40,7 +40,7 @@ public final class DoomClock {
     private Consumer<Wielder> starts, ends;
     private IntFunction<Component> warning;
     private Predicate<Wielder> paused;
-    private boolean endsOnce;
+    private boolean endsOnce, alwaysRuns;
 
     private DoomClock(String stateKey, String timer, String label, int colour, int seconds) {
         this.stateKey = stateKey;
@@ -76,6 +76,13 @@ public final class DoomClock {
     /** While this holds the clock stands still (and keeps its place): the end is already on its way. */
     public DoomClock pausedWhile(Predicate<Wielder> paused) { this.paused = paused; return this; }
 
+    /**
+     * It needs no full meter (The Fool's Mask, whose uniqueness has none): it runs whenever its downside is active,
+     * from the first second. While the downside is not active (the uniqueness put away) it hides but keeps its place;
+     * restart(w) sets it back to the start (a kill), stop(w) to nothing (a death).
+     */
+    public DoomClock alwaysRuns() { this.alwaysRuns = true; return this; }
+
     public int seconds() { return seconds; }
 
     public String stateKey() { return stateKey; }
@@ -95,7 +102,11 @@ public final class DoomClock {
     /** Call from the downside's second(Wielder): counts, shows, warns and, at the end, ends. */
     public void second(UniquenessDrawback owner, Wielder w) {
         ServerPlayer player = w.player();
-        if (!UniquenessItem.active(owner, w) || w.corruption() < Uniqueness.MAX) {
+        if (alwaysRuns && !UniquenessItem.active(owner, w)) {
+            if (running(w)) HudTimer.hide(player, timer(w));    // put away: it holds its place until it is back
+            return;
+        }
+        if (!alwaysRuns && (!UniquenessItem.active(owner, w) || w.corruption() < Uniqueness.MAX)) {
             if (running(w)) HudTimer.hide(player, timer(w));
             w.state().putInt(stateKey, 0);
             return;
@@ -114,6 +125,13 @@ public final class DoomClock {
     public void buy(Wielder w, int seconds) {
         int clock = elapsed(w);
         if (clock > 0) w.state().putInt(stateKey, Math.max(1, clock - seconds));
+    }
+
+    /** Back to the whole clock while it runs (a kill resets it), shown at once. */
+    public void restart(Wielder w) {
+        if (!running(w)) return;
+        w.state().putInt(stateKey, 1);
+        HudTimer.show(w.player(), timer(w), label, (seconds - 1) * 20, colour);
     }
 
     /** Hides it and sets it back to the start (call from died). */

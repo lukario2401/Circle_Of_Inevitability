@@ -184,7 +184,7 @@
   "death.attack.circle_of_inevitability.death_lantern.player": "%1$s followed the Death Lantern into the Underworld",
   "item.circle_of_inevitability.fool": "The Fool's Mask (Uniqueness)",
   "tooltip.circle_of_inevitability.fool.power": "The Uniqueness of the Fool Pathway: a blank white clown mask, and gray fog that never quite clears from around it. Wear it and only the mask and a gray cape show on you. It has nothing to cast: its powers wake by themselves, seeing what is hidden, slipping blows, leaving paper figurines to die in your place, pulling spirit threads, borrowing from history and, at the last, working miracles.",
-  "tooltip.circle_of_inevitability.fool.containment": "Every miracle, every return from death and every marionette makes its wearer more bizarre, and the mask remembers. Taken off early, the Bizarreness fades; from Unravelling on, the Fool keeps you, and when it is full you have little time before you lose yourself.",
+  "tooltip.circle_of_inevitability.fool.containment": "The mask is hungry. While it is on you, you have five minutes between one death you cause and the next; every kill steadies you again. Let the time run out and you lose control, and the worms of spirit come out of you.",
   "death.attack.circle_of_inevitability.fool": "%1$s became a puppet above the gray fog",
   "death.attack.circle_of_inevitability.fool.player": "%1$s became a puppet above the gray fog",
   "item.circle_of_inevitability.door_uniqueness": "The Key With No Door (Uniqueness)",

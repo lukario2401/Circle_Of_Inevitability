@@ -7,7 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 
 /**
  * Whether the Fool's Miracle and Resurrection may turn this death away. It asks the shared rules in
- * {@link DeathSaves}: never against the mask's own price (losing control at the end of the Bizarreness countdown
+ * {@link DeathSaves}: never against the mask's own price (losing control at the end of the 5 minute countdown
  * kills you outright with the mask's damage), /kill, a blow that strikes through every protection
  * (Spells.isPiercing), damage that ignores every protection except the void (they come back somewhere safe instead),
  * or where a Decree forbids resurrection.

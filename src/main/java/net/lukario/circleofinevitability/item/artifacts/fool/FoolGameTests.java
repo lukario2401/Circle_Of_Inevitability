@@ -6,7 +6,6 @@ import net.lukario.circleofinevitability.combat.History;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessKey;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
@@ -37,7 +36,7 @@ public final class FoolGameTests {
         FUNCTIONS.register("fool_passive_key", () -> FoolGameTests::passiveKey);
         FUNCTIONS.register("fool_wishes", () -> FoolGameTests::wishes);
         FUNCTIONS.register("fool_worn_streak", () -> FoolGameTests::wornStreak);
-        FUNCTIONS.register("fool_bizarreness", () -> FoolGameTests::bizarreness);
+        FUNCTIONS.register("fool_no_meter", () -> FoolGameTests::noMeter);
         FUNCTIONS.register("fool_health_ago", () -> FoolGameTests::healthAgo);
     }
     private FoolGameTests() {}
@@ -60,7 +59,7 @@ public final class FoolGameTests {
         h.assertTrue(U.isPassive() && U.isWorn() && U.onlyWhenWorn(), "Passive, worn, works only when worn");
         h.assertTrue(U.wornSlot() == EquipmentSlot.HEAD, "Worn on the head");
         h.assertTrue(U.ownPowers().isEmpty() && U.pathways().isEmpty(), "It lends nothing to cast");
-        h.assertTrue(U.levels().size() == 4 && "Bizarreness".equals(U.meter()), "Four Bizarreness levels");
+        h.assertTrue(U.hasNoMeter() && U.levels().isEmpty(), "No meter (the Bizarreness meter is gone)");
         h.assertTrue(!U.boons().isEmpty() && U.boons().getFirst() == Fool.CORE, "FoolCore is its first boon");
         var drop = BeyonderMobRules.UNIQUENESSES.get("Attendant Of Mysteries");
         h.assertTrue(drop != null && drop.get() == ModItems.FOOL.get(), "Fool Pathway bosses drop it");
@@ -68,18 +67,17 @@ public final class FoolGameTests {
         h.succeed();
     }
 
-    /** Sequence 9-7 at once, 6-3 Odd, 2-1 Bizarre, 0 Unravelling; requiredLevel reads the same gate. */
+    /** No meter: every Sequence opens at once; requiredLevel reads the same gate; it can always be put away. */
     private static void gate(GameTestHelper h) {
-        int[][] expected = {{9, 0}, {8, 0}, {7, 0}, {6, 1}, {5, 1}, {4, 1}, {3, 1}, {2, 2}, {1, 2}, {0, 3}};
-        for (int[] e : expected) {
-            h.assertTrue(Fool.gate(e[0]) == e[1], "Sequence " + e[0] + " needs level " + e[1]);
-            h.assertTrue(U.requiredLevel(e[0]) == e[1], "requiredLevel agrees for Sequence " + e[0]);
+        for (int sequence = 9; sequence >= 0; sequence--) {
+            h.assertTrue(Fool.gate(sequence) == Fool.COMPOSED, "Sequence " + sequence + " needs nothing");
+            h.assertTrue(U.requiredLevel(sequence) == Fool.COMPOSED, "requiredLevel agrees for Sequence " + sequence);
         }
-        h.assertTrue(U.noReturnFrom() == Fool.UNRAVELLING, "No return from Unravelling");
+        h.assertTrue(U.noReturnFrom() == Integer.MAX_VALUE, "It never binds");
         h.succeed();
     }
 
-    /** Worn: powers and full prices. Carried: no powers, prices at INVENTORY_SHARE. has() follows the meter. */
+    /** Worn: every power and full prices. Carried: no powers, prices at INVENTORY_SHARE. */
     private static void wornOnly(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.INVENTORY);
         Wielder carried = wielder(p);
@@ -92,12 +90,7 @@ public final class FoolGameTests {
         Wielder worn = wielder(p);
         h.assertTrue(Fool.wearing(p) && worn.worn() && worn.empowered(), "Worn, its powers work");
         h.assertTrue(TestKit.near(worn.strength(), 1), "Worn, full strength");
-        h.assertTrue(Fool.has(p, 9) && Fool.has(p, 7), "Sequence 9-7 from the start");
-        h.assertTrue(!Fool.has(p, 5) && !Fool.has(p, 2), "Sequence 6 and up wait");
-        U.setCorruption(p, StandardMeter.from(Fool.ODD));
-        h.assertTrue(Fool.has(p, 5) && Fool.has(p, 3) && !Fool.has(p, 2), "Odd wakes Sequence 6-3");
-        U.setCorruption(p, StandardMeter.from(Fool.BIZARRE));
-        h.assertTrue(Fool.has(p, 2) && Fool.has(p, 1), "Bizarre wakes Sequence 2-1");
+        h.assertTrue(Fool.has(p, 9) && Fool.has(p, 5) && Fool.has(p, 2) && Fool.has(p, 1), "Every Sequence from the start");
         U.reset(p);
         h.succeed();
     }
@@ -152,21 +145,11 @@ public final class FoolGameTests {
         h.succeed();
     }
 
-    /** bizarre() adds by the wielder's strength (half when carried) and takes away whole. */
-    private static void bizarreness(GameTestHelper h) {
+    /** Nothing fills a meter: carrying or wearing it a while leaves its corruption at 0. */
+    private static void noMeter(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.WORN);
-        FoolState.bizarre(p, 10);
-        h.assertTrue(TestKit.near(FoolState.bizarreness(p), 10), "Worn: +10");
-        FoolState.bizarre(p, -4);
-        h.assertTrue(TestKit.near(FoolState.bizarreness(p), 6), "A negative amount takes away");
-
-        ItemStack mask = p.getItemBySlot(EquipmentSlot.HEAD);
-        p.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
-        p.getInventory().add(mask);
-        FoolState.bizarre(p, 10);
-        h.assertTrue(TestKit.near(FoolState.bizarreness(p), 6 + 10 * Fool.INVENTORY_SHARE), "Carried: half");
-        FoolState.bizarre(p, 1000);
-        h.assertTrue(TestKit.near(FoolState.bizarreness(p), 100), "Never above 100");
+        UniquenessTestKit.seconds(p, U, 30);
+        h.assertTrue(U.corruption(p) == 0, "Worn 30 s: still 0");
         U.reset(p);
         h.succeed();
     }

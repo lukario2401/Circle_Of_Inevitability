@@ -26,8 +26,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Fool mask's prices (part 10): Seer's Frailty, Worms of Spirit, Losing Yourself, and Losing Control (the countdown
- * when the Bizarreness meter is full). Part 1 declares them on the mask:
+ * The Fool mask's prices (part 10): Seer's Frailty, Worms of Spirit, Losing Yourself, and Losing Control (a 5 minute
+ * countdown that every kill sets back to the start). Part 1 declares them on the mask:
  *
  *   .drawback(new FoolDownsides.SeersFrailty())
  *   .drawback(new FoolDownsides.WormsOfSpirit())
@@ -35,21 +35,21 @@ import net.minecraft.world.phys.Vec3;
  *   .drawback(new FoolDownsides.LosingControl())
  *
  * Each acts only while it bites (UniquenessItem.active or bites), so creative players, the Conquered and whoever wears
- * the Unshadowed helmet are spared. Numbers indexed [level] follow the four standard meter levels (0, 25, 50, 75).
+ * the Unshadowed helmet are spared. The mask has no meter, so each number is one value (no levels).
  * Wielder.strength() already lowers them when the mask is only carried. Saved values live in the mask's per-player
  * state (Wielder.state) under keys that start with "fool_".
  */
 public final class FoolDownsides {
     // ---------- Seer's Frailty
-    /** Extra share of every hand-to-hand blow taken, by level (worn; less when only carried). */
-    public static final float[] FRAILTY = {.10f, .15f, .20f, .25f};
+    /** Extra share of every hand-to-hand blow taken (worn; less when only carried). */
+    public static final float FRAILTY = .15f;
 
     // ---------- Worms of Spirit
-    /** The wait between two hauntings (seconds, drawn between min and max), by level. */
-    public static final int[] WORMS_MIN = {90, 60, 35, 20}, WORMS_MAX = {150, 100, 60, 35};
-    /** How far lights flicker (blocks), and how many at most, by level. */
+    /** The wait between two hauntings (seconds, drawn between min and max). */
+    public static final int WORMS_MIN = 60, WORMS_MAX = 100;
+    /** How far lights flicker (blocks), and how many at most. */
     public static final int LIGHT_RADIUS = 12;
-    public static final int[] LIGHTS_MAX = {3, 4, 6, 8};
+    public static final int LIGHTS_MAX = 4;
     /** How many steps walk up behind them. */
     public static final int STEPS = 5;
     /** How often each haunting comes: flickering lights, a whisper, footsteps. */
@@ -77,13 +77,10 @@ public final class FoolDownsides {
             "Klein Moretti", "The Fool"};
 
     // ---------- Losing Control
-    /** Seconds from a full meter until they lose control. */
-    public static final int CONTROL_SECONDS = 180;
-    /** Seconds a strong kill buys back while the countdown runs, and the Bizarreness it takes off the meter. */
-    public static final int STRONG_KILL_BUYS = 20;
-    public static final double STRONG_KILL_CALMS = 4;
-    /** A kill counts as strong from this much max health (players and bosses always count). */
-    public static final float STRONG_HEALTH = 40;
+    /** Seconds the mask gives you between two kills (5 minutes): every kill sets the countdown back to this. */
+    public static final int CONTROL_SECONDS = 5 * 60;
+    /** Kills by your own marionettes count too (FoolMarionettes): they are your hands. */
+    public static final boolean MARIONETTE_KILLS_COUNT = true;
     /** How many worms of spirit burst from the body when control is lost, and how long they live (ticks). */
     public static final int WORMS_BURST = 6, WORMS_LIFETIME = 20 * 30;
     /** The countdown's colour on the HUD. */
@@ -98,14 +95,13 @@ public final class FoolDownsides {
     public static final class SeersFrailty implements UniquenessDrawback {
         @Override
         public Component describe() {
-            return Component.literal("Seer's Frailty: hand-to-hand blows hurt you " + Math.round(FRAILTY[0] * 100) + "% more, up to "
-                    + Math.round(FRAILTY[FRAILTY.length - 1] * 100) + "% as Bizarreness grows (less if only carried).");
+            return Component.literal("Seer's Frailty: hand-to-hand blows hurt you " + Math.round(FRAILTY * 100) + "% more (less if only carried).");
         }
 
         @Override
         public float taken(Wielder w, DamageSource source, float amount) {
             if (amount <= 0 || !Spells.isMelee(source, w.player())) return amount;
-            float extra = w.at(FRAILTY) * w.strength();
+            float extra = FRAILTY * w.strength();
             if (extra <= 0) return amount;
             w.reveal(this);
             return amount * (1 + extra);
@@ -117,7 +113,7 @@ public final class FoolDownsides {
         @Override
         public Component describe() {
             return Component.literal("Worms of Spirit: now and then the lights near you flicker, and you hear whispers and "
-                    + "footsteps that are not there. More often as Bizarreness grows.");
+                    + "footsteps that are not there.");
         }
 
         @Override
@@ -126,7 +122,7 @@ public final class FoolDownsides {
                 w.resetRandomly(WORMS_KEY);
                 return;
             }
-            if (!w.randomly(WORMS_KEY, w.at(WORMS_MIN), w.at(WORMS_MAX), true)) return;
+            if (!w.randomly(WORMS_KEY, WORMS_MIN, WORMS_MAX, true)) return;
             if (!UniquenessItem.bites(this, w)) return;
             int kind = Weighted.index(HAUNTING_WEIGHTS, w.player().getRandom()::nextInt);
             haunt(w, kind);
@@ -136,7 +132,7 @@ public final class FoolDownsides {
         public void haunt(Wielder w, int kind) {
             ServerPlayer player = w.player();
             w.reveal(this);
-            if (kind == FLICKER && Illusions.flickerLights(player, LIGHT_RADIUS, w.at(LIGHTS_MAX)) > 0) return;
+            if (kind == FLICKER && Illusions.flickerLights(player, LIGHT_RADIUS, LIGHTS_MAX) > 0) return;
             if (kind == FOOTSTEPS) {
                 Illusions.footsteps(player, STEPS);
                 return;
@@ -194,26 +190,29 @@ public final class FoolDownsides {
     }
 
     /**
-     * Losing Control: at 100 Bizarreness a countdown starts. Killing strong things (CONTROL: STRONG_HEALTH or more, a
-     * player or a boss) buys time and calms the meter; once it falls under 100 the countdown stops. When it runs out
-     * they lose control: they die, and worms of spirit burst from the body for a while.
+     * Losing Control (luka 2026-12-17, in place of the Bizarreness meter): while the mask is on you a CONTROL_SECONDS
+     * countdown runs on the HUD. Every kill (yours or your marionettes') sets it back to the start. Put the mask away
+     * and it holds its place; it starts over only on a kill or a death. When it reaches 0 they lose control: they die,
+     * and worms of spirit burst from the body for a while.
      */
     public static final class LosingControl implements UniquenessDrawback {
         private final DoomClock clock = DoomClock.of(CONTROL_CLOCK, "fool_losing_control", "Losing control", CONTROL_COLOUR, CONTROL_SECONDS)
+                .alwaysRuns()
                 .starts(w -> {
                     w.reveal(this);
-                    w.player().sendSystemMessage(Component.literal("The Bizarreness is full. Your spirit body is coming apart: "
-                            + CONTROL_SECONDS / 60 + " minutes before you lose control. Kill something strong to steady it.")
+                    w.player().sendSystemMessage(Component.literal("The mask is hungry. " + CONTROL_SECONDS / 60
+                            + " minutes before you lose control: every kill steadies you again.")
                             .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
                 })
-                .warns(left -> Component.literal(left + " seconds before you lose control.").withStyle(ChatFormatting.LIGHT_PURPLE))
+                .warns(left -> Component.literal(left + " seconds before you lose control. Kill something.").withStyle(ChatFormatting.LIGHT_PURPLE))
                 .endsOnce()
                 .ends(this::lose);
 
         @Override
         public Component describe() {
-            return Component.literal("Losing Control: at 100 Bizarreness you have " + CONTROL_SECONDS / 60 + " minutes. Each strong kill buys "
-                    + STRONG_KILL_BUYS + " s and calms the meter; under 100 the countdown stops. If it runs out, you lose control.");
+            return Component.literal("Losing Control: while you carry it you have " + CONTROL_SECONDS / 60 + " minutes. Every kill"
+                    + (MARIONETTE_KILLS_COUNT ? " (yours or your marionettes')" : "") + " sets it back to " + CONTROL_SECONDS / 60
+                    + " minutes. If it runs out, you lose control and die.");
         }
 
         /** The countdown (for the HUD and tests). */
@@ -226,18 +225,25 @@ public final class FoolDownsides {
             clock.second(this, w);
         }
 
-        /** Strong enough to steady them: a player, a boss, or anything with STRONG_HEALTH max health or more. */
-        public static boolean strong(LivingEntity victim) {
-            return Spells.isGreat(victim) || victim.getMaxHealth() >= STRONG_HEALTH;
-        }
-
         @Override
         public void killed(Wielder w, LivingEntity victim) {
-            if (!clock.running(w) || !strong(victim)) return;
-            clock.buy(w, STRONG_KILL_BUYS);
-            FoolState.bizarre(w, -STRONG_KILL_CALMS);
-            w.player().sendOverlayMessage(Component.literal("Its death steadies you. Bizarreness -" + Math.round(STRONG_KILL_CALMS) + ".")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            steady(w);
+        }
+
+        /** A kill by one of the player's marionettes: as their own kill (MARIONETTE_KILLS_COUNT). */
+        public static void marionetteKilled(ServerPlayer player) {
+            if (!MARIONETTE_KILLS_COUNT) return;
+            Wielder w = Fool.wielder(player);
+            if (!w.carried()) return;
+            for (UniquenessDrawback drawback : Fool.UNIQUENESS.drawbacks())
+                if (drawback instanceof LosingControl control) control.steady(w);
+        }
+
+        /** A kill: the countdown starts over. */
+        public void steady(Wielder w) {
+            if (!clock.running(w)) return;
+            clock.restart(w);
+            w.player().sendOverlayMessage(Component.literal("Its death steadies you.").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
 
         /**
