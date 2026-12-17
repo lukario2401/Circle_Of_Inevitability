@@ -56,6 +56,7 @@ public final class FoolDefenseGameTests {
 
     /** A lit fuse is felt and warned of once; the guard stays up after it. */
     private static void warning(GameTestHelper h) {
+        TestKit.room(h);                                           // it reaches past the 3x3x3 cage
         ServerLevel sl = h.getLevel();
         Wielder w = wielder(h, "fool-warning", 1.5, .5);
         FoolDangerIntuition di = FoolDangerIntuition.BOON;
@@ -64,7 +65,7 @@ public final class FoolDefenseGameTests {
         Creeper creeper = TestKit.dummy(h, EntityTypes.CREEPER, new BlockPos(1, 1, 3));
         creeper.setSwellDir(1);
         Threats.Threat felt = di.sense(w, sl);
-        h.assertTrue(felt != null && felt.kind() == Threats.Kind.FUSE && felt.source() == creeper, "A burning fuse is warned of");
+        h.assertTrue(felt != null && felt.kind() == Threats.Kind.FUSE && felt.source() == creeper, "A burning fuse is warned of (" + felt + " at " + sl.getGameTime() + ")");
         h.assertTrue(di.warned(w), "and they are on guard after it");
         h.assertTrue(di.sense(w, sl) == null, "The same fuse is not warned of again straight away");
         h.assertTrue(di.warned(w), "but the guard stays up while it burns");
@@ -75,6 +76,7 @@ public final class FoolDefenseGameTests {
 
     /** Rolls under the chance flip them back from the blow; then it rests; a warning raises the chance; /kill is never dodged. */
     private static void dodge(GameTestHelper h) {
+        TestKit.room(h);                                           // it reaches past the 3x3x3 cage
         ServerLevel sl = h.getLevel();
         floor(h);
         FoolDangerIntuition di = FoolDangerIntuition.BOON;

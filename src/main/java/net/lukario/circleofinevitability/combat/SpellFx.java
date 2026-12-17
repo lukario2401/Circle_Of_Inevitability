@@ -324,6 +324,7 @@ public final class SpellFx {
 
     /** A random offset of up to 'size' blocks along each axis: add it to a point to scatter things round it. */
     public static Vec3 jitter(double size) {
+        if (size <= 0) return Vec3.ZERO;                              // (and never -0.0, which is not Vec3.ZERO)
         ThreadLocalRandom r = ThreadLocalRandom.current();
         return new Vec3((r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size);
     }

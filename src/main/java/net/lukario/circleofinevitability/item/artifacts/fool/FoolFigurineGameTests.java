@@ -7,7 +7,6 @@ import net.lukario.circleofinevitability.item.artifacts.RedPriest;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
-import net.lukario.circleofinevitability.status.Marionette;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -107,7 +106,8 @@ public final class FoolFigurineGameTests {
         ServerPlayer p = player(h, "fool-interchange");
         ServerLevel sl = h.getLevel();
         Mob puppet = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2), 100, 100);
-        h.assertTrue(Marionette.control(puppet, p, 20 * 60), "The zombie is the player's marionette");
+        h.assertTrue(FoolMarionettes.GROUP.take(puppet, p, 20 * 60), "The zombie is the player's thread marionette");
+        h.addCleanup(ok -> FoolMarionettes.GROUP.releaseAll(p));
         Wielder w = UniquenessTestKit.wielder(p, U);
         Vec3 was = p.position();
         Vec3 puppetWas = puppet.position();
@@ -128,7 +128,8 @@ public final class FoolFigurineGameTests {
         Wielder w = UniquenessTestKit.wielder(p, U);
         h.assertTrue(!FoolInterchange.BOON.savesFromDeath(w, sl.damageSources().generic()), "No marionette: no swap");
         Mob puppet = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2), 100, 100);
-        Marionette.control(puppet, p, 20 * 60);
+        FoolMarionettes.GROUP.take(puppet, p, 20 * 60);                    // the Fool swaps with thread marionettes
+        h.addCleanup(ok -> FoolMarionettes.GROUP.releaseAll(p));
         p.getInventory().add(new ItemStack(Items.PAPER, 1));
         h.assertTrue(!FoolInterchange.BOON.savesFromDeath(w, sl.damageSources().generic()), "A figurine is ready: its turn");
         h.assertTrue(TestKit.near(puppet.getHealth(), 100f), "The marionette was left alone");

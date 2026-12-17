@@ -32,7 +32,7 @@ public final class FoolPart9GameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
     static {
-        FUNCTIONS.register("fool_wishes", () -> FoolPart9GameTests::wishes);
+        FUNCTIONS.register("fool_miracle_wishes", () -> FoolPart9GameTests::wishes);
         FUNCTIONS.register("fool_miracle", () -> FoolPart9GameTests::miracle);
         FUNCTIONS.register("fool_oddities", () -> FoolPart9GameTests::oddities);
         FUNCTIONS.register("fool_resurrection", () -> FoolPart9GameTests::resurrection);
@@ -135,7 +135,7 @@ public final class FoolPart9GameTests {
         ServerLevel sl = h.getLevel();
         h.assertTrue(Graft.attackerOf(sl.damageSources().mobAttack(zombie)) == zombie, "The zombie's blow has the zombie behind it");
         h.assertTrue(Graft.blowBack(p, zombie, 6), "The blow lands on the zombie");
-        h.assertTrue(TestKit.near(zombie.getHealth(), 34), "It takes the whole blow");
+        h.assertTrue(TestKit.near(zombie.getHealth(), 34, .2), "It takes the whole blow, less its armor (" + zombie.getHealth() + ")");   // a thorns hit goes through armor: a zombie's 2 take off 1.6%
         h.assertTrue(Graft.isSentBack(sl.damageSources().thorns(p)) && Graft.attackerOf(sl.damageSources().thorns(p)) == null,
                 "A sent-back hit is never sent back again");
         h.assertTrue(FoolGrafting.graftable(UniquenessTestKit.wielder(p, U), zombie), "A zombie's attacks can be grafted");

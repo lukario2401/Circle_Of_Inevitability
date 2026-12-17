@@ -124,14 +124,15 @@ public final class FoolDangerIntuition implements UniquenessBoon {
     }
 
     /** Looks for danger once and warns of the most urgent threat if it is new. Returns it (null: nothing, or already warned). */
-    @Nullable Threats.Threat sense(Wielder w, ServerLevel sl) {
+    Threats.@Nullable Threat sense(Wielder w, ServerLevel sl) {
         ServerPlayer player = w.player();
         Threats.Threat threat = Threats.first(player, sl, SENSE_RANGE, SENSE_AHEAD_TICKS);
         if (threat == null) return null;
         long now = sl.getGameTime();
+        boolean warnedBefore = w.state().contains(LAST_WARNING);         // never warned: no wait (even at game time 0)
         long last = w.state().getLongOr(LAST_WARNING, 0L);
         boolean same = w.state().getIntOr(LAST_SOURCE, -1) == threat.source().getId();
-        if (now - last < (same ? WARN_AGAIN_TICKS : NEW_WARNING_TICKS)) {
+        if (warnedBefore && now - last < (same ? WARN_AGAIN_TICKS : NEW_WARNING_TICKS)) {
             w.state().putLong(WARNED_UNTIL, now + WARNED_TICKS);         // still feeling it: the guard stays up
             return null;
         }

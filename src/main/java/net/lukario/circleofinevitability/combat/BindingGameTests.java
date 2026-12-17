@@ -37,6 +37,11 @@ public final class BindingGameTests {
     /** What the test bindings reported: "tighten 2", "loosen 1", "slip LEASH", "complete". */
     private static final List<String> EVENTS = new CopyOnWriteArrayList<>();
 
+    /** Clears one binding's events only: the tests run side by side and share EVENTS. */
+    private static void forget(String name) {
+        EVENTS.removeIf(event -> event.startsWith(name + " "));
+    }
+
     private static Binding testBinding(String name, int quietTicks, double leash) {
         return Binding.of(name).maxStacks(3).quietTicks(quietTicks).leash(leash)
                 .canBind((holder, target) -> target instanceof Mob && !target.hasCustomName())
@@ -61,7 +66,7 @@ public final class BindingGameTests {
         ServerPlayer other = TestKit.player(h, "bind-other");
         Husk target = husk(h, 1, 1), named = husk(h, 2, 1), attacker = husk(h, 0, 1);
         named.setCustomName(net.minecraft.network.chat.Component.literal("Spared"));
-        EVENTS.clear();
+        forget("test_tighten");
 
         h.assertTrue(TIGHTEN.tighten(p, target) == 1 && TIGHTEN.tighten(p, target) == 2, "Each hit adds a stack");
         TIGHTEN.tighten(p, target);
@@ -91,7 +96,7 @@ public final class BindingGameTests {
     private static void complete(GameTestHelper h) {
         ServerPlayer p = TestKit.player(h, "bind-complete");
         Husk target = husk(h, 1, 1);
-        EVENTS.clear();
+        forget("test_complete");
         COMPLETE.tighten(p, target);
         h.runAfterDelay(20, () -> {
             h.assertTrue(EVENTS.stream().filter("test_complete complete"::equals).count() == 1, "It took effect once");
@@ -104,7 +109,7 @@ public final class BindingGameTests {
     private static void leash(GameTestHelper h) {
         ServerPlayer p = TestKit.player(h, "bind-leash");
         Husk target = husk(h, 1, 1);
-        EVENTS.clear();
+        forget("test_leash");
         LEASH.tighten(p, target);
         p.setPos(p.position().add(10, 0, 0));
         h.runAfterDelay(3, () -> {

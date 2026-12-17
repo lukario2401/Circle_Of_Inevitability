@@ -16,6 +16,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -250,6 +251,7 @@ public final class CompanionGameTests {
         Husk boss = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(0, 1, 1), Spells.BOSS_HEALTH + 50, Spells.BOSS_HEALTH + 50);
         h.assertTrue(Spells.isGreat(p) && Spells.isGreat(boss) && !Spells.isGreat(plain), "Players and bosses are great");
 
+        plain.getAttribute(Attributes.MAX_ABSORPTION).setBaseValue(4);   // a husk holds no absorption otherwise
         plain.setAbsorptionAmount(4);
         h.assertTrue(TestKit.near(Spells.lethal(plain), 30 + 4 + 1000, .01), "lethal: health, absorption and a thousand");
         Spells.execute(p, plain);
@@ -275,6 +277,7 @@ public final class CompanionGameTests {
 
     /** The safe-spot finders on a small stone floor, and their block lists. */
     private static void safeSpots(GameTestHelper h) {
+        TestKit.room(h);                                           // it reaches past the 3x3x3 cage
         ServerLevel sl = h.getLevel();
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {

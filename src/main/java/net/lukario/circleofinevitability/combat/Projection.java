@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -74,15 +75,15 @@ public final class Projection {
             .spin(2f).randomRotation();
 
     /** What a few kinds hold when nothing better is known (they cannot fight bare-handed). */
-    private static final Map<String, ItemStack> DEFAULT_WEAPON = Map.of(
-            "skeleton", new ItemStack(Items.BOW),
-            "stray", new ItemStack(Items.BOW),
-            "bogged", new ItemStack(Items.BOW),
-            "pillager", new ItemStack(Items.CROSSBOW),
-            "vindicator", new ItemStack(Items.IRON_AXE),
-            "wither_skeleton", new ItemStack(Items.STONE_SWORD),
-            "piglin", new ItemStack(Items.GOLDEN_SWORD),
-            "zombified_piglin", new ItemStack(Items.GOLDEN_SWORD));
+    private static final Map<String, Item> DEFAULT_WEAPON = Map.of(
+            "skeleton", Items.BOW,
+            "stray", Items.BOW,
+            "bogged", Items.BOW,
+            "pillager", Items.CROSSBOW,
+            "vindicator", Items.IRON_AXE,
+            "wither_skeleton", Items.STONE_SWORD,
+            "piglin", Items.GOLDEN_SWORD,
+            "zombified_piglin", Items.GOLDEN_SWORD);
 
     private static final String TAG = "circle_of_inevitability_projection";
     private static final String MASTER = "Master";
@@ -148,7 +149,10 @@ public final class Projection {
         mob.setYHeadRot(yaw);
         mob.setYBodyRot(yaw);
         if (baby) mob.setBaby(true);
-        if (main.isEmpty()) main = DEFAULT_WEAPON.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(kind).getPath(), ItemStack.EMPTY);
+        if (main.isEmpty()) {
+            Item weapon = DEFAULT_WEAPON.get(BuiltInRegistries.ENTITY_TYPE.getKey(kind).getPath());
+            if (weapon != null) main = new ItemStack(weapon);
+        }
         if (!main.isEmpty()) mob.setItemSlot(EquipmentSlot.MAINHAND, main.copy());   // a skeleton picks its bow goal up from this
         if (!off.isEmpty()) mob.setItemSlot(EquipmentSlot.OFFHAND, off.copy());
         mob.setCanPickUpLoot(false);

@@ -90,6 +90,8 @@ public final class FoolHistoryGameTests {
         ServerPlayer p = wearer(h, "fool-borrowing");
         p.setHealth(p.getMaxHealth());
         History.forget(p);
+        History.write(p);                                          // test players are not ticked by a connection:
+        h.runAfterDelay(1, () -> History.write(p));                // write the record (even ticks only) by hand
         h.runAfterDelay(History.EVERY * 3, () -> {                 // the record has written them at full health
             Wielder w = UniquenessTestKit.wielder(p, MASK);
             w.state().remove(FoolHistoricalBorrowing.READY);

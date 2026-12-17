@@ -8,7 +8,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -18,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
  *   ServerPlayer q = TestKit.player(h).name("friend-").at(1.5, 1, 1.5).gravity().leaveOnCleanup().spawn();
  *   Mob husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1), 40, 20);
  *   TestKit.setBlock(h, new BlockPos(2, 0, 2), Blocks.STONE.defaultBlockState());   // put back when the test ends
+ *   TestKit.room(h);                       // no barrier cage round the 3x3x3 structure (give the test a "padding")
  *
  * For a uniqueness (wielder, seconds of carrying, its boons and downsides) see uniqueness/UniquenessTestKit.
  */
@@ -178,6 +181,21 @@ public final class TestKit {
         BlockState before = level.getBlockState(pos);
         level.setBlockAndUpdate(pos, state);
         h.addCleanup(ok -> level.setBlockAndUpdate(pos, before));
+    }
+
+    /**
+     * Takes down the barrier cage the test server builds round a test's structure (its walls and roof), for a test
+     * that needs more room than the structure: mobs a few blocks off, a leap backwards, a line of sight out. Give its
+     * test instance a "padding" (blocks of room on every side, and of distance from the tests beside it) as large as
+     * the room it uses. The test area is cleared when the test ends.
+     */
+    public static void room(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        AABB bounds = h.getBounds();
+        BlockPos min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ).offset(-1, -1, -1);
+        BlockPos max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max))
+            if (level.getBlockState(pos).is(Blocks.BARRIER)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
     }
 
     /** True when a and b differ by less than EPS. */

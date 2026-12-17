@@ -104,6 +104,7 @@ public final class DefenseHelpersGameTests {
     /** A leap lands away from the foe; walled in, nothing moves; a dodged shot is remembered; /kill is never catchable. */
     private static void dodge(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
+        TestKit.room(h);
         floor(h);
         ServerPlayer p = facingSouth(h, "dodge-open", 1.5, .5);
         Husk husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 3));
