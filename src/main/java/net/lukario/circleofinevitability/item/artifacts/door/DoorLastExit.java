@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -32,7 +33,7 @@ import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.concurrent.ThreadLocalRandom;
+import static net.lukario.circleofinevitability.combat.SpellFx.jitter;
 
 /**
  * Last Exit (door-unsealed/CONTRACT.md, part 6; PANTS form). A hit that would kill someone wearing the Door as
@@ -347,18 +348,9 @@ public final class DoorLastExit {
                 return;
             }
             float yaw = bearer.getYRot();
-            ModelFx floorDoor = KeyOfStarsFx.DOOR_FRAME.color(FRAME).scale(1.5f).lifetime(26).fade(0, 10)
-                    .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                    .key(4, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-            ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(PANTS_BLUE).scale(1.5f).lifetime(26).fade(0, 10)
-                    .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                    .key(4, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                    .key(8, ModelFx.pose().yaw(-110f), Ease.OUT)
-                    .key(20, ModelFx.pose().yaw(-110f))
-                    .key(26, ModelFx.pose().yaw(0f), Ease.IN);
             Vec3 floor = at.add(0, 0.05, 0).subtract(DoorTeleportFx.ahead(yaw).scale(0.75));
-            ParticleShapes.model(sl, floorDoor, floor, yaw, -90f, 0f);           // lying in the floor
-            ParticleShapes.model(sl, leaf, floor, yaw, -90f, 0f);
+            DoorFx.door(FRAME, 1.5f).leafColor(PANTS_BLUE).lifetime(26).fade(0, 10).grows(0.3f, 4).opens(8, -110f).shuts(20, 26)
+                    .show(sl, floor, yaw, -90f);                                 // lying in the floor
             ModelFx gate = KeyOfStarsFx.STAR_GATE.color(0xC0C8D0FF).scale(3.4f).lifetime(24).fade(0, 12).spin(-9f)
                     .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
                     .key(6, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
@@ -378,16 +370,8 @@ public final class DoorLastExit {
             }
             float yaw = bearer.getYRot();
             Vec3 behind = at.subtract(DoorTeleportFx.ahead(yaw).scale(0.7));
-            ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(FRAME).scale(1.6f).lifetime(30).fade(2, 10)
-                    .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                    .key(4, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-            ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(PANTS_BLUE).scale(1.6f).lifetime(30).fade(2, 10)
-                    .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                    .key(4, ModelFx.pose().scale(1f).alpha(1f).yaw(-100f), Ease.OUT_BACK)
-                    .key(20, ModelFx.pose().yaw(-100f))
-                    .key(26, ModelFx.pose().yaw(0f), Ease.IN);
-            ParticleShapes.model(sl, frame, behind, yaw, 0f, 0f);
-            ParticleShapes.model(sl, leaf, behind, yaw, 0f, 0f);
+            DoorFx.door(FRAME, 1.6f).leafColor(PANTS_BLUE).lifetime(30).fade(2, 10).growsOpen(0.2f, 4).shuts(20, 26)
+                    .show(sl, behind, yaw);                                      // arriving already open
             SpellFx.shockRing(sl, at, 3.0, 0xC09DB4FF, 12, 1);
             SpellFx.risingRings(sl, at, 0.9, 2.2, 3, 0xA07C8CFF);
             ParticleShapes.burst(sl, GOLD, at.add(0, 1.2, 0), 26, 0.05, 0.2);
@@ -405,19 +389,11 @@ public final class DoorLastExit {
         }
 
         private static void soundFor(ServerPlayer bearer, net.minecraft.sounds.SoundEvent sound, float volume) {
-            bearer.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
-                    net.minecraft.sounds.SoundSource.PLAYERS, bearer.getX(), bearer.getY(), bearer.getZ(), volume,
-                    pitch(1.0f), bearer.getRandom().nextLong()));
+            SpellFx.soundFor(bearer, bearer.position(), sound, volume, pitch(1.0f));
         }
 
         private static float pitch(float pitch) {
-            return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
-        }
-
-        private static Vec3 jitter(double size) {
-            ThreadLocalRandom r = ThreadLocalRandom.current();
-            return new Vec3((r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size);
+            return SpellFx.wobble(pitch);
         }
     }
 }

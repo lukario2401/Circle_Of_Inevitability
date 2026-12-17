@@ -19,6 +19,8 @@ import net.minecraftforge.registries.RegistryObject;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
+
 /**
  * How the Threshold Wall looks and sounds (DoorFracture). Everything is sent from the server with the mod's own
  * effects, so there is no renderer to keep in step:
@@ -269,9 +271,5 @@ final class DoorFractureFx {
 
     private static void sound(ServerLevel sl, Vec3 at, RegistryObject<SoundEvent> sound, float volume, float pitch) {
         Spells.sound(sl, at, sound.get(), volume, pitch);
-    }
-
-    private static float wobble(float pitch) {
-        return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
     }
 }

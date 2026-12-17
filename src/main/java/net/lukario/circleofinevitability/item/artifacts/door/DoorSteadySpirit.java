@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
@@ -140,15 +141,13 @@ public final class DoorSteadySpirit {
         double angle = Math.toRadians(yaw);
         Vec3 behind = p.position().subtract(new Vec3(-Math.sin(angle), 0, Math.cos(angle)).scale(0.7));
 
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(0xFFFFE6B0).scale(1.3f).lifetime(18).fade(0, 8)
-                .key(0, ModelFx.pose().scale(1f).alpha(1f))
-                .key(16, ModelFx.pose().scale(0.6f).alpha(0f), Ease.IN);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(1.3f).lifetime(18).fade(0, 8)
-                .key(0, ModelFx.pose().yaw(-100f).alpha(1f))
-                .key(6, ModelFx.pose().yaw(0f), Ease.IN)              // swings shut behind them
-                .key(16, ModelFx.pose().scale(0.6f).alpha(0f), Ease.IN);
-        ParticleShapes.model(sl, frame, behind, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, behind, yaw, 0f, 0f);
+        DoorFx.door(DoorFx.GOLD, 1.3f).lifetime(18).fade(0, 8)
+                .frame(f -> f.key(0, ModelFx.pose().scale(1f).alpha(1f))
+                        .key(16, ModelFx.pose().scale(0.6f).alpha(0f), Ease.IN))
+                .leaf(l -> l.key(0, ModelFx.pose().yaw(-100f).alpha(1f))
+                        .key(6, ModelFx.pose().yaw(0f), Ease.IN)              // swings shut behind them
+                        .key(16, ModelFx.pose().scale(0.6f).alpha(0f), Ease.IN))
+                .show(sl, behind, yaw);
 
         ModelFx ring = KeyOfStarsFx.STAR_GATE.color(0xB09DB4FF).scale(2.2f).lifetime(20).fade(0, 10).spin(-5f)
                 .key(0, ModelFx.pose().scale(1.4f).alpha(0f))

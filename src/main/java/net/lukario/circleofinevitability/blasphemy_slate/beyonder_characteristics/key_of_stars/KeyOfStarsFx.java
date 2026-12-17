@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -547,20 +548,9 @@ public final class KeyOfStarsFx {
      */
     private static void door(ServerLevel sl, Vec3 at, float yaw, float size, int color, int opens, int shuts, int ticks,
                              String tag) {
-        ModelFx frame = DOOR_FRAME.color(color).scale(size).lifetime(ticks).fade(3, 8)
-                .key(0, pose().scale(0.2f).alpha(0f))
-                .key(opens, pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-        ModelFx leaf = DOOR_LEAF.color(0xF0FFFFFF).scale(size).lifetime(ticks).fade(3, 8)
-                .key(0, pose().scale(0.2f).alpha(0f))
-                .key(opens, pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                .key(opens + 6, pose().yaw(-100f), Ease.OUT);
-        if (shuts > opens) leaf = leaf.key(shuts, pose().yaw(-100f)).key(shuts + 4, pose().yaw(0f), Ease.IN);
-        if (tag != null) {
-            frame = frame.tag(tag);
-            leaf = leaf.tag(tag);
-        }
-        ParticleShapes.model(sl, frame, at, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, at, yaw, 0f, 0f);
+        DoorFx door = DoorFx.door(color, size).lifetime(ticks).fade(3, 8).grows(0.2f, opens).opens(opens + 6);
+        if (shuts > opens) door.shuts(shuts, shuts + 4);
+        door.tag(tag).show(sl, at, yaw);
     }
 
     /** An afterimage of 'who' at 'at', facing 'yaw', fading over 'ticks'. */

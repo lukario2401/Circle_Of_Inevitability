@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
@@ -9,12 +10,9 @@ import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.sounds.ModSounds;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -144,12 +142,10 @@ public final class DoorStillnessFx {
     static void floorOpens(ServerLevel level, ServerPlayer p, Vec3 at, float yaw) {
         ParticleShapes.clearModels(level, at, floorTag(p));
         Vec3 floor = at.add(0, 0.03, 0);
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(0xFF2A2A6E).scale(0.9f).lifetime(40).fade(0, 16);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0E05A6A).scale(0.9f).lifetime(30).fade(0, 10)
-                .key(0, ModelFx.pose().yaw(0f))
-                .key(6, ModelFx.pose().yaw(-110f), Ease.OUT_BACK);
-        ParticleShapes.model(level, frame, floor, yaw, 90f, 0f);
-        ParticleShapes.model(level, leaf, floor, yaw, 90f, 0f);
+        DoorFx.door(0xFF2A2A6E, 0.9f).lifetime(40).fade(0, 16).leafColor(0xF0E05A6A)
+                .leaf(l -> l.lifetime(30).fade(0, 10).key(0, ModelFx.pose().yaw(0f)))   // the leaf fades sooner
+                .opens(6, -110f, Ease.OUT_BACK)
+                .show(level, floor, yaw, 90f);
         ParticleShapes.burst(level, STAR_MOTE, at.add(0, 0.9, 0), 18, 0.04, 0.16);
         ParticleShapes.burst(level, CRACK, at.add(0, 0.3, 0), 6, 0.02, 0.08);
         SpellFx.shockRing(level, floor, 1.8, 0xC09DB4FF, 10, 0);
@@ -164,17 +160,9 @@ public final class DoorStillnessFx {
         Vec3 toThem = p.position().subtract(exit);
         float yaw = (float) Math.toDegrees(Math.atan2(-toThem.x, toThem.z));   // faces them
         int ticks = DoorStillness.LOST_SECONDS * 20 + 40;
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(GOLD).scale(1.15f).lifetime(ticks).fade(10, 10)
-                .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                .key(12, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK)
-                .tag(exitTag(p));
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFF0C8).scale(1.15f).lifetime(ticks).fade(10, 10)
-                .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                .key(12, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK)
-                .key(20, ModelFx.pose().yaw(-100f), Ease.OUT)
-                .tag(exitTag(p));
-        ParticleShapes.model(level, frame, exit, yaw, 0f, 0f);
-        ParticleShapes.model(level, leaf, exit, yaw, 0f, 0f);
+        DoorFx.door(GOLD, 1.15f).leafColor(0xF0FFF0C8).lifetime(ticks).fade(10, 10).grows(0.2f, 12).opens(20)
+                .tag(exitTag(p))
+                .show(level, exit, yaw);
         p.sendOverlayMessage(DoorStillness.line("Lost between Doors. One of them leads back: find it.", ChatFormatting.GOLD));
         hear(p, p.position(), ModSounds.STARS_EXILE, 1.0f, 0.6f);
         hear(p, exit, ModSounds.STARS_DOOR_OPEN, 1.0f, 1.0f);
@@ -259,8 +247,6 @@ public final class DoorStillnessFx {
 
     /** A sound only this player hears, coming from 'at'. */
     private static void hear(ServerPlayer p, Vec3 at, RegistryObject<SoundEvent> sound, float volume, float pitch) {
-        if (p.connection == null) return;
-        p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound.get()),
-                SoundSource.PLAYERS, at.x, at.y, at.z, volume, pitch, p.getRandom().nextLong()));
+        SpellFx.soundFor(p, at, sound, volume, pitch);
     }
 }

@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -17,7 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
 
-import java.util.concurrent.ThreadLocalRandom;
+import static net.lukario.circleofinevitability.combat.SpellFx.jitter;
+import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
 
 /**
  * How Seal Away looks and sounds. Only shows things: DoorSeal does the sealing, at the ticks named here.
@@ -298,29 +300,13 @@ public final class DoorSealFx {
     }
 
     private static void door(ServerLevel sl, Vec3 at, float yaw, float size, int color, int opens, int shuts, int ticks, int delay) {
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(color).scale(size).delay(delay).lifetime(ticks).fade(3, 6)
-                .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                .key(opens, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(size).delay(delay).lifetime(ticks).fade(3, 6)
-                .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                .key(opens, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                .key(opens + 5, ModelFx.pose().yaw(-100f), Ease.OUT);
-        if (shuts > opens + 5) leaf = leaf.key(shuts - 2, ModelFx.pose().yaw(-100f)).key(shuts, ModelFx.pose().yaw(0f), Ease.IN);
-        ParticleShapes.model(sl, frame, at, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, at, yaw, 0f, 0f);
+        DoorFx door = DoorFx.door(color, size).delay(delay).lifetime(ticks).fade(3, 6).grows(0.2f, opens).opens(opens + 5);
+        if (shuts > opens + 5) door.shuts(shuts - 2, shuts);
+        door.show(sl, at, yaw);
     }
 
     private static void sound(ServerLevel sl, Vec3 at, RegistryObject<SoundEvent> sound, float volume, float pitch) {
         Spells.sound(sl, at, sound.get(), volume, pitch);
-    }
-
-    private static float wobble(float pitch) {
-        return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
-    }
-
-    private static Vec3 jitter(double size) {
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        return new Vec3((r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size);
     }
 
     static Vec3 ahead(float yaw) {

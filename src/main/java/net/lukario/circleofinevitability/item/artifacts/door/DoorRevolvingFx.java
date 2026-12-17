@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -21,6 +22,8 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
 
 /**
  * How Revolving Door looks and sounds (DoorRevolving does the striking, at the ticks named there).
@@ -153,20 +156,17 @@ public final class DoorRevolvingFx {
      * keyframes; it stands up at the start, its leaf swings open at 'opens' and shut at SHUT, and it fades by LIFE.
      */
     private static void ringDoor(ServerLevel sl, Vec3 center, float yaw, int opens, int color) {
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(color).scale(DOOR_SIZE).lifetime(LIFE).fade(2, 6);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(DOOR_SIZE).lifetime(LIFE).fade(2, 6);
+        DoorFx door = DoorFx.door(color, DOOR_SIZE).lifetime(LIFE).fade(2, 6);
         for (int t : keyTicks()) {
             float around = yaw + ORBIT * t / LIFE;
             double a = Math.toRadians(around);
             float forward = (float) (RING * Math.cos(a)), right = (float) (RING * Math.sin(a));
             float grow = standUp(t);
             ModelFx.Pose at = ModelFx.pose().forward(forward).right(right).scale(grow);
-            frame = frame.key(t, at.yaw(around));
-            leaf = leaf.key(t, at.yaw(around - swing(t, opens)));
+            door.frame(f -> f.key(t, at.yaw(around))).leaf(l -> l.key(t, at.yaw(around - swing(t, opens))));
         }
         // the particle itself faces yaw 0: the keyframes carry every door round the ring
-        ParticleShapes.model(sl, frame, center, 0f, 0f, 0f);
-        ParticleShapes.model(sl, leaf, center, 0f, 0f, 0f);
+        door.show(sl, center, 0f);
     }
 
     /** The keyframe ticks of a ring door: every tick while it stands up, then every other one. */
@@ -235,17 +235,8 @@ public final class DoorRevolvingFx {
 
     /** A small door that stands up, swings open, and shuts before it fades. */
     private static void smallDoor(ServerLevel sl, Vec3 at, float yaw, float size, int color, int ticks) {
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(color).scale(size).lifetime(ticks).fade(1, 5)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(2, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(size).lifetime(ticks).fade(1, 5)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(2, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                .key(4, ModelFx.pose().yaw(-105f), Ease.OUT)
-                .key(ticks - 5, ModelFx.pose().yaw(-105f))
-                .key(ticks - 2, ModelFx.pose().yaw(0f), Ease.IN);
-        ParticleShapes.model(sl, frame, at, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, at, yaw, 0f, 0f);
+        DoorFx.door(color, size).lifetime(ticks).fade(1, 5).grows(0.3f, 2).opens(4, -105f).shuts(ticks - 5, ticks - 2)
+                .show(sl, at, yaw);
     }
 
     // =========================
@@ -262,9 +253,5 @@ public final class DoorRevolvingFx {
 
     private static void sound(ServerLevel sl, Vec3 at, RegistryObject<SoundEvent> sound, float volume, float pitch) {
         Spells.sound(sl, at, sound.get(), volume, pitch);
-    }
-
-    private static float wobble(float pitch) {
-        return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
     }
 }

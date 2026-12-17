@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -9,18 +10,17 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.sounds.ModSounds;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.RegistryObject;
 
-import java.util.concurrent.ThreadLocalRandom;
+import static net.lukario.circleofinevitability.combat.SpellFx.jitter;
+import static net.lukario.circleofinevitability.combat.SpellFx.soundFor;
+import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
 
 /**
  * How the unsealed key's three hand abilities look and sound (DoorAmbush, DoorSwap, DoorSharpenedMemory). Only shows
@@ -233,16 +233,9 @@ public final class DoorKeyAbilitiesFx {
 
     /** A door: frame and leaf grow in, the leaf swings open at 'opens', shuts at 'shuts', gone by 'ticks'. */
     private static void door(ServerLevel sl, Vec3 at, float yaw, float size, int color, int opens, int shuts, int ticks, int delay) {
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(color).scale(size).delay(delay).lifetime(ticks).fade(1, 6)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(opens, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(size).delay(delay).lifetime(ticks).fade(1, 6)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(opens, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                .key(opens + 2, ModelFx.pose().yaw(-105f), Ease.OUT);
-        if (shuts > opens + 2) leaf = leaf.key(shuts, ModelFx.pose().yaw(-105f)).key(shuts + 2, ModelFx.pose().yaw(0f), Ease.IN);
-        ParticleShapes.model(sl, frame, at, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, at, yaw, 0f, 0f);
+        DoorFx door = DoorFx.door(color, size).delay(delay).lifetime(ticks).fade(1, 6).grows(0.3f, opens).opens(opens + 2, -105f);
+        if (shuts > opens + 2) door.shuts(shuts, shuts + 2);
+        door.show(sl, at, yaw);
     }
 
     private static void sound(ServerLevel sl, Vec3 at, RegistryObject<SoundEvent> sound, float volume, float pitch) {
@@ -251,19 +244,5 @@ public final class DoorKeyAbilitiesFx {
 
     private static void sound(ServerLevel sl, Vec3 at, SoundEvent sound, float volume, float pitch) {
         Spells.sound(sl, at, sound, volume, pitch);
-    }
-
-    private static void soundFor(ServerPlayer player, Vec3 at, RegistryObject<SoundEvent> sound, float volume, float pitch) {
-        player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound.get()),
-                SoundSource.PLAYERS, at.x, at.y, at.z, volume, pitch, player.getRandom().nextLong()));
-    }
-
-    private static float wobble(float pitch) {
-        return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
-    }
-
-    private static Vec3 jitter(double size) {
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        return new Vec3((r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size);
     }
 }

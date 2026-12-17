@@ -2,7 +2,9 @@ package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
@@ -34,7 +36,6 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Returned to Sender (door-unsealed/CONTRACT.md, part 6; PANTS form). A shot that is about to hit someone wearing the
@@ -336,17 +337,9 @@ public final class DoorReturnToSender {
         /** A frame with its leaf swinging open and shut, 'size' of a full Door, facing 'facing'. */
         private static void smallDoor(ServerLevel sl, Vec3 middle, Vec3 facing, float size, int ticks) {
             Vec3 foot = middle.subtract(0, 0.8 * size, 0);   // the models stand on their foot
-            ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(FRAME).scale(size).lifetime(ticks).fade(1, 4)
-                    .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                    .key(3, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
-            ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(PANTS_BLUE).scale(size).lifetime(ticks).fade(1, 4)
-                    .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                    .key(3, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                    .key(5, ModelFx.pose().yaw(-100f), Ease.OUT)
-                    .key(Math.max(6, ticks - 3), ModelFx.pose().yaw(-100f))
-                    .key(ticks, ModelFx.pose().yaw(0f), Ease.IN);
-            ParticleShapes.modelFacing(sl, frame, foot, facing);
-            ParticleShapes.modelFacing(sl, leaf, foot, facing);
+            DoorFx.door(FRAME, size).leafColor(PANTS_BLUE).lifetime(ticks).fade(1, 4).grows(0.2f, 3).opens(5)
+                    .shuts(Math.max(6, ticks - 3), ticks)
+                    .showFacing(sl, foot, facing);
         }
 
         /** The way a Door at the bearer faces: toward where the shot came from. */
@@ -361,7 +354,7 @@ public final class DoorReturnToSender {
         }
 
         private static float pitch(float pitch) {
-            return pitch * (0.92f + ThreadLocalRandom.current().nextFloat() * 0.16f);
+            return SpellFx.wobble(pitch, 0.08f);
         }
     }
 }

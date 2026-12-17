@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
@@ -130,18 +130,11 @@ public final class DoorSlipped {
         float yaw = (float) Math.toDegrees(Math.atan2(-toward.x, toward.z));
         float size = 0.75f + sl.getRandom().nextFloat() * 0.1f;
 
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(DOOR_COLOR).scale(size).lifetime(11).fade(1, 5)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(2, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK)
-                .key(9, ModelFx.pose().scale(0.85f).alpha(0.6f), Ease.IN);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(size).lifetime(11).fade(1, 5)
-                .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
-                .key(2, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                .key(4, ModelFx.pose().yaw(-95f), Ease.OUT)          // flung open as the blow comes
-                .key(7, ModelFx.pose().yaw(-95f))
-                .key(9, ModelFx.pose().yaw(0f), Ease.IN);            // and slammed on it
-        ParticleShapes.model(sl, frame, foot, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, foot, yaw, 0f, 0f);
+        DoorFx.door(DOOR_COLOR, size).lifetime(11).fade(1, 5).grows(0.3f, 2)
+                .frame(f -> f.key(9, ModelFx.pose().scale(0.85f).alpha(0.6f), Ease.IN))
+                .opens(4, -95f)                                       // flung open as the blow comes
+                .shuts(7, 9)                                          // and slammed on it
+                .show(sl, foot, yaw);
 
         Vec3 middle = foot.add(0, 0.7 * size, 0);
         ParticleShapes.burst(sl, MOTE, middle, 7, 0.02, 0.07);

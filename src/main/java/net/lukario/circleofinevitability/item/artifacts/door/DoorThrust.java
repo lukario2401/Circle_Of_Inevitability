@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
@@ -21,7 +22,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
+
+import static net.lukario.circleofinevitability.combat.SpellFx.jitter;
+import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
 
 /**
  * Door Thrust, a passive of the unsealed Door's KEY form (door-unsealed/CONTRACT.md, part 2): every third key swing that
@@ -177,19 +180,12 @@ public final class DoorThrust {
     /** A small gold-edged door of starlight swings open behind the target, the key glinting in its gap. */
     private static void opening(ServerLevel sl, Vec3 door, float yaw, float size) {
         int shut = DELAY + 5;
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(DOOR_GOLD).scale(size).lifetime(shut + 6).fade(2, 6)
-                .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                .key(4, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK)
-                .key(shut + 2, ModelFx.pose().scale(1f).alpha(1f))
-                .key(shut + 6, ModelFx.pose().scale(0.3f).alpha(0f), Ease.IN);
-        ModelFx leaf = KeyOfStarsFx.DOOR_LEAF.color(0xF0FFFFFF).scale(size).lifetime(shut + 6).fade(2, 6)
-                .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
-                .key(4, ModelFx.pose().scale(1f).alpha(1f).yaw(0f), Ease.OUT_BACK)
-                .key(DELAY - 1, ModelFx.pose().yaw(-100f), Ease.OUT)                 // flung open as the key comes through
-                .key(shut, ModelFx.pose().yaw(-100f))
-                .key(shut + 4, ModelFx.pose().yaw(0f), Ease.IN);                    // and slammed behind it
-        ParticleShapes.model(sl, frame, door, yaw, 0f, 0f);
-        ParticleShapes.model(sl, leaf, door, yaw, 0f, 0f);
+        DoorFx.door(DOOR_GOLD, size).lifetime(shut + 6).fade(2, 6).grows(0.2f, 4)
+                .frame(f -> f.key(shut + 2, ModelFx.pose().scale(1f).alpha(1f))
+                        .key(shut + 6, ModelFx.pose().scale(0.3f).alpha(0f), Ease.IN))   // the frame shrinks away after
+                .opens(DELAY - 1)                                                    // flung open as the key comes through
+                .shuts(shut, shut + 4)                                               // and slammed behind it
+                .show(sl, door, yaw);
 
         Vec3 middle = door.add(0, 0.9 * size, 0);
         Vec3 ahead = DoorTeleportFx.ahead(yaw);
@@ -227,15 +223,6 @@ public final class DoorThrust {
         Vec3 middle = door.add(0, 0.9 * size, 0);
         ParticleShapes.burst(sl, MOTE, middle, 8, 0.01, 0.05);
         Spells.sound(sl, door, SoundEvents.WOODEN_DOOR_CLOSE, 0.5f, wobble(1.7f));
-    }
-
-    private static float wobble(float pitch) {
-        return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
-    }
-
-    private static Vec3 jitter(double size) {
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        return new Vec3((r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size);
     }
 
     // ---------- cleanup
