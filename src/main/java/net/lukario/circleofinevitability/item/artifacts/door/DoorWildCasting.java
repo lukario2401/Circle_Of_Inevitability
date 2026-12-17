@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,14 +23,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -117,8 +116,8 @@ public final class DoorWildCasting {
     record Tell(long start, long at, int sequence) {}
     record Guard(long until, Vec3 from, String dimension) {}
 
-    private static final Map<UUID, Tell> TELLS = new HashMap<>();
-    private static final Map<UUID, Guard> GUARDS = new HashMap<>();
+    private static final Map<UUID, Tell> TELLS = PlayerMap.untilLogout();
+    private static final Map<UUID, Guard> GUARDS = PlayerMap.untilLogout();
 
     // ---------- the downside
 
@@ -519,12 +518,6 @@ public final class DoorWildCasting {
         if (attacker != null && attacker != player) return;
         float most = Math.max(0f, player.getHealth() - 2f);
         if (event.getAmount() > most) event.setAmount(most);
-    }
-
-    @SubscribeEvent
-    public static void onWildLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        TELLS.remove(event.getEntity().getUUID());
-        GUARDS.remove(event.getEntity().getUUID());
     }
 
     /** What is winding up for them right now (null: nothing), for tests and the HUD. */

@@ -1,7 +1,10 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.PlayerMap;
+import net.lukario.circleofinevitability.combat.PlayerMap.Clear;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -28,7 +31,6 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -52,9 +54,10 @@ public final class DeathServants {
     public static final float FALL_DAMAGE = 4f;
     public static final int FALL_WEAKNESS = 20 * 10, FALL_DARKNESS = 20 * 3;
 
-    /** owner -> their servant; owner -> game time it may return. Server only. */
-    private static final Map<UUID, UUID> SERVING = new HashMap<>();
-    private static final Map<UUID, Long> RETURNS_AT = new HashMap<>();
+    /** owner -> their servant. Server only. Forgotten when the owner leaves, dies or changes worlds (the servant goes back in then). */
+    private static final Map<UUID, UUID> SERVING = PlayerMap.clearedOn(Clear.LOGOUT, Clear.DEATH, Clear.DIMENSION);
+    /** Timer on the owner (kept through death and a relog): game time a fallen servant may return. */
+    static final String RETURNS_AT = "circle_of_inevitability_death_servant_returns_at";
 
     static {
         // It fights beside its owner: their abilities pass over it, and it is never one of their enemies.
@@ -87,8 +90,7 @@ public final class DeathServants {
 
     /** Ticks before this player's servant may return (0 = it may come now). */
     public static int returnsIn(Player owner) {
-        Long at = RETURNS_AT.get(owner.getUUID());
-        return at == null ? 0 : (int) Math.max(0, at - owner.level().getGameTime());
+        return Timers.kept(owner).left(RETURNS_AT);
     }
 
     /** Whether this servant is the one serving its owner (it becomes it when its owner has none). */
@@ -115,7 +117,7 @@ public final class DeathServants {
     static void fallen(DeathServant servant, @Nullable Player owner, boolean awake) {
         release(servant);
         if (owner == null) return;
-        RETURNS_AT.put(owner.getUUID(), owner.level().getGameTime() + (awake ? RETURN_AWAKE : RETURN_SEALED));
+        Timers.kept(owner).start(RETURNS_AT, awake ? RETURN_AWAKE : RETURN_SEALED);
         if (!(owner.level() instanceof ServerLevel sl) || owner.isCreative()) return;
         owner.invulnerableTime = 0;
         owner.hurtServer(sl, sl.damageSources().magic(), FALL_DAMAGE);
@@ -150,7 +152,7 @@ public final class DeathServants {
         if (DeathLantern.state(player) == DeathLantern.State.NONE) return;
         if (of(player) != null) return;
         if (returnsIn(player) > 0) return;
-        RETURNS_AT.remove(player.getUUID());
+        Timers.kept(player).clear(RETURNS_AT);
         summon(player);
     }
 

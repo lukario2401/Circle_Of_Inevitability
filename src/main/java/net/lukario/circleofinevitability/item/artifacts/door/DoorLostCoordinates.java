@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.item.artifacts.Suppression;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.screen.ScreenImages;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,12 +25,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -84,8 +83,8 @@ public final class DoorLostCoordinates {
             "The stars turned over while you were between them. Which way is up?",
             "You come out of the door upside down inside, and the world spins to catch up.");
 
-    /** Players who come out dizzy, and the game time it hits them. Server only. */
-    private static final Map<UUID, Long> DIZZY_AT = new HashMap<>();
+    /** Players who come out dizzy, and the game time it hits them. Server only; forgotten on logout. */
+    private static final Map<UUID, Long> DIZZY_AT = PlayerMap.untilLogout();
 
     public static final UniquenessDrawback DRAWBACK = new Drawback();
 
@@ -266,11 +265,6 @@ public final class DoorLostCoordinates {
         if (at == null || sl.getGameTime() < at) return;
         DIZZY_AT.remove(p.getUUID());
         if (DoorWatcher.suffers(p)) disorient(p);
-    }
-
-    @SubscribeEvent
-    public static void onLostCoordinatesLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        DIZZY_AT.remove(event.getEntity().getUUID());
     }
 
     // =========================

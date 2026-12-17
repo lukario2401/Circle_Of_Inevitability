@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +24,6 @@ import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -78,7 +78,7 @@ public final class DoorAmbush {
     static final String ARMED_UNTIL = "circle_of_inevitability_door_ambush_armed_until";
 
     /** Whether each key-form bearer was inside an Open a Door last tick (to see them step out). */
-    private static final Map<UUID, Boolean> WAS_INSIDE = new HashMap<>();
+    private static final Map<UUID, Boolean> WAS_INSIDE = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
 
     // =========================
     // Form (one place, shared by DoorSwap and DoorSharpenedMemory)
@@ -328,16 +328,14 @@ public final class DoorAmbush {
     @SubscribeEvent
     public static void onDoorAmbushDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
-            p.getPersistentData().remove(ARMED_UNTIL);
-            WAS_INSIDE.remove(p.getUUID());
+            p.getPersistentData().remove(ARMED_UNTIL);                    // WAS_INSIDE forgets them by itself
         }
     }
 
     @SubscribeEvent
     public static void onDoorAmbushLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
-            p.getPersistentData().remove(ARMED_UNTIL);
-            WAS_INSIDE.remove(p.getUUID());
+            p.getPersistentData().remove(ARMED_UNTIL);                    // WAS_INSIDE forgets them by itself
         }
     }
 }

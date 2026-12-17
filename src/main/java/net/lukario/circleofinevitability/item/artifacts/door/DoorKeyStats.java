@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.door;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -167,10 +168,7 @@ public final class DoorKeyStats {
 
     @SubscribeEvent
     public static void onDoorKeyStatsLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            clear(player);
-            SWINGS.remove(player.getUUID());
-        }
+        if (event.getEntity() instanceof ServerPlayer player) clear(player);       // SWINGS forgets them by itself
     }
 
     @SubscribeEvent
@@ -181,7 +179,7 @@ public final class DoorKeyStats {
     /** How charged a swing was, read before vanilla resets the charge (it is ~0 by the time the blow lands). */
     private record Swing(long tick, float charge, boolean vanillaCrit) {}
 
-    private static final Map<UUID, Swing> SWINGS = new HashMap<>();
+    private static final Map<UUID, Swing> SWINGS = PlayerMap.untilLogout();
 
     @SubscribeEvent(priority = Priority.LOWEST)
     public static void onDoorKeyStatsSwing(AttackEntityEvent event) {

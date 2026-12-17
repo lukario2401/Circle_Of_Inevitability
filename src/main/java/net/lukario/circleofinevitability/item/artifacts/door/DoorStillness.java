@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.network.PacketHandler;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,6 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -104,9 +104,10 @@ public final class DoorStillness {
         boolean whispered, shown;
     }
 
-    private static final Map<UUID, Clock> CLOCKS = new HashMap<>();
-    /** Where each lost player was last tick (a jump of more than 6 blocks is a teleport out). */
-    private static final Map<UUID, Vec3> LAST = new HashMap<>();
+    /** Forgotten on logout, death and respawn. */
+    private static final Map<UUID, Clock> CLOCKS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH, PlayerMap.Clear.RESPAWN);
+    /** Where each lost player was last tick (a jump of more than 6 blocks is a teleport out). Forgotten on logout. */
+    private static final Map<UUID, Vec3> LAST = PlayerMap.untilLogout();
 
     private DoorStillness() {}
 
@@ -426,13 +427,7 @@ public final class DoorStillness {
     }
 
     @SubscribeEvent
-    public static void onDoorStillnessLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        CLOCKS.remove(event.getEntity().getUUID());
-    }
-
-    @SubscribeEvent
     public static void onDoorStillnessRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        CLOCKS.remove(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer p) {
             p.getPersistentData().remove(LOST);
             DoorStillnessFx.clearLost(p);
@@ -442,7 +437,6 @@ public final class DoorStillness {
     @SubscribeEvent
     public static void onDoorStillnessDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
-            CLOCKS.remove(p.getUUID());
             if (isLost(p)) {
                 p.getPersistentData().remove(LOST);
                 DoorStillnessFx.clearLost(p);

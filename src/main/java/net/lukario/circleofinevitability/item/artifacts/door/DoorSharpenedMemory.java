@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.CastContext;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Echo;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -11,14 +12,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -62,7 +60,7 @@ public final class DoorSharpenedMemory {
     static final String SHOT_TAG = "circle_of_inevitability_door_sharpened";
 
     /** Victim -> game time its shards last showed (so a ten-hit spell does not shower). */
-    private static final Map<UUID, Long> SHOWN = new HashMap<>();
+    private static final Map<UUID, Long> SHOWN = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
 
     // =========================
     // The cast
@@ -145,15 +143,5 @@ public final class DoorSharpenedMemory {
             return false;
         }
         return false;
-    }
-
-    @SubscribeEvent
-    public static void onDoorSharpenedMemoryDeath(LivingDeathEvent event) {
-        SHOWN.remove(event.getEntity().getUUID());
-    }
-
-    @SubscribeEvent
-    public static void onDoorSharpenedMemoryLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        SHOWN.remove(event.getEntity().getUUID());
     }
 }

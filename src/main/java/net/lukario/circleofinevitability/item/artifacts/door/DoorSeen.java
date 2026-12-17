@@ -14,6 +14,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessIte
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.AbilityLock;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,13 +24,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -121,7 +120,7 @@ public final class DoorSeen {
     enum Learned { NEW, AGAIN, SEALED_NEW, SEALED_AGAIN }
 
     private static Map<String, AbilityCatalog.Power> catalog;
-    private static final Map<UUID, Long> GLINT_READY = new HashMap<>();
+    private static final Map<UUID, Long> GLINT_READY = PlayerMap.untilLogout();
     private static boolean registered;
 
     static {
@@ -471,11 +470,6 @@ public final class DoorSeen {
     @SubscribeEvent
     public static void onDoorSeenCommands(net.minecraftforge.event.RegisterCommandsEvent event) {
         DoorSeenCommand.register(event.getDispatcher());
-    }
-
-    @SubscribeEvent
-    public static void onDoorSeenLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        GLINT_READY.remove(event.getEntity().getUUID());
     }
 
     // =========================

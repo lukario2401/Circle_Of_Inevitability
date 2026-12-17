@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.network.CConcealPacket;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.status.Decree;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +50,6 @@ import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -103,7 +103,7 @@ public final class DoorHidden {
     /** Who counts as bearing the Door. Tests set it; null asks DoorUniqueness (looked up only when needed). */
     static Predicate<Player> BEARER = null;
 
-    private static final Map<UUID, Long> LAST_TOGGLE = new HashMap<>();
+    private static final Map<UUID, Long> LAST_TOGGLE = PlayerMap.untilLogout();
 
     /** Client side: walkers this game was told about (entity id -> System time the reminder runs out). */
     private static final Map<Integer, Long> CLIENT_WALKERS = new ConcurrentHashMap<>();
@@ -406,8 +406,7 @@ public final class DoorHidden {
     public static void onDoorHiddenLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
             forceExit(p);                                        // nobody comes back as an unseen ghost
-            LAST_TOGGLE.remove(p.getUUID());
-        }
+        }                                                        // (LAST_TOGGLE forgets them by itself)
     }
 
     @SubscribeEvent

@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.screen.ScreenImages;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -149,9 +150,9 @@ public final class DoorWatcher {
 
     private static final Map<UUID, Watch> WATCHES = new HashMap<>();
     /** The latest Wielder each bearer was seen with (refreshed every second by both downsides). */
-    private static final Map<UUID, Wielder> WIELDERS = new HashMap<>();
+    private static final Map<UUID, Wielder> WIELDERS = PlayerMap.untilLogout();
     /** The screen picture each bearer is shown now (stage), so it is put back after a relog. */
-    private static final Map<UUID, Integer> VEIL = new HashMap<>();
+    private static final Map<UUID, Integer> VEIL = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.RESPAWN);
     /** Bearers whose last door let the Watcher out: it comes next second, whatever the odds. */
     private static final Map<UUID, Boolean> CALLED = new HashMap<>();
 
@@ -755,19 +756,12 @@ public final class DoorWatcher {
     @SubscribeEvent
     public static void onWatcherLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         Player p = event.getEntity();
-        dismiss(p, false);
-        WIELDERS.remove(p.getUUID());
-        VEIL.remove(p.getUUID());
+        dismiss(p, false);                              // WIELDERS and VEIL forget them by themselves
     }
 
     @SubscribeEvent
     public static void onWatcherDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         dismiss(event.getEntity(), false);
-    }
-
-    @SubscribeEvent
-    public static void onWatcherRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        VEIL.remove(event.getEntity().getUUID());       // the screen was cleared; put the picture back next second
     }
 
     /** Keeps the Watcher's anchor fresh every tick (it floats after the bearer while they move about). */

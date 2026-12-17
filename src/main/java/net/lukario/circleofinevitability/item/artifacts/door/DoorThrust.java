@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.sounds.ModSounds;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,11 +17,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -82,7 +81,8 @@ public final class DoorThrust {
     /** One bearer's count. */
     private record Count(int hits, long lastHit, long lastThrust) {}
 
-    private static final Map<UUID, Count> COUNTS = new HashMap<>();
+    /** Forgotten on logout and on every clone (a death starts the count over). */
+    private static final Map<UUID, Count> COUNTS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.CLONE);
     /** Entities a Door Thrust blow is landing on right now (only during the strike itself). */
     private static final Set<UUID> THRUSTING = new HashSet<>();
 
@@ -243,16 +243,6 @@ public final class DoorThrust {
     }
 
     // ---------- cleanup
-
-    @SubscribeEvent
-    public static void onDoorThrustLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        COUNTS.remove(event.getEntity().getUUID());
-    }
-
-    @SubscribeEvent
-    public static void onDoorThrustClone(PlayerEvent.Clone event) {
-        COUNTS.remove(event.getEntity().getUUID());                                // a death starts the count over
-    }
 
     /** For a test: forget every count. */
     static void forgetAll() {

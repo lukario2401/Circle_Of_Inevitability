@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.sounds.ModSounds;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -18,13 +19,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Slipped Through, a PANTS-form passive of the unsealed Door (part 5, /mnt/project-files/door-unsealed/CONTRACT.md):
@@ -61,7 +60,7 @@ public final class DoorSlipped {
             .lifetime(12, 6).gravity(0f).friction(0.9f).glow().spin(10f).randomRotation();
 
     /** Tests: force the next rolls for a player (true = slips). */
-    static final Map<UUID, Boolean> TEST_ROLL = new ConcurrentHashMap<>();
+    static final Map<UUID, Boolean> TEST_ROLL = PlayerMap.concurrent(PlayerMap.Clear.LOGOUT);
 
     private DoorSlipped() {}
 
@@ -113,11 +112,6 @@ public final class DoorSlipped {
         if (!canSlip(victim, source) || !roll(victim)) return false;
         slipFx(victim, (LivingEntity) source.getDirectEntity());
         return true;
-    }
-
-    @SubscribeEvent
-    public static void onDoorSlippedLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        TEST_ROLL.remove(event.getEntity().getUUID());
     }
 
     // =========================

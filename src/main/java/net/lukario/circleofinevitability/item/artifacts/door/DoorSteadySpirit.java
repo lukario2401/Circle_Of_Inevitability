@@ -8,13 +8,14 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.sounds.ModSounds;
+import net.lukario.circleofinevitability.combat.PlayerMap;
+import net.lukario.circleofinevitability.combat.PlayerMap.Clear;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -60,8 +61,11 @@ public final class DoorSteadySpirit {
             .size(0.12f).endSize(0.02f).sizeRandom(0.5f)
             .lifetime(18, 8).gravity(0f).friction(0.9f).glow().spin(8f).randomRotation();
 
-    /** Game time each walker was first seen in the Spirit World (in the PANTS form or not). */
-    private static final Map<UUID, Long> INSIDE_SINCE = new ConcurrentHashMap<>();
+    /**
+     * Game time each walker was first seen in the Spirit World (in the PANTS form or not). Forgotten on logout (no burst
+     * for leaving the game) and on respawn (pulled out by dying: no burst).
+     */
+    private static final Map<UUID, Long> INSIDE_SINCE = PlayerMap.concurrent(Clear.LOGOUT, Clear.RESPAWN);
     /** Game time of each bearer's last burst. */
     private static final Map<UUID, Long> LAST_BURST = new ConcurrentHashMap<>();
 
@@ -114,16 +118,6 @@ public final class DoorSteadySpirit {
     static void reset(ServerPlayer p) {
         INSIDE_SINCE.remove(p.getUUID());
         LAST_BURST.remove(p.getUUID());
-    }
-
-    @SubscribeEvent
-    public static void onDoorSteadyLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        INSIDE_SINCE.remove(event.getEntity().getUUID());       // no burst for leaving the game
-    }
-
-    @SubscribeEvent
-    public static void onDoorSteadyRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        INSIDE_SINCE.remove(event.getEntity().getUUID());       // pulled out by dying: no burst
     }
 
     // =========================
