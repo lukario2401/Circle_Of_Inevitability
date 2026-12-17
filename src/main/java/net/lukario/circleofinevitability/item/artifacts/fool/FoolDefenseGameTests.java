@@ -24,15 +24,15 @@ import java.util.function.Consumer;
 /**
  * Real-server checks for Danger Intuition and Damage Transfer (part 4 of the Fool). The boons' own logic is tested
  * through package hooks that take the dice roll, so nothing here depends on luck. The wielder wears the Fool's mask.
- * Named artifact_fool_*, so -PartifactTests runs them.
+ * Named fool_*, so -PfoolTests runs them.
  */
 public final class FoolDefenseGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
     static {
-        FUNCTIONS.register("artifact_fool_danger_warning", () -> FoolDefenseGameTests::warning);
-        FUNCTIONS.register("artifact_fool_danger_dodge", () -> FoolDefenseGameTests::dodge);
-        FUNCTIONS.register("artifact_fool_damage_transfer", () -> FoolDefenseGameTests::transfer);
+        FUNCTIONS.register("fool_danger_warning", () -> FoolDefenseGameTests::warning);
+        FUNCTIONS.register("fool_danger_dodge", () -> FoolDefenseGameTests::dodge);
+        FUNCTIONS.register("fool_damage_transfer", () -> FoolDefenseGameTests::transfer);
     }
 
     private FoolDefenseGameTests() {}
