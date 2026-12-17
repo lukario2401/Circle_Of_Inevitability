@@ -95,6 +95,8 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.combat.CompanionGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.TimersAndPlayerMapGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.HelperFxGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.combat.DefenseHelpersGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.fool.FoolDefenseGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.network.AbilityComboGameTest.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.SealedArtifactGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.SuppressionGameTests.FUNCTIONS.register(modEventBus);
