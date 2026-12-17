@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.item.artifacts.Suppression;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -9,14 +9,11 @@ import net.lukario.circleofinevitability.screen.ScreenImages;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -168,71 +165,22 @@ public final class DoorLostCoordinates {
      * to no harm, or null. 'ground': only spots standing on something solid; else open air is fine too.
      */
     public static @Nullable Vec3 safeSpotNear(LivingEntity who, ServerLevel sl, Vec3 wanted, int radius, boolean ground) {
-        BlockPos middle = BlockPos.containing(wanted);
-        int[] heights = {0, 1, -1, 2, -2, 3, -3};
-        for (int r = 0; r <= radius; r++) {
-            Vec3 best = null;
-            double bestDistance = Double.MAX_VALUE;
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;   // only this ring
-                    for (int dy : heights) {
-                        BlockPos feet = middle.offset(dx, dy, dz);
-                        Vec3 at = new Vec3(feet.getX() + .5, feet.getY(), feet.getZ() + .5);
-                        if (!safe(who, sl, feet, at, ground)) continue;
-                        double d = at.distanceToSqr(wanted);
-                        if (d < bestDistance) {
-                            best = at;
-                            bestDistance = d;
-                        }
-                        break;                                       // the nearest height in this column is enough
-                    }
-                }
-            }
-            if (best != null) return best;
-        }
-        return null;
+        return SafeSpots.nearest(who, sl, wanted, radius, ground);
     }
 
     /** True when 'who' may stand with their feet in block 'feet' (at 'at'): room, ground if asked, nothing harmful. */
     public static boolean safe(LivingEntity who, ServerLevel sl, BlockPos feet, Vec3 at, boolean ground) {
-        if (!sl.hasChunkAt(feet) || !sl.hasChunkAt(feet.below()) || !sl.hasChunkAt(feet.above())) return false;
-        if (!sl.getWorldBorder().isWithinBounds(feet)) return false;
-        if (feet.getY() <= sl.getMinY() + 1 || feet.getY() >= sl.getMinY() + sl.getHeight() - 3) return false;
-        if (!Spells.fits(who, sl, at)) return false;
-        BlockState below = sl.getBlockState(feet.below());
-        if (ground && !below.isFaceSturdy(sl, feet.below(), Direction.UP)) return false;
-        if (harmful(below) || harmful(sl.getBlockState(feet)) || harmful(sl.getBlockState(feet.above()))) return false;
-        if (!sl.getBlockState(feet.above()).getFluidState().isEmpty()) return false;     // never with the head under water
-        for (Direction side : Direction.Plane.HORIZONTAL) {                                 // never beside lava
-            if (lava(sl.getBlockState(feet.relative(side))) || lava(sl.getBlockState(feet.above().relative(side)))
-                    || lava(sl.getBlockState(feet.below().relative(side)))) return false;
-        }
-        return true;
-    }
-
-    private static boolean lava(BlockState state) {
-        return state.getFluidState().is(FluidTags.LAVA) || state.is(Blocks.LAVA);
+        return SafeSpots.standSafe(who, sl, feet, at, ground);
     }
 
     /** Blocks nobody should come out of a door into, onto or beside. */
     public static boolean harmful(BlockState state) {
-        return lava(state) || state.is(BlockTags.FIRE) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS)
-                || state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE) || state.is(Blocks.POWDER_SNOW)
-                || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE) || state.is(Blocks.POINTED_DRIPSTONE)
-                || state.is(Blocks.COBWEB) || state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL)
-                || state.is(Blocks.END_GATEWAY);
+        return SafeSpots.harmful(state);
     }
 
     /** True when there is solid ground under 'target' within 3 blocks (a door aimed at the ground, not at the sky). */
     public static boolean grounded(ServerLevel sl, Vec3 target) {
-        BlockPos feet = BlockPos.containing(target);
-        for (int down = 0; down <= 3; down++) {
-            BlockPos below = feet.below(down + 1);
-            if (!sl.hasChunkAt(below)) return false;
-            if (!sl.getBlockState(below).getCollisionShape(sl, below).isEmpty()) return true;
-        }
-        return false;
+        return SafeSpots.grounded(sl, target);
     }
 
     // =========================

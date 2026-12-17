@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 
 /**
  * Eternal Slumber: every blow leaves a stack of Drowse (kept 'keepTicks'). At 'stacks' (by mode) an ordinary mob falls
@@ -52,7 +51,7 @@ public final class EternalSlumberBoon implements UniquenessBoon {
             return;
         }
         data.putInt(STACKS, 0);
-        boolean big = victim instanceof Player || Spells.isBoss(victim);
+        boolean big = Spells.isGreat(victim);
         float amount = big ? Math.min(bossCap, victim.getMaxHealth() * bossShare) : victim.getMaxHealth() * 4 + 1000;
         if (!big) data.putBoolean(ENDED, true);
         Spells.sound(level, victim.position(), SoundEvents.SOUL_ESCAPE.value(), 1f, .5f);

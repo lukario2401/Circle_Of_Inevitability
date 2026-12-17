@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
@@ -52,7 +53,7 @@ public final class ShadowSoldiersDrawback implements UniquenessDrawback {
         int[] pool = ranks[Math.clamp(w.corruptionLevel(), 0, ranks.length - 1)];
         int risen = 0;
         for (int i = 0; i < count; i++) {
-            Vec3 at = ShadowSoldier.spotNear(w.level(), player.position(), 3, 7, player.getRandom());
+            Vec3 at = SafeSpots.randomStandSpot(w.level(), player.position(), 3, 7, player.getRandom());
             if (at == null) continue;
             ShadowSoldier.rise(w.level(), at, pool[player.getRandom().nextInt(pool.length)], ShadowSoldier.SHADOW, player,
                     false, false, lifetimeTicks);

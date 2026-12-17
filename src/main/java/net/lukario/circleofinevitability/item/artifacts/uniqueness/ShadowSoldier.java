@@ -1,8 +1,8 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 
+import net.lukario.circleofinevitability.combat.Companion;
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -15,7 +15,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -24,19 +23,15 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.TargetGoal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.EnumSet;
 import java.util.UUID;
 
 /**
@@ -49,7 +44,7 @@ import java.util.UUID;
  * leaves nothing behind except what it carries (the Usurper of Final Conquest carries the uniqueness).
  */
 public class ShadowSoldier extends Monster {
-    public static final int RISE_TICKS = 30;
+    public static final int RISE_TICKS = Companion.RISE_TICKS;
     public static final String SHADOW = "shadow", USURPER = "usurper", LOYAL = "loyal";
 
     private static final EntityDataAccessor<Integer> RANK = SynchedEntityData.defineId(ShadowSoldier.class, EntityDataSerializers.INT);
@@ -86,15 +81,8 @@ public class ShadowSoldier extends Monster {
         soldier.loyal = loyal;
         soldier.illusion = illusion;
         soldier.lifetime = lifetimeTicks;
-        double dx = owner.getX() - at.x, dz = owner.getZ() - at.z;
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        soldier.snapTo(at.x, at.y, at.z, loyal ? owner.getYRot() : yaw, 0);
-        soldier.setYHeadRot(soldier.getYRot());
-        soldier.yBodyRot = soldier.getYRot();
-        level.addFreshEntity(soldier);
-        BlockState ground = level.getBlockState(BlockPos.containing(at).below());
-        if (!ground.isAir())
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + .1, at.z, 30, .4, .1, .4, .1);
+        Companion.place(level, soldier, at, loyal ? owner.getYRot() : Companion.yawToward(at, owner));
+        Companion.groundBreaks(level, at);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + .2, at.z, 12, .3, .1, .3, .02);
         level.sendParticles(ParticleTypes.SOUL, at.x, at.y + .3, at.z, 6, .3, .2, .3, .02);
         Spells.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1f, .5f);
@@ -104,18 +92,7 @@ public class ShadowSoldier extends Monster {
 
     /** A spot 'min'..'max' blocks from 'center' where one can stand, or null. */
     public static Vec3 spotNear(ServerLevel level, Vec3 center, double min, double max, net.minecraft.util.RandomSource random) {
-        for (int attempt = 0; attempt < 16; attempt++) {
-            double angle = random.nextDouble() * Math.PI * 2, distance = min + random.nextDouble() * (max - min);
-            BlockPos column = BlockPos.containing(center.x + Math.cos(angle) * distance, center.y, center.z + Math.sin(angle) * distance);
-            for (int dy = 3; dy >= -4; dy--) {
-                BlockPos feet = column.above(dy);
-                if (level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
-                        && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                        && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty())
-                    return Vec3.atBottomCenterOf(feet);
-            }
-        }
-        return null;
+        return SafeSpots.randomStandSpot(level, center, min, max, random);
     }
 
     public void setRank(int rank, String palette) {
@@ -139,14 +116,13 @@ public class ShadowSoldier extends Monster {
     public UUID owner() { return owner; }
 
     /** It still climbs out of the ground (no moving, no fighting). */
-    public boolean rising() { return tickCount < RISE_TICKS; }
+    public boolean rising() { return Companion.rising(this); }
 
     /** Something to drop when it falls (Final Conquest gives the Usurper the uniqueness). */
     public void carry(ItemStack stack) { this.carried = stack.copy(); }
 
     public @Nullable ServerPlayer ownerPlayer() {
-        if (owner == null || !(level() instanceof ServerLevel level)) return null;
-        return level.getServer().getPlayerList().getPlayer(owner);
+        return Companion.ownerOnline(this, owner);
     }
 
     @Override
@@ -162,7 +138,9 @@ public class ShadowSoldier extends Monster {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true) {
             @Override public boolean canUse() { return !rising() && super.canUse(); }
         });
-        goalSelector.addGoal(5, new FollowOwnerGoal());
+        // a loyal soldier with nothing to fight stays near its owner
+        goalSelector.addGoal(5, new Companion.FollowOwner(this, () -> loyal ? ownerPlayer() : null, () -> getTarget() == null,
+                () -> 6, () -> 1.2));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, .8) {
             @Override public boolean canUse() { return !rising() && super.canUse(); }
         });
@@ -171,7 +149,7 @@ public class ShadowSoldier extends Monster {
         targetSelector.addGoal(1, new HurtByTargetGoal(this, ShadowSoldier.class) {
             @Override public boolean canUse() { return !loyalOwnerHit() && super.canUse(); }
         });
-        targetSelector.addGoal(2, new OwnTargetGoal());
+        targetSelector.addGoal(2, new Companion.PickTarget(this, 10, this::rising, this::pickTarget));
     }
 
     private boolean loyalOwnerHit() {
@@ -179,82 +157,33 @@ public class ShadowSoldier extends Monster {
     }
 
     /** A hunter keeps its eyes on its owner; a loyal one picks whoever its owner fights, or whatever is hostile near them. */
-    private final class OwnTargetGoal extends TargetGoal {
-        OwnTargetGoal() {
-            super(ShadowSoldier.this, false, false);
-            setFlags(EnumSet.of(Flag.TARGET));
-        }
-
-        private LivingEntity pick() {
-            ServerPlayer master = ownerPlayer();
-            boolean masterHere = master != null && master.isAlive() && master.level() == level();
-            if (USURPER.equals(palette()) && (!masterHere || master.isCreative() || master.isSpectator()))
-                return level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(32),
-                                p -> p.isAlive() && !p.isCreative() && !p.isSpectator())
-                        .stream().min(java.util.Comparator.comparingDouble(ShadowSoldier.this::distanceToSqr)).orElse(null);
-            if (!masterHere) return null;
-            if (!loyal) return master.isCreative() || master.isSpectator() || distanceToSqr(master) > 64 * 64 ? null : master;
-            LivingEntity fought = master.getLastHurtMob();
-            if (fought != null && fought.isAlive() && fought != ShadowSoldier.this && distanceToSqr(fought) < 32 * 32
-                    && !(fought instanceof ShadowSoldier s && s.loyal)) return fought;
-            LivingEntity attacker = master.getLastHurtByMob();
-            if (attacker != null && attacker.isAlive() && !(attacker instanceof ShadowSoldier s && s.loyal)) return attacker;
-            return level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(16),
-                            m -> m.isAlive() && m instanceof Enemy && !(m instanceof ShadowSoldier s && s.loyal))
-                    .stream().min(java.util.Comparator.comparingDouble(ShadowSoldier.this::distanceToSqr)).orElse(null);
-        }
-
-        @Override
-        public boolean canUse() {
-            if (rising() || tickCount % 10 != 0) return false;
-            LivingEntity target = pick();
-            if (target == null || target == getTarget()) return false;
-            targetMob = target;
-            return true;
-        }
-
-        @Override
-        public void start() {
-            setTarget(targetMob);
-            super.start();
-        }
-    }
-
-    /** A loyal soldier with nothing to fight stays near its owner. */
-    private final class FollowOwnerGoal extends net.minecraft.world.entity.ai.goal.Goal {
-        FollowOwnerGoal() {
-            setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            ServerPlayer master = loyal ? ownerPlayer() : null;
-            return master != null && getTarget() == null && master.level() == level() && distanceToSqr(master) > 36;
-        }
-
-        @Override
-        public void tick() {
-            ServerPlayer master = ownerPlayer();
-            if (master != null && getNavigation().isDone()) getNavigation().moveTo(master, 1.2);
-        }
+    private @Nullable LivingEntity pickTarget() {
+        ServerPlayer master = ownerPlayer();
+        boolean masterHere = Companion.present(this, master);
+        if (USURPER.equals(palette()) && (!masterHere || master.isCreative() || master.isSpectator()))
+            return Companion.nearestHuntable(this, 32);
+        if (!masterHere) return null;
+        if (!loyal) return master.isCreative() || master.isSpectator() || distanceToSqr(master) > 64 * 64 ? null : master;
+        return Companion.loyalTarget(this, master)
+                .worth(e -> e.isAlive() && e != this && !(e instanceof ShadowSoldier s && s.loyal))
+                .foughtWithin(32)
+                .scan(getBoundingBox().inflate(16), this)
+                .pick();
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide()) {
-            if (random.nextInt(rising() ? 1 : 4) == 0)
-                level().addParticle(rising() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
-                        getRandomX(.6), getY() + random.nextDouble() * (rising() ? .4 : getBbHeight() * .5), getRandomZ(.6), 0, .02, 0);
+            Companion.smokeOff(this, 4, .5);
             return;
         }
-        if (rising()) setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
+        Companion.holdWhileRising(this);
         if (--lifetime <= 0) {
             unmake();
             return;
         }
-        ServerPlayer master = ownerPlayer();
-        if (tickCount > 100 && !USURPER.equals(palette()) && (master == null || !master.isAlive() || master.level() != level())) unmake();
+        if (!USURPER.equals(palette()) && Companion.shouldLeave(this, ownerPlayer(), 100)) unmake();
     }
 
     @Override
@@ -336,7 +265,7 @@ public class ShadowSoldier extends Monster {
         super.addAdditionalSaveData(out);
         out.putInt("SoldierRank", rank());
         out.putString("SoldierPalette", palette());
-        out.putString("SoldierOwner", owner == null ? "" : owner.toString());
+        Companion.saveOwner(out, "SoldierOwner", owner);
         out.putBoolean("SoldierLoyal", loyal);
         out.putBoolean("SoldierIllusion", illusion);
         out.putInt("SoldierLifetime", lifetime);
@@ -348,12 +277,7 @@ public class ShadowSoldier extends Monster {
         super.readAdditionalSaveData(in);
         entityData.set(RANK, in.getIntOr("SoldierRank", 0));
         entityData.set(PALETTE, in.getStringOr("SoldierPalette", SHADOW));
-        try {
-            String id = in.getStringOr("SoldierOwner", "");
-            owner = id.isEmpty() ? null : UUID.fromString(id);
-        } catch (IllegalArgumentException e) {
-            owner = null;
-        }
+        owner = Companion.loadOwner(in, "SoldierOwner");
         loyal = in.getBooleanOr("SoldierLoyal", false);
         illusion = in.getBooleanOr("SoldierIllusion", false);
         lifetime = in.getIntOr("SoldierLifetime", 20 * 60);

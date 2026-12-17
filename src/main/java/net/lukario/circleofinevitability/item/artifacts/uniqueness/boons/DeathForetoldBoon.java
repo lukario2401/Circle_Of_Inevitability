@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -48,9 +49,8 @@ public final class DeathForetoldBoon implements UniquenessBoon {
     private void leap(Wielder w, ServerLevel level, ServerPlayer player, LivingEntity from, int left) {
         if (left <= 0 || !player.isAlive()) return;
         Vec3 at = from.position().add(0, from.getBbHeight() * .5, 0);
-        LivingEntity next = level.getEntitiesOfClass(LivingEntity.class, from.getBoundingBox().inflate(radius),
-                        e -> e != player && e != from && e.isAlive() && e.distanceToSqr(from) <= radius * radius && PentUpPowerBoon.foe(player, e))
-                .stream().min(Comparator.<LivingEntity>comparingDouble(e -> e.distanceToSqr(from)).thenComparingInt(Entity::getId)).orElse(null);
+        LivingEntity next = Spells.foesAround(player, level, from.position(), radius).stream().filter(e -> e != from)
+                .min(Comparator.<LivingEntity>comparingDouble(e -> e.distanceToSqr(from)).thenComparingInt(Entity::getId)).orElse(null);
         if (next == null) return;
         Vec3 to = next.position().add(0, next.getBbHeight() * .5, 0);
         AngelOfRedemptionFx.fateLine(level, at, to, .18f, AngelOfRedemptionFx.TULIP_CRIMSON, 14);

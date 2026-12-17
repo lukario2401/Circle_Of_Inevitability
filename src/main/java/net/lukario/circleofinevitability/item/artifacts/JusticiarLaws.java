@@ -374,7 +374,7 @@ public final class JusticiarLaws {
         if (book.breaches.size() > 256) forget(book, now);
         if (who != bearer) JusticiarCourt.charge(book.level, bearer, who, Justiciar.BREACH_CHARGE);
         punish(book.level, bearer, who, counts[i], law);
-        if (counts[i] >= 4 && (who == bearer || Spells.isBoss(who) || who instanceof Player)) counts[i] = 0;   // the ladder starts over
+        if (counts[i] >= 4 && (who == bearer || Spells.isGreat(who))) counts[i] = 0;   // the ladder starts over
     }
 
     private static void forget(Book book, long now) {
@@ -454,19 +454,19 @@ public final class JusticiarLaws {
         boolean wasLifted = lifted;
         Later.run(sl, held, () -> {
             if (wasLifted) who.setNoGravity(false);
-            if (!execute || !who.isAlive() || Spells.isBoss(who) || who instanceof Player) return;
+            if (!execute || !who.isAlive() || Spells.isGreat(who)) return;
             if (who.getHealth() / who.getMaxHealth() < Justiciar.HANGING_EXECUTES_UNDER) {
                 who.invulnerableTime = 0;
-                who.hurtServer(sl, Justiciar.UNIQUENESS.damage(sl), who.getHealth() + who.getAbsorptionAmount() + 1000f);
+                who.hurtServer(sl, Justiciar.UNIQUENESS.damage(sl), Spells.lethal(who));
             }
         });
     }
 
     /** The last rung: the fist of the law. A plain thing dies; a boss or a player takes a heavy blow; the bearer too. */
     private static void deathSentence(ServerLevel sl, ServerPlayer bearer, LivingEntity who, boolean self) {
-        boolean slain = !self && !Spells.isBoss(who) && !(who instanceof Player);
+        boolean slain = !self && !Spells.isGreat(who);
         HandOfOrderFx.executionStrike(sl, bearer, who, slain);
-        float damage = self ? Justiciar.DEATH_SENTENCE_ON_YOU : slain ? who.getHealth() + who.getAbsorptionAmount() + 1000f
+        float damage = self ? Justiciar.DEATH_SENTENCE_ON_YOU : slain ? Spells.lethal(who)
                 : Justiciar.DEATH_SENTENCE_ON_THE_GREAT;
         Later.run(sl, 4, () -> {
             if (!who.isAlive()) return;

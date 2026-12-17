@@ -61,8 +61,8 @@ public final class DeathServants {
 
     static {
         // It fights beside its owner: their abilities pass over it, and it is never one of their enemies.
-        Spells.addAllyCheck((caster, other) -> other instanceof DeathServant servant && servant.ownerId() != null
-                && caster.getUUID().equals(servant.ownerId()));
+        net.lukario.circleofinevitability.combat.Companion.countAsAllies(DeathServant.class, servant -> servant.ownerId() != null,
+                DeathServant::ownerId);
     }
 
     private DeathServants() {}

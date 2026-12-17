@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -46,7 +46,7 @@ public final class AbolishedDrawback implements UniquenessDrawback {
     /** Out of the world now. False if it could not be (creative, already out). */
     public boolean abolish(Wielder w) {
         ServerPlayer player = w.player();
-        Vec3 back = ShadowSoldier.spotNear(w.level(), player.position(), 2, drift, player.getRandom());
+        Vec3 back = SafeSpots.randomStandSpot(w.level(), player.position(), 2, drift, player.getRandom());
         if (!Exile.banish(player, ticks, back, (who, level) -> PrinceOfAbolitionFx.exileReturn(level, who))) return false;
         PrinceOfAbolitionFx.exile(w.level(), player);
         player.sendSystemMessage(Component.literal("The world forgets you for a moment.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));

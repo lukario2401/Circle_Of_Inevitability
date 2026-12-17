@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -74,7 +74,7 @@ public final class LawlessDrawback implements UniquenessDrawback {
     /** An illager patrol arrives now, a little way off, already hunting them. Returns how many came. */
     public int patrol(Wielder w) {
         ServerPlayer player = w.player();
-        Vec3 near = ShadowSoldier.spotNear(w.level(), player.position(), 14, 22, player.getRandom());
+        Vec3 near = SafeSpots.randomStandSpot(w.level(), player.position(), 14, 22, player.getRandom());
         if (near == null) return 0;
         int came = 0;
         for (EntityType<? extends Mob> type : PATROL) {

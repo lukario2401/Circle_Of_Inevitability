@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -36,8 +37,7 @@ public final class ForeseenBoon implements UniquenessBoon {
     public void second(Wielder w) {
         ServerPlayer player = w.player();
         ServerLevel level = w.level();
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                e -> e != player && e.isAlive() && e.distanceToSqr(player) <= radius * radius && PentUpPowerBoon.foe(player, e))) {
+        for (LivingEntity e : Spells.foesAround(player, level, player.position(), radius)) {
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, true, false), player);
             ParticleShapes.spawn(level, AngelOfRedemptionFx.MARK, e.position().add(0, e.getBbHeight() + .45, 0));
         }
@@ -45,7 +45,7 @@ public final class ForeseenBoon implements UniquenessBoon {
 
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
-        if (!PentUpPowerBoon.foe(w.player(), victim)
+        if (!Spells.isFoe(w.player(), victim)
                 || victim.distanceToSqr(w.player()) > radius * radius) return amount;
         return amount * (1 + bonus);
     }

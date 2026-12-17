@@ -95,8 +95,7 @@ public final class BlackEmperorEdicts {
         if (target instanceof Player) {
             Spells.strikeThrough(player, target, target.getMaxHealth() * PLAYER_SHARE);
         } else {
-            Spells.strikeThrough(player, target, target.getHealth() + target.getAbsorptionAmount() + 1000);
-            if (target.isAlive()) target.kill(level);
+            Spells.execute(player, target);
         }
         player.sendOverlayMessage(Component.literal("Death accepts your " + price + " coins.").withStyle(ChatFormatting.GOLD));
         return true;

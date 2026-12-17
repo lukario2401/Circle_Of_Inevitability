@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -10,8 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -89,8 +88,7 @@ public final class PentUpPowerBoon implements UniquenessBoon, OnlyInMode.Bound {
         var level = w.level();
         float damage = stored * releaseShare;
         int struck = 0;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                e -> e != player && e.isAlive() && e.distanceToSqr(player) <= radius * radius && foe(player, e))) {
+        for (LivingEntity e : Spells.foesAround(player, level, player.position(), radius)) {
             e.invulnerableTime = 0;
             e.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
             net.minecraft.world.phys.Vec3 away = e.position().subtract(player.position()).multiply(1, 0, 1);
@@ -116,8 +114,6 @@ public final class PentUpPowerBoon implements UniquenessBoon, OnlyInMode.Bound {
 
     /** Monsters, mobs hunting the wielder and players not allied to them. */
     static boolean foe(Player wielder, LivingEntity e) {
-        if (e instanceof Player other) return !other.isAlliedTo(wielder) && !other.isSpectator() && !other.isCreative();
-        if (e instanceof Mob mob && mob.getTarget() == wielder) return true;
-        return e instanceof Enemy;
+        return Spells.isFoe(wielder, e);
     }
 }

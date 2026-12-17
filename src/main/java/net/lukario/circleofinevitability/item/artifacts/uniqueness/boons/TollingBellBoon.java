@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -66,8 +67,7 @@ public final class TollingBellBoon implements UniquenessBoon, OnlyInMode.Bound {
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.4f, .55f);
         AngelOfRedemptionFx.sound(level, player.position(), "the_end", .6f, 1f);
         int struck = 0;
-        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                e -> e != player && e.isAlive() && e.distanceToSqr(player) <= radius * radius && PentUpPowerBoon.foe(player, e))) {
+        for (LivingEntity e : Spells.foesAround(player, level, player.position(), radius)) {
             e.invulnerableTime = 0;
             e.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, effectTicks, 1), player);

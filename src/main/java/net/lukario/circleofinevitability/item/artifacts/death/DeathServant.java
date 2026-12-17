@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Companion;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -22,7 +23,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -101,7 +101,7 @@ public class DeathServant extends PathfinderMob {
     // =========================
 
     public @Nullable Player owner() {
-        return ownerId == null ? null : level().getPlayerByUUID(ownerId);
+        return Companion.ownerHere(this, ownerId);
     }
 
     public @Nullable UUID ownerId() { return ownerId; }
@@ -213,8 +213,7 @@ public class DeathServant extends PathfinderMob {
 
     private void think(ServerLevel sl) {
         Player owner = owner();
-        if (owner == null || !owner.isAlive() || owner.isSpectator() || owner.level() != level()
-                || DeathLantern.state(owner) == DeathLantern.State.NONE) {
+        if (!Companion.present(this, owner) || owner.isSpectator() || DeathLantern.state(owner) == DeathLantern.State.NONE) {
             leave();
             return;
         }
@@ -329,15 +328,12 @@ public class DeathServant extends PathfinderMob {
 
     /** Whoever its owner fights, whoever hurts its owner, else the nearest hostile creature around its owner. */
     private void retarget(ServerLevel sl, Player owner) {
-        LivingEntity current = getTarget();
-        LivingEntity fought = owner.getLastHurtMob();
-        LivingEntity attacker = owner.getLastHurtByMob();
-        LivingEntity pick = fit(owner, fought) ? fought : fit(owner, attacker) ? attacker : fit(owner, current) ? current : null;
-        if (pick == null)
-            pick = sl.getEntitiesOfClass(Mob.class, owner.getBoundingBox().inflate(TARGET_RANGE),
-                            m -> m instanceof Enemy && fit(owner, m) && !(m instanceof DeathServant))
-                    .stream().min(Comparator.comparingDouble(owner::distanceToSqr)).orElse(null);
-        setTarget(pick);
+        setTarget(Companion.loyalTarget(this, owner)
+                .worth(target -> fit(owner, target))
+                .keepCurrent()
+                .scan(owner.getBoundingBox().inflate(TARGET_RANGE), owner)
+                .scanAlso(m -> !(m instanceof DeathServant))
+                .pick());
     }
 
     /** Twice a second: guard if its owner is in danger, else fight in close or from afar, else follow. */
@@ -395,13 +391,7 @@ public class DeathServant extends PathfinderMob {
     }
 
     private void face(Vec3 at) {
-        double dx = at.x - getX(), dz = at.z - getZ(), dy = at.y - getEyeY();
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        setYRot(yaw);
-        setYHeadRot(yaw);
-        yBodyRot = yaw;
-        setXRot(pitch);
+        Spells.face(this, at);
     }
 
     /** Just behind its owner's right shoulder, bobbing a little. */
@@ -648,17 +638,12 @@ public class DeathServant extends PathfinderMob {
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
-        out.putString("ServantOwner", ownerId == null ? "" : ownerId.toString());
+        Companion.saveOwner(out, "ServantOwner", ownerId);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
-        try {
-            String id = in.getStringOr("ServantOwner", "");
-            ownerId = id.isEmpty() ? null : UUID.fromString(id);
-        } catch (IllegalArgumentException e) {
-            ownerId = null;
-        }
+        ownerId = Companion.loadOwner(in, "ServantOwner");
     }
 }

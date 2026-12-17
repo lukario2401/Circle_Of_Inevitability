@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.item.artifacts.door.DoorTeleportPlaces.Place;
 import net.lukario.circleofinevitability.menu.AbilityList;
@@ -17,19 +18,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -372,26 +368,7 @@ public final class DoorTeleport {
      * 'snapToGround' a spot in the air drops to the ground under it (no more than 24 blocks). Null if none.
      */
     public static Vec3 safeLanding(LivingEntity who, ServerLevel sl, Vec3 wanted, boolean snapToGround) {
-        Vec3 clamped = new Vec3(wanted.x, Math.max(sl.getMinY() + 1, Math.min(sl.getMaxY() - 2, wanted.y)), wanted.z);
-        load(sl, clamped);
-        double[] heights = {0.0, 1.0, -1.0, 2.0, -2.0, 3.0};
-        for (double r = 0; r <= SEARCH; r += 1.0) {
-            int steps = r == 0 ? 1 : Math.max(8, (int) (r * 8));
-            for (int i = 0; i < steps; i++) {
-                double angle = Math.PI * 2 * i / steps;
-                for (double up : heights) {
-                    Vec3 spot = clamped.add(Math.cos(angle) * r, up, Math.sin(angle) * r);
-                    if (!sl.hasChunkAt(BlockPos.containing(spot))) continue;
-                    Vec3 feet = spot;
-                    if (snapToGround) {
-                        Vec3 ground = groundUnder(sl, spot, 24);
-                        if (ground != null) feet = ground;
-                    }
-                    if (Teleport.fits(who, sl, feet) && safe(sl, feet)) return feet;
-                }
-            }
-        }
-        return null;
+        return SafeSpots.landing(who, sl, wanted, SEARCH, snapToGround);
     }
 
     /**
@@ -399,41 +376,17 @@ public final class DoorTeleport {
      * water (a Door aimed at a lake opens on its surface, not on its bed). Null if there is nothing that close.
      */
     static Vec3 groundUnder(ServerLevel sl, Vec3 spot, int reach) {
-        BlockPos start = BlockPos.containing(spot);
-        for (int d = 0; d <= reach; d++) {
-            BlockPos pos = start.below(d);
-            if (pos.getY() < sl.getMinY()) return null;
-            if (!sl.getFluidState(pos).isEmpty()) return d == 0 ? spot : new Vec3(spot.x, pos.getY() + 1.0, spot.z);
-            VoxelShape shape = sl.getBlockState(pos).getCollisionShape(sl, pos);
-            if (!shape.isEmpty()) return new Vec3(spot.x, pos.getY() + shape.max(Direction.Axis.Y), spot.z);
-        }
-        return null;
+        return SafeSpots.groundUnder(sl, spot, reach);
     }
 
     /** Nothing at the feet, the head or underfoot that hurts, and ground somewhere under it. */
     static boolean safe(ServerLevel sl, Vec3 feet) {
-        BlockPos at = BlockPos.containing(feet);
-        for (BlockPos pos : new BlockPos[]{at, at.above(), at.below()}) {
-            if (hurts(sl.getBlockState(pos)) || sl.getFluidState(pos).is(FluidTags.LAVA)) return false;
-        }
-        for (int down = 1; down <= 64; down++) {                            // the void under it: not a landing
-            BlockPos pos = at.below(down);
-            if (pos.getY() <= sl.getMinY()) return false;
-            BlockState state = sl.getBlockState(pos);
-            if (!state.isAir()) return !sl.getFluidState(pos).is(FluidTags.LAVA) || down > 3;
-        }
-        return true;                                                        // ground somewhere far below: a fall guard
-    }
-
-    private static boolean hurts(BlockState state) {
-        return state.is(BlockTags.FIRE) || state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS)
-                || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.WITHER_ROSE)
-                || state.is(BlockTags.CAMPFIRES) || state.is(Blocks.POINTED_DRIPSTONE);
+        return SafeSpots.landingSafe(sl, feet);
     }
 
     /** Loads the chunk at a spot (a far marked place, another dimension), so the checks see its blocks. */
     private static void load(ServerLevel sl, Vec3 at) {
-        sl.getChunk(BlockPos.containing(at).getX() >> 4, BlockPos.containing(at).getZ() >> 4);
+        SafeSpots.load(sl, at);
     }
 
     // =========================

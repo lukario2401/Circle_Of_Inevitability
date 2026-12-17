@@ -103,17 +103,7 @@ final class UpperDeathCast {
 
     /** Turns the servant's head and body to look at 'point' (the Pale Emperor's looks follow the caster's look). */
     static void face(LivingEntity servant, Vec3 point) {
-        Vec3 eye = servant.getEyePosition();
-        Vec3 d = point.subtract(eye);
-        double flat = Math.sqrt(d.x * d.x + d.z * d.z);
-        float yaw = (float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90.0);
-        float pitch = (float) -Math.toDegrees(Math.atan2(d.y, flat));
-        servant.setYRot(yaw);
-        servant.setXRot(pitch);
-        servant.setYHeadRot(yaw);
-        servant.setYBodyRot(yaw);
-        servant.yRotO = yaw;
-        servant.xRotO = pitch;
+        Spells.faceNow(servant, point);
     }
 
     static void face(LivingEntity servant, LivingEntity target) {

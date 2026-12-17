@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
@@ -164,7 +163,7 @@ public final class JusticiarPowers {
             HandOfOrderFx.balanceEnd(sl, player, target, tag);
             if (!player.isAlive() || !target.isAlive()) return;
             float now = target.getHealth() / target.getMaxHealth();
-            float floor = Spells.isBoss(target) || target instanceof Player ? now - BALANCE_MOST_FROM_THE_GREAT : 0f;
+            float floor = Spells.isGreat(target) ? now - BALANCE_MOST_FROM_THE_GREAT : 0f;
             float settled = Math.max(mine, floor);
             if (settled < now) target.setHealth(Math.max(1f, settled * target.getMaxHealth()));
             player.setHealth(Math.max(player.getHealth(), now * player.getMaxHealth()));
@@ -184,11 +183,11 @@ public final class JusticiarPowers {
         for (LivingEntity one : guilty) {
             Later.run(sl, delay, () -> {
                 if (!one.isAlive() || !player.isAlive()) return;
-                boolean slain = !Spells.isBoss(one) && !(one instanceof Player) && one.getHealth() / one.getMaxHealth() < JUDGMENT_EXECUTES_UNDER;
+                boolean slain = !Spells.isGreat(one) && one.getHealth() / one.getMaxHealth() < JUDGMENT_EXECUTES_UNDER;
                 HandOfOrderFx.executionStrike(sl, player, one, slain);
                 Later.run(sl, 4, () -> {
                     if (!one.isAlive()) return;
-                    Spells.strikeTrue(player, one, slain ? one.getHealth() + one.getAbsorptionAmount() + 1000f : JUDGMENT_DAMAGE);
+                    Spells.strikeTrue(player, one, slain ? Spells.lethal(one) : JUDGMENT_DAMAGE);
                 });
             });
             delay += 3;

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
@@ -70,7 +71,7 @@ public final class WhispersOfWarDrawback implements UniquenessDrawback {
             case VOICE -> player.sendSystemMessage(Component.literal(VOICES[random.nextInt(VOICES.length)])
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
             case PHANTOM -> {
-                Vec3 at = ShadowSoldier.spotNear(w.level(), player.position(), 4, 8, random);
+                Vec3 at = SafeSpots.randomStandSpot(w.level(), player.position(), 4, 8, random);
                 if (at != null)
                     ShadowSoldier.rise(w.level(), at, Math.min(3, w.corruptionLevel()), ShadowSoldier.SHADOW, player, false, true, 20 * 30);
             }

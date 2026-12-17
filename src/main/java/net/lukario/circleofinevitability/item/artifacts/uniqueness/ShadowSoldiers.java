@@ -1,7 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -25,8 +24,7 @@ public final class ShadowSoldiers {
     static {
         // Their blows come from the uniqueness itself: never softened by its protection.
         Uniquenesses.addOwnAttacker(entity -> entity instanceof ShadowSoldier soldier && !soldier.loyal());
-        Spells.addAllyCheck((caster, other) -> other instanceof ShadowSoldier soldier && soldier.loyal()
-                && caster.getUUID().equals(soldier.owner()));
+        net.lukario.circleofinevitability.combat.Companion.countAsAllies(ShadowSoldier.class, ShadowSoldier::loyal, ShadowSoldier::owner);
     }
 
     private ShadowSoldiers() {}

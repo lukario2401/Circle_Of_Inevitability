@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.combat.SafeSpots;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourtier;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -60,7 +60,7 @@ public final class FallenCourtDrawback implements UniquenessDrawback {
         int[] pool = ranks[Math.clamp(w.corruptionLevel(), 0, ranks.length - 1)];
         int risen = 0;
         for (int i = 0; i < count; i++) {
-            Vec3 at = ShadowSoldier.spotNear(w.level(), player.position(), 3, 7, player.getRandom());
+            Vec3 at = SafeSpots.randomStandSpot(w.level(), player.position(), 3, 7, player.getRandom());
             if (at == null) continue;
             int rank = pool[player.getRandom().nextInt(pool.length)];
             FallenCourtier.rise(w.level(), at, rank, player, price(rank), paySeconds, lifetimeTicks);

@@ -1,11 +1,10 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
+import net.lukario.circleofinevitability.combat.Companion;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.BlackEmperorFx;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -23,28 +22,23 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,7 +56,7 @@ import java.util.UUID;
  *   4 Emperor    the Fallen Emperor of the Emperor's Mausoleum: always hostile, carries the crown.
  */
 public class FallenCourtier extends Monster {
-    public static final int RISE_TICKS = 30, BARBARIAN = 0, LAWYER = 1, BRIBER = 2, EARL = 3, EMPEROR = 4;
+    public static final int RISE_TICKS = Companion.RISE_TICKS, BARBARIAN = 0, LAWYER = 1, BRIBER = 2, EARL = 3, EMPEROR = 4;
     public static final int DEMANDING = 0, HOSTILE = 1, PAID = 2, LOYAL = 3;
     /** The tag its overhead marks are spawned under (BlackEmperorFx). */
     static final String FX_TAG = "fallen_court";
@@ -101,15 +95,10 @@ public class FallenCourtier extends Monster {
         courtier.deadline = RISE_TICKS + seconds * 20;
         courtier.lifetime = lifetimeTicks;
         courtier.entityData.set(MOOD, price > 0 && rank != EMPEROR ? DEMANDING : HOSTILE);
-        double dx = owner.getX() - at.x, dz = owner.getZ() - at.z;
-        courtier.snapTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(-dx, dz)), 0);
-        courtier.setYHeadRot(courtier.getYRot());
-        courtier.yBodyRot = courtier.getYRot();
+        Companion.stand(courtier, at, Companion.yawToward(at, owner));
         courtier.updateName();
         level.addFreshEntity(courtier);
-        BlockState ground = level.getBlockState(BlockPos.containing(at).below());
-        if (!ground.isAir())
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + .1, at.z, 30, .4, .1, .4, .1);
+        Companion.groundBreaks(level, at);
         BlackEmperorFx.courtRises(level, at);
         if (courtier.demanding()) BlackEmperorFx.courtDemands(level, courtier, courtier.deadline, FX_TAG);
         Spells.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1f, .6f);
@@ -151,7 +140,7 @@ public class FallenCourtier extends Monster {
     public boolean fighting() { return hostile() || loyal(); }
     public int price() { return price; }
     public UUID owner() { return owner; }
-    public boolean rising() { return tickCount < RISE_TICKS; }
+    public boolean rising() { return Companion.rising(this); }
 
     /** Seconds left to pay. */
     public int secondsLeft() { return Math.max(0, (deadline - tickCount + 19) / 20); }
@@ -160,8 +149,7 @@ public class FallenCourtier extends Monster {
     public void carry(ItemStack stack) { if (!stack.isEmpty()) pockets.add(stack.copy()); }
 
     public @Nullable ServerPlayer ownerPlayer() {
-        if (owner == null || !(level() instanceof ServerLevel level)) return null;
-        return level.getServer().getPlayerList().getPlayer(owner);
+        return Companion.ownerOnline(this, owner);
     }
 
     private void updateName() {
@@ -239,97 +227,52 @@ public class FallenCourtier extends Monster {
             @Override public boolean canUse() { return fighting() && !rising() && super.canUse(); }
             @Override public boolean canContinueToUse() { return fighting() && super.canContinueToUse(); }
         });
-        goalSelector.addGoal(4, new HoundGoal());
+        // demanding, it keeps close to its owner, a few steps off, and stares; loyal with nothing to fight, it follows
+        goalSelector.addGoal(4, new Companion.FollowOwner(this, this::ownerPlayer,
+                () -> !rising() && (demanding() || loyal() && getTarget() == null),
+                () -> demanding() ? 3 : 6, () -> loyal() ? 1.2 : 1.0).lookingAtOwner().repathEvery(10));
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new OwnTargetGoal());
+        targetSelector.addGoal(1, new Companion.PickTarget(this, 10, this::rising, this::pickTarget));
     }
 
-    /** Demanding, it keeps close to its owner, a few steps off, and stares. */
-    private final class HoundGoal extends Goal {
-        HoundGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
-
-        @Override
-        public boolean canUse() {
-            ServerPlayer master = ownerPlayer();
-            if (rising() || master == null || master.level() != level()) return false;
-            return demanding() ? distanceToSqr(master) > 9 : loyal() && getTarget() == null && distanceToSqr(master) > 36;
-        }
-
-        @Override
-        public void tick() {
-            ServerPlayer master = ownerPlayer();
-            if (master == null) return;
-            getLookControl().setLookAt(master, 30, 30);
-            if (getNavigation().isDone() || tickCount % 10 == 0) getNavigation().moveTo(master, loyal() ? 1.2 : 1.0);
-        }
+    /** Hostile, it hunts its owner (the Fallen Emperor anyone near if its owner is gone); loyal, it fights for them. */
+    private @Nullable LivingEntity pickTarget() {
+        if (loyal()) return forOwner();
+        if (!hostile()) return null;
+        ServerPlayer master = ownerPlayer();
+        boolean here = Companion.present(this, master) && !master.isCreative() && !master.isSpectator();
+        if (here && distanceToSqr(master) < 64 * 64) return master;
+        if (rank() != EMPEROR) return null;
+        return Companion.nearestHuntable(this, 32);
     }
 
-    /** Hostile, it hunts its owner (the Fallen Emperor anyone near if its owner is gone). */
-    private final class OwnTargetGoal extends TargetGoal {
-        OwnTargetGoal() {
-            super(FallenCourtier.this, false, false);
-            setFlags(EnumSet.of(Flag.TARGET));
-        }
+    /** A loyal one: whoever its owner fights, whoever hurt them, or the nearest hostile thing near them. */
+    private @Nullable LivingEntity forOwner() {
+        ServerPlayer master = ownerPlayer();
+        if (!Companion.present(this, master)) return null;
+        return Companion.loyalTarget(this, master)
+                .worth(other -> worthFighting(other, master))
+                .foughtWithin(32)
+                .keepCurrent()
+                .scan(getBoundingBox().inflate(16), this)
+                .pick();
+    }
 
-        private LivingEntity pick() {
-            if (loyal()) return forOwner();
-            if (!hostile()) return null;
-            ServerPlayer master = ownerPlayer();
-            boolean here = master != null && master.isAlive() && master.level() == level() && !master.isCreative() && !master.isSpectator();
-            if (here && distanceToSqr(master) < 64 * 64) return master;
-            if (rank() != EMPEROR) return null;
-            return level().getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(32),
-                            p -> p.isAlive() && !p.isCreative() && !p.isSpectator())
-                    .stream().min(java.util.Comparator.comparingDouble(FallenCourtier.this::distanceToSqr)).orElse(null);
-        }
-
-        /** A loyal one: whoever its owner fights, whoever hurt them, or the nearest hostile thing near them. */
-        private LivingEntity forOwner() {
-            ServerPlayer master = ownerPlayer();
-            if (master == null || !master.isAlive() || master.level() != level()) return null;
-            LivingEntity fought = master.getLastHurtMob();
-            if (worthFighting(fought, master) && distanceToSqr(fought) < 32 * 32) return fought;
-            LivingEntity attacker = master.getLastHurtByMob();
-            if (worthFighting(attacker, master)) return attacker;
-            if (worthFighting(getTarget(), master)) return getTarget();
-            return level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(16),
-                            m -> m instanceof net.minecraft.world.entity.monster.Enemy && worthFighting(m, master))
-                    .stream().min(java.util.Comparator.comparingDouble(FallenCourtier.this::distanceToSqr)).orElse(null);
-        }
-
-        private boolean worthFighting(LivingEntity other, ServerPlayer master) {
-            return other != null && other.isAlive() && other != FallenCourtier.this && other != master
-                    && !(other instanceof FallenCourtier c && c.loyal() && master.getUUID().equals(c.owner()))
-                    && !net.lukario.circleofinevitability.combat.Spells.isFriend(master, other);
-        }
-
-        @Override
-        public boolean canUse() {
-            if (rising() || tickCount % 10 != 0) return false;
-            LivingEntity target = pick();
-            if (target == null || target == getTarget()) return false;
-            targetMob = target;
-            return true;
-        }
-
-        @Override
-        public void start() {
-            setTarget(targetMob);
-            super.start();
-        }
+    private boolean worthFighting(LivingEntity other, ServerPlayer master) {
+        return other != null && other.isAlive() && other != this && other != master
+                && !(other instanceof FallenCourtier c && c.loyal() && master.getUUID().equals(c.owner()))
+                && !Spells.isFriend(master, other);
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide()) {
-            if (random.nextInt(rising() ? 1 : 6) == 0)
-                level().addParticle(rising() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
-                        getRandomX(.6), getY() + random.nextDouble() * (rising() ? .4 : getBbHeight() * .4), getRandomZ(.6), 0, .02, 0);
+            Companion.smokeOff(this, 6, .4);
             return;
         }
-        if (rising()) setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
+        Companion.holdWhileRising(this);
         ServerPlayer master = ownerPlayer();
         if (mood() == PAID) {
             setDeltaMovement(0, getDeltaMovement().y, 0);
@@ -340,7 +283,7 @@ public class FallenCourtier extends Monster {
             unmake();
             return;
         }
-        if (tickCount > 100 && rank() != EMPEROR && owner != null && (master == null || !master.isAlive() || master.level() != level())) {
+        if (rank() != EMPEROR && owner != null && Companion.shouldLeave(this, master, 100)) {
             unmake();
             return;
         }
@@ -446,7 +389,7 @@ public class FallenCourtier extends Monster {
         super.addAdditionalSaveData(out);
         out.putInt("CourtRank", rank());
         out.putInt("CourtMood", mood());
-        out.putString("CourtOwner", owner == null ? "" : owner.toString());
+        Companion.saveOwner(out, "CourtOwner", owner);
         out.putInt("CourtPrice", price);
         out.putInt("CourtDeadline", deadline);
         out.putInt("CourtLifetime", lifetime);
@@ -459,12 +402,7 @@ public class FallenCourtier extends Monster {
         super.readAdditionalSaveData(in);
         entityData.set(RANK, in.getIntOr("CourtRank", 0));
         entityData.set(MOOD, in.getIntOr("CourtMood", HOSTILE));
-        try {
-            String id = in.getStringOr("CourtOwner", "");
-            owner = id.isEmpty() ? null : UUID.fromString(id);
-        } catch (IllegalArgumentException e) {
-            owner = null;
-        }
+        owner = Companion.loadOwner(in, "CourtOwner");
         price = in.getIntOr("CourtPrice", 0);
         deadline = in.getIntOr("CourtDeadline", 0);
         lifetime = in.getIntOr("CourtLifetime", 20 * 60);

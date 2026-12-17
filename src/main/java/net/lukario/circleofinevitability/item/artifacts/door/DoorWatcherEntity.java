@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.Companion;
+import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -177,13 +179,7 @@ public class DoorWatcherEntity extends PathfinderMob {
         setDeltaMovement(Vec3.ZERO);
         Entity watched = watched();
         if (watched != null) {
-            Vec3 look = watched.getEyePosition().subtract(getEyePosition());
-            float yaw = (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90f;
-            float pitch = (float) -(Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
-            setYRot(yaw);
-            setYBodyRot(yaw);
-            setYHeadRot(yaw);
-            setXRot(pitch);
+            Spells.face(this, watched.getEyePosition());
         }
     }
 
@@ -250,17 +246,12 @@ public class DoorWatcherEntity extends PathfinderMob {
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
-        out.putString("WatcherOwner", ownerId == null ? "" : ownerId.toString());
+        Companion.saveOwner(out, "WatcherOwner", ownerId);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
-        try {
-            String id = in.getStringOr("WatcherOwner", "");
-            ownerId = id.isEmpty() ? null : UUID.fromString(id);
-        } catch (IllegalArgumentException e) {
-            ownerId = null;
-        }
+        ownerId = Companion.loadOwner(in, "WatcherOwner");
     }
 }

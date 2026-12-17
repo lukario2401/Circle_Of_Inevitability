@@ -8,7 +8,6 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 
 /**
  * Sentence carried out: a blow that would leave something Charged under 'threshold' of its maximum health executes
@@ -37,7 +36,7 @@ public final class SentenceCarriedOutBoon implements UniquenessBoon {
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
         if (amount <= 0 || !victim.isAlive() || !JusticiarCourt.charged(w.player(), victim)) return amount;
-        if (Spells.isBoss(victim) || victim instanceof Player) {
+        if (Spells.isGreat(victim)) {
             long now = w.level().getGameTime();
             if (now - w.state().getLongOr(HEAVY_AT, Long.MIN_VALUE / 2) < heavyCooldownTicks) return amount;
             w.state().putLong(HEAVY_AT, now);
@@ -47,6 +46,6 @@ public final class SentenceCarriedOutBoon implements UniquenessBoon {
         if ((victim.getHealth() - amount) / victim.getMaxHealth() >= threshold) return amount;
         HandOfOrderFx.speak(w.level(), w.player(), HandOfOrderFx.Word.EXECUTE, 0.55f, false);
         HandOfOrderFx.executionStrike(w.level(), w.player(), victim, true);
-        return victim.getHealth() + victim.getAbsorptionAmount() + 1000f;
+        return Spells.lethal(victim);
     }
 }

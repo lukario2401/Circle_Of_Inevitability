@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -63,7 +64,7 @@ public final class HourStrikesBoon implements UniquenessBoon {
         try {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius),
                     e -> e != player && e.isAlive() && e.distanceToSqr(at) <= radius * radius
-                            && (e == victim || PentUpPowerBoon.foe(player, e)))) {
+                            && (e == victim || Spells.isFoe(player, e)))) {
                 e.invulnerableTime = 0;
                 e.hurtServer(level, level.damageSources().indirectMagic(player, player), again);
                 Vec3 away = e.position().subtract(player.position()).multiply(1, 0, 1);
