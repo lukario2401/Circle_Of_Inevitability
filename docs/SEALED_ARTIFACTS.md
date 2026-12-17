@@ -862,6 +862,41 @@ and `door/fracture_void_0..5` (the night behind it, only where pieces fell out, 
 `fracture_impact` and `fracture_shard`. `DoorFractureFx` plays both layers of every pane, the void a hair further from
 the bearer, and shows each pane one of four ways (turned over and/or mirrored) so neighbouring panes differ.
 
+## The Fool's Mask (Uniqueness)
+
+**Item id:** `circle_of_inevitability:fool`
+
+```text
+/give @s circle_of_inevitability:fool
+```
+
+The Uniqueness of the Fool (Attendant Of Mysteries) Pathway: a blank white porcelain clown mask on a black ribbon,
+gray fog curling round it. It drops only from Fool Pathway Beyonder bosses killed by a player. Wear it on your head
+(right-click it in your hand puts it on, swapping your helmet into the hand). While it is worn, **only the mask and a
+gray cape show on you**, wrapped in gray fog; your body, armour and held items are hidden, to others and in your own
+third-person view.
+
+It has **nothing to cast**: R passes it by and every power is always on or goes off by itself when something happens
+(being hit, falling low, killing, fleeing). Its powers work only while it is **worn**; anywhere else in your inventory
+they sleep, but its prices are still paid at half. Tooltip: **Shift** for its powers, **Alt** for its price, **Ctrl**
+for the meter, the gates and the numbers.
+
+### Bizarreness and what it wakes
+
+Its meter is **Bizarreness** (the standard meter: +1 every 8 s carried, fading 0.5 a second once put away). Miracles,
+Resurrections, new marionettes and historical projections add more. Its powers follow the Fool Pathway's Sequences:
+
+| Level | From | Sequences | Powers |
+| --- | --- | --- | --- |
+| Composed | 0 | 9-7 | Spirit Vision, Danger Intuition, Clown Body, Paper Daggers, Paper Figurine Substitute, Underwater Breathing, Air Bullet, Flaming Jump, Illusion, Damage Transfer |
+| Odd | 25 | 6-3 | Faceless, Spirit Body Threads, Marionette Interchange, Historical Projection, Historical Borrowing, Gray Fog |
+| Bizarre | 50 | 2-1 | Miracle, Resurrection, Grafting |
+| Unravelling | 75 | 0 | Bound for good. At 100 the Bizarreness countdown starts: strong kills push it back, and at its end you lose yourself |
+
+When a blow would kill you, the saves are tried in this order: Paper Figurine Substitute, then Marionette Interchange,
+then Miracle, then Resurrection. Its prices are Seer's Frailty, Worms of Spirit, Losing Yourself (it grows the longer
+you keep it on) and the Bizarreness countdown.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed

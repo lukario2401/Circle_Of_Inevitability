@@ -117,6 +117,10 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('death-lantern-gametest')
                 args '--tests', 'circle_of_inevitability:death_lantern_*'
             }
+            if (providers.gradleProperty('foolTests').isPresent()) {
+                workingDir = layout.buildDirectory.dir('fool-gametest')
+                args '--tests', 'circle_of_inevitability:fool_*'
+            }
             if (providers.gradleProperty('doorSeenTests').isPresent()) {
                 workingDir = layout.buildDirectory.dir('door-seen-gametest')
                 args '--tests', 'circle_of_inevitability:door_seen_*'
