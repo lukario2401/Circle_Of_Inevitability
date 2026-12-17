@@ -177,6 +177,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Would a push of N blocks this way carry someone off an edge, or stop at a wall first? | [`EdgeGuard`](#edgeguard-would-this-push-carry-them-off-an-edge) | `combat/` |
 | A hold built hit by hit that takes effect once nobody else hurts the target for a while (threads, a curse that sets, a mark that ripens); it loosens when others interfere and slips past a leash | [`Binding`](#binding-a-hold-built-hit-by-hit) | `combat/` |
 | Marionettes in a named group with a cap of their own ("3 at most"), nearest first, released together | [`MarionetteGroup`](#marionettegroup-capped-marionettes) | `status/` |
+| Is a player running from a fight right now (moving away from what hunts them, after a fight); who hunts them; which way they ran | [`Fleeing`](#fleeing-running-from-a-fight) | `combat/` |
+| The mobs a player killed lately (kind, baby, held items), kept through death and restarts; a random one worth calling back | [`KillMemory`](#killmemory-the-mobs-a-player-killed) | `combat/` |
+| A faint, see-through copy of a mob kind (or of a remembered kill) that fights for its master for a while and fades away | [`Projection`](#projection-a-see-through-copy-of-a-mob-that-fights-for-you) | `combat/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1486,6 +1489,61 @@ MINE.releaseAll(player)
 ```
 
 Used by the Fool's Spirit Body Threads (`FoolMarionettes.of(player)` reads it).
+
+## Fleeing: running from a fight
+
+Is a player running away from a fight right now? For anything that answers a retreat (fog that covers you, a burst of
+speed, a parting shot, a downside that punishes cowards). Every player's position is written down every 5 ticks; a run
+is measured over the last 1.5 s with their own steps, so a zombie that keeps up with them does not hide it.
+
+```java
+if (Fleeing.fleeing(player)) releaseFog(player);   // in a fight lately, something still hunts them within 24 blocks, they put
+                                                   // 3+ blocks between them over 1.5 s heading away, and struck nothing for 1 s
+List<Mob> after = Fleeing.hunters(player, 24);     // mobs whose target (or brain attack target) is them, nearest first; never their marionettes
+Fleeing.inFight(player, 100)                       // hurt by a mob or hurt something in the last 5 s, or hunted within 8 blocks
+Vec3 way = Fleeing.runDirection(player);           // which way they went (flat, length 1), ZERO if they stood
+Fleeing.forget(player);                            // after a teleport, so the jump does not read as a run
+Fleeing.away(from, to, threat)                     // the maths: blocks gained away from a threat (sideways 0, toward it negative)
+```
+
+Used by the Fool's Gray Fog.
+
+## KillMemory: the mobs a player killed
+
+The mobs a player killed lately: kind, a baby or not, what it held. Kept in the player's persisted data, so it lasts
+through death, relog and restart (Fallen is the other one: where bodies lie, for 20 s, for anyone). Their own blows and
+shots count; players, bosses (150 max health or more), vanishing summons and projections are never written down. The same
+kind killed again moves to the front; 12 are kept.
+
+```java
+KillMemory.Kill kill = KillMemory.pick(player, random, KillMemory::fights);   // a random monster they killed (newer likelier), or null
+// fights: a monster kind that stays one body when it dies (no slimes, magma cubes or bosses)
+List<KillMemory.Kill> all = KillMemory.recent(player);                         // newest first
+kill.type(); kill.baby(); kill.mainHand(); kill.offHand(); kill.tick();
+KillMemory.remember(player, victim);                                           // write one down yourself
+KillMemory.forget(player);
+```
+
+## Projection: a see-through copy of a mob that fights for you
+
+A faint copy of a mob kind that fights for its master for a while, then fades back into the fog: a phantom of a slain foe,
+an echo from the past, a shade called up. A Marionette summon underneath (fights the master's foes, never turns on them,
+not counted toward the marionette cap, gone with no body when time is up), plus: every player near it draws it
+see-through (client/ClientProjection, the way a spectator sees an invisible mob), it is silent, never burns, picks
+nothing up, drops nothing and no experience, and gray wisps come off it.
+
+```java
+Mob shade = Projection.summon(sl, player, EntityTypes.ZOMBIE, feet, yaw, 400);   // a plain one for 20 s (skeletons get a bow, etc.)
+Mob shade = Projection.summon(sl, player, kill, feet, yaw, 400);                 // from a KillMemory.Kill: kind, baby, held items
+// null: the kind is no mob, or the master cannot have summons here
+Projection.is(entity)            // a projection (anyone's)
+Projection.of(master)            // the master's, nearest first
+Projection.ticksLeft(entity)
+Projection.fade(mob)             // ends it now, with a puff of fog
+Projection.MIST                  // its gray fog particle, for looks that should match
+```
+
+Used by the Fool's Historical Projection (and its mist by Historical Borrowing).
 
 ## Casts: who cast what
 

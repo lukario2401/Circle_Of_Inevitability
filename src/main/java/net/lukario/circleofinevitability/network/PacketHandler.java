@@ -204,6 +204,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CFalseNamePacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CFalseNamePacket::encode).decoder(CFalseNamePacket::new)
                 .consumerMainThread(CFalseNamePacket::handle).add();
+        // Server -> Client: a creature is drawn see-through for a while (combat/Projection, client/ClientProjection)
+        INSTANCE.messageBuilder(CProjectionPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CProjectionPacket::encode).decoder(CProjectionPacket::new)
+                .consumerMainThread(CProjectionPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
