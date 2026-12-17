@@ -175,6 +175,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Make a mob that chases someone give up and forget them, and not pick them again for a while (unless it recognizes them up close or they hit it); count how long each chasing mob has not seen them | [`LoseTrack`](#losetrack-a-mob-loses-track-of-its-target) | `combat/` |
 | Show one player (only) a mob's health over its head, without changing the mob's real name | [`HealthTags`](#healthtags-health-over-a-mobs-head-for-one-player) | `combat/` |
 | Would a push of N blocks this way carry someone off an edge, or stop at a wall first? | [`EdgeGuard`](#edgeguard-would-this-push-carry-them-off-an-edge) | `combat/` |
+| A hold built hit by hit that takes effect once nobody else hurts the target for a while (threads, a curse that sets, a mark that ripens); it loosens when others interfere and slips past a leash | [`Binding`](#binding-a-hold-built-hit-by-hit) | `combat/` |
+| Marionettes in a named group with a cap of their own ("3 at most"), nearest first, released together | [`MarionetteGroup`](#marionettegroup-capped-marionettes) | `status/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1434,6 +1436,55 @@ EdgeGuard.groundWithin(level, feetBlock, 2)              // ground at most 2 blo
 ```
 
 Used by the Fool's Clown Body (no knockback off ledges).
+## Binding: a hold built hit by hit
+
+One entity (the holder) builds a hold on another (the target) one hit at a time. Each `tighten` adds a stack, up to
+`maxStacks`. Once nobody else hurts the target for `quietTicks`, the hold takes effect (`onComplete`). A hit from anyone
+else (by default anyone not on the holder's side, see `Spells.isFriend`) resets that clock and loosens it by `loosenBy`
+stacks; at 0 it slips. It also slips when the target dies, the holder is gone or in another world, `keepWhile` turns
+false, or they are further apart than `leash`. A target is held by one holder at a time. Holds live in memory only
+(a restart lets them go). Make each binding once, in a static field.
+
+```java
+static final Binding THREADS = Binding.of("my_threads")
+        .maxStacks(5).quietTicks(200).leash(32)                       // 10 s of quiet, slips past 32 blocks
+        .canBind((holder, target) -> target instanceof Mob && !Spells.isGreat(target))
+        .keepWhile(holder -> stillHasThePower(holder))                // false: every hold of theirs slips (LET_GO)
+        .completeWhen((holder, target) -> roomForMore(holder))        // false: it waits, still held
+        .onTighten((sl, holder, target, stacks) -> slow(target, stacks))
+        .onHeld((sl, holder, target, stacks) -> slow(target, stacks)) // once a second while held
+        .onLoosen((sl, holder, target, stacks) -> {})                 // someone else hurt it
+        .onSlip((sl, holder, target, why) -> {})                      // INTERRUPTED, TARGET_GONE, HOLDER_GONE, LET_GO, LEASH
+        .onComplete((sl, holder, target) -> takeIt(holder, target));
+
+THREADS.tighten(player, mob)      // stacks now; 0 = refused (canBind, or someone else holds it). The holder's own hits never reset the clock
+THREADS.stacks(mob), THREADS.holderOf(mob), THREADS.holds(player, mob)
+THREADS.quietLeft(mob)            // ticks still to wait (0 due now, -1 not held)
+THREADS.heldBy(player)            // what they hold in their world, nearest first
+THREADS.interrupt(mob)            // as if someone else hurt it
+THREADS.letGo(mob), THREADS.letGoAll(player)
+```
+
+Used by the Fool's Spirit Body Threads.
+
+## MarionetteGroup: capped marionettes
+
+A named group on top of `Marionette.controlInGroup`, for a power with its own cap ("3 marionettes at most"). Taking one
+more when the group is full lets the oldest go, as `controlInGroup` does, so check `full` first if that is not wanted.
+The marionettes themselves behave like every other marionette (fight what the master fights, count as their friends).
+
+```java
+static final MarionetteGroup MINE = MarionetteGroup.of("my_marionettes", 3);
+
+MINE.take(mob, player, 20 * 60 * 20)   // it is theirs for 20 minutes (again: the time is topped up)
+MINE.of(player)                         // alive, loaded, in their world, nearest first
+MINE.nearest(player, 16)                // or null
+MINE.count(player), MINE.room(player), MINE.full(player)
+MINE.isMember(entity), MINE.isOf(entity, player)
+MINE.releaseAll(player)
+```
+
+Used by the Fool's Spirit Body Threads (`FoolMarionettes.of(player)` reads it).
 
 ## Casts: who cast what
 
