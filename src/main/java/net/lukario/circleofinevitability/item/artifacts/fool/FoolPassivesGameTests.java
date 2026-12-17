@@ -7,8 +7,6 @@ import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.core.BlockPos;
@@ -36,8 +34,8 @@ import java.util.function.Consumer;
  * Real-server checks for the Fool's four always-on passives (Spirit Vision, Clown Body, Underwater Breathing, Faceless)
  * and the shared helpers they are built on (LoseTrack, HealthTags, EdgeGuard). Run with -PfoolPassivesTests.
  *
- * The boons are tried on a stand-in wielder (the Door key, which has no meter and so works at every Sequence), because
- * the Fool's own mask belongs to part 1; fool_passives_wired checks that part 1 registered them.
+ * The boons are tried on a stand-in wielder (the Door key, which has no meter and so works at every Sequence, held in
+ * hand), so no test has to wear the mask or raise its Bizarreness; fool_passives_wired checks the mask carries them.
  */
 public final class FoolPassivesGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
@@ -82,7 +80,7 @@ public final class FoolPassivesGameTests {
         ServerPlayer p = player(h);
         for (UniquenessBoon boon : all) {
             FoolPassive passive = (FoolPassive) boon;
-            h.assertTrue(passive.minLevel() == StandardMeter.gate(passive.sequence()), "Its tooltip level is the standard gate");
+            h.assertTrue(passive.minLevel() == Fool.gate(passive.sequence()), "Its tooltip level is the Fool's gate");
             h.assertTrue(passive.describe() != null && !passive.describe().getString().isEmpty(), "It says what it does");
             h.assertTrue(passive.worksFor(wielder(h, p, true)), "It works while its uniqueness is held");
             h.assertTrue(!passive.worksFor(wielder(h, p, false)), "And not without it");
@@ -90,12 +88,9 @@ public final class FoolPassivesGameTests {
         h.succeed();
     }
 
-    /** Part 1 registered all four on one uniqueness (the Fool's mask). */
+    /** The Fool's mask carries all four. */
     private static void wired(GameTestHelper h) {
-        boolean found = false;
-        for (Uniqueness u : Uniqueness.all())
-            if (u.boons().containsAll(FoolPassives.all())) found = true;
-        h.assertTrue(found, "One uniqueness carries all four Fool passives");
+        h.assertTrue(Fool.UNIQUENESS.boons().containsAll(FoolPassives.all()), "The mask carries all four Fool passives");
         h.succeed();
     }
 

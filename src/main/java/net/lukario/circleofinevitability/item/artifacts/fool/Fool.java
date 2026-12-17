@@ -62,6 +62,10 @@ public final class Fool {
             .hudIcon("fool/bizarreness")
             .boon(CORE)
             // ---- part 3: Spirit Vision, Clown Body, Underwater Breathing, Faceless
+            .boon(FoolPassives.SPIRIT_VISION)
+            .boon(FoolPassives.CLOWN_BODY)
+            .boon(FoolPassives.UNDERWATER_BREATHING)
+            .boon(FoolPassives.FACELESS)
             // (end of part 3)
             // ---- part 4: Danger Intuition, Damage Transfer
             .boon(FoolDangerIntuition.BOON)

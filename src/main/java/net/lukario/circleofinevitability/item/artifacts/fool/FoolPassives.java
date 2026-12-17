@@ -6,9 +6,8 @@ import java.util.List;
 
 /**
  * The Fool's always-on powers (part 3 of fool/CONTRACT.md): Spirit Vision (Sequence 9), Clown Body (8), Underwater
- * Breathing (7) and Faceless (6). Part 1 registers them on the mask: for (UniquenessBoon b : FoolPassives.all()) .boon(b).
- * Each works only while the mask's powers work (worn, if part 1 makes it work only when worn) and from the level its
- * Sequence needs.
+ * Breathing (7) and Faceless (6), registered on the mask in Fool.UNIQUENESS. Each works only while the mask is worn and
+ * its Bizarreness has reached the level its Sequence needs (Fool.gate).
  */
 public final class FoolPassives {
     public static final FoolSpiritVision SPIRIT_VISION = new FoolSpiritVision();
@@ -18,7 +17,7 @@ public final class FoolPassives {
 
     private FoolPassives() {}
 
-    /** The four, weakest Sequence first: what part 1 registers. */
+    /** The four, weakest Sequence first. */
     public static List<UniquenessBoon> all() {
         return List.of(SPIRIT_VISION, CLOWN_BODY, UNDERWATER_BREATHING, FACELESS);
     }
