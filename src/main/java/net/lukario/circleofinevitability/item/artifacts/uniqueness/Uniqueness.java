@@ -431,6 +431,17 @@ public final class Uniqueness {
 
     public String meter() { return meter; }
 
+    /**
+     * The standard meter (StandardMeter) that The Red Priest, The Justiciar, The Black Emperor and The Death Lantern
+     * share: it is called 'meter', its four levels 'levelNames' start at 0, 25, 50 and 75 in the colours 'rgbs',
+     * Sequence 0 needs the last level and Sequence 1-2 the third, there is no return from the last, it grows 1/8 a
+     * second carried (+0.5 / 0.25 / 0.1 / 0.05 per cast by Sequence 0 / 1-2 / 3-4 / 5+), fades 0.5 a second put
+     * away, and it casts every 0.2 s. Call it instead of .meter/.level/.gate/.noReturnFrom/.corruption/.cooldown.
+     */
+    public Uniqueness standardMeter(String meter, String[] levelNames, int... rgbs) {
+        return StandardMeter.apply(this, meter, levelNames, rgbs);
+    }
+
     private java.util.function.DoubleToIntFunction hiddenMeter;
 
     /**
@@ -621,6 +632,23 @@ public final class Uniqueness {
     public Item item() { return item.get(); }
 
     public String name() { return name; }
+
+    /** True for a stack of this uniqueness (never for an empty stack). */
+    public boolean is(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof UniquenessItem item && item.uniqueness() == this;
+    }
+
+    /** The stack of this uniqueness the player wears in its slot (wornSlot), or ItemStack.EMPTY when it is not worn there. */
+    public ItemStack wornStack(net.minecraft.world.entity.player.Player player) {
+        if (player == null) return ItemStack.EMPTY;
+        ItemStack worn = player.getItemBySlot(wornSlot);
+        return is(worn) ? worn : ItemStack.EMPTY;
+    }
+
+    /** True while the player wears this uniqueness in its slot (wornSlot: a crown on the head, boots on the feet...). */
+    public boolean wornBy(net.minecraft.world.entity.player.Player player) {
+        return !wornStack(player).isEmpty();
+    }
     public List<Level> levels() { return List.copyOf(levels); }
     public List<UniquenessDrawback> drawbacks() { return List.copyOf(drawbacks); }
     public Effects effects() { return effects; }
