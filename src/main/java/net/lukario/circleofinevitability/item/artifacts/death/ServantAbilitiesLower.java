@@ -265,23 +265,24 @@ public final class ServantAbilitiesLower {
         }
         LowerServantLent.doorMark(sl, servant);
         int ticks = Math.round(WARD_TICKS + WARD_TICKS * power);
-        wardBeat(servant, owner, sl, 0, ticks);
+        Later.repeat(sl, 2, ticks, tick -> wardBeat(servant, owner, sl, tick));
     }
 
-    private static void wardBeat(DeathServant servant, Player owner, ServerLevel sl, int tick, int ticks) {
-        if (tick >= ticks || !servant.isAlive() || !owner.isAlive() || owner.level() != sl || servant.level() != sl) return;
+    /** One beat of the ward, every 2 ticks; false once the ward drops. */
+    private static boolean wardBeat(DeathServant servant, Player owner, ServerLevel sl, int tick) {
+        if (!servant.isAlive() || !owner.isAlive() || owner.level() != sl || servant.level() != sl) return false;
         for (Projectile shot : Spells.hostileShotsAround(owner, sl, owner.position(), WARD_REACH)) {
             Vec3 at = shot.position();
             shot.discard();
             sl.sendParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 5, 0.1, 0.1, 0.1, 0.02);
             servant.hurt(sl.damageSources().magic(), WARD_TOLL);                // the door holds, at a price
-            if (!servant.isAlive()) return;
+            if (!servant.isAlive()) return false;
         }
         if (tick % 10 == 0) {
             for (LivingEntity one : LowerFoes.around(servant, owner, owner.position(), WARD_SEES)) {
                 if (one instanceof Mob mob && mob.getTarget() == owner) mob.setTarget(servant);
             }
         }
-        Later.run(sl, 2, () -> wardBeat(servant, owner, sl, tick + 2, ticks));
+        return true;
     }
 }

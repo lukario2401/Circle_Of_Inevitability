@@ -300,13 +300,11 @@ public final class Misfortune {
                 Root.apply(victim, Math.round(15 * tier.duration), RootRestriction.ATTACK);
             }
             case METEOR_STORM -> {
-                for (int i = 0; i < 3; i++) {
-                    Later.run(sl, i * 12, () -> {
-                        if (!victim.isAlive() || victim.isRemoved() || victim.level() != sl || (source != null && Spells.isFriend(source, victim))) return;
-                        impactFx(sl, victim, 3 * tier.aoe);
-                        hurt(sl, victim, source, victim instanceof Player ? 4 : 12 + level(victim) * 2);
-                    });
-                }
+                Later.times(sl, 0, 12, 3, i -> {
+                    if (!victim.isAlive() || victim.isRemoved() || victim.level() != sl || (source != null && Spells.isFriend(source, victim))) return;
+                    impactFx(sl, victim, 3 * tier.aoe);
+                    hurt(sl, victim, source, victim instanceof Player ? 4 : 12 + level(victim) * 2);
+                });
             }
             case SEISMIC_BURST -> {
                 impactFx(sl, victim, 6 * tier.aoe);

@@ -342,20 +342,18 @@ public final class Spells {
                             Consumer<LivingEntity> onReach) {
         Set<UUID> reached = new HashSet<>();
         int steps = Math.max(1, ticks);
-        for (int tick = 1; tick <= steps; tick++) {
-            double front = radius * tick / steps;
-            Later.run(sl, tick, () -> {
-                if (!casterStillHere(caster, sl)) return;
-                for (LivingEntity enemy : enemiesAround(caster, sl, ground, radius + height)) {
-                    if (Math.abs(enemy.getY() - ground.y) > height) continue;
-                    double dx = enemy.getX() - ground.x;
-                    double dz = enemy.getZ() - ground.z;
-                    // measured to the edge of its body, so it is caught when the ring touches it
-                    if (Math.sqrt(dx * dx + dz * dz) - enemy.getBbWidth() / 2.0 > front) continue;
-                    if (reached.add(enemy.getUUID())) onReach.accept(enemy);
-                }
-            });
-        }
+        Later.times(sl, 1, 1, steps, i -> {
+            if (!casterStillHere(caster, sl)) return;
+            double front = radius * (i + 1) / steps;
+            for (LivingEntity enemy : enemiesAround(caster, sl, ground, radius + height)) {
+                if (Math.abs(enemy.getY() - ground.y) > height) continue;
+                double dx = enemy.getX() - ground.x;
+                double dz = enemy.getZ() - ground.z;
+                // measured to the edge of its body, so it is caught when the ring touches it
+                if (Math.sqrt(dx * dx + dz * dz) - enemy.getBbWidth() / 2.0 > front) continue;
+                if (reached.add(enemy.getUUID())) onReach.accept(enemy);
+            }
+        });
     }
 
     /** The enemy on the line that is closest to 'from', or null. */

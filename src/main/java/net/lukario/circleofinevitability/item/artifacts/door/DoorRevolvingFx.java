@@ -131,15 +131,14 @@ public final class DoorRevolvingFx {
         Vec3 band = center.add(0, 1.0, 0);
         ParticleShapes.slash(sl, BAND.delay(sweepStart), band, start + 180f, 0f, 0f);
         ParticleShapes.slash(sl, BAND_EDGE.delay(sweepStart + 1), band.add(0, 0.15, 0), start + 180f, 0f, 0f);
-        for (int t = 0; t <= sweepTicks; t += 2) {
+        Later.times(sl, sweepStart, 2, sweepTicks / 2 + 1, i -> {
+            int t = i * 2;
             float yaw = start + 360f * t / sweepTicks;
             Vec3 head = center.add(DoorTeleportFx.ahead(yaw).scale(RING + .3)).add(0, 1.0, 0);
             ParticleFx star = t % 4 == 0 ? TWINKLE : GOLD_TWINKLE;
-            Later.run(sl, sweepStart + t, () -> {
-                ParticleShapes.burst(sl, star, head, 2, 0.02, 0.06);
-                ParticleShapes.burst(sl, MOTE, head, 2, 0.01, 0.04);
-            });
-        }
+            ParticleShapes.burst(sl, star, head, 2, 0.02, 0.06);
+            ParticleShapes.burst(sl, MOTE, head, 2, 0.01, 0.04);
+        });
 
         // sounds: the key, the sweep, the doors shutting
         sound(sl, center, ModSounds.STARS_KEY_TURN, 0.9f, wobble(1.15f));

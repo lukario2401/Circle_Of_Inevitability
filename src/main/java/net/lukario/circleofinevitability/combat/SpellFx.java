@@ -230,12 +230,10 @@ public final class SpellFx {
     public static void markFor(ServerPlayer viewer, Entity entity, int color, int ticks) {
         if (!(viewer.level() instanceof ServerLevel sl) || entity == null) return;
         ParticleFx dot = MARK_DOT.color(color).endColor(color & 0x00FFFFFF);
-        for (int t = 0; t < Math.max(1, ticks); t += 5) {
-            Later.run(sl, t, () -> {
-                if (!entity.isAlive() || entity.level() != viewer.level() || viewer.hasDisconnected()) return;
-                outline(viewer, dot, entity);
-            });
-        }
+        Later.times(sl, 0, 5, (Math.max(1, ticks) + 4) / 5, i -> {      // every 5 ticks while 'ticks' lasts
+            if (!entity.isAlive() || entity.level() != viewer.level() || viewer.hasDisconnected()) return;
+            outline(viewer, dot, entity);
+        });
     }
 
     /** One drawing of the outline: the four upright edges of its box and a ring round its top and its feet. */
@@ -272,14 +270,14 @@ public final class SpellFx {
      *   SpellFx.tether(sl, THREAD, () -> player.isAlive() ? player.getEyePosition() : null, () -> anchor, 60);
      */
     public static void tether(ServerLevel sl, SlashFx line, Supplier<Vec3> from, Supplier<Vec3> to, int ticks) {
-        Vec3 a = from.get();
-        Vec3 b = to.get();
-        if (a == null || b == null) return;
-        // each copy lives a little longer than the gap to the next one, so the line never blinks
-        ParticleShapes.slashBetween(sl, line.lifetime(TETHER_STEP * 3).sweep(1), a, b);
-        if (ticks > TETHER_STEP) {
-            Later.run(sl, TETHER_STEP, () -> tether(sl, line, from, to, ticks - TETHER_STEP));
-        }
+        Later.repeat(sl, TETHER_STEP, Math.max(1, ticks), tick -> {
+            Vec3 a = from.get();
+            Vec3 b = to.get();
+            if (a == null || b == null) return false;
+            // each copy lives a little longer than the gap to the next one, so the line never blinks
+            ParticleShapes.slashBetween(sl, line.lifetime(TETHER_STEP * 3).sweep(1), a, b);
+            return true;
+        });
     }
 
     /** A tether between the middles of two entities. It ends when either dies, unloads or leaves this dimension. */

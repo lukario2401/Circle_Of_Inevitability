@@ -310,26 +310,28 @@ public final class ServantAbilitiesUpper {
         servant.addEffect(new MobEffectInstance(MobEffects.STRENGTH, ticks, 1));
         servant.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 0));
         PaleEmperorFx.featheredSerpent(sl, servant, awake ? SerpentStage.GROWN : SerpentStage.HALF, ticks, tag);
-        serpentBeat(servant, owner, sl, 0, ticks, awake, tag);
+        Later.repeat(sl, 20, ticks, tick -> serpentBeat(servant, owner, sl, tick), () -> serpentEnd(servant, sl, awake, tag));
     }
 
-    private static void serpentBeat(DeathServant servant, Player owner, ServerLevel sl, int tick, int ticks, boolean awake, String tag) {
-        if (tick >= ticks || !servant.isAlive() || !GiantForm.isGiant(servant)) {
-            if (GiantForm.isGiant(servant)) GiantForm.end(servant);
-            PaleEmperorFx.featheredSerpentEnd(sl, servant, !awake && servant.isAlive(), SERPENT_AFTER, tag);
-            if (!awake && servant.isAlive()) {
-                servant.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SERPENT_AFTER, 0));
-                servant.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SERPENT_AFTER, 0));
-            }
-            return;
-        }
+    /** One beat of the serpent, every second; false once the servant falls or shrinks back. */
+    private static boolean serpentBeat(DeathServant servant, Player owner, ServerLevel sl, int tick) {
+        if (!servant.isAlive() || !GiantForm.isGiant(servant)) return false;
         for (LivingEntity enemy : UpperDeathCast.foesAround(servant, owner, sl, servant.position(), SERPENT_GAZE)) {
             if (!Gaze.lookingAt(enemy, servant, 40, SERPENT_GAZE + 2)) continue;
             Decay.apply(enemy, 60, Math.min(Decay.MAX_DEPTH, Decay.depth(enemy) + SERPENT_ROT));
             PaleEmperorFx.serpentGaze(sl, enemy);
         }
         if (tick % 100 == 0) PaleEmperorFx.serpentHiss(sl, servant);
-        Later.run(sl, 20, () -> serpentBeat(servant, owner, sl, tick + 20, ticks, awake, tag));
+        return true;
+    }
+
+    private static void serpentEnd(DeathServant servant, ServerLevel sl, boolean awake, String tag) {
+        if (GiantForm.isGiant(servant)) GiantForm.end(servant);
+        PaleEmperorFx.featheredSerpentEnd(sl, servant, !awake && servant.isAlive(), SERPENT_AFTER, tag);
+        if (!awake && servant.isAlive()) {
+            servant.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SERPENT_AFTER, 0));
+            servant.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SERPENT_AFTER, 0));
+        }
     }
 
     // =========================================================================================================
@@ -360,15 +362,15 @@ public final class ServantAbilitiesUpper {
         String tag = PaleEmperorFx.tagFor("servant_gaze");
         Timers.start(servant, GAZE_UNTIL, ticks);
         PaleEmperorFx.ferrymansGaze(sl, servant, ticks, tag);
-        gazeBeat(servant, owner, sl, 0, ticks, tag);
-    }
-
-    private static void gazeBeat(DeathServant servant, Player owner, ServerLevel sl, int tick, int ticks, String tag) {
-        if (tick >= ticks || !servant.isAlive() || !owner.isAlive()) {
+        Later.repeat(sl, 20, ticks, tick -> gazeBeat(servant, owner, sl), () -> {
             Timers.clear(servant, GAZE_UNTIL);
             PaleEmperorFx.ferrymansGazeEnd(sl, servant, tag);
-            return;
-        }
+        });
+    }
+
+    /** One beat of the gaze, every second; false once the servant or its owner falls. */
+    private static boolean gazeBeat(DeathServant servant, Player owner, ServerLevel sl) {
+        if (!servant.isAlive() || !owner.isAlive()) return false;
         LivingEntity focus = servant.getTarget();
         if (focus != null && focus.isAlive()) UpperDeathCast.face(servant, focus);
         float power = servant.power();
@@ -387,7 +389,7 @@ public final class ServantAbilitiesUpper {
                 }
             }
         }
-        Later.run(sl, 20, () -> gazeBeat(servant, owner, sl, tick + 20, ticks, tag));
+        return true;
     }
 
     // Hands of the Ferryman: the left hand on a foe within HANDS_REACH: it rots and cannot heal, and the HANDS_CLAIM-th
@@ -868,19 +870,19 @@ public final class ServantAbilitiesUpper {
                 Root.applyOwned(one, UpperPaleEmperorLent.FEATHER_HOLD, ticks, RootRestriction.EVERYTHING);
                 Seal.apply(one, ticks);
                 PaleEmperorFx.featherSealed(sl, one, bird, ticks, tag);
-                featherBeat(servant, sl, one, 0, ticks);
+                Later.repeat(sl, 20, ticks, tick -> featherBeat(servant, one), () -> {
+                    if (one.getPersistentData().contains(UpperPaleEmperorLent.FEATHER_HOLD)) unseal(sl, one);  // unless dead color opened it
+                });
             });
         }
     }
 
-    private static void featherBeat(DeathServant servant, ServerLevel sl, LivingEntity one, int tick, int ticks) {
-        if (!one.getPersistentData().contains(UpperPaleEmperorLent.FEATHER_HOLD)) return;    // dead color already opened it
-        if (tick >= ticks || !one.isAlive() || !servant.isAlive() || servant.distanceTo(one) > SEAL_LEASH) {
-            unseal(sl, one);
-            return;
-        }
+    /** One beat of a feather seal, every second; false once it is opened or should break. */
+    private static boolean featherBeat(DeathServant servant, LivingEntity one) {
+        if (!one.getPersistentData().contains(UpperPaleEmperorLent.FEATHER_HOLD)) return false;    // dead color already opened it
+        if (!one.isAlive() || !servant.isAlive() || servant.distanceTo(one) > SEAL_LEASH) return false;
         Pallor.gather(one, 1, Pallor.MAX_LEVEL, 60);
-        Later.run(sl, 20, () -> featherBeat(servant, sl, one, tick + 20, ticks));
+        return true;
     }
 
     private static void unseal(ServerLevel sl, LivingEntity one) {

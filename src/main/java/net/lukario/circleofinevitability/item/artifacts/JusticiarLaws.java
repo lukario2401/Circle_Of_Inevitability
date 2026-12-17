@@ -402,9 +402,7 @@ public final class JusticiarLaws {
                     }).withStyle(ChatFormatting.RED));
         switch (Math.min(4, breach)) {
             case 1 -> lash(sl, who, Justiciar.LASH);
-            case 2 -> {
-                for (int i = 0; i < Justiciar.FLOGGING_LASHES; i++) Later.run(sl, i * 6, () -> lash(sl, who, Justiciar.LASH));
-            }
+            case 2 -> Later.times(sl, 0, 6, Justiciar.FLOGGING_LASHES, i -> lash(sl, who, Justiciar.LASH));
             case 3 -> hang(sl, who, Justiciar.HANGING_TICKS, Justiciar.HANGING_DAMAGE, false);
             default -> deathSentence(sl, bearer, who, self);
         }
@@ -443,14 +441,12 @@ public final class JusticiarLaws {
         HandOfOrderFx.halted(sl, who, held, tag);
         HandOfOrderFx.speak(sl, who, HandOfOrderFx.Word.DEATH, .5f, false);
         Root.apply(who, held, RootRestriction.EVERYTHING);
-        for (int t = 10; t <= held; t += 10) {
-            Later.run(sl, t, () -> {
-                if (!who.isAlive()) return;
-                Spells.sound(sl, who.position(), ModSounds.ORDER_WHIP.get(), .5f, .6f);
-                who.invulnerableTime = 0;
-                who.hurtServer(sl, Justiciar.UNIQUENESS.damage(sl), damagePerHalfSecond);
-            });
-        }
+        Later.times(sl, 10, 10, held / 10, i -> {                         // every half second while held
+            if (!who.isAlive()) return;
+            Spells.sound(sl, who.position(), ModSounds.ORDER_WHIP.get(), .5f, .6f);
+            who.invulnerableTime = 0;
+            who.hurtServer(sl, Justiciar.UNIQUENESS.damage(sl), damagePerHalfSecond);
+        });
         boolean wasLifted = lifted;
         Later.run(sl, held, () -> {
             if (wasLifted) who.setNoGravity(false);

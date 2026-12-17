@@ -74,13 +74,10 @@ public final class TwelveHoursBoon implements UniquenessBoon, OnlyInMode.Bound {
         ServerLevel level = w.level();
         ServerPlayer player = w.player();
         int shown = left;
-        for (int t = 0; t < 20; t += 5) {
-            int delay = t;
-            if (delay == 0) face(level, player, shown);
-            else Later.run(level, delay, () -> {
-                if (player.isAlive() && player.level() == level) face(level, player, shown);
-            });
-        }
+        face(level, player, shown);
+        Later.times(level, 5, 5, 3, i -> {
+            if (player.isAlive() && player.level() == level) face(level, player, shown);
+        });
     }
 
     /** 'shown' of twelve hour marks round the waist, turning with the game clock; the spent ones are dark. */

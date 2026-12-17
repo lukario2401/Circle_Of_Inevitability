@@ -179,19 +179,15 @@ public final class JusticiarPowers {
         if (guilty.isEmpty()) return CastCheck.refuse(player, "No one here stands guilty.", ChatFormatting.GRAY);
         HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.JUDGMENT);
         HandOfOrderFx.brassPillar(sl, player, 40, "justiciar_final_judgment");
-        int delay = 10;
-        for (LivingEntity one : guilty) {
-            Later.run(sl, delay, () -> {
-                if (!one.isAlive() || !player.isAlive()) return;
-                boolean slain = !Spells.isGreat(one) && one.getHealth() / one.getMaxHealth() < JUDGMENT_EXECUTES_UNDER;
-                HandOfOrderFx.executionStrike(sl, player, one, slain);
-                Later.run(sl, 4, () -> {
-                    if (!one.isAlive()) return;
-                    Spells.strikeTrue(player, one, slain ? Spells.lethal(one) : JUDGMENT_DAMAGE);
-                });
+        Later.each(sl, guilty, 10, 3, one -> {                         // nearest first, a few ticks apart
+            if (!one.isAlive() || !player.isAlive()) return;
+            boolean slain = !Spells.isGreat(one) && one.getHealth() / one.getMaxHealth() < JUDGMENT_EXECUTES_UNDER;
+            HandOfOrderFx.executionStrike(sl, player, one, slain);
+            Later.run(sl, 4, () -> {
+                if (!one.isAlive()) return;
+                Spells.strikeTrue(player, one, slain ? Spells.lethal(one) : JUDGMENT_DAMAGE);
             });
-            delay += 3;
-        }
+        });
         return true;
     }
 }

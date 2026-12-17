@@ -83,14 +83,12 @@ public final class Gate {
     /** Opens it for 'owner'. Their enemies are pulled; if the owner dies, leaves or changes dimension it shuts. */
     public void open(LivingEntity owner, ServerLevel sl) {
         Set<UUID> taken = new HashSet<>();
-        Later.run(sl, opensAfter, () -> beat(owner, sl, taken, 0));
+        Later.run(sl, opensAfter, () -> Later.repeat(sl, 2, lasts, tick -> beat(owner, sl, taken, tick), () -> onEnd.run()));
     }
 
-    private void beat(LivingEntity owner, ServerLevel sl, Set<UUID> taken, int tick) {
-        if (tick >= lasts || !Spells.casterStillHere(owner, sl)) {
-            onEnd.run();
-            return;
-        }
+    /** One beat of the open gate, every 2 ticks; false once the owner is gone. */
+    private boolean beat(LivingEntity owner, ServerLevel sl, Set<UUID> taken, int tick) {
+        if (!Spells.casterStillHere(owner, sl)) return false;
         for (LivingEntity enemy : Spells.enemiesAround(owner, sl, ground, radius)) {
             if (taken.contains(enemy.getUUID()) || Exile.isExiled(enemy)) continue;
             if (enemy.position().distanceToSqr(ground) <= takesWithin * takesWithin) {
@@ -108,7 +106,7 @@ public final class Gate {
                 }
             }
         }
-        Later.run(sl, 2, () -> beat(owner, sl, taken, tick + 2));
+        return true;
     }
 
     private void take(LivingEntity owner, ServerLevel sl, LivingEntity victim) {

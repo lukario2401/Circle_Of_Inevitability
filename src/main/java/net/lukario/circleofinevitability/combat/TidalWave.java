@@ -72,14 +72,15 @@ public final class TidalWave {
             Vec3 behind = start.subtract(dir.scale(2));
             Later.run(sl, 5, () -> WeatherFx.wave(sl, behind, yaw, width * 0.7f, height * 0.7f, (float) length, ticks, tint));
         }
-        step(caster, sl, 0, new HashSet<>());
+        Set<UUID> hit = new HashSet<>();
+        Later.repeat(sl, 1, Integer.MAX_VALUE, tick -> step(caster, sl, tick, hit));   // stops once it has rolled its length
         return ticks;
     }
 
     /** The front of the wave, a step a tick: whoever it reaches is struck once and then carried. */
-    private void step(LivingEntity caster, ServerLevel sl, int tick, Set<UUID> hit) {
+    private boolean step(LivingEntity caster, ServerLevel sl, int tick, Set<UUID> hit) {
         double travelled = tick * speed;
-        if (travelled > length || !Spells.casterStillHere(caster, sl)) return;
+        if (travelled > length || !Spells.casterStillHere(caster, sl)) return false;
         Vec3 front = start.add(dir.scale(travelled));
         Vec3 across = new Vec3(-dir.z, 0, dir.x);
         double tall = 1.5 + Math.min(1.0, travelled / 8) * (height - 1.5);     // it builds up as it goes
@@ -104,6 +105,6 @@ public final class TidalWave {
             Spells.push(enemy, enemy.position().subtract(dir), 1.2, 0.4);
             if (onHit != null) onHit.run(enemy);
         }
-        Later.run(sl, 1, () -> step(caster, sl, tick + 1, hit));
+        return true;
     }
 }
