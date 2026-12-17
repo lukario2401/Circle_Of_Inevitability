@@ -49,6 +49,13 @@ public interface UniquenessDrawback {
      */
     default void attacked(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) {}
 
+    /**
+     * The wielder takes 'amount' (after the uniqueness's protection and its boons). Return the new amount: more for a
+     * price that leaves them frail (Seer's Frailty), less for one that numbs. Called only while it bites, and never for
+     * the uniqueness's own damage (Wielder.hurt) or a blow from its own creatures.
+     */
+    default float taken(Wielder wielder, net.minecraft.world.damagesource.DamageSource source, float amount) { return amount; }
+
     /** A blow is about to kill the wielder (after armour, before any ward or totem). */
     default void lethalHit(Wielder wielder, net.minecraft.world.damagesource.DamageSource source) {}
 

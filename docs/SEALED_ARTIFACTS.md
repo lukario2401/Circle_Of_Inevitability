@@ -1047,7 +1047,7 @@ rests, blood price, burning blood, hunted, whispers, the storm, lose yourself, f
 Emperor's tribute, loopholes, distorted intent, avarice, lawless, the Fallen Court, entropy, disorder of the mind,
 abolished, the law catches up, the Emperor's Mausoleum); a new one implements `UniquenessDrawback`, whose hooks
 (`second`, `cast`, `blocksCast`, `distort`, `piercesProtection`, `lethalHit`, `failsTotem`, `refusesToss`, `ate`,
-`killed`, `healed`, `refusesSleep`, `refusesMenu`, `swallows`, `died`, `attacked`) are all optional. `Wielder` gives each hook the corruption,
+`killed`, `healed`, `refusesSleep`, `refusesMenu`, `swallows`, `died`, `attacked`, `taken`) are all optional. `Wielder` gives each hook the corruption,
 level, saved state and `at(values)` for per-level numbers. Shadow soldiers (`ShadowSoldier.rise`) can be raised
 by anything: hunters, loyal allies, illusions, or a Usurper.
 
@@ -1215,6 +1215,34 @@ Uniqueness.create("my_mask", "My Mask")
   the protection/might line when the uniqueness has none.
 - The meter still grows while it is carried (`standardMeter`), gates the boons by `minLevel()`, and can be fed by the
   boons themselves with `addCorruption` (the Fool's Miracles and marionettes).
+
+### Madness, frailty and false names (helpers the Fool's downsides added)
+
+Five small helpers, usable by any uniqueness:
+
+- **`UniquenessDrawback.taken(w, source, amount)`**: a downside changes the damage its wielder takes, after the
+  uniqueness's protection and boons. Return the new amount (more for a frailty, less for a numbness). Never asked for
+  the uniqueness's own damage (`Wielder.hurt`) or its own creatures' blows.
+- **`Spells.isMelee(source, victim)`**: a hand-to-hand blow: a living attacker struck directly (a mob's or player's
+  attack, or a sting) from within `Spells.MELEE_REACH` (6 blocks). Arrows, explosions and spells from afar are not.
+- **`Wielder.buildUp(key, growing, fullAfterSeconds, goneAfterSeconds)`**: a 0..1 exposure for `second()` hooks that
+  grows while something holds and fades otherwise; `builtUp(key)` reads it. For prices that worsen the longer
+  something lasts:
+
+```java
+    float worn = w.buildUp(WORN, w.worn(), 30 * 60, 10 * 60);   // full after half an hour worn, gone after ten minutes off
+```
+
+- **`combat/Illusions`**: what one player alone sees and hears. `flickerLights(player, radius, max)` makes lights near
+  them blink off and on for them only (a fake block update: lit blocks shown unlit, torches and lanterns shown gone,
+  then the real block again; glowstone and the like stay), `footsteps(player, steps)` walks steps up behind them, each
+  sounding like the block it lands on, and `whisper(player, words)` puts faint grey words in their chat with a breath
+  at their ear. Nothing in the world changes. Sounds go through the existing `SpellFx.soundFor`.
+- **`combat/FalseName`**: another name over a player's head for everyone who sees them, for a while:
+  `FalseName.show(player, name, ticks)`, `FalseName.clear(player)`, and `FalseName.someoneElse(player, aliases)` picks
+  another online player's name or one of the aliases. Only the drawn name tag changes (chat, the tab list and
+  `getName()` keep the real one). Sent as `network/CFalseNamePacket`, drawn by `client/ClientFalseName` (it swaps
+  `state.nameTag` in `RenderAvatarEvent.Pre`).
 
 ## Validation
 

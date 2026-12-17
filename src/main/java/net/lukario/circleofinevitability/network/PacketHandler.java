@@ -200,6 +200,10 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenPacket::handle).add();
+        // Server -> Client: another name over a player's head for a while (combat/FalseName, client/ClientFalseName)
+        INSTANCE.messageBuilder(CFalseNamePacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CFalseNamePacket::encode).decoder(CFalseNamePacket::new)
+                .consumerMainThread(CFalseNamePacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

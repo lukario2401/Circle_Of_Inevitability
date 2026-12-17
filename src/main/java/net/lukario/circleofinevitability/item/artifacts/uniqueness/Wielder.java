@@ -181,6 +181,27 @@ public record Wielder(Uniqueness uniqueness, ServerLevel level, ServerPlayer pla
     }
 
     /**
+     * A slow exposure for second() hooks, 0..1, kept in state() under 'key': each call it grows by 1/fullAfterSeconds
+     * while 'growing' holds, and fades by 1/goneAfterSeconds while it does not (0 or less: it drops to 0 at once).
+     * Returns the new value. For prices that worsen the longer something lasts (the Fool's Losing Yourself).
+     *
+     *   float worn = w.buildUp(WORN, w.worn(), 30 * 60, 10 * 60);   // full after half an hour worn, gone after ten minutes off
+     */
+    public float buildUp(String key, boolean growing, int fullAfterSeconds, int goneAfterSeconds) {
+        double now = state.getDoubleOr(key, 0);
+        if (growing) now += 1.0 / Math.max(1, fullAfterSeconds);
+        else now = goneAfterSeconds <= 0 ? 0 : now - 1.0 / goneAfterSeconds;
+        now = Math.clamp(now, 0, 1);
+        state.putDouble(key, now);
+        return (float) now;
+    }
+
+    /** The exposure under 'key' (buildUp) without changing it. */
+    public float builtUp(String key) {
+        return (float) Math.clamp(state.getDoubleOr(key, 0), 0, 1);
+    }
+
+    /**
      * Hurts the wielder with the uniqueness's own damage (its death message), through the hurt cooldown so every price
      * lands. True if it hurt.
      */

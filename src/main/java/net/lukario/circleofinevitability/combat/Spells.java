@@ -1144,6 +1144,24 @@ public final class Spells {
         return nearest(among, to.position());
     }
 
+    /** How near (blocks, feet to feet) the attacker must stand for isMelee to call a blow hand to hand. */
+    public static final double MELEE_REACH = 6;
+
+    /**
+     * A hand-to-hand blow on 'victim': a living attacker struck it directly (a mob's or a player's attack, or a sting),
+     * from within MELEE_REACH. Arrows, tridents, explosions and spells cast from afar are not. Read by Seer's Frailty;
+     * use it for anything that cares only about blows in close combat.
+     */
+    public static boolean isMelee(net.minecraft.world.damagesource.DamageSource source, LivingEntity victim) {
+        if (!(source.getEntity() instanceof LivingEntity attacker) || source.getDirectEntity() != attacker || attacker == victim) return false;
+        if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE) || source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) return false;
+        boolean blow = source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.STING);
+        return blow && attacker.distanceToSqr(victim) <= MELEE_REACH * MELEE_REACH;
+    }
+
     /** Someone great: a player or a boss (isBoss). What an execution, a sentence or a soul-taking spares or treats apart. */
     public static boolean isGreat(LivingEntity one) {
         return one instanceof Player || isBoss(one);

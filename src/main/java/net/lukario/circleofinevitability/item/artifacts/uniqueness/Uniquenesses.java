@@ -151,6 +151,11 @@ public final class Uniquenesses {
             for (UniquenessBoon boon : wielder.uniqueness().boons())
                 if (boon.worksFor(wielder)) event.setAmount(boon.taken(wielder, event.getSource(), event.getAmount()));
         }
+        for (Wielder wielder : suffering(player)) {
+            if (event.getSource().is(wielder.uniqueness().damageType())) continue;
+            for (UniquenessDrawback drawback : wielder.uniqueness().drawbacks())
+                if (UniquenessItem.bites(drawback, wielder)) event.setAmount(drawback.taken(wielder, event.getSource(), event.getAmount()));
+        }
     }
 
     /**
