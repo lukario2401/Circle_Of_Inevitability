@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.minecraft.network.chat.Component;
@@ -231,11 +232,12 @@ public final class DoorFracture {
             seal(open, true);
             return true;
         }
-        if (DoorUnsealed.swapping(p)) return refuse(p, "turning", "The key is still changing its form.");
-        if (!pants(p)) return refuse(p, "form", "The Threshold Wall answers only while you wear the leggings.");
-        if (DoorHidden.isHidden(p)) return refuse(p, "hidden", "In the Spirit World there is no space here to crack.");
-        int rest = restLeft(p);
-        if (rest > 0) return refuse(p, "rest", "Space is still settling: the wall cracks again in %s s.", (rest + 19) / 20);
+        if (CastCheck.check(p).fx(DoorTeleportFx::refused)
+                .unless(DoorUnsealed.swapping(p), line("turning", "The key is still changing its form."))
+                .form(pants(p), line("form", "The Threshold Wall answers only while you wear the leggings."))
+                .notHidden(DoorHidden.isHidden(p), line("hidden", "In the Spirit World there is no space here to crack."))
+                .rested(restLeft(p), left -> line("rest", "Space is still settling: the wall cracks again in %s s.", CastCheck.seconds(left)))
+                .refused()) return false;
         raise(p, p.getXRot() > RING_PITCH ? Shape.RING : Shape.WALL);
         return true;
     }
@@ -553,10 +555,9 @@ public final class DoorFracture {
         return f.lengthSqr() < 1.0e-6 ? new Vec3(0, 0, 1) : f.normalize();
     }
 
-    private static boolean refuse(ServerPlayer p, String key, String fallback, Object... args) {
-        p.sendOverlayMessage(Component.translatableWithFallback(LANG + key, fallback, args));
-        DoorTeleportFx.refused(p);
-        return false;
+    /** One of the wall's lines: its translation key under LANG, with the English fallback. */
+    private static Component line(String key, String fallback, Object... args) {
+        return Component.translatableWithFallback(LANG + key, fallback, args);
     }
 
     private static void tell(ServerPlayer p, String key, String fallback) {

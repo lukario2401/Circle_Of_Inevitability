@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Cooldowns;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -122,27 +123,16 @@ public final class DoorSeal {
     public static boolean cast(ServerPlayer p) {
         if (!(p.level() instanceof ServerLevel sl)) return false;
         DoorUnsealed.Form form = form(p);
-        if (form == DoorUnsealed.Form.SEALED || !bears(p)) {
-            refuse(p, "circle_of_inevitability.door.unsealed.seal.sealed_key");
-            return false;
-        }
-        if (swapping(p)) {
-            refuse(p, "circle_of_inevitability.door.unsealed.seal.swapping");
-            return false;
-        }
-        if (DoorHidden.isHidden(p)) {
-            refuse(p, "circle_of_inevitability.door.unsealed.seal.hidden");
-            return false;
-        }
-        if (count(p) >= MAX_SEALED) {
-            refuse(p, Component.translatable("circle_of_inevitability.door.unsealed.seal.full", MAX_SEALED));
-            return false;
-        }
-        int left = Cooldowns.left(p, COOLDOWN_KEY);
-        if (left > 0) {
-            refuse(p, Component.translatable("circle_of_inevitability.door.unsealed.seal.wait", Cooldowns.seconds(left)));
-            return false;
-        }
+        if (CastCheck.check(p).fx(DoorTeleportFx::refused)
+                .form(form != DoorUnsealed.Form.SEALED && bears(p),
+                        Component.translatable("circle_of_inevitability.door.unsealed.seal.sealed_key"))
+                .unless(swapping(p), Component.translatable("circle_of_inevitability.door.unsealed.seal.swapping"))
+                .notHidden(DoorHidden.isHidden(p), Component.translatable("circle_of_inevitability.door.unsealed.seal.hidden"))
+                .unless(count(p) >= MAX_SEALED,
+                        Component.translatable("circle_of_inevitability.door.unsealed.seal.full", MAX_SEALED))
+                .rested(Cooldowns.left(p, COOLDOWN_KEY),
+                        left -> Component.translatable("circle_of_inevitability.door.unsealed.seal.wait", Cooldowns.seconds(left)))
+                .refused()) return false;
         LivingEntity target = Spells.aimLiving(p, sl, RANGE, false, e -> sealable(p, e));
         if (target == null) {
             LivingEntity refused = Spells.aimLiving(p, sl, RANGE, false, e -> !(e instanceof ArmorStand));
@@ -571,7 +561,7 @@ public final class DoorSeal {
     }
 
     private static void refuse(ServerPlayer p, Component why) {
-        p.sendOverlayMessage(why);
+        CastCheck.refuse(p, why);
         DoorTeleportFx.refused(p);
     }
 }

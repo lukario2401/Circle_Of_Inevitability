@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.minecraft.ChatFormatting;
@@ -124,8 +125,23 @@ public final class DoorAmbush {
 
     /** "Ambush Door is not ready" and friends: in grey on the action bar, with the barred-door flicker. */
     static void refuse(ServerPlayer p, String why) {
-        p.sendOverlayMessage(Component.literal(why).withStyle(ChatFormatting.GRAY));
+        CastCheck.refuse(p, why, ChatFormatting.GRAY);
         DoorKeyAbilitiesFx.refused(p);
+    }
+
+    /**
+     * What both hand doors (Ambush Door, Swap Places) ask before they open, in this order: the key in hand, out of the
+     * spirit world, not lost under the world, rested ('restFormat': %s = seconds left), not already stepping through a
+     * Door (no words), free to move. Said like refuse.
+     */
+    static CastCheck.Check keyDoorCheck(ServerPlayer p, String needsKey, String restKey, String restFormat) {
+        return CastCheck.check(p).style(ChatFormatting.GRAY).fx(DoorKeyAbilitiesFx::refused)
+                .form(keyForm(p), needsKey)
+                .notHidden(hidden(p), "In the spirit world you touch nothing: step out first.")
+                .unless(lostUnderTheWorld(p), "There is nothing here for a door to open onto.")
+                .rested(restLeft(p, restKey), restFormat)
+                .quietly(!DoorTeleport.inside(p))                                    // already stepping through a Door
+                .canMove("Something holds you where you are: the door will not open.");
     }
 
     static int restLeft(Player p, String key) {
@@ -139,28 +155,8 @@ public final class DoorAmbush {
     /** "Ambush Door": out of a door at the back of the creature you look at, the next blow doubled. True if it opened. */
     public static boolean cast(ServerPlayer p) {
         if (!(p.level() instanceof ServerLevel sl) || !p.isAlive()) return false;
-        if (!keyForm(p)) {
-            refuse(p, "Ambush Door needs the key in your hand.");
+        if (keyDoorCheck(p, "Ambush Door needs the key in your hand.", REST_UNTIL, "The Ambush Door rests for %s s more.").refused())
             return false;
-        }
-        if (hidden(p)) {
-            refuse(p, "In the spirit world you touch nothing: step out first.");
-            return false;
-        }
-        if (lostUnderTheWorld(p)) {
-            refuse(p, "There is nothing here for a door to open onto.");
-            return false;
-        }
-        int rest = restLeft(p, REST_UNTIL);
-        if (rest > 0) {
-            refuse(p, "The Ambush Door rests for " + (rest + 19) / 20 + " s more.");
-            return false;
-        }
-        if (DoorTeleport.inside(p)) return false;                            // already stepping through a Door
-        if (!Teleport.canGo(p)) {
-            refuse(p, "Something holds you where you are: the door will not open.");
-            return false;
-        }
         LivingEntity target = Spells.aimLiving(p, sl, REACH, false, e -> canAmbush(p, e));
         if (target == null) {
             refuse(p, "Look at a creature to come out behind it.");

@@ -1,9 +1,9 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -81,11 +81,12 @@ public final class DoorRevolving {
     /** Revolving Door: true if the ring opened. Refusals tell the bearer why and cost nothing. */
     public static boolean cast(ServerPlayer p) {
         if (p == null || !(p.level() instanceof ServerLevel sl) || !p.isAlive() || p.isSpectator()) return false;
-        if (DoorUnsealed.swapping(p)) return refuse(p, "The key is still changing its form.");
-        if (DoorUnsealed.form(p) != DoorUnsealed.Form.KEY) return refuse(p, "The Revolving Door turns only for the key in its key form.");
-        if (DoorHidden.isHidden(p)) return refuse(p, "In the spirit world your doors open onto nothing: step out first.");
-        int rest = restLeft(p);
-        if (rest > 0) return refuse(p, "The Revolving Door turns again in " + (rest + 19) / 20 + " s.");
+        if (CastCheck.check(p).fx(DoorTeleportFx::refused)
+                .unless(DoorUnsealed.swapping(p), "The key is still changing its form.")
+                .form(DoorUnsealed.form(p) == DoorUnsealed.Form.KEY, "The Revolving Door turns only for the key in its key form.")
+                .notHidden(DoorHidden.isHidden(p), "In the spirit world your doors open onto nothing: step out first.")
+                .rested(restLeft(p), "The Revolving Door turns again in %s s.")
+                .refused()) return false;
         Vec3 center = p.position();
         List<LivingEntity> targets = targets(p, sl, center);
         if (targets.isEmpty()) return refuse(p, "Nothing stands within " + (int) RADIUS + " blocks for the doors to open on.");
@@ -207,7 +208,7 @@ public final class DoorRevolving {
     }
 
     private static boolean refuse(ServerPlayer p, String why) {
-        p.sendOverlayMessage(Component.literal(why));
+        CastCheck.refuse(p, why);
         DoorTeleportFx.refused(p);
         return false;
     }

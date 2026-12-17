@@ -61,28 +61,8 @@ public final class DoorSwap {
     /** "Swap Places": trade places with the creature you look at. True if you did. */
     public static boolean cast(ServerPlayer p) {
         if (!(p.level() instanceof ServerLevel sl) || !p.isAlive()) return false;
-        if (!DoorAmbush.keyForm(p)) {
-            DoorAmbush.refuse(p, "Swap Places needs the key in your hand.");
+        if (DoorAmbush.keyDoorCheck(p, "Swap Places needs the key in your hand.", REST_UNTIL, "Swap Places rests for %s s more.").refused())
             return false;
-        }
-        if (DoorAmbush.hidden(p)) {
-            DoorAmbush.refuse(p, "In the spirit world you touch nothing: step out first.");
-            return false;
-        }
-        if (DoorAmbush.lostUnderTheWorld(p)) {
-            DoorAmbush.refuse(p, "There is nothing here for a door to open onto.");
-            return false;
-        }
-        int rest = DoorAmbush.restLeft(p, REST_UNTIL);
-        if (rest > 0) {
-            DoorAmbush.refuse(p, "Swap Places rests for " + (rest + 19) / 20 + " s more.");
-            return false;
-        }
-        if (DoorTeleport.inside(p)) return false;                            // already stepping through a Door
-        if (!Teleport.canGo(p)) {
-            DoorAmbush.refuse(p, "Something holds you where you are: the door will not open.");
-            return false;
-        }
         LivingEntity other = Spells.aimLiving(p, sl, REACH, false, e -> DoorAmbush.canAmbush(p, e));
         if (other == null) {
             DoorAmbush.refuse(p, "Look at a creature to trade places with it.");
