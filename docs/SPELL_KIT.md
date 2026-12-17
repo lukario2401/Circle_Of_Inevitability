@@ -166,6 +166,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Teleport someone into another dimension; find a dimension's level from its name | [`Teleport.goTo`, `Teleport.levelNamed`](#teleport-from-here-to-there) | `combat/` |
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
+| What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
+| Leap clear of a blow or a shot to a landing spot they fit in (never off a cliff or into a wall); a shot dodged once is not rolled again | [`Dodge`](#dodge-leap-clear-of-a-blow) | `combat/` |
+| Is this a big hit (a floor and a share of max health); dust from the block underfoot ("the blow passes into the ground") | [`BigHits`](#bighits-is-this-a-big-hit) | `combat/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1269,6 +1272,54 @@ Graft.isSentBack(source)                                 // a hit that was itsel
 ```
 
 Used by the Fool's Grafting.
+
+## Threats: what is about to hit someone
+
+Danger found before it lands, for any "sense danger" power (the Fool's Danger Intuition, a warning drawback, a mob that
+flinches away). It only looks; it changes nothing. Friends (`Spells.isFriend`) never count.
+
+```java
+List<Threats.Threat> all = Threats.incoming(player, sl, 24, 20); // within 24 blocks, landing within 20 ticks, soonest first
+Threats.Threat worst = Threats.first(player, sl, 24, 20);       // the soonest one, or null
+worst.kind()     // SHOT     a shot whose straight path passes within HIT_RADIUS of their body (gravity left out)
+                 // AIMED    a bow drawn or a crossbow loaded at them (a mob targeting them, or anyone whose look meets them)
+                 // FUSE     a creeper within FUSE_RANGE whose fuse burns
+                 // CLOSING  a mob targeting them within CLOSING_RANGE, outside their view (BLIND_ANGLE degrees off their look)
+worst.source()   worst.from()   worst.ticks()                   // what, from where, about how soon (0 = now)
+Component where = Threats.side(player, worst.from());           // "behind you", "to your left", "above you"...
+Threats.inView(player, point)   Threats.aimsAt(looker, body)   Threats.drawing(entity)
+```
+
+## Dodge: leap clear of a blow
+
+A hop out of the way to a spot they fit in and can see (`Spells.freeSpotNear`): never off a cliff (more than 3.5 blocks
+down) or into a wall; the fall is guarded (`FallGuard`). It does not look for lava. The caller rolls its own chance and cancels the hit; `Dodge` only moves.
+
+```java
+if (Dodge.catchable(source)) ...                     // a blow or shot with someone behind it; never /kill, the void, or a hit
+                                                     // that ignores every protection
+Dodge.free(player)                                   // may leap now: no mount, not asleep, not rooted or held
+boolean leapt = Dodge.leap(player, sl, Dodge.awayFrom(player, attacker.position()), 3, .45);
+                                                     // about 3 blocks that way with .45 lift; false (nothing moved) when
+                                                     // they cannot move or every way is blocked: let the hit land
+Dodge.acrossShot(shot, left)                         // a direction across a shot's path (sidestep), a little away from it
+
+// a UniquenessBoon.deflects is asked every tick the shot touches them: roll once
+if (Dodge.dodged(player, shot)) return true;         // already dodged: let it pass again, no new roll
+if (roll && Dodge.leap(...)) { Dodge.remember(player, shot); return true; }
+```
+
+Used by the Fool's Danger Intuition.
+
+## BigHits: is this a big hit
+
+```java
+if (BigHits.is(player, amount, 5, .25f)) ...         // at least 5 and at least a quarter of their max health
+BigHits.intoGround(sl, player, 30);                  // 30 bits of the block underfoot burst around their feet (none in the air)
+BigHits.ground(player)   BigHits.groundState(sl, player)   // the block they stand on
+```
+
+Used by the Fool's Damage Transfer ("half the blow passes into the ground").
 
 ## Casts: who cast what
 
