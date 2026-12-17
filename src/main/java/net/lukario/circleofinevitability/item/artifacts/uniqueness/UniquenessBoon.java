@@ -64,6 +64,14 @@ public interface UniquenessBoon {
     /** It changed shape (Uniqueness.form) from form 'from' into 'to'. Called for every boon, working or not. */
     default void formSwitched(Wielder wielder, int from, int to) {}
 
+    /**
+     * This boon, working only while the uniqueness is in 'mode' (a phase of a uniqueness that turns; OnlyInMode.EVERY:
+     * always): .boon(new WingsBoon("Wings of Redemption", 3, .9).onlyInMode(PROCESS)).
+     */
+    default UniquenessBoon onlyInMode(int mode) {
+        return new net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.InModeBoon(mode, this);
+    }
+
     /** Whether this boon works for this wielder now (and in the form the uniqueness is in, if it was given one). */
     default boolean worksFor(Wielder wielder) {
         return wielder.empowered() && wielder.corruptionLevel() >= minLevel() && wielder.uniqueness().inForm(this, wielder);

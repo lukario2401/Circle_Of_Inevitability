@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.network.chat.Component;
@@ -11,10 +12,11 @@ import net.minecraft.world.entity.Mob;
 
 /**
  * Any boon, bound to one mode: every hook of 'inner' runs only while the uniqueness is in 'mode'; outside it the boon
- * is idle (inner.idle), as if it were taken off. Only turned() always reaches it, so it can mark the mode beginning.
- *   new InModeBoon(PROCESS, new WingsBoon("Wings of Redemption", 3, .9))
+ * is idle (inner.idle), as if it were taken off. Only turned() and formSwitched() always reach it, so it can mark the
+ * mode beginning. Made by UniquenessBoon.onlyInMode (see OnlyInMode):
+ *   new WingsBoon("Wings of Redemption", 3, .9).onlyInMode(PROCESS)
  */
-public final class InModeBoon implements UniquenessBoon {
+public final class InModeBoon implements UniquenessBoon, OnlyInMode.Bound {
     private final int mode;
     private final UniquenessBoon inner;
 
@@ -23,11 +25,11 @@ public final class InModeBoon implements UniquenessBoon {
         this.inner = inner;
     }
 
-    public int mode() { return mode; }
+    @Override public int mode() { return mode; }
 
     public UniquenessBoon inner() { return inner; }
 
-    private boolean in(Wielder w) { return w.corruptionLevel() == mode; }
+    private boolean in(Wielder w) { return OnlyInMode.in(w, mode); }
 
     @Override public int minLevel() { return inner.minLevel(); }
     @Override public Component describe() { return inner.describe(); }
@@ -44,5 +46,6 @@ public final class InModeBoon implements UniquenessBoon {
     @Override public boolean landed(Wielder w, double distance) { return in(w) && inner.landed(w, distance); }
     @Override public void killed(Wielder w, LivingEntity victim) { if (in(w)) inner.killed(w, victim); }
     @Override public void turned(Wielder w, int from, int to) { inner.turned(w, from, to); }
+    @Override public void formSwitched(Wielder w, int from, int to) { inner.formSwitched(w, from, to); }
     @Override public boolean worksFor(Wielder w) { return inner.worksFor(w); }
 }

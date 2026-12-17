@@ -1,0 +1,7 @@
+-d
+/tmp/jc
+-proc:none
+net/lukario/circleofinevitability/combat/CastCheck.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/OnlyInMode.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/drawbacks/InModeDrawback.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/boons/InModeBoon.java

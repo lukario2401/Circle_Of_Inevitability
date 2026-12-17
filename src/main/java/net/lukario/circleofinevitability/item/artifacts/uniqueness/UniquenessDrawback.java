@@ -96,4 +96,12 @@ public interface UniquenessDrawback {
 
     /** The wielder died (while it applied). Called before the uniqueness forgets their corruption. */
     default void died(Wielder wielder) {}
+
+    /**
+     * This downside, applying only while the uniqueness is in 'mode' (a phase of a uniqueness that turns;
+     * OnlyInMode.EVERY: always): .drawback(new EchoOfPainDrawback(-1, 40, .5f, 4).onlyInMode(PROCESS)).
+     */
+    default UniquenessDrawback onlyInMode(int mode) {
+        return new net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks.InModeDrawback(mode, this);
+    }
 }
