@@ -5,6 +5,6 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": ["DoorHiddenPushMixin", "DoorHiddenTriggerMixin"],
   "client": ["CameraMixin", "CameraPickMixin", "MouseHandlerMixin", "MinecraftResizeMixin", "PlayerDissolveMixin", "ArmorDissolveMixin",
-    "DoorHiddenSprintMixin"],
+    "DoorHiddenSprintMixin", "WornLookModelMixin", "WornLookArmorMixin", "WornLookLayerAccess"],
   "injectors": { "defaultRequire": 1 }
 }

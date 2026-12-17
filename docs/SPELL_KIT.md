@@ -8,6 +8,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 
 | I want | Use | Lives in |
 |---|---|---|
+| A worn item that changes how its wearer looks to everyone (hide skin, armour and held items, draw a cape or hood, mist round them) | [`WornLook`, `WornMist`, `Cloth`, `QuadMesh`](SEALED_ARTIFACTS.md#a-look-of-its-own-while-worn-the-fools-mask) | `client/uniqueness/` |
 | An interruptible channel with owned movement restrictions | [`Channel`](SPELL_KIT_LIFECYCLES.md#channels) | `combat/` |
 | A blood price, armor durability wear or final boss damage cap | [`Spells`, `DamageLimit`](SPELL_KIT_LIFECYCLES.md#health-durability-and-damage) | `combat/` |
 | A ward or damage link valid only while its anchor lives | [`DeathWard.armWhen`, `DamageLink.redirectWhen`](SPELL_KIT_LIFECYCLES.md#conditional-wards-and-links) | `status/` |

@@ -1288,6 +1288,57 @@ Five small helpers, usable by any uniqueness:
   `getName()` keep the real one). Sent as `network/CFalseNamePacket`, drawn by `client/ClientFalseName` (it swaps
   `state.nameTag` in `RenderAvatarEvent.Pre`).
 
+### A look of its own while worn (The Fool's Mask)
+
+`client/uniqueness/WornLook` (client only) changes how a worn Uniqueness's wearer looks to everyone who sees them,
+their own third-person view included. Register it once at client setup:
+
+```java
+public static final WornLook LOOK = WornLook.of(MyMask.UNIQUENESS)   // on while worn in its slot; that slot stays drawn
+        .hideEverything()                                         // or pick: hideBody(), hideArmor(), hideHeldItems(),
+                                                                  //          hideCape(), hideFirstPersonArm()
+        .texture("textures/entity/my_mask/cloak.png")              // 64 x 64 unless .size(w, h)
+        .piece(new MyCloak())                                     // a WornLook.Piece: faces drawn on the head and body
+        .aura(WornMist.tinted(0xA03A0A50).density(.8f));           // a WornLook.Aura: particles every client tick
+
+@SubscribeEvent   // on the MOD bus, Dist.CLIENT
+public static void onSetup(FMLClientSetupEvent event) { LOOK.register(); }
+```
+
+- **What it hides:** `hideBody()` the skin (head, body, arms, legs, with their hat, jacket, sleeve and trouser layers);
+  `hideArmor()` the armour in every other slot, the elytra and a head item (a pumpkin, a skull); `hideHeldItems()`
+  what they hold, seen from outside (your own first-person items stay, you need to see them); `hideCape()` the vanilla
+  cape and shoulder parrots; `hideFirstPersonArm()` your own bare arm in first person. The Uniqueness's own worn model
+  (from `UniquenessClient.WORN_MODELS`, drawn by the armour layer) stays: `keepSlot(slot)` names it for a look made
+  with `WornLook.of(predicate)`.
+- **Pieces** (`WornLook.Piece`): `build(wearer, state, partialTick, faces)` adds this frame's faces to
+  `faces.head()` and `faces.body()`, `QuadMesh`es in the pixels of the head and body parts (head cube x -4..4,
+  y -8..0, z -4..4; body x -4..4, y 0..12, z -2..2; front is -z), so they turn with the head, lean with a sneak and
+  swing with the body. The look draws them with its texture, lit like the wearer, both sides only where you add both.
+  `tick(wearer)` runs once a client tick for each wearer within `WornLook.RANGE` (48 blocks), `forget(id)` when one
+  goes.
+- **`QuadMesh`** (plain Java): `quad(a, b, c, d, rect, fx, fy, fz)` one face, turned to face (fx, fy, fz) whatever
+  order its corners came in (triangles: give the last corner twice); `box(x0, y0, z0, x1, y1, z1, outside, inside,
+  open)` a box with `OPEN_FRONT | OPEN_BOTTOM ...` faces left out and, with an `inside` rect, its inner faces too (a
+  hood, a collar); `rect(u, v, w, h)` in texture pixels.
+- **`Cloth`** (plain Java): a hanging strip for capes, sashes and tails. `new Cloth(segments)`, then each tick
+  `update(forward, side, vertical, turn)` with the wearer's motion in their body's frame (blocks a tick, degrees a
+  tick), and when drawing `angle(i, partialTick)` (radians from hanging straight down toward the back; lower
+  segments lean and ripple more) and `sway(partialTick)` (sideways). Still it hangs, running or falling it flies out
+  behind and up, and it settles again; `stiffness(f)` for heavier cloth.
+- **Auras** (`WornLook.Aura`): `tick(wearer, ownView)` each client tick for every wearer in range who is not
+  invisible; `ownView` is your own wearer in first person (spawn less, keep it below the eyes). `WornMist` is a ready
+  one: a slow ring of mist turning round their feet, wisps rising off the body and a short trail when they move.
+  `WornMist.gray()` is the Fool's gray fog; `tinted(argb)` any colour; `density(f)` more or less.
+- Hooks: `RenderLivingEvent.Pre` (the render state; it also adds WornLook's layer to each player renderer the first
+  time it sees one), `client/mixin/WornLookModelMixin` (skin parts, hidden after the pose and shown again before the
+  next, since one model draws every player), `WornLookArmorMixin` (armour slots), `WornLookLayerAccess` (the
+  renderer's layer list), `RenderHandEvent` and `ClientTickEvent`.
+- The Fool's mask uses it: `client/fool/FoolLook` (everything hidden, gray fog), `FoolCloak` (hood, mantle and a Cloth
+  cape) and `FoolCloakShape` (the shape, plain Java; texture painted by `tools/item_art/fool_cloak.py`).
+- Tests (no game needed): `tools/tests/WornLookTest.java` checks Cloth, QuadMesh and the Fool's cloak shape; the
+  javac line is at its top.
+
 ## Validation
 
 Build with `./gradlew build`. Run the artifact game tests with:
