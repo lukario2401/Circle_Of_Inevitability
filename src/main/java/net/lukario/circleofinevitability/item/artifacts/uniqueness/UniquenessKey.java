@@ -19,7 +19,8 @@ import java.util.Set;
  *
  * Every Uniqueness that answers the key counts: the one worn on the head, one worn on the body that turns by itself and
  * lends abilities (in its own slot), the ones in either hand, and one that answers from anywhere on you
- * (Uniqueness.keyFromInventory). Two copies of the same one count once (the first found, in that order).
+ * (Uniqueness.keyFromInventory). Two copies of the same one count once (the first found, in that order). A passive one
+ * (Uniqueness.passive: The Fool's Mask) never counts: it has nothing to cast.
  *
  *   One of them:   R and sneak + R do what they always did (its cast; its own list).
  *   More:          sneak + R opens "which one does R use?". Click a row: R uses it from now on, and its own list
@@ -53,6 +54,7 @@ public final class UniquenessKey {
             ItemStack stack = player.getItemBySlot(slot);
             if (!(stack.getItem() instanceof UniquenessItem item)) continue;
             Uniqueness u = item.uniqueness();
+            if (u.isPassive()) continue;                       // nothing to cast (Uniqueness.passive): R passes it by
             // Worn on the body (not the head), only one that turns by itself and lends abilities answers the key.
             boolean body = slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET;
             if (body && (!u.turnsByItself() || u.powers().isEmpty() || u.wornSlot() != slot)) continue;
@@ -66,6 +68,14 @@ public final class UniquenessKey {
                 found.add(new Candidate(item, stack, "carried"));
         }
         return found;
+    }
+
+    /** A passive Uniqueness (Uniqueness.passive) worn or held by this player, or null: what R would have found. */
+    private static @Nullable Uniqueness passiveOn(ServerPlayer player) {
+        for (EquipmentSlot slot : ORDER)
+            if (player.getItemBySlot(slot).getItem() instanceof UniquenessItem item && item.uniqueness().isPassive())
+                return item.uniqueness();
+        return null;
     }
 
     private static String where(EquipmentSlot slot) {
@@ -107,7 +117,10 @@ public final class UniquenessKey {
     public static boolean press(ServerLevel level, ServerPlayer player, boolean sneak) {
         List<Candidate> all = candidates(player);
         if (all.isEmpty()) {
-            player.sendOverlayMessage(Component.literal("You wear and hold no Uniqueness."));
+            Uniqueness passive = passiveOn(player);
+            player.sendOverlayMessage(Component.literal(passive != null
+                    ? passive.name() + " has nothing to cast: everything it does happens by itself."
+                    : "You wear and hold no Uniqueness."));
             return false;
         }
         if (sneak && all.size() > 1) {

@@ -65,6 +65,12 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean activate(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.isPassive()) {
+            // Nothing to cast (Uniqueness.passive): right-click in hand puts on one that is worn; worn, it only says so.
+            if (uniqueness.isWorn() && player.getItemBySlot(uniqueness.wornSlot()) != stack) return putOn(level, player, stack);
+            player.sendOverlayMessage(Component.literal(uniqueness.name() + " has nothing to cast: everything it does happens by itself."));
+            return false;
+        }
         if (uniqueness.turnsByItself()) {
             // No hand can turn it, so right-click in hand puts it on (swapping whatever is worn there), like armour.
             EquipmentSlot slot = uniqueness.wornSlot();
@@ -75,16 +81,7 @@ public class UniquenessItem extends SealedArtifactItem {
                 player.sendOverlayMessage(Component.literal(uniqueness.name() + " turns at its own pace. No hand can hurry it."));
                 return false;
             }
-            net.minecraft.world.InteractionHand hand = player.getMainHandItem() == stack
-                    ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND;
-            // Copies, as the Monocle does: the use that is running still owns the stack in hand.
-            player.setItemSlot(slot, stack.copy());
-            player.setItemInHand(hand, worn.copy());
-            Spells.sound(level, player.position(), SoundEvents.ARMOR_EQUIP_GOLD.value(), 1f, 1f);
-            // A held right-click repeats every 4 ticks: keep what came off from swapping straight back.
-            ItemStack off = player.getItemInHand(hand);
-            if (!off.isEmpty()) player.getCooldowns().addCooldown(off, 10);
-            return true;
+            return putOn(level, player, stack);
         }
         if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);
         UniquePower power = uniqueness.hasForms() ? uniqueness.selectedInForm(player, uniqueness.form(stack)) : uniqueness.selected(player);
@@ -99,6 +96,27 @@ public class UniquenessItem extends SealedArtifactItem {
             return false;
         }
         return castPower(level, player, stack, wielder, power);
+    }
+
+    /**
+     * Puts 'stack' (held in a hand) on in the uniqueness's worn slot, swapping whatever was worn there into that hand,
+     * like armour (one that turns by itself, or a passive one). True if it was put on.
+     */
+    private boolean putOn(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        EquipmentSlot slot = uniqueness.wornSlot();
+        ItemStack worn = player.getItemBySlot(slot);
+        net.minecraft.world.InteractionHand hand;
+        if (player.getMainHandItem() == stack) hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+        else if (player.getOffhandItem() == stack) hand = net.minecraft.world.InteractionHand.OFF_HAND;
+        else return false;                                     // not in a hand (the key reached it elsewhere)
+        // Copies, as the Monocle does: the use that is running still owns the stack in hand.
+        player.setItemSlot(slot, stack.copy());
+        player.setItemInHand(hand, worn.copy());
+        Spells.sound(level, player.position(), SoundEvents.ARMOR_EQUIP_GOLD.value(), 1f, 1f);
+        // A held right-click repeats every 4 ticks: keep what came off from swapping straight back.
+        ItemStack off = player.getItemInHand(hand);
+        if (!off.isEmpty()) player.getCooldowns().addCooldown(off, 10);
+        return true;
     }
 
     /**
@@ -209,6 +227,7 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean sneakUse(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.isPassive()) return activate(level, player, stack);   // no list: nothing to pick
         if (uniqueness.turnsByItself()) {
             if (!uniqueness.powers().isEmpty() && player.getItemBySlot(uniqueness.wornSlot()) == stack) {
                 openModePicker(player, stack);

@@ -27,7 +27,9 @@ public final class MeterTooltip {
         return HiddenTooltip.create()
                 .line(Component.translatable("tooltip.circle_of_inevitability." + id + ".power").withStyle(ChatFormatting.GRAY))
                 .line(Component.literal("Tier VI · Uniqueness · " + pathwayName).withStyle(ChatFormatting.GOLD))
-                .line(Component.literal(u.isWorn()
+                .line(Component.literal(u.isPassive()
+                        ? (u.isWorn() ? "Wear it (right-click in hand puts it on). " : "Carry it. ") + "Nothing to cast: everything it does happens by itself."
+                        : u.isWorn()
                         ? "Wear it. Uniqueness key (R): cast the selected ability; sneak + key: choose one."
                         : "Right-click: cast the selected ability. Sneak + right-click: choose one.").withStyle(ChatFormatting.GRAY))
                 .line(stack -> !u.hasForms() ? null : Component.literal("Form: ").withStyle(ChatFormatting.GRAY)
@@ -38,13 +40,16 @@ public final class MeterTooltip {
                         : Component.literal("+" + whole(u.carryArmor()) + " Armor, +" + whole(u.carryToughness()) + " Armor Toughness while "
                         + u.carryArmorWhere().words()).withStyle(ChatFormatting.BLUE))
                 .section(HiddenTooltip.Key.SHIFT, "its powers", s -> {
-                    if (u.pathways().isEmpty())                         // lends only its own (the Death Lantern)
+                    if (u.isPassive())                                  // nothing to cast (The Fool's Mask)
+                        s.line(Component.literal("+ No abilities to cast: every power below is always on or goes off by itself"
+                                + (u.onlyWhenWorn() ? ", while you wear it" : "") + ".").withStyle(ChatFormatting.GOLD));
+                    else if (u.pathways().isEmpty())                    // lends only its own (the Death Lantern)
                         s.line(Component.literal("+ No Pathway abilities" + ownPowers(u, -1) + ".").withStyle(ChatFormatting.GOLD));
                     else s.line(Component.literal("+ Every " + String.join(" and ", u.pathways()) + " ability" + (u.hasForms() ? " (every form)" : "")
                             + ", cast every " + seconds(u.cooldown()) + " for no spirituality" + ownPowers(u, -1) + ".").withStyle(ChatFormatting.GOLD));
                     if (!u.scalesText().isEmpty())
                         s.line(Component.literal("+ " + u.scalesText()).withStyle(ChatFormatting.GOLD));
-                    else s.line(Component.literal("+ " + stats(u)).withStyle(ChatFormatting.GOLD));
+                    else if (!stats(u).isEmpty()) s.line(Component.literal("+ " + stats(u)).withStyle(ChatFormatting.GOLD));
                     boons(s, u, -1);
                     for (int f = 0; u.hasForms() && f < u.forms().size(); f++) {
                         int form = f;
@@ -78,11 +83,13 @@ public final class MeterTooltip {
                                 + "again. You have to judge how far it has gone by the colour.").withStyle(ChatFormatting.GRAY));
                     } else {
                         s.line(Component.literal(meter(u)).withStyle(ChatFormatting.GRAY));
-                        s.line(Component.literal("It grows 1 point every " + Math.round(1 / u.gainPerSecond()) + " s carried, and a little with each cast; "
+                        s.line(Component.literal("It grows 1 point every " + Math.round(1 / u.gainPerSecond()) + " s carried"
+                                + (u.isPassive() ? ", and with what its powers do" : ", and a little with each cast") + "; "
                                 + "put away before it takes root, it fades " + u.recoverPerSecond() + " a second.").withStyle(ChatFormatting.GRAY));
                     }
                     if (!u.gatesText().isEmpty())
-                        s.line(Component.literal("Stronger abilities wait: " + u.gatesText() + ".").withStyle(ChatFormatting.GRAY));
+                        s.line(Component.literal((u.isPassive() ? "Stronger powers wait: " : "Stronger abilities wait: ")
+                                + u.gatesText() + ".").withStyle(ChatFormatting.GRAY));
                     if (!u.scalesText().isEmpty()) s.line(Component.literal("Always: " + stats(u)).withStyle(ChatFormatting.GRAY));
                     if (u.hasForms()) s.line(Component.literal(forms(u)).withStyle(ChatFormatting.GRAY));
                     s.line(Component.literal(u.meterHidden()

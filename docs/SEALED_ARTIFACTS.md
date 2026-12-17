@@ -1193,6 +1193,29 @@ Six builder calls, all unset by default:
 - `.guard((player, power) -> Component)` is asked before every cast, after `redirect`: a non-null answer refuses the
   cast and is shown on the action bar (the Door refuses everything while the key turns, and rows of another form).
 
+### A uniqueness with nothing to cast (The Fool's Mask)
+
+`.passive()` declares a uniqueness whose powers are all boons that are always on or go off by themselves, with no
+ability to cast (declare no `.pathway` or `.power` with it):
+
+```java
+Uniqueness.create("my_mask", "My Mask")
+        .worn().onlyWhenWorn(.5f)                              // worn on the head; powers only while worn
+        .passive()                                             // nothing to cast
+        .standardMeter("Oddness", new String[]{"A", "B", "C", "D"}, 0xD0D0D0, 0xB0A0D0, 0x9070C0, 0xC04060)
+        .boon(new MyAlwaysOnBoon())                            // minLevel() gates it like a Sequence would
+        .drawback(new MyDownside());
+```
+
+- The Uniqueness key (R) passes it by: R and sneak + R go to the next Uniqueness worn or held, and when it is the only
+  one, R says that it works by itself (`UniquenessKey.candidates` leaves it out).
+- Right-click in hand puts on a worn one (swapping what was worn there, like armour); sneak + right-click does the same,
+  since there is no list to open. Worn, right-click only says that there is nothing to cast.
+- `MeterTooltip` says "Nothing to cast" in place of the key line, talks of powers instead of abilities, and leaves out
+  the protection/might line when the uniqueness has none.
+- The meter still grows while it is carried (`standardMeter`), gates the boons by `minLevel()`, and can be fed by the
+  boons themselves with `addCorruption` (the Fool's Miracles and marionettes).
+
 ## Validation
 
 Build with `./gradlew build`. Run the artifact game tests with:

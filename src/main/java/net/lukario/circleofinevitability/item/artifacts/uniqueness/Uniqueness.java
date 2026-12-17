@@ -533,6 +533,20 @@ public final class Uniqueness {
 
     public boolean answersKeyFromInventory() { return keyFromInventory; }
 
+    private boolean passive;
+
+    /**
+     * It lends nothing to cast (The Fool's Mask): every power it has is a boon that is always on or goes off by itself.
+     * The Uniqueness key passes it by (R and sneak + R go to the next Uniqueness on you, and with none left R says that
+     * this one works by itself), right-click in hand puts on one that is worn (swapping what is worn there, like
+     * armour), and the tooltip (MeterTooltip) talks of powers instead of abilities to cast. Its meter still grows while
+     * it is carried, and still gates its boons by their minLevel. Declare no .pathway or .power with it.
+     */
+    public Uniqueness passive() { this.passive = true; return this; }
+
+    /** True if it lends nothing to cast: everything it does happens by itself (passive). */
+    public boolean isPassive() { return passive; }
+
     /**
      * Its powers say themselves why they did not go off ("ready again in 8 s", "aim at a creature"...), so a power that
      * returns false is not followed by the generic "found nothing to act on", which would cover their own reason on
