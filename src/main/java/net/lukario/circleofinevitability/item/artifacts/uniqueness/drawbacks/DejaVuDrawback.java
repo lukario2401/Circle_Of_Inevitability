@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -16,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * drinking has a 'chance' (Wielder.roll, less from the inventory) to happen twice: a second one of it is taken from
  * their inventory for nothing; and if they have no second one, the first gives them nothing (its food is taken back).
  */
-public final class DejaVuDrawback implements UniquenessDrawback {
+public final class DejaVuDrawback implements UniquenessDrawback, OnlyInMode.Bound {
     private final int mode;
     private final float chance;
 
@@ -26,7 +27,10 @@ public final class DejaVuDrawback implements UniquenessDrawback {
     }
 
     @Override
-    public boolean appliesAt(int level) { return mode < 0 || level == mode; }
+    public boolean appliesAt(int level) { return OnlyInMode.at(level, mode); }
+
+    @Override
+    public int mode() { return mode; }
 
     @Override
     public Component describe() {

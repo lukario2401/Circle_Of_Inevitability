@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -20,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
  * throwing everything back. It strikes monsters, mobs that hunt the wielder and players not allied to them; their pets,
  * villagers and peaceful animals are spared. Nothing endured: nothing released.
  */
-public final class PentUpPowerBoon implements UniquenessBoon {
+public final class PentUpPowerBoon implements UniquenessBoon, OnlyInMode.Bound {
     public static final String STORED = "pent_up_power";
 
     static final String CLOCK = "pent_up_clock";
@@ -40,6 +41,9 @@ public final class PentUpPowerBoon implements UniquenessBoon {
     /** The mode it stores wounds in (for tooltips). */
     public int storeMode() { return storeMode; }
 
+    /** The mode its power belongs to (OnlyInMode.Bound): storeMode. */
+    @Override public int mode() { return storeMode; }
+
     public static float stored(Wielder w) { return w.state().getFloatOr(STORED, 0f); }
 
     @Override
@@ -51,14 +55,14 @@ public final class PentUpPowerBoon implements UniquenessBoon {
 
     @Override
     public float taken(Wielder w, DamageSource source, float amount) {
-        if (w.corruptionLevel() == storeMode && amount > 0 && !source.is(w.uniqueness().damageType()))
+        if (OnlyInMode.in(w, storeMode) && amount > 0 && !source.is(w.uniqueness().damageType()))
             w.state().putFloat(STORED, Math.min(maxStored, stored(w) + amount));
         return amount;
     }
 
     @Override
     public void second(Wielder w) {
-        if (w.corruptionLevel() != storeMode) return;
+        if (!OnlyInMode.in(w, storeMode)) return;
         int clock = w.state().getIntOr(CLOCK, 0) + 1;
         if (clock < everySeconds && stored(w) < maxStored) {
             w.state().putInt(CLOCK, clock);

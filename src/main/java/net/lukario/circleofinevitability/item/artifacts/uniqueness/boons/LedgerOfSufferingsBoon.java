@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -25,7 +26,7 @@ import java.util.UUID;
  *
  * Other powers and downsides read the ledger with lastWound(w) / total(w) and wipe it with clear(w).
  */
-public final class LedgerOfSufferingsBoon implements UniquenessBoon {
+public final class LedgerOfSufferingsBoon implements UniquenessBoon, OnlyInMode.Bound {
     public static final String LEDGER = "ledger", TOTAL = "ledger_total", LAST = "ledger_last";
     private static final int MAX_LINES = 64;
 
@@ -42,6 +43,9 @@ public final class LedgerOfSufferingsBoon implements UniquenessBoon {
 
     /** The mode it is redeemed as (for tooltips): its power belongs to that mode alone; writing is only bookkeeping. */
     public int redeemMode() { return redeemMode; }
+
+    /** The mode its power belongs to (OnlyInMode.Bound): redeemMode. */
+    @Override public int mode() { return redeemMode; }
 
     @Override
     public Component describe() {

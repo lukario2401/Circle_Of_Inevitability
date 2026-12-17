@@ -146,6 +146,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A Pathway's keys (or any keys) have no cooldown at all | [`Cooldowns.addFree`](#cooldowns-for-single-keys) | `combat/` |
 | Where a player stood, and how hurt they were, a few seconds ago (a step back in time) | [`History`](#history-where-a-player-was) | `combat/` |
 | A cooldown on a single ability key, with the "ready again in" message | [`Cooldowns`](#cooldowns-for-single-keys) | `combat/` |
+| A cast's "can it be cast" checks in one chain (form, hidden, rested, free to move), the first refusal said once and kept on screen | [`CastCheck`](#castcheck-why-a-cast-is-refused) | `combat/` |
 | The ally under the crosshair (a ward pinned on a friend) | [`Spells.aimAlly`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make one mob forget one entity for a while: it drops it as its target and cannot pick it again (a word that makes a hunter lose you) | [`Forgotten`](#forgotten) | `status/` |
 | Remember ONE target a player picked, under a name, for a while (a Convict, a quarry, the one memorized), and do something when it ends | [`Chosen`](#chosen) | `status/` |
@@ -1056,6 +1057,29 @@ Cooldowns.addFree((player, key) -> ...);                                        
 ```
 
 A free key is always `ready`, `start` does nothing for it and `left` is 0; the wheels keep their own cooldowns. Illuminator, Key Of Stars, Star Dragon and Hand Of Order do this behind a `KEY_COOLDOWNS` switch in their main class, and give every wheel `.quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)` with `QUICK_CAST_COST = 3f`: a pick from the wheel waits for its cooldown, a sneak recast does not and costs 3 times as much.
+
+## CastCheck: why a cast is refused
+
+`combat/CastCheck` asks the usual "can it be cast" questions in order and says the first one that fails on the action
+bar. A sealed artifact's power (`UniquePower`) that refuses through it keeps its own line on screen: the item does not
+add its generic "found nothing to act on" after it.
+
+```java
+if (CastCheck.check(player).style(ChatFormatting.GRAY).fx(MyFx::refused)     // colour of the line, a look for any refusal
+        .form(inKeyForm(player), "It needs the key in your hand.")
+        .notHidden(hidden(player), "In the spirit world you touch nothing.")
+        .unless(full(player), "It holds all it can.")                         // or .require(ok, why)
+        .rested(restLeft(player), "It rests for %s s more.")                  // ticks left; %s = whole seconds, rounded up
+        .quietly(!busy(player))                                               // stop without a word (something else shows why)
+        .canMove("Something holds you where you are.")                       // Teleport.canGo
+        .refused()) return false;
+```
+
+Every argument is worked out before the chain runs, so keep them cheap and free of side effects (`require(() -> ...,
+() -> ...)` waits until the earlier checks passed). Each takes a `String` or a `Component`; `rested` also takes
+`left -> Component` for a translated line. `ok()` / `refused()` say the refusal once; `why()` reads it without saying it
+(tests, tooltips). A refusal anywhere else in the cast is `return CastCheck.refuse(player, "Why.")` (false, so it can be
+returned; `refuse(player, why, ChatFormatting...)` styles it, `refuseQuietly(player)` says nothing).
 
 ## Contagion: it passes from one enemy to the next
 

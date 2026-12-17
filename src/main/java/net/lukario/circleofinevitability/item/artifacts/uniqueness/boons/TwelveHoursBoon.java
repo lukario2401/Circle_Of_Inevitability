@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -21,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * 'share' of its strength with a clock's chime, and the one who struck is thrown back. One hour comes back every
  * 'regainSeconds'. The hours are full again each time the mode begins.
  */
-public final class TwelveHoursBoon implements UniquenessBoon {
+public final class TwelveHoursBoon implements UniquenessBoon, OnlyInMode.Bound {
     public static final String HOURS = "twelve_hours";
     static final String CLOCK = "twelve_hours_clock";
 
@@ -37,7 +38,7 @@ public final class TwelveHoursBoon implements UniquenessBoon {
         this.knockback = knockback;
     }
 
-    public int mode() { return mode; }
+    @Override public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -60,7 +61,7 @@ public final class TwelveHoursBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
-        if (w.corruptionLevel() != mode) return;
+        if (!OnlyInMode.in(w, mode)) return;
         int left = left(w);
         if (left < hours) {
             if (w.every(CLOCK, regainSeconds)) {
@@ -96,7 +97,7 @@ public final class TwelveHoursBoon implements UniquenessBoon {
 
     @Override
     public float taken(Wielder w, DamageSource source, float amount) {
-        if (w.corruptionLevel() != mode || amount <= 0 || source.is(w.uniqueness().damageType())) return amount;
+        if (!OnlyInMode.in(w, mode) || amount <= 0 || source.is(w.uniqueness().damageType())) return amount;
         Entity attacker = source.getEntity();
         if (attacker == null || attacker == w.player()) return amount;
         int left = left(w);

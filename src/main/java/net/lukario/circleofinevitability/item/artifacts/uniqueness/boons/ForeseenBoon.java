@@ -13,22 +13,18 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Foreseen: in mode 'mode' (the End, the future) the wielder sees what is coming. Every foe within 'radius' blocks
+ * Foreseen (the End, the future, with .onlyInMode(END)): the wielder sees what is coming. Every foe within 'radius' blocks
  * glows through walls and carries a crimson mark over its head, and the wielder's blows land 'bonus' harder on a
  * marked foe (their end is already written).
  */
 public final class ForeseenBoon implements UniquenessBoon {
-    private final int mode;
     private final double radius;
     private final float bonus;
 
-    public ForeseenBoon(int mode, double radius, float bonus) {
-        this.mode = mode;
+    public ForeseenBoon(double radius, float bonus) {
         this.radius = radius;
         this.bonus = bonus;
     }
-
-    public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -38,7 +34,6 @@ public final class ForeseenBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
-        if (w.corruptionLevel() != mode) return;
         ServerPlayer player = w.player();
         ServerLevel level = w.level();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
@@ -50,7 +45,7 @@ public final class ForeseenBoon implements UniquenessBoon {
 
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
-        if (w.corruptionLevel() != mode || !PentUpPowerBoon.foe(w.player(), victim)
+        if (!PentUpPowerBoon.foe(w.player(), victim)
                 || victim.distanceToSqr(w.player()) > radius * radius) return amount;
         return amount * (1 + bonus);
     }

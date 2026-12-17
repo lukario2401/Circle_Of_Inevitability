@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -33,7 +34,7 @@ public final class UnclosedCircleDrawback implements UniquenessDrawback {
 
     @Override
     public void second(Wielder w) {
-        boolean locked = w.worn() && (lockedMode < 0 || w.corruptionLevel() == lockedMode);
+        boolean locked = w.worn() && OnlyInMode.in(w, lockedMode);
         if (locked) {
             w.state().putBoolean(WORN_IN_LOCK, true);
             return;

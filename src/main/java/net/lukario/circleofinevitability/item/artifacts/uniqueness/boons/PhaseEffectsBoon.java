@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.core.Holder;
@@ -15,7 +16,7 @@ import java.util.List;
  *   new PhaseEffectsBoon("What Was Endures", 0, "you endure: Resistance I and Regeneration I.")
  *           .effect(MobEffects.RESISTANCE, 0).effect(MobEffects.REGENERATION, 0)
  */
-public final class PhaseEffectsBoon implements UniquenessBoon {
+public final class PhaseEffectsBoon implements UniquenessBoon, OnlyInMode.Bound {
     private record Effect(Holder<MobEffect> effect, int amplifier) {}
 
     private final String name, text;
@@ -44,9 +45,9 @@ public final class PhaseEffectsBoon implements UniquenessBoon {
     /** In its mode, each kill heals this share of the victim's maximum health. */
     public PhaseEffectsBoon killHeal(float share) { this.killHeal = share; return this; }
 
-    public int mode() { return mode; }
+    @Override public int mode() { return mode; }
 
-    private boolean in(Wielder w) { return mode < 0 || w.corruptionLevel() == mode; }
+    private boolean in(Wielder w) { return OnlyInMode.in(w, mode); }
 
     @Override
     public float taken(Wielder w, net.minecraft.world.damagesource.DamageSource source, float amount) {

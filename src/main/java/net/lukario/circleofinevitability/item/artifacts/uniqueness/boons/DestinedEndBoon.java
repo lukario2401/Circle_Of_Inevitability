@@ -12,15 +12,13 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The Destined End (in mode 'mode', -1: any): a blow that leaves its victim at or under 'threshold' of its maximum
+ * The Destined End (in every mode; .onlyInMode(END) for one): a blow that leaves its victim at or under 'threshold' of its maximum
  * health ends it. Players and bosses (the Wither, the Ender Dragon) are spared: the blow hurts them double instead.
  */
 public final class DestinedEndBoon implements UniquenessBoon {
-    private final int mode;
     private final float threshold;
 
-    public DestinedEndBoon(int mode, float threshold) {
-        this.mode = mode;
+    public DestinedEndBoon(float threshold) {
         this.threshold = threshold;
     }
 
@@ -32,7 +30,6 @@ public final class DestinedEndBoon implements UniquenessBoon {
 
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
-        if (mode >= 0 && w.corruptionLevel() != mode) return amount;
         if (victim.getHealth() - amount > victim.getMaxHealth() * threshold) return amount;
         if (victim instanceof Player || victim instanceof WitherBoss || victim instanceof EnderDragon) return amount * 2;
         w.level().sendParticles(ParticleTypes.SOUL, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 16, .3, .4, .3, .05);

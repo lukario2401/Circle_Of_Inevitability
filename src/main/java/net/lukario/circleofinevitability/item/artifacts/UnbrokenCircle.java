@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.demands.Demand;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -15,7 +16,6 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.FateFra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.FatedStepBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.ForeseenBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.HourStrikesBoon;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.InModeBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.LedgerOfSufferingsBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PentUpPowerBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.PhaseEffectsBoon;
@@ -92,8 +92,9 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
  * still reaches the bearer at 40%.
  *
  * To add a power or a downside: write (or reuse) a UniquenessBoon / UniquenessDrawback and add it below. Every power
- * belongs to one phase: it reads w.corruptionLevel() (the phase index: BEGINNING, PROCESS, END), is a PhaseEffectsBoon,
- * or is wrapped in an InModeBoon; add it to phaseOf for the tooltip. Downsides apply in every phase. A new phase is one more .mode(...) plus its seconds in .turns(...).
+ * belongs to one phase: bind it with .onlyInMode(PHASE) (BEGINNING, PROCESS, END), or, when it needs its phase inside
+ * (it marks the phase beginning), take the phase, ask OnlyInMode.in(w, phase) and implement OnlyInMode.Bound; the
+ * tooltip names the phase from that (OnlyInMode.of). Downsides apply in every phase. A new phase is one more .mode(...) plus its seconds in .turns(...).
  * A new dance step is one line in DANCE.
  */
 public final class UnbrokenCircle {
@@ -176,37 +177,37 @@ public final class UnbrokenCircle {
             .power(FIXED_FATE, ANGEL_PHASE)
             .power(A_NEW_POSSIBILITY, ANGEL_PHASE)
             .power(THROUGH_THE_RIVER, ANGEL_PHASE)
-            .boon(new InModeBoon(SUFFERER_PHASE, new PresentStateBoon()))
-            .boon(new InModeBoon(ANGEL_PHASE, new RedemptionInstinctBoon()))
+            .boon(new PresentStateBoon().onlyInMode(SUFFERER_PHASE))
+            .boon(new RedemptionInstinctBoon().onlyInMode(ANGEL_PHASE))
             // Each power belongs to one phase and works only there (past = Beginning, present = Process, future = End);
             // every price is paid in all three. Order matters for the hits: Destined Fate first (a hit it stops is never
             // written in the ledger nor pent up), then what turns a blow aside, then the ledger, which writes what landed.
             // ---- the past: the Beginning. You endure, and what was done to you is undone.
-            .boon(new InModeBoon(BEGINNING, new DestinedFateBoon(3, 8, 90, 5)))               // every nth circle, absorption hearts, its s, untouchable s
+            .boon(new DestinedFateBoon(3, 8, 90, 5).onlyInMode(BEGINNING))                    // every nth circle, absorption hearts, its s, untouchable s
             .boon(new TwelveHoursBoon(BEGINNING, 12, 4, .5f, 1.1))                            // hours, s to regain one, share that lands, knockback
-            .boon(new FatedStepBoon(PROCESS, .35f, 40))                                       // (the present) chance a blow misses, cooldown ticks
+            .boon(new FatedStepBoon(.35f, 40).onlyInMode(PROCESS))                            // (the present) chance a blow misses, cooldown ticks
             .boon(new PhaseEffectsBoon("What Was Endures", BEGINNING,
                     "in the Beginning you endure: Resistance II, Regeneration II, and every blow lands at 60%.")
                     .effect(MobEffects.RESISTANCE, 1).effect(MobEffects.REGENERATION, 1).taken(.6f))
             .boon(LEDGER)
-            .boon(new InModeBoon(BEGINNING, new ReturnToBeginningBoon(BEGINNING, .5f)))
+            .boon(new ReturnToBeginningBoon(BEGINNING, .5f).onlyInMode(BEGINNING))
             .boon(new WhatWasUndoneBoon(BEGINNING, 12, 4))                                    // every s, back s
             .boon(new PentUpPowerBoon(BEGINNING, 10, 2f, 40, 8))                              // store in, burst every s, x released, max stored hp, radius
             // ---- the present: the Process. You dance: blows miss you, yours repeat, every 8th strikes the hour.
             .boon(new PhaseEffectsBoon("The Dance Goes On", PROCESS,
                     "in the Process you dance: Speed II, Haste II, Jump Boost II, and each kill gives back a tenth of its health.")
                     .effect(MobEffects.SPEED, 1).effect(MobEffects.HASTE, 1).effect(MobEffects.JUMP_BOOST, 1).killHeal(.1f))
-            .boon(new RepetitionBoon(PROCESS, 3, .8f, 10))
-            .boon(new HourStrikesBoon(PROCESS, 8, 1f, 4))                                     // every nth blow by hand, share again, radius
-            .boon(new InModeBoon(PROCESS, new WingsBoon("Wings of Redemption", 3, .9)))
-            .boon(new InModeBoon(PROCESS, new RedeemAnotherBoon(LEDGER, 30, 10, .5f)))        // cooldown s, max hearts taken, share felt
+            .boon(new RepetitionBoon(3, .8f, 10).onlyInMode(PROCESS))
+            .boon(new HourStrikesBoon(8, 1f, 4).onlyInMode(PROCESS))                          // every nth blow by hand, share again, radius
+            .boon(new WingsBoon("Wings of Redemption", 3, .9).onlyInMode(PROCESS))
+            .boon(new RedeemAnotherBoon(LEDGER, 30, 10, .5f).onlyInMode(PROCESS))             // cooldown s, max hearts taken, share felt
             // ---- the future: the End. You are its hand: the ledger is redeemed, the bell tolls, deaths are foretold.
             .boon(new PhaseEffectsBoon("The Ending Comes", END, "in the End you are its hand: Strength II, and your blows land 30% harder.")
                     .effect(MobEffects.STRENGTH, 1).dealt(1.3f))
-            .boon(new DestinedEndBoon(END, .3f))
+            .boon(new DestinedEndBoon(.3f).onlyInMode(END))
             .boon(new TollingBellBoon(END, 4, 6f, 7, 60))                                     // every s, damage, radius, slow+glow ticks
-            .boon(new ForeseenBoon(END, 16, .15f))                                            // radius, extra damage on the marked
-            .boon(new DeathForetoldBoon(END, 8, .35f, 12f, 3))                                // radius, share of max hp, cap for players and bosses, hops
+            .boon(new ForeseenBoon(16, .15f).onlyInMode(END))                                 // radius, extra damage on the marked
+            .boon(new DeathForetoldBoon(8, .35f, 12f, 3).onlyInMode(END))                     // radius, share of max hp, cap for players and bosses, hops
             .boon(new FateFragmentsBoon(END, END, 9, 10, .1f, 2))                             // gather, spend, max, min victim hp, +dmg each, luck each
             // ---- the price, in every phase
             .drawback(DANCE)
@@ -298,7 +299,7 @@ public final class UnbrokenCircle {
                                 .withStyle(ChatFormatting.AQUA));
                     }
                     for (UniquenessBoon boon : UNIQUENESS.boons()) {
-                        int phase = phaseOf(boon);
+                        int phase = OnlyInMode.of(boon);
                         Component line = Component.literal((phase < 0 ? "+ " : "+ [" + phaseName(phase) + "] ") + UnlitRoad.brief(boon.describe()))
                                 .withStyle(phase < 0 ? ChatFormatting.GOLD : ChatFormatting.YELLOW);
                         s.line(line);
@@ -307,7 +308,7 @@ public final class UnbrokenCircle {
                 .section(HiddenTooltip.Key.ALT, "its price", s -> {
                     s.line(Component.literal("Unknown lines show themselves once you have paid them.").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
                     for (UniquenessDrawback drawback : UNIQUENESS.drawbacks())
-                        s.secret(drawback.getClass().getSimpleName(),
+                        s.secret(OnlyInMode.unwrap(drawback).getClass().getSimpleName(),
                                 Component.literal("• " + UnlitRoad.brief(drawback.describe())).withStyle(ChatFormatting.DARK_RED));
                 })
                 .section(HiddenTooltip.Key.CTRL, "the details", s -> s
@@ -321,24 +322,5 @@ public final class UnbrokenCircle {
                         .line(Component.literal("Commands: /uniqueness mode 0|1|2 (the phase).").withStyle(ChatFormatting.DARK_GRAY))
                         .line(Component.literal("The tooltip shows each power and price in short; docs/SEALED_ARTIFACTS.md has them whole.").withStyle(ChatFormatting.DARK_GRAY)))
                 .line(Component.translatable("tooltip.circle_of_inevitability." + ID + ".containment").withStyle(ChatFormatting.DARK_GRAY));
-    }
-
-    /** The phase a boon belongs to (-1: every phase, which no power of the Circle is), for the tooltip. */
-    private static int phaseOf(UniquenessBoon boon) {
-        if (boon instanceof InModeBoon wrapped) return wrapped.mode();
-        if (boon instanceof PhaseEffectsBoon effects) return effects.mode();
-        if (boon instanceof RepetitionBoon) return PROCESS;
-        if (boon instanceof DestinedEndBoon) return END;
-        if (boon instanceof LedgerOfSufferingsBoon ledger) return ledger.redeemMode();
-        if (boon instanceof FateFragmentsBoon fragments) return fragments.gatherMode();
-        if (boon instanceof PentUpPowerBoon pentUp) return pentUp.storeMode();
-        if (boon instanceof TwelveHoursBoon hours) return hours.mode();
-        if (boon instanceof FatedStepBoon step) return step.mode();
-        if (boon instanceof TollingBellBoon bell) return bell.mode();
-        if (boon instanceof HourStrikesBoon hour) return hour.mode();
-        if (boon instanceof WhatWasUndoneBoon undone) return undone.mode();
-        if (boon instanceof ForeseenBoon foreseen) return foreseen.mode();
-        if (boon instanceof DeathForetoldBoon foretold) return foretold.mode();
-        return -1;
     }
 }

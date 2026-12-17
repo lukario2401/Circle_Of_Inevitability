@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.status.Luck;
@@ -22,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * Others read the fragments with held(w) / spent(w).
  */
-public final class FateFragmentsBoon implements UniquenessBoon {
+public final class FateFragmentsBoon implements UniquenessBoon, OnlyInMode.Bound {
     public static final String HELD = "fate_fragments", SPENT = "fate_fragments_spent";
 
     private final int gatherMode, spendMode, max;
@@ -41,6 +42,9 @@ public final class FateFragmentsBoon implements UniquenessBoon {
     /** The mode it gathers fragments in (for tooltips). */
     public int gatherMode() { return gatherMode; }
 
+    /** The mode its power belongs to (OnlyInMode.Bound): gatherMode. */
+    @Override public int mode() { return gatherMode; }
+
     @Override
     public Component describe() {
         if (gatherMode == spendMode)
@@ -58,7 +62,7 @@ public final class FateFragmentsBoon implements UniquenessBoon {
 
     @Override
     public void killed(Wielder w, LivingEntity victim) {
-        if (w.corruptionLevel() != gatherMode || victim.getMaxHealth() < minVictimHealth) return;
+        if (!OnlyInMode.in(w, gatherMode) || victim.getMaxHealth() < minVictimHealth) return;
         int held = held(w);
         if (held >= max) return;
         w.state().putInt(HELD, held + 1);
@@ -106,12 +110,12 @@ public final class FateFragmentsBoon implements UniquenessBoon {
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
         int spent = spent(w);
-        if (spent <= 0 || w.corruptionLevel() != spendMode) return amount;
+        if (spent <= 0 || !OnlyInMode.in(w, spendMode)) return amount;
         return amount * (1 + damagePerFragment * spent);
     }
 
     @Override
     public void idle(Wielder w) {
-        if (spent(w) > 0 && w.corruptionLevel() != spendMode) w.state().remove(SPENT);
+        if (spent(w) > 0 && !OnlyInMode.in(w, spendMode)) w.state().remove(SPENT);
     }
 }

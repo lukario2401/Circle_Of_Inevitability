@@ -17,24 +17,21 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 
 /**
- * Death Foretold: in mode 'mode' (the End, the future) every creature the wielder kills passes its end on. A line of
+ * Death Foretold (the End, the future, with .onlyInMode(END)): every creature the wielder kills passes its end on. A line of
  * fate leaps from it to the nearest other foe within 'radius' blocks, which takes 'share' of its maximum health as the
  * wielder's magic (players and bosses at most 'cap'). If that kills it too, the line leaps on, up to 'hops' times.
  */
 public final class DeathForetoldBoon implements UniquenessBoon {
-    private final int mode, hops;
+    private final int hops;
     private final float share, cap;
     private final double radius;
 
-    public DeathForetoldBoon(int mode, double radius, float share, float cap, int hops) {
-        this.mode = mode;
+    public DeathForetoldBoon(double radius, float share, float cap, int hops) {
         this.radius = radius;
         this.share = share;
         this.cap = cap;
         this.hops = Math.max(1, hops);
     }
-
-    public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -45,7 +42,6 @@ public final class DeathForetoldBoon implements UniquenessBoon {
 
     @Override
     public void killed(Wielder w, LivingEntity victim) {
-        if (w.corruptionLevel() != mode) return;
         leap(w, w.level(), w.player(), victim, hops);
     }
 

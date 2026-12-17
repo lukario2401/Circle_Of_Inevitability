@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -13,7 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
  * 'everySeconds' their health goes back to what it was 'backSeconds' ago, if it was higher then: the loop's look and
  * sound, the hurt simply never happened. Health only; nothing else is turned back.
  */
-public final class WhatWasUndoneBoon implements UniquenessBoon {
+public final class WhatWasUndoneBoon implements UniquenessBoon, OnlyInMode.Bound {
     static final String CLOCK = "undone_clock", PAST = "undone_past";
 
     private final int mode, everySeconds, backSeconds;
@@ -24,7 +25,7 @@ public final class WhatWasUndoneBoon implements UniquenessBoon {
         this.backSeconds = Math.max(1, backSeconds);
     }
 
-    public int mode() { return mode; }
+    @Override public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -42,7 +43,7 @@ public final class WhatWasUndoneBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
-        if (w.corruptionLevel() != mode) return;
+        if (!OnlyInMode.in(w, mode)) return;
         ServerPlayer player = w.player();
         // The health of each of the last seconds, newest first.
         CompoundTag past = w.state().getCompoundOrEmpty(PAST);

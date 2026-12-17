@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.network.chat.Component;
@@ -18,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * 'everySeconds': a crimson ring spreads 'radius' blocks and every foe in it (monsters, mobs hunting the wielder,
  * players not allied to them) takes 'damage' as the wielder's magic, is slowed and glows for 'effectTicks'.
  */
-public final class TollingBellBoon implements UniquenessBoon {
+public final class TollingBellBoon implements UniquenessBoon, OnlyInMode.Bound {
     static final String CLOCK = "tolling_bell_clock";
 
     private final int mode, everySeconds, effectTicks;
@@ -33,7 +34,7 @@ public final class TollingBellBoon implements UniquenessBoon {
         this.effectTicks = effectTicks;
     }
 
-    public int mode() { return mode; }
+    @Override public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -49,7 +50,7 @@ public final class TollingBellBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
-        if (w.corruptionLevel() != mode) return;
+        if (!OnlyInMode.in(w, mode)) return;
         if (!w.every(CLOCK, everySeconds)) return;
         toll(w);
     }

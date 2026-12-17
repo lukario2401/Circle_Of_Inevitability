@@ -1130,11 +1130,12 @@ public static final Uniqueness MY_HALO = Uniqueness.create("my_halo", "The Name"
 - **`Uniqueness.glides()`**: worn in the chest slot, it is an elytra that never wears out (pair it with `WingsBoon` for
   no fall damage and a beat every few seconds while gliding).
 
-Ready-made pieces it added (each takes the modes it acts in, so any turning uniqueness can reuse them): boons
+Ready-made pieces it added (any turning uniqueness can reuse them; each either takes the modes it acts in or is bound
+to one with `.onlyInMode(MODE)`): boons
 `LedgerOfSufferingsBoon` (others read it with `lastWound`, `total`, `clear`), `ReturnToBeginningBoon`, `DestinedFateBoon`
 (every nth circle), `PhaseEffectsBoon`, `RepetitionBoon`, `DestinedEndBoon`, `WingsBoon`, `RedeemAnotherBoon`,
-`FateFragmentsBoon`, `PentUpPowerBoon`, `WhatWasUndoneBoon`, `ForeseenBoon`, `DeathForetoldBoon`, `InModeBoon` (gates any
-boon to one phase); downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `UnclosedCircleDrawback`,
+`FateFragmentsBoon`, `PentUpPowerBoon`, `WhatWasUndoneBoon`, `ForeseenBoon`, `DeathForetoldBoon`, `InModeBoon` / `InModeDrawback` (what
+`.onlyInMode(MODE)` makes: any boon or downside bound to one phase); downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `UnclosedCircleDrawback`,
 `EveryCircleEndsDrawback`, `PastReclaimsDrawback`, `ContractWithTheCircleDrawback`, `SufferingsOwedDrawback`,
 `DejaVuDrawback`, and `RelivedWoundBacklash` for a `DemandsDrawback`.
 
@@ -1143,11 +1144,11 @@ boon to one phase); downsides `EnduranceDrawback`, `EchoOfPainDrawback`, `Unclos
 - a new phase: one more `.mode("Name", rgb)` and its seconds in `PHASE_SECONDS` (used by `.turns(...)`);
 - a new power or price: one more `.boon(...)` or `.drawback(...)` (write a new `UniquenessBoon` / `UniquenessDrawback`
   only if none of the ready-made ones fits); every power belongs to one phase: a phase-only set of effects is one
-  `PhaseEffectsBoon` line (it also takes `.taken`, `.dealt` and `.killHeal`), any other ready-made power goes in an
-  `InModeBoon(PHASE, ...)` unless it takes a phase itself; add a new one to `phaseOf` for the tooltip. Prices apply in
-  every phase;
+  `PhaseEffectsBoon` line (it also takes `.taken`, `.dealt` and `.killHeal`), any other ready-made power is bound with
+  `.onlyInMode(PHASE)` unless it takes a phase itself (then it asks `OnlyInMode.in(w, phase)` and implements
+  `OnlyInMode.Bound`); the tooltip names each power's phase from that (`OnlyInMode.of`). Prices apply in every phase;
 - a new ability of a state: one `UniquePower` constant and one `.power(IT, PHASE)` line (the Pathway's abilities are
-  reached through `AngelOfRedemptionLent`); a state passive is a boon in an `InModeBoon(PHASE, ...)`, like
+  reached through `AngelOfRedemptionLent`); a state passive is a boon with `.onlyInMode(PHASE)`, like
   `PresentStateBoon` and `RedemptionInstinctBoon`;
 - a new step of the Dance: one `.demand(...)` line in `DANCE` (or inside `.from(PHASE, ...)` for a later phase).
 

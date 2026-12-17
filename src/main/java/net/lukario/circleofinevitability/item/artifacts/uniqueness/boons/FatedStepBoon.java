@@ -11,23 +11,20 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 
 /**
- * Fated Step: in mode 'mode' (the Process) the wielder has danced this before. A blow from a creature has 'chance' to
+ * Fated Step (the Process, with .onlyInMode(PROCESS)): the wielder has danced this before. A blow from a creature has 'chance' to
  * have been seen coming: it does not land at all, and a pale afterimage stays where it would have struck. At most
  * once every 'cooldownTicks'.
  */
 public final class FatedStepBoon implements UniquenessBoon {
     public static final String READY = "fated_step_ready";
 
-    private final int mode, cooldownTicks;
+    private final int cooldownTicks;
     private final float chance;
 
-    public FatedStepBoon(int mode, float chance, int cooldownTicks) {
-        this.mode = mode;
+    public FatedStepBoon(float chance, int cooldownTicks) {
         this.chance = chance;
         this.cooldownTicks = cooldownTicks;
     }
-
-    public int mode() { return mode; }
 
     @Override
     public Component describe() {
@@ -37,7 +34,7 @@ public final class FatedStepBoon implements UniquenessBoon {
 
     @Override
     public float taken(Wielder w, DamageSource source, float amount) {
-        if (w.corruptionLevel() != mode || amount <= 0 || source.is(w.uniqueness().damageType())
+        if (amount <= 0 || source.is(w.uniqueness().damageType())
                 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
         Entity attacker = source.getEntity();
         if (attacker == null || attacker == w.player()) return amount;

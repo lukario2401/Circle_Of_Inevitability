@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
 import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -17,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
  * world, between 1.5 and 'maxDistance' blocks away, and they are on their feet, not gliding, riding or swimming),
  * with the loop's look and sound. Nothing is hurt; it only costs the ground they gained.
  */
-public final class TimeStuttersDrawback implements UniquenessDrawback {
+public final class TimeStuttersDrawback implements UniquenessDrawback, OnlyInMode.Bound {
     static final String NEXT = "time_stutters_next", TRAIL = "time_stutters_trail";
 
     private final int mode, minSeconds, maxSeconds, backSeconds;
@@ -32,7 +33,10 @@ public final class TimeStuttersDrawback implements UniquenessDrawback {
     }
 
     @Override
-    public boolean appliesAt(int level) { return mode < 0 || level == mode; }
+    public boolean appliesAt(int level) { return OnlyInMode.at(level, mode); }
+
+    @Override
+    public int mode() { return mode; }
 
     @Override
     public Component describe() {

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -13,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
  * The Echo of Pain (in mode 'mode', -1: any): every 'everySeconds' the last wound in the ledger
  *  (LedgerOfSufferingsBoon) happens again, at 'share' of its strength (at least half a heart, at most 'maxHearts').
  */
-public final class EchoOfPainDrawback implements UniquenessDrawback {
+public final class EchoOfPainDrawback implements UniquenessDrawback, OnlyInMode.Bound {
     static final String CLOCK = "echo_of_pain";
     private final int mode, everySeconds;
     private final float share, maxHearts;
@@ -26,7 +27,10 @@ public final class EchoOfPainDrawback implements UniquenessDrawback {
     }
 
     @Override
-    public boolean appliesAt(int level) { return mode < 0 || level == mode; }
+    public boolean appliesAt(int level) { return OnlyInMode.at(level, mode); }
+
+    @Override
+    public int mode() { return mode; }
 
     @Override
     public Component describe() {

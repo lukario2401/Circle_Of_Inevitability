@@ -11,18 +11,17 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Repetition (in mode 'mode', -1: any): every 'everyNth' blow of the wielder happens again 'delayTicks' later, at
+ * Repetition (in every mode; .onlyInMode(PROCESS) for one): every 'everyNth' blow of the wielder happens again 'delayTicks' later, at
  * 'share' of its strength. The repeated blow is not counted and never repeats itself.
  */
 public final class RepetitionBoon implements UniquenessBoon {
     static final String COUNT = "repetition_count";
     private static boolean repeating;
 
-    private final int mode, everyNth, delayTicks;
+    private final int everyNth, delayTicks;
     private final float share;
 
-    public RepetitionBoon(int mode, int everyNth, float share, int delayTicks) {
-        this.mode = mode;
+    public RepetitionBoon(int everyNth, float share, int delayTicks) {
         this.everyNth = Math.max(1, everyNth);
         this.share = share;
         this.delayTicks = delayTicks;
@@ -40,7 +39,7 @@ public final class RepetitionBoon implements UniquenessBoon {
 
     @Override
     public float dealt(Wielder w, LivingEntity victim, DamageSource source, float amount) {
-        if (repeating || amount <= 0 || (mode >= 0 && w.corruptionLevel() != mode)) return amount;
+        if (repeating || amount <= 0) return amount;
         if (!w.every(COUNT, everyNth)) return amount;
         var player = w.player();
         var level = w.level();
