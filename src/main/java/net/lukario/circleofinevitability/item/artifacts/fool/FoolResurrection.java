@@ -2,7 +2,6 @@ package net.lukario.circleofinevitability.item.artifacts.fool;
 
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.StandBack;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -21,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  * and stand up again where you died, at half health, unseen for a moment, with every mob that hunted you losing track
  * of you. It works RESURRECTIONS_PER_DAY times; the count starts again one full in-game day (DAY_TICKS) after the first
  * resurrection of the run. Where you died is no place to stand (the void, lava), you come back at the nearest safe
- * spot instead (StandBack.spotNear). Each resurrection fills the Bizarreness meter by RESURRECTION_BIZARRENESS.
+ * spot instead (StandBack.spotNear). Each resurrection fills the Bizarreness meter by FoolState.BIZARRENESS_PER_RESURRECTION (FoolState.bizarre).
  *
  * A death save: it asks FoolDeaths.allowed first, and part 1 orders it last, after the Paper Figurine, Marionette
  * Interchange and Miracle, so a Miracle that is ready is used before a resurrection.
@@ -41,8 +40,8 @@ public final class FoolResurrection implements UniquenessBoon {
     public static final int UNSEEN_TICKS = 60;
     /** Ticks the world stays dark for you while you come back together. */
     public static final int DARK_TICKS = 20;
-    /** What one resurrection adds to the Bizarreness meter (corruption, 0..100). */
-    public static final double RESURRECTION_BIZARRENESS = 8;
+    /** What one resurrection adds to the Bizarreness meter (0..100, before strength): part 1's amount. */
+    public static final double RESURRECTION_BIZARRENESS = FoolState.BIZARRENESS_PER_RESURRECTION;
 
     /** Wielder.state keys: resurrections used since the day started, and the game time the day started. */
     public static final String USED = "fool_resurrections", SINCE = "fool_resurrection_since";
@@ -53,13 +52,9 @@ public final class FoolResurrection implements UniquenessBoon {
 
     @Override
     public int minLevel() {
-        return StandardMeter.gate(SEQUENCE);
+        return Fool.gate(SEQUENCE);
     }
 
-    @Override
-    public boolean worksFor(Wielder w) {
-        return w.empowered() && w.corruptionLevel() >= w.uniqueness().requiredLevel(SEQUENCE) && w.uniqueness().inForm(this, w);
-    }
 
     @Override
     public Component describe() {
@@ -113,7 +108,7 @@ public final class FoolResurrection implements UniquenessBoon {
         player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, UNSEEN_TICKS, 0, true, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, DARK_TICKS, 0, true, false));
         fog(level, player.position());
-        w.uniqueness().addCorruption(player, RESURRECTION_BIZARRENESS);
+        FoolState.bizarre(w, RESURRECTION_BIZARRENESS);
 
         int left = left(w);
         player.sendSystemMessage(Component.literal("You come back together out of the fog. "

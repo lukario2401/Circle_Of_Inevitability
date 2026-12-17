@@ -2,7 +2,6 @@ package net.lukario.circleofinevitability.item.artifacts.fool;
 
 import net.lukario.circleofinevitability.combat.Graft;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,13 +43,9 @@ public final class FoolGrafting implements UniquenessBoon {
 
     @Override
     public int minLevel() {
-        return StandardMeter.gate(SEQUENCE);
+        return Fool.gate(SEQUENCE);
     }
 
-    @Override
-    public boolean worksFor(Wielder w) {
-        return w.empowered() && w.corruptionLevel() >= w.uniqueness().requiredLevel(SEQUENCE) && w.uniqueness().inForm(this, w);
-    }
 
     @Override
     public Component describe() {

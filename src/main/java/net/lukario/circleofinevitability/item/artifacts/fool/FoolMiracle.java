@@ -28,12 +28,12 @@ import java.util.function.BiConsumer;
 /**
  * Miracle (the Fool, Sequence 2, Miracle Invoker): the people's wishes, turned into a miracle when you need one.
  *
- * Each hostile you kill near villagers (one within WISH_RADIUS blocks of the kill) adds a Wish, up to WISHES_MAX. With
+ * Each hostile you kill near villagers (one within WISH_RADIUS blocks of the kill) adds a Wish (kept in FoolState, at most FoolState.MAX_WISHES). With
  * WISHES_NEEDED Wishes, the next blow that would kill you becomes a miracle instead: you stand up at full health
  * (StandBack), foes within THROW_RADIUS are thrown away, and the Wishes are spent. Wishes come out a little distorted,
  * so a random harmless oddity happens too (ODDITIES: flowers burst from the grass, a cake falls at your feet, bells
  * ring out of nowhere, the thrown foes glow, you drift up like a feather, paper snows down). Each Miracle fills the
- * Bizarreness meter (the uniqueness's corruption) by MIRACLE_BIZARRENESS.
+ * Bizarreness meter by FoolState.BIZARRENESS_PER_MIRACLE (times the wielder's strength, FoolState.bizarre).
  *
  * A death save: it asks FoolDeaths.allowed first (no /kill, nothing that strikes through every protection, never the mask's own price),
  * and part 1 orders it after the Paper Figurine and Marionette Interchange and before Resurrection. It works from the
@@ -46,8 +46,8 @@ public final class FoolMiracle implements UniquenessBoon {
     public static final double WISH_RADIUS = 32;
     /** Wishes it takes to turn a death into a miracle. */
     public static final int WISHES_NEEDED = 5;
-    /** Wishes kept at most (the rest are lost). */
-    public static final int WISHES_MAX = 9;
+    /** Wishes kept at most (the rest are lost): FoolState's cap. */
+    public static final int WISHES_MAX = FoolState.MAX_WISHES;
     /** Health share (0..1) you stand up with after a miracle. */
     public static final float MIRACLE_HEALTH = 1f;
     /** Ticks of grace (Resistance V) after a miracle. */
@@ -56,13 +56,13 @@ public final class FoolMiracle implements UniquenessBoon {
     public static final double THROW_RADIUS = 8;
     /** How hard (blocks per tick sideways) and how high they are thrown. */
     public static final double THROW_STRENGTH = 1.8, THROW_LIFT = .7;
-    /** What one Miracle adds to the Bizarreness meter (corruption, 0..100). */
-    public static final double MIRACLE_BIZARRENESS = 12;
+    /** What one Miracle adds to the Bizarreness meter (0..100, before strength): part 1's amount. */
+    public static final double MIRACLE_BIZARRENESS = FoolState.BIZARRENESS_PER_MIRACLE;
     /** Seconds the oddities that last (glow, drift, snow) go on. */
     public static final int ODDITY_SECONDS = 8;
 
-    /** Wielder.state keys. */
-    public static final String WISHES = "fool_wishes", MIRACLES = "fool_miracles";
+    /** Wielder.state key: miracles had so far. (Wishes live in FoolState.) */
+    public static final String MIRACLES = "fool_miracles";
 
     public static final FoolMiracle BOON = new FoolMiracle();
 
@@ -72,13 +72,9 @@ public final class FoolMiracle implements UniquenessBoon {
 
     @Override
     public int minLevel() {
-        return net.lukario.circleofinevitability.item.artifacts.uniqueness.StandardMeter.gate(SEQUENCE);
+        return Fool.gate(SEQUENCE);
     }
 
-    @Override
-    public boolean worksFor(Wielder w) {
-        return w.empowered() && w.corruptionLevel() >= w.uniqueness().requiredLevel(SEQUENCE) && w.uniqueness().inForm(this, w);
-    }
 
     @Override
     public Component describe() {
@@ -91,12 +87,12 @@ public final class FoolMiracle implements UniquenessBoon {
 
     /** The Wishes saved up now. */
     public static int wishes(Wielder w) {
-        return Math.clamp(w.state().getIntOr(WISHES, 0), 0, WISHES_MAX);
+        return Math.clamp(FoolState.wishes(w.player()), 0, WISHES_MAX);
     }
 
     /** Sets the Wishes (0..WISHES_MAX). */
     public static void setWishes(Wielder w, int wishes) {
-        w.state().putInt(WISHES, Math.clamp(wishes, 0, WISHES_MAX));
+        FoolState.addWishes(w.player(), Math.clamp(wishes, 0, WISHES_MAX) - FoolState.wishes(w.player()));
     }
 
     /** True when the next death would be a miracle (enough Wishes). */
@@ -148,7 +144,7 @@ public final class FoolMiracle implements UniquenessBoon {
         List<LivingEntity> thrown = Spells.foesAround(player, level, player.position(), THROW_RADIUS).stream()
                 .filter(foe -> !Spells.isFriend(player, foe)).toList();
         for (LivingEntity foe : thrown) Spells.push(foe, player.position(), THROW_STRENGTH, THROW_LIFT);
-        w.uniqueness().addCorruption(player, MIRACLE_BIZARRENESS);
+        FoolState.bizarre(w, MIRACLE_BIZARRENESS);
 
         FoolMiracleFx.miracle(level, player);
         Oddity oddity = oddity(player.getRandom()::nextInt);

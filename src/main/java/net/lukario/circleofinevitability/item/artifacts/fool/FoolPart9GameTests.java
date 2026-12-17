@@ -4,7 +4,6 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Graft;
 import net.lukario.circleofinevitability.combat.StandBack;
 import net.lukario.circleofinevitability.combat.TestKit;
-import net.lukario.circleofinevitability.item.artifacts.RedPriest;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -26,27 +25,27 @@ import java.util.function.Consumer;
 
 /**
  * Real-server checks for the Fool's part 9 powers (Miracle and Wishes, Resurrection, Grafting) and the shared helpers
- * they stand on (StandBack, Graft). The boons are called directly with a Wielder of an existing uniqueness (Red
- * Priest), so they run before part 1 has registered them on the Fool. Named artifact_fool_*, so -PartifactTests runs them.
+ * they stand on (StandBack, Graft). The boons are called directly with a Wielder of the worn mask, so they run
+ * before part 1 has wired them into Fool.java. Named fool_*, so -PfoolTests runs them (the StandBack one artifact_helpers_*).
  */
 public final class FoolPart9GameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
     static {
-        FUNCTIONS.register("artifact_fool_wishes", () -> FoolPart9GameTests::wishes);
-        FUNCTIONS.register("artifact_fool_miracle", () -> FoolPart9GameTests::miracle);
-        FUNCTIONS.register("artifact_fool_oddities", () -> FoolPart9GameTests::oddities);
-        FUNCTIONS.register("artifact_fool_resurrection", () -> FoolPart9GameTests::resurrection);
-        FUNCTIONS.register("artifact_fool_graft_blow", () -> FoolPart9GameTests::graftBlow);
-        FUNCTIONS.register("artifact_fool_graft_shot", () -> FoolPart9GameTests::graftShot);
+        FUNCTIONS.register("fool_wishes", () -> FoolPart9GameTests::wishes);
+        FUNCTIONS.register("fool_miracle", () -> FoolPart9GameTests::miracle);
+        FUNCTIONS.register("fool_oddities", () -> FoolPart9GameTests::oddities);
+        FUNCTIONS.register("fool_resurrection", () -> FoolPart9GameTests::resurrection);
+        FUNCTIONS.register("fool_graft_blow", () -> FoolPart9GameTests::graftBlow);
+        FUNCTIONS.register("fool_graft_shot", () -> FoolPart9GameTests::graftShot);
         FUNCTIONS.register("artifact_helpers_stand_back", () -> FoolPart9GameTests::standBack);
     }
     private FoolPart9GameTests() {}
 
-    private static final Uniqueness U = RedPriest.UNIQUENESS;
+    private static final Uniqueness U = Fool.UNIQUENESS;
 
     private static Wielder wielder(GameTestHelper h, String name) {
-        ServerPlayer p = UniquenessTestKit.bearer(h, U, UniquenessTestKit.Hold.HAND, name);
+        ServerPlayer p = UniquenessTestKit.bearer(h, U, UniquenessTestKit.Hold.WORN, name);
         return UniquenessTestKit.wielder(p, U);
     }
 

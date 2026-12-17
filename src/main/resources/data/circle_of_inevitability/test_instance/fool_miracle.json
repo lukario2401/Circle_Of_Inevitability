@@ -1,7 +1,7 @@
 {
   "type": "minecraft:function",
   "environment": "minecraft:default",
-  "function": "circle_of_inevitability:artifact_fool_resurrection",
+  "function": "circle_of_inevitability:fool_miracle",
   "max_ticks": 100,
   "required": true,
   "setup_ticks": 1,
