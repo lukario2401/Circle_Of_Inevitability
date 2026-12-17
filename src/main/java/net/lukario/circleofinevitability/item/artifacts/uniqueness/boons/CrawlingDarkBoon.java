@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +14,6 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Crawling Dark: in the dark (Tentacles.inDark) tentacles grip the walls for the wielder, so walking into a wall climbs
@@ -23,8 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class CrawlingDarkBoon implements UniquenessBoon {
-    /** Who may crawl, until which game time. */
-    private static final Map<UUID, Long> CRAWLERS = new ConcurrentHashMap<>();
+    /** Who may crawl, until which game time. Forgotten on logout. */
+    private static final Map<UUID, Long> CRAWLERS = PlayerMap.concurrent(PlayerMap.Clear.LOGOUT);
     private static final double CLIMB = 0.22, CLING = 0.1;
 
     @Override

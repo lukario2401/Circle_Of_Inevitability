@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.JurisdictionBoon;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -38,9 +38,9 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class JusticiarCourt {
     /** wielder -> offender -> game time the charge lapses. */
-    private static final Map<UUID, Map<UUID, Long>> CHARGES = new HashMap<>();
+    private static final Map<UUID, Map<UUID, Long>> CHARGES = PlayerMap.untilLogout();
     /** wielder -> damage dealt since the Scales last balanced. */
-    private static final Map<UUID, Float> LEDGER = new HashMap<>();
+    private static final Map<UUID, Float> LEDGER = PlayerMap.untilLogout();
 
     private JusticiarCourt() {}
 
@@ -128,11 +128,5 @@ public final class JusticiarCourt {
             }
         }
         return false;
-    }
-
-    @SubscribeEvent
-    public static void onJusticiarLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        CHARGES.remove(event.getEntity().getUUID());
-        LEDGER.remove(event.getEntity().getUUID());
     }
 }

@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.demands;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,12 +10,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -36,7 +35,8 @@ public final class Demands {
     /** Ticks without moving that count as standing still (and that a ban on standing still allows). */
     public static final int STILL_GRACE = 30;
 
-    private static final Map<UUID, Running> RUNNING = new HashMap<>();
+    /** Forgotten on logout. */
+    private static final Map<UUID, Running> RUNNING = PlayerMap.untilLogout();
 
     private static final class Running {
         final Demand demand;
@@ -175,10 +175,5 @@ public final class Demands {
     @SubscribeEvent
     public static void onDemandUseEntity(PlayerInteractEvent.EntityInteractSpecific event) {
         if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) did(event.getEntity(), Demand.Kind.USE);
-    }
-
-    @SubscribeEvent
-    public static void onDemandLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        RUNNING.remove(event.getEntity().getUUID());
     }
 }

@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -37,8 +38,6 @@ import java.util.function.IntToDoubleFunction;
  *    worn) it suppresses 'worn'; from the inventory, that x its inventory share. It never suppresses its own downsides;
  *  - anything else: Suppression.source((player, artifactId) -> share).
  */
-@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = net.lukario.circleofinevitability.CircleOfInevitability.MOD_ID,
-        bus = net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus.FORGE)
 public final class Suppression {
     /** It never goes past this: some of the price is always paid. */
     public static final double MAX = .85;
@@ -63,9 +62,9 @@ public final class Suppression {
 
     private record Cached(long time, double value) {}
 
-    private static final Map<UUID, Map<String, Cached>> CACHE = new HashMap<>();
+    private static final Map<UUID, Map<String, Cached>> CACHE = PlayerMap.untilLogout();
     /** Per player and downside: the share of a second() owed but not yet run (dilate). */
-    private static final Map<UUID, Map<String, Double>> OWED = new HashMap<>();
+    private static final Map<UUID, Map<String, Double>> OWED = PlayerMap.untilLogout();
 
     private Suppression() {}
 
@@ -144,12 +143,7 @@ public final class Suppression {
         return runs;
     }
 
-    @net.minecraftforge.eventbus.api.listener.SubscribeEvent
-    public static void logout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        forget(event.getEntity().getUUID());
-    }
-
-    /** Forget a player who left. */
+    /** Forget a player now (both maps also forget them by themselves on logout). */
     public static void forget(UUID player) {
         CACHE.remove(player);
         OWED.remove(player);

@@ -104,8 +104,9 @@ public final class DoorStillness {
         boolean whispered, shown;
     }
 
-    /** Forgotten on logout, death and respawn. */
-    private static final Map<UUID, Clock> CLOCKS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH, PlayerMap.Clear.RESPAWN);
+    /** Forgotten on logout, death, respawn and a change of dimension. */
+    private static final Map<UUID, Clock> CLOCKS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH,
+            PlayerMap.Clear.RESPAWN, PlayerMap.Clear.DIMENSION);
     /** Where each lost player was last tick (a jump of more than 6 blocks is a teleport out). Forgotten on logout. */
     private static final Map<UUID, Vec3> LAST = PlayerMap.untilLogout();
 
@@ -442,11 +443,6 @@ public final class DoorStillness {
                 DoorStillnessFx.clearLost(p);
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void onDoorStillnessDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        CLOCKS.remove(event.getEntity().getUUID());
     }
 
     /** The overlay message every stage of this uses (kept short: it shares the action bar). */

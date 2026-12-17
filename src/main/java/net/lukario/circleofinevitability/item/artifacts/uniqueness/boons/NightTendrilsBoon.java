@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.item.armor.TentacleCombat;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +17,6 @@ import net.minecraft.world.item.component.CustomData;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Night's Tendrils: in the dark (Tentacles.inDark) 'count' shadow tentacles (by mode) grow out of the wielder's back,
@@ -36,7 +36,7 @@ public final class NightTendrilsBoon implements UniquenessBoon {
 
     /** Who has the tentacles out right now, renewed every second: how they strike, and for whom. */
     private record Armed(TentacleCombat.Profile profile, Wielder wielder, long until) {}
-    private static final Map<UUID, Armed> ARMED = new ConcurrentHashMap<>();
+    private static final Map<UUID, Armed> ARMED = PlayerMap.concurrent(PlayerMap.Clear.LOGOUT);     // forgotten on logout
 
     static {
         TentacleCombat.addRig(NightTendrilsBoon::rig);

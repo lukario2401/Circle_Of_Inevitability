@@ -14,6 +14,7 @@ import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.sounds.ModSounds;
 import net.lukario.circleofinevitability.status.Flight;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -110,7 +110,8 @@ public final class JusticiarLaws {
         final Map<UUID, Integer> airborne = new HashMap<>();
     }
 
-    private static final Map<UUID, Book> BOOKS = new HashMap<>();
+    /** Forgotten on logout. */
+    private static final Map<UUID, Book> BOOKS = PlayerMap.untilLogout();
 
     private JusticiarLaws() {}
 
@@ -514,10 +515,5 @@ public final class JusticiarLaws {
             if (event.getEntity() == book.bearer) breach(book, attacker, Law.PRECIOUS);
             breach(book, attacker, Law.BLOODSHED);
         }
-    }
-
-    @SubscribeEvent
-    public static void onJusticiarLawLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        BOOKS.remove(event.getEntity().getUUID());
     }
 }
