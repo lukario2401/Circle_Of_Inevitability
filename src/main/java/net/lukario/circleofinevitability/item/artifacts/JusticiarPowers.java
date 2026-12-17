@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
@@ -8,7 +9,6 @@ import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -79,7 +79,7 @@ public final class JusticiarPowers {
 
     private static void openLaws(ServerPlayer player, ServerLevel sl, Runnable done) {
         if (!JusticiarLaws.open(player)) {
-            player.sendOverlayMessage(Component.literal("The Brass Book is not open yet.").withStyle(ChatFormatting.GRAY));
+            CastCheck.refuse(player, "The Brass Book is not open yet.", ChatFormatting.GRAY);
             return;
         }
         List<JusticiarLaws.Law> written = JusticiarLaws.written(player);
@@ -110,11 +110,8 @@ public final class JusticiarPowers {
     static boolean deathByHanging(ServerPlayer player, ServerLevel sl) {
         LivingEntity target = Spells.aimEnemy(player, sl, HANGING_RANGE);
         if (target == null) return false;
-        if (!JusticiarLaws.lawbreaker(player, target)) {
-            player.sendOverlayMessage(Component.literal(target.getDisplayName().getString() + " has broken none of the book's laws.")
-                    .withStyle(ChatFormatting.GRAY));
-            return false;
-        }
+        if (!JusticiarLaws.lawbreaker(player, target))
+            return CastCheck.refuse(player, target.getDisplayName().getString() + " has broken none of the book's laws.", ChatFormatting.GRAY);
         HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.EXECUTE);
         JusticiarLaws.hang(sl, target, Justiciar.HANGING_POWER_TICKS, Justiciar.HANGING_POWER_DAMAGE, true);
         return true;
@@ -159,10 +156,7 @@ public final class JusticiarPowers {
         if (target == null) return false;
         float mine = player.getHealth() / player.getMaxHealth();
         float theirs = target.getHealth() / target.getMaxHealth();
-        if (theirs <= mine) {
-            player.sendOverlayMessage(Component.literal("The scales already lean your way.").withStyle(ChatFormatting.GRAY));
-            return false;
-        }
+        if (theirs <= mine) return CastCheck.refuse(player, "The scales already lean your way.", ChatFormatting.GRAY);
         String tag = "justiciar_balance";
         HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.BALANCE);
         HandOfOrderFx.balance(sl, player, target, HandOfOrderFx.BALANCE_SETTLED + 10, tag);
@@ -183,10 +177,7 @@ public final class JusticiarPowers {
                         e -> e != player && e.isAlive() && !(e instanceof ArmorStand) && !Spells.isFriend(player, e)
                                 && e.distanceToSqr(player) <= JUDGMENT_RADIUS * JUDGMENT_RADIUS && JusticiarCourt.guilty(player, e))
                 .stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(JUDGMENT_MOST).toList();
-        if (guilty.isEmpty()) {
-            player.sendOverlayMessage(Component.literal("No one here stands guilty.").withStyle(ChatFormatting.GRAY));
-            return false;
-        }
+        if (guilty.isEmpty()) return CastCheck.refuse(player, "No one here stands guilty.", ChatFormatting.GRAY);
         HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.JUDGMENT);
         HandOfOrderFx.brassPillar(sl, player, 40, "justiciar_final_judgment");
         int delay = 10;

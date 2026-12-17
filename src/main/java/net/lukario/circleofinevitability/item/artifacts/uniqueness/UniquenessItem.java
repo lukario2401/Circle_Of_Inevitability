@@ -157,6 +157,7 @@ public class UniquenessItem extends SealedArtifactItem {
             return true;
         }
         boolean wentOff;
+        net.lukario.circleofinevitability.combat.CastCheck.begin(player);
         try {
             wentOff = power.cast(player, level);
         } catch (RuntimeException e) {
@@ -164,8 +165,9 @@ public class UniquenessItem extends SealedArtifactItem {
             wentOff = false;
         }
         if (!wentOff) {
-            // A power that told its own reason keeps it on screen (Uniqueness.powersExplainRefusals)
-            if (!uniqueness.explainsRefusals()) player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
+            // A power that told its own reason keeps it on screen (CastCheck.refuse, Uniqueness.powersExplainRefusals)
+            boolean explained = net.lukario.circleofinevitability.combat.CastCheck.explained(player);
+            if (!explained && !uniqueness.explainsRefusals()) player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
             return false;
         }
         charge(level, player, wielder, power, readyKey);

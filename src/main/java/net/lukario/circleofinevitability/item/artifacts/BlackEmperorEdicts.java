@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Rewind;
 import net.lukario.circleofinevitability.combat.Seize;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -86,11 +87,9 @@ public final class BlackEmperorEdicts {
     /** Pays for 'target's death and it dies (a player loses PLAYER_SHARE of their health). False: not paid. */
     public static boolean bribeDeath(ServerPlayer player, ServerLevel level, LivingEntity target) {
         int price = lifePrice(target), carried = Valuables.carried(player);
-        if (carried < price) {
-            player.sendOverlayMessage(Component.literal(target.getName().getString() + "'s death costs " + price + " coins. You have "
-                    + carried + ".").withStyle(ChatFormatting.GOLD));
-            return false;
-        }
+        if (carried < price)
+            return CastCheck.refuse(player, target.getName().getString() + "'s death costs " + price + " coins. You have "
+                    + carried + ".", ChatFormatting.GOLD);
         Valuables.take(player, price);
         BlackEmperorFx.bribeDeath(level, player, target, price);
         if (target instanceof Player) {
@@ -148,11 +147,8 @@ public final class BlackEmperorEdicts {
     static boolean loyalCourt(ServerPlayer player, ServerLevel level) {
         int[] ranks = courtRanks(crown().levelAt(crown().corruption(player)));
         int price = courtPrice(ranks), carried = Valuables.carried(player);
-        if (carried < price) {
-            player.sendOverlayMessage(Component.literal("The Court wants " + price + " coins to serve. You have " + carried + ".")
-                    .withStyle(ChatFormatting.GOLD));
-            return false;
-        }
+        if (carried < price)
+            return CastCheck.refuse(player, "The Court wants " + price + " coins to serve. You have " + carried + ".", ChatFormatting.GOLD);
         Valuables.take(player, price);
         dismissCourt(player, level);
         float yaw = player.getYRot();

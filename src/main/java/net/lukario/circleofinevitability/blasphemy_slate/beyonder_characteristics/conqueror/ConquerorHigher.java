@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -102,8 +103,7 @@ public final class ConquerorHigher {
 
     public static boolean ironBlood(ServerPlayer player, ServerLevel level) {
         if (player.getHealth() >= player.getMaxHealth() && !player.isOnFire()) {
-            player.sendOverlayMessage(Component.literal("Your blood is already iron."));
-            return false;
+            return CastCheck.refuse(player, "Your blood is already iron.");
         }
         Healing.apply(player, player.getMaxHealth() * IRON_BLOOD_SHARE);
         player.clearFire();
@@ -126,8 +126,7 @@ public final class ConquerorHigher {
     public static boolean stormOfWar(ServerPlayer player, ServerLevel level) {
         Vec3 center = Spells.aimGround(player, level, STORM_RANGE);
         if (center == null) {
-            player.sendOverlayMessage(Component.literal("There is no ground there for the storm."));
-            return false;
+            return CastCheck.refuse(player, "There is no ground there for the storm.");
         }
         Spells.sound(level, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, .6f);
         for (int i = 0; i < STORM_BOLTS; i++) {
@@ -180,8 +179,7 @@ public final class ConquerorHigher {
         List<LivingEntity> enemies = new ArrayList<>(Spells.enemiesInSight(player, level, CONQUEST_RANGE, 70));
         enemies.addAll(Spells.enemiesAround(player, level, player.position(), 5).stream().filter(e -> !enemies.contains(e)).toList());
         if (enemies.isEmpty()) {
-            player.sendOverlayMessage(Component.literal("There is no one here to conquer."));
-            return false;
+            return CastCheck.refuse(player, "There is no one here to conquer.");
         }
         Vec3 at = player.position();
         Spells.sound(level, at, SoundEvents.RAID_HORN.value(), 2f, 1.1f);
@@ -298,8 +296,7 @@ public final class ConquerorHigher {
     public static boolean hailstorm(ServerPlayer player, ServerLevel level) {
         Vec3 center = Spells.aimGround(player, level, HAIL_RANGE);
         if (center == null) {
-            player.sendOverlayMessage(Component.literal("There is no ground there for the hail."));
-            return false;
+            return CastCheck.refuse(player, "There is no ground there for the hail.");
         }
         Spells.sound(level, center, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2f, 1.4f);
         for (int wave = 0; wave < HAIL_WAVES; wave++) {
@@ -329,8 +326,7 @@ public final class ConquerorHigher {
     public static boolean warCyclone(ServerPlayer player, ServerLevel level) {
         Vec3 center = Spells.aimGround(player, level, CYCLONE_RANGE);
         if (center == null) {
-            player.sendOverlayMessage(Component.literal("There is no ground there for the wind."));
-            return false;
+            return CastCheck.refuse(player, "There is no ground there for the wind.");
         }
         Spells.sound(level, center, SoundEvents.BREEZE_WHIRL, 2f, .5f);
         ConquerorLooks.whirlwind(level, center, CYCLONE_HEIGHT, CYCLONE_TICKS + 10, 0xFFC8A8B0, 0xFF8A3040);
@@ -408,8 +404,7 @@ public final class ConquerorHigher {
     public static boolean subjugation(ServerPlayer player, ServerLevel level) {
         LivingEntity target = Spells.aimEnemy(player, level, SUBJUGATE_RANGE);
         if (target == null) {
-            player.sendOverlayMessage(Component.literal("Look at the one you would break."));
-            return false;
+            return CastCheck.refuse(player, "Look at the one you would break.");
         }
         boolean boss = Spells.isBoss(target);
         Spells.strikeThrough(player, target, target.getMaxHealth() * (boss ? SUBJUGATE_BOSS_SHARE : SUBJUGATE_SHARE));

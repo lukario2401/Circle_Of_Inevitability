@@ -74,6 +74,7 @@ public class StoringArtifactItem extends SealedArtifactItem {
             }
         }
         boolean wentOff;
+        net.lukario.circleofinevitability.combat.CastCheck.begin(player);
         try {
             wentOff = Casts.recast(player, power.cast());
         } catch (RuntimeException e) {
@@ -81,7 +82,9 @@ public class StoringArtifactItem extends SealedArtifactItem {
             wentOff = false;
         }
         if (!wentOff) {
-            player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
+            // A power that told its own reason keeps it on screen (CastCheck.refuse)
+            if (!net.lukario.circleofinevitability.combat.CastCheck.explained(player))
+                player.sendOverlayMessage(Component.literal(power.name() + " found nothing to act on."));
             return false;
         }
         artifact.effects().cast(level, player, power);
