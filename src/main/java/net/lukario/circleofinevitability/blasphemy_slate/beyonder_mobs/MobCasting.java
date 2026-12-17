@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Casts;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
@@ -249,24 +250,15 @@ public final class MobCasting {
         if (!relentless && mob.getRandom().nextDouble() >= BeyonderMobRules.CAST_CHANCE) return;
         List<MobAbility> choices = new ArrayList<>();
         List<LivingEntity> aims = new ArrayList<>();
-        int total = 0;
         for (MobAbility ability : MobAbilities.knownBy(mob)) {
             LivingEntity aim = ability.isSupport() ? supportTarget(mob, ability) : target;
             if (ability.weight() <= 0 || !MobCommand.castsOnItsOwn(mob, ability) || !canCast(mob, ability) || !inReach(mob, ability, aim)) continue;
             if (ability.when() != null && !ability.when().test(mob, aim, sl)) continue;
             choices.add(ability);
             aims.add(aim);
-            total += ability.weight();
         }
-        if (choices.isEmpty() || total <= 0) return;
-        int roll = mob.getRandom().nextInt(total);
-        for (int i = 0; i < choices.size(); i++) {
-            roll -= choices.get(i).weight();
-            if (roll < 0) {
-                tryCast(mob, choices.get(i), aims.get(i), sl);
-                return;
-            }
-        }
+        int pick = Weighted.index(choices, MobAbility::weight, mob.getRandom()::nextInt);
+        if (pick >= 0) tryCast(mob, choices.get(pick), aims.get(pick), sl);
     }
 
     /** Who a helping ability (MobAbility.support) goes on when it casts by itself: a friend's player, else itself. */

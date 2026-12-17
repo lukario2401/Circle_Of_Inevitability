@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.util.RandomSource;
@@ -269,15 +270,8 @@ public final class BeyonderMobRules {
 
         /** A random Sequence by the weights, or -1 if this Rule has none (or all weights are 0). */
         public int rollSequence(RandomSource random) {
-            int total = 0;
-            for (Tier tier : tiers) total += tier.weight();
-            if (total <= 0) return -1;
-            int pick = random.nextInt(total);
-            for (Tier tier : tiers) {
-                pick -= tier.weight();
-                if (pick < 0) return tier.sequence();
-            }
-            return -1;
+            Tier tier = Weighted.pick(tiers, Tier::weight, random::nextInt);
+            return tier == null ? -1 : tier.sequence();
         }
     }
 }

@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.boss.star_dragon;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.*;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.minecraft.network.chat.Component;
@@ -187,7 +188,7 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
             MobAbility followup = MobAbilities.byId(id);
             if (followup != null && attackWeight(followup) > 0 && queueAttack(followup, target)) return;
         }
-        List<MobAbility> choices = new ArrayList<>(); int total = 0;
+        List<MobAbility> choices = new ArrayList<>();
         for (MobAbility base : MobAbilities.knownBy(this)) {
             var a = settings().attack(base);
             MobAbility tuned = configuredAbility(base).weight(weights.getOrDefault(base.id(), a.weight()));
@@ -197,11 +198,10 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
             if (!a.enabled() || disabled.contains(base.id()) || tuned.weight() <= 0 || hp < a.minHealth() || hp > a.maxHealth()) continue;
             if (!MobCasting.canCast(this, tuned) || !MobCasting.inReach(this, tuned, target)) continue;
             if (tuned.when() != null && !tuned.when().test(this, target, sl)) continue;
-            choices.add(tuned); total += tuned.weight();
+            choices.add(tuned);
         }
-        if (total == 0) return;
-        int roll = getRandom().nextInt(total);
-        for (MobAbility a : choices) { roll -= a.weight(); if (roll < 0) { queueAttack(a, target); break; } }
+        MobAbility pick = Weighted.pick(choices, MobAbility::weight, getRandom()::nextInt);
+        if (pick != null) queueAttack(pick, target);
     }
     /** Manual cast uses the same windup, costs, sequence gates and blockers as autonomous combat. */
     public boolean queueAttack(MobAbility base, LivingEntity target) {

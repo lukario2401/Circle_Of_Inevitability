@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.fate;
 
+import net.lukario.circleofinevitability.combat.Weighted;
+
 /** Material progression weights; live rolls additionally obey the signed luck reserve. */
 public final class FateOdds {
     private FateOdds() {}
@@ -18,12 +20,8 @@ public final class FateOdds {
         if (Math.abs(reserve) <= biasRoll * 100) return 3;
         // Retain the material progression within the lucky side. Negative luck must work at every sequence.
         int[] weights = reserve > 0 ? LUCKY_WEIGHTS[sequence] : UNLUCKY_WEIGHTS;
-        int total = weights[0] + weights[1] + weights[2];
-        double roll = tierRoll * total;
-        for (int tier = 0; tier < weights.length; tier++) {
-            roll -= weights[tier];
-            if (roll < 0) return tier + (reserve > 0 ? 4 : 0);
-        }
-        throw new IllegalStateException("Invalid Wheel distribution");
+        int tier = Weighted.indexAt(weights, tierRoll);
+        if (tier < 0) throw new IllegalStateException("Invalid Wheel distribution");
+        return tier + (reserve > 0 ? 4 : 0);
     }
 }

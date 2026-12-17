@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.death;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.minecraft.ChatFormatting;
@@ -96,14 +97,7 @@ public final class ServantFavourites {
     public static @Nullable ServantAbility pick(RandomSource random, boolean awake, float corruption,
                                                 List<ServantAbility> favouritesReady) {
         if (favouritesReady.isEmpty() || random.nextFloat() >= listens(awake, corruption)) return null;
-        float total = 0;
-        for (ServantAbility ability : favouritesReady) total += weight(ability.sequence());
-        float roll = random.nextFloat() * total;
-        for (ServantAbility ability : favouritesReady) {
-            roll -= weight(ability.sequence());
-            if (roll <= 0) return ability;
-        }
-        return favouritesReady.getLast();
+        return Weighted.pickAt(favouritesReady, ability -> weight(ability.sequence()), random.nextFloat());
     }
 
     // =========================

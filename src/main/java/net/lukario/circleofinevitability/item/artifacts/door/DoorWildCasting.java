@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.combat.PlayerMap;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -275,14 +276,7 @@ public final class DoorWildCasting {
     /** One of 'seen', weighted by Sequence (WEIGHTS). Null for an empty list. */
     static DoorSeen.Seen pick(List<DoorSeen.Seen> seen, RandomSource random) {
         if (seen.isEmpty()) return null;
-        double total = 0;
-        for (DoorSeen.Seen s : seen) total += WEIGHTS[sequence(s)];
-        double roll = random.nextDouble() * total;
-        for (DoorSeen.Seen s : seen) {
-            roll -= WEIGHTS[sequence(s)];
-            if (roll < 0) return s;
-        }
-        return seen.get(seen.size() - 1);
+        return Weighted.pickAt(seen, s -> WEIGHTS[sequence(s)], random.nextDouble());
     }
 
     /** 45% the nearest enemy, 15% the nearest living thing whoever it is, 25% a random way, 15% the bearer. */

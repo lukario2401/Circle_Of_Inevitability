@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.combat.Timers;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -237,7 +238,6 @@ public final class DoorDebuffs {
     static Debuff pick(LivingEntity victim, RandomSource random, Set<Debuff> skip) {
         List<Debuff> pool = new ArrayList<>();
         List<Integer> weights = new ArrayList<>();
-        int total = 0;
         for (Debuff d : Debuff.values()) {
             if (skip.contains(d)) continue;
             int w = d.weight(victim);
@@ -245,15 +245,9 @@ public final class DoorDebuffs {
             if (d.effect != null && victim != null && victim.hasEffect(d.effect)) w = Math.max(1, w / 4);
             pool.add(d);
             weights.add(w);
-            total += w;
         }
-        if (total <= 0) return null;
-        int at = random.nextInt(total);
-        for (int i = 0; i < pool.size(); i++) {
-            at -= weights.get(i);
-            if (at < 0) return pool.get(i);
-        }
-        return pool.get(pool.size() - 1);
+        int at = Weighted.index(weights, Integer::intValue, random::nextInt);
+        return at < 0 ? null : pool.get(at);
     }
 
     /** Gives one debuff now. False when it does not take (immune, or Lost Footing has nowhere safe to go). */

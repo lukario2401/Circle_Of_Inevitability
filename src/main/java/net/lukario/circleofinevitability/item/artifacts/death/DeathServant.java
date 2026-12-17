@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.death;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Companion;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Weighted;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -574,18 +575,8 @@ public class DeathServant extends PathfinderMob {
             return;
         }
         if (ready.isEmpty()) return;
-        double total = 0;
-        for (ServantAbility ability : ready) total += weight(ability, owner);
-        double roll = random.nextDouble() * total;
-        ServantAbility pick = ready.getLast();
-        for (ServantAbility ability : ready) {
-            roll -= weight(ability, owner);
-            if (roll <= 0) {
-                pick = ability;
-                break;
-            }
-        }
-        cast(sl, owner, target, pick, now);
+        ServantAbility pick = Weighted.pickAt(ready, ability -> weight(ability, owner), random.nextDouble());
+        cast(sl, owner, target, pick == null ? ready.getLast() : pick, now);
     }
 
     /** Casts one ability now (also used by tests): pays its price, sets its cooldown. False when the price can't be paid. */

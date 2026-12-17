@@ -332,7 +332,7 @@ Run with Java 25:
 ```sh
 ./gradlew build --offline
 ./gradlew runGameTestServer --offline
-javac -d /tmp/wheel-tests src/main/java/net/lukario/circleofinevitability/fate/{FateOdds,WheelTier,DisasterBalance,LuckBalance}.java tools/tests/FateOddsTest.java
+javac -d /tmp/wheel-tests src/main/java/net/lukario/circleofinevitability/fate/{FateOdds,WheelTier,DisasterBalance,LuckBalance}.java src/main/java/net/lukario/circleofinevitability/combat/Weighted.java tools/tests/FateOddsTest.java
 java -cp /tmp/wheel-tests FateOddsTest
 ```
 
