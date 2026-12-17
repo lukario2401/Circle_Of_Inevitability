@@ -26,7 +26,8 @@ public final class UniquenessClient {
             net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID, BlackEmperorCrownModel::create,
             net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID, UnlitRoadBootsModel::create,
             net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.ID, WornJsonModel.factory("unbroken_circle/circle.worn.json"),
-            net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.ID, WornJsonModel.factory("door_unsealed/leggings.worn.json"));
+            net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.ID, WornJsonModel.factory("door_unsealed/leggings.worn.json"),
+            net.lukario.circleofinevitability.item.artifacts.fool.Fool.ID, WornJsonModel.factory("fool/mask.worn.json"));
 
     private UniquenessClient() {}
 

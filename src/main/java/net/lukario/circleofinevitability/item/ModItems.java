@@ -68,6 +68,10 @@ public final class ModItems {
      *  anywhere on you (item/artifacts/door/DoorUniqueness). */
     public static final RegistryObject<Item> DOOR = net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.ID).rarity(Rarity.EPIC));
+    /** The Fool's Mask, the Uniqueness of the Fool (Attendant Of Mysteries) Pathway: a blank white clown mask worn on the
+     *  head, nothing to cast (item/artifacts/fool/Fool). */
+    public static final RegistryObject<Item> FOOL = net.lukario.circleofinevitability.item.artifacts.fool.Fool.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.fool.Fool.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

@@ -113,7 +113,8 @@ public final class BeyonderMobRules {
             HandOfOrder.PATHWAY, ModItems.JUSTICIAR,                         // the Justiciar, a brass longsword
             PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN,                     // the Death Lantern, a soul lantern
             net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
-            ModItems.DOOR);                                                  // the Key With No Door, a starlight key
+            ModItems.DOOR,                                                   // the Key With No Door, a starlight key
+            "Attendant Of Mysteries", ModItems.FOOL);                        // the Fool's Mask, a blank clown mask
 
     /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
     public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};
