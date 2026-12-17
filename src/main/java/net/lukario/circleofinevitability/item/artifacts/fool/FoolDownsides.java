@@ -79,6 +79,8 @@ public final class FoolDownsides {
     // ---------- Losing Control
     /** Seconds the mask gives you between two kills (5 minutes): every kill sets the countdown back to this. */
     public static final int CONTROL_SECONDS = 5 * 60;
+    /** The countdown while the mask is unsealed (FoolUnsealed): half as long. */
+    public static final int CONTROL_SECONDS_UNSEALED = 150;
     /** Kills by your own marionettes count too (FoolMarionettes): they are your hands. */
     public static final boolean MARIONETTE_KILLS_COUNT = true;
     /** How many worms of spirit burst from the body when control is lost, and how long they live (ticks). */
@@ -197,10 +199,11 @@ public final class FoolDownsides {
      */
     public static final class LosingControl implements UniquenessDrawback {
         private final DoomClock clock = DoomClock.of(CONTROL_CLOCK, "fool_losing_control", "Losing control", CONTROL_COLOUR, CONTROL_SECONDS)
+                .secondsFor(LosingControl::length)
                 .alwaysRuns()
                 .starts(w -> {
                     w.reveal(this);
-                    w.player().sendSystemMessage(Component.literal("The mask is hungry. " + CONTROL_SECONDS / 60
+                    w.player().sendSystemMessage(Component.literal("The mask is hungry. " + minutes(length(w))
                             + " minutes before you lose control: every kill steadies you again.")
                             .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
                 })
@@ -212,7 +215,26 @@ public final class FoolDownsides {
         public Component describe() {
             return Component.literal("Losing Control: while you carry it you have " + CONTROL_SECONDS / 60 + " minutes. Every kill"
                     + (MARIONETTE_KILLS_COUNT ? " (yours or your marionettes')" : "") + " sets it back to " + CONTROL_SECONDS / 60
-                    + " minutes. If it runs out, you lose control and die.");
+                    + " minutes (" + minutes(CONTROL_SECONDS_UNSEALED) + " unsealed). If it runs out, you lose control and die.");
+        }
+
+        /** Its length for this wielder: shorter unsealed (read from the mode, worn or not). */
+        static int length(Wielder w) {
+            return w.corruptionLevel() == FoolUnsealed.UNSEALED ? CONTROL_SECONDS_UNSEALED : CONTROL_SECONDS;
+        }
+
+        static String minutes(int seconds) {
+            return seconds % 60 == 0 ? String.valueOf(seconds / 60) : String.valueOf(seconds / 60.0);
+        }
+
+        /** Sealed or unsealed: the time already gone keeps its share of the new length (unsealing never kills at once). */
+        @Override
+        public void modeSwitched(Wielder w, int to) {
+            if (!clock.running(w)) return;
+            int now = length(w), before = to == FoolUnsealed.UNSEALED ? CONTROL_SECONDS : CONTROL_SECONDS_UNSEALED;
+            int gone = clock.seconds(w) - clock.left(w);
+            int goneNow = Math.round(gone * (float) now / before);
+            clock.setLeft(w, now - goneNow);
         }
 
         /** The countdown (for the HUD and tests). */

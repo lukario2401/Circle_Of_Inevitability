@@ -59,7 +59,7 @@ public final class FoolGameTests {
         h.assertTrue(U.isPassive() && U.isWorn() && U.onlyWhenWorn(), "Passive, worn, works only when worn");
         h.assertTrue(U.wornSlot() == EquipmentSlot.HEAD, "Worn on the head");
         h.assertTrue(U.ownPowers().isEmpty() && U.pathways().isEmpty(), "It lends nothing to cast");
-        h.assertTrue(U.hasNoMeter() && U.levels().isEmpty(), "No meter (the Bizarreness meter is gone)");
+        h.assertTrue(U.hasNoMeter() && U.hasModes() && U.levels().size() == 2, "No meter (the Bizarreness meter is gone), two modes: sealed and unsealed");
         h.assertTrue(!U.boons().isEmpty() && U.boons().getFirst() == Fool.CORE, "FoolCore is its first boon");
         var drop = BeyonderMobRules.UNIQUENESSES.get("Attendant Of Mysteries");
         h.assertTrue(drop != null && drop.get() == ModItems.FOOL.get(), "Fool Pathway bosses drop it");

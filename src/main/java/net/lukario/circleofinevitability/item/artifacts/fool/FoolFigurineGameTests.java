@@ -68,7 +68,7 @@ public final class FoolFigurineGameTests {
         p.setHealth(0f);
         h.assertTrue(FoolFigurine.BOON.savesFromDeath(w, sl.damageSources().generic()), "The figurine takes the blow");
         h.assertTrue(TestKit.near(p.getHealth(), 12f), "Health is what it was before the blow");
-        h.assertTrue(paper(p) == 3, "One paper burned");
+        h.assertTrue(paper(p) == (FoolState.NEEDS_PAPER ? 3 : 4), "Paper burned only if the mask needs it");
         h.assertTrue(FoolFigurine.charges(w).left() == FoolFigurine.MAX_CHARGES - 1, "One figurine spent");
         h.assertTrue(DeathSaves.inGrace(p), "A short grace follows");
         h.assertTrue(!FoolFigurine.BOON.savesFromDeath(w, sl.damageSources().genericKill()), "/kill is not caught");
@@ -87,17 +87,19 @@ public final class FoolFigurineGameTests {
         }
         h.assertTrue(!FoolFigurine.ready(w), "None ready after three");
         h.assertTrue(!FoolFigurine.BOON.savesFromDeath(w, sl.damageSources().generic()), "The fourth blow is not caught");
-        h.assertTrue(paper(p) == 10 - FoolFigurine.MAX_CHARGES, "Only the figurines that saved burned paper");
+        h.assertTrue(paper(p) == (FoolState.NEEDS_PAPER ? 10 - FoolFigurine.MAX_CHARGES : 10), "Only the figurines that saved burned paper (none: no paper needed)");
         h.succeed();
     }
 
-    /** No paper: no figurine. */
+    /** No paper: a figurine only if the mask no longer needs paper (FoolState.NEEDS_PAPER, off since 2026-12-17). */
     private static void figurineNeedsPaper(GameTestHelper h) {
         ServerPlayer p = player(h, "fool-no-paper");
         Wielder w = UniquenessTestKit.wielder(p, U);
-        h.assertTrue(!FoolFigurine.ready(w), "Not ready without paper");
-        h.assertTrue(!FoolFigurine.BOON.savesFromDeath(w, h.getLevel().damageSources().generic()), "No save without paper");
-        h.assertTrue(FoolFigurine.charges(w).full(), "Nothing spent");
+        h.assertTrue(FoolFigurine.ready(w) == !FoolState.NEEDS_PAPER, "Ready without paper exactly when none is needed");
+        if (FoolState.NEEDS_PAPER) {
+            h.assertTrue(!FoolFigurine.BOON.savesFromDeath(w, h.getLevel().damageSources().generic()), "No save without paper");
+            h.assertTrue(FoolFigurine.charges(w).full(), "Nothing spent");
+        }
         h.succeed();
     }
 
@@ -109,6 +111,7 @@ public final class FoolFigurineGameTests {
         h.assertTrue(FoolMarionettes.GROUP.take(puppet, p, 20 * 60), "The zombie is the player's thread marionette");
         h.addCleanup(ok -> FoolMarionettes.GROUP.releaseAll(p));
         Wielder w = UniquenessTestKit.wielder(p, U);
+        if (!FoolState.NEEDS_PAPER) FoolFigurine.charges(w).empty();      // no paper needed: spend the figurines first
         Vec3 was = p.position();
         Vec3 puppetWas = puppet.position();
         DeathSaves.noteBlow(p, 9f, 30f);

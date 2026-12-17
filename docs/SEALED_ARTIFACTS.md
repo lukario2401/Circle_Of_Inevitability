@@ -902,7 +902,31 @@ tighten its threads.
 
 When a blow would kill you, the saves are tried in this order: Paper Figurine Substitute, then Marionette Interchange,
 then Miracle, then Resurrection. Its other prices are Seer's Frailty, Worms of Spirit and Losing Yourself (it grows
-the longer you keep it on).
+the longer you keep it on). Paper Figurines and Paper Daggers no longer need paper (`FoolState.NEEDS_PAPER`).
+
+### Unsealed
+
+**Sneak + right-click** the mask in your hand to unseal it (the same again seals it, but only after **30 s** without
+giving or taking a blow). Unsealed, the mask cracks and lilac light leaks from its eye slits, the fog round you is
+thicker, threads hang onto you from above and the cloak reaches the ground. Everything sealed still works, and:
+
+| Power | What it does |
+| --- | --- |
+| Host of marionettes | up to **8** marionettes; your marionettes' hits take a mob at **2** stacks; new ones get **+50%** max health |
+| Creeping threads | every mob within 12 blocks that is hunting you gains a thread stack each second |
+| Gray Fog Domain | within 16 blocks mobs lose track of anything more than 4 blocks away; you see all of them outlined |
+| Grafted blows | 25% of every hand-to-hand blow you take also lands on whoever struck |
+| Death burst | a marionette that dies throws 10 paper daggers out in every direction |
+| Echo | every ability you use (your pathway's, a sealed artifact's, the mask's Air Bullet and Paper Daggers) goes off again half a second later at **50%**; an echo never echoes |
+| Decoy puppets | a mob that picks you as its target picks one of your marionettes instead, 40% of the time |
+| Puppet swap | a blow worth more than 30% of your max health: you trade places with your nearest marionette and it takes the hit (every 20 s) |
+| Air Bullet chains | each air bullet that hits jumps on to one more foe within 8 blocks |
+| Grafted wounds | 30% of what your marionettes take lands on the nearest enemy instead |
+| Grafted together | now and then two foes near you are grafted together for 12 s: whatever hurts one hurts the other |
+
+Its prices, unsealed: Losing Control is **2.5 minutes** (the time already gone keeps its share when you switch), **60 s
+without a kill** and one of your marionettes cuts its thread and turns on you, and **3 hearts** less max health.
+Sealing it again lets go of marionettes past 3. Numbers: `FoolUnsealed`. Tests: `fool_unsealed_*` (-PfoolTests).
 
 ## Suppressing downsides
 
@@ -1257,6 +1281,15 @@ Uniqueness.create("my_mask", "My Mask")
   the protection/might line when the uniqueness has none.
 - The meter still grows while it is carried (`standardMeter`), gates the boons by `minLevel()`, and can be fed by the
   boons themselves with `addCorruption` (the Fool's Miracles and marionettes).
+- **Sealed/unsealed modes on a passive one** (the Fool's Mask): add `.mode("Sealed", rgb).mode("Unsealed", rgb)`; sneak +
+  right-click in hand then switches the mode (plain right-click still puts it on). `.noModeGlint()` keeps the later
+  modes from shimmering, and `.onModeSet((stack, mode) -> ...)` changes the stack with its mode, for example its worn
+  look: `stack.set(DataComponents.EQUIPPABLE, Equippable.builder(HEAD).setAsset(otherAsset).build())`. A downside's
+  `refusesModeSwitch` can hold it in a mode (FoolUnsealed.SealHold), and a `DoomClock` can run another length per mode
+  with `.secondsFor(w -> ...)` (`setLeft` moves it).
+- **Echoing everything a player casts**: `Casts.addListener` hears pathway key and wheel casts, `Casts.addLentListener`
+  hears abilities lent by sealed artifacts and uniquenesses; `Echo.repeat(player, cast, spots, strength, fx)` plays one
+  again weaker, and a copy is never heard again, so an echo never echoes (FoolUnsealed.echoCast).
 
 ### Saves from a killing blow (the Fool's Paper Figurine and Marionette Interchange)
 

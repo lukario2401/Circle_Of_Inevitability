@@ -227,7 +227,10 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean sneakUse(ServerLevel level, ServerPlayer player, ItemStack stack) {
-        if (uniqueness.isPassive()) return activate(level, player, stack);   // no list: nothing to pick
+        if (uniqueness.isPassive()) {                                           // no list: nothing to pick
+            if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);  // sneak: the next mode (The Fool's Mask)
+            return activate(level, player, stack);
+        }
         if (uniqueness.turnsByItself()) {
             if (!uniqueness.powers().isEmpty() && player.getItemBySlot(uniqueness.wornSlot()) == stack) {
                 openModePicker(player, stack);

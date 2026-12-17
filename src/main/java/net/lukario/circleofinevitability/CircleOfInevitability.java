@@ -60,6 +60,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.MeterHelpersGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.MadnessHelpersGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolDownsideGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.fool.FoolUnsealedGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorSeenGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorHiddenGameTests.FUNCTIONS.register(modEventBus);

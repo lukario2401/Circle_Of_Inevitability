@@ -40,6 +40,8 @@ public final class FoolCloakShape {
     // ---- the cape, hanging from the back of the mantle
     public static final float CAPE_TOP_Y = .3f, CAPE_Z = 3.0f, CAPE_TOP_WIDTH = 11f, CAPE_BOTTOM_WIDTH = 14.5f,
             CAPE_LENGTH = 21f, CAPE_THICKNESS = .5f;
+    /** Unsealed (FoolUnsealed) the cape hangs down to the ground (the feet are at y 24). */
+    public static final float CAPE_LENGTH_UNSEALED = 23.4f;
     public static final int CAPE_SEGMENTS = 6;
 
     private FoolCloakShape() {}
@@ -126,16 +128,25 @@ public final class FoolCloakShape {
      * and swung sideways by 'sway' radians. Both sides are drawn: the outside away from the body, the inside toward it.
      */
     public static void cape(QuadMesh mesh, Cloth cloth, float partialTick) {
+        cape(mesh, cloth, partialTick, CAPE_LENGTH);
+    }
+
+    /** As cape(mesh, cloth, partialTick), 'length' pixels long. */
+    public static void cape(QuadMesh mesh, Cloth cloth, float partialTick, float length) {
         int n = CAPE_SEGMENTS;
         float[] angles = new float[n];
         for (int i = 0; i < n; i++) angles[i] = cloth.angle(i * (cloth.segments() - 1) / Math.max(1, n - 1), partialTick);
-        cape(mesh, angles, cloth.sway(partialTick));
+        cape(mesh, angles, cloth.sway(partialTick), length);
     }
 
     /** As cape(mesh, cloth, partialTick), from the angles themselves (one per segment, CAPE_SEGMENTS of them). */
     public static void cape(QuadMesh mesh, float[] angles, float sway) {
+        cape(mesh, angles, sway, CAPE_LENGTH);
+    }
+
+    public static void cape(QuadMesh mesh, float[] angles, float sway, float length) {
         int n = angles.length;
-        float seg = CAPE_LENGTH / n;
+        float seg = length / n;
         // joints down the middle of the cloth
         float[] jy = new float[n + 1], jz = new float[n + 1], jx = new float[n + 1];
         jy[0] = CAPE_TOP_Y;

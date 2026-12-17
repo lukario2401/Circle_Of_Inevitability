@@ -58,6 +58,11 @@ public final class Fool {
             .noMeter("Nothing to cast: its powers work by themselves while you wear it.")
             .gate(Fool::gate)
             .hudIcon("fool/mask")
+            // ---- unsealed (luka 2026-12-17): sneak + right-click in hand switches; see FoolUnsealed
+            .mode("Sealed", FoolUnsealed.SEALED_RGB)
+            .mode("Unsealed", FoolUnsealed.UNSEALED_RGB)
+            .noModeGlint()
+            .onModeSet(FoolUnsealed::look)
             .boon(CORE)
             // ---- part 3: Spirit Vision, Clown Body, Underwater Breathing, Faceless
             .boon(FoolPassives.SPIRIT_VISION)
@@ -98,6 +103,11 @@ public final class Fool {
             .drawback(new FoolDownsides.LosingYourself())
             .drawback(new FoolDownsides.LosingControl())
             // (end of part 10)
+            // ---- unsealed: its powers and prices (each minLevel UNSEALED), and the hold on sealing it again
+            .boon(new FoolUnsealed.Powers())
+            .drawback(new FoolUnsealed.SealHold())
+            .drawback(new FoolUnsealed.Traitor())
+            .drawback(new FoolUnsealed.ThinBlood())
             .effects(new Uniqueness.Effects() {
                 @Override
                 public void levelReached(ServerLevel level, ServerPlayer player, Uniqueness.Level reached) {

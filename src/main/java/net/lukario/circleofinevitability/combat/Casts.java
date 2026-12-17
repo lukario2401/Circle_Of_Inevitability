@@ -342,6 +342,28 @@ public final class Casts {
                 null, null, null, level.dimension().toString(), player.position(), level.getGameTime(), combo));
     }
 
+    private static final List<Listener> LENT_LISTENERS = new ArrayList<>();
+
+    /**
+     * Once, in a static block: every catalog ability a sealed artifact lent and cast for a player (a uniqueness, a
+     * storing artifact), after it went off. These casts are copies (recast), so the ordinary listeners never hear them.
+     */
+    public static void addLentListener(Listener listener) {
+        LENT_LISTENERS.add(listener);
+    }
+
+    /** A sealed artifact cast 'cast' for 'player' and it went off (UniquePower.fromCatalog, StoringArtifactItem). */
+    public static void lent(ServerPlayer player, Cast cast) {
+        if (cast == null || isCopying(player) || !(player.level() instanceof ServerLevel sl)) return;
+        for (Listener listener : List.copyOf(LENT_LISTENERS)) {
+            try {
+                listener.cast(player, sl, cast);
+            } catch (Exception e) {
+                CircleOfInevitability.LOGGER.error("A lent cast listener failed", e);
+            }
+        }
+    }
+
     private static void tell(ServerPlayer caster, ServerLevel sl, Cast cast) {
         LAST.put(caster.getUUID(), cast);
         RECENT.add(cast);

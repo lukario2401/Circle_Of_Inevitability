@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -82,7 +83,7 @@ public final class FoolMarionettes {
     public static final int RELEASE_GRACE_SECONDS = 5;
 
     /** The marionettes this power holds (saved on each one under this group name). */
-    public static final MarionetteGroup GROUP = MarionetteGroup.of("fool_spirit_threads", MAX);
+    public static final MarionetteGroup GROUP = MarionetteGroup.of("fool_spirit_threads", FoolUnsealed.MAX_UNSEALED);
 
     /** The boon: register it on the Fool Uniqueness (part 1). */
     public static final Threads THREADS = new Threads();
@@ -94,7 +95,7 @@ public final class FoolMarionettes {
             .leash(LEASH)
             .canBind(FoolMarionettes::canTake)
             .keepWhile(holder -> holder instanceof ServerPlayer player && working(player))
-            .completeWhen((holder, target) -> holder instanceof ServerPlayer player && !GROUP.full(player))
+            .completeWhen((holder, target) -> holder instanceof ServerPlayer player && !full(player))
             .onTighten((sl, holder, target, stacks) -> {
                 slow(target, stacks);
                 FoolThreadsFx.tightened(sl, holder, target, stacks);
@@ -102,8 +103,8 @@ public final class FoolMarionettes {
             .onHeld((sl, holder, target, stacks) -> {
                 slow(target, stacks);
                 FoolThreadsFx.held(sl, holder, target, stacks);
-                if (holder instanceof ServerPlayer player && GROUP.full(player) && FoolMarionettes.THREAD_HOLD.quietLeft(target) == 0)
-                    player.sendOverlayMessage(Component.literal("Your threads already hold " + MAX + " marionettes."));
+                if (holder instanceof ServerPlayer player && full(player) && FoolMarionettes.THREAD_HOLD.quietLeft(target) == 0)
+                    player.sendOverlayMessage(Component.literal("Your threads already hold " + max(player) + " marionettes."));
             })
             .onLoosen((sl, holder, target, stacks) -> FoolThreadsFx.loosened(sl, target))
             .onSlip((sl, holder, target, why) -> {
@@ -133,6 +134,45 @@ public final class FoolMarionettes {
     /** The owner's nearest marionette within 'range', or null. */
     public static @Nullable Mob nearest(ServerPlayer owner, double range) {
         return GROUP.nearest(owner, range);
+    }
+
+    /** The owner's marionette nearest to 'at' within 'range' of it, or null. */
+    public static @Nullable Mob nearestTo(ServerPlayer owner, Vec3 at, double range) {
+        Mob best = null;
+        double bestDistance = range * range;
+        for (Mob mob : GROUP.of(owner)) {
+            double d = mob.position().distanceToSqr(at);
+            if (d <= bestDistance) {
+                best = mob;
+                bestDistance = d;
+            }
+        }
+        return best;
+    }
+
+    /** How many marionettes the player may hold now: MAX sealed, FoolUnsealed.MAX_UNSEALED unsealed. */
+    public static int max(ServerPlayer player) {
+        return FoolUnsealed.unsealed(player) ? FoolUnsealed.MAX_UNSEALED : MAX;
+    }
+
+    /** They hold as many as they may. */
+    public static boolean full(ServerPlayer player) {
+        return GROUP.count(player) >= max(player);
+    }
+
+    /** Thread stacks at which a marionette's hit takes the mob: SPREAD_AT sealed, FoolUnsealed.SPREAD_AT_UNSEALED unsealed. */
+    public static int spreadAt(ServerPlayer player) {
+        return FoolUnsealed.unsealed(player) ? FoolUnsealed.SPREAD_AT_UNSEALED : SPREAD_AT;
+    }
+
+    /** Sealed again: keep the 'keep' with the most time left, let the rest go. */
+    static void trimTo(ServerLevel sl, ServerPlayer player, int keep) {
+        List<Mob> held = GROUP.of(player);
+        held.sort(java.util.Comparator.<Mob>comparingInt(Marionette::ticksLeft).reversed());
+        for (int i = keep; i < held.size(); i++) {
+            FoolThreadsFx.released(sl, held.get(i));
+            Marionette.release(held.get(i));
+        }
     }
 
     /** 'entity' is one of 'owner''s Spirit Body Threads marionettes. */
@@ -171,7 +211,8 @@ public final class FoolMarionettes {
 
     /** The quiet window passed: the mob is the player's marionette. False if it could not be taken. */
     static boolean claim(ServerLevel sl, ServerPlayer player, Mob mob) {
-        if (GROUP.full(player) || !canTake(player, mob) || !GROUP.take(mob, player, MARIONETTE_TICKS)) return false;
+        if (full(player) || !canTake(player, mob) || !GROUP.take(mob, player, MARIONETTE_TICKS)) return false;
+        if (FoolUnsealed.unsealed(player)) FoolUnsealed.strengthen(mob);
         mob.removeEffect(MobEffects.SLOWNESS);                  // it moves freely again, for you
         mob.removeEffect(MobEffects.WEAKNESS);
         mob.setPersistenceRequired();                           // a marionette does not wander off into nothing
@@ -179,7 +220,7 @@ public final class FoolMarionettes {
         Wielder wielder = wielder(player);
         if (wielder != null) wielder.reveal(THREADS);
         player.sendOverlayMessage(Component.literal(mob.getDisplayName().getString() + " is your marionette ("
-                + GROUP.count(player) + "/" + MAX + ")."));
+                + GROUP.count(player) + "/" + max(player) + ")."));
         return true;
     }
 
@@ -198,7 +239,8 @@ public final class FoolMarionettes {
         public Component describe() {
             return Component.literal("Spirit Body Threads (Sequence " + SEQUENCE + "): every hit tightens a mob's threads and "
                     + "slows it more. If no one else hurts it for " + QUIET_SECONDS + " s it becomes your marionette ("
-                    + MAX + " at most). Your marionettes' hits tighten threads too: at " + SPREAD_AT + " the mob is yours at once.");
+                    + MAX + " at most, " + FoolUnsealed.MAX_UNSEALED + " unsealed). Your marionettes' hits tighten threads too: at " + SPREAD_AT
+                    + " (" + FoolUnsealed.SPREAD_AT_UNSEALED + " unsealed) the mob is yours at once.");
         }
 
         /** Sequence 5, through whatever gate the Uniqueness declares (the standard meter: from the start). */
@@ -279,7 +321,7 @@ public final class FoolMarionettes {
     public static boolean spreads(ServerLevel sl, ServerPlayer player, Mob from, Mob mob) {
         if (!mob.isAlive() || !canTake(player, mob)) return false;
         int stacks = THREAD_HOLD.tighten(player, mob);
-        if (stacks < SPREAD_AT || GROUP.full(player)) return false;
+        if (stacks < spreadAt(player) || full(player)) return false;
         THREAD_HOLD.letGo(mob);
         if (!claim(sl, player, mob)) return false;
         FoolThreadsFx.spread(sl, from, mob);
@@ -290,10 +332,18 @@ public final class FoolMarionettes {
     @SubscribeEvent
     public static void onFoolMarionetteDeath(LivingDeathEvent event) {
         STOPPED_SINCE.remove(event.getEntity().getUUID());
+        // unsealed: a dying marionette bursts into paper daggers
+        if (event.getEntity() instanceof Mob dead && dead.level() instanceof ServerLevel deadIn) {
+            ServerPlayer owner = ownerOf(deadIn, dead);
+            if (owner != null && FoolUnsealed.unsealed(owner)) FoolUnsealed.deathBurst(deadIn, owner, dead);
+        }
         // a kill by one of your marionettes steadies you like your own (FoolDownsides.LosingControl)
         if (event.getEntity().level() instanceof ServerLevel sl && event.getSource().getEntity() instanceof Mob killer) {
             ServerPlayer player = ownerOf(sl, killer);
-            if (player != null) FoolDownsides.LosingControl.marionetteKilled(player);
+            if (player != null) {
+                FoolDownsides.LosingControl.marionetteKilled(player);
+                FoolUnsealed.marionetteKilled(player);
+            }
         }
     }
 }

@@ -413,13 +413,26 @@ public final class Uniqueness {
         return Math.clamp(mode, 0, Math.max(0, levels.size() - 1));
     }
 
-    /** Puts this stack in a mode; every mode past the first makes it shimmer. */
+    /** Puts this stack in a mode; every mode past the first makes it shimmer (unless noModeGlint), then onModeSet runs. */
     public void setMode(ItemStack stack, int mode) {
         net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack,
                 tag -> tag.putInt(MODE, mode));
-        if (mode > 0) stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        if (mode > 0 && !noModeGlint) stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         else stack.remove(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        if (onModeSet != null) onModeSet.accept(stack, mode);
     }
+
+    private java.util.function.ObjIntConsumer<ItemStack> onModeSet;
+    private boolean noModeGlint;
+
+    /**
+     * Runs on the stack each time it is put in a mode (The Fool's Mask unsealed: another worn look, set with
+     * DataComponents.EQUIPPABLE). Keep it to the stack: it also runs where no player is at hand.
+     */
+    public Uniqueness onModeSet(java.util.function.ObjIntConsumer<ItemStack> onModeSet) { this.onModeSet = onModeSet; return this; }
+
+    /** Modes past the first do not make it shimmer (a worn look that shows its mode by itself). */
+    public Uniqueness noModeGlint() { this.noModeGlint = true; return this; }
 
     /** Hides parts of the tooltip behind keys (Shift, Alt, Ctrl) instead of the plain lore. */
     public Uniqueness tooltip(net.lukario.circleofinevitability.item.tooltip.HiddenTooltip tooltip) { this.tooltip = tooltip; return this; }
@@ -540,7 +553,8 @@ public final class Uniqueness {
      * The Uniqueness key passes it by (R and sneak + R go to the next Uniqueness on you, and with none left R says that
      * this one works by itself), right-click in hand puts on one that is worn (swapping what is worn there, like
      * armour), and the tooltip (MeterTooltip) talks of powers instead of abilities to cast. Its meter still grows while
-     * it is carried, and still gates its boons by their minLevel. Declare no .pathway or .power with it.
+     * it is carried, and still gates its boons by their minLevel. Declare no .pathway or .power with it. With .mode(...)
+     * (The Fool's Mask: Sealed, Unsealed) sneak + right-click in hand switches its mode.
      */
     public Uniqueness passive() { this.passive = true; return this; }
 

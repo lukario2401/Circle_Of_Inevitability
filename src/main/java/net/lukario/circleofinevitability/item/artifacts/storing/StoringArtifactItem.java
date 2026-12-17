@@ -77,6 +77,7 @@ public class StoringArtifactItem extends SealedArtifactItem {
         net.lukario.circleofinevitability.combat.CastCheck.begin(player);
         try {
             wentOff = Casts.recast(player, power.cast());
+            if (wentOff) Casts.lent(player, power.cast());
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("A stored ability failed: {}", power.name(), e);
             wentOff = false;

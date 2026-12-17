@@ -41,6 +41,7 @@ public final class DoomClock {
     private IntFunction<Component> warning;
     private Predicate<Wielder> paused;
     private boolean endsOnce, alwaysRuns;
+    private java.util.function.ToIntFunction<Wielder> secondsFor;
 
     private DoomClock(String stateKey, String timer, String label, int colour, int seconds) {
         this.stateKey = stateKey;
@@ -83,7 +84,19 @@ public final class DoomClock {
      */
     public DoomClock alwaysRuns() { this.alwaysRuns = true; return this; }
 
+    /** Its length differs by wielder (The Fool's Mask: 5 minutes sealed, 2.5 unsealed); seconds() stays the default. */
+    public DoomClock secondsFor(java.util.function.ToIntFunction<Wielder> secondsFor) { this.secondsFor = secondsFor; return this; }
+
     public int seconds() { return seconds; }
+
+    /** Its length for this wielder now. */
+    public int seconds(Wielder w) { return secondsFor == null ? seconds : Math.max(1, secondsFor.applyAsInt(w)); }
+
+    /** Puts it at 'left' seconds before the end, while it runs (never past the start). */
+    public void setLeft(Wielder w, int left) {
+        if (!running(w)) return;
+        w.state().putInt(stateKey, Math.max(1, seconds(w) - Math.max(1, left)));
+    }
 
     public String stateKey() { return stateKey; }
 
@@ -97,7 +110,7 @@ public final class DoomClock {
     public boolean running(Wielder w) { return elapsed(w) > 0; }
 
     /** Seconds left before the end (the whole clock when it is not running). */
-    public int left(Wielder w) { return seconds - elapsed(w); }
+    public int left(Wielder w) { return seconds(w) - elapsed(w); }
 
     /** Call from the downside's second(Wielder): counts, shows, warns and, at the end, ends. */
     public void second(UniquenessDrawback owner, Wielder w) {
@@ -114,7 +127,7 @@ public final class DoomClock {
         if (paused != null && paused.test(w)) return;
         int clock = elapsed(w) + 1;
         w.state().putInt(stateKey, clock);
-        int left = seconds - clock;
+        int left = seconds(w) - clock;
         if (clock == 1 && starts != null) starts.accept(w);
         HudTimer.show(player, timer(w), label, Math.max(0, left) * 20, colour);
         if (warning != null) for (int warn : warnAt) if (left == warn) player.sendSystemMessage(warning.apply(warn));
@@ -131,7 +144,7 @@ public final class DoomClock {
     public void restart(Wielder w) {
         if (!running(w)) return;
         w.state().putInt(stateKey, 1);
-        HudTimer.show(w.player(), timer(w), label, (seconds - 1) * 20, colour);
+        HudTimer.show(w.player(), timer(w), label, (seconds(w) - 1) * 20, colour);
     }
 
     /** Hides it and sets it back to the start (call from died). */

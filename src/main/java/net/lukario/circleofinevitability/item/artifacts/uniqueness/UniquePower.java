@@ -33,7 +33,11 @@ public record UniquePower(String id, String name, String icon, int sequence, Cas
 
     public static UniquePower fromCatalog(AbilityCatalog.Power power) {
         return new UniquePower(power.id(), power.name(), power.icon(), power.sequence(),
-                (player, level) -> Casts.recast(player, power.cast()), 0, "", null);
+                (player, level) -> {
+                    boolean went = Casts.recast(player, power.cast());
+                    if (went) Casts.lent(player, power.cast());       // its echoes and other listeners (Casts.addLentListener)
+                    return went;
+                }, 0, "", null);
     }
 
     /** An ability written for a uniqueness: 'id' must be unique ("red_priest/storm_of_war"). */

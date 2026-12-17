@@ -14,7 +14,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Paper Daggers (Fool pathway, Sequence 8). When something hurts the wielder, paper from their inventory sometimes
+ * Paper Daggers (Fool pathway, Sequence 8). When something hurts the wielder, paper (from their inventory only if
+ * FoolState.NEEDS_PAPER; the mask makes its own since 2026-12-17) sometimes
  * flies back at it: one to three sheets fold into daggers hard as steel over their shoulders and are thrown, one
  * after another, at whoever struck (the shooter, for an arrow). Each sheet is used up.
  */
@@ -45,7 +46,7 @@ public final class FoolPaperDaggers extends FoolFightBoon {
 
     @Override
     public Component describe() {
-        return Component.literal("Paper Daggers: when something hurts you, paper from your inventory sometimes flies back at it, "
+        return Component.literal("Paper Daggers: when something hurts you, paper sometimes flies back at it, "
                 + MIN_DAGGERS + " to " + MAX_DAGGERS + " sheets folded into daggers hard as steel (" + (int) DAMAGE + " damage each).");
     }
 
@@ -56,13 +57,16 @@ public final class FoolPaperDaggers extends FoolFightBoon {
         LivingEntity attacker = attackerOf(source);
         if (attacker == null || attacker == player || !attacker.isAlive() || attacker.level() != player.level()) return amount;
         if (!Spells.isEnemy(player, attacker) || attacker.distanceToSqr(player) > RANGE * RANGE) return amount;
-        if (!w.isReady(READY) || !Supplies.has(player, Items.PAPER, 1) || !w.roll(CHANCE)) return amount;
+        if (!w.isReady(READY) || (FoolState.NEEDS_PAPER && !Supplies.has(player, Items.PAPER, 1)) || !w.roll(CHANCE)) return amount;
         int want = MIN_DAGGERS + player.getRandom().nextInt(MAX_DAGGERS - MIN_DAGGERS + 1);
-        int daggers = Supplies.take(player, Items.PAPER, want);
+        int daggers = FoolState.NEEDS_PAPER ? Supplies.take(player, Items.PAPER, want) : want;
         if (daggers <= 0) return amount;
         w.cooldown(READY, COOLDOWN_TICKS);
         w.reveal(this);
         volley(player, w.level(), attacker, daggers);
+        FoolUnsealed.echo(player, w.level(), () -> {
+            if (attacker.isAlive()) volley(player, w.level(), attacker, daggers);
+        });
         return amount;
     }
 

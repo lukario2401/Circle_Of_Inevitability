@@ -7,6 +7,8 @@ the chin) with two curved eye slits and nothing else, painted at 4 texels a pixe
                                                z -4); read by WornJsonModel through UniquenessClient.WORN_MODELS
   textures/entity/equipment/humanoid/fool.png  its texture: texture_size 64x64, painted at SCALE (256x256)
   equipment/fool.json                          the equipment asset Uniqueness.register points the worn item at
+  textures/entity/equipment/humanoid/fool_unsealed.png  the same, unsealed: cracked, lilac light in the slits
+                                               (equipment/fool_unsealed.json, set by FoolUnsealed.look)
   textures/item/fool.png, models/item/fool.json, items/fool.json   the 32x32 inventory icon (item/generated)
   textures/gui/fool/mask.png                   the HUD picture (16x16)
 
@@ -112,8 +114,14 @@ def egg(fw, fh):
     return mask
 
 
-def plate_face(img, box):
-    """The face: a blank white egg with two curved eye slits and nothing else (luka's picture, 2026-12-17)."""
+LILAC = (165, 143, 208)
+GLOW = (176, 120, 255)
+CRACK = (58, 54, 68)
+
+
+def plate_face(img, box, unsealed=False):
+    """The face: a blank white egg with two curved eye slits and nothing else (luka's picture, 2026-12-17).
+    Unsealed (FoolUnsealed): the same egg, cracked, with lilac light leaking out of the slits."""
     x0, y0, x1, y1 = box
     fw, fh = x1 - x0, y1 - y0
     for y in range(fh):                                            # white, a soft gray shadow down the right side
@@ -128,13 +136,28 @@ def plate_face(img, box):
     for cx in (9, fw - 9):
         d.arc([cx - 5, 15, cx + 5, 23], 200, 340, fill=(150, 148, 156, 150), width=1)   # the shadow below
         d.arc([cx - 5, 14, cx + 5, 22], 195, 345, fill=HOLE + (255,), width=2)
+    if unsealed:
+        for cx in (9, fw - 9):                                     # lilac light where the dark was, a haze round it
+            d.arc([cx - 6, 12, cx + 6, 24], 190, 350, fill=(130, 90, 200, 150), width=4)
+            d.arc([cx - 5, 14, cx + 5, 22], 195, 345, fill=GLOW + (255,), width=2)
+            d.arc([cx - 4, 15, cx + 4, 21], 225, 315, fill=(236, 220, 255, 255), width=1)
+        cracks = [
+            [(fw - 8, 22), (fw - 10, 25), (fw - 9, 28), (fw - 12, 31), (fw - 11, 35)],   # down from the right eye
+            [(fw - 10, 25), (fw - 6, 27), (fw - 4, 31)],
+            [(14, 0), (13, 4), (16, 7), (14, 10), (15, 13)],                            # from the brow to the left eye
+            [(16, 7), (19, 8)],
+            [(7, 23), (6, 27), (8, 30)],                                               # a short one under the left
+        ]
+        for line in cracks:
+            d.line([(x + 1, y) for x, y in line], fill=LILAC + (110,), width=1)         # light seeping through
+            d.line(line, fill=CRACK + (255,), width=1)
     region = img.crop(box)
     region.alpha_composite(layer)
     region.putalpha(Image.composite(region.getchannel('A'), Image.new('L', (fw, fh), 0), egg(fw, fh)))
     img.paste(region, box[:2])
 
 
-def atlas():
+def atlas(unsealed=False):
     img = Image.new('RGBA', (W * SCALE, H * SCALE), (0, 0, 0, 0))
     for part, origin, size, region in cubes():
         u, v = REGIONS[region]
@@ -145,7 +168,7 @@ def atlas():
             # through the rounded corners cut out of the front
             for k in ('east', 'west'):
                 fill(img, f[k], SHADE)
-            plate_face(img, f['front'])
+            plate_face(img, f['front'], unsealed)
         else:                                                      # ribbon and knot: black silk with a sheen
             for b in f.values():
                 x0, y0, x1, y1 = b
@@ -204,6 +227,9 @@ def main():
     (ASSETS / 'fool/mask.worn.json').write_text(json.dumps(worn, indent=1) + '\n')
     (ASSETS / 'textures/entity/equipment/humanoid').mkdir(parents=True, exist_ok=True)
     atlas().save(ASSETS / 'textures/entity/equipment/humanoid' / (ID + '.png'), optimize=True)
+    atlas(True).save(ASSETS / 'textures/entity/equipment/humanoid' / (ID + '_unsealed.png'), optimize=True)
+    (ASSETS / 'equipment' / (ID + '_unsealed.json')).write_text(
+        json.dumps({'layers': {'humanoid': [{'texture': NS + ID + '_unsealed'}]}}, indent=2) + '\n')
     (ASSETS / 'equipment' / (ID + '.json')).write_text(
         json.dumps({'layers': {'humanoid': [{'texture': NS + ID}]}}, indent=2) + '\n')
     icon().save(ASSETS / 'textures/item' / (ID + '.png'), optimize=True)

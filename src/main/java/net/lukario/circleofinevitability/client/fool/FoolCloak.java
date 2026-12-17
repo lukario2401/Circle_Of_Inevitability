@@ -2,6 +2,8 @@ package net.lukario.circleofinevitability.client.fool;
 
 import net.lukario.circleofinevitability.client.uniqueness.Cloth;
 import net.lukario.circleofinevitability.client.uniqueness.WornLook;
+import net.lukario.circleofinevitability.item.artifacts.fool.FoolUnsealed;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +14,7 @@ import java.util.Map;
 /**
  * The Fool's cloak, drawn on whoever wears the mask: a deep hood round the mask, a mantle on the shoulders and a long
  * cape that hangs still, flies out behind them when they run or fall and ripples as they go (Cloth). The shape is in
- * FoolCloakShape; FoolLook puts it on the wearer.
+ * FoolCloakShape; FoolLook puts it on the wearer. Unsealed (FoolUnsealed) the cape is longer, down to the ground.
  */
 public final class FoolCloak implements WornLook.Piece {
 
@@ -51,6 +53,7 @@ public final class FoolCloak implements WornLook.Piece {
         FoolCloakShape.mantle(into.body());
         Cloth cloth = capes.get(wearer.getId());
         if (cloth == null) cloth = new Cloth(FoolCloakShape.CAPE_SEGMENTS);   // first frame, before its first tick
-        FoolCloakShape.cape(into.body(), cloth, partialTick);
+        boolean unsealed = FoolUnsealed.unsealed(wearer.getItemBySlot(EquipmentSlot.HEAD));
+        FoolCloakShape.cape(into.body(), cloth, partialTick, unsealed ? FoolCloakShape.CAPE_LENGTH_UNSEALED : FoolCloakShape.CAPE_LENGTH);
     }
 }

@@ -21,6 +21,12 @@ public final class FoolState {
     static final String WISHES = "fool_wishes";
     static final String WORN_SECONDS = "fool_worn_seconds", WORN_LAST = "fool_worn_last";
 
+    /**
+     * Whether Paper Daggers and Paper Figurine use paper from the inventory. luka 2026-12-17: they no longer need it
+     * (the mask makes its own). Set true to bring the paper back.
+     */
+    public static final boolean NEEDS_PAPER = false;
+
     /** The most Wishes one can hold. */
     public static final int MAX_WISHES = 20;
     /** A worn streak survives taking the mask off for this long (ticks); after that it starts again from 0. */

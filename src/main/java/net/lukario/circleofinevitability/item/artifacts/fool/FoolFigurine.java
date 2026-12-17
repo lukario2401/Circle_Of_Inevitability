@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Paper Figurine Substitute (Fool, Sequence 7, passive). A killing blow lands on a paper figurine instead: the doll
  * stands where the wearer stood and tears, the wearer comes back a few blocks away (away from whoever struck), at the
- * health they had before the blow. Each figurine burns one paper from the inventory (none in creative). At most
+ * health they had before the blow. Each figurine burns one paper from the inventory (none in creative, none at all while FoolState.NEEDS_PAPER is false). At most
  * MAX_CHARGES in a row; after that it has to recover: one figurine comes back RECHARGE ticks after the last one burned.
  *
  * Never catches what no save catches (DeathSaves: /kill, the void, a strike made to pierce wards, the Fool's own price)
@@ -72,8 +72,8 @@ public final class FoolFigurine implements UniquenessBoon {
 
     @Override
     public Component describe() {
-        return Component.literal("Paper Figurine Substitute: a killing blow lands on a paper figurine (one paper each, "
-                + MAX_CHARGES + " in a row) and you reappear a few blocks away").withStyle(ChatFormatting.GRAY);
+        return Component.literal("Paper Figurine Substitute: a killing blow lands on a paper figurine ("
+                + (FoolState.NEEDS_PAPER ? "one paper each, " : "") + MAX_CHARGES + " in a row) and you reappear a few blocks away").withStyle(ChatFormatting.GRAY);
     }
 
     @Override
@@ -133,7 +133,7 @@ public final class FoolFigurine implements UniquenessBoon {
 
     /** True when the player has paper to burn (always in creative). */
     static boolean hasPaper(ServerPlayer player) {
-        if (player.getAbilities().instabuild) return true;
+        if (!FoolState.NEEDS_PAPER || player.getAbilities().instabuild) return true;
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++)
             if (inventory.getItem(i).is(Items.PAPER)) return true;
@@ -142,7 +142,7 @@ public final class FoolFigurine implements UniquenessBoon {
 
     /** Burns one paper from the inventory (none in creative). False when there was none. */
     static boolean burnPaper(ServerPlayer player) {
-        if (player.getAbilities().instabuild) return true;
+        if (!FoolState.NEEDS_PAPER || player.getAbilities().instabuild) return true;
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
