@@ -164,6 +164,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Roots on someone last longer or shorter while something is true (feet no hold keeps for long) | [`Root.addDurationScale`](#root-and-freeze-immunities) | `root/` |
 | Know when an ability's aiming was turned away from an Unreadable entity (turn the search back) | [`Unreadable.addTurnedAwayListener`](#unreadable) | `status/` |
 | Teleport someone into another dimension; find a dimension's level from its name | [`Teleport.goTo`, `Teleport.levelNamed`](#teleport-from-here-to-there) | `combat/` |
+| Decide whether a save from a killing blow may happen (never /kill, the void unless asked, a piercing strike, a uniqueness's own price, a Decree against it), put the player back at the health they had before the blow, and a short grace after | [`DeathSaves`](#deathsaves-the-rules-every-save-from-death-shares) | `combat/` |
+| A recharging pool of uses kept in a uniqueness's saved state (3 figurines, one back every 45 s; 4 resurrections, all back after a day) | [`Charges`](#charges-a-recharging-pool-of-uses) | `item/artifacts/uniqueness/` |
+| A boon that opens at a Sequence, without naming its uniqueness | [`SequenceGate`](#sequencegate-a-boon-gated-by-sequence) | `item/artifacts/uniqueness/` |
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
@@ -1235,6 +1238,65 @@ ServerLevel there = Teleport.levelNamed(server, anchor.dimension());   // a dime
 ```
 
 `Spells.blinkSpot` (toward the crosshair) and `Spells.freeSpotNear` (to the side) find where to go.
+
+## DeathSaves: the rules every save from death shares
+
+For anything that keeps a killing blow from killing (a `UniquenessBoon.savesFromDeath`, a `LivingDeathEvent` listener):
+a paper figurine, a marionette taking your place, a miracle, a resurrection, a door opening under you. Every save refuses
+the same things and undoes the blow the same way. What it does after saving is `StandBack` (or its own).
+
+```java
+DeathSaves.Check save = DeathSaves.check(player, source)   // what killed them
+        .price(w.uniqueness())                             // a uniqueness's own price is never waived
+        .voidToo()                                         // this save may catch a fall out of the world
+        .rules(Decree.Rule.STAND_INS);                     // a Decree against stand-ins forbids it
+if (!save.ok()) return false;                              // asks only: nothing counted, nothing spent
+// ... find where they go, what it costs ...
+if (!save.claim()) return false;                           // asks again and counts a Decree Violation where one forbids it
+DeathSaves.undoBlow(player);                               // back to the health before the blow (fallback: 20% of max)
+DeathSaves.grace(player, 20);                              // no attack lands for 20 ticks (the rest of a volley)
+
+DeathSaves.allowed(player, source, allowVoid) && DeathSaves.spend(player)   // short form for a resurrection (Rule.RESURRECTION)
+DeathSaves.healthBefore(player)   DeathSaves.lethalAmount(player)          // the blow, noted at LivingDamageEvent LOWEST
+DeathSaves.inGrace(player)   DeathSaves.endGrace(player)
+```
+
+Never caught: no one, spectators, `/kill`, damage that ignores every protection (the void only with `voidToo`), a strike made
+to pierce wards (`Spells.isPiercing`), a uniqueness's own damage type (`price`). The blow is noted for players only, and only
+for the tick it landed and the next one; a death with no damage event (a `kill()` from code) has none: `healthBefore` gives
+the fallback, `lethalAmount` 0. Absorption is not given back. Not the same as `History.ago` (health some seconds back).
+
+Used by the Fool's Paper Figurine Substitute and Marionette Interchange (and its Miracle and Resurrection).
+
+## Charges: a recharging pool of uses
+
+A few uses that come back with time, kept in a uniqueness's per-player state (or any tag): saved with the player.
+
+```java
+Charges figurines = Charges.of(w, "fool_figurine", 3, 20 * 45);   // 3 uses; one back 45 s after the last use
+figurines.left()   figurines.full()   figurines.ticksToNext()
+if (figurines.take()) ...                                          // spends one (false when none was left)
+int back = figurines.catchUp();                                    // in second(): how many just came back (for a note)
+figurines.give(1)   figurines.refill()   figurines.empty()
+Charges.of(w, "fool_resurrection", 4, 24000).allAtOnce()          // all back together when the wait runs out (a day)
+Charges.of(tag, gameTime, "key", max, recharge)                     // in any tag, read at a given time (tests)
+```
+
+A new player starts full. Every use waits its own `rechargeTicks`, counted from the last use (or from the last one that came
+back), so three spent in a row come back one after another.
+
+## SequenceGate: a boon gated by Sequence
+
+A boon written for one uniqueness but in its own class can read its Sequence without naming the uniqueness (its class may
+not exist yet, or the boon may be shared):
+
+```java
+public static final int SEQUENCE = 7;
+@Override public int minLevel() { return SequenceGate.level(this, SEQUENCE); }   // owner's requiredLevel(7); 0 if no owner
+SequenceGate.owner(boon)                                                         // the uniqueness that holds it (or null)
+```
+
+It finds the uniqueness whose `boons()` holds the boon (or an `onlyInMode` wrapper of it) and remembers it.
 
 ## StandBack: standing back up after a save
 

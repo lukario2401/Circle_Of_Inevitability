@@ -1251,6 +1251,15 @@ Uniqueness.create("my_mask", "My Mask")
 - The meter still grows while it is carried (`standardMeter`), gates the boons by `minLevel()`, and can be fed by the
   boons themselves with `addCorruption` (the Fool's Miracles and marionettes).
 
+### Saves from a killing blow (the Fool's Paper Figurine and Marionette Interchange)
+
+`item/artifacts/fool/FoolFigurine` (Sequence 7) and `FoolInterchange` (Sequence 4) are boons whose `savesFromDeath` uses
+`combat/DeathSaves` (the shared rules, the blow undone, a grace) and `combat/StandBack` (placing, mobs forget). The
+figurine spends one paper and one of 3 charges (`Charges`, one back every 45 s); with none ready, Interchange trades places
+with the nearest marionette (`FoolInterchange.marionettesOf`, by default `status/Marionette.of`), which takes the blow.
+Boons are tried in the order they were added, so the figurine is added before Interchange, both before Miracle and
+Resurrection. Each reads its Sequence through `SequenceGate`. Tests: `FoolFigurineGameTests`.
+
 ### Madness, frailty and false names (helpers the Fool's downsides added)
 
 Five small helpers, usable by any uniqueness:
