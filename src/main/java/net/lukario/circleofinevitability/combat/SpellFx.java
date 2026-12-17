@@ -4,13 +4,18 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.particles.fx.SlashFx;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 
 /**
@@ -28,6 +33,9 @@ import java.util.function.Supplier;
  *   SpellFx.tether(sl, THREAD, player, target, 100);              // a line that keeps joining two entities for 5 seconds
  *   SpellFx.tether(sl, THREAD, () -> SpellFx.handOf(player, sl), () -> SpellFx.topOf(target, sl), 100);   // ...hand to head
  *   SpellFx.markFor(viewer, enemy, 0xFFB8B0FF, 60);               // an outline round an entity that only 'viewer' sees
+ *   Spells.sound(sl, at, SoundEvents.WOODEN_DOOR_OPEN, 1f, SpellFx.wobble(0.8f));   // a pitch that is never quite the same
+ *   at.add(SpellFx.jitter(0.4))                                   // a point a little way off in a random direction
+ *   SpellFx.soundFor(player, at, ModSounds.STARS_KEY_TURN, 0.5f, 1.2f);   // a sound only one player hears
  *
  * Colors are ARGB (0xAARRGGBB); the alpha is how strong it is.
  * The models are the shared ones from models/model_fx/ (see docs/MODEL_FX.md).
@@ -299,5 +307,38 @@ public final class SpellFx {
     public static Vec3 handOf(LivingEntity player, ServerLevel sl) {
         if (middleOf(player, sl) == null) return null;
         return player.getEyePosition().add(Spells.rightOf(player).scale(0.3)).add(0, -0.4, 0);
+    }
+
+
+    // =========================
+    // Small random touches and private sounds
+    // =========================
+
+    /** 'pitch' changed by up to 5% either way, so a sound played again and again never sounds quite the same. */
+    public static float wobble(float pitch) {
+        return pitch * (0.95f + ThreadLocalRandom.current().nextFloat() * 0.1f);
+    }
+
+    /** 'pitch' changed by up to 'spread' either way (0.08f = up to 8% lower or higher). */
+    public static float wobble(float pitch, float spread) {
+        return pitch * (1f - spread + ThreadLocalRandom.current().nextFloat() * spread * 2f);
+    }
+
+    /** A random offset of up to 'size' blocks along each axis: add it to a point to scatter things round it. */
+    public static Vec3 jitter(double size) {
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        return new Vec3((r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size, (r.nextDouble() - 0.5) * 2 * size);
+    }
+
+    /** A sound at 'at' that only 'player' hears (as a player sound). Nothing happens for a player with no connection. */
+    public static void soundFor(ServerPlayer player, Vec3 at, SoundEvent sound, float volume, float pitch) {
+        if (player.connection == null) return;
+        player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                SoundSource.PLAYERS, at.x, at.y, at.z, volume, pitch, player.getRandom().nextLong()));
+    }
+
+    /** The same, for a sound from ModSounds (or anything else that hands out a SoundEvent). */
+    public static void soundFor(ServerPlayer player, Vec3 at, Supplier<? extends SoundEvent> sound, float volume, float pitch) {
+        soundFor(player, at, sound.get(), volume, pitch);
     }
 }
