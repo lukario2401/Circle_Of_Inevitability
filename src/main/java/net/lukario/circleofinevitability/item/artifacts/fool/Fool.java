@@ -72,6 +72,8 @@ public final class Fool {
             .boon(FoolDamageTransfer.BOON)
             // (end of part 4)
             // ---- part 5: Paper Figurine Substitute, Marionette Interchange (first two death saves, in this order)
+            .boon(FoolFigurine.BOON)
+            .boon(FoolInterchange.BOON)
             // (end of part 5)
             // ---- part 6: Paper Daggers, Air Bullet, Flaming Jump, Illusion
             // (end of part 6)
