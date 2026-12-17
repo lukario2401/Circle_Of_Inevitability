@@ -896,8 +896,9 @@ Its price is **Losing Control**: while it is on you a **5 minute** countdown run
 one of your marionettes') sets it back to 5 minutes. Put the mask away (out of your inventory) and the countdown holds
 its place. When it reaches 0 you lose control: you die, and worms of spirit burst from your body.
 
-**Spirit Body Threads spread:** a mob one of your marionettes hits becomes your marionette at once, while you hold
-fewer than 3; with no room left, the hit only tightens its threads.
+**Spirit Body Threads spread:** your marionettes' hits tighten a mob's threads just like yours (the same stacks); at
+4 stacks the mob becomes your marionette at once, while you hold fewer than 3. With no room left, the hits only
+tighten its threads.
 
 When a blow would kill you, the saves are tried in this order: Paper Figurine Substitute, then Marionette Interchange,
 then Miracle, then Resurrection. Its other prices are Seer's Frailty, Worms of Spirit and Losing Yourself (it grows

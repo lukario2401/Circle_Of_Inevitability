@@ -91,17 +91,32 @@ public final class FoolMarionettesGameTests {
         h.succeed();
     }
 
-    /** A marionette's hit takes the mob it hit, while there is room; with none left it is not taken. */
+    /** A marionette's hits build the threads up; at SPREAD_AT the mob is taken; past MAX none is. */
     private static void spread(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
-        ServerPlayer p = TestKit.player(h, "fool-spread", new Vec3(0, 1, 0));
+        ServerPlayer p = net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit.bearer(h, Fool.UNIQUENESS,
+                net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit.Hold.WORN, "fool-spread");
+        p.setPos(h.absoluteVec(new Vec3(0, 1, 0)));
         Husk a = husk(h, 2, 2), b = husk(h, 1, 0), c = husk(h, 0, 2), d = husk(h, 2, 0);
-        h.addCleanup(ok -> FoolMarionettes.GROUP.releaseAll(p));
+        h.addCleanup(ok -> {
+            FoolMarionettes.GROUP.releaseAll(p);
+            FoolMarionettes.THREAD_HOLD.letGoAll(p);
+            Fool.UNIQUENESS.reset(p);
+        });
+        h.assertTrue(FoolMarionettes.working(p), "The mask is worn: the threads work");
         h.assertTrue(FoolMarionettes.claim(sl, p, a), "The first is taken by hand");
-        h.assertTrue(FoolMarionettes.spreads(sl, p, a, b) && FoolMarionettes.isMarionetteOf(b, p), "Its hit takes the next at once");
-        h.assertTrue(FoolMarionettes.spreads(sl, p, b, c) && FoolMarionettes.isMarionetteOf(c, p), "And that one's hit the next");
-        h.assertTrue(!FoolMarionettes.spreads(sl, p, a, d) && !Marionette.isMarionette(d), "Past MAX none is taken");
-        h.assertTrue(!FoolMarionettes.spreads(sl, p, a, b), "A marionette is not taken twice");
+        for (int i = 1; i < FoolMarionettes.SPREAD_AT; i++)
+            h.assertTrue(!FoolMarionettes.spreads(sl, p, a, b) && !Marionette.isMarionette(b), "Hit " + i + " only tightens");
+        h.assertTrue(FoolMarionettes.THREAD_HOLD.stacks(b) == FoolMarionettes.SPREAD_AT - 1, "The stacks built up");
+        h.assertTrue(FoolMarionettes.spreads(sl, p, a, b) && FoolMarionettes.isMarionetteOf(b, p), "Hit " + FoolMarionettes.SPREAD_AT + " takes it");
+        hitUntilTaken(sl, p, b, c);
+        h.assertTrue(FoolMarionettes.isMarionetteOf(c, p), "And that one's hits take the next");
+        for (int i = 0; i < FoolMarionettes.SPREAD_AT + 1; i++) FoolMarionettes.spreads(sl, p, a, d);
+        h.assertTrue(!Marionette.isMarionette(d), "Past MAX none is taken");
         h.succeed();
+    }
+
+    private static void hitUntilTaken(ServerLevel sl, ServerPlayer p, Husk from, Husk to) {
+        for (int i = 0; i < FoolMarionettes.SPREAD_AT; i++) FoolMarionettes.spreads(sl, p, from, to);
     }
 }

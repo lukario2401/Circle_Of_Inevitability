@@ -40,8 +40,9 @@ import java.util.UUID;
  * over status/Marionette, so they fight, follow and count as your allies the way every marionette does. Hits from
  * your own side (your marionettes, pets, friends) do not count as "someone else". The look is in FoolThreadsFx.
  *
- * The threads spread (luka 2026-12-17): a mob one of your marionettes hits becomes your marionette too, at once
- * (spreads()), as long as you hold fewer than MAX; with no room left its hit only tightens the threads, like yours.
+ * The threads spread (luka 2026-12-17): each hit one of your marionettes lands tightens the mob's threads like your
+ * own hit (the same stacks), and once they reach SPREAD_AT the mob is your marionette at once, no quiet wait needed
+ * (spreads()), as long as you hold fewer than MAX; with no room left its hits only tighten the threads.
  * Take the mask off (or the power stops working) for RELEASE_GRACE_SECONDS and every marionette is let go.
  *
  * For other parts:
@@ -75,6 +76,8 @@ public final class FoolMarionettes {
     public static final int TOP_UP_EVERY_SECONDS = 30, LINK_EVERY_SECONDS = 5;
     /** Links are drawn to marionettes this close. */
     public static final double LINK_RANGE = 24;
+    /** Thread stacks (from your hits and your marionettes' together) at which a marionette's hit takes the mob. */
+    public static final int SPREAD_AT = 4;
     /** Seconds the power may stop working before every marionette is let go. */
     public static final int RELEASE_GRACE_SECONDS = 5;
 
@@ -195,7 +198,7 @@ public final class FoolMarionettes {
         public Component describe() {
             return Component.literal("Spirit Body Threads (Sequence " + SEQUENCE + "): every hit tightens a mob's threads and "
                     + "slows it more. If no one else hurts it for " + QUIET_SECONDS + " s it becomes your marionette ("
-                    + MAX + " at most). Whatever your marionettes hit becomes one too.");
+                    + MAX + " at most). Your marionettes' hits tighten threads too: at " + SPREAD_AT + " the mob is yours at once.");
         }
 
         /** Sequence 5, through whatever gate the Uniqueness declares (the standard meter: from the start). */
@@ -252,8 +255,8 @@ public final class FoolMarionettes {
     }
 
     /**
-     * The threads spread: when one of a player's marionettes hits a mob, that mob is taken too (the tick after, if it
-     * lived through the hit), or, with no room left, its threads tighten as if the player had hit it.
+     * The threads spread: when one of a player's marionettes hits a mob, its threads tighten as if the player had hit
+     * it (the tick after, if it lived through the hit); at SPREAD_AT stacks it is taken.
      */
     @SubscribeEvent
     public static void onFoolMarionetteHit(LivingDamageEvent event) {
@@ -272,13 +275,11 @@ public final class FoolMarionettes {
         return player != null && working(player) ? player : null;
     }
 
-    /** 'from' (one of the player's marionettes) hit 'mob': it is taken now, or its threads tighten. True if taken. */
+    /** 'from' (one of the player's marionettes) hit 'mob': its threads tighten; at SPREAD_AT it is taken. True if taken. */
     public static boolean spreads(ServerLevel sl, ServerPlayer player, Mob from, Mob mob) {
         if (!mob.isAlive() || !canTake(player, mob)) return false;
-        if (GROUP.full(player)) {
-            THREAD_HOLD.tighten(player, mob);
-            return false;
-        }
+        int stacks = THREAD_HOLD.tighten(player, mob);
+        if (stacks < SPREAD_AT || GROUP.full(player)) return false;
         THREAD_HOLD.letGo(mob);
         if (!claim(sl, player, mob)) return false;
         FoolThreadsFx.spread(sl, from, mob);
