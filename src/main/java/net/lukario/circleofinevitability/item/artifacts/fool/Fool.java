@@ -80,8 +80,15 @@ public final class Fool {
             // ---- part 8: Historical Projection, Historical Borrowing, Gray Fog
             // (end of part 8)
             // ---- part 9: Miracle, Resurrection (the last two death saves, in this order), Grafting
+            .boon(FoolMiracle.BOON)
+            .boon(FoolResurrection.BOON)
+            .boon(FoolGrafting.BOON)
             // (end of part 9)
             // ---- part 10 (downsides): Seer's Frailty, Worms of Spirit, Losing Yourself, Bizarreness countdown
+            .drawback(new FoolDownsides.SeersFrailty())
+            .drawback(new FoolDownsides.WormsOfSpirit())
+            .drawback(new FoolDownsides.LosingYourself())
+            .drawback(new FoolDownsides.LosingControl())
             // (end of part 10)
             .effects(new Uniqueness.Effects() {
                 @Override
