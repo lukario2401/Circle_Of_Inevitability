@@ -180,6 +180,10 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Is a player running from a fight right now (moving away from what hunts them, after a fight); who hunts them; which way they ran | [`Fleeing`](#fleeing-running-from-a-fight) | `combat/` |
 | The mobs a player killed lately (kind, baby, held items), kept through death and restarts; a random one worth calling back | [`KillMemory`](#killmemory-the-mobs-a-player-killed) | `combat/` |
 | A faint, see-through copy of a mob kind (or of a remembered kill) that fights for its master for a while and fades away | [`Projection`](#projection-a-see-through-copy-of-a-mob-that-fights-for-you) | `combat/` |
+| Flames near a spot (fire, soul fire, a lit campfire), nearest first, and where to stand in one (a leap through fire, a fire that feeds you) | [`FireSpots`](#firespots-flames-near-a-spot) | `combat/` |
+| A decoy that mobs go after instead of you: an invisible body under your model that taunts the mobs hunting you, and lets them go when it ends | [`Lure`](#lure-a-decoy-mobs-go-after) | `combat/` |
+| The one mob a player is fighting right now (the one they hit, the one that hit them, or one hunting them), seen from their eyes | [`CurrentFoe`](#currentfoe-who-a-player-is-fighting) | `combat/` |
+| An ability that uses up items from the inventory (paper, arrows, gold), creative players keep theirs | [`Supplies`](#supplies-items-an-ability-uses-up) | `combat/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1544,6 +1548,68 @@ Projection.MIST                  // its gray fog particle, for looks that should
 ```
 
 Used by the Fool's Historical Projection (and its mist by Historical Borrowing).
+## FireSpots: flames near a spot
+
+Flames within reach of a spot: fire, soul fire and lit campfires (an unlit one does not count). Unloaded chunks are
+skipped and at most `MAX_SPOTS` (256) are returned, nearest first. For a leap through flames, a fire that heals or feeds
+someone, or a Pathway that walks out of fire.
+
+```java
+List<Vec3> flames = FireSpots.around(sl, player.position(), 30, 12);   // round reach 30, 12 blocks up and down; where to stand in each
+Vec3 one = FireSpots.nearest(sl, player.position(), 30, 12);           // the nearest, or null
+FireSpots.isFlame(state)                                               // fire, soul fire or a lit campfire
+FireSpots.standSpot(pos, state)                                        // the feet spot in that block (a campfire: on top of it)
+```
+
+Check `Teleport.fits(entity, sl, spot)` before you send anyone there. Used by the Fool's Flaming Jump.
+
+## Lure: a decoy mobs go after
+
+A body that the mobs hunting its owner turn on instead. It is a `Construct` (invisible, silent, with its own health, timer,
+leash and limit per owner), so show your own model on it. Every `DRAW_EVERY` ticks it taunts (`Taunt`) each mob within its
+radius whose target is the owner. When it ends, for any reason, those taunts are taken off and the mobs that were on it
+forget it. It stands still unless it `walks()`.
+
+```java
+Mob lure = Lure.of(EntityTypes.HUSK)
+        .health(30).damage(0)                 // a blow it can take; it hits back with damage (0: never)
+        .lasts(160).radius(16).leash(32)       // how long, how far it draws mobs, how far it may stray from the owner
+        .group("fool_illusion", 1)             // at most this many per owner in that group (the oldest ends)
+        .alsoDraw(mob -> mob instanceof Monster)   // also draw these, hunting the owner or not
+        .onEnd((made, why) -> ...)             // a burst when it breaks or fades (Construct.Ended)
+        .spawn(player, sl, feet, player.getYRot());
+
+Lure.isLure(entity)   Lure.ownerOf(entity)   Lure.drawn(lure)   // what is drawn to it now
+Construct.end(lure)                                             // end it early; the mobs go back to what they were doing
+```
+
+`Taunt` refuses marionettes and concealed targets, so they are not drawn. Used by the Fool's Illusion.
+
+## CurrentFoe: who a player is fighting
+
+The one mob a player is fighting right now, for a power that fires at it by itself. In order: the last one they hit, the
+last one that hit them (each within `recentTicks`), then the nearest mob whose target is them. Each must be alive, in
+the same level, within range, a foe (`Spells.isFoe`) and in clear sight from the player's eyes.
+
+```java
+LivingEntity foe = CurrentFoe.of(player, 24, 200);   // within 24 blocks, a hit within the last 10 s counts; null: none
+CurrentFoe.inFight(player, 200)                       // fighting anyone at all
+```
+
+Used by the Fool's Air Bullet.
+
+## Supplies: items an ability uses up
+
+An ability that spends items from the inventory (paper for daggers, arrows, gold). Every slot is counted, armour and
+offhand too. A creative player keeps their items but still needs at least one.
+
+```java
+Supplies.count(player, Items.PAPER)          // how many they carry
+Supplies.has(player, Items.PAPER, 3)         // at least 3 (creative: at least 1)
+int took = Supplies.take(player, Items.PAPER, 3);   // takes up to 3, returns how many it took (creative: all 3, nothing lost)
+```
+
+Used by the Fool's Paper Daggers.
 
 ## Casts: who cast what
 
