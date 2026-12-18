@@ -1438,8 +1438,9 @@ public static void onSetup(FMLClientSetupEvent event) { LOOK.register(); }
 ### A uniqueness built from parts joined by hooks (The Hanged Man)
 
 The Hanged Man was written as four parts at once, so its pieces meet through plain static hooks instead of calling each
-other: `HangedManSouls.Hooks` (`summon`, `dismiss`, `guard`, `isActive`, `castActive`, `pressR`, `openScreen`) on the
-soul list's side, `HangedManServants.ON_LOST / ON_BACK / HAS_GLOVE` on the servants' side. Every hook is set in one
+other: `HangedManSouls.Hooks` (`summon`, `dismiss`, `guard` to `HangedManServants`; `isActive`, `castActive` to
+`HangedManPowers`; `pressR`, `openScreen` to `HangedManControls`). The soul list owns death and cleanup; a servant gone
+without dying calls `HangedManSouls.back`. Every hook is set in one
 place, `HangedManWiring.connect()`, called from `HangedMan`'s static block, so it is in place once the item registers.
 Its one power, Soul's Gift, only calls `Hooks.pressR`, and `.picker(...)` only calls `Hooks.openScreen`: the
 uniqueness framework's R and sneak + R reach code that knows nothing about it. Souls are named by UUID, never by list

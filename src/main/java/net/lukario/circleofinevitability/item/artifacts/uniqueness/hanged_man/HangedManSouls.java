@@ -545,8 +545,8 @@ public final class HangedManSouls {
     }
 
     /**
-     * A servant died: its soul is lost. LOWEST: whatever cheats death has had its say, and part 3's own handler
-     * (HangedManServants, LOW) has already lost it quietly through ON_LOST, so then nothing is left to do here.
+     * A servant died: its soul is lost (with the chat line). LOWEST: whatever cheats death has had its say.
+     * HangedManServants only adds the look.
      */
     @SubscribeEvent(priority = Priority.LOWEST)
     public static void onHangedManServantDeath(LivingDeathEvent event) {

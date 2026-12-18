@@ -60,6 +60,7 @@ public final class HangedMan {
             .picker((player, stack) -> HangedManSouls.Hooks.openScreen.accept(player))   // sneak + R: the soul screen
             .corruption(0, sequence -> 0, 0)                          // no meter: nothing grows
             .noMeter("Its powers come from the souls in its three slots.")
+            .cooldown(0)                                              // R, R quickly must both reach Hooks.pressR; each slot waits by itself (HangedManPowers)
             .potency(HangedMan::power)
             .damageTaken(.5f)                                         // half damage while it is on you
             .damageDealt(1.5f)
