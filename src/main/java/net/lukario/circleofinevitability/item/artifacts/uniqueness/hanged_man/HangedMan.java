@@ -81,6 +81,7 @@ public final class HangedMan {
 
     static {
         UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, PATHWAY));
+        HangedManWiring.connect();                                  // the parts' hooks (servants, screen, powers)
     }
 
     private HangedMan() {}

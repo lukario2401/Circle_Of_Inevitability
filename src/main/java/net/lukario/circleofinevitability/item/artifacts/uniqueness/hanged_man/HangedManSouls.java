@@ -103,6 +103,9 @@ public final class HangedManSouls {
 
         /** Sneak + R: opens the soul screen. Part 3. */
         public static Consumer<ServerPlayer> openScreen = player -> {};
+
+        /** A servant's mode changed (setGuard): true Guard, false Attack. Part 3 moves the servant that is out. */
+        public static BiConsumer<ServerPlayer, HangedManSoul> guard = (player, soul) -> {};
     }
 
     /** servant entity id -> owner id, for every soul out now (rebuilt as souls go out; servants never outlive a login). */
@@ -287,6 +290,18 @@ public final class HangedManSouls {
         return true;
     }
 
+    /**
+     * Its servant is already gone without dying (part 3 recalled or faded it): the soul is back inside the glove.
+     * Nothing is dismissed. False if it was not out.
+     */
+    public static boolean back(ServerPlayer player, UUID id) {
+        HangedManSoul soul = soul(player, id);
+        if (soul == null || !soul.out()) return false;
+        if (soul.servant() != null) SERVANTS.remove(soul.servant());
+        replace(player, soul.recalled());
+        return true;
+    }
+
     /** recall by index. */
     public static boolean recall(ServerPlayer player, int index) {
         HangedManSoul soul = soul(player, index);
@@ -305,6 +320,11 @@ public final class HangedManSouls {
      * the player is told "<name>'s soul is lost". Returns the lost copy (state LOST), or null if there was no such soul.
      */
     public static @Nullable HangedManSoul lose(ServerPlayer player, UUID id) {
+        return lose(player, id, true);
+    }
+
+    /** As lose(player, id), with the chat line only if 'say' (false when the servant's own death already said it). */
+    public static @Nullable HangedManSoul lose(ServerPlayer player, UUID id, boolean say) {
         List<HangedManSoul> souls = souls(player);
         HangedManSoul found = null;
         for (int i = 0; i < souls.size(); i++)
@@ -317,7 +337,7 @@ public final class HangedManSouls {
         CompoundTag state = state(player);
         for (int i = 0; i < SLOTS; i++) if (id.toString().equals(state.getStringOr(SLOT + i, ""))) state.remove(SLOT + i);
         save(player, souls);
-        player.sendSystemMessage(Component.literal(found.name() + "'s soul is lost.").withStyle(ChatFormatting.DARK_AQUA));
+        if (say) player.sendSystemMessage(Component.literal(found.name() + "'s soul is lost.").withStyle(ChatFormatting.DARK_AQUA));
         return found.lost();
     }
 
@@ -374,7 +394,15 @@ public final class HangedManSouls {
     public static boolean setGuard(ServerPlayer player, UUID id, boolean guard) {
         HangedManSoul soul = soul(player, id);
         if (soul == null) return false;
-        replace(player, soul.guarding(guard));
+        HangedManSoul changed = soul.guarding(guard);
+        replace(player, changed);
+        if (changed.out()) {
+            try {
+                Hooks.guard.accept(player, changed);
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("The Hanged Man could not change {}'s mode", soul.type(), e);
+            }
+        }
         return true;
     }
 
@@ -516,13 +544,16 @@ public final class HangedManSouls {
         if (event.getEntity() instanceof ServerPlayer player) sync(player);
     }
 
-    /** A servant died: its soul is lost. LOW: whatever cheats death has had its say. */
-    @SubscribeEvent(priority = Priority.LOW)
+    /**
+     * A servant died: its soul is lost. LOWEST: whatever cheats death has had its say, and part 3's own handler
+     * (HangedManServants, LOW) has already lost it quietly through ON_LOST, so then nothing is left to do here.
+     */
+    @SubscribeEvent(priority = Priority.LOWEST)
     public static void onHangedManServantDeath(LivingDeathEvent event) {
         LivingEntity dead = event.getEntity();
         if (!(dead.level() instanceof ServerLevel level)) return;
         UUID owner = SERVANTS.get(dead.getUUID());
-        if (owner == null) return;
+        if (owner == null || dead.getHealth() > 0f) return;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
         SERVANTS.remove(dead.getUUID());
         if (player == null) return;
