@@ -345,6 +345,28 @@ public final class HangedManSouls {
         return found.lost();
     }
 
+    /**
+     * Discards a stored soul (luka, 2026-12-18): a servant out comes back first, then the soul leaves the glove and its
+     * slots for good and its Beyonder characteristic (its Pathway and Sequence) goes into the player's inventory, or
+     * drops at their feet when it is full. Returns the characteristic given (EMPTY for a soul with no Pathway), or
+     * null if there is no such soul.
+     */
+    public static net.minecraft.world.item.@Nullable ItemStack discard(ServerPlayer player, UUID id) {
+        HangedManSoul soul = soul(player, id);
+        if (soul == null) return null;
+        if (soul.out()) recall(player, id);
+        lose(player, id, false);
+        net.minecraft.world.item.ItemStack stack = soul.pathway().isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY
+                : net.lukario.circleofinevitability.item.BeyonderCharacteristicItem.of(soul.pathway(), soul.sequence());
+        if (!stack.isEmpty() && !player.getInventory().add(stack.copy())) player.drop(stack.copy(), false);
+        player.sendSystemMessage(Component.literal(stack.isEmpty()
+                ? "You let " + soul.name() + "'s soul go."
+                : "You let " + soul.name() + "'s soul go. Its " + soul.pathway() + " Sequence " + soul.sequence()
+                        + " characteristic is yours.").withStyle(ChatFormatting.DARK_AQUA));
+        sync(player);
+        return stack;
+    }
+
     /** lose by index. */
     public static @Nullable HangedManSoul lose(ServerPlayer player, int index) {
         HangedManSoul soul = soul(player, index);

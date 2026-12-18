@@ -40,7 +40,8 @@ public final class HangedManControls {
         /** Send its servant back in. */ RECALL,
         /** Its servant guards (arg 1) or attacks (arg 0). */ GUARD,
         /** Every servant back in. */ RECALL_ALL,
-        /** Let out every slotted soul that is in. */ RELEASE_SLOTTED
+        /** Let out every slotted soul that is in. */ RELEASE_SLOTTED,
+        /** Discard the soul: it is gone, its Beyonder characteristic is given. */ DISCARD
     }
 
     private HangedManControls() {}
@@ -177,6 +178,7 @@ public final class HangedManControls {
             case RECALL -> soul != null && HangedManSouls.recall(player, soul);
             case GUARD -> soul != null && HangedManSouls.setGuard(player, soul, arg != 0);
             case RECALL_ALL -> HangedManSouls.recallAll(player) > 0;
+            case DISCARD -> soul != null && HangedManSouls.discard(player, soul) != null;
             case RELEASE_SLOTTED -> {
                 int let = 0;
                 for (HangedManSoul one : HangedManSouls.slots(player))

@@ -983,7 +983,7 @@ Servants go back in (not lost) when you log out, change worlds, die, or the glov
 
 | Key | Does |
 | --- | --- |
-| **Sneak + right-click** (glove in hand) | open the soul screen: the 33 souls, put them in the 3 slots, let out / send back, Attack / Guard |
+| **Sneak + right-click** (glove in hand) | open the soul screen: the 33 souls, put them in the 3 slots, let out / send back, Attack / Guard, Discard (click twice: the soul is gone and you get its Beyonder characteristic) |
 | **Sneak + R** | a list of every ability of the slotted souls: tick up to 3, confirm |
 | **R** | fire every picked ability at once (works from anywhere on you); passives need no key |
 

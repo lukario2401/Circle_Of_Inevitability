@@ -179,6 +179,17 @@ public final class HangedManServantGameTests {
                 && HangedManSouls.out(p).isEmpty(), "Recall all brings them back");
         h.assertTrue(HangedManControls.act(p, HangedManControls.Action.CLEAR_SLOT, null, 0) && HangedManSouls.slot(p, 0) == null, "Clear slot 1");
 
+        h.assertTrue(HangedManControls.act(p, HangedManControls.Action.RELEASE, b.id(), 0), "b out");
+        h.assertTrue(HangedManControls.act(p, HangedManControls.Action.DISCARD, b.id(), 0), "Discard b");
+        h.assertTrue(HangedManSouls.soul(p, b.id()) == null && HangedManSouls.out(p).isEmpty() && HangedManSouls.slot(p, 2) == null,
+                "Discarded: gone from the glove, its slot and the world");
+        boolean got = false;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            var stack = p.getInventory().getItem(i);
+            got |= stack.getItem() instanceof net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
+        }
+        h.assertTrue(got, "Its Beyonder characteristic is in the inventory");
+
         ServerPlayer none = UniquenessTestKit.bearer(h, HangedMan.UNIQUENESS, Hold.NONE, "hanged-servant-none");
         h.assertTrue(!HangedManControls.act(none, HangedManControls.Action.RECALL_ALL, null, 0), "No glove: no buttons");
         h.succeed();

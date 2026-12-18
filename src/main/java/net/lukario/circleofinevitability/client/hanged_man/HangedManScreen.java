@@ -34,6 +34,7 @@ public final class HangedManScreen extends Screen {
     private static final int PICKED = 0xFF2E4A4C, ACCENT = 0xFF2A7F86;
 
     private @Nullable UUID picked;
+    private @Nullable UUID discardAsked;                        // Discard was clicked once for this soul: the next click does it
     private int scroll;
 
     /** A clickable box drawn this frame. */
@@ -260,7 +261,15 @@ public final class HangedManScreen extends Screen {
         }
         int fx = button(g, mx, my, x + 6, fy, "Recall all", anyOut, () -> send(Action.RECALL_ALL, null, 0));
         fx = button(g, mx, my, fx, fy, "Release slotted", slottedIn, () -> send(Action.RELEASE_SLOTTED, null, 0));
-        String hint = has ? "1-3: slot it" : "Pick a soul";
+        boolean asked = has && id.equals(discardAsked);
+        fx = button(g, mx, my, fx + 6, fy, asked ? "Sure? Discard" : "Discard", has, () -> {
+            if (id.equals(discardAsked)) {
+                send(Action.DISCARD, id, 0);
+                discardAsked = null;
+                picked = null;
+            } else discardAsked = id;
+        });
+        String hint = has ? (asked ? "Gone for good: you get its characteristic" : "1-3: slot it") : "Pick a soul";
         g.text(font, font.plainSubstrByWidth(hint, Math.max(10, x + w - 10 - fx)), fx + 4, fy + 5, DIM);
 
         for (Button b : buttons) {
