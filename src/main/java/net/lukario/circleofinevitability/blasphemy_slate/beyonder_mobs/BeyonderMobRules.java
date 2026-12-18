@@ -114,7 +114,9 @@ public final class BeyonderMobRules {
             PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN,                     // the Death Lantern, a soul lantern
             net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
             ModItems.DOOR,                                                   // the Key With No Door, a starlight key
-            "Attendant Of Mysteries", ModItems.FOOL);                        // the Fool's Mask, a blank clown mask
+            "Attendant Of Mysteries", ModItems.FOOL,                         // the Fool's Mask, a blank clown mask
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.PATHWAY,
+            ModItems.HANGED_MAN);                                            // the Hanged Man, a soul glove
 
     /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
     public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};

@@ -72,6 +72,10 @@ public final class ModItems {
      *  head, nothing to cast (item/artifacts/fool/Fool). */
     public static final RegistryObject<Item> FOOL = net.lukario.circleofinevitability.item.artifacts.fool.Fool.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.fool.Fool.ID).rarity(Rarity.EPIC));
+    /** The Hanged Man, the Uniqueness of the Dark Angel (Hanged Man) Pathway: a pale leather glove that keeps the souls of the
+     *  Beyonders you kill (item/artifacts/uniqueness/hanged_man/HangedMan). */
+    public static final RegistryObject<Item> HANGED_MAN = net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedMan.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedMan.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

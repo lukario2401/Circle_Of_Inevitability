@@ -208,6 +208,11 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CProjectionPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CProjectionPacket::encode).decoder(CProjectionPacket::new)
                 .consumerMainThread(CProjectionPacket::handle).add();
+        // Server -> Client: the player's own Hanged Man souls and slots (HangedManSouls.sync, client/hanged_man/HangedManClientSouls)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
