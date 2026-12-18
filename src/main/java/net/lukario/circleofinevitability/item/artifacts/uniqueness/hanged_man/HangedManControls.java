@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
+import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.network.PacketHandler;
@@ -66,8 +66,8 @@ public final class HangedManControls {
         HangedManSoul[] slots = HangedManSouls.slots(player);
         for (int i = 0; i < slots.length; i++) {
             if (slots[i] == null || !seen.add(slots[i].id())) continue;
-            for (PathwayAbilities.Ability a : HangedManPowers.abilitiesOf(HangedManPowers.toSoul(slots[i], i)))
-                picks.add(new Pick(i, slots[i].id(), a.name()));
+            for (AbilityCatalog.Power a : HangedManPowers.abilitiesOf(HangedManPowers.toSoul(slots[i], i)))
+                picks.add(new Pick(i, slots[i].id(), a.id()));
         }
         return picks;
     }
@@ -95,13 +95,14 @@ public final class HangedManControls {
                 .confirmLabel("R fires these");
         for (Pick row : rows) {
             HangedManSoul soul = HangedManSouls.slot(player, row.slot());
-            PathwayAbilities.Ability ability = abilityNamed(soul, row);
+            AbilityCatalog.Power ability = abilityNamed(soul, row);
+            String name = ability == null ? row.ability() : HangedManPowers.nameOf(ability);
             boolean on = now.contains(row.toPick());
             String detail = "Slot " + (row.slot() + 1) + " · " + soul.name() + " · " + soul.pathway()
                     + (ability != null ? " Sequence " + ability.sequence() : "") + (on ? " · R fires this" : "");
-            list.row(icon(soul.pathway(), row.ability()), row.ability(), detail).marked(on);
+            list.row(ability == null ? UniquenessItem.icon("hanged_man/soul") : ability.icon(), name, detail).marked(on);
             list.description(soul.name() + "'s soul (" + soul.pathway() + ", Sequence " + soul.sequence() + ") lends "
-                    + row.ability() + ". Its own wait after a cast: "
+                    + name + ". Its own wait after a cast: "
                     + HangedManPowers.cooldownOf(HangedManPowers.toSoul(soul, row.slot())) / 20 + " s.");
         }
         list.onPick((picker, chosen) -> {
@@ -109,24 +110,22 @@ public final class HangedManControls {
             for (int index : chosen) if (index >= 0 && index < rows.size()) picked.add(rows.get(index));
             choose(picker, picked);
             List<String> names = new ArrayList<>();
-            for (HangedManSouls.Pick pick : HangedManSouls.picks(picker)) names.add(pick.ability());
+            for (HangedManSouls.Pick pick : HangedManSouls.picks(picker)) names.add(displayName(picker, pick));
             picker.sendOverlayMessage(Component.literal(names.isEmpty() ? HangedMan.NAME + ": R fires nothing."
                     : HangedMan.NAME + ": R fires " + String.join(", ", names) + "."));
         }).open(player);
     }
 
-    private static PathwayAbilities.@Nullable Ability abilityNamed(HangedManSoul soul, Pick pick) {
-        for (PathwayAbilities.Ability a : HangedManPowers.abilitiesOf(HangedManPowers.toSoul(soul, pick.slot())))
-            if (a.name().equals(pick.ability())) return a;
+    private static AbilityCatalog.@Nullable Power abilityNamed(HangedManSoul soul, Pick pick) {
+        for (AbilityCatalog.Power a : HangedManPowers.abilitiesOf(HangedManPowers.toSoul(soul, pick.slot())))
+            if (a.id().equals(pick.ability())) return a;
         return null;
     }
 
-    /** The ability's own menu picture when the mod has one, else the glove's soul. */
-    private static String icon(String pathway, String ability) {
-        String slug = pathway.toLowerCase(Locale.ROOT).replace(' ', '_');
-        String own = "ability_menus/" + slug + "/" + ability.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
-        String found = UniquenessItem.icon(own);
-        return found.equals(own) ? own : UniquenessItem.icon("hanged_man/soul");
+    /** A picked ability's name ("Door Opening"), or its id if its power is gone. */
+    public static String displayName(ServerPlayer player, HangedManSouls.Pick pick) {
+        AbilityCatalog.Power power = AbilityCatalog.all().get(pick.ability());
+        return power == null ? pick.ability() : HangedManPowers.nameOf(power);
     }
 
     /** Moves R on to the next slot and says which soul is there. */

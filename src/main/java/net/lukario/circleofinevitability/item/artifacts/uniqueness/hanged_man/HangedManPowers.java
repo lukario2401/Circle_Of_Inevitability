@@ -4,6 +4,8 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequencePassives;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
+import net.lukario.circleofinevitability.combat.AbilityCatalog;
+import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Cooldowns;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.SoulPower.Soul;
@@ -21,13 +23,13 @@ import java.util.function.Function;
  * The Hanged Man glove's soul powers. Only Beyonder mobs give souls (docs/BEYONDER_MOBS.md), and a soul's powers are
  * its Pathway's, up to its Sequence (Luka, Dec 18: "I didn't mean normal mobs i ment beyonder ones"):
  *
- *   - R on its slot casts one of its Pathway's abilities (the ones that can be lent: PathwayAbilities' STEALABLE),
- *     its best one by default, through Beyonder.castUnbound: no Sequence gate and no spirituality cost, but a wait
- *     of its own before that soul can cast again (cooldownOf).
+ *   - R casts the picked abilities of its whole soul, as Grazing takes it (AbilityCatalog.soulPowers: every key form
+ *     and wheel entry up to its Sequence), through Casts.recastPaid: no Sequence gate and no spirituality cost, but
+ *     a wait of its own per ability (cooldownOf).
  *   - While it is slotted it gives its Pathway's passives up to its Sequence (SequencePassives.of), once a second.
  *
  *   SoulPower power = HangedManPowers.of(soul);                       // never null
- *   List<PathwayAbilities.Ability> all = HangedManPowers.abilitiesOf(soul);   // what the soul screen can offer for R
+ *   List<AbilityCatalog.Power> all = HangedManPowers.abilitiesOf(soul);       // what sneak + R can offer
  *   boolean wentOff = HangedManPowers.cast(player, soul);             // R on the selected slot
  *   HangedManPowers.setSlotted(player -> ...souls in the 3 slots...)  // once, by the glove's core (part 1)
  *
@@ -57,26 +59,30 @@ public final class HangedManPowers {
     // What a soul gives
     // =========================
 
-    /** Every ability a soul can cast with R, in key order: its Pathway's lendable ones at its Sequence or weaker. */
-    public static List<PathwayAbilities.Ability> abilitiesOf(Soul soul) {
-        List<PathwayAbilities.Ability> found = new ArrayList<>();
-        if (soul == null || !soul.isBeyonder()) return found;
-        for (PathwayAbilities.Ability ability : PathwayAbilities.of(soul.pathway())) {
-            if (ability.stealable() && soul.sequence() <= ability.sequence()) found.add(ability);
-        }
-        return found;
+    /**
+     * Every ability a soul can cast with R: its whole soul as Grazing takes it (AbilityCatalog.soulPowers, luka
+     * 2026-12-18): every key form and wheel entry of its Pathway it reaches, weakest Sequence first.
+     */
+    public static List<AbilityCatalog.Power> abilitiesOf(Soul soul) {
+        if (soul == null || !soul.isBeyonder()) return new ArrayList<>();
+        return new ArrayList<>(AbilityCatalog.soulPowers(soul.pathway(), soul.sequence()));
+    }
+
+    /** The name shown for an ability ("Door Opening", without its Pathway). */
+    public static String nameOf(AbilityCatalog.Power power) {
+        return power == null ? "" : AbilityCatalog.shortName(power);
     }
 
     /**
      * The ability R casts for this soul: the one its 'choice' names, else its best (the strongest Sequence it
      * reaches; of two, the later key). Null when its Pathway has none a soul can lend at its Sequence.
      */
-    public static PathwayAbilities.Ability abilityOf(Soul soul) {
-        List<PathwayAbilities.Ability> all = abilitiesOf(soul);
+    public static AbilityCatalog.Power abilityOf(Soul soul) {
+        List<AbilityCatalog.Power> all = abilitiesOf(soul);
         if (all.isEmpty()) return null;
         if (soul.choice() >= 0 && soul.choice() < all.size()) return all.get(soul.choice());
-        PathwayAbilities.Ability best = all.get(0);
-        for (PathwayAbilities.Ability ability : all) if (ability.sequence() <= best.sequence()) best = ability;
+        AbilityCatalog.Power best = all.get(0);
+        for (AbilityCatalog.Power ability : all) if (ability.sequence() <= best.sequence()) best = ability;
         return best;
     }
 
@@ -94,18 +100,19 @@ public final class HangedManPowers {
 
     /** Everything about one soul's power, for the soul screen, the HUD and the casts. Never null. */
     public static SoulPower of(Soul soul) {
-        PathwayAbilities.Ability ability = abilityOf(soul);
+        AbilityCatalog.Power ability = abilityOf(soul);
+        String abilityName = ability == null ? null : nameOf(ability);
         List<SequencePassives.Passive> passives = passivesOf(soul);
         List<String> passiveNames = new ArrayList<>();
         for (SequencePassives.Passive passive : passives) passiveNames.add(passive.name());
 
         String who = soul != null && soul.isBeyonder() ? soul.pathway() + ", Sequence " + soul.sequence() : "No Pathway";
-        String name = ability != null ? ability.name() : passiveNames.isEmpty() ? "Empty soul" : "Passives only";
+        String name = ability != null ? abilityName : passiveNames.isEmpty() ? "Empty soul" : "Passives only";
         StringBuilder description = new StringBuilder(who).append(": ");
-        description.append(ability != null ? "R casts " + ability.name() + "." : "nothing to cast with R.");
+        description.append(ability != null ? "R casts " + abilityName + "." : "nothing to cast with R.");
         if (!passiveNames.isEmpty()) description.append(" While slotted: ").append(String.join(", ", passiveNames)).append('.');
 
-        return new SoulPower(name, description.toString(), ability != null ? ability.name() : null, List.copyOf(passiveNames),
+        return new SoulPower(name, description.toString(), abilityName, List.copyOf(passiveNames),
                 cooldownOf(soul), (player, sl, s) -> tickPassives(player, passives), (player, sl, s) -> castAbility(player, sl, s));
     }
 
@@ -131,11 +138,11 @@ public final class HangedManPowers {
         return new Soul(soul.entityType(), soul.maxHealth(), soul.pathway(), soul.sequence(), -1, slot);
     }
 
-    /** As toSoul(soul, slot), set to cast the ability named 'ability' (its best one if it has none by that name). */
+    /** As toSoul(soul, slot), set to cast the ability whose AbilityCatalog id is 'ability' (its best one if none). */
     public static Soul toSoul(HangedManSoul soul, int slot, String ability) {
         Soul plain = toSoul(soul, slot);
-        List<PathwayAbilities.Ability> all = abilitiesOf(plain);
-        for (int i = 0; i < all.size(); i++) if (all.get(i).name().equals(ability)) return plain.choosing(i);
+        List<AbilityCatalog.Power> all = abilitiesOf(plain);
+        for (int i = 0; i < all.size(); i++) if (all.get(i).id().equals(ability)) return plain.choosing(i);
         return plain;
     }
 
@@ -239,20 +246,16 @@ public final class HangedManPowers {
         return went;
     }
 
-    /** The cast itself: the ability's normal form (never the sneak form), with no Sequence gate. */
+    /** The cast itself, as Grazing casts a grazed power (Casts.recastPaid): free here (COST_MULTIPLIER), no Sequence gate. */
     static boolean castAbility(ServerPlayer player, ServerLevel sl, Soul soul) {
-        PathwayAbilities.Ability ability = abilityOf(soul);
+        AbilityCatalog.Power ability = abilityOf(soul);
         if (ability == null) return false;
-        boolean wasSneaking = player.isShiftKeyDown();
-        player.setShiftKeyDown(false);
         boolean went;
         try {
-            went = Beyonder.castUnbound(player, COST_MULTIPLIER, () -> ability.cast().run(player, sl, sl));
+            went = Casts.recastPaid(player, ability.cast(), COST_MULTIPLIER);
         } catch (RuntimeException e) {
-            CircleOfInevitability.LOGGER.error("A Hanged Man soul's ability failed: {} ({})", ability.name(), ability.pathway(), e);
+            CircleOfInevitability.LOGGER.error("A Hanged Man soul's ability failed: {}", ability.name(), e);
             went = false;
-        } finally {
-            player.setShiftKeyDown(wasSneaking);
         }
         if (went) {
             net.minecraft.world.phys.Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.4, 0);

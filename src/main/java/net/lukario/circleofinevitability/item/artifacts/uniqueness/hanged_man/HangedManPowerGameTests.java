@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
+import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Cooldowns;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.TestKit;
@@ -34,24 +34,24 @@ public final class HangedManPowerGameTests {
 
     private HangedManPowerGameTests() {}
 
-    /** A Key Of Stars soul lends only lendable Key Of Stars abilities it reaches; a stronger one lends more; R takes its best. */
+    /** A Key Of Stars soul lends its whole soul (every key form and wheel entry it reaches); a stronger one more; R takes its best. */
     private static void abilities(GameTestHelper h) {
         TestKit.room(h);
         Soul weak = Soul.of(EntityTypes.HUSK, 25f, "Key Of Stars", 9, 0);
         Soul strong = Soul.of(EntityTypes.HUSK, 60f, "Key Of Stars", 4, 0);
-        List<PathwayAbilities.Ability> few = HangedManPowers.abilitiesOf(weak);
-        List<PathwayAbilities.Ability> many = HangedManPowers.abilitiesOf(strong);
+        List<AbilityCatalog.Power> few = HangedManPowers.abilitiesOf(weak);
+        List<AbilityCatalog.Power> many = HangedManPowers.abilitiesOf(strong);
         h.assertTrue(!few.isEmpty(), "A Sequence 9 Key Of Stars soul lends at least Door Opening");
-        for (PathwayAbilities.Ability a : many) {
-            h.assertTrue(a.stealable(), "Only lendable abilities: " + a.name());
-            h.assertTrue("Key Of Stars".equals(a.pathway()), "Only its own Pathway: " + a.name());
+        h.assertTrue(many.equals(AbilityCatalog.soulPowers("Key Of Stars", 4)), "The same powers Grazing takes from such a soul");
+        for (AbilityCatalog.Power a : many) {
+            h.assertTrue("Key Of Stars".equals(a.cast().pathway()), "Only its own Pathway: " + a.name());
             h.assertTrue(a.sequence() >= 4, "Only what Sequence 4 reaches: " + a.name());
         }
         h.assertTrue(many.size() >= few.size() && many.containsAll(few), "A stronger soul lends everything a weaker one does");
-        PathwayAbilities.Ability best = HangedManPowers.abilityOf(strong);
-        for (PathwayAbilities.Ability a : many) h.assertTrue(best.sequence() <= a.sequence(), "R casts its strongest by default");
-        PathwayAbilities.Ability first = HangedManPowers.abilityOf(strong.choosing(0));
-        h.assertTrue(first == many.get(0), "A choice picks that ability");
+        AbilityCatalog.Power best = HangedManPowers.abilityOf(strong);
+        for (AbilityCatalog.Power a : many) h.assertTrue(best.sequence() <= a.sequence(), "R casts its strongest by default");
+        AbilityCatalog.Power first = HangedManPowers.abilityOf(strong.choosing(0));
+        h.assertTrue(first.id().equals(many.get(0).id()), "A choice picks that ability");
         h.assertTrue(HangedManPowers.of(strong).castable(), "Its power can be cast with R");
         h.succeed();
     }

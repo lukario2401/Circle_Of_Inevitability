@@ -386,7 +386,7 @@ public final class HangedManSouls {
         sync(player);
     }
 
-    /** One ability picked in the sneak + R list: a slotted soul and one of its abilities, by name. */
+    /** One ability picked in the sneak + R list: a slotted soul and one of its abilities, by its AbilityCatalog id. */
     public record Pick(UUID soul, String ability) {}
 
     /**

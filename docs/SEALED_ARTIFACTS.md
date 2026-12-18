@@ -962,7 +962,8 @@ damage dealt**, and every kill heals **15%** of the victim's max health (half of
 
 Up to **3 souls** sit in the glove's slots; only slotted souls give powers:
 
-- A slotted soul lends its Pathway's lendable abilities at its Sequence or weaker. **Sneak + R** lists them all (for
+- A slotted soul lends its **whole soul, as Grazing takes it**: every ability form and wheel entry of its Pathway at its
+  Sequence or weaker (`AbilityCatalog.soulPowers`). **Sneak + R** lists them all (for
   every slotted soul); tick **up to 3** (from one soul or several) and confirm. **R fires all of them at once**, free
   (the soul pays), each with its own wait (5 s at Sequence 9, 2 s more per Sequence above).
 - A soul may sit in more than one slot; it is listed and counted once.

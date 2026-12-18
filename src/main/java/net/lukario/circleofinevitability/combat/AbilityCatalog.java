@@ -44,6 +44,29 @@ public final class AbilityCatalog {
         return null;
     }
 
+    /**
+     * What a whole soul of 'pathway' at 'sequence' can lend, as Grazing takes it (ProfanePresbyterGrazing.soulOf):
+     * every copyable key form and wheel entry it reaches, a key that only opens a wheel listed by its entries instead,
+     * weakest Sequence first. The Hanged Man's glove uses it too.
+     */
+    public static List<Power> soulPowers(String pathway, int sequence) {
+        Set<String> wheelKeys = new HashSet<>();
+        for (AbilityWheel wheel : AbilityWheel.registered()) wheelKeys.add(wheel.pathway() + "|" + wheel.title());
+        return all().values().stream()
+                .filter(p -> p.sequence() >= sequence && p.cast().pathway().equals(pathway) && p.cast().copyable())
+                .filter(p -> p.cast().ability() == null || p.cast().entry() != null
+                        || !wheelKeys.contains(p.cast().pathway() + "|" + p.cast().ability().name()))
+                .sorted(Comparator.comparingInt(Power::sequence).reversed().thenComparing(Power::name))
+                .toList();
+    }
+
+    /** "Door Opening" for "Key Of Stars: Door Opening": a Power's name without its Pathway. */
+    public static String shortName(Power power) {
+        String name = power.name();
+        int colon = name.indexOf(": ");
+        return colon >= 0 ? name.substring(colon + 2) : name;
+    }
+
     public static List<Power> of(LivingEntity entity) {
         String pathway=Beyonders.pathwayOf(entity);int sequence=Beyonders.sequenceOf(entity);
         return all().values().stream().filter(p->p.sequence()>=sequence && p.cast().pathway().equals(pathway)).toList();
