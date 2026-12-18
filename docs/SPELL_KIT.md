@@ -2642,6 +2642,11 @@ What a marionette does:
 - It cannot target or hurt its master or the master's other marionettes, and spells built on `Spells` leave the caster's marionettes alone.
 - Mobs that cannot fight (a cow, a villager) are walked up to the enemy and made to hit it.
 
+**Guard mode.** `Marionette.guard(mob, 4.0)` keeps it within 4 blocks of its master and has it fight only what threatens
+them: whatever last hit the master, the fight it is already in, whatever hit it, or a mob that is targeting the master,
+each no more than 4 blocks past the guard ring. It drops a chase that strays further and walks back. `guard(mob, 0)` sets
+it free again; `isGuarding(entity)` and `guardRadius(entity)` read it. Used by the Hanged Man's servants (Guard mode).
+
 When it ends: the time is up, the puppet dies, or its master dies, logs out or leaves the dimension. When the time runs out the puppet drops dead and its master gets the kill. In the other cases it is just let go.
 
 Settings (change them once, for everyone):
@@ -3060,6 +3065,27 @@ Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, 4.0, AttributeModifier.Oper
 ```
 
 `Physique.remove(entity, attribute, id)` and `Physique.has(entity, attribute, id)`. The modifiers are not saved with the player, so call `keep` once a second for everyone (not only those who have it, or it is never taken off): `bodyTick` in `HandOfGod.java` does this for Weapon Mastery, Giant's Physique, the Guardian's footing and the Grandmaster's Edge.
+
+---
+
+## KeyTaps: one key, a tap and a double tap
+
+Two actions on one key, server side. A single tap waits `KeyTaps.WINDOW` ticks (8) in case a second one comes; a second
+press of the same key inside the window runs the double-tap action at once, and the single never runs.
+
+```java
+// in the packet handler for the key
+KeyTaps.tap(player, "hanged_man", KeyTaps.WINDOW,
+        () -> castSelected(player),        // a single tap, 8 ticks later
+        () -> nextSlot(player));           // a double tap, now
+KeyTaps.tapNow(player, "key", window, single, twice);   // the single runs at once, the double still fires on the second tap
+KeyTaps.waiting(player, "key");                          // a first tap is waiting
+KeyTaps.cancel(player);                                  // forget it
+```
+
+Use `tapNow` when a single tap should never feel late (and a double tap may follow it harmlessly). A third tap starts a
+new pair. Different keys never pair up. The pending tap is dropped on logout, death and dimension change. Used by the
+Hanged Man (R casts the selected slot, double R picks the next slot).
 
 ---
 

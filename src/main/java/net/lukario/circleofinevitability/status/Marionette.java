@@ -60,6 +60,10 @@ import java.util.UUID;
  *   - it can never target or hurt its master or the master's other marionettes
  *   - spells that use Spells.isEnemy leave the caster's own marionettes alone
  *   - mobs that cannot fight (a cow, a villager) are walked up to the enemy and made to hit it
+ * Guarding (Marionette.guard(mob, 4)): it stays within that many blocks of its master and only fights what threatens
+ * them (whatever hit its master lately, a monster hunting its master, or whatever hit the marionette itself), never
+ * what its master strikes or the nearest monster. Marionette.guard(mob, 0) sends it back to fighting freely.
+ *
  * It ends when the time is up, when the puppet dies, or when its master dies, logs out or leaves the dimension.
  * When the time runs out the puppet drops dead (DIES_WHEN_TIME_RUNS_OUT); in the other cases it is just let go.
  *
@@ -87,6 +91,7 @@ public final class Marionette {
     private static final String STRIKE = "Strike";          // ticks until a mob that cannot fight may be made to hit again
     private static final String SUMMONED = "Summoned";      // true: called up by an ability; it vanishes when it ends
     private static final String TURNED = "Turned";          // ticks left that it goes after its own master (turnOn)
+    private static final String GUARD = "Guard";            // blocks it keeps within of its master (guard); 0 = fights freely
     /** The control bar carries this tag, so cutting the strings removes it and nothing else stuck to the mob. */
     private static final String MODEL_TAG = "marionette";
 
@@ -276,6 +281,30 @@ public final class Marionette {
         return tag != null && tag.getIntOr(TURNED, 0) > 0;
     }
 
+    /**
+     * Guarding: it stays within 'radius' blocks of its master and fights only what threatens them (see the class
+     * comment). 'radius' 0 or less: it fights freely again. False if it is not a marionette.
+     */
+    public static boolean guard(Mob mob, double radius) {
+        CompoundTag tag = marionetteTag(mob);
+        if (tag == null) return false;
+        if (radius > 0) tag.putDouble(GUARD, radius);
+        else tag.remove(GUARD);
+        aim(mob, null);                                     // it chooses again under the new orders
+        return true;
+    }
+
+    /** The radius it guards its master within (guard), or 0 if it fights freely or is no marionette. */
+    public static double guardRadius(Entity entity) {
+        CompoundTag tag = entity == null ? null : marionetteTag(entity);
+        return tag == null ? 0 : tag.getDoubleOr(GUARD, 0);
+    }
+
+    /** True while it guards its master (guard). */
+    public static boolean isGuarding(Entity entity) {
+        return guardRadius(entity) > 0;
+    }
+
     /** Lets go of it: it becomes its old self again. */
     public static void release(Mob mob) {
         end(mob, false);
@@ -364,7 +393,36 @@ public final class Marionette {
         return mob.distanceToSqr(target) <= (SEEK_RANGE * 1.5) * (SEEK_RANGE * 1.5);
     }
 
+    /** How far past its guard radius a guarding marionette may chase before it turns back. */
+    private static final double GUARD_CHASE = 4.0;
+
+    /** A guarding marionette: only what threatens its master, and only near them. */
+    private static LivingEntity pickGuardTarget(Mob mob, LivingEntity master, ServerLevel sl, double radius) {
+        double leash = radius + GUARD_CHASE;
+        java.util.function.Predicate<LivingEntity> near = e -> e != null && e.distanceToSqr(master) <= leash * leash
+                && canFight(mob, master, e);
+        LivingEntity attacker = master.getLastHurtByMob();      // what hit its master lately (forgotten after 5 s)
+        if (near.test(attacker)) return attacker;
+        LivingEntity current = mob.getTarget();                 // the threat it is already dealing with
+        if (near.test(current)) return current;
+        LivingEntity ownAttacker = mob.getLastHurtByMob();      // whatever hit the guard itself
+        if (near.test(ownAttacker)) return ownAttacker;
+        LivingEntity nearest = null;                            // a monster hunting its master
+        double best = Double.MAX_VALUE;
+        for (Mob other : sl.getEntitiesOfClass(Mob.class, master.getBoundingBox().inflate(leash),
+                candidate -> candidate.getTarget() == master)) {
+            double distance = other.distanceToSqr(master);
+            if (distance < best && near.test(other)) {
+                best = distance;
+                nearest = other;
+            }
+        }
+        return nearest;
+    }
+
     private static LivingEntity pickTarget(Mob mob, LivingEntity master, ServerLevel sl) {
+        double guard = tagGuard(mob);
+        if (guard > 0) return pickGuardTarget(mob, master, sl, guard);
         if (master instanceof Mob boss) {                       // a mob's summon fights what its master fights
             LivingEntity fought = boss.getTarget();
             if (canFight(mob, master, fought)) return fought;
@@ -392,13 +450,22 @@ public final class Marionette {
         return nearest;
     }
 
+    private static double tagGuard(Mob mob) {
+        CompoundTag tag = marionetteTag(mob);
+        return tag == null ? 0 : tag.getDoubleOr(GUARD, 0);
+    }
+
     private static void think(Mob mob, LivingEntity master, ServerLevel sl, CompoundTag tag) {
         boolean turned = tag.getIntOr(TURNED, 0) > 0;
+        double guard = turned ? 0 : tag.getDoubleOr(GUARD, 0);
         LivingEntity target = turned ? master : pickTarget(mob, master, sl);
+        if (guard > 0 && target != null && mob.distanceToSqr(master) > (guard + GUARD_CHASE) * (guard + GUARD_CHASE))
+            target = null;                                  // chased too far from its master: back to their side
         aim(mob, target);
 
         if (target == null) {
-            if (mob.distanceToSqr(master) > FOLLOW_DISTANCE * FOLLOW_DISTANCE) mob.getNavigation().moveTo(master, 1.2);
+            double follow = guard > 0 ? guard : FOLLOW_DISTANCE;
+            if (mob.distanceToSqr(master) > follow * follow) mob.getNavigation().moveTo(master, guard > 0 ? 1.3 : 1.2);
             return;
         }
         // Monsters and neutral mobs (wolves, golems...) know how to fight whatever they target.
