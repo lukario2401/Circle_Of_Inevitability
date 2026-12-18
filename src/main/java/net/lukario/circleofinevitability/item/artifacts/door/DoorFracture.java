@@ -93,7 +93,7 @@ public final class DoorFracture {
     /** The bearer may not go further than this from it. */
     public static final double LEASH = 24.0;
     /** Rest after it closes (ticks). */
-    public static final int REST = 320;
+    public static final int REST = DoorRests.of(320);
     /** Ticks the cracks take to spread (only the look: it blocks at once). */
     public static final int GROW = 6;
 
@@ -107,7 +107,7 @@ public final class DoorFracture {
             + "a wall of fractured space that stops every blow, missile and body that is not yours or a friend's. "
             + "Look down to crack it all round you instead. It seals shut after " + WALL_TICKS / 20 + " s (the ring "
             + RING_TICKS / 20 + " s), shatters if it takes too much, and as it seals the force it held springs back at "
-            + "whoever stands beyond it. Cast again to seal it at once. Leggings only. " + REST / 20 + " s to crack again.";
+            + "whoever stands beyond it. Cast again to seal it at once. Leggings only." + DoorRests.text(REST, "crack again");
     public static final UniquePower POWER = UniquePower.of(ID, NAME, ICON, SEQUENCE, 0, DESCRIPTION,
             (player, level) -> cast(player));
 

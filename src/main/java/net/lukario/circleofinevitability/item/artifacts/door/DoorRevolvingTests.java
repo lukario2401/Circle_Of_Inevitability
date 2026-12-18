@@ -130,7 +130,7 @@ public final class DoorRevolvingTests {
         h.assertTrue(DoorRevolving.restLeft(p) == 0, "Rested at once");
         h.assertTrue(DoorRevolving.POWER.ownCooldown() == 0 && DoorRevolving.POWER.id().equals(DoorRevolving.ID),
                 "The R entry's only wait is the Revolving Door's own");
-        h.assertTrue(DoorRevolving.REST >= 100 && DoorRevolving.REST <= 300, "A sensible wait: 5 to 15 s");
+        h.assertTrue(!DoorRests.ON || DoorRevolving.REST >= 100 && DoorRevolving.REST <= 300, "A sensible wait: 5 to 15 s");
         h.succeed();
     }
 
@@ -153,8 +153,8 @@ public final class DoorRevolvingTests {
         h.assertTrue(DoorRevolving.restLeft(p) == 0, "A refusal costs no wait");
         Mob husk = husk(h, p, 1.5, 1.5);
         h.assertTrue(DoorRevolving.cast(p), "A husk in the ring: the doors open");
-        h.assertTrue(DoorRevolving.restLeft(p) > 0, "Then it rests");
-        h.assertTrue(!DoorRevolving.cast(p), "And will not turn again while it rests");
+        h.assertTrue((DoorRevolving.restLeft(p) > 0) == DoorRests.ON, "Then it rests (when waits are on)");
+        h.assertTrue(DoorRevolving.cast(p) != DoorRests.ON, DoorRests.ON ? "And will not turn again while it rests" : "No wait: it turns again at once");
         DoorRevolving.rested(p);
         p.setGameMode(GameType.CREATIVE);
         h.assertTrue(DoorRevolving.cast(p) && DoorRevolving.restLeft(p) == 0, "Creative: no wait");

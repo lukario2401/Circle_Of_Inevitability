@@ -143,7 +143,7 @@ public final class DoorTeleportGameTests {
         Vec3 start = p.position();
         Vec3 target = h.absoluteVec(new Vec3(10.5, 1, 1.5));
         h.assertTrue(DoorTeleport.go(p, sl, target, -90f, "the test spot"), "the Door opens");
-        h.assertTrue(DoorTeleport.restLeft(p) > 0 && DoorTeleport.inside(p), "it rests, and they are inside");
+        h.assertTrue((DoorTeleport.restLeft(p) > 0) == DoorRests.ON && DoorTeleport.inside(p), "it rests, and they are inside");
         h.assertTrue(!DoorTeleport.go(p, sl, start, 0f, null), "no second Door while it rests");
         h.assertTrue(DoorTeleportPlaces.back(p) != null && DoorTeleportPlaces.back(p).at().distanceTo(start) < 0.01, "Back is where they left");
         h.runAfterDelay(DoorTeleportFx.ENTERED + 4, () -> {

@@ -65,7 +65,7 @@ public final class DoorAmbush {
     // =========================
 
     public static final double REACH = 32.0;               // a creature this far (in sight) can be ambushed
-    public static final int REST = 20 * 8;                 // the Ambush Door rests this long after it opened
+    public static final int REST = DoorRests.of(20 * 8);                 // the Ambush Door rests this long after it opened
     public static final int ARMED_TICKS = 20 * 5;          // the double blow waits this long
     public static final float BLOW = 2.0f;                 // the next melee blow lands this many times over
     public static final double BEHIND = 0.9;               // you come out this far behind its back (plus half its width)

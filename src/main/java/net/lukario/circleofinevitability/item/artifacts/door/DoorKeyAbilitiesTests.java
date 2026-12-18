@@ -108,7 +108,7 @@ public final class DoorKeyAbilitiesTests {
         h.assertTrue(sl.noCollision(p, p.getBoundingBox()), "and not inside anything");
         h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() + 90f)) < 5f, "facing its back: " + p.getYRot());
         h.assertTrue(DoorAmbush.isArmed(p), "the next blow is armed");
-        h.assertTrue(DoorAmbush.restLeft(p, DoorAmbush.REST_UNTIL) > 0, "and it rests");
+        h.assertTrue((DoorAmbush.restLeft(p, DoorAmbush.REST_UNTIL) > 0) == DoorRests.ON, "and it rests (when waits are on)");
         h.succeed();
     }
 
@@ -190,7 +190,7 @@ public final class DoorKeyAbilitiesTests {
         h.assertTrue(husk.position().distanceTo(mine) < 0.6, "it is where you were: " + husk.position());
         h.assertTrue(husk.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "it comes out muddled");
         h.assertTrue(Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - 90f)) < 10f, "you face it (back west): " + p.getYRot());
-        h.assertTrue(DoorAmbush.restLeft(p, DoorSwap.REST_UNTIL) > 0, "and it rests");
+        h.assertTrue((DoorAmbush.restLeft(p, DoorSwap.REST_UNTIL) > 0) == DoorRests.ON, "and it rests (when waits are on)");
         h.succeed();
     }
 

@@ -46,7 +46,7 @@ public final class DoorSwap {
 
     public static final double REACH = 40.0;               // a creature this far (in sight) can be swapped with
     public static final double MIN_DISTANCE = 1.5;         // nearer than this there is nothing to trade
-    public static final int REST = 20 * 6;                 // Swap Places rests this long after it worked
+    public static final int REST = DoorRests.of(20 * 6);                 // Swap Places rests this long after it worked
     public static final double ROOM = 2.0;                 // each looks this far round the other's spot for room to stand
     public static final int FALL_GUARD = 60;               // neither of you takes fall damage this long after
     public static final int DAZE = 20;                     // a swapped mob is slowed this long...

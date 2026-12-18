@@ -47,7 +47,7 @@ public final class DoorRevolving {
     /** No single creature takes more than this from one sweep. */
     public static final float MAX_DAMAGE = 40f;
     /** The wait after a sweep: 8 s. */
-    public static final int REST = 160;
+    public static final int REST = DoorRests.of(160);
     /** Each door's miss chance is this share of Lost Coordinates' own (a door this close rarely goes astray). */
     public static final float MISS_SHARE = .5f;
     /** The push round and out: sideways (with the sweep), outward and up, in blocks per tick before knockback resistance. */
@@ -68,7 +68,7 @@ public final class DoorRevolving {
     public static final int SEQUENCE = 4;
     public static final String DESCRIPTION = "Turn the key once and a ring of small starlight doors opens all round you: "
             + "every creature within " + (int) RADIUS + " blocks is struck through a door that opens beside it, and spun out of the ring. "
-            + "Key form only. " + REST / 20 + " s to turn again.";
+            + "Key form only." + DoorRests.text(REST, "turn again");
     public static final UniquePower POWER = UniquePower.of(ID, NAME, ICON, SEQUENCE, 0, DESCRIPTION,
             (player, level) -> cast(player));
 

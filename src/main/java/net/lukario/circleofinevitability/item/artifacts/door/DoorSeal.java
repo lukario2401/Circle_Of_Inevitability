@@ -72,7 +72,7 @@ public final class DoorSeal {
     /** How many mobs one bearer can keep behind doors at once. */
     public static int MAX_SEALED = 3;
     /** The wait after a seal (scaled by Cooldowns like every other wait). */
-    public static int COOLDOWN = 240;
+    public static int COOLDOWN = DoorRests.of(240);
     public static final String COOLDOWN_KEY = "door_seal";
     /** Ticks from the cast until the door has it (it is held in place meanwhile). */
     public static final int SWALLOW = DoorSealFx.SWALLOW;

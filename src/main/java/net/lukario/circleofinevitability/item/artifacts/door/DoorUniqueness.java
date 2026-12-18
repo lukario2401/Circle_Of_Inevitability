@@ -51,7 +51,7 @@ public final class DoorUniqueness {
     /** Starlight: the key's glow, its messages and its sparks. */
     public static final int STARLIGHT_RGB = 0xA9C4FF, NIGHT_RGB = 0x2A2F6E;
 
-    /** Open a Door adds no wait of its own: DoorTeleport's rest (longer after longer trips) is the only one. */
+    /** Open a Door adds no wait of its own, and DoorTeleport's rest is off too (DoorRests.ON). */
     public static final int OPEN_A_DOOR_COOLDOWN = 0;
     /** Spirit World adds no wait of its own: DoorHidden.TOGGLE_GAP (1 s, so one press never does both) is the only one. */
     public static final int SPIRIT_WORLD_COOLDOWN = 0;

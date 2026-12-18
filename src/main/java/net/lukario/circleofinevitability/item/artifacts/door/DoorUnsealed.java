@@ -124,22 +124,22 @@ public final class DoorUnsealed {
     /** Ambush Door (DoorAmbush): out of a door at a creature's back, your next blow doubled. Key form only. */
     public static final UniquePower AMBUSH_DOOR = UniquePower.of("door/unsealed/ambush_door", "Ambush Door", "door/ambush_door", 4, 0,
             "Aim at a creature up to " + (int) DoorAmbush.REACH + " blocks away: a door snaps shut on you and you step out of another right at its back. "
-                    + "Your next blow within " + DoorAmbush.ARMED_TICKS / 20 + " s lands twice as hard. Key form only. "
-                    + DoorAmbush.REST / 20 + " s to open again.",
+                    + "Your next blow within " + DoorAmbush.ARMED_TICKS / 20 + " s lands twice as hard. Key form only."
+                    + DoorRests.text(DoorAmbush.REST, "open again"),
             (player, level) -> DoorAmbush.cast(player));
 
     /** Swap Places (DoorSwap): you and the creature you look at trade places through two doors. Key form only. */
     public static final UniquePower SWAP_PLACES = UniquePower.of("door/unsealed/swap_places", "Swap Places", "door/swap_places", 4, 0,
             "Aim at a creature up to " + (int) DoorSwap.REACH + " blocks away: a door opens where each of you stands, and you trade places. "
-                    + "Friend or foe; a mob comes out muddled. Key form only. " + DoorSwap.REST / 20 + " s to swap again.",
+                    + "Friend or foe; a mob comes out muddled. Key form only." + DoorRests.text(DoorSwap.REST, "swap again"),
             (player, level) -> DoorSwap.cast(player));
 
     /** Seal Away (DoorSeal): a door opens behind the mob you look at and takes it. Both unsealed forms; its wait is DoorSeal's. */
     public static final UniquePower SEAL_AWAY = UniquePower.of("door/unsealed/seal_away", "Seal Away", "door/seal_away", 4, 0,
             "Turn the key on the mob you look at, up to " + (int) DoorSeal.RANGE + " blocks away: a door opens behind it, takes it and shuts. In the key form the door is a cell "
                     + "that wears it down and gives you its body if it dies there; in the leggings it is a shelter that keeps it out "
-                    + "longer and hardens you while anything is sealed. Up to " + DoorSeal.MAX_SEALED + " at once. Unsealed only. "
-                    + DoorSeal.COOLDOWN / 20 + " s to seal again.",
+                    + "longer and hardens you while anything is sealed. Up to " + DoorSeal.MAX_SEALED + " at once. Unsealed only."
+                    + DoorRests.text(DoorSeal.COOLDOWN, "seal again"),
             (player, level) -> DoorSeal.cast(player));
 
     /** The leggings' look when worn (assets/.../equipment/door_leggings.json). */

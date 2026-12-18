@@ -125,7 +125,7 @@ final class DoorFractureTests {
         p.invulnerableTime = 0;
         p.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(brute), DoorFracture.WALL_STRENGTH + 5f);
         h.assertTrue(!DoorFracture.isOpen(p), "It shattered");
-        h.assertTrue(DoorFracture.restLeft(p) > 0, "The key rests after it");
+        h.assertTrue((DoorFracture.restLeft(p) > 0) == DoorRests.ON, "The key rests after it (when waits are on)");
         h.succeed();
     }
 
@@ -138,8 +138,10 @@ final class DoorFractureTests {
         DoorFracture.of(p).strain = 40f;
         h.assertTrue(DoorFracture.cast(p) && !DoorFracture.isOpen(p), "Cast again, it seals");
         h.assertTrue(beyond.getHealth() < 100, "The strain sprang back at the husk beyond it");
-        h.assertTrue(DoorFracture.restLeft(p) > 0, "Then it rests");
-        h.assertTrue(!DoorFracture.cast(p) && !DoorFracture.isOpen(p), "Resting, it does not crack");
+        h.assertTrue((DoorFracture.restLeft(p) > 0) == DoorRests.ON, "Then it rests (when waits are on)");
+        if (DoorRests.ON) h.assertTrue(!DoorFracture.cast(p) && !DoorFracture.isOpen(p), "Resting, it does not crack");
+        else h.assertTrue(DoorFracture.cast(p) && DoorFracture.isOpen(p) && DoorFracture.cast(p) && !DoorFracture.isOpen(p),
+                "No wait: it cracks again at once (and seals again)");
         DoorFracture.rested(p);
         p.setXRot(80f);
         h.assertTrue(DoorFracture.cast(p) && DoorFracture.of(p).shape == DoorFracture.Shape.RING, "Looking down: a ring");

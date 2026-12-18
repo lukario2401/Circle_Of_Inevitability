@@ -222,8 +222,8 @@ public final class DoorTeleport {
 
     /** How long the Door rests after a trip this long. */
     static int restFor(boolean otherWorld, double way) {
-        if (otherWorld) return REST_WORLDS;
-        return Math.min(REST_MAX, REST_MIN + (int) (way / REST_BLOCKS_PER_TICK));
+        if (otherWorld) return DoorRests.of(REST_WORLDS);
+        return DoorRests.of(Math.min(REST_MAX, REST_MIN + (int) (way / REST_BLOCKS_PER_TICK)));
     }
 
     public static int restLeft(Player player) {
