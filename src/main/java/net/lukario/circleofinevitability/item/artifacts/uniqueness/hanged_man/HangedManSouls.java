@@ -336,8 +336,11 @@ public final class HangedManSouls {
         if (found == null) return null;
         if (found.servant() != null) SERVANTS.remove(found.servant());
         CompoundTag state = state(player);
-        for (int i = 0; i < SLOTS; i++) if (id.toString().equals(state.getStringOr(SLOT + i, ""))) state.remove(SLOT + i);
-        state.getCompoundOrEmpty(CHOICE).remove(id.toString());
+        for (int i = 0; i < SLOTS; i++)
+            if (id.toString().equals(state.getStringOr(SLOT + i, ""))) {
+                state.remove(SLOT + i);
+                setChoice(player, i, null);
+            }
         save(player, souls);
         if (say) player.sendSystemMessage(Component.literal(found.name() + "'s soul is lost.").withStyle(ChatFormatting.DARK_AQUA));
         return found.lost();
@@ -350,8 +353,8 @@ public final class HangedManSouls {
     }
 
     /**
-     * Puts this soul in slot 'slot' (0..SLOTS-1); a null id empties it. A soul already in another slot moves (one soul
-     * fills one slot). False if the slot or the soul does not exist.
+     * Puts this soul in slot 'slot' (0..SLOTS-1); a null id empties it. The same soul may fill several slots (each slot
+     * keeps its own ability pick, choice). False if the slot or the soul does not exist.
      */
     public static boolean setSlot(ServerPlayer player, int slot, @Nullable UUID id) {
         if (slot < 0 || slot >= SLOTS) return false;
@@ -360,9 +363,10 @@ public final class HangedManSouls {
             state.remove(SLOT + slot);
         } else {
             if (soul(player, id) == null) return false;
-            for (int i = 0; i < SLOTS; i++) if (id.toString().equals(state.getStringOr(SLOT + i, ""))) state.remove(SLOT + i);
-            state.putString(SLOT + slot, id.toString());
+            if (id.toString().equals(state.getStringOr(SLOT + slot, ""))) return true;    // already there: keep its pick
+            state.putString(SLOT + slot, id.toString());                             // one soul may fill several slots
         }
+        setChoice(player, slot, null);                                               // a new soul here: its best ability
         sync(player);
         return true;
     }
@@ -386,20 +390,21 @@ public final class HangedManSouls {
     }
 
     /**
-     * The ability R casts for this soul, by name, as picked in the sneak + R list ("" when none was picked: its best
-     * one). HangedManPowers.toSoul turns it into the soul's choice.
+     * The ability R casts from slot 'slot', by name, as picked in the sneak + R list ("" when none was picked: the
+     * soul's best one). Kept per slot, so one soul in all three slots can lend three different abilities (luka,
+     * 2026-12-18). HangedManPowers.toSoul turns it into the soul's choice.
      */
-    public static String choice(ServerPlayer player, UUID id) {
-        return id == null ? "" : state(player).getCompoundOrEmpty(CHOICE).getStringOr(id.toString(), "");
+    public static String choice(ServerPlayer player, int slot) {
+        return slot < 0 || slot >= SLOTS ? "" : state(player).getCompoundOrEmpty(CHOICE).getStringOr(String.valueOf(slot), "");
     }
 
-    /** Makes R cast 'ability' (by name) for this soul ("" or null: back to its best one). */
-    public static void setChoice(ServerPlayer player, UUID id, @Nullable String ability) {
-        if (id == null) return;
+    /** Makes R cast 'ability' (by name) from slot 'slot' ("" or null: back to its soul's best one). */
+    public static void setChoice(ServerPlayer player, int slot, @Nullable String ability) {
+        if (slot < 0 || slot >= SLOTS) return;
         CompoundTag state = state(player);
         CompoundTag choices = state.getCompoundOrEmpty(CHOICE).copy();
-        if (ability == null || ability.isEmpty()) choices.remove(id.toString());
-        else choices.putString(id.toString(), ability);
+        if (ability == null || ability.isEmpty()) choices.remove(String.valueOf(slot));
+        else choices.putString(String.valueOf(slot), ability);
         state.put(CHOICE, choices);
     }
 

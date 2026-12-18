@@ -20,7 +20,8 @@ import java.util.UUID;
  * openScreen and openAbilityList into HangedManSouls.Hooks / the Uniqueness.
  *
  *   R                     casts the picked ability (the selected slot's soul, the ability chosen for it) at once
- *   sneak + R             the ability list: every ability of every slotted soul; pick one and R casts it
+ *   sneak + R             the ability list: every ability of every slotted soul, slot by slot; pick one and R
+ *                         casts it from that slot (one soul in three slots can lend three different abilities)
  *                         (also from the multi-Uniqueness chooser)
  *   sneak + right-click   the soul screen (client/hanged_man/HangedManScreen): put souls in slots, release, recall
  *
@@ -73,7 +74,7 @@ public final class HangedManControls {
     public static boolean pick(ServerPlayer player, Pick pick) {
         HangedManSoul soul = HangedManSouls.slot(player, pick.slot());
         if (soul == null || !soul.id().equals(pick.soul())) return false;
-        HangedManSouls.setChoice(player, soul.id(), pick.ability());
+        HangedManSouls.setChoice(player, pick.slot(), pick.ability());
         HangedManSouls.select(player, pick.slot());
         return true;
     }
@@ -95,7 +96,8 @@ public final class HangedManControls {
         for (Pick pick : picks) {
             HangedManSoul soul = HangedManSouls.slot(player, pick.slot());
             PathwayAbilities.Ability ability = abilityNamed(soul, pick);
-            boolean on = selected != null && selected.id().equals(pick.soul()) && current != null && current.name().equals(pick.ability());
+            int chosenSlot = HangedManSouls.selected(player);
+            boolean on = pick.slot() == chosenSlot && selected != null && current != null && current.name().equals(pick.ability());
             String detail = "Slot " + (pick.slot() + 1) + " · " + soul.name() + " · " + soul.pathway()
                     + (ability != null ? " Sequence " + ability.sequence() : "") + (on ? " · R casts this" : "");
             list.row(icon(soul.pathway(), pick.ability()), pick.ability(), detail).marked(on);

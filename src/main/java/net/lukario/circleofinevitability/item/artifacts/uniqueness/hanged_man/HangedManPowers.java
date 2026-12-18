@@ -131,17 +131,23 @@ public final class HangedManPowers {
         return new Soul(soul.entityType(), soul.maxHealth(), soul.pathway(), soul.sequence(), -1, slot);
     }
 
-    /** As toSoul(soul, slot), with the ability the player picked for it in the sneak + R list (HangedManSouls.choice). */
+    /** As toSoul(soul, slot), with the ability the player picked for that slot in the sneak + R list (HangedManSouls.choice). */
     public static Soul toSoul(ServerPlayer player, HangedManSoul soul, int slot) {
         Soul plain = toSoul(soul, slot);
-        String picked = HangedManSouls.choice(player, soul.id());
+        String picked = HangedManSouls.choice(player, slot);
         if (picked.isEmpty()) return plain;
         List<PathwayAbilities.Ability> all = abilitiesOf(plain);
         for (int i = 0; i < all.size(); i++) if (all.get(i).name().equals(picked)) return plain.choosing(i);
         return plain;
     }
 
-    /** The slot a core soul sits in, or -1. */
+    /** The slot R casts this soul from: the selected one if it holds it (one soul can fill several), else its first. */
+    public static int castingSlot(ServerPlayer player, HangedManSoul soul) {
+        HangedManSoul selected = HangedManSouls.selectedSoul(player);
+        return selected != null && selected.id().equals(soul.id()) ? HangedManSouls.selected(player) : slotOf(player, soul);
+    }
+
+    /** The (first) slot a core soul sits in, or -1. */
     public static int slotOf(ServerPlayer player, HangedManSoul soul) {
         HangedManSoul[] slots = HangedManSouls.slots(player);
         for (int i = 0; i < slots.length; i++) if (slots[i] != null && slots[i].id().equals(soul.id())) return i;
@@ -161,7 +167,7 @@ public final class HangedManPowers {
      */
     public static void hookIntoCore() {
         HangedManSouls.Hooks.isActive = soul -> soul != null && of(toSoul(soul, 0)).castable();
-        HangedManSouls.Hooks.castActive = (player, soul) -> cast(player, toSoul(player, soul, slotOf(player, soul)));
+        HangedManSouls.Hooks.castActive = (player, soul) -> cast(player, toSoul(player, soul, castingSlot(player, soul)));
     }
 
     /** The Beyonder souls slotted for this player right now (never null). */

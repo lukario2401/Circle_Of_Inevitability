@@ -91,12 +91,18 @@ public final class HangedManScreen extends Screen {
         return null;
     }
 
-    private int slotOf(UUID id) {
-        for (int i = 0; i < 3; i++) {
-            HangedManSoulsPacket.Entry soul = HangedManClientSouls.slot(i);
-            if (soul != null && soul.id().equals(id)) return i;
-        }
-        return -1;
+    /** True if slot 'slot' holds this soul (one soul may fill several slots). */
+    private static boolean holds(int slot, UUID id) {
+        HangedManSoulsPacket.Entry soul = HangedManClientSouls.slot(slot);
+        return soul != null && soul.id().equals(id);
+    }
+
+    /** "Slot 1", "Slots 1, 3" or "" for the slots this soul fills. */
+    private static String slotsTag(UUID id) {
+        StringBuilder in = new StringBuilder();
+        int n = 0;
+        for (int i = 0; i < 3; i++) if (holds(i, id)) { in.append(n++ == 0 ? "" : ", ").append(i + 1); }
+        return n == 0 ? "" : (n == 1 ? "Slot " : "Slots ") + in;
     }
 
     private static void send(Action action, @Nullable UUID soul, int arg) {
@@ -124,7 +130,7 @@ public final class HangedManScreen extends Screen {
         int slot = slotAt(x, y);
         if (slot >= 0) {
             if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) send(Action.CLEAR_SLOT, null, slot);
-            else if (picked != null && slotOf(picked) != slot && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && hasShiftDown())
+            else if (picked != null && !holds(slot, picked) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && hasShiftDown())
                 send(Action.SLOT, picked, slot);
             else send(Action.SELECT, null, slot);
             return true;
@@ -215,8 +221,7 @@ public final class HangedManScreen extends Screen {
             boolean isPicked = soul.id().equals(picked);
             g.fill(x + 6, yy, x + w - 6, yy + ROW - 1, isPicked ? PICKED : index == hovered ? ROW_HOVER : ROW_BG);
             if (isPicked) g.fill(x + 6, yy, x + 8, yy + ROW - 1, SOUL);
-            int slot = slotOf(soul.id());
-            String tag = slot >= 0 ? "Slot " + (slot + 1) : "";
+            String tag = slotsTag(soul.id());
             int right = x + w - 12 - (tag.isEmpty() ? 0 : font.width(tag) + 6);
             g.text(font, font.plainSubstrByWidth(soul.name() + (soul.baby() ? " (young)" : ""), right - x - 14), x + 12, yy + 3, soul.out() ? SOUL : TEXT);
             g.text(font, font.plainSubstrByWidth(detail(soul), right - x - 14), x + 12, yy + 13, DIM);
@@ -235,10 +240,9 @@ public final class HangedManScreen extends Screen {
         int by = rowsBottom() + 5, bx = x + 6;
         boolean has = soul != null;
         UUID id = has ? soul.id() : null;
-        int slotOfPicked = has ? slotOf(id) : -1;
         for (int i = 0; i < 3; i++) {
             final int slot = i;
-            bx = button(g, mx, my, bx, by, "Slot " + (i + 1), has && slotOfPicked != i, () -> send(Action.SLOT, id, slot));
+            bx = button(g, mx, my, bx, by, "Slot " + (i + 1), has && !holds(i, id), () -> send(Action.SLOT, id, slot));
         }
         bx += 6;
         if (has && soul.out()) bx = button(g, mx, my, bx, by, "Recall", true, () -> send(Action.RECALL, id, 0));

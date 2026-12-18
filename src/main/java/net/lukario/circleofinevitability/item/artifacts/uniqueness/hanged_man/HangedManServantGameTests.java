@@ -150,6 +150,21 @@ public final class HangedManServantGameTests {
         h.assertTrue(HangedManSouls.selected(p) == 1, "R casts at once: no tap moves the slot");
         HangedManControls.pressR(p, h.getLevel());
         h.assertTrue(HangedManSouls.selected(p) == 1, "R never moves the slot");
+
+        // one soul in all three slots, a different ability in each
+        var all = HangedManPowers.abilitiesOf(HangedManPowers.toSoul(b, 0));
+        h.assertTrue(all.size() >= 3, "A Sequence 5 soul has at least three abilities");
+        for (int i = 0; i < 3; i++) {
+            h.assertTrue(HangedManSouls.setSlot(p, i, b.id()), "The same soul into slot " + (i + 1));
+            h.assertTrue(HangedManControls.pick(p, new HangedManControls.Pick(i, b.id(), all.get(i).name())), "Slot " + (i + 1) + " picks its own ability");
+        }
+        for (int i = 0; i < 3; i++) {
+            var cast = HangedManPowers.abilityOf(HangedManPowers.toSoul(p, b, i));
+            h.assertTrue(cast != null && cast.name().equals(all.get(i).name()), "Slot " + (i + 1) + " casts " + all.get(i).name());
+        }
+        HangedManSouls.select(p, 2);
+        h.assertTrue(HangedManPowers.castingSlot(p, b) == 2, "R casts from the selected slot");
+        h.assertTrue(HangedManSouls.slotted(p).size() == 1, "Its passives count once");
         h.succeed();
     }
 

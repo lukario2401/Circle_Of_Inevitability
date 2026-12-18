@@ -46,8 +46,7 @@ public final class HangedMan {
     public static final HangedManCore CORE = new HangedManCore();
 
     /**
-     * What R casts. The selected slot's own power goes off through HangedManSouls.Hooks.pressR (part 3 adds the
-     * quick second press that moves to the next slot). False when nothing went off, so no cooldown is spent.
+     * What R casts. The selected slot's picked ability goes off through HangedManSouls.Hooks.pressR. False when nothing went off, so no cooldown is spent.
      */
     public static final UniquePower SOULS_GIFT = UniquePower.of("hanged_man/souls_gift", "Soul's Gift",
             "hanged_man/glove", 9, 0,

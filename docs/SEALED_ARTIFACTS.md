@@ -964,6 +964,8 @@ Up to **3 souls** sit in the glove's slots; only slotted souls give powers:
 
 - **R** casts the selected slot's soul ability: one of its Pathway's lendable abilities at its Sequence or weaker,
   free (the soul pays), with a wait per slot (5 s at Sequence 9, 2 s more per Sequence above).
+- **One soul can fill all three slots**, each slot with a different one of its abilities (picked per slot in the
+  sneak + R list), each with its own wait. Its passives still count once.
 - While slotted, the soul gives its **Pathway's passives** up to its Sequence.
 - Two souls of the same mob kind in slots count once. A slotted soul that is out as a servant still gives its power.
 
@@ -985,7 +987,7 @@ Servants go back in (not lost) when you log out, change worlds, die, or the glov
 | **R** | cast the picked ability at once (works from anywhere on you) |
 
 While the glove is on you, the three slots show in the bottom-left corner of the screen, the selected one marked.
-Each soul remembers which of its abilities you picked; one you never picked casts its strongest.
+Each slot remembers which ability you picked for it; a slot you never picked for casts its soul's strongest.
 Any Uniqueness can split sneak + right-click from sneak + R the same way with `.useScreen((player, stack) -> ...)`.
 
 Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture` (wisp), `HangedManPowers` (waits),

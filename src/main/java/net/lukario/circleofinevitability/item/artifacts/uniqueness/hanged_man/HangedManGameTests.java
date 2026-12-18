@@ -131,7 +131,7 @@ public final class HangedManGameTests {
         h.succeed();
     }
 
-    /** Three slots, one soul per slot, R's selection wraps round. */
+    /** Three slots, one soul may fill several, R's selection wraps round. */
     private static void slots(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND);
         Zombie mob = beyonder(h, 6);
@@ -140,9 +140,10 @@ public final class HangedManGameTests {
         h.assertTrue(HangedManSouls.setSlot(p, 0, a.id()), "First soul into slot 1");
         h.assertTrue(HangedManSouls.setSlot(p, 2, b.id()), "Second soul into slot 3");
         h.assertTrue(HangedManSouls.isSlotted(p, a.id()) && HangedManSouls.slot(p, 1) == null, "Slot 2 empty");
-        h.assertTrue(HangedManSouls.setSlot(p, 1, a.id()), "Moving the first soul to slot 2");
-        h.assertTrue(HangedManSouls.slot(p, 0) == null && HangedManSouls.slot(p, 1) != null
-                && HangedManSouls.slot(p, 1).id().equals(a.id()), "It moved: one soul fills one slot");
+        h.assertTrue(HangedManSouls.setSlot(p, 1, a.id()), "The first soul into slot 2 as well");
+        h.assertTrue(HangedManSouls.slot(p, 0) != null && HangedManSouls.slot(p, 0).id().equals(a.id())
+                && HangedManSouls.slot(p, 1) != null && HangedManSouls.slot(p, 1).id().equals(a.id()), "One soul fills two slots");
+        h.assertTrue(HangedManSouls.clearSlot(p, 0) && HangedManSouls.slot(p, 1) != null, "Emptying one leaves the other");
         h.assertTrue(!HangedManSouls.setSlot(p, 3, a.id()) && !HangedManSouls.setSlot(p, 0, UUID.randomUUID()),
                 "No fourth slot, no unknown soul");
         List<HangedManSoul> slotted = HangedManSouls.slotted(p);
