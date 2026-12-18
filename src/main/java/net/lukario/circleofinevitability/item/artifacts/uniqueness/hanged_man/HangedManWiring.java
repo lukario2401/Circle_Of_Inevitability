@@ -22,6 +22,10 @@ public final class HangedManWiring {
         if (connected) return;
         connected = true;
 
+        // ---- part 2: souls taken on a kill (instead of the characteristic) and dropped when a servant dies
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.addDeathRule(HangedManCapture::deathRule);
+        // (end of part 2)
+
         // ---- part 3: servants
         HangedManSouls.Hooks.summon = HangedManServants::summon;
         HangedManSouls.Hooks.dismiss = HangedManServants::dismiss;

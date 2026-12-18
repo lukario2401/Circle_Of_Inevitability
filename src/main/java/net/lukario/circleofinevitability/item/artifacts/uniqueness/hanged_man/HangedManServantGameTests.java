@@ -85,7 +85,7 @@ public final class HangedManServantGameTests {
         h.succeed();
     }
 
-    /** It dies: its soul is lost for good, and it drops no characteristic. */
+    /** It dies: its soul is lost for good, and its characteristic drops then. */
     private static void death(GameTestHelper h) {
         ServerPlayer p = bearer(h);
         HangedManSoul soul = soul(h, p, 6);
@@ -98,7 +98,7 @@ public final class HangedManServantGameTests {
             h.assertTrue(HangedManSouls.slot(p, 0) == null, "Its slot is empty");
             boolean dropped = !h.getLevel().getEntitiesOfClass(ItemEntity.class, servant.getBoundingBox().inflate(6),
                     item -> item.getItem().getItem() instanceof BeyonderCharacteristicItem).isEmpty();
-            h.assertTrue(!dropped, "A servant drops no characteristic");
+            h.assertTrue(dropped, "A released soul drops its characteristic when killed");
             h.succeed();
         });
     }

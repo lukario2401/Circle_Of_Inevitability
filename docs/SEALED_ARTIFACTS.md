@@ -950,8 +950,11 @@ damage dealt**, and every kill heals **15%** of the victim's max health (half of
 - Kill a **Beyonder mob** (docs/BEYONDER_MOBS.md) with the glove in hand, or let one of your servants kill it while the
   glove is anywhere on you, and its soul goes into the glove: a pale wisp flies from the body into the glove, then a
   chime and "The Hanged Man takes ...'s soul (n/33)". **Normal mobs have no soul to give**, nor do players, summons,
-  projections or anyone's servants.
-- It holds **33 souls**. Full, it takes no more and says so (every 10 s at most).
+  projections or anyone's servants. A soul taken this way leaves **no Beyonder characteristic** behind.
+- It holds **33 souls**. Full, it takes no more and says so (every 10 s at most); the characteristic drops as usual.
+- A released soul (a servant) that is killed is lost, and **drops its characteristic then**.
+- Built on `BeyonderMobs.addDeathRule` (TAKEN: no drop, DROPS: drops even from a summon/projection), which any other
+  part can use to take or force a Beyonder mob's characteristic.
 - Each soul remembers its mob, its Beyonder **Pathway and Sequence**, its max health and its body. That decides what it
   gives you (docs/HANGED_MAN_SOULS.md has the full list per Pathway).
 

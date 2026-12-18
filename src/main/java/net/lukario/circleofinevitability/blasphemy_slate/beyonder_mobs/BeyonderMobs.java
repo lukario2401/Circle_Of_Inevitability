@@ -321,14 +321,67 @@ public final class BeyonderMobs {
                 BeyonderMobRules.AURA_MOTES, width * 0.4, height * 0.35, width * 0.4, 0.0);
     }
 
+    // =========================
+    // Death rules: what other parts of the mod say about a Beyonder mob's death
+    // =========================
+
+    /** What a DeathRule decides for one death. */
+    public enum Death {
+        /** No say: the next rule decides, or the usual rules (summons and projections drop nothing). */
+        PASS,
+        /** Something took it (a soul taken into a glove...): no characteristic drops, and it is no Beyonder any more. */
+        TAKEN,
+        /** Its characteristic drops even if it is a summon or a projection (a released Hanged Man soul). */
+        DROPS
+    }
+
+    /**
+     * A say in what a Beyonder mob's death leaves behind. Asked in the order they were added, after a death ward had
+     * its say and while the body is still a Beyonder (pathway(body) and sequence(body) still work); the first answer
+     * that is not PASS wins. To add one (from the part's own setup, once):
+     *
+     *   BeyonderMobs.addDeathRule((sl, body, killer) -> takesIt(body, killer) ? BeyonderMobs.Death.TAKEN : BeyonderMobs.Death.PASS);
+     */
+    @FunctionalInterface
+    public interface DeathRule {
+        Death decide(ServerLevel sl, LivingEntity body, Entity killer);
+    }
+
+    private static final java.util.List<DeathRule> DEATH_RULES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Adds a DeathRule (see there). */
+    public static void addDeathRule(DeathRule rule) {
+        DEATH_RULES.add(rule);
+    }
+
+    private static Death ruleFor(ServerLevel sl, LivingEntity body, Entity killer) {
+        for (DeathRule rule : DEATH_RULES) {
+            try {
+                Death death = rule.decide(sl, body, killer);
+                if (death != null && death != Death.PASS) return death;
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("A Beyonder mob death rule failed for {}", body.getType(), e);
+            }
+        }
+        return Death.PASS;
+    }
+
     /** It dies: its characteristic drops. LOW: after a death ward has had its say (DeathWard runs first). */
     @SubscribeEvent(priority = Priority.LOW)
     public static void onBeyonderMobDeath(LivingDeathEvent event) {
         LivingEntity body = event.getEntity();
         if (!(body.level() instanceof ServerLevel sl) || !isBeyonder(body)) return;
         if (body.getHealth() > 0f) return;                                 // its death was undone
-        if (BeyonderMobRules.SUMMONS_NEVER && Marionette.isSummoned(body)) return;
-        if (Projection.is(body)) return;                                   // a shade or a Hanged Man servant: it was never really here
-        dropCharacteristic(sl, body, event.getSource().getEntity());
+        Entity killer = event.getSource().getEntity();
+        Death ruled = ruleFor(sl, body, killer);
+        if (ruled == Death.TAKEN) {
+            body.getPersistentData().remove(TAG);                          // taken whole: nothing left to drop
+            return;
+        }
+        if (ruled != Death.DROPS) {
+            if (BeyonderMobRules.SUMMONS_NEVER && Marionette.isSummoned(body)) return;
+            if (Projection.is(body)) return;                               // a shade: it was never really here
+        }
+        dropCharacteristic(sl, body, killer);
     }
 }

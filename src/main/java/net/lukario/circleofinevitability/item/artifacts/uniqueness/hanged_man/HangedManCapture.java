@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
-import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.FlyTo;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.ChatFormatting;
@@ -12,10 +12,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.eventbus.api.listener.Priority;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
@@ -26,9 +22,11 @@ import java.util.UUID;
  * glove: a pale wisp flies from the body into the glove, then a soft chime and a line over the hotbar. At 33 the glove
  * takes no more and says so (once in a while, not on every kill).
  *
- * The soul is stored at once (so a quick second kill can't overfill it); the wisp is only the look.
+ * The soul is stored at once (so a quick second kill can't overfill it); the wisp is only the look. A soul taken this
+ * way leaves no Beyonder characteristic behind; a full glove lets it drop. When a released soul (a servant) is killed,
+ * its characteristic drops then. Both through BeyonderMobs.addDeathRule (deathRule, joined in HangedManWiring), so the
+ * soul is taken before the characteristic would drop.
  */
-@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HangedManCapture {
     /** How long the wisp takes to reach the glove, in ticks. */
     public static final int WISP_TICKS = 16;
@@ -39,17 +37,17 @@ public final class HangedManCapture {
 
     private HangedManCapture() {}
 
-    // LOWEST: whatever cheats death (DeathWard, the Fool's figurines) has had its say first
-    @SubscribeEvent(priority = Priority.LOWEST)
-    public static void onHangedManKill(LivingDeathEvent event) {
-        LivingEntity dead = event.getEntity();
-        if (!(dead.level() instanceof ServerLevel level) || !HangedManSouls.capturable(dead)) return;
-        try {
-            ServerPlayer taker = taker(level, event.getSource().getEntity());
-            if (taker != null) take(level, taker, dead);
-        } catch (RuntimeException e) {
-            CircleOfInevitability.LOGGER.error("The Hanged Man could not take a soul from {}", dead.getType(), e);
-        }
+    /**
+     * BeyonderMobs.DeathRule (added in HangedManWiring): asked while the dying mob is still a Beyonder, before its
+     * characteristic would drop. A kill the glove takes is TAKEN (the soul goes in, no characteristic drops); a full
+     * glove passes (it drops as usual). A released soul (a servant) that dies DROPS its characteristic then.
+     */
+    static BeyonderMobs.Death deathRule(ServerLevel level, LivingEntity dead, @Nullable Entity killer) {
+        if (HangedManServants.isServant(dead) || HangedManSouls.isServant(dead)) return BeyonderMobs.Death.DROPS;
+        if (!HangedManSouls.capturable(dead)) return BeyonderMobs.Death.PASS;
+        ServerPlayer taker = taker(level, killer);
+        if (taker == null) return BeyonderMobs.Death.PASS;
+        return take(level, taker, dead) != null ? BeyonderMobs.Death.TAKEN : BeyonderMobs.Death.PASS;
     }
 
     /** Who gets the soul for a kill by 'killer': the player themselves with the glove in hand, or a servant's owner. */

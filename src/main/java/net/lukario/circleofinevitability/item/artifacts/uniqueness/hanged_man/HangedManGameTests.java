@@ -40,6 +40,7 @@ public final class HangedManGameTests {
         FUNCTIONS.register("hanged_man_save_load", () -> HangedManGameTests::saveLoad);
         FUNCTIONS.register("hanged_man_awake", () -> HangedManGameTests::awake);
         FUNCTIONS.register("hanged_man_joined", () -> HangedManGameTests::joined);
+        FUNCTIONS.register("hanged_man_kill_takes_soul", () -> HangedManGameTests::killTakesSoul);
     }
     private HangedManGameTests() {}
 
@@ -89,6 +90,32 @@ public final class HangedManGameTests {
         h.assertTrue(DarkAngel.PATHWAY.equals(soul.pathway()) && soul.sequence() == 7, "The soul keeps Pathway and Sequence");
         h.assertTrue("minecraft:zombie".equals(soul.type()) && soul.in(), "It knows its mob type and starts inside the glove");
         h.assertTrue(!soul.body().contains("UUID") && !soul.body().contains("Pos"), "The saved body forgets where it died");
+        h.succeed();
+    }
+
+    /** Characteristics lying around 'mob' (within 6 blocks). */
+    private static long characteristicsNear(GameTestHelper h, net.minecraft.world.entity.Entity mob) {
+        return h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mob.getBoundingBox().inflate(6),
+                item -> item.getItem().getItem() instanceof net.lukario.circleofinevitability.item.BeyonderCharacteristicItem).size();
+    }
+
+    /**
+     * A real kill with the glove in hand: the soul goes in and no characteristic drops (the drop used to run first and
+     * left nothing to take). With a full glove the characteristic drops as usual.
+     */
+    private static void killTakesSoul(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND);
+        Zombie mob = beyonder(h, 7);
+        mob.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1000f);
+        h.assertTrue(!mob.isAlive(), "The mob died");
+        h.assertTrue(HangedManSouls.count(p) == 1, "Its soul went into the glove");
+        h.assertTrue(characteristicsNear(h, mob) == 0, "No characteristic dropped");
+
+        Zombie mob2 = beyonder(h, 8);
+        for (int i = HangedManSouls.count(p); i < HangedManSouls.MAX_SOULS; i++) HangedManSouls.capture(p, mob2);
+        h.assertTrue(HangedManSouls.full(p), "Glove full");
+        mob2.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 1000f);
+        h.assertTrue(!mob2.isAlive() && characteristicsNear(h, mob2) == 1, "A full glove lets the characteristic drop");
         h.succeed();
     }
 

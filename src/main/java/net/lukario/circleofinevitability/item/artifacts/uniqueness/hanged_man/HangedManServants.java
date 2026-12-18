@@ -34,7 +34,8 @@ import java.util.UUID;
  *
  * A servant is a spectral copy of the Beyonder it was: the same kind of mob, made a Beyonder of the same Pathway and
  * Sequence again (BeyonderMobs.make), so it fights with its own body and casts its own Pathway's abilities
- * (MobCasting); see-through, silent and dropping nothing (Projection); on its owner's side and unable to hurt them
+ * (MobCasting); see-through and silent (Projection), but its
+ * characteristic drops when it is killed (HangedManCapture.deathRule); on its owner's side and unable to hurt them
  * (a Marionette summon underneath).
  *
  *   Attack: the Marionette's own targeting (what the owner hits, what hits the owner, its own fight, the nearest monster)
