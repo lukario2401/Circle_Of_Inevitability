@@ -3305,6 +3305,25 @@ Good to know:
 
 ---
 
+## FlyTo: a light that flies into someone
+
+Particles only, nothing to hit or stop: a soul pulled into a glove or lantern, a spark drawn back to a wand, essence
+leaving a corpse. Unlike a `Seeker` it has no model and does no damage; it just travels over a fixed number of ticks
+from a spot to a creature, following the creature if it moves, with an optional arc, and runs something when it
+lands (`combat/FlyTo`).
+
+```java
+FlyTo.fly(sl, victim.getEyePosition(), player,                    // lands at the player's chest
+        ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL,        // head, trail (or null)
+        16, .8,                                                   // ticks, arc height in blocks
+        () -> Spells.sound(sl, player.position(), SoundEvents.SOUL_ESCAPE.value(), 1f, 1.2f));
+
+FlyTo.fly(sl, from, player, HangedMan::glovePos, head, trail, 16, .8, null);   // or aim at a spot of your own
+```
+
+It stops without landing (and without running the end) if the creature dies, is removed or leaves the level. Used by
+The Hanged Man for the soul wisp on a kill (`HangedManCapture`).
+
 ## 7. Where each tool is used
 
 Every tool has a worked example in `AttendantOfMysteries.java`:

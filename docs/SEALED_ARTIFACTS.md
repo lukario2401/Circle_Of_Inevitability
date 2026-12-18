@@ -928,6 +928,62 @@ Its prices, unsealed: Losing Control is **2.5 minutes** (the time already gone k
 without a kill** and one of your marionettes cuts its thread and turns on you, and **3 hearts** less max health.
 Sealing it again lets go of marionettes past 3. Numbers: `FoolUnsealed`. Tests: `fool_unsealed_*` (-PfoolTests).
 
+## The Hanged Man (Uniqueness)
+
+**Item id:** `circle_of_inevitability:hanged_man`
+
+```text
+/give @s circle_of_inevitability:hanged_man
+```
+
+The Uniqueness of the Dark Angel (Hanged Man) Pathway: a glove of pale leather with a hangman's rope round the wrist,
+bone plates on the knuckles and an eye of soul light on its back. It drops only from Dark Angel Pathway Beyonder bosses
+killed by a player. Held in **either hand** it is drawn on the hand itself, in first and third person; the eye and the
+veins under the leather glow brighter and bluer with every soul it holds (dim ash teal empty, soul cyan at 33).
+
+It has **no meter** and **no price**. Held (main or off hand) it works at full strength; anywhere else on you its slot
+powers and protection work at half, and it takes no souls. While it is on you: **50% less damage taken**, **x1.5
+damage dealt**, and every kill heals **15%** of the victim's max health (half of each when it is not in a hand).
+
+### Souls
+
+- Kill a **Beyonder mob** (docs/BEYONDER_MOBS.md) with the glove in hand, or let one of your servants kill it while the
+  glove is anywhere on you, and its soul goes into the glove: a pale wisp flies from the body into the glove, then a
+  chime and "The Hanged Man takes ...'s soul (n/33)". **Normal mobs have no soul to give**, nor do players, summons,
+  projections or anyone's servants.
+- It holds **33 souls**. Full, it takes no more and says so (every 10 s at most).
+- Each soul remembers its mob, its Beyonder **Pathway and Sequence**, its max health and its body. That decides what it
+  gives you (docs/HANGED_MAN_SOULS.md has the full list per Pathway).
+
+### Three slots
+
+Up to **3 souls** sit in the glove's slots; only slotted souls give powers:
+
+- **R** casts the selected slot's soul ability: one of its Pathway's lendable abilities at its Sequence or weaker,
+  free (the soul pays), with a wait per slot (5 s at Sequence 9, 2 s more per Sequence above).
+- While slotted, the soul gives its **Pathway's passives** up to its Sequence.
+- Two souls of the same mob kind in slots count once. A slotted soul that is out as a servant still gives its power.
+
+### Servants
+
+Any soul can be **let out** as a servant: a see-through spectral copy of the Beyonder it was, of the same Pathway and
+Sequence, casting its own abilities and on your side. **Attack** mode hunts what you fight and what fights you;
+**Guard** mode stays within 4 blocks and fights only what threatens you. Send it **back in** and its soul is kept.
+
+**If a servant dies, its soul is lost for good**: it leaves its slot and the glove, and can't be used or let out again.
+Servants go back in (not lost) when you log out, change worlds, die, or the glove leaves your inventory.
+
+### Controls: everything on R
+
+| Key | Does |
+| --- | --- |
+| **R** | use the selected slot's power (works from anywhere on you) |
+| **R twice quickly** | select the next slot |
+| **Sneak + R** | open the soul screen: the 33 souls, the 3 slots, let out / send back, Attack / Guard |
+
+Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture` (wisp), `HangedManPowers` (waits),
+`HangedManServants` (guard radius). Tests: `-PonlyTests=hanged_man` (every part's `hanged_man_*` tests).
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
@@ -1378,6 +1434,17 @@ public static void onSetup(FMLClientSetupEvent event) { LOOK.register(); }
   cape) and `FoolCloakShape` (the shape, plain Java; texture painted by `tools/item_art/fool_cloak.py`).
 - Tests (no game needed): `tools/tests/WornLookTest.java` checks Cloth, QuadMesh and the Fool's cloak shape; the
   javac line is at its top.
+
+### A uniqueness built from parts joined by hooks (The Hanged Man)
+
+The Hanged Man was written as four parts at once, so its pieces meet through plain static hooks instead of calling each
+other: `HangedManSouls.Hooks` (`summon`, `dismiss`, `guard`, `isActive`, `castActive`, `pressR`, `openScreen`) on the
+soul list's side, `HangedManServants.ON_LOST / ON_BACK / HAS_GLOVE` on the servants' side. Every hook is set in one
+place, `HangedManWiring.connect()`, called from `HangedMan`'s static block, so it is in place once the item registers.
+Its one power, Soul's Gift, only calls `Hooks.pressR`, and `.picker(...)` only calls `Hooks.openScreen`: the
+uniqueness framework's R and sneak + R reach code that knows nothing about it. Souls are named by UUID, never by list
+index (indexes shift when a soul is lost). `HangedManSouls` saves into `Uniqueness.state(player)` and sends
+`HangedManSoulsPacket` after every change; the client reads `client/hanged_man/HangedManClientSouls`.
 
 ### Gear worn on the hand (The Hanged Man's glove)
 
