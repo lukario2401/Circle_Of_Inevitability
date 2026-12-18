@@ -77,7 +77,18 @@ public abstract class SealedArtifactItem extends Item {
     @Override
     public final InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer user)) return InteractionResult.SUCCESS;
-        return useFrom(server, user, player.getItemInHand(hand), player.isShiftKeyDown());
+        ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && !user.isSpectator() && user.isAlive() && sneakRightClick(server, user, stack))
+            return InteractionResult.SUCCESS;
+        return useFrom(server, user, stack, player.isShiftKeyDown());
+    }
+
+    /**
+     * Sneak + right-click on the item itself only (never a key that casts it from elsewhere). Return true when it did
+     * something of its own; false (the default) goes on to sneakUse as before.
+     */
+    protected boolean sneakRightClick(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        return false;
     }
 
     /**

@@ -976,16 +976,17 @@ Sequence, casting its own abilities and on your side. **Attack** mode hunts what
 **If a servant dies, its soul is lost for good**: it leaves its slot and the glove, and can't be used or let out again.
 Servants go back in (not lost) when you log out, change worlds, die, or the glove leaves your inventory.
 
-### Controls: everything on R
+### Controls
 
 | Key | Does |
 | --- | --- |
-| **R** | use the selected slot's power (works from anywhere on you) |
-| **R twice quickly** | select the next slot |
-| **Sneak + R** | open the soul screen: the 33 souls, the 3 slots, let out / send back, Attack / Guard |
+| **Sneak + right-click** (glove in hand) | open the soul screen: the 33 souls, put them in the 3 slots, let out / send back, Attack / Guard |
+| **Sneak + R** | a list of every ability of the slotted souls: pick one and R casts it |
+| **R** | cast the picked ability at once (works from anywhere on you) |
 
 While the glove is on you, the three slots show in the bottom-left corner of the screen, the selected one marked.
-With one slot or none filled, R casts at once (there is nothing to move to).
+Each soul remembers which of its abilities you picked; one you never picked casts its strongest.
+Any Uniqueness can split sneak + right-click from sneak + R the same way with `.useScreen((player, stack) -> ...)`.
 
 Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture` (wisp), `HangedManPowers` (waits),
 `HangedManServants` (guard radius). Tests: `-PonlyTests=hanged_man` (every part's `hanged_man_*` tests).

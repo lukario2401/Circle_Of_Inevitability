@@ -226,6 +226,13 @@ public class UniquenessItem extends SealedArtifactItem {
     // ---------- the ability list
 
     @Override
+    protected boolean sneakRightClick(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.useScreen() == null) return false;                       // sneak + right-click = sneak + R
+        uniqueness.useScreen().accept(player, stack);
+        return true;
+    }
+
+    @Override
     protected boolean sneakUse(ServerLevel level, ServerPlayer player, ItemStack stack) {
         if (uniqueness.isPassive()) {                                           // no list: nothing to pick
             if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);  // sneak: the next mode (The Fool's Mask)

@@ -26,9 +26,10 @@ import org.jspecify.annotations.Nullable;
  *  - A soul can be let out as a servant, a spectral copy of the Beyonder it was, that attacks or guards, and sent back
  *    in (part 3). If the servant dies, the soul is lost (HangedManSouls handles that).
  *
- * Everything is on R (luka, 2026-12-18): R uses the selected slot's power, a quick second R moves to the next slot,
- * sneak + R opens the soul screen. R reaches it from anywhere on you (keyFromInventory). The core routes R through
- * HangedManSouls.Hooks.pressR and sneak + R through Hooks.openScreen; part 3 sets both.
+ * Controls (luka, 2026-12-18): sneak + right-click opens the soul screen (put souls in the slots), sneak + R lists every
+ * ability of the slotted souls (pick one), R casts the picked one at once. R reaches it from anywhere on you
+ * (keyFromInventory). R goes through HangedManSouls.Hooks.pressR, sneak + right-click through Hooks.openScreen (both set
+ * in HangedManWiring), sneak + R to HangedManControls.openAbilityList.
  *
  * Awake: in either hand (awake). Elsewhere on you its boons and slot powers still work at half strength (potency),
  * but it takes no souls. It has no meter: nothing grows and nothing gates (noMeter).
@@ -50,17 +51,18 @@ public final class HangedMan {
      */
     public static final UniquePower SOULS_GIFT = UniquePower.of("hanged_man/souls_gift", "Soul's Gift",
             "hanged_man/glove", 9, 0,
-            "Use the power of the soul in your selected slot. Press R again quickly to move to the next slot; "
-                    + "sneak + R opens the souls in the glove.",
+            "Cast the ability you picked from your slotted souls. Sneak + R picks the ability; "
+                    + "sneak + right-click the glove to put souls in its slots.",
             (player, level) -> HangedManSouls.Hooks.pressR.test(player, level));
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, NAME)
             .power(SOULS_GIFT)                                         // R: the selected slot (Hooks.pressR)
             .keyFromInventory()                                        // R reaches it from anywhere on you
-            .picker((player, stack) -> HangedManSouls.Hooks.openScreen.accept(player))   // sneak + R: the soul screen
+            .picker(HangedManControls::openAbilityList)                // sneak + R: pick the ability R casts
+            .useScreen((player, stack) -> HangedManSouls.Hooks.openScreen.accept(player))   // sneak + right-click: the soul screen
             .corruption(0, sequence -> 0, 0)                          // no meter: nothing grows
             .noMeter("Its powers come from the souls in its three slots.")
-            .cooldown(0)                                              // R, R quickly must both reach Hooks.pressR; each slot waits by itself (HangedManPowers)
+            .cooldown(0)                                              // each slot waits by itself (HangedManPowers)
             .potency(HangedMan::power)
             .damageTaken(.5f)                                         // half damage while it is on you
             .damageDealt(1.5f)

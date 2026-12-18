@@ -70,7 +70,8 @@ public final class HangedManSouls {
     /** The most servants out at once (a soft cap: lower it to keep fights readable). */
     public static int MAX_OUT = MAX_SOULS;
 
-    static final String SOULS = "hanged_man_souls", SLOT = "hanged_man_slot_", SELECTED = "hanged_man_selected";
+    static final String SOULS = "hanged_man_souls", SLOT = "hanged_man_slot_", SELECTED = "hanged_man_selected",
+            CHOICE = "hanged_man_choice";
 
     /**
      * Where the other parts plug in (set once, in a static block or at join time). The defaults do nothing, so the core
@@ -96,12 +97,12 @@ public final class HangedManSouls {
         public static BiPredicate<ServerPlayer, HangedManSoul> castActive = (player, soul) -> false;
 
         /**
-         * R pressed (not sneaking). Part 3 sets this (double-tap R selects the next slot); the default uses the selected
-         * slot's power. True if something happened.
+         * R pressed (not sneaking). Part 3 sets this; the default uses the selected slot's power. True if something
+         * happened.
          */
         public static BiPredicate<ServerPlayer, ServerLevel> pressR = (player, level) -> useSelected(player);
 
-        /** Sneak + R: opens the soul screen. Part 3. */
+        /** Sneak + right-click with the glove: opens the soul screen. Part 3. */
         public static Consumer<ServerPlayer> openScreen = player -> {};
 
         /** A servant's mode changed (setGuard): true Guard, false Attack. Part 3 moves the servant that is out. */
@@ -336,6 +337,7 @@ public final class HangedManSouls {
         if (found.servant() != null) SERVANTS.remove(found.servant());
         CompoundTag state = state(player);
         for (int i = 0; i < SLOTS; i++) if (id.toString().equals(state.getStringOr(SLOT + i, ""))) state.remove(SLOT + i);
+        state.getCompoundOrEmpty(CHOICE).remove(id.toString());
         save(player, souls);
         if (say) player.sendSystemMessage(Component.literal(found.name() + "'s soul is lost.").withStyle(ChatFormatting.DARK_AQUA));
         return found.lost();
@@ -381,6 +383,24 @@ public final class HangedManSouls {
     public static void select(ServerPlayer player, int slot) {
         state(player).putInt(SELECTED, Math.clamp(slot, 0, SLOTS - 1));
         sync(player);
+    }
+
+    /**
+     * The ability R casts for this soul, by name, as picked in the sneak + R list ("" when none was picked: its best
+     * one). HangedManPowers.toSoul turns it into the soul's choice.
+     */
+    public static String choice(ServerPlayer player, UUID id) {
+        return id == null ? "" : state(player).getCompoundOrEmpty(CHOICE).getStringOr(id.toString(), "");
+    }
+
+    /** Makes R cast 'ability' (by name) for this soul ("" or null: back to its best one). */
+    public static void setChoice(ServerPlayer player, UUID id, @Nullable String ability) {
+        if (id == null) return;
+        CompoundTag state = state(player);
+        CompoundTag choices = state.getCompoundOrEmpty(CHOICE).copy();
+        if (ability == null || ability.isEmpty()) choices.remove(id.toString());
+        else choices.putString(id.toString(), ability);
+        state.put(CHOICE, choices);
     }
 
     /** R moves on to the next slot (wrapping round). Returns the slot it is on now. */

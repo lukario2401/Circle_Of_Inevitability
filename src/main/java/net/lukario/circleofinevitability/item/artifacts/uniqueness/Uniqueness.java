@@ -597,6 +597,17 @@ public final class Uniqueness {
 
     public java.util.function.BiConsumer<ServerPlayer, ItemStack> picker() { return picker; }
 
+    private java.util.function.BiConsumer<ServerPlayer, ItemStack> useScreen;
+
+    /**
+     * Opens this when its bearer sneaks + right-clicks the item itself, so sneak + R and sneak + right-click can do two
+     * different things (The Hanged Man: sneak + right-click sets the souls, sneak + R picks the ability). 'stack' is
+     * the copy they used. Unset, sneak + right-click does what sneak + R does (picker, or the usual list).
+     */
+    public Uniqueness useScreen(java.util.function.BiConsumer<ServerPlayer, ItemStack> screen) { this.useScreen = screen; return this; }
+
+    public java.util.function.BiConsumer<ServerPlayer, ItemStack> useScreen() { return useScreen; }
+
     /**
      * Asked before every cast from the item or the key, after redirect and before any cooldown or downside: non-null
      * refuses the cast with that message (nothing is spent). Unlike a downside's blocksCast it also holds for the

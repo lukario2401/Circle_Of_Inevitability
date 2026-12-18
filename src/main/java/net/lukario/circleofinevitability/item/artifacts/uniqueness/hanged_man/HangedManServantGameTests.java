@@ -36,7 +36,7 @@ public final class HangedManServantGameTests {
         FUNCTIONS.register("hanged_man_servant_death", () -> HangedManServantGameTests::death);
         FUNCTIONS.register("hanged_man_servant_guard", () -> HangedManServantGameTests::guard);
         FUNCTIONS.register("hanged_man_servant_vanished", () -> HangedManServantGameTests::vanished);
-        FUNCTIONS.register("hanged_man_r_double_tap", () -> HangedManServantGameTests::doubleTap);
+        FUNCTIONS.register("hanged_man_r_double_tap", () -> HangedManServantGameTests::doubleTap);   // now: the sneak + R ability list
         FUNCTIONS.register("hanged_man_screen_buttons", () -> HangedManServantGameTests::screenButtons);
     }
     private HangedManServantGameTests() {}
@@ -131,16 +131,25 @@ public final class HangedManServantGameTests {
         h.succeed();
     }
 
-    /** With two slots filled, a quick second R moves to the next slot at once. */
+    /** Sneak + R lists every slotted soul's abilities; picking one makes R use that slot and cast that ability. */
     private static void doubleTap(GameTestHelper h) {
         ServerPlayer p = bearer(h);
-        HangedManSoul a = soul(h, p, 7), b = soul(h, p, 6);
+        HangedManSoul a = soul(h, p, 7), b = soul(h, p, 5);
         h.assertTrue(HangedManSouls.setSlot(p, 0, a.id()) && HangedManSouls.setSlot(p, 1, b.id()), "Two slots filled");
         HangedManSouls.select(p, 0);
+        java.util.List<HangedManControls.Pick> picks = HangedManControls.picks(p);
+        int fromA = HangedManPowers.abilitiesOf(HangedManPowers.toSoul(a, 0)).size();
+        int fromB = HangedManPowers.abilitiesOf(HangedManPowers.toSoul(b, 1)).size();
+        h.assertTrue(picks.size() == fromA + fromB && fromB > 0, "Every ability of both slotted souls is listed");
+        HangedManControls.Pick first = null;
+        for (HangedManControls.Pick pick : picks) if (pick.slot() == 1) { first = pick; break; }
+        h.assertTrue(first != null && HangedManControls.pick(p, first), "Picked slot 2's first ability");
+        h.assertTrue(HangedManSouls.selected(p) == 1, "R now uses slot 2");
+        var chosen = HangedManPowers.abilityOf(HangedManPowers.toSoul(p, b, 1));
+        h.assertTrue(chosen != null && chosen.name().equals(first.ability()), "R casts the picked ability, not the best one");
+        h.assertTrue(HangedManSouls.selected(p) == 1, "R casts at once: no tap moves the slot");
         HangedManControls.pressR(p, h.getLevel());
-        h.assertTrue(HangedManSouls.selected(p) == 0, "One tap does not move the slot");
-        HangedManControls.pressR(p, h.getLevel());
-        h.assertTrue(HangedManSouls.selected(p) == 1, "The second tap moved it to slot 2");
+        h.assertTrue(HangedManSouls.selected(p) == 1, "R never moves the slot");
         h.succeed();
     }
 

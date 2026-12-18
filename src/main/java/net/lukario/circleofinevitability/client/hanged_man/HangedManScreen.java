@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The Hanged Man's soul screen (sneak + R): the three slots on top, every soul below, and buttons for the soul you pick.
+ * The Hanged Man's soul screen (sneak + right-click the glove): the three slots on top, every soul below, and buttons for the soul you pick.
  * It only shows HangedManClientSouls and sends HangedManActionPacket; the server does the change and syncs back, so
  * what you see is always what the glove holds. Same look as AbilityListScreen.
  *

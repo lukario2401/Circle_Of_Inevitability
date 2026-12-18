@@ -10,7 +10,8 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
  *  - HangedManServants makes the servant mobs (summon), takes them away (dismiss), switches Attack/Guard (applyGuard)
  *    and counts a servant that vanished without dying back in (HangedManSouls.back). The core keeps the list, loses a
  *    soul when its servant dies and sends every servant back on logout, a new dimension or without the glove.
- *  - HangedManControls is R (tap: the selected slot, double tap: the next slot) and the soul screen (sneak + R).
+ *  - HangedManControls is R (casts the picked ability), the ability list (sneak + R, set in HangedMan) and the soul
+ *    screen (sneak + right-click).
  */
 public final class HangedManWiring {
     private static boolean connected;
