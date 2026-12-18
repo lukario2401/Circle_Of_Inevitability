@@ -597,6 +597,16 @@ public final class Uniqueness {
 
     public java.util.function.BiConsumer<ServerPlayer, ItemStack> picker() { return picker; }
 
+    private boolean castsOnlyFromKey;
+
+    /**
+     * A plain right-click with it in hand does nothing (no cast, no effects): only the Uniqueness key (R) casts it.
+     * Sneak + right-click still works (useScreen or its list). The Hanged Man's glove.
+     */
+    public Uniqueness castsOnlyFromKey() { this.castsOnlyFromKey = true; return this; }
+
+    public boolean keyOnly() { return castsOnlyFromKey; }
+
     private java.util.function.BiConsumer<ServerPlayer, ItemStack> useScreen;
 
     /**

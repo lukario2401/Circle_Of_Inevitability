@@ -72,6 +72,7 @@ public final class HangedManGameTests {
         var drop = BeyonderMobRules.UNIQUENESSES.get(DarkAngel.PATHWAY);
         h.assertTrue(drop != null && drop.get() == ModItems.HANGED_MAN.get(), "Dark Angel bosses drop it");
         h.assertTrue(U.tooltip() != null, "It has its tooltip");
+        h.assertTrue(U.keyOnly(), "A plain right-click does nothing: only R casts it");
         h.succeed();
     }
 

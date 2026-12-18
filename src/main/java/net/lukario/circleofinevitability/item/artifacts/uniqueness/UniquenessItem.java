@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.CustomData;
@@ -224,6 +225,11 @@ public class UniquenessItem extends SealedArtifactItem {
     }
 
     // ---------- the ability list
+
+    @Override
+    protected boolean ignoresRightClick(Player player, ItemStack stack, boolean sneak) {
+        return !sneak && uniqueness != null && uniqueness.keyOnly();
+    }
 
     @Override
     protected boolean sneakRightClick(ServerLevel level, ServerPlayer player, ItemStack stack) {

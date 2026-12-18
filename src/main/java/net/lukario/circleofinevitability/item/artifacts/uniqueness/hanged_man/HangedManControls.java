@@ -102,8 +102,9 @@ public final class HangedManControls {
                     + (ability != null ? " Sequence " + ability.sequence() : "") + (on ? " · R fires this" : "");
             list.row(ability == null ? UniquenessItem.icon("hanged_man/soul") : ability.icon(), name, detail).marked(on);
             int wait = HangedManPowers.cooldownOf(HangedManPowers.toSoul(soul, row.slot()));
-            list.description(soul.name() + "'s soul (" + soul.pathway() + ", Sequence " + soul.sequence() + ") lends "
-                    + name + "." + (wait > 0 ? " Its own wait after a cast: " + wait / 20 + " s." : " No cooldown."));
+            String what = HangedManPowers.describe(player, ability);
+            list.description((what.isEmpty() ? "" : what + "\n\n") + "From " + soul.name() + "'s soul (" + soul.pathway()
+                    + ", Sequence " + soul.sequence() + ")." + (wait > 0 ? " Its own wait after a cast: " + wait / 20 + " s." : ""));
         }
         list.onPick((picker, chosen) -> {
             List<Pick> picked = new ArrayList<>();

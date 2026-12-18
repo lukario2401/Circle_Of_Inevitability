@@ -76,11 +76,20 @@ public abstract class SealedArtifactItem extends Item {
 
     @Override
     public final InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (ignoresRightClick(player, player.getItemInHand(hand), player.isShiftKeyDown())) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer user)) return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown() && !user.isSpectator() && user.isAlive() && sneakRightClick(server, user, stack))
             return InteractionResult.SUCCESS;
         return useFrom(server, user, stack, player.isShiftKeyDown());
+    }
+
+    /**
+     * True when right-clicking the item itself does nothing at all (no cast, no swing), both sides. 'sneak': sneaking.
+     * Keys that cast it (useFrom) are not affected. Default false.
+     */
+    protected boolean ignoresRightClick(Player player, ItemStack stack, boolean sneak) {
+        return false;
     }
 
     /**

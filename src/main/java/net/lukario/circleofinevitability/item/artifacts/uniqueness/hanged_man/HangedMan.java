@@ -57,6 +57,7 @@ public final class HangedMan {
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, NAME)
             .power(SOULS_GIFT)                                         // R: the selected slot (Hooks.pressR)
             .keyFromInventory()                                        // R reaches it from anywhere on you
+            .castsOnlyFromKey()                                        // a plain right-click does nothing (luka, 2026-12-18)
             .picker(HangedManControls::openAbilityList)                // sneak + R: pick the ability R casts
             .useScreen((player, stack) -> HangedManSouls.Hooks.openScreen.accept(player))   // sneak + right-click: the soul screen
             .corruption(0, sequence -> 0, 0)                          // no meter: nothing grows

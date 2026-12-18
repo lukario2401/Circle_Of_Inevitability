@@ -68,6 +68,24 @@ public final class HangedManPowers {
         return new ArrayList<>(AbilityCatalog.soulPowers(soul.pathway(), soul.sequence()));
     }
 
+    /**
+     * What an ability does, for the sneak + R list's hover text: a wheel entry's own .description(...), a key's sneak
+     * or normal form named. "" when it has none.
+     */
+    public static String describe(ServerPlayer player, AbilityCatalog.Power power) {
+        if (power == null) return "";
+        var cast = power.cast();
+        if (cast.entry() != null) {
+            try {
+                return cast.entry().description(player);
+            } catch (RuntimeException e) {
+                return "";
+            }
+        }
+        return cast.ability() == null ? "" : "The " + cast.pathway() + " key ability " + cast.ability().name()
+                + (cast.sneak() ? ", its sneak form." : ".");
+    }
+
     /** The name shown for an ability ("Door Opening", without its Pathway). */
     public static String nameOf(AbilityCatalog.Power power) {
         return power == null ? "" : AbilityCatalog.shortName(power);

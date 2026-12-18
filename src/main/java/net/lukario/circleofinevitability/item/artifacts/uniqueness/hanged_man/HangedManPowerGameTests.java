@@ -53,6 +53,10 @@ public final class HangedManPowerGameTests {
         AbilityCatalog.Power first = HangedManPowers.abilityOf(strong.choosing(0));
         h.assertTrue(first.id().equals(many.get(0).id()), "A choice picks that ability");
         h.assertTrue(HangedManPowers.of(strong).castable(), "Its power can be cast with R");
+        ServerPlayer viewer = TestKit.player(h, "hm-describe");
+        boolean described = false;
+        for (AbilityCatalog.Power a : many) described |= a.cast().entry() != null && !HangedManPowers.describe(viewer, a).isEmpty();
+        h.assertTrue(described, "Wheel abilities show their own description on hover");
         h.succeed();
     }
 
