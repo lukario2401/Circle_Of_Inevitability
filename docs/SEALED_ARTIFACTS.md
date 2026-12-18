@@ -981,6 +981,9 @@ Servants go back in (not lost) when you log out, change worlds, die, or the glov
 | **R twice quickly** | select the next slot |
 | **Sneak + R** | open the soul screen: the 33 souls, the 3 slots, let out / send back, Attack / Guard |
 
+While the glove is on you, the three slots show in the bottom-left corner of the screen, the selected one marked.
+With one slot or none filled, R casts at once (there is nothing to move to).
+
 Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture` (wisp), `HangedManPowers` (waits),
 `HangedManServants` (guard radius). Tests: `-PonlyTests=hanged_man` (every part's `hanged_man_*` tests).
 

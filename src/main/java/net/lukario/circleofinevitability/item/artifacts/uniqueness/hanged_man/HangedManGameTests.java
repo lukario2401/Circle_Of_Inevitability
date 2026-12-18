@@ -38,6 +38,7 @@ public final class HangedManGameTests {
         FUNCTIONS.register("hanged_man_lose", () -> HangedManGameTests::lose);
         FUNCTIONS.register("hanged_man_save_load", () -> HangedManGameTests::saveLoad);
         FUNCTIONS.register("hanged_man_awake", () -> HangedManGameTests::awake);
+        FUNCTIONS.register("hanged_man_joined", () -> HangedManGameTests::joined);
     }
     private HangedManGameTests() {}
 
@@ -171,5 +172,29 @@ public final class HangedManGameTests {
         ServerPlayer none = UniquenessTestKit.bearer(h, U, Hold.NONE, "hanged-man-none");
         h.assertTrue(!HangedMan.carries(none) && HangedManCapture.taker(h.getLevel(), none) == null, "Without it: nothing");
         h.succeed();
+    }
+
+    /** Every part is joined: a released soul comes out as a servant, goes back in, and a dead servant loses its soul. */
+    private static void joined(GameTestHelper h) {
+        h.assertTrue(HangedManWiring.connected(), "HangedManWiring ran when the glove registered");
+        ServerPlayer p = bearer(h, Hold.HAND);
+        TestKit.room(h);
+        HangedManSoul soul = HangedManSouls.capture(p, beyonder(h, 7));
+        h.assertTrue(soul != null, "A soul to let out");
+        h.assertTrue(HangedManSouls.release(p, soul.id()), "Hooks.summon (part 3) brings it out");
+        HangedManSoul out = HangedManSouls.soul(p, soul.id());
+        var servant = out == null ? null : HangedManSouls.servant(p, out);
+        h.assertTrue(out != null && out.out() && servant != null, "It is out, with a servant in the world");
+        h.assertTrue(HangedManSouls.isServant(servant) && HangedManServants.isServant(servant), "Both sides know the servant");
+        h.assertTrue(!HangedManSouls.capturable((net.minecraft.world.entity.LivingEntity) servant), "A servant gives no soul");
+        h.assertTrue(HangedManSouls.recall(p, soul.id()) && HangedManSouls.soul(p, soul.id()).in(), "Hooks.dismiss sends it back in");
+        h.assertTrue(HangedManSouls.release(p, soul.id()), "Out again");
+        var again = HangedManSouls.servant(p, HangedManSouls.soul(p, soul.id()));
+        h.assertTrue(again instanceof net.minecraft.world.entity.LivingEntity, "A living servant");
+        ((net.minecraft.world.entity.LivingEntity) again).kill(h.getLevel());
+        h.runAfterDelay(2, () -> {
+            h.assertTrue(HangedManSouls.soul(p, soul.id()) == null && HangedManSouls.count(p) == 0, "Its death lost the soul");
+            h.succeed();
+        });
     }
 }
