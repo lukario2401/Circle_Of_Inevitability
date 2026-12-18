@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The glove itself, always on while it is on you: the first line of its powers in the tooltip. The soul bookkeeping
- * lives in HangedManSouls, capture in HangedManCapture.
+ * lives in HangedManSouls, capture in HangedManCapture. Once a second it repaints the glove's glow (HangedManGlow).
  */
 public final class HangedManCore implements UniquenessBoon {
     @Override
@@ -17,5 +17,8 @@ public final class HangedManCore implements UniquenessBoon {
     }
 
     @Override
-    public void second(Wielder wielder) {}
+    public void second(Wielder wielder) {
+        // part 2's glow: brighter and bluer with every soul (only touches the stack when the count changed)
+        HangedManGlow.paint(wielder.stack(), HangedManSouls.count(wielder.player()));
+    }
 }
