@@ -1,0 +1,116 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
+import net.lukario.circleofinevitability.combat.Cooldowns;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
+import net.lukario.circleofinevitability.combat.TestKit;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.SoulPower.Soul;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraftforge.registries.DeferredRegister;
+
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/** The Hanged Man's soul powers (part 4): what a Beyonder soul lends, R's wait, and the passives of slotted souls. */
+public final class HangedManPowerGameTests {
+    public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
+            DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
+    static {
+        FUNCTIONS.register("hanged_man_powers_abilities", () -> HangedManPowerGameTests::abilities);
+        FUNCTIONS.register("hanged_man_powers_no_pathway", () -> HangedManPowerGameTests::noPathway);
+        FUNCTIONS.register("hanged_man_powers_cooldown", () -> HangedManPowerGameTests::cooldown);
+        FUNCTIONS.register("hanged_man_powers_passives", () -> HangedManPowerGameTests::passives);
+        FUNCTIONS.register("hanged_man_powers_from_mob", () -> HangedManPowerGameTests::fromMob);
+    }
+
+    private HangedManPowerGameTests() {}
+
+    /** A Key Of Stars soul lends only lendable Key Of Stars abilities it reaches; a stronger one lends more; R takes its best. */
+    private static void abilities(GameTestHelper h) {
+        TestKit.room(h);
+        Soul weak = Soul.of(EntityTypes.HUSK, 25f, "Key Of Stars", 9, 0);
+        Soul strong = Soul.of(EntityTypes.HUSK, 60f, "Key Of Stars", 4, 0);
+        List<PathwayAbilities.Ability> few = HangedManPowers.abilitiesOf(weak);
+        List<PathwayAbilities.Ability> many = HangedManPowers.abilitiesOf(strong);
+        h.assertTrue(!few.isEmpty(), "A Sequence 9 Key Of Stars soul lends at least Door Opening");
+        for (PathwayAbilities.Ability a : many) {
+            h.assertTrue(a.stealable(), "Only lendable abilities: " + a.name());
+            h.assertTrue("Key Of Stars".equals(a.pathway()), "Only its own Pathway: " + a.name());
+            h.assertTrue(a.sequence() >= 4, "Only what Sequence 4 reaches: " + a.name());
+        }
+        h.assertTrue(many.size() >= few.size() && many.containsAll(few), "A stronger soul lends everything a weaker one does");
+        PathwayAbilities.Ability best = HangedManPowers.abilityOf(strong);
+        for (PathwayAbilities.Ability a : many) h.assertTrue(best.sequence() <= a.sequence(), "R casts its strongest by default");
+        PathwayAbilities.Ability first = HangedManPowers.abilityOf(strong.choosing(0));
+        h.assertTrue(first == many.get(0), "A choice picks that ability");
+        h.assertTrue(HangedManPowers.of(strong).castable(), "Its power can be cast with R");
+        h.succeed();
+    }
+
+    /** A soul with no Pathway gives nothing and R refuses it. */
+    private static void noPathway(GameTestHelper h) {
+        TestKit.room(h);
+        ServerPlayer p = TestKit.player(h, "hm-nopath");
+        Soul plain = new Soul(EntityTypes.ZOMBIE, 20f, null, -1, -1, 0);
+        h.assertFalse(plain.isBeyonder(), "A plain soul is no Beyonder");
+        h.assertTrue(HangedManPowers.abilitiesOf(plain).isEmpty(), "It lends no ability");
+        h.assertTrue(HangedManPowers.passivesOf(plain).isEmpty(), "It gives no passive");
+        h.assertFalse(HangedManPowers.of(plain).castable(), "Nothing to cast");
+        h.assertFalse(HangedManPowers.cast(p, plain), "R refuses it");
+        h.succeed();
+    }
+
+    /** R's wait grows with the Sequence, and a soul still waiting does not cast. */
+    private static void cooldown(GameTestHelper h) {
+        TestKit.room(h);
+        ServerPlayer p = TestKit.player(h, "hm-cooldown");
+        Soul nine = Soul.of(EntityTypes.HUSK, 25f, "Hand Of Order", 9, 1);
+        Soul zero = Soul.of(EntityTypes.WITHER, 600f, "Hand Of Order", 0, 1);
+        h.assertTrue(HangedManPowers.cooldownOf(nine) == HangedManPowers.COOLDOWN_BASE, "Sequence 9 waits the base time");
+        h.assertTrue(HangedManPowers.cooldownOf(zero) == HangedManPowers.COOLDOWN_BASE + 9 * HangedManPowers.COOLDOWN_PER_SEQUENCE,
+                "Sequence 0 waits the longest");
+        String key = HangedManPowers.cooldownKey(nine);
+        h.assertTrue(key.equals("hanged_man_soul_1"), "One wait per slot");
+        Cooldowns.start(p, key, 200);
+        h.assertFalse(HangedManPowers.cast(p, nine), "A soul still waiting does not cast");
+        Cooldowns.reset(p, key);
+        h.succeed();
+    }
+
+    /** A slotted Hand Of God soul gives its Strength I (its Sequence 9 passive) to a player of no Pathway. */
+    private static void passives(GameTestHelper h) {
+        TestKit.room(h);
+        ServerPlayer p = TestKit.player(h, "hm-passives");
+        Soul soul = Soul.of(EntityTypes.HUSK, 25f, "Hand Of God", 9, 0);
+        h.assertTrue(HangedManPowers.of(soul).hasPassives(), "A Hand Of God soul gives passives");
+        Function<ServerPlayer, List<Soul>> real = HangedManPowers.slottedSource();
+        HangedManPowers.setSlotted(who -> who == p ? List.of(soul) : real.apply(who));
+        h.addCleanup(ok -> HangedManPowers.setSlotted(real));
+        h.assertTrue(HangedManPowers.slotted(p).size() == 1, "The test soul is slotted");
+        HangedManPowerEvents.tickSlotted(p, h.getLevel());
+        h.assertTrue(p.hasEffect(MobEffects.STRENGTH), "Its Strength I is on the wielder");
+        h.succeed();
+    }
+
+    /** Soul.of(mob) reads a Beyonder mob's Pathway and Sequence, and a plain mob's soul has none. */
+    private static void fromMob(GameTestHelper h) {
+        TestKit.room(h);
+        Mob plain = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1));
+        BeyonderMobs.clear(plain);
+        h.assertFalse(Soul.of(plain, 0).isBeyonder(), "A plain husk's soul has no Pathway");
+        Mob beyonder = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 2));
+        BeyonderMobs.make(beyonder, "Star Dragon", 7);
+        Soul soul = Soul.of(beyonder, 2);
+        h.assertTrue(soul.isBeyonder() && "Star Dragon".equals(soul.pathway()) && soul.sequence() == 7, "It keeps Star Dragon 7");
+        h.assertTrue(soul.slot() == 2 && soul.type() == EntityTypes.HUSK, "And its slot and kind");
+        h.succeed();
+    }
+}

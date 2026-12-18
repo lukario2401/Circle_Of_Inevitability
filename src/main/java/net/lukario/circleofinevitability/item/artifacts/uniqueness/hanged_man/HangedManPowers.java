@@ -1,0 +1,205 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequencePassives;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
+import net.lukario.circleofinevitability.combat.Cooldowns;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.SoulPower.Soul;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+/**
+ * The Hanged Man glove's soul powers. Only Beyonder mobs give souls (docs/BEYONDER_MOBS.md), and a soul's powers are
+ * its Pathway's, up to its Sequence (Luka, Dec 18: "I didn't mean normal mobs i ment beyonder ones"):
+ *
+ *   - R on its slot casts one of its Pathway's abilities (the ones that can be lent: PathwayAbilities' STEALABLE),
+ *     its best one by default, through Beyonder.castUnbound: no Sequence gate and no spirituality cost, but a wait
+ *     of its own before that soul can cast again (cooldownOf).
+ *   - While it is slotted it gives its Pathway's passives up to its Sequence (SequencePassives.of), once a second.
+ *
+ *   SoulPower power = HangedManPowers.of(soul);                       // never null
+ *   List<PathwayAbilities.Ability> all = HangedManPowers.abilitiesOf(soul);   // what the soul screen can offer for R
+ *   boolean wentOff = HangedManPowers.cast(player, soul);             // R on the selected slot
+ *   HangedManPowers.setSlotted(player -> ...souls in the 3 slots...)  // once, by the glove's core (part 1)
+ *
+ * HangedManPowerEvents runs the passives of the slotted souls. The list Luka reads: docs/HANGED_MAN_SOULS.md.
+ */
+public final class HangedManPowers {
+
+    private HangedManPowers() {}
+
+    // =========================
+    // Tuning
+    // =========================
+
+    /** R's wait for a Sequence 9 soul, in ticks. */
+    public static int COOLDOWN_BASE = 100;
+    /** And this much longer for each Sequence stronger than 9 (Sequence 5: 13 s, Sequence 0: 23 s). */
+    public static int COOLDOWN_PER_SEQUENCE = 40;
+    /** What R's cast costs, as a share of the ability's own cost (0 = free; Grazing pays 3). */
+    public static float COST_MULTIPLIER = 0f;
+    /** How often the slotted souls' passives run (SequencePassives' own beat). */
+    public static int PASSIVE_EVERY = SequencePassives.CHECK_EVERY_TICKS;
+
+    /** The souls in the glove's three slots, for a player (set by the glove's core). Empty until it is set. */
+    private static Function<ServerPlayer, List<Soul>> slotted = player -> List.of();
+
+    // =========================
+    // What a soul gives
+    // =========================
+
+    /** Every ability a soul can cast with R, in key order: its Pathway's lendable ones at its Sequence or weaker. */
+    public static List<PathwayAbilities.Ability> abilitiesOf(Soul soul) {
+        List<PathwayAbilities.Ability> found = new ArrayList<>();
+        if (soul == null || !soul.isBeyonder()) return found;
+        for (PathwayAbilities.Ability ability : PathwayAbilities.of(soul.pathway())) {
+            if (ability.stealable() && soul.sequence() <= ability.sequence()) found.add(ability);
+        }
+        return found;
+    }
+
+    /**
+     * The ability R casts for this soul: the one its 'choice' names, else its best (the strongest Sequence it
+     * reaches; of two, the later key). Null when its Pathway has none a soul can lend at its Sequence.
+     */
+    public static PathwayAbilities.Ability abilityOf(Soul soul) {
+        List<PathwayAbilities.Ability> all = abilitiesOf(soul);
+        if (all.isEmpty()) return null;
+        if (soul.choice() >= 0 && soul.choice() < all.size()) return all.get(soul.choice());
+        PathwayAbilities.Ability best = all.get(0);
+        for (PathwayAbilities.Ability ability : all) if (ability.sequence() <= best.sequence()) best = ability;
+        return best;
+    }
+
+    /** The passives a slotted soul gives: its Pathway's own, up to its Sequence. */
+    public static List<SequencePassives.Passive> passivesOf(Soul soul) {
+        if (soul == null || !soul.isBeyonder()) return List.of();
+        return SequencePassives.of(soul.pathway(), soul.sequence());
+    }
+
+    /** R's wait for this soul, in ticks. */
+    public static int cooldownOf(Soul soul) {
+        int stronger = soul != null && soul.isBeyonder() ? 9 - soul.sequence() : 0;
+        return COOLDOWN_BASE + Math.max(0, stronger) * COOLDOWN_PER_SEQUENCE;
+    }
+
+    /** Everything about one soul's power, for the soul screen, the HUD and the casts. Never null. */
+    public static SoulPower of(Soul soul) {
+        PathwayAbilities.Ability ability = abilityOf(soul);
+        List<SequencePassives.Passive> passives = passivesOf(soul);
+        List<String> passiveNames = new ArrayList<>();
+        for (SequencePassives.Passive passive : passives) passiveNames.add(passive.name());
+
+        String who = soul != null && soul.isBeyonder() ? soul.pathway() + ", Sequence " + soul.sequence() : "No Pathway";
+        String name = ability != null ? ability.name() : passiveNames.isEmpty() ? "Empty soul" : "Passives only";
+        StringBuilder description = new StringBuilder(who).append(": ");
+        description.append(ability != null ? "R casts " + ability.name() + "." : "nothing to cast with R.");
+        if (!passiveNames.isEmpty()) description.append(" While slotted: ").append(String.join(", ", passiveNames)).append('.');
+
+        return new SoulPower(name, description.toString(), ability != null ? ability.name() : null, List.copyOf(passiveNames),
+                cooldownOf(soul), (player, sl, s) -> tickPassives(player, passives), (player, sl, s) -> castAbility(player, sl, s));
+    }
+
+    // =========================
+    // The slots (the glove's core tells us what is in them)
+    // =========================
+
+    /**
+     * Once, from the glove's core: how to read the souls in a player's 3 slots (each Soul with its slot index; a lost
+     * or empty slot left out). The passives in HangedManPowerEvents run from it.
+     */
+    public static void setSlotted(Function<ServerPlayer, List<Soul>> source) {
+        slotted = source == null ? player -> List.of() : source;
+    }
+
+    /** The source setSlotted was given (a test puts its own in and the real one back after). */
+    public static Function<ServerPlayer, List<Soul>> slottedSource() {
+        return slotted;
+    }
+
+    /** The Beyonder souls slotted for this player right now (never null). */
+    public static List<Soul> slotted(ServerPlayer player) {
+        try {
+            List<Soul> all = slotted.apply(player);
+            if (all == null || all.isEmpty()) return List.of();
+            List<Soul> beyonders = new ArrayList<>(all.size());
+            for (Soul soul : all) if (soul != null && soul.isBeyonder()) beyonders.add(soul);
+            return beyonders;
+        } catch (RuntimeException e) {
+            CircleOfInevitability.LOGGER.error("Reading the Hanged Man's slots failed", e);
+            return List.of();
+        }
+    }
+
+    // =========================
+    // R and the passives
+    // =========================
+
+    /** The cooldown key of a soul's R ("hanged_man_soul_2": one per slot, so three souls never wait on each other). */
+    public static String cooldownKey(Soul soul) {
+        return "hanged_man_soul_" + Math.max(0, soul.slot());
+    }
+
+    /**
+     * R on the selected slot: casts the soul's ability if its wait is over (otherwise the player is told when).
+     * True when it went off; a refusal (no target, no room) costs nothing and the ability has said why.
+     */
+    public static boolean cast(ServerPlayer player, Soul soul) {
+        if (player == null || soul == null || !(player.level() instanceof ServerLevel sl)) return false;
+        SoulPower power = of(soul);
+        if (!power.castable()) {
+            player.sendSystemMessage(Component.literal(soul.isBeyonder()
+                    ? soul.pathway() + " Sequence " + soul.sequence() + " has no ability a soul can lend. Its passives still work while it is slotted."
+                    : "This soul has no Pathway."));
+            return false;
+        }
+        String key = cooldownKey(soul);
+        if (!Cooldowns.ready(player, key, power.name())) return false;
+        boolean went = power.cast().cast(player, sl, soul);
+        if (went) Cooldowns.start(player, key, power.cooldown());
+        return went;
+    }
+
+    /** The cast itself: the ability's normal form (never the sneak form), with no Sequence gate. */
+    static boolean castAbility(ServerPlayer player, ServerLevel sl, Soul soul) {
+        PathwayAbilities.Ability ability = abilityOf(soul);
+        if (ability == null) return false;
+        boolean wasSneaking = player.isShiftKeyDown();
+        player.setShiftKeyDown(false);
+        boolean went;
+        try {
+            went = Beyonder.castUnbound(player, COST_MULTIPLIER, () -> ability.cast().run(player, sl, sl));
+        } catch (RuntimeException e) {
+            CircleOfInevitability.LOGGER.error("A Hanged Man soul's ability failed: {} ({})", ability.name(), ability.pathway(), e);
+            went = false;
+        } finally {
+            player.setShiftKeyDown(wasSneaking);
+        }
+        if (went) {
+            net.minecraft.world.phys.Vec3 hand = player.getEyePosition().add(player.getLookAngle().scale(0.6)).add(0, -0.4, 0);
+            sl.sendParticles(ParticleTypes.SOUL, hand.x, hand.y, hand.z, 8, 0.15, 0.15, 0.15, 0.02);
+            Spells.sound(sl, player.position(), SoundEvents.SOUL_ESCAPE.value(), 0.6f, 0.8f);
+        }
+        return went;
+    }
+
+    /** One beat of a slotted soul's passives (HangedManPowerEvents calls it every PASSIVE_EVERY ticks). */
+    static void tickPassives(ServerPlayer player, List<SequencePassives.Passive> passives) {
+        for (SequencePassives.Passive passive : passives) {
+            try {
+                SequencePassives.runFor(player, passive);
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("A Hanged Man soul's passive failed: {}", passive.name(), e);
+            }
+        }
+    }
+}
