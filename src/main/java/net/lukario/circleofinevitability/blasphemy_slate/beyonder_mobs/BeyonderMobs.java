@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
 import net.lukario.circleofinevitability.combat.Casts;
+import net.lukario.circleofinevitability.combat.Projection;
 import net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.minecraft.core.BlockPos;
@@ -327,6 +328,7 @@ public final class BeyonderMobs {
         if (!(body.level() instanceof ServerLevel sl) || !isBeyonder(body)) return;
         if (body.getHealth() > 0f) return;                                 // its death was undone
         if (BeyonderMobRules.SUMMONS_NEVER && Marionette.isSummoned(body)) return;
+        if (Projection.is(body)) return;                                   // a shade or a Hanged Man servant: it was never really here
         dropCharacteristic(sl, body, event.getSource().getEntity());
     }
 }
