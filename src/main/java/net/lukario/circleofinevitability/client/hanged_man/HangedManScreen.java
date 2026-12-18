@@ -130,9 +130,8 @@ public final class HangedManScreen extends Screen {
         int slot = slotAt(x, y);
         if (slot >= 0) {
             if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) send(Action.CLEAR_SLOT, null, slot);
-            else if (picked != null && !holds(slot, picked) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && hasShiftDown())
+            else if (picked != null && !holds(slot, picked) && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT)
                 send(Action.SLOT, picked, slot);
-            else send(Action.SELECT, null, slot);
             return true;
         }
         if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
@@ -196,18 +195,19 @@ public final class HangedManScreen extends Screen {
             int sx = slotLeft(i), sy = slotsTop(), sw = slotWidth();
             HangedManSoulsPacket.Entry soul = HangedManClientSouls.slot(i);
             g.fill(sx, sy, sx + sw, sy + SLOT_H, i == hoverSlot ? ROW_HOVER : ROW_BG);
-            if (i == selected) {
+            if ((selected >> i & 1) != 0) {
                 g.fill(sx, sy, sx + sw, sy + 1, GOLD);
                 g.fill(sx, sy + SLOT_H - 1, sx + sw, sy + SLOT_H, GOLD);
                 g.fill(sx, sy, sx + 1, sy + SLOT_H, GOLD);
                 g.fill(sx + sw - 1, sy, sx + sw, sy + SLOT_H, GOLD);
             }
-            g.text(font, "Slot " + (i + 1) + (i == selected ? "  (R)" : ""), sx + 5, sy + 4, i == selected ? GOLD : DIM);
+            boolean fires = (selected >> i & 1) != 0;
+            g.text(font, "Slot " + (i + 1) + (fires ? "  (R)" : ""), sx + 5, sy + 4, fires ? GOLD : DIM);
             g.text(font, font.plainSubstrByWidth(soul == null ? "Empty" : soul.name(), sw - 10), sx + 5, sy + 17,
                     soul == null ? LOCKED : soul.out() ? SOUL : TEXT);
             if (i == hoverSlot) {
                 String tip = (soul == null ? "Empty" : soul.name() + "\n" + detail(soul))
-                        + "\nClick: R uses this slot\nRight-click: empty it\nShift-click: put the picked soul here";
+                        + "\nClick: put the picked soul here\nRight-click: empty it";
                 g.setTooltipForNextFrame(font, font.split(Component.literal(tip), Math.min(260, width - 24)), mx, my);
             }
         }

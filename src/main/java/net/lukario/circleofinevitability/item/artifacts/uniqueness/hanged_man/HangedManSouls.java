@@ -71,7 +71,9 @@ public final class HangedManSouls {
     public static int MAX_OUT = MAX_SOULS;
 
     static final String SOULS = "hanged_man_souls", SLOT = "hanged_man_slot_", SELECTED = "hanged_man_selected",
-            CHOICE = "hanged_man_choice";
+            PICKS = "hanged_man_picks";
+    /** How many abilities R can fire at once (picked with sneak + R). */
+    public static final int MAX_PICKS = 3;
 
     /**
      * Where the other parts plug in (set once, in a static block or at join time). The defaults do nothing, so the core
@@ -337,10 +339,7 @@ public final class HangedManSouls {
         if (found.servant() != null) SERVANTS.remove(found.servant());
         CompoundTag state = state(player);
         for (int i = 0; i < SLOTS; i++)
-            if (id.toString().equals(state.getStringOr(SLOT + i, ""))) {
-                state.remove(SLOT + i);
-                setChoice(player, i, null);
-            }
+            if (id.toString().equals(state.getStringOr(SLOT + i, ""))) state.remove(SLOT + i);
         save(player, souls);
         if (say) player.sendSystemMessage(Component.literal(found.name() + "'s soul is lost.").withStyle(ChatFormatting.DARK_AQUA));
         return found.lost();
@@ -353,8 +352,7 @@ public final class HangedManSouls {
     }
 
     /**
-     * Puts this soul in slot 'slot' (0..SLOTS-1); a null id empties it. The same soul may fill several slots (each slot
-     * keeps its own ability pick, choice). False if the slot or the soul does not exist.
+     * Puts this soul in slot 'slot' (0..SLOTS-1); a null id empties it. The same soul may fill several slots. False if the slot or the soul does not exist.
      */
     public static boolean setSlot(ServerPlayer player, int slot, @Nullable UUID id) {
         if (slot < 0 || slot >= SLOTS) return false;
@@ -366,7 +364,6 @@ public final class HangedManSouls {
             if (id.toString().equals(state.getStringOr(SLOT + slot, ""))) return true;    // already there: keep its pick
             state.putString(SLOT + slot, id.toString());                             // one soul may fill several slots
         }
-        setChoice(player, slot, null);                                               // a new soul here: its best ability
         sync(player);
         return true;
     }
@@ -389,23 +386,49 @@ public final class HangedManSouls {
         sync(player);
     }
 
+    /** One ability picked in the sneak + R list: a slotted soul and one of its abilities, by name. */
+    public record Pick(UUID soul, String ability) {}
+
     /**
-     * The ability R casts from slot 'slot', by name, as picked in the sneak + R list ("" when none was picked: the
-     * soul's best one). Kept per slot, so one soul in all three slots can lend three different abilities (luka,
-     * 2026-12-18). HangedManPowers.toSoul turns it into the soul's choice.
+     * The abilities R fires together (luka, 2026-12-18: "you use R and every selected ability fires"), at most
+     * MAX_PICKS, in the order they were picked. Picks whose soul left every slot are left out.
      */
-    public static String choice(ServerPlayer player, int slot) {
-        return slot < 0 || slot >= SLOTS ? "" : state(player).getCompoundOrEmpty(CHOICE).getStringOr(String.valueOf(slot), "");
+    public static List<Pick> picks(ServerPlayer player) {
+        List<Pick> picks = new ArrayList<>();
+        ListTag list = state(player).getListOrEmpty(PICKS);
+        for (int i = 0; i < list.size() && picks.size() < MAX_PICKS; i++) {
+            CompoundTag tag = list.getCompoundOrEmpty(i);
+            UUID id = HangedManSoul.uuid(tag.getStringOr("soul", ""));
+            String ability = tag.getStringOr("ability", "");
+            if (id != null && !ability.isEmpty() && isSlotted(player, id)) picks.add(new Pick(id, ability));
+        }
+        return picks;
     }
 
-    /** Makes R cast 'ability' (by name) from slot 'slot' ("" or null: back to its soul's best one). */
-    public static void setChoice(ServerPlayer player, int slot, @Nullable String ability) {
-        if (slot < 0 || slot >= SLOTS) return;
-        CompoundTag state = state(player);
-        CompoundTag choices = state.getCompoundOrEmpty(CHOICE).copy();
-        if (ability == null || ability.isEmpty()) choices.remove(String.valueOf(slot));
-        else choices.putString(String.valueOf(slot), ability);
-        state.put(CHOICE, choices);
+    /** Sets the abilities R fires (the first MAX_PICKS; duplicates once). */
+    public static void setPicks(ServerPlayer player, List<Pick> picks) {
+        ListTag list = new ListTag();
+        Set<Pick> seen = new HashSet<>();
+        for (Pick pick : picks) {
+            if (pick == null || pick.soul() == null || pick.ability() == null || !seen.add(pick)) continue;
+            if (list.size() >= MAX_PICKS) break;
+            CompoundTag tag = new CompoundTag();
+            tag.putString("soul", pick.soul().toString());
+            tag.putString("ability", pick.ability());
+            list.add(tag);
+        }
+        state(player).put(PICKS, list);
+        sync(player);
+    }
+
+    /** Bit i set: slot i holds a soul with a picked ability (the HUD and the soul screen mark those). */
+    public static int pickedSlots(ServerPlayer player) {
+        Set<UUID> souls = new HashSet<>();
+        for (Pick pick : picks(player)) souls.add(pick.soul());
+        HangedManSoul[] slots = slots(player);
+        int mask = 0;
+        for (int i = 0; i < slots.length; i++) if (slots[i] != null && souls.contains(slots[i].id())) mask |= 1 << i;
+        return mask;
     }
 
     /** R moves on to the next slot (wrapping round). Returns the slot it is on now. */
@@ -510,7 +533,7 @@ public final class HangedManSouls {
     public static void sync(ServerPlayer player) {
         if (player.connection == null) return;                                   // a test player without a client
         try {
-            PacketHandler.sendToPlayer(HangedManSoulsPacket.of(souls(player), slots(player), selected(player)), player);
+            PacketHandler.sendToPlayer(HangedManSoulsPacket.of(souls(player), slots(player), pickedSlots(player)), player);
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.warn("The Hanged Man could not sync souls to {}", player.getName().getString(), e);
         }

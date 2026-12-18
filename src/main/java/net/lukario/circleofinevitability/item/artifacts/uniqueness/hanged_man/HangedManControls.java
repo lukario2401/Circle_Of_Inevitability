@@ -19,9 +19,8 @@ import java.util.UUID;
  * The glove's controls (luka, 2026-12-18), and the soul screen's buttons (part 3). HangedManWiring plugs pressR,
  * openScreen and openAbilityList into HangedManSouls.Hooks / the Uniqueness.
  *
- *   R                     casts the picked ability (the selected slot's soul, the ability chosen for it) at once
- *   sneak + R             the ability list: every ability of every slotted soul, slot by slot; pick one and R
- *                         casts it from that slot (one soul in three slots can lend three different abilities)
+ *   R                     fires every picked ability at once (up to 3); slotted souls' passives work by themselves
+ *   sneak + R             the ability list: every ability of the slotted souls; tick up to 3, confirm
  *                         (also from the multi-Uniqueness chooser)
  *   sneak + right-click   the soul screen (client/hanged_man/HangedManScreen): put souls in slots, release, recall
  *
@@ -50,68 +49,69 @@ public final class HangedManControls {
     // R
     // =========================
 
-    /** R (not sneaking): casts the picked ability straight away. */
+    /** R (not sneaking): every picked ability fires at once; passives work without it. */
     public static boolean pressR(ServerPlayer player, ServerLevel level) {
-        return HangedManSouls.useSelected(player);
+        return HangedManPowers.castPicks(player);
     }
 
-    /** One row of the ability list: the slot, the soul in it and one of its abilities. */
-    public record Pick(int slot, UUID soul, String ability) {}
+    /** One row of the ability list: the slot its soul sits in (its first), the soul and one of its abilities. */
+    public record Pick(int slot, UUID soul, String ability) {
+        public HangedManSouls.Pick toPick() { return new HangedManSouls.Pick(soul, ability); }
+    }
 
-    /** Every ability of every slotted soul, slot by slot, in key order: the rows of the sneak + R list. */
+    /** Every ability of every slotted soul (a soul in two slots once), slot by slot, in key order: the list's rows. */
     public static List<Pick> picks(ServerPlayer player) {
         List<Pick> picks = new ArrayList<>();
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
         HangedManSoul[] slots = HangedManSouls.slots(player);
         for (int i = 0; i < slots.length; i++) {
-            if (slots[i] == null) continue;
+            if (slots[i] == null || !seen.add(slots[i].id())) continue;
             for (PathwayAbilities.Ability a : HangedManPowers.abilitiesOf(HangedManPowers.toSoul(slots[i], i)))
                 picks.add(new Pick(i, slots[i].id(), a.name()));
         }
         return picks;
     }
 
-    /** Picks one row: R now uses that slot and casts that ability for its soul. False if the soul left the slot. */
-    public static boolean pick(ServerPlayer player, Pick pick) {
-        HangedManSoul soul = HangedManSouls.slot(player, pick.slot());
-        if (soul == null || !soul.id().equals(pick.soul())) return false;
-        HangedManSouls.setChoice(player, pick.slot(), pick.ability());
-        HangedManSouls.select(player, pick.slot());
-        return true;
+    /** Makes these rows the abilities R fires (up to MAX_PICKS); rows whose soul left its slots are skipped. */
+    public static void choose(ServerPlayer player, List<Pick> rows) {
+        List<HangedManSouls.Pick> chosen = new ArrayList<>();
+        for (Pick row : rows) if (HangedManSouls.isSlotted(player, row.soul())) chosen.add(row.toPick());
+        HangedManSouls.setPicks(player, chosen);
     }
 
-    /** Sneak + R: the ability list (always a list: three souls can bring many abilities). */
+    /** Sneak + R: the abilities of the slotted souls; tick up to 3 and confirm, R fires them all. */
     public static void openAbilityList(ServerPlayer player, ItemStack stack) {
-        List<Pick> picks = picks(player);
-        if (picks.isEmpty()) {
+        List<Pick> rows = picks(player);
+        if (rows.isEmpty()) {
             player.sendOverlayMessage(Component.literal(HangedMan.NAME + ": no slotted soul has an ability to lend. "
                     + "Sneak + right-click the glove to put souls in its slots."));
             return;
         }
-        HangedManSoul selected = HangedManSouls.selectedSoul(player);
-        PathwayAbilities.Ability current = selected == null ? null
-                : HangedManPowers.abilityOf(HangedManPowers.toSoul(player, selected, HangedManSouls.selected(player)));
+        List<HangedManSouls.Pick> now = HangedManSouls.picks(player);
         AbilityList list = AbilityList.create(LIST_ID)
-                .title(HangedMan.NAME + " · pick the ability R casts")
-                .hint("Sneak + right-click the glove to change which souls are in its slots.");
-        for (Pick pick : picks) {
-            HangedManSoul soul = HangedManSouls.slot(player, pick.slot());
-            PathwayAbilities.Ability ability = abilityNamed(soul, pick);
-            int chosenSlot = HangedManSouls.selected(player);
-            boolean on = pick.slot() == chosenSlot && selected != null && current != null && current.name().equals(pick.ability());
-            String detail = "Slot " + (pick.slot() + 1) + " · " + soul.name() + " · " + soul.pathway()
-                    + (ability != null ? " Sequence " + ability.sequence() : "") + (on ? " · R casts this" : "");
-            list.row(icon(soul.pathway(), pick.ability()), pick.ability(), detail).marked(on);
+                .title(HangedMan.NAME + " · pick up to " + HangedManSouls.MAX_PICKS + " abilities: R fires them all")
+                .hint("Click to tick, then confirm. Gold: what R fires now. Sneak + right-click the glove to change the slotted souls.")
+                .maxPicks(HangedManSouls.MAX_PICKS)
+                .confirmLabel("R fires these");
+        for (Pick row : rows) {
+            HangedManSoul soul = HangedManSouls.slot(player, row.slot());
+            PathwayAbilities.Ability ability = abilityNamed(soul, row);
+            boolean on = now.contains(row.toPick());
+            String detail = "Slot " + (row.slot() + 1) + " · " + soul.name() + " · " + soul.pathway()
+                    + (ability != null ? " Sequence " + ability.sequence() : "") + (on ? " · R fires this" : "");
+            list.row(icon(soul.pathway(), row.ability()), row.ability(), detail).marked(on);
             list.description(soul.name() + "'s soul (" + soul.pathway() + ", Sequence " + soul.sequence() + ") lends "
-                    + pick.ability() + ". It has its own wait of "
-                    + HangedManPowers.cooldownOf(HangedManPowers.toSoul(soul, pick.slot())) / 20 + " s after a cast.");
+                    + row.ability() + ". Its own wait after a cast: "
+                    + HangedManPowers.cooldownOf(HangedManPowers.toSoul(soul, row.slot())) / 20 + " s.");
         }
         list.onPick((picker, chosen) -> {
-            Pick pick = picks.get(chosen.getFirst());
-            if (!pick(picker, pick)) {
-                picker.sendOverlayMessage(Component.literal("That soul is no longer in its slot."));
-                return;
-            }
-            picker.sendOverlayMessage(Component.literal(HangedMan.NAME + ": R casts " + pick.ability() + "."));
+            List<Pick> picked = new ArrayList<>();
+            for (int index : chosen) if (index >= 0 && index < rows.size()) picked.add(rows.get(index));
+            choose(picker, picked);
+            List<String> names = new ArrayList<>();
+            for (HangedManSouls.Pick pick : HangedManSouls.picks(picker)) names.add(pick.ability());
+            picker.sendOverlayMessage(Component.literal(names.isEmpty() ? HangedMan.NAME + ": R fires nothing."
+                    : HangedMan.NAME + ": R fires " + String.join(", ", names) + "."));
         }).open(player);
     }
 

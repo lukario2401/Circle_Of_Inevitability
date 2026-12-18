@@ -131,20 +131,42 @@ public final class HangedManPowers {
         return new Soul(soul.entityType(), soul.maxHealth(), soul.pathway(), soul.sequence(), -1, slot);
     }
 
-    /** As toSoul(soul, slot), with the ability the player picked for that slot in the sneak + R list (HangedManSouls.choice). */
-    public static Soul toSoul(ServerPlayer player, HangedManSoul soul, int slot) {
+    /** As toSoul(soul, slot), set to cast the ability named 'ability' (its best one if it has none by that name). */
+    public static Soul toSoul(HangedManSoul soul, int slot, String ability) {
         Soul plain = toSoul(soul, slot);
-        String picked = HangedManSouls.choice(player, slot);
-        if (picked.isEmpty()) return plain;
         List<PathwayAbilities.Ability> all = abilitiesOf(plain);
-        for (int i = 0; i < all.size(); i++) if (all.get(i).name().equals(picked)) return plain.choosing(i);
+        for (int i = 0; i < all.size(); i++) if (all.get(i).name().equals(ability)) return plain.choosing(i);
         return plain;
     }
 
-    /** The slot R casts this soul from: the selected one if it holds it (one soul can fill several), else its first. */
-    public static int castingSlot(ServerPlayer player, HangedManSoul soul) {
-        HangedManSoul selected = HangedManSouls.selectedSoul(player);
-        return selected != null && selected.id().equals(soul.id()) ? HangedManSouls.selected(player) : slotOf(player, soul);
+    /**
+     * R: every picked ability (HangedManSouls.picks, up to 3) fires at once, each with its own wait. True if any went
+     * off. With nothing picked, says how to pick.
+     */
+    public static boolean castPicks(ServerPlayer player) {
+        List<HangedManSouls.Pick> picks = HangedManSouls.picks(player);
+        if (picks.isEmpty()) {
+            player.sendOverlayMessage(Component.literal(HangedManSouls.slotted(player).isEmpty()
+                    ? "The Hanged Man: no souls in its slots. Sneak + right-click the glove to put some in."
+                    : "The Hanged Man: no abilities picked. Sneak + R to pick up to " + HangedManSouls.MAX_PICKS + "."));
+            return false;
+        }
+        boolean any = false;
+        for (HangedManSouls.Pick pick : picks) {
+            HangedManSoul soul = HangedManSouls.soul(player, pick.soul());
+            if (soul == null) continue;
+            try {
+                any |= cast(player, toSoul(soul, slotOf(player, soul), pick.ability()), pickCooldownKey(pick));
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("The Hanged Man: {} failed", pick.ability(), e);
+            }
+        }
+        return any;
+    }
+
+    /** The wait of one picked ability: per soul and ability, so three picks never wait on each other. */
+    public static String pickCooldownKey(HangedManSouls.Pick pick) {
+        return "hanged_man_pick_" + pick.soul() + "_" + pick.ability();
     }
 
     /** The (first) slot a core soul sits in, or -1. */
@@ -157,7 +179,7 @@ public final class HangedManPowers {
     /** The default slot source: the souls the core says are on (one per mob kind), each with its slot. */
     public static List<Soul> fromCore(ServerPlayer player) {
         List<Soul> on = new ArrayList<>();
-        for (HangedManSoul soul : HangedManSouls.slotted(player)) on.add(toSoul(player, soul, slotOf(player, soul)));
+        for (HangedManSoul soul : HangedManSouls.slotted(player)) on.add(toSoul(soul, slotOf(player, soul)));
         return on;
     }
 
@@ -167,7 +189,7 @@ public final class HangedManPowers {
      */
     public static void hookIntoCore() {
         HangedManSouls.Hooks.isActive = soul -> soul != null && of(toSoul(soul, 0)).castable();
-        HangedManSouls.Hooks.castActive = (player, soul) -> cast(player, toSoul(player, soul, castingSlot(player, soul)));
+        HangedManSouls.Hooks.castActive = (player, soul) -> cast(player, toSoul(soul, slotOf(player, soul)));
     }
 
     /** The Beyonder souls slotted for this player right now (never null). */
@@ -198,6 +220,11 @@ public final class HangedManPowers {
      * True when it went off; a refusal (no target, no room) costs nothing and the ability has said why.
      */
     public static boolean cast(ServerPlayer player, Soul soul) {
+        return soul != null && cast(player, soul, cooldownKey(soul));
+    }
+
+    /** As cast(player, soul), waiting under 'key'. */
+    public static boolean cast(ServerPlayer player, Soul soul, String key) {
         if (player == null || soul == null || !(player.level() instanceof ServerLevel sl)) return false;
         SoulPower power = of(soul);
         if (!power.castable()) {
@@ -206,7 +233,6 @@ public final class HangedManPowers {
                     : "This soul has no Pathway."));
             return false;
         }
-        String key = cooldownKey(soul);
         if (!Cooldowns.ready(player, key, power.name())) return false;
         boolean went = power.cast().cast(player, sl, soul);
         if (went) Cooldowns.start(player, key, power.cooldown());

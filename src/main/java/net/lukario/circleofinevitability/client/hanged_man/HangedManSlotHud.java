@@ -30,7 +30,7 @@ public final class HangedManSlotHud {
         for (int i = 0; i < 3; i++) {
             HangedManSoulsPacket.Entry soul = HangedManClientSouls.slot(i);
             int yy = y + PAD + i * LINE + 1;
-            boolean on = i == selected;
+            boolean on = (selected >> i & 1) != 0;                      // its soul has an ability R fires
             g.text(font, (on ? "R " : "  ") + (i + 1), x + PAD, yy, on ? GOLD : DIM, true);
             String name = soul == null ? "empty" : soul.name();
             int color = soul == null ? DIM : soul.out() ? SOUL : TEXT;

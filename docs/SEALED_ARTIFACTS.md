@@ -962,10 +962,10 @@ damage dealt**, and every kill heals **15%** of the victim's max health (half of
 
 Up to **3 souls** sit in the glove's slots; only slotted souls give powers:
 
-- **R** casts the selected slot's soul ability: one of its Pathway's lendable abilities at its Sequence or weaker,
-  free (the soul pays), with a wait per slot (5 s at Sequence 9, 2 s more per Sequence above).
-- **One soul can fill all three slots**, each slot with a different one of its abilities (picked per slot in the
-  sneak + R list), each with its own wait. Its passives still count once.
+- A slotted soul lends its Pathway's lendable abilities at its Sequence or weaker. **Sneak + R** lists them all (for
+  every slotted soul); tick **up to 3** (from one soul or several) and confirm. **R fires all of them at once**, free
+  (the soul pays), each with its own wait (5 s at Sequence 9, 2 s more per Sequence above).
+- A soul may sit in more than one slot; it is listed and counted once.
 - While slotted, the soul gives its **Pathway's passives** up to its Sequence.
 - Two souls of the same mob kind in slots count once. A slotted soul that is out as a servant still gives its power.
 
@@ -983,11 +983,11 @@ Servants go back in (not lost) when you log out, change worlds, die, or the glov
 | Key | Does |
 | --- | --- |
 | **Sneak + right-click** (glove in hand) | open the soul screen: the 33 souls, put them in the 3 slots, let out / send back, Attack / Guard |
-| **Sneak + R** | a list of every ability of the slotted souls: pick one and R casts it |
-| **R** | cast the picked ability at once (works from anywhere on you) |
+| **Sneak + R** | a list of every ability of the slotted souls: tick up to 3, confirm |
+| **R** | fire every picked ability at once (works from anywhere on you); passives need no key |
 
-While the glove is on you, the three slots show in the bottom-left corner of the screen, the selected one marked.
-Each slot remembers which ability you picked for it; a slot you never picked for casts its soul's strongest.
+While the glove is on you, the three slots show in the bottom-left corner of the screen; slots whose soul has a picked
+ability are marked R. In the soul screen, pick a soul and click a slot to put it there; right-click a slot to empty it.
 Any Uniqueness can split sneak + right-click from sneak + R the same way with `.useScreen((player, stack) -> ...)`.
 
 Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture` (wisp), `HangedManPowers` (waits),

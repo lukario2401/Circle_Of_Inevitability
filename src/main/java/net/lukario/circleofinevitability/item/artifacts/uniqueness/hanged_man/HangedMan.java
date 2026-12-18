@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  *    in (part 3). If the servant dies, the soul is lost (HangedManSouls handles that).
  *
  * Controls (luka, 2026-12-18): sneak + right-click opens the soul screen (put souls in the slots), sneak + R lists every
- * ability of the slotted souls (pick one), R casts the picked one at once. R reaches it from anywhere on you
+ * ability of the slotted souls (pick up to 3), R fires all the picked ones at once; passives need no key. R reaches it from anywhere on you
  * (keyFromInventory). R goes through HangedManSouls.Hooks.pressR, sneak + right-click through Hooks.openScreen (both set
  * in HangedManWiring), sneak + R to HangedManControls.openAbilityList.
  *
@@ -50,7 +50,7 @@ public final class HangedMan {
      */
     public static final UniquePower SOULS_GIFT = UniquePower.of("hanged_man/souls_gift", "Soul's Gift",
             "hanged_man/glove", 9, 0,
-            "Cast the ability you picked from your slotted souls. Sneak + R picks the ability; "
+            "Fire every ability you picked (up to 3) from your slotted souls at once. Sneak + R picks them; "
                     + "sneak + right-click the glove to put souls in its slots.",
             (player, level) -> HangedManSouls.Hooks.pressR.test(player, level));
 

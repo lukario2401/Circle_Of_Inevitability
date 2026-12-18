@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import java.util.List;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -131,40 +132,32 @@ public final class HangedManServantGameTests {
         h.succeed();
     }
 
-    /** Sneak + R lists every slotted soul's abilities; picking one makes R use that slot and cast that ability. */
+    /** Sneak + R lists the slotted souls' abilities; up to 3 picked ones all fire on R, from one soul or several. */
     private static void doubleTap(GameTestHelper h) {
         ServerPlayer p = bearer(h);
         HangedManSoul a = soul(h, p, 7), b = soul(h, p, 5);
+        h.assertTrue(HangedManControls.pressR(p, h.getLevel()) == false, "Nothing slotted: R fires nothing");
         h.assertTrue(HangedManSouls.setSlot(p, 0, a.id()) && HangedManSouls.setSlot(p, 1, b.id()), "Two slots filled");
-        HangedManSouls.select(p, 0);
-        java.util.List<HangedManControls.Pick> picks = HangedManControls.picks(p);
+        List<HangedManControls.Pick> rows = HangedManControls.picks(p);
         int fromA = HangedManPowers.abilitiesOf(HangedManPowers.toSoul(a, 0)).size();
         int fromB = HangedManPowers.abilitiesOf(HangedManPowers.toSoul(b, 1)).size();
-        h.assertTrue(picks.size() == fromA + fromB && fromB > 0, "Every ability of both slotted souls is listed");
-        HangedManControls.Pick first = null;
-        for (HangedManControls.Pick pick : picks) if (pick.slot() == 1) { first = pick; break; }
-        h.assertTrue(first != null && HangedManControls.pick(p, first), "Picked slot 2's first ability");
-        h.assertTrue(HangedManSouls.selected(p) == 1, "R now uses slot 2");
-        var chosen = HangedManPowers.abilityOf(HangedManPowers.toSoul(p, b, 1));
-        h.assertTrue(chosen != null && chosen.name().equals(first.ability()), "R casts the picked ability, not the best one");
-        h.assertTrue(HangedManSouls.selected(p) == 1, "R casts at once: no tap moves the slot");
-        HangedManControls.pressR(p, h.getLevel());
-        h.assertTrue(HangedManSouls.selected(p) == 1, "R never moves the slot");
+        h.assertTrue(rows.size() == fromA + fromB && fromB >= 3, "Every ability of both slotted souls is listed");
+        h.assertTrue(HangedManSouls.setSlot(p, 2, b.id()) && HangedManControls.picks(p).size() == rows.size(),
+                "A soul in two slots is listed once");
 
-        // one soul in all three slots, a different ability in each
-        var all = HangedManPowers.abilitiesOf(HangedManPowers.toSoul(b, 0));
-        h.assertTrue(all.size() >= 3, "A Sequence 5 soul has at least three abilities");
-        for (int i = 0; i < 3; i++) {
-            h.assertTrue(HangedManSouls.setSlot(p, i, b.id()), "The same soul into slot " + (i + 1));
-            h.assertTrue(HangedManControls.pick(p, new HangedManControls.Pick(i, b.id(), all.get(i).name())), "Slot " + (i + 1) + " picks its own ability");
-        }
-        for (int i = 0; i < 3; i++) {
-            var cast = HangedManPowers.abilityOf(HangedManPowers.toSoul(p, b, i));
-            h.assertTrue(cast != null && cast.name().equals(all.get(i).name()), "Slot " + (i + 1) + " casts " + all.get(i).name());
-        }
-        HangedManSouls.select(p, 2);
-        h.assertTrue(HangedManPowers.castingSlot(p, b) == 2, "R casts from the selected slot");
-        h.assertTrue(HangedManSouls.slotted(p).size() == 1, "Its passives count once");
+        List<HangedManControls.Pick> fromBOnly = new java.util.ArrayList<>();
+        for (HangedManControls.Pick row : rows) if (row.soul().equals(b.id()) && fromBOnly.size() < 3) fromBOnly.add(row);
+        HangedManControls.choose(p, fromBOnly);
+        h.assertTrue(HangedManSouls.picks(p).size() == 3, "Three abilities of one soul picked");
+
+        HangedManControls.choose(p, rows);
+        h.assertTrue(HangedManSouls.picks(p).size() == HangedManSouls.MAX_PICKS, "Never more than three");
+        h.assertTrue(HangedManSouls.pickedSlots(p) != 0, "The slots that fire are marked");
+        HangedManControls.pressR(p, h.getLevel());
+        HangedManSouls.clearSlot(p, 0);
+        boolean aLeft = false;
+        for (HangedManSouls.Pick pick : HangedManSouls.picks(p)) aLeft |= pick.soul().equals(a.id());
+        h.assertTrue(!aLeft, "A soul taken out of its slots no longer fires");
         h.succeed();
     }
 
