@@ -22,7 +22,7 @@ public final class HangedManSlotHud {
     public static void render(GuiGraphicsExtractor g) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null || minecraft.screen != null || !carries(player)) return;
+        if (player == null || minecraft.gui.screen() != null || !carries(player)) return;
         Font font = minecraft.font;
         int selected = HangedManClientSouls.selected();
         int x = 4, y = g.guiHeight() - 3 * LINE - PAD * 2 - 2;

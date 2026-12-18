@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -49,7 +50,7 @@ public final class HangedManServantGameTests {
 
     /** One Dark Angel zombie soul at Sequence 'sequence' in the glove (its body is discarded). */
     private static HangedManSoul soul(GameTestHelper h, ServerPlayer p, int sequence) {
-        Zombie mob = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        Zombie mob = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
         BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);
         HangedManSoul soul = HangedManSouls.capture(p, mob);
         mob.discard();

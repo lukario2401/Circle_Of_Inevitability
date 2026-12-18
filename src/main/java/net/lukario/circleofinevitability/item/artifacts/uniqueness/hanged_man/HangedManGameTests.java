@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.DeferredRegister;
@@ -52,7 +53,7 @@ public final class HangedManGameTests {
 
     /** A Dark Angel Beyonder zombie (no AI) at Sequence 'sequence'. */
     private static Zombie beyonder(GameTestHelper h, int sequence) {
-        Zombie mob = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        Zombie mob = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
         BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);
         return mob;
     }
@@ -76,7 +77,7 @@ public final class HangedManGameTests {
     /** Only Beyonder mobs have a soul to give; the soul remembers its Pathway and Sequence. */
     private static void beyonderOnly(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND);
-        Zombie plain = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 1));
+        Zombie plain = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
         h.assertTrue(!HangedManSouls.capturable(plain), "A normal zombie has no soul to give");
         h.assertTrue(HangedManSouls.capture(p, plain) == null && HangedManSouls.count(p) == 0, "Nothing stored for it");
         h.assertTrue(!HangedManSouls.capturable(p), "A player is never taken");

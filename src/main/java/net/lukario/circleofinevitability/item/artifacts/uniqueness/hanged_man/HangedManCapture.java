@@ -77,7 +77,7 @@ public final class HangedManCapture {
         level.sendParticles(ParticleTypes.SOUL, from.x, from.y, from.z, 8, .2, .3, .2, .02);
         Spells.sound(level, from, SoundEvents.SOUL_ESCAPE.value(), 1f, .8f);
         int count = HangedManSouls.count(player);
-        FlyTo.fly(level, from, player, HangedMan::glovePos, ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL,
+        FlyTo.fly(level, from, player, e -> HangedMan.glovePos(player), ParticleTypes.SOUL_FIRE_FLAME, ParticleTypes.SOUL,
                 WISP_TICKS, .8, () -> {
                     Vec3 at = HangedMan.glovePos(player);
                     level.sendParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 6, .1, .1, .1, .02);
