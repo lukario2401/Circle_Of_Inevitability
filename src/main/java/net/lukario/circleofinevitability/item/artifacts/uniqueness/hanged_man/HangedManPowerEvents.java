@@ -18,6 +18,10 @@ public final class HangedManPowerEvents {
 
     private HangedManPowerEvents() {}
 
+    static {
+        HangedManPowers.hookIntoCore();
+    }
+
     @SubscribeEvent
     public static void onHangedManPowersPlayerTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;

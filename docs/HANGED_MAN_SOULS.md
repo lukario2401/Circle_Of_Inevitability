@@ -23,9 +23,10 @@ Tuning lives at the top of `HangedManPowers`: `COOLDOWN_BASE`, `COOLDOWN_PER_SEQ
 
 ## For the other parts
 
-- Part 1 (soul storage) calls `HangedManPowers.setSlotted(player -> ...)` once, returning the souls in the three slots
-  as `SoulPower.Soul`. It makes a soul with `Soul.of(mob, slot)` when it captures one (it reads `BeyonderMobs`), or
-  `Soul.of(type, maxHealth, pathway, sequence, slot)` when it loads one back.
+- The powers read the glove's core (`HangedManSouls.slotted`) by themselves and fill its `Hooks.isActive` and
+  `Hooks.castActive`, so R on the selected slot (`HangedManSouls.useSelected`) casts the soul's ability.
+  `HangedManPowers.toSoul(coreSoul, slot)` turns the core's soul into a `SoulPower.Soul`; a test can swap the source
+  with `setSlotted`.
 - Part 3 (R and the soul screen) calls `HangedManPowers.cast(player, soul)` for R, `HangedManPowers.of(soul)` for the
   name, description and passives to show, and `abilitiesOf(soul)` with `soul.choosing(i)` for the ability picker.
 - `HangedManPowerEvents` ticks the passives of the slotted souls; nothing else has to call it.
@@ -71,4 +72,4 @@ or 7. Abilities a Pathway keeps to itself (marked own Pathway only in PathwayAbi
 ## Game tests
 
 `-PonlyTests=hanged_man_powers` runs them: `hanged_man_powers_abilities`, `_no_pathway`, `_cooldown`, `_passives`,
-`_from_mob`.
+`_from_mob`, `_core_hooks`.

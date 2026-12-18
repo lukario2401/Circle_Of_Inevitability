@@ -29,6 +29,7 @@ public final class HangedManPowerGameTests {
         FUNCTIONS.register("hanged_man_powers_cooldown", () -> HangedManPowerGameTests::cooldown);
         FUNCTIONS.register("hanged_man_powers_passives", () -> HangedManPowerGameTests::passives);
         FUNCTIONS.register("hanged_man_powers_from_mob", () -> HangedManPowerGameTests::fromMob);
+        FUNCTIONS.register("hanged_man_powers_core_hooks", () -> HangedManPowerGameTests::coreHooks);
     }
 
     private HangedManPowerGameTests() {}
@@ -111,6 +112,22 @@ public final class HangedManPowerGameTests {
         Soul soul = Soul.of(beyonder, 2);
         h.assertTrue(soul.isBeyonder() && "Star Dragon".equals(soul.pathway()) && soul.sequence() == 7, "It keeps Star Dragon 7");
         h.assertTrue(soul.slot() == 2 && soul.type() == EntityTypes.HUSK, "And its slot and kind");
+        h.succeed();
+    }
+
+    /** The glove's R goes through the powers: a Key Of Stars soul is an active, a soul with no Pathway is not. */
+    private static void coreHooks(GameTestHelper h) {
+        TestKit.room(h);
+        HangedManPowers.hookIntoCore();
+        HangedManSoul stars = new HangedManSoul(java.util.UUID.randomUUID(), "minecraft:husk", "Husk", 25f, false,
+                "Key Of Stars", 9, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
+        HangedManSoul plain = new HangedManSoul(java.util.UUID.randomUUID(), "minecraft:husk", "Husk", 20f, false,
+                "", -1, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
+        h.assertTrue(HangedManSouls.Hooks.isActive.test(stars), "A Key Of Stars soul's power goes on R");
+        h.assertFalse(HangedManSouls.Hooks.isActive.test(plain), "A soul with no Pathway has nothing for R");
+        Soul as = HangedManPowers.toSoul(stars, 1);
+        h.assertTrue("Key Of Stars".equals(as.pathway()) && as.sequence() == 9 && as.slot() == 1
+                && as.type() == EntityTypes.HUSK, "The core's soul keeps its Pathway, Sequence, kind and slot");
         h.succeed();
     }
 }

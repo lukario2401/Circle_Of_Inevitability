@@ -98,7 +98,8 @@ public record SoulPower(String name, String description, @Nullable String abilit
     }
 
     /** "minecraft:zombie" for a kind. */
-    public static String idOf(EntityType<?> type) {
+    public static String idOf(@Nullable EntityType<?> type) {
+        if (type == null) return "minecraft:pig";
         return String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(type));
     }
 }

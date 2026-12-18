@@ -51,7 +51,7 @@ public final class HangedManPowers {
     public static int PASSIVE_EVERY = SequencePassives.CHECK_EVERY_TICKS;
 
     /** The souls in the glove's three slots, for a player (set by the glove's core). Empty until it is set. */
-    private static Function<ServerPlayer, List<Soul>> slotted = player -> List.of();
+    private static Function<ServerPlayer, List<Soul>> slotted = HangedManPowers::fromCore;
 
     // =========================
     // What a soul gives
@@ -124,6 +124,34 @@ public final class HangedManPowers {
     /** The source setSlotted was given (a test puts its own in and the real one back after). */
     public static Function<ServerPlayer, List<Soul>> slottedSource() {
         return slotted;
+    }
+
+    /** The glove's core as a Soul: its kind, health, Pathway and Sequence, and the slot it sits in. */
+    public static Soul toSoul(HangedManSoul soul, int slot) {
+        return new Soul(soul.entityType(), soul.maxHealth(), soul.pathway(), soul.sequence(), -1, slot);
+    }
+
+    /** The slot a core soul sits in, or -1. */
+    public static int slotOf(ServerPlayer player, HangedManSoul soul) {
+        HangedManSoul[] slots = HangedManSouls.slots(player);
+        for (int i = 0; i < slots.length; i++) if (slots[i] != null && slots[i].id().equals(soul.id())) return i;
+        return -1;
+    }
+
+    /** The default slot source: the souls the core says are on (one per mob kind), each with its slot. */
+    public static List<Soul> fromCore(ServerPlayer player) {
+        List<Soul> on = new ArrayList<>();
+        for (HangedManSoul soul : HangedManSouls.slotted(player)) on.add(toSoul(soul, slotOf(player, soul)));
+        return on;
+    }
+
+    /**
+     * Plugs the powers into the core's hooks: R on a slotted soul casts its Pathway ability (HangedManSouls.useSelected
+     * goes through Hooks.isActive / castActive). Called once from HangedManPowerEvents' static block.
+     */
+    public static void hookIntoCore() {
+        HangedManSouls.Hooks.isActive = soul -> soul != null && of(toSoul(soul, 0)).castable();
+        HangedManSouls.Hooks.castActive = (player, soul) -> cast(player, toSoul(soul, slotOf(player, soul)));
     }
 
     /** The Beyonder souls slotted for this player right now (never null). */
