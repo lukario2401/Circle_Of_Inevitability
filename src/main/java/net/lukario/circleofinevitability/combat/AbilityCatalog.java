@@ -50,6 +50,13 @@ public final class AbilityCatalog {
      * weakest Sequence first. The Hanged Man's glove uses it too.
      */
     public static List<Power> soulPowers(String pathway, int sequence) {
+        // built once per Pathway and Sequence: all() rebuilds the whole catalog, far too slow to run per list row
+        return SOUL_POWERS.computeIfAbsent(pathway + "|" + sequence, k -> buildSoulPowers(pathway, sequence));
+    }
+
+    private static final Map<String, List<Power>> SOUL_POWERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static List<Power> buildSoulPowers(String pathway, int sequence) {
         Set<String> wheelKeys = new HashSet<>();
         for (AbilityWheel wheel : AbilityWheel.registered()) wheelKeys.add(wheel.pathway() + "|" + wheel.title());
         return all().values().stream()

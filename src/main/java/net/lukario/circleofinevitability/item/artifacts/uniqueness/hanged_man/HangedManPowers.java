@@ -43,10 +43,10 @@ public final class HangedManPowers {
     // Tuning
     // =========================
 
-    /** R's wait for a Sequence 9 soul, in ticks. */
-    public static int COOLDOWN_BASE = 100;
-    /** And this much longer for each Sequence stronger than 9 (Sequence 5: 13 s, Sequence 0: 23 s). */
-    public static int COOLDOWN_PER_SEQUENCE = 40;
+    /** R's wait for a Sequence 9 soul, in ticks. 0: no wait at all (luka, 2026-12-18: "remove the cds"). */
+    public static int COOLDOWN_BASE = 0;
+    /** And this much longer for each Sequence stronger than 9. 0: none. */
+    public static int COOLDOWN_PER_SEQUENCE = 0;
     /** What R's cast costs, as a share of the ability's own cost (0 = free; Grazing pays 3). */
     public static float COST_MULTIPLIER = 0f;
     /** How often the slotted souls' passives run (SequencePassives' own beat). */
@@ -240,9 +240,10 @@ public final class HangedManPowers {
                     : "This soul has no Pathway."));
             return false;
         }
-        if (!Cooldowns.ready(player, key, power.name())) return false;
+        boolean waits = power.cooldown() > 0;
+        if (waits && !Cooldowns.ready(player, key, power.name())) return false;
         boolean went = power.cast().cast(player, sl, soul);
-        if (went) Cooldowns.start(player, key, power.cooldown());
+        if (went && waits) Cooldowns.start(player, key, power.cooldown());
         return went;
     }
 

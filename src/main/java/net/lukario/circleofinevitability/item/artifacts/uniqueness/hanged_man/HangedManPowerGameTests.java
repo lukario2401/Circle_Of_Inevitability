@@ -69,7 +69,7 @@ public final class HangedManPowerGameTests {
         h.succeed();
     }
 
-    /** R's wait grows with the Sequence, and a soul still waiting does not cast. */
+    /** No waits (luka, 2026-12-18): a soul casts even with an old wait under its key. Turned back on, waits grow with the Sequence. */
     private static void cooldown(GameTestHelper h) {
         TestKit.room(h);
         ServerPlayer p = TestKit.player(h, "hm-cooldown");
@@ -78,11 +78,18 @@ public final class HangedManPowerGameTests {
         h.assertTrue(HangedManPowers.cooldownOf(nine) == HangedManPowers.COOLDOWN_BASE, "Sequence 9 waits the base time");
         h.assertTrue(HangedManPowers.cooldownOf(zero) == HangedManPowers.COOLDOWN_BASE + 9 * HangedManPowers.COOLDOWN_PER_SEQUENCE,
                 "Sequence 0 waits the longest");
+        h.assertTrue(HangedManPowers.cooldownOf(zero) == 0, "No cooldowns by default");
         String key = HangedManPowers.cooldownKey(nine);
         h.assertTrue(key.equals("hanged_man_soul_1"), "One wait per slot");
-        Cooldowns.start(p, key, 200);
-        h.assertFalse(HangedManPowers.cast(p, nine), "A soul still waiting does not cast");
-        Cooldowns.reset(p, key);
+        int base = HangedManPowers.COOLDOWN_BASE;
+        HangedManPowers.COOLDOWN_BASE = 100;
+        try {
+            Cooldowns.start(p, key, 200);
+            h.assertFalse(HangedManPowers.cast(p, nine), "With waits on, a soul still waiting does not cast");
+        } finally {
+            HangedManPowers.COOLDOWN_BASE = base;
+            Cooldowns.reset(p, key);
+        }
         h.succeed();
     }
 
