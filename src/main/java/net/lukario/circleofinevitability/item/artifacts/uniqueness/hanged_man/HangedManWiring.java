@@ -49,7 +49,8 @@ public final class HangedManWiring {
         // ---- part 3: soul screen and R (pressR, openScreen)
         // (end of part 3: screen)
 
-        // ---- part 4: powers (isActive, castActive)
+        // ---- part 4: powers (isActive, castActive; the slotted souls come from HangedManSouls.slotted by default)
+        HangedManPowers.hookIntoCore();
         // (end of part 4)
     }
 
