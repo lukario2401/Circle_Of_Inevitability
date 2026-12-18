@@ -68,11 +68,14 @@ public final class AbilityList {
     private java.util.function.BiConsumer<ServerPlayer, Integer> sidePicked = (player, index) -> {};
     private java.util.function.BiConsumer<ServerPlayer, Integer> altPicked = null;
     private boolean glyphs;
+    private boolean keepPicks;
 
     /** In a choice: the next number is a side panel row. */
     public static final int SIDE_PICK = -1;
     /** In a choice: the next number is a row that was right-clicked. */
     public static final int ALT_PICK = -2;
+    /** A choice of only this: confirmed with nothing ticked (keepPicks lists): onPick gets an empty list. */
+    public static final int NONE_PICK = -3;
 
     private AbilityList(String id) {
         this.id = id;
@@ -156,6 +159,12 @@ public final class AbilityList {
      */
     public AbilityList glyphs(boolean glyphs) { this.glyphs = glyphs; return this; }
 
+    /**
+     * A multi-pick list that edits a standing selection: the marked rows start ticked (click one again to untick it),
+     * and confirming with nothing ticked is allowed (onPick gets an empty list: clear the selection). The Hanged Man.
+     */
+    public AbilityList keepPicks(boolean keep) { this.keepPicks = keep; return this; }
+
     public AbilityList onCancel(Consumer<ServerPlayer> cancelled) { this.cancelled = cancelled; return this; }
 
     /** While it says true, a pick still goes through when the player got rooted (ABILITIES) with the list open. */
@@ -177,7 +186,7 @@ public final class AbilityList {
             side.add(new COpenAbilityListPacket.Row(row.icon().isEmpty() ? "" : ScreenImages.texture(row.icon()).toString(),
                     row.name(), row.detail(), row.description(), row.locked(), row.marked()));
         PacketHandler.sendToPlayer(new COpenAbilityListPacket(id, title, hint, confirmLabel, maxPicks, sent,
-                sideTitle, side, altPicked != null, glyphs), serverPlayer);
+                sideTitle, side, altPicked != null, glyphs, keepPicks), serverPlayer);
     }
 
     /** The list this player has open, or null (for tests and for code that must not open a second one). */
@@ -200,6 +209,12 @@ public final class AbilityList {
         if (picks.isEmpty()) {
             OPEN.remove(player.getUUID());
             list.cancelled.accept(player);
+            return true;
+        }
+        if (picks.size() == 1 && picks.get(0) == NONE_PICK) {
+            if (!list.keepPicks) return false;
+            OPEN.remove(player.getUUID());
+            list.picked.run(player, List.of());
             return true;
         }
         if (picks.size() == 2 && (picks.get(0) == SIDE_PICK || picks.get(0) == ALT_PICK)) {

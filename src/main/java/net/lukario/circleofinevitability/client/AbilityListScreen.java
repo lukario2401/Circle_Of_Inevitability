@@ -43,6 +43,15 @@ public final class AbilityListScreen extends Screen {
     private AbilityListScreen(COpenAbilityListPacket list) {
         super(Component.literal(list.title()));
         this.list = list;
+        if (list.keepPicks() && list.maxPicks() > 1)                       // a standing selection: its rows start ticked
+            for (int i = 0; i < list.rows().size() && picks.size() < list.maxPicks(); i++)
+                if (list.rows().get(i).marked() && !list.rows().get(i).locked()) picks.add(i);
+    }
+
+    /** Sends the ticked rows; with none ticked, a keepPicks list sends "none" (clear), any other sends nothing. */
+    private void confirm() {
+        if (!picks.isEmpty()) send(List.copyOf(picks));
+        else if (list.keepPicks()) send(List.of(net.lukario.circleofinevitability.menu.AbilityList.NONE_PICK));
     }
 
     public static void open(COpenAbilityListPacket list) {
@@ -123,7 +132,7 @@ public final class AbilityListScreen extends Screen {
         }
         int[] b = button();
         if (multi() && event.x() >= b[0] && event.x() < b[2] && event.y() >= b[1] && event.y() < b[3]) {
-            if (!picks.isEmpty()) send(List.copyOf(picks));
+            confirm();
             return true;
         }
         int index = rowAt(event.x(), event.y());
@@ -140,8 +149,9 @@ public final class AbilityListScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (multi() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) && !picks.isEmpty()) {
-            send(List.copyOf(picks));
+        if (multi() && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)
+                && (!picks.isEmpty() || list.keepPicks())) {
+            confirm();
             return true;
         }
         int number = event.key() - GLFW.GLFW_KEY_1;                          // 1..9 pick a row, as on a ring
@@ -272,7 +282,7 @@ public final class AbilityListScreen extends Screen {
         g.text(font, font.plainSubstrByWidth(hint, Math.max(20, hintWidth)), x + 10, bottom + 13, DIM);
         if (multi()) {
             int[] b = button();
-            boolean ready = !picks.isEmpty();
+            boolean ready = !picks.isEmpty() || list.keepPicks();
             boolean hover = mx >= b[0] && mx < b[2] && my >= b[1] && my < b[3];
             g.fill(b[0], b[1], b[2], b[3], ready ? (hover ? 0xFFA0283C : 0xFF7E1F30) : 0xFF3A3340);
             g.centeredText(font, buttonLabel(), (b[0] + b[2]) / 2, b[1] + 5, ready ? TEXT : LOCKED);

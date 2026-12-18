@@ -90,8 +90,9 @@ public final class HangedManControls {
         List<HangedManSouls.Pick> now = HangedManSouls.picks(player);
         AbilityList list = AbilityList.create(LIST_ID)
                 .title(HangedMan.NAME + " · pick up to " + HangedManSouls.MAX_PICKS + " abilities: R fires them all")
-                .hint("Click to tick, then confirm. Gold: what R fires now. Sneak + right-click the glove to change the slotted souls.")
+                .hint("Click to tick or untick, then confirm. Ticked: what R fires. Sneak + right-click the glove to change the souls.")
                 .maxPicks(HangedManSouls.MAX_PICKS)
+                .keepPicks(true)                                          // what R fires starts ticked; click to untick
                 .confirmLabel("R fires these");
         for (Pick row : rows) {
             HangedManSoul soul = HangedManSouls.slot(player, row.slot());

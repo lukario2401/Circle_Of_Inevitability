@@ -153,6 +153,11 @@ public final class HangedManServantGameTests {
         HangedManControls.choose(p, rows);
         h.assertTrue(HangedManSouls.picks(p).size() == HangedManSouls.MAX_PICKS, "Never more than three");
         h.assertTrue(HangedManSouls.pickedSlots(p) != 0, "The slots that fire are marked");
+        HangedManControls.openAbilityList(p, net.minecraft.world.item.ItemStack.EMPTY);
+        h.assertTrue(net.lukario.circleofinevitability.menu.AbilityList.handleChoice(p, HangedManControls.LIST_ID,
+                List.of(net.lukario.circleofinevitability.menu.AbilityList.NONE_PICK)) && HangedManSouls.picks(p).isEmpty(),
+                "Unticking everything and confirming clears what R fires");
+        HangedManControls.choose(p, rows);
         HangedManControls.pressR(p, h.getLevel());
         HangedManSouls.clearSlot(p, 0);
         boolean aLeft = false;

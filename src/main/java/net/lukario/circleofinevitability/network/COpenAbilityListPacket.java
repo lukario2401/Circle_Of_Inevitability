@@ -10,7 +10,8 @@ import java.util.List;
 
 /** Server -> Client: open a scrollable pick list. Don't use directly: use menu/AbilityList.open(player). */
 public record COpenAbilityListPacket(String listId, String title, String hint, String confirmLabel, int maxPicks,
-                                     List<Row> rows, String sideTitle, List<Row> sideRows, boolean altPick, boolean glyphs) {
+                                     List<Row> rows, String sideTitle, List<Row> sideRows, boolean altPick, boolean glyphs,
+                                     boolean keepPicks) {
 
     /** icon: a texture id, "" for none. */
     public record Row(String icon, String name, String detail, String description, boolean locked, boolean marked) {}
@@ -21,12 +22,12 @@ public record COpenAbilityListPacket(String listId, String title, String hint, S
     }
 
     public COpenAbilityListPacket(String listId, String title, String hint, String confirmLabel, int maxPicks, List<Row> rows) {
-        this(listId, title, hint, confirmLabel, maxPicks, rows, "", List.of(), false, false);
+        this(listId, title, hint, confirmLabel, maxPicks, rows, "", List.of(), false, false, false);
     }
 
     public COpenAbilityListPacket(FriendlyByteBuf buffer) {
         this(buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readVarInt(), readRows(buffer),
-                buffer.readUtf(), readRows(buffer), buffer.readBoolean(), buffer.readBoolean());
+                buffer.readUtf(), readRows(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readBoolean());
     }
 
     private static List<Row> readRows(FriendlyByteBuf buffer) {
@@ -50,6 +51,7 @@ public record COpenAbilityListPacket(String listId, String title, String hint, S
         writeRows(buffer, sideRows);
         buffer.writeBoolean(altPick);
         buffer.writeBoolean(glyphs);
+        buffer.writeBoolean(keepPicks);
     }
 
     private static void writeRows(FriendlyByteBuf buffer, List<Row> rows) {
