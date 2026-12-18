@@ -126,6 +126,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.DeathSavesGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolFigurineGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManServantGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManPowerGameTests.FUNCTIONS.register(modEventBus);
 
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us

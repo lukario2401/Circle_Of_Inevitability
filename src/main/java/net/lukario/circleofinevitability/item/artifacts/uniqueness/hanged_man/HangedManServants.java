@@ -166,12 +166,18 @@ public final class HangedManServants {
     /** Twice a second: a soul whose servant is gone without dying is back in the glove. */
     @SubscribeEvent
     public static void onHangedServantOwnerTick(TickEvent.PlayerTickEvent.Post event) {
-        if (!(event.player() instanceof ServerPlayer player) || player.tickCount % CHECK_EVERY != 0 || !player.isAlive()) return;
+        if (event.player() instanceof ServerPlayer player && player.tickCount % CHECK_EVERY == 0 && player.isAlive()) sweep(player);
+    }
+
+    /** Every soul out whose servant is gone without dying (or whose strings were cut) is counted back in. Returns how many. */
+    public static int sweep(ServerPlayer player) {
+        int back = 0;
         for (HangedManSoul soul : HangedManSouls.out(player)) {
             Entity servant = HangedManSouls.servant(player, soul);
             if (servant != null && servant.isAlive() && Marionette.isSummoned(servant)) continue;
             if (servant != null && !servant.isRemoved()) dismiss(player, servant);   // its strings were cut: it fades
-            HangedManSouls.back(player, soul.id());
+            if (HangedManSouls.back(player, soul.id())) back++;
         }
+        return back;
     }
 }
