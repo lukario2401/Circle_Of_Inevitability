@@ -213,6 +213,16 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManSoulsPacket::handle).add();
+        // Server -> Client: open the Hanged Man soul screen (sneak + R; HangedManControls, client/hanged_man/HangedManScreen)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManOpenScreenPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManOpenScreenPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManOpenScreenPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManOpenScreenPacket::handle).add();
+        // Client -> Server: a button on the Hanged Man soul screen (HangedManControls.act)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

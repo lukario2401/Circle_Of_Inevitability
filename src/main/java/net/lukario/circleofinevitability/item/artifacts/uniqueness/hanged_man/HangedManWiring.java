@@ -1,11 +1,5 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
-
-import java.util.UUID;
-
 /**
  * Where the glove's parts are joined: every hook between the soul list (HangedManSouls, part 1) and the servants
  * (HangedManServants, part 3), the soul screen and R (part 3) and the powers (part 4). connect() runs once, from
@@ -13,8 +7,10 @@ import java.util.UUID;
  *
  * Who owns what:
  *  - HangedManSouls is the one list of souls; it calls Hooks.summon / dismiss / guard to move servants.
- *  - HangedManServants makes, moves and tracks the servant mobs, and tells the list back through ON_LOST (the servant
- *    died: lost, quietly, since the servant already said so) and ON_BACK (gone without dying: back inside).
+ *  - HangedManServants makes the servant mobs (summon), takes them away (dismiss), switches Attack/Guard (applyGuard)
+ *    and counts a servant that vanished without dying back in (HangedManSouls.back). The core keeps the list, loses a
+ *    soul when its servant dies and sends every servant back on logout, a new dimension or without the glove.
+ *  - HangedManControls is R (tap: the selected slot, double tap: the next slot) and the soul screen (sneak + R).
  */
 public final class HangedManWiring {
     private static boolean connected;
@@ -27,26 +23,14 @@ public final class HangedManWiring {
         connected = true;
 
         // ---- part 3: servants
-        HangedManSouls.Hooks.summon = (player, soul) -> {
-            EntityType<?> type = soul.entityType();
-            if (type == null) return null;
-            return HangedManServants.release(player, soul.id(), type, soul.pathway().isEmpty() ? null : soul.pathway(),
-                    soul.sequence(), Component.literal(soul.name()),
-                    soul.guard() ? HangedManServants.Mode.GUARD : HangedManServants.Mode.ATTACK);
-        };
-        HangedManSouls.Hooks.dismiss = (player, servant) -> {
-            UUID soul = HangedManServants.soulOf(servant);
-            if (soul == null || !HangedManServants.recall(player, soul)) servant.discard();
-        };
-        HangedManSouls.Hooks.guard = (player, soul) -> HangedManServants.setMode(player, soul.id(),
-                soul.guard() ? HangedManServants.Mode.GUARD : HangedManServants.Mode.ATTACK);
-        HangedManServants.ON_LOST = (player, soul) -> HangedManSouls.lose(player, soul, false);
-        HangedManServants.ON_BACK = HangedManSouls::back;
-        HangedManServants.HAS_GLOVE = player -> player instanceof ServerPlayer sp && HangedMan.carries(sp);
-        HangedManServants.MAX_OUT = HangedManSouls.MAX_OUT;
+        HangedManSouls.Hooks.summon = HangedManServants::summon;
+        HangedManSouls.Hooks.dismiss = HangedManServants::dismiss;
+        HangedManSouls.Hooks.guard = HangedManServants::applyGuard;
         // (end of part 3: servants)
 
         // ---- part 3: soul screen and R (pressR, openScreen)
+        HangedManSouls.Hooks.pressR = HangedManControls::pressR;
+        HangedManSouls.Hooks.openScreen = HangedManControls::openScreen;
         // (end of part 3: screen)
 
         // ---- part 4: powers (isActive, castActive; the slotted souls come from HangedManSouls.slotted by default)
