@@ -83,8 +83,8 @@ public final class HangedManCapture {
                     level.sendParticles(ParticleTypes.SOUL, at.x, at.y, at.z, 6, .1, .1, .1, .02);
                     Spells.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, .8f, 1.6f);
                 });
-        player.displayClientMessage(Component.literal("The Hanged Man takes " + soul.name() + "'s soul ("
-                + count + "/" + HangedManSouls.MAX_SOULS + ").").withStyle(ChatFormatting.DARK_AQUA), true);
+        player.sendOverlayMessage(Component.literal("The Hanged Man takes " + soul.name() + "'s soul ("
+                + count + "/" + HangedManSouls.MAX_SOULS + ").").withStyle(ChatFormatting.DARK_AQUA));
         return soul;
     }
 
@@ -94,7 +94,7 @@ public final class HangedManCapture {
         long said = player.getPersistentData().getLongOr(FULL_SAID, Long.MIN_VALUE / 2);
         if (now - said < FULL_MESSAGE_GAP && now >= said) return;
         player.getPersistentData().putLong(FULL_SAID, now);
-        player.displayClientMessage(Component.literal("The Hanged Man holds " + HangedManSouls.MAX_SOULS
-                + " souls: it can take no more.").withStyle(ChatFormatting.GRAY), true);
+        player.sendOverlayMessage(Component.literal("The Hanged Man holds " + HangedManSouls.MAX_SOULS
+                + " souls: it can take no more.").withStyle(ChatFormatting.GRAY));
     }
 }
