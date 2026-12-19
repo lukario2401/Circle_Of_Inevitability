@@ -994,6 +994,74 @@ Any Uniqueness can split sneak + right-click from sneak + R the same way with `.
 Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture` (wisp), `HangedManPowers` (waits),
 `HangedManServants` (guard radius). Tests: `-PonlyTests=hanged_man` (every part's `hanged_man_*` tests).
 
+## The Wheel of Fortune (Uniqueness)
+
+**Item id:** `circle_of_inevitability:wheel_of_fortune`
+
+```text
+/give @s circle_of_inevitability:wheel_of_fortune
+```
+
+The Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway: a die of old ivory with gold-rimmed edges and pips
+that glow (luka, 2026-12-19). It drops only from Snake Of Mercury Beyonder bosses killed by a player. Held in **either
+hand** it is drawn in the fingers, in first and third person; it turns slowly with its last face on top, is tossed and
+lands when it rolls, and its ivory shifts toward gold with Luck and toward a dark violet with Hex.
+
+It has **no meter** and **no price**: its four bars are its meter. Held (main or off hand) it acts in full; anywhere
+else on you it is **dormant**: its bars fill at **a quarter** of the speed and its effects work at **half** strength.
+
+### The four bars
+
+| Bar | Range | What it does |
+| --- | --- | --- |
+| **Luck** | 0 to 200 | The higher, the more often your hits land 1.5x harder, you shrug off half a hit, your arrows bend toward a foe and a kill drops more loot and XP. At 100 or more, small fortunes come all the time (a little loot on a kill, a heal on a crit, a tiny boon every so often) and they cost no Luck. |
+| **Hex** | 0 to 200 | The mirror of Luck (the "unluck" bar, renamed): your hits glance for half, hits on you land 1.5x harder, arrows drift wide, loot shrinks. Above 100 it slowly fills Misfortune. |
+| **Fortune** | 0 to 100 | At 100: a **fortuitous encounter**, then it drops to 0. One of: a treasure chest, Heaven's favour (lightning on the nearest foes), a blessing, a rare Beyonder ingredient, a friendly stranger, a shower of experience, a lucky find, Fortune mends your gear, a lucky streak, a loaded roll. |
+| **Misfortune** | 0 to 100 | At 100: a **disaster** on you from the Misfortune curse's mishaps, then it drops to 0. One of: rockfall, calamity, crushing weight, withering, thunderstruck, meteor storm, a chain of mishaps, doom, turn of the wheel. A disaster never takes more than 35% of a player's max health. |
+
+Luck and Hex are separate: both can be high at once (they do not cancel). The bars are not the die's alone: **every
+creature has them** (fate/FortuneBars), and every older power that gave or took luck or laid the Misfortune curse now
+fills them (Snake Of Mercury, Angel Of Redemption, Knight Of Misfortune, Magnified Fate, the Circle, cleanses). Each
+level of the Misfortune curse also adds 10 Misfortune. Those powers' rolls read Luck minus Hex.
+
+### How the bars fill
+
+- **The die rolls itself every 10 seconds** while it is on you: a **4 or 5** adds Luck (4, 6), a **6** adds Fortune
+  (6), a **1 or 2** adds Hex (6, 4), a **3** nothing. Dormant, a quarter of that.
+- **Kills and crits** add Luck (2 a kill, 6 a Beyonder kill, 1 a crit); a **big hit taken** (a quarter of your health,
+  or 8 HP) adds 4 Hex.
+- **Hex over 100** slowly fills Misfortune (up to 0.5 a second at 200 Hex).
+
+Held, Luck reaches 100 in about 10 minutes and the first encounter comes in about 17.
+
+### R: the die's wheel
+
+**R** (from anywhere on you) or **sneak + R** opens the wheel, aimed at the creature you look at:
+
+1. **Give away:** pass any bar, any amount, to a creature up to 16 blocks away. Hex and Misfortune for enemies, Luck and
+   Fortune for allies.
+2. **Cash in:** spend 25 Fortune or more for a smaller encounter now, or drop 25 Misfortune or more onto the creature
+   you aimed at as a disaster.
+3. **Cast:** roll the die now, then wait 30 seconds.
+
+docs/WHEEL_OF_FORTUNE_R_WHEEL.md has the whole screen and its keys.
+
+### Downsides
+
+1. **Can't stop rolling:** while it is on you the die never stops, and 1 Hex creeps in with every roll on top of the face.
+2. **Luck draws envy:** at 150 Luck or more, Misfortune fills twice as fast.
+3. **Gambler's debt:** giving anything away gives you Hex equal to 10% of what you gave.
+4. **Death flips it:** when you die, half your Luck turns into Hex.
+
+Creative and spectator players are spared the downsides, as with every Uniqueness.
+
+Numbers: every one lives in `WheelOfFortuneTuning` and docs/WHEEL_OF_FORTUNE_TUNING.md lists them with the balance. Code:
+`WheelOfFortune` (the item, awake / dormant, `roll`, `onRoll`), `WheelOfFortuneCore` (the 10 s clock),
+`WheelOfFortuneWiring` (where the parts join), fate/`FortuneBars` (the bars), `WheelOfFortuneLuck` (Luck and Hex in a
+fight), `FortuneEncounters`, `FortuneDisasters`, `WheelOfFortuneWheel` (R), client/wheel_of_fortune (the die, the HUD,
+the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune") is how any power reads or fills the bars. Tests:
+`-PonlyTests=wheel_of_fortune` (every part's `wheel_of_fortune_*` tests).
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
