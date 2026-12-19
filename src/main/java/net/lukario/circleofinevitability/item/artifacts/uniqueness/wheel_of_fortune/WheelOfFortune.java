@@ -51,7 +51,10 @@ public final class WheelOfFortune {
 
     /** The die rolls itself this often while it is on you. */
     public static final int ROLL_SECONDS = WheelOfFortuneTuning.ROLL_EVERY_SECONDS;
-    /** What each face gives at full rate. Face 3 gives nothing. The numbers live in WheelOfFortuneTuning (balance pass). */
+    /**
+     * Copies of the tuning numbers as they start, kept for older callers and tests. power(), rate(), gift() and the
+     * roll clock read WheelOfFortuneTuning live, so a change there takes effect at once.
+     */
     public static final double LUCK_ON_4 = WheelOfFortuneTuning.LUCK_ON_4, LUCK_ON_5 = WheelOfFortuneTuning.LUCK_ON_5,
             FORTUNE_ON_6 = WheelOfFortuneTuning.FORTUNE_ON_6, HEX_ON_2 = WheelOfFortuneTuning.HEX_ON_2, HEX_ON_1 = WheelOfFortuneTuning.HEX_ON_1;
 
@@ -137,14 +140,14 @@ public final class WheelOfFortune {
 
     /** How strong its effects are: 1 held, 0.5 elsewhere on you, 0 not on you. */
     public static float power(@Nullable Player player) {
-        if (awake(player)) return AWAKE_POWER;
-        return onPlayer(player) ? DORMANT_POWER : 0f;
+        if (awake(player)) return (float) WheelOfFortuneTuning.AWAKE_POWER;
+        return onPlayer(player) ? (float) WheelOfFortuneTuning.CARRIED_POWER : 0f;
     }
 
     /** How fast its bars fill: 1 held, 0.25 elsewhere on you, 0 not on you. */
     public static float rate(@Nullable Player player) {
-        if (awake(player)) return AWAKE_RATE;
-        return onPlayer(player) ? DORMANT_RATE : 0f;
+        if (awake(player)) return (float) WheelOfFortuneTuning.AWAKE_RATE;
+        return onPlayer(player) ? (float) WheelOfFortuneTuning.CARRIED_RATE : 0f;
     }
 
     /** Roughly where the die is: the hand that holds it, or the main hand. For particles. */
@@ -173,11 +176,11 @@ public final class WheelOfFortune {
     /** What 'face' (1-6) gives at full rate, or null when it gives nothing. */
     public static @Nullable Gift gift(int face) {
         return switch (face) {
-            case 1 -> new Gift(FortuneBars.Bar.HEX, HEX_ON_1);
-            case 2 -> new Gift(FortuneBars.Bar.HEX, HEX_ON_2);
-            case 4 -> new Gift(FortuneBars.Bar.LUCK, LUCK_ON_4);
-            case 5 -> new Gift(FortuneBars.Bar.LUCK, LUCK_ON_5);
-            case 6 -> new Gift(FortuneBars.Bar.FORTUNE, FORTUNE_ON_6);
+            case 1 -> new Gift(FortuneBars.Bar.HEX, WheelOfFortuneTuning.HEX_ON_1);
+            case 2 -> new Gift(FortuneBars.Bar.HEX, WheelOfFortuneTuning.HEX_ON_2);
+            case 4 -> new Gift(FortuneBars.Bar.LUCK, WheelOfFortuneTuning.LUCK_ON_4);
+            case 5 -> new Gift(FortuneBars.Bar.LUCK, WheelOfFortuneTuning.LUCK_ON_5);
+            case 6 -> new Gift(FortuneBars.Bar.FORTUNE, WheelOfFortuneTuning.FORTUNE_ON_6);
             default -> null;
         };
     }

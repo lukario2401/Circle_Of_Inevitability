@@ -141,9 +141,9 @@ public final class WheelOfFortuneLuckGameTests {
     /** A kill adds Luck to a die holder, a quarter as much while the die is only carried, none without a die. */
     private static void killFills(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
-        ServerPlayer awake = bearer(h, Hold.HAND, "wof-luck-kill-hand");
-        ServerPlayer dormant = bearer(h, Hold.INVENTORY, "wof-luck-kill-bag");
-        ServerPlayer none = bearer(h, Hold.NONE, "wof-luck-kill-none");
+        ServerPlayer awake = bearer(h, Hold.HAND, "wof-kill-hand");
+        ServerPlayer dormant = bearer(h, Hold.INVENTORY, "wof-kill-bag");
+        ServerPlayer none = bearer(h, Hold.NONE, "wof-kill-none");
         double expected = LuckOdds.killLuck(false);
         for (ServerPlayer p : new ServerPlayer[]{awake, dormant, none}) {
             Zombie victim = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1), 20, 20);
@@ -176,7 +176,7 @@ public final class WheelOfFortuneLuckGameTests {
     /** From Luck 100 up the small fortunes cost no Luck, and a fortune tick hands something out. */
     private static void fortunesFree(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
-        ServerPlayer p = bearer(h, Hold.HAND, "wof-luck-fortunes");
+        ServerPlayer p = bearer(h, Hold.HAND, "wof-fortunes");
         bars(p, 150, 0);
         int xp = p.totalExperience;
         for (int i = 0; i < 8; i++) WheelOfFortuneLuck.smallFortune(sl, p);

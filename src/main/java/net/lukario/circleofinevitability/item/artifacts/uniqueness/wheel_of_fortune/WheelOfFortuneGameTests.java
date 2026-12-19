@@ -38,7 +38,7 @@ public final class WheelOfFortuneGameTests {
 
     /** A test player holding the die as 'hold', every bar at 0. */
     private static ServerPlayer bearer(GameTestHelper h, Hold hold) {
-        ServerPlayer p = UniquenessTestKit.bearer(h, U, hold, "wheel-of-fortune-test");
+        ServerPlayer p = UniquenessTestKit.bearer(h, U, hold, "wof-core-test");
         for (FortuneBars.Bar bar : FortuneBars.Bar.values()) FortuneBars.set(p, bar, 0);
         return p;
     }

@@ -232,8 +232,8 @@ public final class FortuneBarsGameTests {
 
     /** A player keeps their bars through death (copied on Clone, after death listeners). */
     private static void cloneKeeps(GameTestHelper h) {
-        ServerPlayer p = TestKit.player(h, "wheel-of-fortune-bars");
-        ServerPlayer clone = TestKit.player(h, "wheel-of-fortune-bars-2");
+        ServerPlayer p = TestKit.player(h, "wof-bars");
+        ServerPlayer clone = TestKit.player(h, "wof-bars-2");
         FortuneBars.clear(p);
         FortuneBars.clear(clone);
         FortuneBars.set(p, Bar.LUCK, 120);
