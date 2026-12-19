@@ -81,21 +81,22 @@ public final class FortuneEncounters {
     // =========================
 
     /** Strength is clamped to this range. */
-    public static final double MIN_STRENGTH = 0.1, MAX_STRENGTH = 2.0;
+    public static final double MIN_STRENGTH = WheelOfFortuneTuning.ENCOUNTER_MIN_STRENGTH, MAX_STRENGTH = WheelOfFortuneTuning.ENCOUNTER_MAX_STRENGTH;
 
-    public static final int TREASURE_BASE_STACKS = 3, TREASURE_EXTRA_STACKS = 5;
-    public static final double LIGHTNING_SEARCH = 24, LIGHTNING_BRANCH_REACH = 6;
-    public static final float LIGHTNING_DAMAGE = 40f;
-    public static final int LIGHTNING_EXTRA_BRANCHES = 2;
-    public static final int BLESSING_REGEN_TICKS = 200, BLESSING_ABSORB_TICKS = 1200, BLESSING_RESIST_TICKS = 600,
-            BLESSING_LUCK_TICKS = 2400;
-    public static final double INGREDIENT_HIGHER_CHANCE = 0.25;
-    public static final int HELPER_BASE_TICKS = 600, HELPER_EXTRA_TICKS = 600;
-    public static final double HELPER_GOLEM_FROM = 0.75;
-    public static final int XP_BASE = 30, XP_EXTRA = 70, XP_DROPS = 10, XP_GAP = 4;
-    public static final int FIND_BASE = 2, FIND_EXTRA = 3;
-    public static final double STREAK_LUCK = 40;
-    public static final int STREAK_TICKS = 600;
+    // Every number lives in WheelOfFortuneTuning ("Fortuitous encounters"); these names are kept for the code below.
+    public static final int TREASURE_BASE_STACKS = WheelOfFortuneTuning.ENCOUNTER_TREASURE_STACKS, TREASURE_EXTRA_STACKS = WheelOfFortuneTuning.ENCOUNTER_TREASURE_EXTRA_STACKS;
+    public static final double LIGHTNING_SEARCH = WheelOfFortuneTuning.ENCOUNTER_LIGHTNING_SEARCH, LIGHTNING_BRANCH_REACH = WheelOfFortuneTuning.ENCOUNTER_LIGHTNING_BRANCH_REACH;
+    public static final float LIGHTNING_DAMAGE = WheelOfFortuneTuning.ENCOUNTER_LIGHTNING_DAMAGE;
+    public static final int LIGHTNING_EXTRA_BRANCHES = WheelOfFortuneTuning.ENCOUNTER_LIGHTNING_EXTRA_BRANCHES;
+    public static final int BLESSING_REGEN_TICKS = WheelOfFortuneTuning.ENCOUNTER_BLESSING_REGEN_TICKS, BLESSING_ABSORB_TICKS = WheelOfFortuneTuning.ENCOUNTER_BLESSING_ABSORB_TICKS,
+            BLESSING_RESIST_TICKS = WheelOfFortuneTuning.ENCOUNTER_BLESSING_RESIST_TICKS, BLESSING_LUCK_TICKS = WheelOfFortuneTuning.ENCOUNTER_BLESSING_LUCK_TICKS;
+    public static final double INGREDIENT_HIGHER_CHANCE = WheelOfFortuneTuning.ENCOUNTER_INGREDIENT_HIGHER_CHANCE;
+    public static final int HELPER_BASE_TICKS = WheelOfFortuneTuning.ENCOUNTER_HELPER_TICKS, HELPER_EXTRA_TICKS = WheelOfFortuneTuning.ENCOUNTER_HELPER_EXTRA_TICKS;
+    public static final double HELPER_GOLEM_FROM = WheelOfFortuneTuning.ENCOUNTER_HELPER_GOLEM_FROM;
+    public static final int XP_BASE = WheelOfFortuneTuning.ENCOUNTER_XP, XP_EXTRA = WheelOfFortuneTuning.ENCOUNTER_XP_EXTRA, XP_DROPS = WheelOfFortuneTuning.ENCOUNTER_XP_DROPS, XP_GAP = WheelOfFortuneTuning.ENCOUNTER_XP_GAP;
+    public static final int FIND_BASE = WheelOfFortuneTuning.ENCOUNTER_FIND, FIND_EXTRA = WheelOfFortuneTuning.ENCOUNTER_FIND_EXTRA;
+    public static final double STREAK_LUCK = WheelOfFortuneTuning.ENCOUNTER_STREAK_LUCK;
+    public static final int STREAK_TICKS = WheelOfFortuneTuning.ENCOUNTER_STREAK_TICKS;
 
     // =========================
     // The pool

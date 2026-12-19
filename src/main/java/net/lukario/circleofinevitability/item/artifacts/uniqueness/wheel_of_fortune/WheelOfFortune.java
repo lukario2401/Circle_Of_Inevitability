@@ -45,14 +45,15 @@ public final class WheelOfFortune {
     public static final String PATHWAY = "the Snake Of Mercury (Wheel of Fortune) Pathway";
 
     /** How strong its effects are: held, elsewhere on you. */
-    public static final float AWAKE_POWER = 1f, DORMANT_POWER = .5f;
+    public static final float AWAKE_POWER = (float) WheelOfFortuneTuning.AWAKE_POWER, DORMANT_POWER = (float) WheelOfFortuneTuning.CARRIED_POWER;
     /** How fast its bars fill: held, elsewhere on you. */
-    public static final float AWAKE_RATE = 1f, DORMANT_RATE = .25f;
+    public static final float AWAKE_RATE = (float) WheelOfFortuneTuning.AWAKE_RATE, DORMANT_RATE = (float) WheelOfFortuneTuning.CARRIED_RATE;
 
     /** The die rolls itself this often while it is on you. */
-    public static final int ROLL_SECONDS = 10;
-    /** What each face gives at full rate (index = face). Face 3 gives nothing. */
-    public static final double LUCK_ON_4 = 6, LUCK_ON_5 = 10, FORTUNE_ON_6 = 8, HEX_ON_2 = 6, HEX_ON_1 = 10;
+    public static final int ROLL_SECONDS = WheelOfFortuneTuning.ROLL_EVERY_SECONDS;
+    /** What each face gives at full rate. Face 3 gives nothing. The numbers live in WheelOfFortuneTuning (balance pass). */
+    public static final double LUCK_ON_4 = WheelOfFortuneTuning.LUCK_ON_4, LUCK_ON_5 = WheelOfFortuneTuning.LUCK_ON_5,
+            FORTUNE_ON_6 = WheelOfFortuneTuning.FORTUNE_ON_6, HEX_ON_2 = WheelOfFortuneTuning.HEX_ON_2, HEX_ON_1 = WheelOfFortuneTuning.HEX_ON_1;
 
     /** The die itself: the first line of its powers in the tooltip, and its rolling. */
     public static final WheelOfFortuneCore CORE = new WheelOfFortuneCore();

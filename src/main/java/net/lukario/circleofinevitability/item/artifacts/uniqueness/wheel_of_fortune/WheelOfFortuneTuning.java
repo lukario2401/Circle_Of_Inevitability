@@ -7,7 +7,15 @@ import net.lukario.circleofinevitability.fate.FortuneBars;
  * files. docs/WHEEL_OF_FORTUNE_TUNING.md lists them for players and says which part reads each.
  *
  * The fields are plain statics (not final) so a game test or a quick balance experiment can change one and put it
- * back. Read them where they are used, never copy them into a final field of your own.
+ * back. Read them where they are used. Two parts keep their own names for some numbers, initialised from here when
+ * the class loads (WheelOfFortune: power, rate, roll clock, faces; FortuneEncounters: the encounters): change those
+ * here too, but a change at run time only reaches code that reads this class.
+ *
+ * Balance (part 10, 2026-12-19), held in hand with no fighting, per 10 s roll on average: Luck +1.67, Hex +1.67 plus
+ * the creep (+1), Fortune +1. So Luck reaches 100 in about 10 minutes, Hex 100 in about 6, Fortune's first encounter
+ * comes after about 17 minutes. Kills and crits speed Luck up, big hits speed Hex up; Hex over 100 then fills
+ * Misfortune (a disaster every 3 to 7 minutes at Hex 200 to 150, twice as often with 150+ Luck), so a holder gives Hex
+ * away (R) or drops Misfortune on a foe now and then. Carried, everything fills at a quarter.
  *
  * Who reads what (the parts of the plan, /mnt/project-files/wheel-of-fortune/CONTRACT.md):
  *  - Bars and dormancy: part 1 (core) and part 2 (FortuneBars).
@@ -22,15 +30,17 @@ public final class WheelOfFortuneTuning {
     // The four bars
     // =========================
 
-    public static double LUCK_MAX = 200, HEX_MAX = 200, FORTUNE_MAX = 100, MISFORTUNE_MAX = 100;
+    /** The bars' tops live in FortuneBars.Bar (part 2); here for reading beside the rest. */
+    public static double LUCK_MAX = FortuneBars.Bar.LUCK.max, HEX_MAX = FortuneBars.Bar.HEX.max,
+            FORTUNE_MAX = FortuneBars.Bar.FORTUNE.max, MISFORTUNE_MAX = FortuneBars.Bar.MISFORTUNE.max;
     /** At this much Luck small fortunes come all the time, and they do not cost Luck. */
     public static double CONSTANT_FORTUNES_AT = 100;
     /** Fortune reaching this sets off a fortuitous encounter, then Fortune goes back to 0. */
     public static double ENCOUNTER_AT = 100;
     /** Misfortune reaching this sets off a disaster, then Misfortune goes back to 0. */
     public static double DISASTER_AT = 100;
-    /** How much of the Misfortune bar one level of the Misfortune curse (status/Misfortune) is worth. */
-    public static double MISFORTUNE_BAR_PER_CURSE_LEVEL = 10;
+    // How much of the Misfortune bar one level of the Misfortune curse is worth is a shared rule, not the die's:
+    // FortuneBars.MISFORTUNE_PER_LEVEL (10).
 
     // =========================
     // Held (awake) or carried (dormant)
@@ -53,25 +63,12 @@ public final class WheelOfFortuneTuning {
 
     /** The die rolls itself this often while it is on you. */
     public static int ROLL_EVERY_SECONDS = 10;
-    /** What each face adds before the rate (index = face - 1): 1-2 Hex, 3 nothing, 4-5 Luck, 6 Fortune. */
-    public static double[] FACE_AMOUNT = {6, 4, 0, 4, 6, 5};
-
-    /** The bar a face fills, or null for 3 (nothing). Throws for a face outside 1..6. */
-    public static FortuneBars.Bar faceBar(int face) {
-        return switch (face) {
-            case 1, 2 -> FortuneBars.Bar.HEX;
-            case 3 -> null;
-            case 4, 5 -> FortuneBars.Bar.LUCK;
-            case 6 -> FortuneBars.Bar.FORTUNE;
-            default -> throw new IllegalArgumentException("A die has faces 1 to 6, not " + face);
-        };
-    }
-
-    /** What 'face' adds to its bar at 'rate' (1 held, 0.25 carried). */
-    public static double faceAmount(int face, double rate) {
-        faceBar(face);
-        return FACE_AMOUNT[face - 1] * rate;
-    }
+    /**
+     * What each face adds before the rate (WheelOfFortune.gift reads them): 1 and 2 Hex, 3 nothing, 4 and 5 Luck,
+     * 6 Fortune. Part 1 first had 10 / 6 / 6 / 10 / 8; the balance pass slowed them so the bars fill over minutes, not
+     * seconds (luka: "you're slowly going to start accumulating").
+     */
+    public static double HEX_ON_1 = 6, HEX_ON_2 = 4, LUCK_ON_4 = 4, LUCK_ON_5 = 6, FORTUNE_ON_6 = 6;
 
     /** Cast on R (part 9): force a roll now, then wait this long. */
     public static int CAST_COOLDOWN_SECONDS = 30;
@@ -160,6 +157,34 @@ public final class WheelOfFortuneTuning {
         double share = (Math.min(hex, HEX_MAX) - HEX_FILLS_MISFORTUNE_FROM) / (HEX_MAX - HEX_FILLS_MISFORTUNE_FROM);
         return share * MISFORTUNE_PER_SECOND_AT_FULL_HEX * misfortuneFillMultiplier(luck);
     }
+
+    // =========================
+    // Fortuitous encounters (part 5; FortuneEncounters keeps its own names, initialised from these)
+    // =========================
+
+    /** An encounter's strength is held to this range (1 = a full Fortune bar). */
+    public static double ENCOUNTER_MIN_STRENGTH = .1, ENCOUNTER_MAX_STRENGTH = 2;
+    /** A treasure chest: this many stacks, plus up to this many more with strength. */
+    public static int ENCOUNTER_TREASURE_STACKS = 3, ENCOUNTER_TREASURE_EXTRA_STACKS = 5;
+    /** Heaven's favour: looks for a foe this far away, branches to others this close, hits this hard (times strength). */
+    public static double ENCOUNTER_LIGHTNING_SEARCH = 24, ENCOUNTER_LIGHTNING_BRANCH_REACH = 6;
+    public static float ENCOUNTER_LIGHTNING_DAMAGE = 40f;
+    public static int ENCOUNTER_LIGHTNING_EXTRA_BRANCHES = 2;
+    /** A blessing: how long its effects last (ticks). */
+    public static int ENCOUNTER_BLESSING_REGEN_TICKS = 200, ENCOUNTER_BLESSING_ABSORB_TICKS = 1200,
+            ENCOUNTER_BLESSING_RESIST_TICKS = 600, ENCOUNTER_BLESSING_LUCK_TICKS = 2400;
+    /** A rare Beyonder ingredient: the chance it is one Sequence higher. */
+    public static double ENCOUNTER_INGREDIENT_HIGHER_CHANCE = .25;
+    /** A friendly stranger: stays this long, plus this much more with strength; an iron golem from this strength. */
+    public static int ENCOUNTER_HELPER_TICKS = 600, ENCOUNTER_HELPER_EXTRA_TICKS = 600;
+    public static double ENCOUNTER_HELPER_GOLEM_FROM = .75;
+    /** A shower of experience: this much XP plus this much more with strength, in this many orbs, this many ticks apart. */
+    public static int ENCOUNTER_XP = 30, ENCOUNTER_XP_EXTRA = 70, ENCOUNTER_XP_DROPS = 10, ENCOUNTER_XP_GAP = 4;
+    /** A lucky find: this many items, plus up to this many more with strength. */
+    public static int ENCOUNTER_FIND = 2, ENCOUNTER_FIND_EXTRA = 3;
+    /** A lucky streak: this much Luck for this long (ticks). */
+    public static double ENCOUNTER_STREAK_LUCK = 40;
+    public static int ENCOUNTER_STREAK_TICKS = 600;
 
     // =========================
     // The R wheel (part 9)
