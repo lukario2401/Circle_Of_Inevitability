@@ -88,6 +88,28 @@ public final class HandGear {
         default int glow(ItemStack stack, float ageInTicks) {
             return 0xFFFFFFFF;
         }
+
+        /**
+         * As build(stack, ...), told who holds it (for gear that moves on its own: a die that rolls when its holder's
+         * roll packet arrives). By default it calls build(stack, ...).
+         */
+        default void build(Player holder, ItemStack stack, boolean rightArm, boolean slim, boolean firstPerson,
+                           float ageInTicks, QuadMesh lit, QuadMesh glow) {
+            build(stack, rightArm, slim, firstPerson, ageInTicks, lit, glow);
+        }
+
+        /** As glow(stack, age), told who holds it. By default it calls glow(stack, age). */
+        default int glow(Player holder, ItemStack stack, float ageInTicks) {
+            return glow(stack, ageInTicks);
+        }
+
+        /**
+         * The colour the lit faces are multiplied by this frame, ARGB (white: as painted). Lets one texture shift
+         * colour, as the Wheel of Fortune's die turns gold with Luck and violet with Hex.
+         */
+        default int tint(Player holder, ItemStack stack, float ageInTicks) {
+            return 0xFFFFFFFF;
+        }
     }
 
     /** Particles (or anything) at a holder's hand, once a client tick. 'ownView' is your own hand in first person. */
@@ -105,6 +127,7 @@ public final class HandGear {
     private int textureWidth = 64, textureHeight = 64;
     private Shape shape;
     private Aura aura;
+    private boolean steady;
 
     private HandGear(Predicate<ItemStack> matches) {
         this.matches = matches;
@@ -136,6 +159,16 @@ public final class HandGear {
 
     public HandGear aura(Aura aura) {
         this.aura = aura;
+        return this;
+    }
+
+    /**
+     * In first person, ignore the re-equip dip once the gear has settled in the hand: gear whose stack changes often
+     * (a die repainted with its holder's Luck) would otherwise bob down and up each time. It still rises into the
+     * hand when first taken out.
+     */
+    public HandGear steady() {
+        this.steady = true;
         return this;
     }
 
@@ -241,7 +274,7 @@ public final class HandGear {
                 if (gear == null || gear.shape == null || gear.texture == null || !arm.visible) continue;
                 pose.pushPose();
                 arm.translateAndRotate(pose);
-                gear.draw(pose, collector, light, stack, right, slim(player), false, state.ageInTicks);
+                gear.draw(pose, collector, light, player, stack, right, slim(player), false, state.ageInTicks);
                 pose.popPose();
             }
         }
@@ -259,15 +292,16 @@ public final class HandGear {
         if (gear == null || gear.shape == null || gear.texture == null || player == null) return false;
         HumanoidArm arm = event.getHand() == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
         boolean right = arm == HumanoidArm.RIGHT, slim = slim(player);
+        float age = player.tickCount + event.getPartialTick();
+        float equip = gear.steady ? steadyEquip(right, age, event.getEquipProgress()) : event.getEquipProgress();
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         try {
-            armTransform(pose, right, event.getEquipProgress(), event.getSwingProgress());
+            armTransform(pose, right, equip, event.getSwingProgress());
             // the arm part as vanilla poses it for the first-person hand: its resting spot, tilted out a little
             pose.translate((right ? -5 : 5) / 16f, (slim ? 2.5f : 2f) / 16f, 0);
             pose.mulPose(Axis.ZP.rotation(right ? .1f : -.1f));
-            gear.draw(pose, event.getNodeCollector(), event.getPackedLight(), stack, right, slim, true,
-                    player.tickCount + event.getPartialTick());
+            gear.draw(pose, event.getNodeCollector(), event.getPackedLight(), player, stack, right, slim, true, age);
             return true;
         } catch (RuntimeException e) {
             firstPersonFailed = true;
@@ -276,6 +310,19 @@ public final class HandGear {
         } finally {
             pose.popPose();
         }
+    }
+
+    // steady(): per arm (right, left), when the gear was last drawn there and whether it has finished rising
+    private static final float[] SEEN = {-1.0E9f, -1.0E9f};
+    private static final boolean[] SETTLED = new boolean[2];
+
+    /** The equip progress to draw a steady gear with: vanilla's until it has risen once, then none. */
+    static float steadyEquip(boolean right, float age, float equip) {
+        int i = right ? 0 : 1;
+        if (age - SEEN[i] > 2 || age < SEEN[i]) SETTLED[i] = false;     // just taken out (or a new world)
+        SEEN[i] = age;
+        if (!SETTLED[i] && equip < .01f) SETTLED[i] = true;
+        return SETTLED[i] ? 0 : equip;
     }
 
     /** Vanilla's first-person bare-arm transform (ItemInHandRenderer.renderPlayerArm), up to the arm part. */
@@ -300,18 +347,19 @@ public final class HandGear {
 
     // ---- drawing
 
-    private void draw(PoseStack pose, SubmitNodeCollector collector, int light, ItemStack stack, boolean right,
-                      boolean slim, boolean firstPerson, float age) {
+    private void draw(PoseStack pose, SubmitNodeCollector collector, int light, Player holder, ItemStack stack,
+                      boolean right, boolean slim, boolean firstPerson, float age) {
         QuadMesh litMesh = new QuadMesh(textureWidth, textureHeight), glowMesh = new QuadMesh(textureWidth, textureHeight);
-        shape.build(stack, right, slim, firstPerson, age, litMesh, glowMesh);
+        shape.build(holder, stack, right, slim, firstPerson, age, litMesh, glowMesh);
+        int tint = shape.tint(holder, stack, age);
         Matrix4f position = new Matrix4f(pose.last().pose());
         Matrix3f normal = new Matrix3f(pose.last().normal());
         RenderType type = renderType();
         // the corners are already where the camera sees them, as WornLook and ModelFxRenderer do
         if (litMesh.size() > 0)
             collector.order(0).submitCustomGeometry(new PoseStack(), type,
-                    (p, buffer) -> write(buffer, litMesh, position, normal, light, 0xFFFFFFFF));
-        int colour = shape.glow(stack, age);
+                    (p, buffer) -> write(buffer, litMesh, position, normal, light, tint));
+        int colour = shape.glow(holder, stack, age);
         if (glowMesh.size() > 0 && (colour >>> 24) > 0)
             collector.order(1).submitCustomGeometry(new PoseStack(), type,
                     (p, buffer) -> write(buffer, glowMesh, position, normal, FULL_BRIGHT, colour));
