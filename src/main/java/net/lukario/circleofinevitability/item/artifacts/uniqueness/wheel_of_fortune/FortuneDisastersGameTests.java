@@ -12,8 +12,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -63,7 +63,7 @@ public final class FortuneDisastersGameTests {
 
     private static void fullBar(GameTestHelper h) {
         FortuneDisasters.hookIntoBars();
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
         FortuneBars.set(zombie, Bar.MISFORTUNE, 99);
         h.assertTrue(FortuneDisasters.strikeIfFull(zombie) == null, "99 is not full");
         FortuneBars.set(zombie, Bar.MISFORTUNE, 100);
@@ -104,7 +104,7 @@ public final class FortuneDisastersGameTests {
 
     private static void envy(GameTestHelper h) {
         FortuneDisasters.hookIntoBars();
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
         FortuneBars.set(zombie, Bar.LUCK, 0);
         FortuneBars.set(zombie, Bar.MISFORTUNE, 0);
         FortuneBars.add(zombie, Bar.MISFORTUNE, 10);
@@ -141,7 +141,7 @@ public final class FortuneDisastersGameTests {
         h.assertTrue(wither == null || wither.getAmplifier() == 0 && wither.getDuration() <= WheelOfFortuneTuning.DISASTER_SOFT_WITHER_TICKS,
                 "...and its wither is softened");
 
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
         FortuneDisasters.trigger(zombie, Disaster.CRUSHING_WEIGHT, 1, null);
         h.assertTrue(zombie.getHealth() <= 400 - 20, "A mob takes the curse's full numbers (8 + 2 per level); health " + zombie.getHealth());
         h.assertTrue(Misfortune.level(zombie) == 0, "...without being left cursed");
@@ -150,7 +150,7 @@ public final class FortuneDisastersGameTests {
 
     private static void onTarget(GameTestHelper h) {
         ServerPlayer holder = TestKit.player(h, "wof-cash");
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2), 400, 400);
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2), 400, 400);
         h.assertTrue(FortuneDisasters.trigger(zombie, 0, holder) == null, "Nothing to drop, no disaster");
         Disaster dropped = FortuneDisasters.trigger(zombie, .5, holder);
         h.assertTrue(dropped != null && dropped.allowedAt(7), "Half a bar dropped on a foe strikes it at level 7");

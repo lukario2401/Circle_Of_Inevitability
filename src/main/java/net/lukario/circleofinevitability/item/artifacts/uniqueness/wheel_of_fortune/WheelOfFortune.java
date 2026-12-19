@@ -102,11 +102,6 @@ public final class WheelOfFortune {
                 }
             });
 
-    static {
-        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, PATHWAY));
-        WheelOfFortuneWiring.connect();                             // the parts' hooks
-    }
-
     private WheelOfFortune() {}
 
     // =========================
@@ -225,5 +220,12 @@ public final class WheelOfFortune {
 
     private static net.minecraft.core.particles.SimpleParticleType faceParticle(int face) {
         return face >= 4 ? ParticleTypes.HAPPY_VILLAGER : face <= 2 ? ParticleTypes.SMOKE : ParticleTypes.ENCHANT;
+    }
+
+    // Last in the class on purpose: connect() registers listeners into the lists above, so every static field
+    // must already be assigned when this runs (it crashed the game at startup when it sat higher up).
+    static {
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, PATHWAY));
+        WheelOfFortuneWiring.connect();                             // the parts' hooks
     }
 }
