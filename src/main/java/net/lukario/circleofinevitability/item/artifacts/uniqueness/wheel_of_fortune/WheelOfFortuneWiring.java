@@ -29,6 +29,7 @@ public final class WheelOfFortuneWiring {
         // (end of part 3)
 
         // ---- part 4: Luck and Hex in combat
+        // Nothing to set: WheelOfFortuneLuck listens for its own events (hurt, damage, death, drops, XP, arrows, ticks).
         // (end of part 4)
 
         // ---- part 5: Fortune at 100

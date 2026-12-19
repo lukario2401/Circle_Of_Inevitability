@@ -3882,3 +3882,26 @@ Circle.on(target)   Circle.ownedBy(owner)   circle.close()   circle.fulfil()
   "(Cast)" for a forced roll), shown 60 ticks and fading over the last 15.
 - `WheelHudModel` holds those decisions with no client classes (marks, fill widths, flash pulse, popup timing, colours),
   so it can be tested and reused; its numbers are its public constants. Tests: `-PonlyTests=wheel_of_fortune_hud`.
+
+## Luck and Hex in a fight (fate/LuckOdds, WheelOfFortuneLuck)
+
+Anyone with Luck or Hex in FortuneBars feels them in a fight, so a power that hands out Luck or Hex changes fights with no code of its own. Strength: 1 for a Wheel of Fortune holder with the die in hand, 0.5 while it is only carried, 0.4 for anyone else with bars (`NON_HOLDER_POWER`). Luck and Hex are separate bars, so both can roll at once. Every chance grows in a straight line from 0 at an empty bar to the number below at a full one (200), times strength. The numbers are in WheelOfFortuneTuning (part 4 sections).
+
+| What | Luck | Hex |
+|---|---|---|
+| Your blows (melee, arrows, ability damage credited to you) | 35%: lucky strike, ×1.5 | 35%: glancing hit, only half lands |
+| Blows on you | 30%: shrug off half of it | 30%: lands ×1.5 harder |
+| Your arrows | 70%: turns half way toward a foe within 12° ahead and 32 blocks | 70%: thrown off by 6° → 12° (more with more Hex) |
+| Your kills (not players) | 50%: one ordinary drop stack +1 (+2 from Luck 100); XP up to +50% | 50%: one ordinary drop stack −1; XP down to −50% |
+
+From Luck 100 up, free (no Luck spent), times strength: heal 2 HP on a critical hit, 25% bonus loot on a kill (a copy of one ordinary drop, or a gold nugget), and every 10 s a 30% chance of a tiny boon (Regeneration I 4 s, Speed I 8 s, Absorption I 10 s, or 3-6 XP).
+
+Filling (Wheel of Fortune holders only, times the die's rate, 1 in hand and 0.25 carried): a kill +2 Luck (+6 for a Beyonder mob), a critical melee hit +1 Luck, a big hit taken (8+ HP or a quarter of your max health, after armour) +4 Hex.
+
+```java
+double chance = LuckOdds.chance(luck, 200, .3, WheelOfFortuneLuck.strength(player)); // "luckier = more often"
+WheelOfFortuneLuck.smallFortune(level, entity);   // hand out one tiny boon
+WheelOfFortuneLuck.homed(dir, from, point, pull)   WheelOfFortuneLuck.thrownWide(dir, degrees, random)
+```
+
+Tests: `-PonlyTests=wheel_of_fortune_luck`.

@@ -84,6 +84,8 @@ public final class WheelOfFortuneTuning {
     /** A hit taken of at least this share of your max health is a big hit and adds Hex. */
     public static double BIG_HIT_SHARE = .25;
     public static double HEX_PER_BIG_HIT = 4;
+    /** A hit taken of at least this many HP is a big hit too, whatever your max health. */
+    public static double BIG_HIT_HP = 8;
 
     // =========================
     // Luck and Hex in a fight (part 4). Chances grow in a straight line from 0 at an empty bar to these at a full one.
@@ -105,6 +107,19 @@ public final class WheelOfFortuneTuning {
     public static double ARROW_WIDE_DEGREES = 12;
     /** Luck at or above CONSTANT_FORTUNES_AT: chance of a small fortune on a kill, and the heal on a crit (half hearts). */
     public static double SMALL_FORTUNE_ON_KILL = .25, HEAL_ON_CRIT = 2;
+    /** Luck at or above CONSTANT_FORTUNES_AT: every this many seconds, this chance of a tiny boon (regeneration, speed, absorption, a little XP). */
+    public static int SMALL_FORTUNE_TICK_SECONDS = 10;
+    public static double SMALL_FORTUNE_TICK_CHANCE = .3;
+    /** Luck: a chance an arrow bends toward a foe ahead (within ARROW_HOMING_DEGREES and ARROW_HOMING_RANGE blocks), and how far of the way it turns. */
+    public static double ARROW_HOMING_CHANCE = .7, ARROW_HOMING_PULL = .5, ARROW_HOMING_RANGE = 32;
+    /** Hex: a chance an arrow drifts off (half to all of ARROW_WIDE_DEGREES). */
+    public static double ARROW_WIDE_CHANCE = .7;
+    /** Hex: a chance one ordinary drop stack of a kill shrinks by one. */
+    public static double WORSE_LOOT_CHANCE = .5;
+    /** A kill's experience: up to this much more at full Luck, this much less at full Hex. */
+    public static double XP_SWING = .5;
+    /** How strongly Luck and Hex work for someone with bars but no die (an enemy given Hex, an ally given Luck). */
+    public static double NON_HOLDER_POWER = .4;
 
     /** A chance that grows from 0 at an empty bar to 'atFull' at a full one, times 'power' (1 held, 0.5 carried). */
     public static double chance(double bar, double max, double atFull, double power) {
