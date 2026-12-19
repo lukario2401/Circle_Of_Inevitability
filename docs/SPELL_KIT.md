@@ -88,6 +88,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Take an entity's luck: levels of Misfortune, and every second a mishap may befall it (a stumble, a fumble, a shot gone wide, a falling stone, a calamity) | [`Misfortune`](#misfortune) | `status/` |
 | Luck, Hex (ill luck), Fortune and Misfortune bars on any creature: fill, spend, give away, react when one reaches a level, shown to the player | [`FortuneBars`](#fortunebars-luck-hex-fortune-and-misfortune) | `fate/` |
 | A disaster on a creature (its Misfortune bar filled, or dropped on it by someone), built on the curse's mishaps; a mishap at a set level on anyone | [`FortuneDisasters`](#misfortune-disasters-wheel-of-fortune), `Misfortune.befall(victim, mishap, level, source)` | `item/artifacts/uniqueness/wheel_of_fortune/`, `status/` |
+| A stroke of good fortune on a creature (its Fortune bar filled, or cashed in): a treasure chest, golden lightning on a foe, a blessing, a Beyonder ingredient, a helper, an experience shower, a lucky find, mending, a lucky streak; add your own to the pool | [`FortuneEncounters`](#fortuitous-encounters-wheel-of-fortune) | `item/artifacts/uniqueness/wheel_of_fortune/` |
 | How dark is it for this entity (0..1), and night forced on a place or a body | [`Nocturnality`](#nocturnality) | `status/` |
 | Nobody (or nobody outside) can pick these as an ability's target: a veil, a sealed world | [`Spells.addUnchoosableCheck`](#1-spells-aiming-and-enemies) | `combat/` |
 | A power that works though the caster is silenced (a poem in the mind) | [`Silence.addCastsThrough`](#silence) | `status/` |
@@ -2316,6 +2317,37 @@ FortuneDisasters.levelFor(strength);  hexFill(hex);  envy(luck);  allowed(level)
 - **Cash in** (the die's R wheel) drops Misfortune on someone else: `trigger(target, misfortune / 100, holder)`; the caller empties the holder's bar.
 
 Every number is in `WheelOfFortuneTuning` (Misfortune, part 6). Tests: `-PonlyTests=wheel_of_fortune_disaster`.
+
+### Fortuitous encounters (Wheel of Fortune)
+
+What happens when a creature's `FORTUNE` bar fills (`item/artifacts/uniqueness/wheel_of_fortune/FortuneEncounters`, looks in `FortuneEncounterFx`). It works for every living thing with bars, not only whoever holds the die: a mob given Fortune gets the encounters a mob can use.
+
+```java
+FortuneEncounters.trigger(who, strength);          // one now, picked by weight among those that fit; strength 0.1..2 (1 = full)
+FortuneEncounters.run(who, "treasure", 1);         // that one encounter, if it fits (true when it happened)
+FortuneEncounters.checkFull(who);                  // Fortune >= 100: back to 0, then a full one (half for a dormant die)
+FortuneEncounters.pick(who, sl, strength, roll01); // which one a roll would bring, without bringing it
+FortuneEncounters.fitting(who, sl, strength);      // every one that fits now
+FortuneEncounters.add(new Encounter("id", "Name", argb, weight, scalesWithStrength, (who, sl) -> fits, (who, sl, s) -> ...));
+FortuneEncounters.addListener((who, encounter, strength) -> ...);
+```
+
+- **Full bar:** `FORTUNE` reaching `WheelOfFortuneTuning.ENCOUNTER_AT` (100) on anyone fires one a tick later through `FortuneBars.onReach` (`hookIntoBars`, from the wiring), and every player is also checked twice a second; the bar empties first, so one full bar never brings two.
+- **Strength:** 1 for a full bar, 0.5 when the die only sleeps in the inventory (`strengthFor`); Cash in passes its own. Every number below scales with it.
+- **The look:** a golden wheel of fate turns over the head, gold rings climb from the ground, coins and stars burst out, a bell and chimes ring, and a player reads "Fortune smiles: <name>" over the hotbar. Each encounter adds its own touch.
+- **The pool** (weight, who it fits):
+  - **A treasure chest** (16, players): a chest springs up on solid ground two blocks in front, with 3 + 5 x strength stacks (gold, iron, emeralds, diamonds, pearls, golden food, arrows, bottles of experience, very rarely an enchanted golden apple). No room: the loot bursts out at their feet.
+  - **Heaven's favour** (14, players with a foe within 24 blocks): golden lightning on the nearest foe, branching to 1 + 2 x strength foes near it, 40 x strength damage each.
+  - **A blessing** (16, anyone): healed (all the missing health at strength 1), harmful effects cleansed at full strength, Regeneration II, Absorption, Resistance and Luck.
+  - **A rare Beyonder ingredient** (6 x strength, players): a characteristic of a random Pathway, Sequence 9, or Sequence 8 one time in 4 at full strength.
+  - **A friendly stranger** (10, players): an iron golem summoned for 30 + 30 x strength seconds; two wolves under strength 0.75.
+  - **A shower of experience** (14, players): 30 + 70 x strength experience over 2 seconds.
+  - **A lucky find** (12, players): 2 + 3 x strength handfuls of gems and gold burst out of the ground.
+  - **Fortune mends** (8, anyone with something worn out): everything worn or held is mended (fully at strength 1).
+  - **A lucky streak** (10, anyone): +40 x strength Luck, Speed and Haste for 30 seconds.
+  - **A loaded roll** (8, players carrying the die): the die rolls at once on 4, 5 or 6 (`Hooks.freeCast`; the R wheel may replace it).
+
+Every number is a `public static` at the top of `FortuneEncounters`. Tests: `-PonlyTests=wheel_of_fortune_encounter`.
 
 ### Study
 
