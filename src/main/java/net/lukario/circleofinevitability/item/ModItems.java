@@ -76,6 +76,10 @@ public final class ModItems {
      *  Beyonders you kill (item/artifacts/uniqueness/hanged_man/HangedMan). */
     public static final RegistryObject<Item> HANGED_MAN = net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedMan.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedMan.ID).rarity(Rarity.EPIC));
+    /** The Wheel of Fortune, the Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway: a bone die with Luck, Hex,
+     *  Fortune and Misfortune bars, awake in either hand (item/artifacts/uniqueness/wheel_of_fortune/WheelOfFortune). */
+    public static final RegistryObject<Item> WHEEL_OF_FORTUNE = net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortune.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortune.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",
