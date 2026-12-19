@@ -45,7 +45,7 @@ public final class AngelOfRedemptionMobs {
                     MobSpells.face(mob, target);
                     MobKit.line(sl, MobSpells.chestOf(mob), MobSpells.chestOf(target), CRIMSON, 0.8f);
                     AngelOfRedemptionRituals.takenLook(sl, target);
-                    Luck.add(target, -15);
+                    net.lukario.circleofinevitability.fate.LuckUse.curse(target, 15);
                     Misfortune.add(target, mob, 2, 6, 1200);
                     return true;
                 }));

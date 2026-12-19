@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.combat;
 
+import net.lukario.circleofinevitability.fate.LuckMath;
+import net.lukario.circleofinevitability.fate.LuckUse;
 import net.lukario.circleofinevitability.status.Disarm;
 import net.lukario.circleofinevitability.status.Taunt;
 import net.minecraft.core.BlockPos;
@@ -96,10 +98,29 @@ public final class MagnifiedFates {
         return RULES.getLast();
     }
 
-    /** Picks the fitting rule and lets it happen now. Returns its name. */
+    /** The name befall returns when the target's Luck turned its fate aside. */
+    public static final String SHRUGGED = "Its luck holds";
+    /** Hex a magnified fate leaves on its target (fate/FortuneBars, 0..200). */
+    public static double HEX_LEFT = 5;
+
+    /**
+     * Picks the fitting rule and lets it happen now. Returns its name. The target's fate bars lean it: its Luck may turn
+     * the fate aside (10% at Luck 100, 20% at 200; then nothing happens and SHRUGGED is returned), its Hex may bring a
+     * second misfortune on top (up to 50% at Hex 200), and every fate that lands leaves HEX_LEFT Hex on it.
+     */
     public static String befall(LivingEntity caster, LivingEntity target, ServerLevel sl) {
+        double luck = LuckUse.luck(target), hex = LuckUse.hex(target);
+        if (target.getRandom().nextDouble() < LuckMath.ramp(luck, .001, .1, .2)) return SHRUGGED;
         Rule rule = pick(target, sl);
         rule.outcome().happen(target, sl, caster);
+        if (target.isAlive() && target.getRandom().nextDouble() < LuckMath.ramp(hex, .0025, .25, .5)) {
+            for (Rule other : RULES) {
+                if (other == rule || other == RULES.getLast() || !other.fits().test(target, sl)) continue;
+                other.outcome().happen(target, sl, caster);
+                break;
+            }
+        }
+        LuckUse.curse(target, HEX_LEFT);
         return rule.name();
     }
 

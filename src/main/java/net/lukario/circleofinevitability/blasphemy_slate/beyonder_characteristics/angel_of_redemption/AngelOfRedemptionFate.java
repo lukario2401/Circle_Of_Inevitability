@@ -74,7 +74,8 @@ final class AngelOfRedemptionFate {
     static final int HELD_FATE_APPROPRIATOR = 3, HELD_SINNER = 6, HELD_AEON = 9;
     static final String FRAGMENTS = "eternal_aeon_fragments";
     static final String FRAGMENT_COUNTER = "eternal_aeon_fragments";
-    static final double FORTUNE_TAKEN = 40;                  // the most luck one fragment carries
+    static final double FORTUNE_TAKEN = 40;                  // the most Luck (or Hex) one fragment carries
+    static final double FORTUNE_BAR_TAKEN = 50;              // the most of the Fortune bar a Fortune fragment carries too
     static final float VIGOR_SHARE = 0.2f;                   // 20% of max health...
     static final int VIGOR_TICKS = 2400;                     // ...for 2 minutes
     static final int FLIGHT_TICKS = 600;                     // the source cannot fly for 30 s; a player given it flies 30 s
@@ -173,8 +174,8 @@ final class AngelOfRedemptionFate {
 
         String describe() {
             return switch (kind) {
-                case FORTUNE -> "Fortune (luck +" + Math.round(amount) + ")";
-                case MISFORTUNE -> "Misfortune (luck -" + Math.round(amount) + (note.isEmpty() ? "" : ", " + note + " Misfortune") + ")";
+                case FORTUNE -> "Fortune (Luck +" + Math.round(amount) + (note.isEmpty() ? "" : ", Fortune +" + note) + ")";
+                case MISFORTUNE -> "Misfortune (Hex +" + Math.round(amount) + (note.isEmpty() ? "" : ", " + note + " Misfortune") + ")";
                 case YOUTH -> "Youth";
                 case FLIGHT -> "Flight";
                 case VIGOR -> "Vigor (" + Math.round(amount) + " health)";
@@ -214,15 +215,23 @@ final class AngelOfRedemptionFate {
     /** The fragments this creature has to give. */
     static List<Held> offers(LivingEntity target) {
         List<Held> out = new ArrayList<>();
-        double luck = Luck.balance(target);
-        if (luck > 0) out.add(new Held(Fragment.FORTUNE, Math.min(FORTUNE_TAKEN, luck), ""));
-        if (luck < 0 || Misfortune.level(target) > 0)
-            out.add(new Held(Fragment.MISFORTUNE, Math.min(FORTUNE_TAKEN, Math.max(0, -luck)),
+        // Luck and Hex are separate bars now: a creature can offer both a Fortune and a Misfortune fragment.
+        double luck = net.lukario.circleofinevitability.fate.LuckUse.luck(target), hex = net.lukario.circleofinevitability.fate.LuckUse.hex(target);
+        long fortune = Math.round(Math.min(FORTUNE_BAR_TAKEN, net.lukario.circleofinevitability.fate.LuckUse.fortune(target)));
+        if (luck > 0 || fortune > 0) out.add(new Held(Fragment.FORTUNE, Math.min(FORTUNE_TAKEN, luck), fortune > 0 ? String.valueOf(fortune) : ""));
+        if (hex > 0 || Misfortune.level(target) > 0)
+            out.add(new Held(Fragment.MISFORTUNE, Math.min(FORTUNE_TAKEN, hex),
                     Misfortune.level(target) > 0 ? String.valueOf(Misfortune.level(target)) : ""));
         if (target.isBaby()) out.add(new Held(Fragment.YOUTH, 0, ""));
         if (flies(target)) out.add(new Held(Fragment.FLIGHT, 0, ""));
         out.add(new Held(Fragment.VIGOR, Math.round(target.getMaxHealth() * VIGOR_SHARE), ""));
         return out;
+    }
+
+    /** A fragment's note as a number (0 when empty or broken: older saves). */
+    private static double number(String note) {
+        try { return note.isEmpty() ? 0 : Double.parseDouble(note); }
+        catch (NumberFormatException broken) { return 0; }
     }
 
     static boolean flies(LivingEntity entity) {
@@ -243,10 +252,13 @@ final class AngelOfRedemptionFate {
     /** The fragment comes out of its source: the source loses what it carries. */
     static void take(LivingEntity source, Held one) {
         switch (one.kind()) {
-            case FORTUNE -> Luck.add(source, -one.amount());
+            case FORTUNE -> {
+                net.lukario.circleofinevitability.fate.LuckUse.spend(source, one.amount());
+                if (!one.note().isEmpty()) net.lukario.circleofinevitability.fate.FortuneBars.spend(source, net.lukario.circleofinevitability.fate.FortuneBars.Bar.FORTUNE, number(one.note()));
+            }
             case MISFORTUNE -> {
-                Luck.add(source, one.amount());
-                Misfortune.clear(source);
+                net.lukario.circleofinevitability.fate.LuckUse.cleanse(source, one.amount());
+                net.lukario.circleofinevitability.fate.LuckUse.clearMisfortune(source);       // the curse and its bar go with the fragment
             }
             case YOUTH -> grow(source);
             case FLIGHT -> ground(source, FLIGHT_TICKS);
@@ -258,10 +270,13 @@ final class AngelOfRedemptionFate {
     /** The fragment goes into a creature: it gets what it carries. */
     static void give(ServerPlayer caster, LivingEntity target, Held one, ServerLevel sl) {
         switch (one.kind()) {
-            case FORTUNE -> Luck.add(target, one.amount());
+            case FORTUNE -> {
+                net.lukario.circleofinevitability.fate.LuckUse.bless(target, one.amount());
+                if (!one.note().isEmpty()) net.lukario.circleofinevitability.fate.LuckUse.addFortune(target, number(one.note()));
+            }
             case MISFORTUNE -> {
-                Luck.add(target, -one.amount());
-                int levels = one.note().isEmpty() ? 0 : Integer.parseInt(one.note());
+                net.lukario.circleofinevitability.fate.LuckUse.curse(target, one.amount());
+                int levels = (int) number(one.note());     // its levels fill the Misfortune bar again (Misfortune.add)
                 if (levels > 0) Misfortune.add(target, caster, levels, Misfortune.MAX_LEVEL, 6000);
             }
             case YOUTH -> {
@@ -387,6 +402,7 @@ final class AngelOfRedemptionFate {
         out.add(Component.literal("Present").withStyle(ChatFormatting.WHITE));
         out.add(line(false, String.format(Locale.ROOT, "Health %.0f/%.0f, luck %+.0f, Misfortune %d, Madness %d",
                 target.getHealth(), target.getMaxHealth(), Luck.balance(target), Misfortune.level(target), Madness.get(target))));
+        out.add(line(false, net.lukario.circleofinevitability.fate.LuckUse.describe(target)));
         out.add(line(false, Beyonders.describe(target)));
         for (var effect : target.getActiveEffects()) out.add(line(false, effect.getEffect().value().getDisplayName().getString()));
         out.add(Component.literal("Future").withStyle(ChatFormatting.RED));
@@ -680,8 +696,8 @@ final class AngelOfRedemptionFate {
         data.putString(RITUAL, direction.name());
         data.putLong(RITUAL_UNTIL, target.level().getGameTime() + ticks);
         switch (direction) {
-            case MISFORTUNE -> Luck.add(target, -RITUAL_LUCK);
-            case FORTUNE -> Luck.add(target, RITUAL_LUCK);
+            case MISFORTUNE -> net.lukario.circleofinevitability.fate.LuckUse.curse(target, RITUAL_LUCK);
+            case FORTUNE -> net.lukario.circleofinevitability.fate.LuckUse.bless(target, RITUAL_LUCK);
             case WEARINESS -> {
                 target.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, ticks, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.HUNGER, ticks, 0));
@@ -802,7 +818,8 @@ final class AngelOfRedemptionFate {
 
     /** Carries a fragment worth taking: luck either way, Misfortune, youth or flight. */
     static boolean worthTaking(LivingEntity entity) {
-        return Math.abs(Luck.balance(entity)) >= 10 || Misfortune.level(entity) > 0 || entity.isBaby() || flies(entity);
+        return net.lukario.circleofinevitability.fate.LuckUse.luck(entity) >= 10 || net.lukario.circleofinevitability.fate.LuckUse.hex(entity) >= 10 || net.lukario.circleofinevitability.fate.LuckUse.fortune(entity) >= 10
+                || Misfortune.level(entity) > 0 || entity.isBaby() || flies(entity);
     }
 
     /** Every second for every living thing with something of this class on it. */

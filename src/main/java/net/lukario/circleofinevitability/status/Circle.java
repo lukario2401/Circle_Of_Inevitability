@@ -50,7 +50,7 @@ public final class Circle {
         BODY("Body", "Health, hunger and effects"),
         SPIRITUALITY("Spirituality", "Spirituality, for a Beyonder player"),
         PLACE("Place", "Back where it stood"),
-        FATE("Fate", "Luck and Misfortune");
+        FATE("Fate", "Luck, Hex, Fortune and Misfortune");
 
         public final String title, words;
 
@@ -62,7 +62,8 @@ public final class Circle {
 
     /** How a member was when it joined the Circle. */
     public record Snapshot(float health, int food, float saturation, List<MobEffectInstance> effects, float spirituality,
-                           Vec3 place, float yRot, ResourceKey<Level> dimension, double luck, int misfortune) {
+                           Vec3 place, float yRot, ResourceKey<Level> dimension, double luck, int misfortune,
+                           net.lukario.circleofinevitability.fate.FortuneBars.Snapshot bars) {
         static Snapshot of(LivingEntity entity) {
             List<MobEffectInstance> effects = new ArrayList<>();
             for (MobEffectInstance effect : entity.getActiveEffects()) effects.add(new MobEffectInstance(effect));
@@ -74,7 +75,8 @@ public final class Circle {
                 spirit = SoulCore.getSpirituality(player);
             }
             return new Snapshot(entity.getHealth(), food, saturation, effects, spirit, entity.position(), entity.getYRot(),
-                    entity.level().dimension(), Luck.balance(entity), Misfortune.level(entity));
+                    entity.level().dimension(), Luck.balance(entity), Misfortune.level(entity),
+                    net.lukario.circleofinevitability.fate.FortuneBars.snapshot(entity));
         }
     }
 
@@ -235,7 +237,9 @@ public final class Circle {
         if (resets.contains(Reset.SPIRITUALITY) && member instanceof Player player && Beyonder.maxSpirituality(player) > 0)
             SoulCore.setSpirituality(player, then.spirituality());
         if (resets.contains(Reset.FATE)) {
-            Luck.set(member, then.luck());
+            // all four fate bars go back to how they were (Luck, Hex, Fortune, Misfortune)
+            if (then.bars() != null) net.lukario.circleofinevitability.fate.FortuneBars.restore(member, then.bars());
+            else Luck.set(member, then.luck());
             if (then.misfortune() == 0) Misfortune.clear(member);
         }
         if (loopLook != null) loopLook.accept(member);

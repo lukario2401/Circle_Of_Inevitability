@@ -610,7 +610,7 @@ public final class WhiteAngel {
     Decay.cure(e);
     Corrosion.remove(e);
     Madness.clear(e);
-    Misfortune.clear(e);
+    net.lukario.circleofinevitability.fate.LuckUse.purify(e);                    // Misfortune, the Misfortune bar and all Hex
     Slumber.wake(e);
     Bleeding.remove(e);
     Blind.remove(e);

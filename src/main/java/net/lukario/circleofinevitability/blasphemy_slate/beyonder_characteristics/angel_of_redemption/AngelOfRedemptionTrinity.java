@@ -372,7 +372,7 @@ final class AngelOfRedemptionTrinity {
                 target.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 400, 0));
             }
             case BROKEN_OATH -> {
-                Luck.add(target, -50);
+                net.lukario.circleofinevitability.fate.LuckUse.curse(target, 50);
                 Misfortune.add(target, player, 6, Misfortune.MAX_LEVEL, 6000);
             }
             case DEBT -> {

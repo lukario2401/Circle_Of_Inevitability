@@ -297,7 +297,8 @@ public class KnightOfMisfortune {
             if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == knight) return;
             if (!isKnight(knight, ARCHANGEL_SEQUENCE) || Spells.isFriend(knight, attacker)) return;
             boolean darkness = isKnight(knight, SLUMBER_SEQUENCE);
-            if (!darkness && knight.getRandom().nextFloat() >= ILL_OMEN_CHANCE) return;
+            // the attacker's own fate bars lean the omen: Hex makes it likelier (x2 at 200), Luck rarer (x0.5 at 200)
+            if (!darkness && knight.getRandom().nextFloat() >= ILL_OMEN_CHANCE * net.lukario.circleofinevitability.fate.LuckUse.mishapOdds(attacker)) return;
             if (curse(knight, sl, attacker, 1, Misfortune.MAX_LEVEL, ILL_OMEN_TICKS, darkness) > 0) {
                 KnightOfMisfortuneFx.illOmen(sl, attacker);
             }
@@ -1009,8 +1010,12 @@ public class KnightOfMisfortune {
      */
     static int curse(LivingEntity player, ServerLevel sl, LivingEntity target, int levels, int max, int ticks, boolean catastrophe) {
         if (Spells.isFriend(player, target)) return 0;
+        int had = Misfortune.level(target);
         int level = Misfortune.add(target, player, levels, max, ticks, catastrophe);
         if (level <= 0) return 0;
+        // this Pathway's curse is ill luck itself: each level laid also fills the Hex bar (Misfortune.add fills the
+        // Misfortune bar on its own)
+        if (level > had) net.lukario.circleofinevitability.fate.LuckUse.curse(target, (level - had) * CURSE_HEX_PER_LEVEL);
         KnightOfMisfortuneFx.misfortune(sl, target, level, ticks, "km_misfortune_" + target.getId());
         if (target instanceof Player cursed) KnightOfMisfortuneFx.status(cursed, Status.MISFORTUNE, ticks);
         return level;
@@ -1020,6 +1025,9 @@ public class KnightOfMisfortune {
     static boolean isSpirit(LivingEntity entity) {
         return entity.is(EntityTypeTags.UNDEAD) || Marionette.isSummoned(entity) || Marionette.isMarionette(entity);
     }
+
+    /** Hex a Knight's curse adds per Misfortune level it lays (fate/FortuneBars, 0..200). */
+    public static double CURSE_HEX_PER_LEVEL = 4;
 
     static boolean isBoss(LivingEntity entity) {
         return entity.getMaxHealth() >= BOSS_HEALTH;

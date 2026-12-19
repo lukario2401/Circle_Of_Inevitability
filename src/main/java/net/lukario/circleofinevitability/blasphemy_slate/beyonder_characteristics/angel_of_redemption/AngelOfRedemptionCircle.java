@@ -411,7 +411,8 @@ final class AngelOfRedemptionCircle {
                 Root.apply(target, 200, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT);
             }
             case RUIN -> {
-                Luck.set(target, -100);
+                net.lukario.circleofinevitability.fate.LuckUse.spend(target, 200);                   // its Luck is gone and its Hex at least 100
+                net.lukario.circleofinevitability.fate.LuckUse.atLeast(target, net.lukario.circleofinevitability.fate.FortuneBars.Bar.HEX, 100);
                 Misfortune.add(target, player, 10, 10, 6000);
             }
             case DEATH -> {

@@ -330,7 +330,7 @@ public final class NatureWalker {
             target=aimed(s,12,true);if(target==null)target=s.owner;
             Cleansing.cleanseStatuses(target);Fear.end(target);Slumber.wake(target);Silence.lift(target);
             Blind.remove(target);Corrosion.remove(target);Decay.cure(target);Bleeding.remove(target);NoHeal.remove(target);
-            Madness.clear(target);Misfortune.clear(target);
+            Madness.clear(target);net.lukario.circleofinevitability.fate.LuckUse.purify(target);
         }
         effect(s,"soul_suture",target.position(),35,1.5f);
     }

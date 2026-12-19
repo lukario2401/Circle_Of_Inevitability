@@ -159,9 +159,11 @@ final class AngelOfRedemptionRituals {
 
     /** The color of a creature's fortune: gold, ashen red, black (a disaster coming), pink (love), or a faint slate. */
     static int fortuneColor(LivingEntity entity) {
-        double luck = Luck.balance(entity);
+        double luck = Luck.balance(entity);                  // Luck minus Hex
         int misfortune = Misfortune.level(entity);
-        if (misfortune >= DISASTER_MISFORTUNE || entity.getHealth() < entity.getMaxHealth() / 4) return AngelOfRedemptionFx.THORN_BLACK;
+        // a nearly full Misfortune bar is a disaster on its way too
+        if (misfortune >= DISASTER_MISFORTUNE || net.lukario.circleofinevitability.fate.LuckUse.misfortune(entity) >= 80
+                || entity.getHealth() < entity.getMaxHealth() / 4) return AngelOfRedemptionFx.THORN_BLACK;
         if (entity instanceof Animal animal && animal.isInLove()) return AngelOfRedemptionFx.LOVE_PINK;
         if (luck > LUCKY) return AngelOfRedemptionFx.LUCK_GOLD;
         if (luck < UNLUCKY || misfortune > 0) return AngelOfRedemptionFx.MISFORTUNE_RED;
@@ -278,8 +280,10 @@ final class AngelOfRedemptionRituals {
     static String fateOf(ServerPlayer asker, String name) {
         ServerPlayer other = asker.level().getServer().getPlayerList().getPlayerByName(name);
         if (other == null) return "I do not know that name.";
-        if (Misfortune.level(other) >= DISASTER_MISFORTUNE || other.getHealth() < other.getMaxHealth() / 4) return "A death is drawing near them.";
+        if (Misfortune.level(other) >= DISASTER_MISFORTUNE || net.lukario.circleofinevitability.fate.LuckUse.misfortune(other) >= 80
+                || other.getHealth() < other.getMaxHealth() / 4) return "A death is drawing near them.";
         double luck = Luck.balance(other);
+        if (net.lukario.circleofinevitability.fate.LuckUse.fortune(other) >= 80) return "A stroke of fortune is close for them.";
         if (luck > LUCKY) return "Fortune walks with them.";
         if (luck < UNLUCKY || Misfortune.level(other) > 0) return "Misfortune follows them.";
         return "Their road is quiet, for now.";
@@ -295,7 +299,8 @@ final class AngelOfRedemptionRituals {
     // =========================
 
     static AbilityWheel.Result misfortuneGift(ServerPlayer player, ServerLevel sl) {
-        double luck = Luck.balance(player);
+        // the Hex bar is the bad luck to give away (Luck no longer cancels it out)
+        double luck = -net.lukario.circleofinevitability.fate.LuckUse.hex(player);
         int levels = Misfortune.level(player);
         if (luck >= 0 && levels <= 0) {
             Spells.tell(player, Component.literal("You have no bad luck to give away."));
@@ -325,8 +330,8 @@ final class AngelOfRedemptionRituals {
         List<String> record = new ArrayList<>(records(player));
         record.add(id + "\t" + carried + "\t" + Math.max(0, levels) + "\t" + keeps);
         player.getPersistentData().putString(GIFTS, String.join("\n", record));
-        if (carried < 0) Luck.add(player, -carried);                    // your luck mends at once
-        Misfortune.clear(player);
+        if (carried < 0) net.lukario.circleofinevitability.fate.LuckUse.cleanse(player, -carried);             // your Hex lifts at once
+        net.lukario.circleofinevitability.fate.LuckUse.clearMisfortune(player);                                  // the curse and its bar go into the gift
         AngelOfRedemptionFx.flash(sl, AngelOfRedemptionFx.GRAY_AMBER_LUMP, player.position().add(Spells.flatLook(player).scale(0.7)).add(0, 1, 0),
                 player.getYRot(), AngelOfRedemptionFx.MISFORTUNE_RED, 0.6f, 30);
         giftLook(sl, player);
@@ -367,7 +372,7 @@ final class AngelOfRedemptionRituals {
         int delay = GIFT_FALLS_MIN + taker.getRandom().nextInt(GIFT_FALLS_MAX - GIFT_FALLS_MIN + 1);
         Later.run(sl, delay, () -> {
             if (!taker.isAlive()) return;
-            if (luck < 0) Luck.add(taker, luck);
+            if (luck < 0) net.lukario.circleofinevitability.fate.LuckUse.curse(taker, -luck);
             if (levels > 0) Misfortune.add(taker, (Player) null, levels, Misfortune.MAX_LEVEL, 6000);
         });
     }
@@ -391,7 +396,7 @@ final class AngelOfRedemptionRituals {
             }
             double luck = Double.parseDouble(p[1]);
             int levels = Integer.parseInt(p[2]);
-            if (luck < 0) Luck.add(player, luck);
+            if (luck < 0) net.lukario.circleofinevitability.fate.LuckUse.curse(player, -luck);
             if (levels > 0) Misfortune.add(player, (Player) null, levels, Misfortune.MAX_LEVEL, 6000);
             Spells.tell(player, Component.literal("Nobody took your gift. Its misfortune sinks back into you."));
         }

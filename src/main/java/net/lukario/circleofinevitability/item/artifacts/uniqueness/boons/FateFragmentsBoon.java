@@ -68,7 +68,7 @@ public final class FateFragmentsBoon implements UniquenessBoon, OnlyInMode.Bound
         w.state().putInt(HELD, held + 1);
         if (gatherMode == spendMode) {                                    // spent at once
             w.state().putInt(SPENT, held + 1);
-            Luck.add(w.player(), luckPerFragment);
+            net.lukario.circleofinevitability.fate.LuckUse.bless(w.player(), luckPerFragment);
         }
         var level = w.level();
         Vec3 a = victim.position().add(0, victim.getBbHeight() / 2, 0), b = w.player().position().add(0, 1.2, 0);
@@ -98,7 +98,7 @@ public final class FateFragmentsBoon implements UniquenessBoon, OnlyInMode.Bound
         if (held <= 0) return;
         w.state().putInt(SPENT, held);
         var player = w.player();
-        Luck.add(player, luckPerFragment * held);
+        net.lukario.circleofinevitability.fate.LuckUse.bless(player, luckPerFragment * held);
         w.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 12 * held, .5, .8, .5, .15);
         AngelOfRedemptionFx.flash(w.level(), AngelOfRedemptionFx.FATE_GLYPHS, player.position().add(0, 2.4, 0), player.getYRot(),
                 AngelOfRedemptionFx.LUCK_GOLD, 1.4f, 30);
