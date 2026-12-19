@@ -87,6 +87,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Hush an entity's power: no abilities for a player, no attacks at all for a mob | [`Silence`](#silence) | `status/` |
 | Take an entity's luck: levels of Misfortune, and every second a mishap may befall it (a stumble, a fumble, a shot gone wide, a falling stone, a calamity) | [`Misfortune`](#misfortune) | `status/` |
 | Luck, Hex (ill luck), Fortune and Misfortune bars on any creature: fill, spend, give away, react when one reaches a level, shown to the player | [`FortuneBars`](#fortunebars-luck-hex-fortune-and-misfortune) | `fate/` |
+| A disaster on a creature (its Misfortune bar filled, or dropped on it by someone), built on the curse's mishaps; a mishap at a set level on anyone | [`FortuneDisasters`](#misfortune-disasters-wheel-of-fortune), `Misfortune.befall(victim, mishap, level, source)` | `item/artifacts/uniqueness/wheel_of_fortune/`, `status/` |
 | How dark is it for this entity (0..1), and night forced on a place or a body | [`Nocturnality`](#nocturnality) | `status/` |
 | Nobody (or nobody outside) can pick these as an ability's target: a veil, a sealed world | [`Spells.addUnchoosableCheck`](#1-spells-aiming-and-enemies) | `combat/` |
 | A power that works though the caster is silenced (a poem in the mind) | [`Silence.addCastsThrough`](#silence) | `status/` |
@@ -2173,6 +2174,8 @@ Misfortune.add(target, player, 1, 5, 400);          // one more, up to 5 (a fiel
 Misfortune.add(target, player, 2, 5, 400, true);    // Catastrophe: its worst mishap is a disaster
 Misfortune.level(entity);   Misfortune.ticksLeft(entity);   Misfortune.clear(target);   Misfortune.befall(victim, Misfortune.Mishap.STUMBLE);
 Misfortune.sourceId(entity);                        // who laid it (the last to add to it), or null
+Misfortune.befall(victim, Misfortune.Mishap.LIGHTNING, 8, player);  // that mishap now, as if cursed at level 8 by 'player'
+                                                    // (null = nobody), whether or not it carries a curse; leaves its own be
 Misfortune.addImmunity(entity -> ...);              // some cannot be cursed
 Misfortune.addHalfLevels(entity -> ...);            // some carry only half (bosses)
 Misfortune.addListener((victim, mishap, source) -> ...);   // the look and sound of each mishap
@@ -2246,6 +2249,27 @@ Luck.spendRoll(e, tier);  // a Wheel roll: tier 4..6 spends LUCK by tier - 3, ti
 ```
 
 Paying luck for an effect is `Luck.spend`, not `Luck.add` with a minus: the minus now curses. The old saved number (`snake_luck_balance`) moves into the bars the first time it is read: positive to `LUCK`, negative to `HEX`. Tests: `wheel_of_fortune_bars_*`.
+
+### Misfortune disasters (Wheel of Fortune)
+
+What happens when a creature's `MISFORTUNE` bar fills (`item/artifacts/uniqueness/wheel_of_fortune/FortuneDisasters`). It works for every living thing with bars, not only whoever holds the die.
+
+```java
+FortuneDisasters.trigger(target, strength, source);   // a disaster now; strength 0..1 (1 = a full bar), source may be null
+FortuneDisasters.trigger(target, Disaster.DOOM, 1, player);  // that one disaster
+FortuneDisasters.strike(entity);                      // the full-bar one: empties MISFORTUNE, then strikes (half for a dormant die)
+FortuneDisasters.addListener((victim, disaster, strength, source) -> ...);
+FortuneDisasters.levelFor(strength);  hexFill(hex);  envy(luck);  allowed(level);   // the numbers, no game needed
+```
+
+- **Full bar:** `MISFORTUNE` reaching 100 strikes a disaster a tick later, then the bar is 0. A player who only carries the die (dormant) gets a half-strength one.
+- **Hex fills Misfortune:** above Hex 100 it fills Misfortune each second, in a straight line up to 0.5 a second at Hex 200 (a quarter of that with a dormant die).
+- **Luck draws envy (downside 2):** at Luck 150 or more every Misfortune fill counts twice (a `FortuneBars` fill modifier, so curses, the die and Hex all count; transfers do not).
+- **Which disaster:** one of the curse's own mishaps struck at a set level, 4 for a sliver of Misfortune up to 10 for a full bar, so the big ones need a big bar: Rockfall (1 to 3 falling stones), Calamity, Crushing weight, Withering, Thunderstruck, Meteor storm, Chain of mishaps (2 or 3 in a row), Doom, and Turn of the wheel (a quarter of its Luck turns to Hex and its Fortune is lost).
+- **Players are never killed by one:** each hit takes at most 35% of max health times the strength and leaves at least 1 heart, wither is cut to Wither I for 3 seconds, and a meteor storm is three capped stones. Mobs take the curse's full numbers.
+- **Cash in** (the die's R wheel) drops Misfortune on someone else: `trigger(target, misfortune / 100, holder)`; the caller empties the holder's bar.
+
+Every number is in `WheelOfFortuneTuning` (Misfortune, part 6). Tests: `-PonlyTests=wheel_of_fortune_disaster`.
 
 ### Study
 
