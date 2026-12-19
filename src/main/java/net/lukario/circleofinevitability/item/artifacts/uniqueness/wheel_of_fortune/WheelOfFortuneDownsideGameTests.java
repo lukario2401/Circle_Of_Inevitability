@@ -225,9 +225,7 @@ public final class WheelOfFortuneDownsideGameTests {
         h.assertTrue(WheelOfFortune.rate(inv) == .25f, "Dormant: bars fill at a quarter");
         h.assertTrue(WheelOfFortune.power(none) == 0 && WheelOfFortune.rate(none) == 0, "Not on you: nothing");
 
-        // Part 6 keeps its own dormant numbers: they must match the core's.
-        h.assertTrue(FortuneDisasters.DORMANT_RATE == WheelOfFortune.DORMANT_RATE, "Disasters fill at the core's dormant rate");
-        h.assertTrue(FortuneDisasters.DORMANT_STRENGTH == WheelOfFortune.DORMANT_POWER, "Disasters strike at the core's dormant power");
+        // Part 6 (disasters) reads the same rule.
         h.assertTrue(FortuneDisasters.dormant(inv) && !FortuneDisasters.dormant(main) && !FortuneDisasters.dormant(none), "Part 6 agrees who is dormant");
         h.assertTrue(FortuneDisasters.rate(inv) == WheelOfFortune.DORMANT_RATE && FortuneDisasters.rate(main) == 1, "Part 6's rate agrees");
 
