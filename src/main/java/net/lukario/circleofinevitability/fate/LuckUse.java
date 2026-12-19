@@ -86,7 +86,7 @@ public final class LuckUse {
     public static void atLeast(LivingEntity e, FortuneBars.Bar bar, double value) {
         if (!server(e)) return;
         double has = FortuneBars.get(e, bar);
-        if (has < value) FortuneBars.add(e, bar, value - has);
+        if (has < value) FortuneBars.addExact(e, bar, value - has);    // exact: fill modifiers must not miss the mark
     }
 
     public static double mishapOdds(LivingEntity e) { return LuckMath.mishapOdds(luck(e), hex(e)); }
