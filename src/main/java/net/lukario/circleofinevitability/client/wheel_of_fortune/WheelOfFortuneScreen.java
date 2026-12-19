@@ -44,13 +44,14 @@ public final class WheelOfFortuneScreen extends Screen {
     private static final String[] BAR_NAME = {"Luck", "Hex", "Fortune", "Misfortune"};
     private static final Bar[] BARS = {Bar.LUCK, Bar.HEX, Bar.FORTUNE, Bar.MISFORTUNE};
 
-    private enum Page { WHEEL, GIVE, CASH }
+    private enum Page { WHEEL, GIVE, CASH, EXCHANGE }
 
     private WheelOfFortuneOpenPacket state;
     private long receivedAt;
     private Page page = Page.WHEEL;
     private int giveBar = 0;
     private double giveAmount = -1, fortuneAmount = -1, misfortuneAmount = -1;    // -1: not set yet
+    private double luckAmount = -1, hexAmount = -1;                               // the Exchange page, -1: not set yet
 
     /** A clickable box drawn this frame. */
     private record Button(int x0, int y0, int x1, int y1, boolean enabled, Runnable onClick) {
@@ -132,6 +133,18 @@ public final class WheelOfFortuneScreen extends Screen {
         giveAmount = fit(giveAmount, step, 0, have(giveBar));
         fortuneAmount = fit(fortuneAmount, have(2), state.minFortune(), have(2));
         misfortuneAmount = fit(misfortuneAmount, have(3), state.minMisfortune(), have(3));
+        luckAmount = fit(luckAmount, exchangeable(0), 0, exchangeable(0));
+        hexAmount = fit(hexAmount, exchangeable(1), 0, exchangeable(1));
+    }
+
+    private static double rate() {
+        return Math.max(1e-6, WheelOfFortuneTuning.EXCHANGE_RATE);
+    }
+
+    /** The most Luck (0) or Hex (1) that can be cashed in now: what you have, up to the room in Fortune / Misfortune. */
+    private static double exchangeable(int from) {
+        int to = from == 0 ? 2 : 3;
+        return Math.max(0, Math.min(have(from), (max(to) - have(to)) * rate()));
     }
 
     private static String num(double value) {
@@ -239,7 +252,10 @@ public final class WheelOfFortuneScreen extends Screen {
     public boolean mouseScrolled(double x, double y, double dx, double dy) {
         double step = Math.max(1, state.giveStep()) * Math.signum(dy);
         if (page == Page.GIVE) giveAmount = Math.max(0, giveAmount + step);
-        else if (page == Page.CASH) {
+        else if (page == Page.EXCHANGE) {
+            if (y < height / 2.0) luckAmount = Math.max(0, luckAmount + step);
+            else hexAmount = Math.max(0, hexAmount + step);
+        } else if (page == Page.CASH) {
             if (y < height / 2.0) fortuneAmount = Math.max(0, fortuneAmount + step);
             else misfortuneAmount = Math.max(0, misfortuneAmount + step);
         }
@@ -251,7 +267,7 @@ public final class WheelOfFortuneScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
         if (key == GLFW.GLFW_KEY_ESCAPE && page != Page.WHEEL) {
-            page = Page.WHEEL;
+            page = page == Page.EXCHANGE ? Page.CASH : Page.WHEEL;
             return true;
         }
         int number = key - GLFW.GLFW_KEY_1;
@@ -287,6 +303,7 @@ public final class WheelOfFortuneScreen extends Screen {
             case WHEEL -> drawWheel(g, mx, my);
             case GIVE -> drawGive(g, mx, my);
             case CASH -> drawCash(g, mx, my);
+            case EXCHANGE -> drawExchange(g, mx, my);
         }
     }
 
@@ -332,7 +349,8 @@ public final class WheelOfFortuneScreen extends Screen {
                         + "Allies: Luck and Fortune.\nGambler's debt: you take Hex equal to " + percent(state.debtShare())
                         + " of what you give.";
                 case 1 -> "Spend Fortune (at least " + num(state.minFortune()) + ") on a smaller encounter now, or drop "
-                        + "Misfortune (at least " + num(state.minMisfortune()) + ") on the creature you aimed at.";
+                        + "Misfortune (at least " + num(state.minMisfortune()) + ") on the creature you aimed at.\nOr turn Luck into "
+                        + "Fortune and Hex into Misfortune (" + num(rate()) + " for 1).";
                 case 2 -> "Force a roll of the die now: 4-5 Luck, 6 Fortune, 1-2 Hex, 3 nothing.\n"
                         + (frenzy ? "Frenzy: no wait." : "Then it waits " + seconds(state.castTotal()) + ".");
                 default -> "Frenzy: the die rolls itself " + WheelOfFortuneTuning.FRENZY_SPEED + "x as fast (every "
@@ -465,8 +483,51 @@ public final class WheelOfFortuneScreen extends Screen {
         button(g, mx, my, x + 14, my0 + 51, hasTarget() ? "Drop on " + state.targetName() : "Drop Misfortune", canDrop,
                 this::dropMisfortune);
 
-        button(g, mx, my, x + 8, y + h - 22, "Back", true, () -> page = Page.WHEEL);
-        if (!state.awake()) g.text(font, "Dormant: half strength. Hold the die.", x + 60, y + h - 18, LOCKED);
+        int bx2 = button(g, mx, my, x + 8, y + h - 22, "Back", true, () -> page = Page.WHEEL);
+        bx2 = button(g, mx, my, bx2, y + h - 22, "Luck / Hex", true, () -> page = Page.EXCHANGE);
+        if (!state.awake()) g.text(font, "Dormant: half strength.", bx2 + 2, y + h - 18, LOCKED);
+    }
+
+    // ---------- the Exchange page: Luck into Fortune, Hex into Misfortune (luka 2026-12-19)
+
+    private void drawExchange(GuiGraphicsExtractor g, int mx, int my) {
+        int w = panelWidth(), x = (width - w) / 2, h = 190, y = Math.max(8, (height - h) / 2);
+        panel(g, x, y, w, h, "Cash in Luck / Hex");
+        exchangeBlock(g, mx, my, x, y + 24, w, 0);
+        exchangeBlock(g, mx, my, x, y + 102, w, 1);
+        button(g, mx, my, x + 8, y + h - 22, "Back", true, () -> page = Page.CASH);
+        String rateText = num(rate()) + " for 1";
+        g.text(font, rateText, x + w - 10 - font.width(rateText), y + h - 18, LOCKED);
+    }
+
+    /** One half of the Exchange page: 'from' 0 = Luck into Fortune, 1 = Hex into Misfortune. */
+    private void exchangeBlock(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int from) {
+        int to = from == 0 ? 2 : 3;
+        double step = Math.max(1, state.giveStep()) * rate();
+        double most = exchangeable(from);
+        g.fill(x + 8, y, x + w - 8, y + 70, ROW_BG);
+        drawBar(g, x + 14, y + 5, w - 28, from);
+        boolean luck = from == 0;
+        double amount = luck ? luckAmount : hexAmount;
+        int bx = button(g, mx, my, x + 14, y + 20, "-", amount > 0, () -> setExchange(from, (luck ? luckAmount : hexAmount) - step));
+        String text = num(amount) + " " + BAR_NAME[from];
+        g.text(font, text, bx + 2, y + 24, BAR_RGB[from]);
+        bx += Math.max(80, font.width(text) + 8);
+        bx = button(g, mx, my, bx, y + 20, "+", amount < most, () -> setExchange(from, (luck ? luckAmount : hexAmount) + step));
+        button(g, mx, my, bx + 4, y + 20, "All", most > 0, () -> setExchange(from, most));
+        String why = most <= 0 ? (have(from) <= 0 ? "You have no " + BAR_NAME[from] + "." : "Your " + BAR_NAME[to] + " is full.")
+                : "Becomes " + num(amount / rate()) + " " + BAR_NAME[to] + (have(to) + amount / rate() >= max(to) ? ", and it goes off!" : ".");
+        g.text(font, font.plainSubstrByWidth(why, w - 28), x + 14, y + 41, most > 0 ? DIM : LOCKED);
+        drawBar(g, x + 14, y + 41 + 11, w - 28, to);
+        button(g, mx, my, x + w - 14 - font.width("Cash in") - 12, y + 20, "Cash in", most > 0 && amount > 0, () -> {
+            send(Action.EXCHANGE, from, luck ? luckAmount : hexAmount);   // stays open; the server sends a refresh
+            setExchange(from, -1);
+        });
+    }
+
+    private void setExchange(int from, double amount) {
+        if (from == 0) luckAmount = amount;
+        else hexAmount = amount;
     }
 
     // ---------- pieces

@@ -125,6 +125,7 @@ ingredient 6 (scaled by strength), helper 10, experience 14, find 12, mending 8,
 |---|---|---|
 | `HEX_FILLS_MISFORTUNE_FROM` | 100 | Hex above this slowly fills Misfortune. |
 | `MISFORTUNE_PER_SECOND_AT_FULL_HEX` | 1 | Misfortune a second at Hex 300 (0.5 at 200, as before the bars grew), in a straight line down to 0 at Hex 100. |
+| `EXCHANGE_RATE` | 2 | Cash in Luck / Hex: this much Luck buys 1 Fortune, this much Hex 1 Misfortune. |
 | `FRENZY_SPEED` | 5 | Frenzy (R wheel, 4): the die rolls this many times as fast and turns this much faster; Cast has no wait. |
 | `SIGHT_RANGE`, `SIGHT_MAX`, `SIGHT_EVERY_TICKS` | 16, 32, 10 | Fate sight: held, the bars of the nearest 32 creatures within 16 blocks, sent every 10 ticks. |
 | `ENVY_LUCK`, `ENVY_MULTIPLIER` | 150, 2 | Downside 2: at 150 Luck or more Misfortune fills twice as fast. |

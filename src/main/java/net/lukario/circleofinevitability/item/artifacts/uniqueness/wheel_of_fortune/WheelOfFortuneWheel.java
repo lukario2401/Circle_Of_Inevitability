@@ -29,6 +29,7 @@ import static net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_
  *   2. Cash in     Fortune: spend at least CASH_IN_MIN_FORTUNE for a smaller fortuitous encounter now (part 5,
  *                  FortuneEncounters.trigger). Misfortune: drop at least DROP_MIN_MISFORTUNE onto the aimed creature as
  *                  a disaster (part 6, FortuneDisasters.trigger). Both at half strength while the die is dormant.
+ *                  Luck / Hex: turn EXCHANGE_RATE (2) Luck into 1 Fortune, or 2 Hex into 1 Misfortune (luka 2026-12-19).
  *   3. Cast        force a roll of the die now (WheelOfFortune.roll, forced), then wait CAST_COOLDOWN_SECONDS (30 s);
  *                  no wait in Frenzy.
  *   4. Frenzy      switch the die's Frenzy on or off (WheelOfFortuneFrenzy): it rolls FRENZY_SPEED times as fast.
@@ -52,7 +53,8 @@ public final class WheelOfFortuneWheel {
         /** Spend 'amount' Fortune on a smaller encounter now. */ CASH_FORTUNE,
         /** Drop 'amount' Misfortune onto the target as a disaster. */ CASH_MISFORTUNE,
         /** Force a roll now. */ CAST,
-        /** Switch Frenzy on or off (WheelOfFortuneFrenzy). */ FRENZY
+        /** Switch Frenzy on or off (WheelOfFortuneFrenzy). */ FRENZY,
+        /** Turn 'amount' Luck into Fortune (bar 0) or Hex into Misfortune (bar 1), EXCHANGE_RATE to 1. */ EXCHANGE
     }
 
     private WheelOfFortuneWheel() {}
@@ -137,13 +139,14 @@ public final class WheelOfFortuneWheel {
             case CASH_FORTUNE -> cashFortune(player, amount);
             case CASH_MISFORTUNE -> cashMisfortune(player, target, amount);
             case CAST -> cast(player) > 0;
+            case EXCHANGE -> exchange(player, barIndex == HEX ? FortuneBars.Bar.HEX : FortuneBars.Bar.LUCK, amount) > 0;
             case FRENZY -> {
                 WheelOfFortuneFrenzy.toggle(player);
                 yield true;
             }
         };
         // Give away keeps the wheel open: show the new bars there (and the same creature, if still in reach).
-        if (action == Action.GIVE) send(player, target, true);
+        if (action == Action.GIVE || action == Action.EXCHANGE) send(player, target, true);
         return went;
     }
 
@@ -247,6 +250,29 @@ public final class WheelOfFortuneWheel {
     /** How strong a disaster 'spend' Misfortune drops on a target: spend / 100 x DROP_STRENGTH x power, at most 1. */
     public static double misfortuneStrength(Player player, double spend) {
         return Math.min(1, spend / 100 * DROP_STRENGTH) * WheelOfFortune.power(player);
+    }
+
+    /**
+     * Cash in Luck or Hex (luka 2026-12-19): spend up to 'amount' of 'from' (LUCK or HEX) for Fortune or Misfortune,
+     * EXCHANGE_RATE of it for each point. Never spends more than the Fortune / Misfortune bar has room for. Reaching
+     * 100 sets off the encounter or disaster as usual. Returns the Fortune / Misfortune gained (0: nothing).
+     */
+    public static double exchange(ServerPlayer player, FortuneBars.Bar from, double amount) {
+        FortuneBars.Bar to = from == FortuneBars.Bar.HEX ? FortuneBars.Bar.MISFORTUNE : FortuneBars.Bar.FORTUNE;
+        double rate = Math.max(1e-6, EXCHANGE_RATE);
+        double room = to.max - FortuneBars.get(player, to);
+        double spend = Math.min(Math.min(Math.max(0, amount), FortuneBars.get(player, from)), room * rate);
+        if (!(spend > 0)) {
+            player.sendOverlayMessage(Component.literal(FortuneBars.get(player, from) <= 0 ? "You have no " + name(from) + " to cash in."
+                    : "Your " + name(to) + " is full."));
+            return 0;
+        }
+        FortuneBars.spend(player, from, spend);
+        double gained = FortuneBars.addExact(player, to, spend / rate);
+        player.sendOverlayMessage(Component.literal("You cash in " + round(spend) + " " + name(from) + " for "
+                + round(gained) + " " + name(to) + "."));
+        WheelOfFortuneWheelFx.cash(player, from == FortuneBars.Bar.LUCK);
+        return gained;
     }
 
     /** Cast: force a roll now if Cast is ready, then start its wait. Returns the face rolled (0: no roll). */

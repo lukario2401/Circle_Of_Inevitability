@@ -1041,7 +1041,8 @@ Held, Luck reaches 100 in about 10 minutes and the first encounter comes in abou
 1. **Give away:** pass any bar, any amount, to a creature up to 16 blocks away. Hex and Misfortune for enemies, Luck and
    Fortune for allies.
 2. **Cash in:** spend 25 Fortune or more for a smaller encounter now, or drop 25 Misfortune or more onto the creature
-   you aimed at as a disaster.
+   you aimed at as a disaster. Its **Luck / Hex** page turns Luck into Fortune and Hex into Misfortune, 2 for 1
+   (`EXCHANGE_RATE`); reaching 100 sets off the encounter or disaster as usual.
 3. **Cast:** roll the die now, then wait 30 seconds (no wait in Frenzy).
 4. **Frenzy:** switch the die's Frenzy on or off. In Frenzy it rolls itself **5x as fast** (every 2 s instead of 10),
    turns 5x faster in the hand and Cast has **no wait**. Can't Stop Rolling's Hex creeps in with every roll, so 5x as

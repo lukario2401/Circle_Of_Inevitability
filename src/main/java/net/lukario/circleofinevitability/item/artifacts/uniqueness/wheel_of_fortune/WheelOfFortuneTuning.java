@@ -224,6 +224,9 @@ public final class WheelOfFortuneTuning {
     public static double CASH_IN_TOP_STRENGTH = .75;
     /** Cash in Misfortune: drop at least this much on the aimed creature; its disaster is (dropped / 100) times this strong. */
     public static double DROP_MIN_MISFORTUNE = 25, DROP_STRENGTH = 1;
+    /** Cash in Luck / Hex (luka 2026-12-19): this much Luck buys 1 Fortune, this much Hex 1 Misfortune. */
+    public static double EXCHANGE_RATE = 2;
+
     /** A creature this many degrees from the crosshair still counts as aimed at (Give away, dropping Misfortune). */
     public static double AIM_CONE_DEGREES = 20;
 

@@ -33,6 +33,8 @@ Click a choice or press 1, 2 or 3. Esc on a page goes back to the wheel; Esc on 
      disasters (`FortuneDisasters.trigger`), at strength dropped / 100 x `DROP_STRENGTH` (1). If it slides off (the
      target is immune, or a player in creative), you keep your Misfortune.
    - Both are at half strength while the die is dormant (carried, not held).
+   - **Luck / Hex** (button at the bottom): turn Luck into Fortune and Hex into Misfortune, `EXCHANGE_RATE` (2) for 1,
+     never past the room left in the bar (`WheelOfFortuneWheel.exchange`). Reaching 100 sets the encounter or disaster off.
 3. **Cast.** Rolls the die now (the same roll as its own every 10 s, at your rate), then waits
    `CAST_COOLDOWN_SECONDS` (30). The tile shows how long is left. No wait while the die is in Frenzy.
 4. **Frenzy.** Switches the die's Frenzy on or off (key 4; the wheel stays open). In Frenzy the die rolls itself 5x as

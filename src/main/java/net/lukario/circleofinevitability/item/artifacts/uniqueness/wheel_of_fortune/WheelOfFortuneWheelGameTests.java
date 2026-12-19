@@ -35,6 +35,8 @@ public final class WheelOfFortuneWheelGameTests {
         FUNCTIONS.register("wheel_of_fortune_wheel_give_limits", () -> WheelOfFortuneWheelGameTests::giveLimits);
         FUNCTIONS.register("wheel_of_fortune_wheel_cash_fortune", () -> WheelOfFortuneWheelGameTests::cashFortune);
         FUNCTIONS.register("wheel_of_fortune_wheel_cash_misfortune", () -> WheelOfFortuneWheelGameTests::cashMisfortune);
+        FUNCTIONS.register("wheel_of_fortune_wheel_exchange", () -> WheelOfFortuneWheelGameTests::exchange);
+        FUNCTIONS.register("wheel_of_fortune_frenzy", () -> WheelOfFortuneWheelGameTests::frenzy);
         FUNCTIONS.register("wheel_of_fortune_wheel_strength", () -> WheelOfFortuneWheelGameTests::strength);
         FUNCTIONS.register("wheel_of_fortune_wheel_cast", () -> WheelOfFortuneWheelGameTests::cast);
         FUNCTIONS.register("wheel_of_fortune_wheel_aim", () -> WheelOfFortuneWheelGameTests::aim);
@@ -126,6 +128,38 @@ public final class WheelOfFortuneWheelGameTests {
         boolean went = WheelOfFortuneWheel.act(p, WheelOfFortuneWheel.Action.CASH_FORTUNE, WheelOfFortuneWheel.FORTUNE, 60, -1);
         h.assertTrue(went, "60 Fortune bought an encounter");
         h.assertTrue(FortuneBars.get(p, Bar.FORTUNE) < 1, "The 60 Fortune is spent, left " + FortuneBars.get(p, Bar.FORTUNE));
+        h.succeed();
+    }
+
+    /** Cash in Luck / Hex: EXCHANGE_RATE of it for 1 Fortune / Misfortune, never past the room left. */
+    private static void exchange(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, "wof-wheel-exch");
+        FortuneBars.set(p, Bar.LUCK, 100);
+        FortuneBars.set(p, Bar.FORTUNE, 0);
+        h.assertTrue(WheelOfFortuneWheel.act(p, WheelOfFortuneWheel.Action.EXCHANGE, WheelOfFortuneWheel.LUCK, 40, -1), "Luck cashed in");
+        h.assertTrue(TestKit.near(FortuneBars.get(p, Bar.LUCK), 60) && TestKit.near(FortuneBars.get(p, Bar.FORTUNE), 40 / EXCHANGE_RATE),
+                "40 Luck became " + 40 / EXCHANGE_RATE + " Fortune");
+        FortuneBars.set(p, Bar.HEX, 300);
+        FortuneBars.set(p, Bar.MISFORTUNE, 90);
+        double gained = WheelOfFortuneWheel.exchange(p, Bar.HEX, 300);
+        h.assertTrue(TestKit.near(gained, 10) && TestKit.near(FortuneBars.get(p, Bar.HEX), 300 - 10 * EXCHANGE_RATE),
+                "Only the room left in Misfortune is bought; got " + gained);
+        FortuneBars.set(p, Bar.LUCK, 0);
+        h.assertTrue(WheelOfFortuneWheel.exchange(p, Bar.LUCK, 10) == 0, "No Luck: nothing");
+        h.succeed();
+    }
+
+    /** Frenzy: the die's stack keeps it, the rolls come FRENZY_SPEED times as often, Cast has no wait. */
+    private static void frenzy(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, "wof-frenzy");
+        h.assertTrue(!WheelOfFortuneFrenzy.on(p), "Off at first");
+        WheelOfFortuneWheel.act(p, WheelOfFortuneWheel.Action.FRENZY, 0, 0, -1);
+        h.assertTrue(WheelOfFortuneFrenzy.on(p) && WheelOfFortuneFrenzy.on(p.getMainHandItem()), "On, kept on the die");
+        h.assertTrue(WheelOfFortuneTuning.rollEverySeconds(true) == 2 && WheelOfFortuneTuning.rollEverySeconds(false) == 10, "Every 2 s, not 10");
+        h.assertTrue(WheelOfFortuneWheel.cast(p) > 0 && WheelOfFortuneWheel.cast(p) > 0 && WheelOfFortuneWheel.castLeft(p) == 0, "Cast twice, no wait");
+        WheelOfFortuneFrenzy.toggle(p);
+        h.assertTrue(!WheelOfFortuneFrenzy.on(p), "Off again");
+        h.assertTrue(WheelOfFortuneWheel.cast(p) > 0 && WheelOfFortuneWheel.castLeft(p) > 0, "Calm: Cast waits again");
         h.succeed();
     }
 
