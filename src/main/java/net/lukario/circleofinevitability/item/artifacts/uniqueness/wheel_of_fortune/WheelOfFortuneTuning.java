@@ -128,6 +128,17 @@ public final class WheelOfFortuneTuning {
         return luck >= ENVY_LUCK ? ENVY_MULTIPLIER : 1;
     }
 
+    /** The weakest disaster (a sliver of Misfortune cashed in) strikes at this curse level; a full bar at 10. */
+    public static int DISASTER_MIN_LEVEL = 4;
+    /** A disaster hit on a player: at most this share of its max health, times the strength (never under 2). */
+    public static float DISASTER_PLAYER_HIT_SHARE = .35f;
+    /** ...and a disaster never takes a player below this much health (1 heart): disasters do not kill players. */
+    public static float DISASTER_PLAYER_FLOOR = 2f;
+    /** Turn of the wheel: this share of Luck (times the strength) turns into Hex, and Fortune is lost. */
+    public static double DISASTER_TURN_SHARE = .25;
+    /** A player's wither from a disaster is cut to Wither I for this many ticks. */
+    public static int DISASTER_SOFT_WITHER_TICKS = 60;
+
     /** Misfortune added a second by Hex alone (before the rate), with downside 2 applied. */
     public static double misfortunePerSecond(double hex, double luck) {
         if (hex <= HEX_FILLS_MISFORTUNE_FROM) return 0;

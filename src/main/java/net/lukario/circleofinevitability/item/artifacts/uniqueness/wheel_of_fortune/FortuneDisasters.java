@@ -24,8 +24,6 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Wheel of Fortune, part 6: what happens when the MISFORTUNE bar fills.
@@ -36,21 +34,22 @@ import java.util.WeakHashMap;
  *   FortuneDisasters.levelFor(strength)                  // the Misfortune level its mishaps strike at (pure)
  *   FortuneDisasters.addListener((victim, disaster, strength, source) -> ...)
  *
- * Rules, for every living thing with bars, not only whoever holds the die:
- *  - MISFORTUNE at MISFORTUNE_FULL (100): a disaster strikes it, then the bar drops to 0. Its strength is 1, halved for a
+ * Rules, for every living thing with bars, not only whoever holds the die (numbers: WheelOfFortuneTuning, part 6):
+ *  - MISFORTUNE at DISASTER_AT (100): a disaster strikes it, then the bar drops to 0. Its strength is 1, halved for a
  *    player who carries the die in the inventory (dormant).
- *  - HEX above 100 slowly fills MISFORTUNE: (Hex - 100) / 100 * HEX_FILL_PER_SECOND each second (1 a second at Hex 200).
+ *  - HEX above 100 slowly fills MISFORTUNE: (Hex - 100) / 100 * MISFORTUNE_PER_SECOND_AT_FULL_HEX each second (0.5 at Hex 200).
  *    A dormant die holder fills at a quarter of that, like every other bar.
- *  - Downside 2, Luck draws envy: at LUCK_ENVY (150) Luck or more, MISFORTUNE fills ENVY_FACTOR (2) times as fast. This
- *    covers every gain, whatever caused it (Hex, a Misfortune curse, Give away): each second the gain since the last
- *    look is added again.
+ *  - Downside 2, Luck draws envy: at ENVY_LUCK (150) Luck or more, MISFORTUNE fills ENVY_MULTIPLIER (2) times as fast. A
+ *    FortuneBars fill modifier, so it covers every gain through FortuneBars.add (Hex, a Misfortune curse, the die).
+ *    Transfers (Give away) and addExact are not fills and are left alone.
+ *  - hookIntoBars() joins these to the bars; WheelOfFortuneWiring calls it (part 6).
  *
- * A disaster is one of the curse's own mishaps (status/Misfortune), struck at a set level (levelFor(strength): 4 at the
+ * A disaster is one of the curse's own mishaps (status/Misfortune), struck at a set level (levelFor(strength): DISASTER_MIN_LEVEL 4 at the
  * weakest, 10 at full) by whoever laid it (nobody for a full bar), whether or not the target carries a curse:
  *   Rockfall (falling stones, 1 to 3), Calamity, Crushing weight (gravity crush), Withering, Thunderstruck (lightning),
  *   Meteor storm, Chain of mishaps (two or three in a row), Doom, and Turn of the wheel (part of its Luck turns to Hex and
  *   its Fortune is lost). Bigger ones need a higher level (strength), like the curse's own.
- * A player is never killed by a disaster: each hit is held to PLAYER_HIT_SHARE of its maximum health times the strength
+ * A player is never killed by a disaster: each hit is held to DISASTER_PLAYER_HIT_SHARE of its maximum health times the strength
  * (at least 2) and leaves it at 1 heart or more, its wither is cut to Wither I for 3 seconds, and its meteor storm is
  * three capped falling stones. Mobs take the curse's full numbers.
  *
@@ -93,32 +92,11 @@ public final class FortuneDisasters {
         }
     }
 
-    // ---- numbers (part 10 may move them into WheelOfFortuneTuning)
-    public static double MISFORTUNE_FULL = 100;
-    /** Misfortune a second at Hex 200 (linear from 0 at Hex 100). */
-    public static double HEX_FILL_PER_SECOND = 1.0;
-    public static double HEX_FILL_FROM = 100;
-    public static double LUCK_ENVY = 150;
-    public static double ENVY_FACTOR = 2;
-    /** The weakest disaster strikes at this curse level, a full one at MAX_LEVEL (10). */
-    public static int MIN_LEVEL = 4;
-    /** A disaster hit on a player: at most this share of its maximum health, times the strength. */
-    public static float PLAYER_HIT_SHARE = 0.35f;
-    /** ...and it is left at this much health or more. */
-    public static float PLAYER_FLOOR = 2f;
-    /** Turn of the wheel: this share of Luck (times the strength) turns into Hex. */
-    public static double TURN_SHARE = 0.25;
-    /** A dormant (carried) die: disasters at this strength, bars at this rate. */
-    public static double DORMANT_STRENGTH = 0.5;
-    public static double DORMANT_RATE = 0.25;
-    /** A player's wither from a disaster lasts this long at most, at Wither I. */
-    public static int SOFT_WITHER_TICKS = 60;
+    // Every number is in WheelOfFortuneTuning (the "Misfortune (part 6)" section), read where it is used.
     /** Ticks between looks at an entity's bars. */
     public static int CHECK_EVERY = 20;
 
     private static final List<Listener> LISTENERS = new ArrayList<>();
-    /** The Misfortune seen at the last look, to double what was gained since (downside 2). */
-    private static final Map<LivingEntity, Double> LAST_SEEN = new WeakHashMap<>();
 
     private FortuneDisasters() {}
 
@@ -130,21 +108,21 @@ public final class FortuneDisasters {
     // Pure numbers
     // =========================
 
-    /** The curse level a disaster of this strength strikes at: MIN_LEVEL at 0, 10 at 1. */
+    /** The curse level a disaster of this strength strikes at: DISASTER_MIN_LEVEL at 0, 10 at 1. */
     public static int levelFor(double strength) {
         double s = clamp01(strength);
-        return Math.clamp(Math.round(MIN_LEVEL + (Misfortune.MAX_LEVEL - MIN_LEVEL) * s), 1, Misfortune.MAX_LEVEL);
+        int min = WheelOfFortuneTuning.DISASTER_MIN_LEVEL;
+        return Math.clamp(Math.round(min + (Misfortune.MAX_LEVEL - min) * s), 1, Misfortune.MAX_LEVEL);
     }
 
     /** Misfortune gained per second from Hex over 100, before rate and envy. 0 at Hex 100 or less. */
     public static double hexFill(double hex) {
-        if (!(hex > HEX_FILL_FROM)) return 0;
-        return (Math.min(hex, 200) - HEX_FILL_FROM) / (200 - HEX_FILL_FROM) * HEX_FILL_PER_SECOND;
+        return Double.isFinite(hex) ? WheelOfFortuneTuning.misfortunePerSecond(hex, 0) : 0;
     }
 
     /** Downside 2: how many times as fast Misfortune fills at this Luck. */
     public static double envy(double luck) {
-        return luck >= LUCK_ENVY ? ENVY_FACTOR : 1;
+        return WheelOfFortuneTuning.misfortuneFillMultiplier(luck);
     }
 
     /** The disasters a strike at this level can be. */
@@ -158,11 +136,10 @@ public final class FortuneDisasters {
     // Striking
     // =========================
 
-    /** The full-bar disaster: strikes 'entity' (strength 1, halved for a dormant die) and empties its MISFORTUNE bar. */
+    /** The full-bar disaster: empties its MISFORTUNE bar and strikes 'entity' (strength 1, halved for a dormant die). */
     public static Disaster strike(LivingEntity entity) {
         FortuneBars.set(entity, FortuneBars.Bar.MISFORTUNE, 0);
-        LAST_SEEN.put(entity, 0d);
-        double strength = entity instanceof Player p && dormant(p) ? DORMANT_STRENGTH : 1;
+        double strength = entity instanceof Player p && dormant(p) ? WheelOfFortune.DORMANT_POWER : 1;
         return trigger(entity, strength, null);
     }
 
@@ -200,11 +177,8 @@ public final class FortuneDisasters {
             }
             case TURN_OF_THE_WHEEL -> {
                 double luck = FortuneBars.get(target, FortuneBars.Bar.LUCK);
-                double turned = luck * TURN_SHARE * s;
-                if (turned > 0) {
-                    FortuneBars.add(target, FortuneBars.Bar.LUCK, -turned);
-                    FortuneBars.add(target, FortuneBars.Bar.HEX, turned);
-                }
+                double turned = luck * WheelOfFortuneTuning.DISASTER_TURN_SHARE * s;
+                if (turned > 0) FortuneBars.addExact(target, FortuneBars.Bar.HEX, FortuneBars.spend(target, FortuneBars.Bar.LUCK, turned));
                 FortuneBars.set(target, FortuneBars.Bar.FORTUNE, 0);
                 mishap(target, Mishap.STUMBLE, level, by, s);
             }
@@ -231,8 +205,8 @@ public final class FortuneDisasters {
     /** The most one disaster hit may take from this player now (at least the floor stays). Mobs: no limit. */
     public static float playerCap(LivingEntity victim, double strength) {
         if (!(victim instanceof Player)) return Float.MAX_VALUE;
-        float share = Math.max(2f, victim.getMaxHealth() * PLAYER_HIT_SHARE * (float) clamp01(strength));
-        return Math.max(0f, Math.min(share, victim.getHealth() - PLAYER_FLOOR));
+        float share = Math.max(2f, victim.getMaxHealth() * WheelOfFortuneTuning.DISASTER_PLAYER_HIT_SHARE * (float) clamp01(strength));
+        return Math.max(0f, Math.min(share, victim.getHealth() - WheelOfFortuneTuning.DISASTER_PLAYER_FLOOR));
     }
 
     private static void mishap(LivingEntity victim, Mishap mishap, int level, Player source, double strength) {
@@ -245,9 +219,9 @@ public final class FortuneDisasters {
     private static void soften(LivingEntity victim) {
         if (!(victim instanceof Player) || !victim.hasEffect(MobEffects.WITHER)) return;
         MobEffectInstance wither = victim.getEffect(MobEffects.WITHER);
-        if (wither == null || wither.getAmplifier() <= 0 && wither.getDuration() <= SOFT_WITHER_TICKS) return;
+        if (wither == null || wither.getAmplifier() <= 0 && wither.getDuration() <= WheelOfFortuneTuning.DISASTER_SOFT_WITHER_TICKS) return;
         victim.removeEffect(MobEffects.WITHER);
-        victim.addEffect(new MobEffectInstance(MobEffects.WITHER, SOFT_WITHER_TICKS, 0));
+        victim.addEffect(new MobEffectInstance(MobEffects.WITHER, WheelOfFortuneTuning.DISASTER_SOFT_WITHER_TICKS, 0));
     }
 
     private static void meteorFx(ServerLevel sl, LivingEntity victim) {
@@ -269,6 +243,30 @@ public final class FortuneDisasters {
     // Filling and the full bar
     // =========================
 
+    private static boolean hooked;
+
+    /**
+     * Joins the bars (from WheelOfFortuneWiring, part 6): Luck 150+ doubles every Misfortune gain (downside 2), and the
+     * MISFORTUNE bar reaching 100 strikes a disaster one tick later. Safe to call more than once.
+     */
+    public static synchronized void hookIntoBars() {
+        if (hooked) return;
+        hooked = true;
+        FortuneBars.addFillModifier((entity, bar, amount) -> bar == FortuneBars.Bar.MISFORTUNE && amount > 0
+                ? envy(FortuneBars.get(entity, FortuneBars.Bar.LUCK)) : 1);
+        FortuneBars.onReach(FortuneBars.Bar.MISFORTUNE, WheelOfFortuneTuning.DISASTER_AT, entity -> {
+            // Later, not inside the bar's own change, so every other listener sees this change before the bar empties.
+            if (entity.level() instanceof ServerLevel sl) Later.run(sl, 1, () -> strikeIfFull(entity));
+        });
+    }
+
+    /** Strikes only if the bar is still full (the tick and the listener can both ask; the first empties it). */
+    public static Disaster strikeIfFull(LivingEntity entity) {
+        if (entity == null || !entity.isAlive() || entity.isRemoved() || entity.level().isClientSide()) return null;
+        if (FortuneBars.get(entity, FortuneBars.Bar.MISFORTUNE) < WheelOfFortuneTuning.DISASTER_AT) return null;
+        return strike(entity);
+    }
+
     @SubscribeEvent
     public static void onFortuneDisastersTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
@@ -276,36 +274,21 @@ public final class FortuneDisasters {
         tick(entity, CHECK_EVERY / 20.0);
     }
 
-    /** One look at an entity's bars, 'seconds' after the last. Public for tests. */
+    /**
+     * One look at an entity's bars, 'seconds' after the last: Hex over 100 fills Misfortune (times envy and the dormant
+     * rate), and a full bar strikes. Public for tests.
+     */
     public static void tick(LivingEntity entity, double seconds) {
-        double misfortune = FortuneBars.get(entity, FortuneBars.Bar.MISFORTUNE);
-        double luck = FortuneBars.get(entity, FortuneBars.Bar.LUCK);
-        double hex = FortuneBars.get(entity, FortuneBars.Bar.HEX);
-        double envy = envy(luck);
-
-        // Downside 2: whatever filled Misfortune since the last look, it fills that much again at Luck 150+.
-        Double seen = LAST_SEEN.get(entity);
-        if (seen != null && envy > 1 && misfortune > seen) {
-            misfortune = Math.min(MISFORTUNE_FULL, misfortune + (misfortune - seen) * (envy - 1));
-            FortuneBars.set(entity, FortuneBars.Bar.MISFORTUNE, misfortune);
-        }
-
-        double fill = hexFill(hex) * seconds * envy * rate(entity);
-        if (fill > 0) {
-            misfortune = Math.min(MISFORTUNE_FULL, misfortune + fill);
-            FortuneBars.set(entity, FortuneBars.Bar.MISFORTUNE, misfortune);
-        }
-
-        if (misfortune >= MISFORTUNE_FULL) {
-            strike(entity);
-            return;
-        }
-        if (misfortune > 0 || seen != null) LAST_SEEN.put(entity, misfortune);
+        double fill = hexFill(FortuneBars.get(entity, FortuneBars.Bar.HEX)) * seconds
+                * envy(FortuneBars.get(entity, FortuneBars.Bar.LUCK)) * rate(entity);
+        // Exact: envy and the dormant rate are counted here already, so other fill modifiers do not count them again.
+        if (fill > 0) FortuneBars.addExact(entity, FortuneBars.Bar.MISFORTUNE, fill);
+        strikeIfFull(entity);
     }
 
     /** How fast this entity's bars fill: a quarter for a player who carries the die without holding it. */
     public static double rate(LivingEntity entity) {
-        return entity instanceof Player p && dormant(p) ? DORMANT_RATE : 1;
+        return entity instanceof Player p && dormant(p) ? WheelOfFortune.DORMANT_RATE : 1;
     }
 
     /** Carries the die in the inventory but holds it in neither hand. */

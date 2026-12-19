@@ -35,6 +35,7 @@ public final class WheelOfFortuneWiring {
         // (end of part 5)
 
         // ---- part 6: Misfortune at 100
+        FortuneDisasters.hookIntoBars();      // Luck 150+ doubles Misfortune gains; a full bar strikes a disaster
         // (end of part 6)
 
         // ---- part 7: roll animation (client side hooks register from the client; a server roll listener goes here)
