@@ -3,7 +3,9 @@ package net.lukario.circleofinevitability.client.wheel_of_fortune;
 import net.lukario.circleofinevitability.client.ClientFortuneBars;
 import net.lukario.circleofinevitability.fate.FortuneBars.Bar;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneFrenzy;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneTuning;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneWheel.Action;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.minecraft.client.Minecraft;
@@ -21,12 +23,13 @@ import java.util.Locale;
 /**
  * The die's R wheel (Wheel of Fortune part 9). Three choices around the four bars:
  *
- *        1  Give away                 click (or 1 / 2 / 3) a choice
+ *    1  Give away    4  Frenzy        click (or 1 / 2 / 3 / 4) a choice
  *       [Luck  Hex  Fortune  Misfortune]
  *   2  Cash in        3  Cast         Cast rolls the die at once and closes the wheel
  *
  *   Give away   pick a bar (1-4), set how much (- / + / Half / All, or the mouse wheel), Give. Stays open to give more.
  *   Cash in     Fortune into a smaller encounter now, or Misfortune dropped on the creature you aimed at. Closes.
+ *   Frenzy      switches the die's Frenzy on or off (WheelOfFortuneFrenzy): 5x the rolls, Cast with no wait. Stays open.
  *
  * It only shows and asks: the bars come live from ClientFortuneBars, the aimed creature and the numbers from
  * WheelOfFortuneOpenPacket, and every choice goes to the server as WheelOfFortuneActionPacket (WheelOfFortuneWheel.act
@@ -95,6 +98,7 @@ public final class WheelOfFortuneScreen extends Screen {
     }
 
     private int castLeft() {
+        if (frenzy()) return 0;
         return (int) Math.max(0, state.castLeft() - (gameTime() - receivedAt));
     }
 
@@ -176,26 +180,35 @@ public final class WheelOfFortuneScreen extends Screen {
             case 0 -> page = Page.GIVE;
             case 1 -> page = Page.CASH;
             case 2 -> cast();
+            case 3 -> send(Action.FRENZY, 0, 0);                // the die's stack changes: frenzy() reads it live
             default -> { }
         }
+    }
+
+    /** True while the player's die is in Frenzy (read from the stack, so it follows the switch at once). */
+    private boolean frenzy() {
+        return WheelOfFortuneFrenzy.on(Minecraft.getInstance().player);
     }
 
     // ---------- layout of the wheel page
 
     private static final int TILE_W = 104, TILE_H = 36, RING_X = 100, RING_Y = 64;
 
-    /** Where option 'i' sits (centre): Give away on top, Cash in bottom-left, Cast bottom-right. */
+    private static final int TILES = 4;
+
+    /** Where option 'i' sits (centre): Give away top-left, Frenzy top-right, Cash in bottom-left, Cast bottom-right. */
     private int[] tileCentre(int i) {
         int cx = width / 2, cy = height / 2 + 8;
         return switch (i) {
-            case 0 -> new int[]{cx, cy - RING_Y};
+            case 0 -> new int[]{cx - 62, cy - RING_Y};
             case 1 -> new int[]{cx - 80, cy + 52};
-            default -> new int[]{cx + 80, cy + 52};
+            case 2 -> new int[]{cx + 80, cy + 52};
+            default -> new int[]{cx + 62, cy - RING_Y};
         };
     }
 
     private int tileAt(double x, double y) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < TILES; i++) {
             int[] c = tileCentre(i);
             if (Math.abs(x - c[0]) <= TILE_W / 2.0 && Math.abs(y - c[1]) <= TILE_H / 2.0) return i;
         }
@@ -242,7 +255,7 @@ public final class WheelOfFortuneScreen extends Screen {
             return true;
         }
         int number = key - GLFW.GLFW_KEY_1;
-        if (page == Page.WHEEL && number >= 0 && number < 3) {
+        if (page == Page.WHEEL && number >= 0 && number < TILES) {
             choose(number);
             return true;
         }
@@ -295,18 +308,20 @@ public final class WheelOfFortuneScreen extends Screen {
 
         // the three choices
         int hovered = tileAt(mx, my);
-        String[] labels = {"1  Give away", "2  Cash in", "3  Cast"};
+        boolean frenzy = frenzy();
+        String[] labels = {"1  Give away", "2  Cash in", "3  Cast", frenzy ? "4  Frenzy: ON" : "4  Frenzy: off"};
         int left = castLeft();
         String[] details = {
                 hasTarget() ? "to " + state.targetName() : "aim at a creature first",
                 "Fortune " + num(have(2)) + "   Misfortune " + num(have(3)),
-                left > 0 ? "ready in " + seconds(left) : "roll the die now"};
-        for (int i = 0; i < 3; i++) {
+                left > 0 ? "ready in " + seconds(left) : frenzy ? "roll now, no wait" : "roll the die now",
+                frenzy ? "click to calm it" : "spin " + WheelOfFortuneTuning.FRENZY_SPEED + "x faster"};
+        for (int i = 0; i < TILES; i++) {
             int[] c = tileCentre(i);
             boolean locked = i == 2 && left > 0;
             int x0 = c[0] - TILE_W / 2, y0 = c[1] - TILE_H / 2;
             g.fill(x0, y0, x0 + TILE_W, y0 + TILE_H, i == hovered && !locked ? ROW_HOVER : ROW_BG);
-            g.fill(x0, y0, x0 + TILE_W, y0 + 1, locked ? LOCKED : GOLD);
+            g.fill(x0, y0, x0 + TILE_W, y0 + 1, locked ? LOCKED : i == 3 && frenzy ? WARN : GOLD);
             g.fill(x0, y0 + TILE_H - 1, x0 + TILE_W, y0 + TILE_H, locked ? LOCKED : ACCENT);
             g.centeredText(font, labels[i], c[0], y0 + 7, locked ? LOCKED : i == hovered ? GOLD : TEXT);
             g.centeredText(font, font.plainSubstrByWidth(details[i], TILE_W - 6), c[0], y0 + 21, locked ? LOCKED : DIM);
@@ -318,12 +333,15 @@ public final class WheelOfFortuneScreen extends Screen {
                         + " of what you give.";
                 case 1 -> "Spend Fortune (at least " + num(state.minFortune()) + ") on a smaller encounter now, or drop "
                         + "Misfortune (at least " + num(state.minMisfortune()) + ") on the creature you aimed at.";
-                default -> "Force a roll of the die now: 4-5 Luck, 6 Fortune, 1-2 Hex, 3 nothing.\nThen it waits "
-                        + seconds(state.castTotal()) + ".";
+                case 2 -> "Force a roll of the die now: 4-5 Luck, 6 Fortune, 1-2 Hex, 3 nothing.\n"
+                        + (frenzy ? "Frenzy: no wait." : "Then it waits " + seconds(state.castTotal()) + ".");
+                default -> "Frenzy: the die rolls itself " + WheelOfFortuneTuning.FRENZY_SPEED + "x as fast (every "
+                        + WheelOfFortuneTuning.rollEverySeconds(true) + " s) and Cast has no wait.\nCan't Stop Rolling's"
+                        + " Hex creeps in with every roll, so " + WheelOfFortuneTuning.FRENZY_SPEED + "x as fast too.";
             };
             g.setTooltipForNextFrame(font, font.split(Component.literal(tip), Math.min(260, width - 24)), mx, my);
         }
-        g.centeredText(font, "Click a choice or press 1, 2, 3. Esc closes.", cx, cy + 80, DIM);
+        g.centeredText(font, "Click a choice or press 1, 2, 3, 4. Esc closes.", cx, cy + 80, DIM);
     }
 
     private String aimedLine() {

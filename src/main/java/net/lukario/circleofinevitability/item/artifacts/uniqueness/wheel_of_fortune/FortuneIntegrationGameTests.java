@@ -120,9 +120,9 @@ public final class FortuneIntegrationGameTests {
     private static void mishapOdds(GameTestHelper h) {
         LivingEntity e = pig(h);
         equal(h, LuckUse.mishapOdds(e), 1, "no bars: unchanged");
-        bars(e, 0, 200);
+        bars(e, 0, 300);
         equal(h, LuckUse.mishapOdds(e), 2, "full Hex doubles mishaps");
-        bars(e, 200, 0);
+        bars(e, 300, 0);
         equal(h, LuckUse.mishapOdds(e), .5, "full Luck halves them");
         equal(h, LuckUse.goodOdds(e), 1.5, "and helps its own lucky rolls");
         h.succeed();

@@ -191,7 +191,7 @@ public class AngelOfRedemption {
             .costBy(AngelOfRedemption::cost)
             .entry("fate_appropriation", AngelOfRedemptionFx.icon("fate_appropriation"), "Fate Appropriation",
                     AngelOfRedemptionFate.TAKE_SEQUENCE, AngelOfRedemptionFate.TAKE_COST, 0, AngelOfRedemptionFate::fateAppropriation)
-            .description(player -> "Reach into a creature's River of Fate within 15 blocks and pull out a Fate Fragment: Fortune, Misfortune, Youth, Flight or Vigor, or a Death from a body that died in the last 30 seconds. Hold still and do not strike it; heavier and stronger fates take longer."
+            .description(player -> "Reach into a creature's River of Fate within 15 blocks and pull out a Fate Fragment: Fortune, Misfortune, Youth, Flight or Vigor, or a Death from a body that died in the last 30 seconds. Or steal all its Luck or Hex straight into your own. Hold still and do not strike it; heavier and stronger fates take longer."
                     + (player != null && Beyonder.hasSequence(player, CIRCLE_INHABITANT) ? " Instant after a Fate Observation of it." : ""))
             .costBy(AngelOfRedemption::cost)
             .entry("fate_exchange", AngelOfRedemptionFx.icon("fate_exchange"), "Fate Exchange",

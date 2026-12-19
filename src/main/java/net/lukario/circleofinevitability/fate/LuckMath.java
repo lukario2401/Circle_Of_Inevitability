@@ -4,7 +4,7 @@ package net.lukario.circleofinevitability.fate;
  * Pure numbers for how the four fate bars (Luck, Hex, Fortune, Misfortune) bend other rolls. No game code, so
  * tools/tests/WheelOfFortuneOddsTest.java checks it without a game.
  *
- * Luck and Hex run 0 to 200. Every effect that used to cap at a reserve of 100 keeps its old numbers up to 100, and the
+ * Luck and Hex run 0 to 300 (200 before 2026-12-19). Every effect that used to cap at a reserve of 100 keeps its old numbers up to 100, and the
  * second hundred adds a little more on top (ramp), so nothing gets weaker and the Wheel of Fortune's bigger bars still
  * matter.
  *
@@ -14,13 +14,13 @@ package net.lukario.circleofinevitability.fate;
  */
 public final class LuckMath {
     /** The top of the Luck and Hex bars. */
-    public static final double BAR = 200;
+    public static final double BAR = 300;   // luka 2026-12-19 (was 200)
     /** The old reserve limit, and the point where Luck starts giving small fortunes for free. */
     public static final double FULL = 100;
 
     private LuckMath() {}
 
-    /** Linear 'perPoint' per point up to 'atFull' at 100, then linear on to 'atTop' at 200. Never below 0. */
+    /** Linear 'perPoint' per point up to 'atFull' at 100, then linear on to 'atTop' at BAR (300). Never below 0. */
     public static double ramp(double value, double perPoint, double atFull, double atTop) {
         if (!Double.isFinite(value) || value <= 0) return 0;
         double low = Math.min(atFull, Math.min(value, FULL) * perPoint);

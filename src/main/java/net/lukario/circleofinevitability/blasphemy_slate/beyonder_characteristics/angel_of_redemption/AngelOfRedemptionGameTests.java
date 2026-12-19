@@ -239,6 +239,9 @@ public final class AngelOfRedemptionGameTests {
         h.assertTrue(AngelOfRedemptionFate.bent(husk) == AngelOfRedemptionFate.Direction.PERIL, "Its fate is bent toward peril");
         h.assertTrue(net.lukario.circleofinevitability.combat.MagnifiedFates.pick(husk, sl) != null, "Magnified Fate has a rule for it");
         for (int i = 0; i < 4; i++) AngelOfRedemptionFate.keep(p, new AngelOfRedemptionFate.Held(AngelOfRedemptionFx.Fragment.YOUTH, 0, ""));
+        // with full slots only stealing Luck or Hex is left (luka 2026-12-19): nothing to steal here, so it refuses
+        for (net.minecraft.world.entity.LivingEntity e : sl.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(32)))
+            if (e != p) net.lukario.circleofinevitability.fate.FortuneBars.clear(e);
         h.assertTrue(cast(p, AngelOfRedemption.FATE, "fate_appropriation") == AbilityWheel.Result.REFUSED, "No room for a fourth fragment");
         h.runAfterDelay(AngelOfRedemptionFate.DEATH_DELAY + 5, () -> {
             h.assertTrue(!husk.isAlive(), "The death came for it");

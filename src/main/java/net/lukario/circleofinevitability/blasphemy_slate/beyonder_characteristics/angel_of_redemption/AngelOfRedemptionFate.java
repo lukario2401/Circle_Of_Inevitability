@@ -51,6 +51,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import net.lukario.circleofinevitability.fate.FortuneBars;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -434,11 +435,12 @@ final class AngelOfRedemptionFate {
             Spells.tell(player, Component.literal("You are already reaching into a river."));
             return AbilityWheel.Result.REFUSED;
         }
-        if (held(player).size() >= capacity(player)) {
+        boolean full = held(player).size() >= capacity(player);
+        LivingEntity target = Spells.aimLiving(player, sl, TAKE_RANGE, false, e -> e != player);
+        if (full && (target == null || steals(target).isEmpty())) {
             Spells.tell(player, Component.literal("Your body holds no more Fate Fragments. Give one away first."));
             return AbilityWheel.Result.REFUSED;
         }
-        LivingEntity target = Spells.aimLiving(player, sl, TAKE_RANGE, false, e -> e != player);
         if (target == null) {
             Fallen.Body body = bodyAimed(player, sl);
             if (body == null) {
@@ -453,10 +455,21 @@ final class AngelOfRedemptionFate {
             Spells.tell(player, Component.literal("You take the way it died: " + cause + "."));
             return AbilityWheel.Result.DONE;
         }
-        List<Held> offers = offers(target);
+        List<Held> offers = full ? List.of() : offers(target);
+        List<FortuneBars.Bar> steals = steals(target);
         AbilityList list = AbilityList.create("eternal_aeon_appropriation").title("Take from " + target.getName().getString()).glyphs(true);
         for (Held one : offers) list.row(one.kind().icon(), one.describe(), seconds(player, target, one.kind()) + " s");
-        list.onPick((picker, picks) -> channel(picker, sl, target, offers.get(picks.getFirst())));
+        // luka 2026-12-19: steal its Luck or its Hex straight into your own bar (no Fate Fragment, no slot used)
+        for (FortuneBars.Bar bar : steals) {
+            Fragment look = bar == FortuneBars.Bar.LUCK ? Fragment.FORTUNE : Fragment.MISFORTUNE;
+            list.row(look.icon(), "Steal its " + barName(bar) + " (" + Math.round(FortuneBars.get(target, bar)) + ") into your own",
+                    seconds(player, target, look) + " s");
+        }
+        list.onPick((picker, picks) -> {
+            int pick = picks.getFirst();
+            if (pick < offers.size()) channel(picker, sl, target, offers.get(pick));
+            else if (pick - offers.size() < steals.size()) steal(picker, sl, target, steals.get(pick - offers.size()));
+        });
         list.open(player);
         return AbilityWheel.Result.DONE;
     }
@@ -482,11 +495,52 @@ final class AngelOfRedemptionFate {
         return seconds;
     }
 
+    /** The bars Fate Appropriation can steal from 'target' right now: Luck and Hex, when it has any. */
+    static List<FortuneBars.Bar> steals(LivingEntity target) {
+        List<FortuneBars.Bar> out = new ArrayList<>();
+        if (FortuneBars.get(target, FortuneBars.Bar.LUCK) > 0) out.add(FortuneBars.Bar.LUCK);
+        if (FortuneBars.get(target, FortuneBars.Bar.HEX) > 0) out.add(FortuneBars.Bar.HEX);
+        return out;
+    }
+
+    private static String barName(FortuneBars.Bar bar) {
+        return bar == FortuneBars.Bar.LUCK ? "Luck" : "Hex";
+    }
+
+    /** Fate Appropriation's steal: hold the channel as for a fragment, then move all its Luck (or Hex) into yours. */
+    static void steal(ServerPlayer player, ServerLevel sl, LivingEntity target, FortuneBars.Bar bar) {
+        Fragment look = bar == FortuneBars.Bar.LUCK ? Fragment.FORTUNE : Fragment.MISFORTUNE;
+        channel(player, sl, target, look, () -> finishSteal(player, sl, target, bar));
+    }
+
+    /** Moves all of 'target''s 'bar' into the player's (their Luck resistance still cuts it; never overfills). */
+    static double finishSteal(ServerPlayer player, ServerLevel sl, LivingEntity target, FortuneBars.Bar bar) {
+        double have = FortuneBars.get(target, bar);
+        double taken = FortuneBars.transfer(target, player, bar, have);
+        if (taken <= 0) {
+            Spells.tell(player, Component.literal(have <= 0 ? "It has no " + barName(bar) + " left."
+                    : "Your " + barName(bar) + " is already full."));
+            return 0;
+        }
+        Fragment look = bar == FortuneBars.Bar.LUCK ? Fragment.FORTUNE : Fragment.MISFORTUNE;
+        AngelOfRedemptionFx.fragment(sl, look, AngelOfRedemption.chest(target).add(0, 0.6, 0), 30);
+        takeLook(sl, player, AngelOfRedemption.chest(target).add(0, 0.6, 0), look);
+        Spells.tell(player, Component.literal("You steal " + Math.round(taken) + " " + barName(bar) + " from "
+                + target.getName().getString() + "."));
+        AngelOfRedemption.counted(player, sl);
+        return taken;
+    }
+
     /** Hold the channel: the target within reach, and you must not attack it. */
     static void channel(ServerPlayer player, ServerLevel sl, LivingEntity target, Held one) {
-        int seconds = seconds(player, target, one.kind());
+        channel(player, sl, target, one.kind(), () -> finishTake(player, sl, target, one));
+    }
+
+    /** The channel itself: 'kind' sets how long it takes and how it looks, 'finish' runs once it is held through. */
+    static void channel(ServerPlayer player, ServerLevel sl, LivingEntity target, Fragment kind, Runnable finish) {
+        int seconds = seconds(player, target, kind);
         if (seconds <= 0) {
-            finishTake(player, sl, target, one);
+            finish.run();
             return;
         }
         if (Countdown.isRunning(player)) return;
@@ -495,12 +549,12 @@ final class AngelOfRedemptionFate {
         AngelOfRedemptionFx.river(sl, target, seconds * 20 + 10, tag);
         Countdown.seconds(seconds).colors(0xDCE2F4, 0xC2324B)
                 .onSecond(left -> AngelOfRedemptionFx.sound(sl, target.position(), "fate_pull", 0.8f, Math.max(0.7f, 1.25f - left * 0.06f)))
-                .onTick(left -> { if (left % 4 == 0) pullLook(sl, player, target, one.kind()); })
+                .onTick(left -> { if (left % 4 == 0) pullLook(sl, player, target, kind); })
                 .keepWhile(() -> player.isAlive() && target.isAlive() && target.distanceTo(player) <= TAKE_RANGE
                         && player.getPersistentData().contains(TAKING))
                 .onFinish(() -> {
                     player.getPersistentData().remove(TAKING);
-                    finishTake(player, sl, target, one);
+                    finish.run();
                 })
                 .onCancel(() -> {
                     player.getPersistentData().remove(TAKING);

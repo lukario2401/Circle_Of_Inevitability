@@ -2203,8 +2203,8 @@ Four bars that every living thing carries, players and mobs alike, shared by eve
 
 | Bar | Range | What it is |
 |---|---|---|
-| `LUCK` | 0..200 | Good luck. Fate rolls spend it; blessings, kills, crits and the die fill it |
-| `HEX` | 0..200 | Ill luck (what used to be negative luck). Curses, big hits taken and the die's bad rolls fill it |
+| `LUCK` | 0..300 | Good luck. Fate rolls spend it; blessings, kills, crits and the die fill it |
+| `HEX` | 0..300 | Ill luck (what used to be negative luck). Curses, big hits taken and the die's bad rolls fill it |
 | `FORTUNE` | 0..100 | At 100 a fortuitous encounter, then back to 0 (Wheel of Fortune) |
 | `MISFORTUNE` | 0..100 | At 100 a disaster, then back to 0 (Wheel of Fortune). Every Misfortune level laid adds 10 |
 
@@ -2212,7 +2212,7 @@ Luck and Hex are separate bars: both can be high at once and they do not cancel.
 
 ```java
 FortuneBars.get(e, Bar.LUCK);                 FortuneBars.fraction(e, Bar.HEX);   // 0..1 of its max
-FortuneBars.has(e, Bar.FORTUNE, 50);          FortuneBars.net(e);                // LUCK - HEX, -200..200
+FortuneBars.has(e, Bar.FORTUNE, 50);          FortuneBars.net(e);                // LUCK - HEX, -300..300
 FortuneBars.add(e, Bar.LUCK, 5);              // fills it (fill modifiers apply); negative takes away; returns the real change
 FortuneBars.addExact(e, Bar.HEX, 5);          // the same with no fill modifiers
 FortuneBars.spend(e, Bar.LUCK, 10);           // takes up to 10, returns what it took
@@ -2243,7 +2243,7 @@ ClientFortuneBars.addListener((bar, before, after) -> ...);
 **The old signed luck (`status/Luck`)** still works as a view on the bars, so older powers did not need rewriting:
 
 ```java
-Luck.balance(e);          // LUCK - HEX, -200..200 (fate/LuckBalance.LIMIT is now 200)
+Luck.balance(e);          // LUCK - HEX, -300..300 (fate/LuckBalance.LIMIT is now 300)
 Luck.add(e, 10);          // fills LUCK         Luck.add(e, -10);    fills HEX (a curse)
 Luck.spend(e, 10);        // uses up LUCK       Luck.spend(e, -10);  uses up HEX (not a curse)
 Luck.set(e, -20);         // moves the net, spending the opposite bar first (Luck 30, Hex 0 becomes Luck 0, Hex 20)
@@ -2267,13 +2267,13 @@ LuckUse.pay(player, 10);        // a price in luck: from Luck first, the rest be
 LuckUse.spendRoll(player, tier);// a lucky Wheel result spends Luck, an unlucky one Hex
 LuckUse.addFortune(e, 20);      LuckUse.addMisfortune(e, 20);
 LuckUse.atLeast(e, Bar.HEX, 100);   // raises a bar to at least 100, never lowers it
-LuckUse.mishapOdds(e);          // x0.5 (Luck 200) .. x2 (Hex 200) on a Misfortune mishap's chance
-LuckUse.goodOdds(e);            // x0.5 (Hex 200) .. x1.5 (Luck 200) on its own lucky roll (a dodge, a crit)
+LuckUse.mishapOdds(e);          // x0.5 (Luck 300) .. x2 (Hex 300) on a Misfortune mishap's chance
+LuckUse.goodOdds(e);            // x0.5 (Hex 300) .. x1.5 (Luck 300) on its own lucky roll (a dodge, a crit)
 LuckUse.clearMisfortune(e);     // the Misfortune curse and its bar
 LuckUse.purify(e);              // a full cleanse: Misfortune, its bar and all Hex (Luck and Fortune stay)
 LuckUse.describe(e);            // "Luck 40 · Hex 12 · Fortune 3 · Misfortune 0"
 
-LuckMath.ramp(luck, .002, .2, .3);  // the old number up to 100 (0.2% a point, 20%), then on to 30% at 200
+LuckMath.ramp(luck, .002, .2, .3);  // the old number up to 100 (0.2% a point, 20%), then on to 30% at 300
 LuckMath.skew(roll, net, true);     // past 100 net luck, a material roll leans to the best (or worst) end
 ```
 
@@ -3956,7 +3956,7 @@ Circle.on(target)   Circle.ownedBy(owner)   circle.close()   circle.fulfil()
   local player's last roll.
 - `WheelOfFortuneHud` draws Luck, Hex, Fortune and Misfortune in the bottom-right corner: bright with the die in either
   hand, dimmed while it is only carried, hidden without it. A bar flashes, with a word beside it, when it goes up past a
-  mark (Luck 100 "Blessed", 150 "Envy", 200 "Full"; Hex 100 "Spreading", 200 "Full"; Fortune and Misfortune 100) or
+  mark (Luck 100 "Blessed", 150 "Envy", 300 "Full"; Hex 100 "Spreading", 300 "Full"; Fortune and Misfortune 100) or
   when Fortune or Misfortune drops by 50 or more at once (the encounter or disaster went off). Each roll pops up above
   the bars: a die face tumbles for 10 ticks, settles on the face rolled and says what it gave ("Rolled 5: Luck",
   "(Cast)" for a forced roll), shown 60 ticks and fading over the last 15.
@@ -3979,7 +3979,7 @@ From Luck 100 up, free (no Luck spent), times strength: heal 2 HP on a critical 
 Filling (Wheel of Fortune holders only, times the die's rate, 1 in hand and 0.25 carried): a kill +2 Luck (+6 for a Beyonder mob), a critical melee hit +1 Luck, a big hit taken (8+ HP or a quarter of your max health, after armour) +4 Hex.
 
 ```java
-double chance = LuckOdds.chance(luck, 200, .3, WheelOfFortuneLuck.strength(player)); // "luckier = more often"
+double chance = LuckOdds.chance(luck, 300, .3, WheelOfFortuneLuck.strength(player)); // "luckier = more often"
 WheelOfFortuneLuck.smallFortune(level, entity);   // hand out one tiny boon
 WheelOfFortuneLuck.homed(dir, from, point, pull)   WheelOfFortuneLuck.thrownWide(dir, degrees, random)
 ```

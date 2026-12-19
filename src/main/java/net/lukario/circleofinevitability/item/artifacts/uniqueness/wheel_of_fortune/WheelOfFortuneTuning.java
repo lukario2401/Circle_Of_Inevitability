@@ -74,6 +74,28 @@ public final class WheelOfFortuneTuning {
     public static int CAST_COOLDOWN_SECONDS = 30;
 
     // =========================
+    // Frenzy (R wheel, 4; luka 2026-12-19)
+    // =========================
+
+    /** In Frenzy the die rolls this many times as fast (and turns this much faster in the hand); Cast has no wait. */
+    public static int FRENZY_SPEED = 5;
+
+    /** Seconds between the die's own rolls (and Hex creeps, downside 1): ROLL_EVERY_SECONDS, divided in Frenzy. */
+    public static int rollEverySeconds(boolean frenzy) {
+        int every = Math.max(1, ROLL_EVERY_SECONDS);
+        return frenzy ? Math.max(1, Math.round(every / (float) Math.max(1, FRENZY_SPEED))) : every;
+    }
+
+    // =========================
+    // Fate sight: held, the die shows the four bars of creatures near you (luka 2026-12-19)
+    // =========================
+
+    /** Creatures this close (blocks) show their bars above their heads while the die is held. */
+    public static double SIGHT_RANGE = 16;
+    /** At most this many of them (the nearest), sent this often (ticks). */
+    public static int SIGHT_MAX = 32, SIGHT_EVERY_TICKS = 10;
+
+    // =========================
     // Filling from play (part 4)
     // =========================
 
@@ -130,8 +152,8 @@ public final class WheelOfFortuneTuning {
 
     /** Hex above this slowly fills Misfortune. */
     public static double HEX_FILLS_MISFORTUNE_FROM = 100;
-    /** Misfortune a second at full Hex (200); a straight line down to 0 at HEX_FILLS_MISFORTUNE_FROM. */
-    public static double MISFORTUNE_PER_SECOND_AT_FULL_HEX = .5;
+    /** Misfortune a second at full Hex (300; 0.5 at 200, as before the bar grew); a straight line down to 0 at HEX_FILLS_MISFORTUNE_FROM. */
+    public static double MISFORTUNE_PER_SECOND_AT_FULL_HEX = 1;
     /** Downside 2, Luck draws envy: at this much Luck or more Misfortune fills this many times as fast. */
     public static double ENVY_LUCK = 150, ENVY_MULTIPLIER = 2;
 

@@ -73,13 +73,13 @@ public final class FortuneBarsGameTests {
     /** Each bar stays inside its range; spend never goes below 0 and returns what it took. */
     private static void clamp(GameTestHelper h) {
         LivingEntity e = mob(h, 1);
-        h.assertTrue(near(FortuneBars.add(e, Bar.LUCK, 250), 200) && near(FortuneBars.get(e, Bar.LUCK), 200), "Luck stops at 200");
+        h.assertTrue(near(FortuneBars.add(e, Bar.LUCK, 350), 300) && near(FortuneBars.get(e, Bar.LUCK), 300), "Luck stops at 300");
         // Fortune and Misfortune are kept below 100 here: reaching 100 sets off other parts' encounters and disasters.
         h.assertTrue(near(FortuneBars.add(e, Bar.FORTUNE, 95), 95), "Fortune fills to 95");
         h.assertTrue(near(FortuneBars.add(e, Bar.MISFORTUNE, 50), 50), "Misfortune fills to 50");
-        h.assertTrue(near(FortuneBars.add(e, Bar.HEX, 999), 200), "Hex stops at 200");
-        h.assertTrue(near(FortuneBars.spend(e, Bar.LUCK, 50), 50) && near(FortuneBars.get(e, Bar.LUCK), 150), "Spend takes 50");
-        h.assertTrue(near(FortuneBars.spend(e, Bar.LUCK, 400), 150) && near(FortuneBars.get(e, Bar.LUCK), 0), "Spend never below 0");
+        h.assertTrue(near(FortuneBars.add(e, Bar.HEX, 999), 300), "Hex stops at 300");
+        h.assertTrue(near(FortuneBars.spend(e, Bar.LUCK, 50), 50) && near(FortuneBars.get(e, Bar.LUCK), 250), "Spend takes 50");
+        h.assertTrue(near(FortuneBars.spend(e, Bar.LUCK, 400), 250) && near(FortuneBars.get(e, Bar.LUCK), 0), "Spend never below 0");
         h.assertTrue(!FortuneBars.trySpend(e, Bar.LUCK, 1), "trySpend refuses what it doesn't have");
         h.assertTrue(FortuneBars.trySpend(e, Bar.FORTUNE, 30) && near(FortuneBars.get(e, Bar.FORTUNE), 65), "trySpend takes it all");
         FortuneBars.set(e, Bar.HEX, -5);
@@ -118,12 +118,12 @@ public final class FortuneBarsGameTests {
         Luck.set(e, 0);
         h.assertTrue(near(Luck.balance(e), 0) && near(FortuneBars.get(e, Bar.HEX), 0), "set(0) clears the Hex");
         Luck.set(e, 500);
-        h.assertTrue(near(Luck.balance(e), 200) && near(LuckBalance.LIMIT, 200), "The net is bounded at 200");
+        h.assertTrue(near(Luck.balance(e), 300) && near(LuckBalance.LIMIT, 300), "The net is bounded at 300");
         Luck.spendRoll(e, 6);
-        h.assertTrue(near(FortuneBars.get(e, Bar.LUCK), 197), "A tier 6 roll spends 3 Luck");
+        h.assertTrue(near(FortuneBars.get(e, Bar.LUCK), 297), "A tier 6 roll spends 3 Luck");
         FortuneBars.set(e, Bar.HEX, 10);
         Luck.spendRoll(e, 0);
-        h.assertTrue(near(FortuneBars.get(e, Bar.HEX), 7) && near(FortuneBars.get(e, Bar.LUCK), 197), "A tier 0 roll spends 3 Hex, Luck untouched");
+        h.assertTrue(near(FortuneBars.get(e, Bar.HEX), 7) && near(FortuneBars.get(e, Bar.LUCK), 297), "A tier 0 roll spends 3 Hex, Luck untouched");
         Luck.spendRoll(e, 3);
         h.assertTrue(near(FortuneBars.get(e, Bar.HEX), 7), "Gold spends nothing");
         h.succeed();
@@ -147,10 +147,10 @@ public final class FortuneBarsGameTests {
     private static void transfer(GameTestHelper h) {
         LivingEntity a = mob(h, 1), b = mob(h, 2);
         FortuneBars.set(a, Bar.LUCK, 50);
-        FortuneBars.set(b, Bar.LUCK, 190);
+        FortuneBars.set(b, Bar.LUCK, 290);
         h.assertTrue(near(FortuneBars.transferable(a, b, Bar.LUCK, 30), 10), "Only 10 room left");
         h.assertTrue(near(FortuneBars.transfer(a, b, Bar.LUCK, 30), 10), "10 arrives");
-        h.assertTrue(near(FortuneBars.get(a, Bar.LUCK), 40) && near(FortuneBars.get(b, Bar.LUCK), 200), "Giver loses 10");
+        h.assertTrue(near(FortuneBars.get(a, Bar.LUCK), 40) && near(FortuneBars.get(b, Bar.LUCK), 300), "Giver loses 10");
         FortuneBars.set(a, Bar.HEX, 20);
         h.assertTrue(near(Luck.transfer(a, b, -50), -20), "Luck.transfer(-50) moves only the 20 Hex it has");
         h.assertTrue(near(FortuneBars.get(a, Bar.HEX), 0) && near(FortuneBars.get(b, Bar.HEX), 20), "Hex moved");
@@ -220,7 +220,7 @@ public final class FortuneBarsGameTests {
         r = FortuneBars.netTo(10, 40, 25);
         h.assertTrue(near(r[0], 25) && near(r[1], 0), "Hex spent first, then Luck filled");
         r = FortuneBars.netTo(0, 0, -999);
-        h.assertTrue(near(r[0], 0) && near(r[1], 200), "Bounded at -200");
+        h.assertTrue(near(r[0], 0) && near(r[1], 300), "Bounded at -300");
         h.assertTrue(near(FortuneBars.received(50, 0, 200, 80, 1), 50), "Only what the giver has");
         h.assertTrue(near(FortuneBars.received(100, 0, 200, 80, .5), 40), "Resistance halves it");
         h.assertTrue(near(FortuneBars.received(100, 95, 100, 80, 1), 5), "Never overfills");

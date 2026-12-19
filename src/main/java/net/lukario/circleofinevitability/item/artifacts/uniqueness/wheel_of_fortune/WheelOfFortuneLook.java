@@ -19,7 +19,7 @@ import java.util.List;
  * carries (paint(stack, luck, hex); it only touches the stack when the shown level changed, in steps of STEP). The
  * stack keeps it in custom_model_data: float 0 = Luck shown, float 1 = Hex shown, colour 0 = the body tint, colour 1 =
  * the pip colour. The ivory turns toward gold the more Luck, toward a dark violet the more Hex (both high: a dusky
- * bronze); the pips glow warm white, gold with Luck, violet with Hex. items/wheel_of_fortune.json tints the item model
+ * bronze); the pips glow blood red, brighter with Luck, darker with Hex. The body is bone white with black edges (luka). items/wheel_of_fortune.json tints the item model
  * with those two colours; client/wheel_of_fortune/WheelOfFortuneDie reads them for the die drawn in the hand. Every
  * roll repaints at once too (WheelOfFortuneWiring, part 7), so a roll's Luck or Hex shows as the die lands.
  *
@@ -34,14 +34,17 @@ public final class WheelOfFortuneLook {
     /** How often the server repaints the dice a player carries (ticks). */
     public static final int PAINT_EVERY = 20;
     /** Luck and Hex at which the colour is at its strongest (the bars' top). */
-    public static final int FULL = 200;
+    public static final int FULL = 300;
 
-    /** Body: ivory as painted (white tint), gold with Luck, dark violet with Hex. RGB. */
+    /** Body: bone white as painted (white tint), toward gold with Luck, dark violet with Hex. RGB. */
     public static final int IVORY = 0xFFFFFF, GOLD = 0xFFC94A, VIOLET = 0x7B4BB8;
-    /** Pips: warm white, gold with Luck, violet with Hex. RGB. */
-    public static final int PIP_PLAIN = 0xFFF1D6, PIP_LUCK = 0xFFC02E, PIP_HEX = 0xB565FF;
-    /** How far toward gold / violet the body goes at full Luck / Hex, and how much darker full Hex makes it. */
-    public static final float GOLD_SHARE = .7f, VIOLET_SHARE = .72f, HEX_DARKEN = .35f;
+    /** Pips (luka 2026-12-19: blood red): blood red, a brighter crimson with Luck, a deep dried-blood red with Hex. RGB. */
+    public static final int PIP_PLAIN = 0x8A0A0A, PIP_LUCK = 0xD4141E, PIP_HEX = 0x4E0410;
+    /**
+     * How far toward gold / violet the bone white body goes at full Luck / Hex, and how much darker full Hex makes it.
+     * Kept light so the die still reads as bone (its black edges and red pips are painted, not tinted toward these).
+     */
+    public static final float GOLD_SHARE = .45f, VIOLET_SHARE = .5f, HEX_DARKEN = .25f;
 
     private WheelOfFortuneLook() {}
 

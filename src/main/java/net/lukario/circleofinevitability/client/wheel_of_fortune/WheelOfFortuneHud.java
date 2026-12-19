@@ -31,7 +31,7 @@ public final class WheelOfFortuneHud {
     private static final int EDGE = 4, PAD = 3, ROW = 10, BAR_WIDTH = 64, BAR_HEIGHT = 5, GAP = 4;
     private static final int PANEL = 0x90000000, TRACK = 0xFF2A2233, BORDER = 0xFF120E18, MARK = 0xFFF4EBD0;
     private static final int LABEL = 0xFFE8E0D0, NUMBER = 0xFFF4EBD0;
-    private static final int DIE_SIZE = 18, DIE_FACE = 0xFFF2E8D2, DIE_RIM = 0xFFC9A14A, PIP = 0xFF2A1A0E;
+    private static final int DIE_SIZE = 18, DIE_FACE = 0xFFF0ECE0, DIE_RIM = 0xFF161414, PIP = 0xFF9A0A10;   // bone white, black edges, blood red pips
 
     /** Our own clock: client ticks while not paused. */
     private static long ticks;

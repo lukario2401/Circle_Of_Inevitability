@@ -58,7 +58,7 @@ public final class WheelOfFortuneLookGameTests {
 
         WheelOfFortuneLook.paint(die, 999, -50);
         h.assertTrue(WheelOfFortuneLook.luck(die) == WheelOfFortuneLook.FULL && WheelOfFortuneLook.hex(die) == 0,
-                "Never past 200, never below 0");
+                "Never past 300, never below 0");
         WheelOfFortuneLook.paint(die, Double.NaN, 3);
         h.assertTrue(WheelOfFortuneLook.luck(die) == 0 && WheelOfFortuneLook.hex(die) == 0, "A broken number shows as 0");
 
@@ -70,19 +70,19 @@ public final class WheelOfFortuneLookGameTests {
 
     /** Luck turns the ivory gold, Hex turns it a darker violet; the pips follow the same way. */
     private static void colours(GameTestHelper h) {
-        int plain = WheelOfFortuneLook.bodyColour(0, 0), lucky = WheelOfFortuneLook.bodyColour(200, 0),
-                hexed = WheelOfFortuneLook.bodyColour(0, 200), mid = WheelOfFortuneLook.bodyColour(100, 0);
+        int plain = WheelOfFortuneLook.bodyColour(0, 0), lucky = WheelOfFortuneLook.bodyColour(300, 0),
+                hexed = WheelOfFortuneLook.bodyColour(0, 300), mid = WheelOfFortuneLook.bodyColour(150, 0);
         h.assertTrue(plain == WheelOfFortuneLook.IVORY, "No bars: plain ivory");
         h.assertTrue(red(lucky) > blue(lucky) + 80 && red(lucky) >= green(lucky), "Full Luck: gold");
         h.assertTrue(blue(mid) < blue(plain) && blue(mid) > blue(lucky), "Half Luck: halfway to gold");
-        h.assertTrue(blue(hexed) > green(hexed) && sum(hexed) < sum(plain) / 2, "Full Hex: a dark violet");
-        int both = WheelOfFortuneLook.bodyColour(200, 200);
+        h.assertTrue(blue(hexed) > green(hexed) && sum(hexed) < sum(plain) * 3 / 4, "Full Hex: a darker violet (kept light so the bone shows, luka 2026-12-19)");
+        int both = WheelOfFortuneLook.bodyColour(300, 300);
         h.assertTrue(both != lucky && both != hexed && sum(both) < sum(lucky), "Both full: neither, and darker than gold");
         h.assertTrue(WheelOfFortuneLook.pipColour(0, 0) == WheelOfFortuneLook.PIP_PLAIN
-                && WheelOfFortuneLook.pipColour(200, 0) == WheelOfFortuneLook.PIP_LUCK
-                && WheelOfFortuneLook.pipColour(0, 200) == WheelOfFortuneLook.PIP_HEX, "Pips: warm white, gold, violet");
-        h.assertTrue(WheelOfFortuneLook.strength(0, 0) == 0 && WheelOfFortuneLook.strength(50, 200) == 1
-                && WheelOfFortuneLook.strength(100, 0) == .5f, "Strength is the larger bar, of 200");
+                && WheelOfFortuneLook.pipColour(300, 0) == WheelOfFortuneLook.PIP_LUCK
+                && WheelOfFortuneLook.pipColour(0, 300) == WheelOfFortuneLook.PIP_HEX, "Pips: blood red, crimson, dried blood");
+        h.assertTrue(WheelOfFortuneLook.strength(0, 0) == 0 && WheelOfFortuneLook.strength(50, 300) == 1
+                && WheelOfFortuneLook.strength(150, 0) == .5f, "Strength is the larger bar, of 300");
         h.succeed();
     }
 

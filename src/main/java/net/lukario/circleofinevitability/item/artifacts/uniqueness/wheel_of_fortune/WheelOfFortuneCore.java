@@ -17,12 +17,15 @@ public final class WheelOfFortuneCore implements UniquenessBoon {
     public Component describe() {
         return Component.literal("The Die: while it is on you it rolls itself every " + WheelOfFortuneTuning.ROLL_EVERY_SECONDS
                 + " seconds. A 4 or 5 adds Luck, a 6 adds Fortune, a 1 or 2 adds Hex, a 3 nothing. Held in either hand it"
-                + " acts in full; elsewhere on you its bars fill at a quarter of the speed and it works at half strength.");
+                + " acts in full; elsewhere on you its bars fill at a quarter of the speed and it works at half strength. Held, you"
+                + " see the Luck, Hex, Fortune and Misfortune of creatures near you. Frenzy (R, 4): it rolls "
+                + WheelOfFortuneTuning.FRENZY_SPEED + "x as fast and Cast has no wait.");
     }
 
     @Override
     public void second(Wielder wielder) {
-        if (!wielder.every(CLOCK, Math.max(1, WheelOfFortuneTuning.ROLL_EVERY_SECONDS))) return;
+        int every = WheelOfFortuneTuning.rollEverySeconds(WheelOfFortuneFrenzy.on(wielder.player()));
+        if (!wielder.every(CLOCK, every)) return;
         WheelOfFortune.roll(wielder.player(), false);
     }
 }

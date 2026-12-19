@@ -48,8 +48,8 @@ public final class FortuneDisastersGameTests {
 
         double full = WheelOfFortuneTuning.MISFORTUNE_PER_SECOND_AT_FULL_HEX;
         h.assertTrue(FortuneDisasters.hexFill(100) == 0 && FortuneDisasters.hexFill(40) == 0, "Hex 100 or less fills nothing");
-        h.assertTrue(TestKit.near(FortuneDisasters.hexFill(200), full) && TestKit.near(FortuneDisasters.hexFill(150), full / 2)
-                && TestKit.near(FortuneDisasters.hexFill(500), full), "Hex over 100 fills in a straight line up to Hex 200");
+        h.assertTrue(TestKit.near(FortuneDisasters.hexFill(300), full) && TestKit.near(FortuneDisasters.hexFill(200), full / 2)
+                && TestKit.near(FortuneDisasters.hexFill(500), full), "Hex over 100 fills in a straight line up to Hex 300");
         h.assertTrue(FortuneDisasters.envy(149) == 1 && FortuneDisasters.envy(150) == WheelOfFortuneTuning.ENVY_MULTIPLIER
                 && FortuneDisasters.envy(200) == WheelOfFortuneTuning.ENVY_MULTIPLIER, "Luck 150+ draws envy");
 

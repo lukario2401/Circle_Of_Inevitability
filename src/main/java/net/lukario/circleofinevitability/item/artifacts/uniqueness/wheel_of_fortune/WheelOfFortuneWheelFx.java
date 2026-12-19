@@ -52,4 +52,12 @@ final class WheelOfFortuneWheelFx {
         sl.sendParticles(fortune ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.SMOKE, at.x, at.y + .1, at.z, 12, .15, .15, .15, .05);
         Spells.sound(sl, at, fortune ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.EVOKER_CAST_SPELL, .9f, fortune ? 1.8f : .6f);
     }
+
+    /** Frenzy switched: a burst of sparks and a quick rattle ('on'), or a soft settle. */
+    static void frenzy(ServerPlayer player, boolean on) {
+        ServerLevel sl = player.level();
+        Vec3 at = WheelOfFortune.diePos(player);
+        sl.sendParticles(on ? ParticleTypes.CRIT : ParticleTypes.ENCHANT, at.x, at.y + .1, at.z, on ? 16 : 8, .15, .15, .15, on ? .3 : .05);
+        Spells.sound(sl, at, SoundEvents.BONE_BLOCK_BREAK, .8f, on ? 2f : 1f);
+    }
 }

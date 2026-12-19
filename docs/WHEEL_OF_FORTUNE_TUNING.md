@@ -36,7 +36,7 @@ The balance pass (part 10, 2026-12-19) slowed the faces from part 1's first numb
 
 | Number | Value | What it does |
 |---|---|---|
-| `LUCK_MAX`, `HEX_MAX` | 200 | The tops of Luck and Hex (from `FortuneBars.Bar`). |
+| `LUCK_MAX`, `HEX_MAX` | 300 | The tops of Luck and Hex (from `FortuneBars.Bar`). |
 | `FORTUNE_MAX`, `MISFORTUNE_MAX` | 100 | The tops of Fortune and Misfortune. |
 | `CONSTANT_FORTUNES_AT` | 100 | Luck from here on brings small fortunes all the time, and they cost no Luck. |
 | `ENCOUNTER_AT` | 100 | Fortune here: a fortuitous encounter, then Fortune goes back to 0. |
@@ -124,7 +124,9 @@ ingredient 6 (scaled by strength), helper 10, experience 14, find 12, mending 8,
 | Number | Value | What it does |
 |---|---|---|
 | `HEX_FILLS_MISFORTUNE_FROM` | 100 | Hex above this slowly fills Misfortune. |
-| `MISFORTUNE_PER_SECOND_AT_FULL_HEX` | 0.5 | Misfortune a second at Hex 200, in a straight line down to 0 at Hex 100. |
+| `MISFORTUNE_PER_SECOND_AT_FULL_HEX` | 1 | Misfortune a second at Hex 300 (0.5 at 200, as before the bars grew), in a straight line down to 0 at Hex 100. |
+| `FRENZY_SPEED` | 5 | Frenzy (R wheel, 4): the die rolls this many times as fast and turns this much faster; Cast has no wait. |
+| `SIGHT_RANGE`, `SIGHT_MAX`, `SIGHT_EVERY_TICKS` | 16, 32, 10 | Fate sight: held, the bars of the nearest 32 creatures within 16 blocks, sent every 10 ticks. |
 | `ENVY_LUCK`, `ENVY_MULTIPLIER` | 150, 2 | Downside 2: at 150 Luck or more Misfortune fills twice as fast. |
 | `DISASTER_MIN_LEVEL` | 4 | The weakest disaster strikes at curse level 4, a full bar at 10. |
 | `DISASTER_PLAYER_HIT_SHARE`, `DISASTER_PLAYER_FLOOR` | 0.35, 2 | A disaster hits a player for at most 35% of max health (times strength) and never below 1 heart. |
@@ -154,7 +156,7 @@ Cash in and drop strengths are times the die's power (half carried).
 | 1. Can't stop rolling | `HEX_CREEP` | 1 | `CantStopRollingDrawback`: 1 Hex every roll (10 s) on top of the face, times the rate. Nothing pauses it. |
 | 2. Luck draws envy | `ENVY_LUCK`, `ENVY_MULTIPLIER` | 150, 2 | `FortuneDisasters`: 150 Luck or more, Misfortune fills twice as fast. |
 | 3. Gambler's debt | `DEBT_SHARE` | 0.10 | `WheelOfFortuneWheel`: giving anything away gives you a tenth of it as Hex. |
-| 4. Death flips it | `DEATH_FLIP_SHARE` | 0.5 | `DeathFlipsItDrawback`: when you die with the die on you, half your Luck turns into Hex (what passes 200 Hex is lost). |
+| 4. Death flips it | `DEATH_FLIP_SHARE` | 0.5 | `DeathFlipsItDrawback`: when you die with the die on you, half your Luck turns into Hex (what passes 300 Hex is lost). |
 
 Creative and spectator players are spared downsides 1 and 4, like every downside. Downside 4 runs at the lowest
 priority of the death event, so a death that a ward, a totem or a boon stops flips nothing, and the bars follow you

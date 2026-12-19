@@ -237,6 +237,11 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket::handle).add();
+        // Server -> Client: the bars of creatures near a die holder (WheelOfFortuneSight, client/wheel_of_fortune/ClientFortuneSight)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneSightPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneSightPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneSightPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneSightPacket::handle).add();
         // Client -> Server: a choice on the die's R wheel: Give away, Cash in, Cast (WheelOfFortuneWheel.act)
         INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::encode)

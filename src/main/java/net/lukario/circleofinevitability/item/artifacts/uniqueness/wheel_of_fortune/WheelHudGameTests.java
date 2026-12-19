@@ -37,21 +37,21 @@ public final class WheelHudGameTests {
                 && LABELS[MISFORTUNE].equals("Misfortune"), "Luck, Hex, Fortune, Misfortune in that order");
         for (net.lukario.circleofinevitability.fate.FortuneBars.Bar bar : net.lukario.circleofinevitability.fate.FortuneBars.Bar.values())
             h.assertTrue(MAX[index(bar)] == bar.max && LABELS[index(bar)].equalsIgnoreCase(bar.key()), "The HUD draws " + bar.key() + " in its place");
-        h.assertTrue(MAX[LUCK] == 200 && MAX[HEX] == 200 && MAX[FORTUNE] == 100 && MAX[MISFORTUNE] == 100,
-                "Luck and Hex go to 200, Fortune and Misfortune to 100");
+        h.assertTrue(MAX[LUCK] == 300 && MAX[HEX] == 300 && MAX[FORTUNE] == 100 && MAX[MISFORTUNE] == 100,
+                "Luck and Hex go to 300, Fortune and Misfortune to 100");
 
-        h.assertTrue(fill(LUCK, 0, 64) == 0 && fill(LUCK, 100, 64) == 32 && fill(LUCK, 200, 64) == 64,
-                "Luck fills by its 200 top");
+        h.assertTrue(fill(LUCK, 0, 64) == 0 && fill(LUCK, 150, 64) == 32 && fill(LUCK, 300, 64) == 64,
+                "Luck fills by its 300 top");
         h.assertTrue(fill(FORTUNE, 50, 64) == 32 && fill(FORTUNE, 100, 64) == 64, "Fortune fills by its 100 top");
         h.assertTrue(fill(HEX, 999, 64) == 64 && fill(HEX, -5, 64) == 0, "A bar never draws past its ends");
         h.assertTrue(fill(MISFORTUNE, 0.2, 64) == 1, "Anything above 0 shows at least a sliver");
 
-        h.assertTrue(markAt(LUCK, 100, 64) == 32 && markAt(LUCK, 150, 64) == 48 && markAt(FORTUNE, 100, 64) == 64,
+        h.assertTrue(markAt(LUCK, 150, 64) == 32 && markAt(LUCK, 300, 64) == 64 && markAt(FORTUNE, 100, 64) == 64,
                 "Marks sit where their value is");
 
         h.assertTrue(crossed(LUCK, 90, 110) == 100, "Luck flashes going past 100");
         h.assertTrue(crossed(LUCK, 140, 155) == 150, "...and past 150 (envy)");
-        h.assertTrue(crossed(LUCK, 90, 200) == 200, "A big jump flashes for the highest mark passed");
+        h.assertTrue(crossed(LUCK, 90, 300) == 300, "A big jump flashes for the highest mark passed");
         h.assertTrue(crossed(LUCK, 110, 140) == -1 && crossed(LUCK, 160, 90) == -1, "No mark passed upward, no flash");
         h.assertTrue(crossed(HEX, 99.5, 100) == 100 && crossed(HEX, 150, 120) == -1, "Hex flashes at 100, not when falling");
         h.assertTrue(crossed(FORTUNE, 95, 100) == 100 && crossed(MISFORTUNE, 40, 100) == 100, "Fortune and Misfortune flash at 100");

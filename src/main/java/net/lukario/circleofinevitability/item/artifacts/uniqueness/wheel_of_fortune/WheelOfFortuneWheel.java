@@ -29,7 +29,9 @@ import static net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_
  *   2. Cash in     Fortune: spend at least CASH_IN_MIN_FORTUNE for a smaller fortuitous encounter now (part 5,
  *                  FortuneEncounters.trigger). Misfortune: drop at least DROP_MIN_MISFORTUNE onto the aimed creature as
  *                  a disaster (part 6, FortuneDisasters.trigger). Both at half strength while the die is dormant.
- *   3. Cast        force a roll of the die now (WheelOfFortune.roll, forced), then wait CAST_COOLDOWN_SECONDS (30 s).
+ *   3. Cast        force a roll of the die now (WheelOfFortune.roll, forced), then wait CAST_COOLDOWN_SECONDS (30 s);
+ *                  no wait in Frenzy.
+ *   4. Frenzy      switch the die's Frenzy on or off (WheelOfFortuneFrenzy): it rolls FRENZY_SPEED times as fast.
  *
  * Every number is in WheelOfFortuneTuning ("The R wheel"). The client screen is client/wheel_of_fortune/
  * WheelOfFortuneScreen: it gets WheelOfFortuneOpenPacket (the bars, the aimed creature, the Cast wait) and sends
@@ -49,7 +51,8 @@ public final class WheelOfFortuneWheel {
         /** Pass 'amount' of bar 'bar' to the target. */ GIVE,
         /** Spend 'amount' Fortune on a smaller encounter now. */ CASH_FORTUNE,
         /** Drop 'amount' Misfortune onto the target as a disaster. */ CASH_MISFORTUNE,
-        /** Force a roll now. */ CAST
+        /** Force a roll now. */ CAST,
+        /** Switch Frenzy on or off (WheelOfFortuneFrenzy). */ FRENZY
     }
 
     private WheelOfFortuneWheel() {}
@@ -102,6 +105,7 @@ public final class WheelOfFortuneWheel {
 
     /** Ticks until Cast is ready (0 = ready). */
     public static int castLeft(ServerPlayer player) {
+        if (WheelOfFortuneFrenzy.on(player)) return 0;             // Frenzy: no wait
         return Cooldowns.left(player, CAST_KEY);
     }
 
@@ -133,6 +137,10 @@ public final class WheelOfFortuneWheel {
             case CASH_FORTUNE -> cashFortune(player, amount);
             case CASH_MISFORTUNE -> cashMisfortune(player, target, amount);
             case CAST -> cast(player) > 0;
+            case FRENZY -> {
+                WheelOfFortuneFrenzy.toggle(player);
+                yield true;
+            }
         };
         // Give away keeps the wheel open: show the new bars there (and the same creature, if still in reach).
         if (action == Action.GIVE) send(player, target, true);
@@ -243,10 +251,11 @@ public final class WheelOfFortuneWheel {
 
     /** Cast: force a roll now if Cast is ready, then start its wait. Returns the face rolled (0: no roll). */
     public static int cast(ServerPlayer player) {
-        if (!Cooldowns.ready(player, CAST_KEY, "Cast")) return 0;
+        boolean frenzy = WheelOfFortuneFrenzy.on(player);
+        if (!frenzy && !Cooldowns.ready(player, CAST_KEY, "Cast")) return 0;
         int face = WheelOfFortune.roll(player, true);
         if (face <= 0) return 0;
-        Cooldowns.start(player, CAST_KEY, CAST_COOLDOWN_SECONDS * 20);
+        if (!frenzy) Cooldowns.start(player, CAST_KEY, CAST_COOLDOWN_SECONDS * 20);
         player.sendOverlayMessage(Component.literal("You cast the die: " + face + "."));
         return face;
     }

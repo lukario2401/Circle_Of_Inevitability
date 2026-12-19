@@ -57,20 +57,20 @@ public final class WheelOfFortuneLuckGameTests {
     /** The pure rules: nothing at empty bars, the full chance at full bars, strength scales, free fortunes from 100. */
     private static void odds(GameTestHelper h) {
         h.assertTrue(LuckOdds.luckyStrikeChance(0, 1) == 0 && LuckOdds.glanceChance(0, 1) == 0, "Empty bars roll nothing");
-        h.assertTrue(TestKit.near(LuckOdds.luckyStrikeChance(200, 1), WheelOfFortuneTuning.LUCKY_HIT_CHANCE), "Full Luck: the full lucky strike chance");
-        h.assertTrue(TestKit.near(LuckOdds.luckyStrikeChance(100, 1), WheelOfFortuneTuning.LUCKY_HIT_CHANCE / 2), "Half Luck: half the chance");
-        h.assertTrue(TestKit.near(LuckOdds.luckyStrikeChance(200, .5), WheelOfFortuneTuning.LUCKY_HIT_CHANCE / 2), "Dormant: half the chance");
+        h.assertTrue(TestKit.near(LuckOdds.luckyStrikeChance(300, 1), WheelOfFortuneTuning.LUCKY_HIT_CHANCE), "Full Luck: the full lucky strike chance");
+        h.assertTrue(TestKit.near(LuckOdds.luckyStrikeChance(150, 1), WheelOfFortuneTuning.LUCKY_HIT_CHANCE / 2), "Half Luck: half the chance");
+        h.assertTrue(TestKit.near(LuckOdds.luckyStrikeChance(300, .5), WheelOfFortuneTuning.LUCKY_HIT_CHANCE / 2), "Dormant: half the chance");
         h.assertTrue(LuckOdds.luckyStrikeMultiplier() > 1 && LuckOdds.glanceMultiplier() < 1 && LuckOdds.glanceMultiplier() > 0,
                 "Lucky strikes hit harder, glancing hits softer");
         h.assertTrue(LuckOdds.shrugMultiplier() < 1 && LuckOdds.harderMultiplier() > 1, "Luck shrugs off, Hex lands harder");
         h.assertTrue(LuckOdds.critHeal(99, 1) == 0 && LuckOdds.critHeal(100, 1) > 0, "Crit heals start at Luck 100");
         h.assertTrue(LuckOdds.bonusLootChance(99, 1) == 0 && LuckOdds.fortuneTickChance(150, 1) > 0, "Small fortunes only from 100");
-        h.assertTrue(LuckOdds.xpMultiplier(200, 0, 1) > 1 && LuckOdds.xpMultiplier(0, 200, 1) < 1
-                && TestKit.near(LuckOdds.xpMultiplier(200, 200, 1), 1), "Luck raises experience, Hex lowers it, both cancel");
+        h.assertTrue(LuckOdds.xpMultiplier(300, 0, 1) > 1 && LuckOdds.xpMultiplier(0, 300, 1) < 1
+                && TestKit.near(LuckOdds.xpMultiplier(300, 300, 1), 1), "Luck raises experience, Hex lowers it, both cancel");
         h.assertTrue(LuckOdds.bigHitHex(3, 20) == 0 && LuckOdds.bigHitHex(10, 20) > 0 && LuckOdds.bigHitHex(9, 1000) > 0,
                 "Only big hits add Hex (a quarter of your health, or 8 HP)");
         h.assertTrue(LuckOdds.killLuck(true) > LuckOdds.killLuck(false), "Beyonder kills give more Luck");
-        h.assertTrue(TestKit.near(LuckOdds.wideDegrees(200), WheelOfFortuneTuning.ARROW_WIDE_DEGREES), "Full Hex: the widest drift");
+        h.assertTrue(TestKit.near(LuckOdds.wideDegrees(300), WheelOfFortuneTuning.ARROW_WIDE_DEGREES), "Full Hex: the widest drift");
 
         Vec3 dir = new Vec3(1, 0, 0), target = new Vec3(10, 3, 0);
         Vec3 homed = WheelOfFortuneLuck.homed(dir, Vec3.ZERO, target, .5);
@@ -101,9 +101,9 @@ public final class WheelOfFortuneLuckGameTests {
         ServerPlayer p = bearer(h, Hold.HAND, "wof-luck-strikes");
         Zombie dummy = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1), 1000, 1000);
         double base = average(sl, p, dummy, 6);
-        bars(p, 200, 0);
+        bars(p, 300, 0);
         double lucky = average(sl, p, dummy, 6);
-        bars(p, 0, 200);
+        bars(p, 0, 300);
         double hexed = average(sl, p, dummy, 6);
         h.assertTrue(base > 0, "The blows land at all");
         h.assertTrue(lucky > base * 1.08, "Full Luck: more damage on average (" + lucky + " vs " + base + ")");
@@ -128,9 +128,9 @@ public final class WheelOfFortuneLuckGameTests {
         ServerLevel sl = h.getLevel();
         ServerPlayer p = bearer(h, Hold.HAND, "wof-luck-taken");
         double base = averageTaken(sl, p, 4);
-        bars(p, 200, 0);
+        bars(p, 300, 0);
         double lucky = averageTaken(sl, p, 4);
-        bars(p, 0, 200);
+        bars(p, 0, 300);
         double hexed = averageTaken(sl, p, 4);
         h.assertTrue(base > 0, "The hits land at all");
         h.assertTrue(lucky < base * .92, "Full Luck: hits land softer on average (" + lucky + " vs " + base + ")");

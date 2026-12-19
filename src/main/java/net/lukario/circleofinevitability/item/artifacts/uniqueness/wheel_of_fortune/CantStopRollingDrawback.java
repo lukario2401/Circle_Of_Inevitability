@@ -26,7 +26,8 @@ public final class CantStopRollingDrawback implements UniquenessDrawback {
     @Override
     public void second(Wielder w) {
         if (!w.suffering()) return;
-        if (!w.every(CLOCK, Math.max(1, WheelOfFortuneTuning.ROLL_EVERY_SECONDS))) return;
+        // Frenzy rolls faster, so Hex creeps in faster too
+        if (!w.every(CLOCK, WheelOfFortuneTuning.rollEverySeconds(WheelOfFortuneFrenzy.on(w.player())))) return;
         creep(w.player());
     }
 

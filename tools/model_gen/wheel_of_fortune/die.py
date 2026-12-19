@@ -1,18 +1,18 @@
 """The Wheel of Fortune's die (the Snake Of Mercury / Wheel of Fortune Uniqueness): its texture and item model.
 
-An old bone/ivory die with gold-rimmed edges and glowing pips in dark gold sockets. Opposite faces add up to 7:
+A bone white die with black edges and glowing blood red pips in dark red sockets (luka, 2026-12-19). Opposite faces add up to 7:
 up 1, down 6, north 2, south 5, west 3, east 4 (the same faces as client/wheel_of_fortune/DieShape, whose die-space
 -y is the model's up and -z its north).
 
 Writes
   textures/item/wheel_of_fortune_model.png   64 x 64, 16 x 16 zones; row 0 is DieShape's ZONES (ivory, gold, socket,
-                                             pip), row 1 holds the item model's face (ivory with a gold rim)
+                                             pip), row 1 holds the item model's face (bone white with a black rim)
   textures/item/wheel_of_fortune.png         16 x 16 flat die (particles when it breaks, anything that wants a flat icon)
   models/item/wheel_of_fortune.json          the item model: inventory icon, dropped, item frames, mobs holding it
 
 The body is tinted in game (tintindex 0) with custom_model_data colour 0 and the pips (tintindex 1, light_emission 15)
-with colour 1, both painted onto the stack by WheelOfFortuneLook: gold with Luck, dark violet with Hex. So the ivory
-and the pips here are near white, and the rim is a gold that still reads under a violet tint.
+with colour 1, both painted onto the stack by WheelOfFortuneLook: a little gold with Luck, dark violet with Hex. So the bone
+and the pips here are near white, the edges black and the pips blood red (tinted).
 
 Run from any directory: python tools/model_gen/wheel_of_fortune/die.py   (Pillow required)
 """
@@ -29,13 +29,16 @@ NS = 'circle_of_inevitability:'
 NAME = 'wheel_of_fortune'
 TEX = 64
 
-IVORY = (240, 232, 212)
-IVORY_DARK = (214, 200, 172)
-GOLD = (222, 176, 72)
-GOLD_LIGHT = (255, 226, 140)
-GOLD_DARK = (150, 104, 36)
-SOCKET = (92, 60, 26)
-SOCKET_DARK = (52, 32, 14)
+# bone white body; the 'gold' zone is now the black edges (the names are kept so DieShape's zones still match)
+IVORY = (240, 236, 224)
+IVORY_DARK = (214, 206, 188)
+GOLD = (24, 21, 21)
+GOLD_LIGHT = (62, 56, 54)
+GOLD_DARK = (6, 5, 5)
+SOCKET = (58, 8, 10)
+SOCKET_DARK = (22, 2, 4)
+BLOOD = (150, 8, 14)
+BLOOD_LIGHT = (196, 24, 30)
 
 # DieShape: BEVEL .16, PIP_SPREAD .56, PIP_RADIUS .17 (of the half-size), SOCKET_RING .3
 BEVEL, PIP_SPREAD, PIP_RADIUS, SOCKET_RING = .16, .56, .17, .3
@@ -98,11 +101,11 @@ def paint():
         return (v, v, v)
 
     def face(x, y):
-        # the item model's face: ivory with a gold rim one texel wide and a darker line inside it
-        if x in (0, 15) or y in (0, 15):
+        # the item model's face: bone white with a black rim two texels wide (luka: black edges) and a soft grey line
+        if x in (0, 1, 14, 15) or y in (0, 1, 14, 15):
             return gold(x, y)
-        if x in (1, 14) or y in (1, 14):
-            return mix(ivory(x, y), GOLD_DARK, .35)
+        if x in (2, 13) or y in (2, 13):
+            return mix(ivory(x, y), GOLD_DARK, .25)
         return ivory(x, y)
 
     zone(0, 0, ivory)
@@ -139,12 +142,12 @@ def flat_icon():
             px[x, y] = GOLD_DARK + (255,)
     # pips: one on top (the 1), two on the left, three on the right
     for x, y in ((8, 4),):
-        px[x, y] = (255, 196, 64, 255)
-        px[x - 1, y] = (255, 210, 110, 255)
+        px[x, y] = BLOOD_LIGHT + (255,)
+        px[x - 1, y] = BLOOD_LIGHT + (255,)
     for x, y in ((3, 7), (6, 12)):
-        px[x, y] = (230, 170, 50, 255)
+        px[x, y] = BLOOD + (255,)
     for x, y in ((10, 12), (12, 10), (14, 8)):
-        px[x, y] = (210, 150, 40, 255)
+        px[x, y] = BLOOD + (255,)
     return img
 
 
@@ -214,7 +217,7 @@ def items_json():
     tint = lambda index, default: {'type': 'minecraft:custom_model_data', 'index': index, 'default': default}
     return {'model': {'type': 'minecraft:model', 'model': NS + 'item/' + NAME,
                       # WheelOfFortuneLook.IVORY and PIP_PLAIN when the die was never painted
-                      'tints': [tint(0, 0xFFFFFF), tint(1, 0xFFF1D6)]}}
+                      'tints': [tint(0, 0xFFFFFF), tint(1, 0x8A0A0A)]}}
 
 
 def main():

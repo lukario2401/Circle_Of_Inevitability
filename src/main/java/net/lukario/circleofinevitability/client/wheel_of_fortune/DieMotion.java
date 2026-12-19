@@ -40,8 +40,13 @@ public final class DieMotion {
      * toward it. 'seed' varies the spin axis between rolls and between holders.
      */
     public static Pose pose(float age, int face, float rollStart, int seed) {
+        return pose(age, face, rollStart, seed, 1);
+    }
+
+    /** As pose(...), with the idle turn 'spinSpeed' times as fast (Frenzy: WheelOfFortuneFrenzy.spin). */
+    public static Pose pose(float age, int face, float rollStart, int seed, float spinSpeed) {
         float[] rest = DieShape.rest(face);
-        float[] spin = DieShape.axisAngle(0, 1, 0, age * IDLE_SPIN % 360);
+        float[] spin = DieShape.axisAngle(0, 1, 0, age * IDLE_SPIN * spinSpeed % 360);
         float since = rollStart < 0 ? Float.MAX_VALUE : age - rollStart;
         float bob = BOB * (float) Math.sin(age * BOB_SPEED);
 

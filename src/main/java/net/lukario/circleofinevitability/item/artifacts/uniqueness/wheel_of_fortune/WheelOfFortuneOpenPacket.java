@@ -29,7 +29,7 @@ public record WheelOfFortuneOpenPacket(boolean refresh, int targetId, String tar
                 has ? target.getName().getString() : "",
                 has && WheelOfFortuneWheel.friendly(player, target),
                 has ? target.distanceTo(player) : 0,
-                WheelOfFortuneWheel.castLeft(player), CAST_COOLDOWN_SECONDS * 20,
+                WheelOfFortuneWheel.castLeft(player), WheelOfFortuneFrenzy.on(player) ? 0 : CAST_COOLDOWN_SECONDS * 20,
                 WheelOfFortune.awake(player),
                 (float) GIVE_STEP, (float) DEBT_SHARE, (float) CASH_IN_MIN_FORTUNE, (float) DROP_MIN_MISFORTUNE,
                 (float) CASH_IN_STRENGTH, (float) CASH_IN_TOP_STRENGTH, (float) ENCOUNTER_AT, (float) DROP_STRENGTH);

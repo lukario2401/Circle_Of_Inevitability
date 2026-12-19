@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.client.wheel_of_fortune;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.client.uniqueness.HandGear;
 import net.lukario.circleofinevitability.client.uniqueness.QuadMesh;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneFrenzy;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneLook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleOptions;
@@ -66,7 +67,8 @@ public final class WheelOfFortuneDie {
                 public void build(Player holder, ItemStack stack, boolean rightArm, boolean slim, boolean firstPerson,
                                   float age, QuadMesh lit, QuadMesh glow) {
                     ClientDieRolls.Roll roll = ClientDieRolls.of(holder);
-                    DieMotion.Pose pose = DieMotion.pose(age, roll.face(), roll.start(), roll.seed() + (rightArm ? 0 : 5));
+                    DieMotion.Pose pose = DieMotion.pose(age, roll.face(), roll.start(), roll.seed() + (rightArm ? 0 : 5),
+                            WheelOfFortuneFrenzy.spin(stack));
                     float size = firstPerson ? FIRST_PERSON_SIZE : SIZE;
                     float[] at = inHand(rightArm, slim, size, pose.lift(), pose.forward());
                     DieShape.die(lit, glow, at[0], at[1], at[2], size, pose.turn());

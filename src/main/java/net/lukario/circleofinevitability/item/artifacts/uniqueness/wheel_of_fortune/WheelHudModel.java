@@ -15,7 +15,7 @@ public final class WheelHudModel {
 
     public static final int LUCK = 0, HEX = 1, FORTUNE = 2, MISFORTUNE = 3, BARS = 4;
     public static final String[] LABELS = {"Luck", "Hex", "Fortune", "Misfortune"};
-    /** Each bar's top, from FortuneBars.Bar (Luck and Hex 200, Fortune and Misfortune 100). */
+    /** Each bar's top, from FortuneBars.Bar (Luck and Hex 300, Fortune and Misfortune 100). */
     public static final double[] MAX = {FortuneBars.Bar.LUCK.max, FortuneBars.Bar.HEX.max,
             FortuneBars.Bar.FORTUNE.max, FortuneBars.Bar.MISFORTUNE.max};
 
@@ -26,10 +26,10 @@ public final class WheelHudModel {
 
     /**
      * The marks on each bar. Crossing one upward flashes the bar. Luck: 100 constant small fortunes, 150 envy
-     * (Misfortune fills twice as fast), 200 full. Hex: 100 starts filling Misfortune, 200 full. Fortune and
+     * (Misfortune fills twice as fast), 300 full. Hex: 100 starts filling Misfortune, 300 full. Fortune and
      * Misfortune: 100 sets off an encounter or a disaster.
      */
-    public static final double[][] MARKS = {{100, 150, 200}, {100, 200}, {100}, {100}};
+    public static final double[][] MARKS = {{100, 150, 300}, {100, 300}, {100}, {100}};
 
     /** A Fortune or Misfortune drop this big in one update means the encounter or disaster just went off. */
     public static final double SPENT_DROP = 50;
@@ -100,8 +100,8 @@ public final class WheelHudModel {
     /** What a flash says beside the bar, for the mark crossed (or spent = true). */
     public static String flashText(int bar, double mark, boolean spent) {
         if (spent) return bar == FORTUNE ? "Encounter!" : "Disaster!";
-        if (bar == LUCK) return mark >= 200 ? "Full" : mark >= 150 ? "Envy" : "Blessed";
-        if (bar == HEX) return mark >= 200 ? "Full" : "Spreading";
+        if (bar == LUCK) return mark >= 300 ? "Full" : mark >= 150 ? "Envy" : "Blessed";
+        if (bar == HEX) return mark >= 300 ? "Full" : "Spreading";
         return bar == FORTUNE ? "Encounter!" : "Disaster!";
     }
 

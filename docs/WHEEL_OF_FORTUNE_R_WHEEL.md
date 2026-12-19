@@ -34,7 +34,9 @@ Click a choice or press 1, 2 or 3. Esc on a page goes back to the wheel; Esc on 
      target is immune, or a player in creative), you keep your Misfortune.
    - Both are at half strength while the die is dormant (carried, not held).
 3. **Cast.** Rolls the die now (the same roll as its own every 10 s, at your rate), then waits
-   `CAST_COOLDOWN_SECONDS` (30). The tile shows how long is left.
+   `CAST_COOLDOWN_SECONDS` (30). The tile shows how long is left. No wait while the die is in Frenzy.
+4. **Frenzy.** Switches the die's Frenzy on or off (key 4; the wheel stays open). In Frenzy the die rolls itself 5x as
+   fast and Cast has no wait; Hex creeps in 5x as fast too.
 
 ## Code
 

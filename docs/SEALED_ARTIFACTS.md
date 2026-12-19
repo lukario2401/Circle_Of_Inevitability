@@ -1002,8 +1002,8 @@ Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture`
 /give @s circle_of_inevitability:wheel_of_fortune
 ```
 
-The Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway: a die of old ivory with gold-rimmed edges and pips
-that glow (luka, 2026-12-19). It drops only from Snake Of Mercury Beyonder bosses killed by a player. Held in **either
+The Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway: a bone white die with black edges and glowing blood
+red pips (luka, 2026-12-19). It drops only from Snake Of Mercury Beyonder bosses killed by a player. Held in **either
 hand** it is drawn in the fingers, in first and third person; it turns slowly with its last face on top, is tossed and
 lands when it rolls, and its ivory shifts toward gold with Luck and toward a dark violet with Hex.
 
@@ -1014,8 +1014,8 @@ else on you it is **dormant**: its bars fill at **a quarter** of the speed and i
 
 | Bar | Range | What it does |
 | --- | --- | --- |
-| **Luck** | 0 to 200 | The higher, the more often your hits land 1.5x harder, you shrug off half a hit, your arrows bend toward a foe and a kill drops more loot and XP. At 100 or more, small fortunes come all the time (a little loot on a kill, a heal on a crit, a tiny boon every so often) and they cost no Luck. |
-| **Hex** | 0 to 200 | The mirror of Luck (the "unluck" bar, renamed): your hits glance for half, hits on you land 1.5x harder, arrows drift wide, loot shrinks. Above 100 it slowly fills Misfortune. |
+| **Luck** | 0 to 300 | The higher, the more often your hits land 1.5x harder, you shrug off half a hit, your arrows bend toward a foe and a kill drops more loot and XP. At 100 or more, small fortunes come all the time (a little loot on a kill, a heal on a crit, a tiny boon every so often) and they cost no Luck. |
+| **Hex** | 0 to 300 | The mirror of Luck (the "unluck" bar, renamed): your hits glance for half, hits on you land 1.5x harder, arrows drift wide, loot shrinks. Above 100 it slowly fills Misfortune. |
 | **Fortune** | 0 to 100 | At 100: a **fortuitous encounter**, then it drops to 0. One of: a treasure chest, Heaven's favour (lightning on the nearest foes), a blessing, a rare Beyonder ingredient, a friendly stranger, a shower of experience, a lucky find, Fortune mends your gear, a lucky streak, a loaded roll. |
 | **Misfortune** | 0 to 100 | At 100: a **disaster** on you from the Misfortune curse's mishaps, then it drops to 0. One of: rockfall, calamity, crushing weight, withering, thunderstruck, meteor storm, a chain of mishaps, doom, turn of the wheel. A disaster never takes more than 35% of a player's max health. |
 
@@ -1030,7 +1030,7 @@ level of the Misfortune curse also adds 10 Misfortune. Those powers' rolls read 
   (6), a **1 or 2** adds Hex (6, 4), a **3** nothing. Dormant, a quarter of that.
 - **Kills and crits** add Luck (2 a kill, 6 a Beyonder kill, 1 a crit); a **big hit taken** (a quarter of your health,
   or 8 HP) adds 4 Hex.
-- **Hex over 100** slowly fills Misfortune (up to 0.5 a second at 200 Hex).
+- **Hex over 100** slowly fills Misfortune (0.5 a second at 200 Hex, up to 1 at 300).
 
 Held, Luck reaches 100 in about 10 minutes and the first encounter comes in about 17.
 
@@ -1042,7 +1042,17 @@ Held, Luck reaches 100 in about 10 minutes and the first encounter comes in abou
    Fortune for allies.
 2. **Cash in:** spend 25 Fortune or more for a smaller encounter now, or drop 25 Misfortune or more onto the creature
    you aimed at as a disaster.
-3. **Cast:** roll the die now, then wait 30 seconds.
+3. **Cast:** roll the die now, then wait 30 seconds (no wait in Frenzy).
+4. **Frenzy:** switch the die's Frenzy on or off. In Frenzy it rolls itself **5x as fast** (every 2 s instead of 10),
+   turns 5x faster in the hand and Cast has **no wait**. Can't Stop Rolling's Hex creeps in with every roll, so 5x as
+   fast too. Kept on the die's stack (`WheelOfFortuneFrenzy`), speed in `WheelOfFortuneTuning.FRENZY_SPEED`.
+
+### Fate sight
+
+Held in either hand, the die shows you the **Luck, Hex, Fortune and Misfortune** of every creature within 16 blocks
+(players too, nearest 32), as two coloured lines above their heads (above their name if they have one), not through
+walls. `WheelOfFortuneSight` sends them every half second (`SIGHT_RANGE`, `SIGHT_MAX`, `SIGHT_EVERY_TICKS` in the
+tuning); `client/wheel_of_fortune/ClientFortuneSight` draws them.
 
 docs/WHEEL_OF_FORTUNE_R_WHEEL.md has the whole screen and its keys.
 

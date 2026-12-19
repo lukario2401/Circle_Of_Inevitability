@@ -22,8 +22,8 @@ import java.util.function.Consumer;
 /**
  * The four fate bars every living thing carries (players and mobs alike), shared by every ability:
  *
- *   LUCK        0..200   good fortune; spent by Fate rolls, filled by blessings, kills, crits, the Wheel of Fortune die
- *   HEX         0..200   ill fortune (the old "negative luck"); filled by curses, big hits taken, the die's bad rolls
+ *   LUCK        0..300   good fortune; spent by Fate rolls, filled by blessings, kills, crits, the Wheel of Fortune die
+ *   HEX         0..300   ill fortune (the old "negative luck"); filled by curses, big hits taken, the die's bad rolls
  *   FORTUNE     0..100   at 100 a fortuitous encounter (Wheel of Fortune part 5), then back to 0
  *   MISFORTUNE  0..100   at 100 a disaster (Wheel of Fortune part 6), then back to 0; every Misfortune level laid
  *                        (status/Misfortune.add) also adds MISFORTUNE_PER_LEVEL here
@@ -51,7 +51,7 @@ import java.util.function.Consumer;
 public final class FortuneBars {
 
     public enum Bar {
-        LUCK(200), HEX(200), FORTUNE(100), MISFORTUNE(100);
+        LUCK(300), HEX(300), FORTUNE(100), MISFORTUNE(100);
 
         public final double max;
 
@@ -124,7 +124,7 @@ public final class FortuneBars {
         return get(entity, bar) >= amount;
     }
 
-    /** LUCK - HEX (-200..200): the old signed luck. */
+    /** LUCK - HEX (-300..300): the old signed luck. */
     public static double net(LivingEntity entity) {
         return get(entity, Bar.LUCK) - get(entity, Bar.HEX);
     }

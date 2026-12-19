@@ -160,13 +160,13 @@ public final class WheelOfFortuneDownsideGameTests {
         h.succeed();
     }
 
-    /** Hex stops at 200; what would spill over is lost, and Luck still halves. */
+    /** Hex stops at its top (300); what would spill over is lost, and Luck still halves. */
     private static void deathFlipCap(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, "wof-flip-cap");
-        FortuneBars.set(p, Bar.LUCK, 200);
-        FortuneBars.set(p, Bar.HEX, 180);
+        FortuneBars.set(p, Bar.LUCK, 300);
+        FortuneBars.set(p, Bar.HEX, 280);
         DeathFlipsItDrawback.died(p);
-        h.assertTrue(TestKit.near(FortuneBars.get(p, Bar.LUCK), 100), "Luck 200 -> 100");
+        h.assertTrue(TestKit.near(FortuneBars.get(p, Bar.LUCK), 150), "Luck 300 -> 150");
         h.assertTrue(TestKit.near(FortuneBars.get(p, Bar.HEX), Bar.HEX.max), "Hex capped at " + Bar.HEX.max);
         h.succeed();
     }
