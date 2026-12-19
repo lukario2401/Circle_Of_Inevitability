@@ -401,7 +401,13 @@ public final class Misfortune {
         }
         List<Mishap> allowed = new ArrayList<>();
         for (Mishap mishap : Mishap.values()) if (mishap.fromLevel <= level && (!(victim instanceof Player) || mishap.ordinal() <= Mishap.CALAMITY.ordinal())) allowed.add(mishap);
-        return allowed.get(victim.getRandom().nextInt(allowed.size()));
+        Mishap first = allowed.get(victim.getRandom().nextInt(allowed.size()));
+        // Its fate bars pick between two draws: Hex (up to 50% at 200) takes the worse one, Luck (up to 50%) the milder.
+        double hex = net.lukario.circleofinevitability.fate.LuckUse.hex(victim), luck = net.lukario.circleofinevitability.fate.LuckUse.luck(victim);
+        if (allowed.size() < 2 || victim.getRandom().nextDouble() >= (hex + luck) / 400) return first;
+        Mishap second = allowed.get(victim.getRandom().nextInt(allowed.size()));
+        boolean worse = victim.getRandom().nextDouble() * (hex + luck) < hex;
+        return (second.ordinal() > first.ordinal()) == worse ? second : first;
     }
 
     // =========================
@@ -430,7 +436,10 @@ public final class Misfortune {
         if (now < tag.getLongOr(RECOVERY, 0L)) return;
         tag.putLong(RECOVERY, now + Math.max(5, ROLL_EVERY));
         entity.getPersistentData().put(TAG, tag);
-        if (entity.getRandom().nextFloat() < DisasterBalance.chance(level, !(entity instanceof Player))) {
+        // Its fate bars lean the roll: Hex makes a mishap likelier (x2 at 200), Luck rarer (x0.5 at 200).
+        double chance = Math.min(.95, DisasterBalance.chance(level, !(entity instanceof Player))
+                * net.lukario.circleofinevitability.fate.LuckUse.mishapOdds(entity));
+        if (entity.getRandom().nextFloat() < chance) {
             tag.putLong(RECOVERY, now + DisasterBalance.recovery(level, !(entity instanceof Player)));
             entity.getPersistentData().put(TAG, tag);
             befall(entity, roll(entity, level));

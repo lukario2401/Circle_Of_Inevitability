@@ -21,7 +21,6 @@ import java.util.Locale;
  *   LuckUse.goodOdds(e)               // its own lucky rolls (a dodge, a resist) x0.5 to x1.5
  *   LuckUse.clearMisfortune(e)        // Misfortune status and the Misfortune bar, both gone
  *   LuckUse.purify(e)                 // a full cleanse: Misfortune, its bar and all Hex
- *   LuckUse.snapshot(e) / restore(e, bars)   // all four bars, for rewinds (Unbroken Circle)
  *
  * Pure numbers live in LuckMath. Everything here is server only and does nothing on the client.
  */
@@ -55,9 +54,7 @@ public final class LuckUse {
     /** Takes up to 'amount' Luck. Returns what it took (never more than it had). */
     public static double spend(LivingEntity e, double amount) {
         if (!server(e) || !(amount > 0)) return 0;
-        double took = Math.min(amount, luck(e));
-        if (took > 0) FortuneBars.add(e, FortuneBars.Bar.LUCK, -took);
-        return took;
+        return FortuneBars.spend(e, FortuneBars.Bar.LUCK, amount);
     }
 
     /** A small fortune's cost: free while Luck is 100 or more (the bar stays full), otherwise spend(). */
@@ -69,9 +66,7 @@ public final class LuckUse {
     /** Washes up to 'amount' Hex off. Returns what it washed off. */
     public static double cleanse(LivingEntity e, double amount) {
         if (!server(e) || !(amount > 0)) return 0;
-        double took = Math.min(amount, hex(e));
-        if (took > 0) FortuneBars.add(e, FortuneBars.Bar.HEX, -took);
-        return took;
+        return FortuneBars.spend(e, FortuneBars.Bar.HEX, amount);
     }
 
     /** A price paid in luck: from Luck first, whatever Luck cannot cover becomes Hex. */
@@ -84,7 +79,7 @@ public final class LuckUse {
     public static void spendRoll(LivingEntity e, int tier) {
         double cost = LuckMath.rollCost(tier);
         if (tier > 3) spend(e, cost);
-        else if (tier < 3) cleanse(e, cost);
+        else if (tier < 3) cleanse(e, cost);    // the same as status/Luck.spendRoll
     }
 
     /** Raises one bar to at least 'value' (never lowers it). */
@@ -109,16 +104,6 @@ public final class LuckUse {
         if (server(e)) FortuneBars.set(e, FortuneBars.Bar.HEX, 0);
     }
 
-    /** Luck, Hex, Fortune, Misfortune, in that order. */
-    public static double[] snapshot(LivingEntity e) {
-        return new double[]{luck(e), hex(e), fortune(e), misfortune(e)};
-    }
-
-    public static void restore(LivingEntity e, double[] bars) {
-        if (!server(e) || bars == null || bars.length < 4) return;
-        FortuneBars.Bar[] order = {FortuneBars.Bar.LUCK, FortuneBars.Bar.HEX, FortuneBars.Bar.FORTUNE, FortuneBars.Bar.MISFORTUNE};
-        for (int i = 0; i < 4; i++) FortuneBars.set(e, order[i], bars[i]);
-    }
 
     /** "Luck 40 · Hex 12 · Fortune 3 · Misfortune 0", for readouts. */
     public static String describe(LivingEntity e) {

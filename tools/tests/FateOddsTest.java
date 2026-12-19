@@ -48,8 +48,8 @@ public class FateOddsTest {
         close((float) LuckBalance.afterRoll(10, 5), 8);
         close((float) LuckBalance.afterRoll(-10, 1), -8);
         close((float) LuckBalance.afterRoll(-10, 3), -10);
-        close((float) LuckBalance.bounded(200), 100);
-        close((float) LuckBalance.bounded(-200), -100);
+        close((float) LuckBalance.bounded(400), 200);   // LUCK - HEX spans -200..200
+        close((float) LuckBalance.bounded(-400), -200);
         for (double invalid : new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
             try { LuckBalance.bounded(invalid); throw new AssertionError("Nonfinite luck accepted"); }
             catch (IllegalArgumentException expectedError) { }
@@ -58,12 +58,12 @@ public class FateOddsTest {
             try { FateOdds.outcome((int) invalid[0], invalid[1], invalid[2], invalid[3]); throw new AssertionError("Invalid roll accepted"); }
             catch (IllegalArgumentException expectedError) { }
         }
-        for (int source = -100; source <= 100; source += 5) {
-            for (int target = -100; target <= 100; target += 5) {
+        for (int source = -200; source <= 200; source += 10) {
+            for (int target = -200; target <= 200; target += 10) {
                 for (int requested : new int[]{-20,-5,0,5,20}) for (double resistance : new double[]{.5,1}) {
                     double accepted = LuckBalance.transfer(source, target, requested, resistance);
                     double from = source - accepted, to = target + accepted;
-                    if (Math.abs(from) > 100 || Math.abs(to) > 100 || Math.abs(accepted) > Math.abs(requested)
+                    if (Math.abs(from) > 200 || Math.abs(to) > 200 || Math.abs(accepted) > Math.abs(requested)
                             || Math.abs(accepted) > Math.abs(source) || from * source < 0
                             || Math.abs((from + to) - (source + target)) > .0001)
                         throw new AssertionError("Invalid transfer or lost reserve");
@@ -71,7 +71,7 @@ public class FateOddsTest {
                 }
             }
         }
-        close((float) LuckBalance.transfer(30,98,20,1), 2);
+        close((float) LuckBalance.transfer(30,198,20,1), 2);
         close((float) LuckBalance.transfer(-30,6,-10,1), -10);
         close((float) LuckBalance.transfer(30,0,10,.5), 5);
         float[][] multipliers = {{.25f,.25f,.25f,4f},{.5f,.5f,.5f,2f},{.75f,.75f,.75f,1f/.75f},
