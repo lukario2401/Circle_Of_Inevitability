@@ -173,6 +173,12 @@ public final class WheelOfFortuneTuning {
     public static double DEBT_SHARE = .10;
     /** Cash in: the smaller encounter is this strong next to a full one, and needs this much Fortune. */
     public static double CASH_IN_STRENGTH = .4, CASH_IN_MIN_FORTUNE = 25;
+    /** Cash in: the encounter grows in a straight line from CASH_IN_STRENGTH at CASH_IN_MIN_FORTUNE to this at 100 Fortune. */
+    public static double CASH_IN_TOP_STRENGTH = .75;
+    /** Cash in Misfortune: drop at least this much on the aimed creature; its disaster is (dropped / 100) times this strong. */
+    public static double DROP_MIN_MISFORTUNE = 25, DROP_STRENGTH = 1;
+    /** A creature this many degrees from the crosshair still counts as aimed at (Give away, dropping Misfortune). */
+    public static double AIM_CONE_DEGREES = 20;
 
     /** Downside 3: the Hex you take for giving 'given' away. */
     public static double debt(double given) {
