@@ -1,0 +1,174 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune;
+
+import net.lukario.circleofinevitability.fate.FortuneBars;
+
+/**
+ * Every number of the Wheel of Fortune (the die) in one place, so its balance can be tuned without hunting through ten
+ * files. docs/WHEEL_OF_FORTUNE_TUNING.md lists them for players and says which part reads each.
+ *
+ * The fields are plain statics (not final) so a game test or a quick balance experiment can change one and put it
+ * back. Read them where they are used, never copy them into a final field of your own.
+ *
+ * Who reads what (the parts of the plan, /mnt/project-files/wheel-of-fortune/CONTRACT.md):
+ *  - Bars and dormancy: part 1 (core) and part 2 (FortuneBars).
+ *  - Self-roll faces: part 1.        - Luck / Hex combat: part 4.     - Fortune encounters: part 5.
+ *  - Misfortune disasters, Hex to Misfortune, downside 2: part 6.     - R wheel, downside 3: part 9.
+ *  - Downsides 1 and 4: part 10 (CantStopRollingDrawback, DeathFlipsItDrawback).
+ */
+public final class WheelOfFortuneTuning {
+    private WheelOfFortuneTuning() {}
+
+    // =========================
+    // The four bars
+    // =========================
+
+    public static double LUCK_MAX = 200, HEX_MAX = 200, FORTUNE_MAX = 100, MISFORTUNE_MAX = 100;
+    /** At this much Luck small fortunes come all the time, and they do not cost Luck. */
+    public static double CONSTANT_FORTUNES_AT = 100;
+    /** Fortune reaching this sets off a fortuitous encounter, then Fortune goes back to 0. */
+    public static double ENCOUNTER_AT = 100;
+    /** Misfortune reaching this sets off a disaster, then Misfortune goes back to 0. */
+    public static double DISASTER_AT = 100;
+    /** How much of the Misfortune bar one level of the Misfortune curse (status/Misfortune) is worth. */
+    public static double MISFORTUNE_BAR_PER_CURSE_LEVEL = 10;
+
+    // =========================
+    // Held (awake) or carried (dormant)
+    // =========================
+
+    /** Effects at full strength in either hand, half anywhere else on you. */
+    public static double AWAKE_POWER = 1, CARRIED_POWER = .5;
+    /** Bars fill at full speed in either hand, a quarter anywhere else on you. */
+    public static double AWAKE_RATE = 1, CARRIED_RATE = .25;
+
+    /** WheelOfFortune.power for a die that is held (true) or only carried (false). */
+    public static double power(boolean held) { return held ? AWAKE_POWER : CARRIED_POWER; }
+
+    /** WheelOfFortune.rate for a die that is held (true) or only carried (false). */
+    public static double rate(boolean held) { return held ? AWAKE_RATE : CARRIED_RATE; }
+
+    // =========================
+    // The self-roll (part 1)
+    // =========================
+
+    /** The die rolls itself this often while it is on you. */
+    public static int ROLL_EVERY_SECONDS = 10;
+    /** What each face adds before the rate (index = face - 1): 1-2 Hex, 3 nothing, 4-5 Luck, 6 Fortune. */
+    public static double[] FACE_AMOUNT = {6, 4, 0, 4, 6, 5};
+
+    /** The bar a face fills, or null for 3 (nothing). Throws for a face outside 1..6. */
+    public static FortuneBars.Bar faceBar(int face) {
+        return switch (face) {
+            case 1, 2 -> FortuneBars.Bar.HEX;
+            case 3 -> null;
+            case 4, 5 -> FortuneBars.Bar.LUCK;
+            case 6 -> FortuneBars.Bar.FORTUNE;
+            default -> throw new IllegalArgumentException("A die has faces 1 to 6, not " + face);
+        };
+    }
+
+    /** What 'face' adds to its bar at 'rate' (1 held, 0.25 carried). */
+    public static double faceAmount(int face, double rate) {
+        faceBar(face);
+        return FACE_AMOUNT[face - 1] * rate;
+    }
+
+    /** Cast on R (part 9): force a roll now, then wait this long. */
+    public static int CAST_COOLDOWN_SECONDS = 30;
+
+    // =========================
+    // Filling from play (part 4)
+    // =========================
+
+    public static double LUCK_PER_KILL = 2, LUCK_PER_BEYONDER_KILL = 6, LUCK_PER_CRIT = 1;
+    /** A hit taken of at least this share of your max health is a big hit and adds Hex. */
+    public static double BIG_HIT_SHARE = .25;
+    public static double HEX_PER_BIG_HIT = 4;
+
+    // =========================
+    // Luck and Hex in a fight (part 4). Chances grow in a straight line from 0 at an empty bar to these at a full one.
+    // =========================
+
+    /** Luck: a chance your hit deals this much more. */
+    public static double LUCKY_HIT_CHANCE = .35, LUCKY_HIT_MULTIPLIER = 1.5;
+    /** Luck: a chance to shrug off this share of a hit. */
+    public static double SHRUG_CHANCE = .30, SHRUG_SHARE = .5;
+    /** Luck: arrows bend toward a target in this cone (degrees). */
+    public static double ARROW_HOMING_DEGREES = 12;
+    /** Luck: a chance of an extra roll of a kill's loot. */
+    public static double BONUS_LOOT_CHANCE = .5;
+    /** Hex: a chance your hit glances and deals only this share. */
+    public static double GLANCE_CHANCE = .35, GLANCE_SHARE = .5;
+    /** Hex: a chance a hit on you lands this much harder. */
+    public static double HARDER_HIT_CHANCE = .30, HARDER_HIT_MULTIPLIER = 1.5;
+    /** Hex: arrows drift off up to this many degrees. */
+    public static double ARROW_WIDE_DEGREES = 12;
+    /** Luck at or above CONSTANT_FORTUNES_AT: chance of a small fortune on a kill, and the heal on a crit (half hearts). */
+    public static double SMALL_FORTUNE_ON_KILL = .25, HEAL_ON_CRIT = 2;
+
+    /** A chance that grows from 0 at an empty bar to 'atFull' at a full one, times 'power' (1 held, 0.5 carried). */
+    public static double chance(double bar, double max, double atFull, double power) {
+        if (max <= 0) return 0;
+        return Math.max(0, Math.min(1, bar / max)) * atFull * power;
+    }
+
+    // =========================
+    // Misfortune (part 6)
+    // =========================
+
+    /** Hex above this slowly fills Misfortune. */
+    public static double HEX_FILLS_MISFORTUNE_FROM = 100;
+    /** Misfortune a second at full Hex (200); a straight line down to 0 at HEX_FILLS_MISFORTUNE_FROM. */
+    public static double MISFORTUNE_PER_SECOND_AT_FULL_HEX = .5;
+    /** Downside 2, Luck draws envy: at this much Luck or more Misfortune fills this many times as fast. */
+    public static double ENVY_LUCK = 150, ENVY_MULTIPLIER = 2;
+
+    /** Downside 2: how many times as fast Misfortune fills with this much Luck. */
+    public static double misfortuneFillMultiplier(double luck) {
+        return luck >= ENVY_LUCK ? ENVY_MULTIPLIER : 1;
+    }
+
+    /** Misfortune added a second by Hex alone (before the rate), with downside 2 applied. */
+    public static double misfortunePerSecond(double hex, double luck) {
+        if (hex <= HEX_FILLS_MISFORTUNE_FROM) return 0;
+        double share = (Math.min(hex, HEX_MAX) - HEX_FILLS_MISFORTUNE_FROM) / (HEX_MAX - HEX_FILLS_MISFORTUNE_FROM);
+        return share * MISFORTUNE_PER_SECOND_AT_FULL_HEX * misfortuneFillMultiplier(luck);
+    }
+
+    // =========================
+    // The R wheel (part 9)
+    // =========================
+
+    /** Give away reaches a creature this far in front of you. */
+    public static double GIVE_RANGE = 16;
+    /** Give away moves this much at a time by default. */
+    public static double GIVE_STEP = 10;
+    /** Downside 3, gambler's debt: you take this share of whatever you give away, as Hex. */
+    public static double DEBT_SHARE = .10;
+    /** Cash in: the smaller encounter is this strong next to a full one, and needs this much Fortune. */
+    public static double CASH_IN_STRENGTH = .4, CASH_IN_MIN_FORTUNE = 25;
+
+    /** Downside 3: the Hex you take for giving 'given' away. */
+    public static double debt(double given) {
+        return Math.max(0, given) * DEBT_SHARE;
+    }
+
+    // =========================
+    // Downsides 1 and 4 (part 10)
+    // =========================
+
+    /** Downside 1, can't stop rolling: Hex added every ROLL_EVERY_SECONDS on top of the roll, before the rate. */
+    public static double HEX_CREEP = 1;
+    /** Downside 4, death flips it: this share of your Luck turns into Hex when you die. */
+    public static double DEATH_FLIP_SHARE = .5;
+
+    /** Downside 1: the Hex that creeps in each roll at 'rate' (1 held, 0.25 carried). */
+    public static double hexCreep(double rate) {
+        return HEX_CREEP * rate;
+    }
+
+    /** Downside 4: how much Luck turns into Hex on death with 'luck' Luck (Hex above HEX_MAX is lost, not kept). */
+    public static double deathFlip(double luck) {
+        return Math.max(0, luck) * DEATH_FLIP_SHARE;
+    }
+}
