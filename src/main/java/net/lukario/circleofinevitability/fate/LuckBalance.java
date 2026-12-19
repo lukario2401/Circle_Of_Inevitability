@@ -1,8 +1,8 @@
 package net.lukario.circleofinevitability.fate;
 
-/** Pure signed reserve rules. Gold is neutral; spending either sign approaches zero. */
+/** Pure signed reserve rules (the old view of luck, LUCK - HEX from fate/FortuneBars). Gold is neutral; spending either sign approaches zero. */
 public final class LuckBalance {
-    public static final double LIMIT = 100;
+    public static final double LIMIT = 200;   // LUCK - HEX (fate/FortuneBars) spans -200..200
     private LuckBalance() {}
     public static double bounded(double value) {
         if (!Double.isFinite(value)) throw new IllegalArgumentException("Luck must be finite");

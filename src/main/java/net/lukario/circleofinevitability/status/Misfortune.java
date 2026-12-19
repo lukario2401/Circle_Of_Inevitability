@@ -58,6 +58,7 @@ import java.util.function.Predicate;
  * The damage itself is here; how a mishap looks and sounds is up to a listener.
  *
  * Adding again never lowers the level and makes all of it last 'ticks' from now. Saved with the entity.
+ * Each level gained also fills the MISFORTUNE fate bar by FortuneBars.MISFORTUNE_PER_LEVEL (fate/FortuneBars).
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -172,6 +173,10 @@ public final class Misfortune {
         if (source != null) tag.store(SOURCE, UUIDUtil.CODEC, source.getUUID());
         if (catastrophe) tag.putBoolean(CATASTROPHE, true);
         target.getPersistentData().put(TAG, tag);
+        // Every level laid also fills the MISFORTUNE fate bar (at 100 a disaster, see fate/FortuneBars).
+        if (level > had)
+            net.lukario.circleofinevitability.fate.FortuneBars.add(target, net.lukario.circleofinevitability.fate.FortuneBars.Bar.MISFORTUNE,
+                    (level - had) * net.lukario.circleofinevitability.fate.FortuneBars.MISFORTUNE_PER_LEVEL);
         return level;
     }
 

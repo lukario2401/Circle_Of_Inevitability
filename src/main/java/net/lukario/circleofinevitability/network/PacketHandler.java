@@ -140,6 +140,10 @@ public class PacketHandler {
 
         // Server -> Client: a small counter next to the hotbar (see combat/HudCounter). Kept last so the ids of the
         // packets above stay as they were.
+        // Server -> Client: the player's Luck, Hex, Fortune and Misfortune bars (fate/FortuneBars)
+        INSTANCE.messageBuilder(CFortuneBarsPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CFortuneBarsPacket::encode).decoder(CFortuneBarsPacket::new)
+                .consumerMainThread(CFortuneBarsPacket::handle).add();
         INSTANCE.messageBuilder(CHudCounterPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CHudCounterPacket::encode)
                 .decoder(CHudCounterPacket::new)
