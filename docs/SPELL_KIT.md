@@ -86,6 +86,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Make something afraid of one entity: a mob runs from it, a player is slowed and cannot sprint at it | [`Fear`](#fear) | `status/` |
 | Hush an entity's power: no abilities for a player, no attacks at all for a mob | [`Silence`](#silence) | `status/` |
 | Take an entity's luck: levels of Misfortune, and every second a mishap may befall it (a stumble, a fumble, a shot gone wide, a falling stone, a calamity) | [`Misfortune`](#misfortune) | `status/` |
+| Luck, Hex (ill luck), Fortune and Misfortune bars on any creature: fill, spend, give away, react when one reaches a level, shown to the player | [`FortuneBars`](#fortunebars-luck-hex-fortune-and-misfortune) | `fate/` |
 | How dark is it for this entity (0..1), and night forced on a place or a body | [`Nocturnality`](#nocturnality) | `status/` |
 | Nobody (or nobody outside) can pick these as an ability's target: a veil, a sealed world | [`Spells.addUnchoosableCheck`](#1-spells-aiming-and-enemies) | `combat/` |
 | A power that works though the caster is silenced (a poem in the mind) | [`Silence.addCastsThrough`](#silence) | `status/` |
@@ -2186,6 +2187,65 @@ Misfortune.addListener((victim, mishap, source) -> ...);   // the look and sound
 | `CALAMITY` | 5 | 15% of its maximum health; with Catastrophe 30%, and it is thrown up for a fall it did not see coming |
 
 The damage is the status's own; the look is a listener's (Knight Of Misfortune's shows the mishaps it caused). Adding never lowers the level and makes all of it last again. Saved with the entity. Every number is a `public static` at the top of the class. Used by the Curse of Misfortune, the Night Domain, Misfortune, Catastrophe and Ill Omen, and by every Abomination curse (through `Abomination.curse`, which never shortens a longer curse and makes the cursed one a `Connection`).
+
+
+Every level gained also fills the `MISFORTUNE` fate bar by `FortuneBars.MISFORTUNE_PER_LEVEL` (10), see [FortuneBars](#fortunebars-luck-hex-fortune-and-misfortune).
+
+### FortuneBars: Luck, Hex, Fortune and Misfortune
+
+Four bars that every living thing carries, players and mobs alike, shared by every ability (`fate/FortuneBars`). The Wheel of Fortune die fills and spends them, and every power that blesses or curses luck goes through them.
+
+| Bar | Range | What it is |
+|---|---|---|
+| `LUCK` | 0..200 | Good luck. Fate rolls spend it; blessings, kills, crits and the die fill it |
+| `HEX` | 0..200 | Ill luck (what used to be negative luck). Curses, big hits taken and the die's bad rolls fill it |
+| `FORTUNE` | 0..100 | At 100 a fortuitous encounter, then back to 0 (Wheel of Fortune) |
+| `MISFORTUNE` | 0..100 | At 100 a disaster, then back to 0 (Wheel of Fortune). Every Misfortune level laid adds 10 |
+
+Luck and Hex are separate bars: both can be high at once and they do not cancel.
+
+```java
+FortuneBars.get(e, Bar.LUCK);                 FortuneBars.fraction(e, Bar.HEX);   // 0..1 of its max
+FortuneBars.has(e, Bar.FORTUNE, 50);          FortuneBars.net(e);                // LUCK - HEX, -200..200
+FortuneBars.add(e, Bar.LUCK, 5);              // fills it (fill modifiers apply); negative takes away; returns the real change
+FortuneBars.addExact(e, Bar.HEX, 5);          // the same with no fill modifiers
+FortuneBars.spend(e, Bar.LUCK, 10);           // takes up to 10, returns what it took
+FortuneBars.trySpend(e, Bar.FORTUNE, 30);     // all 30 or nothing
+FortuneBars.set(e, Bar.MISFORTUNE, 0);        FortuneBars.clear(e);
+FortuneBars.transfer(from, to, Bar.LUCK, 30); // moves it; Luck.resistance(to) cuts what arrives, never overfills; returns what arrived
+FortuneBars.transferable(from, to, Bar.HEX, 30);   // what transfer would move, moving nothing
+FortuneBars.Snapshot s = FortuneBars.snapshot(e);  FortuneBars.restore(e, s);   // all four at once (a rewind)
+
+FortuneBars.addListener((e, bar, before, after) -> {             // every change on the server
+    if (bar == Bar.FORTUNE && FortuneBars.crossed(before, after, 100)) ...;
+});
+FortuneBars.onReach(Bar.MISFORTUNE, 100, e -> ...);              // shorthand: rose to 100 or more
+FortuneBars.addFillModifier((e, bar, amount) -> bar == Bar.MISFORTUNE && FortuneBars.get(e, Bar.LUCK) >= 150 ? 2 : 1);
+```
+
+- Server owned, saved in the entity's persistent data and kept through death (`PlayerEvent.Clone` copies them, so a `LivingDeathEvent` listener can still change them on the dying body first). On the client the calls read the saved value and change nothing.
+- Fill modifiers multiply only additions through `add` (with a positive amount). Spending, `set`, `addExact` and transfers ignore them.
+- In a listener that empties a bar and then lays Misfortune levels, empty it first: `Misfortune.add` fills `MISFORTUNE` again.
+- A player's own bars reach their client at most once a tick (`network/CFortuneBarsPacket`), and on login, respawn and dimension change. Read them there with `client/ClientFortuneBars`:
+
+```java
+ClientFortuneBars.get(Bar.LUCK);       ClientFortuneBars.fraction(Bar.HEX);
+ClientFortuneBars.previous(Bar.FORTUNE);       ClientFortuneBars.changedAt(Bar.MISFORTUNE);   // millis, for a flash
+ClientFortuneBars.addListener((bar, before, after) -> ...);
+```
+
+**The old signed luck (`status/Luck`)** still works as a view on the bars, so older powers did not need rewriting:
+
+```java
+Luck.balance(e);          // LUCK - HEX, -200..200 (fate/LuckBalance.LIMIT is now 200)
+Luck.add(e, 10);          // fills LUCK         Luck.add(e, -10);    fills HEX (a curse)
+Luck.spend(e, 10);        // uses up LUCK       Luck.spend(e, -10);  uses up HEX (not a curse)
+Luck.set(e, -20);         // moves the net, spending the opposite bar first (Luck 30, Hex 0 becomes Luck 0, Hex 20)
+Luck.transfer(a, b, 30);  // moves LUCK (negative: HEX); returns what arrived, signed
+Luck.spendRoll(e, tier);  // a Wheel roll: tier 4..6 spends LUCK by tier - 3, tier 0..2 spends HEX by 3 - tier
+```
+
+Paying luck for an effect is `Luck.spend`, not `Luck.add` with a minus: the minus now curses. The old saved number (`snake_luck_balance`) moves into the bars the first time it is read: positive to `LUCK`, negative to `HEX`. Tests: `wheel_of_fortune_bars_*`.
 
 ### Study
 
