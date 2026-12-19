@@ -74,6 +74,7 @@ public final class WheelOfFortune {
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, NAME)
             .power(WHEEL)                                              // R: the wheel (Hooks.pressR, part 9)
+            .picker(WheelOfFortuneWheel::openFromPicker)               // sneak + R (and the chooser's own list): the wheel too
             .keyFromInventory()                                        // R reaches it from anywhere on you
             .castsOnlyFromKey()                                        // a plain right-click does nothing
             .corruption(0, sequence -> 0, 0)                          // no meter: the four bars are its meter

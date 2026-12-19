@@ -232,6 +232,16 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket::handle).add();
+        // Server -> Client: open or refresh the die's R wheel (WheelOfFortuneWheel, client/wheel_of_fortune/WheelOfFortuneScreen)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneOpenPacket::handle).add();
+        // Client -> Server: a choice on the die's R wheel: Give away, Cash in, Cast (WheelOfFortuneWheel.act)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

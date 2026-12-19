@@ -177,7 +177,10 @@ public final class WheelOfFortuneWheel {
         return given;
     }
 
-    /** Cash in Fortune: spend 'amount' (at least CASH_IN_MIN_FORTUNE, at most what you have) on a smaller encounter now. */
+    /**
+     * Cash in Fortune: spend 'amount' (at least CASH_IN_MIN_FORTUNE, at most what you have) on a smaller encounter now.
+     * If no encounter fits here (FortuneEncounters.trigger gives null), nothing is spent.
+     */
     public static boolean cashFortune(ServerPlayer player, double amount) {
         double have = FortuneBars.get(player, FortuneBars.Bar.FORTUNE);
         double spend = Math.min(Math.max(0, amount), have);
@@ -186,8 +189,11 @@ public final class WheelOfFortuneWheel {
                     + " Fortune. You have " + round(have) + "."));
             return false;
         }
+        if (FortuneEncounters.trigger(player, fortuneStrength(player, spend)) == null) {
+            player.sendOverlayMessage(Component.literal("Nothing answers your Fortune here. You keep it."));
+            return false;
+        }
         FortuneBars.spend(player, FortuneBars.Bar.FORTUNE, spend);
-        FortuneEncounters.trigger(player, fortuneStrength(player, spend));
         WheelOfFortuneWheelFx.cash(player, true);
         return true;
     }

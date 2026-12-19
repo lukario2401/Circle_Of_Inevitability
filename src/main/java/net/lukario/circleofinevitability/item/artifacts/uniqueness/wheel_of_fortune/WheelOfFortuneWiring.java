@@ -47,8 +47,8 @@ public final class WheelOfFortuneWiring {
         WheelOfFortune.onRoll((player, face, forced) -> WheelRollPacket.send(player, face, forced));   // popup + animation
         // (end of part 8)
 
-        // ---- part 9: R wheel
-        // WheelOfFortune.Hooks.pressR = ...;
+        // ---- part 9: R wheel (WheelOfFortuneWheel; sneak + R is the Uniqueness's picker, set in WheelOfFortune)
+        WheelOfFortune.Hooks.pressR = WheelOfFortuneWheel::pressR;
         // (end of part 9)
 
         // ---- part 10: downsides
