@@ -172,7 +172,7 @@ public final class SnakeOfMercuryPowers {
         if (p.isShiftKeyDown()) {
             arm(p, "attraction", duration(p, 300), "Calamity Attraction");
             p.getPersistentData().putDouble(PREFIX + "attraction_radius", 10 * material(p).aoe);
-            if (!Casts.isCopying(p)) Luck.add(p, -10);
+            if (!Casts.isCopying(p)) net.lukario.circleofinevitability.fate.LuckUse.pay(p, 10);       // from Luck first, the rest as Hex
         } else {
             arm(p, "ledger", duration(p, 120), "Calamity Ledger");
             SnakeOfMercuryEvents.openLedger(p, sequence(p) <= 4 ? 2 : 1.5f);
@@ -218,7 +218,7 @@ public final class SnakeOfMercuryPowers {
             if (lucky == 2) for (LivingEntity t : Spells.enemiesAround(p, sl, p.position(), 6)) Spells.strike(p, t, 30);
             if (lucky == 3) SnakeOfMercuryEvents.reduceCooldowns(p, 200, false);
         }
-        if (lucky == 3) { SnakeOfMercuryEvents.reduceCooldowns(p, 0, true); Luck.add(p, 10); p.getPersistentData().putBoolean(PREFIX + "jackpot", true); }
+        if (lucky == 3) { SnakeOfMercuryEvents.reduceCooldowns(p, 0, true); net.lukario.circleofinevitability.fate.LuckUse.bless(p, 10); p.getPersistentData().putBoolean(PREFIX + "jackpot", true); }
         p.sendSystemMessage(Component.literal("Winner's Gambit: " + lucky + " lucky stops" + (lucky == 3 ? " · JACKPOT" : "")));
         return AbilityWheel.Result.DONE;
     }

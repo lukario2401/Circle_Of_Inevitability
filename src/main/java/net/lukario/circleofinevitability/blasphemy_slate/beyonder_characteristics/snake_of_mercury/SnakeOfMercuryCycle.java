@@ -117,7 +117,7 @@ public final class SnakeOfMercuryCycle {
             FateTimeline.rewind(saved, 200, true);
             saved.removeAllEffects(); saved.clearFire();
             Concealment.hide(saved, 60);
-            if (saved instanceof ServerPlayer player) { Luck.add(player, 10); Fate.spin(player); }
+            if (saved instanceof ServerPlayer player) { net.lukario.circleofinevitability.fate.LuckUse.bless(player, 10); Fate.spin(player); }
             ring(world, saved.position(), 3, GOLD, 40);
         });
         return AbilityWheel.Result.DONE;

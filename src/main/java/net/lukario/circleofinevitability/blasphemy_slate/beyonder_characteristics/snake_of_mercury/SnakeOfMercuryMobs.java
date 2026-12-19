@@ -86,7 +86,7 @@ public final class SnakeOfMercuryMobs {
                 .support().weight(8)
                 .describe("Gives an ally +" + Math.round(LUCK_GIFT) + " luck (the signed luck reserve). A friend does it to you by itself until you have "
                         + Math.round(LUCK_ENOUGH) + ".")
-                .when((mob, ally, sl) -> ally != mob && Luck.balance(ally) < LUCK_ENOUGH)
+                .when((mob, ally, sl) -> ally != mob && net.lukario.circleofinevitability.fate.LuckUse.luck(ally) < LUCK_ENOUGH)
                 .cast((mob, ally, sl) -> {
                     Luck.bestow(mob, ally, LUCK_GIFT);
                     gift(mob, ally, sl, GOLD);

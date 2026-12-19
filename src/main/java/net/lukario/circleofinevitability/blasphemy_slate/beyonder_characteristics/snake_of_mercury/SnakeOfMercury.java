@@ -80,9 +80,11 @@ public final class SnakeOfMercury {
         if (own) {
             WheelTier omen = Fate.peek(player);
             HudCounter.show(player, "snake_wheel", "snake_of_mercury/omen_" + omen.name().toLowerCase(java.util.Locale.ROOT), omen.label + " · " + Math.round(omen.fortune * 100) + "%", (Fate.ticksLeft(player) + 19) / 20, 0, omen.color);
+            // The Wheel's bias is Luck minus Hex; show both bars, the meter is the bias (full at 100, where it always leaves Gold).
             double luck = Luck.balance(player);
-            HudCounter.show(player, "snake_luck", "", String.format(java.util.Locale.ROOT, "Luck %+.1f · Bias", luck),
-                    (int) Math.round(Math.abs(luck)), 100, luck > 0 ? 0xF4CE62 : luck < 0 ? 0xE75060 : 0xC9D3E0);
+            HudCounter.show(player, "snake_luck", "", String.format(java.util.Locale.ROOT, "Luck %.0f · Hex %.0f · Bias %+.0f",
+                            net.lukario.circleofinevitability.fate.LuckUse.luck(player), net.lukario.circleofinevitability.fate.LuckUse.hex(player), luck),
+                    (int) Math.min(100, Math.round(Math.abs(luck))), 100, luck > 0 ? 0xF4CE62 : luck < 0 ? 0xE75060 : 0xC9D3E0);
         } else {
             HudCounter.hide(player, "snake_wheel");
             HudCounter.hide(player, "snake_luck");
@@ -104,7 +106,7 @@ public final class SnakeOfMercury {
         if (target == null) HudCounter.hide(player, "snake_target");
         else {
             int count = Misfortune.level(target);
-            HudCounter.show(player, "snake_target", "", target.getDisplayName().getString() + (vision ? String.format(java.util.Locale.ROOT, " · Luck %+.1f", Luck.balance(target)) : "") + " · Misfortune", count, 10,
+            HudCounter.show(player, "snake_target", "", target.getDisplayName().getString() + (vision ? String.format(java.util.Locale.ROOT, " · Luck %.0f · Hex %.0f", net.lukario.circleofinevitability.fate.LuckUse.luck(target), net.lukario.circleofinevitability.fate.LuckUse.hex(target)) : "") + " · Misfortune", count, 10,
                     count >= 6 ? 0xE75060 : 0xC9D3E0);
         }
         if (own && Substitute.isArmed(player)) {

@@ -89,8 +89,8 @@ public final class SnakeOfMercuryGameTests {
         Luck.set(source, -30); Luck.set(target, 6);
         equal(h, Luck.transfer(source, target, -10), -10, "Signed transfer");
         equal(h, Luck.balance(source), -20, "Source pays negative reserve");
-        equal(h, Luck.balance(target), -4, "Opposite signs cancel");
-        Luck.set(source, 30); Luck.set(target, 98);
+        equal(h, Luck.balance(target), -4, "Net view: Luck 6 and Hex 10");
+        Luck.set(source, 30); Luck.set(target, 198);                // the Luck bar tops out at 200
         equal(h, Luck.transfer(source, target, 20), 2, "Only accepted amount is debited");
         equal(h, Luck.balance(source), 28, "No loss at cap");
         equal(h, Luck.transfer(source, source, 20), 0, "No self duplication");

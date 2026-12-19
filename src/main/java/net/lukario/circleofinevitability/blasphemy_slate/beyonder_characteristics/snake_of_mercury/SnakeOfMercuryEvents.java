@@ -116,12 +116,13 @@ public final class SnakeOfMercuryEvents {
             Misfortune.add(p, attacker, 4); mishap(attacker, true);
             for (LivingEntity ally : Spells.alliesAround(p, sl, o.at, o.radius)) if (ally instanceof Player player) reduceCooldowns(player, 160, false);
             if (p.position().distanceToSqr(o.at) <= o.radius * o.radius) reduceCooldowns(p, 160, false);
-            Luck.add(p, 5); ring(sl, victim.position(), 2, GOLD, 20); return true;
+            net.lukario.circleofinevitability.fate.LuckUse.bless(p, 5); ring(sl, victim.position(), 2, GOLD, 20); return true;
         }
-        double luck = Luck.balance(victim);
-        double dodge = active(victim, "blessing") ? 1d / 3 : Math.min(.2, Math.max(0, luck) * .002);
+        // The Luck bar alone (Hex has its own glancing hits): 0.2% a point up to 20% at 100, 30% at 200.
+        double luck = net.lukario.circleofinevitability.fate.LuckUse.luck(victim);
+        double dodge = active(victim, "blessing") ? 1d / 3 : net.lukario.circleofinevitability.fate.LuckMath.ramp(luck, .002, .2, .3);
         if (luck > 0 && victim.getRandom().nextDouble() < dodge) {
-            Luck.add(victim, -Math.min(1, luck));
+            net.lukario.circleofinevitability.fate.LuckUse.spendSmall(victim, 1);           // free at Luck 100+
             sl.sendParticles(ParticleTypes.ENCHANT, victim.getX(), victim.getY() + 1, victim.getZ(), 8, .3, .4, .3, .1);
             return true;
         }
@@ -139,9 +140,10 @@ public final class SnakeOfMercuryEvents {
                 read.hits = Math.min(5, read.hits + 1);
                 event.setAmount(event.getAmount() * (1 + read.hits * .1f * read.strength));
             }
-            double luck = Luck.balance(dealer);
+            double luck = net.lukario.circleofinevitability.fate.LuckUse.luck(dealer);
             double crit = active(dealer, "blessing") ? .2 : dealer instanceof Player p && Fate.applies(p) && sequence(p) <= 5 ? .1 : .05;
-            if (luck > 0 && dealer.getRandom().nextDouble() < crit) { Luck.add(dealer, -Math.min(1, luck)); event.setAmount(event.getAmount() * 1.5f); }
+            crit *= net.lukario.circleofinevitability.fate.LuckUse.goodOdds(dealer);              // Luck up to x1.5, Hex down to x0.5
+            if (luck > 0 && dealer.getRandom().nextDouble() < crit) { net.lukario.circleofinevitability.fate.LuckUse.spendSmall(dealer, 1); event.setAmount(event.getAmount() * 1.5f); }
             if (dealer instanceof Player p && active(p, "serpent") && !Spells.isSpellHit(victim)
                     && !event.getSource().is(DamageTypeTags.IS_PROJECTILE)
                     && victim.getPersistentData().getLongOr(PREFIX + "coil_ready", 0L) <= sl.getGameTime()) {
@@ -211,12 +213,13 @@ public final class SnakeOfMercuryEvents {
     public static void drops(LivingDropsEvent event) {
         if (!(event.getEntity().level() instanceof ServerLevel sl) || event.getEntity() instanceof Player) return;
         LivingEntity dealer = event.getSource().getEntity() instanceof LivingEntity l ? l : DamageFx.abilityDealerOf(event.getEntity(), event.getSource(), sl);
-        if (dealer == null || Luck.balance(dealer) <= 0 || dealer.getRandom().nextDouble() >= Math.min(.2, Luck.balance(dealer) * .002)) return;
+        double luck = dealer == null ? 0 : net.lukario.circleofinevitability.fate.LuckUse.luck(dealer);
+        if (dealer == null || luck <= 0 || dealer.getRandom().nextDouble() >= net.lukario.circleofinevitability.fate.LuckMath.ramp(luck, .002, .2, .3)) return;
         // Only increase an existing ordinary stack; never duplicate equipment, containers or unique items.
         for (net.minecraft.world.entity.item.ItemEntity drop : event.getDrops()) {
             var stack = drop.getItem();
             if (stack.getMaxStackSize() <= 1 || stack.getCount() >= stack.getMaxStackSize() || !stack.getComponentsPatch().isEmpty()) continue;
-            stack.grow(1); Luck.add(dealer, -Math.min(1, Luck.balance(dealer))); return;
+            stack.grow(1); net.lukario.circleofinevitability.fate.LuckUse.spendSmall(dealer, 1); return;
         }
     }
 
@@ -224,8 +227,10 @@ public final class SnakeOfMercuryEvents {
     public static void tick(LivingEvent.LivingTickEvent event) {
         LivingEntity e = event.getEntity(); if (!(e.level() instanceof ServerLevel sl) || !e.isAlive()) return;
         if (active(e, "mind")) clearMind(e);
-        if (e.tickCount % 20 == 0 && Luck.balance(e) < 0 && e.getRandom().nextDouble() < -Luck.balance(e) / 500) {
-            if (e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 1))) Luck.add(e, Math.min(1, -Luck.balance(e)));
+        // Hex trips its bearer now and then (20% a second at 100, 30% at 200), using a point of Hex up each time.
+        if (e.tickCount % 20 == 0 && net.lukario.circleofinevitability.fate.LuckUse.hex(e) > 0
+                && e.getRandom().nextDouble() < net.lukario.circleofinevitability.fate.LuckMath.ramp(net.lukario.circleofinevitability.fate.LuckUse.hex(e), .002, .2, .3)) {
+            if (e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 1))) net.lukario.circleofinevitability.fate.LuckUse.cleanse(e, 1);
         }
         if (!(e instanceof ServerPlayer p)) return;
         Map<UUID, Ledger> ledgers = LEDGERS.get(sl);
@@ -234,7 +239,7 @@ public final class SnakeOfMercuryEvents {
             if (ledger != null) settle(p, sl, ledger);
         }
         if (!active(p, "mercury_grace") && p.getPersistentData().getBooleanOr(PREFIX + "mercury_reward", false)) {
-            p.getPersistentData().remove(PREFIX + "mercury_reward"); Luck.add(p, 10);
+            p.getPersistentData().remove(PREFIX + "mercury_reward"); net.lukario.circleofinevitability.fate.LuckUse.bless(p, 10);
         }
         if (active(p, "walk") && p.tickCount % 10 == 0) {
             Spells.keepEffect(p, MobEffects.SPEED, 1, 15); Unnoticed.hide(p, 15);
@@ -248,7 +253,7 @@ public final class SnakeOfMercuryEvents {
             Spells.keepEffect(p, MobEffects.RESISTANCE, sequence(p) <= 2 ? 1 : 0, 10);
             serpentFx(p, sl);
             if (sequence(p) > 2 && sl.getGameTime() >= p.getPersistentData().getLongOr(PREFIX + "serpent_fray_at", Long.MAX_VALUE)) {
-                Luck.add(p, -1); p.getPersistentData().putLong(PREFIX + "serpent_fray_at", sl.getGameTime() + 200);
+                net.lukario.circleofinevitability.fate.LuckUse.pay(p, 1); p.getPersistentData().putLong(PREFIX + "serpent_fray_at", sl.getGameTime() + 200);
             }
         }
         if (p.tickCount % 10 == 0 && active(p, "calculation")) {
