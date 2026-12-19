@@ -152,6 +152,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A cooldown on a single ability key, with the "ready again in" message | [`Cooldowns`](#cooldowns-for-single-keys) | `combat/` |
 | A cast's "can it be cast" checks in one chain (form, hidden, rested, free to move), the first refusal said once and kept on screen | [`CastCheck`](#castcheck-why-a-cast-is-refused) | `combat/` |
 | The ally under the crosshair (a ward pinned on a friend) | [`Spells.aimAlly`](#1-spells-aiming-and-enemies) | `combat/` |
+| Whoever is under the crosshair, friend or foe, or else the creature nearest to it in a narrow cone (giving something to whoever you look at) | [`AimCreature.pick`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make one mob forget one entity for a while: it drops it as its target and cannot pick it again (a word that makes a hunter lose you) | [`Forgotten`](#forgotten) | `status/` |
 | Remember ONE target a player picked, under a name, for a while (a Convict, a quarry, the one memorized), and do something when it ends | [`Chosen`](#chosen) | `status/` |
 | Seal one ability key of a player for a while, and know which keys they used last (a power stripped away) | [`KeySeal`](#keyseal) | `status/` |
@@ -344,6 +345,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 |---|---|
 | `aimEnemy(player, sl, range)` | The enemy the player is looking at (not through walls), or `null`. It passes over one whose mind is concealed (`Unnoticed`), as do `aimFrom`, `aimGround` and `enemiesInSight` |
 | `aimAlly(player, sl, range)` | The ally the player is looking at (not through walls), or `null`: the caster's side (`isFriend`: team mates, pets, marionettes, summons), never the caster. For a ward pinned on a friend, a blessing, a step back sent to someone else |
+| `AimCreature.pick(player, sl, range, halfAngle)` | Any creature, either side: the one under the crosshair, else the one nearest the crosshair within `halfAngle` degrees and `range` blocks (in sight). Never the caster, an armor stand, a spectator or one `canBeChosen` hides. `AimCreature.inCone` is the cone part alone. The Wheel of Fortune's Give away aims with it (16 blocks, 20 degrees) |
 | `aimPoint(player, sl, range)` | Where the crosshair ends: on the first block in the way, else `range` blocks out |
 | `aimGround(player, sl, range)` | The ground being aimed at. Under the first enemy in the way, if there is one. Aimed at the open sky, with no ground within 24 blocks below, it is a point in the air |
 | `aimFrom(player, sl, from, range)` | The direction from `from` to what the crosshair is on. For things thrown from a hand or by a summon standing beside the player: thrown along the plain look direction they land a step to the side |
