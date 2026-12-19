@@ -18,7 +18,7 @@ public final class Fate {
         int tier = FateOdds.outcome(Math.clamp(SoulCore.getSequence(player), 0, 9), Luck.balance(player),
                 player.getRandom().nextDouble(), player.getRandom().nextDouble());
         set(player, WheelTier.values()[tier]);
-        Luck.spendRoll(player, tier);
+        LuckUse.spendRoll(player, tier);
         player.getPersistentData().putInt("snake_wheel_sequence", SoulCore.getSequence(player));
         player.getPersistentData().putLong(NEXT, player.level().getGameTime() + 160);
     }
