@@ -193,6 +193,7 @@ public final class Misfortune {
 
     /** 0 when it carries none. */
     public static int level(Entity entity) {
+        if (entity != null && entity == forcedVictim) return forcedLevel;
         if (entity == null || !entity.getPersistentData().contains(TAG)) return 0;
         CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(TAG);
         if (tag.getLongOr(UNTIL, 0L) <= entity.level().getGameTime()) return 0;
@@ -251,6 +252,27 @@ public final class Misfortune {
             if (candidate.fromLevel <= level && (!(victim instanceof Player) || candidate.ordinal() <= Mishap.CALAMITY.ordinal())) chosen = candidate;
         befall(victim, chosen);
         return true;
+    }
+
+    // A mishap at a set level and from a set source, on someone who may carry no Misfortune at all (the Wheel of
+    // Fortune's disasters, FortuneDisasters). While it lands, level() and the source read these instead of the tag.
+    private static LivingEntity forcedVictim;
+    private static int forcedLevel;
+    private static Player forcedSource;
+
+    /**
+     * Makes a mishap befall it now as if it carried Misfortune at 'level' laid by 'source' (null = nobody), whether or not
+     * it carries any. Its own Misfortune, if it has one, is left as it was. Immunity is the caller's to check.
+     */
+    public static void befall(LivingEntity victim, Mishap mishap, int level, Player source) {
+        LivingEntity hadVictim = forcedVictim;
+        int hadLevel = forcedLevel;
+        Player hadSource = forcedSource;
+        forcedVictim = victim;
+        forcedLevel = Math.clamp(level, 1, MAX_LEVEL);
+        forcedSource = source;
+        try { befall(victim, mishap); }
+        finally { forcedVictim = hadVictim; forcedLevel = hadLevel; forcedSource = hadSource; }
     }
 
     /** Makes a mishap befall it now (whatever its level), as if it had rolled it. */
@@ -356,6 +378,7 @@ public final class Misfortune {
     }
 
     private static Player sourceOf(LivingEntity victim, ServerLevel sl) {
+        if (victim == forcedVictim) return forcedSource;
         UUID id = victim.getPersistentData().getCompoundOrEmpty(TAG).read(SOURCE, UUIDUtil.CODEC).orElse(null);
         return id == null ? null : sl.getPlayerByUUID(id);
     }
