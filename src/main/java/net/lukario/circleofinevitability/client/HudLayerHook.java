@@ -39,6 +39,7 @@ public class HudLayerHook {
         HudTimerOverlay.render(guiGraphics);
         HudCounterOverlay.render(guiGraphics);
         net.lukario.circleofinevitability.client.hanged_man.HangedManSlotHud.render(guiGraphics);
+        net.lukario.circleofinevitability.client.wheel_of_fortune.WheelOfFortuneHud.render(guiGraphics);
         MobStatsLabels.render(guiGraphics);
     }
 

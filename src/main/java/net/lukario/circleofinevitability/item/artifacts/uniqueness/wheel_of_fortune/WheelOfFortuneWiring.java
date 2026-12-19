@@ -42,6 +42,7 @@ public final class WheelOfFortuneWiring {
         // (end of part 7)
 
         // ---- part 8: HUD (roll popup listener, bar sync)
+        WheelOfFortune.onRoll((player, face, forced) -> WheelRollPacket.send(player, face, forced));   // popup + animation
         // (end of part 8)
 
         // ---- part 9: R wheel

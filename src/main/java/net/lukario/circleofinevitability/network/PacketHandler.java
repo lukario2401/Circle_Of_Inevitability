@@ -227,6 +227,11 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManActionPacket::handle).add();
+        // Server -> Client: a Wheel of Fortune die rolled (roller and watchers; HUD popup, roll animation)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelRollPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {

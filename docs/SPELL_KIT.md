@@ -3842,3 +3842,19 @@ Circle.on(target)   Circle.ownedBy(owner)   circle.close()   circle.fulfil()
 ### Sufferings, Ledger, PastSelves
 
 `Sufferings.recordFor(player -> ...)` keeps the great hurts a player survived (kind, amount, who, the ability); `Ledger.harm / kills / playerKills(entity)` is the harm any creature did in the last five minutes; `PastSelves.of(player)` lists every Pathway and Sequence a player has held.
+
+### Die rolls on the client and the fate bars HUD (Wheel of Fortune)
+- `WheelRollPacket.send(roller, face, forced)` (item/artifacts/uniqueness/wheel_of_fortune): tells the roller and everyone
+  watching them that a die showed `face` (1-6); `forced` is true for Cast. Already sent for every `WheelOfFortune.roll`
+  (wired in WheelOfFortuneWiring, part 8), so anything that rolls the die through `roll` needs nothing more.
+- `ClientWheelRolls.addListener((entityId, face, forced) -> ...)` (client/wheel_of_fortune): hear every roll on the client,
+  any player's die, e.g. to start a tumble animation. `lastFace()`, `age()` (ticks since) and `lastForced()` give the
+  local player's last roll.
+- `WheelOfFortuneHud` draws Luck, Hex, Fortune and Misfortune in the bottom-right corner: bright with the die in either
+  hand, dimmed while it is only carried, hidden without it. A bar flashes, with a word beside it, when it goes up past a
+  mark (Luck 100 "Blessed", 150 "Envy", 200 "Full"; Hex 100 "Spreading", 200 "Full"; Fortune and Misfortune 100) or
+  when Fortune or Misfortune drops by 50 or more at once (the encounter or disaster went off). Each roll pops up above
+  the bars: a die face tumbles for 10 ticks, settles on the face rolled and says what it gave ("Rolled 5: Luck",
+  "(Cast)" for a forced roll), shown 60 ticks and fading over the last 15.
+- `WheelHudModel` holds those decisions with no client classes (marks, fill widths, flash pulse, popup timing, colours),
+  so it can be tested and reused; its numbers are its public constants. Tests: `-PonlyTests=wheel_of_fortune_hud`.
