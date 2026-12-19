@@ -27,7 +27,7 @@ import net.minecraftforge.fml.common.Mod;
  * players who suffer its downsides (not creative or spectator). It runs at the lowest priority of the death event, so a
  * death that a ward, totem or boon cancels flips nothing.
  *
- * The bars have to outlive the respawn (FortuneBars, part 2) for the flipped Hex to follow you back.
+ * FortuneBars copies the bars to the new body on respawn (PlayerEvent.Clone), so the flipped Hex follows you back.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DeathFlipsItDrawback implements UniquenessDrawback {
@@ -63,8 +63,8 @@ public final class DeathFlipsItDrawback implements UniquenessDrawback {
     public static double flip(LivingEntity entity) {
         double moved = WheelOfFortuneTuning.deathFlip(FortuneBars.get(entity, FortuneBars.Bar.LUCK));
         if (moved <= 0) return 0;
-        FortuneBars.add(entity, FortuneBars.Bar.LUCK, -moved);
-        FortuneBars.add(entity, FortuneBars.Bar.HEX, moved);
+        FortuneBars.addExact(entity, FortuneBars.Bar.LUCK, -moved);    // exact: a move, so no fill modifier scales it
+        FortuneBars.addExact(entity, FortuneBars.Bar.HEX, moved);
         return moved;
     }
 }

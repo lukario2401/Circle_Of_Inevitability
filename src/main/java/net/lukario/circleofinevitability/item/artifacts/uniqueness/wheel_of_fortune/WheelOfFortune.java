@@ -84,7 +84,9 @@ public final class WheelOfFortune {
             .boon(CORE)
             // ---- part 4 (Luck and Hex in combat): boons go here, if any
             // (end of part 4)
-            // ---- part 10 (downsides): drawbacks go here, if any
+            // ---- part 10 (downsides): 2 (envy) lives in FortuneDisasters, 3 (debt) in the R wheel
+            .drawback(new CantStopRollingDrawback())                  // 1: Hex creeps in every roll, never stops
+            .drawback(new DeathFlipsItDrawback())                     // 4: on death half your Luck turns into Hex
             // (end of part 10)
             .effects(new Uniqueness.Effects() {
                 @Override
