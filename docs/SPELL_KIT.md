@@ -2250,6 +2250,52 @@ Luck.spendRoll(e, tier);  // a Wheel roll: tier 4..6 spends LUCK by tier - 3, ti
 
 Paying luck for an effect is `Luck.spend`, not `Luck.add` with a minus: the minus now curses. The old saved number (`snake_luck_balance`) moves into the bars the first time it is read: positive to `LUCK`, negative to `HEX`. Tests: `wheel_of_fortune_bars_*`.
 
+### LuckUse: what an ability means when it touches luck
+
+`fate/LuckUse` says plainly what a power does to the four bars, so a curse never spends luck by mistake and a price never
+cancels Hex. Pure numbers for it are in `fate/LuckMath` (no game code; `tools/tests/WheelOfFortuneOddsTest.java`).
+
+```java
+LuckUse.bless(target, 30);     LuckUse.curse(target, 30);       // +30 Luck / +30 Hex
+LuckUse.spend(player, 1);       // takes up to 1 Luck, returns what it took
+LuckUse.spendSmall(player, 1);  // the same, but free at Luck 100+ (a small fortune never drains a full bar)
+LuckUse.cleanse(target, 10);    // washes up to 10 Hex off
+LuckUse.pay(player, 10);        // a price in luck: from Luck first, the rest becomes Hex
+LuckUse.spendRoll(player, tier);// a lucky Wheel result spends Luck, an unlucky one Hex
+LuckUse.addFortune(e, 20);      LuckUse.addMisfortune(e, 20);
+LuckUse.atLeast(e, Bar.HEX, 100);   // raises a bar to at least 100, never lowers it
+LuckUse.mishapOdds(e);          // x0.5 (Luck 200) .. x2 (Hex 200) on a Misfortune mishap's chance
+LuckUse.goodOdds(e);            // x0.5 (Hex 200) .. x1.5 (Luck 200) on its own lucky roll (a dodge, a crit)
+LuckUse.clearMisfortune(e);     // the Misfortune curse and its bar
+LuckUse.purify(e);              // a full cleanse: Misfortune, its bar and all Hex (Luck and Fortune stay)
+LuckUse.describe(e);            // "Luck 40 · Hex 12 · Fortune 3 · Misfortune 0"
+
+LuckMath.ramp(luck, .002, .2, .3);  // the old number up to 100 (0.2% a point, 20%), then on to 30% at 200
+LuckMath.skew(roll, net, true);     // past 100 net luck, a material roll leans to the best (or worst) end
+```
+
+**How the older powers use the bars now (Wheel of Fortune part 3):**
+
+| Power | Fills / spends | Reads |
+|---|---|---|
+| Snake's Wheel (Fate, FateOdds) | lucky result spends Luck, unlucky spends Hex (1-3) | Luck - Hex: 1% a point to leave Gold up to 100 (unchanged); past 100 always leaves Gold and leans toward Netherite / Wood (at 200 the material roll is squared toward that end) |
+| Snake passives (dodge, crit, bonus drop) | spendSmall 1 Luck (free at 100+) | the Luck bar, 0.2% a point to 20% at 100, 30% at 200; crits also x goodOdds |
+| Snake Hex trip | uses 1 Hex up | the Hex bar, same ramp |
+| Calamity Attraction / Serpent fray | pay 10 / 1 (Luck first, rest Hex) | |
+| Winner's Gambit jackpot, Cycle revival, Opportunity, Body of Mercury, Fate Fragments boon | bless | |
+| Snake HUD and vision | | shows Luck, Hex and the bias |
+| Misfortune (every Pathway) | Misfortune.add fills the Misfortune bar (part 2) | mishap chance x mishapOdds; Hex / Luck pick the worse / milder of two draws (up to 50% at 200) |
+| Knight of Misfortune curse | +4 Hex per level laid (`KnightOfMisfortune.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
+| Magnified Fate | leaves 5 Hex (`MagnifiedFates.HEX_LEFT`) | shrugged off by Luck (10% at 100, 20% at 200); a second fitting fate on Hex (25% at 100, 50% at 200) |
+| Angel of Redemption Fate Fragments | Fortune fragment carries Luck (up to 40) and the Fortune bar (up to 50); Misfortune fragment carries Hex (up to 40), the curse and its bar | a creature can offer both at once |
+| Misfortune Gift | carries Hex and the curse with its bar; the taker gets Hex | the Hex bar |
+| Fate Ritual, Broken Oath, Misfortune Gift (mob), Ruin | bless / curse; Ruin empties Luck and sets Hex to at least 100 | |
+| Fortune halo, Fate of a name | | Luck - Hex; a Misfortune bar of 80+ reads as a coming disaster, a Fortune bar of 80+ as a coming fortune |
+| Unbroken Circle (Fate reset) | restores all four bars | |
+| White Angel / Nature Walker cleanse | purify | |
+
+Tests: `wheel_of_fortune_luck_verbs`, `_old_luck_api`, `_fate_wheel_bars`, `_mishap_odds`, `_magnified_fate`, `_purify`, and the pure `tools/tests/WheelOfFortuneOddsTest.java` and `FateOddsTest.java`.
+
 ### Misfortune disasters (Wheel of Fortune)
 
 What happens when a creature's `MISFORTUNE` bar fills (`item/artifacts/uniqueness/wheel_of_fortune/FortuneDisasters`). It works for every living thing with bars, not only whoever holds the die.
