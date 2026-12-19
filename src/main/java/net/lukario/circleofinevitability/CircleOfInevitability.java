@@ -62,6 +62,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.fool.FoolDownsideGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedManGlowGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelHudGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneLookGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolUnsealedGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorSeenGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.door.DoorGameTests.FUNCTIONS.register(modEventBus);

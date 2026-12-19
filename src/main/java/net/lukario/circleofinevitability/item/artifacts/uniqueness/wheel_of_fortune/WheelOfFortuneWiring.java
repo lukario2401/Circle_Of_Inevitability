@@ -41,6 +41,7 @@ public final class WheelOfFortuneWiring {
         // (end of part 6)
 
         // ---- part 7: roll animation (client side hooks register from the client; a server roll listener goes here)
+        WheelOfFortune.onRoll((player, face, forced) -> WheelOfFortuneLook.paintAll(player));   // the die's colour, now
         // (end of part 7)
 
         // ---- part 8: HUD (roll popup listener, bar sync)

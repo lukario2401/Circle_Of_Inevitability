@@ -103,7 +103,11 @@ public class WheelOfFortuneDieTest {
         check(!before.rolling() && Math.abs(before.lift()) <= DieMotion.BOB + 1e-4f && before.flash() == 0,
                 "Before a roll it idles");
         DieMotion.Pose mid = DieMotion.pose(start + DieMotion.ROLL_TICKS / 2, 4, start, 3);
-        check(mid.rolling() && mid.lift() > DieMotion.HOP * .8f, "Mid-roll it is up out of the hand: " + mid.lift());
+        check(mid.rolling() && mid.forward() > DieMotion.HOP * .9f && mid.lift() > DieMotion.HOP_UP * .8f,
+                "Mid-roll it is tossed forward and up out of the hand: " + mid.forward() + ", " + mid.lift());
+        // at the top of the toss the die is clear of the forearm (arm cube z -2..2): its centre is past 2 + its half
+        check(-1.6f - mid.forward() < -2 - 4f / 2 + .5f, "The toss clears the front of the arm");
+        check(before.forward() == 0, "Idle it is not tossed");
         for (int face = 1; face <= 6; face++) {
             for (int seed = 0; seed < 5; seed++) {
                 DieMotion.Pose landed = DieMotion.pose(start + DieMotion.ROLL_TICKS, face, start, seed);
