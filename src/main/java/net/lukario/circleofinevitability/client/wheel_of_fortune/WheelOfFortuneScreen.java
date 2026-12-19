@@ -114,12 +114,12 @@ public final class WheelOfFortuneScreen extends Screen {
     private double fortuneStrength(double spend) {
         if (spend < state.minFortune()) return 0;
         double span = Math.max(1e-6, state.encounterAt() - state.minFortune());
-        double t = Math.clamp((spend - state.minFortune()) / span, 0, 1);
-        return (state.cashLow() + (state.cashTop() - state.cashLow()) * t) * power();
+        double t = Math.clamp((spend - state.minFortune()) / span, 0, 20);
+        return Math.min(WheelOfFortuneTuning.ENCOUNTER_MAX_STRENGTH, state.cashLow() + (state.cashTop() - state.cashLow()) * t) * power();
     }
 
     private double misfortuneStrength(double spend) {
-        return Math.min(1, spend / 100 * state.dropStrength()) * power();
+        return Math.min(10, spend / Math.max(1e-6, WheelOfFortuneTuning.DISASTER_AT) * state.dropStrength()) * power();
     }
 
     /** Keeps an amount between 'min' and what they have; -1 (unset) starts at 'start'. */
@@ -128,9 +128,13 @@ public final class WheelOfFortuneScreen extends Screen {
         return Math.clamp(Math.min(amount, have), Math.min(min, have), Math.max(0, have));
     }
 
+    /** How far one click or scroll moves 'bar': Luck / Hex in giveStep, Fortune / Misfortune (0..100 levels) by GIVE_STEP_LEVELS. */
+    private double step(int bar) {
+        return bar >= 2 ? Math.max(.1, WheelOfFortuneTuning.GIVE_STEP_LEVELS) : Math.max(1, state.giveStep());
+    }
+
     private void fitAmounts() {
-        double step = Math.max(1, state.giveStep());
-        giveAmount = fit(giveAmount, step, 0, have(giveBar));
+        giveAmount = fit(giveAmount, step(giveBar), 0, have(giveBar));
         fortuneAmount = fit(fortuneAmount, have(2), state.minFortune(), have(2));
         misfortuneAmount = fit(misfortuneAmount, have(3), state.minMisfortune(), have(3));
         luckAmount = fit(luckAmount, exchangeable(0), 0, exchangeable(0));
@@ -250,14 +254,14 @@ public final class WheelOfFortuneScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double dx, double dy) {
-        double step = Math.max(1, state.giveStep()) * Math.signum(dy);
-        if (page == Page.GIVE) giveAmount = Math.max(0, giveAmount + step);
+        double sign = Math.signum(dy);
+        if (page == Page.GIVE) giveAmount = Math.max(0, giveAmount + step(giveBar) * sign);
         else if (page == Page.EXCHANGE) {
-            if (y < height / 2.0) luckAmount = Math.max(0, luckAmount + step);
-            else hexAmount = Math.max(0, hexAmount + step);
+            if (y < height / 2.0) luckAmount = Math.max(0, luckAmount + step(2) * rate() * sign);
+            else hexAmount = Math.max(0, hexAmount + step(3) * rate() * sign);
         } else if (page == Page.CASH) {
-            if (y < height / 2.0) fortuneAmount = Math.max(0, fortuneAmount + step);
-            else misfortuneAmount = Math.max(0, misfortuneAmount + step);
+            if (y < height / 2.0) fortuneAmount = Math.max(0, fortuneAmount + step(2) * sign);
+            else misfortuneAmount = Math.max(0, misfortuneAmount + step(3) * sign);
         }
         fitAmounts();
         return true;
@@ -402,7 +406,7 @@ public final class WheelOfFortuneScreen extends Screen {
         }
 
         // how much
-        double have = have(giveBar), step = Math.max(1, state.giveStep());
+        double have = have(giveBar), step = step(giveBar);
         int ay = ry + 4 * 20 + 6;
         g.text(font, "How much:", x + 10, ay + 4, DIM);
         int bx = x + 70;
@@ -444,7 +448,7 @@ public final class WheelOfFortuneScreen extends Screen {
     private void drawCash(GuiGraphicsExtractor g, int mx, int my) {
         int w = panelWidth(), x = (width - w) / 2, h = 190, y = Math.max(8, (height - h) / 2);
         panel(g, x, y, w, h, "Cash in");
-        double step = Math.max(1, state.giveStep());
+        double step = step(2);
 
         // Fortune into an encounter (top half)
         int fy = y + 24;
@@ -503,7 +507,7 @@ public final class WheelOfFortuneScreen extends Screen {
     /** One half of the Exchange page: 'from' 0 = Luck into Fortune, 1 = Hex into Misfortune. */
     private void exchangeBlock(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, int from) {
         int to = from == 0 ? 2 : 3;
-        double step = Math.max(1, state.giveStep()) * rate();
+        double step = step(to) * rate();
         double most = exchangeable(from);
         g.fill(x + 8, y, x + w - 8, y + 70, ROW_BG);
         drawBar(g, x + 14, y + 5, w - 28, from);
@@ -516,7 +520,7 @@ public final class WheelOfFortuneScreen extends Screen {
         bx = button(g, mx, my, bx, y + 20, "+", amount < most, () -> setExchange(from, (luck ? luckAmount : hexAmount) + step));
         button(g, mx, my, bx + 4, y + 20, "All", most > 0, () -> setExchange(from, most));
         String why = most <= 0 ? (have(from) <= 0 ? "You have no " + BAR_NAME[from] + "." : "Your " + BAR_NAME[to] + " is full.")
-                : "Becomes " + num(amount / rate()) + " " + BAR_NAME[to] + (have(to) + amount / rate() >= max(to) ? ", and it goes off!" : ".");
+                : "Becomes " + num(amount / rate()) + " " + BAR_NAME[to] + (to == 3 && have(to) + amount / rate() > 10 ? " (past 10: worse than the old worst curse)." : ".");
         g.text(font, font.plainSubstrByWidth(why, w - 28), x + 14, y + 41, most > 0 ? DIM : LOCKED);
         drawBar(g, x + 14, y + 41 + 11, w - 28, to);
         button(g, mx, my, x + w - 14 - font.width("Cash in") - 12, y + 20, "Cash in", most > 0 && amount > 0, () -> {

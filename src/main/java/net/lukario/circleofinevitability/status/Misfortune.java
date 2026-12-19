@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.fate.DisasterBalance;
+import net.lukario.circleofinevitability.fate.FortuneBars;
 import net.lukario.circleofinevitability.fate.Fate;
 import net.lukario.circleofinevitability.fate.WheelTier;
 import net.lukario.circleofinevitability.root.Root;
@@ -35,11 +36,13 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Misfortune: an entity's luck is taken for a while. It carries a number of levels (1 to MAX_LEVEL), and every second
- * it rolls: the chance of a mishap is CHANCE_PER_LEVEL times its level. Works from any class/ability, on players and
- * mobs:
+ * Misfortune: an entity's luck is taken. Since 2026-12-19 (luka) it is ONE number with the die's Misfortune bar: its level
+ * IS fate/FortuneBars' MISFORTUNE bar (0 to TOP, 100), read whole. 10 is the old top curse, and stays exactly as bad;
+ * past 10 mishaps come more often, hit harder and new ones join (fate/DisasterBalance). There is no timer any more:
+ * every mishap uses some of it up (cost(mishap)), so it fades as it strikes. Powers still lay up to MAX_LEVEL (10)
+ * with their own caps; the die can push it higher. Works from any class/ability, on players and mobs:
  *
- *   Misfortune.add(target, player, 3, 3, 400);          // 3 levels at once, 3 at most, all of them 20 seconds from now
+ *   Misfortune.add(target, player, 3, 3, 400);          // 3 levels at once, 3 at most (the ticks are no longer used)
  *   Misfortune.add(target, player, 1, 5, 400);          // one more level, up to 5 (a field that worsens it each beat)
  *   Misfortune.add(target, player, 2, 5, 400, true);    // Catastrophe: its worst mishap is a disaster
  *   Misfortune.level(entity)    Misfortune.ticksLeft(entity)    Misfortune.clear(target)
@@ -55,10 +58,13 @@ import java.util.function.Predicate;
  *   FALLING_STONE  4  magic damage, STONE_SHARE of its maximum health, from nobody (DamageFx counts it as the source's)
  *   CALAMITY       5  a disaster: CALAMITY_SHARE of its maximum health (CATASTROPHE_SHARE, and it is thrown up, with
  *                     Catastrophe)
+ *   GRAVITY_CRUSH 6, WITHERING 6, LIGHTNING 7, METEOR_STORM 8, SEISMIC_BURST 9, DOOM 10: the old disasters
+ *   HEXFIRE 15, RUIN 25, STARFALL 40, ABYSS 60, CATACLYSM 80, ANNIHILATION 100: past the old top (2026-12-19)
+ * Players roll only up to CALAMITY while at 10 or less, as before; past 10 everything up to their level can come.
  * The damage itself is here; how a mishap looks and sounds is up to a listener.
  *
- * Adding again never lowers the level and makes all of it last 'ticks' from now. Saved with the entity.
- * Each level gained also fills the MISFORTUNE fate bar by FortuneBars.MISFORTUNE_PER_LEVEL (fate/FortuneBars).
+ * Adding again never lowers the level. Saved with the entity (the bar). addSpared(...) keeps a creature's own Misfortune
+ * from striking it (the Wheel of Fortune's holder): it still carries it, to give away or cash in.
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -67,7 +73,8 @@ public final class Misfortune {
 
     public enum Mishap {
         STUMBLE(1), FUMBLE(2), BACKFIRE(3), FALLING_STONE(4), CALAMITY(5),
-        GRAVITY_CRUSH(6), WITHERING(6), LIGHTNING(7), METEOR_STORM(8), SEISMIC_BURST(9), DOOM(10);
+        GRAVITY_CRUSH(6), WITHERING(6), LIGHTNING(7), METEOR_STORM(8), SEISMIC_BURST(9), DOOM(10),
+        HEXFIRE(15), RUIN(25), STARFALL(40), ABYSS(60), CATACLYSM(80), ANNIHILATION(100);
 
         public final int fromLevel;
 
@@ -82,7 +89,10 @@ public final class Misfortune {
         void befell(LivingEntity victim, Mishap mishap, Player source);
     }
 
+    /** The most a power lays (their own caps go up to this): the old top curse. */
     public static int MAX_LEVEL = 10;
+    /** The highest Misfortune there is (the bar's top). */
+    public static final int TOP = DisasterBalance.TOP;
     /** Ticks between two rolls. */
     public static int ROLL_EVERY = 20;
     /** Chance of a mishap at each roll, per level (0.05 = 5% at level 1, 50% at level 10). */
@@ -105,6 +115,7 @@ public final class Misfortune {
 
     private static final List<Predicate<LivingEntity>> IMMUNE = new ArrayList<>();
     private static final List<Predicate<LivingEntity>> HALF = new ArrayList<>();
+    private static final List<Predicate<LivingEntity>> SPARED = new ArrayList<>();
     private static final List<Listener> LISTENERS = new ArrayList<>();
     private static final List<java.util.function.UnaryOperator<LivingEntity>> REDIRECTS = new ArrayList<>();
 
@@ -158,26 +169,21 @@ public final class Misfortune {
         if (target.level().isClientSide() || ticks <= 0 || levels <= 0 || !target.isAlive()) return 0;
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return 0;
         if (isImmune(target)) return 0;
-        int cap = Math.max(1, Math.min(MAX_LEVEL, max));
+        int cap = Math.max(1, Math.min(TOP, max));
         if (halved(target)) {
             cap = Math.max(1, cap / 2);
             levels = Math.max(1, levels / 2);
         }
-        ticks = Math.max(1, Math.round(ticks * Fate.tier(source).duration));
         CompoundTag tag = target.getPersistentData().getCompoundOrEmpty(TAG);
-        int had = level(target);
-        int level = Math.max(had, Math.min(cap, had + levels));
-        tag.putInt(LEVEL, level);
+        double had = amount(target);
+        double now = Math.max(had, Math.min(cap, had + levels));
         tag.remove("explicit_source");
-        tag.putLong(UNTIL, target.level().getGameTime() + ticks);
         if (source != null) tag.store(SOURCE, UUIDUtil.CODEC, source.getUUID());
         if (catastrophe) tag.putBoolean(CATASTROPHE, true);
         target.getPersistentData().put(TAG, tag);
-        // Every level laid also fills the MISFORTUNE fate bar (at 100 a disaster, see fate/FortuneBars).
-        if (level > had)
-            net.lukario.circleofinevitability.fate.FortuneBars.add(target, net.lukario.circleofinevitability.fate.FortuneBars.Bar.MISFORTUNE,
-                    (level - had) * net.lukario.circleofinevitability.fate.FortuneBars.MISFORTUNE_PER_LEVEL);
-        return level;
+        // The level IS the MISFORTUNE fate bar (fate/FortuneBars): exact, so the bar's fill modifiers don't stack on a curse.
+        if (now > had) FortuneBars.addExact(target, FortuneBars.Bar.MISFORTUNE, now - had);
+        return level(target);
     }
 
     /** An explicitly chosen curse may affect an ally; ordinary automatic curse applications keep friendly protection. */
@@ -191,18 +197,50 @@ public final class Misfortune {
         return applied;
     }
 
-    /** 0 when it carries none. */
+    /** Its level, whole (0 when it carries none): the MISFORTUNE bar, rounded down. */
     public static int level(Entity entity) {
         if (entity != null && entity == forcedVictim) return forcedLevel;
-        if (entity == null || !entity.getPersistentData().contains(TAG)) return 0;
-        CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(TAG);
-        if (tag.getLongOr(UNTIL, 0L) <= entity.level().getGameTime()) return 0;
-        return tag.getIntOr(LEVEL, 0);
+        return (int) Math.floor(amount(entity) + 1e-9);
     }
 
+    /** Its Misfortune exactly (the MISFORTUNE bar, 0..TOP). Server. */
+    public static double amount(Entity entity) {
+        return entity instanceof LivingEntity living ? FortuneBars.get(living, FortuneBars.Bar.MISFORTUNE) : 0;
+    }
+
+    /** No timer any more: Misfortune lasts until its mishaps use it up. Kept for older callers: always 0. */
     public static int ticksLeft(Entity entity) {
-        if (level(entity) <= 0) return 0;
-        return (int) Math.max(0, entity.getPersistentData().getCompoundOrEmpty(TAG).getLongOr(UNTIL, 0L) - entity.level().getGameTime());
+        return 0;
+    }
+
+    /** How much of its Misfortune one mishap uses up (luka: one mishap, not all of it). */
+    public static double cost(Mishap mishap) {
+        return switch (mishap) {
+            case STUMBLE, FUMBLE, BACKFIRE, FALLING_STONE -> 1;
+            case CALAMITY, GRAVITY_CRUSH, WITHERING, LIGHTNING, METEOR_STORM, SEISMIC_BURST, DOOM -> 2;
+            case HEXFIRE -> 3;
+            case RUIN -> 5;
+            case STARFALL -> 8;
+            case ABYSS -> 12;
+            case CATACLYSM -> 16;
+            case ANNIHILATION -> 25;
+        };
+    }
+
+    /** Takes one mishap's cost off its Misfortune. */
+    private static void use(LivingEntity victim, Mishap mishap) {
+        if (victim.isAlive()) FortuneBars.spend(victim, FortuneBars.Bar.MISFORTUNE, Math.min(cost(mishap), amount(victim)));
+    }
+
+    /** True when its own Misfortune must not strike it (it still carries it). */
+    public static boolean spared(LivingEntity entity) {
+        for (Predicate<LivingEntity> spared : SPARED) if (spared.test(entity)) return true;
+        return false;
+    }
+
+    /** Those this says true for are not struck by their own Misfortune (the Wheel of Fortune's holder). */
+    public static void addSpared(Predicate<LivingEntity> spared) {
+        SPARED.add(spared);
     }
 
     /** Who laid the Misfortune it carries now (the last to add to it), or null: none, or laid by nobody. */
@@ -215,8 +253,10 @@ public final class Misfortune {
         return level(entity) > 0 && entity.getPersistentData().getCompoundOrEmpty(TAG).getBooleanOr(CATASTROPHE, false);
     }
 
+    /** All of its Misfortune gone (the bar too). */
     public static void clear(LivingEntity target) {
         target.getPersistentData().remove(TAG);
+        if (!target.level().isClientSide()) FortuneBars.set(target, FortuneBars.Bar.MISFORTUNE, 0);
     }
 
     public static boolean isImmune(LivingEntity entity) {
@@ -240,7 +280,7 @@ public final class Misfortune {
     /** Forced spell attempt, still respecting immunity, player-safe effects and shared recovery. */
     public static boolean trigger(LivingEntity victim, boolean severe) {
         if (!(victim.level() instanceof ServerLevel sl) || !victim.isAlive() || isImmune(victim) || level(victim) <= 0
-                || victim instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
+                || spared(victim) || victim instanceof Player p && (p.isCreative() || p.isSpectator())) return false;
         CompoundTag tag = victim.getPersistentData().getCompoundOrEmpty(TAG);
         long now = sl.getGameTime();
         if (tag.getLongOr(RECOVERY, 0L) > now) return false;
@@ -249,8 +289,9 @@ public final class Misfortune {
         victim.getPersistentData().put(TAG, tag);
         Mishap chosen = roll(victim, level);
         if (severe) for (Mishap candidate : Mishap.values())
-            if (candidate.fromLevel <= level && (!(victim instanceof Player) || candidate.ordinal() <= Mishap.CALAMITY.ordinal())) chosen = candidate;
+            if (candidate.fromLevel <= level && playerMay(victim, candidate, level)) chosen = candidate;
         befall(victim, chosen);
+        use(victim, chosen);
         return true;
     }
 
@@ -269,7 +310,7 @@ public final class Misfortune {
         int hadLevel = forcedLevel;
         Player hadSource = forcedSource;
         forcedVictim = victim;
-        forcedLevel = Math.clamp(level, 1, MAX_LEVEL);
+        forcedLevel = Math.clamp(level, 1, TOP);
         forcedSource = source;
         try { befall(victim, mishap); }
         finally { forcedVictim = hadVictim; forcedLevel = hadLevel; forcedSource = hadSource; }
@@ -349,6 +390,56 @@ public final class Misfortune {
                 victim.addEffect(new MobEffectInstance(MobEffects.WITHER, Math.round(120 * tier.duration), 2));
                 Root.apply(victim, Math.round((victim.getMaxHealth() > 150 ? 10 : 30) * tier.duration), RootRestriction.ATTACK);
             }
+            // ---- past the old top (luka 2026-12-19): more is even worse
+            case HEXFIRE -> {                                      // cursed flames that will not go out at once
+                victim.igniteForSeconds(5 + level(victim) / 10f);
+                sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, victim.getX(), victim.getY() + 1, victim.getZ(), 30, .5, .7, .5, .03);
+                Spells.sound(sl, victim.position(), SoundEvents.BLAZE_SHOOT, 1f, .6f);
+                hurt(sl, victim, source, DisasterBalance.damage(victim.getMaxHealth(), level(victim), false, !(victim instanceof Player)));
+            }
+            case RUIN -> {                                         // thrown up and blinded: it does not see the ground coming
+                victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
+                victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.round(160 * tier.duration), 2));
+                hurt(sl, victim, source, DisasterBalance.damage(victim.getMaxHealth(), level(victim), true, !(victim instanceof Player)));
+                if (victim.isAlive()) {
+                    victim.setDeltaMovement(victim.getDeltaMovement().x, 1.3, victim.getDeltaMovement().z);
+                    victim.hurtMarked = true;
+                    FallGuard.remove(victim);
+                }
+                impactFx(sl, victim, 3 * tier.aoe);
+            }
+            case STARFALL -> {                                     // three stars, a beat apart
+                Later.times(sl, 0, 10, 3, i -> {
+                    if (!victim.isAlive() || victim.isRemoved() || victim.level() != sl) return;
+                    for (int y = 0; y < 16; y++)
+                        sl.sendParticles(ParticleTypes.END_ROD, victim.getX(), victim.getY() + 16 - y, victim.getZ(), 2, .15, .2, .15, .01);
+                    impactFx(sl, victim, 3.5 * tier.aoe);
+                    hurt(sl, victim, source, DisasterBalance.damage(victim.getMaxHealth(), level(victim), false, !(victim instanceof Player)) * .6f);
+                });
+            }
+            case ABYSS -> {                                        // the ground opens: dark, held, withering
+                victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, Math.round(160 * tier.duration), 0));
+                victim.addEffect(new MobEffectInstance(MobEffects.WITHER, Math.round(140 * tier.duration), 2));
+                Root.apply(victim, Math.round((victim.getMaxHealth() > 150 ? 20 : 50) * tier.duration), RootRestriction.MOVE, RootRestriction.JUMP);
+                sl.sendParticles(ParticleTypes.SQUID_INK, victim.getX(), victim.getY() + .2, victim.getZ(), 60, 1.2, .2, 1.2, .02);
+                Spells.sound(sl, victim.position(), SoundEvents.WARDEN_SONIC_BOOM, 1f, .5f);
+                hurt(sl, victim, source, DisasterBalance.damage(victim.getMaxHealth(), level(victim), true, !(victim instanceof Player)));
+            }
+            case CATACLYSM -> {                                    // the earth heaves and the sky falls together
+                befall(victim, Mishap.SEISMIC_BURST);
+                befall(victim, Mishap.METEOR_STORM);
+                hurt(sl, victim, source, DisasterBalance.damage(victim.getMaxHealth(), level(victim), true, !(victim instanceof Player)));
+            }
+            case ANNIHILATION -> {                                 // everything at once
+                impactFx(sl, victim, 9 * tier.aoe);
+                for (int y = 0; y < 24; y++)
+                    sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, victim.getX(), victim.getY() + y, victim.getZ(), 6, .3, .4, .3, .1);
+                Spells.sound(sl, victim.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 1.6f, .5f);
+                hurt(sl, victim, source, 2 * DisasterBalance.damage(victim.getMaxHealth(), level(victim), true, !(victim instanceof Player)));
+                victim.addEffect(new MobEffectInstance(MobEffects.WITHER, Math.round(200 * tier.duration), 3));
+                victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, Math.round(200 * tier.duration), 0));
+                Root.apply(victim, Math.round((victim.getMaxHealth() > 150 ? 20 : 60) * tier.duration), RootRestriction.MOVE, RootRestriction.ATTACK);
+            }
         }
         if (!tag.isEmpty() && victim.isAlive()) victim.getPersistentData().put(TAG, tag);
         for (Listener listener : LISTENERS) {
@@ -392,15 +483,20 @@ public final class Misfortune {
         finally { mishapDamage = before; }
     }
 
+    /** Players get only the mild mishaps (up to CALAMITY) at the old levels; past the old top, everything their level allows. */
+    private static boolean playerMay(LivingEntity victim, Mishap mishap, int level) {
+        return !(victim instanceof Player) || level > MAX_LEVEL || mishap.ordinal() <= Mishap.CALAMITY.ordinal();
+    }
+
     private static Mishap roll(LivingEntity victim, int level) {
-        // At severe buildup, prefer disasters instead of mostly rolling mild stumbles.
-        if (!(victim instanceof Player) && level >= 7 && victim.getRandom().nextInt(100) < 75) {
+        // At severe buildup, prefer disasters instead of mostly rolling mild stumbles (players too, past the old top).
+        if ((!(victim instanceof Player) && level >= 7 || level > MAX_LEVEL) && victim.getRandom().nextInt(100) < 75) {
             List<Mishap> severe = new ArrayList<>();
             for (Mishap mishap : Mishap.values()) if (mishap.fromLevel >= 5 && mishap.fromLevel <= level) severe.add(mishap);
             return severe.get(victim.getRandom().nextInt(severe.size()));
         }
         List<Mishap> allowed = new ArrayList<>();
-        for (Mishap mishap : Mishap.values()) if (mishap.fromLevel <= level && (!(victim instanceof Player) || mishap.ordinal() <= Mishap.CALAMITY.ordinal())) allowed.add(mishap);
+        for (Mishap mishap : Mishap.values()) if (mishap.fromLevel <= level && playerMay(victim, mishap, level)) allowed.add(mishap);
         Mishap first = allowed.get(victim.getRandom().nextInt(allowed.size()));
         // Its fate bars pick between two draws: Hex (up to 50% at 200) takes the worse one, Luck (up to 50%) the milder.
         double hex = net.lukario.circleofinevitability.fate.LuckUse.hex(victim), luck = net.lukario.circleofinevitability.fate.LuckUse.luck(victim);
@@ -417,19 +513,20 @@ public final class Misfortune {
     @SubscribeEvent
     public static void onMisfortuneLivingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide() || entity.tickCount % 5 != 0 || !entity.getPersistentData().contains(TAG)) return;
+        if (entity.level().isClientSide() || entity.tickCount % 5 != 0) return;
         int level = level(entity);
         if (level <= 0) {
-            clear(entity);
+            entity.getPersistentData().remove(TAG);               // the extras (source, fumble...) go; a sliver of bar may stay
             return;
         }
+        if (spared(entity) || isImmune(entity)) return;
         CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(TAG);
         long now = entity.level().getGameTime();
         long decay = tag.getLongOr("snake_decay", 0L);
-        if (decay > 0 && now >= decay) {
-            level--;
-            if (level <= 0) { clear(entity); return; }
-            tag.putInt(LEVEL, level);
+        if (decay > 0 && now >= decay) {                          // an early Snake curse fades a level every 3 seconds
+            FortuneBars.spend(entity, FortuneBars.Bar.MISFORTUNE, 1);
+            level = level(entity);
+            if (level <= 0) { entity.getPersistentData().remove(TAG); return; }
             tag.putLong("snake_decay", now + 60);
             entity.getPersistentData().put(TAG, tag);
         }
@@ -442,7 +539,9 @@ public final class Misfortune {
         if (entity.getRandom().nextFloat() < chance) {
             tag.putLong(RECOVERY, now + DisasterBalance.recovery(level, !(entity instanceof Player)));
             entity.getPersistentData().put(TAG, tag);
-            befall(entity, roll(entity, level));
+            Mishap mishap = roll(entity, level);
+            befall(entity, mishap);
+            use(entity, mishap);                                  // one mishap uses some of it up, not all of it
         }
     }
 

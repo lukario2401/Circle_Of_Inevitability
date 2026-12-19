@@ -183,11 +183,13 @@ public final class WheelOfFortuneWheelGameTests {
         ServerPlayer carried = bearer(h, Hold.INVENTORY, "wof-wheel-str2");
         h.assertTrue(WheelOfFortuneWheel.fortuneStrength(held, CASH_IN_MIN_FORTUNE - 1) == 0, "Under the minimum: 0");
         h.assertTrue(TestKit.near(WheelOfFortuneWheel.fortuneStrength(held, CASH_IN_MIN_FORTUNE), CASH_IN_STRENGTH), "At the minimum");
-        h.assertTrue(TestKit.near(WheelOfFortuneWheel.fortuneStrength(held, 100), CASH_IN_TOP_STRENGTH), "At 100");
-        h.assertTrue(WheelOfFortuneWheel.fortuneStrength(held, 100) < 1, "Always smaller than a full encounter");
-        h.assertTrue(TestKit.near(WheelOfFortuneWheel.fortuneStrength(carried, 100), CASH_IN_TOP_STRENGTH * .5), "Dormant: half");
-        h.assertTrue(TestKit.near(WheelOfFortuneWheel.misfortuneStrength(held, 50), .5 * DROP_STRENGTH), "50 Misfortune: half a disaster");
-        h.assertTrue(TestKit.near(WheelOfFortuneWheel.misfortuneStrength(carried, 50), .25 * DROP_STRENGTH), "Dormant: half again");
+        h.assertTrue(TestKit.near(WheelOfFortuneWheel.fortuneStrength(held, ENCOUNTER_AT), CASH_IN_TOP_STRENGTH), "At 10 (one old full bar)");
+        h.assertTrue(WheelOfFortuneWheel.fortuneStrength(held, ENCOUNTER_AT) < 1, "...smaller than a full encounter");
+        h.assertTrue(WheelOfFortuneWheel.fortuneStrength(held, 40) > CASH_IN_TOP_STRENGTH, "Past 10 it keeps growing");
+        h.assertTrue(TestKit.near(WheelOfFortuneWheel.misfortuneStrength(held, 5), .5 * DROP_STRENGTH), "5 Misfortune: half an old full disaster");
+        h.assertTrue(WheelOfFortuneWheel.misfortuneStrength(held, 50) > DROP_STRENGTH, "50 Misfortune: far past it");
+        h.assertTrue(TestKit.near(WheelOfFortuneWheel.fortuneStrength(carried, ENCOUNTER_AT), CASH_IN_TOP_STRENGTH * .5), "Dormant: half");
+        h.assertTrue(TestKit.near(WheelOfFortuneWheel.misfortuneStrength(carried, 5), .25 * DROP_STRENGTH), "Dormant: half again");
         h.succeed();
     }
 

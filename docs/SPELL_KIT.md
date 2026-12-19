@@ -2169,7 +2169,7 @@ The ability keys ask `Silence.blocksKey(player, key)` first. Knight Of Misfortun
 
 ### Misfortune
 
-An entity's luck is taken: it carries 1 to 5 levels, and every second it rolls a mishap with a 10% chance per level.
+An entity's luck is taken. Since 2026-12-19 the curse **is** the `MISFORTUNE` fate bar: its level is the bar rounded down, 0 to 100 (`Misfortune.TOP`). 10 (`MAX_LEVEL`, what `add` caps at by default) is the old worst; past it mishaps come more often and harder (fate/`DisasterBalance`) and new ones join. There is no timer: each mishap uses up its `Misfortune.cost(mishap)` (1 to 25), not all of it. The `ticks` argument of `add` is kept for older callers and ignored; `ticksLeft` is always 0.
 
 ```java
 Misfortune.add(target, player, 3, 3, 400);          // 3 levels at once, at most 3, for 20 seconds from now
@@ -2182,7 +2182,11 @@ Misfortune.befall(victim, Misfortune.Mishap.LIGHTNING, 8, player);  // that mish
 Misfortune.addImmunity(entity -> ...);              // some cannot be cursed
 Misfortune.addHalfLevels(entity -> ...);            // some carry only half (bosses)
 Misfortune.addListener((victim, mishap, source) -> ...);   // the look and sound of each mishap
+Misfortune.addSpared(entity -> ...);                // carries it but it never goes off on them (the Wheel of Fortune's holder)
+Misfortune.amount(entity);                          // exact, 0..100
 ```
+
+Fortune mirrors it (`status/GoodFortune`): the `FORTUNE` bar is a level of good fortune that brings good events by itself (glimmer, mend, keen edge, steady, encounter; past 10 golden streak, guardian, miracle, bounty), each using up its `Boon.cost`. `GoodFortune.addSpared` and `GoodFortune.Hooks.encounter` (the Wheel of Fortune's encounters) plug into it.
 
 | Mishap | From level | What happens |
 |---|---|---|
@@ -2191,11 +2195,17 @@ Misfortune.addListener((victim, mishap, source) -> ...);   // the look and sound
 | `BACKFIRE` | 3 | The next thing it shoots flies wide (up to 30 degrees) |
 | `FALLING_STONE` | 4 | Magic damage, 5% of its maximum health, counted as the curser's (`DamageFx.credit`) |
 | `CALAMITY` | 5 | 15% of its maximum health; with Catastrophe 30%, and it is thrown up for a fall it did not see coming |
+| `HEXFIRE` | 15 | Cursed fire; players only meet mishaps past `CALAMITY` once over 10 |
+| `RUIN` | 25 | Worn and held gear badly damaged and a heavy hit |
+| `STARFALL` | 40 | Stones fall from the sky around it |
+| `ABYSS` | 60 | Pulled down, blinded and hurt |
+| `CATACLYSM` | 80 | A blast and a heavy fall |
+| `ANNIHILATION` | 100 | The worst: everything at once |
 
 The damage is the status's own; the look is a listener's (Knight Of Misfortune's shows the mishaps it caused). Adding never lowers the level and makes all of it last again. Saved with the entity. Every number is a `public static` at the top of the class. Used by the Curse of Misfortune, the Night Domain, Misfortune, Catastrophe and Ill Omen, and by every Abomination curse (through `Abomination.curse`, which never shortens a longer curse and makes the cursed one a `Connection`).
 
 
-Every level gained also fills the `MISFORTUNE` fate bar by `FortuneBars.MISFORTUNE_PER_LEVEL` (10), see [FortuneBars](#fortunebars-luck-hex-fortune-and-misfortune).
+A level is 1 on the `MISFORTUNE` fate bar (`FortuneBars.MISFORTUNE_PER_LEVEL`), see [FortuneBars](#fortunebars-luck-hex-fortune-and-misfortune). Old saves are divided by 10 once when loaded.
 
 ### FortuneBars: Luck, Hex, Fortune and Misfortune
 
@@ -2205,8 +2215,8 @@ Four bars that every living thing carries, players and mobs alike, shared by eve
 |---|---|---|
 | `LUCK` | 0..300 | Good luck. Fate rolls spend it; blessings, kills, crits and the die fill it |
 | `HEX` | 0..300 | Ill luck (what used to be negative luck). Curses, big hits taken and the die's bad rolls fill it |
-| `FORTUNE` | 0..100 | At 100 a fortuitous encounter, then back to 0 (Wheel of Fortune) |
-| `MISFORTUNE` | 0..100 | At 100 a disaster, then back to 0 (Wheel of Fortune). Every Misfortune level laid adds 10 |
+| `FORTUNE` | 0..100 | Levels of good fortune (status/GoodFortune): good events come by themselves, each using a little up. 10 = the old full bar |
+| `MISFORTUNE` | 0..100 | The Misfortune curse itself, in levels (status/Misfortune). 10 = the old worst curse; no timer, each mishap uses a little up |
 
 Luck and Hex are separate bars: both can be high at once and they do not cancel.
 

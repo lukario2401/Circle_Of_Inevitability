@@ -170,6 +170,13 @@ public final class WheelOfFortune {
 
     /** What 'face' (1-6) gives at full rate, or null when it gives nothing. */
     public static @Nullable Gift gift(int face) {
+        return gift(face, false);
+    }
+
+    /** What 'face' gives; in Frenzy (luka 2026-12-19) a 1 gives Misfortune and a 6 Fortune directly, a level at a time. */
+    public static @Nullable Gift gift(int face, boolean frenzy) {
+        if (frenzy && face == 1) return new Gift(FortuneBars.Bar.MISFORTUNE, WheelOfFortuneTuning.FRENZY_MISFORTUNE_ON_1);
+        if (frenzy && face == 6) return new Gift(FortuneBars.Bar.FORTUNE, WheelOfFortuneTuning.FRENZY_FORTUNE_ON_6);
         return switch (face) {
             case 1 -> new Gift(FortuneBars.Bar.HEX, WheelOfFortuneTuning.HEX_ON_1);
             case 2 -> new Gift(FortuneBars.Bar.HEX, WheelOfFortuneTuning.HEX_ON_2);
@@ -207,7 +214,7 @@ public final class WheelOfFortune {
     public static int roll(ServerPlayer player, int face, boolean forced) {
         float rate = rate(player);
         if (rate <= 0 || face < 1 || face > 6) return 0;
-        Gift gift = gift(face);
+        Gift gift = gift(face, WheelOfFortuneFrenzy.on(player));
         if (gift != null) FortuneBars.add(player, gift.bar(), gift.amount() * rate);
         for (RollListener listener : ROLL_LISTENERS) listener.rolled(player, face, forced);
         if (player.level() instanceof ServerLevel level) {

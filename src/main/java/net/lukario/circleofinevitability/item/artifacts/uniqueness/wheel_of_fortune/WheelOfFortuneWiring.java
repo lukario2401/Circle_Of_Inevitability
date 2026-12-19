@@ -54,6 +54,10 @@ public final class WheelOfFortuneWiring {
 
         // ---- part 10: downsides
         // (end of part 10)
+
+        // ---- 2026-12-19 (luka): the holder is spared their own Fortune and Misfortune: theirs to give away or cash in
+        net.lukario.circleofinevitability.status.Misfortune.addSpared(e -> e instanceof net.minecraft.server.level.ServerPlayer p && WheelOfFortune.carries(p));
+        net.lukario.circleofinevitability.status.GoodFortune.addSpared(e -> e instanceof net.minecraft.server.level.ServerPlayer p && WheelOfFortune.carries(p));
     }
 
     /** True once the parts are joined. For tests. */

@@ -76,7 +76,7 @@ final class AngelOfRedemptionFate {
     static final String FRAGMENTS = "eternal_aeon_fragments";
     static final String FRAGMENT_COUNTER = "eternal_aeon_fragments";
     static final double FORTUNE_TAKEN = 40;                  // the most Luck (or Hex) one fragment carries
-    static final double FORTUNE_BAR_TAKEN = 50;              // the most of the Fortune bar a Fortune fragment carries too
+    static final double FORTUNE_BAR_TAKEN = 5;               // the most Fortune levels (0..100) a Fortune fragment carries too
     static final float VIGOR_SHARE = 0.2f;                   // 20% of max health...
     static final int VIGOR_TICKS = 2400;                     // ...for 2 minutes
     static final int FLIGHT_TICKS = 600;                     // the source cannot fly for 30 s; a player given it flies 30 s
@@ -872,7 +872,7 @@ final class AngelOfRedemptionFate {
 
     /** Carries a fragment worth taking: luck either way, Misfortune, youth or flight. */
     static boolean worthTaking(LivingEntity entity) {
-        return net.lukario.circleofinevitability.fate.LuckUse.luck(entity) >= 10 || net.lukario.circleofinevitability.fate.LuckUse.hex(entity) >= 10 || net.lukario.circleofinevitability.fate.LuckUse.fortune(entity) >= 10
+        return net.lukario.circleofinevitability.fate.LuckUse.luck(entity) >= 10 || net.lukario.circleofinevitability.fate.LuckUse.hex(entity) >= 10 || net.lukario.circleofinevitability.fate.LuckUse.fortune(entity) >= 1
                 || Misfortune.level(entity) > 0 || entity.isBaby() || flies(entity);
     }
 

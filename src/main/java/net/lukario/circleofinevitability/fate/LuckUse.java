@@ -6,8 +6,8 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.Locale;
 
 /**
- * What an ability means when it touches luck, said plainly, on top of the four bars in FortuneBars (Luck 0-200,
- * Hex 0-200, Fortune 0-100, Misfortune 0-100). The old signed Luck.add(+/-) still works, but it can only say "more luck"
+ * What an ability means when it touches luck, said plainly, on top of the four bars in FortuneBars (Luck 0-300,
+ * Hex 0-300, Fortune and Misfortune 0-100 in curse levels: 10 is the old worst, past it is worse still). The old signed Luck.add(+/-) still works, but it can only say "more luck"
  * or "more Hex"; spending luck you have, or washing Hex off, needs these:
  *
  *   LuckUse.bless(target, 30)         // +30 Luck                      LuckUse.curse(target, 30)     // +30 Hex
@@ -19,7 +19,7 @@ import java.util.Locale;
  *   LuckUse.net(e)                    // Luck - Hex, what Luck.balance gives (FateOdds reads this)
  *   LuckUse.mishapOdds(e)             // Misfortune mishaps x0.5 (Luck 200) to x2 (Hex 200)
  *   LuckUse.goodOdds(e)               // its own lucky rolls (a dodge, a resist) x0.5 to x1.5
- *   LuckUse.clearMisfortune(e)        // Misfortune status and the Misfortune bar, both gone
+ *   LuckUse.clearMisfortune(e)        // all Misfortune gone (the curse and the bar are one now)
  *   LuckUse.purify(e)                 // a full cleanse: Misfortune, its bar and all Hex
  *
  * Pure numbers live in LuckMath. Everything here is server only and does nothing on the client.

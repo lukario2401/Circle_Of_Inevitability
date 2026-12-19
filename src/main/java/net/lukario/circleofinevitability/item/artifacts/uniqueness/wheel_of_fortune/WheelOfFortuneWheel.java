@@ -216,7 +216,7 @@ public final class WheelOfFortuneWheel {
     public static double fortuneStrength(Player player, double spend) {
         if (spend < CASH_IN_MIN_FORTUNE) return 0;
         double span = Math.max(1e-6, ENCOUNTER_AT - CASH_IN_MIN_FORTUNE);
-        double t = Math.clamp((spend - CASH_IN_MIN_FORTUNE) / span, 0, 1);
+        double t = Math.clamp((spend - CASH_IN_MIN_FORTUNE) / span, 0, 20);   // past one old full bar it keeps growing
         return (CASH_IN_STRENGTH + (CASH_IN_TOP_STRENGTH - CASH_IN_STRENGTH) * t) * WheelOfFortune.power(player);
     }
 
@@ -249,7 +249,7 @@ public final class WheelOfFortuneWheel {
 
     /** How strong a disaster 'spend' Misfortune drops on a target: spend / 100 x DROP_STRENGTH x power, at most 1. */
     public static double misfortuneStrength(Player player, double spend) {
-        return Math.min(1, spend / 100 * DROP_STRENGTH) * WheelOfFortune.power(player);
+        return Math.min(10, spend / DISASTER_AT * DROP_STRENGTH) * WheelOfFortune.power(player);
     }
 
     /**

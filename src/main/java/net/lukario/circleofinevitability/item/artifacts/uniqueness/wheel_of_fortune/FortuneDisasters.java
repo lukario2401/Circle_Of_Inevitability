@@ -67,6 +67,12 @@ public final class FortuneDisasters {
 
     public enum Disaster {
         ROCKFALL("Rockfall", Mishap.FALLING_STONE, 4),
+        HEXFIRE("Hexfire", Mishap.HEXFIRE, 2),
+        RUIN("Ruin", Mishap.RUIN, 2),
+        STARFALL("Starfall", Mishap.STARFALL, 1),
+        ABYSS("The abyss", Mishap.ABYSS, 1),
+        CATACLYSM("Cataclysm", Mishap.CATACLYSM, 1),
+        ANNIHILATION("Annihilation", Mishap.ANNIHILATION, 1),
         CALAMITY("Calamity", Mishap.CALAMITY, 4),
         CRUSHING_WEIGHT("Crushing weight", Mishap.GRAVITY_CRUSH, 2),
         WITHERING("Withering", Mishap.WITHERING, 2),
@@ -108,11 +114,20 @@ public final class FortuneDisasters {
     // Pure numbers
     // =========================
 
-    /** The curse level a disaster of this strength strikes at: DISASTER_MIN_LEVEL at 0, 10 at 1. */
+    /**
+     * The curse level a disaster of this strength strikes at: DISASTER_MIN_LEVEL at 0, 10 at 1, and past 1 ten levels
+     * a point (strength 10 = Misfortune 100).
+     */
     public static int levelFor(double strength) {
-        double s = clamp01(strength);
+        double s = clampStrength(strength);
         int min = WheelOfFortuneTuning.DISASTER_MIN_LEVEL;
-        return Math.clamp(Math.round(min + (Misfortune.MAX_LEVEL - min) * s), 1, Misfortune.MAX_LEVEL);
+        if (s > 1) return Math.clamp(Math.round(10 * s), Misfortune.MAX_LEVEL, Misfortune.TOP);
+        return (int) Math.clamp(Math.round(min + (Misfortune.MAX_LEVEL - min) * s), 1, Misfortune.MAX_LEVEL);
+    }
+
+    /** A disaster's strength: 0 to 10 (1 = the old full bar, 10 = Misfortune 100). */
+    private static double clampStrength(double v) {
+        return Double.isFinite(v) ? Math.max(0, Math.min(10, v)) : 0;
     }
 
     /** Misfortune gained per second from Hex over 100, before rate and envy. 0 at Hex 100 or less. */
@@ -149,7 +164,7 @@ public final class FortuneDisasters {
         if (!(strength > 0)) return null;
         if (target instanceof Player p && (p.isCreative() || p.isSpectator())) return null;
         if (Misfortune.isImmune(target)) return null;
-        double s = clamp01(strength);
+        double s = clampStrength(strength);
         int level = levelFor(s);
         List<Disaster> pool = allowed(level);
         Disaster disaster = Weighted.pick(pool, d -> d.weight, target.getRandom()::nextInt);
@@ -161,13 +176,13 @@ public final class FortuneDisasters {
     /** That disaster on 'target' now (for tests and for a power that picks its own). */
     public static void trigger(LivingEntity target, Disaster disaster, double strength, LivingEntity source) {
         if (target == null || !(target.level() instanceof ServerLevel sl) || !target.isAlive()) return;
-        double s = clamp01(strength);
+        double s = clampStrength(strength);
         int level = levelFor(s);
         Player by = source instanceof Player p && source != target ? p : null;
         announce(sl, target, disaster);
         switch (disaster) {
             case ROCKFALL -> {
-                int stones = 1 + (int) Math.round(2 * s);
+                int stones = 1 + (int) Math.round(2 * Math.min(1, s));
                 Later.times(sl, 0, 10, stones, i -> mishap(target, Mishap.FALLING_STONE, level, by, s));
             }
             case CHAIN_OF_MISHAPS -> {
@@ -177,9 +192,9 @@ public final class FortuneDisasters {
             }
             case TURN_OF_THE_WHEEL -> {
                 double luck = FortuneBars.get(target, FortuneBars.Bar.LUCK);
-                double turned = luck * WheelOfFortuneTuning.DISASTER_TURN_SHARE * s;
+                double turned = luck * WheelOfFortuneTuning.DISASTER_TURN_SHARE * Math.min(1, s);
                 if (turned > 0) FortuneBars.addExact(target, FortuneBars.Bar.HEX, FortuneBars.spend(target, FortuneBars.Bar.LUCK, turned));
-                FortuneBars.set(target, FortuneBars.Bar.FORTUNE, 0);
+                FortuneBars.spend(target, FortuneBars.Bar.FORTUNE, WheelOfFortuneTuning.DISASTER_AT * s);   // its good fortune turns too
                 mishap(target, Mishap.STUMBLE, level, by, s);
             }
             case METEOR_STORM -> {
@@ -254,14 +269,13 @@ public final class FortuneDisasters {
         hooked = true;
         FortuneBars.addFillModifier((entity, bar, amount) -> bar == FortuneBars.Bar.MISFORTUNE && amount > 0
                 ? envy(FortuneBars.get(entity, FortuneBars.Bar.LUCK)) : 1);
-        FortuneBars.onReach(FortuneBars.Bar.MISFORTUNE, WheelOfFortuneTuning.DISASTER_AT, entity -> {
-            // Later, not inside the bar's own change, so every other listener sees this change before the bar empties.
-            if (entity.level() instanceof ServerLevel sl) Later.run(sl, 1, () -> strikeIfFull(entity));
-        });
+        // Since 2026-12-19 (luka) the bar IS the Misfortune curse (status/Misfortune strikes mishaps from it every second);
+        // a full bar no longer strikes one disaster.
     }
 
     /** Strikes only if the bar is still full (the tick and the listener can both ask; the first empties it). */
     public static Disaster strikeIfFull(LivingEntity entity) {
+        if (true) return null;                                    // retired 2026-12-19: status/Misfortune strikes from the level
         if (entity == null || !entity.isAlive() || entity.isRemoved() || entity.level().isClientSide()) return null;
         if (FortuneBars.get(entity, FortuneBars.Bar.MISFORTUNE) < WheelOfFortuneTuning.DISASTER_AT) return null;
         return strike(entity);

@@ -16,18 +16,18 @@ passing after a change; the ones in `WheelOfFortuneDownsideGameTests` check that
 ## How fast it fills (the balance)
 
 Held in hand and not fighting, one roll every 10 seconds adds on average: Luck +1.67, Hex +1.67 and the creep +1,
-Fortune +1. So:
+Fortune +0.1. So:
 
 | | Held | Carried (a quarter) |
 |---|---|---|
 | Luck to 100 (small fortunes start) | about 10 minutes | about 40 minutes |
 | Hex to 100 (Misfortune starts filling) | about 6 minutes | about 25 minutes |
-| First fortuitous encounter (Fortune 100) | about 17 minutes | over an hour |
-| A disaster at Hex 150 / 200 | every 6.7 / 3.3 minutes | a quarter as often |
+| Fortune 10 (the old full bar) | about 17 minutes | over an hour |
+| Misfortune 10 (the old worst curse) at Hex 150 / 200 | 6.7 / 3.3 minutes | four times as long |
 
 Kills and crits speed Luck up and big hits speed Hex up. Hex wins slowly unless the holder gives it away (R) or drops
-Misfortune on a foe: that is downside 1 doing its job. With 150 Luck or more (downside 2) disasters come twice as
-often.
+Misfortune on a foe: that is downside 1 doing its job. With 150 Luck or more (downside 2) Misfortune fills twice as
+fast. The holder's own Fortune and Misfortune never go off on them (luka 2026-12-19): they are only for giving and cashing in.
 
 The balance pass (part 10, 2026-12-19) slowed the faces from part 1's first numbers (Hex 10 / 6, Luck 6 / 10, Fortune
 8), which filled every bar in under ten minutes. Luka asked for the die to make you "slowly start accumulating".
@@ -39,9 +39,9 @@ The balance pass (part 10, 2026-12-19) slowed the faces from part 1's first numb
 | `LUCK_MAX`, `HEX_MAX` | 300 | The tops of Luck and Hex (from `FortuneBars.Bar`). |
 | `FORTUNE_MAX`, `MISFORTUNE_MAX` | 100 | The tops of Fortune and Misfortune. |
 | `CONSTANT_FORTUNES_AT` | 100 | Luck from here on brings small fortunes all the time, and they cost no Luck. |
-| `ENCOUNTER_AT` | 100 | Fortune here: a fortuitous encounter, then Fortune goes back to 0. |
-| `DISASTER_AT` | 100 | Misfortune here: a disaster, then Misfortune goes back to 0. |
-| `FortuneBars.MISFORTUNE_PER_LEVEL` | 10 | Each level of the Misfortune curse also fills this much Misfortune (a shared rule, kept in FortuneBars). |
+| `ENCOUNTER_AT` | 10 | One old full Fortune bar: a cash-in of this much is a near-full encounter. Fortune no longer goes off by itself at the top; it brings good events (status/GoodFortune). |
+| `DISASTER_AT` | 10 | One old full Misfortune bar: dropping this much is a full (level 10) disaster; more is stronger, up to level 100. |
+| `FortuneBars.MISFORTUNE_PER_LEVEL` | 1 | A level of the Misfortune curse is 1 Misfortune: the curse and the bar are one (2026-12-19). |
 
 Luck and Hex are separate: both can be high at once.
 
@@ -64,7 +64,8 @@ die on you either way.
 | `HEX_ON_1`, `HEX_ON_2` | 6, 4 | Hex from a 1 and a 2. |
 | (face 3) | 0 | A 3 gives nothing. |
 | `LUCK_ON_4`, `LUCK_ON_5` | 4, 6 | Luck from a 4 and a 5. |
-| `FORTUNE_ON_6` | 6 | Fortune from a 6. |
+| `FORTUNE_ON_6` | 0.6 | Fortune from a 6. |
+| `FRENZY_FORTUNE_ON_6`, `FRENZY_MISFORTUNE_ON_1` | 1, 1 | In Frenzy a 6 adds this Fortune and a 1 this Misfortune directly. |
 | `CAST_COOLDOWN_SECONDS` | 30 | Cast (R): force a roll now, then wait this long. |
 
 All amounts are times the rate.
@@ -124,8 +125,8 @@ ingredient 6 (scaled by strength), helper 10, experience 14, find 12, mending 8,
 | Number | Value | What it does |
 |---|---|---|
 | `HEX_FILLS_MISFORTUNE_FROM` | 100 | Hex above this slowly fills Misfortune. |
-| `MISFORTUNE_PER_SECOND_AT_FULL_HEX` | 1 | Misfortune a second at Hex 300 (0.5 at 200, as before the bars grew), in a straight line down to 0 at Hex 100. |
-| `EXCHANGE_RATE` | 2 | Cash in Luck / Hex: this much Luck buys 1 Fortune, this much Hex 1 Misfortune. |
+| `MISFORTUNE_PER_SECOND_AT_FULL_HEX` | 0.1 | Misfortune levels a second at Hex 300 (0.05 at 200), in a straight line down to 0 at Hex 100. |
+| `EXCHANGE_RATE` | 20 | Cash in Luck / Hex: this much Luck buys 1 Fortune, this much Hex 1 Misfortune (levels). |
 | `FRENZY_SPEED` | 5 | Frenzy (R wheel, 4): the die rolls this many times as fast and turns this much faster; Cast has no wait. |
 | `SIGHT_RANGE`, `SIGHT_MAX`, `SIGHT_EVERY_TICKS` | 16, 32, 10 | Fate sight: held, the bars of the nearest 32 creatures within 16 blocks, sent every 10 ticks. |
 | `ENVY_LUCK`, `ENVY_MULTIPLIER` | 150, 2 | Downside 2: at 150 Luck or more Misfortune fills twice as fast. |
@@ -142,10 +143,10 @@ thunderstruck 2, meteor storm 1, chain of mishaps 2, doom 1, turn of the wheel 2
 | Number | Value | What it does |
 |---|---|---|
 | `GIVE_RANGE`, `AIM_CONE_DEGREES` | 16, 20 | Give away and dropping Misfortune reach a creature 16 blocks away, 20 degrees off the crosshair. |
-| `GIVE_STEP` | 10 | Give away moves 10 at a time by default. |
+| `GIVE_STEP`, `GIVE_STEP_LEVELS` | 10, 1 | Give away moves Luck and Hex 10 at a time, Fortune and Misfortune 1 level at a time. |
 | `DEBT_SHARE` | 0.10 | Downside 3: you take a tenth of what you give away, as Hex. |
-| `CASH_IN_MIN_FORTUNE`, `CASH_IN_STRENGTH`, `CASH_IN_TOP_STRENGTH` | 25, 0.4, 0.75 | Cash in Fortune: at least 25; the encounter is 0.4 strong at 25 Fortune, up to 0.75 at 100. |
-| `DROP_MIN_MISFORTUNE`, `DROP_STRENGTH` | 25, 1 | Drop Misfortune on a foe: at least 25; its disaster is (dropped / 100) strong. |
+| `CASH_IN_MIN_FORTUNE`, `CASH_IN_STRENGTH`, `CASH_IN_TOP_STRENGTH` | 2.5, 0.4, 0.75 | Cash in Fortune: at least 2.5; the encounter is 0.4 strong at 2.5 Fortune, 0.75 at 10, and keeps growing past it (up to `ENCOUNTER_MAX_STRENGTH`). |
+| `DROP_MIN_MISFORTUNE`, `DROP_STRENGTH` | 2.5, 1 | Drop Misfortune on a foe: at least 2.5; its disaster is (dropped / 10) strong, so 10 is the old full disaster (level 10) and 100 a level 100 one. |
 | `CAST_COOLDOWN_SECONDS` | 30 | Cast: a forced roll, then 30 seconds' wait. |
 
 Cash in and drop strengths are times the die's power (half carried).

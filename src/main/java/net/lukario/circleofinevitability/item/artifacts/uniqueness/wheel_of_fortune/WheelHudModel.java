@@ -27,12 +27,13 @@ public final class WheelHudModel {
     /**
      * The marks on each bar. Crossing one upward flashes the bar. Luck: 100 constant small fortunes, 150 envy
      * (Misfortune fills twice as fast), 300 full. Hex: 100 starts filling Misfortune, 300 full. Fortune and
-     * Misfortune: 100 sets off an encounter or a disaster.
+     * Misfortune are levels 0..100: 10 is the old worst curse (or best blessing), 50 and 100 are far past it.
+     * They never go off on the die holder (luka 2026-12-19); they are only for giving and cashing in.
      */
-    public static final double[][] MARKS = {{100, 150, 300}, {100, 300}, {100}, {100}};
+    public static final double[][] MARKS = {{100, 150, 300}, {100, 300}, {10, 50, 100}, {10, 50, 100}};
 
-    /** A Fortune or Misfortune drop this big in one update means the encounter or disaster just went off. */
-    public static final double SPENT_DROP = 50;
+    /** A Fortune or Misfortune drop this big in one update (given away or cashed in) flashes the bar as spent. */
+    public static final double SPENT_DROP = 2.5;
 
     /** How long a flash lasts, and how many times it pulses in that time. */
     public static final int FLASH_TICKS = 30, FLASH_PULSES = 3;
@@ -92,17 +93,18 @@ public final class WheelHudModel {
         return passed;
     }
 
-    /** True if Fortune or Misfortune just went off (a big drop), so the bar flashes even when the 100 never synced. */
+    /** True if a lump of Fortune or Misfortune just left the bar (given away or cashed in). */
     public static boolean spent(int bar, double before, double after) {
         return (bar == FORTUNE || bar == MISFORTUNE) && before - after >= SPENT_DROP;
     }
 
     /** What a flash says beside the bar, for the mark crossed (or spent = true). */
     public static String flashText(int bar, double mark, boolean spent) {
-        if (spent) return bar == FORTUNE ? "Encounter!" : "Disaster!";
+        if (spent) return "Spent";
         if (bar == LUCK) return mark >= 300 ? "Full" : mark >= 150 ? "Envy" : "Blessed";
         if (bar == HEX) return mark >= 300 ? "Full" : "Spreading";
-        return bar == FORTUNE ? "Encounter!" : "Disaster!";
+        if (bar == FORTUNE) return mark >= 100 ? "Chosen" : mark >= 50 ? "Golden" : "Blessed";
+        return mark >= 100 ? "Annihilation" : mark >= 50 ? "Doomed" : "Very bad";
     }
 
     /** 0..1 brightness of a flash this many ticks old: FLASH_PULSES bright pulses, gone after FLASH_TICKS. */

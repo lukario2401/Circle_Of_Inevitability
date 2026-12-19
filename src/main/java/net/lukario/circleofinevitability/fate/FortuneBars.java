@@ -24,9 +24,10 @@ import java.util.function.Consumer;
  *
  *   LUCK        0..300   good fortune; spent by Fate rolls, filled by blessings, kills, crits, the Wheel of Fortune die
  *   HEX         0..300   ill fortune (the old "negative luck"); filled by curses, big hits taken, the die's bad rolls
- *   FORTUNE     0..100   at 100 a fortuitous encounter (Wheel of Fortune part 5), then back to 0
- *   MISFORTUNE  0..100   at 100 a disaster (Wheel of Fortune part 6), then back to 0; every Misfortune level laid
- *                        (status/Misfortune.add) also adds MISFORTUNE_PER_LEVEL here
+ *   FORTUNE     0..100   good fortune in levels (status/GoodFortune): every second it may bring a good event, each
+ *                        event uses some up; 10 is a lot, more is even better (luka 2026-12-19)
+ *   MISFORTUNE  0..100   THE Misfortune curse itself, in levels (status/Misfortune reads its level from here): 10 is the
+ *                        old top curse, very bad, more is even worse; each mishap uses some up (luka 2026-12-19)
  *
  * Luck and Hex are separate: both can be high at once, they do not cancel. status/Luck keeps the old signed view
  * (Luck.balance = LUCK - HEX) so older callers still work.
@@ -91,8 +92,10 @@ public final class FortuneBars {
         }
     }
 
-    /** How much of the MISFORTUNE bar each Misfortune level laid adds (status/Misfortune.add). */
-    public static double MISFORTUNE_PER_LEVEL = 10;
+    /** How much of the MISFORTUNE bar one Misfortune level is: 1 (the bar IS the curse, in levels). */
+    public static double MISFORTUNE_PER_LEVEL = 1;
+    /** Saved bars before 2026-12-19 held Fortune and Misfortune ten times larger (0..100 for ten levels). */
+    static final String LEVELS = "levels";
 
     static final String TAG = "circle_of_inevitability_fortune_bars";
     /** Where status/Luck kept its one signed number before the bars (-100..100). Read once, then moved. */
@@ -327,8 +330,18 @@ public final class FortuneBars {
     /** The saved bars, moving the old signed luck in the first time (positive -> LUCK, negative -> HEX). */
     private static CompoundTag read(LivingEntity entity) {
         CompoundTag data = entity.getPersistentData();
-        if (data.contains(TAG)) return data.getCompoundOrEmpty(TAG);
+        if (data.contains(TAG)) {
+            CompoundTag saved = data.getCompoundOrEmpty(TAG);
+            if (!saved.contains(LEVELS) && !entity.level().isClientSide()) {      // older save: Fortune / Misfortune in tenths
+                for (Bar bar : new Bar[]{Bar.FORTUNE, Bar.MISFORTUNE})
+                    if (saved.contains(bar.key())) saved.putDouble(bar.key(), saved.getDoubleOr(bar.key(), 0d) / 10);
+                saved.putBoolean(LEVELS, true);
+                data.put(TAG, saved);
+            }
+            return saved;
+        }
         CompoundTag tag = new CompoundTag();
+        tag.putBoolean(LEVELS, true);
         if (data.contains(OLD_BALANCE)) {
             double old = data.getDoubleOr(OLD_BALANCE, 0d);
             if (Double.isFinite(old)) {

@@ -113,12 +113,14 @@ public final class FortuneEncountersGameTests {
         FortuneEncounters.addListener((who, e, s) -> {
             if (who == p) { fired.incrementAndGet(); strength.set(s); }
         });
-        FortuneBars.set(p, FortuneBars.Bar.FORTUNE, 99);
-        h.assertTrue(!FortuneEncounters.checkFull(p) && Math.abs(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) - 99) < EPS,
-                "99 Fortune: nothing, and it stays");
+        // Since 2026-12-19 (luka) Fortune mirrors Misfortune: a level that brings good events, each using up a little.
         FortuneBars.set(p, FortuneBars.Bar.FORTUNE, 100);
-        h.assertTrue(FortuneEncounters.checkFull(p), "100 Fortune: an encounter");
-        h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) == 0, "...and Fortune back to 0");
+        h.assertTrue(!FortuneEncounters.checkFull(p) && Math.abs(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) - 100) < EPS,
+                "A full Fortune bar no longer goes off all at once");
+        FortuneBars.set(p, FortuneBars.Bar.FORTUNE, 10);
+        net.lukario.circleofinevitability.status.GoodFortune.befall(p, net.lukario.circleofinevitability.status.GoodFortune.Boon.ENCOUNTER);
+        h.assertTrue(Math.abs(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) - (10 - net.lukario.circleofinevitability.status.GoodFortune.Boon.ENCOUNTER.cost)) < EPS,
+                "A good event uses up only its own share of Fortune; left " + FortuneBars.get(p, FortuneBars.Bar.FORTUNE));
         h.assertTrue(Math.abs(FortuneEncounters.strengthFor(p) - 1.0) < EPS, "Without the die: full strength");
 
         ServerPlayer bag = player(h, Hold.INVENTORY, "wof-enc-full2");
@@ -127,8 +129,8 @@ public final class FortuneEncountersGameTests {
         h.assertTrue(Math.abs(FortuneEncounters.strengthFor(held) - 1.0) < EPS, "Die held: full strength");
 
         h.runAfterDelay(4, () -> {
-            h.assertTrue(fired.get() == 1, "Exactly one encounter, though the bars' hook looked too");
-            h.assertTrue(Math.abs(strength.get() - 1.0) < EPS, "At full strength");
+            h.assertTrue(fired.get() == 1, "Exactly one encounter, from the good event");
+            h.assertTrue(Math.abs(strength.get() - 1.0) < EPS, "Fortune 10 (the old full bar) gives full strength; got " + strength.get());
             h.succeed();
         });
     }
@@ -141,11 +143,22 @@ public final class FortuneEncountersGameTests {
         FortuneEncounters.addListener((who, e, s) -> {
             if (who == p) fired.incrementAndGet();
         });
-        FortuneBars.set(p, FortuneBars.Bar.FORTUNE, 99);
+        FortuneBars.set(p, FortuneBars.Bar.FORTUNE, 99.9);
         WheelOfFortune.roll(p, 6, true);
+        h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) >= 99.9, "A 6 adds Fortune");
+        // Frenzy: the die rolls Fortune (6) and Misfortune (1) straight into its bars (luka 2026-12-19)
+        WheelOfFortuneFrenzy.set(p.getMainHandItem(), true);
+        FortuneBars.set(p, FortuneBars.Bar.FORTUNE, 0);
+        FortuneBars.set(p, FortuneBars.Bar.MISFORTUNE, 0);
+        WheelOfFortune.roll(p, 6, true);
+        WheelOfFortune.roll(p, 1, true);
+        h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) > 0 && FortuneBars.get(p, FortuneBars.Bar.MISFORTUNE) > 0,
+                "In Frenzy a 6 rolls Fortune and a 1 rolls Misfortune directly");
+        h.assertTrue(WheelOfFortune.gift(1, false) == null || WheelOfFortune.gift(1, false).bar() != FortuneBars.Bar.MISFORTUNE,
+                "Outside Frenzy a 1 gives no Misfortune");
         h.runAfterDelay(4, () -> {
-            h.assertTrue(fired.get() == 1, "A 6 that tops Fortune to 100 brings one encounter");
-            h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) == 0, "...and empties Fortune");
+            h.assertTrue(fired.get() == 0, "The holder is spared their own Fortune: no encounter goes off on them");
+            h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.FORTUNE) > 0, "...and it stays theirs");
             h.succeed();
         });
     }

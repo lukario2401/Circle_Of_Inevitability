@@ -241,9 +241,9 @@ public final class FortuneEncounters {
     public static synchronized void hookIntoBars() {
         if (hooked) return;
         hooked = true;
-        FortuneBars.onReach(FortuneBars.Bar.FORTUNE, WheelOfFortuneTuning.ENCOUNTER_AT, entity -> {
-            if (entity.level() instanceof ServerLevel sl) Later.run(sl, 1, () -> checkFull(entity));
-        });
+        // Since 2026-12-19 (luka) Fortune is a level that brings good events by itself (status/GoodFortune); a full bar no
+        // longer fires one encounter. GoodFortune's ENCOUNTER events come here instead:
+        net.lukario.circleofinevitability.status.GoodFortune.Hooks.encounter = (who, strength) -> trigger(who, strength) != null;
     }
 
     /**
@@ -251,6 +251,7 @@ public final class FortuneEncounters {
      * call often; FortuneEncounterEvents calls it for every player twice a second.
      */
     public static boolean checkFull(LivingEntity who) {
+        if (true) return false;                                   // retired 2026-12-19: status/GoodFortune brings the events
         if (who == null || who.isRemoved() || who.level().isClientSide() || !who.isAlive()) return false;
         if (FortuneBars.get(who, FortuneBars.Bar.FORTUNE) < WheelOfFortuneTuning.ENCOUNTER_AT) return false;
         FortuneBars.set(who, FortuneBars.Bar.FORTUNE, 0);          // first, so nothing below can fire it twice

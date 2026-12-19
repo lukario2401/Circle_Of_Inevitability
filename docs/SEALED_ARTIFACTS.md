@@ -1016,23 +1016,27 @@ else on you it is **dormant**: its bars fill at **a quarter** of the speed and i
 | --- | --- | --- |
 | **Luck** | 0 to 300 | The higher, the more often your hits land 1.5x harder, you shrug off half a hit, your arrows bend toward a foe and a kill drops more loot and XP. At 100 or more, small fortunes come all the time (a little loot on a kill, a heal on a crit, a tiny boon every so often) and they cost no Luck. |
 | **Hex** | 0 to 300 | The mirror of Luck (the "unluck" bar, renamed): your hits glance for half, hits on you land 1.5x harder, arrows drift wide, loot shrinks. Above 100 it slowly fills Misfortune. |
-| **Fortune** | 0 to 100 | At 100: a **fortuitous encounter**, then it drops to 0. One of: a treasure chest, Heaven's favour (lightning on the nearest foes), a blessing, a rare Beyonder ingredient, a friendly stranger, a shower of experience, a lucky find, Fortune mends your gear, a lucky streak, a loaded roll. |
-| **Misfortune** | 0 to 100 | At 100: a **disaster** on you from the Misfortune curse's mishaps, then it drops to 0. One of: rockfall, calamity, crushing weight, withering, thunderstruck, meteor storm, a chain of mishaps, doom, turn of the wheel. A disaster never takes more than 35% of a player's max health. |
+| **Fortune** | 0 to 100 | The mirror of Misfortune: a level of good fortune. Good events come by themselves, more often and bigger the higher it is (a glimmer, mending, a keen edge, steadiness, a **fortuitous encounter**; past 10 a golden streak, a guardian, a miracle, a bounty), and each one uses up a little of it (status/GoodFortune). An encounter is one of: a treasure chest, Heaven's favour (lightning on the nearest foes), a blessing, a rare Beyonder ingredient, a friendly stranger, a shower of experience, a lucky find, Fortune mends your gear, a lucky streak, a loaded roll. |
+| **Misfortune** | 0 to 100 | **The** Misfortune curse (since 2026-12-19 the curse and this bar are one). Its level is the bar; **10 is the old worst** curse, past it is worse still: mishaps come more often and harder, and new ones join (hexfire 15, ruin 25, starfall 40, abyss 60, cataclysm 80, annihilation 100). No timer: each mishap uses up a little of it (1 for a stumble up to 25 for annihilation), not all of it. Disasters from the die (dropped on a target) use the same mishaps. A disaster never takes more than 35% of a player's max health. |
 
 Luck and Hex are separate: both can be high at once (they do not cancel). The bars are not the die's alone: **every
 creature has them** (fate/FortuneBars), and every older power that gave or took luck or laid the Misfortune curse now
 fills them (Snake Of Mercury, Angel Of Redemption, Knight Of Misfortune, Magnified Fate, the Circle, cleanses). Each
-level of the Misfortune curse also adds 10 Misfortune. Those powers' rolls read Luck minus Hex.
+level of the Misfortune curse is 1 Misfortune. Those powers' rolls read Luck minus Hex.
+
+**The holder is spared** their own Fortune and Misfortune: while the die is on you, neither ever goes off on you. They
+are yours to give away and cash in.
 
 ### How the bars fill
 
 - **The die rolls itself every 10 seconds** while it is on you: a **4 or 5** adds Luck (4, 6), a **6** adds Fortune
-  (6), a **1 or 2** adds Hex (6, 4), a **3** nothing. Dormant, a quarter of that.
+  (0.6), a **1 or 2** adds Hex (6, 4), a **3** nothing. Dormant, a quarter of that. In **Frenzy** a 6 adds 1 Fortune
+  and a 1 adds 1 Misfortune straight away (instead of Hex).
 - **Kills and crits** add Luck (2 a kill, 6 a Beyonder kill, 1 a crit); a **big hit taken** (a quarter of your health,
   or 8 HP) adds 4 Hex.
-- **Hex over 100** slowly fills Misfortune (0.5 a second at 200 Hex, up to 1 at 300).
+- **Hex over 100** slowly fills Misfortune (0.05 a second at 200 Hex, up to 0.1 at 300).
 
-Held, Luck reaches 100 in about 10 minutes and the first encounter comes in about 17.
+Held, Luck reaches 100 in about 10 minutes and Fortune reaches 10 (the old full bar) in about 17.
 
 ### R: the die's wheel
 
@@ -1040,9 +1044,9 @@ Held, Luck reaches 100 in about 10 minutes and the first encounter comes in abou
 
 1. **Give away:** pass any bar, any amount, to a creature up to 16 blocks away. Hex and Misfortune for enemies, Luck and
    Fortune for allies.
-2. **Cash in:** spend 25 Fortune or more for a smaller encounter now, or drop 25 Misfortune or more onto the creature
-   you aimed at as a disaster. Its **Luck / Hex** page turns Luck into Fortune and Hex into Misfortune, 2 for 1
-   (`EXCHANGE_RATE`); reaching 100 sets off the encounter or disaster as usual.
+2. **Cash in:** spend 2.5 Fortune or more for an encounter now, or drop 2.5 Misfortune or more onto the creature
+   you aimed at as a disaster (10 = the old full one; more is stronger, up to a level 100 disaster). Its **Luck / Hex**
+   page turns Luck into Fortune and Hex into Misfortune, 20 for 1 (`EXCHANGE_RATE`).
 3. **Cast:** roll the die now, then wait 30 seconds (no wait in Frenzy).
 4. **Frenzy:** switch the die's Frenzy on or off. In Frenzy it rolls itself **5x as fast** (every 2 s instead of 10),
    turns 5x faster in the hand and Cast has **no wait**. Can't Stop Rolling's Hex creeps in with every roll, so 5x as

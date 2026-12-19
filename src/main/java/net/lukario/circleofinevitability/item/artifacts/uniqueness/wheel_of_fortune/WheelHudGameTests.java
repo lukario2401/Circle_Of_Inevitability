@@ -54,15 +54,17 @@ public final class WheelHudGameTests {
         h.assertTrue(crossed(LUCK, 90, 300) == 300, "A big jump flashes for the highest mark passed");
         h.assertTrue(crossed(LUCK, 110, 140) == -1 && crossed(LUCK, 160, 90) == -1, "No mark passed upward, no flash");
         h.assertTrue(crossed(HEX, 99.5, 100) == 100 && crossed(HEX, 150, 120) == -1, "Hex flashes at 100, not when falling");
-        h.assertTrue(crossed(FORTUNE, 95, 100) == 100 && crossed(MISFORTUNE, 40, 100) == 100, "Fortune and Misfortune flash at 100");
+        h.assertTrue(crossed(FORTUNE, 9, 10) == 10 && crossed(MISFORTUNE, 40, 100) == 100 && crossed(MISFORTUNE, 40, 60) == 50,
+                "Fortune and Misfortune flash at 10 (the old worst), 50 and 100");
 
-        h.assertTrue(spent(FORTUNE, 96, 0) && spent(MISFORTUNE, 100, 2), "Fortune or Misfortune going off flashes too");
-        h.assertTrue(!spent(FORTUNE, 30, 0) && !spent(LUCK, 200, 0) && !spent(HEX, 200, 0),
-                "A small drop, or Luck and Hex dropping, is not an encounter or disaster");
+        h.assertTrue(spent(FORTUNE, 10, 0) && spent(MISFORTUNE, 30, 20), "Giving or cashing in Fortune or Misfortune flashes");
+        h.assertTrue(!spent(FORTUNE, 3, 2) && !spent(LUCK, 200, 0) && !spent(HEX, 200, 0),
+                "A small drop, or Luck and Hex dropping, does not");
 
         h.assertTrue(flashText(LUCK, 100, false).equals("Blessed") && flashText(LUCK, 150, false).equals("Envy")
-                && flashText(HEX, 100, false).equals("Spreading") && flashText(FORTUNE, -1, true).equals("Encounter!")
-                && flashText(MISFORTUNE, 100, false).equals("Disaster!"), "Each flash says why");
+                && flashText(HEX, 100, false).equals("Spreading") && flashText(FORTUNE, -1, true).equals("Spent")
+                && flashText(MISFORTUNE, 10, false).equals("Very bad") && flashText(MISFORTUNE, 100, false).equals("Annihilation"),
+                "Each flash says why");
 
         h.assertTrue(flash(-1) == 0 && flash(0) == 0 && flash(FLASH_TICKS) == 0, "No glow before, at the start, or after a flash");
         float peak = 0;

@@ -41,8 +41,9 @@ public final class FortuneDisastersGameTests {
 
     private static void numbers(GameTestHelper h) {
         h.assertTrue(FortuneDisasters.levelFor(0) == WheelOfFortuneTuning.DISASTER_MIN_LEVEL, "The weakest strikes at the lowest level");
-        h.assertTrue(FortuneDisasters.levelFor(1) == Misfortune.MAX_LEVEL && FortuneDisasters.levelFor(9) == Misfortune.MAX_LEVEL,
-                "A full bar strikes at level 10, never past it");
+        h.assertTrue(FortuneDisasters.levelFor(1) == Misfortune.MAX_LEVEL, "One old full bar strikes at level 10");
+        h.assertTrue(FortuneDisasters.levelFor(2.5) == 25 && FortuneDisasters.levelFor(10) == Misfortune.TOP
+                && FortuneDisasters.levelFor(99) == Misfortune.TOP, "Past it, level 10 x strength, up to 100");
         h.assertTrue(FortuneDisasters.levelFor(.5) == 7 && FortuneDisasters.levelFor(-3) == WheelOfFortuneTuning.DISASTER_MIN_LEVEL
                 && FortuneDisasters.levelFor(Double.NaN) == WheelOfFortuneTuning.DISASTER_MIN_LEVEL, "Half a bar = level 7; nonsense = weakest");
 
@@ -56,26 +57,39 @@ public final class FortuneDisastersGameTests {
         var low = FortuneDisasters.allowed(WheelOfFortuneTuning.DISASTER_MIN_LEVEL);
         h.assertTrue(low.contains(Disaster.ROCKFALL) && low.contains(Disaster.TURN_OF_THE_WHEEL)
                 && !low.contains(Disaster.DOOM) && !low.contains(Disaster.METEOR_STORM), "A weak disaster cannot be Doom");
-        h.assertTrue(FortuneDisasters.allowed(10).size() == Disaster.values().length, "A full bar can be any of them");
+        h.assertTrue(FortuneDisasters.allowed(10).contains(Disaster.DOOM) && !FortuneDisasters.allowed(10).contains(Disaster.ANNIHILATION),
+                "Level 10 (the old full bar) can be any of the old ones, not the new ones past it");
+        h.assertTrue(FortuneDisasters.allowed(Misfortune.TOP).size() == Disaster.values().length, "Level 100 can be any of them");
         h.assertTrue(FortuneDisasters.trigger(null, 1, null) == null, "No target, no disaster");
         h.succeed();
     }
 
+    /**
+     * Since 2026-12-19 (luka) the Misfortune bar IS the Misfortune curse: its level, no timer, nothing goes off all at once,
+     * and each mishap uses up only its own cost. The die holder is spared their own.
+     */
     private static void fullBar(GameTestHelper h) {
         FortuneDisasters.hookIntoBars();
         Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1), 400, 400);
-        FortuneBars.set(zombie, Bar.MISFORTUNE, 99);
-        h.assertTrue(FortuneDisasters.strikeIfFull(zombie) == null, "99 is not full");
         FortuneBars.set(zombie, Bar.MISFORTUNE, 100);
-        Disaster struck = FortuneDisasters.strikeIfFull(zombie);
-        h.assertTrue(struck != null, "A full bar strikes");
-        h.assertTrue(FortuneBars.get(zombie, Bar.MISFORTUNE) == 0, "...and empties");
-        h.assertTrue(FortuneDisasters.strikeIfFull(zombie) == null, "...so a second ask does nothing");
-        // The bar's own listener asks again a tick later: by then it is empty, so nothing more strikes.
-        h.runAfterDelay(3, () -> {
-            h.assertTrue(FortuneBars.get(zombie, Bar.MISFORTUNE) == 0, "The listener's late ask found it empty");
-            h.succeed();
-        });
+        h.assertTrue(FortuneDisasters.strikeIfFull(zombie) == null && FortuneBars.get(zombie, Bar.MISFORTUNE) == 100,
+                "A full bar no longer goes off all at once");
+        h.assertTrue(Misfortune.level(zombie) == 100 && Misfortune.ticksLeft(zombie) == 0, "The bar is the curse's level, with no timer");
+
+        FortuneBars.set(zombie, Bar.MISFORTUNE, 12.5);
+        h.assertTrue(Misfortune.level(zombie) == 12, "Its level is the bar rounded down");
+        h.assertTrue(Misfortune.trigger(zombie, false), "A mishap befalls it");
+        double left = FortuneBars.get(zombie, Bar.MISFORTUNE);
+        h.assertTrue(left >= 10.5 && left <= 11.5, "...and uses up only that mishap's share (1 or 2), not all of it; left " + left);
+
+        ServerPlayer holder = TestKit.player(h, "wof-spared-own");
+        holder.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.WHEEL_OF_FORTUNE.get()));
+        FortuneBars.set(holder, Bar.MISFORTUNE, 50);
+        h.assertTrue(Misfortune.spared(holder) && !Misfortune.trigger(holder, true) && FortuneBars.get(holder, Bar.MISFORTUNE) == 50,
+                "The die holder is spared their own Misfortune (it stays theirs to give or cash in)");
+        h.assertTrue(net.lukario.circleofinevitability.status.GoodFortune.spared(holder), "...and their own Fortune");
+        h.assertTrue(!Misfortune.spared(zombie), "Anyone else is not");
+        h.succeed();
     }
 
     private static void hexFills(GameTestHelper h) {
@@ -163,7 +177,8 @@ public final class FortuneDisastersGameTests {
         h.assertTrue(TestKit.near(FortuneBars.get(holder, Bar.LUCK), 100 * (1 - WheelOfFortuneTuning.DISASTER_TURN_SHARE))
                 && TestKit.near(FortuneBars.get(holder, Bar.HEX), 100 * WheelOfFortuneTuning.DISASTER_TURN_SHARE),
                 "Turn of the wheel: a quarter of the Luck turns to Hex");
-        h.assertTrue(FortuneBars.get(holder, Bar.FORTUNE) == 0, "...and Fortune is lost");
+        h.assertTrue(TestKit.near(FortuneBars.get(holder, Bar.FORTUNE), 50 - WheelOfFortuneTuning.DISASTER_AT),
+                "...and some Fortune is lost; left " + FortuneBars.get(holder, Bar.FORTUNE));
         h.succeed();
     }
 }

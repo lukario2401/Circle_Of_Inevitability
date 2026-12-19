@@ -162,7 +162,7 @@ final class AngelOfRedemptionRituals {
         double luck = Luck.balance(entity);                  // Luck minus Hex
         int misfortune = Misfortune.level(entity);
         // a nearly full Misfortune bar is a disaster on its way too
-        if (misfortune >= DISASTER_MISFORTUNE || net.lukario.circleofinevitability.fate.LuckUse.misfortune(entity) >= 80
+        if (misfortune >= DISASTER_MISFORTUNE || net.lukario.circleofinevitability.fate.LuckUse.misfortune(entity) >= 8
                 || entity.getHealth() < entity.getMaxHealth() / 4) return AngelOfRedemptionFx.THORN_BLACK;
         if (entity instanceof Animal animal && animal.isInLove()) return AngelOfRedemptionFx.LOVE_PINK;
         if (luck > LUCKY) return AngelOfRedemptionFx.LUCK_GOLD;
@@ -280,10 +280,10 @@ final class AngelOfRedemptionRituals {
     static String fateOf(ServerPlayer asker, String name) {
         ServerPlayer other = asker.level().getServer().getPlayerList().getPlayerByName(name);
         if (other == null) return "I do not know that name.";
-        if (Misfortune.level(other) >= DISASTER_MISFORTUNE || net.lukario.circleofinevitability.fate.LuckUse.misfortune(other) >= 80
+        if (Misfortune.level(other) >= DISASTER_MISFORTUNE || net.lukario.circleofinevitability.fate.LuckUse.misfortune(other) >= 8
                 || other.getHealth() < other.getMaxHealth() / 4) return "A death is drawing near them.";
         double luck = Luck.balance(other);
-        if (net.lukario.circleofinevitability.fate.LuckUse.fortune(other) >= 80) return "A stroke of fortune is close for them.";
+        if (net.lukario.circleofinevitability.fate.LuckUse.fortune(other) >= 8) return "A stroke of fortune is close for them.";
         if (luck > LUCKY) return "Fortune walks with them.";
         if (luck < UNLUCKY || Misfortune.level(other) > 0) return "Misfortune follows them.";
         return "Their road is quiet, for now.";

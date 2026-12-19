@@ -35,10 +35,13 @@ public final class WheelOfFortuneTuning {
             FORTUNE_MAX = FortuneBars.Bar.FORTUNE.max, MISFORTUNE_MAX = FortuneBars.Bar.MISFORTUNE.max;
     /** At this much Luck small fortunes come all the time, and they do not cost Luck. */
     public static double CONSTANT_FORTUNES_AT = 100;
-    /** Fortune reaching this sets off a fortuitous encounter, then Fortune goes back to 0. */
-    public static double ENCOUNTER_AT = 100;
-    /** Misfortune reaching this sets off a disaster, then Misfortune goes back to 0. */
-    public static double DISASTER_AT = 100;
+    /**
+     * Fortune and Misfortune are levels since 2026-12-19 (luka): 0 to 100, 10 = the old top curse. A full bar no longer
+     * sets anything off (status/GoodFortune and status/Misfortune bring events every second instead). These two are
+     * now "one old full bar": what Cash in measures a full encounter or disaster against.
+     */
+    public static double ENCOUNTER_AT = 10;
+    public static double DISASTER_AT = 10;
     // How much of the Misfortune bar one level of the Misfortune curse is worth is a shared rule, not the die's:
     // FortuneBars.MISFORTUNE_PER_LEVEL (10).
 
@@ -68,7 +71,9 @@ public final class WheelOfFortuneTuning {
      * 6 Fortune. Part 1 first had 10 / 6 / 6 / 10 / 8; the balance pass slowed them so the bars fill over minutes, not
      * seconds (luka: "you're slowly going to start accumulating").
      */
-    public static double HEX_ON_1 = 6, HEX_ON_2 = 4, LUCK_ON_4 = 4, LUCK_ON_5 = 6, FORTUNE_ON_6 = 6;
+    public static double HEX_ON_1 = 6, HEX_ON_2 = 4, LUCK_ON_4 = 4, LUCK_ON_5 = 6, FORTUNE_ON_6 = .6;
+    /** Frenzy (luka 2026-12-19): the die rolls Fortune and Misfortune directly: a 1 gives this much Misfortune instead of Hex, a 6 this much Fortune. */
+    public static double FRENZY_MISFORTUNE_ON_1 = 1, FRENZY_FORTUNE_ON_6 = 1;
 
     /** Cast on R (part 9): force a roll now, then wait this long. */
     public static int CAST_COOLDOWN_SECONDS = 30;
@@ -153,7 +158,7 @@ public final class WheelOfFortuneTuning {
     /** Hex above this slowly fills Misfortune. */
     public static double HEX_FILLS_MISFORTUNE_FROM = 100;
     /** Misfortune a second at full Hex (300; 0.5 at 200, as before the bar grew); a straight line down to 0 at HEX_FILLS_MISFORTUNE_FROM. */
-    public static double MISFORTUNE_PER_SECOND_AT_FULL_HEX = 1;
+    public static double MISFORTUNE_PER_SECOND_AT_FULL_HEX = .1;      // levels (0.05 a second at Hex 200)
     /** Downside 2, Luck draws envy: at this much Luck or more Misfortune fills this many times as fast. */
     public static double ENVY_LUCK = 150, ENVY_MULTIPLIER = 2;
 
@@ -214,18 +219,18 @@ public final class WheelOfFortuneTuning {
 
     /** Give away reaches a creature this far in front of you. */
     public static double GIVE_RANGE = 16;
-    /** Give away moves this much at a time by default. */
-    public static double GIVE_STEP = 10;
+    /** Give away moves this much at a time by default (Luck and Hex; Fortune and Misfortune move GIVE_STEP_LEVELS). */
+    public static double GIVE_STEP = 10, GIVE_STEP_LEVELS = 1;
     /** Downside 3, gambler's debt: you take this share of whatever you give away, as Hex. */
     public static double DEBT_SHARE = .10;
     /** Cash in: the smaller encounter is this strong next to a full one, and needs this much Fortune. */
-    public static double CASH_IN_STRENGTH = .4, CASH_IN_MIN_FORTUNE = 25;
-    /** Cash in: the encounter grows in a straight line from CASH_IN_STRENGTH at CASH_IN_MIN_FORTUNE to this at 100 Fortune. */
+    public static double CASH_IN_STRENGTH = .4, CASH_IN_MIN_FORTUNE = 2.5;
+    /** Cash in: the encounter grows in a straight line from CASH_IN_STRENGTH at CASH_IN_MIN_FORTUNE to this at ENCOUNTER_AT (10) Fortune, and on past it. */
     public static double CASH_IN_TOP_STRENGTH = .75;
     /** Cash in Misfortune: drop at least this much on the aimed creature; its disaster is (dropped / 100) times this strong. */
-    public static double DROP_MIN_MISFORTUNE = 25, DROP_STRENGTH = 1;
+    public static double DROP_MIN_MISFORTUNE = 2.5, DROP_STRENGTH = 1;
     /** Cash in Luck / Hex (luka 2026-12-19): this much Luck buys 1 Fortune, this much Hex 1 Misfortune. */
-    public static double EXCHANGE_RATE = 2;
+    public static double EXCHANGE_RATE = 20;      // 20 Luck = 1 level of Fortune (2 for 1 on the old tenfold bar)
 
     /** A creature this many degrees from the crosshair still counts as aimed at (Give away, dropping Misfortune). */
     public static double AIM_CONE_DEGREES = 20;
