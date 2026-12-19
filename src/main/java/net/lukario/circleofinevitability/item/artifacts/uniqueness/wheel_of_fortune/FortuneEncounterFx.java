@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -101,7 +102,7 @@ public final class FortuneEncounterFx {
 
     static void boltLanded(ServerLevel sl, Vec3 at) {
         ParticleShapes.burst(sl, GOLD_TWINKLE, at, 16, 0.08, 0.25);
-        sl.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        sl.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFE68A), at.x, at.y, at.z, 1, 0, 0, 0, 0);
     }
 
     static void blessing(ServerLevel sl, LivingEntity who) {

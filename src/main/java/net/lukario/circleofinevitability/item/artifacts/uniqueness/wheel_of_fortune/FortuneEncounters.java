@@ -42,8 +42,10 @@ import java.util.function.Predicate;
  * mending needs something worn out, a mob only gets the ones a mob can use). Each one has its own golden look and
  * sound (FortuneEncounterFx) and a line over the hotbar naming it.
  *
- *   FortuneEncounters.checkFull(entity);            // Fortune >= 100: back to 0 and an encounter (FortuneEncounterEvents
- *                                                   // does this for players every half second; call it for mobs)
+ *   FortuneEncounters.hookIntoBars();               // Fortune reaching 100 on anyone (players and mobs) fires one
+ *                                                   // (WheelOfFortuneWiring calls it; part 5's section)
+ *   FortuneEncounters.checkFull(entity);            // Fortune >= 100: back to 0 and an encounter (also checked for
+ *                                                   // players every half second by FortuneEncounterEvents)
  *   FortuneEncounters.trigger(player, 0.5);         // a smaller one now (Cash in): every number scales with strength
  *   FortuneEncounters.run(player, "treasure", 1);   // one named encounter, if it fits (tests, other powers)
  *   FortuneEncounters.add(new Encounter(...));      // a new encounter in the pool, from any class
@@ -67,7 +69,8 @@ import java.util.function.Predicate;
  *  - find       12  a lucky find bursts out of the ground: 2 + 3 x strength handfuls of gems and gold
  *  - mending     8  everything worn or held is mended (fully at strength 1); only when something is worn out
  *  - streak     10  a lucky streak: +40 x strength Luck, Speed and Haste for 30 seconds (players and mobs)
- *  - free_cast   8  a free roll of the die: Cast without its cooldown (only once part 9 sets Hooks.freeCast)
+ *  - free_cast   8  a loaded roll: the die rolls at once on 4, 5 or 6, free (only for someone carrying the die;
+ *                   Hooks.freeCast, which part 9 may replace)
  */
 public final class FortuneEncounters {
 
@@ -77,8 +80,6 @@ public final class FortuneEncounters {
     // Numbers
     // =========================
 
-    /** Fortune at or above this fires an encounter (the bar's top). */
-    public static final double FULL = 100.0;
     /** Strength is clamped to this range. */
     public static final double MIN_STRENGTH = 0.1, MAX_STRENGTH = 2.0;
 
@@ -128,8 +129,12 @@ public final class FortuneEncounters {
     /** Hooks other parts fill in (WheelOfFortuneWiring). */
     public static final class Hooks {
         private Hooks() {}
-        /** Part 9: a free Cast for this player (roll now, no cooldown). Null = the free_cast encounter never comes. */
-        public static volatile Predicate<ServerPlayer> freeCast;
+        /**
+         * A free Cast for a die holder: by default the die rolls at once on a lucky face (4, 5 or 6), with no cooldown.
+         * Part 9 may replace it (to also clear Cast's cooldown). Null = the free_cast encounter never comes.
+         */
+        public static volatile Predicate<ServerPlayer> freeCast =
+                player -> WheelOfFortune.roll(player, 4 + player.getRandom().nextInt(3), true) > 0;
     }
 
     private static final List<Encounter> POOL = new CopyOnWriteArrayList<>();
@@ -155,8 +160,9 @@ public final class FortuneEncounters {
                 (w, sl) -> hasWornOut(w), FortuneEncounters::mending));
         add(new Encounter("streak", "A lucky streak", 0xFFFFE04A, 10, false,
                 (w, sl) -> true, FortuneEncounters::streak));
-        add(new Encounter("free_cast", "A free roll", 0xFFFFFFFF, 8, false,
-                (w, sl) -> w instanceof ServerPlayer && Hooks.freeCast != null, FortuneEncounters::freeCast));
+        add(new Encounter("free_cast", "A loaded roll", 0xFFFFFFFF, 8, false,
+                (w, sl) -> w instanceof ServerPlayer p && Hooks.freeCast != null && WheelOfFortune.carries(p),
+                FortuneEncounters::freeCast));
     }
 
     /** Puts an encounter in the pool (a later one with the same id replaces it). */
@@ -204,11 +210,16 @@ public final class FortuneEncounters {
     public static Encounter trigger(LivingEntity who, double strength, double roll01) {
         if (!(who.level() instanceof ServerLevel sl) || !who.isAlive()) return null;
         double s = clamp(strength);
-        List<Encounter> fit = fitting(who, sl, s);
-        Encounter picked = Weighted.pickAt(fit, e -> e.weight(s), roll01);
+        Encounter picked = pick(who, sl, s, roll01);
         if (picked == null) return null;
         fire(who, sl, picked, s);
         return picked;
+    }
+
+    /** Which encounter a roll from 0 to just under 1 would bring now, without bringing it (null when none fits). */
+    public static Encounter pick(LivingEntity who, ServerLevel sl, double strength, double roll01) {
+        double s = clamp(strength);
+        return Weighted.pickAt(fitting(who, sl, s), e -> e.weight(s), roll01);
     }
 
     /** The encounter with this id now, if it fits. Returns true when it happened. */
@@ -220,13 +231,27 @@ public final class FortuneEncounters {
         return true;
     }
 
+    private static boolean hooked;
+
+    /**
+     * Joins encounters to the bars: Fortune rising to WheelOfFortuneTuning.ENCOUNTER_AT on anyone fires one a tick later
+     * (not inside the bar's own change, so every other listener sees the full bar first). Safe to call more than once.
+     */
+    public static synchronized void hookIntoBars() {
+        if (hooked) return;
+        hooked = true;
+        FortuneBars.onReach(FortuneBars.Bar.FORTUNE, WheelOfFortuneTuning.ENCOUNTER_AT, entity -> {
+            if (entity.level() instanceof ServerLevel sl) Later.run(sl, 1, () -> checkFull(entity));
+        });
+    }
+
     /**
      * If Fortune has reached 100: back to 0 and a full encounter (at strengthFor). Returns true when it fired. Safe to
      * call often; FortuneEncounterEvents calls it for every player twice a second.
      */
     public static boolean checkFull(LivingEntity who) {
-        if (who.level().isClientSide() || !who.isAlive()) return false;
-        if (FortuneBars.get(who, FortuneBars.Bar.FORTUNE) < FULL) return false;
+        if (who == null || who.isRemoved() || who.level().isClientSide() || !who.isAlive()) return false;
+        if (FortuneBars.get(who, FortuneBars.Bar.FORTUNE) < WheelOfFortuneTuning.ENCOUNTER_AT) return false;
         FortuneBars.set(who, FortuneBars.Bar.FORTUNE, 0);          // first, so nothing below can fire it twice
         return trigger(who, strengthFor(who)) != null;
     }

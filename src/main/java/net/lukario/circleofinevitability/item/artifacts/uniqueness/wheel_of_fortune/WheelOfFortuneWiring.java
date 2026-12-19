@@ -33,6 +33,7 @@ public final class WheelOfFortuneWiring {
         // (end of part 4)
 
         // ---- part 5: Fortune at 100
+        FortuneEncounters.hookIntoBars();     // Fortune reaching 100 on anyone: back to 0 and a fortuitous encounter
         // (end of part 5)
 
         // ---- part 6: Misfortune at 100
