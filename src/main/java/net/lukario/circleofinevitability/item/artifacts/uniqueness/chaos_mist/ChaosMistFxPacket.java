@@ -27,7 +27,11 @@ public record ChaosMistFxPacket(int entityId, int kind, int ticks) {
     public static void send(Player player, Kind kind, int ticks) {
         if (!(player instanceof ServerPlayer sp) || kind == null) return;
         ChaosMistFxPacket packet = new ChaosMistFxPacket(sp.getId(), kind.ordinal(), Math.max(0, ticks));
-        if (sp.connection != null) PacketHandler.sendToPlayer(packet, sp);
+        try {
+            if (sp.connection != null) PacketHandler.sendToPlayer(packet, sp);
+        } catch (RuntimeException ignored) {
+            // a look never breaks anything: a player who can't be reached just misses the shiver
+        }
     }
 
     public ChaosMistFxPacket(FriendlyByteBuf buffer) {

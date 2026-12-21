@@ -1576,6 +1576,27 @@ The die is held, not worn, but it is drawn through the same `HandGear` helper: `
 
 Assets come from `tools/model_gen/wheel_of_fortune/die.py` (the 64 x 64 texture whose first row is `DieShape`'s zones, the flat 16 x 16 icon, the item model with emissive pips, `items/wheel_of_fortune.json`); `preview.py` with `DieDump.java` draws a preview sheet. Plain-Java check: `tools/tests/WheelOfFortuneDieTest.java` (javac line in its header). Game tests: `wheel_of_fortune_look_paint`, `wheel_of_fortune_look_colours`, `wheel_of_fortune_look_follows_bars`.
 
+### A held glass with something moving inside (The Mist Sphere)
+
+The Chaos Mist's sphere is held like the die, through `HandGear`, but it is translucent: HandGear's render type is
+translucent and sorts its faces, so glass works as long as the texture has alpha. `client/chaos_mist/SphereShape`
+(plain Java) shows the tricks, ready to copy:
+
+- **Round glass:** the shell drawn twice, outward faces and its far wall's inward faces, both faint
+  (`shell(mesh, rect, cx, cy, cz, rx, ry, rz, lon, lat, turn, outward)`: any ellipsoid, turned by a 3 x 3, its texture
+  rect wrapping once round it).
+- **Soft fog, not balls:** each lump of fog is three nested faint shells (`FOG_LAYERS`), so the mist piles up toward its
+  middle and thins at its edge; lumps drift on three sines of unrelated speeds and are kept far enough in that they never
+  poke through the glass (`fogCentre`, checked by `tools/tests/ChaosMistSphereTest`).
+- **Moving fog against the glass:** a patchy shell a little smaller than the glass, turning about a tilted axis.
+- **A glowing heart and highlights:** nested shells and small curved patches in the glow mesh.
+- **What the holder's state looks like for everyone:** painted onto the stack (`ChaosMistLook`, as the die's colours
+  are), read by the shape every frame.
+
+Inventory icons can move too: `textures/item/chaos_mist.png` is a vertical strip of 24 frames with a `.png.mcmeta`
+(`frametime` 3, `interpolate`), and `items/chaos_mist.json` uses `minecraft:select` on `minecraft:display_context` to
+show that icon in the GUI and a 3D orb everywhere else. docs/CHAOS_MIST_LOOKS.md has the whole look of the Uniqueness.
+
 ## Validation
 
 Build with `./gradlew build`. Run the artifact game tests with:
