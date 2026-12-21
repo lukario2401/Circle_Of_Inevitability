@@ -59,6 +59,12 @@ public final class ChaosMistWiring {
         // (end of part 9)
 
         // ---- part 10: downsides, dormant rules
+        // downside 4 (Hungry Mist): the Vortex eats hunger while the web stands, and each blink in it
+        ChaosMistHunger.Hooks.inVortex = VortexWeb::active;
+        VortexWeb.onBlink((owner, from, to) -> {
+            if (owner instanceof net.minecraft.server.level.ServerPlayer player) ChaosMistHunger.blinked(player);
+        });
+        // part 5: ChaosMistHunger.Hooks.inMist = the White Mist form trigger (not the Vortex's mist look)
         // (end of part 10)
     }
 
