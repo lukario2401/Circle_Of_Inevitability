@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Cooldowns;
+import net.lukario.circleofinevitability.combat.ShotTurn;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.status.Substitute;
 import net.minecraft.ChatFormatting;
@@ -57,7 +58,7 @@ public final class Uncertainty {
     static final String COOLDOWN = "chaos_mist_uncertainty";
     /** On an arrow: the bearer (UUID) it was rolled for, and the bearer it turned away from. */
     static final String ROLLED = "circle_of_inevitability_chaos_mist_uncertain_rolled";
-    static final String TURNED_FROM = "circle_of_inevitability_chaos_mist_uncertain_from";
+    static final String TURNED_FROM = ShotTurn.TURNED_FROM;     // the shared helper's mark
 
     /** What came of an uncertain moment. */
     public enum Outcome {
@@ -193,7 +194,7 @@ public final class Uncertainty {
         if (shot.level().isClientSide() || !(shot instanceof AbstractArrow)
                 || !(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof ServerPlayer player)) return;
         String id = player.getUUID().toString();
-        if (id.equals(shot.getPersistentData().getStringOr(TURNED_FROM, ""))) {     // it turned away from them once
+        if (ShotTurn.turnedFrom(shot, player)) {                                    // it turned away from them once
             event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
             return;
         }
@@ -211,22 +212,14 @@ public final class Uncertainty {
     public static boolean turnArrow(Projectile shot, ServerPlayer player) {
         if (shot == null || shot.isRemoved() || !(shot.level() instanceof ServerLevel sl)) return false;
         RandomSource random = player.getRandom();
-        Vec3 body = player.position().add(0, player.getBbHeight() * .5, 0);
-        double speed = Math.max(.6, shot.getDeltaMovement().length());
 
         Vec3 way = null;
         if (random.nextDouble() < ChaosMistTuning.UNCERTAIN_ARROW_TO_FOE) {
             LivingEntity foe = newTarget(player, sl, shot.getOwner(), random);
-            if (foe != null) way = foe.position().add(0, foe.getBbHeight() * .5, 0).subtract(body);
+            if (foe != null) way = ShotTurn.toward(player, foe);
         }
-        if (way == null || way.lengthSqr() < 1.0E-4) way = randomAway(body, shot.position(), random);
-        way = way.normalize();
-
-        Vec3 exit = body.add(way.scale(player.getBbWidth() / 2 + .8));
-        shot.getPersistentData().putString(TURNED_FROM, player.getUUID().toString());
-        shot.setPos(exit.x, exit.y - shot.getBbHeight() / 2, exit.z);
-        shot.shoot(way.x, way.y, way.z, (float) speed, 0f);
-        shot.hurtMarked = true;
+        if (way == null || way.lengthSqr() < 1.0E-4) way = ShotTurn.randomAway(player, shot, random);
+        ShotTurn.send(shot, player, way);                              // out past the body, old speed, never back at them
         ChaosMistFx.arrowBent(shot);                                 // a puff of mist where it turned (part 9)
         for (OutcomeListener l : LISTENERS) l.uncertain(player, Outcome.ARROW_TURNED, null, 0);
         return true;
@@ -238,17 +231,5 @@ public final class Uncertainty {
         List<LivingEntity> foes = new java.util.ArrayList<>(Spells.foesAround(player, sl, player.position(), ChaosMistTuning.UNCERTAIN_ARROW_FOE_RANGE));
         foes.removeIf(foe -> foe == shooter || MistForm.untouchable(foe));
         return foes.isEmpty() ? null : foes.get(random.nextInt(foes.size()));
-    }
-
-    /** A random direction that leads away from where the shot came from (never back into the body). */
-    private static Vec3 randomAway(Vec3 body, Vec3 shotAt, RandomSource random) {
-        Vec3 from = shotAt.subtract(body);
-        for (int i = 0; i < 8; i++) {
-            Vec3 v = new Vec3(random.nextGaussian(), random.nextGaussian() * .35, random.nextGaussian());
-            if (v.lengthSqr() < 1.0E-4) continue;
-            if (from.lengthSqr() > 1.0E-4 && v.dot(from) > 0) v = v.scale(-1);      // the far side of the body
-            return v;
-        }
-        return new Vec3(1, 0, 0);
     }
 }

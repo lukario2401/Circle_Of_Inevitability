@@ -125,8 +125,7 @@ public final class WheelOfFortuneLuck {
     public static void onWheelOfFortuneLuckSwing(AttackEntityEvent event) {
         Player player = event.getEntity();
         if (!(player.level() instanceof ServerLevel sl)) return;
-        if (player.getAttackStrengthScale(.5f) > .9f && player.fallDistance > 0 && !player.onGround() && !player.onClimbable()
-                && !player.isInWater() && !player.hasEffect(MobEffects.BLINDNESS) && !player.isPassenger() && !player.isSprinting())
+        if (net.lukario.circleofinevitability.combat.Crits.wouldCrit(player))          // the shared rule
             CRITS.put(player.getUUID(), new Swing(event.getTarget().getUUID(), sl.getGameTime()));
         else CRITS.remove(player.getUUID());
     }

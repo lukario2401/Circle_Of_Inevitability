@@ -8,7 +8,6 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -59,9 +58,7 @@ public final class CritFizzle implements UniquenessDrawback {
 
     /** The game's own rule for a melee crit, asked before the swing lands (AttackEntityEvent). */
     public static boolean wouldCrit(Player player) {
-        return player.getAttackStrengthScale(.5f) > .9f && player.fallDistance > 0 && !player.onGround()
-                && !player.onClimbable() && !player.isInWater() && !player.hasEffect(MobEffects.BLINDNESS)
-                && !player.isPassenger() && !player.isSprinting();
+        return net.lukario.circleofinevitability.combat.Crits.wouldCrit(player);       // the shared rule
     }
 
     /** True if 'player' carries the sphere and is not spared its downsides. */

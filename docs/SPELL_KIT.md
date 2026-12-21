@@ -47,6 +47,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A deal with a mob paid in items: a truce, a hire or a bribe for a term, kept on both sides, broken by a hit; hear deals made, kept, broken and swindles | [`Contracts`](#contracts) | `item/artifacts/uniqueness/chaos_mist/` |
 | "When a hit takes them below 40%": a blow that carries someone from at or above a share of their health to below it, alive (a cry for help, a last stand, a form that saves them) | [`HealthDrop`](#healthdrop-a-blow-that-takes-someone-below-a-share) | `combat/` |
 | How far apart two beings stand in Sequence (a plain mob or a player with no Pathway counts as 10), and a strength that grows with the gap and falls when the other is stronger | [`SequenceGap`](#sequencegap-how-far-apart-in-sequence) | `combat/` |
+| Would this melee swing be a vanilla critical hit (asked before it lands), and the crit multiplier, to make crits fizzle, heal or count | [`Crits`](#crits-was-that-swing-a-critical-hit) | `combat/` |
+| A shot about to hit someone takes a new path instead (at another foe, or anywhere but back), out past their body at its old speed, never hitting them after | [`ShotTurn`](#shotturn-a-shot-that-takes-a-new-path) | `combat/` |
 | A spoken order its target obeys, strains against (weaker, shorter) or defies, by the Sequence gap between speaker and hearer (Halt!, Silence!, an Edict that binds only those who heed it) | [`Command`](#command-a-spoken-order-obeyed-or-defied-by-sequence) | `combat/` |
 | A mob comes to a player's side for a while and then walks off as itself, unharmed, and leaves them alone for a bit (a favour repaid, a hand for one fight) | [`HelpingHand`](#helpinghand-a-mob-at-your-side-for-a-while) | `combat/` |
 | Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
@@ -1783,6 +1785,35 @@ d = 0 every word is obeyed, at d = .5 half defy and half strain, past that nobod
 beat must not reroll each beat). Used by the Mist Sphere's Words of Order (`chaos_mist/WordsOfOrder`, `Word*`), whose
 Silence! is also an example of `MobCasting.addBlocker` stopping a mob's cast before it goes off. Tests:
 `chaos_mist_words_command_odds`, `chaos_mist_words_gap_resists`.
+
+## Crits: was that swing a critical hit
+
+The game decides a melee crit inside `Player.attack` and tells no one. Ask its rule at `AttackEntityEvent`, note the
+target for that tick, and match the hurt (same tick, same target, `source.getDirectEntity() == player`):
+
+```java
+if (Crits.wouldCrit(player)) noted.put(player.getUUID(), new Swing(target.getUUID(), gameTime));
+float plain = amount / Crits.MULTIPLIER;   // the hit without its crit (vanilla 1.5)
+```
+
+The rule: a charged swing (strength over 0.9) while falling, off the ground, not on a ladder or vine, not in water,
+blind, riding or sprinting. Forge's `CriticalHitEvent` changes are not seen. Used by the Mist Sphere's crit fizzle
+(`CritFizzle`) and the Wheel of Fortune's Luck (`WheelOfFortuneLuck`).
+
+## ShotTurn: a shot that takes a new path
+
+A shot about to hit someone comes out just past their body along a new direction, at its old speed (at least 0.6), and
+never hits them afterwards. Unlike `Graft` (back at its sender), it goes anywhere but back.
+
+```java
+// in ProjectileImpactEvent, when 'shot' meets 'who':
+if (ShotTurn.turnedFrom(shot, who)) { event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY); return; }
+Vec3 way = foe != null ? ShotTurn.toward(who, foe) : ShotTurn.randomAway(who, shot, random);
+if (ShotTurn.send(shot, who, way)) event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+```
+
+`send` marks the shot but listens to nothing: your own impact listener skips the one it turned from, as above. Used by
+the Mist Sphere's uncertain arrows (`Uncertainty`). Test: `chaos_mist_mist_arrow_turn`.
 
 ## HelpingHand: a mob at your side for a while
 
