@@ -298,4 +298,49 @@ Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONT
 | `STARVED_HEALTH_PER_POINT` | 1 | Starving, each food point the mist could not take costs this much health (default: half a heart). |
 | `STARVED_HEALTH_FLOOR` | 2 | It never takes you below this much health by itself (default: one heart; it never kills). |
 
-<!-- 170 numbers -->
+### Round 2 part C: the Words of Order (WordsOfOrder, Word*, BrokenWordDrawback)
+
+All (default). Every wait is divided by ChaosMist.power (twice as long carried); every obeyed Word is scaled by SequenceGap.scale(gap) x power, and halved when strained.
+
+| Number | Value | What it does |
+|---|---|---|
+| `WORDS_DEFY_BASE` | .25 | Chance to defy a Word at an even Sequence gap... |
+| `WORDS_DEFY_PER_SEQUENCE` | .15 | ...this much less for each Sequence you stand above the target, this much more for each below... |
+| `WORDS_DEFY_MIN` | 0 | ...never under this... |
+| `WORDS_DEFY_MAX` | .9 | ...nor over this. Straining (half as strong and long) is as likely as defying, never more than what is left. |
+| `WORDS_BOSS_DEFY_ADD` | .25 | Bosses defy this much more on top. |
+| `WORDS_GRAY_PER_HEEDED` | 1 | Gray (x rate) for each target that heeds a Word. |
+| `HALT_MIN_HUNTERS` | 3 | Halt!: this many mobs hunting you... |
+| `HALT_RADIUS` | 5 | ...within this many blocks. |
+| `HALT_TICKS` | 60 | Held still this long at full strength (3 s). |
+| `HALT_COOLDOWN_SECONDS` | 30 | Halt!'s wait (longer carried). |
+| `SILENCE_RANGE` | 16 | Silence!: a Beyonder casting at you from within this many blocks. |
+| `SILENCE_TICKS` | 100 | Its special attacks are locked this long at full strength (5 s). |
+| `SILENCE_COOLDOWN_SECONDS` | 20 | Silence!'s wait, whatever the answer. |
+| `EXILE_HITS` | 3 | Exile!: the same foe lands this many blows... |
+| `EXILE_WINDOW_SECONDS` | 6 | ...within this many seconds. |
+| `EXILE_PUSH` | 2.4 | Thrown away at this many blocks a tick at full strength (about 15 blocks)... |
+| `EXILE_LIFT` | .55 | ...this much up... |
+| `EXILE_SHOWN_PER_PUSH` | 6 | ...(the streak is drawn this many blocks per unit of push)... |
+| `EXILE_SLOW_TICKS` | 60 | ...and slowed (Slowness II) this long. |
+| `EXILE_COOLDOWN_SECONDS` | 25 | Exile!'s wait. |
+| `GUILTY_RANGE` | 24 | Guilty!: the foe at full guilt must be within this many blocks. |
+| `GUILTY_DAMAGE` | 8 | The Verdict's damage at full strength: this... |
+| `GUILTY_HEALTH_SHARE` | .15 | ...plus this share of its max health. |
+| `GUILTY_STAGGER_TICKS` | 30 | Held after the Verdict (1.5 s). |
+| `GUILTY_GRAY_PER_STACK` | 2 | Gray (x rate) for each stack of guilt the Verdict pays off. |
+| `GUILTY_DELAY_TICKS` | 4 | The Verdict falls this long after the last stack. |
+| `GUILTY_COOLDOWN_SECONDS` | 15 | Guilty!'s wait. |
+| `EDICT_HEALTH_SHARE` | .5 | Edict of Peace: a blow takes you below this share of your max health... |
+| `EDICT_GRAY` | 25 | ...and you have this much Gray (spent)... |
+| `EDICT_RADIUS` | 8 | ...with an enemy within the Decree's reach: this many blocks round you... |
+| `EDICT_TICKS` | 120 | ...for this long (6 s; x ChaosMist.power). |
+| `EDICT_PUSH` | .8 | A Violation pushes the breaker away this hard (x the count, at most 3)... |
+| `EDICT_GUILT_MAX` | 2 | ...and marks it guilty this many stacks (the count, at most this). |
+| `EDICT_COOLDOWN_SECONDS` | 90 | The Edict's wait. |
+| `RELEASE_ENEMY_RANGE` | 16 | Release!: speaks only with an enemy within this many blocks (judged against the strongest). |
+| `RELEASE_STRAIN_DELAY_TICKS` | 20 | Strained: free after this long. |
+| `RELEASE_COOLDOWN_SECONDS` | 40 | Release!'s wait. |
+| `BROKEN_WORD_SECONDS` | 60 | The Broken Word (downside): after a Breach every Word is silent this long. |
+
+<!-- 208 numbers -->

@@ -1162,6 +1162,38 @@ yourself, putting the sphere away or walking 48 blocks off voids it. At most 3 a
   you stand inside, and R blinks you behind the one you look at. It ends early if you leave it, all are dead, or the
   sphere leaves you. docs/CHAOS_MIST_VORTEX.md.
 
+### Words of Order (round 2)
+
+The Broker's words bind (luka, 2026-12-21: "abilities that hold aspects of ... Words of Order"), as the Hand of
+Order's do. Nothing new on a key: every Word is spoken by itself when its moment comes, its word rises over you, and
+the one it is spoken at **obeys** (it lands in full), **strains** against it (half as strong, half as long) or
+**defies** it (nothing), by the **Sequence gap**: a mob of a lower Sequence than you obeys almost always (25% defy or
+strain at an even gap, none two Sequences below you), a higher one defies more and more (up to 90%); bosses defy a
+quarter more often. What an obeyed Word does grows with the gap too. Carried, not held: half as strong, twice the wait.
+Each Word that lands gives 1 Gray. A mob you have a deal with is never spoken at.
+
+- **Halt!** 3 or more mobs hunting you within 5 blocks: those who heed it are held still (no moving, attacking or
+  casting) for 3 s. Every 30 s.
+- **Silence!** A Beyonder about to cast one of its powers at you from within 16 blocks: if it heeds, the cast is
+  refused and its special attacks are locked for 5 s. Every 20 s, whatever the answer.
+- **Exile!** The same foe lands 3 blows on you within 6 s: an invisible force throws it about 15 blocks away and slows
+  it for 3 s. Every 25 s.
+- **Guilty!** (the Verdict) A foe reaches full guilt toward you (3 stacks) within 24 blocks: it takes 8 damage plus 15%
+  of its max health, is held 1.5 s, and its guilt is paid off for 2 Gray a stack. A defiant one keeps its guilt (your
+  hits still do more). Every 15 s.
+- **Edict of Peace** A blow takes you below half health with an enemy near and 25 Gray in the bar: the Gray is spent
+  and a Decree 8 blocks round you stands for 6 s: **No Raised Hand** (no blow against you lands) and **No Passage** (no
+  teleporting or flying) for every enemy that heeds it (a straining one for the first 3 s). Breaking it pushes the
+  breaker away and marks it guilty. Every 90 s.
+- **Release!** You are held (a root, a silence) and an enemy is within 16 blocks: judged against the strongest of
+  them, you speak yourself free at once (strained: after a second). Every 40 s. With no enemy near it never speaks, so
+  a hold of your own is left alone.
+
+Code: `WordsOfOrder` (the odds, the gap, cooldowns), `WordsOfOrderBoon` (tooltip, Halt / Exile / Release triggers),
+`WordHalt`, `WordSilence` (a `MobCasting` blocker), `WordExile`, `WordGuilty` (a `Guilt.onChange` listener),
+`WordEdict` (a `status/Decree` through `HealthDrop`), `WordRelease`, `BrokenWordDrawback`; the shared
+`combat/Command`. Looks and words: `HandOfOrderFx`. Tests: `-PonlyTests=chaos_mist_words`.
+
 ### Downsides
 
 1. **Deals bind you too:** hitting a mob you have a deal with breaks it: the shadows take 30% of your max health through
@@ -1172,6 +1204,9 @@ yourself, putting the sphere away or walking 48 blocks off voids it. At most 3 a
 4. **The Hungry Mist:** white mist and the Vortex eat your hunger (a 3 s mist about 5 food points, a full Vortex about
    10, a blink half a point); starving, each point it could not take costs half a heart (never below one heart).
 
+- **Broken Word** (Words of Order): break a deal (a Breach) and every Word of Order falls silent for 60 s; another
+  breach in that time starts the minute over.
+
 Creative and spectator players are spared the downsides, as with every Uniqueness.
 
 Numbers: every one lives in `ChaosMistTuning`; docs/CHAOS_MIST_TUNING.md lists them with the balance. Code
@@ -1180,7 +1215,7 @@ client `ClientGrayBar`, `GrayBarHud`), `ChaosMistKeys` (R routing and its hooks)
 join); `Contracts`, `UnderTheTable`, `ItemWorth`, `ContractBreach` (deals, downsides 1 and 2); `ChaosMistProtection`,
 `ChaosMistAura`; `Guilt`, `Accusation`, `GuiltBackfire`, `ShiftingBlame`; `MistForm`, `WhiteMist`, `Uncertainty`,
 `CritFizzle` (downside 3); `ChaosMistVortex`, `VortexWeb`; `GrayLedger`, `Favours`, `LedgerLinks`;
-`BrokeredConflicts`; `ChaosMistHunger` (downside 4); client/chaos_mist (the sphere, its effects, the Ledger screen).
+`BrokeredConflicts`; `ChaosMistHunger` (downside 4); the Words of Order (`WordsOfOrder`, `Word*`, `BrokenWordDrawback`); client/chaos_mist (the sphere, its effects, the Ledger screen).
 docs/CHAOS_MIST_LOOKS.md describes the looks and sounds. Tests: `-PonlyTests=chaos_mist` (every part's `chaos_mist_*`
 tests).
 

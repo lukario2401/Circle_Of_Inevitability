@@ -45,6 +45,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | What an item is worth to someone who takes payment (rarity, money, Beyonder ingredients, enchantments, food, wear, prized things, rules of your own), and how many of a stack make a price | [`ItemWorth`](#itemworth) | `item/artifacts/uniqueness/chaos_mist/` |
 | A deal with a mob paid in items: a truce, a hire or a bribe for a term, kept on both sides, broken by a hit; hear deals made, kept, broken and swindles | [`Contracts`](#contracts) | `item/artifacts/uniqueness/chaos_mist/` |
 | "When a hit takes them below 40%": a blow that carries someone from at or above a share of their health to below it, alive (a cry for help, a last stand, a form that saves them) | [`HealthDrop`](#healthdrop-a-blow-that-takes-someone-below-a-share) | `combat/` |
+| How far apart two beings stand in Sequence (a plain mob or a player with no Pathway counts as 10), and a strength that grows with the gap and falls when the other is stronger | [`SequenceGap`](#sequencegap-how-far-apart-in-sequence) | `combat/` |
+| A spoken order its target obeys, strains against (weaker, shorter) or defies, by the Sequence gap between speaker and hearer (Halt!, Silence!, an Edict that binds only those who heed it) | [`Command`](#command-a-spoken-order-obeyed-or-defied-by-sequence) | `combat/` |
 | A mob comes to a player's side for a while and then walks off as itself, unharmed, and leaves them alone for a bit (a favour repaid, a hand for one fight) | [`HelpingHand`](#helpinghand-a-mob-at-your-side-for-a-while) | `combat/` |
 | Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
@@ -1735,6 +1737,45 @@ HealthDrop.crosses(victim, .4, 12f)        // would 12 damage carry it below 40%
 
 Used by the Chaos Mist's favours (`Favours`: below 40%, mobs that owe you come to help). Tests: `chaos_mist_ledger_health_drop`,
 `chaos_mist_ledger_call_below_40`.
+
+## SequenceGap: how far apart in Sequence
+
+For powers that bite harder on the weak and are resisted by the strong. Sequences run 9 (weakest) to 0 (strongest);
+anyone with no Sequence (a plain mob, a player with no Pathway) counts as `NO_PATHWAY` (10).
+
+```java
+int gap = SequenceGap.of(player, mob);    // their Sequence - yours: > 0 when the player is the stronger
+double x = SequenceGap.scale(gap);        // 1 + PER_SEQUENCE (0.15) x gap, kept within MIN_SCALE (0.4)..MAX_SCALE (2)
+SequenceGap.sequenceOf(entity)            // 9..0, or 10 with no Sequence
+SequenceGap.stronger(them, you)           // true when 'them' is the higher Sequence
+```
+
+A Sequence 5 player against a plain zombie: +5 (scale 1.75); against a Sequence 3 Beyonder: -2 (scale 0.7). Used by
+the Mist Sphere's Words of Order (with `Command`) and its deals. Tests: `chaos_mist_words_gap_resists`.
+
+## Command: a spoken order, obeyed or defied by Sequence
+
+A word of command and how its target hears it: **OBEYS** (it lands in full), **STRAINS** (it lands weaker and
+shorter, `Command.STRAIN_SHARE` = half) or **DEFIES** (it does not land). Who defies goes by the Sequence gap: a
+stronger Beyonder (a lower number than the speaker) shrugs a word off more often, a weaker one hardly ever does.
+
+```java
+Command.Odds odds = Command.Odds.of(.25, .15, 0, .9);   // 25% defiance at an even gap, 15% less per Sequence ahead
+int gap = SequenceGap.of(player, target);                // > 0: the speaker is the stronger Sequence
+Command.Heard heard = Command.give(gap, SequenceGap.scale(gap), odds, player.getRandom());
+if (heard.defied()) return;                              // it did not land
+Root.apply(target, heard.ticks(60), RootRestriction.EVERYTHING);   // 60 ticks obeyed, 30 strained
+double push = heard.amount(2.4);                         // any amount, at the word's strength
+heard.words()                                            // "obeys", "strains against it", "defies it"
+Command.give(gap, strength, odds, .99)                   // a fixed roll in [0, 1), for game tests
+```
+
+The chances at gap g: defiance d = clamp(base - perSequence x g, min, max); strain min(d, 1 - d); obey the rest. So at
+d = 0 every word is obeyed, at d = .5 half defy and half strain, past that nobody obeys in full (`odds.defy(gap)`,
+`odds.strain(gap)`, `odds.obey(gap)`). Judge a word once per hearing and keep the `Heard` (an Edict that asks each
+beat must not reroll each beat). Used by the Mist Sphere's Words of Order (`chaos_mist/WordsOfOrder`, `Word*`), whose
+Silence! is also an example of `MobCasting.addBlocker` stopping a mob's cast before it goes off. Tests:
+`chaos_mist_words_command_odds`, `chaos_mist_words_gap_resists`.
 
 ## HelpingHand: a mob at your side for a while
 
