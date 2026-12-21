@@ -444,6 +444,11 @@ public final class Favours {
         Player p = event.player();
         if (!(p instanceof ServerPlayer player) || player.level().isClientSide()) return;
         if ((player.level().getGameTime() + player.getId()) % TICK_EVERY != 0) return;
+        check(player);
+    }
+
+    /** The once-a-second work: faded favours dropped, debts due defaulted. Public for tests (test players do not tick). */
+    public static void check(ServerPlayer player) {
         CompoundTag state = state(player);
         if (state.contains(FAVOURS)) favours(player);                       // prunes and tells the ledger
         if (!state.contains(DEBTS)) return;
