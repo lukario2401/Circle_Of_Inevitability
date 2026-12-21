@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -232,7 +233,7 @@ public final class Uncertainty {
     }
 
     /** A random foe of the player within the range, never the shooter; null when there is none. */
-    private static @Nullable LivingEntity newTarget(ServerPlayer player, ServerLevel sl, @Nullable net.minecraft.world.entity.Entity shooter,
+    private static @Nullable LivingEntity newTarget(ServerPlayer player, ServerLevel sl, @Nullable Entity shooter,
                                                     RandomSource random) {
         List<LivingEntity> foes = new java.util.ArrayList<>(Spells.foesAround(player, sl, player.position(), ChaosMistTuning.UNCERTAIN_ARROW_FOE_RANGE));
         foes.removeIf(foe -> foe == shooter || MistForm.untouchable(foe));

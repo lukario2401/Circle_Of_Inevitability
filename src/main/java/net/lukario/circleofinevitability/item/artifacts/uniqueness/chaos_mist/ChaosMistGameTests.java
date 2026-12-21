@@ -15,7 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -254,7 +254,7 @@ public final class ChaosMistGameTests {
         keepHooks(h);
         ServerPlayer p = bearer(h, Hold.HAND, "cm-k-tap");
         faceSouth(p);
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
         AtomicReference<LivingEntity> offeredTo = new AtomicReference<>();
         AtomicReference<ItemStack> offered = new AtomicReference<>(ItemStack.EMPTY);
         AtomicInteger blinks = new AtomicInteger();
@@ -292,7 +292,7 @@ public final class ChaosMistGameTests {
         keepHooks(h);
         ServerPlayer p = bearer(h, Hold.INVENTORY, "cm-k-double");
         faceSouth(p);
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
         AtomicReference<LivingEntity> brokered = new AtomicReference<>();
         AtomicInteger nothing = new AtomicInteger();
         ChaosMistKeys.Hooks.broker = (player, mob) -> {
@@ -316,7 +316,7 @@ public final class ChaosMistGameTests {
 
         ChaosMistKeys.sneakR(p, ItemStack.EMPTY);
         h.assertTrue(vortex.get() == 0 && ledger.get() == 1, "No enemy near: the Ledger");
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
         h.assertTrue(ChaosMistKeys.enemyNear(p) && ChaosMistKeys.enemies(p, 24).contains(zombie), "The zombie is an enemy near");
         ChaosMistKeys.sneakR(p, ItemStack.EMPTY);
         h.assertTrue(vortex.get() == 1 && ledger.get() == 1, "An enemy near: the Vortex");

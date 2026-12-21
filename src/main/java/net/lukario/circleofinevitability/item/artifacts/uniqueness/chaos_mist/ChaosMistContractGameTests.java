@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,7 +66,7 @@ public final class ChaosMistContractGameTests {
     }
 
     private static Zombie zombie(GameTestHelper h) {
-        return TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        return TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
     }
 
     /** Diamonds in the player's other hand worth about 'ratio' times the mob's price (rounded up to a whole diamond). */
@@ -310,7 +310,7 @@ public final class ChaosMistContractGameTests {
         Contracts.Offer o = Contracts.offer(p, z, stack, new Contracts.Rolls(0, 0, 0));
         h.assertTrue(o.terms().result() == Contracts.Result.SWINDLED && !o.deal() && stack.getCount() < count, "A swindler takes it and gives nothing");
         h.assertTrue(!Contracts.isBound(p, z) && Guilt.isGuilty(z, p), "No deal, and the swindler is guilty");
-        Zombie other = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(0, 1, 2));
+        Zombie other = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
         o = Contracts.offer(p, other, emeraldsFor(p, Contracts.price(other, p), 1.6), new Contracts.Rolls(0, 0, .99));
         h.assertTrue(o.deal() && o.contract().hiddenCost(), "Another makes the deal, with a hidden cost");
         h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.HEX) >= ChaosMistTuning.SWINDLE_HEX - EPS, "...paid in Hex");
@@ -336,7 +336,7 @@ public final class ChaosMistContractGameTests {
 
     private static void boss(GameTestHelper h) {
         ServerPlayer p = bearer(h, "cm-boss");
-        Zombie z = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2), 400f, 400f);
+        Zombie z = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2), 400f, 400f);
         h.assertTrue(Contracts.isBoss(z) && !Contracts.canFight(z), "A 400-health mob is a boss, never for hire");
         ItemStack stack = diamondsFor(p, Contracts.price(z, p), 2);
         int count = stack.getCount();

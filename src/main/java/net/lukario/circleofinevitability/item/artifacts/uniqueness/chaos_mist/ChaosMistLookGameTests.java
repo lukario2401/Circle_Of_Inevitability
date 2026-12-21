@@ -10,7 +10,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -141,7 +141,7 @@ public final class ChaosMistLookGameTests {
     /** Every look takes nulls and real creatures alike without throwing. */
     private static void neverThrows(GameTestHelper h) {
         ServerPlayer p = UniquenessTestKit.bearer(h, ChaosMist.UNIQUENESS, Hold.HAND, "look_safe");
-        Zombie zombie = TestKit.dummy(h, EntityType.ZOMBIE, new BlockPos(1, 1, 2));
+        Zombie zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
         ChaosMistFx.offer(null, null, null);
         ChaosMistFx.deal(null, null, null);
         ChaosMistFx.breach(null, null);
