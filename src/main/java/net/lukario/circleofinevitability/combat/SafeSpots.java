@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  *   Vec3 spot = SafeSpots.nearest(who, sl, wanted, 4, true);          // nearest block spot: room, ground, nothing harmful near
  *   Vec3 land = SafeSpots.landing(who, sl, wanted, 5.0, true);        // nearest landing in rings round it, dropped to the ground
  *   Vec3 rise = SafeSpots.randomStandSpot(sl, center, 3, 7, random);  // a random spot 3..7 blocks off to stand on
+ *   Vec3 safe = SafeSpots.safest(who, sl, center, 12, foes);         // the landing within 12 blocks furthest from every foe
  *
  * and the checks behind them: standSafe (room, sturdy ground if asked, nothing harmful at, on or beside it, no lava
  * beside, head out of water), landingSafe (nothing that hurts at the feet, head or underfoot, and not over the void),
@@ -180,6 +181,56 @@ public final class SafeSpots {
     /** Loads the chunk at a spot (a far marked place, another dimension), so the checks see its blocks. */
     public static void load(ServerLevel sl, Vec3 at) {
         sl.getChunk(BlockPos.containing(at).getX() >> 4, BlockPos.containing(at).getZ() >> 4);
+    }
+
+    // =========================
+    // The safest landing (the Chaos Mist's white mist reforming away from its foes)
+    // =========================
+
+    /** How many directions safest(...) tries round the centre, and at what shares of the radius. */
+    private static final int SAFEST_DIRECTIONS = 24;
+    private static final double[] SAFEST_SHARES = {1.0, .75, .5, .25};
+    /** How far up or down from the centre a landing may be (no dropping someone off a cliff or onto a tower). */
+    public static final double SAFEST_HEIGHT = 6;
+
+    /**
+     * The safest place to land within 'radius' blocks of 'center' (level distance): of the safe landings found round it
+     * (it fits there, nothing at the feet, head or underfoot hurts, not over the void: landingSafe, and no more than
+     * SAFEST_HEIGHT up or down), the one whose nearest threat is furthest away. Threats that are dead, gone or in another
+     * level are left out. With no threats it is the safe landing nearest 'center' (landing(...)). Null if there is none.
+     *
+     *   Vec3 spot = SafeSpots.safest(player, sl, player.position(), 12, Spells.foesAround(player, sl, player.position(), 24));
+     */
+    public static @Nullable Vec3 safest(LivingEntity who, ServerLevel sl, Vec3 center, double radius,
+                                        java.util.Collection<? extends net.minecraft.world.entity.Entity> threats) {
+        java.util.List<Vec3> dangers = new java.util.ArrayList<>();
+        if (threats != null)
+            for (net.minecraft.world.entity.Entity threat : threats)
+                if (threat != null && threat != who && threat.isAlive() && !threat.isRemoved() && threat.level() == sl)
+                    dangers.add(threat.position());
+        if (dangers.isEmpty()) return landing(who, sl, center, Math.max(1, radius), true);
+
+        Vec3 best = null;
+        double bestScore = -1;
+        for (int i = 0; i < SAFEST_DIRECTIONS; i++) {
+            double angle = Math.PI * 2 * i / SAFEST_DIRECTIONS;
+            for (double share : SAFEST_SHARES) {
+                double r = radius * share;
+                Vec3 spot = new Vec3(center.x + Math.cos(angle) * r, center.y + 2, center.z + Math.sin(angle) * r);
+                if (!sl.hasChunkAt(BlockPos.containing(spot))) continue;
+                Vec3 feet = groundUnder(sl, spot, (int) Math.ceil(SAFEST_HEIGHT + 2));
+                if (feet == null || Math.abs(feet.y - center.y) > SAFEST_HEIGHT) continue;
+                if (!Teleport.fits(who, sl, feet) || !landingSafe(sl, feet)) continue;
+                double nearest = Double.MAX_VALUE;
+                for (Vec3 danger : dangers) nearest = Math.min(nearest, danger.distanceToSqr(feet));
+                if (nearest > bestScore) {
+                    bestScore = nearest;
+                    best = feet;
+                }
+                break;                                   // the furthest safe share in this direction is enough
+            }
+        }
+        return best != null ? best : landing(who, sl, center, Math.max(1, radius), true);
     }
 
     // =========================

@@ -75,6 +75,8 @@ public final class ChaosMist {
             // ---- part 4 (Accusation, Shifting Blame): boons go here
             // (end of part 4)
             // ---- part 5 (White Mist form, Uncertainty): boons go here
+            .boon(new WhiteMistBoon())                                // system 8: mist below 30%, a killing blow caught
+            .boon(new UncertaintyBoon())                              // system 9: the uncertain blow, uncertain arrows
             // (end of part 5)
             // ---- part 6 (Vortex): boons go here, if any
             // (end of part 6)
@@ -84,6 +86,7 @@ public final class ChaosMist {
             // (end of part 8)
             // ---- part 10 (downsides): drawbacks go here
             .drawback(new HungryMistDrawback())                       // 4: mist form and the Vortex eat your hunger
+            .drawback(new CritFizzle())                               // 3 (part 5): 10% of your own crits fizzle
             // (end of part 10)
             .effects(new Uniqueness.Effects() {
                 @Override

@@ -209,6 +209,39 @@ public final class ChaosMistTuning {
     // =========================
     // Part 5: White Mist form, Uncertainty, crit fizzle (downside 3)
     // =========================
+
+    /** White Mist: a blow that leaves you below this share of your max health turns you to mist (the plan: 30%). */
+    public static double WHITE_MIST_BELOW = .30;
+    /** How long the mist lasts (the plan: 3 s). */
+    public static double WHITE_MIST_SECONDS = 3;
+    /** You reform within this many blocks of where the mist began: where you look, else the safest spot (the plan: 12). */
+    public static double WHITE_MIST_REFORM_RADIUS = 12;
+    /** Once every this many seconds with the sphere in hand (the plan: 90). */
+    public static double WHITE_MIST_COOLDOWN_SECONDS = 90;
+    /** Carried rather than held, the wait is this many times longer (default: 2, so 180 s; dormant = half strength). */
+    public static double WHITE_MIST_DORMANT_COOLDOWN_SCALE = 2;
+    /** A killing blow also turns you to mist (undone through the shared death save rules) when the mist is ready (default). */
+    public static boolean WHITE_MIST_CATCHES_LETHAL = true;
+
+    /** Uncertainty: one blow can be uncertain once every this many seconds (the plan: a minute). */
+    public static double UNCERTAIN_EVERY_SECONDS = 60;
+    /** A blow is big enough to be uncertain when it would take this share of your health (health + absorption; the plan: half). */
+    public static double UNCERTAIN_HIT_SHARE = .5;
+    /** ... and at least this much damage, so a scratch at low health does not use the minute up (default: 1 heart). */
+    public static double UNCERTAIN_MIN_DAMAGE = 2;
+    /** The coin: an uncertain blow never happened this share of the time, x ChaosMist.power (the plan: half; carried 25%). */
+    public static double UNCERTAIN_NEVER_CHANCE = .5;
+    /** An arrow at you takes a new, uncertain path this share of the time, x ChaosMist.power (default: 30%; carried 15%). */
+    public static double UNCERTAIN_ARROW_CHANCE = .30;
+    /** A turned arrow flies at another foe of yours this share of the time, else off in a random direction (default). */
+    public static double UNCERTAIN_ARROW_TO_FOE = .5;
+    /** ... a foe within this many blocks of you, never its own shooter (default). */
+    public static double UNCERTAIN_ARROW_FOE_RANGE = 16;
+
+    /** Downside 3: this share of your own critical hits fizzle to normal damage (the plan: 10%; carried or held alike). */
+    public static double CRIT_FIZZLE_CHANCE = .10;
+    /** The game's crit multiplier, taken off a crit that fizzles (vanilla: 1.5). */
+    public static double CRIT_MULTIPLIER = 1.5;
     // (end of part 5)
 
     // =========================

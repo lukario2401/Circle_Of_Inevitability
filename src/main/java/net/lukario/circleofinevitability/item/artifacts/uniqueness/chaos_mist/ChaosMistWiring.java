@@ -45,7 +45,11 @@ public final class ChaosMistWiring {
         GuiltBackfire.hookIntoCasting();     // a guilty Beyonder mob's cast may turn on itself (MobCasting.addWatcher)
         // (end of part 4)
 
-        // ---- part 5: White Mist form, Uncertainty, crit fizzle
+        // ---- part 5: White Mist form, Uncertainty, crit fizzle (their events are their own; these join them to the rest)
+        ChaosMistVortex.Hooks.mistOn = (player, ticks) ->              // part 6's web: the White Mist look, no shelter
+                MistForm.enter(player, ticks, MistForm.Options.of(MistForm.VORTEX).lookOnly());
+        ChaosMistVortex.Hooks.mistOff = player -> MistForm.end(player, MistForm.VORTEX);
+        // part 4: Shifting Blame may take an uncertain blow the coin let happen: Uncertainty.Hooks.shift
         // (end of part 5)
 
         // ---- part 6: the Vortex (ChaosMistKeys.Hooks.inVortex / blink / vortex)
@@ -53,7 +57,7 @@ public final class ChaosMistWiring {
         ChaosMistKeys.Hooks.blink = ChaosMistVortex::blink;
         ChaosMistKeys.Hooks.vortex = ChaosMistVortex::weave;      // sneak + R with an enemy near
         ChaosMistVortex.Hooks.leaveOut = Contracts::isBound;      // never ties in a mob you have a deal with
-        // part 5: the mist look while woven: ChaosMistVortex.Hooks.mistOn / mistOff (MistForm)
+        // part 5: the mist look while woven: ChaosMistVortex.Hooks.mistOn / mistOff (MistForm, set in part 5's section)
         // (end of part 6)
 
         // ---- part 7: the Gray Ledger, Debts and Favours (ChaosMistKeys.Hooks.openLedger)

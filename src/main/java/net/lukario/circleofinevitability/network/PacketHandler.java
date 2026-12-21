@@ -268,6 +268,11 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket::handle).add();
+        // Server -> Client: a bearer is white mist (Chaos Mist part 5, MistForm: passing through bodies, part 9's look)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket::handle).add();
         // (end of Mist Sphere packets)
     }
 
