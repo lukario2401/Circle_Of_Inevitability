@@ -42,6 +42,11 @@ public final class ChaosMistWiring {
         // (end of part 5)
 
         // ---- part 6: the Vortex (ChaosMistKeys.Hooks.inVortex / blink / vortex)
+        ChaosMistKeys.Hooks.inVortex = VortexWeb::active;          // tap R blinks while your web stands
+        ChaosMistKeys.Hooks.blink = ChaosMistVortex::blink;
+        ChaosMistKeys.Hooks.vortex = ChaosMistVortex::weave;      // sneak + R with an enemy near
+        // part 2: the web leaves out mobs you have a contract with: ChaosMistVortex.Hooks.leaveOut = Contracts::isBound
+        // part 5: the mist look while woven: ChaosMistVortex.Hooks.mistOn / mistOff (MistForm)
         // (end of part 6)
 
         // ---- part 7: the Gray Ledger, Debts and Favours (ChaosMistKeys.Hooks.openLedger)

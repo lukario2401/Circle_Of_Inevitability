@@ -127,6 +127,27 @@ public final class ChaosMistTuning {
     // =========================
     // Part 6: Weave the Vortex
     // =========================
+
+    /** Weave the Vortex needs this much Gray and takes the whole bar (the plan: the full bar, 100). */
+    public static double VORTEX_COST = 100;
+    /** How long the web holds with the sphere in hand; carried, x ChaosMist.power (10 s). */
+    public static int VORTEX_SECONDS = 20;
+    /** The shares of a split hit add up to this much more than the hit: +20% (carried, x ChaosMist.power). */
+    public static double VORTEX_BONUS = .20;
+    /** At most this many enemies tied in, nearest first (default). Who counts: ChaosMistKeys.Hooks.isEnemy, within VORTEX_SNEAK_RANGE. */
+    public static int VORTEX_MAX_MEMBERS = 16;
+    /** The web reaches this many blocks past VORTEX_SNEAK_RANGE from where it was woven; blinks land inside it (default). */
+    public static double VORTEX_EDGE = 4;
+    /** Going this many blocks past the web's edge leaves it, and it unravels (default). */
+    public static double VORTEX_LEAVE_GRACE = 6;
+    /** R inside the web blinks you at most this far (default). */
+    public static double VORTEX_BLINK_RANGE = 32;
+    /** Ticks between two blinks (default: 0.5 s, so a quick double tap still counts as two R taps). */
+    public static int VORTEX_BLINK_COOLDOWN = 10;
+    /** Chance a blow or shot from something tied into the web passes through you while you stand inside it (1 = always). */
+    public static double VORTEX_MIST_DODGE = 1;
+    /** The client hears who is in the web this often, in ticks. */
+    public static int VORTEX_SYNC_TICKS = 10;
     // (end of part 6)
 
     // =========================
