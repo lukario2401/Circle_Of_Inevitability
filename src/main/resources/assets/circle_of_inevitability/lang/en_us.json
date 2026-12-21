@@ -192,6 +192,8 @@
   "tooltip.circle_of_inevitability.hanged_man.containment": "It holds 33 souls and no more. A soul you let out walks as a spectral copy of what it was, and if that servant dies, the soul is gone for good. Held, the glove works at full strength; elsewhere on you, at half, and it takes no souls.",
   "death.attack.circle_of_inevitability.hanged_man": "%1$s was hanged by a glove full of souls",
   "death.attack.circle_of_inevitability.hanged_man.player": "%1$s was hanged by a glove full of souls",
+  "death.attack.circle_of_inevitability.chaos_mist_breach": "%1$s broke a deal, and the shadows of it took them",
+  "death.attack.circle_of_inevitability.chaos_mist_breach.player": "%1$s broke a deal, and the shadows of it took them",
   "item.circle_of_inevitability.wheel_of_fortune": "The Wheel of Fortune (Uniqueness)",
   "tooltip.circle_of_inevitability.wheel_of_fortune.power": "The Uniqueness of the Snake Of Mercury Pathway: a die of old bone with gold-rimmed edges and pips that glow. It rolls itself, and every roll moves your fate. It keeps four bars: Luck and Hex up to 200, Fortune and Misfortune up to 100. Luck makes your blows land harder and your losses lighter, Hex does the opposite, a full Fortune brings a lucky encounter and a full Misfortune a disaster. Press R to give your bars away, cash them in, or cast the die.",
   "tooltip.circle_of_inevitability.wheel_of_fortune.containment": "It never stops rolling while it is on you. Held in either hand it acts in full; anywhere else on you it lies dormant, its bars fill at a quarter of the speed and it works at half strength.",

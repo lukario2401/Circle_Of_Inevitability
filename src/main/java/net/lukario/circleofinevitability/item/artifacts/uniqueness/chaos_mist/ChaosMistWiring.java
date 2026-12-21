@@ -29,7 +29,11 @@ public final class ChaosMistWiring {
         // ---- part 1: core (GrayBar keeps its own events; nothing to set)
         // (end of part 1)
 
-        // ---- part 2: contracts, Under the Table (ChaosMistKeys.Hooks.underTheTable = Contracts::offer ...)
+        // ---- part 2: contracts, Under the Table (ContractEvents keeps the deals in force by itself)
+        ChaosMistKeys.Hooks.underTheTable = UnderTheTable::offer;
+        // a mob you have a deal with (truce, bribe or hire) is no enemy: sneak + R opens the Ledger, the Vortex leaves it out
+        var enemy = ChaosMistKeys.Hooks.isEnemy;
+        ChaosMistKeys.Hooks.isEnemy = (player, e) -> !Contracts.isBound(player, e) && enemy.test(player, e);
         // (end of part 2)
 
         // ---- part 3: Overseer's Protection, Pacifying Aura

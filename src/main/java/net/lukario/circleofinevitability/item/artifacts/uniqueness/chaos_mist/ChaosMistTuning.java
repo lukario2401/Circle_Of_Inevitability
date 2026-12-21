@@ -57,6 +57,93 @@ public final class ChaosMistTuning {
     // =========================
     // Part 2: contracts, Under the Table, ItemWorth, Breach (downside 1), Swindlers (downside 2)
     // =========================
+    // Gray for a deal made and a deal kept are part 1's GRAY_PER_DEAL and GRAY_PER_DEAL_KEPT above (x the rate).
+
+    // ---- ItemWorth: what one item is worth
+    /** By rarity (common, uncommon, rare, epic). */
+    public static double WORTH_COMMON = .5, WORTH_UNCOMMON = 3, WORTH_RARE = 10, WORTH_EPIC = 25;
+    /** Per coin of money (Valuables: an emerald or a gold ingot is 1 coin, a diamond 3): an emerald is worth 6. */
+    public static double WORTH_PER_COIN = 6;
+    /** A Beyonder characteristic: this x (10 - Sequence)^2 (Sequence 9: 10, Sequence 5: 250, Sequence 0: 1000). */
+    public static double WORTH_PER_CHARACTERISTIC_STEP = 10;
+    /** A vial of mob blood (a Beyonder ingredient). */
+    public static double WORTH_BLOOD_VIAL = 15;
+    /** Per enchantment level, on the item or stored in a book (a curse takes this off per level). */
+    public static double WORTH_PER_ENCHANT_LEVEL = 4;
+    /** Per point of nutrition of food. */
+    public static double WORTH_PER_NUTRITION = .5;
+    /** Per point of durability a tool or armour piece has left (a fresh diamond sword, 1561: about 15.6). */
+    public static double WORTH_PER_DURABILITY = .01;
+
+    // ---- the price a mob asks
+    /** Every mob asks at least this, and this much per point of its max health (a zombie, 20: 2 + 10). */
+    public static double PRICE_BASE = 2, PRICE_PER_HEALTH = .5;
+    /** More from a monster, and more again from one that is hunting you right now. */
+    public static double PRICE_HOSTILE = 6, PRICE_ANGRY = 4;
+    /** A Beyonder mob: this x (10 - Sequence)^2 more (Sequence 9: 3, Sequence 5: 75, Sequence 2: 192). */
+    public static double PRICE_PER_SEQUENCE_STEP = 3;
+    /** Bosses ask this many times as much (and mostly refuse anyway). */
+    public static double PRICE_BOSS_SCALE = 2;
+    /** Beyonder mobs of this Sequence or stronger count as bosses (Sequence 1 and 0). */
+    public static int BOSS_SEQUENCE = 1;
+    /** Each offer a mob refused from you makes it this much dearer (stubbornness), up to this many times. */
+    public static double STUBBORN_PRICE_RISE = .15;
+    public static int STUBBORN_MAX_STACKS = 3;
+    /** It remembers refusals this long after the last one (60 s). */
+    public static int STUBBORN_MEMORY_TICKS = 60 * 20;
+    /** Each deal you kept with a mob makes its price this share of what it was (trust), up to this many times. */
+    public static double TRUST_DISCOUNT = .85;
+    public static int TRUST_MAX_STACKS = 3;
+
+    // ---- how an offer goes
+    /** Below this share of its price, anything refuses. Between it and the full price, the odds rise to sure. */
+    public static double ACCEPT_FLOOR = .6;
+    /** Bosses look only at an offer of this many times their price, and take it only this often. */
+    public static double BOSS_MIN_RATIO = 3, BOSS_ACCEPT_CHANCE = .15;
+    /** It takes no more of the stack than this many times its price: the rest stays in your hand. */
+    public static double MAX_USEFUL_RATIO = 4;
+    /** Paid this many times its price (and it can fight, and it is no boss, and you have room): it is hired. */
+    public static double HIRE_RATIO = 2.5;
+    /** Paid this many times its price: a truce. Less: a bribe to leave. */
+    public static double TRUCE_RATIO = 1.5;
+    /** The term at the threshold of each kind, in seconds (bribe: at exactly its price). */
+    public static int BRIBE_SECONDS = 60, TRUCE_SECONDS = 120, HIRE_SECONDS = 90;
+    /** Paying past a kind's threshold lengthens its term, up to this many times; a haggled bribe can be this short. */
+    public static double TERM_MAX_SCALE = 2.5, TERM_MIN_SCALE = .5;
+    /** No deal, however often renewed, runs longer than this from now (10 min). */
+    public static int TERM_MAX_TICKS = 10 * 60 * 20;
+    /** A bribed mob walks away from you (Fear) this long, then leaves you alone for the rest of its term. */
+    public static int BRIBE_WALK_TICKS = 6 * 20;
+    /** At most this many hired mobs at once (their own Marionette group). */
+    public static int HIRE_CAP = 3;
+    /** A hired mob's strings last this much longer than its term, so the term (not the strings) ends it. */
+    public static int HIRE_SLACK_TICKS = 10 * 20;
+    /** A mob forgets a deal whose party never came back this long after its term (the party was offline). */
+    public static int CONTRACT_STALE_TICKS = 5 * 60 * 20;
+    /** Closed deals kept for the Gray Ledger. */
+    public static int CONTRACT_HISTORY = 16;
+
+    // ---- Swindlers (downside 2)
+    /** This share of deals are crooked (20%). */
+    public static double SWINDLE_CHANCE = .2;
+    /** Of those, this share take your items and give nothing; the rest are made with a hidden cost. */
+    public static double SWINDLE_TAKE_SHARE = .5;
+    /** The hidden cost: this much Hex (the Wheel of Fortune's bar, FortuneBars.Bar.HEX). */
+    public static double SWINDLE_HEX = 20;
+    /** A swindler is marked this many stacks guilty toward you (part 4's Guilt). */
+    public static int SWINDLE_GUILT = 1;
+
+    // ---- Breach (downside 1)
+    /** Hitting a mob you have a deal with: this share of your max health, through armour (30%). */
+    public static double BREACH_HEALTH_SHARE = .3;
+    /** Then Wither II this long. */
+    public static int BREACH_WITHER_SECONDS = 8, BREACH_WITHER_AMPLIFIER = 1;
+    /** And the Gray bar loses this much. */
+    public static double BREACH_GRAY_LOSS = 15;
+    /** The mob turns on you this long (Taunt). */
+    public static int BREACH_ANGER_TICKS = 15 * 20;
+    /** And will not deal with you again for this long (10 min). */
+    public static int BURNED_TICKS = 10 * 60 * 20;
     // (end of part 2)
 
     // =========================
