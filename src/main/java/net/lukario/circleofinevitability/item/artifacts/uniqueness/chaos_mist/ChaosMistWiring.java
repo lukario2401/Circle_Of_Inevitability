@@ -68,6 +68,8 @@ public final class ChaosMistWiring {
         // (end of part 7)
 
         // ---- part 8: brokering (ChaosMistKeys.Hooks.broker / brokerNothing)
+        ChaosMistKeys.Hooks.broker = BrokeredConflicts::onDoubleTap;      // pick A, then B: they fight (BrokeredConflicts)
+        ChaosMistKeys.Hooks.brokerNothing = BrokeredConflicts::withdraw;  // on nothing: a waiting pick is withdrawn
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server side listeners, if any; client hooks register from the client)

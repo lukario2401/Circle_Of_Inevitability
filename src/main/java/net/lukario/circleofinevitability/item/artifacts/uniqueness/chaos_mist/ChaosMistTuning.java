@@ -357,6 +357,30 @@ public final class ChaosMistTuning {
     // =========================
     // Part 8: brokering conflicts
     // =========================
+    // Double-tap R reaches BROKER_RANGE (above); the kept deal's Gray is GRAY_PER_BROKERED (above).
+
+    /** After double-tapping mob A, double-tap mob B within this many seconds, or the offer lapses. */
+    public static int BROKER_PICK_SECONDS = 5;
+    /** A brokered fight lasts this long held (x ChaosMist.power: half as long carried). */
+    public static double BROKER_SECONDS = 20;
+    /** What a deal costs unless both parties are guilty toward you (then it is free). Paid when it is struck. */
+    public static double BROKER_COST = 15;
+    /** With a boss (Spells.isBoss) in the deal it costs this many times as much... */
+    public static double BROKER_BOSS_COST_TIMES = 2;
+    /** ...and lasts this share of the time. */
+    public static double BROKER_BOSS_TIME_SHARE = .5;
+    /** Deals one holder can have running at once. */
+    public static int BROKER_MAX_ACTIVE = 3;
+    /** The two must be within this many blocks to be brokered; further apart than this the deal lapses. */
+    public static double BROKER_APART = 32;
+    /** A holder further than this from both parties is no longer brokering it: the deal falls apart, unpaid. */
+    public static double BROKER_LEASH = 48;
+    /** Extra Gray (on top of GRAY_PER_BROKERED, x rate) when the deal ends with one killing the other. */
+    public static double BROKER_GRAY_KILL = 4;
+    /** Gray (x rate) when the two ran apart before the end: half a deal. */
+    public static double BROKER_GRAY_APART = 3;
+    /** Guilt stacks laid on the one left standing (toward the holder): the next deal with it can be free. 0: none. */
+    public static int BROKER_KILLER_GUILT = 1;
     // (end of part 8)
 
     // =========================

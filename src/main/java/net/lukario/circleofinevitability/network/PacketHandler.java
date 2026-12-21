@@ -278,6 +278,11 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket::handle).add();
+        // Server -> Client: a Chaos Mist holder's brokered conflicts (part 8, client/chaos_mist/ClientBrokeredConflicts)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.BrokeredConflictsPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.BrokeredConflictsPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.BrokeredConflictsPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.BrokeredConflictsPacket::handle).add();
         // (end of Mist Sphere packets)
     }
 
