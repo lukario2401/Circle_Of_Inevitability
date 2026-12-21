@@ -1,0 +1,271 @@
+# The Mist Sphere (Chaos Mist): every number
+
+Every number of the Mist Sphere is in one class,
+`item/artifacts/uniqueness/chaos_mist/ChaosMistTuning.java`. Change a number there: every part reads the fields live
+(none copies one into a final field), so a change takes effect at once, also while the game runs. This page lists them
+all, what each does and which part of the sphere reads it. The rules themselves are in `docs/SEALED_ARTIFACTS.md` (the
+sphere) and the part pages: `docs/CHAOS_MIST_CONTRACTS.md` (deals, Breach, Swindlers), `docs/CHAOS_MIST_MIST.md`
+(White Mist, Uncertainty, crit fizzle), `docs/CHAOS_MIST_VORTEX.md` (the Vortex) and `docs/CHAOS_MIST_LEDGER.md`
+(the Gray Ledger, favours and debts).
+
+Numbers marked "(default)" in the class were chosen without asking Luka; he can change any of them.
+
+Run the tests with `-PonlyTests=chaos_mist*`. Most tests read the numbers from the tuning class, so they keep passing
+after a change. `ChaosMistAcrossGameTests.chaos_mist_across_tuning_sane` checks that the numbers still fit each other
+(the Vortex fits in the bar, keeping a deal pays more than making it, one Vortex never empties a full stomach, ...):
+if it fails after a change, the change broke the balance below, not the code.
+
+## How fast it fills (the balance)
+
+The Gray bar (0 to 100) is the sphere's meter, and the Vortex takes all of it. What fills it, held (a quarter carried):
+
+| Source | Gray | |
+|---|---|---|
+| A deal made (Under the Table) | 4 | `GRAY_PER_DEAL` |
+| The same deal kept to its term | 8 more | `GRAY_PER_DEAL_KEPT` |
+| An Accusation that lands (a guilt stack gained) | 2 a stack, up to 3 stacks a foe | `GRAY_PER_ACCUSATION` |
+| A guilty Beyonder's power turned on itself | 4 | `GRAY_PER_BACKFIRE` |
+| A hit shifted onto the most guilty | 3 | `GRAY_PER_SHIFT` |
+| A conflict brokered | 6 | `GRAY_PER_BROKERED` |
+| A favour repaid / a debt paid in items | 2 / 3 | `GRAY_PER_FAVOUR_REPAID`, `GRAY_PER_DEBT_PAID` |
+
+So, held:
+
+| | Held | Carried (a quarter) |
+|---|---|---|
+| Kept deals to a full bar (the Vortex) | 9 (4 + 8 each) | 34 |
+| A fight with five foes that each hit you three times | about 30 Gray | about 8 |
+| Idle, a full bar drains to empty in | about 50 minutes (1 every 30 s after 30 s idle) | the same (the drain ignores where the sphere is) |
+
+A busy holder (two or three deals running and a fight or two) weaves the Vortex every five to ten minutes; a holder who
+only fights needs three or four fights. Carried, the bar fills four times slower and the powers work at half strength,
+so the Vortex is a held sphere's power. Breaking a deal costs 15 Gray, more than keeping it would have paid, and paid
+brokering (15 Gray) costs more than it gives back (6): brokering pays only between two guilty mobs, where it is free.
+
+## Held or carried (the dormant rules)
+
+Held in either hand the sphere acts in full (`AWAKE_POWER` 1, `AWAKE_RATE` 1); anywhere else on you it is dormant:
+effects at `CARRIED_POWER` (0.5) and the Gray bar at `CARRIED_RATE` (0.25). Not on you at all, both are 0. Every part
+follows this, and `ChaosMistDormantGameTests` checks it through each part's own code:
+
+- Gray gains (deals, kept deals, Accusations, backfires, shifts, brokering, favours, debts): times the rate.
+- Guilt's damage bonus, backfire and Shifting Blame chances, Uncertainty's coin and arrows: times the power.
+- The Vortex: half as long and half its bonus carried. White Mist: a wait `WHITE_MIST_DORMANT_COOLDOWN_SCALE` (2) times
+  longer carried. Favours: called from half as far (`FAVOUR_CALL_RADIUS_DORMANT`).
+- Downside 4 (the Hungry Mist): at the power, half carried.
+- Not scaled: a Breach (downside 1) and a swindle (downside 2) cost the same however the sphere is carried (they come
+  from what you did, not from the sphere's strength), and crit fizzle (downside 3) is 10% held or carried.
+
+## The balance pass (part 10, 2026-12-21)
+
+What the balance pass changed from the parts' first numbers, and why:
+
+| Number | Was | Now | Why |
+|---|---|---|---|
+| `BREACH_WITHER_AMPLIFIER` | 1 (Wither II) | 0 (Wither I) | With the 30% hit, Wither II took 14 of 20 health and left a full-health holder on 3 hearts. Now a breach costs about half your health (6 at once, 4 over 8 s): it still hurts badly, as the plan asks, without being near death. |
+| `VORTEX_BLINK_FOOD` | 1 | 0.5 | Blinks can come every 0.5 s, so a point each emptied the food bar in ten seconds of blinking on top of the web's own price. Half a point keeps blinking costly without making the Vortex a trap. |
+
+Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONTRACT.md) and left as the parts chose it.
+
+## Every number, by part
+
+### Part 1: the sphere, awake or dormant, the Gray bar, the keys
+
+| Number | Value | What it does |
+|---|---|---|
+| `AWAKE_POWER`, `CARRIED_POWER` | 1, 0.5 | Effects at full strength in either hand, half anywhere else on you. |
+| `AWAKE_RATE`, `CARRIED_RATE` | 1, 0.25 | The Gray bar fills at full speed in either hand, a quarter anywhere else on you. |
+| `GRAY_MAX` | 100 | The Gray bar's top. |
+| `GRAY_IDLE_AFTER_SECONDS` | 30 | After this many seconds with no Gray gained, the bar starts to drain (default). |
+| `GRAY_DRAIN_EVERY_SECONDS` | 30 | Then it loses 1 Gray every this many seconds (default: 1 per 30 s). |
+| `GRAY_DRAIN_AMOUNT` | 1 | How much one drain step takes. |
+| `GRAY_PER_DEAL`, `GRAY_PER_DEAL_KEPT`, `GRAY_PER_BROKERED` | 4, 8, 6 | Gray for what fills it (the parts call GrayBar.add with these; scaled by the rate). An Accusation's Gray is part 4's GRAY_PER_ACCUSATION below. |
+| `VORTEX_SNEAK_RANGE` | 24 | Sneak + R weaves the Vortex if an enemy is within this many blocks, else opens the Ledger. |
+| `UNDER_THE_TABLE_RANGE` | 8 | R (Under the Table) reaches the mob you look at this far away (default). |
+| `BROKER_RANGE` | 24 | Double-tap R (brokering) reaches the mob you look at this far away (default). |
+| `DOUBLE_TAP_TICKS` | 8 | Two taps of R within this many ticks are a double tap (KeyTaps.WINDOW is 8, 0.4 s). |
+
+### Part 2: contracts, Under the Table, ItemWorth, Breach (downside 1), Swindlers (downside 2)
+
+
+**ItemWorth: what one item is worth**
+
+| Number | Value | What it does |
+|---|---|---|
+| `WORTH_COMMON`, `WORTH_UNCOMMON`, `WORTH_RARE`, `WORTH_EPIC` | 0.5, 3, 10, 25 | By rarity (common, uncommon, rare, epic). |
+| `WORTH_PER_COIN` | 6 | Per coin of money (Valuables: an emerald or a gold ingot is 1 coin, a diamond 3): an emerald is worth 6. |
+| `WORTH_PER_CHARACTERISTIC_STEP` | 10 | A Beyonder characteristic: this x (10 - Sequence)^2 (Sequence 9: 10, Sequence 5: 250, Sequence 0: 1000). |
+| `WORTH_BLOOD_VIAL` | 15 | A vial of mob blood (a Beyonder ingredient). |
+| `WORTH_PER_ENCHANT_LEVEL` | 4 | Per enchantment level, on the item or stored in a book (a curse takes this off per level). |
+| `WORTH_PER_NUTRITION` | 0.5 | Per point of nutrition of food. |
+| `WORTH_PER_DURABILITY` | 0.01 | Per point of durability a tool or armour piece has left (a fresh diamond sword, 1561: about 15.6). |
+
+**the price a mob asks**
+
+| Number | Value | What it does |
+|---|---|---|
+| `PRICE_BASE`, `PRICE_PER_HEALTH` | 2, 0.5 | Every mob asks at least this, and this much per point of its max health (a zombie, 20: 2 + 10). |
+| `PRICE_HOSTILE`, `PRICE_ANGRY` | 6, 4 | More from a monster, and more again from one that is hunting you right now. |
+| `PRICE_PER_SEQUENCE_STEP` | 3 | A Beyonder mob: this x (10 - Sequence)^2 more (Sequence 9: 3, Sequence 5: 75, Sequence 2: 192). |
+| `PRICE_BOSS_SCALE` | 2 | Bosses ask this many times as much (and mostly refuse anyway). |
+| `BOSS_SEQUENCE` | 1 | Beyonder mobs of this Sequence or stronger count as bosses (Sequence 1 and 0). |
+| `STUBBORN_PRICE_RISE` | 0.15 | Each offer a mob refused from you makes it this much dearer (stubbornness), up to this many times. |
+| `STUBBORN_MAX_STACKS` | 3 | Goes with the line above. |
+| `STUBBORN_MEMORY_TICKS` | 60 * 20 | It remembers refusals this long after the last one (60 s). |
+| `TRUST_DISCOUNT` | 0.85 | Each deal you kept with a mob makes its price this share of what it was (trust), up to this many times. |
+| `TRUST_MAX_STACKS` | 3 | Goes with the line above. |
+
+**how an offer goes**
+
+| Number | Value | What it does |
+|---|---|---|
+| `ACCEPT_FLOOR` | 0.6 | Below this share of its price, anything refuses. Between it and the full price, the odds rise to sure. |
+| `BOSS_MIN_RATIO`, `BOSS_ACCEPT_CHANCE` | 3, 0.15 | Bosses look only at an offer of this many times their price, and take it only this often. |
+| `MAX_USEFUL_RATIO` | 4 | It takes no more of the stack than this many times its price: the rest stays in your hand. |
+| `HIRE_RATIO` | 2.5 | Paid this many times its price (and it can fight, and it is no boss, and you have room): it is hired. |
+| `TRUCE_RATIO` | 1.5 | Paid this many times its price: a truce. Less: a bribe to leave. |
+| `BRIBE_SECONDS`, `TRUCE_SECONDS`, `HIRE_SECONDS` | 60, 120, 90 | The term at the threshold of each kind, in seconds (bribe: at exactly its price). |
+| `TERM_MAX_SCALE`, `TERM_MIN_SCALE` | 2.5, 0.5 | Paying past a kind's threshold lengthens its term, up to this many times; a haggled bribe can be this short. |
+| `TERM_MAX_TICKS` | 10 * 60 * 20 | No deal, however often renewed, runs longer than this from now (10 min). |
+| `BRIBE_WALK_TICKS` | 6 * 20 | A bribed mob walks away from you (Fear) this long, then leaves you alone for the rest of its term. |
+| `HIRE_CAP` | 3 | At most this many hired mobs at once (their own Marionette group). |
+| `HIRE_SLACK_TICKS` | 10 * 20 | A hired mob's strings last this much longer than its term, so the term (not the strings) ends it. |
+| `CONTRACT_STALE_TICKS` | 5 * 60 * 20 | A mob forgets a deal whose party never came back this long after its term (the party was offline). |
+| `CONTRACT_HISTORY` | 16 | Closed deals kept for the Gray Ledger. |
+
+**Swindlers (downside 2)**
+
+| Number | Value | What it does |
+|---|---|---|
+| `SWINDLE_CHANCE` | 0.2 | This share of deals are crooked (20%). |
+| `SWINDLE_TAKE_SHARE` | 0.5 | Of those, this share take your items and give nothing; the rest are made with a hidden cost. |
+| `SWINDLE_HEX` | 20 | The hidden cost: this much Hex (the Wheel of Fortune's bar, FortuneBars.Bar.HEX). |
+| `SWINDLE_GUILT` | 1 | A swindler is marked this many stacks guilty toward you (part 4's Guilt). |
+
+**Breach (downside 1)**
+
+| Number | Value | What it does |
+|---|---|---|
+| `BREACH_HEALTH_SHARE` | 0.3 | Hitting a mob you have a deal with: this share of your max health, through armour (30%). |
+| `BREACH_WITHER_SECONDS`, `BREACH_WITHER_AMPLIFIER` | 8, 0 | Then Wither this long, at this amplifier (0 = Wither I). Balance pass (part 10): was Wither II (amplifier 1), which with the 30% took 14 of 20 health and left a full-health holder on 3 hearts; Wither I takes 4 more over 8 s, so a breach costs about half your health. |
+| `BREACH_GRAY_LOSS` | 15 | And the Gray bar loses this much. |
+| `BREACH_ANGER_TICKS` | 15 * 20 | The mob turns on you this long (Taunt). |
+| `BURNED_TICKS` | 10 * 60 * 20 | And will not deal with you again for this long (10 min). |
+
+### Part 3: Overseer's Protection, Pacifying Aura
+
+
+### Part 4: Accusation, guilt, backfire, Shifting Blame (Guilt, Accusation, GuiltBackfire, ShiftingBlame)
+
+| Number | Value | What it does |
+|---|---|---|
+| `GUILT_MAX_STACKS` | 3 | Guilt stacks one accuser can lay on one target. |
+| `GUILT_DROP_SECONDS` | 20 | Without a new accusation one stack wears off this often (3 stacks gone a minute after the last). |
+| `GUILT_PER_HIT` | 1 | Stacks laid by one hit on the holder (a Beyonder's hit lays this many more on top). |
+| `GUILT_EXTRA_FOR_BEYONDERS` | 0 | Extra stacks when the attacker is a Beyonder mob (0: a Beyonder is accused like anyone). |
+| `ACCUSE_GAP_TICKS` | 10 | One attacker is accused at most once in this many ticks (a mob's quick double hits count once). |
+| `GRAY_PER_ACCUSATION` | 2 | Gray for each Accusation that lands (a stack gained, not one refreshed at the top), times ChaosMist.rate. |
+| `GUILT_DAMAGE_PER_STACK` | 0.25 | The holder's hits on a guilty target do this much more per stack (x ChaosMist.power when merely carried). |
+| `GUILT_DAMAGE_MAX_STACKS` | 3 | Above this many stacks the bonus stops growing (3 stacks = +75%). |
+| `BACKFIRE_CHANCE_PER_STACK` | 0.15 | A guilty Beyonder mob's ability backfires with this chance per stack (x the accuser's ChaosMist.power). |
+| `BACKFIRE_CHANCE_MAX` | 0.45 | Never more likely than this, whatever the stacks. |
+| `BACKFIRE_WINDOW_TICKS` | 40 | After a backfiring cast goes off, its hits on others still turn back on it for this long (shots in flight). |
+| `BACKFIRE_DAMAGE_SCALE` | 1.0 | A turned hit lands on the caster at this share of what it would have done. |
+| `BACKFIRE_MAX_HEALTH_SHARE` | 0.35 | One backfire never takes more than this share of the caster's max health (bosses' area spells). |
+| `BACKFIRE_FIZZLE_HEALTH_SHARE` | 0.08 | A backfire that turned no hit (a buff, a summon, a blink) still costs the caster this share of max health. |
+| `BACKFIRE_FIZZLE_SPIRITUALITY` | 20 | And this much spirituality (MobSpirituality). |
+| `BACKFIRE_SPENDS_STACKS` | 1 | A backfire pays off this many of the caster's stacks. |
+| `GRAY_PER_BACKFIRE` | 4 | Gray when a guilty Beyonder's power turns on it, times ChaosMist.rate. |
+| `SHIFT_MIN_GUILTY` | 2 | Shifting Blame: guilty foes needed within SHIFT_RADIUS for a hit to move. |
+| `SHIFT_RADIUS` | 12 | Goes with the line above. |
+| `SHIFT_CHANCE` | 0.25 | Chance a hit on the holder moves onto the most guilty one (x ChaosMist.power). |
+| `SHIFT_DAMAGE_SCALE` | 1.0 | The shifted hit lands at this share of what the holder would have taken. |
+| `SHIFT_COOLDOWN_SECONDS` | 4 | A hit moves at most once in this many seconds. |
+| `SHIFT_SPENDS_STACKS` | 1 | The one blamed pays off this many stacks. |
+| `GRAY_PER_SHIFT` | 3 | Gray for a shifted hit, times ChaosMist.rate. |
+
+### Part 5: White Mist form, Uncertainty, crit fizzle (downside 3)
+
+| Number | Value | What it does |
+|---|---|---|
+| `WHITE_MIST_BELOW` | 0.30 | White Mist: a blow that leaves you below this share of your max health turns you to mist (the plan: 30%). |
+| `WHITE_MIST_SECONDS` | 3 | How long the mist lasts (the plan: 3 s). |
+| `WHITE_MIST_REFORM_RADIUS` | 12 | You reform within this many blocks of where the mist began: where you look, else the safest spot (the plan: 12). |
+| `WHITE_MIST_COOLDOWN_SECONDS` | 90 | Once every this many seconds with the sphere in hand (the plan: 90). |
+| `WHITE_MIST_DORMANT_COOLDOWN_SCALE` | 2 | Carried rather than held, the wait is this many times longer (default: 2, so 180 s; dormant = half strength). |
+| `WHITE_MIST_CATCHES_LETHAL` | true | A killing blow also turns you to mist (undone through the shared death save rules) when the mist is ready (default). |
+| `UNCERTAIN_EVERY_SECONDS` | 60 | Uncertainty: one blow can be uncertain once every this many seconds (the plan: a minute). |
+| `UNCERTAIN_HIT_SHARE` | 0.5 | A blow is big enough to be uncertain when it would take this share of your health (health + absorption; the plan: half). |
+| `UNCERTAIN_MIN_DAMAGE` | 2 | ... and at least this much damage, so a scratch at low health does not use the minute up (default: 1 heart). |
+| `UNCERTAIN_NEVER_CHANCE` | 0.5 | The coin: an uncertain blow never happened this share of the time, x ChaosMist.power (the plan: half; carried 25%). |
+| `UNCERTAIN_ARROW_CHANCE` | 0.30 | An arrow at you takes a new, uncertain path this share of the time, x ChaosMist.power (default: 30%; carried 15%). |
+| `UNCERTAIN_ARROW_TO_FOE` | 0.5 | A turned arrow flies at another foe of yours this share of the time, else off in a random direction (default). |
+| `UNCERTAIN_ARROW_FOE_RANGE` | 16 | ... a foe within this many blocks of you, never its own shooter (default). |
+| `CRIT_FIZZLE_CHANCE` | 0.10 | Downside 3: this share of your own critical hits fizzle to normal damage (the plan: 10%; carried or held alike). |
+| `CRIT_MULTIPLIER` | 1.5 | The game's crit multiplier, taken off a crit that fizzles (vanilla: 1.5). |
+
+### Part 6: Weave the Vortex
+
+| Number | Value | What it does |
+|---|---|---|
+| `VORTEX_COST` | 100 | Weave the Vortex needs this much Gray and takes the whole bar (the plan: the full bar, 100). |
+| `VORTEX_SECONDS` | 20 | How long the web holds with the sphere in hand; carried, x ChaosMist.power (10 s). |
+| `VORTEX_BONUS` | 0.20 | The shares of a split hit add up to this much more than the hit: +20% (carried, x ChaosMist.power). |
+| `VORTEX_MAX_MEMBERS` | 16 | At most this many enemies tied in, nearest first (default). Who counts: ChaosMistKeys.Hooks.isEnemy, within VORTEX_SNEAK_RANGE. |
+| `VORTEX_EDGE` | 4 | The web reaches this many blocks past VORTEX_SNEAK_RANGE from where it was woven; blinks land inside it (default). |
+| `VORTEX_LEAVE_GRACE` | 6 | Going this many blocks past the web's edge leaves it, and it unravels (default). |
+| `VORTEX_BLINK_RANGE` | 32 | R inside the web blinks you at most this far (default). |
+| `VORTEX_BLINK_COOLDOWN` | 10 | Ticks between two blinks (default: 0.5 s, so a quick double tap still counts as two R taps). |
+| `VORTEX_MIST_DODGE` | 1 | Chance a blow or shot from something tied into the web passes through you while you stand inside it (1 = always). |
+| `VORTEX_SYNC_TICKS` | 10 | The client hears who is in the web this often, in ticks. |
+
+### Part 7: the Gray Ledger, favours owed to you, debts you owe (GrayLedger, Favours)
+
+| Number | Value | What it does |
+|---|---|---|
+| `FAVOUR_OVERPAY_AT` | 1.25 | A deal worth this share of the mob's price or more leaves it owing you a favour (Favours.fromOverpay). |
+| `FAVOUR_EXTRA_EVERY` | 0.5 | Each further share of its price on top of that is one more favour from the same deal... |
+| `FAVOURS_PER_DEAL` | 3 | ...up to this many from one deal. |
+| `FAVOURS_PER_MOB` | 3 | The most favours one mob can owe you at once. |
+| `FAVOUR_FADE_SECONDS` | 20 * 60 | A favour fades this long after it was last owed (a new one from the same mob starts the clock again). |
+| `FAVOUR_CALL_BELOW` | 0.40 | A blow that takes you below this share of your health calls in favours (Favours.callForHelp). |
+| `FAVOUR_CALL_RADIUS` | 32 | Mobs that owe you within this many blocks come (half as far when the sphere is merely carried). |
+| `FAVOUR_CALL_RADIUS_DORMANT` | 16 | Goes with the line above. |
+| `FAVOUR_HELPERS_PER_CALL` | 5 | The most helpers one call brings (one favour each; MobFriends allows 5 friends around). |
+| `FAVOUR_HELP_SECONDS` | 20 | A helper stays at your side this long, then leaves you alone for FAVOUR_CALM_SECONDS. |
+| `FAVOUR_CALM_SECONDS` | 15 | Goes with the line above. |
+| `FAVOUR_CALL_COOLDOWN_SECONDS` | 15 | After a call, no new call for this long (one cry for help per bad moment). |
+| `GRAY_PER_FAVOUR_REPAID` | 2 | Gray for each favour repaid (a deal kept), times ChaosMist.rate. |
+| `DEBT_CREDIT_FLOOR` | 0.6 | A deal worth at least this share of the price, but short of it, can go through on credit: you owe the rest. The same as part 2's ACCEPT_FLOOR, so every short deal a mob takes leaves a debt (LedgerLinks). |
+| `DEBT_DUE_SECONDS` | 10 * 60 | A debt comes due this long after it was made. |
+| `DEBT_GRAY_PER_PRICE` | 40 | Paying a debt off with Gray from the ledger costs this much Gray per whole price owed, within the limits. |
+| `DEBT_GRAY_MIN`, `DEBT_GRAY_MAX` | 5, 40 | Goes with the line above. |
+| `GRAY_PER_DEBT_PAID` | 3 | Gray for a debt paid off in items (a deal kept), times ChaosMist.rate. Paying with Gray gives none. |
+| `DEBT_DEFAULT_HEX` | 20 | A debt left to come due: Hex (Wheel of Fortune's bar) filled, Gray lost, and the mob comes after you. |
+| `DEBT_DEFAULT_GRAY_LOST` | 10 | Goes with the line above. |
+| `DEBT_DEFAULT_GRUDGE_SECONDS` | 15 | Goes with the line above. |
+| `LEDGER_REFRESH_TICKS` | 40 | The open ledger asks the server for fresh lines this often. |
+| `LEDGER_GUILT_RADIUS` | 64 | Guilty marks listed: those within this many blocks of you. |
+
+### Part 8: brokering conflicts
+
+
+### Part 9: looks and sounds
+
+
+### Part 10: hunger drain (downside 4), dormant rules, balance
+
+
+**Downside 4, the Hungry Mist (ChaosMistHunger, HungryMistDrawback). Food points: a drumstick = 2, a full bar 20**
+
+| Number | Value | What it does |
+|---|---|---|
+| `MIST_ENTRY_FOOD` | 2 | The moment you turn to White Mist (default). |
+| `MIST_FOOD_PER_SECOND` | 1 | Every second you stay mist (default): a 3 s mist form costs about 5 points, two and a half drumsticks. |
+| `VORTEX_ENTRY_FOOD` | 3 | The moment the Vortex is woven (default). |
+| `VORTEX_FOOD_PER_SECOND` | 0.35 | Every second you are inside your Vortex (default): a full 20 s web costs about 10 points with its entry, half the bar. |
+| `VORTEX_BLINK_FOOD` | 0.5 | Each blink (tap R) inside the Vortex (default; balance pass: half a point, as blinks come every 0.5 s). |
+| `STARVED_HEALTH_PER_POINT` | 1 | Starving, each food point the mist could not take costs this much health (default: half a heart). |
+| `STARVED_HEALTH_FLOOR` | 2 | It never takes you below this much health by itself (default: one heart; it never kills). |
+
+<!-- 144 numbers -->
