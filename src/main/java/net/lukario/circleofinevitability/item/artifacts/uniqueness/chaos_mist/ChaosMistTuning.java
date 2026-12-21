@@ -238,8 +238,52 @@ public final class ChaosMistTuning {
     // (end of part 6)
 
     // =========================
-    // Part 7: the Gray Ledger, Debts and Favours
+    // Part 7: the Gray Ledger, favours owed to you, debts you owe (GrayLedger, Favours)
     // =========================
+
+    /** A deal worth this share of the mob's price or more leaves it owing you a favour (Favours.fromOverpay). */
+    public static double FAVOUR_OVERPAY_AT = 1.25;
+    /** Each further share of its price on top of that is one more favour from the same deal... */
+    public static double FAVOUR_EXTRA_EVERY = .5;
+    /** ...up to this many from one deal. */
+    public static int FAVOURS_PER_DEAL = 3;
+    /** The most favours one mob can owe you at once. */
+    public static int FAVOURS_PER_MOB = 3;
+    /** A favour fades this long after it was last owed (a new one from the same mob starts the clock again). */
+    public static int FAVOUR_FADE_SECONDS = 20 * 60;
+    /** A blow that takes you below this share of your health calls in favours (Favours.callForHelp). */
+    public static double FAVOUR_CALL_BELOW = .40;
+    /** Mobs that owe you within this many blocks come (half as far when the sphere is merely carried). */
+    public static double FAVOUR_CALL_RADIUS = 32;
+    public static double FAVOUR_CALL_RADIUS_DORMANT = 16;
+    /** The most helpers one call brings (one favour each; MobFriends allows 5 friends around). */
+    public static int FAVOUR_HELPERS_PER_CALL = 5;
+    /** A helper stays at your side this long, then leaves you alone for FAVOUR_CALM_SECONDS. */
+    public static int FAVOUR_HELP_SECONDS = 20;
+    public static int FAVOUR_CALM_SECONDS = 15;
+    /** After a call, no new call for this long (one cry for help per bad moment). */
+    public static int FAVOUR_CALL_COOLDOWN_SECONDS = 15;
+    /** Gray for each favour repaid (a deal kept), times ChaosMist.rate. */
+    public static double GRAY_PER_FAVOUR_REPAID = 2;
+
+    /** A deal worth at least this share of the price, but short of it, can go through on credit: you owe the rest. */
+    public static double DEBT_CREDIT_FLOOR = .75;
+    /** A debt comes due this long after it was made. */
+    public static int DEBT_DUE_SECONDS = 10 * 60;
+    /** Paying a debt off with Gray from the ledger costs this much Gray per whole price owed, within the limits. */
+    public static double DEBT_GRAY_PER_PRICE = 40;
+    public static int DEBT_GRAY_MIN = 5, DEBT_GRAY_MAX = 40;
+    /** Gray for a debt paid off in items (a deal kept), times ChaosMist.rate. Paying with Gray gives none. */
+    public static double GRAY_PER_DEBT_PAID = 3;
+    /** A debt left to come due: Hex (Wheel of Fortune's bar) filled, Gray lost, and the mob comes after you. */
+    public static double DEBT_DEFAULT_HEX = 20;
+    public static double DEBT_DEFAULT_GRAY_LOST = 10;
+    public static int DEBT_DEFAULT_GRUDGE_SECONDS = 15;
+
+    /** The open ledger asks the server for fresh lines this often. */
+    public static int LEDGER_REFRESH_TICKS = 40;
+    /** Guilty marks listed: those within this many blocks of you. */
+    public static double LEDGER_GUILT_RADIUS = 64;
     // (end of part 7)
 
     // =========================

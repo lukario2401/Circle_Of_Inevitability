@@ -258,6 +258,16 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket::handle).add();
+        // Server -> Client: open or refresh the Gray Ledger (Chaos Mist part 7, GrayLedger.open, client/chaos_mist/GrayLedgerScreen)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerPacket::handle).add();
+        // Client -> Server: a button on the Gray Ledger: refresh, end a contract fairly, pay a debt with Gray, closed (GrayLedger.act)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedgerActionPacket::handle).add();
         // (end of Mist Sphere packets)
     }
 

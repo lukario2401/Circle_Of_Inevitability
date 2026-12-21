@@ -54,6 +54,8 @@ public final class ChaosMistWiring {
         // (end of part 6)
 
         // ---- part 7: the Gray Ledger, Debts and Favours (ChaosMistKeys.Hooks.openLedger)
+        ChaosMistKeys.Hooks.openLedger = GrayLedger::open;
+        Favours.connect();                                   // below 40% health, mobs that owe you favours come
         // (end of part 7)
 
         // ---- part 8: brokering (ChaosMistKeys.Hooks.broker / brokerNothing)
