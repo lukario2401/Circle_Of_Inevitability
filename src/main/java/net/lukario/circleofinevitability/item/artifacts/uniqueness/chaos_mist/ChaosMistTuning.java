@@ -412,4 +412,94 @@ public final class ChaosMistTuning {
     /** It never takes you below this much health by itself (default: one heart; it never kills). */
     public static double STARVED_HEALTH_FLOOR = 2;
     // (end of part 10)
+
+    // =========================
+    // Round 2 part C: the Words of Order (WordsOfOrder, Word*, BrokenWordDrawback). All (default).
+    // =========================
+    // ---- How a Word lands (combat/Command, judged by the Sequence gap: > 0 = you are the stronger Sequence)
+    /** Chance to defy a Word at an even gap... */
+    public static double WORDS_DEFY_BASE = .25;
+    /** ...this much less for each Sequence you stand above the target, this much more for each below... */
+    public static double WORDS_DEFY_PER_SEQUENCE = .15;
+    /** ...never under this... */
+    public static double WORDS_DEFY_MIN = 0;
+    /** ...nor over this (even a far stronger Beyonder obeys now and then). */
+    public static double WORDS_DEFY_MAX = .9;
+    /** Bosses (Contracts.isBoss) defy this much more on top. */
+    public static double WORDS_BOSS_DEFY_ADD = .25;
+    /** Gray (x rate) for each target that heeds a Word. */
+    public static double WORDS_GRAY_PER_HEEDED = 1;
+
+    // ---- Halt! (WordHalt)
+    /** This many mobs hunting you... */
+    public static int HALT_MIN_HUNTERS = 3;
+    /** ...within this many blocks. */
+    public static double HALT_RADIUS = 5;
+    /** Held still this long at full strength (3 s). */
+    public static int HALT_TICKS = 60;
+    public static double HALT_COOLDOWN_SECONDS = 30;
+
+    // ---- Silence! (WordSilence)
+    /** A Beyonder casting at you from within this many blocks. */
+    public static double SILENCE_RANGE = 16;
+    /** Its special attacks are locked this long at full strength (5 s). */
+    public static int SILENCE_TICKS = 100;
+    public static double SILENCE_COOLDOWN_SECONDS = 20;
+
+    // ---- Exile! (WordExile)
+    /** The same foe lands this many blows... */
+    public static int EXILE_HITS = 3;
+    /** ...within this many seconds. */
+    public static int EXILE_WINDOW_SECONDS = 6;
+    /** Thrown away at this many blocks a tick at full strength (about 15 blocks)... */
+    public static double EXILE_PUSH = 2.4;
+    /** ...this much up... */
+    public static double EXILE_LIFT = .55;
+    /** ...(the streak drawn this many blocks per unit of push)... */
+    public static double EXILE_SHOWN_PER_PUSH = 6;
+    /** ...and slowed (Slowness II) this long. */
+    public static int EXILE_SLOW_TICKS = 60;
+    public static double EXILE_COOLDOWN_SECONDS = 25;
+
+    // ---- Guilty! (WordGuilty): the Verdict at full guilt
+    /** The foe must be within this many blocks. */
+    public static double GUILTY_RANGE = 24;
+    /** Damage at full strength: this... */
+    public static double GUILTY_DAMAGE = 8;
+    /** ...plus this share of its max health. */
+    public static double GUILTY_HEALTH_SHARE = .15;
+    /** Held after the Verdict (1.5 s). */
+    public static int GUILTY_STAGGER_TICKS = 30;
+    /** Gray (x rate) for each stack of guilt the Verdict pays off. */
+    public static double GUILTY_GRAY_PER_STACK = 2;
+    /** The Verdict falls this long after the last stack. */
+    public static int GUILTY_DELAY_TICKS = 4;
+    public static double GUILTY_COOLDOWN_SECONDS = 15;
+
+    // ---- The Edict of Peace (WordEdict)
+    /** A blow takes you below this share of your max health... */
+    public static double EDICT_HEALTH_SHARE = .5;
+    /** ...and you have this much Gray (spent)... */
+    public static double EDICT_GRAY = 25;
+    /** ...with an enemy within the Decree's reach: this many blocks round you... */
+    public static double EDICT_RADIUS = 8;
+    /** ...for this long (6 s; x ChaosMist.power). */
+    public static int EDICT_TICKS = 120;
+    /** A Violation pushes the one who broke it away this hard (x the count, at most 3)... */
+    public static double EDICT_PUSH = .8;
+    /** ...and marks it guilty this many stacks (the count, at most this). */
+    public static int EDICT_GUILT_MAX = 2;
+    public static double EDICT_COOLDOWN_SECONDS = 90;
+
+    // ---- Release! (WordRelease)
+    /** Speaks only with an enemy within this many blocks (judged against the strongest of them). */
+    public static double RELEASE_ENEMY_RANGE = 16;
+    /** Strained: free after this long. */
+    public static int RELEASE_STRAIN_DELAY_TICKS = 20;
+    public static double RELEASE_COOLDOWN_SECONDS = 40;
+
+    // ---- The Broken Word (BrokenWordDrawback, downside)
+    /** After a Breach every Word is silent this long. */
+    public static int BROKEN_WORD_SECONDS = 60;
+    // (end of round 2 part C)
 }
