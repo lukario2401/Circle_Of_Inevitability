@@ -271,13 +271,22 @@ public final class BeyonderMobs {
 
     /**
      * Killed by a player, a Beyonder mob of one of the strongest Sequences may drop its Pathway's Uniqueness too
-     * (BeyonderMobRules.UNIQUENESSES, UNIQUENESS_DROP_CHANCE), where its characteristic fell.
+     * (BeyonderMobRules.UNIQUENESSES, UNIQUENESS_DROP_CHANCE), where its characteristic fell, and any borrowed
+     * Uniqueness of its Pathway (BORROWED_UNIQUENESSES, BORROWED_DROP_CHANCE: the Mist Sphere) on its own roll.
      */
     private static void dropUniqueness(ServerLevel sl, String pathway, int sequence, Vec3 at, Entity killer) {
         if (!(killer instanceof Player)) return;
         Item uniqueness = BeyonderMobRules.uniquenessOf(pathway);
         double chance = BeyonderMobRules.uniquenessDropChance(sequence);
-        if (uniqueness == null || chance <= 0 || sl.getRandom().nextDouble() >= chance) return;
+        if (uniqueness != null && chance > 0 && sl.getRandom().nextDouble() < chance) dropAt(sl, at, uniqueness);
+        // Borrowed ones (a Pathway the mod does not have: the Mist Sphere), each rolled by itself
+        double borrowed = BeyonderMobRules.borrowedDropChance(sequence);
+        if (borrowed <= 0) return;
+        for (Item other : BeyonderMobRules.borrowedUniquenessesOf(pathway))
+            if (sl.getRandom().nextDouble() < borrowed) dropAt(sl, at, other);
+    }
+
+    private static void dropAt(ServerLevel sl, Vec3 at, Item uniqueness) {
         ItemEntity item = new ItemEntity(sl, at.x, at.y, at.z, new ItemStack(uniqueness));
         item.setPickUpDelay(10);
         sl.addFreshEntity(item);

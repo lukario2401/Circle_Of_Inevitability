@@ -104,21 +104,51 @@ public final class BeyonderMobRules {
     // Sequence 1 and 0 (BOSS), so this is the rarest drop there is. A new uniqueness: one line in UNIQUENESSES.
     // =========================
 
-    /** Each Pathway's Uniqueness (the Pathway's name, as in SequenceCommands.PATHWAYS). */
-    public static final Map<String, Supplier<? extends Item>> UNIQUENESSES = Map.of(
-            "Conqueror", ModItems.RED_PRIEST,                                // the Red Priest, a war spear
-            PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR,               // the Black Emperor, a crown
-            KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD,                 // the Unlit Road (Darkness), boots
-            AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE,             // the Unbroken Circle, a halo
-            HandOfOrder.PATHWAY, ModItems.JUSTICIAR,                         // the Justiciar, a brass longsword
-            PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN,                     // the Death Lantern, a soul lantern
-            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
-            ModItems.DOOR,                                                   // the Key With No Door, a starlight key
-            "Attendant Of Mysteries", ModItems.FOOL,                         // the Fool's Mask, a blank clown mask
-            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.PATHWAY,
-            ModItems.HANGED_MAN,                                             // the Hanged Man, a soul glove
-            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury.PATHWAY,
-            ModItems.WHEEL_OF_FORTUNE);                                      // the Wheel of Fortune, a bone die (Map.of's 10th and last pair: the next one needs Map.ofEntries)
+    /** Each Pathway's Uniqueness (the Pathway's name, as in SequenceCommands.PATHWAYS). Map.ofEntries: no limit. */
+    public static final Map<String, Supplier<? extends Item>> UNIQUENESSES = Map.ofEntries(
+            Map.entry("Conqueror", ModItems.RED_PRIEST),                     // the Red Priest, a war spear
+            Map.entry(PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR),    // the Black Emperor, a crown
+            Map.entry(KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD),      // the Unlit Road (Darkness), boots
+            Map.entry(AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
+            Map.entry(HandOfOrder.PATHWAY, ModItems.JUSTICIAR),              // the Justiciar, a brass longsword
+            Map.entry(PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN),          // the Death Lantern, a soul lantern
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
+                    ModItems.DOOR),                                          // the Key With No Door, a starlight key
+            Map.entry("Attendant Of Mysteries", ModItems.FOOL),              // the Fool's Mask, a blank clown mask
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.PATHWAY,
+                    ModItems.HANGED_MAN),                                    // the Hanged Man, a soul glove
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury.PATHWAY,
+                    ModItems.WHEEL_OF_FORTUNE));                             // the Wheel of Fortune, a bone die
+
+    /**
+     * Uniquenesses of a Pathway the mod does not have, dropped by the bosses of Pathways near it, beside (not instead
+     * of) their own: the Mist Sphere (the Broker / Chaos Mist Pathway, a Son of Chaos Pathway) comes from Prince Of
+     * Abolition and Hand Of Order Sequence 0 and 1 bosses (luka 2026-12-21). Each one rolls by itself, at
+     * BORROWED_DROP_CHANCE. A new one: one entry here per Pathway that may drop it.
+     */
+    public static final Map<String, List<Supplier<? extends Item>>> BORROWED_UNIQUENESSES = Map.ofEntries(
+            Map.entry(PrinceOfAbolition.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)),   // the Mist Sphere, glass and fog
+            Map.entry(HandOfOrder.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)));
+
+    /**
+     * The chance a borrowed Uniqueness drops, by Sequence (index 0 is Sequence 0): half the Pathway's own (default), so
+     * the boss's own Uniqueness stays the usual drop.
+     */
+    public static final double[] BORROWED_DROP_CHANCE = {0.5, 0.125};
+
+    /** The chance a Beyonder mob of this Sequence drops a borrowed Uniqueness (0: never). */
+    public static double borrowedDropChance(int sequence) {
+        return sequence >= 0 && sequence < BORROWED_DROP_CHANCE.length ? BORROWED_DROP_CHANCE[sequence] : 0;
+    }
+
+    /** The borrowed Uniquenesses a Beyonder mob of this Pathway may drop beside its own (empty: none). */
+    public static List<Item> borrowedUniquenessesOf(String pathway) {
+        List<Supplier<? extends Item>> found = pathway == null ? null : BORROWED_UNIQUENESSES.get(pathway);
+        if (found == null) return List.of();
+        List<Item> items = new ArrayList<>();
+        for (Supplier<? extends Item> item : found) if (item.get() != null) items.add(item.get());
+        return items;
+    }
 
     /** The chance it drops its Pathway's Uniqueness, by Sequence: index 0 is Sequence 0, 1 is Sequence 1. Weaker: never. */
     public static final double[] UNIQUENESS_DROP_CHANCE = {1.0, 0.25};
