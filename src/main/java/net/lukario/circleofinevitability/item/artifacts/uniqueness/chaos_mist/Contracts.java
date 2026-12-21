@@ -489,6 +489,7 @@ public final class Contracts {
             if (contract == null) return new Offer(terms, null, false);
             bindMob(player, mob, contract, null, gap);
         }
+        if (caught) Guilt.mark(mob, player, ChaosMistTuning.DEAL_CAUGHT_GUILT);
         gray(player, ChaosMistTuning.GRAY_PER_DEAL + (caught ? ChaosMistTuning.DEAL_CAUGHT_GRAY : 0));
         fire(MADE, player, contract);
         if (caught) for (CaughtListener listener : CAUGHT) listener.caught(player, mob, contract);
@@ -530,7 +531,10 @@ public final class Contracts {
         if (hireResists(gap)) mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 0, false, true));
     }
 
-    /** A swindler that is not above the player is caught: hurt (never killed by it) and marked guilty. */
+    /**
+     * A swindler that is not above the player is caught: hurt (never killed by it). It is marked guilty once it is bound
+     * (in offer), so the Words of Order and Indictment, which leave your deal partners alone, see it bound.
+     */
     private static void punishSwindler(ServerPlayer player, Mob mob) {
         ServerLevel sl = (ServerLevel) player.level();
         float hurt = Math.min(mob.getHealth() - 1, mob.getMaxHealth() * (float) ChaosMistTuning.DEAL_CAUGHT_HEALTH_SHARE);
@@ -538,7 +542,6 @@ public final class Contracts {
             mob.invulnerableTime = 0;
             mob.hurtServer(sl, ContractBreach.source(sl), hurt);    // no attacker: it is the deal's shadows, not a hit of yours
         }
-        Guilt.mark(mob, player, ChaosMistTuning.DEAL_CAUGHT_GUILT);
     }
 
     /** How many mobs the player has hired now (open HIRE deals). */

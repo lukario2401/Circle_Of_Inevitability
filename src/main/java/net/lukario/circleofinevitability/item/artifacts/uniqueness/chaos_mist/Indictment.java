@@ -74,6 +74,7 @@ public final class Indictment implements UniquenessBoon {
         if (after < Guilt.maxStacks() || before >= after || !(target.level() instanceof ServerLevel sl)) return;
         ServerPlayer player = sl.getServer().getPlayerList().getPlayer(accuser);
         if (player == null || player.level() != sl || !MistOdds.holds(player)) return;
+        if (Contracts.isBound(player, target)) return;              // (join) a deal partner, a caught swindler too, is not indicted
         indict(player, target);
     }
 

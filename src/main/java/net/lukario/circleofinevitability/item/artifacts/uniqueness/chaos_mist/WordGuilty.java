@@ -43,7 +43,8 @@ public final class WordGuilty {
         if (target.distanceTo(player) > ChaosMistTuning.GUILTY_RANGE || !WordsOfOrder.speakable(player, target)) return;
         WordsOfOrder.cooldown(player, WordsOfOrder.Word.GUILTY, ChaosMistTuning.GUILTY_COOLDOWN_SECONDS);
         Later.run(sl, ChaosMistTuning.GUILTY_DELAY_TICKS, () -> {
-            if (target.isAlive() && player.isAlive() && target.level() == sl && player.level() == sl) pronounce(sl, player, target);
+            // (join) asked again when it is due: a mob that made a deal with you meanwhile is left alone (no breach)
+            if (player.isAlive() && WordsOfOrder.speakable(player, target)) pronounce(sl, player, target);
         });
     }
 
