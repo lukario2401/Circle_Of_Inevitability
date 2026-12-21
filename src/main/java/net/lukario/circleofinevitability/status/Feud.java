@@ -257,7 +257,7 @@ public final class Feud {
         mob.getLookControl().setLookAt(foe, 30f, 30f);
         if (wait > 0) return wait;
         mob.swing(InteractionHand.MAIN_HAND);
-        foe.hurt(level.damageSources().mobAttack(mob), STRIKE_DAMAGE);
+        foe.hurtServer(level, level.damageSources().mobAttack(mob), STRIKE_DAMAGE);
         return STRIKE_EVERY;
     }
 

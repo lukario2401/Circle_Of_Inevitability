@@ -52,6 +52,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Blind something (mobs too) | [`Blind`](#blind) | `status/` |
 | Make something take more damage for a while (a curse) | [`Vulnerable`](#vulnerable) | `status/` |
 | Make a mob go after one chosen entity ("come at me"), or set mobs on each other | [`Taunt`](#taunt) | `status/` |
+| Set two mobs on each other for a while and hear how it ended (one died, time ran out, they drifted apart); mobs that cannot fight walk over and hit | [`Feud`](#feud) | `status/` |
 | Drag something under the ground and give it back | [`Burial`](#burial) | `status/` |
 | Arms of the dead seize someone, drag them under, crush them there and fling out whoever lives (a finisher for marks) | [`DragUnder`](#dragunder) | `combat/` |
 | Take max health away bit by bit and give it back the same way (a curse that eats someone's life, armor that feeds on its wearer) | [`MaxHealthDrain`](#maxhealthdrain) | `status/` |
@@ -3255,6 +3256,34 @@ Taunt.brawl(mobs, 200, player.getRandom());    // each mob in the list goes afte
 - `Blind` and `Concealment` win while they last: a blind mob is left alone until it sees again, and nothing is made to go after someone hidden.
 - Monsters and neutral mobs (wolves, golems) know how to fight what they target. A cow that is taunted only looks at it; to make anything walk over and hit, see how `Marionette.think` does it.
 - `brawl` needs two mobs that can be taunted and returns how many it set; a new taunt replaces the old one. Saved with the entity.
+
+### Feud
+
+Two mobs fight each other, and only each other, for a while, and you hear how it ended: a brokered conflict, a sown
+discord, a duel you arranged. Built on `Taunt` (each is taunted at the other), with what such a power needs on top.
+
+```java
+Feud feud = Feud.start(zombie, skeleton, 400, 32, (f, how, winner) -> pay(how, winner));   // 20 s; ends if 32+ apart
+Feud.of(mob)              // the feud it is in, or null
+feud.opponent(mob)        // who it fights      feud.ticksLeft()   feud.length()   feud.over()
+feud.mobA() / mobB()      // the two, if loaded and alive
+feud.end(Feud.End.CANCELLED)
+Feud.active()             // every running feud
+```
+
+- **Any two mobs.** A cow, a villager or a pig cannot fight by itself, so it is walked over and made to hit
+  (`Feud.STRIKE_DAMAGE`, 2, every `Feud.STRIKE_EVERY`, 20 ticks), as a marionette is. Monsters and neutral mobs fight
+  their target on their own.
+- **How it ends** (`Feud.End`, told once to the listener, on the server thread, after the taunts are off): `TIME`,
+  `DIED` (`winner` is the one still alive; a death a ward cancels does not count), `APART` (further than the given
+  distance, or different worlds), `GONE` (removed, unloaded, made a marionette, or taunted at someone else by other
+  code), `CANCELLED` (`end()`).
+- **Clean ends.** Only the feud's own taunts come off (a newer one stays), each stops targeting the other, a neutral
+  mob forgets its anger and both stop walking.
+- A mob is in one feud at a time; `start` returns null for the same mob twice, a dead, concealed or marionette mob,
+  or one already feuding. Not saved: after a restart the taunts run out on their own and nobody is told.
+
+Used by the Chaos Mist's brokered conflicts (`chaos_mist/BrokeredConflicts`, docs/CHAOS_MIST_BROKERING.md).
 
 ### Burial
 

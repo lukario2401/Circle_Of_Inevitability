@@ -296,6 +296,26 @@ public final class BrokeredConflicts {
         return pick == null ? 0 : (int) Math.max(0, pickTicks() - (player.level().getGameTime() - pick.at()));
     }
 
+    /**
+     * The holder's deals as Gray Ledger lines (GrayLedger.addSource, part 7): "A vs B", what it cost and what it pays,
+     * with its time. A waiting pick is listed too. No button: a deal lasts seconds, and cancel(...) is there for code.
+     */
+    public static List<GrayLedger.Line> ledgerLines(ServerPlayer player) {
+        List<GrayLedger.Line> lines = new ArrayList<>();
+        Mob first = pending(player);
+        if (first != null)
+            lines.add(GrayLedger.Line.of(GrayLedger.Section.CONFLICTS, "broker-pick", name(first) + " is listening",
+                    "Double-tap R on another to strike the deal", pendingTicksLeft(player), pickTicks()));
+        for (Conflict c : active(player)) {
+            String cost = c.free() ? "Free (both guilty)" : "Paid " + fmt(c.paid()) + " Gray";
+            String pays = "pays " + fmt(GRAY_PER_BROKERED) + " Gray kept, " + fmt(GRAY_PER_BROKERED + BROKER_GRAY_KILL)
+                    + " for a kill; hitting either voids it";
+            lines.add(GrayLedger.Line.of(GrayLedger.Section.CONFLICTS, "broker:" + c.id(), c.aName() + " vs " + c.bName(),
+                    cost + " · " + pays, c.ticksLeft(), c.length()));
+        }
+        return lines;
+    }
+
     /** True if a deal between these two would cost the holder nothing (both guilty toward them). */
     public static boolean isFree(Player player, LivingEntity a, LivingEntity b) {
         return Guilt.isGuilty(a, player) && Guilt.isGuilty(b, player);
@@ -471,9 +491,10 @@ public final class BrokeredConflicts {
         return Math.abs(v - Math.rint(v)) < 1e-6 ? String.valueOf((long) Math.rint(v)) : String.format(java.util.Locale.ROOT, "%.1f", v);
     }
 
-    /** Tells the holder's client what it needs to draw (BrokeredConflictsPacket). */
+    /** Tells the holder's client what it needs to draw (BrokeredConflictsPacket), and an open Ledger the news. */
     static void sync(ServerPlayer player) {
         BrokeredConflictsPacket.send(player);
+        GrayLedger.changed(player);
     }
 
     // =========================

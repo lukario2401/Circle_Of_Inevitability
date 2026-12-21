@@ -70,6 +70,7 @@ public final class ChaosMistWiring {
         // ---- part 8: brokering (ChaosMistKeys.Hooks.broker / brokerNothing)
         ChaosMistKeys.Hooks.broker = BrokeredConflicts::onDoubleTap;      // pick A, then B: they fight (BrokeredConflicts)
         ChaosMistKeys.Hooks.brokerNothing = BrokeredConflicts::withdraw;  // on nothing: a waiting pick is withdrawn
+        GrayLedger.addSource(BrokeredConflicts::ledgerLines);            // the Ledger's "Brokered conflicts" section
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server side listeners, if any; client hooks register from the client)
