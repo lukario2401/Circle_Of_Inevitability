@@ -502,4 +502,106 @@ public final class ChaosMistTuning {
     /** After a Breach every Word is silent this long. */
     public static int BROKEN_WORD_SECONDS = 60;
     // (end of round 2 part C)
+
+    // =========================
+    // Round 2 part B: Chaos and Uncertainty, Accusation (MistOdds, DisorderAura, ScrambledPowers, BothOutcomes, Loophole,
+    // ChaoticCollapse, Indictment, GuiltyConscience, Accomplices). Every chance is x the Sequence gap's scale
+    // (SequenceGap.scale) x the sphere's power; every time is x the scale, held between the two ODDS_*_TIME_SCALE. All (default).
+    // =========================
+    // ---- MistOdds: how the gap weighs in
+    /** No part B chance goes above this, however big the gap. */
+    public static double ODDS_CHANCE_CAP = .9;
+    /** A time (a disorder, a lock, an indictment) is never cut below this share by a higher Sequence... */
+    public static double ODDS_MIN_TIME_SCALE = .25;
+    /** ...nor stretched past this many times by a lower one. Damage shares stop growing here too. */
+    public static double ODDS_MAX_TIME_SCALE = 2;
+
+    // ---- Disorder (the aura)
+    public static int DISORDER_EVERY_SECONDS = 3;
+    /** Reach (held; times power carried). */
+    public static double DISORDER_RADIUS = 12;
+    public static double DISORDER_CHANCE = .2;
+    public static double DISORDER_SECONDS = 4;
+    /** At most this many fall into disorder in one pulse, the nearest first. */
+    public static int DISORDER_MAX_PER_PULSE = 3;
+    /** After its disorder ends, a mob is left alone by the aura this long. */
+    public static int DISORDER_REST_SECONDS = 6;
+    /** How likely each kind is (weights). */
+    public static int DISORDER_WEIGHT_TURNED = 4, DISORDER_WEIGHT_FALTER = 3, DISORDER_WEIGHT_STUMBLE = 3;
+    /** Turned: it goes after another of your enemies within this many blocks of it. */
+    public static double DISORDER_TURN_RANGE = 10;
+    /** Falter: this share of its blows go wide. */
+    public static double DISORDER_FALTER_CHANCE = .5;
+    /** Stumble: Slowness at this amplifier (1 = Slowness II), and a lurch this hard. */
+    public static int DISORDER_STUMBLE_AMPLIFIER = 1;
+    public static double DISORDER_STUMBLE_PUSH = .35;
+    public static double GRAY_PER_DISORDER = 1;
+
+    // ---- Scrambled Powers
+    public static double SCRAMBLE_CHANCE = .15;
+    /** Times this on a target already in Disorder. */
+    public static double SCRAMBLE_DISORDERED_MULT = 2;
+    public static double SCRAMBLE_SECONDS = 3;
+    /** A Beyonder mob loses this share of its spirituality. */
+    public static double SCRAMBLE_SPIRITUALITY_SHARE = .2;
+    public static int SCRAMBLE_TARGET_COOLDOWN_SECONDS = 8;
+    public static double GRAY_PER_SCRAMBLE = 2;
+
+    // ---- Both Outcomes
+    public static double ECHO_CHANCE = .12;
+    /** The hit that also happened deals this share of the first. */
+    public static double ECHO_SHARE = .5;
+    public static int ECHO_DELAY_TICKS = 6;
+    public static int ECHO_TARGET_COOLDOWN_TICKS = 20;
+    public static double GRAY_PER_ECHO = .5;
+
+    // ---- Loophole
+    public static double LOOPHOLE_CHANCE = .35;
+    /** The foe's blow or shot must have been your last damage, at most this many ticks before the effect. */
+    public static int LOOPHOLE_WINDOW_TICKS = 10;
+    public static int LOOPHOLE_COOLDOWN_SECONDS = 5;
+    public static double GRAY_PER_LOOPHOLE = 2;
+
+    // ---- Chaotic Collapse
+    /** The holder must be this close to the one that died. */
+    public static double COLLAPSE_RANGE = 16;
+    public static double COLLAPSE_RADIUS = 5;
+    public static double COLLAPSE_CHANCE = .5;
+    public static double COLLAPSE_SECONDS = 3;
+    public static int COLLAPSE_MAX = 4;
+    public static double GRAY_PER_COLLAPSE = 2;
+
+    // ---- Indictment (and cross-examination)
+    public static double INDICT_SECONDS = 10;
+    /** More damage taken while indicted (Vulnerable), and the most Vulnerable it can stack to. */
+    public static double INDICT_VULNERABLE = .2, INDICT_VULNERABLE_MAX = .4;
+    /** At most this many mobs near it turn on it, each rolling INDICT_CROWD_CHANCE x scale. */
+    public static int INDICT_CROWD = 2;
+    public static double INDICT_CROWD_RANGE = 10;
+    public static double INDICT_CROWD_CHANCE = .5;
+    /** The same foe cannot be indicted again until this long after an indictment ends. */
+    public static int INDICT_REST_SECONDS = 30;
+    /** Your hits on one you indicted hold it in place this often, this long. */
+    public static double CROSS_EXAM_CHANCE = .2;
+    public static int CROSS_EXAM_TICKS = 20;
+    public static double GRAY_PER_INDICTMENT = 5;
+
+    // ---- Guilty Conscience
+    public static double CONSCIENCE_HEAL_CUT_PER_STACK = .25, CONSCIENCE_HEAL_CUT_MAX = .75;
+    /** From this many stacks the guilty drag their feet within CONSCIENCE_RANGE of you. */
+    public static int CONSCIENCE_SLOW_AT = 3;
+    public static double CONSCIENCE_RANGE = 16;
+    /** Slowness II instead of I when the gap's scale x power is at least this. */
+    public static double CONSCIENCE_SLOW_II_SCALE = 1.5;
+
+    // ---- Accomplices
+    /** The holder must be this close to the guilty one that died. */
+    public static double ACCOMPLICE_HOLDER_RANGE = 24;
+    public static double ACCOMPLICE_RADIUS = 8;
+    public static int ACCOMPLICE_COUNT = 2;
+    public static double ACCOMPLICE_CHANCE = .6;
+    /** Each accomplice takes the dead one's stacks less this (at least 1). */
+    public static int ACCOMPLICE_STACK_LOSS = 1;
+    public static double GRAY_PER_ACCOMPLICE = 1;
+    // (end of round 2 part B)
 }

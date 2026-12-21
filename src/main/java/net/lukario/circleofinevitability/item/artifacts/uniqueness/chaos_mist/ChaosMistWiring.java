@@ -73,6 +73,13 @@ public final class ChaosMistWiring {
         GrayLedger.addSource(BrokeredConflicts::ledgerLines);            // the Ledger's "Brokered conflicts" section
         // (end of part 8)
 
+        // ---- round 2 part B: Chaos and Uncertainty, Accusation (the rest listen for their own events or are boons)
+        Indictment.connect();                                // full guilt indicts (a Guilt.onChange listener)
+        // a mind in the Mist's Disorder bends the order of things: +1 to combat/Disorder (what the Hand Of Order's
+        // Sword of Judgment strikes hardest, and what Disorder Sense shows)
+        net.lukario.circleofinevitability.combat.Disorder.addSource(e -> net.lukario.circleofinevitability.status.Disordered.isDisordered(e) ? 1 : 0);
+        // (end of round 2 part B)
+
         // ---- part 9: looks and sounds (server side listeners, if any; client hooks register from the client)
         // every part's moments get their look and sound: contracts, guilt, backfires, Uncertainty, crit fizzles, the
         // Vortex (woven, ended, blinks, shared hits), white mist (MistForm's own puffs switched off), a full Gray bar;

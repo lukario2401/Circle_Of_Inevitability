@@ -89,6 +89,16 @@ public final class ChaosMist {
             // ---- round 2 part C (Words of Order): boons go here
             .boon(WordsOfOrderBoon.BOON)                              // Halt!, Silence!, Exile!, Guilty!, the Edict, Release!
             // (end of round 2 part C)
+            // ---- round 2 part B (Chaos and Uncertainty, Accusation): passives and triggers, all weighed by the Sequence gap
+            .boon(DisorderAura.BOON)                                  // the aura: foes turn on each other, swing wide, stumble
+            .boon(ScrambledPowers.BOON)                               // your hits may lock a Beyonder's powers
+            .boon(BothOutcomes.BOON)                                  // some hits happen twice
+            .boon(Loophole.BOON)                                      // a foe's harmful effect may go back to it
+            .boon(ChaoticCollapse.BOON)                               // the disordered and the guilty burst when they die
+            .boon(Indictment.BOON)                                    // full guilt: indicted, the crowd turns, cross-examination
+            .boon(GuiltyConscience.BOON)                              // the guilty heal less and drag their feet
+            .boon(Accomplices.BOON)                                   // guilt passes on when the guilty die
+            // (end of round 2 part B)
             // ---- part 10 (downsides): drawbacks go here
             .drawback(new DealsBindDrawback())                        // 1: its line only (the rule: Contracts.breach)
             .drawback(new SwindlersDrawback())                        // 2: its line only (the rule: Contracts.decide)
