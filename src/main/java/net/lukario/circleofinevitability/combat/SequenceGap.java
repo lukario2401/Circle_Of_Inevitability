@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,8 +22,15 @@ import org.jspecify.annotations.Nullable;
  * scale(gap) = 1 + PER_SEQUENCE x gap, kept within MIN_SCALE..MAX_SCALE. The numbers are plain statics so a Uniqueness
  * can tune them in one place.
  *
- * (Written by Chaos Mist round 2 part C as the stub the plan names, the part that owns the deals had not pushed one
- * yet; the deal side may tune or extend it.)
+ * Built on scale (part A, the deals):
+ *   SequenceGap.longer(200, gap)        // a duration or count scaled by the gap (never below 1 if base was 1+)
+ *   SequenceGap.cheaper(price, gap)     // a price or cost that falls as you stand higher (base / scale)
+ *   SequenceGap.odds(.2, gap)           // THEIR chance (resist, refuse, swindle): base / scale, 0..1
+ *   SequenceGap.resists(random, .2, gap)
+ *   SequenceGap.chance(.25, gap)        // YOUR chance (land, bind): base x scale, 0..1
+ *   SequenceGap.label(gap)              // "3 Sequences above" / "level" / "2 Sequences below"
+ *
+ * (Stub written by Chaos Mist round 2 part C; part A added the helpers built on scale.)
  */
 public final class SequenceGap {
 
@@ -62,5 +70,43 @@ public final class SequenceGap {
     /** True when 'them' is a higher (stronger) Sequence than 'you'. */
     public static boolean stronger(@Nullable LivingEntity them, @Nullable LivingEntity you) {
         return of(you, them) < 0;
+    }
+
+    /** 1 / scale(gap): for what should shrink as you stand higher (a cost, a cooldown, their odds). */
+    public static double inverse(int gap) {
+        return 1 / scale(gap);
+    }
+
+    /** A duration or count (ticks, hearts, how many) scaled by the gap, rounded; never below 1 if base was 1 or more. */
+    public static int longer(int base, int gap) {
+        if (base <= 0) return base;
+        return Math.max(1, (int) Math.round(base * scale(gap)));
+    }
+
+    /** A price or cost that falls as the gap grows: base / scale(gap), never below 0. */
+    public static double cheaper(double base, int gap) {
+        return Math.max(0, base * inverse(gap));
+    }
+
+    /** THEIR chance (to resist, refuse, swindle), smaller when you stand higher: base / scale(gap), within 0..1. */
+    public static double odds(double base, int gap) {
+        return Math.clamp(base * inverse(gap), 0, 1);
+    }
+
+    /** Rolls odds(base, gap): true when they resist. */
+    public static boolean resists(RandomSource random, double base, int gap) {
+        return random.nextDouble() < odds(base, gap);
+    }
+
+    /** YOUR chance (to land, to bind), bigger when you stand higher: base x scale(gap), within 0..1. */
+    public static double chance(double base, int gap) {
+        return Math.clamp(base * scale(gap), 0, 1);
+    }
+
+    /** "3 Sequences above", "1 Sequence above", "level", "2 Sequences below": the first side's standing, for a HUD or ledger. */
+    public static String label(int gap) {
+        if (gap == 0) return "level";
+        int n = Math.abs(gap);
+        return n + (n == 1 ? " Sequence " : " Sequences ") + (gap > 0 ? "above" : "below");
     }
 }

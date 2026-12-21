@@ -1749,6 +1749,12 @@ int gap = SequenceGap.of(player, mob);    // their Sequence - yours: > 0 when th
 double x = SequenceGap.scale(gap);        // 1 + PER_SEQUENCE (0.15) x gap, kept within MIN_SCALE (0.4)..MAX_SCALE (2)
 SequenceGap.sequenceOf(entity)            // 9..0, or 10 with no Sequence
 SequenceGap.stronger(them, you)           // true when 'them' is the higher Sequence
+SequenceGap.longer(200, gap)              // a duration or count scaled by the gap
+SequenceGap.cheaper(price, gap)           // a price or cost that falls as you stand higher (base / scale)
+SequenceGap.odds(.2, gap)                 // THEIR chance (resist, refuse, swindle): base / scale, 0..1
+SequenceGap.resists(random, .2, gap)      // roll it
+SequenceGap.chance(.25, gap)              // YOUR chance (land, bind): base x scale, 0..1
+SequenceGap.label(gap)                    // "3 Sequences above" / "level" / "2 Sequences below"
 ```
 
 A Sequence 5 player against a plain zombie: +5 (scale 1.75); against a Sequence 3 Beyonder: -2 (scale 0.7). Used by
