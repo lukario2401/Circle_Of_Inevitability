@@ -6,7 +6,6 @@ import net.lukario.circleofinevitability.combat.DamageFx;
 import net.lukario.circleofinevitability.combat.Graft;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -92,13 +91,7 @@ public final class Accusation {
         if (after <= before) return false;                       // already at the top: refreshed, no Gray
 
         gray(holder, ChaosMistTuning.GRAY_PER_ACCUSATION * (after - before));
-        if (holder.level() instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.WHITE_ASH, attacker.getX(), attacker.getY() + attacker.getBbHeight() + .3, attacker.getZ(),
-                    4 + 3 * after, .25, .15, .25, .01);
-            if (after >= Guilt.maxStacks())
-                sl.sendParticles(ParticleTypes.WITCH, attacker.getX(), attacker.getY() + attacker.getBbHeight() * .6, attacker.getZ(),
-                        8, .3, .4, .3, .02);
-        }
+        ChaosMistFx.accused(attacker, after);                        // the scales, a verdict and the sigils (part 9)
         return true;
     }
 

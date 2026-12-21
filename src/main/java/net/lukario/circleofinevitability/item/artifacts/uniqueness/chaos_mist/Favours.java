@@ -16,8 +16,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -275,12 +273,11 @@ public final class Favours {
             if (!HelpingHand.send(mob, player, attacker, FAVOUR_HELP_SECONDS * 20, FAVOUR_CALM_SECONDS * 20)) continue;
             spend(player, mob.getUUID());
             came++;
-            sl.sendParticles(ParticleTypes.WHITE_ASH, mob.getX(), mob.getY() + mob.getBbHeight() / 2, mob.getZ(), 14, .4, .5, .4, .02);
+            ChaosMistFx.favour(player, mob);                         // a soft line to you and its call (part 9)
         }
         if (came == 0) return 0;
         Timers.kept(player).start(CALL_UNTIL, FAVOUR_CALL_COOLDOWN_SECONDS * 20);
         GrayBar.add(player, GRAY_PER_FAVOUR_REPAID * came * ChaosMist.rate(player));
-        sl.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, .7f, 1.4f);
         player.sendOverlayMessage(Component.literal(came == 1 ? "A favour is repaid: help is coming" : came + " favours repaid: help is coming")
                 .withStyle(ChatFormatting.GRAY));
         GrayLedger.changed(player);

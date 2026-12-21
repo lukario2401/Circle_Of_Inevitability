@@ -45,8 +45,9 @@ import java.util.function.ToIntFunction;
  * Two halves:
  *
  * 1. EVENTS: what happens gets its look and its sound in one line. connect() (from ChaosMistWiring) listens to the parts
- *    that tell of their moments (Contracts, Guilt, GuiltBackfire, Uncertainty, CritFizzle, VortexWeb, DamageWeb,
- *    MistForm, GrayBar); the rest call these themselves:
+ *    that tell of their moments (Contracts, Guilt, Uncertainty, VortexWeb, DamageWeb, MistForm, GrayBar); the others
+ *    call these where their moment happens (UnderTheTable, Accusation, ShiftingBlame, GuiltBackfire, CritFizzle,
+ *    Uncertainty's arrows, Favours, ChaosMistVortex; parts 3 and 8 when they land):
  *
  *      ChaosMistFx.offer(player, mob, stack);              // Under the Table: the offer floats over (part 2)
  *      ChaosMistFx.deal(player, mob, ChaosMistFx.Deal.HIRE);  // ... and is struck: a seal over the mob
@@ -506,15 +507,6 @@ public final class ChaosMistFx {
         ChaosMistFxPacket.send(player, ChaosMistFxPacket.Kind.UNCERTAIN, 0);
     }
 
-    /** An arrow at the holder takes an uncertain path: a puff of mist round them and a whistle. */
-    public static void arrowBent(Player player) {
-        ServerLevel sl = level(player);
-        if (sl == null) return;
-        Vec3 at = player.position().add(0, player.getBbHeight() * .6, 0);
-        ParticleShapes.burst(sl, WISP, at, 5, .02, .05);
-        sound(sl, at, "arrow_bend", .7f, 1f);
-    }
-
     /** An arrow takes an uncertain path: a puff of mist where it turned. */
     public static void arrowBent(Entity arrow) {
         if (arrow == null || !(arrow.level() instanceof ServerLevel sl)) return;
@@ -695,16 +687,13 @@ public final class ChaosMistFx {
         });
         Contracts.onBroken((player, contract) -> breach(player, mobOf(player, contract)));
         Contracts.onSwindled((player, mob, all) -> swindled(player, mob));
+        // the sigils follow every change at once (Accusation calls accused() itself for its sound)
         Guilt.onChange((target, accuser, before, after) -> {
-            if (after > before) accused(target, Hooks.guilt(target));
-            else if (target.level() instanceof ServerLevel sl) showGuilt(sl, target, Hooks.guilt(target));
+            if (target.level() instanceof ServerLevel sl) showGuilt(sl, target, Hooks.guilt(target));
         });
-        GuiltBackfire.onBackfire((mob, accuser, ability) -> backfire(mob));
         Uncertainty.onOutcome((player, outcome, source, amount) -> {
             if (outcome == Uncertainty.Outcome.NEVER_HAPPENED) uncertain(player);
-            else if (outcome == Uncertainty.Outcome.ARROW_TURNED) arrowBent(player);
         });
-        CritFizzle.onFizzle(ChaosMistFx::fizzle);
         GrayBar.onReach(ChaosMistLook.FULL, ChaosMistFx::grayFull);
     }
 

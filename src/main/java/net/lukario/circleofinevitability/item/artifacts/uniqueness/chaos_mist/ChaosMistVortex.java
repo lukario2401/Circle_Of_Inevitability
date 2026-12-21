@@ -6,10 +6,9 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.status.DamageWeb;
-import net.minecraft.core.particles.ParticleTypes;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -178,10 +177,7 @@ public final class ChaosMistVortex {
                 case OWNER_GONE, CANCELLED -> null;
             };
             if (line != null) say(player, line);
-            if (player.level() instanceof ServerLevel sl) {
-                Vec3 at = player.position();
-                sl.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1, at.z, 14, .5, .6, .5, .03);
-            }
+            // the mist scattering and its sound: ChaosMistFx (VortexWeb.onEnded, part 9)
         }
         return true;
     }
@@ -220,10 +216,7 @@ public final class ChaosMistVortex {
         }
         NEXT_BLINK.put(player.getUUID(), now + Math.max(0, ChaosMistTuning.VORTEX_BLINK_COOLDOWN));
         woven.blinks++;
-        sl.sendParticles(ParticleTypes.CLOUD, from.x, from.y + 1, from.z, 18, .3, .6, .3, .04);
-        sl.sendParticles(ParticleTypes.WHITE_ASH, to.x, to.y + 1, to.z, 30, .4, .7, .4, .05);
-        Spells.sound(sl, to, SoundEvents.ILLUSIONER_MIRROR_MOVE, .7f, 1.4f);
-        VortexWeb.blinked(player, from, to);
+        VortexWeb.blinked(player, from, to);                         // its look and sound: ChaosMistFx.blink (part 9)
         return true;
     }
 
@@ -274,7 +267,7 @@ public final class ChaosMistVortex {
         if (owner.getRandom().nextFloat() >= ChaosMistTuning.VORTEX_MIST_DODGE) return false;
         if (owner.level() instanceof ServerLevel sl) {
             Vec3 at = owner.position();
-            sl.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1, at.z, 6, .3, .5, .3, .02);
+            ParticleShapes.burst(sl, ChaosMistFx.WISP, at.add(0, 1, 0), 6, .02, .05);   // the blow passes through mist
         }
         if (event.getSource().getDirectEntity() instanceof Projectile shot) shot.discard();
         return true;
@@ -350,20 +343,13 @@ public final class ChaosMistVortex {
                 woven.center().x, woven.center().y, woven.center().z, (float) woven.radius()), player);
     }
 
-    /** The moment of weaving: mist bursting from the bearer and a line of ash to each enemy (part 9 adds the threads). */
+    /**
+     * The moment of weaving: a wisp of mist runs from the bearer to each enemy as it is tied in. The rest of the look
+     * (the spiral, the ring, the sound, the threads while it stands) is ChaosMistFx's (VortexWeb.onWoven, part 9).
+     */
     private static void weaveFx(ServerLevel sl, ServerPlayer player, List<LivingEntity> foes) {
         Vec3 from = player.position().add(0, 1, 0);
-        sl.sendParticles(ParticleTypes.CLOUD, from.x, from.y, from.z, 40, .8, .6, .8, .06);
-        for (LivingEntity foe : foes) {
-            Vec3 to = foe.getBoundingBox().getCenter();
-            Vec3 step = to.subtract(from);
-            int points = (int) Math.min(24, Math.max(4, step.length() * 1.5));
-            for (int i = 1; i <= points; i++) {
-                Vec3 p = from.add(step.scale(i / (double) points));
-                sl.sendParticles(ParticleTypes.WHITE_ASH, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-            }
-        }
-        Spells.sound(sl, from, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, .7f);
+        for (LivingEntity foe : foes) ParticleShapes.line(sl, ChaosMistFx.WISP, from, foe.getBoundingBox().getCenter(), 1.5);
     }
 
     private static void say(ServerPlayer player, String line) {

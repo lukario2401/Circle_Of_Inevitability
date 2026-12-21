@@ -6,12 +6,10 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobCastin
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpirituality;
 import net.lukario.circleofinevitability.combat.DamageFx;
 import net.lukario.circleofinevitability.combat.Later;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -170,8 +168,7 @@ public final class GuiltBackfire {
         if (!Hooks.roll.test(chance(mob))) return;
         float cap = (float) (mob.getMaxHealth() * Math.max(0, ChaosMistTuning.BACKFIRE_MAX_HEALTH_SHARE));
         OPEN.put(mob.getUUID(), new Window(accuser.getUUID(), ability.name(), cap));
-        sl.sendParticles(ParticleTypes.WITCH, mob.getX(), mob.getY() + mob.getBbHeight() * .7, mob.getZ(), 14, .35, .45, .35, .05);
-        Spells.sound(sl, mob.position(), SoundEvents.ILLUSIONER_CAST_SPELL, .8f, .6f);
+        ChaosMistFx.backfire(mob);                                   // mist folding in on the caster (part 9)
     }
 
     private static void afterCast(Mob mob, MobAbility ability, ServerLevel sl, boolean wentOff) {

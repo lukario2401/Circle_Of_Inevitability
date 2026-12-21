@@ -9,7 +9,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -168,8 +167,7 @@ public final class Uncertainty {
         Vec3 at = player.position().add(0, player.getBbHeight() * .55, 0);
         switch (outcome) {
             case NEVER_HAPPENED -> {
-                sl.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 16, .4, .5, .4, .02);
-                Spells.sound(sl, at, SoundEvents.AMETHYST_BLOCK_RESONATE, .8f, 1.6f);
+                // its look and sound, and your view's shiver: ChaosMistFx.uncertain (onOutcome, part 9)
                 player.sendOverlayMessage(Component.literal("Uncertain: that blow never happened.").withStyle(ChatFormatting.GRAY));
             }
             case SHIFTED -> {
@@ -228,8 +226,7 @@ public final class Uncertainty {
         shot.setPos(exit.x, exit.y - shot.getBbHeight() / 2, exit.z);
         shot.shoot(way.x, way.y, way.z, (float) speed, 0f);
         shot.hurtMarked = true;
-        sl.sendParticles(ParticleTypes.CLOUD, exit.x, exit.y, exit.z, 6, .1, .1, .1, .01);
-        Spells.sound(sl, exit, SoundEvents.BREEZE_WHIRL, .5f, 1.8f);
+        ChaosMistFx.arrowBent(shot);                                 // a puff of mist where it turned (part 9)
         for (OutcomeListener l : LISTENERS) l.uncertain(player, Outcome.ARROW_TURNED, null, 0);
         return true;
     }

@@ -1,20 +1,16 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.Conquered;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.lukario.circleofinevitability.item.artifacts.Suppression;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
@@ -127,9 +123,6 @@ public final class CritFizzle implements UniquenessDrawback {
 
     private static void show(ServerPlayer player, LivingEntity victim) {
         if (!(player.level() instanceof ServerLevel sl)) return;
-        Vec3 at = victim.position().add(0, victim.getBbHeight() * .7, 0);
-        sl.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 10, .25, .25, .25, .02);
-        sl.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 4, .2, .2, .2, .01);
-        Spells.sound(sl, at, SoundEvents.FIRE_EXTINGUISH, .5f, 1.7f);
+        ChaosMistFx.fizzle(player, victim);                          // dull smoke and its sound (part 9)
     }
 }

@@ -1,16 +1,13 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -46,9 +43,7 @@ public final class ContractBreach {
         if (ChaosMistTuning.BREACH_WITHER_SECONDS > 0)
             player.addEffect(new MobEffectInstance(MobEffects.WITHER, ChaosMistTuning.BREACH_WITHER_SECONDS * 20,
                     ChaosMistTuning.BREACH_WITHER_AMPLIFIER));
-        sl.sendParticles(ParticleTypes.SQUID_INK, player.getX(), player.getY() + 1, player.getZ(), 30, .45, .7, .45, .04);
-        sl.sendParticles(ParticleTypes.SMOKE, mob.getX(), mob.getY() + mob.getBbHeight() * .6, mob.getZ(), 12, .3, .3, .3, .02);
-        Spells.sound(sl, player.position(), SoundEvents.WITHER_AMBIENT, .7f, .6f);
+        // the shadows' look and sound: ChaosMistFx.breach (Contracts.onBroken, part 9)
         player.sendSystemMessage(Component.literal("You broke your deal with " + mob.getDisplayName().getString()
                 + ". The shadows of the deal close on you.").withStyle(ChatFormatting.DARK_GRAY));
     }

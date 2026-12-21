@@ -3,13 +3,10 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 import net.lukario.circleofinevitability.combat.Graft;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -96,16 +93,8 @@ public final class ShiftingBlame {
         return true;
     }
 
-    /** A thread of white mist from the holder to the one blamed, and a puff where the blow lands. */
+    /** A smear of white mist from the holder to the one blamed, and its sound (part 9's look). */
     private static void fx(ServerLevel sl, ServerPlayer holder, LivingEntity target) {
-        Vec3 from = holder.position().add(0, holder.getBbHeight() * .6, 0);
-        Vec3 to = target.position().add(0, target.getBbHeight() * .6, 0);
-        int steps = (int) Math.min(24, Math.max(4, from.distanceTo(to) * 2));
-        for (int i = 0; i <= steps; i++) {
-            Vec3 at = from.lerp(to, i / (double) steps);
-            sl.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y, at.z, 2, .05, .05, .05, 0);
-        }
-        sl.sendParticles(ParticleTypes.POOF, to.x, to.y, to.z, 8, .25, .3, .25, .02);
-        Spells.sound(sl, to, SoundEvents.ILLUSIONER_MIRROR_MOVE, .7f, 1.3f);
+        ChaosMistFx.blameShifted(holder, target);
     }
 }

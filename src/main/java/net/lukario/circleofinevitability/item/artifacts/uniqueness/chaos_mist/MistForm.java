@@ -84,7 +84,10 @@ public final class MistForm {
     /** The Vortex's mist form (part 6, look only). WhiteMist.SOURCE is the low-health escape. */
     public static final String VORTEX = "chaos_mist_vortex";
 
-    /** Plain white puffs from the server while someone is mist. Part 9 switches it off when its own look is in. */
+    /**
+     * Plain white puffs and breeze sounds from the server while someone is mist, and as they go in, blink and reform.
+     * Part 9 switches it off (ChaosMistFx.connect): its own white cloud, mist bursts and sounds take their place.
+     */
     public static boolean SERVER_PARTICLES = true;
     /** How often (ticks) the mist reminds the clients, and how long each reminder lasts (it runs out by itself). */
     static final int SYNC_EVERY = 10, SYNC_TICKS = 15;
@@ -245,8 +248,10 @@ public final class MistForm {
         FallGuard.protect(player, left + FALL_GRACE_AFTER);
         player.resetFallDistance();
         sync(player, Math.min(left, SYNC_TICKS));
-        puff(sl, player.position(), 30);
-        Spells.sound(sl, player.position(), SoundEvents.BREEZE_IDLE_GROUND, .8f, 1.6f);
+        if (SERVER_PARTICLES) {
+            puff(sl, player.position(), 30);
+            Spells.sound(sl, player.position(), SoundEvents.BREEZE_IDLE_GROUND, .8f, 1.6f);
+        }
     }
 
     /** True while 'entity' is mist. Works on the server and (for those it was told of) the client. */
@@ -341,8 +346,10 @@ public final class MistForm {
         if (!isMist(player) || spot == null || !(player.level() instanceof ServerLevel sl)) return false;
         Vec3 from = player.position();
         if (!Teleport.of(player).fallGuard(FALL_GRACE_AFTER).go(sl, spot)) return false;
-        trail(sl, from, player.position());
-        Spells.sound(sl, player.position(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .5f, 1.8f);
+        if (SERVER_PARTICLES) {
+            trail(sl, from, player.position());
+            Spells.sound(sl, player.position(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), .5f, 1.8f);
+        }
         return true;
     }
 
@@ -360,7 +367,7 @@ public final class MistForm {
         if (alive && state.options.reformAtEnd && player.level() instanceof ServerLevel sl) {
             Vec3 spot = reformSpot(player, sl, state.origin, state.options.reformRadius);
             if (spot != null && spot.distanceToSqr(at) > .25 && StandBack.place(player, spot)) {
-                trail(sl, at, player.position());
+                if (SERVER_PARTICLES) trail(sl, at, player.position());
                 at = player.position();
             }
         }
@@ -370,8 +377,10 @@ public final class MistForm {
                 player.removeEffect(MobEffects.SPEED);
             FallGuard.protect(player, FALL_GRACE_AFTER);
             if (player.level() instanceof ServerLevel sl) {
-                puff(sl, at, 24);
-                Spells.sound(sl, at, SoundEvents.BREEZE_LAND, .8f, 1.2f);
+                if (SERVER_PARTICLES) {
+                    puff(sl, at, 24);
+                    Spells.sound(sl, at, SoundEvents.BREEZE_LAND, .8f, 1.2f);
+                }
             }
         }
         State under = state.under;

@@ -1,17 +1,12 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Under the Table, the R tap of the Mist Sphere: ChaosMistKeys aims (ChaosMistTuning.UNDER_THE_TABLE_RANGE), takes the
@@ -30,6 +25,7 @@ public final class UnderTheTable {
             return false;
         }
         String what = stack.getHoverName().getString();
+        ChaosMistFx.offer(player, mob, stack.copy());                // the item floats over (part 9's look)
         Contracts.Offer offer = Contracts.offer(player, mob, stack);
         say(player, sl, mob, offer, what);
         return offer.terms().result() != Contracts.Result.REFUSED;
@@ -50,16 +46,12 @@ public final class UnderTheTable {
                 if (terms.hiddenCost())
                     player.sendSystemMessage(Component.literal("Something in the deal was not as it seemed. Your Hex grows.")
                             .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
-                thread(sl, player, mob, ParticleTypes.CLOUD);
-                sl.sendParticles(ParticleTypes.ENCHANT, mob.getX(), mob.getY() + mob.getBbHeight(), mob.getZ(), 16, .3, .3, .3, .4);
-                Spells.sound(sl, mob.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, .7f);
+                // its seal and sound: ChaosMistFx.deal (Contracts.onMade)
             }
             case SWINDLED -> {
                 player.sendSystemMessage(Component.literal(name + " takes " + items + " and gives nothing back. A swindler.")
                         .withStyle(ChatFormatting.DARK_RED));
-                thread(sl, player, mob, ParticleTypes.SMOKE);
-                sl.sendParticles(ParticleTypes.ANGRY_VILLAGER, mob.getX(), mob.getY() + mob.getBbHeight() + .3, mob.getZ(), 3, .3, .1, .3, 0);
-                Spells.sound(sl, mob.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.3f);
+                // its look and sound: ChaosMistFx.swindled (Contracts.onSwindled)
             }
             case REFUSED -> {
                 Contracts.Refusal why = terms.refusal();
@@ -67,7 +59,7 @@ public final class UnderTheTable {
                 if (why == Contracts.Refusal.TOO_LITTLE || why == Contracts.Refusal.HAGGLED)
                     line += " It wants about " + Math.round(terms.price()) + " worth.";
                 player.sendOverlayMessage(Component.literal(line));
-                sl.sendParticles(ParticleTypes.SMOKE, mob.getX(), mob.getY() + mob.getBbHeight() + .2, mob.getZ(), 6, .2, .1, .2, .01);
+                ChaosMistFx.refused(player, mob);
             }
         }
     }
@@ -77,16 +69,5 @@ public final class UnderTheTable {
         if (seconds < 60) return seconds + " s";
         int minutes = seconds / 60, rest = seconds % 60;
         return minutes + " min" + (rest == 0 ? "" : " " + rest + " s");
-    }
-
-    /** A line of particles from the player's hand to the mob: the item passing through the mist. */
-    private static void thread(ServerLevel sl, ServerPlayer player, Mob mob, ParticleOptions particle) {
-        Vec3 from = player.getEyePosition().add(0, -.4, 0);
-        Vec3 to = mob.position().add(0, mob.getBbHeight() * .6, 0);
-        int steps = Math.max(4, (int) (from.distanceTo(to) * 3));
-        for (int i = 0; i <= steps; i++) {
-            Vec3 at = from.lerp(to, i / (double) steps);
-            sl.sendParticles(particle, at.x, at.y, at.z, 1, .02, .02, .02, 0);
-        }
     }
 }
