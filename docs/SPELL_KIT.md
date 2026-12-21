@@ -44,6 +44,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Mark who wronged you: guilt in stacks per accuser (3 at most, one wears off every 20 s), the most guilty in reach, and hear every change (accusations, a backfire, blame moved) | [`Guilt`](#guilt) | `item/artifacts/uniqueness/chaos_mist/` |
 | What an item is worth to someone who takes payment (rarity, money, Beyonder ingredients, enchantments, food, wear, prized things, rules of your own), and how many of a stack make a price | [`ItemWorth`](#itemworth) | `item/artifacts/uniqueness/chaos_mist/` |
 | A deal with a mob paid in items: a truce, a hire or a bribe for a term, kept on both sides, broken by a hit; hear deals made, kept, broken and swindles | [`Contracts`](#contracts) | `item/artifacts/uniqueness/chaos_mist/` |
+| "When a hit takes them below 40%": a blow that carries someone from at or above a share of their health to below it, alive (a cry for help, a last stand, a form that saves them) | [`HealthDrop`](#healthdrop-a-blow-that-takes-someone-below-a-share) | `combat/` |
+| A mob comes to a player's side for a while and then walks off as itself, unharmed, and leaves them alone for a bit (a favour repaid, a hand for one fight) | [`HelpingHand`](#helpinghand-a-mob-at-your-side-for-a-while) | `combat/` |
 | Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
@@ -1696,6 +1698,46 @@ MistForm.SERVER_PARTICLES = false;   // when a client look of your own draws the
 
 Not saved; it ends on death, logout and a change of dimension. Used by the Chaos Mist's White Mist form (`WhiteMist`) and,
 look only, its Vortex. The player guide is [CHAOS_MIST_MIST.md](CHAOS_MIST_MIST.md).
+## HealthDrop: a blow that takes someone below a share
+
+"When a hit takes them below 40%" in one line: the moment a blow carries a living thing from at or above a share of its
+max health to below it without killing it. Heard at `LivingDamageEvent` LOWEST (after armour, wards and boons, as
+`DeathSaves` notes a blow) and called one tick later, once the damage is in, only if it still lives and is still below
+the share (a heal or a save in between calls nothing). A blow that already finds it below the share calls nothing.
+
+```java
+HealthDrop.below(.4, (victim, source, attacker) -> {                 // attacker: the source's entity (the shooter), or null
+    if (victim instanceof ServerPlayer p) ...
+});
+HealthDrop.crosses(victim, .4, 12f)        // would 12 damage carry it below 40% now, and leave it alive?
+```
+
+Used by the Chaos Mist's favours (`Favours`: below 40%, mobs that owe you come to help). Tests: `chaos_mist_ledger_health_drop`,
+`chaos_mist_ledger_call_below_40`.
+
+## HelpingHand: a mob at your side for a while
+
+A mob comes to a player's side for a while and then goes back to being itself. Unlike `MobFriends` (for good) or
+`Marionette` (strings, and it dies when they are cut), nothing is taken from the mob: when the time is up it walks off
+unharmed, and for a calm spell after it cannot pick that player as a target (`Forgotten`), so a hostile helper does not
+turn on them the moment it is done.
+
+```java
+HelpingHand.send(mob, player, attacker, 400, 300);   // 20 s at their side (attacker first, may be null), then 15 s of calm
+HelpingHand.isHelping(mob) / isHelping(mob, player) / ownerOf(mob) / ticksLeft(mob)
+HelpingHand.of(player)                               // the mobs helping them now (within 64 blocks)
+HelpingHand.end(mob)                                 // it stops now (the calm still follows)
+```
+
+- While it helps it is the player's `MobFriends` friend in Guard order (never targets or hurts them or their side,
+  fights what attacks them, follows them), with Speed I so it reaches them. When its foe is gone it takes the next:
+  whatever last hit the player, else the nearest mob hunting them within `SEEK_RADIUS` (16).
+- A mob that already was the player's friend is helped the same way and stays their friend afterwards. When the player
+  already has `MobFriends.MAX_FRIENDS` around, it is only taunted onto the foe (`Taunt`); with no foe it cannot be sent.
+- Another player's friend, a marionette, a dead mob or one in another world cannot be sent (`false`).
+- It ends when the time is up, or its player leaves its world, logs out or dies. Saved on the mob (persistent data).
+
+Used by the Chaos Mist's favours. Tests: `chaos_mist_ledger_helper_ends`, `chaos_mist_ledger_call_for_help`.
 
 ## Casts: who cast what
 
