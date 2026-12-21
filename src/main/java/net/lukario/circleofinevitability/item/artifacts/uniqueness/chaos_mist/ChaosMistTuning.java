@@ -266,8 +266,11 @@ public final class ChaosMistTuning {
     /** Gray for each favour repaid (a deal kept), times ChaosMist.rate. */
     public static double GRAY_PER_FAVOUR_REPAID = 2;
 
-    /** A deal worth at least this share of the price, but short of it, can go through on credit: you owe the rest. */
-    public static double DEBT_CREDIT_FLOOR = .75;
+    /**
+     * A deal worth at least this share of the price, but short of it, can go through on credit: you owe the rest. The
+     * same as part 2's ACCEPT_FLOOR, so every short deal a mob takes leaves a debt (LedgerLinks).
+     */
+    public static double DEBT_CREDIT_FLOOR = .6;
     /** A debt comes due this long after it was made. */
     public static int DEBT_DUE_SECONDS = 10 * 60;
     /** Paying a debt off with Gray from the ledger costs this much Gray per whole price owed, within the limits. */

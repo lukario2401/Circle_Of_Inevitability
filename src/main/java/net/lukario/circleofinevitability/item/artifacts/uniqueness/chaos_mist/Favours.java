@@ -55,9 +55,9 @@ import static net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_
  * favour repaid is a deal kept: GRAY_PER_FAVOUR_REPAID Gray. No new call for FAVOUR_CALL_COOLDOWN_SECONDS. A favour
  * fades FAVOUR_FADE_SECONDS (20 minutes) after it was last owed, and goes when its mob dies.
  *
- * Debts you owe. A deal a little short of the mob's price may go through on credit (part 2 asks):
+ * Debts you owe. A deal short of the mob's price that it still took goes through on credit (LedgerLinks hears part 2):
  *
- *   if (Favours.credit(player, mob, worth, price)) accept the deal;   // worth >= 75% of price: you owe the rest
+ *   Favours.credit(player, mob, worth, price);                         // worth >= 60% of price: you owe the rest
  *   double left = Favours.settle(player, mob.getUUID(), worth);       // an item offered to that mob pays the debt first
  *   Favours.payWithGray(player, mob.getUUID());                        // from the ledger: Gray instead of items
  *   Favours.debts(player) / debt(player, id) / grayToPay(debt)
@@ -233,7 +233,13 @@ public final class Favours {
         return false;
     }
 
-    /** Takes every favour this mob owes this player away (it died; a test). */
+    /** Takes every favour this mob owes this player away (you broke a deal with it), its debts kept. */
+    public static void forgetFavours(ServerPlayer player, UUID mob) {
+        List<Favour> list = favours(player);
+        if (list.removeIf(f -> f.mob().equals(mob))) saveFavours(player, list);
+    }
+
+    /** Takes every favour and debt between this mob and this player away (it died; a test). */
     public static void forget(ServerPlayer player, UUID mob) {
         List<Favour> list = favours(player);
         if (list.removeIf(f -> f.mob().equals(mob))) saveFavours(player, list);
