@@ -151,8 +151,36 @@ public final class ChaosMistTuning {
     // (end of part 2)
 
     // =========================
-    // Part 3: Overseer's Protection, Pacifying Aura
+    // Part 3: Overseer's Protection, Pacifying Aura (ChaosMistProtection, ChaosMistAura)
     // =========================
+
+    /** Share of an ordinary foe's blow that bounces back onto it (x ChaosMist.power: a quarter when merely carried). */
+    public static float PROTECTION_BOUNCE_SHARE = .5f;
+    /** Each guilty stack the attacker carries (laid by this holder) bounces this much more. */
+    public static float PROTECTION_BOUNCE_PER_GUILT = .1f;
+    /** The bounce never takes more than this share of a blow. */
+    public static float PROTECTION_BOUNCE_MAX = .8f;
+    /** Beyonder blows or shots the barrier stops before it is down. */
+    public static int PROTECTION_BARRIER_HITS = 2;
+    /** All its charges come back together this long after the last was spent (divided by ChaosMist.power: 120 s carried). */
+    public static int PROTECTION_BARRIER_RECHARGE = 20 * 60;
+    /** A Beyonder hit smaller than this passes through and spends no charge. */
+    public static float PROTECTION_BARRIER_MIN_HIT = 1f;
+    /** A stopped Beyonder gets Weakness at this level (1 = Weakness II) for this long. */
+    public static int PROTECTION_WEAKNESS_LEVEL = 1, PROTECTION_WEAKNESS_TICKS = 20 * 10;
+    /** And is pushed away this hard when it struck from within this many blocks. */
+    public static double PROTECTION_PUSH = .9, PROTECTION_PUSH_WITHIN = 6;
+    /** Gray for each Beyonder hit the barrier stops (GrayBar.add scales it by ChaosMist.rate). */
+    public static double PROTECTION_GRAY_PER_STOP = 3;
+
+    /** Pacifying Aura: mobs under this max health (and no Beyonders) are weak enough to be calmed. */
+    public static float AURA_MAX_HEALTH = 20;
+    /** Reach of the aura held (x ChaosMist.power: 6 blocks when merely carried). */
+    public static double AURA_RADIUS = 12;
+    /** A mob struck by the holder (or that struck them) stays provoked this long. */
+    public static int AURA_PROVOKED_TICKS = 20 * 60;
+    /** Its own kind within this many blocks saw the strike and are provoked too. */
+    public static double AURA_PACK_RADIUS = 8;
     // (end of part 3)
 
     // =========================

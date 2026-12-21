@@ -185,6 +185,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Leap clear of a blow or a shot to a landing spot they fit in (never off a cliff or into a wall); a shot dodged once is not rolled again | [`Dodge`](#dodge-leap-clear-of-a-blow) | `combat/` |
 | Is this a big hit (a floor and a share of max health); dust from the block underfoot ("the blow passes into the ground") | [`BigHits`](#bighits-is-this-a-big-hit) | `combat/` |
 | Make a mob that chases someone give up and forget them, and not pick them again for a while (unless it recognizes them up close or they hit it); count how long each chasing mob has not seen them | [`LoseTrack`](#losetrack-a-mob-loses-track-of-its-target) | `combat/` |
+| "It will not attack you unless you strike first": who struck a creature and when (per striker, saved with it), its kind nearby provoked too, forgiven by a truce | [`Provoked`](#provoked-who-struck-first) | `combat/` |
 | Show one player (only) a mob's health over its head, without changing the mob's real name | [`HealthTags`](#healthtags-health-over-a-mobs-head-for-one-player) | `combat/` |
 | Would a push of N blocks this way carry someone off an edge, or stop at a wall first? | [`EdgeGuard`](#edgeguard-would-this-push-carry-them-off-an-edge) | `combat/` |
 | A hold built hit by hit that takes effect once nobody else hurts the target for a while (threads, a curse that sets, a mark that ripens); it loosens when others interfere and slips past a leash | [`Binding`](#binding-a-hold-built-hit-by-hit) | `combat/` |
@@ -1432,6 +1433,24 @@ LoseTrack.isTargeting(mob, player)                        // its target, or its 
 
 Counters clear on logout, death and changing dimension; ignore windows on death. Used by the Fool's Faceless; any
 "gray fog", stealth or forgetfulness power can use it.
+
+## Provoked: who struck first
+
+For powers where creatures leave you alone until you strike first (a pacifying aura, subjects that kneel, a truce).
+Record the strike in a boon's `struck` (or any hurt hook), and ask with your own window when the creature is about to
+pick you (`UniquenessBoon.refusesTarget`). Each striker has their own time, saved with the creature: one player's
+strike never provokes it against another. It remembers the last 8 strikers.
+
+```java
+Provoked.by(victim, player);                       // the player struck it now
+int kin = Provoked.spread(victim, player, 8);      // its own kind (same entity type) within 8 blocks saw it: provoked too
+if (!Provoked.within(mob, player, 20 * 60)) ...    // not struck by them in the last minute: it stays calm
+Provoked.since(mob, player)                        // ticks since their last strike (Long.MAX_VALUE: never)
+Provoked.forgive(mob, player)   Provoked.forgiveAll(mob)   // a truce: as if never struck
+```
+
+Pair it with `LoseTrack.forget(mob, player)` to calm a mob that was already chasing. Used by the Chaos Mist's Pacifying
+Aura (`ChaosMistAura`).
 
 ## HealthTags: health over a mob's head for one player
 

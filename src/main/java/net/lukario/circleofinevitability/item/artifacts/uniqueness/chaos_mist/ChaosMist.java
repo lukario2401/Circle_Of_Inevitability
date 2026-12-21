@@ -71,6 +71,8 @@ public final class ChaosMist {
             // ---- part 2 (contracts): boons go here, if any
             // (end of part 2)
             // ---- part 3 (Overseer's Protection, Pacifying Aura): boons go here
+            .boon(ChaosMistProtection.BOON)                           // bounce off ordinary foes, the barrier against Beyonders
+            .boon(ChaosMistAura.BOON)                                 // weak mobs stay calm until you strike first
             // (end of part 3)
             // ---- part 4 (Accusation, Shifting Blame): boons go here
             // (end of part 4)
