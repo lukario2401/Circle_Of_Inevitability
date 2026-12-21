@@ -42,6 +42,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A model that flies into an enemy and cannot miss | [`SpellFx.homing`](#models-on-an-entity) | `combat/` |
 | Count hits, stacks or charges on an entity, and show them | [`Marks`](#marks) + [`SpellFx.overHead`](#models-on-an-entity) | `status/` |
 | Mark who wronged you: guilt in stacks per accuser (3 at most, one wears off every 20 s), the most guilty in reach, and hear every change (accusations, a backfire, blame moved) | [`Guilt`](#guilt) | `item/artifacts/uniqueness/chaos_mist/` |
+| Mark a mind (or power) as in disorder for a while, with who sowed it and what kind; hear every disorder laid (chaos that turns foes on each other, scrambles powers, bursts when they die) | [`Disordered`](#disordered) | `status/` |
 | What an item is worth to someone who takes payment (rarity, money, Beyonder ingredients, enchantments, food, wear, prized things, rules of your own), and how many of a stack make a price | [`ItemWorth`](#itemworth) | `item/artifacts/uniqueness/chaos_mist/` |
 | A deal with a mob paid in items: a truce, a hire or a bribe for a term, kept on both sides, broken by a hit; hear deals made, kept, broken and swindles | [`Contracts`](#contracts) | `item/artifacts/uniqueness/chaos_mist/` |
 | "When a hit takes them below 40%": a blow that carries someone from at or above a share of their health to below it, alive (a cry for help, a last stand, a form that saves them) | [`HealthDrop`](#healthdrop-a-blow-that-takes-someone-below-a-share) | `combat/` |
@@ -3176,6 +3177,38 @@ Guilt.onChange((target, accuser, before, after) -> ...);   // every gain or loss
 - The Chaos Mist reads it for the bonus damage on the guilty, a guilty Beyonder's backfire, Shifting Blame, free
   brokering of two guilty mobs, the Ledger and the mark over heads (`chaos_mist/Accusation`, `GuiltBackfire`,
   `ShiftingBlame`).
+
+### Disordered
+
+A mark that an entity's mind or power is in disorder for a while. The mark does nothing by itself: the power that lays
+it decides what disorder means, and any other power can ask. The Mist Sphere's Disorder aura (`chaos_mist/DisorderAura`) lays it (kinds "turned",
+"falter", "stumble"); its Scrambled Powers scramble a disordered Beyonder twice as easily and its Chaotic Collapse
+bursts one that dies.
+
+```java
+Disordered.apply(target, by, 80, "turned");        // 4 s, sown by 'by' (may be null), of a kind; true if laid
+Disordered.isDisordered(e);  Disordered.ticksLeft(e);  Disordered.kind(e);   // "" when none
+UUID who = Disordered.sower(e);  Disordered.sownBy(e, player);
+Disordered.clear(e);
+Disordered.onApply((target, by, ticks, kind) -> ...);   // every disorder laid (looks, other powers); offApply for tests
+Disordered.addImmunity(e -> ...);                        // a mind no chaos reaches
+```
+
+- Laying it again keeps the longer time and takes the newest kind and sower. Saved with the entity. Nothing ticks.
+- A disordered mind counts +1 toward `combat/Disorder` (the Hand Of Order's Sword of Judgment, Disorder Sense), added by the Mist Sphere's wiring.
+
+### Weighing a power by the Sequence gap (the Mist Sphere's MistOdds)
+
+The Mist Sphere's round 2 powers go through one small class, `chaos_mist/MistOdds`, so every chance and time is
+weighed by the Sequence gap (`SequenceGap`) the same way, and tests fix the gap, the holder and the dice in one place.
+Copy the pattern for a power of your own that should be stronger on lower Sequences and weaker on higher ones:
+
+```java
+double c = MistOdds.chance(.2, player, target);   // 20% x SequenceGap.scale(gap) x the item's power, capped
+int t = MistOdds.ticks(4, player, target);        // 4 s x the scale, held between a floor and a ceiling; 0 if it resists
+boolean no = MistOdds.resists(player, target);    // the scale is 0: it never touches them
+if (MistOdds.roll(c)) ...                         // MistOdds.Hooks.roll / gap / scale / holds / power are test seams
+```
 
 ### ItemWorth
 

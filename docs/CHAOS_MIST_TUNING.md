@@ -343,4 +343,66 @@ All (default). Every wait is divided by ChaosMist.power (twice as long carried);
 | `RELEASE_COOLDOWN_SECONDS` | 40 | Release!'s wait. |
 | `BROKEN_WORD_SECONDS` | 60 | The Broken Word (downside): after a Breach every Word is silent this long. |
 
-<!-- 208 numbers -->
+### Round 2 part B: Chaos and Uncertainty, Accusation
+
+Every chance is x the Sequence gap's scale (SequenceGap.scale) x the sphere's power; every time x the scale, held between the two ODDS_*_TIME_SCALE. All (default).
+
+| Number | Value | What it does |
+|---|---|---|
+| `ODDS_CHANCE_CAP` | .9 | No round 2 part B chance goes above this, however big the gap. |
+| `ODDS_MIN_TIME_SCALE` | .25 | A time is never cut below this share by a higher Sequence... |
+| `ODDS_MAX_TIME_SCALE` | 2 | ...nor stretched past this many times by a lower one; damage shares stop growing here too. |
+| `DISORDER_EVERY_SECONDS` | 3 | The Disorder aura pulses this often. |
+| `DISORDER_RADIUS` | 12 | Its reach held (x power carried). |
+| `DISORDER_CHANCE` | .2 | Each enemy's chance a pulse. |
+| `DISORDER_SECONDS` | 4 | How long a disorder lasts (x scale). |
+| `DISORDER_MAX_PER_PULSE` | 3 | At most this many a pulse, the nearest first. |
+| `DISORDER_REST_SECONDS` | 6 | After its disorder, the aura leaves a mob alone this long. |
+| `DISORDER_WEIGHT_TURNED / FALTER / STUMBLE` | 4 / 3 / 3 | How likely each kind is. |
+| `DISORDER_TURN_RANGE` | 10 | Turned: it goes after another enemy of yours this close to it. |
+| `DISORDER_FALTER_CHANCE` | .5 | Falter: this share of its blows miss. |
+| `DISORDER_STUMBLE_AMPLIFIER` | 1 | Stumble: Slowness II... |
+| `DISORDER_STUMBLE_PUSH` | .35 | ...and a lurch this hard. |
+| `GRAY_PER_DISORDER` | 1 | Gray per disorder sown (x rate). |
+| `SCRAMBLE_CHANCE` | .15 | A hit on a Beyonder scrambles its powers. |
+| `SCRAMBLE_DISORDERED_MULT` | 2 | Times this on one in Disorder. |
+| `SCRAMBLE_SECONDS` | 3 | Its abilities lock this long (x scale). |
+| `SCRAMBLE_SPIRITUALITY_SHARE` | .2 | A Beyonder mob loses this share of its spirituality. |
+| `SCRAMBLE_TARGET_COOLDOWN_SECONDS` | 8 | Once per target this often. |
+| `GRAY_PER_SCRAMBLE` | 2 | Gray per scramble. |
+| `ECHO_CHANCE` | .12 | A hit of yours happens twice. |
+| `ECHO_SHARE` | .5 | The second deals this share of the first. |
+| `ECHO_DELAY_TICKS` | 6 | It lands this long after. |
+| `ECHO_TARGET_COOLDOWN_TICKS` | 20 | Once per target this often. |
+| `GRAY_PER_ECHO` | .5 | Gray per echo. |
+| `LOOPHOLE_CHANCE` | .35 | A foe's harmful effect goes back to it. |
+| `LOOPHOLE_WINDOW_TICKS` | 10 | That foe's blow or shot was your last damage, at most this long before. |
+| `LOOPHOLE_COOLDOWN_SECONDS` | 5 | At most once this often. |
+| `GRAY_PER_LOOPHOLE` | 2 | Gray per loophole. |
+| `COLLAPSE_RANGE` | 16 | You must be this close to the one that died. |
+| `COLLAPSE_RADIUS` | 5 | Enemies this close to it may fall into disorder... |
+| `COLLAPSE_CHANCE` | .5 | ...each this likely... |
+| `COLLAPSE_SECONDS` | 3 | ...for this long (x scale)... |
+| `COLLAPSE_MAX` | 4 | ...at most this many. |
+| `GRAY_PER_COLLAPSE` | 2 | Gray per burst that disordered anyone. |
+| `INDICT_SECONDS` | 10 | An indictment lasts this long (x scale). |
+| `INDICT_VULNERABLE / INDICT_VULNERABLE_MAX` | .2 / .4 | More damage taken while indicted, and the most it can stack to. |
+| `INDICT_CROWD` | 2 | At most this many mobs near it turn on it... |
+| `INDICT_CROWD_RANGE` | 10 | ...within this many blocks of it... |
+| `INDICT_CROWD_CHANCE` | .5 | ...each this likely (x the gap to that mob). |
+| `INDICT_REST_SECONDS` | 30 | The same foe cannot be indicted again until this long after it ends. |
+| `CROSS_EXAM_CHANCE` | .2 | Your hits on one you indicted hold it in place... |
+| `CROSS_EXAM_TICKS` | 20 | ...this long. |
+| `GRAY_PER_INDICTMENT` | 5 | Gray per indictment. |
+| `CONSCIENCE_HEAL_CUT_PER_STACK / MAX` | .25 / .75 | The guilty heal this much less per stack, at most. |
+| `CONSCIENCE_SLOW_AT` | 3 | From this many stacks they drag their feet... |
+| `CONSCIENCE_RANGE` | 16 | ...within this many blocks of you. |
+| `CONSCIENCE_SLOW_II_SCALE` | 1.5 | Slowness II instead of I from this gap scale x power. |
+| `ACCOMPLICE_HOLDER_RANGE` | 24 | You must be this close to the guilty one that died. |
+| `ACCOMPLICE_RADIUS` | 8 | Accomplices are named this close to it... |
+| `ACCOMPLICE_COUNT` | 2 | ...at most this many... |
+| `ACCOMPLICE_CHANCE` | .6 | ...each this likely. |
+| `ACCOMPLICE_STACK_LOSS` | 1 | Each takes its stacks less this (at least 1). |
+| `GRAY_PER_ACCOMPLICE` | 1 | Gray per accomplice. |
+
+<!-- 250 numbers -->

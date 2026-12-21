@@ -1194,6 +1194,48 @@ Code: `WordsOfOrder` (the odds, the gap, cooldowns), `WordsOfOrderBoon` (tooltip
 `WordEdict` (a `status/Decree` through `HealthDrop`), `WordRelease`, `BrokenWordDrawback`; the shared
 `combat/Command`. Looks and words: `HandOfOrderFx`. Tests: `-PonlyTests=chaos_mist_words`.
 
+### Chaos and Uncertainty, Accusation (round 2)
+
+Eight more passives and triggers, all with no key. Each one is weighed by the **Sequence gap** between you and its
+target: the higher your Sequence above theirs, the likelier, longer and stronger it is; a target of a higher Sequence
+resists more (with today's `SequenceGap` numbers: 15% weaker for each Sequence it stands above you, never below 40%;
+15% stronger for each Sequence you stand above it, twice as strong at most). Ordinary mobs count as Sequence 10. Carried, every
+chance is halved (the sphere's power) and the Disorder aura reaches half as far.
+
+**Chaos and Uncertainty**
+
+- **Disorder:** every 3 s, enemies within 12 blocks may fall into disorder for 4 s (20% each, at most 3 a pulse, the
+  nearest first). Disordered, a mob either **turns** on the nearest other enemy of yours, **swings wide** (half its
+  blows miss), or **stumbles** (Slowness II and a lurch). A mob is left alone for 6 s after its disorder ends. A disordered mind also counts toward Disorder for the Hand Of
+  Order's Sword of Judgment. 1 Gray each.
+- **Scrambled Powers:** each hit you land on a Beyonder (a Beyonder mob, or a player with a Pathway) may scramble its
+  powers (15%, twice as likely in Disorder): its abilities lock for 3 s (it still fights with its hands) and a mob loses
+  20% of its spirituality. Once per target every 8 s. 2 Gray.
+- **Both Outcomes:** 12% of your hits also happened a second time, 0.3 s later, for half the damage, as your magic (the
+  guilty still take their Accusation bonus). Once per target a second; an echo never echoes. The other side of downside 3.
+- **Loophole:** a harmful effect a foe's blow or shot puts on you (Wither, Poison, a tipped arrow, a Beyonder's hex) may
+  find a loophole (35%, once every 5 s): you are spared it, and the foe gets it instead, as strong and as long. Effects
+  with no foe behind them (a downside's Wither, a potion you drank) never do. 2 Gray.
+- **Chaotic Collapse:** a foe that dies in your Disorder, or guilty toward you, within 16 blocks bursts into chaos mist:
+  each enemy within 5 blocks of it may fall into disorder for 3 s (50%, at most 4). It chains. 2 Gray a burst.
+
+**Accusation**
+
+- **Indictment:** a foe that reaches full guilt (3 stacks) is indicted for 10 s: it **glows** to everyone, takes **20%
+  more damage** from everything, and up to 2 mobs within 10 blocks of it may **turn on it** (50% each; never your
+  friends or a mob you have a deal with). **Cross-examination:** your hits on it may hold it in place to answer (20%,
+  1 s: no moving, attacking or casting). Not again on the same foe until 30 s after it ends. 5 Gray.
+- **Guilty Conscience:** the guilty heal 25% less per stack toward you (75% at most), and at full guilt they drag their
+  feet within 16 blocks of you (Slowness I, II when you are far above them).
+- **Accomplices:** when a guilty foe dies within 24 blocks of you, its guilt passes to up to 2 enemies within 8 blocks of
+  it (60% each, the ones fighting you first): they take its stacks less one. One brought to full guilt is indicted at once.
+  1 Gray each.
+
+Code: `MistOdds` (the gap, the dice and the holder for all of them), `DisorderAura`, `ScrambledPowers`, `BothOutcomes`,
+`Loophole`, `ChaoticCollapse`, `Indictment`, `GuiltyConscience`, `Accomplices`, looks in `ChaosAspectFx`; the shared
+mark is `status/Disordered` (docs/SPELL_KIT.md). Numbers: the "Round 2 part B" section of `ChaosMistTuning`. Tests:
+`-PonlyTests=chaos_mist_chaos`.
+
 ### Downsides
 
 1. **Deals bind you too:** hitting a mob you have a deal with breaks it: the shadows take 30% of your max health through
