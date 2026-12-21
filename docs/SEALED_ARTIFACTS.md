@@ -1077,6 +1077,113 @@ fight), `FortuneEncounters`, `FortuneDisasters`, `WheelOfFortuneWheel` (R), clie
 the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune") is how any power reads or fills the bars. Tests:
 `-PonlyTests=wheel_of_fortune` (every part's `wheel_of_fortune_*` tests).
 
+## The Mist Sphere (Uniqueness)
+
+**Item id:** `circle_of_inevitability:chaos_mist`
+
+```text
+/give @s circle_of_inevitability:chaos_mist
+```
+
+The Uniqueness of the Broker (Chaos Mist) Pathway of the Uncertain Mist: a clear glass sphere with pale white fog
+shifting inside (luka, 2026-12-21). The mod has no Broker Pathway, so it drops from the Sequence 0 and 1 bosses of two
+other Son of Chaos Pathways, **Prince Of Abolition** and **Hand Of Order**, killed by a player: beside (not instead of)
+their own Uniqueness, on its own roll (50% at Sequence 0, 12.5% at Sequence 1; `BeyonderMobRules.BORROWED_UNIQUENESSES`).
+
+Held in **either hand** it floats in the fingers, in first and third person; its fog thickens and grays as the Gray bar
+fills, races in the Vortex and churns in white mist. It has **no meter**: its **Gray bar** is its meter. Held it acts
+in full; anywhere else on you it is **dormant**: the Gray bar fills at **a quarter** of the speed and its effects work
+at **half** strength.
+
+### The Gray bar
+
+0 to 100, shown bottom right (above the die's bars when the Wheel of Fortune is on you too; it glows and says
+"Vortex ready" when full). It fills with every deal made (4) and kept to its term (8), every Accusation that lands (2 a
+stack), every guilty Beyonder's power turned on itself (4), every hit shifted onto the guilty (3), every Beyonder blow
+the Overseer's barrier stops (3), every fight brokered (6 kept, 10 with a death), every favour repaid (2) and debt paid
+(3). Idle 30 seconds, it drains 1 every 30 seconds. It survives death and relog. The Vortex takes all of it.
+
+### Keys: everything on R
+
+| Key | What it does |
+| --- | --- |
+| **R** (tap) | Looking at a mob within 8 blocks with something in your other hand: offer it **Under the Table**. Inside your own Vortex: **blink** |
+| **Double-tap R** | On mob A, then on mob B within 5 s: **broker** a fight between them. On nothing: withdraw the offer |
+| **Sneak + R** | An enemy within 24 blocks: **Weave the Vortex**. None: open the **Gray Ledger** |
+
+R reaches it from anywhere on you. With other Uniquenesses on you, sneak + R opens the "which one does R use?" chooser
+first; clicking the Mist Sphere there opens the Gray Ledger, never the Vortex. A tap waits 0.4 s for a second tap, so a
+double tap never also makes an offer.
+
+### Under the Table (contracts)
+
+What you offer is weighed (`ItemWorth`: rarity, money, enchantments, Beyonder ingredients most of all) against the
+mob's price (health, hostility, Sequence; bosses ask double and mostly refuse, and are never hired). Under 0.6 of its
+price it scoffs; 1 to 1.5 is a **bribe to leave** (it walks away, then leaves you alone for 60 s and up); 1.5 to 2.5 a
+**truce** (it cannot target or hurt you, 120 s and up); 2.5 and up a **hire** (it fights for you, 90 s and up, at most 3
+at once). It takes only what it wants (at most 4 x its price). Paying a mob again renews the deal; refusals make it
+dearer for a minute, kept deals cheaper. A mob you have a deal with is no enemy: the Vortex leaves it out. docs/CHAOS_MIST_CONTRACTS.md has the whole table.
+
+### Debts, favours and the Gray Ledger
+
+Pay a mob over 125% of its price and it **owes you favours** (1 to 3). When a blow takes you **below 40% health**, every
+mob that owes you within 32 blocks (16 carried) comes to help, up to 5, each spending one favour; favours fade after
+20 minutes. Pay less than it asks and the deal may still hold, but then **you owe it**: pay the debt in items or Gray
+before it comes due, or it costs you Hex and Gray. The **Gray Ledger** (sneak + R, no enemy near) lists open contracts
+(with **End fairly**: no breach, no Gray), favours owed, debts (with **Pay N Gray**), guilty marks within 64 blocks and
+brokered conflicts, with times left. docs/CHAOS_MIST_LEDGER.md.
+
+### Brokering conflicts
+
+Double-tap R on mob A, then on mob B within 5 s (both within 24 blocks, at most 32 apart): they fight only each other
+for 20 s (10 carried, half with a boss). It costs 15 Gray (double with a boss), **free when both are guilty** toward
+you. Kept to the end it pays 6 Gray back, a kill 10 (the winner turns guilty), drifting apart 3. Hitting either
+yourself, putting the sphere away or walking 48 blocks off voids it. At most 3 at once. docs/CHAOS_MIST_BROKERING.md.
+
+### Passives and triggers
+
+- **Overseer's Protection:** ordinary foes' blows bounce half their damage back at them (10% more per guilty stack, 80%
+  at most), and you take the other half. **Beyonders** meet a barrier that stops 2 blows or shots whole, back a minute
+  after the last (two carried); each stop gives the attacker Weakness II, a guilty mark and a push. Carried, only a
+  quarter bounces. The HUD shows "Barrier 2/2" left of the hotbar.
+- **Pacifying Aura:** mobs under 20 max health that are no Beyonders cannot target you within 12 blocks (6 carried)
+  until you strike one first; then it and its kind within 8 blocks may fight you for a minute.
+- **Accusation:** whatever hits you is guilty toward you (3 stacks at most, one wears off every 20 s). Your hits on the
+  guilty do 25% more per stack. A guilty Beyonder's ability may **turn on itself** (15% a stack, 45% at most).
+- **Shifting Blame:** with 2 or more guilty foes within 12 blocks, a hit on you may move onto the most guilty (25%, at
+  most once every 4 s).
+- **White Mist:** a blow that leaves you below 30% health (or would kill you) turns you into white mist for 3 s:
+  untouchable, you drift through mobs, then reform within 12 blocks (where you look if safe, else the safest spot).
+  Once every 90 s (180 s carried).
+- **Uncertainty:** once a minute a blow that would take half your health is uncertain: half the time it never happened.
+  Arrows at you take a new path 30% of the time, sometimes into another foe.
+- **Weave the Vortex** (sneak + R, full bar, an enemy near): every enemy within 24 blocks (16 at most) is tied into one
+  web for 20 s (10 carried). A hit on one is split over all of them, 20% more in all. Their blows pass through you while
+  you stand inside, and R blinks you behind the one you look at. It ends early if you leave it, all are dead, or the
+  sphere leaves you. docs/CHAOS_MIST_VORTEX.md.
+
+### Downsides
+
+1. **Deals bind you too:** hitting a mob you have a deal with breaks it: the shadows take 30% of your max health through
+   armour, then Wither I for 8 s; the bar loses 15 Gray, the mob turns on you and won't deal with you for 10 minutes.
+2. **Swindlers:** one deal in five is crooked: half take your item and give nothing, half hide a cost of 20 Hex (the
+   Wheel of Fortune's ill-luck bar). The swindler is marked guilty.
+3. **Uncertainty cuts both ways:** 10% of your own critical hits fizzle to normal damage.
+4. **The Hungry Mist:** white mist and the Vortex eat your hunger (a 3 s mist about 5 food points, a full Vortex about
+   10, a blink half a point); starving, each point it could not take costs half a heart (never below one heart).
+
+Creative and spectator players are spared the downsides, as with every Uniqueness.
+
+Numbers: every one lives in `ChaosMistTuning`; docs/CHAOS_MIST_TUNING.md lists them with the balance. Code
+(`item/artifacts/uniqueness/chaos_mist/`): `ChaosMist` (the item, awake / dormant), `GrayBar` (+ `ChaosMistGrayPacket`,
+client `ClientGrayBar`, `GrayBarHud`), `ChaosMistKeys` (R routing and its hooks), `ChaosMistWiring` (where the parts
+join); `Contracts`, `UnderTheTable`, `ItemWorth`, `ContractBreach` (deals, downsides 1 and 2); `ChaosMistProtection`,
+`ChaosMistAura`; `Guilt`, `Accusation`, `GuiltBackfire`, `ShiftingBlame`; `MistForm`, `WhiteMist`, `Uncertainty`,
+`CritFizzle` (downside 3); `ChaosMistVortex`, `VortexWeb`; `GrayLedger`, `Favours`, `LedgerLinks`;
+`BrokeredConflicts`; `ChaosMistHunger` (downside 4); client/chaos_mist (the sphere, its effects, the Ledger screen).
+docs/CHAOS_MIST_LOOKS.md describes the looks and sounds. Tests: `-PonlyTests=chaos_mist` (every part's `chaos_mist_*`
+tests).
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
@@ -1596,6 +1703,20 @@ translucent and sorts its faces, so glass works as long as the texture has alpha
 Inventory icons can move too: `textures/item/chaos_mist.png` is a vertical strip of 24 frames with a `.png.mcmeta`
 (`frametime` 3, `interpolate`), and `items/chaos_mist.json` uses `minecraft:select` on `minecraft:display_context` to
 show that icon in the GUI and a 3D orb everywhere else. docs/CHAOS_MIST_LOOKS.md has the whole look of the Uniqueness.
+
+### A Uniqueness of a Pathway the mod lacks, and a chooser list of its own (The Mist Sphere)
+
+The mod has no Broker Pathway, so the Mist Sphere is a **borrowed** Uniqueness: `BeyonderMobRules.BORROWED_UNIQUENESSES`
+maps a Pathway to Uniquenesses its Sequence 0 and 1 bosses may drop **beside** their own, each on its own roll at
+`BORROWED_DROP_CHANCE` (half the own drop's chance). `BeyonderMobRules.UNIQUENESSES` is a `Map.ofEntries` now, so it
+has no 10-entry limit.
+
+`Uniqueness.chooserList(...)` sets what the multi-Uniqueness chooser (`UniquenessKey`) opens when the player clicks that
+one. Unset, the chooser opens its sneak + R list (`picker`). The Mist Sphere's sneak + R does something on its own (it
+weaves the Vortex when an enemy is near), so its chooser list is the Gray Ledger: picking it in a list never sets off a
+power. Its R power (`ChaosMist.BROKER`) only hands the key to `ChaosMistKeys`, which uses `KeyTaps` for tap and double
+tap and always reports false to the framework (no cooldown, no cast effects there); each action that goes off calls
+`ChaosMistKeys.done(player)` for the shared puff and chime.
 
 ## Validation
 

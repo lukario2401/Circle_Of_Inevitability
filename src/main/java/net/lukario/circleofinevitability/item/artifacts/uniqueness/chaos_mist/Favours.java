@@ -277,7 +277,7 @@ public final class Favours {
         }
         if (came == 0) return 0;
         Timers.kept(player).start(CALL_UNTIL, FAVOUR_CALL_COOLDOWN_SECONDS * 20);
-        GrayBar.add(player, GRAY_PER_FAVOUR_REPAID * came * ChaosMist.rate(player));
+        GrayBar.add(player, GRAY_PER_FAVOUR_REPAID * came);           // add() scales by ChaosMist.rate itself
         player.sendOverlayMessage(Component.literal(came == 1 ? "A favour is repaid: help is coming" : came + " favours repaid: help is coming")
                 .withStyle(ChatFormatting.GRAY));
         GrayLedger.changed(player);
@@ -348,7 +348,7 @@ public final class Favours {
             if (worth >= old.owed() - 1e-9) {
                 list.remove(i);
                 saveDebts(player, list);
-                GrayBar.add(player, GRAY_PER_DEBT_PAID * ChaosMist.rate(player));
+                GrayBar.add(player, GRAY_PER_DEBT_PAID);              // add() scales by ChaosMist.rate itself
                 player.sendOverlayMessage(Component.literal("Your debt to " + old.name() + " is paid").withStyle(ChatFormatting.GRAY));
                 return worth - old.owed();
             }
@@ -372,7 +372,7 @@ public final class Favours {
         if (debt == null) return false;
         int cost = grayToPay(debt);
         if (GrayBar.get(player) < cost) return false;
-        GrayBar.add(player, -cost);
+        GrayBar.spend(player, cost);                                  // add() never takes away
         List<Debt> list = debts(player);
         list.removeIf(d -> d.mob().equals(mob));
         saveDebts(player, list);
@@ -387,7 +387,7 @@ public final class Favours {
         if (!list.removeIf(d -> d.mob().equals(debt.mob()))) return;
         saveDebts(player, list);
         FortuneBars.add(player, FortuneBars.Bar.HEX, DEBT_DEFAULT_HEX);
-        GrayBar.add(player, -DEBT_DEFAULT_GRAY_LOST);
+        GrayBar.spend(player, Math.max(0, DEBT_DEFAULT_GRAY_LOST));   // add() never takes away
         if (player.level() instanceof ServerLevel sl && sl.getEntity(debt.mob()) instanceof Mob mob && mob.isAlive()
                 && mob.distanceToSqr(player) <= 48 * 48) {
             if (HelpingHand.isHelping(mob)) HelpingHand.end(mob);
