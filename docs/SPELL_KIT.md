@@ -41,6 +41,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Travel inside something you throw and step out where it lands (merge with a flame, ride a bolt), straight or steered with your look | [`Transit`](#transit-travel-inside-a-shot) | `combat/` |
 | A model that flies into an enemy and cannot miss | [`SpellFx.homing`](#models-on-an-entity) | `combat/` |
 | Count hits, stacks or charges on an entity, and show them | [`Marks`](#marks) + [`SpellFx.overHead`](#models-on-an-entity) | `status/` |
+| Mark who wronged you: guilt in stacks per accuser (3 at most, one wears off every 20 s), the most guilty in reach, and hear every change (accusations, a backfire, blame moved) | [`Guilt`](#guilt) | `item/artifacts/uniqueness/chaos_mist/` |
+| Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
 | Blind something (mobs too) | [`Blind`](#blind) | `status/` |
@@ -2985,6 +2987,31 @@ switch (Marks.take(target, player, "conqueror_cull")) {    // a finisher that do
 
 Also `add(target, player, name, amount, max, dropEvery)`, `clear(target, player, name)`, `ticksLeft(target, player, name)` (until all are gone) and `ticksToNextDrop(target, player, name)`. Every `add` starts the wear-off clock again, so marks only drop while you stop marking it. They are not shown: use `SpellFx.overHead` with `count(...)` if you want them seen.
 - Saved with the entity. To show them, see `SpellFx.overHead` above.
+
+### Guilt
+
+An accusation one entity (the accuser, usually a player) lays on another, in stacks: the Chaos Mist marks whatever
+hits its holder. Each accuser has their own count on the same mob. Every mark makes that accuser's stacks fresh; without
+a new one, one stack wears off every `ChaosMistTuning.GUILT_DROP_SECONDS` (20 s). The top is `GUILT_MAX_STACKS` (3).
+
+```java
+int now = Guilt.mark(attacker, player);            // one more stack toward 'player' (3 at most); 0 if it cannot be marked
+Guilt.mark(attacker, player, 2);                   // two at once (negative takes some off)
+int s = Guilt.stacks(target, player);              // toward this accuser (0 = innocent)
+int any = Guilt.stacks(target);                    // the highest any accuser holds
+Guilt.isGuilty(target, player);  Guilt.spend(target, player, 1);  Guilt.clear(target, player);  Guilt.clear(target);
+List<LivingEntity> g = Guilt.guiltyAround(player, sl, player.position(), 12);   // most guilty first, then nearest
+LivingEntity worst = Guilt.mostGuilty(g, player, player);                       // ties: nearest to the last argument
+UUID chief = Guilt.chiefAccuser(target);           // who it is most guilty toward; chiefAccuserPlayer(target) online
+Guilt.ticksToNextDrop(target, player);  Guilt.ticksLeft(target, player);        // for a ledger or a HUD
+Guilt.age(target, ticks);                          // as if time had passed (time powers, tests)
+Guilt.onChange((target, accuser, before, after) -> ...);   // every gain or loss by the calls above (not wearing off)
+```
+
+- Saved with the entity (its persistent data). Nothing ticks: the time of the last mark is written down.
+- The Chaos Mist reads it for the bonus damage on the guilty, a guilty Beyonder's backfire, Shifting Blame, free
+  brokering of two guilty mobs, the Ledger and the mark over heads (`chaos_mist/Accusation`, `GuiltBackfire`,
+  `ShiftingBlame`).
 
 ### Forgotten
 
