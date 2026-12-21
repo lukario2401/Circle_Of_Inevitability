@@ -139,7 +139,7 @@ Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONT
 
 | Number | Value | What it does |
 |---|---|---|
-| `SWINDLE_CHANCE` | 0.2 | This share of deals are crooked (20%). |
+| `SWINDLE_CHANCE` | 0.2 | This share of deals are crooked (20%) at a level Sequence gap; divided by dealScale (round 2 part A). Only a mob above you gets away with it. |
 | `SWINDLE_TAKE_SHARE` | 0.5 | Of those, this share take your items and give nothing; the rest are made with a hidden cost. |
 | `SWINDLE_HEX` | 20 | The hidden cost: this much Hex (the Wheel of Fortune's bar, FortuneBars.Bar.HEX). |
 | `SWINDLE_GUILT` | 1 | A swindler is marked this many stacks guilty toward you (part 4's Guilt). |
@@ -297,6 +297,31 @@ Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONT
 | `VORTEX_BLINK_FOOD` | 0.5 | Each blink (tap R) inside the Vortex (default; balance pass: half a point, as blinks come every 0.5 s). |
 | `STARVED_HEALTH_PER_POINT` | 1 | Starving, each food point the mist could not take costs this much health (default: half a heart). |
 | `STARVED_HEALTH_FLOOR` | 2 | It never takes you below this much health by itself (default: one heart; it never kills). |
+
+### Round 2 part A: the Sequence gap in deals (Contracts, LedgerLinks)
+
+gap = `SequenceGap.of(player, mob)` (+ when you are the stronger Sequence; a plain mob or a holder with no Pathway is
+Sequence 10). dealScale = 1 + `DEAL_GAP_PER_SEQUENCE` x gap, kept within `DEAL_GAP_MIN`..`DEAL_GAP_MAX`. All (default).
+
+| Number | Value | What it does |
+|---|---|---|
+| `DEAL_GAP_PER_SEQUENCE` | 0.15 | Each Sequence you stand above the mob is worth this much more (Seq 5 vs a zombie, +5: x1.75). Price divided by it, terms multiplied. |
+| `DEAL_GAP_MIN` | 0.4 | A mob far above you: never below this (price at most 2.5x, terms at least 0.4x). |
+| `DEAL_GAP_MAX` | 2.5 | You far above it: never above this (price at least 40%, terms at most 2.5x, and `TERM_MAX_TICKS` still caps). |
+| `DEAL_FLOOR_MIN`, `DEAL_FLOOR_MAX` | 0.25, 0.95 | `ACCEPT_FLOOR` / dealScale is kept within these. |
+| `DEAL_SWINDLE_MAX` | 0.5 | `SWINDLE_CHANCE` / dealScale never goes above this. |
+| `DEAL_HIRE_STRENGTH_EVERY` | 3 | A hire from this many Sequences above: Strength I; II at twice this, and so on. |
+| `DEAL_HIRE_STRENGTH_MAX_AMPLIFIER` | 2 | Up to Strength III (at +9). |
+| `DEAL_HIRE_RESISTANCE_GAP` | 5 | A hire from this many Sequences above also has Resistance I. |
+| `DEAL_GAP_FAVOUR_EVERY` | 3 | A deal paid in full adds one favour per this many Sequences above... |
+| `DEAL_GAP_FAVOUR_MAX` | 2 | ...this many at most. |
+| `DEAL_CAUGHT_HEALTH_SHARE` | 0.25 | A caught swindler (not above you) takes this share of its max health (never killed by it). |
+| `DEAL_CAUGHT_GUILT` | 2 | ...is marked this many stacks guilty toward you. |
+| `DEAL_CAUGHT_FAVOURS` | 1 | ...owes you this many favours on top of the free deal. |
+| `DEAL_CAUGHT_GRAY` | 4 | ...and the bar gets this much on top of `GRAY_PER_DEAL` (x the rate). |
+
+The shared helper's own curve (`SequenceGap.PER_SEQUENCE` 0.15, `MIN_SCALE` 0.4, `MAX_SCALE` 2) is what parts B and C
+use; the deals use their own `DEAL_GAP_*` numbers so each can be tuned apart.
 
 ### Round 2 part C: the Words of Order (WordsOfOrder, Word*, BrokenWordDrawback)
 

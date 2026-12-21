@@ -1124,6 +1124,13 @@ price it scoffs; 1 to 1.5 is a **bribe to leave** (it walks away, then leaves yo
 at once). It takes only what it wants (at most 4 x its price). Paying a mob again renews the deal; refusals make it
 dearer for a minute, kept deals cheaper. A mob you have a deal with is no enemy: the Vortex leaves it out. docs/CHAOS_MIST_CONTRACTS.md has the whole table.
 
+**The Sequence gap (round 2).** The more Sequences you stand above the mob (`SequenceGap`; a plain mob is Sequence 10),
+the better the deal: x(1 + 0.15 per Sequence), between 0.4 and 2.5. Its price is divided by that, every term multiplied
+by it, its haggling floor and its odds to refuse fall, a hire from 3 above fights with Strength (II at 6, III at 9) and
+from 5 above with Resistance, a deal paid in full leaves a favour more per 3 Sequences (2 at most), and swindles get
+rarer. A mob above you asks more, takes less haggling and swindles more often. The gap shows on each deal and in the
+Ledger.
+
 ### Debts, favours and the Gray Ledger
 
 Pay a mob over 125% of its price and it **owes you favours** (1 to 3). When a blow takes you **below 40% health**, every
@@ -1240,8 +1247,11 @@ mark is `status/Disordered` (docs/SPELL_KIT.md). Numbers: the "Round 2 part B" s
 
 1. **Deals bind you too:** hitting a mob you have a deal with breaks it: the shadows take 30% of your max health through
    armour, then Wither I for 8 s; the bar loses 15 Gray, the mob turns on you and won't deal with you for 10 minutes.
-2. **Swindlers:** one deal in five is crooked: half take your item and give nothing, half hide a cost of 20 Hex (the
-   Wheel of Fortune's ill-luck bar). The swindler is marked guilty.
+2. **Swindlers:** one deal in five with a mob of your own Sequence is crooked (fewer the higher you stand, up to half
+   from far below). Only a mob of a higher Sequence than you gets away with it: half take your item and give nothing,
+   half hide a cost of 20 Hex (the Wheel of Fortune's ill-luck bar), and the swindler is marked guilty. Any other is
+   caught: you keep your item, it takes a quarter of its max health, is marked 2 stacks guilty, is bound to you for
+   free (a hire if it can fight, else a truce) and owes you a favour.
 3. **Uncertainty cuts both ways:** 10% of your own critical hits fizzle to normal damage.
 4. **The Hungry Mist:** white mist and the Vortex eat your hunger (a 3 s mist about 5 food points, a full Vortex about
    10, a blink half a point); starving, each point it could not take costs half a heart (never below one heart).
@@ -1254,7 +1264,8 @@ Creative and spectator players are spared the downsides, as with every Uniquenes
 Numbers: every one lives in `ChaosMistTuning`; docs/CHAOS_MIST_TUNING.md lists them with the balance. Code
 (`item/artifacts/uniqueness/chaos_mist/`): `ChaosMist` (the item, awake / dormant), `GrayBar` (+ `ChaosMistGrayPacket`,
 client `ClientGrayBar`, `GrayBarHud`), `ChaosMistKeys` (R routing and its hooks), `ChaosMistWiring` (where the parts
-join); `Contracts`, `UnderTheTable`, `ItemWorth`, `ContractBreach` (deals, downsides 1 and 2); `ChaosMistProtection`,
+join); `Contracts`, `UnderTheTable`, `ItemWorth`, `ContractBreach` (deals, downsides 1 and 2, and the Sequence gap
+through the shared `combat/SequenceGap`); `ChaosMistProtection`,
 `ChaosMistAura`; `Guilt`, `Accusation`, `GuiltBackfire`, `ShiftingBlame`; `MistForm`, `WhiteMist`, `Uncertainty`,
 `CritFizzle` (downside 3); `ChaosMistVortex`, `VortexWeb`; `GrayLedger`, `Favours`, `LedgerLinks`;
 `BrokeredConflicts`; `ChaosMistHunger` (downside 4); the Words of Order (`WordsOfOrder`, `Word*`, `BrokenWordDrawback`); client/chaos_mist (the sphere, its effects, the Ledger screen).
