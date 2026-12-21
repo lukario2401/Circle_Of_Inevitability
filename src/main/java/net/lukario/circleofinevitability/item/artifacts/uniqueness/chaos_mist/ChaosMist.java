@@ -86,11 +86,15 @@ public final class ChaosMist {
             // (end of part 7)
             // ---- part 8 (brokering): boons go here, if any
             // (end of part 8)
+            // ---- round 2 part C (Words of Order): boons go here
+            .boon(WordsOfOrderBoon.BOON)                              // Halt!, Silence!, Exile!, Guilty!, the Edict, Release!
+            // (end of round 2 part C)
             // ---- part 10 (downsides): drawbacks go here
             .drawback(new DealsBindDrawback())                        // 1: its line only (the rule: Contracts.breach)
             .drawback(new SwindlersDrawback())                        // 2: its line only (the rule: Contracts.decide)
             .drawback(new HungryMistDrawback())                       // 4: mist form and the Vortex eat your hunger
             .drawback(new CritFizzle())                               // 3 (part 5): 10% of your own crits fizzle
+            .drawback(new BrokenWordDrawback())                       // round 2 part C: a breach silences the Words
             // (end of part 10)
             .effects(new Uniqueness.Effects() {
                 @Override

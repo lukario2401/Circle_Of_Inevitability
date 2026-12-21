@@ -97,6 +97,12 @@ public final class ChaosMistWiring {
         Contracts.onBroken((player, contract) -> reveal(player, DealsBindDrawback.class));
         Contracts.onSwindled((player, mob, tookEverything) -> reveal(player, SwindlersDrawback.class));
         // (end of part 10)
+
+        // ---- round 2 part C: the Words of Order (no R hook: every Word is a passive or a trigger)
+        // Silence! (a MobCasting blocker), Guilty! (Guilt.onChange), the Edict of Peace (HealthDrop), the Broken Word
+        // (Contracts.onBroken). Halt!, Exile! and Release! ride on WordsOfOrderBoon's own hooks.
+        WordsOfOrder.connect();
+        // (end of round 2 part C)
     }
 
     /** Shows a downside's hidden tooltip line on the sphere the player carries (as Wielder.reveal does). */
