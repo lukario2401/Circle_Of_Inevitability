@@ -136,8 +136,12 @@ public final class ChaosMistTuning {
     // ---- Breach (downside 1)
     /** Hitting a mob you have a deal with: this share of your max health, through armour (30%). */
     public static double BREACH_HEALTH_SHARE = .3;
-    /** Then Wither II this long. */
-    public static int BREACH_WITHER_SECONDS = 8, BREACH_WITHER_AMPLIFIER = 1;
+    /**
+     * Then Wither this long, at this amplifier (0 = Wither I). Balance pass (part 10): was Wither II (amplifier 1), which
+     * with the 30% took 14 of 20 health and left a full-health holder on 3 hearts; Wither I takes 4 more over 8 s, so a
+     * breach costs about half your health.
+     */
+    public static int BREACH_WITHER_SECONDS = 8, BREACH_WITHER_AMPLIFIER = 0;
     /** And the Gray bar loses this much. */
     public static double BREACH_GRAY_LOSS = 15;
     /** The mob turns on you this long (Taunt). */
@@ -344,8 +348,8 @@ public final class ChaosMistTuning {
     public static double VORTEX_ENTRY_FOOD = 3;
     /** Every second you are inside your Vortex (default): a full 20 s web costs about 10 points with its entry, half the bar. */
     public static double VORTEX_FOOD_PER_SECOND = .35;
-    /** Each blink (tap R) inside the Vortex (default). */
-    public static double VORTEX_BLINK_FOOD = 1;
+    /** Each blink (tap R) inside the Vortex (default; balance pass: half a point, as blinks come every 0.5 s). */
+    public static double VORTEX_BLINK_FOOD = .5;
     /** Starving, each food point the mist could not take costs this much health (default: half a heart). */
     public static double STARVED_HEALTH_PER_POINT = 1;
     /** It never takes you below this much health by itself (default: one heart; it never kills). */

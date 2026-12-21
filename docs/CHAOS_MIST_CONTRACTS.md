@@ -37,7 +37,7 @@ sphere only in your inventory, the main hand is offered (half strength, a quarte
 ## Downside 1: deals bind you too
 
 Hitting a mob you have a deal with (a swing, a shot, an ability) breaks the deal. The shadows of the deal take 30% of
-your max health through armour, then Wither II for 8 s; the Gray bar loses 15; the mob turns on you for 15 s and will
+your max health through armour, then Wither I for 8 s; the Gray bar loses 15; the mob turns on you for 15 s and will
 not deal with you again for 10 minutes. Favours it owed you are gone (part 7).
 
 ## Downside 2: swindlers

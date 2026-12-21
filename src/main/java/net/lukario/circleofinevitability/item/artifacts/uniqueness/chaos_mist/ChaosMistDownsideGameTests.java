@@ -151,7 +151,8 @@ public final class ChaosMistDownsideGameTests {
         ServerPlayer p = bearer(h, Hold.HAND, "cm-hunger-blink");
         double asked = ChaosMistHunger.blinked(p) + ChaosMistHunger.blinked(p);
         h.assertTrue(TestKit.near(asked, 2 * ChaosMistTuning.VORTEX_BLINK_FOOD), "Two blinks ask " + 2 * ChaosMistTuning.VORTEX_BLINK_FOOD + ", got " + asked);
-        h.assertTrue(p.getFoodData().getFoodLevel() == foodAfter(h, 20, 2 * ChaosMistTuning.VORTEX_BLINK_FOOD), "And the food bar shows it");
+        int whole = peaceful(h) ? 0 : 2 * (int) Math.floor(ChaosMistTuning.VORTEX_BLINK_FOOD + 1.0E-6);   // a fraction lands later, as exhaustion
+        h.assertTrue(p.getFoodData().getFoodLevel() == 20 - whole, "And the food bar shows its whole points, got " + p.getFoodData().getFoodLevel());
         h.succeed();
     }
 
