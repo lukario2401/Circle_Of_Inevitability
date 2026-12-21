@@ -42,6 +42,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A model that flies into an enemy and cannot miss | [`SpellFx.homing`](#models-on-an-entity) | `combat/` |
 | Count hits, stacks or charges on an entity, and show them | [`Marks`](#marks) + [`SpellFx.overHead`](#models-on-an-entity) | `status/` |
 | Mark who wronged you: guilt in stacks per accuser (3 at most, one wears off every 20 s), the most guilty in reach, and hear every change (accusations, a backfire, blame moved) | [`Guilt`](#guilt) | `item/artifacts/uniqueness/chaos_mist/` |
+| What an item is worth to someone who takes payment (rarity, money, Beyonder ingredients, enchantments, food, wear, prized things, rules of your own), and how many of a stack make a price | [`ItemWorth`](#itemworth) | `item/artifacts/uniqueness/chaos_mist/` |
+| A deal with a mob paid in items: a truce, a hire or a bribe for a term, kept on both sides, broken by a hit; hear deals made, kept, broken and swindles | [`Contracts`](#contracts) | `item/artifacts/uniqueness/chaos_mist/` |
 | Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
@@ -3012,6 +3014,48 @@ Guilt.onChange((target, accuser, before, after) -> ...);   // every gain or loss
 - The Chaos Mist reads it for the bonus damage on the guilty, a guilty Beyonder's backfire, Shifting Blame, free
   brokering of two guilty mobs, the Ledger and the mark over heads (`chaos_mist/Accusation`, `GuiltBackfire`,
   `ShiftingBlame`).
+
+### ItemWorth
+
+What one item is worth to someone who takes payment: the Chaos Mist's Under the Table prices every offer with it. Its
+parts add up, never below 0: rarity (common 0.5, uncommon 3, rare 10, epic 25), money (`Valuables`, 6 per coin: an
+emerald 6, a diamond 18), Beyonder ingredients worth most (a characteristic 10 x (10 - Sequence)^2: Sequence 9 is 10,
+Sequence 0 is 1000; a vial of mob blood 15), enchantments on the item or in a book (4 per level, a curse takes 4 off),
+food (0.5 per nutrition), durability left (1 per 100), and a short `PRIZED` list (a nether star 120, an elytra 100, a
+totem 60 ...). Sealed artifacts are never tradeable. The numbers are in `ChaosMistTuning` (part 2).
+
+```java
+double one = ItemWorth.perItem(stack);           double all = ItemWorth.worth(stack);
+int n = ItemWorth.countFor(stack, 40);            // items of the stack that make 40 (1 at least, the stack at most)
+ItemWorth.tradeable(stack);                       // false: empty, or a sealed artifact
+ItemWorth.addRule(s -> s.is(MY_RELIC) ? 50 : 0);  // worth of your own on top
+```
+
+### Contracts
+
+A deal with a mob, paid in items, for a term: the Chaos Mist's Under the Table (`chaos_mist/Contracts`). Kept on both
+sides: the player's list in their kept data (outlives death), and on the mob (its party, kind and term), so a truce
+holds through a reload.
+
+```java
+Contracts.Offer o = Contracts.offer(player, mob, stack);        // decides, takes what it wants, binds the mob
+Contracts.offer(player, mob, stack, new Contracts.Rolls(accept, swindle, swindleKind));   // chosen rolls (tests)
+Contracts.Terms t = Contracts.decide(perItem, count, price, boss, canFight, hireRoom, rolls);   // pure
+double price = Contracts.price(mob, player);                    // health, hostility, anger, Sequence, boss, refusals, trust
+Contracts.isBound(player, mob);  Contracts.with(player, mob);  Contracts.partyOf(mob);  Contracts.kindOf(mob);
+Contracts.spares(mob, who);                                     // a truce or bribe: it may not target or hurt them
+Contracts.open(player);  Contracts.history(player);  Contracts.hired(player);
+Contracts.cancel(player, id);                                   // a fair end (the Ledger): no breach, no Gray
+Contracts.breach(player, mob);                                  // what a hit on a bound mob does (ContractEvents calls it)
+Contracts.onMade / onKept / onBroken / onEnded((player, contract) -> ...);  Contracts.onSwindled((player, mob, all) -> ...);
+```
+
+- Kinds: `TRUCE` (it will not target or hurt you), `HIRE` (a `Marionette` in the `chaos_mist_hire` group, its own cap of
+  3), `BRIBE` (it walks away, `Fear`, then leaves you alone). What was paid against the price picks the kind and the
+  term; paying a mob you have a deal with renews it. `Contract.surplus()` is what a Favour is made of (part 7).
+- A breach (a hit, by anything of yours that names you as the attacker) closes it as BROKEN and punishes the player
+  (`ContractBreach`, damage type `chaos_mist_breach`, through armour). A hired mob that dies in your service counts as
+  kept; any other death of the mob makes the deal VOID.
 
 ### Forgotten
 

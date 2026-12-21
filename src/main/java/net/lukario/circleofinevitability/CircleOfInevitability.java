@@ -139,6 +139,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneLuckGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.FortuneEncountersGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistContractGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.HungerDrainGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistDownsideGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistVortexGameTests.FUNCTIONS.register(modEventBus);
