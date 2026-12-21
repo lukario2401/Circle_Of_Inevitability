@@ -83,6 +83,7 @@ public final class ChaosMist {
             // ---- part 8 (brokering): boons go here, if any
             // (end of part 8)
             // ---- part 10 (downsides): drawbacks go here
+            .drawback(new HungryMistDrawback())                       // 4: mist form and the Vortex eat your hunger
             // (end of part 10)
             .effects(new Uniqueness.Effects() {
                 @Override

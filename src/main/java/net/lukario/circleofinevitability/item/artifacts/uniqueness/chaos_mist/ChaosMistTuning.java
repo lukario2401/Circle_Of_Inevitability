@@ -168,5 +168,20 @@ public final class ChaosMistTuning {
     // =========================
     // Part 10: hunger drain (downside 4), dormant rules, balance
     // =========================
+    // ---- Downside 4, the Hungry Mist (ChaosMistHunger, HungryMistDrawback). Food points: a drumstick = 2, a full bar 20.
+    /** The moment you turn to White Mist (default). */
+    public static double MIST_ENTRY_FOOD = 2;
+    /** Every second you stay mist (default): a 3 s mist form costs about 5 points, two and a half drumsticks. */
+    public static double MIST_FOOD_PER_SECOND = 1;
+    /** The moment the Vortex is woven (default). */
+    public static double VORTEX_ENTRY_FOOD = 3;
+    /** Every second you are inside your Vortex (default): a full 20 s web costs about 10 points with its entry, half the bar. */
+    public static double VORTEX_FOOD_PER_SECOND = .35;
+    /** Each blink (tap R) inside the Vortex (default). */
+    public static double VORTEX_BLINK_FOOD = 1;
+    /** Starving, each food point the mist could not take costs this much health (default: half a heart). */
+    public static double STARVED_HEALTH_PER_POINT = 1;
+    /** It never takes you below this much health by itself (default: one heart; it never kills). */
+    public static double STARVED_HEALTH_FLOOR = 2;
     // (end of part 10)
 }
