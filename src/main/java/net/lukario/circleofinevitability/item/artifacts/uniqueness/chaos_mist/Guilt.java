@@ -33,6 +33,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   LivingEntity worst = Guilt.mostGuilty(g, player, player);                       // ties: nearest to 'player'
  *   UUID who = Guilt.chiefAccuser(target);           // the accuser it is most guilty toward (null: innocent)
  *   Guilt.onChange((target, accuser, before, after) -> ...);   // a stack gained or lost by a call above
+ *   Guilt.age(target, 20 * 20);                      // as if 20 s had passed (one stack fewer)
  *
  * Expiry: every mark makes all of that accuser's stacks fresh again; without a new mark one stack wears off every
  * ChaosMistTuning.GUILT_DROP_SECONDS (20 s), so 3 stacks are gone a minute after the last accusation. Nothing ticks:
@@ -60,6 +61,11 @@ public final class Guilt {
     /** Once, in a static block or ChaosMistWiring.connect(). */
     public static void onChange(Change listener) {
         LISTENERS.add(listener);
+    }
+
+    /** Takes a listener off again (a game test's own). */
+    public static void offChange(Change listener) {
+        LISTENERS.remove(listener);
     }
 
     /** The top a mark can reach (ChaosMistTuning.GUILT_MAX_STACKS, at least 1). */
@@ -218,6 +224,21 @@ public final class Guilt {
         int s = stacks(target, by);
         if (s <= 0) return 0;
         return ticksToNextDrop(target, by) + (s - 1) * dropTicks();
+    }
+
+    /**
+     * Moves every accuser's last mark 'ticks' into the past, so the stacks wear off as if that time had passed
+     * (a time power, or a game test). Calls no listener.
+     */
+    public static void age(@Nullable Entity target, int ticks) {
+        if (target == null || ticks <= 0) return;
+        CompoundTag all = target.getPersistentData().getCompoundOrEmpty(TAG);
+        for (String key : Set.copyOf(all.keySet())) {
+            CompoundTag entry = all.getCompoundOrEmpty(key);
+            entry.putLong(SINCE, entry.getLongOr(SINCE, 0L) - ticks);
+        }
+        forgetWornOff(target, all);
+        if (all.isEmpty()) target.getPersistentData().remove(TAG);
     }
 
     // =========================

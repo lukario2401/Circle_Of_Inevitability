@@ -40,6 +40,9 @@ public final class ChaosMistWiring {
         // (end of part 3)
 
         // ---- part 4: Accusation, guilt, backfire, Shifting Blame
+        // Accusation (whatever hits the holder is guilty, bonus damage on the guilty) and ShiftingBlame listen for their
+        // own events; Accusation.Hooks default to ChaosMist.carries / power / rate and GrayBar.addExact.
+        GuiltBackfire.hookIntoCasting();     // a guilty Beyonder mob's cast may turn on itself (MobCasting.addWatcher)
         // (end of part 4)
 
         // ---- part 5: White Mist form, Uncertainty, crit fizzle

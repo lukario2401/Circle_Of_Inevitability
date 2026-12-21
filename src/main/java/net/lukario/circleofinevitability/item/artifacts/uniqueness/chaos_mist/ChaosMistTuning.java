@@ -161,7 +161,7 @@ public final class ChaosMistTuning {
     public static int GUILT_DROP_SECONDS = 20;
     /** Stacks laid by one hit on the holder (a Beyonder's hit lays this many more on top). */
     public static int GUILT_PER_HIT = 1;
-    /** Extra stacks when the attacker is a Beyonder (a Beyonder mob or a player with a Pathway). */
+    /** Extra stacks when the attacker is a Beyonder mob (0: a Beyonder is accused like anyone). */
     public static int GUILT_EXTRA_FOR_BEYONDERS = 0;
     /** One attacker is accused at most once in this many ticks (a mob's quick double hits count once). */
     public static int ACCUSE_GAP_TICKS = 10;

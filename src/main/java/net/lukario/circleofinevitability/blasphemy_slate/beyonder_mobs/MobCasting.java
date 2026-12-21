@@ -37,6 +37,8 @@ import java.util.List;
  * remembered like a player's (Casts.mobCast: the crystal ball shows it as its last power, Replication can copy it).
  *
  *   MobCasting.tryCast(mob, MobAbilities.byId("Hand Of Order/1"), target, sl);   // a cast now, with every check
+ *
+ * addWatcher(...) sees every cast as it goes off (CastWatcher.before / after), for powers that act on it.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class MobCasting {
@@ -86,6 +88,45 @@ public final class MobCasting {
     /** Once, in a static block. */
     public static void addBlocker(Blocker blocker) {
         BLOCKERS.add(blocker);
+    }
+
+    /**
+     * Sees every cast a mob makes, through tryCast, orderedCast and forceCast: before() right before the ability's
+     * cast() runs (every check has passed), after() once it returned (wentOff: it went off; false when it refused or
+     * failed). Both run on the server thread. For powers that act on a mob's casting as it happens (the Chaos Mist's
+     * guilty Beyonders, whose power can turn on themselves: chaos_mist/GuiltBackfire).
+     */
+    public interface CastWatcher {
+        default void before(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl) {}
+
+        default void after(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl, boolean wentOff) {}
+    }
+
+    private static final List<CastWatcher> WATCHERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Once, in a static block or a Uniqueness's wiring. */
+    public static void addWatcher(CastWatcher watcher) {
+        WATCHERS.add(watcher);
+    }
+
+    private static void watchBefore(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl) {
+        for (CastWatcher watcher : WATCHERS) {
+            try {
+                watcher.before(mob, ability, target, sl);
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("A mob cast watcher failed before {} cast by {}", ability, mob, e);
+            }
+        }
+    }
+
+    private static void watchAfter(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl, boolean wentOff) {
+        for (CastWatcher watcher : WATCHERS) {
+            try {
+                watcher.after(mob, ability, target, sl, wentOff);
+            } catch (RuntimeException e) {
+                CircleOfInevitability.LOGGER.error("A mob cast watcher failed after {} cast by {}", ability, mob, e);
+            }
+        }
     }
 
     // =========================
@@ -158,10 +199,11 @@ public final class MobCasting {
         if (askWhen && ability.when() != null && !ability.when().test(mob, target, sl)) return false;
         if (net.lukario.circleofinevitability.combat.HeldActions.defer(mob, () -> checkedCast(mob, ability, target, sl, recoveryTicks, askWhen))) return true;
         float castCost=ability.cost(mob);int castCooldown=ability.cooldown(mob);
-        boolean wentOff;
+        boolean wentOff = false;
         MobAbility registered = MobAbilities.byId(ability.id());
         float coverage = mob instanceof DirectedCaster && registered != null ? Math.max(registered.cost(mob), castCost) : castCost;
         MobSpirituality.prepaid(mob, coverage);                      // the player code it runs may pay for itself
+        watchBefore(mob, ability, target, sl);
         try {
             MobStats.noteCast(mob, ability);                          // before: its hits land while it runs
             wentOff = ability.cast().run(mob, target, sl);
@@ -171,6 +213,7 @@ public final class MobCasting {
             return false;
         } finally {
             MobSpirituality.endPrepaid(mob);
+            watchAfter(mob, ability, target, sl, wentOff);
         }
         if (!wentOff) return false;                                         // refused: nothing spent
         MobSpirituality.spend(mob, castCost);
@@ -192,8 +235,9 @@ public final class MobCasting {
         if (BeyonderMobs.sequence(mob) > ability.sequence()) return Refusal.SEQUENCE_TOO_WEAK;
         if (ability.range() > 0 && (target == null || target.level() != sl)) return null;     // it needs something to aim at
         float castCost=ability.cost(mob);int castCooldown=ability.cooldown(mob);
-        boolean wentOff;
+        boolean wentOff = false;
         MobSpirituality.prepaid(mob, Float.MAX_VALUE);                     // a test cast spends nothing
+        watchBefore(mob, ability, target, sl);
         try {
             MobStats.noteCast(mob, ability);                          // before: its hits land while it runs
             wentOff = ability.cast().run(mob, target, sl);
@@ -202,6 +246,7 @@ public final class MobCasting {
             return null;
         } finally {
             MobSpirituality.endPrepaid(mob);
+            watchAfter(mob, ability, target, sl, wentOff);
         }
         if (!wentOff) return null;
         if (mob instanceof DirectedCaster directed) directed.onAbilityCast(ability);

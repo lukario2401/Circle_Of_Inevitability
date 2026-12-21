@@ -1,0 +1,8 @@
+-d
+/tmp/cmout
+-proc:none
+net/lukario/circleofinevitability/item/artifacts/uniqueness/chaos_mist/Guilt.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/chaos_mist/Accusation.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/chaos_mist/ShiftingBlame.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/chaos_mist/GuiltBackfire.java
+net/lukario/circleofinevitability/item/artifacts/uniqueness/chaos_mist/ChaosMistGuiltGameTests.java
