@@ -1268,9 +1268,12 @@ join); `Contracts`, `UnderTheTable`, `ItemWorth`, `ContractBreach` (deals, downs
 through the shared `combat/SequenceGap`); `ChaosMistProtection`,
 `ChaosMistAura`; `Guilt`, `Accusation`, `GuiltBackfire`, `ShiftingBlame`; `MistForm`, `WhiteMist`, `Uncertainty`,
 `CritFizzle` (downside 3); `ChaosMistVortex`, `VortexWeb`; `GrayLedger`, `Favours`, `LedgerLinks`;
-`BrokeredConflicts`; `ChaosMistHunger` (downside 4); the Words of Order (`WordsOfOrder`, `Word*`, `BrokenWordDrawback`); client/chaos_mist (the sphere, its effects, the Ledger screen).
+`BrokeredConflicts`; `ChaosMistHunger` (downside 4); the Words of Order (`WordsOfOrder`, `Word*`, `BrokenWordDrawback`);
+round 2 part B (`MistOdds`, `DisorderAura`, `ScrambledPowers`, `BothOutcomes`, `Loophole`, `ChaoticCollapse`, `Indictment`,
+`GuiltyConscience`, `Accomplices`). Shared helpers it uses or gave the kit (docs/SPELL_KIT.md): `SequenceGap`, `Command`,
+`Disordered`, `HealthDrop`, `HelpingHand`, `Feud`, `DamageWeb`, `Crits`, `ShotTurn`, `HungerDrain`, `KeyTaps`, `HandGear`; client/chaos_mist (the sphere, its effects, the Ledger screen).
 docs/CHAOS_MIST_LOOKS.md describes the looks and sounds. Tests: `-PonlyTests=chaos_mist` (every part's `chaos_mist_*`
-tests).
+tests; round 2: `chaos_mist_deal_gap`, `chaos_mist_chaos`, `chaos_mist_words`).
 
 ## Suppressing downsides
 
