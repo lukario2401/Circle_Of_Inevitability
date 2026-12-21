@@ -189,6 +189,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A decoy that mobs go after instead of you: an invisible body under your model that taunts the mobs hunting you, and lets them go when it ends | [`Lure`](#lure-a-decoy-mobs-go-after) | `combat/` |
 | The one mob a player is fighting right now (the one they hit, the one that hit them, or one hunting them), seen from their eyes | [`CurrentFoe`](#currentfoe-who-a-player-is-fighting) | `combat/` |
 | An ability that uses up items from the inventory (paper, arrows, gold), creative players keep theirs | [`Supplies`](#supplies-items-an-ability-uses-up) | `combat/` |
+| A price paid in hunger now (saturation first, then food), and what was missing on an empty stomach | [`HungerDrain`](#hungerdrain-hunger-taken-at-once) | `combat/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1616,6 +1617,22 @@ int took = Supplies.take(player, Items.PAPER, 3);   // takes up to 3, returns ho
 ```
 
 Used by the Fool's Paper Daggers.
+
+## HungerDrain: hunger taken at once
+
+A price paid in hunger right now, in food points (a drumstick on the bar is 2), instead of vanilla exhaustion that
+only lands over the next ticks. Saturation goes first, then whole points of food; a last fraction is left to vanilla
+as exhaustion. On an empty stomach `take` returns what it could not take, so the caller decides what an empty stomach
+costs (the Chaos Mist takes health for it). Peaceful never starves anyone (only saturation is taken there); creative
+and spectator players keep their hunger.
+
+```java
+double missing = HungerDrain.take(player, 2.5);   // 2.5 points now; returns what was missing (0 if all taken)
+HungerDrain.starving(player)                      // nothing left on the food bar
+HungerDrain.reserve(player)                       // food + saturation: what take() can take before anything is missing
+```
+
+Used by the Chaos Mist's downside 4 (`ChaosMistHunger`: mist form and the Vortex eat your hunger fast).
 
 ## Casts: who cast what
 
