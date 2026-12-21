@@ -60,7 +60,12 @@ public final class WhiteMist {
 
     /** True when 'player' carries the sphere, the mist is gathered (no wait left) and no sheltering mist is on them (the Vortex's look-only mist does not count). */
     public static boolean ready(ServerPlayer player) {
-        return player != null && player.isAlive() && !player.isSpectator() && ChaosMist.power(player) > 0
+        return player != null && player.isAlive() && gathered(player);
+    }
+
+    /** ready(...) without asking whether they are alive: a killing blow has already left them at 0 when it is caught. */
+    static boolean gathered(ServerPlayer player) {
+        return player != null && !player.isRemoved() && !player.isSpectator() && ChaosMist.power(player) > 0
                 && !MistForm.untouchable(player) && Cooldowns.left(player, COOLDOWN) <= 0;
     }
 
@@ -133,7 +138,7 @@ public final class WhiteMist {
      * and the mist. False (nothing spent) when it may not.
      */
     static boolean catchKillingBlow(ServerPlayer player, DamageSource source) {
-        if (!ChaosMistTuning.WHITE_MIST_CATCHES_LETHAL || !triggers(source) || !ready(player)) return false;
+        if (!ChaosMistTuning.WHITE_MIST_CATCHES_LETHAL || !triggers(source) || !gathered(player)) return false;
         DeathSaves.Check save = DeathSaves.check(player, source).price(ChaosMist.UNIQUENESS);
         if (!save.ok() || !save.claim()) return false;
         DeathSaves.undoBlow(player);
