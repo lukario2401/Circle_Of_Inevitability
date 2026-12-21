@@ -1428,4 +1428,37 @@ public final class ModSounds {
             java.util.Map.entry("weather_storm", sound("nature_walker.weather_storm")),
             java.util.Map.entry("nature_walk", sound("nature_walker.nature_walk")),
             java.util.Map.entry("brood_form_complete", sound("nature_walker.brood_form_complete")));
+
+    /**
+     * The Chaos Mist (Mist Sphere) sounds, by name: every event "chaos_mist.<name>", made by
+     * tools/model_gen/chaos_mist/sounds.py (its SOUNDS map; a new sound there needs its name here). Played through
+     * ChaosMistFx.sound(sl, at, "deal", volume, pitch).
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> CHAOS_MIST = java.util.Map.ofEntries(
+            java.util.Map.entry("offer", sound("chaos_mist.offer")),
+            java.util.Map.entry("deal", sound("chaos_mist.deal")),
+            java.util.Map.entry("refused", sound("chaos_mist.refused")),
+            java.util.Map.entry("kept", sound("chaos_mist.kept")),
+            java.util.Map.entry("breach", sound("chaos_mist.breach")),
+            java.util.Map.entry("swindled", sound("chaos_mist.swindled")),
+            java.util.Map.entry("ledger", sound("chaos_mist.ledger")),
+            java.util.Map.entry("favour", sound("chaos_mist.favour")),
+            java.util.Map.entry("gray_full", sound("chaos_mist.gray_full")),
+            java.util.Map.entry("bounce", sound("chaos_mist.bounce")),
+            java.util.Map.entry("barrier", sound("chaos_mist.barrier")),
+            java.util.Map.entry("pacify", sound("chaos_mist.pacify")),
+            java.util.Map.entry("accuse", sound("chaos_mist.accuse")),
+            java.util.Map.entry("blame", sound("chaos_mist.blame")),
+            java.util.Map.entry("backfire", sound("chaos_mist.backfire")),
+            java.util.Map.entry("mist_form", sound("chaos_mist.mist_form")),
+            java.util.Map.entry("mist_reform", sound("chaos_mist.mist_reform")),
+            java.util.Map.entry("uncertain", sound("chaos_mist.uncertain")),
+            java.util.Map.entry("arrow_bend", sound("chaos_mist.arrow_bend")),
+            java.util.Map.entry("fizzle", sound("chaos_mist.fizzle")),
+            java.util.Map.entry("vortex_weave", sound("chaos_mist.vortex_weave")),
+            java.util.Map.entry("vortex_blink", sound("chaos_mist.vortex_blink")),
+            java.util.Map.entry("vortex_share", sound("chaos_mist.vortex_share")),
+            java.util.Map.entry("vortex_end", sound("chaos_mist.vortex_end")),
+            java.util.Map.entry("broker_mark", sound("chaos_mist.broker_mark")),
+            java.util.Map.entry("broker", sound("chaos_mist.broker")));
 }

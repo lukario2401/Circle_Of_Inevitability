@@ -71,6 +71,16 @@ public final class ChaosMistWiring {
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server side listeners, if any; client hooks register from the client)
+        // every part's moments get their look and sound: contracts, guilt, backfires, Uncertainty, crit fizzles, the
+        // Vortex (woven, ended, blinks, shared hits), white mist (MistForm's own puffs switched off), a full Gray bar;
+        // the Ledger opening is heard here; parts 3 and 8 call ChaosMistFx themselves (bounce, barrier, pacified,
+        // brokerMarked, brokered)
+        ChaosMistFx.connect();
+        var ledger = ChaosMistKeys.Hooks.openLedger;
+        ChaosMistKeys.Hooks.openLedger = player -> {
+            ChaosMistFx.ledger(player);
+            ledger.accept(player);
+        };
         // (end of part 9)
 
         // ---- part 10: downsides, dormant rules

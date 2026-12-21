@@ -8522,5 +8522,219 @@
         "name": "circle_of_inevitability:eternal_aeon/inevitability"
       }
     ]
+  },
+  "chaos_mist.offer": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.offer",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/offer"
+      }
+    ]
+  },
+  "chaos_mist.deal": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.deal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/deal"
+      }
+    ]
+  },
+  "chaos_mist.refused": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.refused",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/refused"
+      }
+    ]
+  },
+  "chaos_mist.kept": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.kept",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/kept"
+      }
+    ]
+  },
+  "chaos_mist.breach": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.breach",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/breach"
+      }
+    ]
+  },
+  "chaos_mist.swindled": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.swindled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/swindled"
+      }
+    ]
+  },
+  "chaos_mist.ledger": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.ledger",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/ledger"
+      }
+    ]
+  },
+  "chaos_mist.favour": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.favour",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/favour"
+      }
+    ]
+  },
+  "chaos_mist.gray_full": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.gray_full",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/gray_full"
+      }
+    ]
+  },
+  "chaos_mist.bounce": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.bounce",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/bounce_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_mist/bounce_2"
+      }
+    ]
+  },
+  "chaos_mist.barrier": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.barrier",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/barrier"
+      }
+    ]
+  },
+  "chaos_mist.pacify": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.pacify",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/pacify"
+      }
+    ]
+  },
+  "chaos_mist.accuse": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.accuse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/accuse"
+      }
+    ]
+  },
+  "chaos_mist.blame": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.blame",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/blame"
+      }
+    ]
+  },
+  "chaos_mist.backfire": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.backfire",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/backfire"
+      }
+    ]
+  },
+  "chaos_mist.mist_form": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.mist_form",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/mist_form"
+      }
+    ]
+  },
+  "chaos_mist.mist_reform": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.mist_reform",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/mist_reform"
+      }
+    ]
+  },
+  "chaos_mist.uncertain": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.uncertain",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/uncertain"
+      }
+    ]
+  },
+  "chaos_mist.arrow_bend": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.arrow_bend",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/arrow_bend"
+      }
+    ]
+  },
+  "chaos_mist.fizzle": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.fizzle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/fizzle"
+      }
+    ]
+  },
+  "chaos_mist.vortex_weave": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.vortex_weave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/vortex_weave"
+      }
+    ]
+  },
+  "chaos_mist.vortex_blink": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.vortex_blink",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/vortex_blink"
+      }
+    ]
+  },
+  "chaos_mist.vortex_share": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.vortex_share",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/vortex_share_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_mist/vortex_share_2"
+      }
+    ]
+  },
+  "chaos_mist.vortex_end": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.vortex_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/vortex_end"
+      }
+    ]
+  },
+  "chaos_mist.broker_mark": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.broker_mark",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/broker_mark"
+      }
+    ]
+  },
+  "chaos_mist.broker": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_mist.broker",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_mist/broker"
+      }
+    ]
   }
 }

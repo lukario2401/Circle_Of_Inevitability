@@ -273,6 +273,11 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.MistFormPacket::handle).add();
+        // Server -> Client: a Chaos Mist look the client draws itself: the uncertain shiver, the blink flash (ChaosMistFx)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistFxPacket::handle).add();
         // (end of Mist Sphere packets)
     }
 
