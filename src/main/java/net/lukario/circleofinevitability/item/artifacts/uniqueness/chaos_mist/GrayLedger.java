@@ -33,7 +33,7 @@ import static net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_
  *
  *   GrayLedger.open(player);                                  // sends the lines and opens client/chaos_mist/GrayLedgerScreen
  *   GrayLedger.changed(player);                               // something listed changed: an open ledger is sent again
- *   GrayLedger.addSource(player -> List.of(GrayLedger.Line.of(Section.CONTRACTS, key, title, detail, left, total).endable()));
+ *   GrayLedger.addSource(player -> List.of(GrayLedger.Line.of(Section.CONTRACTS, key, title, detail, left, total).canEnd()));
  *   GrayLedger.onEndContract((player, key) -> Contracts.endFairly(player, key));   // the screen's "End fairly"
  *   List<GrayLedger.Line> lines = GrayLedger.lines(player);   // what the screen would show (tests)
  *
@@ -90,7 +90,7 @@ public final class GrayLedger {
 
     /**
      * One line of the ledger. 'key' names it to the part that made it (sent back by the screen). 'ticksLeft' and
-     * 'totalTicks' draw its time bar (-1 left: no end). 'endable': a contract the screen may end early. 'grayCost': a debt
+     * 'totalTicks' draw its time bar (-1 left: no end). 'endable': a contract the screen may end early (canEnd()). 'grayCost': a debt
      * the screen may pay with that much Gray (-1: not payable).
      */
     public record Line(Section section, String key, String title, String detail, int ticksLeft, int totalTicks,
@@ -102,7 +102,7 @@ public final class GrayLedger {
         }
 
         /** This line with an "End fairly" button (open contracts). */
-        public Line endable() {
+        public Line canEnd() {
             return new Line(section, key, title, detail, ticksLeft, totalTicks, true, grayCost);
         }
 

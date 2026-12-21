@@ -103,7 +103,7 @@ public final class LedgerLinks {
             };
             String detail = contract.kind().label + ": paid " + pct + "% of its price" + does + ". Hitting it breaks the deal";
             out.add(GrayLedger.Line.of(GrayLedger.Section.CONTRACTS, contract.id().toString(), contract.mobName(), detail,
-                    contract.ticksLeft(now), contract.term()).endable());
+                    contract.ticksLeft(now), contract.term()).canEnd());
         }
         return out;
     }

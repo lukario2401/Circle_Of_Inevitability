@@ -395,7 +395,7 @@ public final class ChaosMistLedgerGameTests {
     /** The ledger's packet carries every field there and back, an endless line (-1) too. */
     private static void packet(GameTestHelper h) {
         List<GrayLedger.Line> lines = new ArrayList<>();
-        lines.add(GrayLedger.Line.of(GrayLedger.Section.CONTRACTS, "k1", "Zombie", "Truce", 1200, 2400).endable());
+        lines.add(GrayLedger.Line.of(GrayLedger.Section.CONTRACTS, "k1", "Zombie", "Truce", 1200, 2400).canEnd());
         lines.add(GrayLedger.Line.of(GrayLedger.Section.DEBTS, "k2", "Skeleton", "You owe 20%", 600, 12000).payable(8));
         lines.add(GrayLedger.Line.of(GrayLedger.Section.CONFLICTS, "k3", "A against B", "", -1, 0));
         GrayLedgerPacket out = new GrayLedgerPacket(true, 42.5f, false, 120, lines);

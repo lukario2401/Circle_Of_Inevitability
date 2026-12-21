@@ -1698,6 +1698,7 @@ MistForm.SERVER_PARTICLES = false;   // when a client look of your own draws the
 
 Not saved; it ends on death, logout and a change of dimension. Used by the Chaos Mist's White Mist form (`WhiteMist`) and,
 look only, its Vortex. The player guide is [CHAOS_MIST_MIST.md](CHAOS_MIST_MIST.md).
+
 ## HealthDrop: a blow that takes someone below a share
 
 "When a hit takes them below 40%" in one line: the moment a blow carries a living thing from at or above a share of its

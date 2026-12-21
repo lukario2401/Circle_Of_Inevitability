@@ -67,7 +67,7 @@ Favours.credit(player, mob, worth, price)  Favours.settle(player, mob, worth)  F
 Favours.onDefault((player, debt) -> ...)
 ```
 
-A part's ledger line is `GrayLedger.Line.of(section, key, title, detail, ticksLeft, totalTicks)` (`.endable()` for a
+A part's ledger line is `GrayLedger.Line.of(section, key, title, detail, ticksLeft, totalTicks)` (`.canEnd()` for a
 contract, `.payable(gray)` for a debt); `ticksLeft` -1 means no end. The key goes back to the part as it was given.
 
 Every number is in `ChaosMistTuning`, part 7's section. Files: `Favours`, `GrayLedger`, `GrayLedgerPacket`,
