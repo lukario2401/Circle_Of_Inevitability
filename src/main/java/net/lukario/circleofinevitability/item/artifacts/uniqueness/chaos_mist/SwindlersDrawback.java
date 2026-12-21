@@ -11,7 +11,9 @@ public final class SwindlersDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("Swindlers: " + Math.round(ChaosMistTuning.SWINDLE_CHANCE * 100) + "% of deals are crooked."
-                + " Some take what you offer and give nothing; others hide a cost that fills your Hex.");
+        return Component.literal("Swindlers: " + Math.round(ChaosMistTuning.SWINDLE_CHANCE * 100) + "% of deals with a mob"
+                + " of your own Sequence are crooked, fewer the higher you stand, more when it stands above you."
+                + " Only one above you gets away with it: it takes what you offer and gives nothing, or hides a cost that"
+                + " fills your Hex. One that is not above you is caught, hurt, marked guilty and bound to you for free.");
     }
 }

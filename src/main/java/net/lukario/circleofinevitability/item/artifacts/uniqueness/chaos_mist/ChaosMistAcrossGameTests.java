@@ -135,7 +135,7 @@ public final class ChaosMistAcrossGameTests {
     private static void swindlerGuilty(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, "cma-swindle");
         Zombie z = zombie(h);
-        Contracts.Offer offer = Contracts.offer(p, z, diamonds(), new Contracts.Rolls(0, 0, 0));
+        Contracts.Offer offer = Contracts.offer(p, z, diamonds(), new Contracts.Rolls(0, 0, 0), Contracts.Standing.UNKNOWN);
         h.assertTrue(offer.terms().result() == Contracts.Result.SWINDLED && !offer.deal(), "Rolled to swindle: no deal");
         h.assertTrue(!Contracts.isBound(p, z), "A swindler is bound to nothing");
         h.assertTrue(Guilt.stacks(z, p) >= Math.min(ChaosMistTuning.SWINDLE_GUILT, Guilt.maxStacks()), "Guilty toward you, got " + Guilt.stacks(z, p));
@@ -148,7 +148,7 @@ public final class ChaosMistAcrossGameTests {
         ServerPlayer p = bearer(h, Hold.HAND, "cma-hidden");
         FortuneBars.clear(p);
         Zombie z = zombie(h);
-        Contracts.Offer offer = Contracts.offer(p, z, diamonds(), new Contracts.Rolls(0, 0, .99));
+        Contracts.Offer offer = Contracts.offer(p, z, diamonds(), new Contracts.Rolls(0, 0, .99), Contracts.Standing.UNKNOWN);
         h.assertTrue(offer.deal() && offer.terms().hiddenCost(), "Rolled to a hidden cost: a deal all the same");
         h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.HEX) > 0, "The hidden cost filled Hex, got " + FortuneBars.get(p, FortuneBars.Bar.HEX));
         h.assertTrue(Contracts.isBound(p, z), "The deal holds");

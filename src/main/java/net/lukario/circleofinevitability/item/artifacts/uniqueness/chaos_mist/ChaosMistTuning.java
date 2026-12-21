@@ -151,6 +151,43 @@ public final class ChaosMistTuning {
     // (end of part 2)
 
     // =========================
+    // Round 2 part A: the Sequence gap in deals (Contracts, LedgerLinks). All (default) unless marked.
+    // =========================
+    // gap = SequenceGap.of(player, mob): + when you are the stronger Sequence; a plain mob or a player with no Pathway
+    // counts as Sequence 10. dealScale = 1 + DEAL_GAP_PER_SEQUENCE x gap, kept within DEAL_GAP_MIN..DEAL_GAP_MAX.
+    /** Each Sequence you stand above the mob is worth this much more to a deal (Seq 5 player vs a zombie, +5: x1.75). */
+    public static double DEAL_GAP_PER_SEQUENCE = .15;
+    /** A mob far above you: its deals never scale below this (prices at most 2.5x, terms at least 0.4x). */
+    public static double DEAL_GAP_MIN = .4;
+    /** You far above it: never above this (prices at least 40%, terms at most 2.5x, plus TERM_MAX_TICKS still). */
+    public static double DEAL_GAP_MAX = 2.5;
+    /** ACCEPT_FLOOR / dealScale, kept within these (a mob far below you takes 34% of its price at +5). */
+    public static double DEAL_FLOOR_MIN = .25, DEAL_FLOOR_MAX = .95;
+    /** SWINDLE_CHANCE / dealScale, never above this (a mob 6 above you: 20% / 0.4 = 50%). */
+    public static double DEAL_SWINDLE_MAX = .5;
+    /** A hire bought from this many Sequences above it fights with Strength I, Strength II at twice this, and so on. */
+    public static int DEAL_HIRE_STRENGTH_EVERY = 3;
+    /** ...up to this amplifier (2 = Strength III, at a gap of 9 or more). */
+    public static int DEAL_HIRE_STRENGTH_MAX_AMPLIFIER = 2;
+    /** A hire bought from this many Sequences above it also has Resistance I. */
+    public static int DEAL_HIRE_RESISTANCE_GAP = 5;
+    /** A deal paid in full adds one favour per this many Sequences you stand above the mob... */
+    public static int DEAL_GAP_FAVOUR_EVERY = 3;
+    /** ...but no more than this many. */
+    public static int DEAL_GAP_FAVOUR_MAX = 2;
+
+    // ---- a caught swindler (a swindle tried by a mob that is not a higher Sequence than you)
+    /** It takes this share of its max health (through armour, never killed by it). */
+    public static double DEAL_CAUGHT_HEALTH_SHARE = .25;
+    /** It is marked this many stacks guilty toward you (part 4's Guilt, 3 at most). */
+    public static int DEAL_CAUGHT_GUILT = 2;
+    /** And owes you this many favours on top of the free deal. */
+    public static int DEAL_CAUGHT_FAVOURS = 1;
+    /** And the Gray bar gets this much on top of GRAY_PER_DEAL (x the rate). */
+    public static double DEAL_CAUGHT_GRAY = 4;
+    // (end of round 2 part A)
+
+    // =========================
     // Part 3: Overseer's Protection, Pacifying Aura (ChaosMistProtection, ChaosMistAura)
     // =========================
 

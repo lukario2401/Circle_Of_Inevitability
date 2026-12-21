@@ -67,6 +67,11 @@ public final class SequenceGap {
         return Math.clamp(1 + PER_SEQUENCE * gap, MIN_SCALE, MAX_SCALE);
     }
 
+    /** scale(gap) with a curve of your own: 1 + perSequence x gap, kept within min..max. */
+    public static double scale(int gap, double perSequence, double min, double max) {
+        return Math.clamp(1 + perSequence * gap, min, max);
+    }
+
     /** True when 'them' is a higher (stronger) Sequence than 'you'. */
     public static boolean stronger(@Nullable LivingEntity them, @Nullable LivingEntity you) {
         return of(you, them) < 0;

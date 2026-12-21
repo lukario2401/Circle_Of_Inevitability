@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
+import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.fate.FortuneBars;
 import net.lukario.circleofinevitability.status.Fear;
@@ -11,6 +12,8 @@ import net.lukario.circleofinevitability.status.Taunt;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.ToIntBiFunction;
 
 /**
  * Under the Table: deals with mobs, paid in items (luka's plan, Dec 21; /mnt/project-files/chaos-mist/CONTRACT.md,
@@ -54,6 +58,25 @@ import java.util.UUID;
  * deal hurt you for BREACH_HEALTH_SHARE of your max health through armour (damage type chaos_mist_breach), Wither on
  * top, the bar loses BREACH_GRAY_LOSS, the mob turns on you and will not deal with you again for a while (burned).
  *
+ * The Sequence gap (round 2, luka Dec 21: "higher the sequence difference better the terms i get and, less they can
+ * resist, and chance of swindeling is also lower also if they try to swindle you and arent higher sequence they are
+ * punished"). gap = SequenceGap.of(player, mob), + when the player is the stronger Sequence (a plain mob or a player with
+ * no Pathway counts as 10). dealScale(gap) = 1 + DEAL_GAP_PER_SEQUENCE x gap within DEAL_GAP_MIN..DEAL_GAP_MAX:
+ *  - its price is divided by it (cheaper the higher you stand; dearer when it stands above you)
+ *  - the haggling floor is divided by it, and its odds to refuse a haggled offer too (it resists less)
+ *  - a boss's least ratio is divided by it and its odds to accept are multiplied by it
+ *  - every term is multiplied by it (longer truces, bribes and hires)
+ *  - a hire at a gap of DEAL_HIRE_STRENGTH_EVERY or more fights with Strength (stronger every that many Sequences),
+ *    and with Resistance at DEAL_HIRE_RESISTANCE_GAP or more
+ *  - the swindle chance is divided by it (never above DEAL_SWINDLE_MAX)
+ *  - a swindle tried by a mob that is NOT a higher Sequence than you fails (Result.CAUGHT): you keep your items, it
+ *    takes DEAL_CAUGHT_HEALTH_SHARE of its max health (never killed by it), is marked DEAL_CAUGHT_GUILT guilty, and is
+ *    bound into a free deal (a hire if it can fight and you have room, else a truce) at the term its offer would have
+ *    bought; it owes you DEAL_CAUGHT_FAVOURS favour(s) on top (LedgerLinks). Only a mob above you can still swindle.
+ *  - LedgerLinks adds DEAL_GAP_FAVOUR_MAX favours at most for a big gap (one per DEAL_GAP_FAVOUR_EVERY Sequences), and
+ *    the Gray Ledger shows the gap on each deal.
+ * decide(...) without a Standing (the round 1 tests) works as before: gap 0 and the mob may swindle.
+ *
  * The deal binds the player whether or not the sphere is still on them (a deal is a deal); the Gray it pays only reaches
  * them while they carry the sphere.
  */
@@ -63,6 +86,39 @@ public final class Contracts {
     public static final String HIRE_GROUP = "chaos_mist_hire";
 
     private Contracts() {}
+
+    /** Test seam: the Sequence gap between player and mob (SequenceGap.of). Game tests swap it and put it back. */
+    public static final class Hooks {
+        private Hooks() {}
+        public static ToIntBiFunction<Player, LivingEntity> gap = SequenceGap::of;
+    }
+
+    /** The Sequence gap: + when the player is the stronger (lower-numbered) Sequence. 0 without a player. */
+    public static int gap(@Nullable Player player, LivingEntity mob) {
+        return player == null || mob == null ? 0 : Hooks.gap.applyAsInt(player, mob);
+    }
+
+    /** What a Sequence gap is worth to a deal: 1 level, more the higher you stand, less when it stands above you. */
+    public static double dealScale(int gap) {
+        return SequenceGap.scale(gap, ChaosMistTuning.DEAL_GAP_PER_SEQUENCE, ChaosMistTuning.DEAL_GAP_MIN,
+                ChaosMistTuning.DEAL_GAP_MAX);
+    }
+
+    /**
+     * Where the player stands against the mob: the gap, and whether the mob is a higher Sequence (only then can it
+     * swindle). UNKNOWN (the round 1 decide) is a level gap at which the mob may still swindle, as before round 2.
+     */
+    public record Standing(int gap, boolean mobHigher) {
+        public static final Standing UNKNOWN = new Standing(0, true);
+
+        public static Standing of(int gap) {
+            return new Standing(gap, gap < 0);
+        }
+
+        public double scale() {
+            return dealScale(gap);
+        }
+    }
 
     // =========================
     // Listeners
@@ -78,9 +134,16 @@ public final class Contracts {
         void swindled(ServerPlayer player, Mob mob, boolean tookEverything);
     }
 
+    @FunctionalInterface
+    public interface CaughtListener {
+        /** A mob not above the player tried to swindle them and was caught: punished and bound into 'contract'. */
+        void caught(ServerPlayer player, Mob mob, Contract contract);
+    }
+
     private static final List<Listener> MADE = new ArrayList<>(), KEPT = new ArrayList<>(),
             BROKEN = new ArrayList<>(), ENDED = new ArrayList<>();
     private static final List<SwindleListener> SWINDLED = new ArrayList<>();
+    private static final List<CaughtListener> CAUGHT = new ArrayList<>();
 
     /** A deal was made (or renewed: the same id comes again). */
     public static void onMade(Listener listener) { MADE.add(listener); }
@@ -96,6 +159,9 @@ public final class Contracts {
 
     /** A swindler cheated the player ('tookEverything': nothing was given; else a hidden cost came with the deal). */
     public static void onSwindled(SwindleListener listener) { SWINDLED.add(listener); }
+
+    /** A swindler that is not a higher Sequence than the player was caught and punished (round 2). */
+    public static void onCaught(CaughtListener listener) { CAUGHT.add(listener); }
 
     private static void fire(List<Listener> listeners, ServerPlayer player, Contract contract) {
         for (Listener listener : listeners) listener.changed(player, contract);
@@ -161,8 +227,13 @@ public final class Contracts {
         return mob.getAttribute(Attributes.ATTACK_DAMAGE) != null && !isBoss(mob);
     }
 
-    /** What this mob asks of this player now. */
+    /** What this mob asks of this player now: price(...) divided by dealScale of their Sequence gap. */
     public static double price(LivingEntity mob, @Nullable Player player) {
+        return Math.max(1, basePrice(mob, player) / dealScale(gap(player, mob)));
+    }
+
+    /** What this mob asks of this player before the Sequence gap. */
+    public static double basePrice(LivingEntity mob, @Nullable Player player) {
         boolean hostile = mob instanceof Enemy;
         boolean angry = player != null && mob instanceof Mob m && m.getTarget() == player;
         int sequence = BeyonderMobs.sequence(mob);
@@ -191,7 +262,8 @@ public final class Contracts {
     // Deciding an offer (pure)
     // =========================
 
-    public enum Result { DEAL, REFUSED, SWINDLED }
+    /** CAUGHT: a swindle by a mob that is not above the player failed; it is punished and bound free (round 2). */
+    public enum Result { DEAL, REFUSED, SWINDLED, CAUGHT }
 
     /** Why an offer was refused (null for a deal). */
     public enum Refusal {
@@ -220,8 +292,9 @@ public final class Contracts {
             return new Terms(Result.REFUSED, why, null, 0, 0, 0, price, false);
         }
 
+        /** A deal is made: a fair one, a crooked one with a hidden cost, or a caught swindler bound free. */
         public boolean deal() {
-            return result == Result.DEAL;
+            return result == Result.DEAL || result == Result.CAUGHT;
         }
     }
 
@@ -241,16 +314,24 @@ public final class Contracts {
      */
     public static Terms decide(double perItem, int have, double price, boolean boss, boolean canFight, boolean hireRoom,
                                Rolls rolls) {
+        return decide(perItem, have, price, boss, canFight, hireRoom, rolls, Standing.UNKNOWN);
+    }
+
+    /** decide(...) where the player stands so against the mob (round 2: the Sequence gap). 'price' is already scaled. */
+    public static Terms decide(double perItem, int have, double price, boolean boss, boolean canFight, boolean hireRoom,
+                               Rolls rolls, Standing standing) {
         if (perItem <= 0 || have <= 0) return Terms.refused(Refusal.WORTHLESS, price);
+        double scale = standing.scale();
         double ratio = perItem * have / price;
         if (boss) {
-            if (ratio < ChaosMistTuning.BOSS_MIN_RATIO || rolls.accept() >= ChaosMistTuning.BOSS_ACCEPT_CHANCE)
-                return Terms.refused(Refusal.BOSS, price);
-        } else if (ratio < ChaosMistTuning.ACCEPT_FLOOR) {
-            return Terms.refused(Refusal.TOO_LITTLE, price);
-        } else if (ratio < 1) {
-            double chance = (ratio - ChaosMistTuning.ACCEPT_FLOOR) / (1 - ChaosMistTuning.ACCEPT_FLOOR);
-            if (rolls.accept() >= chance) return Terms.refused(Refusal.HAGGLED, price);
+            double least = ChaosMistTuning.BOSS_MIN_RATIO / scale;
+            double accept = Math.min(1, ChaosMistTuning.BOSS_ACCEPT_CHANCE * scale);
+            if (ratio < least || rolls.accept() >= accept) return Terms.refused(Refusal.BOSS, price);
+        } else {
+            double floor = acceptFloor(standing.gap());
+            if (ratio < floor) return Terms.refused(Refusal.TOO_LITTLE, price);
+            if (ratio < 1 && rolls.accept() >= acceptChance(ratio, standing.gap()))
+                return Terms.refused(Refusal.HAGGLED, price);
         }
 
         // it takes what it wants, no more
@@ -263,9 +344,15 @@ public final class Contracts {
         if (paidRatio >= ChaosMistTuning.HIRE_RATIO && canFight && !boss && hireRoom) kind = Contract.Kind.HIRE;
         else if (paidRatio >= ChaosMistTuning.TRUCE_RATIO) kind = Contract.Kind.TRUCE;
         else kind = Contract.Kind.BRIBE;
-        int ticks = term(kind, paidRatio);
+        int ticks = scaledTerm(term(kind, paidRatio), scale);
 
-        if (rolls.swindle() < ChaosMistTuning.SWINDLE_CHANCE) {
+        if (rolls.swindle() < swindleChance(standing.gap())) {
+            if (!standing.mobHigher()) {
+                // caught: not above you, it cannot cheat you. You keep everything; it is bound free (round 2).
+                Contract.Kind bound = canFight && !boss && hireRoom ? Contract.Kind.HIRE : Contract.Kind.TRUCE;
+                int boundTicks = Math.max(ticks, scaledTerm(term(bound, threshold(bound)), scale));
+                return new Terms(Result.CAUGHT, null, bound, boundTicks, 0, Math.max(paid, price), price, false);
+            }
             if (rolls.swindleKind() < ChaosMistTuning.SWINDLE_TAKE_SHARE)
                 return new Terms(Result.SWINDLED, null, null, 0, taken, paid, price, false);
             return new Terms(Result.DEAL, null, kind, ticks, taken, paid, price, true);
@@ -273,13 +360,43 @@ public final class Contracts {
         return new Terms(Result.DEAL, null, kind, ticks, taken, paid, price, false);
     }
 
-    /** The term of a deal of this kind bought at paid/price = 'ratio': longer the more over its threshold. */
-    public static int term(Contract.Kind kind, double ratio) {
-        double threshold = switch (kind) {
+    /** Below this share of its (scaled) price it refuses outright: ACCEPT_FLOOR / dealScale, within the tuning's bounds. */
+    public static double acceptFloor(int gap) {
+        return Math.clamp(ChaosMistTuning.ACCEPT_FLOOR / dealScale(gap), ChaosMistTuning.DEAL_FLOOR_MIN,
+                ChaosMistTuning.DEAL_FLOOR_MAX);
+    }
+
+    /** The odds it takes a haggled offer (ratio below 1): its odds to refuse are divided by dealScale. */
+    public static double acceptChance(double ratio, int gap) {
+        if (ratio >= 1) return 1;
+        double floor = acceptFloor(gap);
+        if (ratio < floor) return 0;
+        double fair = (ratio - floor) / (1 - floor);
+        return Math.clamp(1 - (1 - fair) / dealScale(gap), 0, 1);
+    }
+
+    /** The share of deals that are crooked: SWINDLE_CHANCE / dealScale, never above DEAL_SWINDLE_MAX. */
+    public static double swindleChance(int gap) {
+        return Math.clamp(ChaosMistTuning.SWINDLE_CHANCE / dealScale(gap), 0, ChaosMistTuning.DEAL_SWINDLE_MAX);
+    }
+
+    /** A term scaled by the gap, at least a second. */
+    static int scaledTerm(int ticks, double scale) {
+        return Math.max(20, (int) Math.round(ticks * scale));
+    }
+
+    /** Paid/price at which a deal of this kind starts. */
+    static double threshold(Contract.Kind kind) {
+        return switch (kind) {
             case HIRE -> ChaosMistTuning.HIRE_RATIO;
             case TRUCE -> ChaosMistTuning.TRUCE_RATIO;
             case BRIBE -> 1.0;
         };
+    }
+
+    /** The term of a deal of this kind bought at paid/price = 'ratio': longer the more over its threshold. */
+    public static int term(Contract.Kind kind, double ratio) {
+        double threshold = threshold(kind);
         int base = switch (kind) {
             case HIRE -> ChaosMistTuning.HIRE_SECONDS;
             case TRUCE -> ChaosMistTuning.TRUCE_SECONDS;
@@ -310,8 +427,18 @@ public final class Contracts {
      * deal, binds the mob, pays Gray, and runs the swindle. Tells the player nothing (UnderTheTable says it).
      */
     public static Offer offer(ServerPlayer player, Mob mob, ItemStack stack, Rolls rolls) {
+        return offer(player, mob, stack, rolls, null);
+    }
+
+    /**
+     * offer(...) at this standing (null: the real Sequence gap). A test gives Standing.of(-1) for a mob above the
+     * player (it may swindle) or Standing.of(5) for one far below. The price is scaled by the standing's gap too.
+     */
+    public static Offer offer(ServerPlayer player, Mob mob, ItemStack stack, Rolls rolls, @Nullable Standing standing) {
         ServerLevel sl = (ServerLevel) player.level();
-        double price = price(mob, player);
+        if (standing == null) standing = Standing.of(gap(player, mob));
+        int gap = standing.gap();
+        double price = Math.max(1, basePrice(mob, player) / standing.scale());
         if (!ItemWorth.tradeable(stack)) return new Offer(Terms.refused(stack.isEmpty() ? Refusal.WORTHLESS : Refusal.NOT_FOR_SALE, price), null, false);
         if (!mob.isAlive()) return new Offer(Terms.refused(Refusal.WORTHLESS, price), null, false);
         UUID party = partyOf(mob);
@@ -322,12 +449,15 @@ public final class Contracts {
 
         Contract existing = with(player, mob);
         boolean hireRoom = (existing != null && existing.kind() == Contract.Kind.HIRE) || hired(player) < ChaosMistTuning.HIRE_CAP;
-        Terms terms = decide(ItemWorth.perItem(stack), stack.getCount(), price, isBoss(mob), canFight(mob), hireRoom, rolls);
+        Terms terms = decide(ItemWorth.perItem(stack), stack.getCount(), price, isBoss(mob), canFight(mob), hireRoom, rolls,
+                standing);
 
         if (terms.result() == Result.REFUSED) {
             ContractStore.noteRefusal(mob, player.getUUID());
             return new Offer(terms, null, false);
         }
+        boolean caught = terms.result() == Result.CAUGHT;
+        if (caught) punishSwindler(player, mob);                    // before the deal binds it, so the hurt is no breach
         stack.shrink(terms.taken());
         player.getInventory().setChanged();
 
@@ -353,23 +483,25 @@ public final class Contracts {
                     terms.paid(), terms.price(), now, terms.ticks(), terms.hiddenCost());
             ContractStore.put(player, contract);
         }
-        if (!bindMob(player, mob, contract, existing)) {
+        if (!bindMob(player, mob, contract, existing, gap)) {
             // a hire the strings would not take (a Decree, a cap): it stays a truce instead
             contract = ContractStore.update(player, contract.id(), c -> c.as(Contract.Kind.TRUCE));
             if (contract == null) return new Offer(terms, null, false);
-            bindMob(player, mob, contract, null);
+            bindMob(player, mob, contract, null, gap);
         }
-        gray(player, ChaosMistTuning.GRAY_PER_DEAL);
+        gray(player, ChaosMistTuning.GRAY_PER_DEAL + (caught ? ChaosMistTuning.DEAL_CAUGHT_GRAY : 0));
         fire(MADE, player, contract);
+        if (caught) for (CaughtListener listener : CAUGHT) listener.caught(player, mob, contract);
         return new Offer(terms, contract, renewed);
     }
 
     /** Puts the deal on the mob: the bound tag, and what each kind does. False when a hire could not be taken. */
-    private static boolean bindMob(ServerPlayer player, Mob mob, Contract contract, @Nullable Contract before) {
+    private static boolean bindMob(ServerPlayer player, Mob mob, Contract contract, @Nullable Contract before, int gap) {
         int ticks = contract.ticksLeft(player.level().getGameTime());
         if (contract.kind() == Contract.Kind.HIRE) {
             if (!Marionette.controlInGroup(mob, player, ticks + ChaosMistTuning.HIRE_SLACK_TICKS, HIRE_GROUP, ChaosMistTuning.HIRE_CAP))
                 return false;
+            strengthenHire(mob, ticks, gap);
         } else {
             if (mob.getTarget() == player) mob.setTarget(null);
             Forgotten.apply(mob, player, ticks);
@@ -378,6 +510,35 @@ public final class Contracts {
         }
         ContractStore.bind(mob, contract);
         return true;
+    }
+
+    /** Strength amplifier a hire gets at this gap (-1 = none): one more every DEAL_HIRE_STRENGTH_EVERY Sequences above. */
+    public static int hireStrength(int gap) {
+        if (ChaosMistTuning.DEAL_HIRE_STRENGTH_EVERY <= 0 || gap < ChaosMistTuning.DEAL_HIRE_STRENGTH_EVERY) return -1;
+        return Math.min(ChaosMistTuning.DEAL_HIRE_STRENGTH_MAX_AMPLIFIER, gap / ChaosMistTuning.DEAL_HIRE_STRENGTH_EVERY - 1);
+    }
+
+    /** True when a hire at this gap also gets Resistance I. */
+    public static boolean hireResists(int gap) {
+        return gap >= ChaosMistTuning.DEAL_HIRE_RESISTANCE_GAP;
+    }
+
+    /** A hire bought by one far above it fights harder: Strength (and Resistance) for its term. */
+    private static void strengthenHire(Mob mob, int ticks, int gap) {
+        int strength = hireStrength(gap);
+        if (strength >= 0) mob.addEffect(new MobEffectInstance(MobEffects.STRENGTH, ticks, strength, false, true));
+        if (hireResists(gap)) mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 0, false, true));
+    }
+
+    /** A swindler that is not above the player is caught: hurt (never killed by it) and marked guilty. */
+    private static void punishSwindler(ServerPlayer player, Mob mob) {
+        ServerLevel sl = (ServerLevel) player.level();
+        float hurt = Math.min(mob.getHealth() - 1, mob.getMaxHealth() * (float) ChaosMistTuning.DEAL_CAUGHT_HEALTH_SHARE);
+        if (hurt > 0) {
+            mob.invulnerableTime = 0;
+            mob.hurtServer(sl, ContractBreach.source(sl), hurt);    // no attacker: it is the deal's shadows, not a hit of yours
+        }
+        Guilt.mark(mob, player, ChaosMistTuning.DEAL_CAUGHT_GUILT);
     }
 
     /** How many mobs the player has hired now (open HIRE deals). */

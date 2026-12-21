@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
+import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -41,12 +42,21 @@ public final class UnderTheTable {
                 if (contract == null) return;
                 int seconds = (contract.ticksLeft(sl.getGameTime()) + 19) / 20;
                 String line = name + " takes " + items + ". " + contract.kind().label
-                        + (offer.renewed() ? " renewed" : "") + ": " + time(seconds) + ".";
+                        + (offer.renewed() ? " renewed" : "") + ": " + time(seconds) + "." + standing(player, mob);
                 player.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GRAY));
                 if (terms.hiddenCost())
                     player.sendSystemMessage(Component.literal("Something in the deal was not as it seemed. Your Hex grows.")
                             .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
                 // its seal and sound: ChaosMistFx.deal (Contracts.onMade)
+            }
+            case CAUGHT -> {
+                Contract contract = offer.contract();
+                if (contract == null) return;
+                int seconds = (contract.ticksLeft(sl.getGameTime()) + 19) / 20;
+                player.sendSystemMessage(Component.literal(name + " tries to swindle you, but it stands no higher than you."
+                        + " The mist turns on it. You keep your " + what + ", and it is bound: "
+                        + contract.kind().label + " for nothing, " + time(seconds) + "." + standing(player, mob))
+                        .withStyle(ChatFormatting.GOLD));
             }
             case SWINDLED -> {
                 player.sendSystemMessage(Component.literal(name + " takes " + items + " and gives nothing back. A swindler.")
@@ -62,6 +72,13 @@ public final class UnderTheTable {
                 ChaosMistFx.refused(player, mob);
             }
         }
+    }
+
+    /** " You stand 3 Sequences above it." (or nothing when level). */
+    static String standing(ServerPlayer player, Mob mob) {
+        int gap = Contracts.gap(player, mob);
+        if (gap == 0) return "";
+        return " You stand " + SequenceGap.label(gap) + " it.";
     }
 
     /** "45 s", "2 min 30 s". */

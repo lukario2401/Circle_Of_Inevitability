@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
+import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +22,8 @@ import java.util.UUID;
  *  - Breaking a deal (a Breach) wipes the favours that mob owed you: it owes a cheat nothing.
  *  - Every open contract is a line under "Open contracts", its time left its term; "End fairly" is Contracts.cancel.
  *  - Any deal made or ended sends an open ledger again.
+ *  - Round 2: a deal paid in full from far above (Sequence gap) leaves extra favours (gapFavours), a caught swindler
+ *    owes DEAL_CAUGHT_FAVOURS on top, and each contract line says how many Sequences you stand above or below its mob.
  */
 public final class LedgerLinks {
 
@@ -39,6 +42,10 @@ public final class LedgerLinks {
         connected = true;
 
         Contracts.onMade(LedgerLinks::made);
+        Contracts.onCaught((player, mob, contract) -> {
+            if (ChaosMistTuning.DEAL_CAUGHT_FAVOURS > 0) Favours.owe(player, mob, ChaosMistTuning.DEAL_CAUGHT_FAVOURS);
+            GrayLedger.changed(player);
+        });
         Contracts.onBroken((player, contract) -> Favours.forgetFavours(player, contract.mob()));
         Contracts.onEnded((player, contract) -> {
             Favours.state(player).getCompoundOrEmpty(SEEN).remove(contract.id().toString());
@@ -61,6 +68,7 @@ public final class LedgerLinks {
 
         int favours = before == null ? 0 : before.favours();
         int due = Favours.favoursFor(contract.paid(), contract.price());
+        if (mob != null && contract.paid() >= contract.price()) due += gapFavours(Contracts.gap(player, mob));
         if (mob != null && due > favours) {
             Favours.owe(player, mob, due - favours);
             favours = due;
@@ -70,6 +78,12 @@ public final class LedgerLinks {
 
         remember(player, contract.id(), new Seen(contract.paid(), favours));
         GrayLedger.changed(player);
+    }
+
+    /** Extra favours a deal paid in full leaves at this Sequence gap: 1 per DEAL_GAP_FAVOUR_EVERY above, DEAL_GAP_FAVOUR_MAX at most. */
+    public static int gapFavours(int gap) {
+        if (gap <= 0 || ChaosMistTuning.DEAL_GAP_FAVOUR_EVERY <= 0) return 0;
+        return Math.min(ChaosMistTuning.DEAL_GAP_FAVOUR_MAX, gap / ChaosMistTuning.DEAL_GAP_FAVOUR_EVERY);
     }
 
     private static @Nullable Seen seen(ServerPlayer player, UUID contract) {
@@ -101,7 +115,11 @@ public final class LedgerLinks {
                 case HIRE -> ", it fights for you";
                 case BRIBE -> ", it keeps away from you";
             };
-            String detail = contract.kind().label + ": paid " + pct + "% of its price" + does + ". Hitting it breaks the deal";
+            Mob mob = mobOf(player, contract.mob());
+            String standing = mob == null ? "" : ". You stand " + SequenceGap.label(Contracts.gap(player, mob))
+                    + (Contracts.gap(player, mob) == 0 ? " with it" : " it");
+            String detail = contract.kind().label + ": paid " + pct + "% of its price" + does + standing
+                    + ". Hitting it breaks the deal";
             out.add(GrayLedger.Line.of(GrayLedger.Section.CONTRACTS, contract.id().toString(), contract.mobName(), detail,
                     contract.ticksLeft(now), contract.term()).canEnd());
         }

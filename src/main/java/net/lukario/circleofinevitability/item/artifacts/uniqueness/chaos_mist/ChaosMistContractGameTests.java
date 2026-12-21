@@ -56,6 +56,8 @@ public final class ChaosMistContractGameTests {
 
     private static final double EPS = 1e-6;
     private static final Contracts.Rolls FAIR = Contracts.Rolls.FAIR;
+    /** A mob one Sequence above the player: only such a mob can still swindle (round 2). Price as at a level gap. */
+    private static final Contracts.Standing ABOVE = new Contracts.Standing(0, true);
 
     /** A test player holding the sphere in the main hand, Gray at 0, nothing in the other hand. */
     private static ServerPlayer bearer(GameTestHelper h, String name) {
@@ -307,11 +309,11 @@ public final class ChaosMistContractGameTests {
         FortuneBars.set(p, FortuneBars.Bar.HEX, 0);
         ItemStack stack = emeraldsFor(p, Contracts.price(z, p), 1.6);
         int count = stack.getCount();
-        Contracts.Offer o = Contracts.offer(p, z, stack, new Contracts.Rolls(0, 0, 0));
+        Contracts.Offer o = Contracts.offer(p, z, stack, new Contracts.Rolls(0, 0, 0), ABOVE);
         h.assertTrue(o.terms().result() == Contracts.Result.SWINDLED && !o.deal() && stack.getCount() < count, "A swindler takes it and gives nothing");
         h.assertTrue(!Contracts.isBound(p, z) && Guilt.isGuilty(z, p), "No deal, and the swindler is guilty");
         Zombie other = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(0, 1, 2));
-        o = Contracts.offer(p, other, emeraldsFor(p, Contracts.price(other, p), 1.6), new Contracts.Rolls(0, 0, .99));
+        o = Contracts.offer(p, other, emeraldsFor(p, Contracts.price(other, p), 1.6), new Contracts.Rolls(0, 0, .99), ABOVE);
         h.assertTrue(o.deal() && o.contract().hiddenCost(), "Another makes the deal, with a hidden cost");
         h.assertTrue(FortuneBars.get(p, FortuneBars.Bar.HEX) >= ChaosMistTuning.SWINDLE_HEX - EPS, "...paid in Hex");
         h.succeed();
