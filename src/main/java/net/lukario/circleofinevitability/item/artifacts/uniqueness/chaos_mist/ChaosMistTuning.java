@@ -1,15 +1,68 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 /**
- * Every number of the Chaos Mist (the Mist Sphere) in one place, so its balance can be tuned without hunting through
- * ten files. docs/CHAOS_MIST_TUNING.md lists them for players (part 10 owns the balance pass).
+ * Every number of the Mist Sphere (the Chaos Mist Uniqueness) in one place, so its balance can be tuned without hunting
+ * through ten files. docs/CHAOS_MIST_TUNING.md lists them for players and says which part reads each.
  *
  * The fields are plain statics (not final) so a game test or a quick balance experiment can change one and put it
- * back. Read them where they are used. Each part of the plan (/mnt/project-files/chaos-mist/CONTRACT.md) keeps its
- * numbers in its own section below.
+ * back. Read them where they are used (never copy one into a final field), so a change takes effect at once.
+ *
+ * Who owns what (the parts of the plan, /mnt/project-files/chaos-mist/CONTRACT.md): each part adds its numbers in its
+ * own section below; part 10 does the balance pass over all of them. Defaults chosen without asking Luka are marked
+ * "(default)".
  */
 public final class ChaosMistTuning {
     private ChaosMistTuning() {}
+
+    // =========================
+    // Part 1: the sphere, awake or dormant, the Gray bar, the keys
+    // =========================
+
+    /** Effects at full strength in either hand, half anywhere else on you. */
+    public static double AWAKE_POWER = 1, CARRIED_POWER = .5;
+    /** The Gray bar fills at full speed in either hand, a quarter anywhere else on you. */
+    public static double AWAKE_RATE = 1, CARRIED_RATE = .25;
+
+    /** The Gray bar's top. */
+    public static double GRAY_MAX = 100;
+    /** After this many seconds with no Gray gained, the bar starts to drain (default). */
+    public static int GRAY_IDLE_AFTER_SECONDS = 30;
+    /** Then it loses 1 Gray every this many seconds (default: 1 per 30 s). */
+    public static int GRAY_DRAIN_EVERY_SECONDS = 30;
+    /** How much one drain step takes. */
+    public static double GRAY_DRAIN_AMOUNT = 1;
+
+    /**
+     * Gray for what fills it (the parts call GrayBar.add with these; scaled by the rate). An Accusation's Gray is part
+     * 4's GRAY_PER_ACCUSATION below.
+     */
+    public static double GRAY_PER_DEAL = 4, GRAY_PER_DEAL_KEPT = 8, GRAY_PER_BROKERED = 6;
+
+    /** Sneak + R weaves the Vortex if an enemy is within this many blocks, else opens the Ledger. */
+    public static double VORTEX_SNEAK_RANGE = 24;
+    /** R (Under the Table) reaches the mob you look at this far away (default). */
+    public static double UNDER_THE_TABLE_RANGE = 8;
+    /** Double-tap R (brokering) reaches the mob you look at this far away (default). */
+    public static double BROKER_RANGE = 24;
+
+    /** Two taps of R within this many ticks are a double tap (KeyTaps.WINDOW is 8, 0.4 s). */
+    public static int DOUBLE_TAP_TICKS = 8;
+
+    /** ChaosMist.power for a sphere that is held (true) or only carried (false). */
+    public static double power(boolean held) { return held ? AWAKE_POWER : CARRIED_POWER; }
+
+    /** ChaosMist.rate for a sphere that is held (true) or only carried (false). */
+    public static double rate(boolean held) { return held ? AWAKE_RATE : CARRIED_RATE; }
+
+    // =========================
+    // Part 2: contracts, Under the Table, ItemWorth, Breach (downside 1), Swindlers (downside 2)
+    // =========================
+    // (end of part 2)
+
+    // =========================
+    // Part 3: Overseer's Protection, Pacifying Aura
+    // =========================
+    // (end of part 3)
 
     // =========================
     // Part 4: Accusation, guilt, backfire, Shifting Blame (Guilt, Accusation, GuiltBackfire, ShiftingBlame)
@@ -65,4 +118,34 @@ public final class ChaosMistTuning {
     /** Gray for a shifted hit, times ChaosMist.rate. */
     public static double GRAY_PER_SHIFT = 3;
     // (end of part 4)
+
+    // =========================
+    // Part 5: White Mist form, Uncertainty, crit fizzle (downside 3)
+    // =========================
+    // (end of part 5)
+
+    // =========================
+    // Part 6: Weave the Vortex
+    // =========================
+    // (end of part 6)
+
+    // =========================
+    // Part 7: the Gray Ledger, Debts and Favours
+    // =========================
+    // (end of part 7)
+
+    // =========================
+    // Part 8: brokering conflicts
+    // =========================
+    // (end of part 8)
+
+    // =========================
+    // Part 9: looks and sounds
+    // =========================
+    // (end of part 9)
+
+    // =========================
+    // Part 10: hunger drain (downside 4), dormant rules, balance
+    // =========================
+    // (end of part 10)
 }

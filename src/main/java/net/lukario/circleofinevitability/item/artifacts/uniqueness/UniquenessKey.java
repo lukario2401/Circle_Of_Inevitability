@@ -160,8 +160,9 @@ public final class UniquenessKey {
         }
         choose(player, id);
         player.sendOverlayMessage(Component.literal("R now uses " + c.uniqueness().name() + "."));
-        if (openList && hasOwnList(player, c) && player.level() instanceof ServerLevel level)
-            c.item().useFrom(level, player, c.stack(), true);
+        if (!openList || !hasOwnList(player, c) || !(player.level() instanceof ServerLevel level)) return;
+        if (c.uniqueness().chooserList() != null) c.uniqueness().chooserList().accept(player, c.stack());   // its own (the Mist Sphere's Ledger)
+        else c.item().useFrom(level, player, c.stack(), true);
     }
 
     /**

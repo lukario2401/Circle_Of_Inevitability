@@ -1,0 +1,64 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
+
+/**
+ * Where the Mist Sphere's parts are joined. connect() runs once, from ChaosMist's static block, so every hook is in place
+ * as soon as the item is registered. Each part adds its lines in its own section only (small edits, pull first).
+ *
+ * Who owns what (see /mnt/project-files/chaos-mist/CONTRACT.md):
+ *  1. core: ChaosMist (awake/dormant, power, rate), GrayBar (+ sync, idle drain), ChaosMistKeys (R routing and its
+ *     Hooks), ChaosMistTuning, this class, the HUD (client/chaos_mist/GrayBarHud)
+ *  2. Contracts, Under the Table, ItemWorth, Breach (downside 1), Swindlers (downside 2)
+ *  3. Overseer's Protection, Pacifying Aura       4. Guilt (Accusation), ability backfire, Shifting Blame
+ *  5. White Mist form, Uncertainty, crit fizzle (downside 3)                 6. Weave the Vortex
+ *  7. the Gray Ledger screen, Debts and Favours  8. brokering conflicts      9. looks and sounds (client)
+ *  10. hunger drain (downside 4), dormant rules, balance, broad tests
+ *
+ * The R hooks to set (ChaosMistKeys.Hooks): underTheTable (2), inVortex + blink + vortex (6), broker + brokerNothing (8),
+ * openLedger (7); isEnemy / aimable may be narrowed or widened by any part.
+ */
+public final class ChaosMistWiring {
+    private static boolean connected;
+
+    private ChaosMistWiring() {}
+
+    /** Joins the parts. Safe to call more than once. */
+    public static synchronized void connect() {
+        if (connected) return;
+        connected = true;
+
+        // ---- part 1: core (GrayBar keeps its own events; nothing to set)
+        // (end of part 1)
+
+        // ---- part 2: contracts, Under the Table (ChaosMistKeys.Hooks.underTheTable = Contracts::offer ...)
+        // (end of part 2)
+
+        // ---- part 3: Overseer's Protection, Pacifying Aura
+        // (end of part 3)
+
+        // ---- part 4: Accusation, guilt, backfire, Shifting Blame
+        // (end of part 4)
+
+        // ---- part 5: White Mist form, Uncertainty, crit fizzle
+        // (end of part 5)
+
+        // ---- part 6: the Vortex (ChaosMistKeys.Hooks.inVortex / blink / vortex)
+        // (end of part 6)
+
+        // ---- part 7: the Gray Ledger, Debts and Favours (ChaosMistKeys.Hooks.openLedger)
+        // (end of part 7)
+
+        // ---- part 8: brokering (ChaosMistKeys.Hooks.broker / brokerNothing)
+        // (end of part 8)
+
+        // ---- part 9: looks and sounds (server side listeners, if any; client hooks register from the client)
+        // (end of part 9)
+
+        // ---- part 10: downsides, dormant rules
+        // (end of part 10)
+    }
+
+    /** True once the parts are joined. For tests. */
+    public static boolean connected() {
+        return connected;
+    }
+}

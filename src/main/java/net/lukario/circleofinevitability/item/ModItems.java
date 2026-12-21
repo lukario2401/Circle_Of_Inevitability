@@ -80,6 +80,10 @@ public final class ModItems {
      *  Fortune and Misfortune bars, awake in either hand (item/artifacts/uniqueness/wheel_of_fortune/WheelOfFortune). */
     public static final RegistryObject<Item> WHEEL_OF_FORTUNE = net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortune.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortune.ID).rarity(Rarity.EPIC));
+    /** The Mist Sphere, the Uniqueness of the Broker (Chaos Mist) Pathway: a glass sphere of shifting white fog, with
+     *  contracts, a Gray bar and the Vortex, awake in either hand (item/artifacts/uniqueness/chaos_mist/ChaosMist). */
+    public static final RegistryObject<Item> CHAOS_MIST = net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMist.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMist.ID).rarity(Rarity.EPIC));
 
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",

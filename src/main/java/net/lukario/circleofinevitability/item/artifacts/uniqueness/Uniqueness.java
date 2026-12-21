@@ -597,6 +597,17 @@ public final class Uniqueness {
 
     public java.util.function.BiConsumer<ServerPlayer, ItemStack> picker() { return picker; }
 
+    private java.util.function.BiConsumer<ServerPlayer, ItemStack> chooserList;
+
+    /**
+     * What opens when this one is clicked in the multi-Uniqueness chooser (UniquenessKey: "which one does R use?").
+     * Unset, the chooser opens its sneak + R list (picker). For a sneak + R that does something on its own and is not
+     * a list (the Mist Sphere weaves its Vortex when an enemy is near), so picking it in a list never sets off a power.
+     */
+    public Uniqueness chooserList(java.util.function.BiConsumer<ServerPlayer, ItemStack> list) { this.chooserList = list; return this; }
+
+    public java.util.function.BiConsumer<ServerPlayer, ItemStack> chooserList() { return chooserList; }
+
     private boolean castsOnlyFromKey;
 
     /**

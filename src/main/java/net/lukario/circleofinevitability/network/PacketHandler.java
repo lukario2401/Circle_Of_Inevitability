@@ -247,6 +247,13 @@ public class PacketHandler {
                 .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::encode)
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortuneActionPacket::handle).add();
+        // Server -> Client: the player's own Mist Sphere Gray bar (GrayBar.sync, client/chaos_mist/ClientGrayBar)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGrayPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGrayPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGrayPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGrayPacket::handle).add();
+        // ---- Mist Sphere parts: their packets go below this line, one block each
+        // (end of Mist Sphere packets)
     }
 
     public static void sendToServer(Object msg) {
