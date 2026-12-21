@@ -34,6 +34,8 @@ public final class ChaosMistDormantGameTests {
         FUNCTIONS.register("chaos_mist_dormant_vortex_full", () -> ChaosMistDormantGameTests::vortexFull);
         FUNCTIONS.register("chaos_mist_dormant_vortex_half", () -> ChaosMistDormantGameTests::vortexHalf);
         FUNCTIONS.register("chaos_mist_dormant_vortex_hunger", () -> ChaosMistDormantGameTests::vortexHunger);
+        FUNCTIONS.register("chaos_mist_dormant_vortex_look_not_white", () -> ChaosMistDormantGameTests::vortexLookNotWhite);
+        FUNCTIONS.register("chaos_mist_dormant_white_mist_wait", () -> ChaosMistDormantGameTests::whiteMistWait);
     }
     private ChaosMistDormantGameTests() {}
 
@@ -151,6 +153,26 @@ public final class ChaosMistDormantGameTests {
             h.assertTrue(!ChaosMistHunger.Drain.VORTEX.on(p), hold + ": ended, the drain stops");
             h.assertTrue(ChaosMistHunger.second(UniquenessTestKit.wielder(p, U)) == 0, hold + ": nothing asked after the web ends");
         }
+        h.succeed();
+    }
+
+    /** The Vortex's mist look (part 5's look-only layer) is not White Mist: inside the web only the Vortex's price is paid. */
+    private static void vortexLookNotWhite(GameTestHelper h) {
+        ServerPlayer p = woven(h, Hold.HAND, "cm-dorm-look");
+        h.assertTrue(ChaosMistHunger.Drain.VORTEX.on(p), "The web stands");
+        h.assertTrue(!ChaosMistHunger.Drain.MIST_FORM.on(p), "Its mist look does not count as White Mist form");
+        h.succeed();
+    }
+
+    /** Carried, the White Mist's wait is WHITE_MIST_DORMANT_COOLDOWN_SCALE times longer (part 5's dormant rule). */
+    private static void whiteMistWait(GameTestHelper h) {
+        ServerPlayer held = bearer(h, Hold.OFF_HAND, "cm-dorm-wm-h");
+        ServerPlayer carried = bearer(h, Hold.INVENTORY, "cm-dorm-wm-c");
+        int full = (int) Math.round(ChaosMistTuning.WHITE_MIST_COOLDOWN_SECONDS * 20);
+        h.assertTrue(WhiteMist.cooldownTicks(held) == full, "Held: " + full + " ticks, got " + WhiteMist.cooldownTicks(held));
+        int longer = (int) Math.round(ChaosMistTuning.WHITE_MIST_COOLDOWN_SECONDS * ChaosMistTuning.WHITE_MIST_DORMANT_COOLDOWN_SCALE * 20);
+        h.assertTrue(WhiteMist.cooldownTicks(carried) == longer, "Carried: " + longer + " ticks, got " + WhiteMist.cooldownTicks(carried));
+        h.assertTrue(WhiteMist.ready(held) && WhiteMist.ready(carried), "Both ready before any turn");
         h.succeed();
     }
 }

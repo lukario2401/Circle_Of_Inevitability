@@ -42,6 +42,7 @@ public final class ChaosMistDownsideGameTests {
         FUNCTIONS.register("chaos_mist_hunger_needs_sphere", () -> ChaosMistDownsideGameTests::needsSphere);
         FUNCTIONS.register("chaos_mist_hunger_idle_free", () -> ChaosMistDownsideGameTests::idleFree);
         FUNCTIONS.register("chaos_mist_hunger_real_tick", () -> ChaosMistDownsideGameTests::realTick);
+        FUNCTIONS.register("chaos_mist_hunger_real_white_mist", () -> ChaosMistDownsideGameTests::realWhiteMist);
     }
     private ChaosMistDownsideGameTests() {}
 
@@ -268,6 +269,23 @@ public final class ChaosMistDownsideGameTests {
         faked(p, true, false, () -> UniquenessTestKit.seconds(p, U, 1));
         double first = ChaosMistTuning.MIST_ENTRY_FOOD + ChaosMistTuning.MIST_FOOD_PER_SECOND;
         h.assertTrue(p.getFoodData().getFoodLevel() <= foodAfter(h, 20, first), "The sphere's own second charged mist form, food " + p.getFoodData().getFoodLevel());
+        h.succeed();
+    }
+
+    /** The real White Mist form (part 5's WhiteMist.turn) is what the Hungry Mist reads; once it ends, the drain stops. */
+    private static void realWhiteMist(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, "cm-hunger-white");
+        h.addCleanup(ok -> MistForm.end(p, WhiteMist.SOURCE));
+        h.assertTrue(!ChaosMistHunger.Drain.MIST_FORM.on(p), "Not mist before the turn");
+        h.assertTrue(WhiteMist.turn(p), "Turned to white mist");
+        h.assertTrue(ChaosMistHunger.Drain.MIST_FORM.on(p), "The Hungry Mist sees the White Mist form");
+        Wielder w = UniquenessTestKit.wielder(p, U);
+        double asked = ChaosMistHunger.second(w);
+        double first = ChaosMistTuning.MIST_ENTRY_FOOD + ChaosMistTuning.MIST_FOOD_PER_SECOND;
+        h.assertTrue(TestKit.near(asked, first), "First second of white mist: " + first + " points, got " + asked);
+        MistForm.end(p, WhiteMist.SOURCE);
+        h.assertTrue(!ChaosMistHunger.Drain.MIST_FORM.on(p), "Reformed: no longer mist");
+        h.assertTrue(ChaosMistHunger.second(w) == 0, "Nothing more once it ends");
         h.succeed();
     }
 }
