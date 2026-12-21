@@ -49,7 +49,8 @@ public final class ChaosMistWiring {
         ChaosMistVortex.Hooks.mistOn = (player, ticks) ->              // part 6's web: the White Mist look, no shelter
                 MistForm.enter(player, ticks, MistForm.Options.of(MistForm.VORTEX).lookOnly());
         ChaosMistVortex.Hooks.mistOff = player -> MistForm.end(player, MistForm.VORTEX);
-        // part 4: Shifting Blame may take an uncertain blow the coin let happen: Uncertainty.Hooks.shift
+        ChaosMistHunger.Hooks.inMist = player -> MistForm.has(player, WhiteMist.SOURCE);   // downside 4: White Mist only
+        // Uncertainty.Hooks.shift is left alone: Shifting Blame (part 4) rolls on every hit by itself already
         // (end of part 5)
 
         // ---- part 6: the Vortex (ChaosMistKeys.Hooks.inVortex / blink / vortex)
@@ -78,7 +79,7 @@ public final class ChaosMistWiring {
         VortexWeb.onBlink((owner, from, to) -> {
             if (owner instanceof net.minecraft.server.level.ServerPlayer player) ChaosMistHunger.blinked(player);
         });
-        // part 5: ChaosMistHunger.Hooks.inMist = the White Mist form trigger (not the Vortex's mist look)
+        // part 5: ChaosMistHunger.Hooks.inMist = the White Mist form (not the Vortex's mist look), set in part 5's section
         // (end of part 10)
     }
 
