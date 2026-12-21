@@ -52,7 +52,7 @@ public final class ChaosMistWiring {
         ChaosMistKeys.Hooks.inVortex = VortexWeb::active;          // tap R blinks while your web stands
         ChaosMistKeys.Hooks.blink = ChaosMistVortex::blink;
         ChaosMistKeys.Hooks.vortex = ChaosMistVortex::weave;      // sneak + R with an enemy near
-        // part 2: the web leaves out mobs you have a contract with: ChaosMistVortex.Hooks.leaveOut = Contracts::isBound
+        ChaosMistVortex.Hooks.leaveOut = Contracts::isBound;      // never ties in a mob you have a deal with
         // part 5: the mist look while woven: ChaosMistVortex.Hooks.mistOn / mistOff (MistForm)
         // (end of part 6)
 

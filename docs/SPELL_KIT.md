@@ -57,6 +57,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Wings (or anything worn) that turn with the player | `ParticleShapes.modelOnTurning`, `FerryManFx.wings(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
 | A crown (or anything on the head) that looks where the head looks | `ParticleShapes.modelOnHead`, `FerryManFx.crown(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
 | Damage that lands on someone else, or is shared by a group | [`DamageLink`](#damagelink) | `status/` |
+| One hit on any of a group cut up evenly over all of them, made bigger on the way (a web of pain, a vortex) | [`DamageWeb`](#damageweb) | `status/` |
 | "The next hit does not land, this happens instead" | [`Substitute`](#substitute) | `status/` |
 | "My next normal hit is special" (a backstab, a charged blow) | [`EmpoweredHit`](#empoweredhit) | `status/` |
 | Write down everything someone takes for a while, then hit them with all of it at once (a curse that comes due) | [`StoredDamage`](#storeddamage) | `status/` |
@@ -1944,6 +1945,34 @@ DamageLink.addShareListener((from, to, amount, credit) -> ...);   // each time p
 - A link ends when its time is up or when either end dies. Not saved.
 - A small puff of sparks shows on whoever receives passed-on damage. `DamageLink.SHOW_PARTICLES = false` turns it off.
 - A share needs at least 2 in the group. An entity that joins a new group leaves its old one.
+
+### DamageWeb
+
+A web of pain: a hit on any one of a group is **cut up** evenly over everyone still in it, and grows on the way. The
+other half of `DamageLink.share`, where each of the others takes a part on top of the hit: here the hit itself is split,
+so a blow on the weakest is felt by the strongest too. The Chaos Mist's Weave the Vortex.
+
+```java
+DamageWeb.Web web = DamageWeb.weave(enemies, 1.2f, 400, player);   // 20 s; a hit of 10 on one of 4: each of the 4 takes 3
+DamageWeb.of(entity);                    // the web it is in now, or null
+DamageWeb.isWoven(entity);
+web.members(sl);                         // everyone still in it, alive, in this dimension
+web.remove(entity);                      // one out; the rest stay woven (the last one out ends it)
+web.end();                               // the whole web gone at once
+web.onEnd(() -> ...);                    // runs once when it ends, however it ends (time, end(), all dead)
+web.ticksLeft(sl); web.scale();
+DamageWeb.addSpreadListener((victim, web, hit, share, receivers) -> ...);   // each split: a look, a counter
+DamageWeb.shareOf(10, 1.2f, 4);          // 3: what each would take, for tooltips and tests
+DamageWeb.isPassing();                   // in a hurt event: this damage is a share the web passed on
+```
+
+- The amount split is what the struck one would really lose, after its armour (LOW priority, so other changes to the
+  hit come first). total = hit x scale; each of the N live members takes total / N: the struck one through the hit
+  itself, the others as magic damage from `credit` (they get the kills), or from nobody.
+- A web of one still scales the hit.
+- Passed-on shares are never split again, so a web cannot bounce damage round forever. `CertainDamage` is never split.
+- A member that dies leaves (a death a ward cancels does not). Ends when its time is up, on `end()`, or when none of
+  it is alive. An entity woven into a new web leaves its old one. Not saved.
 
 ### Substitute
 
