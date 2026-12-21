@@ -39,6 +39,9 @@ public final class ChaosMistAcrossGameTests {
         FUNCTIONS.register("chaos_mist_across_accusation_gray", () -> ChaosMistAcrossGameTests::accusationGray);
         FUNCTIONS.register("chaos_mist_across_breach", () -> ChaosMistAcrossGameTests::breach);
         FUNCTIONS.register("chaos_mist_across_tuning_sane", () -> ChaosMistAcrossGameTests::tuningSane);
+        FUNCTIONS.register("chaos_mist_across_accused_broker_free", () -> ChaosMistAcrossGameTests::accusedBrokerFree);
+        FUNCTIONS.register("chaos_mist_across_innocent_broker_pays", () -> ChaosMistAcrossGameTests::innocentBrokerPays);
+        FUNCTIONS.register("chaos_mist_across_guilt_bounce_cap", () -> ChaosMistAcrossGameTests::guiltBounceCap);
     }
     private ChaosMistAcrossGameTests() {}
 
@@ -53,7 +56,11 @@ public final class ChaosMistAcrossGameTests {
 
     /** A still zombie in front of the player (no AI, so it neither walks off nor hits back). */
     private static Zombie zombie(GameTestHelper h) {
-        Zombie z = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2), 20, 20);
+        return zombie(h, new BlockPos(1, 1, 2));
+    }
+
+    private static Zombie zombie(GameTestHelper h, BlockPos at) {
+        Zombie z = TestKit.dummy(h, EntityTypes.ZOMBIE, at, 20, 20);
         z.setNoAi(true);
         return z;
     }
@@ -205,6 +212,64 @@ public final class ChaosMistAcrossGameTests {
         h.assertTrue(ChaosMistTuning.MIST_ENTRY_FOOD + 3 * ChaosMistTuning.MIST_FOOD_PER_SECOND <= 8, "One 3 s mist form eats at most four drumsticks");
         h.assertTrue(ChaosMistTuning.STARVED_HEALTH_FLOOR > 0, "Starving never kills by itself");
         h.assertTrue(ChaosMistTuning.SWINDLE_CHANCE > 0 && ChaosMistTuning.SWINDLE_CHANCE < .5, "Swindlers are the exception, not the rule");
+        h.assertTrue(ChaosMistTuning.BROKER_COST > ChaosMistTuning.GRAY_PER_BROKERED, "Paid brokering costs more Gray than it gives back");
+        h.assertTrue(ChaosMistTuning.BROKER_COST < ChaosMistTuning.VORTEX_COST, "Brokering is cheaper than the Vortex");
+        h.assertTrue(1 - ChaosMistTuning.PROTECTION_BOUNCE_MAX >= 1 / 3.0, "An ordinary blow always lands at least a third on you");
+        h.assertTrue(ChaosMistTuning.WHITE_MIST_COOLDOWN_SECONDS > ChaosMistTuning.WHITE_MIST_SECONDS * 10, "White Mist waits far longer than it lasts");
+        h.succeed();
+    }
+
+    // =========================
+    // Accusation and brokering, guilt and the protection (parts 3 + 4 + 8)
+    // =========================
+
+    private static void endConflicts(GameTestHelper h, ServerPlayer p) {
+        h.addCleanup(ok -> {
+            for (BrokeredConflicts.Conflict c : BrokeredConflicts.active(p)) BrokeredConflicts.cancel(p, c.id());
+        });
+    }
+
+    /** Two mobs that hit you are both guilty, so brokering them costs nothing (with an empty bar). */
+    private static void accusedBrokerFree(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, "cma-brk-free");
+        endConflicts(h, p);
+        Zombie a = zombie(h, new BlockPos(0, 1, 2)), b = zombie(h, new BlockPos(2, 1, 2));
+        h.assertTrue(Accusation.accuse(p, a) && Accusation.accuse(p, b), "Both accused");
+        GrayBar.set(p, 0);
+        h.assertTrue(BrokeredConflicts.isFree(p, a, b), "Two guilty ones deal for free");
+        BrokeredConflicts.Conflict c = BrokeredConflicts.broker(p, a, b);
+        h.assertTrue(c != null, "Brokered with no Gray at all");
+        h.assertTrue(GrayBar.get(p) == 0, "Nothing spent, got " + GrayBar.get(p));
+        h.succeed();
+    }
+
+    /** One innocent in the deal: it costs BROKER_COST, and refuses on a bar too low for it. */
+    private static void innocentBrokerPays(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, "cma-brk-pay");
+        endConflicts(h, p);
+        Zombie a = zombie(h, new BlockPos(0, 1, 2)), b = zombie(h, new BlockPos(2, 1, 2));
+        Accusation.accuse(p, a);
+        h.assertTrue(!BrokeredConflicts.isFree(p, a, b), "One innocent: not free");
+        h.assertTrue(TestKit.near(BrokeredConflicts.price(a, b), ChaosMistTuning.BROKER_COST), "It costs " + ChaosMistTuning.BROKER_COST);
+        GrayBar.set(p, ChaosMistTuning.BROKER_COST - 1);
+        h.assertTrue(BrokeredConflicts.broker(p, a, b) == null, "Refused one Gray short");
+        GrayBar.set(p, ChaosMistTuning.BROKER_COST + 5);
+        h.assertTrue(BrokeredConflicts.broker(p, a, b) != null, "Brokered with enough Gray");
+        h.assertTrue(TestKit.near(GrayBar.get(p), 5), "It took " + ChaosMistTuning.BROKER_COST + ", got " + GrayBar.get(p));
+        h.succeed();
+    }
+
+    /** However guilty an ordinary foe is, the bounce stops at PROTECTION_BOUNCE_MAX: you always take the rest. */
+    private static void guiltBounceCap(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, "cma-bounce");
+        Zombie z = zombie(h);
+        float clean = ChaosMistProtection.bounceShare(p, z);
+        h.assertTrue(TestKit.near(clean, ChaosMistTuning.PROTECTION_BOUNCE_SHARE, 1.0E-4), "No guilt: the plan's half, got " + clean);
+        Guilt.mark(z, p, Guilt.maxStacks());
+        float guilty = ChaosMistProtection.bounceShare(p, z);
+        h.assertTrue(guilty > clean, "Guilt bounces more, got " + guilty);
+        h.assertTrue(guilty <= ChaosMistTuning.PROTECTION_BOUNCE_MAX + 1.0E-4f, "Never past the top, got " + guilty);
+        h.assertTrue(1 - guilty >= 1 - ChaosMistTuning.PROTECTION_BOUNCE_MAX - 1.0E-4f, "You keep at least " + (1 - ChaosMistTuning.PROTECTION_BOUNCE_MAX));
         h.succeed();
     }
 }

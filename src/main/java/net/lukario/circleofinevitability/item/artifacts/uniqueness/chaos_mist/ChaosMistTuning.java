@@ -156,10 +156,15 @@ public final class ChaosMistTuning {
 
     /** Share of an ordinary foe's blow that bounces back onto it (x ChaosMist.power: a quarter when merely carried). */
     public static float PROTECTION_BOUNCE_SHARE = .5f;
-    /** Each guilty stack the attacker carries (laid by this holder) bounces this much more. */
-    public static float PROTECTION_BOUNCE_PER_GUILT = .1f;
-    /** The bounce never takes more than this share of a blow. */
-    public static float PROTECTION_BOUNCE_MAX = .8f;
+    /**
+     * Each guilty stack the attacker carries (laid by this holder) bounces this much more. Balance pass (part 10): was
+     * 0.1 with a top of 0.8. Every foe that hits you turns guilty (Accusation), so after its third blow a zombie bounced
+     * 80% and you took a fifth of it, on top of the +75% your hits do to it: ordinary mobs could no longer hurt you. Now
+     * 5% a stack and 60% at most, so you always take at least 40% of an ordinary blow.
+     */
+    public static float PROTECTION_BOUNCE_PER_GUILT = .05f;
+    /** The bounce never takes more than this share of a blow (balance pass: was 0.8). */
+    public static float PROTECTION_BOUNCE_MAX = .6f;
     /** Beyonder blows or shots the barrier stops before it is down. */
     public static int PROTECTION_BARRIER_HITS = 2;
     /** All its charges come back together this long after the last was spent (divided by ChaosMist.power: 120 s carried). */

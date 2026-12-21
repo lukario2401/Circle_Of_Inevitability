@@ -64,6 +64,8 @@ What the balance pass changed from the parts' first numbers, and why:
 |---|---|---|---|
 | `BREACH_WITHER_AMPLIFIER` | 1 (Wither II) | 0 (Wither I) | With the 30% hit, Wither II took 14 of 20 health and left a full-health holder on 3 hearts. Now a breach costs about half your health (6 at once, 4 over 8 s): it still hurts badly, as the plan asks, without being near death. |
 | `VORTEX_BLINK_FOOD` | 1 | 0.5 | Blinks can come every 0.5 s, so a point each emptied the food bar in ten seconds of blinking on top of the web's own price. Half a point keeps blinking costly without making the Vortex a trap. |
+| `PROTECTION_BOUNCE_PER_GUILT` | 0.1 | 0.05 | Every foe that hits you turns guilty (Accusation), so after its third blow a zombie bounced 80% and you took only a fifth, while your hits on it did 75% more: ordinary mobs could hardly hurt you. |
+| `PROTECTION_BOUNCE_MAX` | 0.8 | 0.6 | With the change above, a guilty ordinary foe bounces at most 60% (the plan's half plus a little), so you always take at least 40% of its blow. |
 
 Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONTRACT.md) and left as the parts chose it.
 
@@ -152,8 +154,23 @@ Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONT
 | `BREACH_ANGER_TICKS` | 15 * 20 | The mob turns on you this long (Taunt). |
 | `BURNED_TICKS` | 10 * 60 * 20 | And will not deal with you again for this long (10 min). |
 
-### Part 3: Overseer's Protection, Pacifying Aura
+### Part 3: Overseer's Protection, Pacifying Aura (ChaosMistProtection, ChaosMistAura)
 
+| Number | Value | What it does |
+|---|---|---|
+| `PROTECTION_BOUNCE_SHARE` | 0.5 | Share of an ordinary foe's blow that bounces back onto it (x ChaosMist.power: a quarter when merely carried). |
+| `PROTECTION_BOUNCE_PER_GUILT` | 0.05 | Each guilty stack the attacker carries (laid by this holder) bounces this much more. Balance pass (part 10): was 0.1 with a top of 0.8. Every foe that hits you turns guilty (Accusation), so after its third blow a zombie bounced 80% and you took a fifth of it, on top of the +75% your hits do to it: ordinary mobs could no longer hurt you. Now 5% a stack and 60% at most, so you always take at least 40% of an ordinary blow. |
+| `PROTECTION_BOUNCE_MAX` | 0.6 | The bounce never takes more than this share of a blow (balance pass: was 0.8). |
+| `PROTECTION_BARRIER_HITS` | 2 | Beyonder blows or shots the barrier stops before it is down. |
+| `PROTECTION_BARRIER_RECHARGE` | 20 * 60 | All its charges come back together this long after the last was spent (divided by ChaosMist.power: 120 s carried). |
+| `PROTECTION_BARRIER_MIN_HIT` | 1 | A Beyonder hit smaller than this passes through and spends no charge. |
+| `PROTECTION_WEAKNESS_LEVEL`, `PROTECTION_WEAKNESS_TICKS` | 1, 20 * 10 | A stopped Beyonder gets Weakness at this level (1 = Weakness II) for this long. |
+| `PROTECTION_PUSH`, `PROTECTION_PUSH_WITHIN` | 0.9, 6 | And is pushed away this hard when it struck from within this many blocks. |
+| `PROTECTION_GRAY_PER_STOP` | 3 | Gray for each Beyonder hit the barrier stops (GrayBar.add scales it by ChaosMist.rate). |
+| `AURA_MAX_HEALTH` | 20 | Pacifying Aura: mobs under this max health (and no Beyonders) are weak enough to be calmed. |
+| `AURA_RADIUS` | 12 | Reach of the aura held (x ChaosMist.power: 6 blocks when merely carried). |
+| `AURA_PROVOKED_TICKS` | 20 * 60 | A mob struck by the holder (or that struck them) stays provoked this long. |
+| `AURA_PACK_RADIUS` | 8 | Its own kind within this many blocks saw the strike and are provoked too. |
 
 ### Part 4: Accusation, guilt, backfire, Shifting Blame (Guilt, Accusation, GuiltBackfire, ShiftingBlame)
 
@@ -249,6 +266,19 @@ Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONT
 
 ### Part 8: brokering conflicts
 
+| Number | Value | What it does |
+|---|---|---|
+| `BROKER_PICK_SECONDS` | 5 | After double-tapping mob A, double-tap mob B within this many seconds, or the offer lapses. |
+| `BROKER_SECONDS` | 20 | A brokered fight lasts this long held (x ChaosMist.power: half as long carried). |
+| `BROKER_COST` | 15 | What a deal costs unless both parties are guilty toward you (then it is free). Paid when it is struck. |
+| `BROKER_BOSS_COST_TIMES` | 2 | With a boss (Spells.isBoss) in the deal it costs this many times as much... |
+| `BROKER_BOSS_TIME_SHARE` | 0.5 | ...and lasts this share of the time. |
+| `BROKER_MAX_ACTIVE` | 3 | Deals one holder can have running at once. |
+| `BROKER_APART` | 32 | The two must be within this many blocks to be brokered; further apart than this the deal lapses. |
+| `BROKER_LEASH` | 48 | A holder further than this from both parties is no longer brokering it: the deal falls apart, unpaid. |
+| `BROKER_GRAY_KILL` | 4 | Extra Gray (on top of GRAY_PER_BROKERED, x rate) when the deal ends with one killing the other. |
+| `BROKER_GRAY_APART` | 3 | Gray (x rate) when the two ran apart before the end: half a deal. |
+| `BROKER_KILLER_GUILT` | 1 | Guilt stacks laid on the one left standing (toward the holder): the next deal with it can be free. 0: none. |
 
 ### Part 9: looks and sounds
 
@@ -268,4 +298,4 @@ Everything else was checked against the plan (/mnt/project-files/chaos-mist/CONT
 | `STARVED_HEALTH_PER_POINT` | 1 | Starving, each food point the mist could not take costs this much health (default: half a heart). |
 | `STARVED_HEALTH_FLOOR` | 2 | It never takes you below this much health by itself (default: one heart; it never kills). |
 
-<!-- 144 numbers -->
+<!-- 170 numbers -->

@@ -1142,7 +1142,7 @@ yourself, putting the sphere away or walking 48 blocks off voids it. At most 3 a
 
 ### Passives and triggers
 
-- **Overseer's Protection:** ordinary foes' blows bounce half their damage back at them (10% more per guilty stack, 80%
+- **Overseer's Protection:** ordinary foes' blows bounce half their damage back at them (5% more per guilty stack, 60%
   at most), and you take the other half. **Beyonders** meet a barrier that stops 2 blows or shots whole, back a minute
   after the last (two carried); each stop gives the attacker Weakness II, a guilty mark and a push. Carried, only a
   quarter bounces. The HUD shows "Barrier 2/2" left of the hotbar.
