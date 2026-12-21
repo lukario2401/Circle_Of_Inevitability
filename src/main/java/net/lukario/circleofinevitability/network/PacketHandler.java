@@ -253,6 +253,11 @@ public class PacketHandler {
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGrayPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistGrayPacket::handle).add();
         // ---- Mist Sphere parts: their packets go below this line, one block each
+        // Server -> Client: a bearer's Vortex, who is tied into it (Chaos Mist part 6, client/chaos_mist/ClientVortexWeb)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.VortexWebPacket::handle).add();
         // (end of Mist Sphere packets)
     }
 
