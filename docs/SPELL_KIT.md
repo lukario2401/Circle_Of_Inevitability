@@ -195,6 +195,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | The one mob a player is fighting right now (the one they hit, the one that hit them, or one hunting them), seen from their eyes | [`CurrentFoe`](#currentfoe-who-a-player-is-fighting) | `combat/` |
 | An ability that uses up items from the inventory (paper, arrows, gold), creative players keep theirs | [`Supplies`](#supplies-items-an-ability-uses-up) | `combat/` |
 | A price paid in hunger now (saturation first, then food), and what was missing on an empty stomach | [`HungerDrain`](#hungerdrain-hunger-taken-at-once) | `combat/` |
+| A body that neither pushes nor is pushed: through crowds, nobody shoved aside (a ghost, a mist, a Spirit World walker) | [`NoPush`](#nopush-through-every-body) | `status/` |
+| The safe landing within a radius that is furthest from every threat (reform away from your foes, a retreat) | [`SafeSpots.safest`](#safespotssafest-the-landing-furthest-from-danger) | `combat/` |
+| A player turned to white mist for a while: untouchable, through every body, reforming where they look or wherever is safest; or only the look of it | [`MistForm`](#mistform-a-body-turned-to-white-mist) | `item/artifacts/uniqueness/chaos_mist/` |
 | What anyone cast, where and when (any Pathway, keys and wheels); cast it again as a copy (Record, a mimic, a replay) | [`Casts`](#casts-who-cast-what) | `combat/` |
 | Repeat a cast from other spots, weaker (afterimages, a projection, a mirror self); make a copy's hits land weaker | [`Echo`](#echo-a-cast-repeated-elsewhere) | `combat/` |
 | A round place enemies cannot walk out of: stepping out of its edge brings them back in at the other side (a maze, a pocket world) | [`Enclosure`](#enclosure-no-way-out) | `combat/` |
@@ -1638,6 +1641,61 @@ HungerDrain.reserve(player)                       // food + saturation: what tak
 ```
 
 Used by the Chaos Mist's downside 4 (`ChaosMistHunger`: mist form and the Vortex eat your hunger fast).
+
+## NoPush: through every body
+
+Bodies that neither push nor are pushed: they walk straight through crowds and nobody is shoved aside by them. Only
+pushing between bodies changes (`LivingEntity.isPushable` and `pushEntities`, in `client/mixin/DoorHiddenPushMixin`,
+which runs on both sides): blocks, water and knockback from hits work as usual. A rule must answer on the client too
+(a player moves their own body there), so read state the client was told of by a packet.
+
+```java
+NoPush.addRule(MistForm::isMist);    // once, in a static block: while true, no pushing either way
+NoPush.applies(entity)               // asked by the mixin; ask it yourself to skip a push of your own
+```
+
+Used by the Chaos Mist's white mist (`MistForm`); the Door's Spirit World is the first rule, kept in the mixin itself.
+
+## SafeSpots.safest: the landing furthest from danger
+
+Of the safe landings round a centre (it fits there, nothing at the feet, head or underfoot hurts, not over the void:
+`SafeSpots.landingSafe`, and no more than `SAFEST_HEIGHT` (6) up or down), the one whose nearest threat is furthest away.
+It tries 24 directions, the furthest safe distance in each. With no threats it is the safe landing nearest the centre
+(`SafeSpots.landing`). Null when there is none.
+
+```java
+Vec3 spot = SafeSpots.safest(player, sl, center, 12, Spells.foesAround(player, sl, center, 24));
+if (spot != null) StandBack.place(player, spot);       // through Teleport: a root or a Decree still holds them
+```
+
+Used by the Chaos Mist's white mist reforming (`MistForm.reformSpot`: where they look if that is safe, else this).
+
+## MistForm: a body turned to white mist
+
+A player comes apart into pale fog for a while (`item/artifacts/uniqueness/chaos_mist/MistForm`, any power may use it).
+While sheltering mist lasts: nothing hurts them (only the void and /kill), no knockback moves them, shots pass through,
+no mob can target them and no ability can choose them (mobs hunting them lose them as they turn), they pass through
+bodies (`NoPush`, both sides), drift at Speed II and take no fall; their swings do nothing unless the form allows it.
+When it ends they reform within the form's radius: where they look if that is a safe landing, else `SafeSpots.safest`.
+A look-only form (`lookOnly`) is mist to every eye and passes through bodies but shelters nothing (the Vortex, whose web
+decides what passes). A sheltering form started during a look-only one goes on top and the look-only one waits under it,
+and carries on when the top one ends (and the other way round).
+
+```java
+MistForm.enter(player, 60, MistForm.Options.of("my_mist").reformWithin(12));   // 3 s, then reform within 12 blocks
+MistForm.enter(player, 400, MistForm.Options.of("my_look").lookOnly());        // the look only
+MistForm.Options.of("my_mist").striking().speed(0)                             // swings land; Speed I
+MistForm.isMist(entity)       // both sides (MistFormPacket tells the clients): looks like mist
+MistForm.untouchable(entity)  // server: sheltering mist
+MistForm.has(player, "my_look")   MistForm.source(player)   ticksLeft   origin   options
+MistForm.blink(player, spot)  // move a mist body at once (Teleport rules), the mist trailing behind
+MistForm.leave(player)        // ends it now (reforms if the form says so); MistForm.end(player, "my_look"): that form only
+MistForm.addListener(new MistForm.Listener() { ... entered / second / left ... })
+MistForm.SERVER_PARTICLES = false;   // when a client look of your own draws the mist
+```
+
+Not saved; it ends on death, logout and a change of dimension. Used by the Chaos Mist's White Mist form (`WhiteMist`) and,
+look only, its Vortex. The player guide is [CHAOS_MIST_MIST.md](CHAOS_MIST_MIST.md).
 
 ## Casts: who cast what
 
