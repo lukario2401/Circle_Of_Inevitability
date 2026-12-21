@@ -93,7 +93,16 @@ public final class ChaosMistWiring {
             if (owner instanceof net.minecraft.server.level.ServerPlayer player) ChaosMistHunger.blinked(player);
         });
         // part 5: ChaosMistHunger.Hooks.inMist = the White Mist form (not the Vortex's mist look), set in part 5's section
+        // downsides 1 and 2 live with the deals (part 2): their tooltip lines show once they first happen to you
+        Contracts.onBroken((player, contract) -> reveal(player, DealsBindDrawback.class));
+        Contracts.onSwindled((player, mob, tookEverything) -> reveal(player, SwindlersDrawback.class));
         // (end of part 10)
+    }
+
+    /** Shows a downside's hidden tooltip line on the sphere the player carries (as Wielder.reveal does). */
+    static void reveal(net.minecraft.server.level.ServerPlayer player, Class<?> downside) {
+        net.minecraft.world.item.ItemStack stack = net.lukario.circleofinevitability.item.artifacts.SealedArtifacts.carried(player, ChaosMist.ID);
+        if (!stack.isEmpty()) net.lukario.circleofinevitability.item.tooltip.HiddenTooltip.reveal(stack, downside.getSimpleName());
     }
 
     /** True once the parts are joined. For tests. */

@@ -87,6 +87,8 @@ public final class ChaosMist {
             // ---- part 8 (brokering): boons go here, if any
             // (end of part 8)
             // ---- part 10 (downsides): drawbacks go here
+            .drawback(new DealsBindDrawback())                        // 1: its line only (the rule: Contracts.breach)
+            .drawback(new SwindlersDrawback())                        // 2: its line only (the rule: Contracts.decide)
             .drawback(new HungryMistDrawback())                       // 4: mist form and the Vortex eat your hunger
             .drawback(new CritFizzle())                               // 3 (part 5): 10% of your own crits fizzle
             // (end of part 10)

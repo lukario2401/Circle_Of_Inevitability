@@ -94,6 +94,9 @@ public final class ChaosMistDownsideGameTests {
 
     /** Downside 4 is on the sphere, with a tooltip line. */
     private static void attached(GameTestHelper h) {
+        h.assertTrue(U.drawbacks().stream().anyMatch(d -> d instanceof DealsBindDrawback), "Downside 1 (Deals Bind You Too) is listed");
+        h.assertTrue(U.drawbacks().stream().anyMatch(d -> d instanceof SwindlersDrawback), "Downside 2 (Swindlers) is listed");
+        h.assertTrue(U.drawbacks().stream().anyMatch(d -> d instanceof CritFizzle), "Downside 3 (crit fizzle) is on the sphere");
         h.assertTrue(U.drawbacks().stream().anyMatch(d -> d instanceof HungryMistDrawback), "Downside 4 (Hungry Mist) is on the sphere");
         for (UniquenessDrawback d : U.drawbacks())
             h.assertTrue(d.describe() != null && !d.describe().getString().isBlank(), "Every downside has a tooltip line");
