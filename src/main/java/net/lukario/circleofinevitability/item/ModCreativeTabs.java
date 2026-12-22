@@ -37,6 +37,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.IMPLOSION_BULLET.get());
                         output.accept(ModItems.SUBSTITUTE_FIGURINE.get());
                         output.accept(ModItems.COUNTERFEIT_EXIT.get());
+                        output.accept(ModItems.DESTINY_THREAD.get());
                     })
                     .build());
 

@@ -4,8 +4,8 @@ python3 tools/model_gen/blade_of_fate/generate.py src/main/resources/assets/circ
 python3 tools/model_gen/blade_of_fate/generate.py <assets> --only models,icons     just those parts
 python3 tools/model_gen/blade_of_fate/generate.py <assets> --preview /tmp/bof       also an icon contact sheet there
 
-Parts: models (models.py, with its plates from pictures.py and materials from textures.py), icons (icons.py) and sounds
-(sounds.py, needs ffmpeg). Drawing: art.py; building: kit.py. Pillow and numpy. A script for later keys (models2.py...) needs
+Parts: models and models2 (with their plates from pictures.py and pictures2.py, materials from textures.py), icons, icons2 and sounds
+(sounds.py, needs ffmpeg). Drawing: art.py; building: kit.py (boxes) and sculpt.py (figures, cloth). Pillow and numpy. A script for later keys (models3.py...) needs
 its name in PARTS and a main(assets).
 """
 import argparse
@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-PARTS = ('models', 'icons', 'sounds')
+PARTS = ('models', 'models2', 'icons', 'icons2', 'sounds')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

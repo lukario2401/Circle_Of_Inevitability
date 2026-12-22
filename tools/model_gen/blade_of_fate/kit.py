@@ -10,13 +10,13 @@ script writes the models registered in it: see the end of models.py. There are t
                                    it is stretched over the face
     ('@stave', u0, v0, u1, v1)     a part of a plate, 0..1 from its top left corner (u0 > u1 mirrors it)
 
-Shapes: box, seg (a stick from p to q), path (a thread through points), ring and band (round things), sheet (a flat
+Free shapes (any angle, bodies and cloth): sculpt.py. Shapes here: box, seg (a stick from p to q), path (a thread through points), ring and band (round things), sheet (a flat
 picture), extrude (a small picture made solid). Coordinates stay within -16..32, a box turns by 0, 22.5 or 45 degrees on
 one axis; front = north (-Z), right = +X. Rotations follow the right-hand rule: axis x: +Y tilts toward +Z; axis z: +Y
 tilts toward -X; axis y: +X toward -Z.
 
-Frames meant for .smooth() need the same boxes in the same order with the same pictures; their uv may change (the game
-glides the uv too, which is how the score writes itself).
+Frames meant for .smooth() need the same boxes in the same order with the same pictures; their uv may change (the score
+writes itself that way), but ModelFxRenderer.glideToward glides only corners: until it does the uv too, a changed uv jumps at the next frame.
 """
 import json
 import math
@@ -241,7 +241,8 @@ def to_json(m, cells, atlas_size):
             shown[face] = {'uv': [round(n, 4) for n in (x / w * 16, y / h * 16, (x + pw) / w * 16, (y + ph) / h * 16)], 'texture': '#0'}
         element = {'name': name, 'from': frm, 'to': to}
         if rot:
-            element['rotation'] = {'angle': rot[1], 'axis': rot[0], 'origin': [round(float(v), 4) for v in rot[2]]}
+            origin = [round(float(v), 4) for v in rot[2]]
+            element['rotation'] = dict(zip('xyz', rot[1]), origin=origin) if rot[0] == 'xyz' else {'angle': rot[1], 'axis': rot[0], 'origin': origin}
         element['faces'] = shown
         out.append(element)
     return out, used

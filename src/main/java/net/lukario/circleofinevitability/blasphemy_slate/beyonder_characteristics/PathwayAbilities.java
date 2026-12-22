@@ -550,6 +550,10 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatePrying(player, level, sl, true)),
             new Ability("Blade Of Fate", 4, "Words of Fate", 6, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.wordsOfFate(player, level, sl, true)),
+            new Ability("Blade Of Fate", 5, "False Death", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.falseDeath(player, level, sl, true)),
+            new Ability("Blade Of Fate", 6, "Fatebending", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatebending(player, level, sl, true)),
             // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md): all 7 keys built ----
             new Ability("Angel Of Redemption", 1, "Dance", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionDance(player, level, sl, true)),

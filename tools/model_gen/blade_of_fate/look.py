@@ -54,7 +54,9 @@ def quads(name):
         for e in model['elements']:
             r, o = np.eye(4), np.zeros(3)
             if 'rotation' in e:
-                r, o = rot(e['rotation']['axis'], e['rotation']['angle']), np.array(e['rotation']['origin'], float)
+                q = e['rotation']
+                r = rot(q['axis'], q['angle']) if 'axis' in q else rot('z', q['z']) @ rot('y', q['y']) @ rot('x', q['x'])
+                o = np.array(q['origin'], float)
             for face, d in e['faces'].items():
                 c = np.array([r[:3, :3] @ (np.array(p, float) - o) + o for p in corners(e['from'], e['to'], face)]) / 16
                 out.append((c, np.array(d['uv'], float) / 16, model['textures'][d['texture'][1:]], face))
@@ -140,7 +142,7 @@ def scene(items, eye, target, size=(480, 360), fov=50, back=(52, 57, 66), ortho=
         out[ok] = (np.array([.29, .33, .27]) + check[..., None] * .02)[ok]
         depth[ok] = t[ok]
     todo = []
-    sun = np.array([.2, 1, -.7]) / np.linalg.norm([.2, 1, -.7])
+    sun, moon = (np.array(v) / np.linalg.norm(v) for v in ([.2, 1, -.7], [-.2, 1, .7]))
     for item in items:
         for c, uv, tex, tint, lit in item.faces():
             mid = (c[1] + c[2]) / 2
@@ -181,7 +183,8 @@ def scene(items, eye, target, size=(480, 360), fov=50, back=(52, 57, 66), ortho=
         tu = np.clip(((uv[0] + (uv[2] - uv[0]) * s[ok]) * tw).astype(int), 0, tw - 1)
         tv = np.clip(((uv[1] + (uv[3] - uv[1]) * v[ok]) * th).astype(int), 0, th - 1)
         col = tex[tv, tu] * tint
-        shade = 1.0 if lit else .45 + .55 * max(0, (n / math.sqrt(area)) @ sun)
+        n = n / math.sqrt(area)                                     # the game's two lamps
+        shade = 1.0 if lit else min(1, .4 + .6 * (max(0, n @ sun) + max(0, n @ moon)))
         alpha = col[:, 3:]
         part = out[y0:y1, x0:x1]
         part[ok] = part[ok] * (1 - alpha) + col[:, :3] * shade * alpha

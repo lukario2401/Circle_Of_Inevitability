@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Looks and sounds of keys 1 to 4 of the Blade Of Fate Pathway (BladeOfFate.java), and the pieces every key shares. The
@@ -384,30 +385,46 @@ public final class BladeOfFateFx {
     // Key 2: Fate Symphony
     // =========================
 
-    /** Where the violin is held, from the top of the head: right, up, forward (blocks); which way its neck looks; its size. */
-    private static final float HELD_RIGHT = -0.14f, HELD_UP = -0.46f, HELD_AHEAD = 0.13f, HELD_YAW = -35f, HELD_PITCH = 80f, HELD_SIZE = 0.36f;
+    /** How the violin is held, from the top of the head: right, up, ahead (blocks); which way its neck looks; its size. */
+    private record Held(float right, float up, float ahead, float yaw, float pitch, float size) {}
+
+    /** Under the chin, as everyone sees it; and as the player's own eyes see it: further off, lower and smaller, in the corner of the screen. */
+    private static final Held UNDER_CHIN = new Held(-0.14f, -0.46f, 0.13f, -35f, 80f, 0.36f), OWN_VIEW = new Held(-0.44f, -0.63f, 0.52f, -22f, 68f, 0.23f);
     /** How far the bow travels to either side. */
     private static final float BOW_WAY = 0.21f;
+
+    /** Something worn on the head that others see one way and the wearer another. */
+    private static void held(ServerLevel sl, LivingEntity player, Function<Held, ModelFx> model) {
+        float k = tall(player);
+        ModelFx seen = model.apply(UNDER_CHIN).turningWithHead(), own = model.apply(OWN_VIEW).turningWithHead().seenByWearer();
+        for (ServerPlayer viewer : sl.players()) {
+            Held way = viewer == player ? OWN_VIEW : UNDER_CHIN;
+            if (viewer.distanceToSqr(player) < 160 * 160) ParticleShapes.modelOnFor(viewer, viewer == player ? own : seen, player, new Vec3(0, way.up * k, 0), 0, 0, 0);
+        }
+    }
 
     /**
      * The violin under the chin and the bow on its strings: it goes with the head, so the player sees it too, as a violinist
      * does. strokes = the ticks each bow stroke takes, one after another, the last one again and again.
      */
     private static void violin(ServerLevel sl, LivingEntity player, int ticks, String tag, int... strokes) {
-        float k = tall(player), size = HELD_SIZE * k;
-        ModelFx violin = VIOLIN.scale(size).lifetime(ticks).fade(4, 6).tag(tag).seenByWearer()
-                .key(0, ModelFx.pose().move(HELD_AHEAD * k, -0.12f * k, HELD_RIGHT * k).yaw(HELD_YAW).pitch(HELD_PITCH + 14).spin(194))
-                .key(5, ModelFx.pose().up(0).pitch(HELD_PITCH), ModelFx.Ease.OUT);
-        ParticleShapes.modelOnHead(sl, violin, player, HELD_UP * k, 0, 0, 0);
+        float k = tall(player);
+        held(sl, player, way -> VIOLIN.scale(way.size * k).lifetime(ticks).fade(4, 6).tag(tag)
+                .key(0, ModelFx.pose().move(way.ahead * k, -0.12f * k, way.right * k).yaw(way.yaw).pitch(way.pitch + 14).spin(194))
+                .key(5, ModelFx.pose().up(0).pitch(way.pitch), ModelFx.Ease.OUT));
+        held(sl, player, way -> bow(way, k, ticks, tag, strokes));
+    }
 
-        double neck = Math.toRadians(HELD_YAW), across = Math.toRadians(HELD_YAW - 90), lie = Math.toRadians(HELD_PITCH);
+    private static ModelFx bow(Held way, float k, int ticks, String tag, int... strokes) {
+        float size = way.size * k, reach = BOW_WAY * size / UNDER_CHIN.size;
+        double neck = Math.toRadians(way.yaw), across = Math.toRadians(way.yaw - 90), lie = Math.toRadians(way.pitch);
         double along = 13.0 / 16 * size;                                                    // from the chin to where the bow lies on the strings
-        float right = (float) (HELD_RIGHT * k + Math.sin(neck) * Math.sin(lie) * along);
-        float ahead = (float) (HELD_AHEAD * k + Math.cos(neck) * Math.sin(lie) * along);
+        float right = (float) (way.right * k + Math.sin(neck) * Math.sin(lie) * along);
+        float ahead = (float) (way.ahead * k + Math.cos(neck) * Math.sin(lie) * along);
         float up = (float) (Math.cos(lie) * along + 4.1 / 16 * size);
-        float outX = (float) Math.sin(across) * BOW_WAY * k, outZ = (float) Math.cos(across) * BOW_WAY * k;
-        ModelFx bow = BOW.scale(size * 1.1f).lifetime(ticks).fade(4, 6).tag(tag).seenByWearer()
-                .key(0, ModelFx.pose().move(ahead - outZ, up + 0.12f * k, right - outX).yaw(HELD_YAW - 90).pitch(90))
+        float outX = (float) Math.sin(across) * reach, outZ = (float) Math.cos(across) * reach;
+        ModelFx bow = BOW.scale(size * 1.1f).lifetime(ticks).fade(4, 6).tag(tag)
+                .key(0, ModelFx.pose().move(ahead - outZ, up + 0.12f * k, right - outX).yaw(way.yaw - 90).pitch(90))
                 .key(5, ModelFx.pose().up(up), ModelFx.Ease.OUT);
         int at = 5;
         for (int i = 0; at < ticks && i < 56; i++) {
@@ -415,7 +432,7 @@ public final class BladeOfFateFx {
             int side = i % 2 == 0 ? 1 : -1;
             bow = bow.key(at, ModelFx.pose().right(right + outX * side).forward(ahead + outZ * side).roll(i % 3 * 5 - 5), ModelFx.Ease.IN_OUT);
         }
-        ParticleShapes.modelOnHead(sl, bow, player, HELD_UP * k, 0, 0, 0);
+        return bow;
     }
 
     /** One silver note let go at a place, rising as it fades. */
@@ -514,9 +531,9 @@ public final class BladeOfFateFx {
         if (PLAYING.remove(player.getUUID()) == null && !broken) return;
         ParticleShapes.clearModels(sl, player, MUSIC_TAG);
         float k = tall(player);
-        ParticleShapes.modelOnHead(sl, VIOLIN.scale(HELD_SIZE * k).lifetime(12).fade(0, 8).seenByWearer()        // it sinks from the shoulder
-                .key(0, ModelFx.pose().move(HELD_AHEAD * k, 0, HELD_RIGHT * k).yaw(HELD_YAW).pitch(HELD_PITCH).spin(194))
-                .key(12, ModelFx.pose().up(-0.5f * k).pitch(HELD_PITCH + (broken ? 60 : 25)).roll(broken ? 25 : 0), ModelFx.Ease.IN), player, HELD_UP * k, 0, 0, 0);
+        held(sl, player, way -> VIOLIN.scale(way.size * k).lifetime(12).fade(0, 8)                              // it sinks from the shoulder
+                .key(0, ModelFx.pose().move(way.ahead * k, 0, way.right * k).yaw(way.yaw).pitch(way.pitch).spin(194))
+                .key(12, ModelFx.pose().up(-0.5f * k).pitch(way.pitch + (broken ? 60 : 25)).roll(broken ? 25 : 0), ModelFx.Ease.IN));
         Vec3 at = chest(player).add(Spells.flatLook(player).scale(0.5));
         ParticleShapes.modelOn(sl, STAVE_RING.scale(0.95f * k).lifetime(14).fade(0, 12).spin(broken ? 9f : -1f)
                 .key(14, ModelFx.pose().scale(broken ? 1.5f : 0.7f).up(broken ? -0.7f : 0.5f), ModelFx.Ease.OUT), player, new Vec3(0, 0.95 * k, 0), player.getYRot(), 0, 0);
@@ -959,5 +976,6 @@ public final class BladeOfFateFx {
         COVERED.remove(id);
         GUESSING.remove(id);
         WALL_SHOWN.remove(id);
+        BladeOfFateFxHigher.forget(id);
     }
 }

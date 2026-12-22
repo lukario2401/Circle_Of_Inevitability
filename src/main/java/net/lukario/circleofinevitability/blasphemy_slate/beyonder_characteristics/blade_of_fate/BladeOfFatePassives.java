@@ -1,36 +1,59 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequencePassives;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends;
 import net.lukario.circleofinevitability.combat.AimCreature;
 import net.lukario.circleofinevitability.combat.EntitySight;
 import net.lukario.circleofinevitability.combat.HudCounter;
 import net.lukario.circleofinevitability.combat.Information;
 import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.PlayerMap;
+import net.lukario.circleofinevitability.combat.Provoked;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Threats;
 import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.item.artifacts.door.DoorHidden;
+import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.status.Concealment;
+import net.lukario.circleofinevitability.status.Falter;
 import net.lukario.circleofinevitability.status.FateThreads;
+import net.lukario.circleofinevitability.status.Fear;
+import net.lukario.circleofinevitability.status.Marionette;
+import net.lukario.circleofinevitability.status.Misfortune;
 import net.lukario.circleofinevitability.status.Slumber;
+import net.lukario.circleofinevitability.status.Taunt;
 import net.lukario.circleofinevitability.status.Unnoticed;
+import net.lukario.circleofinevitability.status.Unreadable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
@@ -48,8 +71,13 @@ import java.util.UUID;
  *   8 Musician             they hear hidden and invisible creatures within 12 blocks
  *   7 Danger Premonition   a thread twitches about a second before a blow, a shot or a blast lands
  *   6 Mute                 their steps and swings make no vibration: sculk sensors and wardens do not hear them
+ *   5 Deceased             the undead leave them alone until they strike one, they need no air, no poison, wither or
+ *                          hunger takes hold, and a search from further than 32 blocks passes over them as over a dead man
+ *   4 Partial Godhood      more health with every Sequence, Resistance, half of any Misfortune, and what binds,
+ *                          frightens or confuses them lasts half as long
  *
- * Dreamless and Mute hold for Beyonder mobs of the Pathway too. The effects are in SequencePassives.
+ * Dreamless and Mute hold for Beyonder mobs of the Pathway too, and so does Deceased except for the far
+ * search. The effects are in SequencePassives.
  */
 public final class BladeOfFatePassives {
 
@@ -64,6 +92,16 @@ public final class BladeOfFatePassives {
     static final int DANGER_AHEAD = 20, DANGER_EVERY = 4;
     static final int DANGER_SAME = 60;                          // the same danger is felt again only after this
     static final int DANGER_ANY = 15;                           // and two different ones are at least this far apart
+
+    static final int TRUCE_BROKEN = 1200;                       // an undead they struck fights them this long
+    static final double KIN_SAW = 8;                            // and so do the undead this close to it
+    static final double SEARCHED_FROM = 32;                     // from further away divination finds a dead man
+    static final int SEARCH_TICKS = 40;
+
+    static final int GODHOOD_HEALTH = 8, GODHOOD_HEALTH_MORE = 4;       // at Sequence 4, and for each Sequence past it
+    static final float GODHOOD_HOLDS = 0.5f;                    // roots, fear and faltering last this share
+    private static final Identifier GODHOOD_ID = Physique.id("blade_of_fate_godhood");
+    private static final String GODHOOD = "blade_of_fate_godhood";
 
     private static final String THREADS = "blade_of_fate_threads", HEARD = "blade_of_fate_heard", FELT = "blade_of_fate_felt";
 
@@ -193,12 +231,63 @@ public final class BladeOfFatePassives {
     }
 
     // =========================
+    // 5: Deceased
+    // =========================
+
+    static boolean isDeceased(LivingEntity one) {
+        return BladeOfFate.isBladeOfFate(one, BladeOfFate.DECEASED);
+    }
+
+    /** SequencePassives, once a second: air is not needed, the undead lose interest, and far searches find a dead man. */
+    public static void deceased(Player who) {
+        if (!(who instanceof ServerPlayer player)) return;
+        if (player.getAirSupply() < player.getMaxAirSupply()) player.setAirSupply(player.getMaxAirSupply());
+        for (Mob mob : LoseTrack.chasing(player, 32)) if (leavesDeadAlone(mob, player)) LoseTrack.forget(mob, player);
+        // a stronger veil from elsewhere is left to run out by itself
+        if (!Unreadable.isUnreadable(player) || Unreadable.range(player) == SEARCHED_FROM) Unreadable.apply(player, SEARCH_TICKS, SEARCHED_FROM);
+    }
+
+    /** An undead with a will of its own takes one of the Deceased for its kind, until they strike it. */
+    static boolean leavesDeadAlone(LivingEntity undead, LivingEntity deceased) {
+        if (!undead.is(EntityTypeTags.UNDEAD) || !(undead instanceof Mob mob) || !isDeceased(deceased)) return false;
+        if (Spells.isNaturalBoss(undead) || Beyonders.isBeyonder(undead) || Provoked.within(undead, deceased, TRUCE_BROKEN)) return false;
+        return !Taunt.isTaunted(undead) && !Marionette.isMarionette(undead) && !MobFriends.isFriendMob(undead)
+                && !(mob instanceof OwnableEntity owned && owned.getOwnerReference() != null);
+    }
+
+    /** What only kills the living. */
+    private static boolean onlyHurtsTheLiving(DamageSource source) {
+        return source.is(DamageTypes.DROWN) || source.is(DamageTypes.STARVE) || source.is(DamageTypes.WITHER);
+    }
+
+    // =========================
+    // 4: Partial Godhood
+    // =========================
+
+    static boolean isDemigod(LivingEntity one) {
+        return BladeOfFate.isBladeOfFate(one, BladeOfFate.FATEBENDER);
+    }
+
+    /** SequencePassives, once a second: the body of a demigod. It goes again when nobody renews it. */
+    public static void partialGodhood(Player who) {
+        Timers.start(who, GODHOOD, SequencePassives.CHECK_EVERY_TICKS * 2);
+        godhoodBody(who);
+    }
+
+    private static void godhoodBody(Player who) {
+        int health = GODHOOD_HEALTH;
+        for (int s = BladeOfFate.FATEBENDER - 1; s >= 0; s--) if (BladeOfFate.isBladeOfFate(who, s)) health += GODHOOD_HEALTH_MORE;
+        Physique.keep(who, Attributes.MAX_HEALTH, GODHOOD_ID, health, AttributeModifier.Operation.ADD_VALUE, Timers.active(who, GODHOOD));
+    }
+
+    // =========================
     // Events
     // =========================
 
     static void tick(ServerPlayer player, ServerLevel sl) {
         EntitySight.tick(player);                               // the outlines of Feel the Flow and of hearing run out
         if (player.tickCount % LOOK_EVERY == 0) showThreads(player, sl);
+        if (player.tickCount % SequencePassives.CHECK_EVERY_TICKS == 0) godhoodBody(player);
         if (player.tickCount % DANGER_EVERY == 0 && !player.isSpectator() && !player.isCreative()
                 && BladeOfFate.isBladeOfFate(player, BladeOfFate.FATE_PRYER)) premonition(player, sl);
     }
@@ -208,7 +297,14 @@ public final class BladeOfFatePassives {
         return false;
     }
 
-    static void hurt(LivingHurtEvent event) {}
+    /** The truce of the dead ends for whom they strike, and for its kin that saw it. */
+    static void hurt(LivingHurtEvent event) {
+        LivingEntity struck = event.getEntity();
+        if (!(event.getSource().getEntity() instanceof LivingEntity striker) || striker == struck
+                || !struck.is(EntityTypeTags.UNDEAD) || !isDeceased(striker)) return;
+        Provoked.by(struck, striker);
+        Provoked.spread(struck, striker, KIN_SAW);
+    }
 
     static void clearState(Player player) {
         DANGERS.remove(player);
@@ -224,6 +320,11 @@ public final class BladeOfFatePassives {
 
         static {
             Slumber.addImmunity(BladeOfFatePassives::isDreamless);
+            Misfortune.addHalfLevels(BladeOfFatePassives::isDemigod);
+            Information.addHidden(one -> one instanceof LivingEntity living && isDeceased(living));
+            Root.addDurationScale((target, restriction) -> isDemigod(target) ? GODHOOD_HOLDS : 1f);
+            Fear.addDurationScale(target -> isDemigod(target) ? GODHOOD_HOLDS : 1.0);
+            Falter.addDurationScale(target -> isDemigod(target) ? GODHOOD_HOLDS : 1.0);
         }
 
         private PassiveEvents() {}
@@ -232,6 +333,26 @@ public final class BladeOfFatePassives {
         @SubscribeEvent
         public static boolean onDreamlessPhantomTarget(LivingChangeTargetEvent event) {
             return event.getEntity() instanceof Phantom && event.getNewTarget() != null && isDreamless(event.getNewTarget());
+        }
+
+        /** The undead do not pick one of the Deceased. */
+        @SubscribeEvent
+        public static boolean onDeceasedTarget(LivingChangeTargetEvent event) {
+            LivingEntity wanted = event.getNewTarget();
+            return wanted != null && !wanted.level().isClientSide() && leavesDeadAlone(event.getEntity(), wanted);
+        }
+
+        /** Water, hunger and withering kill only the living. */
+        @SubscribeEvent
+        public static boolean onDeceasedSuffers(LivingAttackEvent event) {
+            return !event.getEntity().level().isClientSide() && onlyHurtsTheLiving(event.getSource()) && isDeceased(event.getEntity());
+        }
+
+        @SubscribeEvent
+        public static void onDeceasedEffect(MobEffectEvent.Applicable event) {
+            Holder<MobEffect> effect = event.getEffectInstance().getEffect();
+            if ((effect.is(MobEffects.POISON) || effect.is(MobEffects.WITHER) || effect.is(MobEffects.HUNGER))
+                    && !event.getEntity().level().isClientSide() && isDeceased(event.getEntity())) event.setResult(Result.DENY);
         }
 
         /** A shot leaves someone's hand (Foretell waits for it), and what a Mute does is not heard. */

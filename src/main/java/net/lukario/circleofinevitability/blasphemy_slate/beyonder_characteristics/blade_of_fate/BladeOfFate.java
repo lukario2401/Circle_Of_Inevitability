@@ -36,6 +36,9 @@ import java.util.List;
  *   3 Fate Prying      Pry Into Fate 7, Read One Thread 7, Read Ahead 7, Foretell 7                  BladeOfFatePrying
  *   4 Words of Fate    It Cannot Be Avoided 6, You Will Fall Here 6, You Will Not Reach Me 6,        BladeOfFateWords
  *                      You Will Live 6
+ *   5 False Death      False Death 5, Prepared Death 5, Rise Again 5, Declared Dead 5                BladeOfFateDeath
+ *   6 Fatebending      Bend Fate 4, Tie Fates 4, Fated Meeting 4, Mythical Form 4,                   BladeOfFateBending, BladeOfFateForm
+ *                      Destiny Thread 3                                                              DestinyThread
  *
  * Reusable parts live outside: status/FateThreads (threads one creature holds of another's fate) and combat/LatentFates
  * (what already waits in a creature, made to happen).
@@ -121,8 +124,37 @@ public final class BladeOfFate {
             .entry("you_will_live", BladeOfFateFx.WHEEL + "you_will_live", "You Will Live", MUTE, BladeOfFateWords.LIVE_COST, 0, BladeOfFateWords::youWillLive)
             .description(BladeOfFateWords.described("Say it to the friend you look at, or to yourself. For 20 seconds a deadly blow leaves them on one heart, and nothing can hurt them for the 2 seconds after."));
 
+    static final AbilityWheel FALSE_DEATH = wheel("blade_of_fate_false_death", "False Death")
+            .entry("false_death", BladeOfFateFx.WHEEL + "false_death", "False Death", DECEASED, BladeOfFateDeath.FALSE_COST, 0, BladeOfFateDeath::falseDeath)
+            .description("Drop dead. A body that looks like you falls where you stand: whatever hunts you hunts it, and your harmful effects, curses, marks and ill luck fall onto it. You walk away unseen and quick for 10 seconds, or until you strike. Whoever destroys the body believes you dead and forgets you for 30 seconds.")
+            .notCopyable()
+            .entry("prepared_death", BladeOfFateFx.WHEEL + "prepared_death", "Prepared Death", DECEASED, BladeOfFateDeath.PREPARED_COST, 0, BladeOfFateDeath::preparedDeath)
+            .description("For 5 minutes your next death is already arranged: the killing blow kills a false you, and you stand up to 10 blocks away with a third of your health, unseen for 6 seconds.")
+            .notCopyable()
+            .entry("rise_again", BladeOfFateFx.WHEEL + "rise_again", "Rise Again", DECEASED, BladeOfFateDeath.RISE_COST, 0, BladeOfFateDeath::riseAgain)
+            .description("Go back into your false body from up to 64 blocks away. It sits up: enemies within 6 blocks are wounded and flee, and you are free of whatever clung to you.")
+            .notCopyable()
+            .entry("declared_dead", BladeOfFateFx.WHEEL + "declared_dead", "Declared Dead", DECEASED, BladeOfFateDeath.DECLARED_COST, 0, BladeOfFateDeath::declaredDead)
+            .description("For 15 seconds (half as long for a boss) the world treats the enemy you look at as dead. It cannot be healed or helped, its blessings end, its servants and friends leave it, and its blows are 30% weaker.");
+
+    static final AbilityWheel FATEBENDING = wheel("blade_of_fate_bending", "Fatebending")
+            .entry("bend_fate", BladeOfFateFx.WHEEL + "bend_fate", "Bend Fate", FATEBENDER, BladeOfFateBending.BEND_COST, 0, BladeOfFateBending::bendFate)
+            .description("Look at an enemy: for 20 seconds everything goes wrong for it. Its blows miss, its shots curve away, it stumbles, and ill luck finds it. Look at a friend, or at nobody for yourself: everything goes right. A quarter of all blows miss them, theirs land hard, their shots curve in, and good luck follows.")
+            .entry("tie_fates", BladeOfFateFx.WHEEL + "tie_fates", "Tie Fates", FATEBENDER, BladeOfFateBending.TIE_COST, 0, BladeOfFateBending::tieFates)
+            .description("Choose: the enemy you look at and up to four others within 12 blocks of it share half of what any of them suffers for 15 seconds; or its fate is tied to yours, and it suffers 40% of what is done to you.")
+            .entry("fated_meeting", BladeOfFateFx.WHEEL + "fated_meeting", "Fated Meeting", FATEBENDER, BladeOfFateBending.MEETING_COST, 0, BladeOfFateBending::fatedMeeting)
+            .description("Choose the creature you look at, or any you hold threads of in this world, however far. It comes to you, you go to it, or it meets another of them.")
+            .notCopyable()
+            .entry("mythical_form", BladeOfFateFx.WHEEL + "mythical_form", "Mythical Form", FATEBENDER, BladeOfFateForm.COST, 0, BladeOfFateForm::mythicalForm)
+            .description(BladeOfFateForm::description)
+            .free(BladeOfFateForm::isInForm)
+            .notCopyable()
+            .entry("destiny_thread", BladeOfFateFx.WHEEL + "destiny_thread", "Destiny Thread", FATES_ATTENDANT, DestinyThread.COST, 0, DestinyThread::spin)
+            .description("Draw the destiny of the creature you look at out as a thread you can hold. Whoever holds it knows where that creature is, how it fares and what it does, in any world. Use it to follow it; it snaps when the creature dies.")
+            .notCopyable();
+
     /** Every wheel, key 1 first. */
-    static final List<AbilityWheel> WHEELS = List.of(SENSATION, SYMPHONY, PRYING, WORDS);
+    static final List<AbilityWheel> WHEELS = List.of(SENSATION, SYMPHONY, PRYING, WORDS, FALSE_DEATH, FATEBENDING);
 
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns();
@@ -152,6 +184,16 @@ public final class BladeOfFate {
     /** Key 4: the Words of Fate wheel. */
     public static void wordsOfFate(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, MUTE)) WORDS.press(player);
+    }
+
+    /** Key 5: the False Death wheel. */
+    public static void falseDeath(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, DECEASED)) FALSE_DEATH.press(player);
+    }
+
+    /** Key 6: the Fatebending wheel. */
+    public static void fatebending(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, FATEBENDER)) FATEBENDING.press(player);
     }
 
     // =========================
@@ -192,13 +234,17 @@ public final class BladeOfFate {
             BladeOfFatePrying.tick(player, sl);
             BladeOfFateWords.tick(player, sl);
             BladeOfFatePassives.tick(player, sl);
+            BladeOfFateDeath.tick(player, sl);
+            BladeOfFateBending.tick(player, sl);
+            BladeOfFateForm.tick(player, sl);
         }
 
         /** A blow about to land: true stops it. */
         @SubscribeEvent(priority = Priority.HIGH)
         public static boolean onBladeOfFateAttacked(LivingAttackEvent event) {
             return !event.getEntity().level().isClientSide()
-                    && (BladeOfFateSensation.attacked(event) || BladeOfFatePrying.attacked(event) || BladeOfFateWords.attacked(event));
+                    && (BladeOfFateSensation.attacked(event) || BladeOfFatePrying.attacked(event) || BladeOfFateWords.attacked(event)
+                    || BladeOfFateDeath.attacked(event) || BladeOfFateBending.attacked(event) || BladeOfFateForm.attacked(event));
         }
 
         @SubscribeEvent
@@ -208,6 +254,9 @@ public final class BladeOfFate {
             BladeOfFatePrying.hurt(event);
             BladeOfFateWords.hurt(event);
             BladeOfFatePassives.hurt(event);
+            BladeOfFateDeath.hurt(event);
+            BladeOfFateBending.hurt(event);
+            BladeOfFateForm.hurt(event);
         }
 
         @SubscribeEvent(priority = Priority.LOW)
@@ -269,5 +318,8 @@ public final class BladeOfFate {
         BladeOfFatePrying.clearState(player);
         BladeOfFateWords.clearState(player);
         BladeOfFatePassives.clearState(player);
+        BladeOfFateDeath.clearState(player);
+        BladeOfFateBending.clearState(player);
+        BladeOfFateForm.clearState(player);
     }
 }

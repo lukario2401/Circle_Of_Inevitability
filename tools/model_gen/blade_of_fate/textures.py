@@ -125,3 +125,50 @@ def glass(seed):
     streak = np.exp(-((U + V * .6 - .6) / .08) ** 2) + .6 * np.exp(-((U + V * .6 - .9) / .04) ** 2)
     return picture(ramp(streak, '30405C', SILVER), .5 + streak * .4)
 
+
+
+# ------------------------------------------------------------------ keys 5 and 6: the three women (new ones go at the end: the old keep their places)
+
+@material
+def skin(seed):
+    """Pale as a statue in moonlight."""
+    return solid(.6 + (noise(9, seed) - .5) * .5, 'C3B9C2', 'EADFDE', 'FBF4F0')
+
+
+@material
+def dress(seed):
+    """The plain white of their dresses."""
+    fold = .5 + .5 * np.sin(U * 9 + noise(12, seed) * 5)
+    return solid(.45 + fold * .4 + noise(5, seed) * .15, 'B4BED2', 'E6E8EC', 'FFFFFF')
+
+
+@material
+def dress_in(seed):
+    """Its inside, in shadow."""
+    return solid(noise(7, seed), '7D89A4', 'B0BACD')
+
+
+@material
+def hair_night(seed):
+    rnd = np.random.RandomState(seed).rand(1, CELL)
+    return solid(np.repeat(rnd, CELL, 0) * .6 + noise(9, seed) * .3, '11131D', '222736', '46506C')
+
+
+@material
+def hair_river(seed):
+    rnd = np.random.RandomState(seed).rand(1, CELL)
+    return solid(np.repeat(rnd, CELL, 0) * .7 + noise(9, seed) * .3, '4A6E96', RIVER, 'D4E6F6')
+
+
+@material
+def blade_dark(seed):
+    """The black half of the judge's knife."""
+    return solid(noise(9, seed) * .5 + np.exp(-((U + V * .5 - .7) / .12) ** 2) * .5, '0D0F17', '1F2433', '5A6684')
+
+
+@material
+def threads_soft(seed):
+    """Upright threads with air between them."""
+    rnd = np.random.RandomState(seed)
+    alive = (rnd.rand(1, CELL) < .5).repeat(CELL, 0)
+    return picture(ramp(noise(6, seed), 'B4C8E2', BRIGHT), alive * (.45 + .4 * noise(8, seed + 1)))

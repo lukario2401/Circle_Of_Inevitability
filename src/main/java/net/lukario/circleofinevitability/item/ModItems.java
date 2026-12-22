@@ -175,6 +175,14 @@ public final class ModItems {
     public static final RegistryObject<Item> SOUL_CONTRACT = ITEMS.register("soul_contract", () ->
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.SoulContractItem(good("soul_contract").stacksTo(1)));
 
+    // One creature's destiny, drawn out by a Blade Of Fate (blade_of_fate/DestinyThread)
+    public static final RegistryObject<Item> DESTINY_THREAD = ITEMS.register("destiny_thread", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.DestinyThread(properties("destiny_thread")
+                    .stacksTo(1).rarity(Rarity.RARE).component(DataComponents.LORE, new ItemLore(List.of(
+                            Component.translatable("tooltip.circle_of_inevitability.destiny_thread"),
+                            Component.translatable("tooltip.circle_of_inevitability.destiny_thread.use"),
+                            Component.translatable("tooltip.circle_of_inevitability.destiny_thread.snaps"))))));
+
     private static Item.Properties good(String name) {
         return properties(name).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable("tooltip.circle_of_inevitability." + name))));

@@ -1046,7 +1046,9 @@ public final class ModSounds {
     public static final java.util.Map<String, RegistryObject<SoundEvent>> BLADE_OF_FATE = group("blade_of_fate",
             "movement_1", "movement_2", "movement_3", "crescendo", "phrase", "gentle", "tuning", "sour", "score_written",
             "pluck", "snap", "thread", "ripple", "pry", "read", "premonition", "foretell_true", "word", "vow", "fall_here",
-            "lived", "trauma");
+            "lived", "trauma",
+            "body_falls", "cloth", "death_arranged", "rise", "bend_wrong", "bend_right", "knot", "meeting", "form", "form_ends",
+            "loom", "judge_cut", "destiny");
 
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {

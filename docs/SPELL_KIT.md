@@ -58,6 +58,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Make what already waits in a creature happen now (an old wound opens, ill luck strikes, its mind slips, sickness spreads), with new fates in one line | [`LatentFates`](#latentfates-what-already-waits-in-a-creature) | `combat/` |
 | Something played, danced or written in stages up to a finale, that a heavy blow or a silence breaks off | [`Performance`](#performance-played-in-stages-up-to-a-finale) | `combat/` |
 | "The longer I work on you, the worse it gets": threads one creature gathers of another's fate, that fray with time and can be used up | [`FateThreads`](#fatethreads-threads-of-a-creatures-fate) | `status/` |
+| A dead body of the player left lying there, in their skin and armour, that mobs hunt instead of them and that can be destroyed | [`FalseBody`](#falsebody-a-dead-body-of-a-player) | `combat/` |
+| "The world takes you for dead": no healing, no help, no blessings, its servants stand down, wild mobs lose it, weaker blows | [`DeclaredDead`](#declareddead-dead-to-the-world) | `status/` |
 | Blind something (mobs too) | [`Blind`](#blind) | `status/` |
 | Make something take more damage for a while (a curse) | [`Vulnerable`](#vulnerable) | `status/` |
 | Make a mob go after one chosen entity ("come at me"), or set mobs on each other | [`Taunt`](#taunt) | `status/` |
@@ -4417,6 +4419,9 @@ Tests: `-PtruthTests`.
 | `combat/LatentFates` | What already waits in a creature, made to happen now: `magnify(caster, target, sl, most, strength)`, `waiting(target, sl)`, `words(id)`. A new fate: `LatentFates.add(...)`, one line. |
 | `combat/Performance` | A performance in stages up to a finale, for players and mobs: `Performance.of(who, name).stages(...).finale(...).start()`. |
 | `status/FateThreads` | Threads one creature holds of another's fate: `gather`, `count`, `spend`, `takeAll`, `keep`, `cut`. |
+| `combat/FalseBody` | A lifelike dead body of a player, hunted and destroyed instead of them: `FalseBody.leave(player).draws(24).at(sl, feet)`. |
+| `status/DeclaredDead` | The world treats a creature as dead: `apply(caster, target, ticks)`, `isDeclared`, `ticksLeft`, `end`. |
+| `status/BentFate` | For a while everything goes wrong, or right, for someone: `wrong(target, source, ticks)`, `right(...)`, `isWrong`, `isRight`, `end`, `addListener`. |
 
 Tests: `-PonlyTests=blade_of_fate_*`.
 
@@ -4485,3 +4490,61 @@ FateThreads.addListener((holder, target, before, now) -> ...);
 ```
 
 One thread frays 20 s after the last one was gathered, and then another every 20 s; faster from a creature of a stronger Sequence. The target's death ends the hold. Kept in memory only: a restart lets go of everything.
+
+### BentFate: everything goes wrong, or right
+
+```java
+BentFate.wrong(target, caster, Spells.holdLength(target, 400));   // shorter on bosses and players; false: it does not bend
+BentFate.right(friend, caster, 400);                              // 'caster' may be null in both
+BentFate.isWrong(e)   BentFate.isRight(e)   BentFate.isBent(e)   BentFate.ticksLeft(e)
+BentFate.end(e);
+```
+
+| | Wrong | Right |
+| --- | --- | --- |
+| Blows | 30% of its own miss (`Falter`), its critical hits count as plain ones | 25% of those at it miss, 1 in 4 of its own lands 25% harder |
+| Shots | its own curve away from what they fly at | its own curve toward the enemy they fly at |
+| Body | it stumbles every 3 to 6 seconds (half as often for players and bosses) | falls do not hurt |
+| Luck | +3 Misfortune at the start | +2 Fortune at the start |
+
+Applying one ends the other; the same again keeps the later end. A cleanse takes the wrong kind off. It ends on death and logout and is not saved. Shots are vanilla `Projectile`s; a `Shot` or `Seeker` does not curve, but its damage still misses.
+
+It has no look of its own, so draw what happens in a listener. `BEAT` comes every 10 ticks.
+
+```java
+static {
+    BentFate.addListener((who, moment, wrong, at) -> {
+        if (moment == BentFate.Moment.SHOT && who.level() instanceof ServerLevel sl) MyFx.flick(sl, at);
+    });
+    BentFate.addImmunity(who -> hasNoFate(who));                  // neither bends
+}
+```
+
+### FalseBody: a dead body of a player
+
+```java
+LivingEntity body = FalseBody.leave(player)
+        .lasts(1200).health(40)              // a minute, or 40 damage (armour does not count)
+        .draws(24)                           // mobs within 24 blocks of it that hunt the player attack it (default 0: none)
+        .most(1)                             // older ones go
+        .onBeat(one -> ...)                  // once a second
+        .onDestroyed(killer -> ...)          // killer may be null
+        .onEnd((one, why) -> ...)            // exactly once: DESTROYED, TIME, REPLACED, OWNER_GONE, GONE, ENDED
+        .at(sl, player.position());          // null for a mob: only players leave bodies
+FalseBody.of(player)     FalseBody.isFalse(entity)     FalseBody.ownerId(entity)     FalseBody.drawn(body)
+FalseBody.end(body)      FalseBody.endAll(player)
+```
+
+It is a vanilla `Mannequin`, so a `LivingEntity`: enemies' spells can choose it, and it carries potion effects, Misfortune and marks if you move them onto it (`BladeOfFateDeath.shed`). The player and their friends do not hurt it, nobody heals it, and poison or wither without an attacker does not wear it down. A mob the player strikes after the body fell is not drawn any more. The armour is only its look: no stats, no enchantments, never an item. Its destruction is no death to the game: no drops, no experience, no `LivingDeathEvent`. Not saved. For a decoy that walks or is built on a mob, use `Lure`.
+
+### DeclaredDead: dead to the world
+
+```java
+DeclaredDead.apply(caster, target, 300);     // false: immune or dead already. Half as long on a boss
+DeclaredDead.isDeclared(target)   DeclaredDead.ticksLeft(target)   DeclaredDead.end(target)
+DeclaredDead.standsDown(servant)             // its master is declared dead
+DeclaredDead.addListener((target, begins) -> ...);        // once, in a static block
+DeclaredDead.addImmunity(entity -> isEternal(entity));
+```
+
+Nothing heals it, `Support` helps are blocked, its beneficial effects end and new ones do not take, and its blows are 30% weaker (`Enfeebled`). Its servants (tamed, marionettes and summons, a Legion, mob friends, helping hands) stop fighting and following and walk off; they stay its own and come back afterwards. Wild mobs of its side let go of its enemies until those strike them, and wild mobs that hunt it lose it; someone else's servants still attack it. Works on mobs and players. Logging out does not end it.
