@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.client.truth;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthVortex;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthVortex.Flow;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.network.TruthVortexActionPacket;
@@ -77,8 +78,9 @@ public final class TruthVortexScreen extends Screen {
         int inner = parties.size() > 12 ? 7 : 0, outer = parties.size() - inner;
         boolean in = index >= outer;
         double angle = in ? Math.PI * 2 * (index - outer) / inner : Math.PI * 2 * index / Math.max(1, outer);
-        double rx = in ? 58 : 108, ry = in ? 32 : 62;
-        return new Spot((int) Math.round(left() + WIDTH / 2.0 - Math.sin(angle) * rx), (int) Math.round(top() + HEIGHT / 2.0 + Math.cos(angle) * ry));
+        double rx = in ? 58 : 108, ry = in ? 32 : parties.size() <= 8 ? 58 : 62;
+        double names = parties.size() <= 12 ? 5 : 0;            // room for the name under the lowest
+        return new Spot((int) Math.round(left() + WIDTH / 2.0 - Math.sin(angle) * rx), (int) Math.round(top() + HEIGHT / 2.0 - names + Math.cos(angle) * ry));
     }
 
     private int nodeAt(double x, double y) {
@@ -317,7 +319,10 @@ public final class TruthVortexScreen extends Screen {
         buttons.add(new Button(x, y + 78, w, 20, "Last", "pattern_last", "What you wove last, as far as they are still here", !last.isEmpty(),
                 () -> fill(() -> last.forEach(one -> add(one.from(), one.to(), Flow.values()[Math.clamp(one.flow(), 0, Flow.values().length - 1)])))));
         buttons.add(new Button(x, y + 104, w, 20, "Clear", "pattern_draw", "Start over", !lines.isEmpty(), lines::clear));
-        buttons.add(new Button(x, y + HEIGHT - 24, w, 24, "Weave", "", "25000 spirituality, 40 seconds (Enter)", !lines.isEmpty(), this::weave));
+        long tied = lines.stream().flatMapToInt(line -> java.util.stream.IntStream.of(line.from(), line.to())).distinct().count();
+        String mist = tied >= TruthVortex.MIST_PARTIES ? "\n" + tied + " tied: one killing blow leaves you at 1 heart"
+                : "\n" + tied + " tied. From " + TruthVortex.MIST_PARTIES + " on, one killing blow leaves you at 1 heart";
+        buttons.add(new Button(x, y + HEIGHT - 24, w, 24, "Weave", "", TruthVortex.COST + " spirituality, " + TruthVortex.TICKS / 20 + " seconds (Enter)" + mist, !lines.isEmpty(), this::weave));
     }
 
     private void button(GuiGraphicsExtractor g, Button button, int mx, int my) {

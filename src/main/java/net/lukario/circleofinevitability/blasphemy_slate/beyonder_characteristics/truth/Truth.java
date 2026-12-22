@@ -184,7 +184,7 @@ public final class Truth {
             .description("Bring the creature you look at into your next offer, within a minute: whoever accepts is paid, and the one in the third chair complies. A player who must comply is asked.")
             .notCopyable()
             .entry("skim", TruthFx.WHEEL + "skim", "Skim", BLASPHEMER, TruthTable.SKIM_COST, 0, TruthTable::skim)
-            .description("For 15 seconds you take a quarter of every healing, blessing, summon and absorbed power within 32 blocks, and a coin from every trade. Friends are left alone.");
+            .description("For 15 seconds you take a quarter of every healing, blessing, summon and absorbed power within 32 blocks, and a coin from every trade of others. Friends are left alone.");
 
     static final AbilityWheel OVERSIGHT = wheel("truth_oversight", "Overseer and Vortex")
             .entry("oversee", TruthFx.WHEEL + "oversee", "Oversee", OVERSEER, TruthOverseer.OVERSEE_COST, 0, TruthOverseer::oversee)
@@ -382,6 +382,19 @@ public final class Truth {
             TruthSentences.clear();
             TruthFlaws.clear();
             TruthUncertain.clear();
+            event.getServer().getPlayerList().getPlayers().forEach(TruthEvents::leaves);
+        }
+
+        /** What they left with someone comes back to them, and nothing of theirs stays on others. */
+        private static void leaves(ServerPlayer player) {
+            TruthTable.gone(player);
+            TruthSealedTable.gone(player);
+            TruthVortex.end(player, false);
+        }
+
+        @SubscribeEvent
+        public static void onTruthLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+            if (event.getEntity() instanceof ServerPlayer player) leaves(player);
         }
 
         /** Before anything has changed the blow. */
@@ -440,7 +453,7 @@ public final class Truth {
 
         @SubscribeEvent
         public static void onTruthTrade(TradeWithVillagerEvent event) {
-            if (!event.getAbstractVillager().level().isClientSide()) TruthTable.traded(event.getAbstractVillager());
+            if (!event.getAbstractVillager().level().isClientSide()) TruthTable.traded(event.getAbstractVillager(), event.getEntity());
         }
 
         @SubscribeEvent
@@ -464,6 +477,7 @@ public final class Truth {
             if (event.getEntity().level().isClientSide()) return false;
             if (TruthVortex.died(event) || TruthUncertain.diedNot(event)) return true;
             TruthAmbition.died(event.getEntity());
+            if (event.getEntity() instanceof ServerPlayer player) leaves(player);
             return false;
         }
 

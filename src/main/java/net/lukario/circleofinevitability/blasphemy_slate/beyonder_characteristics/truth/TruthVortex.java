@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpirituality;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.SidePrompt;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -18,6 +19,7 @@ import net.lukario.circleofinevitability.ritual.Worship;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Invulnerable;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -56,25 +58,28 @@ import java.util.UUID;
  */
 public final class TruthVortex {
 
-    static final int COST = 25000;
-    static final int TICKS = 800;
+    public static final int COST = 25000;
+    public static final int TICKS = 800;
     static final double RADIUS = 48;
     static final int PARTIES = 20;                              // as many as the screen has room for, you included
     static final float HEALTH = 0.02f, SPIRITUALITY = 0.02f;    // of the giver's most, a second
+    static final float HEALTH_MOST = 0.04f;                     // however many lines drink from one giver
     static final float STRENGTH = 1f / 3, SPEED = 1f / 3;
     static final float MISS = 0.7f;                             // "mostly": this many of the parties' blows pass through
-    static final int MIST_PARTIES = 5, MIST_TICKS = 60;
+    public static final int MIST_PARTIES = 5;                   // with this many tied, the weaver does not die, once
+    static final int MIST_TICKS = 60;
     static final int STEP_WAIT = 20;
     static final double HEARING = 256;
     static final int PRAYER_COST = 1500;
 
+    private static final int THREAD_BEAT = 5;
     private static final String TIMER = "truth_vortex", STEP = "truth_vortex_step";
     private static final Identifier SPEED_ID = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "truth_vortex_speed");
 
     /** What a line carries, from its first party to its second. */
     public enum Flow {
         WOUNDS("Wounds", 0xFFC03030, "The damage the first takes, the second takes instead"),
-        HEALTH("Health", 0xFFE06070, "2% of its health a second, healed on the second"),
+        HEALTH("Health", 0xFFE06070, "2% of its health a second, healed on the second. One giver loses 4% a second at most"),
         STRENGTH("Strength", 0xFFE0B04A, "A third of its damage, added to the second"),
         SPEED("Speed", 0xFF9FC8D8, "A third of its speed, added to the second"),
         SPIRITUALITY("Spirituality", 0xFFA080D0, "2% of its spirituality a second"),
@@ -127,6 +132,12 @@ public final class TruthVortex {
 
     static boolean isOpen(Player player) {
         return OPEN.has(player);
+    }
+
+    /** Their body changed (the Mythical Form): the web is shown round the new one. */
+    static void redraw(ServerPlayer player) {
+        Vortex vortex = OPEN.get(player);
+        if (vortex != null && player.level() instanceof ServerLevel sl) TruthFxHigher.core(sl, player, (int) Math.max(1, vortex.until - sl.getGameTime()));
     }
 
     static int lines(LivingEntity who) {
@@ -188,15 +199,29 @@ public final class TruthVortex {
     /** From the screen: the lines drawn, by the numbers of the parties that were sent. */
     public static void drawn(ServerPlayer player, List<TruthVortexActionPacket.Line> drawn) {
         List<UUID> shown = SHOWN.remove(player);
-        if (shown == null || !Truth.isTruth(player, Truth.VORTEX_WEAVER) || !player.isAlive() || Root.has(player, RootRestriction.ABILITIES)) return;
+        if (shown == null || !Truth.isTruth(player, Truth.VORTEX_WEAVER) || !player.isAlive()) return;
+        if (Root.has(player, RootRestriction.ABILITIES)) {
+            Truth.refuse(player, "You are held. The web does not form.");
+            return;
+        }
+        List<UUID> partners = TruthOverseer.partners(player);
+        boolean lost = false;
         List<Line> lines = new ArrayList<>();
         for (TruthVortexActionPacket.Line one : drawn) {
             if (one.from() < 0 || one.from() >= shown.size() || one.to() < 0 || one.to() >= shown.size() || one.from() == one.to()
                     || one.flow() < 0 || one.flow() >= Flow.values().length || lines.size() >= lines(player)) continue;
             Line line = new Line(shown.get(one.from()), shown.get(one.to()), Flow.values()[one.flow()]);
-            if (!lines.contains(line)) lines.add(line);
+            if (!inReach(player, line.from, partners) || !inReach(player, line.to, partners)) lost = true;
+            else if (!lines.contains(line)) lines.add(line);
         }
+        if (lost) Truth.refuse(player, lines.isEmpty() ? "They are gone. There is nothing to tie." : "Someone is out of reach by now: their lines were left out.");
         weave(player, lines);
+    }
+
+    /** Still there: they may have walked off, or died, while the screen was open. */
+    private static boolean inReach(ServerPlayer player, UUID id, List<UUID> partners) {
+        LivingEntity one = find(player, id);
+        return one != null && (one == player || partners.contains(id) || one.level() == player.level() && one.distanceTo(player) <= RADIUS * 1.5);
     }
 
     /** Ties them. Pays. False when it was not woven. */
@@ -255,14 +280,16 @@ public final class TruthVortex {
             end(player, true);
             return;
         }
-        if (player.tickCount % 10 == 0) threads(player, sl, vortex);
+        if (player.tickCount % THREAD_BEAT == 0) threads(player, sl, vortex);
         if (player.tickCount % 20 == 0) beat(player, vortex);
     }
 
     private static void threads(ServerPlayer player, ServerLevel sl, Vortex vortex) {
-        for (Line line : vortex.lines) {
+        for (int i = 0; i < vortex.lines.size(); i++) {
+            Line line = vortex.lines.get(i);
             LivingEntity from = find(player, line.from), to = find(player, line.to);
-            if (from != null && to != null && from.level() == sl && to.level() == sl) TruthFxHigher.thread(sl, from, to, line.flow.color);
+            if (from != null && to != null && from.level() == sl && to.level() == sl)
+                TruthFxHigher.thread(sl, from, to, line.flow.color, TIMER + player.getStringUUID() + i, THREAD_BEAT);
         }
     }
 
@@ -277,7 +304,8 @@ public final class TruthVortex {
             }
             switch (line.flow) {
                 case HEALTH -> {
-                    float amount = Math.min(from.getMaxHealth() * HEALTH, from.getHealth() - 1);
+                    long drinkers = vortex.lines.stream().filter(one -> one.flow == Flow.HEALTH && one.from.equals(line.from)).count();
+                    float amount = Math.min(from.getMaxHealth() * Math.min(HEALTH, HEALTH_MOST / drinkers), from.getHealth() - 1);
                     if (amount <= 0) {                          // the last drop is a blow, so that it can kill
                         if (Spells.isEnemy(player, from)) Spells.strikeTrue(player, from, 2);
                     } else {
@@ -411,10 +439,14 @@ public final class TruthVortex {
         return true;
     }
 
-    /** Jumping while looking at a party puts the weaver beside it. */
+    /** Jumping while looking at a party puts the weaver beside it: a tick later, for the game undoes a teleport in the middle of a jump. */
     static void jumped(ServerPlayer player) {
+        if (OPEN.has(player) && player.level() instanceof ServerLevel sl) Later.run(sl, 1, () -> step(player));
+    }
+
+    static void step(ServerPlayer player) {
         Vortex vortex = OPEN.get(player);
-        if (vortex == null || !(player.level() instanceof ServerLevel sl) || Timers.active(player, STEP) || Root.has(player, RootRestriction.TELEPORT)) return;
+        if (vortex == null || !player.isAlive() || !(player.level() instanceof ServerLevel sl) || Timers.active(player, STEP) || Root.has(player, RootRestriction.TELEPORT)) return;
         LivingEntity best = null;
         double straight = Math.cos(Math.toRadians(7));
         for (LivingEntity one : members(player, vortex)) {
@@ -426,13 +458,12 @@ public final class TruthVortex {
             }
         }
         if (best == null) return;
-        Vec3 behind = best.position().add(best.position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(1 + best.getBbWidth()));
-        Vec3 feet = Spells.freeSpotNear(player, sl, best.position(), behind, 2);
+        Vec3 feet = Spells.freeSpotNear(player, sl, best.position(), best.position().subtract(player.position()), 1.2 + best.getBbWidth());     // behind it
         if (feet == null) return;
         Vec3 left = player.position();
         if (!net.lukario.circleofinevitability.combat.Teleport.of(player).go(sl, feet)) return;
         Timers.start(player, STEP, STEP_WAIT);
-        Spells.faceNow(player, best.getEyePosition());
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, best.getEyePosition());
         TruthFxHigher.stepped(sl, left, feet);
     }
 
@@ -462,22 +493,29 @@ public final class TruthVortex {
     // Passive: Prayers in the Fog
     // =========================
 
-    /** Someone prayed at a Ritual Table: every weaver near hears it, if it was meant for the Uncertain Mist. */
+    /** Someone prayed at a Ritual Table: every weaver near hears it, if it was meant for the Uncertain Mist. One of them can answer. */
     static void prayed(ServerPlayer worshipper, String deity) {
         if (!deity.contains("uncertain_mist") || !(worshipper.level() instanceof ServerLevel sl)) return;
+        boolean[] answered = {false};
         for (ServerPlayer weaver : sl.players()) {
             if (weaver == worshipper || !Truth.isTruth(weaver, Truth.VORTEX_WEAVER) || weaver.distanceToSqr(worshipper) > HEARING * HEARING) continue;
             boolean asked = SidePrompt.ask(weaver, "A prayer in the fog", List.of(TruthTable.name(worshipper) + " prays to the Uncertain Mist, "
                     + Math.round(weaver.distanceTo(worshipper)) + " blocks from you.", "Answer? You give " + PRAYER_COST
                     + " spirituality. They get a minute of Strength, Speed and Regeneration, and you get 5 levels of theirs."), null, 200, answer -> {
-                if (answer.yes()) answerPrayer(weaver, worshipper);
+                if (!answer.yes()) return;
+                if (answered[0]) Truth.refuse(weaver, "Someone else has answered it.");
+                else answered[0] = answerPrayer(weaver, worshipper);
             });
             if (asked) TruthFxHigher.hears(weaver);
         }
     }
 
     static boolean answerPrayer(ServerPlayer weaver, ServerPlayer worshipper) {
-        if (!worshipper.isAlive() || !Spells.paySpirituality(weaver, PRAYER_COST)) return false;
+        if (!worshipper.isAlive() || worshipper.isRemoved()) {
+            Truth.refuse(weaver, "The prayer has ended.");
+            return false;
+        }
+        if (!Spells.paySpirituality(weaver, PRAYER_COST)) return false;
         int levels = Math.min(5, worshipper.experienceLevel);
         worshipper.giveExperienceLevels(-levels);
         weaver.giveExperienceLevels(levels);

@@ -61,6 +61,7 @@ public final class TruthTable {
     static final int QUIET_TICKS = 160;                         // the target listens this long
     static final int ASK_TICKS = 160;                           // 8 seconds to answer
     static final int REFUSED_TICKS = 600;                       // 30 seconds before the same player is asked again
+    static final int HEARD_TICKS = 600;                         // an offer that is not made stills the same mob once in 30 seconds
     static final int DEVOUT = 20;                               // below this Shade it hardly listens
     static final double SURE = 0.95, DEVOUT_CHANCE = 0.05, BOSS_SHARE = 0.5;
 
@@ -102,8 +103,8 @@ public final class TruthTable {
         }
     }
 
-    /** One enemy that listens right now. */
-    private record Deal(UUID target, long until) {}
+    /** One enemy that listens right now, the table before it, and the player who is asked about it (null: nobody yet). */
+    private record Deal(UUID target, long until, TruthFxHigher.Place table, @Nullable ServerPlayer asked) {}
 
     private record Lent(Casts.Cast cast, long until) {}
 
@@ -112,7 +113,7 @@ public final class TruthTable {
     private static final PlayerMap<Deal> DEAL = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
     private static final PlayerMap<Lent> LENT = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
     private static final PlayerMap<Chair> CHAIR = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
-    private static final String QUIET = "truth_under_the_table", REFUSED = "truth_offer_refused_", SPARES = "truth_spares_", SKIM = "truth_skim",
+    private static final String QUIET = "truth_under_the_table", REFUSED = "truth_offer_refused_", SPARES = "truth_spares_", HEARD = "truth_heard_an_offer", SKIM = "truth_skim",
             CHAIR_TIMER = "truth_third_chair", LENT_TIMER = "truth_lent";
     /** True while Skim itself heals or blesses someone. */
     private static boolean skimming;
@@ -144,9 +145,9 @@ public final class TruthTable {
         if (target == null) return Truth.refuse(player, "Look at the one you want to deal with.");
         ItemStack stack = player.getOffhandItem();
         if (ItemWorth.perItem(stack) <= 0) return Truth.refuse(player, "Hold something worth having in your other hand.");
-        String why = refusal(player, target);
-        if (why != null) return Truth.refuse(player, why);
         LivingEntity payee = target, complier = complier(player, sl, target);
+        String why = refusal(player, payee, complier);
+        if (why != null) return Truth.refuse(player, why);
         quiet(player, sl, payee);
         openDemands(player, payee, complier, stack);
         return AbilityWheel.Result.FREE;
@@ -155,25 +156,45 @@ public final class TruthTable {
     /** The one in the third chair does what the target is paid for; without one the target does it itself. */
     private static LivingEntity complier(ServerPlayer player, ServerLevel sl, LivingEntity target) {
         Chair chair = CHAIR.get(player);
-        return chair != null && chair.until > sl.getGameTime() && chair.who.isAlive() && chair.who.level() == sl && chair.who != target ? chair.who : target;
+        if (chair == null || chair.until <= sl.getGameTime() || chair.who == target) return target;
+        if (here(sl, chair.who)) return chair.who;
+        emptyChair(player);
+        return target;
     }
 
-    private static @Nullable String refusal(ServerPlayer player, LivingEntity target) {
-        if (!(target instanceof ServerPlayer asked)) return null;
-        if (Timers.active(target, REFUSED + player.getUUID()))
-            return "They said no. Ask again in " + (Timers.left(target, REFUSED + player.getUUID()) / 20 + 1) + " s.";
-        return SidePrompt.isAsked(asked) ? "They have another offer on their mind." : null;
+    /** Why one of the two cannot be asked now, or null. Only players are asked. */
+    private static @Nullable String refusal(ServerPlayer player, LivingEntity payee, LivingEntity complier) {
+        for (LivingEntity one : payee == complier ? List.of(payee) : List.of(payee, complier)) {
+            if (!(one instanceof ServerPlayer asked)) continue;
+            if (Timers.active(one, REFUSED + player.getUUID()))
+                return name(one) + " said no. Ask again in " + (Timers.left(one, REFUSED + player.getUUID()) / 20 + 1) + " s.";
+            if (SidePrompt.isAsked(asked)) return name(one) + " has another question to answer.";
+        }
+        return null;
     }
 
     /** It lowers its weapon and listens. A player fights on while they decide. */
     private static void quiet(ServerPlayer player, ServerLevel sl, LivingEntity target) {
-        DEAL.put(player, new Deal(target.getUUID(), sl.getGameTime() + QUIET_TICKS));
+        Deal old = DEAL.get(player);
+        if (old != null && sl.getEntity(old.target) instanceof LivingEntity before) loud(player, before, true);
         if (target instanceof Mob mob) {
-            Root.applyOwned(mob, QUIET, QUIET_TICKS, EnumSet.of(RootRestriction.MOVE, RootRestriction.ATTACK, RootRestriction.ABILITIES));
-            mob.getNavigation().stop();
-            Forgotten.apply(mob, player, QUIET_TICKS);
+            if (Timers.active(mob, HEARD)) Spells.tell(player, Component.literal(name(mob) + " has heard you out already: it listens, but it does not stand still for it."));
+            else {
+                Timers.start(mob, HEARD, HEARD_TICKS);
+                hold(player, mob, QUIET_TICKS);
+            }
         }
-        TruthFxHigher.offer(sl, player, target, QUIET_TICKS);
+        Deal deal = new Deal(target.getUUID(), sl.getGameTime() + QUIET_TICKS, TruthFxHigher.offer(sl, player, target, QUIET_TICKS + ASK_TICKS), null);
+        DEAL.put(player, deal);
+        Later.run(sl, QUIET_TICKS, () -> {
+            if (DEAL.get(player) == deal) giveUp(player, target, "The moment has passed.");
+        });
+    }
+
+    private static void hold(ServerPlayer player, Mob mob, int ticks) {
+        Root.applyOwned(mob, QUIET, ticks, EnumSet.of(RootRestriction.MOVE, RootRestriction.ATTACK, RootRestriction.ABILITIES));
+        mob.getNavigation().stop();
+        Forgotten.apply(mob, player, ticks);
     }
 
     static boolean listens(ServerPlayer player, LivingEntity target) {
@@ -181,17 +202,39 @@ public final class TruthTable {
         return deal != null && deal.target.equals(target.getUUID()) && deal.until > target.level().getGameTime();
     }
 
-    private static void loud(ServerPlayer player, @Nullable LivingEntity target) {
-        DEAL.remove(player);
-        if (target == null) return;
+    /** The quiet is over. 'again': nothing came of it, so it knows you again too. */
+    private static void loud(ServerPlayer player, LivingEntity target, boolean again) {
+        Deal deal = DEAL.remove(player);
         Root.removeOwned(target, QUIET);
-        if (target.level() instanceof ServerLevel sl) TruthFxHigher.offerEnds(sl, player, target);
+        if (again && deal != null && target instanceof Mob mob && !spares(mob, player)) Forgotten.remember(mob, player);
+        if (deal != null && target.level() instanceof ServerLevel sl) TruthFxHigher.offerEnds(sl, player, deal.table);
+    }
+
+    /** Whatever is open about this deal closes, and nothing was given. */
+    private static void giveUp(ServerPlayer player, LivingEntity target, String why) {
+        Deal deal = DEAL.get(player);
+        loud(player, target, true);
+        if (AbilityList.handleChoice(player, "truth_offer", List.of())) player.closeContainer();
+        if (deal != null && deal.asked != null) SidePrompt.withdraw(deal.asked);
+        Spells.tell(player, Component.literal(why));
+    }
+
+    /** The one who made the offer is gone (death, logout): nobody is left with a question about it. */
+    static void gone(ServerPlayer player) {
+        Deal deal = DEAL.get(player);
+        if (deal != null && player.level() instanceof ServerLevel sl && sl.getEntity(deal.target) instanceof LivingEntity target) loud(player, target, true);
+        DEAL.remove(player);
+        if (deal != null && deal.asked != null) SidePrompt.withdraw(deal.asked);
+        emptyChair(player);
+        if (LENT.remove(player) != null) HudTimer.hide(player, LENT_TIMER);
+        HudTimer.hide(player, SKIM);
+        Timers.clear(player, SKIM);
     }
 
     private static void openDemands(ServerPlayer player, LivingEntity payee, LivingEntity complier, ItemStack stack) {
         boolean third = payee != complier;
         AbilityList list = AbilityList.create("truth_offer").title((third ? "Pay " : "Offer to ") + name(payee))
-                .hint((third ? name(complier) + " complies. " : "") + "You offer: " + stack.getCount() + " " + stack.getHoverName().getString());
+                .hint((third ? name(complier) + " complies. " : "") + "You hold " + words(stack) + ".");
         for (Demand demand : Demand.values()) {
             String blocked = blocked(player, complier, demand);
             list.row(TruthFx.SMALL + demand.icon, demand.title, blocked != null ? blocked : hint(player, payee, demand, stack))
@@ -199,26 +242,40 @@ public final class TruthTable {
         }
         list.onPick((p, picks) -> {
             if (!picks.isEmpty()) offer(p, payee, complier, Demand.values()[picks.getFirst()]);
-        }).onCancel(p -> loud(p, payee)).open(player);
+        }).onCancel(p -> loud(p, payee, true)).open(player);
+    }
+
+    /** "12 x Diamond", or only the name of a single thing. */
+    static String words(ItemStack stack) {
+        return (stack.getCount() == 1 ? "" : stack.getCount() + " x ") + stack.getHoverName().getString();
     }
 
     /** Why this cannot be asked of it, or null. */
     static @Nullable String blocked(ServerPlayer player, LivingEntity complier, Demand demand) {
-        if (!demand.bosses && Contracts.isBoss(complier)) return "not a boss";
+        if (!demand.bosses && Contracts.isBoss(complier)) return "a boss will not";
         return switch (demand) {
             case PUT_DOWN -> complier.getMainHandItem().isEmpty() && complier.getOffhandItem().isEmpty() ? "empty hands" : null;
-            case LEND -> Casts.last(complier) == null ? "it cast nothing" : null;
+            case LEND -> {
+                Casts.Cast last = Casts.last(complier);
+                yield last == null ? "it cast nothing" : last.copyable() ? null : last.name() + " cannot be lent";
+            }
             default -> null;
         };
     }
 
     /** Reading the Room: the chance a mob accepts, or for a player only what a fair offer would be. */
     static String hint(ServerPlayer player, LivingEntity payee, Demand demand, ItemStack stack) {
+        String price = words(stack.copyWithCount(count(player, payee, demand, stack)));
         if (payee instanceof Player) {
             double ratio = ratio(player, payee, demand, stack);
-            return ratio >= 1 ? "a fair offer" : ratio >= 0.5 ? "a little low" : "far too low";
+            return price + ": " + (ratio >= 1 ? "a fair offer" : ratio >= 0.5 ? "a little low" : "far too low");
         }
-        return Math.round(chance(player, payee, demand, stack) * 100) + "%";
+        return Math.round(chance(player, payee, demand, stack) * 100) + "% chance for " + price;
+    }
+
+    /** How many of the stack it takes: never more than the demand is worth. */
+    private static int count(ServerPlayer player, LivingEntity payee, Demand demand, ItemStack stack) {
+        return ItemWorth.countFor(Contracts.worthTo(player, payee, stack), stack.getCount(), price(player, payee, demand));
     }
 
     static double price(ServerPlayer player, LivingEntity payee, Demand demand) {
@@ -239,65 +296,88 @@ public final class TruthTable {
     static void offer(ServerPlayer player, LivingEntity payee, LivingEntity complier, Demand demand) {
         ItemStack stack = player.getOffhandItem();
         if (!(player.level() instanceof ServerLevel sl)) return;
-        if (!listens(player, payee) || !payee.isAlive() || !complier.isAlive() || payee.level() != sl || complier.level() != sl) {
-            loud(player, payee);
-            Truth.refuse(player, "The moment has passed.");
-            return;
-        }
+        String why = !listens(player, payee) || !here(sl, payee) || !here(sl, complier) ? "The moment has passed." : refusal(player, payee, complier);
         double worth = Contracts.worthTo(player, payee, stack);
-        if (worth <= 0 || blocked(player, complier, demand) != null || !Spells.paySpirituality(player, OFFER_COST)) {
-            loud(player, payee);
+        if (why == null && worth <= 0) why = "You no longer hold what you offered.";
+        if (why == null && blocked(player, complier, demand) != null) why = "That cannot be asked of it any more.";
+        if (why != null) {
+            loud(player, payee, true);
+            Truth.refuse(player, why);
             return;
         }
-        int count = ItemWorth.countFor(worth, stack.getCount(), price(player, payee, demand));
+        if (!Spells.paySpirituality(player, OFFER_COST)) {
+            loud(player, payee, true);
+            return;
+        }
+        Timers.clear(payee, HEARD);                             // a real offer: the next one is heard in quiet again
+        ItemStack offered = stack.copyWithCount(count(player, payee, demand, stack));
         if (payee instanceof ServerPlayer asked) {
-            ask(player, asked, payee, demand, stack.copyWithCount(count), true, () -> accepted(player, payee, complier, demand, count, stack));
+            ask(player, asked, payee, demand, offered, () -> accepted(player, payee, complier, demand, offered));
         } else if (player.getRandom().nextDouble() < chance(player, payee, demand, stack)) {
-            accepted(player, payee, complier, demand, count, stack);
+            accepted(player, payee, complier, demand, offered);
         } else {
-            loud(player, payee);
+            loud(player, payee, true);
             TruthFxHigher.declined(sl, payee);
             Spells.tell(player, Component.literal(name(payee) + " pushes it back across the table."));
         }
     }
 
-    private static void ask(ServerPlayer player, ServerPlayer asked, LivingEntity payee, Demand demand, ItemStack item, boolean getsIt, Runnable yes) {
-        List<String> lines = new ArrayList<>();
-        lines.add(player.getDisplayName().getString() + (getsIt ? " offers you " + item.getCount() + " " + item.getHoverName().getString() + "." : " paid " + name(payee) + " for this."));
-        lines.add("Demand: " + demand.title + ". " + demand.words);
-        boolean open = SidePrompt.ask(asked, "Under the Table", lines, item, ASK_TICKS, answer -> {
-            if (answer.yes() && player.isAlive() && asked.isAlive()) {
+    private static boolean here(ServerLevel sl, LivingEntity one) {
+        return one.isAlive() && !one.isRemoved() && one.level() == sl;
+    }
+
+    /** Asks a player, and keeps the table standing until they have answered. */
+    private static void ask(ServerPlayer player, ServerPlayer asked, LivingEntity payee, Demand demand, ItemStack item, Runnable yes) {
+        String title = asked == payee ? player.getDisplayName().getString() + " offers you " + words(item) + "."
+                : player.getDisplayName().getString() + " paid " + name(payee) + " for this.";
+        boolean open = SidePrompt.ask(asked, "Under the Table", List.of(title, "Demand: " + demand.title + ". " + demand.words), item, ASK_TICKS, answer -> {
+            Deal deal = DEAL.get(player);
+            if (deal == null || deal.asked != asked) return;    // it was called off, and said so
+            if (answer.yes()) {
                 yes.run();
                 return;
             }
+            loud(player, payee, true);
+            emptyChair(player);
+            if (answer == SidePrompt.Answer.NONE) {
+                Spells.tell(player, Component.literal(name(asked) + " is gone. The deal is off."));
+                return;
+            }
             Timers.start(asked, REFUSED + player.getUUID(), REFUSED_TICKS);
-            loud(player, asked);
-            Spells.tell(player, Component.literal(asked.getDisplayName().getString() + " says no."));
+            Spells.tell(player, Component.literal(name(asked) + (answer == SidePrompt.Answer.NO ? " says no." : " does not answer.")));
         });
-        Spells.tell(player, Component.literal(open ? asked.getDisplayName().getString() + " is thinking about it." : "They have another offer on their mind."));
+        if (!open) {                                            // someone else's question came first
+            loud(player, payee, true);
+            Spells.giveSpirituality(player, Spells.costFor(player, OFFER_COST));
+            Spells.tell(player, Component.literal(name(asked) + " has another question to answer."));
+            return;
+        }
+        Deal deal = DEAL.get(player);
+        if (deal != null) DEAL.put(player, new Deal(deal.target, player.level().getGameTime() + ASK_TICKS + 5, deal.table, asked));
+        if (payee instanceof Mob mob) hold(player, mob, ASK_TICKS);
+        Spells.tell(player, Component.literal(name(asked) + " is thinking about it."));
     }
 
-    private static void accepted(ServerPlayer player, LivingEntity payee, LivingEntity complier, Demand demand, int count, ItemStack offered) {
+    private static void accepted(ServerPlayer player, LivingEntity payee, LivingEntity complier, Demand demand, ItemStack offered) {
         if (complier != payee && complier instanceof ServerPlayer asked) {
-            CHAIR.remove(player);
-            ask(player, asked, payee, demand, offered.copyWithCount(count), false, () -> settle(player, payee, complier, demand, count, offered));
-        } else settle(player, payee, complier, demand, count, offered);
+            ask(player, asked, payee, demand, offered, () -> settle(player, payee, complier, demand, offered.getCount(), offered));
+        } else settle(player, payee, complier, demand, offered.getCount(), offered);
     }
 
     /** The item changes hands and the demand is met. False when the item is gone. */
     static boolean settle(ServerPlayer player, LivingEntity payee, LivingEntity complier, Demand demand, int count, ItemStack offered) {
         if (!(player.level() instanceof ServerLevel sl)) return false;
         ItemStack held = player.getOffhandItem();
-        if (!ItemStack.isSameItemSameComponents(held, offered) || held.getCount() < count) {
-            loud(player, payee);
-            Truth.refuse(player, "You no longer hold what you offered.");
+        boolean there = here(sl, player) && here(sl, payee) && here(sl, complier);      // a player may have thought about it for a while
+        if (!there || !ItemStack.isSameItemSameComponents(held, offered) || held.getCount() < count) {
+            loud(player, payee, true);
+            Truth.refuse(player, there ? "You no longer hold what you offered." : "The moment has passed.");
             return false;
         }
         ItemStack paid = held.split(count);
         if (payee instanceof ServerPlayer other && !other.getInventory().add(paid)) other.drop(paid, false);
-        CHAIR.remove(player);
-        HudTimer.hide(player, CHAIR_TIMER);
-        loud(player, payee);
+        emptyChair(player);
+        loud(player, payee, false);
         Shade.raise(payee, Shade.PER_DEAL);
         if (complier != payee) Shade.raise(complier, Shade.PER_DEAL);
         TruthFxHigher.accepted(sl, player, payee, paid);
@@ -391,10 +471,12 @@ public final class TruthTable {
         });
     }
 
+    /** Once. What does not go off (no one in sight, no room) is still yours. */
     private static void castLent(ServerPlayer player) {
-        Lent lent = LENT.remove(player);
+        Lent lent = LENT.get(player);
+        if (lent == null || !Casts.recast(player, lent.cast)) return;
+        LENT.remove(player);
         HudTimer.hide(player, LENT_TIMER);
-        if (!Casts.recast(player, lent.cast)) Truth.refuse(player, lent.cast.name() + " does not answer you.");
     }
 
     // =========================
@@ -412,7 +494,7 @@ public final class TruthTable {
             if (victim instanceof Mob mob) Forgotten.remember(mob, attacker);
         }
         if (DEAL.isEmpty() || !(victim.level() instanceof ServerLevel sl)) return;
-        for (ServerPlayer player : sl.players()) {
+        for (ServerPlayer player : List.copyOf(sl.players())) {
             if (!listens(player, victim)) continue;
             boolean own = event.getSource().getEntity() == player;
             snapOut(player, victim, own ? "You struck it. It keeps what you laid on the table." : "Someone struck it. It snaps out of it.");
@@ -421,12 +503,8 @@ public final class TruthTable {
     }
 
     private static void snapOut(ServerPlayer player, LivingEntity target, String why) {
-        loud(player, target);
-        AbilityList open = AbilityList.openFor(player);
-        if (open != null && open.id().equals("truth_offer")) player.closeContainer();
-        if (target instanceof ServerPlayer asked) SidePrompt.withdraw(asked);
+        giveUp(player, target, why);
         TruthFxHigher.declined((ServerLevel) target.level(), target);
-        Spells.tell(player, Component.literal(why));
     }
 
     /** Someone else says its name in chat. */
@@ -449,10 +527,14 @@ public final class TruthTable {
         LivingEntity third = AimCreature.pick(player, sl, OFFER_RANGE, 6);
         if (third == null) return Truth.refuse(player, "Look at the one who shall sit in the third chair.");
         CHAIR.put(player, new Chair(third, sl.getGameTime() + CHAIR_TICKS));
-        HudTimer.show(player, CHAIR_TIMER, name(third), CHAIR_TICKS, TruthFx.GOLD);
-        TruthFxHigher.thirdChair(sl, third);
-        Spells.tell(player, Component.literal(name(third) + " takes the third chair. Whoever accepts your next offer is paid, and " + name(third) + " complies."));
+        HudTimer.show(player, CHAIR_TIMER, "Third chair", CHAIR_TICKS, TruthFx.GOLD);
+        TruthFxHigher.thirdChair(sl, player, third);
+        Spells.tell(player, Component.literal(name(third) + " takes the third chair. Pay someone else now, and " + name(third) + " complies."));
         return AbilityWheel.Result.DONE;
+    }
+
+    private static void emptyChair(ServerPlayer player) {
+        if (CHAIR.remove(player) != null) HudTimer.hide(player, CHAIR_TIMER);
     }
 
     // =========================
@@ -529,14 +611,15 @@ public final class TruthTable {
         }
     }
 
-    /** A trade nearby: a coin falls to you. */
-    static void traded(LivingEntity merchant) {
+    /** A trade of others nearby: a coin falls to you. */
+    static void traded(LivingEntity merchant, Player buyer) {
         for (ServerPlayer player : cutTakers(merchant)) {
-            if (player.getRandom().nextFloat() >= CUT_SHARE) continue;                              // a tenth of a coin each time
+            if (player == buyer || player.getRandom().nextFloat() >= CUT_SHARE) continue;                              // a tenth of a coin each time
             ItemStack coin = new ItemStack(net.minecraft.world.item.Items.EMERALD);
             if (!player.getInventory().add(coin)) player.drop(coin, false);
         }
         for (ServerPlayer player : skimmers(merchant)) {
+            if (player == buyer) continue;
             ItemStack coin = new ItemStack(net.minecraft.world.item.Items.EMERALD);
             if (!player.getInventory().add(coin)) player.drop(coin, false);
             TruthFxHigher.skimmed(player, merchant);
@@ -562,9 +645,6 @@ public final class TruthTable {
     }
 
     static void clearState(Player player) {
-        DEAL.remove(player);
-        LENT.remove(player);
-        CHAIR.remove(player);
-        Timers.clear(player, SKIM);
+        if (player instanceof ServerPlayer one) gone(one);
     }
 }

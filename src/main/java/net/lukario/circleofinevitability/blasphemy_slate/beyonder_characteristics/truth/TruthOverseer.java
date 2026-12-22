@@ -79,7 +79,7 @@ public final class TruthOverseer {
 
     static final int SECRETS_COST = 6000;
     static final int WORDS_COST = 5000;
-    static final double WORDS_RANGE = 160;
+    static final double WORDS_RANGE = RADIUS_TWO;               // as far as the area goes
     static final int HALT_TICKS = 80, SILENCE_TICKS = 160, EXILE_TICKS = 120, RELEASE_TICKS = 60;
     /** How often a word is defied at an even gap, less for the weaker and more for the stronger. */
     static final Command.Odds ODDS = Command.Odds.of(.10, .10, 0, .75);
@@ -101,6 +101,8 @@ public final class TruthOverseer {
 
     /** The game times at which spent barriers are back. */
     private static final PlayerMap<List<Long>> SPENT = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
+    /** What the counter on their screen says: -1 when it is hidden. */
+    private static final PlayerMap<Integer> COUNTED = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
     private static final PlayerMap<Area> AREAS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
     /** Whom they look through now. */
     private static final PlayerMap<UUID> LOOKING = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
@@ -167,15 +169,14 @@ public final class TruthOverseer {
         }
         sense(player, sl);
         List<Long> spent = SPENT.get(player);
-        if (spent != null && spent.removeIf(back -> back <= sl.getGameTime())) {
-            TruthFxHigher.barrierBack(player);
-            showBarriers(player);
-        }
+        if (spent != null && spent.removeIf(back -> back <= sl.getGameTime())) TruthFxHigher.barrierBack(player);
+        showBarriers(player);
         if (LOOKING.has(player) && !DetachedCamera.active(player)) LOOKING.remove(player);
     }
 
     /** One second of knowing: every creature shows, the guilty with their crimes, the hidden too. */
     private static void sense(ServerPlayer player, ServerLevel sl) {
+        if (area(player).level != sl) return;     // they left that world: nothing of it can be shown here
         int shown = 0;
         for (LivingEntity one : inArea(player)) {
             if (++shown > SHOWN) break;
@@ -198,6 +199,7 @@ public final class TruthOverseer {
     static void end(Player player) {
         AREAS.remove(player);
         SPENT.remove(player);
+        COUNTED.remove(player);
         HudTimer.hide(player, TIMER);
         HudCounter.hide(player, COUNTER);
     }
@@ -220,9 +222,13 @@ public final class TruthOverseer {
         return BARRIERS - (spent == null ? 0 : spent.size());
     }
 
+    /** The counter stands only while they are under Protection: it goes when they leave the area or lose it. */
     private static void showBarriers(ServerPlayer player) {
-        int left = barriers(player);
-        HudCounter.show(player, COUNTER, "", "Barriers", left, BARRIERS, left > 0 ? 0xE4E4E8 : 0x808080);
+        int left = isProtected(player) ? barriers(player) : -1;
+        if (Integer.valueOf(left).equals(COUNTED.get(player))) return;
+        COUNTED.put(player, left);
+        if (left < 0) HudCounter.hide(player, COUNTER);
+        else HudCounter.show(player, COUNTER, "", "Barriers", left, BARRIERS, left > 0 ? 0xE4E4E8 : 0x808080);
     }
 
     static boolean attacked(LivingAttackEvent event) {
@@ -286,6 +292,7 @@ public final class TruthOverseer {
         if (Timers.active(player, OFF)) return;
         Timers.start(player, OFF, SUSPENDED);
         HudTimer.show(player, OFF, "No Protection", SUSPENDED, 0xC03030);
+        showBarriers(player);
         TruthFxHigher.protectionLost((ServerLevel) player.level(), player);
         Spells.tell(player, Component.literal(why));
     }
@@ -313,7 +320,7 @@ public final class TruthOverseer {
             if (!expose(one)) continue;
             found++;
             EntitySight.show(player, one, 200);
-            TruthFxHigher.exposed(sl, one);
+            TruthFxHigher.exposed((ServerLevel) one.level(), one);
         }
         Area area = area(player);
         found += Dome.closeNear(area.level, area.center, area.radius, owner -> owner != player && !Spells.isFriend(player, owner));
@@ -365,7 +372,7 @@ public final class TruthOverseer {
         LivingEntity aimed = aimedInArea(player, sl);
         AbilityList list = AbilityList.create("truth_words_of_order").title("Words of Order")
                 .hint(aimed == null ? "No one in your sight: only Release answers" : "To " + TruthTable.name(aimed));
-        for (Word word : Word.values()) list.row(TruthFx.SMALL + word.icon, word.title, "").description(word.words).locked(aimed == null && word != Word.RELEASE);
+        for (Word word : Word.values()) list.row(TruthFx.SMALL + word.icon, word.title, word == Word.RELEASE && (aimed == null || !Spells.isFriend(player, aimed)) ? "to yourself" : "").description(word.words).locked(aimed == null && word != Word.RELEASE);
         list.onPick((p, picks) -> {
             if (picks.isEmpty()) return;
             Word word = Word.values()[picks.getFirst()];
@@ -447,7 +454,7 @@ public final class TruthOverseer {
             why.add(Crimes.isGuilty(one) ? "guilty" : "");
         }
         if (all.isEmpty()) return Truth.refuse(player, "There are no eyes here but yours.");
-        AbilityList list = AbilityList.create("truth_look_through").title("Whose eyes?").hint("Use: accuse what you see");
+        AbilityList list = AbilityList.create("truth_look_through").title("Whose eyes?");
         for (int i = 0; i < all.size(); i++) {
             LivingEntity one = all.get(i);
             list.row(TruthFx.SMALL + "request_find", TruthTable.name(one), Math.round(one.distanceTo(player)) + " blocks" + (why.get(i).isEmpty() ? "" : ", " + why.get(i)))
@@ -460,6 +467,9 @@ public final class TruthOverseer {
             if (DetachedCamera.follow(p, LOOK_CAMERA, one, TruthOverseer::accuseFrom)) {
                 LOOKING.put(p, one.getUUID());
                 TruthFxHigher.lookThrough(p, one);
+                Spells.tell(p, Component.literal("You see what " + TruthTable.name(one) + " sees."));
+                Spells.tell(p, Component.keybind("key.use").append(": accuse. ")
+                        .append(Component.keybind("key.circle_of_inevitability.exit_detached_camera")).append(": return."));
             } else {
                 Spells.giveSpirituality(p, Spells.costFor(p, LOOK_COST));
                 Truth.refuse(p, "Its eyes stay shut to you.");
@@ -505,7 +515,7 @@ public final class TruthOverseer {
 
     /** Traces of the gray in the area glow, for the overseer alone. Once a second, from SequencePassives. */
     public static void partialGodhood(Player who) {
-        if (!(who instanceof ServerPlayer player) || !oversees(player)) return;
+        if (!(who instanceof ServerPlayer player) || !oversees(player) || area(player).level != player.level()) return;
         for (LivingEntity one : inArea(player)) {
             if (one.distanceToSqr(player) > 64 * 64) break;
             if (Shade.of(one) >= TRACES) TruthFxHigher.trace(player, one);
@@ -516,5 +526,6 @@ public final class TruthOverseer {
         end(player);
         LOOKING.remove(player);
         Timers.clear(player, OFF);
+        HudTimer.hide(player, OFF);
     }
 }

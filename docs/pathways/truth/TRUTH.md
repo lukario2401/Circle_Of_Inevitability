@@ -40,8 +40,14 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
   it wants (sneak + right-click), or overpaying a deal.
 - **Protection** (Overseer): inside the area nothing without Godhood can hurt you. The Mist Sphere's own protection is
   weaker and does not add up with it.
+- **The Sealed Table** takes only as much of the stack as the answer costs; "Bring me something" and a bundle go
+  whole. Food and everyday blocks count for little there (`TruthSealedTable.laid`). Whoever leaves the room, dies or logs
+  out before the answer comes gets the item back.
+- **An offer** that comes to nothing stills the same creature once in 30 seconds. An ability that cannot be copied cannot be
+  lent.
+- **The Vortex**: one giver loses at most 4% of its health a second, however many lines drink from it.
 - **The Uncertain Mist** is a deity of the Ritual Table (`ritual_deity/the_uncertain_mist.json`), so that from
-  Sequence 3 the pathway can hear and answer prayers.
+  Sequence 3 the pathway can hear and answer prayers. One weaver answers each prayer, for 5 levels of whoever prayed.
 
 ## Truth and Chaos (key 7)
 

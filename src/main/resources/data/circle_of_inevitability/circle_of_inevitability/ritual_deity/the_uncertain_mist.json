@@ -1,7 +1,7 @@
 {
   "name": "The Uncertain Mist",
   "icon": "circle_of_inevitability:textures/gui/ability_menus/truth/mythical_form.png",
-  "domain": "Neither true nor false. Patron of brokers, of those who deal in the gray, and of everything not yet decided. A Vortex Weaver of the Truth Pathway near you hears your prayers.",
+  "domain": "Neither true nor false. Patron of brokers, of those who deal in the gray, and of everything not yet decided. A Vortex Weaver of the Truth Pathway near you hears your prayers, and may answer for 5 of your levels.",
   "offering": "minecraft:gold_ingot",
   "task": {
     "kind": "assembly",
