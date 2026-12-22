@@ -17,6 +17,7 @@ import net.lukario.circleofinevitability.status.Taunt;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -86,18 +87,20 @@ public final class TruthForm {
                 .attribute(Attributes.MOVEMENT_SPEED, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
                 .attribute(Attributes.SAFE_FALL_DISTANCE, 100, AttributeModifier.Operation.ADD_VALUE)
                 .keepWhile(p -> SoulCore.getPathway(p).equals(Truth.PATHWAY))
-                .effect(MobEffects.SLOW_FALLING, 0)                      // it drifts over gaps
                 .every(10, p -> beat((ServerPlayer) p))
                 .onEnd((p, why) -> ended((ServerPlayer) p, why));
         if (body) {
             // small and high-stepping: half-block gaps, trapdoor holes and fences are no walls to fog
             form = form.attribute(Attributes.SCALE, -0.55, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+                    .attribute(Attributes.CAMERA_DISTANCE, 5, AttributeModifier.Operation.ADD_VALUE)   // the camera shrinks with the body: back to where it was
                     .attribute(Attributes.STEP_HEIGHT, 1.0, AttributeModifier.Operation.ADD_VALUE)
                     .attribute(Attributes.JUMP_STRENGTH, 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         }
         form.take(player);
+        drift(player);
         HudTimer.show(player, TIMER, body ? "Body of fog" : "Incomplete form", ticks, TruthFx.PALE);
-        TruthFxHigher.fogBegins(sl, player, body, ticks);
+        TruthFxHigher.fogBegins(sl, player);
+        TruthVortex.redraw(player);
         return AbilityWheel.Result.DONE;
     }
 
@@ -112,10 +115,10 @@ public final class TruthForm {
         form.take(player);
         flySpeed(player, mist ? NORMAL_FLIGHT : SLOW_FLIGHT);
         if (!mist) HudTimer.show(player, TIMER, "Great fog", GREAT_TICKS, TruthFx.PALE);
-        TruthFxHighest.giantBegins(sl, player, mist);
-        Spells.tell(player, net.minecraft.network.chat.Component.literal(mist
-                ? "You are the Chaos Mist. Sneak twice to be where you look. Press the key again to be yourself."
-                : "You are the fog. Press the key again to be yourself."));
+        TruthFxHigher.giantBegins(sl, player, mist);
+        TruthVortex.redraw(player);
+        Spells.tell(player, net.minecraft.network.chat.Component.literal((mist ? "You are the Chaos Mist." : "You are the fog.") + " Press the key again to be yourself."));
+        if (mist) Spells.tell(player, net.minecraft.network.chat.Component.literal("Sneak twice to be where you look."));
         return AbilityWheel.Result.DONE;
     }
 
@@ -137,7 +140,7 @@ public final class TruthForm {
     private static void greatBeat(ServerPlayer player) {
         ServerLevel sl = (ServerLevel) player.level();
         boolean mist = isMist(player);
-        TruthFxHighest.giantBeat(sl, player, mist);
+        TruthFxHigher.giantBeat(sl, player, mist, false);
         HiddenBody.hide(player, 14);
         double reach = mist ? MIST_REACH : GREAT_REACH;
         List<LivingEntity> inside = Spells.enemiesAround(player, sl, player.position(), reach);
@@ -160,7 +163,7 @@ public final class TruthForm {
     static void stared(ServerPlayer player, LivingEntity one) {
         SoulCore.setCorruption(one, SoulCore.getCorruption(one) + STARE_CORRUPTION);
         if (!(one instanceof Player)) net.lukario.circleofinevitability.status.Madness.add(player, one, 2);
-        TruthFxHighest.staredTooLong((ServerLevel) one.level(), one);
+        TruthFxHigher.staredTooLong((ServerLevel) one.level(), one);
     }
 
     private static final java.util.Set<java.util.UUID> SNEAKING = new java.util.HashSet<>();
@@ -185,12 +188,18 @@ public final class TruthForm {
 
     private static void beat(ServerPlayer player) {
         ServerLevel sl = (ServerLevel) player.level();
-        TruthFxHigher.fogBeat(sl, player);
+        drift(player);
+        TruthFxHigher.fogBeat(sl, player, false);
         if (!isBody(player)) return;
         HiddenBody.hide(player, 14);                                 // only the fog is left of it
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), 2)) {
             if (enemy.getBoundingBox().intersects(player.getBoundingBox().inflate(0.4))) touch(enemy);
         }
+    }
+
+    /** It drifts over gaps. Without the swirls of a potion in the middle of the fog. */
+    private static void drift(ServerPlayer player) {
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false, true));
     }
 
     static void touch(LivingEntity enemy) {
@@ -204,7 +213,8 @@ public final class TruthForm {
         flySpeed(player, NORMAL_FLIGHT);
         if (!(player.level() instanceof ServerLevel sl)) return;
         TruthFxHigher.fogEnds(sl, player);
-        TruthFxHighest.giantEnds(sl, player);
+        if (player.isAlive()) TruthVortex.redraw(player);
+        if (Beyonder.hasSequence(player, Truth.BLASPHEMER)) TruthFxHigher.giantEnds(sl, player);
         if (Beyonder.hasSequence(player, Truth.CHAOS_MIST)) return;                   // it has no drawback any more
         if (why != Form.Ending.TIME && why != Form.Ending.ENDED) return;
         SoulCore.setCorruption(player, SoulCore.getCorruption(player) + CORRUPTION);

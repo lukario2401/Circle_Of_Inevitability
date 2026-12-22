@@ -28,7 +28,7 @@ public final class TruthHigherMobs {
 
     /** The mob kit of keys 4, 5 and 6. */
     public static void register() {
-        MobAbilities.register(MobKit.ability(P, 4, MobAbility.NORMAL, "Reach for More", 6, 180, 12).weight(14).sight()
+        MobAbilities.register(MobKit.ability(P, 4, MobAbility.NORMAL, "Reach for More", 6, 180, 12).entry("reach_for_more").weight(14).sight()
                 .cast((mob, target, sl) -> {
                     for (int step = 0; step < 3; step++) {
                         int now = step;
@@ -47,47 +47,51 @@ public final class TruthHigherMobs {
                     }
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 4, MobAbility.SNEAK, "Name Your Ambition", 6, 900, 24)
+        MobAbilities.register(MobKit.ability(P, 4, MobAbility.SNEAK, "Name Your Ambition", 6, 900, 24).entry("name_your_ambition")
                 .when((mob, target, sl) -> !mob.hasEffect(MobEffects.STRENGTH))
                 .cast((mob, target, sl) -> {
                     int level = Math.clamp((int) (TruthAmbition.bonus(mob, target) * 10) - 1, 0, 2);
                     MobKit.effect(mob, MobEffects.STRENGTH, 400, level);
                     MobKit.effect(mob, MobEffects.SPEED, 400, 0);
                     MobKit.effect(mob, MobEffects.RESISTANCE, 400, 0);
-                    TruthFx.play(sl, mob.position(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD, 1f, 0.6f);
+                    TruthFxHigher.ambitious(sl, mob);
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 5, MobAbility.NORMAL, "Lower Your Guard", 5, 500, 14).sight()
+        MobAbilities.register(MobKit.ability(P, 5, MobAbility.NORMAL, "Lower Your Guard", 5, 500, 14).entry("make_an_offer").sight()
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
                     TruthFx.words(sl, mob, target);
-                    if (Spells.isBoss(target) || SequenceGap.stronger(target, mob)) return true;     // it does not listen
+                    if (Spells.isBoss(target) || SequenceGap.stronger(target, mob)) {     // it does not listen
+                        TruthFxHigher.defied(sl, target);
+                        return true;
+                    }
                     TruthTable.lowerGuard(target);
                     MobSpells.strike(mob, target, MobKit.damage(5) * 0.6f);
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 6, MobAbility.NORMAL, "Word of Halt", 4, 400, 20).sight()
+        MobAbilities.register(MobKit.ability(P, 6, MobAbility.NORMAL, "Word of Halt", 4, 400, 20).entry("words_of_order").sight()
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
-                    TruthFx.words(sl, mob, target);
+                    TruthFxHigher.word(sl, mob, target, TruthOverseer.Word.HALT);
                     int ticks = Spells.holdLength(target, 40);
                     Root.apply(target, ticks, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.ATTACK);
                     Silence.apply(target, ticks);
                     MobSpells.strike(mob, target, MobKit.damage(4) * 0.5f);
-                    TruthFx.play(sl, target.position(), net.minecraft.sounds.SoundEvents.BELL_BLOCK, 1f, 0.5f);
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 6, MobAbility.SNEAK, "The Vortex", 3, 900, 20).weight(12).sight()
+        MobAbilities.register(MobKit.ability(P, 6, MobAbility.SNEAK, "The Vortex", 3, 900, 20).entry("weave_the_vortex").weight(12).sight()
                 .when((mob, target, sl) -> DamageLink.redirectTarget(mob) == null)
                 .cast((mob, target, sl) -> {
                     int ticks = 160;
                     DamageLink.redirect(mob, target, 0.4f, ticks);
-                    Later.repeat(sl, 20, ticks, tick -> {
+                    Later.repeat(sl, 5, ticks, tick -> {
                         if (!MobSpells.casterStillHere(mob, sl) || !target.isAlive() || target.level() != sl) return false;
-                        MobSpells.strike(mob, target, MobKit.damage(3) * 0.12f);
-                        Healing.apply(mob, mob.getMaxHealth() * TruthVortex.HEALTH);
-                        TruthFxHigher.thread(sl, target, mob, TruthVortex.Flow.HEALTH.color);
-                        TruthFxHigher.thread(sl, mob, target, TruthVortex.Flow.WOUNDS.color);
+                        if (tick % 20 == 0) {
+                            MobSpells.strike(mob, target, MobKit.damage(3) * 0.12f);
+                            Healing.apply(mob, mob.getMaxHealth() * TruthVortex.HEALTH);
+                        }
+                        TruthFxHigher.thread(sl, target, mob, TruthVortex.Flow.HEALTH.color, "truth_mob_drinks" + mob.getId(), 5);
+                        TruthFxHigher.thread(sl, mob, target, TruthVortex.Flow.WOUNDS.color, "truth_mob_wounds" + mob.getId(), 5);
                         return true;
                     });
                     MobKit.puff(sl, mob.position().add(0, 1, 0), PALE, 30, 0.8);

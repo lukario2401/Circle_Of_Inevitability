@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistTuning;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ItemWorth;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -22,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -33,6 +35,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +49,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 /**
  * The Sealed Table (key 5 of the Truth Pathway): in a closed room something is laid on a table, a request is made, and
@@ -97,14 +102,36 @@ public final class TruthSealedTable {
         KINDS.put("Something to live by", List.of(Items.ARROW, Items.SHIELD, Items.TRIDENT, Items.TOTEM_OF_UNDYING, Items.ELYTRA));
     }
 
-    /** What is offered, and how it is taken. */
-    record Offered(ItemStack stack, double worth, boolean instant, Runnable take) {}
+    /** What is offered, and how so many of it are taken. 'whole': it only goes all together (a bundle). */
+    record Offered(ItemStack stack, String name, double worth, boolean instant, boolean whole, IntConsumer take) {
+
+        /** What this request takes of it: all of it for something in return, else only what the answer costs. */
+        ItemStack part(Request request) {
+            if (whole || request == Request.ITEM || worth <= 0) return stack.copy();
+            return stack.copyWithCount(ItemWorth.countFor(worth / stack.getCount(), stack.getCount(), request.worth));
+        }
+
+        String price(Request request) {
+            return whole || request == Request.ITEM ? "takes all of it" : "takes " + TruthTable.words(part(request));
+        }
+    }
 
     private record Waiting(ItemStack paid, Vec3 seat, long until, Answer answer) {}
 
     @FunctionalInterface
     interface Answer {
         void give(ServerPlayer player, ServerLevel sl, double worth);
+    }
+
+    /**
+     * What a stack is worth on this table. Food only counts for what it is besides food, and everyday things (stone,
+     * bread, seeds) for a tenth: the other side is not hungry, and it has stones of its own.
+     */
+    static double laid(ItemStack stack) {
+        double each = ItemWorth.perItem(stack);
+        var food = stack.get(DataComponents.FOOD);
+        double plain = each - (food == null ? 0 : food.nutrition() * ChaosMistTuning.WORTH_PER_NUTRITION);
+        return (plain <= ChaosMistTuning.WORTH_COMMON ? each / 10 : plain) * stack.getCount();
     }
 
     private static final PlayerMap<Waiting> WAITING = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
@@ -120,13 +147,12 @@ public final class TruthSealedTable {
         Offered offered = offered(player, sl);
         if (offered == null) return Truth.refuse(player, "Lay something of worth on the table: hold it in your other hand"
                 + (Beyonder.hasSequence(player, Truth.OVERSEER) ? ", in a bundle there, or look at a closed chest that holds it." : "."));
-        if (!offered.instant && !isClosedRoom(sl, player.blockPosition().above()))
-            return Truth.refuse(player, "Not here. The table stands only in a closed room.");
+        if (!offered.instant && !isClosedRoom(sl, player.blockPosition().above())) return Truth.refuse(player, notHere(player));
         AbilityList list = AbilityList.create("truth_sealed_table").title("The Sealed Table")
-                .hint("On the table: " + offered.stack.getCount() + " " + offered.stack.getHoverName().getString() + (offered.instant ? "" : ". Stay in the room for 10 seconds."));
+                .hint("On the table: " + offered.name + (offered.instant ? "" : ". Stay in the room for 10 seconds."));
         for (Request request : Request.values()) {
-            list.row(TruthFx.SMALL + request.icon, request.title, offered.worth < request.worth ? "it wants more" : "").description(request.words)
-                    .locked(offered.worth < request.worth);
+            String locked = request == Request.REMOVE && sl.getDifficulty() == Difficulty.PEACEFUL ? "not in peaceful" : offered.worth < request.worth ? "it wants more" : "";
+            list.row(TruthFx.SMALL + request.icon, request.title, locked.isEmpty() ? offered.price(request) : locked).description(request.words).locked(!locked.isEmpty());
         }
         list.onPick((p, picks) -> {
             if (!picks.isEmpty()) choose(p, Request.values()[picks.getFirst()]);
@@ -134,29 +160,36 @@ public final class TruthSealedTable {
         return AbilityWheel.Result.FREE;
     }
 
-    /** The bundle or the thing itself in the other hand, or the first thing in the closed chest looked at. */
+    private static String notHere(ServerPlayer player) {
+        return Beyonder.hasSequence(player, Truth.OVERSEER) ? "Without a closed room, use a bundle in your other hand, or look at a closed chest."
+                : "Not here. The table stands only in a closed room.";
+    }
+
+    /** The bundle or the thing itself in the other hand, or the first thing in the closed chest looked at (which goes first where there is no room). */
     static @Nullable Offered offered(ServerPlayer player, ServerLevel sl) {
         boolean overseer = Beyonder.hasSequence(player, Truth.OVERSEER);
         ItemStack held = player.getOffhandItem();
         BundleContents bundle = held.get(DataComponents.BUNDLE_CONTENTS);
         if (overseer && bundle != null && !bundle.isEmpty()) {
             List<ItemStack> inside = bundle.itemCopyStream().toList();
-            double worth = inside.stream().mapToDouble(ItemWorth::worth).sum();
-            if (worth > 0) return new Offered(inside.getFirst().copy(), worth, true, () -> held.set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
+            double worth = inside.stream().mapToDouble(TruthSealedTable::laid).sum();
+            int more = inside.size() - 1;
+            if (worth > 0) return new Offered(inside.getFirst().copy(), TruthTable.words(inside.getFirst()) + (more == 0 ? "" : " and " + more + " more"), worth, true, true, count -> held.set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY));
         }
-        if (ItemWorth.perItem(held) > 0) return new Offered(held.copy(), ItemWorth.worth(held), false, () -> held.setCount(0));
+        Offered own = ItemWorth.perItem(held) <= 0 ? null : new Offered(held.copy(), TruthTable.words(held), laid(held), false, false, held::shrink);
+        if (own != null && (!overseer || isClosedRoom(sl, player.blockPosition().above()))) return own;
         if (!overseer || !(player.pick(5, 1, false) instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
-                || !(sl.getBlockEntity(hit.getBlockPos()) instanceof Container chest) || !chest.stillValid(player)) return null;
+                || !(sl.getBlockEntity(hit.getBlockPos()) instanceof Container chest) || !chest.stillValid(player)) return own;
         for (int i = 0; i < chest.getContainerSize(); i++) {
             ItemStack stack = chest.getItem(i);
             if (ItemWorth.perItem(stack) <= 0) continue;
             int slot = i;
-            return new Offered(stack.copy(), ItemWorth.worth(stack), true, () -> {
-                chest.setItem(slot, ItemStack.EMPTY);
+            return new Offered(stack.copy(), TruthTable.words(stack), laid(stack), true, false, count -> {
+                chest.removeItem(slot, count);
                 chest.setChanged();
             });
         }
-        return null;
+        return own;
     }
 
     /** No way out for a breath of air: doors and windows count as walls while they are shut. */
@@ -174,13 +207,19 @@ public final class TruthSealedTable {
             BlockPos at = next.poll();
             for (Direction side : Direction.values()) {
                 BlockPos to = at.relative(side);
-                if (seen.contains(to) || !sl.getBlockState(to).getCollisionShape(sl, to).isEmpty()) continue;
+                if (seen.contains(to) || isShut(sl, to)) continue;
                 if (seen.size() >= most) return false;
                 seen.add(to);
                 next.add(to);
             }
         }
         return true;
+    }
+
+    /** A wall, or a door, gate or hatch that is closed (an open one still has a shape, but the air gets past it). */
+    private static boolean isShut(ServerLevel sl, BlockPos at) {
+        BlockState state = sl.getBlockState(at);
+        return !state.getCollisionShape(sl, at).isEmpty() && !state.getOptionalValue(BlockStateProperties.OPEN).orElse(false);
     }
 
     // =========================
@@ -191,10 +230,12 @@ public final class TruthSealedTable {
         ServerLevel sl = (ServerLevel) player.level();
         List<String> names = new ArrayList<>();
         List<Answer> answers = new ArrayList<>();
+        List<Double> least = new ArrayList<>();                 // what each of them costs, when that is not the request's own price
         switch (request) {
             case ITEM -> KINDS.forEach((kind, items) -> {
                 names.add(kind);
                 answers.add((p, level, worth) -> bring(p, items, worth));
+                least.add(items.stream().mapToDouble(item -> ItemWorth.perItem(new ItemStack(item))).min().orElse(0));
             });
             case FIND -> {
                 for (ServerPlayer other : sl.getServer().getPlayerList().getPlayers()) {
@@ -218,7 +259,7 @@ public final class TruthSealedTable {
                 }
             }
             case SAFE -> {
-                begin(player, TruthSealedTable::keepSafe);
+                begin(player, request, request.worth, TruthSealedTable::keepSafe);
                 return;
             }
             case TAKE -> {
@@ -246,24 +287,39 @@ public final class TruthSealedTable {
             return;
         }
         AbilityList list = AbilityList.create("truth_sealed_table_what").title(request.title);
-        for (String name : names) list.row(TruthFx.SMALL + request.icon, name, "").description(request.words);
+        Offered offered = offered(player, sl);
+        for (int i = 0; i < names.size(); i++) {
+            boolean dear = !least.isEmpty() && (offered == null || offered.worth < least.get(i));
+            list.row(TruthFx.SMALL + request.icon, names.get(i), dear ? "it wants more" : "").description(request.words).locked(dear);
+        }
         list.onPick((p, picks) -> {
-            if (!picks.isEmpty()) begin(p, answers.get(picks.getFirst()));
+            if (picks.isEmpty()) return;
+            int pick = picks.getFirst();
+            begin(p, request, least.isEmpty() ? request.worth : least.get(pick), answers.get(pick));
         }).open(player);
     }
 
-    /** Paid, taken off you, and now you wait. False when it could not begin. */
-    static boolean begin(ServerPlayer player, Answer answer) {
-        if (!(player.level() instanceof ServerLevel sl)) return false;
+    /** Paid, taken off you, and now you wait. False when it could not begin ('least' = what must lie on the table by now). */
+    static boolean begin(ServerPlayer player, Request request, double least, Answer answer) {
+        if (!(player.level() instanceof ServerLevel sl) || WAITING.has(player)) return false;
         Offered offered = offered(player, sl);
-        if (offered == null || !Spells.paySpirituality(player, COST)) return false;
-        offered.take.run();
-        TruthFxHigher.sealedTable(sl, player, offered.stack, offered.instant ? 30 : WAIT);
+        if (offered == null || offered.worth < least) {
+            Truth.refuse(player, "What you laid on the table is gone.");
+            return false;
+        }
+        if (!offered.instant && !isClosedRoom(sl, player.blockPosition().above())) {
+            Truth.refuse(player, notHere(player));
+            return false;
+        }
+        if (!Spells.paySpirituality(player, COST)) return false;
+        ItemStack paid = offered.part(request);
+        offered.take.accept(paid.getCount());
+        TruthFxHigher.sealedTable(sl, player, paid, offered.instant ? 30 : WAIT);
         if (offered.instant) {
             answer(player, sl, answer, offered.worth);
             return true;
         }
-        WAITING.put(player, new Waiting(offered.stack, player.position(), sl.getGameTime() + WAIT, answer));
+        WAITING.put(player, new Waiting(paid, player.position(), sl.getGameTime() + WAIT, answer));
         HudTimer.show(player, TIMER, "The other side", WAIT, TruthFx.GRAY);
         return true;
     }
@@ -273,14 +329,20 @@ public final class TruthSealedTable {
         if (waiting == null) return;
         if (sl.getGameTime() >= waiting.until) {
             WAITING.remove(player);
-            answer(player, sl, waiting.answer, ItemWorth.worth(waiting.paid));
+            answer(player, sl, waiting.answer, laid(waiting.paid));
         } else if (player.tickCount % 20 == 0 && (player.position().distanceTo(waiting.seat) > 6 || !isClosedRoom(sl, player.blockPosition().above()))) {
-            WAITING.remove(player);
-            HudTimer.hide(player, TIMER);
-            hand(player, waiting.paid);
-            TruthFxHigher.tableBroken(sl, waiting.seat);
+            gone(player);
+            TruthFxHigher.tableBroken(sl, player, waiting.seat);
             Spells.tell(player, Component.literal("The room is open. The other chair is empty, and so was the deal."));
         }
+    }
+
+    /** Whoever leaves, dies or is thrown out before the answer comes has what they laid down back. */
+    static void gone(ServerPlayer player) {
+        Waiting waiting = WAITING.remove(player);
+        if (waiting == null) return;
+        HudTimer.hide(player, TIMER);
+        hand(player, waiting.paid);
     }
 
     private static void answer(ServerPlayer player, ServerLevel sl, Answer answer, double worth) {
@@ -352,6 +414,7 @@ public final class TruthSealedTable {
         Vec3 feet = Spells.groundNear(prey, sl, near, 5);
         if (feet == null) feet = prey.position();
         if (!(EntityTypes.WITHER_SKELETON.create(sl, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED) instanceof Mob made)) return null;
+        if (sl.getDifficulty() == Difficulty.PEACEFUL) return null;     // it would be gone at once
         made.snapTo(feet.x, feet.y, feet.z, 0, 0);
         made.setCustomName(Component.literal("Something").withStyle(ChatFormatting.DARK_GRAY));
         made.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
@@ -405,16 +468,18 @@ public final class TruthSealedTable {
                 say(player, "There was small print. Your luck was in it.");
             }
             case 1 -> {
-                hunter(sl, player, null, HUNT_TICKS);
-                say(player, "There was small print. Someone has come to read it to you.");
+                if (hunter(sl, player, null, HUNT_TICKS) != null) say(player, "There was small print. Someone has come to read it to you.");
+                else marked(player);
             }
-            default -> {
-                SoulCore.setCorruption(player, SoulCore.getCorruption(player) + 10);
-                player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 2400, 0));
-                say(player, "There was small print. You are marked.");
-            }
+            default -> marked(player);
         }
         TruthFxHigher.unknownHand(sl, player);
+    }
+
+    private static void marked(ServerPlayer player) {
+        SoulCore.setCorruption(player, SoulCore.getCorruption(player) + 10);
+        player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 2400, 0));
+        say(player, "There was small print. You are marked.");
     }
 
     private static void say(ServerPlayer player, String words) {
@@ -426,6 +491,6 @@ public final class TruthSealedTable {
     }
 
     static void clearState(Player player) {
-        WAITING.remove(player);
+        if (player instanceof ServerPlayer one) gone(one);
     }
 }
