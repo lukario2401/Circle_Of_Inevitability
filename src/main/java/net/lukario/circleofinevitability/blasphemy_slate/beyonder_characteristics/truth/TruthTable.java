@@ -477,6 +477,21 @@ public final class TruthTable {
         return out;
     }
 
+    // Passive: A Cut of Everything (Sequence 2). The same as Skim, smaller, and nobody loses anything by it.
+    static final float CUT_SHARE = 0.1f;
+    static final double CUT_RADIUS = 24;
+
+    /** Whoever has a cut of what happens at 'from'. Who skims it already takes more than that. */
+    static List<ServerPlayer> cutTakers(LivingEntity from) {
+        if (skimming || !(from.level() instanceof ServerLevel sl)) return List.of();
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer player : sl.players()) {
+            if (player != from && player.isAlive() && player.distanceToSqr(from) <= CUT_RADIUS * CUT_RADIUS && Truth.isTruth(player, Truth.BLASPHEMER)
+                    && (!Timers.active(player, SKIM) || Spells.isFriend(player, from))) out.add(player);
+        }
+        return out;
+    }
+
     private static void take(Runnable gain) {
         skimming = true;
         try {
@@ -487,6 +502,7 @@ public final class TruthTable {
     }
 
     static void healed(LivingHealEvent event) {
+        for (ServerPlayer player : cutTakers(event.getEntity())) take(() -> Healing.apply(player, event.getAmount() * CUT_SHARE));
         float taken = event.getAmount() * SKIM_SHARE;
         if (taken < 0.05f) return;
         for (ServerPlayer player : skimmers(event.getEntity())) {
@@ -501,6 +517,12 @@ public final class TruthTable {
         MobEffectInstance effect = event.getEffectInstance();
         if (effect == null || !effect.getEffect().value().isBeneficial() || effect.isInfiniteDuration() || effect.getDuration() < 20) return;
         net.minecraft.core.Holder<MobEffect> kind = effect.getEffect();
+        for (ServerPlayer player : cutTakers(event.getEntity())) {
+            MobEffectInstance own = player.getEffect(kind);                                      // never worse than what you have
+            int ticks = Math.round(effect.getDuration() * CUT_SHARE);
+            if (ticks >= 20 && (own == null || own.getAmplifier() < effect.getAmplifier() || own.getDuration() < ticks))
+                take(() -> player.addEffect(new MobEffectInstance(kind, ticks, effect.getAmplifier())));
+        }
         for (ServerPlayer player : skimmers(event.getEntity())) {
             take(() -> player.addEffect(new MobEffectInstance(kind, Math.max(40, Math.round(effect.getDuration() * SKIM_SHARE)), effect.getAmplifier())));
             TruthFxHigher.skimmed(player, event.getEntity());
@@ -509,6 +531,11 @@ public final class TruthTable {
 
     /** A trade nearby: a coin falls to you. */
     static void traded(LivingEntity merchant) {
+        for (ServerPlayer player : cutTakers(merchant)) {
+            if (player.getRandom().nextFloat() >= CUT_SHARE) continue;                              // a tenth of a coin each time
+            ItemStack coin = new ItemStack(net.minecraft.world.item.Items.EMERALD);
+            if (!player.getInventory().add(coin)) player.drop(coin, false);
+        }
         for (ServerPlayer player : skimmers(merchant)) {
             ItemStack coin = new ItemStack(net.minecraft.world.item.Items.EMERALD);
             if (!player.getInventory().add(coin)) player.drop(coin, false);

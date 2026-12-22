@@ -8736,5 +8736,124 @@
         "name": "circle_of_inevitability:chaos_mist/broker"
       }
     ]
+  },
+  "truth.coins": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.coins",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/coins_1"
+      },
+      {
+        "name": "circle_of_inevitability:truth/coins_2"
+      },
+      {
+        "name": "circle_of_inevitability:truth/coins_3"
+      }
+    ]
+  },
+  "truth.stamp": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.stamp",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/stamp"
+      }
+    ]
+  },
+  "truth.gavel": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.gavel",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/gavel"
+      }
+    ]
+  },
+  "truth.deal": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.deal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/deal"
+      }
+    ]
+  },
+  "truth.whispers": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.whispers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/whispers_1"
+      },
+      {
+        "name": "circle_of_inevitability:truth/whispers_2"
+      },
+      {
+        "name": "circle_of_inevitability:truth/whispers_3"
+      }
+    ]
+  },
+  "truth.deconstruct": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.deconstruct",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/deconstruct"
+      }
+    ]
+  },
+  "truth.profane": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.profane",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/profane"
+      }
+    ]
+  },
+  "truth.truth_written": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.truth_written",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/truth_written"
+      }
+    ]
+  },
+  "truth.flaw": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.flaw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/flaw"
+      }
+    ]
+  },
+  "truth.uncertain": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.uncertain",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/uncertain_1"
+      },
+      {
+        "name": "circle_of_inevitability:truth/uncertain_2"
+      }
+    ]
+  },
+  "truth.chaos_mist": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.chaos_mist",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/chaos_mist"
+      }
+    ]
+  },
+  "truth.settled": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.settled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/settled"
+      }
+    ]
+  },
+  "truth.fog_form": {
+    "subtitle": "subtitles.circle_of_inevitability.truth.fog_form",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:truth/fog_form"
+      }
+    ]
   }
 }

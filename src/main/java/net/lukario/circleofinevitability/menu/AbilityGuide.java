@@ -21,6 +21,7 @@ public record AbilityGuide(String title, List<Card> cards) {
             "Dark Angel", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGuide::guide,
             "Pale Emperor", PaleEmperorGuide::guide,
             "Angel Of Redemption", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionGuide::guide,
+            "Truth", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGuide::guide,
             "Prince Of Abolition", PrinceOfAbolitionGuide::guide);
 
     public AbilityGuide {

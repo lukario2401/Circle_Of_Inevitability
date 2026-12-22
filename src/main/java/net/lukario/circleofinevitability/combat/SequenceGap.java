@@ -47,6 +47,20 @@ public final class SequenceGap {
 
     /** The Sequence of 'who': a player's (NO_PATHWAY with no Pathway), a Beyonder mob's, else NO_PATHWAY. */
     public static int sequenceOf(@Nullable LivingEntity who) {
+        int own = ownSequenceOf(who);
+        if (who == null || !Timers.active(who, LEVELLED)) return own;
+        return Math.max(own, who.getPersistentData().getIntOr(LEVELLED_TO, own));
+    }
+
+    private static final String LEVELLED = "sequence_gap_levelled", LEVELLED_TO = "circle_of_inevitability_levelled_to";
+
+    /** For 'ticks' it counts as no stronger than this Sequence (what it can cast does not change). */
+    public static void level(LivingEntity who, int sequence, int ticks) {
+        who.getPersistentData().putInt(LEVELLED_TO, sequence);
+        Timers.start(who, LEVELLED, ticks);
+    }
+
+    private static int ownSequenceOf(@Nullable LivingEntity who) {
         if (who instanceof Player player) {
             String pathway = SoulCore.getPathway(player);
             if (pathway == null || pathway.isEmpty() || pathway.equalsIgnoreCase("none")) return NO_PATHWAY;

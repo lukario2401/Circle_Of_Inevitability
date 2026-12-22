@@ -157,6 +157,9 @@ public final class Spells {
     private static final java.util.List<java.util.function.BiPredicate<LivingEntity,LivingEntity>> SEPARATIONS=new java.util.ArrayList<>();
     /** Sealed spaces make bodies inaccessible without treating enemies as allies. */
     public static void addSeparationCheck(java.util.function.BiPredicate<LivingEntity,LivingEntity> check){SEPARATIONS.add(check);}
+    private static final List<Predicate<LivingEntity>> SIDELESS = new ArrayList<>();
+    /** Where nobody has a side (Truth's Deconstruct: friend and foe): two for whom this holds are never friends. */
+    public static void addSidelessCheck(Predicate<LivingEntity> check) { SIDELESS.add(check); }
     public static boolean isEnemy(LivingEntity caster, LivingEntity other) {
         if(caster!=null)for(var check:SEPARATIONS)if(check.test(caster,other))return false;
         if (!other.isAlive() || other.isSpectator() || other instanceof ArmorStand) return false;
@@ -173,6 +176,7 @@ public final class Spells {
     public static boolean isFriend(LivingEntity caster, LivingEntity other) {
         // the UUID check also covers the caster's new body after dying and respawning while a spell is still running
         if (other == caster || other.getUUID().equals(caster.getUUID())) return true;
+        for (Predicate<LivingEntity> none : SIDELESS) if (none.test(caster) && none.test(other)) return false;
         if (other == caster.getVehicle()) return true;
         if (other instanceof OwnableEntity owned && owned.getOwnerReference() != null && caster.getUUID().equals(owned.getOwnerReference().getUUID())) return true;
         if (Marionette.isMarionetteOf(other, caster)) return true;
@@ -192,6 +196,12 @@ public final class Spells {
     }
 
     private static final List<EvilCheck> EVIL_CHECKS = new ArrayList<>();
+    private static final List<Predicate<LivingEntity>> NEITHER = new ArrayList<>();
+
+    /** Something that is neither good nor evil, whatever else is said of it: no bonus against evil counts on it. */
+    public static void addNeitherCheck(Predicate<LivingEntity> check) {
+        NEITHER.add(check);
+    }
 
     /** One more kind of evil thing (a Pathway's corrupted, its demons): Spells.addEvilCheck(entity -> ...). */
     public static void addEvilCheck(EvilCheck check) {
@@ -203,6 +213,7 @@ public final class Spells {
      * enemy of players: zombies, spiders, slimes, illagers...) and whatever an addEvilCheck rule names.
      */
     public static boolean isEvil(LivingEntity entity) {
+        for (Predicate<LivingEntity> gray : NEITHER) if (gray.test(entity)) return false;
         if (entity.is(EntityTypeTags.UNDEAD) || entity instanceof Enemy) return true;
         for (EvilCheck check : EVIL_CHECKS) {
             if (check.isEvil(entity)) return true;

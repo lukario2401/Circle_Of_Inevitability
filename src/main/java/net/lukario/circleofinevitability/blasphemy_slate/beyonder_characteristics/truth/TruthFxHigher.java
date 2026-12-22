@@ -70,9 +70,9 @@ final class TruthFxHigher {
 
     static void named(ServerLevel sl, ServerPlayer who, LivingEntity target) {
         ParticleShapes.modelOnFor(who, CROWN.scale(0.8f).lifetime(50).fade(4, 14)
-                .key(0, ModelFx.pose().up(1.2f).scale(0.4f)).key(12, ModelFx.pose().frame(1), ModelFx.Ease.OUT_BACK), target, above(target, 0.45), who.getYRot() + 180, 0, 0);
+                .key(0, ModelFx.pose().up(1.2f).scale(0.4f)).key(12, ModelFx.pose().up(0).scale(1f).frame(1), ModelFx.Ease.OUT_BACK), target, above(target, 0.45), who.getYRot() + 180, 0, 0);
         ParticleShapes.modelOnTurning(sl, CROWN.scale(0.5f).lifetime(36).fade(4, 12).seenByWearer()
-                .key(0, ModelFx.pose().up(0.8f)).key(14, ModelFx.pose(), ModelFx.Ease.OUT_BOUNCE), who, above(who, 0.25), 0, 0, 0);
+                .key(0, ModelFx.pose().up(0.8f)).key(14, ModelFx.pose().up(0), ModelFx.Ease.OUT_BOUNCE), who, above(who, 0.25), 0, 0, 0);
         ParticleShapes.ring(sl, TruthFx.COIN, chest(who), 0.7, 8, 0.03);
         play(sl, who.position(), SoundEvents.ARMOR_EQUIP_GOLD, 1f, 0.6f);
         play(sl, who.position(), SoundEvents.WARDEN_HEARTBEAT, 1f, 1.2f);
@@ -160,7 +160,7 @@ final class TruthFxHigher {
         Vec3 at = target.position().subtract(way.scale(1.1 + target.getBbWidth() / 2));
         float yaw = Spells.yawOf(way);
         ParticleShapes.model(sl, OFFER_TABLE.lifetime(ticks).fade(6, 8).tag(OFFER_TAG + who.getStringUUID())
-                .key(0, ModelFx.pose().up(-0.6f)).key(8, ModelFx.pose(), ModelFx.Ease.OUT), at, yaw + 180, 0, 0);
+                .key(0, ModelFx.pose().up(-0.6f)).key(8, ModelFx.pose().up(0), ModelFx.Ease.OUT), at, yaw + 180, 0, 0);
         SpellFx.closingRing(sl, target.position(), 3.5, TruthFx.DARK, 16, 0);
         shade(sl, at.add(0, 0.3, 0), 12, 0.05);
         play(sl, target.position(), SoundEvents.WOOL_PLACE, 1f, 0.5f);
@@ -195,7 +195,7 @@ final class TruthFxHigher {
     }
 
     static void thirdChair(ServerLevel sl, LivingEntity third) {
-        ParticleShapes.model(sl, THIRD_CHAIR.scale(1.1f).lifetime(50).fade(6, 14).key(0, ModelFx.pose().up(-0.7f)).key(12, ModelFx.pose(), ModelFx.Ease.OUT),
+        ParticleShapes.model(sl, THIRD_CHAIR.scale(1.1f).lifetime(50).fade(6, 14).key(0, ModelFx.pose().up(-0.7f)).key(12, ModelFx.pose().up(0), ModelFx.Ease.OUT),
                 third.position().subtract(Spells.flatLook(third).scale(0.8)), third.getYRot(), 0, 0);
         shade(sl, third.position().add(0, 0.4, 0), 14, 0.07);
         play(sl, third.position(), SoundEvents.ARMOR_STAND_PLACE, 1f, 0.6f);
@@ -203,7 +203,7 @@ final class TruthFxHigher {
 
     static void sealedTable(ServerLevel sl, ServerPlayer who, ItemStack laid, int ticks) {
         Vec3 at = who.position().add(Spells.flatLook(who).scale(1.4));
-        ParticleShapes.model(sl, SEALED_TABLE.lifetime(ticks + 40).fade(10, 14).tag(TABLE_TAG).key(0, ModelFx.pose().up(-0.8f)).key(14, ModelFx.pose(), ModelFx.Ease.OUT),
+        ParticleShapes.model(sl, SEALED_TABLE.lifetime(ticks + 40).fade(10, 14).tag(TABLE_TAG).key(0, ModelFx.pose().up(-0.8f)).key(14, ModelFx.pose().up(0), ModelFx.Ease.OUT),
                 at, who.getYRot() + 180, 0, 0);
         shade(sl, at.add(Spells.flatLook(who).scale(0.9)).add(0, 0.8, 0), 24, 0.04);
         play(sl, at, SoundEvents.VAULT_CLOSE_SHUTTER, 0.8f, 0.5f);
@@ -273,7 +273,7 @@ final class TruthFxHigher {
 
     static void word(ServerLevel sl, ServerPlayer who, LivingEntity target, TruthOverseer.Word word) {
         ModelFx sign = floating(word.icon).glow().unshaded().seeThrough();
-        ParticleShapes.modelOn(sl, sign.scale(0.9f).lifetime(28).fade(2, 10).seenByWearer().key(0, ModelFx.pose().scale(1.8f)).key(5, ModelFx.pose(), ModelFx.Ease.IN),
+        ParticleShapes.modelOn(sl, sign.scale(0.9f).lifetime(28).fade(2, 10).seenByWearer().key(0, ModelFx.pose().scale(1.8f)).key(5, ModelFx.pose().scale(1f), ModelFx.Ease.IN),
                 target, above(target, 0.7), who.getYRot() + 180, 0, 0);
         if (target != who) TruthFx.words(sl, who, target);
         SpellFx.shockRing(sl, target.position(), 2, TruthFx.PALE, 8, 0);
@@ -300,7 +300,7 @@ final class TruthFxHigher {
     private static void panel(ServerLevel sl, LivingEntity who, @Nullable LivingEntity attacker, float scale) {
         Vec3 way = attacker == null ? Spells.flatLook(who) : attacker.position().subtract(who.position()).multiply(1, 0, 1);
         way = way.lengthSqr() < 1.0E-4 ? Spells.flatLook(who) : way.normalize();
-        ParticleShapes.modelOn(sl, PANEL.scale(scale).lifetime(14).fade(1, 9).seenByWearer().key(0, ModelFx.pose().scale(0.7f)).key(4, ModelFx.pose(), ModelFx.Ease.OUT_BACK),
+        ParticleShapes.modelOn(sl, PANEL.scale(scale).lifetime(14).fade(1, 9).seenByWearer().key(0, ModelFx.pose().scale(0.7f)).key(4, ModelFx.pose().scale(1f), ModelFx.Ease.OUT_BACK),
                 who, way.scale(1.1).add(0, 1.05, 0), Spells.yawOf(way), 0, 0);
     }
 

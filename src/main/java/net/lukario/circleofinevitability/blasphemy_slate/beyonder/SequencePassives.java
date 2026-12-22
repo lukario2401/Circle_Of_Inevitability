@@ -175,7 +175,8 @@ public final class SequencePassives {
         effect("Pale Emperor", 5, MobEffects.RESISTANCE, 0);                                    // Gatekeeper: Gatekeeper's Senses
 
         // ---- Truth (docs/pathways/truth/TRUTH.md, "Passives"). Also in Truth itself: who leaves you alone (9, 8), prices
-        // by Shade and by what a creature wants (9), the Case Book (7).
+        // by Shade and by what a creature wants (9), the Case Book (7). A Cut of
+        // Everything (2) is in TruthTable, The Gray Is the Truth (1) in Truth, Uncertain Existence (0) in TruthUncertain.
         custom("Truth", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth::grayPerception);                    // Broker: Eloquence's moods, Gray Perception
         effect("Truth", 9, MobEffects.HERO_OF_THE_VILLAGE, 0);                                  // Broker: Eloquence, cheaper trades
         custom("Truth", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth::shadowSense);                       // Shadow Merchant: Pacifying Aura, Shadow Sense

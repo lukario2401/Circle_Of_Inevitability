@@ -127,6 +127,7 @@ public final class AbilityWheel {
         private boolean copyable = true;
         private java.util.function.Function<ServerPlayer, String> description = player -> "";
         private boolean described;
+        private String group = "";
 
         private Entry(String key, String icon, String name, int sequence, int cost, int cooldown, Cast cast) {
             this.key = key;
@@ -223,7 +224,17 @@ public final class AbilityWheel {
     }
 
     public AbilityWheel entry(String key, String icon, String name, int sequence, int cost, int cooldownTicks, Cast cast) {
-        entries.add(new Entry(key, icon, name, sequence, cost, Math.max(0, cooldownTicks), cast));
+        Entry entry = new Entry(key, icon, name, sequence, cost, Math.max(0, cooldownTicks), cast);
+        entry.group = group;
+        entries.add(entry);
+        return this;
+    }
+
+    private String group = "";
+
+    /** The entries added after this belong together: a wheel that opens as a list says so beside each one's cost. */
+    public AbilityWheel group(String name) {
+        group = name == null ? "" : name;
         return this;
     }
 
@@ -569,7 +580,7 @@ public final class AbilityWheel {
         AbilityList list = AbilityList.create(id).title(title);
         if (castsWhileSilenced != null) list.castsWhileSilenced(castsWhileSilenced);
         for (Entry entry : entries) {
-            list.row(entry.icon, entry.name, details(player, entry))
+            list.row(entry.icon, entry.name, (entry.group.isEmpty() ? "" : entry.group + " \u00b7 ") + details(player, entry))
                     .description(entry.description(player))
                     .locked(!unlocked(player, entry))
                     .marked(last != null && last.key.equals(entry.key));

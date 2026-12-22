@@ -21,7 +21,7 @@ import net.minecraftforge.registries.RegistryObject;
  * tools/model_gen/illuminator/sounds.py, the Star Dragon ones by tools/model_gen/star_dragon/sounds.py, the Observer ones by
  * tools/model_gen/observer/sounds.py (the OBSERVER map), the Pale Emperor ones by tools/model_gen/pale_emperor/sounds.py
  * (the PALE_EMPEROR map), the Angel Of Redemption ones by tools/model_gen/eternal_aeon/sounds.py (the ANGEL_OF_REDEMPTION
- * map) and the Key Of Stars
+ * map), the Truth ones by tools/model_gen/truth/sounds.py (the TRUTH map) and the Key Of Stars
  * ones by tools/model_gen/key_of_stars/sounds.py, which write
  * the .ogg files, sounds.json and the subtitles' names.
  */
@@ -1035,6 +1035,11 @@ public final class ModSounds {
         if (sound == null) throw new IllegalArgumentException("No Angel Of Redemption sound called " + name);
         return sound.get();
     }
+
+    /** The Truth Pathway's (tools/model_gen/truth/sounds.py): play one with TruthFx.play(sl, at, "gavel", 1f, 1f). */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> TRUTH = group("truth",
+            "coins", "stamp", "gavel", "deal", "whispers", "deconstruct", "profane", "truth_written", "flaw", "uncertain",
+            "chaos_mist", "settled", "fog_form");
 
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {

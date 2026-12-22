@@ -301,6 +301,16 @@ public final class Zone {
         return ended;
     }
 
+    /** Whose zones closeNear would end with the same question, one owner once each. Ends nothing. */
+    public static List<LivingEntity> ownersNear(ServerLevel level, Vec3 point, double radius, Predicate<LivingEntity> whose) {
+        List<LivingEntity> owners = new ArrayList<>();
+        for (Zone zone : OPEN) {
+            if (zone.closed || zone.level != level || owners.contains(zone.owner) || !whose.test(zone.owner)) continue;
+            if (zone.center().distanceToSqr(point) <= radius * radius) owners.add(zone.owner);
+        }
+        return owners;
+    }
+
     /** Ends the zone now (its onLeave and onEnd run). Does nothing if there is none. */
     public static void close(LivingEntity owner, String name) {
         Zone zone = find(owner, name);

@@ -33,6 +33,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
@@ -42,6 +43,7 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.TradeWithVillagerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -64,10 +66,16 @@ import net.minecraftforge.fml.common.Mod;
  *   6 Overseer      Oversee 4, All Secrets 4, Words of Order 4, Look Through 4,                    TruthOverseer
  *     and Vortex    Weave the Vortex 3, Close the Vortex 3                                         TruthVortex
  *
+ *   7 Truth and     Deconstruct 2, Profane the Sacred 2                                            TruthOpposites
+ *     Chaos         This Is the Truth 1                                                            TruthSentences
+ *                   The Flaw in Everyone 1, Gray Verdict 1                                         TruthFlaws
+ *                   Nothing Is Certain 0, Chaos Mist 0, Settle the Mist 0                          TruthUncertain
+ *
  * Passives: Eloquence 9 (villagers trade cheaper, piglins leave you alone, the mood of whoever you look at shows by the
  * crosshair), Gray Perception 9 (those who live in the gray show through walls), Pacifying Aura 8 (weak mobs stay calm
  * until you strike first), Shadow Sense 8 (hidden things show in the dark; endermen and phantoms leave you alone),
- * Case Book 7 (you hit creatures whose crimes you know 10% harder). The effects are in SequencePassives.
+ * Case Book 7 (you hit creatures whose crimes you know 10% harder), A Cut of Everything 2 (TruthTable), The Gray Is the
+ * Truth 1 (never evil, never holy: Spells.addNeitherCheck), Uncertain Existence 0 (TruthUncertain). The effects are in SequencePassives.
  *
  * Reusable parts live outside: status/Shade (how gray a creature is), status/Crimes (what it has done), status/SoulPact
  * (contracts that enforce themselves), combat/Wants (the item it wants), combat/SidePrompt (a question answered with two
@@ -159,7 +167,7 @@ public final class Truth {
             .entry("reach_for_more", TruthFx.WHEEL + "reach_for_more", "Reach for More", AMBITIONIST, TruthAmbition.REACH_COST, 0, TruthAmbition::reachForMore)
             .description("Three rushes, each with a blow. Every one that lands gives back a third of the cost, so a perfect rush is free.")
             .entry("mythical_form", TruthFx.WHEEL + "mythical_form", "Mythical Form", OVERSEER, TruthForm.COST, 0, TruthForm::mythicalForm)
-            .description("Let go of your body and become fog for 30 seconds: half of all physical blows pass through you and you drift over gaps. From Sequence 3 it lasts 45 seconds, you fit through small gaps and step over fences, and enemies who touch you cannot use abilities for a second. Afterwards you are weak and slow for 10 seconds and gain corruption. Pick it again to end it.")
+            .description("Let go of your body and become fog for 30 seconds: half of all physical blows pass through you and you drift over gaps. From Sequence 3 it lasts 45 seconds, you fit through small gaps and step over fences, and enemies who touch you cannot use abilities for a second. From Sequence 2 you are a great fog 8 blocks wide for a minute: you fly, enemies inside are in disorder, and whoever looks at you too long is corrupted. At Sequence 0 you are 16 blocks wide until you end it, there is no price, and a double sneak puts you where you look. Before that you are weak and slow for 10 seconds afterwards and gain corruption. Pick it again to end it.")
             .free(TruthForm::isFog)
             .notCopyable()
             .castsWhileSilenced(TruthAmbition::castsWhileHeld);
@@ -198,8 +206,37 @@ public final class Truth {
             .description("Every flow stops. Nothing is given back.")
             .notCopyable();
 
+    /** More than six entries: it opens as a list, in groups. */
+    static final AbilityWheel TRUTH_AND_CHAOS = wheel("truth_and_chaos", "Truth and Chaos")
+            .group("Blasphemy")
+            .entry("deconstruct", TruthFx.WHEEL + "deconstruct", "Deconstruct", BLASPHEMER, TruthOpposites.DECONSTRUCT_COST, 0, TruthOpposites::deconstruct)
+            .description("Pick a pair of opposites: Light and Shadow, Sacred and Profane, Friend and Foe, Attack and Defence, Order and Disorder. For 20 seconds, within 32 blocks, there is no difference between them for anyone, you too.")
+            .notCopyable()
+            .entry("profane_the_sacred", TruthFx.WHEEL + "profane_the_sacred", "Profane the Sacred", BLASPHEMER, TruthOpposites.PROFANE_COST, 0, TruthOpposites::profane)
+            .description("Strip what holds a creature above you: its blessings, wards, form and domain end, and for 15 seconds it counts as no higher a Sequence than yours.")
+            .group("Truth")
+            .entry("this_is_the_truth", TruthFx.WHEEL + "this_is_the_truth", "This Is the Truth", TRUTH, TruthSentences.COST, 0, TruthSentences::thisIsTheTruth)
+            .description("Write one sentence, \"A counts as B\", such as \"falling counts as healing\". For 30 seconds it is true for everyone within 48 blocks, you too. A new sentence replaces the last; the Chaos Mist keeps three at once.")
+            .notCopyable()
+            .entry("the_flaw_in_everyone", TruthFx.WHEEL + "the_flaw_in_everyone", "The Flaw in Everyone", TRUTH, TruthFlaws.FLAW_COST, 0, TruthFlaws::theFlawInEveryone)
+            .description("For 10 seconds every enemy within 32 blocks is ruled by its one flaw: Greed, Wrath, Pride, Fear, Envy or Loyalty. Size Up tells you which flaw a creature has.")
+            .entry("gray_verdict", TruthFx.WHEEL + "gray_verdict", "Gray Verdict", TRUTH, TruthFlaws.VERDICT_COST, 0, TruthFlaws::grayVerdict)
+            .description("Every enemy in the area you oversee, or within 32 blocks of you, is guilty of the last thing it did, and is punished for it. The nearest 24 are judged.")
+            .notCopyable()
+            .group("Chaos")
+            .entry("nothing_is_certain", TruthFx.WHEEL + "nothing_is_certain", "Nothing Is Certain", CHAOS_MIST, TruthUncertain.COST, 0, TruthUncertain::nothingIsCertain)
+            .description("Pick something that happened within 48 blocks in the last 10 seconds, or that must happen: a death, a blow, an escape, a word, an end. It did not. What was done to you and yours is always undone; what an enemy did for itself is a coin toss.")
+            .notCopyable()
+            .entry("chaos_mist", TruthFx.WHEEL + "chaos_mist", "Chaos Mist", CHAOS_MIST, TruthUncertain.FOG_COST, 0, TruthUncertain::chaosMist)
+            .description("Fog fills 48 blocks for 40 seconds. In it an enemy's blow happens 4 times in 10, happens to someone else 3 times in 10, or never happened. Only one blow in three finds you. Pick it again to be wherever you look.")
+            .free(TruthUncertain::hasFog)
+            .notCopyable()
+            .entry("settle_the_mist", TruthFx.WHEEL + "settle_the_mist", "Settle the Mist", CHAOS_MIST, 0, 0, TruthUncertain::settleTheMist)
+            .description("End the Chaos Mist and choose the one thing in it that was certain.")
+            .notCopyable();
+
     /** Every wheel, key 1 first. */
-    static final java.util.List<AbilityWheel> WHEELS = java.util.List.of(BROKERING, SHADOWS, PROSECUTION, AMBITION, UNDER_TABLE, OVERSIGHT);
+    static final java.util.List<AbilityWheel> WHEELS = java.util.List.of(BROKERING, SHADOWS, PROSECUTION, AMBITION, UNDER_TABLE, OVERSIGHT, TRUTH_AND_CHAOS);
 
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns();
@@ -239,6 +276,11 @@ public final class Truth {
     /** Key 6: the Overseer and Vortex wheel. */
     public static void truthOversight(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, OVERSEER)) OVERSIGHT.press(player);
+    }
+
+    /** Key 7: the Truth and Chaos list. */
+    public static void truthChaos(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, BLASPHEMER)) TRUTH_AND_CHAOS.press(player);
     }
 
     // =========================
@@ -294,6 +336,7 @@ public final class Truth {
     static final double WANTED_WORTH = 3;
 
     static {
+        Spells.addNeitherCheck(entity -> isTruth(entity, TRUTH));                        // The Gray Is the Truth
         Contracts.addPriceRule((mob, player, price) -> player != null && isTruth(player, BROKER)
                 ? price * Shade.priceScale(Shade.of(mob)) : price);
         Contracts.addWorthRule((player, mob, stack, worth) -> isTruth(player, BROKER) && Wants.is(mob, stack)
@@ -314,18 +357,56 @@ public final class Truth {
             TruthNightMarket.tick(player, sl);
             TruthSealedTable.tick(player, sl);
             TruthVortex.tick(player, sl);
+            TruthForm.tick(player);
             if (player.tickCount % 20 != 0) return;
             TruthContacts.secondTick(player, sl);
             TruthProsecution.secondTick(player, sl);
             TruthAmbition.secondTick(player, sl);
             TruthSealedTable.secondTick(player, sl);
             TruthOverseer.secondTick(player, sl);
+            TruthUncertain.secondTick(player, sl);
+        }
+
+        @SubscribeEvent
+        public static void onTruthServerTick(TickEvent.ServerTickEvent.Post event) {
+            long time = event.server().overworld().getGameTime();
+            TruthOpposites.serverTick(time);
+            TruthSentences.serverTick(time);
+            TruthFlaws.serverTick(time);
+            TruthUncertain.serverTick(time);
+        }
+
+        @SubscribeEvent
+        public static void onTruthServerStops(ServerStoppingEvent event) {
+            TruthOpposites.clear();
+            TruthSentences.clear();
+            TruthFlaws.clear();
+            TruthUncertain.clear();
+        }
+
+        /** Before anything has changed the blow. */
+        @SubscribeEvent(priority = Priority.HIGHEST)
+        public static void onTruthPlainBlow(LivingAttackEvent event) {
+            if (!event.getEntity().level().isClientSide()) TruthOpposites.attacked(event);
+        }
+
+        /** After everything has. */
+        @SubscribeEvent(priority = Priority.LOWEST)
+        public static void onTruthDamage(LivingDamageEvent event) {
+            if (event.getEntity().level().isClientSide()) return;
+            TruthOpposites.damaged(event);
+            TruthUncertain.damaged(event);
+        }
+
+        @SubscribeEvent(priority = Priority.LOWEST)
+        public static void onTruthDied(LivingDeathEvent event) {
+            if (!event.getEntity().level().isClientSide()) TruthUncertain.died(event);
         }
 
         @SubscribeEvent(priority = Priority.HIGH)
         public static boolean onTruthAttacked(LivingAttackEvent event) {
             return !event.getEntity().level().isClientSide()
-                    && (TruthShadows.attacked(event) || TruthProsecution.attacked(event) || TruthTable.attacked(event)
+                    && (TruthSentences.attacked(event) || TruthUncertain.attacked(event) || TruthShadows.attacked(event) || TruthProsecution.attacked(event) || TruthTable.attacked(event)
                     || TruthForm.attacked(event) || TruthVortex.attacked(event) || TruthOverseer.attacked(event));
         }
 
@@ -340,11 +421,16 @@ public final class Truth {
             TruthTable.hurt(event);
             TruthOverseer.hurt(event);
             TruthVortex.hurt(event);
+            TruthFlaws.hurt(event);
+            TruthOpposites.hurt(event);
         }
 
         @SubscribeEvent
-        public static void onTruthHeal(LivingHealEvent event) {
-            if (!event.getEntity().level().isClientSide()) TruthTable.healed(event);
+        public static boolean onTruthHeal(LivingHealEvent event) {
+            if (event.getEntity().level().isClientSide()) return false;
+            if (TruthSentences.healed(event)) return true;
+            TruthTable.healed(event);
+            return false;
         }
 
         @SubscribeEvent
@@ -370,12 +456,13 @@ public final class Truth {
         @SubscribeEvent
         public static void onTruthChat(ServerChatEvent event) {
             TruthTable.said(event.getPlayer(), event.getRawText());
+            TruthUncertain.said(event);
         }
 
         @SubscribeEvent(priority = Priority.LOW)
         public static boolean onTruthDeath(LivingDeathEvent event) {
             if (event.getEntity().level().isClientSide()) return false;
-            if (TruthVortex.died(event)) return true;
+            if (TruthVortex.died(event) || TruthUncertain.diedNot(event)) return true;
             TruthAmbition.died(event.getEntity());
             return false;
         }
@@ -392,7 +479,7 @@ public final class Truth {
 
         @SubscribeEvent
         public static boolean onTruthGive(PlayerInteractEvent.EntityInteractSpecific event) {
-            return TruthBrokering.give(event);
+            return TruthBrokering.give(event) || TruthTrader.interact(event);
         }
 
         @SubscribeEvent
@@ -446,5 +533,10 @@ public final class Truth {
         TruthSealedTable.clearState(player);
         TruthOverseer.clearState(player);
         TruthVortex.clearState(player);
+        TruthForm.clearState(player);
+        TruthOpposites.clearState(player);
+        TruthSentences.clearState(player);
+        TruthFlaws.clearState(player);
+        TruthUncertain.clearState(player);
     }
 }

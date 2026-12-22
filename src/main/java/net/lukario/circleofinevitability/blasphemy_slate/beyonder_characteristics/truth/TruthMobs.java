@@ -92,6 +92,7 @@ public final class TruthMobs {
                     return true;
                 }));
         TruthHigherMobs.register();
+        TruthChaosMobs.register();
     }
 
     /** Creatures standing about that have no quarrel yet. */

@@ -103,6 +103,11 @@ public final class TruthBrokering {
                 .append(want.getHoverName().copy().withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(target instanceof Mob mob && !(target instanceof Player)
                         ? ". Its price is about " + Math.round(Contracts.price(mob, player)) + "." : ".").withStyle(ChatFormatting.GRAY)));
+        if (Truth.isTruth(player, Truth.TRUTH)) {
+            TruthFlaws.Flaw flaw = TruthFlaws.of(target);
+            player.sendSystemMessage(Component.literal("Its flaw: ").withStyle(ChatFormatting.GRAY).append(Component.literal(flaw.title).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" (" + flaw.words + ").").withStyle(ChatFormatting.GRAY)));
+        }
         TruthFx.sizeUp(player, target, shade);
         return AbilityWheel.Result.DONE;
     }

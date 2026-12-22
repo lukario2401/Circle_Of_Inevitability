@@ -2,13 +2,18 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.Gaze;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.KeyTaps;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.AbilityLock;
+import net.lukario.circleofinevitability.status.Disordered;
 import net.lukario.circleofinevitability.status.Form;
 import net.lukario.circleofinevitability.status.HiddenBody;
 import net.lukario.circleofinevitability.status.Silence;
+import net.lukario.circleofinevitability.status.Taunt;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,10 +24,14 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
+import java.util.List;
+
 /**
  * The Mythical Form of the Truth Pathway: shifting fog (status/Form). Sequence 4: incomplete, 30 seconds, the outline
  * leaks. Sequence 3: a body of fog that fits through gaps, 45 seconds, and stops the abilities of whoever touches it.
- * The full forms of Sequence 2 and 0 replace shape(...) when they are built.
+ * Sequence 2: the full form, a great fog 8 blocks wide that flies, puts whoever is in it in disorder and corrupts whoever
+ * stares at it, 60 seconds. Sequence 0: the Chaos Mist itself, 16 blocks wide, until ended, with no price; a double sneak
+ * puts it where it looks.
  *
  *   TruthForm.isFog(player)      in the form now
  */
@@ -35,6 +44,12 @@ public final class TruthForm {
     static final int AFTERMATH = 200;
     static final int CORRUPTION = 8;
     static final int TOUCH_TICKS = 20;
+    // The full forms: a Blasphemer's great fog, and the Chaos Mist itself
+    static final int GREAT_TICKS = 1200;
+    static final double GREAT_REACH = 4, MIST_REACH = 8, STEP = 16;
+    static final int STARE_TICKS = 60, STARE_CORRUPTION = 5;
+    static final double STARE_RANGE = 24;
+    private static final String TAP = "truth_form_step";
 
     private static final String TIMER = "truth_form";
 
@@ -49,11 +64,22 @@ public final class TruthForm {
         return isFog(player) && Beyonder.hasSequence(player, Truth.VORTEX_WEAVER);
     }
 
+    /** The full form (Sequence 2): a great fog. */
+    static boolean isGreat(Player player) {
+        return isFog(player) && Beyonder.hasSequence(player, Truth.BLASPHEMER);
+    }
+
+    /** The Chaos Mist itself (Sequence 0). */
+    static boolean isMist(Player player) {
+        return isFog(player) && Beyonder.hasSequence(player, Truth.CHAOS_MIST);
+    }
+
     static AbilityWheel.Result mythicalForm(ServerPlayer player, ServerLevel sl) {
         if (isFog(player)) {
             Form.end(player);
             return AbilityWheel.Result.FREE;
         }
+        if (Beyonder.hasSequence(player, Truth.BLASPHEMER)) return greatForm(player, sl);
         boolean body = Beyonder.hasSequence(player, Truth.VORTEX_WEAVER);
         int ticks = body ? BODY_TICKS : INCOMPLETE_TICKS;
         Form form = Form.of(NAME).lasts(ticks).aftermath(AFTERMATH)
@@ -75,6 +101,88 @@ public final class TruthForm {
         return AbilityWheel.Result.DONE;
     }
 
+    private static AbilityWheel.Result greatForm(ServerPlayer player, ServerLevel sl) {
+        boolean mist = Beyonder.hasSequence(player, Truth.CHAOS_MIST);
+        Form form = Form.of(NAME).lasts(mist ? 0 : GREAT_TICKS).aftermath(mist ? 0 : AFTERMATH).flies()
+                .attribute(Attributes.SAFE_FALL_DISTANCE, 100, AttributeModifier.Operation.ADD_VALUE)
+                .attribute(Attributes.CAMERA_DISTANCE, mist ? 18 : 8, AttributeModifier.Operation.ADD_VALUE)   // third person: from outside the fog, not from inside it
+                .keepWhile(p -> SoulCore.getPathway(p).equals(Truth.PATHWAY) && (!mist || Beyonder.hasSequence(p, Truth.CHAOS_MIST)))
+                .every(10, p -> greatBeat((ServerPlayer) p))
+                .onEnd((p, why) -> ended((ServerPlayer) p, why));
+        form.take(player);
+        flySpeed(player, mist ? NORMAL_FLIGHT : SLOW_FLIGHT);
+        if (!mist) HudTimer.show(player, TIMER, "Great fog", GREAT_TICKS, TruthFx.PALE);
+        TruthFxHighest.giantBegins(sl, player, mist);
+        Spells.tell(player, net.minecraft.network.chat.Component.literal(mist
+                ? "You are the Chaos Mist. Sneak twice to be where you look. Press the key again to be yourself."
+                : "You are the fog. Press the key again to be yourself."));
+        return AbilityWheel.Result.DONE;
+    }
+
+    private static final float NORMAL_FLIGHT = 0.05f, SLOW_FLIGHT = 0.02f;
+
+    private static void flySpeed(Player player, float speed) {
+        if (player.getAbilities().getFlyingSpeed() == speed) return;
+        player.getAbilities().setFlyingSpeed(speed);
+        player.onUpdateAbilities();
+    }
+
+    /** After a relog or a death the fog is gone, and so is its slowness. */
+    static void clearState(Player player) {
+        if (player.getAbilities().getFlyingSpeed() == SLOW_FLIGHT) flySpeed(player, NORMAL_FLIGHT);
+        SNEAKING.remove(player.getUUID());
+    }
+
+    /** Twice a second: whoever is in the fog is in disorder, and whoever looks at it too long sees what is in it. */
+    private static void greatBeat(ServerPlayer player) {
+        ServerLevel sl = (ServerLevel) player.level();
+        boolean mist = isMist(player);
+        TruthFxHighest.giantBeat(sl, player, mist);
+        HiddenBody.hide(player, 14);
+        double reach = mist ? MIST_REACH : GREAT_REACH;
+        List<LivingEntity> inside = Spells.enemiesAround(player, sl, player.position(), reach);
+        for (LivingEntity one : inside) disorder(player, one);
+        if (player.tickCount % 60 < 10) Taunt.brawl(inside.stream().filter(e -> e instanceof net.minecraft.world.entity.Mob).toList(), 50, player.getRandom());
+        for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), STARE_RANGE)) {
+            String key = TAP + player.getStringUUID();
+            if (Gaze.stare(one, key, Gaze.lookingAt(one, player, 20, STARE_RANGE), 10, STARE_TICKS) < 1) continue;
+            Gaze.forget(one, key);
+            stared(player, one);
+        }
+    }
+
+    static void disorder(ServerPlayer player, LivingEntity one) {
+        Disordered.apply(one, player, 30, "truth_fog");
+        touch(one);
+    }
+
+    /** It looked too long. */
+    static void stared(ServerPlayer player, LivingEntity one) {
+        SoulCore.setCorruption(one, SoulCore.getCorruption(one) + STARE_CORRUPTION);
+        if (!(one instanceof Player)) net.lukario.circleofinevitability.status.Madness.add(player, one, 2);
+        TruthFxHighest.staredTooLong((ServerLevel) one.level(), one);
+    }
+
+    private static final java.util.Set<java.util.UUID> SNEAKING = new java.util.HashSet<>();
+
+    static void tick(ServerPlayer player) {
+        if (!player.isShiftKeyDown()) SNEAKING.remove(player.getUUID());
+        else if (SNEAKING.add(player.getUUID())) sneaked(player);
+    }
+
+    /** The Chaos Mist chooses where in itself it is: a double sneak. */
+    static void sneaked(ServerPlayer player) {
+        if (!isMist(player) || !(player.level() instanceof ServerLevel sl)) return;
+        KeyTaps.tap(player, TAP, KeyTaps.WINDOW, () -> { }, () -> step(player, sl));
+    }
+
+    static boolean step(ServerPlayer player, ServerLevel sl) {
+        net.minecraft.world.phys.Vec3 from = player.position(), feet = Spells.blinkSpot(player, sl, STEP);
+        if (feet == null || !Teleport.of(player).fallGuard(40).go(sl, feet)) return false;
+        TruthFxHigher.stepped(sl, from, feet);
+        return true;
+    }
+
     private static void beat(ServerPlayer player) {
         ServerLevel sl = (ServerLevel) player.level();
         TruthFxHigher.fogBeat(sl, player);
@@ -93,8 +201,11 @@ public final class TruthForm {
     private static void ended(ServerPlayer player, Form.Ending why) {
         HudTimer.hide(player, TIMER);
         HiddenBody.show(player);
+        flySpeed(player, NORMAL_FLIGHT);
         if (!(player.level() instanceof ServerLevel sl)) return;
         TruthFxHigher.fogEnds(sl, player);
+        TruthFxHighest.giantEnds(sl, player);
+        if (Beyonder.hasSequence(player, Truth.CHAOS_MIST)) return;                   // it has no drawback any more
         if (why != Form.Ending.TIME && why != Form.Ending.ENDED) return;
         SoulCore.setCorruption(player, SoulCore.getCorruption(player) + CORRUPTION);
     }

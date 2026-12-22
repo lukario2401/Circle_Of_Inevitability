@@ -78,7 +78,7 @@ import java.util.UUID;
  * The Sufferings ledger (status/Sufferings), the harm ledger (status/Ledger) and past selves (beyonder/PastSelves) are
  * generic: any pathway can read them.
  */
-final class AngelOfRedemptionTrinity {
+public final class AngelOfRedemptionTrinity {
 
     private AngelOfRedemptionTrinity() {}
 
@@ -625,10 +625,31 @@ final class AngelOfRedemptionTrinity {
                 new Vec3(0, target.getBbHeight() + 0.6, 0), INEVITABLE_DELAY, AngelOfRedemptionFx.tagFor("inevitable"));
         if (target instanceof ServerPlayer victim) Spells.tell(victim, Component.literal("Your end has been named. It comes in 30 seconds."));
         namedLook(sl, target);
+        target.getPersistentData().putString(NAMED, player.getStringUUID());
         Later.run(sl, INEVITABLE_DELAY, () -> {
+            if (!isNamed(target)) return;                               // an Uncertain Mist made it uncertain
+            target.getPersistentData().remove(NAMED);
             if (!player.isAlive() || player.isRemoved()) return;
             land(player, target, end);
         });
+    }
+
+    private static final String NAMED = "eternal_aeon_end_named";
+
+    /** Its end was named and has not come yet. */
+    public static boolean isNamed(LivingEntity target) {
+        return target.getPersistentData().contains(NAMED);
+    }
+
+    /** Whoever named its end (their UUID as text), or "". */
+    public static String namedBy(LivingEntity target) {
+        return target.getPersistentData().getStringOr(NAMED, "");
+    }
+
+    /** The named end does not come after all (the Truth Pathway's Nothing Is Certain). */
+    public static void unname(LivingEntity target) {
+        target.getPersistentData().remove(NAMED);
+        if (target.level() instanceof ServerLevel sl) net.lukario.circleofinevitability.particles.fx.ParticleShapes.clearModels(sl, target, AngelOfRedemptionFx.tagFor("inevitable"));
     }
 
     static void land(ServerPlayer player, LivingEntity target, End end) {

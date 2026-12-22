@@ -9,7 +9,7 @@ and approved on 2026-12-22, built in thirds.
 | --- | --- |
 | Third 1 | Shade, Crimes, keys 1 to 3, goods, mob kit |
 | Third 2 | keys 4 to 6, the Vortex screen, the first two shapes of the Mythical Form |
-| Third 3 (next) | key 7 (Truth and Chaos), the full Mythical Form, sounds, the `/sequence` guide |
+| Third 3 | key 7 (Truth and Chaos), the full Mythical Form, sounds, the last passives, trading mobs, the `/sequence` guide |
 
 ## Controls
 
@@ -25,6 +25,7 @@ Damage grows 15% for each Sequence past the one an ability unlocks at (`Truth.gr
 | 4 | Ambition | `TruthAmbition`, `TruthForm` (Mythical Form) |
 | 5 | Under the Table | `TruthTable`, `TruthSealedTable` |
 | 6 | Overseer and Vortex | `TruthOverseer`, `TruthVortex`, screen `client/truth/TruthVortexScreen` |
+| 7 | Truth and Chaos (8 entries, so it opens as a list) | `TruthOpposites`, `TruthSentences`, `TruthFlaws`, `TruthUncertain` |
 
 When someone offers a player a deal, a small prompt opens at the side: **Y** accepts, **X** refuses (rebindable), and
 8 seconds of silence is a no.
@@ -42,6 +43,36 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
 - **The Uncertain Mist** is a deity of the Ritual Table (`ritual_deity/the_uncertain_mist.json`), so that from
   Sequence 3 the pathway can hear and answer prayers.
 
+## Truth and Chaos (key 7)
+
+| Group | Abilities | Sequence |
+| --- | --- | --- |
+| Blasphemy | Deconstruct (one of 5 pairs of opposites stops being different, for everyone), Profane the Sacred | 2 |
+| Truth | This Is the Truth ("A counts as B"), The Flaw in Everyone, Gray Verdict | 1 |
+| Chaos | Nothing Is Certain, Chaos Mist, Settle the Mist | 0 |
+
+Deconstruct, This Is the Truth and the Chaos Mist change the rules of a place, so they hold for the caster too.
+
+## The full Mythical Form (key 4)
+
+- **Sequence 2, the great fog:** 8 blocks wide for 60 seconds, slow flight, disorder around it, and corruption for whoever
+  stares at it.
+- **Sequence 0, the Chaos Mist itself:** 16 blocks wide, until you end it, with no price afterwards. Sneak twice to be up to
+  16 blocks away.
+
+The third person camera moves back so that it stays outside the fog.
+
+## Passives of the highest Sequences
+
+- **A Cut of Everything (2):** a tenth of every healing, blessing and trade within 24 blocks (`TruthTable`).
+- **The Gray Is the Truth (1):** neither good nor evil, so no bonus against evil counts (`Spells.addNeitherCheck`).
+- **Uncertain Existence (0):** one hit in five never happened, and a death may not have happened (`TruthUncertain`).
+
+## Trading with Truth mobs
+
+Right-click a calm Truth Beyonder mob: it offers three trades of the Night Market (`TruthTrader`). They change every day, and
+each is sold out for 10 minutes after it is bought.
+
 ## Adding things later
 
 | To add | Where |
@@ -50,8 +81,12 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
 | A Night Market trade | one line in `TruthNightMarket.TRADES` |
 | A punishment | one more `Punishment` in `TruthPunishments.POOLS` |
 | A demand or a request at a table | `TruthTable.Demand`, `TruthSealedTable` |
+| A sentence of This Is the Truth | a `Subject` or a `Predicate` in `TruthSentences`, and what it does there |
+| A pair of opposites, a flaw | `TruthOpposites.Pair`, `TruthFlaws.Flaw` |
+| A certain thing for Settle the Mist | one line in `TruthUncertain.OUTCOMES` |
+| A sound | one line in `ModSounds` and `sounds.json`, then `TruthFx.play(sl, at, "name", volume, pitch)` |
 | What a creature wants, how gray or guilty it is | `Wants.add`, `Shade.addRule`, `Crimes.addInnate` |
 
-Models, pictures and icons come from `tools/model_gen/truth/generate.py`.
+Models, pictures and icons come from `tools/model_gen/truth/generate.py`, sounds from `tools/model_gen/truth/sounds.py`.
 
 Tests: `./gradlew runGameTestServer -PtruthTests`.

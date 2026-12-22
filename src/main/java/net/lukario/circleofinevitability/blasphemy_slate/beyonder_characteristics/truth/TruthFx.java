@@ -120,6 +120,11 @@ public final class TruthFx {
         Spells.sound(sl, at, sound.value(), volume, pitch);
     }
 
+    /** One of the Pathway's own sounds (ModSounds.TRUTH). */
+    static void play(ServerLevel sl, Vec3 at, String sound, float volume, float pitch) {
+        Spells.sound(sl, at, net.lukario.circleofinevitability.sounds.ModSounds.TRUTH.get(sound).get(), volume, pitch);
+    }
+
     static void mist(ServerLevel sl, Vec3 at, int count, double speed) {
         ParticleShapes.burst(sl, MIST, at, count, 0.01, speed);
     }
@@ -265,7 +270,7 @@ public final class TruthFx {
     static void signed(ServerLevel sl, LivingEntity maker, LivingEntity signer) {
         ParticleShapes.line(sl, INK, chest(maker), chest(signer), 3);
         for (LivingEntity one : new LivingEntity[]{maker, signer}) ParticleShapes.ring(sl, SHACKLE, chest(one), 0.6, 6, -0.02);
-        play(sl, signer.position(), SoundEvents.VILLAGER_WORK_LIBRARIAN, 1f, 0.7f);
+        play(sl, signer.position(), "stamp", 1f, 1f);
         play(sl, signer.position(), SoundEvents.CHAIN_PLACE, 0.8f, 0.6f);
     }
 
@@ -285,7 +290,7 @@ public final class TruthFx {
                 .key(60, ModelFx.pose().frame(1), ModelFx.Ease.IN_OUT).key(110, ModelFx.pose().frame(0), ModelFx.Ease.IN_OUT), feet, yaw, 0, 0);
         ParticleShapes.model(sl, TABLE.lifetime(ticks).fade(14, 10).tag(STRANGER_TAG), table, yaw, 0, 0);
         shade(sl, feet.add(0, 0.5, 0), 30, 0.12);
-        play(sl, feet, SoundEvents.AMBIENT_CAVE, 1f, 0.7f);
+        play(sl, feet, "whispers", 1f, 0.8f);
         play(sl, feet, SoundEvents.SCULK_BLOCK_SPREAD, 0.9f, 0.5f);
     }
 
@@ -297,7 +302,7 @@ public final class TruthFx {
 
     static void traded(ServerLevel sl, LivingEntity buyer, Vec3 stranger) {
         ParticleShapes.line(sl, SHADE, stranger.add(0, 1.1, 0), chest(buyer), 3);
-        play(sl, buyer.position(), SoundEvents.EVOKER_CAST_SPELL, 0.7f, 0.6f);
+        play(sl, buyer.position(), "coins", 1f, 0.8f);
     }
 
     // =========================
@@ -327,15 +332,13 @@ public final class TruthFx {
         ParticleShapes.modelOn(sl, mark(crime).scale(0.9f * scale).lifetime(34).fade(3, 10)
                 .during(0, 6, ModelFx.pose().scale(1.15f), ModelFx.Ease.OUT_BACK), target, above(target, 1.0), accuser.getYRot() + 180, 0, 0);
         ParticleShapes.modelOn(sl, GAVEL_MODEL.scale(1.2f * scale).lifetime(26).fade(2, 8)
-                .key(0, ModelFx.pose().pitch(-80)).key(5, ModelFx.pose().pitch(-95)).key(9, ModelFx.pose(), ModelFx.Ease.IN)
-                .key(26, ModelFx.pose()), target, above(target, 0.25).add(Spells.flatLook(accuser).scale(-0.9)), accuser.getYRot(), 0, 0);
+                .key(0, ModelFx.pose().pitch(-80)).key(5, ModelFx.pose().pitch(-95)).key(9, ModelFx.pose().pitch(0), ModelFx.Ease.IN), target, above(target, scale).add(Spells.flatLook(accuser).scale(-1.7 * 1.2 * scale)), accuser.getYRot(), 0, 0);
         Later.run(sl, 9, () -> {
             ParticleShapes.model(sl, GUILTY_GROUND.scale(1.6f * scale).lifetime(40).fade(1, 16),
                     target.position().add(0, 0.05, 0), accuser.getYRot(), 0, 0);
             ParticleShapes.burst(sl, SPARK, target.position().add(0, 0.2, 0), 16, 0.08, 0.3);
             SpellFx.shockRing(sl, target.position(), 2.2 * scale, VERDICT, 8, 0);
-            play(sl, target.position(), SoundEvents.ANVIL_LAND, 0.7f, 0.6f);
-            play(sl, target.position(), SoundEvents.WOOD_BREAK, 1f, 0.5f);
+            play(sl, target.position(), "gavel", 1.2f, 1f);
         });
         play(sl, accuser.position(), SoundEvents.BELL_BLOCK, 0.9f, 0.6f);
     }
@@ -433,7 +436,7 @@ public final class TruthFx {
 
     static void spill(ServerLevel sl, LivingEntity target) {
         ParticleShapes.burst(sl, COIN, chest(target), 12, 0.08, 0.25);
-        play(sl, target.position(), SoundEvents.BUNDLE_DROP_CONTENTS, 1f, 0.7f);
+        play(sl, target.position(), "coins", 1f, 1f);
     }
 
     static void torn(ServerLevel sl, LivingEntity target) {
@@ -464,7 +467,7 @@ public final class TruthFx {
     static void executed(ServerLevel sl, LivingEntity target) {
         ParticleShapes.modelOn(sl, GUILTY.scale(1.6f).lifetime(30).fade(2, 14), target, above(target, 0.6), target.getYRot(), 0, 0);
         ParticleShapes.burst(sl, GAVEL, chest(target), 5, 0.05, 0.15);
-        play(sl, target.position(), SoundEvents.ANVIL_LAND, 1f, 0.4f);
+        play(sl, target.position(), "gavel", 1.4f, 0.7f);
         play(sl, target.position(), SoundEvents.BELL_BLOCK, 1f, 0.4f);
     }
 

@@ -672,6 +672,7 @@ Zone.at(ground, 8)                                       // its middle on the gr
 | `Zone.centerOf(player, name)`, `radiusOf`, `ticksOpen` | Where its middle is now (an aura moves), how far it reaches, how long it has been open (a field that grows stronger the longer it stands) |
 | `Zone.addShelter((zoneOwner, entity) -> ...)` | Once, in a static block: while it says `true`, no zone of `zoneOwner` acts on `entity` (it is skipped as if it stood outside). A pocket out of the world, a sanctuary no field reaches (the Black Emperor's Abolition) |
 | `Zone.extend(player, name, ticks)` | It lasts that much longer (a second layer of a Prohibition). `false` if there is none |
+| `Zone.ownersNear(sl, spot, radius, owner -> ...)` | Whose zones `closeNear` would end with the same question, once each. Ends nothing |
 | `Zone.closeNear(sl, spot, radius, owner -> ...)` | Ends every zone whose middle is within `radius` of `spot` and whose owner the test names; returns how many. `Decree`s are zones, so they end too (Quell Disorder: `owner -> !Spells.isFriend(player, owner)`) |
 
 Good to know:
@@ -1756,6 +1757,7 @@ SequenceGap.cheaper(price, gap)           // a price or cost that falls as you s
 SequenceGap.odds(.2, gap)                 // THEIR chance (resist, refuse, swindle): base / scale, 0..1
 SequenceGap.resists(random, .2, gap)      // roll it
 SequenceGap.chance(.25, gap)              // YOUR chance (land, bind): base x scale, 0..1
+SequenceGap.level(entity, 5, 300)         // for 300 ticks it counts as no stronger than Sequence 5
 SequenceGap.label(gap)                    // "3 Sequences above" / "level" / "2 Sequences below"
 ```
 
@@ -4383,6 +4385,10 @@ Tests: `-PonlyTests=wheel_of_fortune_luck`.
 | `status/SoulPact` | A contract on two souls for a day: `make(maker, signer, term, twist, secret)`, `between(a, b)`, `breach`, `end`, `onMade`, `onBroken`. |
 | `combat/Wants` | The one item a creature wants most: `of(creature)`, `is(creature, stack)`. A new creature: `Wants.add(type, items...)`. |
 | `combat/MobLoot` | What a mob would drop, without killing it: `roll(mob, level, killer)`, `one(...)`. |
+| `Spells.addSidelessCheck(who -> ...)` | Two creatures for whom this holds are never friends (Deconstruct: Friend and Foe). |
+| `Spells.addNeitherCheck(who -> ...)` | It is neither good nor evil: no bonus against evil counts on it. |
+| `AngelOfRedemptionTrinity.isNamed / unname` | Whether an end has been named for a creature, and taking that end back. |
+| `AbilityWheel.group(name)` | The entries added after it belong together: a wheel that opens as a list shows the name beside each cost. |
 | `Contracts.addPriceRule / addWorthRule` | Change what a mob asks for, or what an item is worth to it, in every deal (the Mist Sphere's too). |
 
 Tests: `-PtruthTests`.
