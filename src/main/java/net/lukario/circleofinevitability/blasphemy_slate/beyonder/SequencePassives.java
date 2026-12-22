@@ -184,6 +184,13 @@ public final class SequencePassives {
         custom("Truth", 6, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthAmbition::ambitiousDrive);            // ...no phantoms, no need for sleep
         custom("Truth", 4, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthOverseer::partialGodhood);            // Overseer: Partial Godhood
 
+        // ---- Blade Of Fate (docs/pathways/blade_of_fate/BLADE_OF_FATE.md). Also in BladeOfFatePassives itself: no power of dreams
+        // takes a Dreamless and the threads they hold show (9), Danger Premonition (7), nobody hears a Mute (6).
+        custom("Blade Of Fate", 9, "Dreamless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::dreamless);                                // Dreamless: no phantoms, no need for sleep...
+        effect("Blade Of Fate", 9, MobEffects.LUCK, 0);                                         // ...and fate is kind in small things
+        custom("Blade Of Fate", 8, "Hears the hidden", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::hearHidden);                        // Musician: hears what hides
+        effect("Blade Of Fate", 7, MobEffects.SPEED, 0);                                        // Fate Pryer: always a step ahead, Speed I
+
         // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "Passives by Sequence"). Also in AngelOfRedemption itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
         // Contractee's speed (7); in AngelOfRedemptionDance: seeing the living through walls while you dance (9).

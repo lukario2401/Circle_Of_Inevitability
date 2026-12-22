@@ -705,6 +705,7 @@ public class ProfanePresbyter {
             case "Ferry Man" -> 0xB0E8E4D0;
             case "Pale Emperor" -> 0xB0C9D8C5;
             case "Truth" -> 0xB0A6A6A6;                              // gray (truth/TruthFx)
+            case "Blade Of Fate" -> 0xB0C9D6E8;                      // moonlit silver (blade_of_fate/BladeOfFateFx)
             case "Dark Angel" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
             case "Angel Of Redemption" -> 0xB08C93A8;                       // slate ash (eternal_aeon/AngelOfRedemptionFx)
             case "Conqueror" -> 0xB0FF4A1A;

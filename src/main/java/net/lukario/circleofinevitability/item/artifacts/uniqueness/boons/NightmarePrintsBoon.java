@@ -58,7 +58,7 @@ public final class NightmarePrintsBoon implements UniquenessBoon {
             w.level().sendParticles(ParticleTypes.SQUID_INK, at.x, at.y + .05, at.z, 2, .25, 0, .25, 0);
             Vec3 from = previous == null || previous.distanceTo(at) > 12 ? at : previous;
             for (LivingEntity enemy : Spells.enemiesOnLine(player, w.level(), from, at, 1.2)) {
-                if (Math.abs(enemy.getY() - at.y) > 1.5) continue;
+                if (Math.abs(enemy.getY() - at.y) > 1.5 || net.lukario.circleofinevitability.status.Slumber.isImmune(enemy)) continue;
                 enemy.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
                 enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
                 enemy.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1));

@@ -369,6 +369,7 @@ public final class KnightOfMisfortuneDarkness {
 
     /** Once a second for each enemy in the Nightmare World: slow, dull, and at last asleep. */
     private static void dreamt(ServerLevel sl, LivingEntity enemy, int inside) {
+        if (net.lukario.circleofinevitability.status.Slumber.isImmune(enemy)) return;
         Spells.keepEffect(enemy, MobEffects.SLOWNESS, 1, 40);
         Spells.keepEffect(enemy, MobEffects.WEAKNESS, 0, 40);
         Spells.keepEffect(enemy, MobEffects.MINING_FATIGUE, 0, 40);

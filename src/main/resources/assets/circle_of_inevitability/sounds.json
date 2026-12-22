@@ -8855,5 +8855,193 @@
         "name": "circle_of_inevitability:truth/fog_form"
       }
     ]
+  },
+  "blade_of_fate.movement_1": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.movement_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/movement_1"
+      }
+    ]
+  },
+  "blade_of_fate.movement_2": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.movement_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/movement_2"
+      }
+    ]
+  },
+  "blade_of_fate.movement_3": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.movement_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/movement_3"
+      }
+    ]
+  },
+  "blade_of_fate.crescendo": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.crescendo",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/crescendo"
+      }
+    ]
+  },
+  "blade_of_fate.phrase": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.phrase",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/phrase"
+      }
+    ]
+  },
+  "blade_of_fate.gentle": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.gentle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/gentle"
+      }
+    ]
+  },
+  "blade_of_fate.tuning": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.tuning",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/tuning"
+      }
+    ]
+  },
+  "blade_of_fate.sour": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.sour",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/sour"
+      }
+    ]
+  },
+  "blade_of_fate.score_written": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.score_written",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/score_written"
+      }
+    ]
+  },
+  "blade_of_fate.pluck": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.pluck",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/pluck_1"
+      },
+      {
+        "name": "circle_of_inevitability:blade_of_fate/pluck_2"
+      },
+      {
+        "name": "circle_of_inevitability:blade_of_fate/pluck_3"
+      }
+    ]
+  },
+  "blade_of_fate.snap": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.snap",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/snap"
+      }
+    ]
+  },
+  "blade_of_fate.thread": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.thread",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/thread_1"
+      },
+      {
+        "name": "circle_of_inevitability:blade_of_fate/thread_2"
+      },
+      {
+        "name": "circle_of_inevitability:blade_of_fate/thread_3"
+      }
+    ]
+  },
+  "blade_of_fate.ripple": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.ripple",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/ripple"
+      }
+    ]
+  },
+  "blade_of_fate.pry": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.pry",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/pry"
+      }
+    ]
+  },
+  "blade_of_fate.read": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.read",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/read"
+      }
+    ]
+  },
+  "blade_of_fate.premonition": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.premonition",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/premonition"
+      }
+    ]
+  },
+  "blade_of_fate.foretell_true": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.foretell_true",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/foretell_true"
+      }
+    ]
+  },
+  "blade_of_fate.word": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.word",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/word"
+      }
+    ]
+  },
+  "blade_of_fate.vow": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.vow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/vow"
+      }
+    ]
+  },
+  "blade_of_fate.fall_here": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.fall_here",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/fall_here"
+      }
+    ]
+  },
+  "blade_of_fate.lived": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.lived",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/lived"
+      }
+    ]
+  },
+  "blade_of_fate.trauma": {
+    "subtitle": "subtitles.circle_of_inevitability.blade_of_fate.trauma",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:blade_of_fate/trauma"
+      }
+    ]
   }
 }

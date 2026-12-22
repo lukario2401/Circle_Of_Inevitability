@@ -704,6 +704,10 @@ public class KnightOfMisfortune {
             player.sendSystemMessage(Component.literal("No dream lies before you."));
             return;
         }
+        if (Slumber.isImmune(dreamer)) {
+            player.sendSystemMessage(Component.literal("It does not dream."));
+            return;
+        }
         boolean sleeping = Slumber.kind(dreamer) != null || (dreamer instanceof Player sleeper && sleeper.isSleeping());
         if (!sleeping) {
             player.sendSystemMessage(Component.literal(dreamer.getName().getString()

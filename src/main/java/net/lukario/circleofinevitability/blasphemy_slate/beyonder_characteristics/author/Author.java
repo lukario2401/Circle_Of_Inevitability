@@ -210,6 +210,7 @@ public final class Author {
                     case "dream_entry" -> AuthorMind.sleeping(t) ? 0 : 3;
                     default -> 0;
                 };
+                if (id.equals("dream_entry") && net.lukario.circleofinevitability.status.Slumber.isImmune(t)) return refuse(p, "It does not dream.");
                 if (AuthorMind.insight(p, t) < needed) return refuse(p, "This ability needs " + needed + " Insight.");
                 if (id.equals("awe") && (AuthorMind.resolved(t) || Fear.isImmune(t) || Fear.isAfraid(t)))
                     return refuse(p, "That mind resists fear.");

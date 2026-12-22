@@ -540,6 +540,16 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthOversight(player, level, sl, true)),
             new Ability("Truth", 7, "Truth and Chaos", 2, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthChaos(player, level, sl, true)),
+
+            // Blade Of Fate (docs/pathways/blade_of_fate/BLADE_OF_FATE.md)
+            new Ability("Blade Of Fate", 1, "Fate Sensation", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fateSensation(player, level, sl, true)),
+            new Ability("Blade Of Fate", 2, "Fate Symphony", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fateSymphony(player, level, sl, true)),
+            new Ability("Blade Of Fate", 3, "Fate Prying", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatePrying(player, level, sl, true)),
+            new Ability("Blade Of Fate", 4, "Words of Fate", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.wordsOfFate(player, level, sl, true)),
             // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md): all 7 keys built ----
             new Ability("Angel Of Redemption", 1, "Dance", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionDance(player, level, sl, true)),

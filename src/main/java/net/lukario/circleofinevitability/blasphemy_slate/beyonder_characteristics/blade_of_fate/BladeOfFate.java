@@ -1,0 +1,273 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.status.FateThreads;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.List;
+
+/**
+ * Blade Of Fate: the Eternal Edict Pathway of the Goddess of Fate (Lord of the Mysteries), Sequence 9 to 0, named after
+ * its Sequence 1. It gathers threads of a creature's fate, weaves with them, and judges by cutting them. Every key is a
+ * wheel: sneak + key chooses, the key alone fires the last pick. No entry has a cooldown: spirituality, the threads you
+ * hold and the Vow of Silence are the limits.
+ *
+ *   1 Fate Sensation   Feel the Flow 9, Pluck a Thread 9, Follow the Thread 9, Feel the Change 9     BladeOfFateSensation
+ *   2 Fate Symphony    Fate Symphony 8, A Phrase for One 8, Gentle Movement 8, Prepare a Score 8,    BladeOfFateSymphony
+ *                      Close Your Eyes 8
+ *   3 Fate Prying      Pry Into Fate 7, Read One Thread 7, Read Ahead 7, Foretell 7                  BladeOfFatePrying
+ *   4 Words of Fate    It Cannot Be Avoided 6, You Will Fall Here 6, You Will Not Reach Me 6,        BladeOfFateWords
+ *                      You Will Live 6
+ *
+ * Reusable parts live outside: status/FateThreads (threads one creature holds of another's fate) and combat/LatentFates
+ * (what already waits in a creature, made to happen).
+ *
+ * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a
+ * .description(...) below, draw its icon in tools/model_gen/blade_of_fate/icons.py. Design:
+ * docs/pathways/blade_of_fate/BLADE_OF_FATE.md.
+ */
+public final class BladeOfFate {
+
+    public static final String PATHWAY = "Blade Of Fate";
+
+    // =========================
+    // The Sequences
+    // =========================
+    static final int DREAMLESS = 9;
+    static final int MUSICIAN = 8;
+    static final int FATE_PRYER = 7;
+    static final int MUTE = 6;
+    static final int DECEASED = 5;
+    static final int FATEBENDER = 4;
+    static final int FATES_ATTENDANT = 3;
+    static final int WEB_WEAVER = 2;
+    static final int BLADE = 1;
+    static final int ETERNAL_EDICT = 0;
+
+    /** Every Sequence past the one an ability unlocks at makes its damage this much stronger. */
+    static final float GROWTH_PER_SEQUENCE = 0.15f;
+    /** Every thread held of a target makes what you do to it this much stronger. */
+    static final float GRIP_PER_THREAD = 0.1f;
+
+    // =========================
+    // The wheels
+    // =========================
+
+    static final AbilityWheel SENSATION = wheel("blade_of_fate_sensation", "Fate Sensation")
+            .entry("feel_the_flow", BladeOfFateFx.WHEEL + "feel_the_flow", "Feel the Flow", DREAMLESS, BladeOfFateSensation.FLOW_COST, 0, BladeOfFateSensation::feelTheFlow)
+            .description("Feel every life within 24 blocks through walls for 10 seconds, and which of them hunt you. You gather a thread of the fate of whoever you look at. Every thread you hold of a creature makes what you do to it 10% stronger.")
+            .entry("pluck_a_thread", BladeOfFateFx.WHEEL + "pluck_a_thread", "Pluck a Thread", DREAMLESS, BladeOfFateSensation.PLUCK_COST, 0, BladeOfFateSensation::pluck)
+            .description("Pluck the fate of the enemy you look at: a small wound, whatever it was preparing is interrupted, and you gather a thread of it.")
+            .entry("follow_the_thread", BladeOfFateFx.WHEEL + "follow_the_thread", "Follow the Thread", DREAMLESS, BladeOfFateSensation.FOLLOW_COST, 0, BladeOfFateSensation::follow)
+            .description("Choose something your fate is tied to: a creature you hold threads of, what hunts you, your bed, or the place you last died. For a minute a thread only you see leads there.")
+            .notCopyable()
+            .entry("feel_the_change", BladeOfFateFx.WHEEL + "feel_the_change", "Feel the Change", DREAMLESS, BladeOfFateSensation.CHANGE_COST, 0, BladeOfFateSensation::feelTheChange)
+            .description(BladeOfFateSensation::changeDescription);
+
+    static final AbilityWheel SYMPHONY = wheel("blade_of_fate_symphony", "Fate Symphony")
+            .entry("fate_symphony", BladeOfFateFx.WHEEL + "fate_symphony", "Fate Symphony", MUSICIAN, BladeOfFateSymphony.SYMPHONY_COST, 0, BladeOfFateSymphony::symphony)
+            .description("Play the violin. Every 2 seconds one thing that already waits in each enemy within 16 blocks is made to happen: old wounds open, ill luck strikes, an unsteady mind breaks, sickness spreads. After three movements the crescendo calls up all of it at once. You can walk while you play; a heavy blow ends it. Pick it again to end on a last chord.")
+            .free(BladeOfFateSymphony::isPlaying)
+            .notCopyable()
+            .entry("phrase_for_one", BladeOfFateFx.WHEEL + "phrase_for_one", "A Phrase for One", MUSICIAN, BladeOfFateSymphony.PHRASE_COST, 0, BladeOfFateSymphony::phrase)
+            .description("A few notes for the enemy you look at: a cut of sound, and two of the things that wait in it happen now.")
+            .entry("gentle_movement", BladeOfFateFx.WHEEL + "gentle_movement", "Gentle Movement", MUSICIAN, BladeOfFateSymphony.GENTLE_COST, 0, BladeOfFateSymphony::gentle)
+            .description("A soft piece for you and your friends within 12 blocks: it heals, makes the good things already on them last twice as long, and brings good luck.")
+            .entry("prepare_a_score", BladeOfFateFx.WHEEL + "prepare_a_score", "Prepare a Score", MUSICIAN, BladeOfFateSymphony.SCORE_COST, 0, BladeOfFateSymphony::prepareScore)
+            .description(BladeOfFateSymphony::scoreDescription)
+            .notCopyable()
+            .entry("close_your_eyes", BladeOfFateFx.WHEEL + "close_your_eyes", "Close Your Eyes", MUSICIAN, 0, 0, BladeOfFateSymphony::closeYourEyes)
+            .description("Give up your sight and hear instead: everything alive within 32 blocks shows through walls, hidden or not, nothing can blind you, and your music is 30% stronger. Pick it again to open your eyes.")
+            .notCopyable();
+
+    static final AbilityWheel PRYING = wheel("blade_of_fate_prying", "Fate Prying")
+            .entry("pry_into_fate", BladeOfFateFx.WHEEL + "pry_into_fate", "Pry Into Fate", FATE_PRYER, BladeOfFatePrying.PRY_COST, 0, BladeOfFatePrying::pry)
+            .description("For 20 seconds you see the threads between creatures within 32 blocks: red hunts, gold belongs to, white is kin, violet has a death between them. You gather a thread of every enemy in view, five at most.")
+            .notCopyable()
+            .entry("read_one_thread", BladeOfFateFx.WHEEL + "read_one_thread", "Read One Thread", FATE_PRYER, BladeOfFatePrying.READ_COST, 0, BladeOfFatePrying::readOne)
+            .description("Read the creature you look at: what it wants, why, where it comes from, and what it will do next. You gather two threads of it.")
+            .notCopyable()
+            .entry("read_ahead", BladeOfFateFx.WHEEL + "read_ahead", "Read Ahead", FATE_PRYER, BladeOfFatePrying.AHEAD_COST, 0, BladeOfFatePrying::readAhead)
+            .description("For 10 seconds you have already read what your enemies do: each blow from a creature you hold threads of uses up one thread and misses you. From Sequence 4 it lands on that creature's nearest enemy, or itself.")
+            .entry("foretell", BladeOfFateFx.WHEEL + "foretell", "Foretell", FATE_PRYER, BladeOfFatePrying.FORETELL_COST, 0, BladeOfFatePrying::foretell)
+            .description("Say what the enemy you look at will do in the next 10 seconds: strike, run, use a power, or bleed. If you are right its fate is settled: it is wounded, held for 2 seconds, and you gather two threads. If not, nothing.")
+            .notCopyable();
+
+    static final AbilityWheel WORDS = wheel("blade_of_fate_words", "Words of Fate")
+            .entry("it_cannot_be_avoided", BladeOfFateFx.WHEEL + "it_cannot_be_avoided", "It Cannot Be Avoided", MUTE, BladeOfFateWords.AVOIDED_COST, 0, BladeOfFateWords::itCannotBeAvoided)
+            .description(BladeOfFateWords.described("The enemy you look at lives through its worst moment again: it is hurt by a share of all it has ever suffered, held for 2 seconds and afraid for 6."))
+            .entry("you_will_fall_here", BladeOfFateFx.WHEEL + "you_will_fall_here", "You Will Fall Here", MUTE, BladeOfFateWords.FALL_COST, 0, BladeOfFateWords::youWillFallHere)
+            .description(BladeOfFateWords.described("Name the place where the enemy you look at stands. For 20 seconds it takes 25% more damage, more for each thread, and it cannot go further than 12 blocks from there (shorter for bosses and players). If it falls there, half the price returns to you."))
+            .entry("you_will_not_reach_me", BladeOfFateFx.WHEEL + "you_will_not_reach_me", "You Will Not Reach Me", MUTE, BladeOfFateWords.REACH_COST, 0, BladeOfFateWords::youWillNotReachMe)
+            .description(BladeOfFateWords.described("For 10 seconds (less for bosses and players) the enemy you look at cannot come within 5 blocks of you, and what it throws falls short."))
+            .entry("you_will_live", BladeOfFateFx.WHEEL + "you_will_live", "You Will Live", MUTE, BladeOfFateWords.LIVE_COST, 0, BladeOfFateWords::youWillLive)
+            .description(BladeOfFateWords.described("Say it to the friend you look at, or to yourself. For 20 seconds a deadly blow leaves them on one heart, and nothing can hurt them for the 2 seconds after."));
+
+    /** Every wheel, key 1 first. */
+    static final List<AbilityWheel> WHEELS = List.of(SENSATION, SYMPHONY, PRYING, WORDS);
+
+    private static AbilityWheel wheel(String id, String title) {
+        return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns();
+    }
+
+    private BladeOfFate() {}
+
+    // =========================
+    // The keys
+    // =========================
+
+    /** Key 1: the Fate Sensation wheel. */
+    public static void fateSensation(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, DREAMLESS)) SENSATION.press(player);
+    }
+
+    /** Key 2: the Fate Symphony wheel. */
+    public static void fateSymphony(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, MUSICIAN)) SYMPHONY.press(player);
+    }
+
+    /** Key 3: the Fate Prying wheel. */
+    public static void fatePrying(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, FATE_PRYER)) PRYING.press(player);
+    }
+
+    /** Key 4: the Words of Fate wheel. */
+    public static void wordsOfFate(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, MUTE)) WORDS.press(player);
+    }
+
+    // =========================
+    // Threads
+    // =========================
+
+    static {
+        FateThreads.addCapRule(who -> {
+            if (!isBladeOfFate(who, DREAMLESS)) return 0;
+            return isBladeOfFate(who, BLADE) ? 9 : isBladeOfFate(who, FATEBENDER) ? 7 : isBladeOfFate(who, FATE_PRYER) ? 5 : 3;
+        });
+    }
+
+    /** Gathers threads and shows it. Returns how many are held now. */
+    static int gather(LivingEntity caster, LivingEntity target, int amount) {
+        int before = FateThreads.count(caster, target), now = FateThreads.gather(caster, target, amount);
+        if (now > before && caster.level() instanceof ServerLevel sl) BladeOfFateFx.threadGathered(sl, caster, target, now);
+        return now;
+    }
+
+    /** How much stronger the threads held of this target make what is done to it (1 with none). */
+    static float grip(LivingEntity caster, LivingEntity target) {
+        return 1f + GRIP_PER_THREAD * FateThreads.count(caster, target);
+    }
+
+    // =========================
+    // Events
+    // =========================
+
+    @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+    public static class BladeOfFateEvents {
+
+        @SubscribeEvent
+        public static void onBladeOfFateTick(TickEvent.PlayerTickEvent.Post event) {
+            if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+            BladeOfFateSensation.tick(player, sl);
+            BladeOfFateSymphony.tick(player, sl);
+            BladeOfFatePrying.tick(player, sl);
+            BladeOfFateWords.tick(player, sl);
+            BladeOfFatePassives.tick(player, sl);
+        }
+
+        /** A blow about to land: true stops it. */
+        @SubscribeEvent(priority = Priority.HIGH)
+        public static boolean onBladeOfFateAttacked(LivingAttackEvent event) {
+            return !event.getEntity().level().isClientSide()
+                    && (BladeOfFateSensation.attacked(event) || BladeOfFatePrying.attacked(event) || BladeOfFateWords.attacked(event));
+        }
+
+        @SubscribeEvent
+        public static void onBladeOfFateHurt(LivingHurtEvent event) {
+            if (event.getEntity().level().isClientSide()) return;
+            BladeOfFateSymphony.hurt(event);
+            BladeOfFatePrying.hurt(event);
+            BladeOfFateWords.hurt(event);
+            BladeOfFatePassives.hurt(event);
+        }
+
+        @SubscribeEvent(priority = Priority.LOW)
+        public static void onBladeOfFateDeath(LivingDeathEvent event) {
+            if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof ServerPlayer player) clearState(player);
+        }
+
+        @SubscribeEvent
+        public static void onBladeOfFateLogin(PlayerEvent.PlayerLoggedInEvent event) {
+            clearState(event.getEntity());
+        }
+
+        @SubscribeEvent
+        public static void onBladeOfFateRespawn(PlayerEvent.PlayerRespawnEvent event) {
+            clearState(event.getEntity());
+        }
+
+        @SubscribeEvent
+        public static void onBladeOfFateLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+            clearState(event.getEntity());
+            FateThreads.drop(event.getEntity());
+            BladeOfFateFx.forget(event.getEntity());
+        }
+    }
+
+    // =========================
+    // Shared helpers
+    // =========================
+
+    /** This Pathway, at this Sequence or stronger: a player, or a Beyonder mob by its own Sequence. */
+    public static boolean isBladeOfFate(LivingEntity entity, int sequence) {
+        String pathway = entity instanceof Player player ? SoulCore.getPathway(player) : Beyonders.pathwayOf(entity);
+        return PATHWAY.equals(pathway) && Beyonder.hasSequence(entity, sequence);
+    }
+
+    /** Has this Pathway (or the check is skipped) and has reached the Sequence the key needs. */
+    static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
+        if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY)) return false;
+        return Beyonder.hasSequence(player, sequence);
+    }
+
+    /** How much stronger an ability unlocked at 'sequence' is for this caster (1 at that Sequence). */
+    static float growth(LivingEntity caster, int sequence) {
+        int past = 0;
+        for (int s = sequence - 1; s >= 0; s--) if (Beyonder.hasSequence(caster, s)) past++;
+        return 1f + GROWTH_PER_SEQUENCE * past;
+    }
+
+    /** Says why, and refuses: nothing is paid. */
+    static AbilityWheel.Result refuse(ServerPlayer player, String why) {
+        Spells.tell(player, Component.literal(why));
+        return AbilityWheel.Result.REFUSED;
+    }
+
+    /** After a relog or a death: nothing of the timed casts is left over. */
+    static void clearState(Player player) {
+        BladeOfFateSensation.clearState(player);
+        BladeOfFateSymphony.clearState(player);
+        BladeOfFatePrying.clearState(player);
+        BladeOfFateWords.clearState(player);
+        BladeOfFatePassives.clearState(player);
+    }
+}

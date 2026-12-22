@@ -55,6 +55,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
+| Make what already waits in a creature happen now (an old wound opens, ill luck strikes, its mind slips, sickness spreads), with new fates in one line | [`LatentFates`](#latentfates-what-already-waits-in-a-creature) | `combat/` |
+| Something played, danced or written in stages up to a finale, that a heavy blow or a silence breaks off | [`Performance`](#performance-played-in-stages-up-to-a-finale) | `combat/` |
+| "The longer I work on you, the worse it gets": threads one creature gathers of another's fate, that fray with time and can be used up | [`FateThreads`](#fatethreads-threads-of-a-creatures-fate) | `status/` |
 | Blind something (mobs too) | [`Blind`](#blind) | `status/` |
 | Make something take more damage for a while (a curse) | [`Vulnerable`](#vulnerable) | `status/` |
 | Make a mob go after one chosen entity ("come at me"), or set mobs on each other | [`Taunt`](#taunt) | `status/` |
@@ -4406,3 +4409,79 @@ Tests: `-PonlyTests=wheel_of_fortune_luck`.
 | `Contracts.addPriceRule / addWorthRule` | Change what a mob asks for, or what an item is worth to it, in every deal (the Mist Sphere's too). |
 
 Tests: `-PtruthTests`.
+
+## Threads of fate and music (made for the Blade Of Fate Pathway, 2026-12-22)
+
+| Class | What it does |
+| --- | --- |
+| `combat/LatentFates` | What already waits in a creature, made to happen now: `magnify(caster, target, sl, most, strength)`, `waiting(target, sl)`, `words(id)`. A new fate: `LatentFates.add(...)`, one line. |
+| `combat/Performance` | A performance in stages up to a finale, for players and mobs: `Performance.of(who, name).stages(...).finale(...).start()`. |
+| `status/FateThreads` | Threads one creature holds of another's fate: `gather`, `count`, `spend`, `takeAll`, `keep`, `cut`. |
+
+Tests: `-PonlyTests=blade_of_fate_*`.
+
+### LatentFates: what already waits in a creature
+
+```java
+List<String> what = LatentFates.magnify(caster, target, sl, 2, 1f);   // at most two happen now; returns their ids
+LatentFates.waiting(target, sl)                                       // what waits in it (never empty)
+LatentFates.words("wound")                                            // "an old wound opens"
+```
+
+Which of them come is chance, and the same one never comes twice in one call. `strength` scales the numbers (1 is ordinary). Choosing the target is yours (`Spells.aimEnemy`, `enemiesAround`); holds are shorter on bosses and players, and each status keeps its own immunities.
+
+| Id | Waits when | What happens |
+| --- | --- | --- |
+| `wound` | below 70% health | Bleeding |
+| `fire` | burning, burnt in the last 10 s, or near fire | it burns again, longer |
+| `luck` | it carries Misfortune | one mishap now |
+| `mind` | angry, or it has Falter or Madness | more Madness; a mob turns on its nearest neighbour, a player's blows go wide |
+| `desire` | it holds something | it lets go of it (a boss gets Weakness) |
+| `sickness` | it carries harmful effects | they last half as long again (1 minute at most), and one spreads to an enemy within 8 blocks |
+| `fear` | afraid, or below 30% health | Fear of the caster |
+| `fall` | a block or more off the ground | it comes down hard |
+| `silence` | nothing else does | Weakness and Slowness |
+
+A new one, once, in a static block: an id, what is said of it, when it waits, what happens (true when it really did; false gives another its turn). The same id replaces the old one.
+
+```java
+LatentFates.add("frost", "the cold closes in", (target, sl) -> target.getTicksFrozen() > 0,
+        (caster, target, sl, strength) -> { target.setTicksFrozen((int) (300 * strength)); return true; });
+LatentFates.addImmunity((caster, target) -> hasNoFate(target));
+```
+
+`MagnifiedFates` is its neighbour: the misfortune the place around a creature holds.
+
+### Performance: played in stages, up to a finale
+
+```java
+boolean on = Performance.of(player, "my_class_song")
+        .stages(20, 60, 100)                 // in ticks from the start
+        .finale(140)                         // over with it
+        .slow(0.35f)                         // walks 35% slower meanwhile
+        .heavyBlow(0.2f)                     // one blow for 20% of max health ends it
+        .onStage(stage -> ...)               // 0, 1, 2
+        .onFinale(() -> ...)
+        .onEnd(end -> ...)                   // FINISHED, STOPPED or BROKEN; exactly once
+        .start();                            // false: silenced, stunned, or busy with another
+Performance.isPlaying(player, "my_class_song")
+Performance.of(player)                       // the one it is giving, or null: stagesDone(), ticksLeft(), stop()
+```
+
+It runs by itself, for mobs too. Death, leaving, another dimension, a silence, a stun or a heavy blow breaks it off. `.still(1)` also breaks it when the performer walks more than a block away, for something written or drawn. Undo looks in `onEnd`. For a steady beat you tick yourself, use `Channel`.
+
+### FateThreads: threads of a creature's fate
+
+```java
+int now = FateThreads.gather(caster, target, 1);   // how many are held after it
+FateThreads.count(caster, target)                  // make your damage grow with it
+int used = FateThreads.spend(caster, target, 2);   // up to 2; takeAll(...) for a judgement
+FateThreads.of(caster)                             // everything it holds threads of, most first
+FateThreads.keep(caster, 200);                     // none of them frays for 10 s
+FateThreads.cut(target);                           // it slips everyone's hold
+FateThreads.addCapRule(who -> isFateWeaver(who) ? 9 : 0);       // 3 unless a rule says more
+FateThreads.addImmunity((holder, target) -> hasNoFate(target));
+FateThreads.addListener((holder, target, before, now) -> ...);
+```
+
+One thread frays 20 s after the last one was gathered, and then another every 20 s; faster from a creature of a stronger Sequence. The target's death ends the hold. Kept in memory only: a restart lets go of everything.

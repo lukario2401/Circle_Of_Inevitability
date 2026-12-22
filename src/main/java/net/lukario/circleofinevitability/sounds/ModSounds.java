@@ -21,7 +21,8 @@ import net.minecraftforge.registries.RegistryObject;
  * tools/model_gen/illuminator/sounds.py, the Star Dragon ones by tools/model_gen/star_dragon/sounds.py, the Observer ones by
  * tools/model_gen/observer/sounds.py (the OBSERVER map), the Pale Emperor ones by tools/model_gen/pale_emperor/sounds.py
  * (the PALE_EMPEROR map), the Angel Of Redemption ones by tools/model_gen/eternal_aeon/sounds.py (the ANGEL_OF_REDEMPTION
- * map), the Truth ones by tools/model_gen/truth/sounds.py (the TRUTH map) and the Key Of Stars
+ * map), the Truth ones by tools/model_gen/truth/sounds.py (the TRUTH map), the Blade Of Fate ones by
+ * tools/model_gen/blade_of_fate/sounds.py (the BLADE_OF_FATE map) and the Key Of Stars
  * ones by tools/model_gen/key_of_stars/sounds.py, which write
  * the .ogg files, sounds.json and the subtitles' names.
  */
@@ -1040,6 +1041,12 @@ public final class ModSounds {
     public static final java.util.Map<String, RegistryObject<SoundEvent>> TRUTH = group("truth",
             "coins", "stamp", "gavel", "deal", "whispers", "deconstruct", "profane", "truth_written", "flaw", "uncertain",
             "chaos_mist", "settled", "fog_form");
+
+    /** The Blade Of Fate Pathway's (tools/model_gen/blade_of_fate/sounds.py): play one with BladeOfFateFx.play(sl, at, "pluck", 1f, 1f). */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> BLADE_OF_FATE = group("blade_of_fate",
+            "movement_1", "movement_2", "movement_3", "crescendo", "phrase", "gentle", "tuning", "sour", "score_written",
+            "pluck", "snap", "thread", "ripple", "pry", "read", "premonition", "foretell_true", "word", "vow", "fall_here",
+            "lived", "trauma");
 
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {

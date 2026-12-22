@@ -39,7 +39,7 @@ public final class EternalSlumberBoon implements UniquenessBoon {
 
     @Override
     public void struck(Wielder w, LivingEntity victim) {
-        if (ending || victim == w.player() || !victim.isAlive()) return;
+        if (ending || victim == w.player() || !victim.isAlive() || net.lukario.circleofinevitability.status.Slumber.isImmune(victim)) return;
         ServerLevel level = w.level();
         var data = victim.getPersistentData();
         long now = level.getGameTime();
