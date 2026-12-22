@@ -182,7 +182,7 @@ final class TruthFlaws {
         List<LivingEntity> first = accused.stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(VERDICT_MOST).toList();
         for (LivingEntity one : first) judge(player, sl, one);
         TruthFxHighest.verdict(sl, player);
-        Spells.tell(player, Component.literal("Guilty, all " + first.size() + " of them."));
+        Spells.tell(player, Component.literal(first.size() == 1 ? TruthTable.name(first.getFirst()) + " is guilty." : "Guilty, all " + first.size() + " of them."));
         return AbilityWheel.Result.DONE;
     }
 

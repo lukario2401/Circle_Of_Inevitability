@@ -7,10 +7,12 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Timers;
+import net.lukario.circleofinevitability.combat.Zone;
 import net.lukario.circleofinevitability.menu.AbilityGuide;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.status.AbilityLock;
 import net.lukario.circleofinevitability.status.Crimes;
 import net.lukario.circleofinevitability.status.Disordered;
 import net.lukario.circleofinevitability.status.Flight;
@@ -25,8 +27,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.equine.Donkey;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -47,6 +53,8 @@ public final class TruthChaosGameTests {
         register("truth_sentences", TruthChaosGameTests::sentences);
         register("truth_flaws", TruthChaosGameTests::flaws);
         register("truth_uncertain", TruthChaosGameTests::uncertain);
+        register("truth_uncertain_deaths", TruthChaosGameTests::deaths);
+        register("truth_uncertain_coins", TruthChaosGameTests::coins);
         register("truth_mist", TruthChaosGameTests::mist);
         register("truth_great_form", TruthChaosGameTests::greatForm);
         register("truth_trader", TruthChaosGameTests::trader);
@@ -125,13 +133,17 @@ public final class TruthChaosGameTests {
         TruthOpposites.dissolve(p, sl, Pair.ATTACK_DEFENCE);
         strike(husk, wolf, 10);
         h.assertTrue(armoured < 9 && Math.abs(100 - husk.getHealth() - 10) < 0.01f, "Attack and defence: armour is nothing, " + armoured + " then " + (100 - husk.getHealth()));
+        husk.hurtServer(sl, sl.damageSources().mobAttack(wolf), 11);
+        h.assertTrue(100 - husk.getHealth() < 11.1f, "And the rest of a blow is not a second whole one: " + (100 - husk.getHealth()));
         TruthOpposites.clear();
 
         husk.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400));
         husk.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
         TruthOpposites.dissolve(p, sl, Pair.SACRED_PROFANE);
         h.assertTrue(husk.getActiveEffects().isEmpty(), "Blessings and curses both end");
+        h.assertTrue(!husk.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400)) && husk.getActiveEffects().isEmpty(), "And none take hold");
         TruthOpposites.clear();
+        h.assertTrue(husk.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400)), "Until it is over");
 
         Disordered.apply(husk, p, 200, "test");
         TruthOpposites.dissolve(p, sl, Pair.ORDER_DISORDER);
@@ -155,6 +167,18 @@ public final class TruthChaosGameTests {
         p.invulnerableTime = 0;
         p.hurtServer(sl, sl.damageSources().fall(), 5);
         h.assertTrue(p.getHealth() > 10, "Falling counts as healing, for the writer too: " + p.getHealth());
+        TruthSentences.write(p, sl, Subject.FIRE, Predicate.HEALING);
+        p.setHealth(6);
+        p.invulnerableTime = 0;
+        for (int i = 0; i < 8; i++) p.hurtServer(sl, sl.damageSources().lava(), 4);                    // lava burns every tick
+        h.assertTrue(p.getHealth() == 10, "Fire counts as healing, and not only its first tick: " + p.getHealth());
+        TruthSentences.write(p, sl, Subject.RUNNING, Predicate.SILENCE);
+        h.assertTrue(TruthSentences.happens(husk, Subject.RUNNING, 1) && AbilityLock.isLocked(husk) && !Root.has(husk, RootRestriction.ATTACK), "Without abilities, not without hands");
+        AbilityLock.lift(husk);
+        h.assertTrue(!TruthSentences.runs(p, 4.3), "Walking is not running");
+        p.setSprinting(true);
+        h.assertTrue(TruthSentences.runs(p, 5.6), "Sprinting is");
+        p.setSprinting(false);
         TruthSentences.write(p, sl, Subject.HEALING, Predicate.WOUND);
         h.assertTrue(TruthSentences.written(p).size() == 1, "One sentence at Sequence 1");
         husk.setHealth(50);
@@ -243,7 +267,12 @@ public final class TruthChaosGameTests {
         var move = TruthUncertain.questions(p, sl).stream().filter(q -> q.kind() == TruthUncertain.Kind.MOVE && q.against() == husk).findFirst().orElse(null);
         h.assertTrue(move != null && move.chance() > 0.5, "Better than even against the lesser");
         h.assertTrue(!TruthUncertain.ask(p, move, 0.999) && husk.position().distanceTo(stood) > 10, "The coin can fall the other way");
-        h.assertTrue(TruthUncertain.ask(p, move, 0) && husk.position().distanceTo(stood) < 0.1, "It is still where it was");
+        h.assertTrue(TruthUncertain.questions(p, sl).stream().noneMatch(q -> q.kind() == TruthUncertain.Kind.MOVE && q.against() == husk), "And no second toss for it");
+        husk.setPos(stood);
+        TruthUncertain.secondTick(p, sl);
+        husk.setPos(stood.add(0, 0, 14));
+        move = TruthUncertain.questions(p, sl).stream().filter(q -> q.kind() == TruthUncertain.Kind.MOVE && q.against() == husk).findFirst().orElse(null);
+        h.assertTrue(move != null && TruthUncertain.ask(p, move, 0) && husk.position().distanceTo(stood) < 0.1, "It is still where it was");
 
         Timers.kept(p).start("truth_not_dead", 0);
         p.setHealth(0.5f);
@@ -252,6 +281,90 @@ public final class TruthChaosGameTests {
         var kept = p.getPersistentData().getCompoundOrEmpty(ServerPlayer.PERSISTED_NBT_TAG);
         p.getPersistentData().put(ServerPlayer.PERSISTED_NBT_TAG, new net.minecraft.nbt.CompoundTag());
         h.assertTrue(!kept.isEmpty(), "The wait outlives a death");
+    }
+
+    private static TruthUncertain.Question about(ServerPlayer p, TruthUncertain.Kind kind) {
+        return TruthUncertain.questions(p, (ServerLevel) p.level()).stream().filter(q -> q.kind() == kind).findFirst().orElse(null);
+    }
+
+    private static int lying(ServerPlayer p, net.minecraft.world.item.Item item) {
+        return p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6), i -> i.isAlive() && i.getItem().is(item)).stream().mapToInt(i -> i.getItem().getCount()).sum();
+    }
+
+    /** What a death let fall and the body that stands up again are never both there. */
+    private static void deaths(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        ServerLevel sl = h.getLevel();
+        for (boolean taken : new boolean[]{false, true}) {
+            Donkey donkey = h.spawnWithNoFreeWill(EntityTypes.DONKEY, new Vec3(0.5, 1, 1.5));
+            donkey.tameWithName(p);
+            donkey.getSlot(499).set(new ItemStack(Items.CHEST));
+            donkey.getSlot(500).set(new ItemStack(Items.DIAMOND, 5));
+            donkey.getSlot(501).set(new ItemStack(Items.EMERALD, 7));
+            donkey.addEffect(new MobEffectInstance(MobEffects.WITHER, 400));
+            strike(donkey, husk(h, 1.5, 2.5), 1000);
+            h.assertTrue(!donkey.isAlive() && lying(p, Items.DIAMOND) == 5, "It died, and its bags fell open");
+            if (taken) p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6), i -> i.getItem().is(Items.EMERALD)).forEach(ItemEntity::discard);
+            var death = about(p, TruthUncertain.Kind.DEATH);
+            h.assertTrue(death != null && TruthUncertain.ask(p, death, 0), "It did not die");
+            Donkey back = sl.getEntitiesOfClass(Donkey.class, p.getBoundingBox().inflate(6), Donkey::isAlive).getFirst();
+            int carried = back.getSlot(500) == null ? 0 : back.getSlot(500).get().getCount();
+            h.assertTrue(carried + lying(p, Items.DIAMOND) == 5 && carried == (taken ? 0 : 5) && back.hasChest() != taken, "Five diamonds before, five after: " + carried + " and " + lying(p, Items.DIAMOND));
+            h.assertTrue(!back.hasEffect(MobEffects.WITHER), "What killed it is gone");
+            back.discard();
+
+            SoulCore.setSpiritualityQuietly(p, 100000);
+            Spells.paySpirituality(p, TruthUncertain.COST);
+            h.assertTrue(!TruthUncertain.ask(p, death, 0) && SoulCore.getSpirituality(p) == Math.min(100000, Spells.maxSpiritualityOf(p)), "A question that comes too late costs nothing: " + SoulCore.getSpirituality(p));
+            sl.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6)).forEach(ItemEntity::discard);
+        }
+
+        LivingEntity hired = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.summon(sl, EntityTypes.WOLF, h.absoluteVec(new Vec3(0.5, 1, 1.5)), "Conqueror", 7);
+        if (hired instanceof Wolf wolf) {
+            wolf.tame(p);
+            strike(wolf, husk(h, 1.5, 2.5), 10000);
+            var item = net.lukario.circleofinevitability.item.ModItems.BEYONDER_CHARACTERISTIC.get();
+            h.assertTrue(!wolf.isAlive() && lying(p, item) == 1, "Its characteristic fell");
+            h.assertTrue(TruthUncertain.ask(p, about(p, TruthUncertain.Kind.DEATH), 0), "It did not");
+            Wolf back = sl.getEntitiesOfClass(Wolf.class, p.getBoundingBox().inflate(6), Wolf::isAlive).getFirst();
+            h.assertTrue(lying(p, item) == 0 && net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.sequence(back) == 7, "It is in the body again, and only there");
+            back.discard();
+        }
+
+        Vec3 fell = p.position();
+        TruthUncertain.noteDeath(p);
+        p.setPos(fell.add(0, 0, 80));
+        var own = about(p, TruthUncertain.Kind.DEATH);
+        h.assertTrue(own != null && own.title().equals("You died") && TruthUncertain.ask(p, own, 0) && p.position().distanceTo(fell) < 2, "Your own death, wherever you woke up");
+    }
+
+    private static TruthUncertain.Question laidDown(ServerPlayer p, LivingEntity by) {
+        return TruthUncertain.questions(p, (ServerLevel) p.level()).stream().filter(q -> q.kind() == TruthUncertain.Kind.WORD && q.against() == by).findFirst().orElse(null);
+    }
+
+    /** One toss for one thing. */
+    private static void coins(GameTestHelper h) {
+        ServerPlayer p = player(h, 0);
+        ServerLevel sl = h.getLevel();
+        Husk husk = husk(h, 1.5, 2.5);
+        Zone.at(husk.position(), 5).lasts(200).open(husk, sl, "truth_test");
+        try {
+            var word = laidDown(p, husk);
+            h.assertTrue(word != null && !TruthUncertain.ask(p, word, 0.999) && Zone.isOpen(husk, "truth_test"), "The coin says it was spoken");
+            h.assertTrue(laidDown(p, husk) == null, "It is not asked again");
+            Zone.at(husk.position(), 5).lasts(200).open(husk, sl, "truth_test_2");
+            word = laidDown(p, husk);
+            h.assertTrue(word != null && TruthUncertain.ask(p, word, 0) && !Zone.isOpen(husk, "truth_test_2") && Zone.isOpen(husk, "truth_test"), "A new one is another question");
+        } finally {
+            Zone.close(husk, "truth_test");
+            Zone.close(husk, "truth_test_2");
+        }
+        husk.getPersistentData().putString("eternal_aeon_end_named", java.util.UUID.randomUUID().toString());
+        husk.getPersistentData().putLong("eternal_aeon_end_until", sl.getGameTime() + 100);
+        var end = about(p, TruthUncertain.Kind.END);
+        h.assertTrue(end != null && !TruthUncertain.ask(p, end, 0.999) && about(p, TruthUncertain.Kind.END) == null, "One toss for an end");
+        husk.getPersistentData().putLong("eternal_aeon_end_until", sl.getGameTime() - 1);
+        h.assertTrue(about(p, TruthUncertain.Kind.END) == null, "An end that never came is over");
     }
 
     private static void mist(GameTestHelper h) {

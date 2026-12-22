@@ -74,6 +74,13 @@ public class PacketHandler {
                 .consumerMainThread(CHudTimerPacket::handle)
                 .add();
 
+        // Fog over one player's view (combat/FogVeil, client/ClientFogVeil)
+        INSTANCE.messageBuilder(CFogVeilPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CFogVeilPacket::encode)
+                .decoder(CFogVeilPacket::new)
+                .consumerMainThread(CFogVeilPacket::handle)
+                .add();
+
         // The Truth Pathway's Vortex: who can be tied in, and the lines that were drawn (TruthVortex, client/truth/TruthVortexScreen)
         INSTANCE.messageBuilder(TruthVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TruthVortexPacket::encode)

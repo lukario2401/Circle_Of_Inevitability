@@ -626,6 +626,7 @@ public final class AngelOfRedemptionTrinity {
         if (target instanceof ServerPlayer victim) Spells.tell(victim, Component.literal("Your end has been named. It comes in 30 seconds."));
         namedLook(sl, target);
         target.getPersistentData().putString(NAMED, player.getStringUUID());
+        target.getPersistentData().putLong(NAMED_UNTIL, sl.getGameTime() + INEVITABLE_DELAY + 20);
         Later.run(sl, INEVITABLE_DELAY, () -> {
             if (!isNamed(target)) return;                               // an Uncertain Mist made it uncertain
             target.getPersistentData().remove(NAMED);
@@ -634,11 +635,16 @@ public final class AngelOfRedemptionTrinity {
         });
     }
 
-    private static final String NAMED = "eternal_aeon_end_named";
+    private static final String NAMED = "eternal_aeon_end_named", NAMED_UNTIL = "eternal_aeon_end_until";
 
-    /** Its end was named and has not come yet. */
+    /** Its end was named and has not come yet. (After a restart it never comes, so the name only counts for as long as it takes.) */
     public static boolean isNamed(LivingEntity target) {
-        return target.getPersistentData().contains(NAMED);
+        return target.getPersistentData().contains(NAMED) && target.level().getGameTime() <= namedUntil(target);
+    }
+
+    /** The game time by which a named end has come. */
+    public static long namedUntil(LivingEntity target) {
+        return target.getPersistentData().getLongOr(NAMED_UNTIL, 0L);
     }
 
     /** Whoever named its end (their UUID as text), or "". */

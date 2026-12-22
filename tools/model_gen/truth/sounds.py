@@ -75,7 +75,7 @@ def knock(freq, weight=1.0, seconds=0.5):
 
 def boom(freq, seconds, decay=4.0):
     t = axis(seconds)
-    return np.sin(TAU * (freq * t + freq * 0.12 * (1 - np.exp(-t * 14)))) * np.exp(-t * decay) * np.minimum(1, t / 0.004)
+    return np.sin(TAU * (freq * t + freq * 0.12 * (1 - np.exp(-t * 14)))) * np.exp(-t * decay) * np.minimum(1, t / 0.012)
 
 
 def breath(seconds, low, high, peak=0.45):
@@ -126,8 +126,8 @@ def coins(variant):
 def stamp():
     out = put(silence(0.7), breath(0.12, 300, 1800, 0.8), 0.0, 0.2)
     put(out, knock(140, 1.4), 0.11, 1.0)
-    put(out, boom(62, 0.4, 11), 0.11, 0.7)
-    put(out, noise(0.16, 1500, 6000) * np.exp(-axis(0.16) * 30), 0.13, 0.25)        # the paper gives way
+    put(out, boom(62, 0.4, 11), 0.11, 0.4)
+    put(out, noise(0.2, 1200, 5000) * np.exp(-axis(0.2) * 22), 0.115, 0.6)         # the paper gives way
     return room(out, 0.5, 0.2)
 
 
@@ -146,8 +146,8 @@ def whispers(variant):
 def deconstruct():
     out = put(silence(2.4), drone([110, 116.5], 1.5, 1.4), 0.0, 0.35)              # two notes that nearly agree
     put(out, drone([113.2], 1.4, 0.2), 0.95, 0.5)                                    # and then are one
-    put(out, breath(1.1, 200, 1600, 0.9), 0.0, 0.3)
-    put(out, boom(46, 1.3, 3), 1.0, 0.9)
+    put(out, breath(1.1, 200, 1600, 0.9), 0.0, 0.45)
+    put(out, boom(46, 1.3, 3), 1.0, 0.5)
     return room(out, 1.2, 0.35, 1200)
 
 
@@ -237,13 +237,30 @@ SUBTITLES = {
 }
 
 
+LOUDNESS = 10 ** (-16.5 / 20)       # the middle of the mod's other sounds, measured the way an ear hears (A-weighted)
+PEAK = 0.8
+
+
+def loudness(sound):
+    """The loudest 0.4 seconds, A-weighted: deep bass counts for little, as it does on most speakers."""
+    f2 = np.fft.rfftfreq(len(sound), 1 / SR) ** 2
+    ear = 1.259 * 12194 ** 2 * f2 ** 2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2))
+    heard = np.fft.irfft(np.fft.rfft(sound) * ear, len(sound)) ** 2
+    window = int(SR * 0.4)
+    return math.sqrt(max(np.mean(heard[i:i + window]) for i in range(0, max(1, len(heard) - window), SR // 50)))
+
+
 def finish(sound):
+    """Trim it, take the boom out of the way of the rest, and bring every sound to one loudness."""
     quiet = np.nonzero(np.abs(sound) > 0.004 * np.max(np.abs(sound)))[0]
     sound = sound[:quiet[-1] + 1] - np.mean(sound)
+    f = np.fft.rfftfreq(len(sound), 1 / SR)
+    sound = np.fft.irfft(np.fft.rfft(sound) * (1 - 0.65 / (1 + (f / 120) ** 4)), len(sound))      # the bass 9 dB down
     n = min(len(sound) // 4, int(SR * 0.03))
     sound[-n:] *= np.linspace(1, 0, n)
     sound[:40] *= np.linspace(0, 1, 40)
-    return 0.8 * sound / np.max(np.abs(sound))
+    gain = min(LOUDNESS / loudness(sound), 2 * PEAK / np.max(np.abs(sound)))                       # its peaks give way, 6 dB at most
+    return PEAK * np.tanh(sound * gain / PEAK) / max(np.tanh(np.max(np.abs(sound)) * gain / PEAK), 0.8)
 
 
 def main(assets, only=None):

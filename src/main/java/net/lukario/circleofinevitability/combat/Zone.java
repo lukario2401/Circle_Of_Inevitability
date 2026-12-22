@@ -301,14 +301,25 @@ public final class Zone {
         return ended;
     }
 
-    /** Whose zones closeNear would end with the same question, one owner once each. Ends nothing. */
-    public static List<LivingEntity> ownersNear(ServerLevel level, Vec3 point, double radius, Predicate<LivingEntity> whose) {
-        List<LivingEntity> owners = new ArrayList<>();
+    /** The zones closeNear would end with the same question. Ends nothing: zone.owner() says whose, zone.close() ends one. */
+    public static List<Zone> near(ServerLevel level, Vec3 point, double radius, Predicate<LivingEntity> whose) {
+        List<Zone> near = new ArrayList<>();
         for (Zone zone : OPEN) {
-            if (zone.closed || zone.level != level || owners.contains(zone.owner) || !whose.test(zone.owner)) continue;
-            if (zone.center().distanceToSqr(point) <= radius * radius) owners.add(zone.owner);
+            if (!zone.closed && zone.level == level && whose.test(zone.owner) && zone.center().distanceToSqr(point) <= radius * radius) near.add(zone);
         }
-        return owners;
+        return near;
+    }
+
+    /** Whoever opened it. */
+    public LivingEntity owner() {
+        return owner;
+    }
+
+    /** Ends this one. False: it had ended already. */
+    public boolean close() {
+        if (closed) return false;
+        end();
+        return true;
     }
 
     /** Ends the zone now (its onLeave and onEnd run). Does nothing if there is none. */

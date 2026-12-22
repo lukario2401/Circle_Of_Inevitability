@@ -67,7 +67,10 @@ final class TruthTrader {
     }
 
     static boolean buy(ServerPlayer player, Mob mob, TruthNightMarket.Trade trade) {
-        if (sold(mob, trade) || mob.level() != player.level() || mob.distanceTo(player) > REACH || !isCalm(mob, player)) return false;
+        if (sold(mob, trade) || mob.level() != player.level() || mob.distanceTo(player) > REACH || !isCalm(mob, player)) {
+            player.sendOverlayMessage(Component.literal("It is not dealing with you any more.").withStyle(ChatFormatting.GRAY));
+            return false;
+        }
         if (!trade.price().pay(player)) {
             player.sendOverlayMessage(Component.literal("You cannot pay " + trade.priceWord() + ".").withStyle(ChatFormatting.GRAY));
             return false;

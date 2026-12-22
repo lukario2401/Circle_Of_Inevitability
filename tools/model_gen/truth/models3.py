@@ -367,17 +367,17 @@ def eddy_plate(seed, strength):
     f = (f + np.rot90(f) + np.rot90(f, 2) + np.rot90(f, 3)) / 4
     phase = a * 4 + np.log(r + .06) * 6.2 + (q - .5) * 7 + (f - .5) * 3
     arm = .5 + .5 * np.sin(phase)
-    light = arm * .75 + (q - .5) * 1.1 + .12
-    alpha = np.clip((1 - r) * 2.6, 0, 1) * np.clip((r - .05) * 7, 0, 1) * (.22 + arm * .62 + (f - .5) * .5) * strength
-    return picture(ramp(light, '3f4047', 'f0f0f3'), np.clip(alpha, 0, .92))
+    light = arm * .6 + (q - .5) * 1.1 + .2
+    alpha = np.clip((1 - r) * 1.7, 0, 1) ** 1.4 * np.clip((r - .05) * 4, 0, 1) * (.3 + arm * .5 + (f - .5) * .5) * strength
+    return picture(ramp(light, '74757e', 'e6e6eb'), np.clip(alpha, 0, .85))
 
 
 def chaos_eddy(mats):
     models = []
     for step, hints in frames(4):
         angle = -45.0 + step * 22.5
-        m = Shape(f'chaos_eddy_{step}', 'the Chaos Mist turning: four arms of fog drawn round an empty middle, black and white threads '
-                  'carried along. 4 steps of a quarter turn that fits onto itself (show 0,1,2,3,0...; or keep one step and use a slow '
+        m = Shape(f'chaos_eddy_{step}', 'the Chaos Mist turning: four arms of fog drawn round an empty middle, low banks carried along '
+                  'the rim. 4 steps of a quarter turn that fits onto itself (show 0,1,2,3,0...; or keep one step and use a slow '
                   '.spin(-1)). 2.9 blocks across, 0.8 high: scale it up. Pivot 8,0,8 = the ground. .seeThrough().unshaded()', mats)
         for i, (y, size, mat, extra) in enumerate(((.4, 46, '@eddy_low', 0), (2.6, 45, '@eddy', 0), (5.4, 38, '@eddy_low', 1), (8.4, 30, '@eddy', 1),
                                                    (11.4, 21, '@eddy_low', 0))):
@@ -385,20 +385,10 @@ def chaos_eddy(mats):
             turned = turned - 90 if turned > 45 else turned
             m.flat(f'layer_{i}', [8, y, 8], size, size, mat, 'ud', ('y', turned, [8, y, 8]) if turned else None)
         base = math.radians(-angle)                                                   # +22.5 about y takes +X toward -Z
-        for i in range(4):
-            for side, mat in ((0, 'thread_white'), (1, 'thread_black')):
-                pts = []
-                for j in range(10):
-                    t = j / 9
-                    r = 20.5 - side * 1.5 - t * 15.5
-                    a = base + i * math.pi / 2 + side * .16 + t * 2.3
-                    pts.append([8 + math.cos(a) * r, 1.6 + t * 10.5 + side * .5, 8 + math.sin(a) * r])
-                m.path(f'thread_{i}_{side}', pts, lambda t: .5 + .5 * math.sin(t * math.pi), lambda t, b=mat: 'thread_gray' if t > .85 else b, ext=.3)
-        for i in range(12):                                                           # crests that stand up along the rim
-            theta = i * 30
-            a = base + math.radians(theta)
-            wisp_at = [8 + math.cos(a) * (17.5 - i % 3 * 2.6), 0, 8 + math.sin(a) * (17.5 - i % 3 * 2.6)]
-            m.puff(f'crest_{i}', [wisp_at[0], 3.6 + i % 3 * 1.3, wisp_at[2]], 9 - i % 3, 7.4, '@puff_a' if i % 2 else '@puff_thin')
+        for i in range(8):                                                            # low banks along the rim
+            a = base + math.radians(i * 45)
+            far = 16 - i % 2 * 5
+            m.puff(f'bank_{i}', [8 + math.cos(a) * far, 5 + i % 2 * 2, 8 + math.sin(a) * far], 17, 12, '@puff_thin')
         models.append(m)
     return models
 
@@ -541,8 +531,22 @@ BUILDERS = {                                    # one atlas each: (its builders,
 }
 
 
+def fog_bank():
+    """The particle fx/fog_bank: a round cloud with nothing hard in it, white, so that a particle can give it any colour."""
+    n = 64
+    u, v = grid(n)
+    x, y = u * 2 - 1, (v * 2 - 1) * 1.12
+    big, fine = soft(n, n, 15, 91), soft(n, n, 7, 92)
+    r = np.hypot(x, y) + (big - .5) * .55
+    alpha = np.clip(1.02 - r, 0, 1) ** 1.35 * (.62 + big * .5 + (fine - .5) * .35)
+    alpha *= np.clip((1 - np.maximum(np.abs(u * 2 - 1), np.abs(v * 2 - 1))) * 6, 0, 1)  # never cut off by the edge
+    return picture(ramp(big * .6 + fine * .4, 'dedee3', 'fcfcfd'), np.clip(alpha, 0, .86))
+
+
 def main(assets):
-    return build(assets, BUILDERS)
+    path = os.path.join(assets, 'textures', 'particle', 'fx', 'fog_bank.png')
+    fog_bank().save(path)
+    return build(assets, BUILDERS) + [path]
 
 
 if __name__ == '__main__':

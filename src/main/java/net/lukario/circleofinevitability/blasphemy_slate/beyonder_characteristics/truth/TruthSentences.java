@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.Favours;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.status.AbilityLock;
 import net.lukario.circleofinevitability.status.Crimes;
 import net.lukario.circleofinevitability.status.Silence;
@@ -47,6 +48,8 @@ final class TruthSentences {
     static final int AT_ONCE_AT_ZERO = 3;
     /** How much a second of standing or running, and one cast, is worth as healing or as a wound (times growth). */
     static final float SECOND = 4, CAST = 10;
+    /** Farther than this in a second is no running: it was carried, or teleported. */
+    static final double FAR = 16;
     static final int SILENCE_TICKS = 40;
     static final int DEBT_WAIT = 100;
     static final float DEBT_SHARE = 0.05f;
@@ -82,15 +85,25 @@ final class TruthSentences {
         }
     }
 
-    record Sentence(UUID writer, ServerLevel level, Vec3 center, Subject subject, Predicate predicate, float growth, long until) {
+    /** 'readers': who has been told of it, and whether its time is on their screen now. */
+    record Sentence(UUID writer, ServerLevel level, Vec3 center, Subject subject, Predicate predicate, float growth, long until, Map<UUID, Boolean> readers) {
         boolean covers(LivingEntity one) {
             return one.level() == level && one.position().distanceToSqr(center) <= RADIUS * RADIUS;
         }
 
         /** For the corner of the screen: "Falling: healing". */
         String shortText() {
-            String what = subject == Subject.BEING_STRUCK ? "Struck" : subject.title.split(" ")[0];
+            String what = switch (subject) {
+                case BEING_STRUCK -> "Struck";
+                case STANDING_STILL -> "Still";
+                default -> subject.title.split(" ")[0];
+            };
             return what + ": " + predicate.name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /** Its timer and its tablet: no other sentence has these names. */
+        String tag() {
+            return "truth_sentence_" + subject.name().toLowerCase(java.util.Locale.ROOT) + "_" + writer;
         }
 
         String text() {
@@ -156,19 +169,37 @@ final class TruthSentences {
         int most = Beyonder.hasSequence(writer, Truth.CHAOS_MIST) ? AT_ONCE_AT_ZERO : 1;
         List<Sentence> mine = new ArrayList<>(TRUE.stream().filter(s -> s.writer.equals(writer.getUUID())).toList());
         for (Sentence old : List.copyOf(mine)) if (old.subject == subject) {         // one thing counts as one thing
-            TRUE.remove(old);
+            unwrite(old);
             mine.remove(old);
         }
-        while (mine.size() >= most) TRUE.remove(mine.removeFirst());
-        Sentence sentence = new Sentence(writer.getUUID(), sl, writer.position(), subject, predicate, Truth.growth(writer, Truth.TRUTH), sl.getGameTime() + TICKS);
+        while (mine.size() >= most) unwrite(mine.removeFirst());
+        Sentence sentence = new Sentence(writer.getUUID(), sl, writer.position(), subject, predicate, Truth.growth(writer, Truth.TRUTH), sl.getGameTime() + TICKS, new HashMap<>());
         TRUE.add(sentence);
-        TruthFxHighest.sentence(sl, writer, TICKS);
-        Component text = Component.literal("\"" + sentence.text() + "\"").withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC);
-        for (ServerPlayer one : sl.players()) if (sentence.covers(one)) {
-            one.sendSystemMessage(Component.literal("It is written: ").withStyle(ChatFormatting.GRAY).append(text));
-            HudTimer.show(one, "truth_sentence_" + subject.name(), sentence.shortText(), TICKS, TruthFx.PALE);
-        }
+        TruthFxHighest.sentence(sl, writer, TICKS, sentence.tag());
+        readOut(sentence);
         return sentence;
+    }
+
+    /** Whoever stands where it is true knows it, also who walks in later; whoever leaves loses its time from their screen. */
+    private static void readOut(Sentence sentence) {
+        for (ServerPlayer one : sentence.level.getServer().getPlayerList().getPlayers()) {
+            boolean in = sentence.covers(one);
+            Boolean was = sentence.readers.get(one.getUUID());
+            if (!in && was == null || was != null && was == in) continue;
+            sentence.readers.put(one.getUUID(), in);
+            if (!in) HudTimer.hide(one, sentence.tag());
+            else HudTimer.show(one, sentence.tag(), sentence.shortText(), (int) (sentence.until - sentence.level.getGameTime()), TruthFx.PALE);
+            if (in && was == null) one.sendSystemMessage(Component.literal("It is written: ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal("\"" + sentence.text() + "\"").withStyle(ChatFormatting.WHITE, ChatFormatting.ITALIC)));
+        }
+    }
+
+    /** It is not true any more, before its time: its tablet and its timers go with it. */
+    private static void unwrite(Sentence sentence) {
+        TRUE.remove(sentence);
+        ParticleShapes.clearModels(sentence.level, sentence.center, sentence.tag());
+        for (ServerPlayer one : sentence.level.getServer().getPlayerList().getPlayers())
+            if (Boolean.TRUE.equals(sentence.readers.get(one.getUUID()))) HudTimer.hide(one, sentence.tag());
     }
 
     // =========================
@@ -202,6 +233,7 @@ final class TruthSentences {
     private static void become(Sentence sentence, LivingEntity one, float amount) {
         ServerLevel sl = sentence.level;
         LivingEntity writer = sl.getEntity(sentence.writer) instanceof LivingEntity w ? w : null;
+        boolean shows = true;
         switch (sentence.predicate) {
             case HEALING -> Healing.apply(one, amount);
             case WOUND -> {
@@ -209,34 +241,40 @@ final class TruthSentences {
                 // a fire that counts as a wound is worse than fire: it cannot be put out or warded against
                 one.hurtServer(sl, writer == null || writer == one ? sl.damageSources().magic() : sl.damageSources().indirectMagic(writer, writer), amount);
             }
-            case DEBT -> debt(writer, one);
+            case DEBT -> shows = debt(writer, one);
             case CRIME -> Crimes.commit(one, switch (sentence.subject) {
                 case FIRE -> Crimes.Crime.ARSON;
                 case CASTING -> Crimes.Crime.BLASPHEMY;
                 case BEING_STRUCK -> Crimes.Crime.ASSAULT;
                 default -> Crimes.Crime.FRAUD;
             });
-            case SILENCE -> {
-                Silence.apply(one, SILENCE_TICKS);
-                AbilityLock.apply(one, SILENCE_TICKS);
-            }
+            case SILENCE -> noAbilities(one, SILENCE_TICKS);
             case NOTHING -> nothing(sentence.subject, one);
         }
-        TruthFxHighest.counted(sl, one, sentence.predicate);
+        if (shows) TruthFxHighest.counted(sl, one, sentence.predicate);
     }
 
-    private static void debt(@Nullable LivingEntity writer, LivingEntity one) {
-        if (!(writer instanceof ServerPlayer player) || one == writer || Timers.active(one, "truth_sentence_debt")) return;
+    /** No abilities. A mob keeps its hands (a Silence would take those too). */
+    private static void noAbilities(LivingEntity one, int ticks) {
+        if (one instanceof Player) Silence.apply(one, ticks);
+        else AbilityLock.apply(one, ticks);
+    }
+
+    /** False: nothing more to owe just now. */
+    private static boolean debt(@Nullable LivingEntity writer, LivingEntity one) {
+        if (!(writer instanceof ServerPlayer player) || one == writer || Timers.active(one, "truth_sentence_debt")) return false;
         Timers.start(one, "truth_sentence_debt", DEBT_WAIT);
         if (one instanceof Mob mob) Favours.owe(player, mob, 1);
         float taken = Math.min(Spells.spiritualityOf(one), Spells.maxSpiritualityOf(one) * DEBT_SHARE);
         if (taken > 0 && Spells.paySpirituality(one, taken)) Spells.giveSpirituality(player, taken);
+        return true;
     }
 
     private static void nothing(Subject subject, LivingEntity one) {
         switch (subject) {
             case RUNNING -> {
-                one.setSprinting(false);
+                Vec3 before = STOOD.get(one.getUUID());                               // back where it was a second ago
+                if (before != null && !one.isPassenger() && before.distanceToSqr(one.position()) < FAR * FAR) one.teleportTo(before.x, before.y, before.z);
                 one.setDeltaMovement(0, Math.min(0, one.getDeltaMovement().y), 0);
                 one.hurtMarked = true;
                 if (one instanceof Mob mob) mob.getNavigation().stop();
@@ -257,18 +295,18 @@ final class TruthSentences {
         TRUE.removeIf(s -> s.until <= s.level.getGameTime());
         if (time % 20 != 0) return;
         for (Sentence sentence : List.copyOf(TRUE)) {
+            readOut(sentence);
             if (sentence.subject != Subject.STANDING_STILL && sentence.subject != Subject.RUNNING
                     && !(sentence.subject == Subject.CASTING && sentence.predicate == Predicate.NOTHING)) continue;
             for (LivingEntity one : sentence.level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(sentence.center, RADIUS * 2, RADIUS * 2, RADIUS * 2), sentence::covers)) {
                 if (sentence.subject == Subject.CASTING) {
-                    Silence.apply(one, 25);
-                    AbilityLock.apply(one, 25);
+                    noAbilities(one, 25);
                     continue;
                 }
                 Vec3 before = STOOD.get(one.getUUID());
                 if (before == null) continue;
                 double moved = before.distanceTo(one.position());
-                if (sentence.subject == Subject.STANDING_STILL ? moved < 0.3 : moved > 3.5) happens(one, sentence.subject, SECOND);
+                if (sentence.subject == Subject.STANDING_STILL ? moved < 0.3 : runs(one, moved)) happens(one, sentence.subject, SECOND);
             }
         }
         STOOD.clear();
@@ -276,12 +314,19 @@ final class TruthSentences {
                 AABB.ofSize(sentence.center, RADIUS * 2, RADIUS * 2, RADIUS * 2), LivingEntity::isAlive)) STOOD.put(one.getUUID(), one.position());
     }
 
+    /** Walking is not running: a player sprints, a mob hunts, or it is simply fast. */
+    static boolean runs(LivingEntity one, double movedInASecond) {
+        double least = one instanceof Player ? one.isSprinting() ? 2 : 5 : one instanceof Mob mob && mob.getTarget() != null ? 1.5 : 3.5;
+        return movedInASecond > least && movedInASecond < FAR;
+    }
+
     /** Fire, falls and blows. True: it did not hurt (it was something else). */
     static boolean attacked(LivingAttackEvent event) {
         if (TRUE.isEmpty() || becoming || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         Subject subject = event.getSource().is(DamageTypeTags.IS_FIRE) ? Subject.FIRE : event.getSource().is(DamageTypeTags.IS_FALL) ? Subject.FALLING
                 : event.getSource().getEntity() != null ? Subject.BEING_STRUCK : null;
-        if (subject == null || event.getEntity().invulnerableTime > 10) return false;
+        if (subject == null) return false;
+        if (event.getEntity().invulnerableTime > 10) return about(event.getEntity(), subject) != null;      // the same fire, still
         if (!happens(event.getEntity(), subject, event.getAmount())) return false;
         event.getEntity().invulnerableTime = 20;                                      // one blow is one blow
         return true;
@@ -302,6 +347,9 @@ final class TruthSentences {
     }
 
     static void clearState(Player player) {
-        TRUE.removeIf(s -> s.writer.equals(player.getUUID()));
+        for (Sentence sentence : List.copyOf(TRUE)) {
+            if (sentence.writer.equals(player.getUUID())) unwrite(sentence);
+            else sentence.readers.remove(player.getUUID());                           // a new screen: they are told again
+        }
     }
 }
