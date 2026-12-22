@@ -19,7 +19,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthFx.chest;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthFx.play;
 
-/** The looks and sounds of key 7 of the Truth Pathway and of its full Mythical Form: pale fog, black and white, nothing bright. */
+/** The looks and sounds of key 7 of the Truth Pathway: pale fog, black and white, nothing bright. */
 final class TruthFxHighest {
 
     private static ModelFx ground(String name) { return ModelFx.of("truth/" + name).pivot(8, 0, 8); }
@@ -32,7 +32,6 @@ final class TruthFxHighest {
     static final ModelFx GRAY_GAVEL = ModelFx.of("truth/gray_gavel").pivot(8, 8, 24).seeThrough();
     static final ModelFx QUESTION = floating("uncertain_mark").frames(3).smooth().glow();
     static final ModelFx EDDY = ground("chaos_eddy").frames(4).seeThrough().unshaded();
-    static final ModelFx GIANT = ground("fog_giant").frames(4).smooth().seeThrough().unshaded().unseenByWearer();
     static final ModelFx STAR = floating("settled_star").seeThrough().glow().unshaded();
     /** The divide is this many blocks from its middle to its edge at scale 1. */
     private static final float DIVIDE_REACH = 1.42f;
@@ -40,7 +39,7 @@ final class TruthFxHighest {
     static final int FOG_COLOR = 0xC4C5CC;
     /** No bank of the fog starts nearer to the eyes than this. */
     private static final double FOG_CLEAR = 6;
-    private static final String FOG_TAG = "truth_chaos_fog", GIANT_TAG = "truth_fog_giant";
+    private static final String FOG_TAG = "truth_chaos_fog";
 
     /** The body of the Chaos Mist: wide soft banks, faint one by one, thick together. A copy with other colours is another fog. */
     private static final ParticleFx FOG = ParticleFx.of("fx/fog_bank").color(0x90E0E0E6).endColor(0x00C0C0C8).size(2.6f).endSize(4.4f)
@@ -226,58 +225,5 @@ final class TruthFxHighest {
         SpellFx.closingRing(sl, caster.position(), 20, TruthFx.PALE, 14, 0);
         Later.run(sl, 14, () -> SpellFx.shockRing(sl, caster.position(), 48, 0xFFFFFFFF, 20, 0));
         play(sl, caster.position(), "settled", 1.8f, 1f);
-    }
-
-    // =========================
-    // The full Mythical Form
-    // =========================
-
-    static void giantBegins(ServerLevel sl, ServerPlayer who, boolean mist) {
-        breath(sl, who, mist ? 90 : 60, mist ? 3 : 2, 0.4);
-        SpellFx.shockRing(sl, who.position(), mist ? 16 : 8, TruthFx.PALE, 16, 0);
-        play(sl, who.position(), "fog_form", 1.6f, mist ? 0.7f : 1f);
-        giant(sl, who, mist);
-    }
-
-    /** The great fog is drawn this many half seconds at a time. Its shapes go to and fro in that time, and it turns on. */
-    private static final int GIANT_BEATS = 6;
-    private static final int[] GIANT_FRAMES = {0, 1, 2, 3, 2, 1};
-    private static final float GIANT_TURNS = 6;
-
-    /**
-     * Its body from now on. It would last twice as long as it has to, so that a slow server does not make it blink; the
-     * next one takes its place once it has faded in, at the same turn and shape.
-     */
-    private static void giant(ServerLevel sl, ServerPlayer who, boolean mist) {
-        int now = who.tickCount / 10, turn = now / GIANT_BEATS % 2;
-        ModelFx look = GIANT.scale(mist ? 5.4f : 2.7f).lifetime(GIANT_BEATS * 20).fade(8, 10).tag(GIANT_TAG + turn);
-        // it reaches into the ground, but hangs from a point above it: a model takes the light of the point it hangs from
-        for (int i = 0; i <= GIANT_BEATS * 2; i++)
-            look = look.key(i * 10, ModelFx.pose().frame(GIANT_FRAMES[(now + i) % GIANT_BEATS]).yaw(i * GIANT_TURNS).up(mist ? -3 : -1.8f));
-        ParticleShapes.modelOn(sl, look, who, new Vec3(0, 1, 0), now * GIANT_TURNS % 360, 0, 0);
-        Later.run(sl, 9, () -> ParticleShapes.clearModels(sl, who, GIANT_TAG + (1 - turn)));
-    }
-
-    /** Half a second of the great fog. */
-    static void giantBeat(ServerLevel sl, ServerPlayer who, boolean mist) {
-        if (who.tickCount / 10 % GIANT_BEATS == 0) giant(sl, who, mist);
-        Vec3 middle = chest(who);
-        double wide = mist ? 7 : 3.5;
-        for (int i = 0; i < (mist ? 12 : 6); i++) {
-            double angle = who.getRandom().nextDouble() * Math.PI * 2;
-            Vec3 at = middle.add(Math.cos(angle) * wide, who.getRandom().nextDouble() * wide - wide / 3, Math.sin(angle) * wide);
-            ParticleShapes.burst(sl, (i % 4 == 0 ? DARK_FOG : FOG).size(mist ? 1.6f : 0.9f).endSize(mist ? 3f : 2f).lifetime(30, 15), at, 1, 0.01, 0.04);
-        }
-    }
-
-    static void giantEnds(ServerLevel sl, LivingEntity who) {
-        for (int turn = 0; turn < 2; turn++) ParticleShapes.clearModels(sl, who, GIANT_TAG + turn);
-        breath(sl, who, 50, 2, 0.35);
-        play(sl, who.position(), "fog_form", 1f, 1.4f);
-    }
-
-    static void staredTooLong(ServerLevel sl, LivingEntity who) {
-        breath(sl, who.position().add(0, who.getEyeHeight() - 0.6, 0), 0.8, 9, 1.1, 0.02);
-        play(sl, who.position(), "whispers", 1f, 1.2f);
     }
 }

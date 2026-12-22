@@ -68,6 +68,7 @@ public final class TruthSealedTable {
     static final int DAY = 24000;
     static final int HUNT_TICKS = 6000;
     static final int SAFE_TICKS = 12000;
+    static final double PRIZED_FROM = 40, PRIZED_PRICE = 3;     // ItemWorth.PRIZED: from this worth on, a thing costs this many times it
     static final double REMOVE_RADIUS = 64, FIND_RADIUS = 128;
 
     private static final String TIMER = "truth_sealed_table", HIDDEN = "truth_hidden_cost";
@@ -235,7 +236,7 @@ public final class TruthSealedTable {
             case ITEM -> KINDS.forEach((kind, items) -> {
                 names.add(kind);
                 answers.add((p, level, worth) -> bring(p, items, worth));
-                least.add(items.stream().mapToDouble(item -> ItemWorth.perItem(new ItemStack(item))).min().orElse(0));
+                least.add(items.stream().mapToDouble(item -> asked(new ItemStack(item))).min().orElse(0));
             });
             case FIND -> {
                 for (ServerPlayer other : sl.getServer().getPlayerList().getPlayers()) {
@@ -360,13 +361,18 @@ public final class TruthSealedTable {
         hand(player, somethingWorth(kind, worth));
     }
 
+    /** What the other side wants for one of these: prized things (a netherite ingot, a nether star) cost three times their worth. */
+    private static double asked(ItemStack one) {
+        return ItemWorth.perItem(one) * (ItemWorth.PRIZED.getOrDefault(one.getItem(), 0.0) >= PRIZED_FROM ? PRIZED_PRICE : 1);
+    }
+
     /** The best thing of the kind that this much pays for, as many of it as it pays for. */
     static ItemStack somethingWorth(List<Item> kind, double worth) {
         ItemStack best = new ItemStack(kind.getFirst());
         double most = 0;
         for (Item item : kind) {
             ItemStack one = new ItemStack(item);
-            double each = ItemWorth.perItem(one);
+            double each = asked(one);
             if (each > 0 && each <= worth && each >= most) {
                 most = each;
                 best = one;
@@ -418,9 +424,11 @@ public final class TruthSealedTable {
         made.snapTo(feet.x, feet.y, feet.z, 0, 0);
         made.setCustomName(Component.literal("Something").withStyle(ChatFormatting.DARK_GRAY));
         made.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
-        if (by != null) {
-            if (!Marionette.summon(made, by, ticks)) return null;
-        } else if (!sl.addFreshEntity(made)) return null;
+        if (!sl.addFreshEntity(made)) return null;
+        if (by != null && !Marionette.summon(made, by, ticks)) {
+            made.discard();
+            return null;
+        }
         made.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false));
         made.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 1, false, false));
         Taunt.apply(made, prey, ticks);

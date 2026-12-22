@@ -34,14 +34,14 @@ public final class TruthMobs {
 
     /** MobAbilities calls this once. */
     public static void register() {
-        MobAbilities.register(MobKit.ability(P, 1, MobAbility.NORMAL, "Silver Word", 9, 220, 16).weight(12).sight()
+        MobAbilities.register(MobKit.ability(P, 1, MobAbility.NORMAL, "Silver Word", 9, 220, 16).entry("silver_word").weight(12).sight()
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
                     TruthFx.silverWord(sl, mob, target);
                     Enfeebled.apply(target, "truth_silver_word", 0.4f, 100);
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 1, MobAbility.SNEAK, "Introduce", 9, 400, 24).sight()
+        MobAbilities.register(MobKit.ability(P, 1, MobAbility.SNEAK, "Introduce", 9, 400, 24).entry("introduce").sight()
                 .when((mob, target, sl) -> !guests(mob, target).isEmpty())
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
@@ -51,7 +51,7 @@ public final class TruthMobs {
                     }
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 2, MobAbility.NORMAL, "Out of the Shadow", 8, 160, 18).weight(14).sight()
+        MobAbilities.register(MobKit.ability(P, 2, MobAbility.NORMAL, "Out of the Shadow", 8, 160, 18).entry("shadow_form").weight(14).sight()
                 .when((mob, target, sl) -> !Root.has(mob, RootRestriction.TELEPORT))
                 .cast((mob, target, sl) -> {
                     Vec3 from = mob.position(), spot = MobSpells.spotBefore(mob, sl, target);
@@ -61,7 +61,7 @@ public final class TruthMobs {
                     MobSpells.strike(mob, target, MobKit.damage(8));
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 2, MobAbility.SNEAK, "Concealment", 8, 500, 24)
+        MobAbilities.register(MobKit.ability(P, 2, MobAbility.SNEAK, "Concealment", 8, 500, 24).entry("shadow_concealment")
                 .when((mob, target, sl) -> MobSpells.hurt(mob, 0.5f))
                 .cast((mob, target, sl) -> {
                     TruthFx.concealed(sl, mob, true);
@@ -70,7 +70,7 @@ public final class TruthMobs {
                     MobKit.effect(mob, MobEffects.REGENERATION, 120, 1);
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 3, MobAbility.NORMAL, "Accuse", 7, 260, 20).weight(14).sight()
+        MobAbilities.register(MobKit.ability(P, 3, MobAbility.NORMAL, "Accuse", 7, 260, 20).entry("accuse").weight(14).sight()
                 .when((mob, target, sl) -> !Crimes.open(target, mob).isEmpty())
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
@@ -83,7 +83,7 @@ public final class TruthMobs {
                     TruthProsecution.verdict(mob, target, sl, crime, pool.get(mob.getRandom().nextInt(pool.size())));
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 3, MobAbility.SNEAK, "Caught in the Act", 7, 300, 16).sight()
+        MobAbilities.register(MobKit.ability(P, 3, MobAbility.SNEAK, "Caught in the Act", 7, 300, 16).entry("caught_in_the_act").sight()
                 .when((mob, target, sl) -> TruthProsecution.inTheAct(target))
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);

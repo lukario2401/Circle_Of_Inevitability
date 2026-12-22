@@ -15,7 +15,7 @@ final class TruthChaosMobs {
     private TruthChaosMobs() {}
 
     static void register() {
-        MobAbilities.register(MobKit.ability(P, 7, MobAbility.NORMAL, "Profane the Sacred", 2, 500, 32).weight(14).sight()
+        MobAbilities.register(MobKit.ability(P, 7, MobAbility.NORMAL, "Profane the Sacred", 2, 500, 32).entry("profane_the_sacred").weight(14).sight()
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
                     TruthOpposites.profane(mob, sl, target);
@@ -24,7 +24,7 @@ final class TruthChaosMobs {
                     });
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 7, MobAbility.SNEAK, "The Flaw in You", 1, 900, 32).sight()
+        MobAbilities.register(MobKit.ability(P, 7, MobAbility.SNEAK, "The Flaw in You", 1, 900, 32).entry("the_flaw_in_everyone").sight()
                 .when((mob, target, sl) -> TruthFlaws.ruling(target) == null)
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
@@ -32,7 +32,7 @@ final class TruthChaosMobs {
                     TruthFx.play(sl, mob.position(), "flaw", 1.2f, 1f);
                     return true;
                 }));
-        MobAbilities.register(MobKit.ability(P, 7, MobAbility.SNEAK, "Nothing Is Certain", 0, 1200, 48)
+        MobAbilities.register(MobKit.ability(P, 7, MobAbility.SNEAK, "Nothing Is Certain", 0, 1200, 48).entry("nothing_is_certain")
                 .when((mob, target, sl) -> mob.getHealth() < mob.getMaxHealth() * 0.5f)
                 .cast((mob, target, sl) -> {                                          // its last wounds never were
                     Healing.apply(mob, mob.getMaxHealth() * 0.3f);
