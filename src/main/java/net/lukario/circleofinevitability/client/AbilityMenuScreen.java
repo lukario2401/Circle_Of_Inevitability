@@ -11,6 +11,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class AbilityMenuScreen extends Screen {
     private static final int LOCKED_COLOR = 0xFF6A6A72;
     private static final float LOCKED_SHADE = 0.3f;
     private static final float DETAIL_SCALE = 0.75f;
+    private static final int LABEL_GAP = 6;
 
     private final String menuId;
     private final int iconSize;
@@ -106,6 +108,21 @@ public class AbilityMenuScreen extends Screen {
 
     // ---------- drawing ----------
 
+    private String name(int i) {
+        return (i + 1) + ". " + options.get(i).label();
+    }
+
+    /** The label of option i: one line, or broken at a space when it would touch the label of an option beside it. */
+    private List<FormattedCharSequence> label(int i) {
+        int own = font.width(name(i)), room = own;
+        for (int j = 0; j < options.size(); j++) {
+            int dx = Math.abs(options.get(j).x() - options.get(i).x());
+            if (j == i || dx == 0 || Math.abs(options.get(j).y() - options.get(i).y()) >= 10) continue;
+            if ((own + font.width(name(j))) / 2 + LABEL_GAP > dx) room = Math.min(room, dx - LABEL_GAP);
+        }
+        return font.split(Component.literal(name(i)), Math.max(40, room));
+    }
+
     // 26.2 draws the background (blur + menu texture) in its own pass before extractRenderState, even when that
     // is overridden. The old render() drew none, so neither does this (subtitles still get drawn, as before).
     @Override
@@ -146,16 +163,19 @@ public class AbilityMenuScreen extends Screen {
                     iconSize, iconSize, iconSize, iconSize, ARGB.colorFromFloat(1f, shade, shade, shade));
             guiGraphics.pose().popMatrix();
 
-            // label + number key under the icon
-            String label = (i + 1) + ". " + option.label();
+            // label + number key under the icon, in two lines where it would run into its neighbour's
+            List<FormattedCharSequence> label = label(i);
             int labelY = iconY + (int) (half * (isHovered ? HOVER_SCALE : 1f)) + 4;
             int labelColor = option.locked() ? LOCKED_COLOR : isHovered ? LABEL_HOVER_COLOR : LABEL_COLOR;
-            guiGraphics.centeredText(font, label, iconX, labelY, labelColor);
+            for (FormattedCharSequence line : label) {
+                guiGraphics.centeredText(font, line, iconX, labelY, labelColor);
+                labelY += 10;
+            }
 
             // the small second line: cost, cooldown, what it needs
             if (!option.detail().isEmpty()) {
                 guiGraphics.pose().pushMatrix();
-                guiGraphics.pose().translate(iconX, labelY + 10);                    // under the 9 px tall label
+                guiGraphics.pose().translate(iconX, labelY);                         // under the 9 px tall label
                 guiGraphics.pose().scale(DETAIL_SCALE, DETAIL_SCALE);
                 guiGraphics.centeredText(font, option.detail(), 0, 0, option.locked() ? LOCKED_COLOR : DETAIL_COLOR);
                 guiGraphics.pose().popMatrix();

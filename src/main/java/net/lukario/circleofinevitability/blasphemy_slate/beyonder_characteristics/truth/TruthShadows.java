@@ -15,8 +15,10 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.Co
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedger;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.status.Construct;
 import net.lukario.circleofinevitability.status.EmpoweredHit;
 import net.lukario.circleofinevitability.status.HiddenBody;
+import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.Shade;
 import net.lukario.circleofinevitability.status.SoulPact;
 import net.lukario.circleofinevitability.status.Unnoticed;
@@ -26,6 +28,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,6 +38,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -71,7 +75,10 @@ public final class TruthShadows {
     static final int CONTRACT_MOST = 5;
     static final String CONTRACT_REFUSED = "truth_contract_refused";
 
-    private static final PlayerMap<Integer> FORM = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
+    /** How many half seconds they have been a shadow, and whether it lies on a wall. */
+    private record Form(int beat, boolean onWall) {}
+
+    private static final PlayerMap<Form> FORM = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
     /** The false shadow, and whether its owner has traded places with it. */
     private record Fake(Mob body, boolean swapped) {}
 
@@ -118,7 +125,7 @@ public final class TruthShadows {
             leaveForm(player, sl);
             return AbilityWheel.Result.FREE;
         }
-        FORM.put(player, 0);
+        FORM.put(player, new Form(0, false));
         var step = player.getAttribute(Attributes.STEP_HEIGHT);
         if (step != null) step.addOrUpdateTransientModifier(new AttributeModifier(STEP, 0.6, AttributeModifier.Operation.ADD_VALUE));
         HiddenBody.hide(player, 20);
@@ -138,33 +145,47 @@ public final class TruthShadows {
         TruthFx.shadowForm(sl, player, false);
     }
 
+    /**
+     * The way they are walking if a wall is right there, else null. (Asked of the blocks: by the time a player's tick
+     * ends the server has forgotten what their own game said they bumped into.)
+     */
+    static Vec3 wallAhead(ServerPlayer player, ServerLevel sl) {
+        var keys = player.getLastClientInput();
+        Vec3 way = Spells.flatLook(player).scale((keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0))
+                .add(Spells.rightOf(player).scale((keys.right() ? 1 : 0) - (keys.left() ? 1 : 0)));
+        if (way.lengthSqr() < 1.0E-4) return null;
+        way = way.normalize();
+        return sl.noBlockCollision(player, player.getBoundingBox().deflate(0.01).move(way.scale(0.2))) ? null : way;
+    }
+
     private static void formTick(ServerPlayer player, ServerLevel sl) {
-        Integer beat = FORM.get(player);
-        if (beat == null) return;
-        boolean wall = player.horizontalCollision && !player.onClimbable();
+        Form form = FORM.get(player);
+        if (form == null) return;
+        Vec3 into = player.onClimbable() ? null : wallAhead(player, sl);
+        boolean wall = into != null;
         if (wall && !player.isShiftKeyDown()) {                       // up the wall it is pressed against
-            Vec3 motion = player.getDeltaMovement();
-            player.setDeltaMovement(motion.x, CLIMB, motion.z);
+            player.setDeltaMovement(into.x * 0.1, CLIMB, into.z * 0.1);
             player.hurtMarked = true;
             player.fallDistance = 0;
         }
-        if (player.tickCount % 10 != 0) return;
+        boolean second = player.tickCount % 10 == 0;
+        if (second || wall != form.onWall) TruthFx.pool(sl, player, into, form.beat);
+        FORM.put(player, new Form(form.beat + (second ? 1 : 0), wall));
+        if (!second) return;
         if (!Spells.paySpirituality(player, FORM_DRAIN)) {
             leaveForm(player, sl);
             return;
         }
-        FORM.put(player, beat + 1);
         HiddenBody.hide(player, 20);
-        Spells.keepEffect(player, MobEffects.SPEED, 3, 20);
-        TruthFx.pool(sl, player, wall, beat);
+        player.addEffect(new MobEffectInstance(MobEffects.SPEED, 20, 3, false, false));       // no swirls to give the shadow away
     }
 
-    /** Physical blows pass over a shadow; magic and fire do not. And a shadow lands none. */
+    /** Physical blows and falls pass over a shadow; magic and fire do not. And a shadow lands none, by hand or by bow. */
     static boolean attacked(LivingAttackEvent event) {
-        if (event.getSource().getDirectEntity() instanceof Player attacker && inForm(attacker) && !Spells.isSpellHit(event.getEntity())) return true;
-        if (!(event.getEntity() instanceof Player player) || !inForm(player) || Spells.isSpellHit(player)) return false;
         var source = event.getSource();
-        return source.getEntity() != null && !source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.WITCH_RESISTANT_TO)
+        if (source.getEntity() instanceof Player attacker && attacker != event.getEntity() && inForm(attacker) && !Spells.isSpellHit(event.getEntity())) return true;
+        if (!(event.getEntity() instanceof Player player) || !inForm(player) || Spells.isSpellHit(player)) return false;
+        return (source.getEntity() != null || source.is(DamageTypeTags.IS_FALL)) && !source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.WITCH_RESISTANT_TO)
                 && !source.is(DamageTypeTags.IS_LIGHTNING) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
@@ -179,17 +200,18 @@ public final class TruthShadows {
 
     static AbilityWheel.Result fakeShadow(ServerPlayer player, ServerLevel sl) {
         if (canSwap(player)) return swap(player, sl);
-        Vec3 feet = Spells.freeSpotNear(player, sl, player.position(), player.position().add(Spells.rightOf(player)), 1);
+        Vec3 feet = Spells.freeSpotNear(player, sl, player.position(), Spells.rightOf(player), 1);
         Mob body = Lure.of(EntityTypes.HUSK).health(FAKE_HEALTH * Truth.growth(player, Truth.SHADOW_MERCHANT)).lasts(FAKE_TICKS).radius(FAKE_RADIUS)
                 .group(FAKE_GROUP, 1).walks()
                 .onEnd((made, why) -> {
                     if (made.level() instanceof ServerLevel at) TruthFx.shadowEnds(at, made.position());
+                    HudTimer.hide(player, FAKE_GROUP);
                 })
                 .spawn(player, sl, feet == null ? player.position() : feet, player.getYRot());
         if (body == null) return Truth.refuse(player, "There is no room for a shadow here.");
         FAKE.put(player, new Fake(body, false));
         TruthFx.fakeShadow(sl, body, FAKE_TICKS);
-        HudTimer.show(player, "truth_fake_shadow", "False shadow", FAKE_TICKS, TruthFx.GRAY);
+        HudTimer.show(player, FAKE_GROUP, "False shadow", FAKE_TICKS, TruthFx.GRAY);
         return AbilityWheel.Result.DONE;
     }
 
@@ -218,12 +240,17 @@ public final class TruthShadows {
             return AbilityWheel.Result.FREE;
         }
         if (dark(player) > HIDE_LIGHT) return Truth.refuse(player, "There is no shadow here deep enough to hide in.");
+        hide(player, sl);
+        return AbilityWheel.Result.DONE;
+    }
+
+    static void hide(ServerPlayer player, ServerLevel sl) {
         HIDDEN.put(player, new Hidden(sl.getGameTime() + HIDE_TICKS, player.position()));
         EmpoweredHit.arm(player, AMBUSH_NAME, HIDE_TICKS, (attacker, target, amount, level) -> amount * AMBUSH);
-        unseen(player);
+        HiddenBody.hide(player, 10);
+        Unnoticed.hide(player, 10);
         TruthFx.concealed(sl, player, true);
         HudTimer.show(player, AMBUSH_NAME, "Concealed", HIDE_TICKS, TruthFx.GRAY);
-        return AbilityWheel.Result.DONE;
     }
 
     /** The light where they stand, 0 to 15. */
@@ -231,15 +258,23 @@ public final class TruthShadows {
         return Darkness.of(who) >= 1f ? 0 : Darkness.lightAt(who.level(), BlockPos.containing(who.getEyePosition()));
     }
 
-    private static void unseen(ServerPlayer player) {
-        HiddenBody.hide(player, 10);
-        Unnoticed.hide(player, 10);
+    /** The body shows again, unless it is a shadow on the ground for another reason. */
+    private static void showBody(ServerPlayer player) {
+        if (!inForm(player)) HiddenBody.show(player);
+    }
+
+    /** The first hit out of the dark lands harder. A swing is EmpoweredHit's; this is for spells and shots. */
+    static void hurt(LivingHurtEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == event.getEntity() || !isConcealed(player)
+                || event.getSource().getDirectEntity() == player && !Spells.isSpellHit(event.getEntity())) return;
+        event.setAmount(event.getAmount() * AMBUSH);
+        reveal(player, (ServerLevel) player.level(), false);
     }
 
     static void reveal(ServerPlayer player, ServerLevel sl, boolean struck) {
         if (HIDDEN.remove(player) == null) return;
         if (!struck) EmpoweredHit.disarm(player, AMBUSH_NAME);
-        HiddenBody.show(player);
+        showBody(player);
         Unnoticed.end(player);
         TruthFx.concealed(sl, player, false);
         HudTimer.hide(player, AMBUSH_NAME);
@@ -265,10 +300,13 @@ public final class TruthShadows {
             return;
         }
         if (moved <= HIDE_SPEED) {
-            unseen(player);
-            if (player.tickCount % 10 == 0) TruthFx.concealedBeat(player);
+            if (!HiddenBody.isHidden(player) || player.tickCount % 5 == 0) {
+                HiddenBody.hide(player, 10);
+                Unnoticed.hide(player, 10);
+            }
+            if (player.tickCount % 10 == 0 && !inForm(player)) TruthFx.concealedBeat(player);
         } else {
-            HiddenBody.show(player);
+            showBody(player);
         }
     }
 
@@ -309,7 +347,8 @@ public final class TruthShadows {
     }
 
     /** Why it cannot be asked, or null. */
-    private static @Nullable String refusal(ServerPlayer player, LivingEntity target) {
+    static @Nullable String refusal(ServerPlayer player, LivingEntity target) {
+        if (Marionette.isSummoned(target) || Construct.isBuilt(target)) return "It has no soul to sign with.";
         if (Timers.active(target, CONTRACT_REFUSED + "_" + player.getUUID())) return "It will not hear of a contract for a while.";
         if (SoulPact.of(player).stream().filter(pact -> pact.maker().equals(player.getUUID())).count() >= CONTRACT_MOST)
             return "Your soul is tied to " + CONTRACT_MOST + " contracts already. End one in the Gray Ledger.";
@@ -344,7 +383,7 @@ public final class TruthShadows {
                     term.words + (term == SoulPact.Term.SECRET ? " The ability: " + secret + "." : ""), "It lasts one day. Breaking it costs 30% of your health."));
             if (readsTwists(asked) && twist != SoulPact.Twist.NONE) lines.add("You see the small print: " + twist.words);
             SidePrompt.ask(asked, "Shadow Contract", lines, null, CONTRACT_ANSWER, answer -> {
-                if (answer.yes() && player.isAlive() && asked.isAlive()) sign(player, asked, term, twist, secret);
+                if (answer.yes() && Spells.casterStillHere(player, sl) && Spells.casterStillHere(asked, sl)) sign(player, asked, term, twist, secret);
                 else refused(player, asked);
             });
             Spells.tell(player, Component.literal(asked.getDisplayName().getString() + " is reading your contract."));
@@ -409,5 +448,7 @@ public final class TruthShadows {
         var step = player.getAttribute(Attributes.STEP_HEIGHT);
         if (step != null) step.removeModifier(STEP);
         EmpoweredHit.disarm(player, AMBUSH_NAME);
+        HudTimer.hide(player, AMBUSH_NAME);
+        HudTimer.hide(player, FAKE_GROUP);
     }
 }

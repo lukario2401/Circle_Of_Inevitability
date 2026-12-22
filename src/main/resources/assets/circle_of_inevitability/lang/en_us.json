@@ -113,7 +113,7 @@
   "tooltip.circle_of_inevitability.mount.ground": "Call and ride. Move forward and press jump to leap.",
   "message.circle_of_inevitability.mount.no_room": "You need room for both you and your mount.",
   "item.circle_of_inevitability.life_drinking_bullet": "Life-Drinking Bullet",
-  "tooltip.circle_of_inevitability.life_drinking_bullet": "Use: takes 20% of the target's health and gives it to you.",
+  "tooltip.circle_of_inevitability.life_drinking_bullet": "Use: takes 20% of the target's health (at most 100) and gives it to you.",
   "item.circle_of_inevitability.implosion_bullet": "Implosion Bullet",
   "tooltip.circle_of_inevitability.implosion_bullet": "Use: drags enemies together where it hits, then bursts.",
   "item.circle_of_inevitability.substitute_figurine": "Substitute Figurine",

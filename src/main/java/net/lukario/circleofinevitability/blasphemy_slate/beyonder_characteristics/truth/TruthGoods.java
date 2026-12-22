@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -153,7 +154,7 @@ public final class TruthGoods {
 
     /** The copy: a servant with the user's Pathway, Sequence, health and hands, wearing their face. */
     static Mob copy(ServerPlayer player, ServerLevel sl) {
-        Vec3 beside = Spells.freeSpotNear(player, sl, player.position(), player.position().add(Spells.rightOf(player).scale(1.5)), 1.5);
+        Vec3 beside = Spells.freeSpotNear(player, sl, player.position(), Spells.flatLook(player).add(Spells.rightOf(player)), 2);
         Vec3 feet = beside == null ? player.position() : beside;
         Mob body = Marionette.spawnSummon(EntityTypes.HUSK, player, sl, feet, player.getYRot(), FIGURINE_TICKS);
         if (body == null) return null;
@@ -168,9 +169,7 @@ public final class TruthGoods {
         if (near != null) body.setTarget(near);
 
         // its body is hidden; a likeness of the player walks where it walks
-        Mannequin face = new Mannequin(EntityTypes.MANNEQUIN, sl) {
-            @Override public boolean shouldBeSaved() { return false; }
-        };
+        Mannequin face = new Likeness(sl, body);
         face.setComponent(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) face.setItemSlot(slot, player.getItemBySlot(slot).copy());
         face.setInvulnerable(true);
@@ -181,6 +180,31 @@ public final class TruthGoods {
         follow(sl, body, face);
         TruthFx.figurine(sl, feet);
         return body;
+    }
+
+    /** What is seen of the copy. No ability picks it, and a blow on it lands on the body it walks with. */
+    private static final class Likeness extends Mannequin {
+        private final Mob body;
+
+        Likeness(ServerLevel sl, Mob body) {
+            super(EntityTypes.MANNEQUIN, sl);
+            this.body = body;
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
+
+        @Override
+        public boolean hurtServer(ServerLevel sl, DamageSource source, float amount) {
+            return source.getDirectEntity() instanceof Player && !Spells.isSpellHit(this) && body.hurtServer(sl, source, amount);
+        }
+    }
+
+    static {
+        Spells.addSeparationCheck((caster, other) -> other instanceof Likeness);
+        Spells.addUnchoosableCheck((chooser, target) -> target instanceof Likeness);
     }
 
     private static void follow(ServerLevel sl, Mob body, Mannequin face) {
@@ -214,7 +238,7 @@ public final class TruthGoods {
             CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
             if (player.isShiftKeyDown()) {
                 CustomData.update(DataComponents.CUSTOM_DATA, stack, saved -> {
-                    saved.putString("Dimension", sl.dimension().identifier().toString());
+                    saved.putString("Dimension", sl.dimension().toString());       // as Teleport.levelNamed reads it
                     saved.putDouble("X", player.getX());
                     saved.putDouble("Y", player.getY());
                     saved.putDouble("Z", player.getZ());
@@ -228,7 +252,11 @@ public final class TruthGoods {
                 Spells.tell(player, Component.literal("It leads nowhere yet. Sneak and use it where the door should lead."));
                 return false;
             }
-            Vec3 feet = player.position().add(Spells.flatLook(player).scale(2));
+            Vec3 feet = Spells.freeSpotNear(player, sl, player.position(), Spells.flatLook(player), 2);
+            if (feet == null) {
+                Spells.tell(player, Component.literal("There is no room for a door here."));
+                return false;
+            }
             open(sl, feet, player.getYRot() + 180, to, new Vec3(tag.getDoubleOr("X", 0), tag.getDoubleOr("Y", 0), tag.getDoubleOr("Z", 0)));
             return true;
         }

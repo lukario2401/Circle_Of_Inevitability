@@ -78,10 +78,9 @@ public final class TruthMobs {
                     if (open.isEmpty()) return false;
                     Crimes.Crime crime = List.copyOf(open).get(mob.getRandom().nextInt(open.size()));
                     Crimes.charge(target, crime, mob);
-                    TruthFx.guilty(sl, mob, target, crime);
                     // a mob's word is not enough to kill on the spot: it draws from the other punishments
                     List<TruthPunishments.Punishment> pool = TruthPunishments.POOLS.get(crime).stream().filter(p -> !p.id().equals("death")).toList();
-                    TruthPunishments.punish(mob, target, sl, crime, pool.get(mob.getRandom().nextInt(pool.size())));
+                    TruthProsecution.verdict(mob, target, sl, crime, pool.get(mob.getRandom().nextInt(pool.size())));
                     return true;
                 }));
         MobAbilities.register(MobKit.ability(P, 3, MobAbility.SNEAK, "Caught in the Act", 7, 300, 16).sight()

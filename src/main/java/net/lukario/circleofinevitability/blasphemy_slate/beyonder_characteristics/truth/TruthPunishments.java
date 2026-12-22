@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.CastContext;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.MobLoot;
 import net.lukario.circleofinevitability.combat.SequenceGap;
@@ -15,6 +16,7 @@ import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.AbilityLock;
 import net.lukario.circleofinevitability.status.Betrayal;
 import net.lukario.circleofinevitability.status.Burial;
+import net.lukario.circleofinevitability.status.Cleansing;
 import net.lukario.circleofinevitability.status.Crimes;
 import net.lukario.circleofinevitability.status.Crimes.Crime;
 import net.lukario.circleofinevitability.status.Disarm;
@@ -24,6 +26,9 @@ import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.Silence;
 import net.lukario.circleofinevitability.status.SoulPact;
 import net.lukario.circleofinevitability.status.Taunt;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -51,7 +56,7 @@ import java.util.Map;
  * What the world does to the guilty (key 3 of the Truth Pathway, Accuse). Each crime has a pool of three punishments and
  * the accuser does not choose. From Overseer (Sequence 4) a verdict is a sentence: the punishment comes back at half
  * strength every SENTENCE_EVERY until the guilty one is dead or an hour has passed (cleansing by a higher Sequence than
- * the accuser's lifts it).
+ * the accuser's lifts it). A player's sentence waits while they are offline; a mob's sentence ends with the mob.
  *
  * To add a punishment: one line in the pool of its crime. Its action gets the accuser (or null once they are gone), the
  * guilty one and its strength: 1 at the Sequence it unlocks at, more the higher the accuser, half that for a repeat.
@@ -63,7 +68,9 @@ public final class TruthPunishments {
     static final float SENTENCE_STRENGTH = 0.5f;
     /** Below this share of its health a murderer or blasphemer dies on the spot; a boss or a higher Sequence takes INSTEAD. */
     static final float EXECUTE_BELOW = 0.3f, INSTEAD = 100f;
-    private static final String DOUBLE = "truth_double_cost", BACKFIRE = "truth_backfire";
+    /** The best item falls at most once in this time, however often the verdict comes back. */
+    static final int BEST_ITEM_EVERY = 6000;
+    private static final String DOUBLE = "truth_double_cost", BACKFIRE = "truth_backfire", BEST_LOST = "truth_best_lost";
 
     @FunctionalInterface
     public interface Action {
@@ -73,6 +80,8 @@ public final class TruthPunishments {
     public record Punishment(String id, String name, String description, Action action) {}
 
     public static final Map<Crime, List<Punishment>> POOLS = new EnumMap<>(Crime.class);
+
+    private static final String DEATH_WORDS = "Below 30% health it dies on the spot (a boss or a higher Sequence takes 100). Otherwise it takes 40.";
 
     static {
         pool(Crime.ASSAULT,
@@ -92,7 +101,7 @@ public final class TruthPunishments {
                     TruthFx.shackled(sl, g);
                 }),
                 new Punishment("given_back", "It gives it back", "What it carries off falls, and a fifth of its spirituality goes to you.", TruthPunishments::giveBack),
-                new Punishment("best_item", "Its best is lost", "It drops the best thing it has; a mob drops something it would leave behind.", TruthPunishments::dropBest));
+                new Punishment("best_item", "Its best is lost", "It drops the best thing it has (once in 5 minutes); a mob drops something it would leave behind.", TruthPunishments::dropBest));
         pool(Crime.FRAUD,
                 new Punishment("silenced", "No more words", "It cannot use abilities for 8 seconds.", (a, g, sl, s) -> {
                     Silence.apply(g, ticks(g, 160, s));
@@ -126,7 +135,8 @@ public final class TruthPunishments {
         pool(Crime.DESECRATION,
                 new Punishment("grave", "The grave takes it", "It is buried to the waist for 5 seconds.", (a, g, sl, s) -> {
                     int ticks = ticks(g, 100, s);
-                    if (!Burial.bury(g, 8, ticks)) Root.apply(g, ticks, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT);
+                    if (!Burial.buryTo(g, 8, ticks, g.getBbHeight() * 0.5, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT))
+                        Root.apply(g, ticks, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT);
                     TruthFx.grave(sl, g, ticks + 10);
                     damage(a, g, 10 * s);
                 }),
@@ -152,7 +162,7 @@ public final class TruthPunishments {
                     TruthFx.pain(sl, g);
                     damage(a, g, Math.clamp(Crimes.lastVictimHealth(g), 20f, 200f) * s);
                 }),
-                new Punishment("death", "Death", "Below 30% health it dies on the spot. Otherwise it takes 40.", TruthPunishments::death));
+                new Punishment("death", "Death", DEATH_WORDS, TruthPunishments::death));
         pool(Crime.BLASPHEMY,
                 new Punishment("possessed", "Something answers", "Corruption floods in, and it loses control for 10 seconds.", TruthPunishments::loseControl),
                 new Punishment("strongest_sealed", "Its gift is sealed", "The last ability it used is sealed for 30 seconds.", (a, g, sl, s) -> {
@@ -162,9 +172,10 @@ public final class TruthPunishments {
                     damage(a, g, 15 * s);
                     TruthFx.sealed(sl, g);
                 }),
-                new Punishment("death", "Death", "Below 30% health it dies on the spot. Otherwise it takes 40.", TruthPunishments::death));
+                new Punishment("death", "Death", DEATH_WORDS, TruthPunishments::death));
 
         Spells.addCostScale(player -> Timers.active(player, DOUBLE) ? 2f : 1f);
+        Cleansing.addListener(one -> pardon(one, cleanser(one)));
     }
 
     private TruthPunishments() {}
@@ -208,7 +219,7 @@ public final class TruthPunishments {
         if (guilty instanceof net.minecraft.world.entity.monster.EnderMan ender && ender.getCarriedBlock() != null) {
             drop(sl, guilty, new ItemStack(ender.getCarriedBlock().getBlock()));
             ender.setCarriedBlock(null);
-        } else if (guilty instanceof Mob mob && !mob.getMainHandItem().isEmpty()) {
+        } else if (guilty instanceof Mob mob && !Marionette.isSummoned(mob) && !mob.getMainHandItem().isEmpty()) {
             drop(sl, guilty, mob.getMainHandItem().copy());
             mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
@@ -219,6 +230,11 @@ public final class TruthPunishments {
     }
 
     private static void dropBest(LivingEntity accuser, LivingEntity guilty, ServerLevel sl, float strength) {
+        if (Timers.active(guilty, BEST_LOST)) {
+            damage(accuser, guilty, 8 * strength);
+            return;
+        }
+        Timers.start(guilty, BEST_LOST, BEST_ITEM_EVERY);
         if (guilty instanceof ServerPlayer player) {
             Inventory inventory = player.getInventory();
             int best = -1;
@@ -307,6 +323,8 @@ public final class TruthPunishments {
         if (!Truth.isTruth(accuser, Truth.OVERSEER) || !guilty.isAlive()) return;
         SENTENCES.removeIf(s -> s.guilty == guilty && s.crime == crime);
         SENTENCES.add(new Sentence(accuser, guilty, crime, punishment, strength * SENTENCE_STRENGTH, sl.getGameTime() + SENTENCE_TICKS));
+        Spells.tell(guilty, Component.literal("It is a sentence: it comes back every " + SENTENCE_EVERY / 20 + " seconds, for an hour"
+                + (accuser instanceof Mob ? " or until your accuser is dead." : " or until you are dead.")).withStyle(ChatFormatting.GRAY));
     }
 
     static boolean isSentenced(LivingEntity one) {
@@ -318,18 +336,34 @@ public final class TruthPunishments {
         SENTENCES.removeIf(s -> s.guilty == one && (by == null || SequenceGap.stronger(by, s.accuser)));
     }
 
+    /** Whose cleansing this is: the player casting right now, else the one who is cleansed. */
+    private static LivingEntity cleanser(LivingEntity cleansed) {
+        if (cleansed.level().getServer() == null) return cleansed;
+        for (ServerPlayer player : cleansed.level().getServer().getPlayerList().getPlayers())
+            if (!CastContext.id(player).isEmpty()) return player;
+        return cleansed;
+    }
+
+    /** The body a player is in now (they may have come back since), or null while they are away. Anyone else: themselves. */
+    private static @Nullable LivingEntity now(LivingEntity one, MinecraftServer server) {
+        return one instanceof ServerPlayer && one.isRemoved() ? server.getPlayerList().getPlayer(one.getUUID()) : one;
+    }
+
     @SubscribeEvent
     public static void onSentenceTick(TickEvent.ServerTickEvent.Post event) {
         if (SENTENCES.isEmpty()) return;
-        for (Sentence sentence : List.copyOf(SENTENCES)) {
-            LivingEntity guilty = sentence.guilty;
-            if (guilty.isRemoved() || !guilty.isAlive() || !(guilty.level() instanceof ServerLevel sl)) {
-                SENTENCES.remove(sentence);
+        for (Sentence old : List.copyOf(SENTENCES)) {
+            if (!SENTENCES.contains(old)) continue;                      // lifted by another one's fall
+            LivingEntity guilty = now(old.guilty, event.server()), accuser = now(old.accuser, event.server());
+            long left = old.until - event.server().overworld().getGameTime();
+            if (left > 0 && guilty == null) continue;                    // offline: it waits for them
+            if (left <= 0 || !guilty.isAlive() || !(guilty.level() instanceof ServerLevel sl) || old.accuser instanceof Mob && !old.accuser.isAlive()) {
+                SENTENCES.remove(old);
                 continue;
             }
-            long left = sentence.until - sl.getGameTime();
-            if (left <= 0) SENTENCES.remove(sentence);
-            else if (left % SENTENCE_EVERY == 0 && left < SENTENCE_TICKS) sentence.punishment.action.punish(sentence.accuser, guilty, sl, sentence.strength);
+            Sentence sentence = new Sentence(accuser == null ? old.accuser : accuser, guilty, old.crime, old.punishment, old.strength, old.until);
+            SENTENCES.set(SENTENCES.indexOf(old), sentence);
+            if (left % SENTENCE_EVERY == 0 && left < SENTENCE_TICKS) sentence.punishment.action.punish(sentence.accuser, guilty, sl, sentence.strength);
         }
     }
 

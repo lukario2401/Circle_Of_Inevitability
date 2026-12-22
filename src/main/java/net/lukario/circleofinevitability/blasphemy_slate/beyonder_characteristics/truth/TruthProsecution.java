@@ -159,7 +159,8 @@ public final class TruthProsecution {
         boolean guilty = Crimes.isOpen(target, crime, player);
         if (!guilty && Crimes.all(target).contains(crime)) {
             know(player, target);
-            Truth.refuse(player, "It has answered for that. Nothing is punished twice.");
+            Truth.refuse(player, crime == Crime.ASSAULT ? "It has not struck you or yours since. Nothing is punished twice."
+                    : "It has answered for that. Nothing is punished twice.");
             return false;
         }
         if (!Spells.paySpirituality(player, ACCUSE_COST)) return false;
@@ -170,15 +171,21 @@ public final class TruthProsecution {
         Crimes.charge(target, crime, player);
         know(player, target);
         TruthPunishments.Punishment punishment = TruthPunishments.draw(crime, player.getRandom());
-        TruthFx.guilty(sl, player, target, crime);
         write(player, crime, punishment);
         player.sendSystemMessage(Component.literal(target.getDisplayName().getString() + " is guilty of " + crime.label.toLowerCase(java.util.Locale.ROOT) + ": ")
                 .withStyle(ChatFormatting.WHITE).append(Component.literal(punishment.name() + ".").withStyle(ChatFormatting.RED)));
-        Spells.tell(target, Component.literal("You are guilty of " + crime.label.toLowerCase(java.util.Locale.ROOT) + "!"));
-        Later.run(sl, 9, () -> {
-            if (target.isAlive()) TruthPunishments.punish(player, target, sl, crime, punishment);
-        });
+        verdict(player, target, sl, crime, punishment);
         return true;
+    }
+
+    /** The guilty one hears what for, and the punishment falls with the gavel. */
+    static void verdict(LivingEntity accuser, LivingEntity target, ServerLevel sl, Crime crime, TruthPunishments.Punishment punishment) {
+        TruthFx.guilty(sl, accuser, target, crime);
+        Spells.tell(target, Component.literal("You are guilty of " + crime.label.toLowerCase(java.util.Locale.ROOT) + ": " + punishment.name().toLowerCase(java.util.Locale.ROOT) + ".")
+                .withStyle(ChatFormatting.RED));
+        Later.run(sl, TruthFx.GAVEL_FALLS, () -> {
+            if (target.isAlive() && target.level() == sl) TruthPunishments.punish(accuser, target, sl, crime, punishment);
+        });
     }
 
     /** You accused someone of nothing. */
@@ -310,5 +317,7 @@ public final class TruthProsecution {
     static void clearState(Player player) {
         Timers.clear(player, DISCERN);
         Timers.clear(player, TURN);
+        HudTimer.hide(player, DISCERN);
+        HudTimer.hide(player, TURN);
     }
 }

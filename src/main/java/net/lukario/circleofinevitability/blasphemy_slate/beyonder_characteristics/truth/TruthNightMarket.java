@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Darkness;
 import net.lukario.circleofinevitability.combat.Gaze;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
@@ -42,6 +43,7 @@ public final class TruthNightMarket {
     static final int COST = 150;
     static final int LIGHT = 7;
     static final int TICKS = 400;                               // it waits 20 s
+    static final int RISES = 28;                                // until it stands there and lays out its trades
     static final double AWAY = 3.2;
     static final int STARE = 60;
     static final double STARE_ANGLE = 9;
@@ -71,7 +73,8 @@ public final class TruthNightMarket {
                 hand(player, new ItemStack(Items.ECHO_SHARD, 4));
                 hand(player, new ItemStack(Items.NETHERITE_SCRAP, 2));
             }),
-            new Trade("enchanted_book", "A golden fruit", "half your health", "An enchanted golden apple. It wants half the life you have now.", health(0.5f),
+            new Trade("enchanted_book", "A golden fruit", "half your health and 30 coins", "An enchanted golden apple. It wants half the life you have now, and gold for the gold.",
+                    player -> Valuables.carried(player) >= 30 && health(0.5f).pay(player) && coins(30).pay(player),
                     (player, sl) -> hand(player, new ItemStack(Items.ENCHANTED_GOLDEN_APPLE))),
             new Trade("shadow", "Its strength", "8 levels", "Two minutes of its strength: Strength III and Haste II.", levels(8),
                     power(MobEffects.STRENGTH, 2, MobEffects.HASTE, 1)),
@@ -98,7 +101,7 @@ public final class TruthNightMarket {
         }
     }
 
-    private static final PlayerMap<Stall> OPEN = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
+    private static final PlayerMap<Stall> OPEN = PlayerMap.untilLogout();
     private static final String GAZE = "truth_night_market", TIMER = "truth_night_market";
 
     private TruthNightMarket() {}
@@ -124,7 +127,9 @@ public final class TruthNightMarket {
         Vec3 toPlayer = player.position().subtract(feet);
         TruthFx.stranger(sl, feet, Spells.yawOf(toPlayer), TICKS);
         HudTimer.show(player, TIMER, "It waits", TICKS, TruthFx.GRAY);
-        show(player, stall);
+        Later.run(sl, RISES, () -> {                                     // it is seen before what it brings is
+            if (OPEN.get(player) == stall && player.level() == sl) show(player, stall);
+        });
         return AbilityWheel.Result.DONE;
     }
 
@@ -163,12 +168,12 @@ public final class TruthNightMarket {
     static void tick(ServerPlayer player, ServerLevel sl) {
         Stall stall = OPEN.get(player);
         if (stall == null || player.tickCount % 5 != 0) return;
-        if (sl.getGameTime() >= stall.until || player.position().distanceTo(stall.feet) > 16) {
+        if (!player.isAlive() || sl.getGameTime() >= stall.until || player.position().distanceTo(stall.feet) > 16) {
             leave(player, sl, false);
             return;
         }
         // with its trades on the screen there is no telling where they look
-        boolean staring = AbilityList.openFor(player) == null && Gaze.looking(player, stall.feet.add(0, 1.6, 0), STARE_ANGLE, 16);
+        boolean staring = sl.getGameTime() > stall.until - TICKS + RISES + 5 && AbilityList.openFor(player) == null && Gaze.looking(player, stall.feet.add(0, 1.6, 0), STARE_ANGLE, 16);
         if (Gaze.stare(player, GAZE, staring, 5, STARE) >= 1f) leave(player, sl, true);
     }
 
@@ -231,5 +236,6 @@ public final class TruthNightMarket {
 
     static void clearState(Player player) {
         OPEN.remove(player);
+        HudTimer.hide(player, TIMER);
     }
 }

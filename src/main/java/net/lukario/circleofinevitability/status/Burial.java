@@ -13,6 +13,8 @@ import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.Set;
+
 /**
  * Burial: an entity is pulled down into the ground, held there and then put back where it stood. For hands
  * that drag something under, quicksand, a grave that opens. Works from any class/ability:
@@ -32,6 +34,8 @@ import net.minecraftforge.fml.common.Mod;
  *   // and stops once all of it is under
  *   Burial.bury(target, 20, 40, 3.4);
  *
+ *   Burial.buryTo(target, 8, 100, target.getBbHeight() / 2, RootRestriction.MOVE);     // only to the waist: held, not choked
+ *
  * What cannot be buried: something already buried, anything taller than MAX_HEIGHT or wider than MAX_WIDTH,
  * creative players and spectators.
  *
@@ -50,7 +54,7 @@ public final class Burial {
     /** How far below the surface the top of its head ends up. */
     private static final double COVER = 0.2;
 
-    private static final String TAG = "circle_of_inevitability_burial";      // {X, Y, Z, Sink, Hold, Pull, Age}
+    private static final String TAG = "circle_of_inevitability_burial";      // {X, Y, Z, Sink, Hold, Pull, Deepest, Age}
     private static final String X = "X";
     private static final String Y = "Y";
     private static final String Z = "Z";
@@ -58,6 +62,7 @@ public final class Burial {
     private static final String HOLD = "Hold";
     private static final String PULL = "Pull";
     private static final String AGE = "Age";
+    private static final String DEEPEST = "Deepest";
 
     private Burial() {}
 
@@ -81,6 +86,18 @@ public final class Burial {
      * The entity goes down with it and stops once all of it is under.
      */
     public static boolean bury(LivingEntity target, int sinkTicks, int holdTicks, double pull) {
+        return put(target, sinkTicks, holdTicks, pull, target.getBbHeight() + COVER, RootRestriction.EVERYTHING);
+    }
+
+    /**
+     * Only 'depth' blocks down (half its height = to the waist): it can be seen and struck, nothing chokes it, and it is
+     * held in the ways you name:  Burial.buryTo(target, 8, 100, target.getBbHeight() / 2, RootRestriction.MOVE, RootRestriction.JUMP)
+     */
+    public static boolean buryTo(LivingEntity target, int sinkTicks, int holdTicks, double depth, RootRestriction... held) {
+        return put(target, sinkTicks, holdTicks, depth, depth, Set.of(held));
+    }
+
+    private static boolean put(LivingEntity target, int sinkTicks, int holdTicks, double pull, double deepest, Set<RootRestriction> held) {
         if (target.level().isClientSide() || !canBury(target)) return false;
 
         int sink = Math.max(1, sinkTicks);
@@ -93,10 +110,11 @@ public final class Burial {
         tag.putInt(SINK, sink);
         tag.putInt(HOLD, hold);
         tag.putDouble(PULL, pull);
+        tag.putDouble(DEEPEST, deepest);
         tag.putInt(AGE, 0);
         target.getPersistentData().put(TAG, tag);
 
-        Root.apply(target, sink + hold, RootRestriction.EVERYTHING);
+        Root.apply(target, sink + hold, held);
         return true;
     }
 
@@ -151,7 +169,7 @@ public final class Burial {
         }
         tag.putInt(AGE, age);
 
-        double deepest = entity.getBbHeight() + COVER;           // all of it under the ground
+        double deepest = tag.getDoubleOr(DEEPEST, entity.getBbHeight() + COVER);           // all of it under the ground
         double depth = deepest;
         if (age < sink) {
             double t = age / (double) sink;

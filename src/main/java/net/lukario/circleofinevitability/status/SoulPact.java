@@ -18,6 +18,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -373,6 +375,7 @@ public final class SoulPact {
         } else if (signer instanceof Mob mob) {
             ItemStack stack = MobLoot.one(mob, sl, maker);
             if (stack.isEmpty() || !(maker instanceof ServerPlayer paid)) return;
+            if (stack.getRarity() != Rarity.COMMON) stack = new ItemStack(Items.EMERALD, 3);     // a totem or a star every 2 minutes is no rent
             String what = stack.getHoverName().getString();
             if (!paid.getInventory().add(stack)) paid.drop(stack, false);
             tell(paid, pact.signerName + " pays what the contract says: " + what + ".");

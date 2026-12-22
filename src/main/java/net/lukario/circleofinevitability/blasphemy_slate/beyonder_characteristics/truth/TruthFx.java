@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
+import net.lukario.circleofinevitability.particles.fx.SlashFx;
 import net.lukario.circleofinevitability.status.Crimes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,7 +16,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
 
@@ -38,8 +41,8 @@ public final class TruthFx {
     // =========================
     // Particles
     // =========================
-    static final ParticleFx MIST = ParticleFx.of("fx/smoke")
-            .color(0xB0B8B8BE).endColor(0x00808086).size(0.30f).endSize(0.75f).sizeRandom(0.3f)
+    static final ParticleFx MIST = ParticleFx.of("fx/fog_bank")
+            .color(0xC8BCBCC2).endColor(0x00808086).size(0.42f).endSize(1.05f).sizeRandom(0.3f)
             .lifetime(28, 12).gravity(-0.01f).friction(0.9f).spin(2f).randomRotation();
     static final ParticleFx SHADE = ParticleFx.of("fx/dark_mist_0")
             .color(0xD0141418).endColor(0x00080810).size(0.32f).endSize(0.75f).sizeRandom(0.3f)
@@ -47,8 +50,8 @@ public final class TruthFx {
     static final ParticleFx COIN = ParticleFx.of("fx/coin")
             .color(0xFFFFFFFF).endColor(0xFFE0B04A).size(0.11f).endSize(0.09f).sizeRandom(0.2f)
             .lifetime(26, 8).gravity(0.05f).friction(0.97f).spin(14f).randomRotation().collide();
-    static final ParticleFx SCALE = ParticleFx.of("fx/scale")
-            .color(0xFFE8E8EC).endColor(0x00A6A6A6).size(0.22f).endSize(0.16f)
+    static final ParticleFx GLINT = ParticleFx.of("fx/sparkle")
+            .color(0xFFF2F2F6).endColor(0x00A6A6A6).size(0.13f).endSize(0.05f).sizeRandom(0.3f)
             .lifetime(30, 6).gravity(-0.01f).friction(0.9f).glow();
     static final ParticleFx INK = ParticleFx.of("fx/text_line")
             .color(0xE0303036).endColor(0x00101014).size(0.18f).endSize(0.12f).sizeRandom(0.3f)
@@ -68,6 +71,14 @@ public final class TruthFx {
     static final ParticleFx SPARK = ParticleFx.of("fx/spark")
             .color(0xFFFFFFFF).endColor(0x00C03030).size(0.08f).endSize(0.03f).sizeRandom(0.3f)
             .lifetime(16, 6).gravity(0.02f).friction(0.92f).glow();
+
+    // =========================
+    // Lines
+    // =========================
+    private static final SlashFx BOLT = SlashFx.line("slash/streaks")
+            .color(0xE0E4E4F0).core(0xFFFFFFFF).width(0.3f).taper(SlashFx.Taper.UNIFORM).lifetime(7).sweep(1);
+    private static final SlashFx DAWN = SlashFx.line("slash/smooth")
+            .color(0xB0FFD070).core(0xC0FFF4D0).translucent().taper(SlashFx.Taper.UNIFORM).lifetime(16).sweep(3);
 
     // =========================
     // Models (tools/model_gen/truth/models.py says where each one's pivot is)
@@ -112,6 +123,11 @@ public final class TruthFx {
         return new Vec3(0, entity.getBbHeight() + more, 0);
     }
 
+    /** Over the head, and over the name too where one is written there. */
+    static Vec3 overhead(Entity entity, double more) {
+        return above(entity, more + (entity.hasCustomName() || entity instanceof Player ? 0.35 : 0));
+    }
+
     static void play(ServerLevel sl, Vec3 at, SoundEvent sound, float volume, float pitch) {
         Spells.sound(sl, at, sound, volume, pitch);
     }
@@ -147,7 +163,7 @@ public final class TruthFx {
         float from = 1f, to = shade / 50f;                  // frame 0 black side down, 2 white side down
         ParticleShapes.modelOnFor(viewer, SCALES.scale(0.55f).lifetime(80).fade(6, 10)
                 .key(0, ModelFx.pose().frame(from)).key(16, ModelFx.pose().frame(to), ModelFx.Ease.OUT_BACK),
-                target, above(target, 0.25), viewer.getYRot() + 180, 0, 0);
+                target, overhead(target, 0.25), viewer.getYRot() + 180, 0, 0);
         SpellFx.soundFor(viewer, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.8f);
         SpellFx.soundFor(viewer, target.position(), SoundEvents.CHAIN_PLACE, 0.3f, 1.6f);
     }
@@ -161,21 +177,22 @@ public final class TruthFx {
         ParticleShapes.line(sl, peace ? MIST : SPARK, chest(a), chest(b), 2.5);
         for (LivingEntity one : new LivingEntity[]{a, b}) {
             ParticleShapes.modelOn(sl, SCALES.scale(0.45f).lifetime(30).fade(4, 10).key(0, ModelFx.pose().frame(peace ? 1f : 0f)),
-                    one, above(one, 0.3), one.getYRot(), 0, 0);
+                    one, overhead(one, 0.3), one.getYRot(), 0, 0);
         }
         play(sl, a.position(), peace ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.7f, 0.7f);
     }
 
     static void silverWord(ServerLevel sl, LivingEntity speaker, LivingEntity target) {
         words(sl, speaker, target);
-        ParticleShapes.ring(sl, SCALE, target.position().add(0, target.getBbHeight() + 0.2, 0), 0.4, 6, 0.01);
+        ParticleShapes.ring(sl, GLINT, target.position().add(0, target.getBbHeight() + 0.2, 0), 0.4, 6, 0.01);
         play(sl, speaker.position(), SoundEvents.VILLAGER_TRADE, 0.8f, 0.6f);
         play(sl, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.3f);
     }
 
     static void ordered(ServerLevel sl, LivingEntity buyer) {
-        ParticleShapes.model(sl, COIN_MODEL.scale(0.5f).lifetime(22).fade(0, 6).spin(24f)
-                .during(0, 18, ModelFx.pose().up(1.1f), ModelFx.Ease.OUT), chest(buyer).add(Spells.flatLook(buyer).scale(0.7)), buyer.getYRot(), 0, 0);
+        ParticleShapes.model(sl, COIN_MODEL.scale(0.16f).lifetime(20).fade(0, 4).spin(24f)
+                .during(0, 9, ModelFx.pose().up(0.6f), ModelFx.Ease.OUT).during(9, 18, ModelFx.pose().up(0), ModelFx.Ease.IN),
+                chest(buyer).add(Spells.flatLook(buyer).scale(0.9)), buyer.getYRot(), 0, 0);
         play(sl, buyer.position(), SoundEvents.VILLAGER_TRADE, 0.8f, 1f);
         play(sl, buyer.position(), SoundEvents.CHAIN_BREAK, 0.4f, 1.8f);
     }
@@ -219,18 +236,20 @@ public final class TruthFx {
         if (!in) ParticleShapes.clearModels(sl, who, POOL_TAG);
     }
 
-    /** The pool the body has become, for the next half second. */
-    static void pool(ServerLevel sl, LivingEntity who, boolean onWall, int beat) {
+    /** The pool the body has become, for the next half second: on the ground, or on the wall it is walking into. */
+    static void pool(ServerLevel sl, LivingEntity who, @Nullable Vec3 wall, int beat) {
         ParticleShapes.clearModels(sl, who, POOL_TAG);
         ModelFx pool = SHADOW_POOL.scale(1.1f).lifetime(16).fade(3, 5).tag(POOL_TAG).shownWhileHidden().seenByWearer()
                 .key(0, ModelFx.pose().frame(beat % 3)).key(14, ModelFx.pose().frame((beat + 1) % 3));
-        ParticleShapes.modelOn(sl, pool, who, new Vec3(0, onWall ? 0.5 : 0.03, 0), who.getYRot(), onWall ? -90 : 0, 0);
+        if (wall == null) ParticleShapes.modelOn(sl, pool, who, new Vec3(0, 0.03, 0), who.getYRot(), 0, 0);
+        else ParticleShapes.modelOn(sl, pool, who, wall.scale(who.getBbWidth() / 2 - 0.03).add(0, 0.6, 0), Spells.yawOf(wall), -90, 0);
         ParticleShapes.burst(sl, SHADE, who.position().add(0, 0.15, 0), 2, 0.01, 0.04);
     }
 
     static void fakeShadow(ServerLevel sl, Entity body, int ticks) {
-        ParticleShapes.modelOnTurning(sl, SHADOW_FIGURE.lifetime(ticks).fade(4, 8).tag(FIGURE_TAG).shownWhileHidden()
-                .key(0, ModelFx.pose().frame(0)).key(10, ModelFx.pose().frame(1)).key(20, ModelFx.pose().frame(0)), body, Vec3.ZERO, 0, 0, 0);
+        ModelFx figure = SHADOW_FIGURE.lifetime(ticks).fade(4, 8).tag(FIGURE_TAG).shownWhileHidden();
+        for (int step = 0; step * 10 <= ticks; step++) figure = figure.key(step * 10, ModelFx.pose().frame(step % 2));     // it walks all the way
+        ParticleShapes.modelOnTurning(sl, figure, body, Vec3.ZERO, 0, 0, 0);
         shade(sl, body.position().add(0, 0.9, 0), 14, 0.08);
         play(sl, body.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.7f, 0.6f);
     }
@@ -263,7 +282,7 @@ public final class TruthFx {
         Vec3 middle = chest(maker).add(chest(signer)).scale(0.5);
         ParticleShapes.model(sl, CONTRACT.scale(0.8f).lifetime(40).fade(4, 8)
                 .key(0, ModelFx.pose().frame(0)).key(14, ModelFx.pose().frame(2), ModelFx.Ease.OUT).key(40, ModelFx.pose().frame(2)),
-                middle, maker.getYRot(), 0, 0);
+                middle, maker.getYRot() + 180, 0, 0);                   // the writing is on its front
         play(sl, middle, SoundEvents.BOOK_PAGE_TURN, 1f, 0.7f);
     }
 
@@ -286,7 +305,7 @@ public final class TruthFx {
     static void stranger(ServerLevel sl, Vec3 feet, float yaw, int ticks) {
         Vec3 table = feet.add(Vec3.directionFromRotation(0, yaw).scale(1.1));
         ParticleShapes.model(sl, STRANGER.lifetime(ticks).fade(20, 14).tag(STRANGER_TAG)
-                .key(0, ModelFx.pose().up(-1.6f).frame(0)).key(24, ModelFx.pose().frame(0), ModelFx.Ease.OUT)
+                .key(0, ModelFx.pose().up(-1.6f).frame(0)).key(24, ModelFx.pose().up(0).frame(0), ModelFx.Ease.OUT)
                 .key(60, ModelFx.pose().frame(1), ModelFx.Ease.IN_OUT).key(110, ModelFx.pose().frame(0), ModelFx.Ease.IN_OUT), feet, yaw, 0, 0);
         ParticleShapes.model(sl, TABLE.lifetime(ticks).fade(14, 10).tag(STRANGER_TAG), table, yaw, 0, 0);
         shade(sl, feet.add(0, 0.5, 0), 30, 0.12);
@@ -316,24 +335,27 @@ public final class TruthFx {
         for (Crimes.Crime crime : crimes) {
             double side = (i++ - (crimes.size() - 1) / 2.0) * 0.55;
             ParticleShapes.modelOnFor(viewer, mark(crime).scale(0.5f).lifetime(23).fade(2, 3), guilty,
-                    above(guilty, 0.55).add(right.scale(side)), viewer.getYRot() + 180, 0, 0);
+                    overhead(guilty, 0.55).add(right.scale(side)), viewer.getYRot() + 180, 0, 0);
         }
     }
 
     static void discern(ServerLevel sl, LivingEntity caster, double radius) {
         SpellFx.shockRing(sl, caster.position(), radius, PALE, 16, 0);
-        ParticleShapes.ring(sl, SCALE, caster.getEyePosition().add(0, 0.5, 0), 0.6, 8, 0.03);
+        ParticleShapes.ring(sl, GLINT, caster.getEyePosition().add(0, 0.5, 0), 0.6, 8, 0.03);
         play(sl, caster.position(), SoundEvents.BELL_RESONATE, 0.7f, 1.4f);
     }
+
+    /** Ticks until the gavel of guilty(...) lands. */
+    static final int GAVEL_FALLS = 9;
 
     /** The gavel falls over it and the verdict is stamped on the ground. */
     static void guilty(ServerLevel sl, LivingEntity accuser, LivingEntity target, Crimes.Crime crime) {
         float scale = Math.max(1f, target.getBbWidth() * 1.4f);
         ParticleShapes.modelOn(sl, mark(crime).scale(0.9f * scale).lifetime(34).fade(3, 10)
-                .during(0, 6, ModelFx.pose().scale(1.15f), ModelFx.Ease.OUT_BACK), target, above(target, 1.0), accuser.getYRot() + 180, 0, 0);
+                .during(0, 6, ModelFx.pose().scale(1.15f), ModelFx.Ease.OUT_BACK), target, overhead(target, 1.0), accuser.getYRot() + 180, 0, 0);
         ParticleShapes.modelOn(sl, GAVEL_MODEL.scale(1.2f * scale).lifetime(26).fade(2, 8)
                 .key(0, ModelFx.pose().pitch(-80)).key(5, ModelFx.pose().pitch(-95)).key(9, ModelFx.pose().pitch(0), ModelFx.Ease.IN), target, above(target, scale).add(Spells.flatLook(accuser).scale(-1.7 * 1.2 * scale)), accuser.getYRot(), 0, 0);
-        Later.run(sl, 9, () -> {
+        Later.run(sl, GAVEL_FALLS, () -> {
             ParticleShapes.model(sl, GUILTY_GROUND.scale(1.6f * scale).lifetime(40).fade(1, 16),
                     target.position().add(0, 0.05, 0), accuser.getYRot(), 0, 0);
             ParticleShapes.burst(sl, SPARK, target.position().add(0, 0.2, 0), 16, 0.08, 0.3);
@@ -344,7 +366,7 @@ public final class TruthFx {
     }
 
     static void falseWitness(ServerLevel sl, LivingEntity accuser) {
-        ParticleShapes.modelOn(sl, mark(Crimes.Crime.FRAUD).scale(0.8f).lifetime(30).fade(3, 8), accuser, above(accuser, 0.6), accuser.getYRot(), 0, 0);
+        ParticleShapes.modelOn(sl, mark(Crimes.Crime.FRAUD).scale(0.8f).lifetime(30).fade(3, 8), accuser, overhead(accuser, 0.6), accuser.getYRot(), 0, 0);
         ParticleShapes.burst(sl, SPARK, chest(accuser), 14, 0.05, 0.25);
         play(sl, accuser.position(), SoundEvents.ANVIL_LAND, 0.6f, 0.4f);
         play(sl, accuser.position(), SoundEvents.VILLAGER_NO, 1f, 0.6f);
@@ -355,7 +377,7 @@ public final class TruthFx {
         ParticleShapes.modelOn(sl, PILLORY.scale(scale).lifetime(ticks).fade(2, 6)
                 .key(0, ModelFx.pose().frame(0)).key(4, ModelFx.pose().frame(2), ModelFx.Ease.IN).key(ticks, ModelFx.pose().frame(2)),
                 target, Vec3.ZERO, target.getYRot(), 0, 0);
-        ParticleShapes.modelOn(sl, GUILTY.scale(0.7f).lifetime(24).fade(2, 8), target, above(target, 0.7), target.getYRot(), 0, 0);
+        ParticleShapes.modelOn(sl, GUILTY.scale(0.7f).lifetime(24).fade(2, 8), target, overhead(target, 0.7), target.getYRot(), 0, 0);
         ParticleShapes.ring(sl, SHACKLE, chest(target), 0.9, 8, -0.05);
         play(sl, target.position(), SoundEvents.IRON_DOOR_CLOSE, 1f, 0.6f);
         play(sl, target.position(), SoundEvents.CHAIN_PLACE, 1f, 0.7f);
@@ -365,10 +387,9 @@ public final class TruthFx {
 
     static void turnTheCharge(ServerLevel sl, LivingEntity who, int ticks) {
         ParticleShapes.clearModels(sl, who, MIRROR_TAG);
-        for (int side = 0; side < 3; side++) {
-            float yaw = side * 120f;
-            ParticleShapes.modelOn(sl, MIRROR.scale(1.1f).lifetime(ticks).fade(4, 8).tag(MIRROR_TAG),
-                    who, Vec3.directionFromRotation(0, yaw).scale(1.2).add(0, 1.1, 0), yaw, 0, 0);
+        for (float yaw : new float[]{60, 180, 300}) {                      // none before the eyes: they turn with the body
+            ParticleShapes.modelOnTurning(sl, MIRROR.lifetime(ticks).fade(4, 8).tag(MIRROR_TAG).key(0, ModelFx.pose().forward(1.3f)),
+                    who, new Vec3(0, 1.0, 0), yaw, 0, 0);
         }
         play(sl, who.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 0.7f);
         play(sl, who.position(), SoundEvents.GLASS_PLACE, 0.8f, 0.6f);
@@ -390,9 +411,9 @@ public final class TruthFx {
             Vec3 out = Vec3.directionFromRotation(0, yaw).scale(radius);
             int beat = 20 + i * 3;
             ModelFx ghost = VICTIM.scale(0.9f).lifetime(ticks).fade(12, 14).tag(VICTIM_TAG)
-                    .key(0, ModelFx.pose().up(-1.4f).frame(0)).key(beat, ModelFx.pose().frame(0), ModelFx.Ease.OUT)
+                    .key(0, ModelFx.pose().up(-1.4f).frame(0)).key(beat, ModelFx.pose().up(0).frame(0), ModelFx.Ease.OUT)
                     .key(beat + 10, ModelFx.pose().forward(0.5f).frame(1), ModelFx.Ease.IN)
-                    .key(beat + 24, ModelFx.pose().frame(0), ModelFx.Ease.OUT);
+                    .key(beat + 24, ModelFx.pose().forward(0).frame(0), ModelFx.Ease.OUT);
             ParticleShapes.modelOn(sl, ghost, target, out, yaw + 180, 0, 0);
         }
         play(sl, target.position(), SoundEvents.SOUL_ESCAPE, 1f, 0.6f);
@@ -411,21 +432,27 @@ public final class TruthFx {
     // =========================
 
     static void bolt(ServerLevel sl, LivingEntity target) {
-        ParticleShapes.line(sl, SPARK, target.position().add(0, 14, 0), target.position(), 4);
+        Vec3 last = target.position().add(0, 14, 0);
+        for (int i = 6; i >= 0; i--) {                             // jagged, from the sky into the body
+            Vec3 next = i == 0 ? chest(target) : target.position().add(sl.getRandom().nextGaussian() * 0.45, i * 2, sl.getRandom().nextGaussian() * 0.45);
+            ParticleShapes.slashBetween(sl, BOLT, last, next);
+            last = next;
+        }
         SpellFx.shockRing(sl, target.position(), 1.8, PALE, 7, 0);
         sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + 1, target.getZ(), 24, 0.4, 0.8, 0.4, 0.2);
         play(sl, target.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.9f, 1.1f);
     }
 
     static void dawn(ServerLevel sl, LivingEntity target) {
-        ParticleShapes.line(sl, SCALE.color(0xFFFFF0B0).endColor(0x00FFD060), target.position().add(0, 10, 0), target.position(), 5);
+        ParticleShapes.slashBetween(sl, DAWN.width(Math.max(1f, target.getBbWidth() * 1.6f)), target.position().add(0, 14, 0), target.position());
+        ParticleShapes.burst(sl, SPARK.color(0xFFFFF0B0).endColor(0x00FFD060), chest(target), 20, 0.05, 0.2);
         SpellFx.shockRing(sl, target.position(), 2.4, 0xFFFFE8A0, 10, 0);
         play(sl, target.position(), SoundEvents.BEACON_ACTIVATE, 0.9f, 1.4f);
     }
 
     static void grave(ServerLevel sl, LivingEntity target, int ticks) {
         ParticleShapes.model(sl, GRAVE.scale(Math.max(1f, target.getBbWidth() * 1.3f)).lifetime(ticks).fade(2, 10)
-                .key(0, ModelFx.pose().up(-0.8f).frame(0)).key(8, ModelFx.pose().frame(1), ModelFx.Ease.OUT), target.position(), target.getYRot(), 0, 0);
+                .key(0, ModelFx.pose().up(-0.8f).frame(0)).key(8, ModelFx.pose().up(0).frame(1), ModelFx.Ease.OUT), target.position(), target.getYRot(), 0, 0);
         play(sl, target.position(), SoundEvents.ROOTED_DIRT_BREAK, 1f, 0.5f);
     }
 
@@ -465,7 +492,8 @@ public final class TruthFx {
     }
 
     static void executed(ServerLevel sl, LivingEntity target) {
-        ParticleShapes.modelOn(sl, GUILTY.scale(1.6f).lifetime(30).fade(2, 14), target, above(target, 0.6), target.getYRot(), 0, 0);
+        Vec3 over = target.position().add(overhead(target, 1.1));
+        Later.run(sl, 12, () -> ParticleShapes.model(sl, GUILTY.scale(1.6f).lifetime(30).fade(3, 14), over, target.getYRot(), 0, 0));       // once the gavel has faded
         ParticleShapes.burst(sl, GAVEL, chest(target), 5, 0.05, 0.15);
         play(sl, target.position(), "gavel", 1.4f, 0.7f);
         play(sl, target.position(), SoundEvents.BELL_BLOCK, 1f, 0.4f);
@@ -482,7 +510,10 @@ public final class TruthFx {
 
     static void implosion(ServerLevel sl, Vec3 at, double radius, int ticks) {
         SpellFx.closingRing(sl, at, radius, DARK, ticks, 0);
-        ParticleShapes.sphere(sl, SHADE, at, radius * 0.5, 24);
+        for (int i = 0; i < 28; i++) {                            // the dark is sucked in with them
+            Vec3 out = new Vec3(sl.getRandom().nextGaussian(), sl.getRandom().nextGaussian() * 0.6, sl.getRandom().nextGaussian()).normalize().scale(radius * 0.6);
+            ParticleShapes.spawn(sl, SHADE, at.add(out), out.scale(-0.12));
+        }
         play(sl, at, SoundEvents.RESPAWN_ANCHOR_DEPLETE, 0.8f, 0.8f);
         Later.run(sl, ticks, () -> {
             SpellFx.blast(sl, at, radius * 0.7, GRAY, SPARK);

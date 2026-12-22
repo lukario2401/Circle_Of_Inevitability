@@ -3409,6 +3409,7 @@ if (Burial.bury(target, 20, 40)) { ... }       // under in 1 second, stays for 2
 - While it is under it can do nothing (it is rooted for that time) and the ground chokes it the way it chokes anything buried: the game's own damage, about 2 a second.
 - When something visible drags it down, give that thing's depth and the two go down together: arms that sink 3.4 blocks with `Ease.IN` in 20 ticks are `Burial.bury(target, 20, 40, 3.4)`. The entity stops going down once all of it is under.
 - Not buried: what is buried already, anything taller than `Burial.MAX_HEIGHT` (4) or wider than `MAX_WIDTH` (3), creative players and spectators. `Burial.canBury(target)` tells you beforehand.
+- Only part of the way: `Burial.buryTo(target, 8, 100, target.getBbHeight() * 0.5, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT)` buries it to the waist. It still breathes, and is held only by what you name (`TruthPunishments`, "The grave takes it").
 - `Burial.isBuried(entity)`, `ticksLeft(entity)`, `release(target)`.
 - Saved with the entity: one that is under when the world closes still comes back up when it opens again.
 - Whatever dies while it is under is put back on the surface first, so its loot and experience are not left in the ground.

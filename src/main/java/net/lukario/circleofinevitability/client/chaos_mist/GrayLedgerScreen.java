@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.client.chaos_mist;
 
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMist;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistTuning;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedger.Action;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.GrayLedger.Line;
@@ -268,8 +269,8 @@ public final class GrayLedgerScreen extends Screen {
         String call = cooldown > 0 ? "Favours answer again in " + clock(cooldown) : "Favours answer when you fall below "
                 + Math.round(ChaosMistTuning.FAVOUR_CALL_BELOW * 100) + "% health";
         String reach = "within " + (int) (state.awake() ? ChaosMistTuning.FAVOUR_CALL_RADIUS : ChaosMistTuning.FAVOUR_CALL_RADIUS_DORMANT)
-                + " blocks" + (state.awake() ? "" : " (the sphere sleeps: hold it for more)");
-        g.text(font, font.plainSubstrByWidth(call + ", " + reach, w - 20), x + 10, y + 30, DIM);
+                + " blocks" + (state.awake() ? "" : " (sphere asleep)");
+        g.text(font, font.plainSubstrByWidth(hasSphere() ? call + ", " + reach : "Whoever owes you comes when you Call In a Favour", w - 20), x + 10, y + 30, DIM);
 
         // the tabs
         int tx = x + 6, ty = tabsTop();
@@ -362,7 +363,13 @@ public final class GrayLedgerScreen extends Screen {
         };
     }
 
+    /** A Truth Beyonder reads this ledger without the Mist Sphere too: then its keys and its call do nothing. */
+    private boolean hasSphere() {
+        return this.minecraft.player != null && ChaosMist.onPlayer(this.minecraft.player);
+    }
+
     private String emptyText() {
+        if (!hasSphere() && (tab == null || tab == Section.CONFLICTS)) return "Nothing yet. What you arrange is written here.";
         if (tab == null) return "The ledger is empty. Strike a deal: R at a mob with an item in your other hand.";
         return switch (tab) {
             case CONTRACTS -> "No open contracts.";

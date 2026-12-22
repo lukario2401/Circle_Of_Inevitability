@@ -13,6 +13,7 @@ import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Contacts (key 1 of the Truth Pathway): order goods through people who know people. The price is paid up front in
@@ -52,6 +54,9 @@ public final class TruthContacts {
     static final int GAMBLE_WAIT = 60 * MINUTE;
     static final float GAMBLE_CHANCE = 0.25f;
     static final int GAMBLE_SEQUENCE = 8;
+    /** A courier who finds nobody (they died, left or went far away while the parcel was being set down) comes again after this. */
+    static final int COMES_AGAIN = 100;
+    private static final double PARCEL_REACH = 24;
 
     @FunctionalInterface
     public interface Maker {
@@ -77,7 +82,7 @@ public final class TruthContacts {
                     "A map to a mansion, a monument, trial chambers or a buried treasure near where you stand when it arrives.",
                     TruthContacts::map),
             new Good("life_drinking_bullet", "life_drinking_bullet", "Life-Drinking Bullets", 8, 15, 10 * MINUTE,
-                    "3 bullets. Use one: it takes 20% of the target's health and gives it to you.",
+                    "3 bullets. Use one: it takes 20% of the target's health (at most 100) and gives it to you.",
                     (buyer, sl) -> List.of(new ItemStack(ModItems.LIFE_DRINKING_BULLET.get(), 3))),
             new Good("implosion_bullet", "implosion_bullet", "Implosion Bullets", 8, 15, 10 * MINUTE,
                     "3 bullets. Use one: where it hits, enemies are dragged together, then it bursts.",
@@ -177,7 +182,7 @@ public final class TruthContacts {
         order.putString("Detail", detail);
         order.putInt("Sequence", sequenceOf(player));
         order.putInt("Paid", price);
-        order.putBoolean("Gamble", gamble);
+        order.putBoolean("Failed", gamble && player.getRandom().nextFloat() >= GAMBLE_CHANCE);      // settled now, so asking again changes nothing
         order.putLong("Due", player.level().getGameTime() + wait);
         ListTag list = orders(player);
         list.add(order);
@@ -208,21 +213,24 @@ public final class TruthContacts {
         for (int i = 0; i < list.size(); i++) {
             CompoundTag order = list.getCompoundOrEmpty(i);
             if (order.getLongOr("Due", 0L) > sl.getGameTime()) continue;
-            list.remove(i);
+            UUID courier = UUID.randomUUID();
+            order.store("Courier", UUIDUtil.CODEC, courier);
+            order.putLong("Due", sl.getGameTime() + COMES_AGAIN);
             save(player, list);
-            deliver(player, sl, order);
+            deliver(player, sl, courier);
             return;
         }
     }
 
-    private static void deliver(ServerPlayer player, ServerLevel sl, CompoundTag order) {
-        Vec3 wanted = player.position().add(Spells.flatLook(player).scale(2));
-        Vec3 free = Spells.freeSpotNear(player, sl, player.position(), wanted, 2);
+    /** The order leaves the list only when its parcel opens: nothing paid for is lost to a logout, a death or a portal. */
+    private static void deliver(ServerPlayer player, ServerLevel sl, UUID courier) {
+        Vec3 free = Spells.freeSpotNear(player, sl, player.position(), Spells.flatLook(player), 2);
         Vec3 feet = free == null ? player.position() : free;
-        List<ItemStack> goods = goodsOf(player, sl, order);
         int opens = TruthFx.courier(sl, feet, player.getYRot() + 180);
         Later.run(sl, opens, () -> {
-            for (ItemStack stack : goods) {
+            CompoundTag order = !Spells.casterStillHere(player, sl) || player.position().distanceTo(feet) > PARCEL_REACH ? null : take(player, courier);
+            if (order == null) return;
+            for (ItemStack stack : goodsOf(player, sl, order)) {
                 var item = new net.minecraft.world.entity.item.ItemEntity(sl, feet.x, feet.y + 0.3, feet.z, stack);
                 item.setTarget(player.getUUID());                   // nobody else picks it up
                 sl.addFreshEntity(item);
@@ -231,11 +239,24 @@ public final class TruthContacts {
         });
     }
 
+    /** The order this courier carries, off the list now; null when it is not there. */
+    private static @Nullable CompoundTag take(ServerPlayer player, UUID courier) {
+        ListTag list = orders(player);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag order = list.getCompoundOrEmpty(i);
+            if (!courier.equals(order.read("Courier", UUIDUtil.CODEC).orElse(null))) continue;
+            list.remove(i);
+            save(player, list);
+            return order;
+        }
+        return null;
+    }
+
     /** What the parcel holds: the goods, or the coins back when it could not be had. */
     static List<ItemStack> goodsOf(ServerPlayer player, ServerLevel sl, CompoundTag order) {
         Good good = GOODS.stream().filter(g -> g.key.equals(order.getStringOr("Good", ""))).findFirst().orElse(null);
         List<ItemStack> goods = List.of();
-        if (good != null && !(order.getBooleanOr("Gamble", false) && player.getRandom().nextFloat() >= GAMBLE_CHANCE)) {
+        if (good != null && !order.getBooleanOr("Failed", false)) {
             goods = good.key.equals("characteristic")
                     ? List.of(BeyonderCharacteristicItem.of(order.getStringOr("Detail", ""), order.getIntOr("Sequence", 9)))
                     : good.maker.make(player, sl);

@@ -38,6 +38,12 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
   punished once. A false accusation hurts the accuser and makes them a fraud.
 - **Favours** (the Mist Sphere's `Favours`): earned by ending a fight, arranging one that is won, handing a creature what
   it wants (sneak + right-click), or overpaying a deal.
+- **Orders** (`TruthContacts`): paid at once, and kept until the parcel is opened; logging out or dying loses nothing.
+- **The shadow** (`TruthShadows`): bodiless, so arrows and falls miss it, and it climbs whatever wall it is walked into.
+  A spell or shot out of Concealment hits 1.5 times as hard and shows the caster.
+- **Sentences** (`TruthPunishments`): fall with the gavel, follow a player through a relog, and end with a server restart,
+  the death of the mob that accused, or a cleansing by a higher Sequence than the judge's. The best item is lost at
+  most once in 5 minutes.
 - **Protection** (Overseer): inside the area nothing without Godhood can hurt you. The Mist Sphere's own protection is
   weaker and does not add up with it.
 - **The Uncertain Mist** is a deity of the Ritual Table (`ritual_deity/the_uncertain_mist.json`), so that from

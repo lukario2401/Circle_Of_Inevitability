@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.combat.Wants;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.Contracts;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ItemWorth;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.Favours;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -28,11 +29,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -89,6 +92,12 @@ public final class TruthBrokering {
     // Size Up
     // =========================
 
+    /** A price of Contracts said so that it means something: "3 emeralds". */
+    private static String inEmeralds(double price) {
+        int emeralds = ItemWorth.countFor(ItemWorth.perItem(new ItemStack(Items.EMERALD)), Integer.MAX_VALUE, price);
+        return emeralds == 1 ? "1 emerald" : emeralds + " emeralds";
+    }
+
     static AbilityWheel.Result sizeUp(ServerPlayer player, ServerLevel sl) {
         LivingEntity target = AimCreature.pick(player, sl, SIZE_UP_RANGE, AIM_ANGLE);
         if (target == null) return Truth.refuse(player, "Look at the creature you want to read.");
@@ -102,7 +111,7 @@ public final class TruthBrokering {
         player.sendSystemMessage(Component.literal("It wants: ").withStyle(ChatFormatting.GRAY)
                 .append(want.getHoverName().copy().withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(target instanceof Mob mob && !(target instanceof Player)
-                        ? ". Its price is about " + Math.round(Contracts.price(mob, player)) + "." : ".").withStyle(ChatFormatting.GRAY)));
+                        ? ". Its price is about " + inEmeralds(Contracts.price(mob, player)) + "." : ".").withStyle(ChatFormatting.GRAY)));
         if (Truth.isTruth(player, Truth.TRUTH)) {
             TruthFlaws.Flaw flaw = TruthFlaws.of(target);
             player.sendSystemMessage(Component.literal("Its flaw: ").withStyle(ChatFormatting.GRAY).append(Component.literal(flaw.title).withStyle(ChatFormatting.WHITE))
@@ -185,6 +194,7 @@ public final class TruthBrokering {
                 if (how == Feud.End.DIED && winner != null) favour(player, winner);
             }) == null) {
                 Spells.tell(player, Component.literal("One of them has other company already."));
+                Spells.giveSpirituality(player, Spells.costFor(player, INTRODUCE_COST));     // nothing was arranged
                 return false;
             }
         } else {
@@ -272,7 +282,7 @@ public final class TruthBrokering {
     static String callDescription(@Nullable ServerPlayer player) {
         return "Up to 3 creatures that owe you come from wherever they are in this world and fight beside you for 20 seconds. "
                 + (player == null ? "" : "You are owed " + Favours.total(player) + " now. ")
-                + "They owe you when you end a fight of theirs or arrange one they win, hand them what they want (sneak + right-click), or overpay a deal.";
+                + "They owe you when you end a fight of theirs or arrange one they win, hand them what they want (sneak + right-click), or overpay a deal. After 20 minutes a favour is forgotten.";
     }
 
     static AbilityWheel.Result callInAFavour(ServerPlayer player, ServerLevel sl) {
@@ -280,7 +290,7 @@ public final class TruthBrokering {
         int came = 0;
         for (Favours.Favour favour : Favours.favours(player)) {
             if (came >= CALL_MOST) break;
-            Vec3 feet = Spells.freeSpotNear(player, sl, player.position(), Spells.spotAround(player.position(), player.getYRot() + 120 * came + 60, 2), 2);
+            Vec3 feet = Spells.freeSpotNear(player, sl, player.position(), Vec3.directionFromRotation(0, player.getYRot() + 120 * came + 60), 2);
             if (feet == null) feet = player.position();
             if (!answer(player, sl, favour, feet, foe)) continue;
             Favours.spend(player, favour.mob());
@@ -300,9 +310,13 @@ public final class TruthBrokering {
             // it is far away, in land nobody has loaded: it sends one of its own kind
             Identifier id = Identifier.tryParse(favour.type());
             EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
-            if (type == null || !(type.create(sl, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED) instanceof Mob made)) return false;
+            if (type == null || !(type.create(sl, EntitySpawnReason.MOB_SUMMONED) instanceof Mob made)) return false;
             made.snapTo(feet.x, feet.y, feet.z, player.getYRot(), 0);
-            if (!Marionette.summon(made, player, CALL_TICKS)) return false;
+            if (!sl.addFreshEntity(made)) return false;
+            if (!Marionette.summon(made, player, CALL_TICKS)) {
+                made.discard();
+                return false;
+            }
             if (foe != null) made.setTarget(foe);
             helper = made;
         }

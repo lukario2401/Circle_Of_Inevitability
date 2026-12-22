@@ -127,14 +127,14 @@ public final class Truth {
 
     static final AbilityWheel SHADOWS = wheel("truth_shadows", "Shadows")
             .entry("shadow_form", TruthFx.WHEEL + "shadow_form", "Shadow Form", SHADOW_MERCHANT, TruthShadows.FORM_COST, 0, TruthShadows::shadowForm)
-            .description("Sink into your shadow and slide fast along floors and up walls. Physical blows pass over you; magic and fire do not. You cannot attack. It takes 10 spirituality a second; pick it again to rise.")
+            .description("Sink into your shadow and slide fast along floors and up walls. Physical blows and falls pass over you; magic and fire do not. You cannot attack, and any other ability makes you rise. It takes 10 spirituality a second; pick it again to rise.")
             .free(TruthShadows::inForm)
             .notCopyable()
             .entry("fake_shadow", TruthFx.WHEEL + "fake_shadow", "Fake Shadow", SHADOW_MERCHANT, TruthShadows.FAKE_COST, 0, TruthShadows::fakeShadow)
             .description("Leave a shadow that looks and moves like you for 10 seconds. Mobs hunt it. Pick it again to swap places with it, once.")
             .free(TruthShadows::canSwap)
             .entry("shadow_concealment", TruthFx.WHEEL + "shadow_concealment", "Concealment", SHADOW_MERCHANT, TruthShadows.HIDE_COST, 0, TruthShadows::conceal)
-            .description("Hide in shade or darkness (light 7 or less). You stay unseen while you sneak or stand still, and your first hit out of it lands 50% harder. Bright light ends it; so does picking it again.")
+            .description("Hide in shade or darkness (light 7 or less) for up to a minute. You stay unseen while you sneak or stand still, and your first hit out of it lands 50% harder and gives you away. Bright light ends it; so does picking it again.")
             .free(TruthShadows::isConcealed)
             .notCopyable()
             .entry("shadow_contract", TruthFx.WHEEL + "shadow_contract", "Shadow Contract", SHADOW_MERCHANT, TruthShadows.CONTRACT_COST, 0, TruthShadows::shadowContract)
@@ -150,7 +150,7 @@ public final class Truth {
             .description("For 20 seconds you see the crimes of everything within 24 blocks as marks above their heads: what they did, never how.")
             .notCopyable()
             .entry("accuse", TruthFx.WHEEL + "accuse", "Accuse", PROSECUTOR, TruthProsecution.ACCUSE_COST, 0, TruthProsecution::accuse)
-            .description("Charge the enemy you look at with one crime. If it did it, the world punishes it for that crime, in one of three ways you do not choose. Each deed can be punished once. If it did not, the lie hurts you.")
+            .description("Charge the enemy you look at with one crime. If it did it, the world punishes it for that crime, in one of three ways you do not choose. Each deed can be punished once. If it did not, the lie hurts you. From Sequence 4 the punishment comes back every 20 seconds at half strength, for an hour or until it is dead.")
             .notCopyable()
             .entry("caught_in_the_act", TruthFx.WHEEL + "caught_in_the_act", "Caught in the Act", PROSECUTOR, TruthProsecution.CAUGHT_COST, 0, TruthProsecution::caughtInTheAct)
             .description("Accuse an enemy in the middle of an attack or a cast. It is stopped at once and cannot move or use abilities for 3 seconds.")
@@ -415,6 +415,7 @@ public final class Truth {
             if (event.getEntity().level().isClientSide()) return;
             if (event.getSource().getEntity() instanceof Player attacker) Provoked.by(event.getEntity(), attacker);
             TruthBrokering.hurt(event);
+            TruthShadows.hurt(event);
             TruthProsecution.hurt(event);
             TruthNightMarket.hurt(event);
             TruthAmbition.hurt(event);

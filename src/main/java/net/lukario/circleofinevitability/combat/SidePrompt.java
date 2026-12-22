@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A question to a player at the side of their screen, answered with two keys (Y yes, O no; both can be rebound). It
+ * A question to a player at the side of their screen, answered with two keys (Y yes, X no; both can be rebound). It
  * never blocks their view or their controls, so it can be asked in the middle of a fight. No answer in time is a no.
  *
  *   SidePrompt.ask(player, "Shadow Contract", List.of("Alex offers you a contract", "No harm between you"),

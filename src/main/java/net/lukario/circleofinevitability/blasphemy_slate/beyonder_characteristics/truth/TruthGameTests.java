@@ -12,6 +12,7 @@ import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Crimes;
+import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.Shade;
 import net.lukario.circleofinevitability.status.SoulPact;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -43,6 +44,7 @@ public final class TruthGameTests {
         FUNCTIONS.register("truth_crimes", () -> TruthGameTests::crimes);
         FUNCTIONS.register("truth_punishments", () -> TruthGameTests::punishments);
         FUNCTIONS.register("truth_goods", () -> TruthGameTests::goods);
+        FUNCTIONS.register("truth_sentence", () -> TruthGameTests::sentence);
         FUNCTIONS.register("truth_descriptions", () -> TruthGameTests::descriptions);
     }
 
@@ -103,6 +105,16 @@ public final class TruthGameTests {
         h.assertTrue(Contracts.worthTo(p, b, wanted) > Contracts.worthTo(null, b, wanted), "Worth more to it");
         SoulCore.setSequence(p, 8);
         h.assertTrue(cast(p, Truth.BROKERING, "call_in_a_favour") == AbilityWheel.Result.DONE && Favours.total(p) == owed, "They come and are quits");
+        a.discard();
+        b.discard();
+        Husk far = husk(h, 1.5, 2.5);
+        Favours.owe(p, far, 1);
+        far.discard();                                          // as if its land were not loaded
+        h.assertTrue(cast(p, Truth.BROKERING, "call_in_a_favour") == AbilityWheel.Result.DONE, "One from far away is called too");
+        var came = h.getLevel().getEntitiesOfClass(Husk.class, p.getBoundingBox().inflate(4), Marionette::isSummoned);
+        h.assertTrue(came.size() == 1, "And really stands there: " + came.size());
+        h.assertTrue(TruthShadows.refusal(p, came.getFirst()) != null, "It has no soul to sign a contract with");
+        came.getFirst().discard();
         h.succeed();
     }
 
@@ -121,9 +133,18 @@ public final class TruthGameTests {
         list.getCompoundOrEmpty(0).putLong("Due", 0);
         TruthContacts.save(p, list);
         TruthContacts.secondTick(p, h.getLevel());
-        h.assertTrue(TruthContacts.orders(p).isEmpty(), "The courier is here");
-        h.succeedWhen(() -> h.assertTrue(!h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                p.getBoundingBox().inflate(5)).isEmpty(), "The goods lie there"));
+        h.assertTrue(TruthContacts.orders(p).size() == 1, "The courier is on the way, and nothing is lost if its customer goes");
+        TruthContacts.secondTick(p, h.getLevel());                  // no second courier for the same order
+        var failed = TruthContacts.orders(p).getCompoundOrEmpty(0).copy();
+        failed.putBoolean("Failed", true);
+        h.assertTrue(TruthContacts.goodsOf(p, h.getLevel(), failed).stream().mapToInt(ItemStack::getCount).sum() == first.price(), "What fails is paid back");
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(TruthContacts.orders(p).isEmpty(), "The order is done once its parcel is open");
+            var lying = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(5));
+            h.assertTrue(!lying.isEmpty() && lying.size() <= 5, "The goods lie there, once: " + lying.size());
+            lying.forEach(net.minecraft.world.entity.Entity::discard);
+            h.succeed();
+        });
     }
 
     /** Shadow Form lets blows pass, a false shadow swaps places, and small creatures leave a Merchant alone. */
@@ -138,6 +159,28 @@ public final class TruthGameTests {
         h.assertTrue(p.getHealth() == health, "Blows pass over it");
         p.hurtServer(sl, p.damageSources().magic(), 2);
         h.assertTrue(p.getHealth() < health, "Magic does not");
+        p.setHealth(health);
+        p.invulnerableTime = 0;
+        p.hurtServer(sl, p.damageSources().fall(), 6);
+        h.assertTrue(p.getHealth() == health, "A shadow does not fall hard");
+        var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(EntityTypes.ARROW, sl);
+        float its = husk.getHealth();
+        husk.hurtServer(sl, p.damageSources().arrow(arrow, p), 6);
+        h.assertTrue(husk.getHealth() == its, "And it shoots nobody");
+        h.setBlock(1, 1, 1, net.minecraft.world.level.block.Blocks.STONE);
+        h.setBlock(1, 2, 1, net.minecraft.world.level.block.Blocks.STONE);
+        Vec3 wall = h.absoluteVec(new Vec3(1.5, 1, 1.5)), edge = h.absoluteVec(new Vec3(1.5, 1, 0.69));
+        p.setPos(edge.x, edge.y, edge.z);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, wall.add(0, 1.6, 0));
+        h.assertTrue(TruthShadows.wallAhead(p, sl) == null, "It stands still");
+        p.setLastClientInput(new net.minecraft.world.entity.player.Input(true, false, false, false, false, false, false));
+        h.assertTrue(TruthShadows.wallAhead(p, sl) != null, "It walks into the wall");
+        TruthShadows.tick(p, sl);
+        h.assertTrue(p.getDeltaMovement().y > 0.3, "And climbs it: " + p.getDeltaMovement());
+        p.setLastClientInput(net.minecraft.world.entity.player.Input.EMPTY);
+        p.setDeltaMovement(Vec3.ZERO);
+        h.setBlock(1, 1, 1, net.minecraft.world.level.block.Blocks.AIR);
+        h.setBlock(1, 2, 1, net.minecraft.world.level.block.Blocks.AIR);
         h.assertTrue(cast(p, Truth.SHADOWS, "shadow_form") == AbilityWheel.Result.FREE && !TruthShadows.inForm(p), "And up again");
         h.assertTrue(cast(p, Truth.SHADOWS, "fake_shadow") == AbilityWheel.Result.DONE && TruthShadows.canSwap(p), "A false shadow");
         Vec3 before = p.position();
@@ -147,6 +190,16 @@ public final class TruthGameTests {
         h.assertTrue(Truth.leavesAlone(silverfish, p), "The weak leave it alone");
         Provoked.by(silverfish, p);
         h.assertTrue(!Truth.leavesAlone(silverfish, p), "Unless it is struck");
+        husk.invulnerableTime = 0;
+        its = husk.getHealth();
+        net.lukario.circleofinevitability.combat.Spells.strike(p, husk, 2);
+        float plain = its - husk.getHealth();
+        TruthShadows.hide(p, sl);
+        husk.invulnerableTime = 0;
+        its = husk.getHealth();
+        net.lukario.circleofinevitability.combat.Spells.strike(p, husk, 2);
+        h.assertTrue(its - husk.getHealth() > plain * 1.4f && !TruthShadows.isConcealed(p),
+                "A spell out of hiding hits harder and gives it away: " + plain + " and " + (its - husk.getHealth()));
         h.succeed();
     }
 
@@ -220,6 +273,39 @@ public final class TruthGameTests {
         h.runAfterDelay(50, h::succeed);
     }
 
+    /** What a verdict does later: the grave takes it to the waist, the best item is lost once, and who can end a sentence. */
+    private static void sentence(GameTestHelper h) {
+        ServerPlayer p = player(h, 7), other = player(h, 6);
+        ServerLevel sl = h.getLevel();
+        Husk buried = husk(h, 2.5, 2.5);
+        double ground = buried.getY();
+        TruthPunishments.punish(p, buried, sl, Crimes.Crime.DESECRATION, TruthPunishments.byId(Crimes.Crime.DESECRATION, "grave"));
+        other.getInventory().setItem(3, new ItemStack(Items.DIAMOND));
+        other.getInventory().setItem(4, new ItemStack(Items.DIAMOND));
+        for (int i = 0; i < 2; i++) TruthPunishments.punish(p, other, sl, Crimes.Crime.THEFT, TruthPunishments.byId(Crimes.Crime.THEFT, "best_item"));
+        h.assertTrue(other.getInventory().countItem(Items.DIAMOND) == 1, "Only one is lost: " + other.getInventory().countItem(Items.DIAMOND));
+        Husk judge = husk(h, 0.5, 2.5);
+        BeyonderMobs.make(judge, Truth.PATHWAY, 4);
+        TruthPunishments.punish(judge, other, sl, Crimes.Crime.FRAUD, TruthPunishments.byId(Crimes.Crime.FRAUD, "silenced"));
+        net.lukario.circleofinevitability.status.Cleansing.cleanseStatuses(other);
+        h.assertTrue(TruthPunishments.isSentenced(other), "Someone lower cannot wash off an Overseer's sentence");
+        SoulCore.setSequence(other, 2);
+        net.lukario.circleofinevitability.status.Cleansing.cleanseStatuses(other);
+        h.assertTrue(!TruthPunishments.isSentenced(other), "Someone higher can");
+        TruthPunishments.punish(judge, other, sl, Crimes.Crime.FRAUD, TruthPunishments.byId(Crimes.Crime.FRAUD, "silenced"));
+        h.assertTrue(TruthPunishments.isSentenced(other), "Sentenced again");
+        h.runAfterDelay(15, () -> {
+            double deep = ground - buried.getY();
+            h.assertTrue(deep > 0.5 && deep < buried.getBbHeight() * 0.6, "To the waist, not under: " + deep);
+            h.assertTrue(TruthPunishments.isSentenced(other), "Its judge lives");
+            judge.discard();
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(!TruthPunishments.isSentenced(other), "With its judge the sentence ends");
+                h.succeed();
+            });
+        });
+    }
+
     /** The bullets bite, the figurine is a copy, and the Mist Sphere never sleeps on a Beyonder of its Pathway. */
     private static void goods(GameTestHelper h) {
         ServerPlayer p = player(h, 7);
@@ -229,7 +315,16 @@ public final class TruthGameTests {
         h.assertTrue(husk.getHealth() < husk.getMaxHealth() && p.getHealth() > 10, "It drinks");
         var copy = TruthGoods.copy(p, h.getLevel());
         h.assertTrue(copy != null && copy.isAlive(), "The figurine stands up");
+        h.assertTrue(net.lukario.circleofinevitability.combat.Spells.enemiesAround(husk, h.getLevel(), copy.position(), 3).stream()
+                .noneMatch(e -> e instanceof net.minecraft.world.entity.decoration.Mannequin), "Its likeness is no target of its own");
         copy.discard();
+        var exit = (TruthGoods.CounterfeitExit) ModItems.COUNTERFEIT_EXIT.get();
+        ItemStack door = new ItemStack(exit);
+        h.assertTrue(!exit.use(p, h.getLevel(), door), "A door to nowhere does not open");
+        p.setShiftKeyDown(true);
+        h.assertTrue(!exit.use(p, h.getLevel(), door), "Remembering a place uses nothing up");
+        p.setShiftKeyDown(false);
+        h.assertTrue(exit.use(p, h.getLevel(), door), "Then the door opens");
         p.getInventory().setItem(20, new ItemStack(ModItems.CHAOS_MIST.get()));
         h.assertTrue(ChaosMist.awake(p) && ChaosMist.power(p) == 1f, "Awake in the bag of a Truth Beyonder");
         SoulCore.setPathway(p, "Dark Angel");
