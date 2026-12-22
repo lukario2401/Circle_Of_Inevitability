@@ -35,6 +35,7 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -401,6 +402,16 @@ public final class Truth {
         @SubscribeEvent(priority = Priority.LOWEST)
         public static void onTruthDied(LivingDeathEvent event) {
             if (!event.getEntity().level().isClientSide()) TruthUncertain.died(event);
+        }
+
+        @SubscribeEvent(priority = Priority.LOWEST)
+        public static void onTruthDrops(LivingDropsEvent event) {
+            if (!event.getEntity().level().isClientSide()) TruthUncertain.dropped(event);
+        }
+
+        @SubscribeEvent
+        public static void onTruthEffectApplies(MobEffectEvent.Applicable event) {
+            if (!event.getEntity().level().isClientSide()) TruthOpposites.applicable(event);
         }
 
         @SubscribeEvent(priority = Priority.HIGH)

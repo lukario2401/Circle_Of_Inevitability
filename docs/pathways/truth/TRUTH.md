@@ -53,6 +53,13 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
 
 Deconstruct, This Is the Truth and the Chaos Mist change the rules of a place, so they hold for the caster too.
 
+- **Nothing Is Certain** asks about each thing once, whatever the coin says, and a question that comes too late costs nothing.
+  A body that stands up again takes back what it dropped; if some of that is gone, it stands up without any of it. Your own
+  death can be asked about for 10 seconds after you respawn, from anywhere.
+- **The fog** of the Chaos Mist is mostly `combat/FogVeil` (the view closes in, more for enemies than for you), with a few
+  soft banks (`fx/fog_bank`) and eddies on the ground.
+- **A sentence** is told to whoever walks into it later, too. Its timer shows only while you stand where it is true.
+
 ## The full Mythical Form (key 4)
 
 - **Sequence 2, the great fog:** 8 blocks wide for 60 seconds, slow flight, disorder around it, and corruption for whoever

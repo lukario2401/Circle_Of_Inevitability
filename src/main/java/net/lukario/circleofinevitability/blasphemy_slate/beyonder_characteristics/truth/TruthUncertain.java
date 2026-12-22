@@ -3,24 +3,25 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionTrinity;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.DeathSaves;
-import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.combat.Zone;
+import net.lukario.circleofinevitability.item.BeyonderCharacteristic;
+import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.AbilityLock;
 import net.lukario.circleofinevitability.status.Decree;
-import net.lukario.circleofinevitability.status.Marionette;
+import net.lukario.circleofinevitability.status.Dispel;
 import net.lukario.circleofinevitability.status.Silence;
 import net.lukario.circleofinevitability.status.SoulPact;
-import net.lukario.circleofinevitability.status.Unbound;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -33,9 +34,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -44,6 +47,7 @@ import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -99,7 +103,12 @@ public final class TruthUncertain {
         float amount;
         @Nullable CompoundTag body;
         final EntityType<?> type;
+        /** What a death let fall: it goes back to the body, or the body comes back without it. Never both. */
+        final List<Dropped> fell = new ArrayList<>();
+        @Nullable BeyonderCharacteristic power;
         boolean asked;
+        /** A player's death: when they stood on their feet again. For them it has only just happened. */
+        long woke;
 
         Event(Kind kind, ServerLevel level, LivingEntity whom, @Nullable LivingEntity by, String title) {
             this.kind = kind;
@@ -113,11 +122,40 @@ public final class TruthUncertain {
         }
 
         boolean near(LivingEntity who) {
-            return level == who.level() && !asked && level.getGameTime() - time <= REMEMBERED && where.distanceToSqr(who.position()) <= REACH * REACH;
+            if (asked) return false;
+            long now = level.getGameTime();
+            if (kind == Kind.DEATH && whom.equals(who.getUUID())) return now - Math.max(time, woke) <= REMEMBERED;      // your own, wherever you woke up
+            return now - time <= REMEMBERED && level == who.level() && where.distanceToSqr(who.position()) <= REACH * REACH;
+        }
+
+        boolean isOver() {
+            if (level.getGameTime() - Math.max(time, woke) <= REMEMBERED) return false;
+            ServerPlayer player = kind == Kind.DEATH && body == null ? level.getServer().getPlayerList().getPlayer(whom) : null;
+            return player == null || !player.isDeadOrDying() || !Truth.isTruth(player, Truth.CHAOS_MIST);
+        }
+    }
+
+    private record Dropped(ItemEntity item, ItemStack what) {
+        Dropped(ItemEntity item) {
+            this(item, item.getItem().copy());
+        }
+
+        /** All of it still lies there (another stack may have joined it). */
+        boolean stillThere() {
+            return !item.isRemoved() && ItemStack.isSameItemSameComponents(item.getItem(), what) && item.getItem().getCount() >= what.getCount();
+        }
+
+        void takeBack() {
+            ItemStack rest = item.getItem().copyWithCount(item.getItem().getCount() - what.getCount());
+            if (rest.isEmpty()) item.discard();
+            else item.setItem(rest);
         }
     }
 
     private static final List<Event> HAPPENED = new ArrayList<>();
+    /** Coins that have been tossed: the zone, contract or named end, and when. No second toss for the same one. */
+    private static final Map<Object, Long> ASKED = new HashMap<>();
+    static final int ASKED_FOR = 24000;
     /** Where the enemies round a Chaos Mist stood, a sample a second, newest last. */
     private static final Map<UUID, Map<UUID, List<Vec3>>> STOOD = new HashMap<>();
 
@@ -156,19 +194,38 @@ public final class TruthUncertain {
     }
 
     static void noteDeath(LivingEntity dead) {
-        if (dead instanceof Mob mob && Marionette.isSummoned(mob)) return;
-        Event event = new Event(Kind.DEATH, (ServerLevel) dead.level(), dead, null, TruthTable.name(dead));
+        ServerLevel sl = (ServerLevel) dead.level();
+        if (Dispel.isConjured(dead) || dead.getY() < sl.getMinY()) return;               // nothing to stand up in, or on
+        Event event = new Event(Kind.DEATH, sl, dead, null, TruthTable.name(dead));
         if (!(dead instanceof Player)) {
             TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, dead.registryAccess());
             dead.saveWithoutId(out);
             event.body = out.buildResult();
+            for (ItemEntity item : sl.getEntitiesOfClass(ItemEntity.class, dead.getBoundingBox().inflate(2), i -> i.tickCount == 0)) {
+                BeyonderCharacteristic power = item.getItem().get(ModDataComponents.CHARACTERISTIC.get());
+                if (power == null || event.power != null) continue;
+                event.power = power;                                                  // a Beyonder mob's has just left it
+                event.fell.add(new Dropped(item));
+            }
         }
         note(event);
+    }
+
+    /** The last word on what a death leaves: it comes right after died(...). */
+    static void dropped(LivingDropsEvent event) {
+        if (HAPPENED.isEmpty() || event.getEntity() instanceof Player) return;
+        Event death = HAPPENED.getLast();
+        if (death.kind != Kind.DEATH || !death.whom.equals(event.getEntity().getUUID()) || death.asked) return;
+        for (ItemEntity item : event.getDrops()) death.fell.add(new Dropped(item));
     }
 
     private static void note(Event event) {
         HAPPENED.add(event);
         if (HAPPENED.size() > 200) HAPPENED.removeFirst();
+    }
+
+    private static void forgetOld() {
+        HAPPENED.removeIf(Event::isOver);
     }
 
     /** Once a second for every Chaos Mist: where its enemies are. */
@@ -204,8 +261,12 @@ public final class TruthUncertain {
     // Nothing Is Certain
     // =========================
 
-    /** One line of the list: what it was, how sure the answer is, and what happens when it did not. */
-    record Question(Kind kind, String title, String words, double chance, @Nullable LivingEntity against, BooleanSupplier undo) {}
+    /** One line of the list: what it was, how sure the answer is, what happens when it did not (false: too late), and once it is asked. */
+    record Question(Kind kind, String title, String words, double chance, @Nullable LivingEntity against, BooleanSupplier undo, Runnable asked) {
+        Question(Kind kind, String title, String words, BooleanSupplier undo) {
+            this(kind, title, words, 1, null, undo, () -> {});
+        }
+    }
 
     static AbilityWheel.Result nothingIsCertain(ServerPlayer player, ServerLevel sl) {
         List<Question> questions = questions(player, sl);
@@ -226,63 +287,75 @@ public final class TruthUncertain {
 
     static List<Question> questions(ServerPlayer player, ServerLevel sl) {
         List<Question> out = new ArrayList<>();
-        HAPPENED.removeIf(e -> e.level.getGameTime() - e.time > REMEMBERED);
+        forgetOld();
+        ASKED.values().removeIf(when -> sl.getGameTime() - when > ASKED_FOR);
         for (int i = HAPPENED.size() - 1; i >= 0; i--) {
             Event e = HAPPENED.get(i);
             if (!e.near(player) || e.kind != Kind.DEATH) continue;
-            out.add(new Question(Kind.DEATH, e.title + " died", "They did not. They stand up where they fell, at half health.", 1, null, () -> undoDeath(e)));
+            boolean yours = e.whom.equals(player.getUUID());
+            out.add(new Question(Kind.DEATH, (yours ? "You" : e.title) + " died", (yours ? "You did not. You stand up where you" : "They did not. They stand up where they") + " fell, at half health.", () -> undoDeath(e)));
         }
         for (int i = HAPPENED.size() - 1; i >= 0 && out.size() < 24; i--) {
             Event e = HAPPENED.get(i);
             if (!e.near(player) || e.kind != Kind.BLOW || !(sl.getEntity(e.whom) instanceof LivingEntity victim) || !victim.isAlive()) continue;
             String whose = victim == player ? "You were hurt" : TruthTable.name(victim) + " was hurt";
             out.add(new Question(Kind.BLOW, whose + (e.by == null ? "" : " by " + TruthTable.name(e.by)),
-                    "It never landed: " + Math.round(e.amount) + " health back, and what it left behind is gone.", 1, null, () -> undoBlow(e, victim)));
+                    "It never landed: " + Math.round(e.amount) + " health back, and what it left behind is gone.", () -> undoBlow(e, victim)));
         }
         for (UUID id : List.copyOf(STOOD.getOrDefault(player.getUUID(), Map.of()).keySet())) {
             if (!(sl.getEntity(id) instanceof LivingEntity enemy) || !enemy.isAlive()) continue;
             Vec3 from = leftFrom(player, enemy);
             if (from != null) out.add(new Question(Kind.MOVE, TruthTable.name(enemy) + " got away", "It is still where it was.", chance(player, enemy), enemy, () -> {
+                if (!enemy.isAlive() || enemy.isRemoved() || enemy.level() != sl) return false;
                 enemy.stopRiding();
                 enemy.teleportTo(from.x, from.y, from.z);
                 enemy.setDeltaMovement(Vec3.ZERO);
                 enemy.hurtMarked = true;
-                STOOD.getOrDefault(player.getUUID(), Map.of()).remove(id);
                 return true;
+            }, () -> {
+                Map<UUID, List<Vec3>> stood = STOOD.get(player.getUUID());
+                if (stood != null) stood.remove(id);                                  // whatever the coin said, this flight is over
             }));
         }
         words(player, sl, out);
         for (LivingEntity one : sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(REACH), LivingEntity::isAlive)) {
             if (!AngelOfRedemptionTrinity.isNamed(one)) continue;
             LivingEntity by = sl.getEntity(uuid(AngelOfRedemptionTrinity.namedBy(one))) instanceof LivingEntity namer ? namer : null;
-            if (by == player) continue;
+            String end = one.getUUID() + " " + AngelOfRedemptionTrinity.namedUntil(one);
+            if (by == player || ASKED.containsKey(end)) continue;
             out.add(new Question(Kind.END, "The end of " + (one == player ? "you" : TruthTable.name(one)), "It is inevitable. Or is it? An even coin that both of you see.",
                     COIN, by, () -> {
+                if (!AngelOfRedemptionTrinity.isNamed(one)) return false;
                 AngelOfRedemptionTrinity.unname(one);
                 if (one instanceof ServerPlayer p) Spells.tell(p, Component.literal("Your end is no longer certain."));
                 return true;
-            }));
+            }, () -> ASKED.put(end, sl.getGameTime())));
         }
         return out;
     }
 
     /** Decrees, domains, contracts and commands. */
     private static void words(ServerPlayer player, ServerLevel sl, List<Question> out) {
-        for (LivingEntity owner : Zone.ownersNear(sl, player.position(), REACH, o -> Spells.isEnemy(player, o))) {
-            out.add(new Question(Kind.WORD, "What " + TruthTable.name(owner) + " laid down here", "The decree, law or field was never spoken.", chance(player, owner), owner,
-                    () -> Zone.closeNear(sl, player.position(), REACH, o -> o == owner) > 0));
-        }
+        Map<LivingEntity, List<Zone>> laid = new java.util.LinkedHashMap<>();
+        for (Zone zone : Zone.near(sl, player.position(), REACH, o -> Spells.isEnemy(player, o)))
+            if (!ASKED.containsKey(zone)) laid.computeIfAbsent(zone.owner(), o -> new ArrayList<>()).add(zone);
+        laid.forEach((owner, zones) -> out.add(new Question(Kind.WORD, "What " + TruthTable.name(owner) + " laid down here", "The decree, law or field was never spoken.",
+                chance(player, owner), owner, () -> {
+            boolean any = false;
+            for (Zone zone : zones) any |= zone.close();
+            return any;
+        }, () -> zones.forEach(zone -> ASKED.put(zone, sl.getGameTime())))));
         for (SoulPact.Pact pact : SoulPact.of(player)) {
-            if (pact.maker().equals(player.getUUID())) continue;
+            if (pact.maker().equals(player.getUUID()) || ASKED.containsKey(pact.id())) continue;
             LivingEntity maker = sl.getEntity(pact.maker()) instanceof LivingEntity m ? m : null;
             out.add(new Question(Kind.WORD, "Your contract with " + pact.makerName(), "It was never signed.", chance(player, maker), maker, () -> {
                 SoulPact.end(sl, pact);
                 return true;
-            }));
+            }, () -> ASKED.put(pact.id(), sl.getGameTime())));
         }
         for (LivingEntity one : own(player, sl)) {
             if (!Root.isRooted(one) && !Silence.isSilenced(one) && !AbilityLock.isLocked(one)) continue;
-            out.add(new Question(Kind.WORD, (one == player ? "You are" : TruthTable.name(one) + " is") + " held", "The word that holds " + (one == player ? "you" : "them") + " was never said.", 1, null, () -> {
+            out.add(new Question(Kind.WORD, (one == player ? "You are" : TruthTable.name(one) + " is") + " held", "The word that holds " + (one == player ? "you" : "them") + " was never said.", () -> {
                 TruthAmbition.release(one, 20);
                 return true;
             }));
@@ -304,13 +377,17 @@ public final class TruthUncertain {
         }
     }
 
-    /** The coin falls. True: it did not happen. */
+    /** The coin falls. True: it did not happen. A question that comes too late costs nothing. */
     static boolean ask(ServerPlayer player, Question question, double roll) {
-        ServerLevel sl = (ServerLevel) player.level();
-        boolean not = roll < question.chance && question.undo.getAsBoolean();
-        TruthFxHighest.asked(sl, player, not);
-        String answer = question.title + (not ? ". No, it did not." : ". Yes, it did.");
-        Spells.tell(player, Component.literal(answer));
+        boolean not = roll < question.chance;
+        if (not && !question.undo.getAsBoolean()) {
+            Spells.giveSpirituality(player, Spells.costFor(player, COST));
+            Truth.refuse(player, "It is too late to ask that.");
+            return false;
+        }
+        question.asked.run();
+        TruthFxHighest.asked((ServerLevel) player.level(), player, not);
+        Spells.tell(player, Component.literal(question.title + (not ? "? No. It never happened." : "? It did.")));
         if (question.kind == Kind.END && question.against instanceof ServerPlayer namer) {
             namer.sendSystemMessage(Component.literal("It is inevitable, against Nothing Is Certain: " + (not ? "it is uncertain." : "it is inevitable.")));
             TruthFxHighest.asked((ServerLevel) namer.level(), namer, not);
@@ -319,14 +396,19 @@ public final class TruthUncertain {
     }
 
     static boolean undoBlow(Event event, LivingEntity victim) {
-        if (event.asked || !victim.isAlive()) return false;
+        if (event.asked || !victim.isAlive() || victim.isRemoved()) return false;
         event.asked = true;
         victim.setHealth(Math.min(victim.getMaxHealth(), victim.getHealth() + event.amount));
-        victim.clearFire();
-        for (MobEffectInstance effect : List.copyOf(victim.getActiveEffects()))
-            if (!effect.getEffect().value().isBeneficial()) victim.removeEffect(effect.getEffect());
-        TruthFxHighest.neverWas(event.level, victim);
+        unharm(victim);
+        TruthFxHighest.neverWas((ServerLevel) victim.level(), victim);
         return true;
+    }
+
+    /** What a wound left behind is gone. */
+    private static void unharm(LivingEntity one) {
+        one.clearFire();
+        for (MobEffectInstance effect : List.copyOf(one.getActiveEffects()))
+            if (!effect.getEffect().value().isBeneficial()) one.removeEffect(effect.getEffect());
     }
 
     static boolean undoDeath(Event event) {
@@ -351,22 +433,49 @@ public final class TruthUncertain {
             CompoundTag tag = event.body.copy();
             tag.putFloat("Health", 1f);
             tag.putShort("DeathTime", (short) 0);
+            tag.remove("leash");                                                      // the lead fell off, and lies there
             if (!(event.type.create(sl, EntitySpawnReason.TRIGGERED) instanceof LivingEntity made)) return false;
             made.load(TagValueInput.create(ProblemReporter.DISCARDING, sl.registryAccess(), tag));
             made.setUUID(event.whom);
             made.setDeltaMovement(Vec3.ZERO);
             made.setPos(event.where);
+            made.resetFallDistance();
+            made.setAirSupply(made.getMaxAirSupply());
+            boolean whole = event.fell.stream().allMatch(Dropped::stillThere);
+            if (!whole) event.fell.forEach(dropped -> without(made, dropped.what));
+            if (event.power != null) {
+                BeyonderMobs.make(made, event.power.pathway(), event.power.sequence());
+                if (!whole) BeyonderMobs.clear(made);
+            }
             if (!sl.addFreshEntity(made)) {
                 made.setUUID(UUID.randomUUID());                                      // its old body is still being taken away
                 if (!sl.addFreshEntity(made)) return false;
             }
+            if (whole) event.fell.forEach(Dropped::takeBack);
+            made.skipDropExperience();                                                // it has given that already
             back = made;
         }
         event.asked = true;
+        unharm(back);
         back.setHealth(back.getMaxHealth() / 2);
         DeathSaves.grace(back, DeathSaves.GRACE);
         TruthFxHighest.stoodUp(sl, back);
         return true;
+    }
+
+    /** The slot numbers of the item command: hands and armour from 98, a villager's or piglin's bag from 300, a donkey's chest at 499 and 500. */
+    private static final int FIRST_SLOT = 98, LAST_SLOT = 520;
+
+    /** What it dropped is not still on it: worn, held, or in its bags. */
+    private static void without(LivingEntity made, ItemStack dropped) {
+        int left = dropped.getCount();
+        for (int slot = FIRST_SLOT; slot <= LAST_SLOT && left > 0; slot++) {
+            SlotAccess access = made.getSlot(slot);
+            if (access == null || access.get().isEmpty() || !ItemStack.isSameItemSameComponents(access.get(), dropped)) continue;
+            int taken = Math.min(left, access.get().getCount());
+            access.set(access.get().copyWithCount(access.get().getCount() - taken));
+            left -= taken;
+        }
     }
 
     // =========================
@@ -413,13 +522,14 @@ public final class TruthUncertain {
     }
 
     static void serverTick(long time) {
+        if (!HAPPENED.isEmpty() && time % 100 == 0) forgetOld();
         if (FOGS.isEmpty()) return;
         for (Fog fog : List.copyOf(FOGS.values())) {
             if (fog.until <= fog.level.getGameTime() || fog.owner.isRemoved() || fog.owner.level() != fog.level) {
                 endFog(fog.owner);
                 continue;
             }
-            if (time % 20 == 0) TruthFxHighest.fogBeat(fog.level, fog.center, FOG_RADIUS);
+            if (time % 20 == 0) TruthFxHighest.fogBeat(fog.level, fog.owner, fog.center, FOG_RADIUS);
             if (time % 20 != 0) continue;
             for (LivingEntity one : inside(fog)) {
                 if (!Spells.isEnemy(fog.owner, one)) continue;
@@ -502,7 +612,7 @@ public final class TruthUncertain {
         Fog fog = FOGS.remove(player.getUUID());
         if (fog == null) return;
         HudTimer.hide(player, FOG_TIMER);
-        TruthFxHighest.fogEnds(fog.level, fog.center);
+        TruthFxHighest.fogEnds(fog.level, fog.center, FOG_RADIUS);
     }
 
     // =========================
@@ -515,16 +625,16 @@ public final class TruthUncertain {
     }
 
     /** One way the fog can settle. */
-    public record Outcome(String icon, String title, String description, Certainty certainty) {}
+    public record Outcome(String icon, String title, String brief, String description, Certainty certainty) {}
 
     static final float SETTLE_DAMAGE = 60, SETTLE_KILLS_BELOW = 0.25f;
     static final int SETTLE_HOLD = 100;
 
     public static final List<Outcome> OUTCOMES = new ArrayList<>(List.of(
-            new Outcome("event_blow", "Every blow landed", "Every enemy in the fog takes " + Math.round(SETTLE_DAMAGE) + ".", (owner, sl, inside) -> {
+            new Outcome("event_blow", "Every blow landed", Math.round(SETTLE_DAMAGE) + " damage", "Every enemy in the fog takes " + Math.round(SETTLE_DAMAGE) + ".", (owner, sl, inside) -> {
                 for (LivingEntity one : inside) if (Spells.isEnemy(owner, one)) Spells.strikeThrough(owner, one, SETTLE_DAMAGE);
             }),
-            new Outcome("event_word", "I was never hurt", "You and your allies in the fog are at full health, and nothing holds or curses you.", (owner, sl, inside) -> {
+            new Outcome("event_word", "I was never hurt", "full health", "You and your allies in the fog are at full health, and nothing holds or curses you.", (owner, sl, inside) -> {
                 List<LivingEntity> own = new ArrayList<>(inside);
                 own.removeIf(one -> one != owner && !Spells.isFriend(owner, one));
                 if (!own.contains(owner)) own.add(owner);
@@ -535,11 +645,11 @@ public final class TruthUncertain {
                     TruthFxHighest.neverWas(sl, one);
                 }
             }),
-            new Outcome("event_move", "Nobody left", "Every enemy in the fog is held where it stands for " + SETTLE_HOLD / 20 + " seconds.", (owner, sl, inside) -> {
+            new Outcome("event_move", "Nobody left", SETTLE_HOLD / 20 + " s hold", "Every enemy in the fog is held where it stands for " + SETTLE_HOLD / 20 + " seconds.", (owner, sl, inside) -> {
                 for (LivingEntity one : inside) if (Spells.isEnemy(owner, one))
                     Root.apply(one, Spells.holdLength(one, SETTLE_HOLD), RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT);
             }),
-            new Outcome("event_death", "The weak were already dead", "Every enemy in the fog below a quarter of its health dies. Bosses and higher Sequences take " + Math.round(SETTLE_DAMAGE) + " instead.", (owner, sl, inside) -> {
+            new Outcome("event_death", "The weak were already dead", "below 25%", "Every enemy in the fog below a quarter of its health dies. Bosses and higher Sequences take " + Math.round(SETTLE_DAMAGE) + " instead.", (owner, sl, inside) -> {
                 for (LivingEntity one : inside) {
                     if (!Spells.isEnemy(owner, one) || one.getHealth() >= one.getMaxHealth() * SETTLE_KILLS_BELOW) continue;
                     if (Spells.isBoss(one) || SequenceGap.stronger(one, owner)) Spells.strikeThrough(owner, one, SETTLE_DAMAGE);
@@ -550,7 +660,7 @@ public final class TruthUncertain {
     static AbilityWheel.Result settleTheMist(ServerPlayer player, ServerLevel sl) {
         if (!hasFog(player)) return Truth.refuse(player, "There is no Chaos Mist to settle.");
         AbilityList list = AbilityList.create("truth_settle_the_mist").title("Settle the Mist").hint("One thing in it was certain all along");
-        for (Outcome outcome : OUTCOMES) list.row(TruthFx.SMALL + outcome.icon, outcome.title, "certain").description(outcome.description);
+        for (Outcome outcome : OUTCOMES) list.row(TruthFx.SMALL + outcome.icon, outcome.title, outcome.brief).description(outcome.description);
         list.onPick((p, picks) -> {
             if (!picks.isEmpty()) settle(p, (ServerLevel) p.level(), OUTCOMES.get(picks.getFirst()));
         }).open(player);
@@ -559,7 +669,10 @@ public final class TruthUncertain {
 
     static boolean settle(ServerPlayer player, ServerLevel sl, Outcome outcome) {
         Fog fog = FOGS.get(player.getUUID());
-        if (fog == null || !hasFog(player)) return false;
+        if (fog == null || !hasFog(player)) {
+            Truth.refuse(player, "There is no Chaos Mist to settle.");
+            return false;
+        }
         List<LivingEntity> inside = inside(fog);
         endFog(player);
         TruthFxHighest.settled(sl, player);
@@ -592,11 +705,13 @@ public final class TruthUncertain {
 
     static void clear() {
         HAPPENED.clear();
+        ASKED.clear();
         STOOD.clear();
         FOGS.clear();
     }
 
     static void clearState(Player player) {
+        for (Event event : HAPPENED) if (event.kind == Kind.DEATH && event.whom.equals(player.getUUID())) event.woke = event.level.getGameTime();
         STOOD.remove(player.getUUID());
         endFog(player);
     }

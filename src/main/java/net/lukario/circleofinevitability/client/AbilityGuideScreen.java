@@ -28,6 +28,7 @@ public final class AbilityGuideScreen extends Screen {
     private static final int WHITE = 0xFFF6F0FB;
     private static final int MUTED = 0xFFB9AEC6;
     private static final int CARD_HEIGHT = 59;
+    private static final int SUMMARY_Y = 34;          // where a card's summary begins, under its name and key
     private final AbilityGuide guide;
     private final int sequence;
     private final List<String> sections;
@@ -36,6 +37,7 @@ public final class AbilityGuideScreen extends Screen {
     private int pageCount;
     private int left;
     private int span;
+    private int top;                                 // where the cards begin, under the tabs
 
     private AbilityGuideScreen(AbilityGuide guide, int sequence) {
         super(Component.literal(guide.title()));
@@ -56,25 +58,35 @@ public final class AbilityGuideScreen extends Screen {
         span = Math.min(width - 20, 800);
         left = (width - span) / 2;
         int tabWidth = Math.min(92, span / sections.size());
+        boolean fits = sections.stream().allMatch(name -> font.width(name) <= tabWidth - 6);
+        int tabX = left, tabY = 35;
         for (int i = 0; i < sections.size(); i++) {
             int index = i;
-            addRenderableWidget(new Tab(left + i * tabWidth, 35, tabWidth - 2, sections.get(i), section == i, () -> {
+            // equal tabs in one row; when a name would be cut off, each as wide as its name, in as many rows as they need
+            int wide = fits ? tabWidth : Math.min(span, font.width(sections.get(i)) + 14);
+            if (tabX + wide > left + span + 2) {
+                tabX = left;
+                tabY += 20;
+            }
+            addRenderableWidget(new Tab(tabX, tabY, wide - 2, sections.get(i), section == i, () -> {
                 section = index;
                 page = 0;
                 rebuildWidgets();
             }));
+            tabX += wide;
         }
+        top = tabY + 24;
 
         List<Card> cards = guide.cards().stream().filter(c -> c.section().equals(sections.get(section))).toList();
         int columns = Math.min(3, Math.max(1, span / 202));
-        int rows = Math.max(1, (height - 82) / (CARD_HEIGHT + 3));
+        int rows = Math.max(1, (height - top - 23) / (CARD_HEIGHT + 3));
         int capacity = rows * columns;
         pageCount = (cards.size() + capacity - 1) / capacity;
         page = Math.clamp(page, 0, pageCount - 1);
         int cardWidth = (span + 4) / columns - 4;
         for (int i = 0; i < capacity && page * capacity + i < cards.size(); i++) {
             addRenderableWidget(new AbilityCard(left + i % columns * (cardWidth + 4),
-                    59 + i / columns * (CARD_HEIGHT + 3), cardWidth, cards.get(page * capacity + i)));
+                    top + i / columns * (CARD_HEIGHT + 3), cardWidth, cards.get(page * capacity + i)));
         }
         if (pageCount > 1) {
             var prev = addRenderableWidget(new Tab(left, height - 21, 24, "‹", false, () -> changePage(-1)));
@@ -145,6 +157,7 @@ public final class AbilityGuideScreen extends Screen {
         private final Identifier icon;
         private final boolean locked;
         private final List<FormattedCharSequence> detailLines;
+        private final List<FormattedCharSequence> summaryLines;
 
         AbilityCard(int x, int y, int w, Card card) {
             super(x, y, w, CARD_HEIGHT, Component.literal(card.name()));
@@ -156,9 +169,19 @@ public final class AbilityGuideScreen extends Screen {
             String cost = card.baseCost() == Card.VARIABLE_COST ? "varies by pick" : Integer.toString((int) card.baseCost());
             String stats = card.gesture() == AbilityGuide.Gesture.PASSIVE ? "" : "\nBase spirituality  " + cost;
             if (card.cooldown() > 0) stats += "    Base cooldown  " + AbilityGuide.seconds(card.cooldown()) + "s";
+            // a summary too long for its card ends in dots there, and stands whole in the details
+            var summary = font.split(Component.literal(card.summary()), w - 16);
+            int fit = (CARD_HEIGHT - SUMMARY_Y) / font.lineHeight;
+            boolean cut = summary.size() > fit;
+            if (cut) {
+                String last = font.plainSubstrByWidth(plain(summary.get(fit - 1)), w - 16 - font.width("…")).stripTrailing() + "…";
+                summary = new java.util.ArrayList<>(summary.subList(0, fit - 1));
+                summary.add(Component.literal(last).getVisualOrderText());
+            }
+            summaryLines = summary;
             var text = Component.literal(card.name() + "  ·  " + binding).withStyle(ChatFormatting.AQUA)
                     .append(Component.literal("\n" + rank + stats).withStyle(ChatFormatting.GOLD))
-                    .append(Component.literal("\n\n" + card.details()).withStyle(ChatFormatting.WHITE));
+                    .append(Component.literal((cut ? "\n\n" + card.summary() : "") + (cut && card.details().isEmpty() ? "" : "\n\n" + card.details())).withStyle(ChatFormatting.WHITE));
             setTooltip(Tooltip.create(text));
             detailLines = font.split(text, Math.min(255, AbilityGuideScreen.this.width - 24));
         }
@@ -187,12 +210,20 @@ public final class AbilityGuideScreen extends Screen {
             g.text(font, card.name(), textX, y + 7, locked ? MUTED : MINT, false);
             String unlock = locked ? "  ·  Locked " + card.sequence() : "";
             g.text(font, font.plainSubstrByWidth(binding + unlock, width - 47), textX, y + 20, GOLD, false);
-            int lineY = y + 34;
-            for (FormattedCharSequence line : font.split(Component.literal(card.summary()), width - 16)) {
-                if (lineY + font.lineHeight > getBottom()) break;
+            int lineY = y + SUMMARY_Y;
+            for (FormattedCharSequence line : summaryLines) {
                 g.text(font, line, x + 8, lineY, WHITE, false);
                 lineY += font.lineHeight;
             }
+        }
+
+        private static String plain(FormattedCharSequence line) {
+            StringBuilder out = new StringBuilder();
+            line.accept((index, style, codePoint) -> {
+                out.appendCodePoint(codePoint);
+                return true;
+            });
+            return out.toString();
         }
 
         @Override protected void updateWidgetNarration(NarrationElementOutput output) {

@@ -29,9 +29,11 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -167,6 +169,7 @@ final class TruthOpposites {
                 }
             }
             case SACRED_PROFANE -> {
+                field.corruption.keySet().retainAll(all.stream().map(Entity::getUUID).toList());       // out there it changes again
                 for (LivingEntity one : all) {
                     one.removeAllEffects();
                     if (!(one instanceof ServerPlayer player)) continue;
@@ -193,9 +196,18 @@ final class TruthOpposites {
         }
     }
 
-    /** Before anything changes the blow: how much it is by itself. */
+    /** Before anything changes the blow: how much it is by itself. A raised shield is a defence like any other. */
     static void attacked(LivingAttackEvent event) {
-        if (!FIELDS.isEmpty() && dissolved(event.getEntity(), Pair.ATTACK_DEFENCE)) PLAIN.put(event.getEntity().getUUID(), event.getAmount());
+        LivingEntity victim = event.getEntity();
+        if (FIELDS.isEmpty() || !dissolved(victim, Pair.ATTACK_DEFENCE)) return;
+        if (victim.isBlocking()) victim.stopUsingItem();
+        if (victim.invulnerableTime > 10 && !event.getSource().is(DamageTypeTags.BYPASSES_COOLDOWN)) PLAIN.remove(victim.getUUID());   // the rest of the last blow
+        else PLAIN.put(victim.getUUID(), event.getAmount());
+    }
+
+    /** Where blessings and curses are the same, neither takes hold. */
+    static void applicable(MobEffectEvent.Applicable event) {
+        if (!FIELDS.isEmpty() && dissolved(event.getEntity(), Pair.SACRED_PROFANE)) event.setResult(Result.DENY);
     }
 
     static void hurt(LivingHurtEvent event) {
@@ -245,7 +257,7 @@ final class TruthOpposites {
         }
         fallen += Zone.closeNear(sl, target.position(), 48, owner -> owner == target);
         SequenceGap.level(target, SequenceGap.sequenceOf(caster), PROFANE_TICKS);
-        TruthFxHighest.profaned(sl, target, PROFANE_TICKS);
+        TruthFxHighest.profaned(sl, caster, target);
         Spells.tell(caster, Component.literal(TruthTable.name(target) + " is no better than you."
                 + (fallen == 0 ? "" : " " + fallen + (fallen == 1 ? " thing" : " things") + " that held it up fell.")));
         if (target instanceof ServerPlayer other) Spells.tell(other, Component.literal("What was sacred about you is gone."));

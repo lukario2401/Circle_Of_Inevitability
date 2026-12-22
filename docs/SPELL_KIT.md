@@ -23,6 +23,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A model with an animation of my own that hits what it reaches | [`AnimatedShot`](#animatedshot-a-model-that-hits-along-its-own-animation) | `combat/` |
 | 5, 4, 3, 2, 1 on the screen and then something happens | [`Countdown`](#3-countdown) | `combat/` |
 | A small clock next to the hotbar ("Revive 27s") | [`HudTimer`](#hudtimer-a-small-clock-next-to-the-hotbar) | `combat/` |
+| Fog over one player's view (the distance and the sky lost in a colour) | [`FogVeil`](#fogveil-fog-over-one-players-view) | `combat/` |
 | A small counter next to the hotbar ("[sigil] Order 4/9") | [`HudCounter`](#hudcounter-a-small-counter-next-to-the-hotbar) | `combat/` |
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | A hidden spot that springs once when an enemy steps on it (a snare, a mine, a rune) | [`Trap`](#trap-a-hidden-spot-that-springs-once) | `combat/` |
@@ -615,6 +616,18 @@ HudTimer.hide(player, "my_pathway_ward");                            // it ended
 
 `Countdown` or `HudTimer`? `Countdown` is loud, sits in the middle of the screen and runs your code at the end. `HudTimer` is quiet, sits by the hotbar and only shows.
 
+### FogVeil: fog over one player's view
+
+The game's own distance fog, brought nearer and given a colour, sky and all. Only that player sees it, and it costs nothing to draw, so it carries a thick fog that particles alone cannot.
+
+```java
+FogVeil.show(player, 0xC4C5CC, 5, 52, 30);      // clear for 5 blocks, nothing left to see at 52, for 30 ticks
+FogVeil.lift(player);                           // before its time
+```
+
+- It rolls in and lifts over a second and a half. For a fog that lies somewhere, show it once a second, for a little longer than that, to whoever stands in it (`TruthFxHighest.fogBeat`: its owner sees farther than the enemies).
+- It is dark at night, never thins a thicker fog (Blindness, Darkness), and is not seen under water. One veil at a time: the newest.
+
 ### HudCounter: a small counter next to the hotbar
 
 A picture, a word and a number out of a cap, to the left of the hotbar: `[sigil] Order 4/9`. For anything a Pathway counts and the player should keep an eye on, when a number reads better than a row of pictures (the Prince Of Abolition's standing orders, charges, stacks).
@@ -672,7 +685,7 @@ Zone.at(ground, 8)                                       // its middle on the gr
 | `Zone.centerOf(player, name)`, `radiusOf`, `ticksOpen` | Where its middle is now (an aura moves), how far it reaches, how long it has been open (a field that grows stronger the longer it stands) |
 | `Zone.addShelter((zoneOwner, entity) -> ...)` | Once, in a static block: while it says `true`, no zone of `zoneOwner` acts on `entity` (it is skipped as if it stood outside). A pocket out of the world, a sanctuary no field reaches (the Black Emperor's Abolition) |
 | `Zone.extend(player, name, ticks)` | It lasts that much longer (a second layer of a Prohibition). `false` if there is none |
-| `Zone.ownersNear(sl, spot, radius, owner -> ...)` | Whose zones `closeNear` would end with the same question, once each. Ends nothing |
+| `Zone.near(sl, spot, radius, owner -> ...)` | The zones `closeNear` would end with the same question. Ends nothing: `zone.owner()` says whose, `zone.close()` ends that one |
 | `Zone.closeNear(sl, spot, radius, owner -> ...)` | Ends every zone whose middle is within `radius` of `spot` and whose owner the test names; returns how many. `Decree`s are zones, so they end too (Quell Disorder: `owner -> !Spells.isFriend(player, owner)`) |
 
 Good to know:
