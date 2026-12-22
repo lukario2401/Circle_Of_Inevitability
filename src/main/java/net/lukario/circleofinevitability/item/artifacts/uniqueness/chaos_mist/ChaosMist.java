@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.MeterTooltip;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
@@ -126,9 +128,12 @@ public final class ChaosMist {
         return UNIQUENESS.is(stack);
     }
 
-    /** True while the sphere is in either hand: it acts at full strength. Client and server. */
+    /**
+     * True while the sphere is in either hand, or anywhere on a Beyonder of its own Pathway (Truth: it never sleeps on
+     * them, luka 2026-12-22): it acts at full strength. Client and server.
+     */
     public static boolean awake(@Nullable Player player) {
-        return player != null && (isSphere(player.getMainHandItem()) || isSphere(player.getOffhandItem()));
+        return player != null && (hand(player) != null || Truth.PATHWAY.equals(SoulCore.getPathway(player)) && inInventory(player));
     }
 
     /** True while the sphere is anywhere on the player (hands, inventory, armour slots). Server. */
@@ -138,8 +143,10 @@ public final class ChaosMist {
 
     /** True while the sphere is anywhere on the player. Client and server (looks through the inventory itself). */
     public static boolean onPlayer(@Nullable Player player) {
-        if (player == null) return false;
-        if (awake(player)) return true;
+        return player != null && (hand(player) != null || inInventory(player));
+    }
+
+    private static boolean inInventory(Player player) {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++)
             if (isSphere(inventory.getItem(i))) return true;

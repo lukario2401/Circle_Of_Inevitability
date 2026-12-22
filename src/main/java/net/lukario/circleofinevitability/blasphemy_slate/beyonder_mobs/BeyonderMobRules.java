@@ -118,11 +118,13 @@ public final class BeyonderMobRules {
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.PATHWAY,
                     ModItems.HANGED_MAN),                                    // the Hanged Man, a soul glove
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury.PATHWAY,
-                    ModItems.WHEEL_OF_FORTUNE));                             // the Wheel of Fortune, a bone die
+                    ModItems.WHEEL_OF_FORTUNE),                              // the Wheel of Fortune, a bone die
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.PATHWAY,
+                    ModItems.CHAOS_MIST));  // the Mist Sphere, glass and fog
 
     /**
-     * Uniquenesses of a Pathway the mod does not have, dropped by the bosses of Pathways near it, beside (not instead
-     * of) their own: the Mist Sphere (the Broker / Chaos Mist Pathway, a Son of Chaos Pathway) comes from Prince Of
+     * Uniquenesses of another Pathway, dropped by the bosses of Pathways near it, beside (not instead of) their own: the
+     * Mist Sphere (the Truth Pathway's own, a Son of Chaos Pathway) also comes from Prince Of
      * Abolition and Hand Of Order Sequence 0 and 1 bosses (luka 2026-12-21). Each one rolls by itself, at
      * BORROWED_DROP_CHANCE. A new one: one entry here per Pathway that may drop it.
      */

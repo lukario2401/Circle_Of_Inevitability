@@ -1,0 +1,8 @@
+{
+  "motion": { "mode": "orbit", "orbit_radius": 3 },
+  "collision": { "mode": "solid" },
+  "range": 6,
+  "duration": 400,
+  "cancel_on_damage": true,
+  "display": { "return_ticks": 6 }
+}

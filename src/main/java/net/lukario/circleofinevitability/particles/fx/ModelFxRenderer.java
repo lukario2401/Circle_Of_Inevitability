@@ -190,8 +190,9 @@ public final class ModelFxRenderer {
             // (unless the model is what they turned into: ModelFx.shownWhileHidden())
             if (fx.followsEntity() && !fx.isShownWhileHidden() && ClientConcealment.isHidden(fx.followId())) continue;
             // what you wear on your own head is not drawn in first person, like a helmet: it would hang in your face
-            // (unless it is held out in front of the eyes on purpose: ModelFx.seenByWearer())
-            if (fx.turnsWithHead() && !fx.isSeenByWearer() && !camera.isDetached() && camera.entity() != null
+            // (unless it is held out in front of the eyes on purpose: ModelFx.seenByWearer()); nor is a body model marked
+            // ModelFx.unseenByWearer()
+            if (fx.followsEntity() && fx.isUnseenByWearer() && !camera.isDetached() && camera.entity() != null
                     && camera.entity().getId() == fx.followId()) continue;
 
             ModelFx.Pose pose = fx.poseAt(time);

@@ -1086,7 +1086,8 @@ the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune"
 ```
 
 The Uniqueness of the Broker (Chaos Mist) Pathway of the Uncertain Mist: a clear glass sphere with pale white fog
-shifting inside (luka, 2026-12-21). The mod has no Broker Pathway, so it drops from the Sequence 0 and 1 bosses of two
+shifting inside (luka, 2026-12-21). It drops from the Sequence 0 and 1 bosses of the **Truth** Pathway, its own (`UNIQUENESSES`, full
+chance), and on a Beyonder of that Pathway it is awake wherever they carry it. It also drops from the bosses of two
 other Son of Chaos Pathways, **Prince Of Abolition** and **Hand Of Order**, killed by a player: beside (not instead of)
 their own Uniqueness, on its own roll (50% at Sequence 0, 12.5% at Sequence 1; `BeyonderMobRules.BORROWED_UNIQUENESSES`).
 
@@ -1797,7 +1798,8 @@ show that icon in the GUI and a 3D orb everywhere else. docs/CHAOS_MIST_LOOKS.md
 
 ### A Uniqueness of a Pathway the mod lacks, and a chooser list of its own (The Mist Sphere)
 
-The mod has no Broker Pathway, so the Mist Sphere is a **borrowed** Uniqueness: `BeyonderMobRules.BORROWED_UNIQUENESSES`
+The Mist Sphere belongs to the Truth Pathway (since 2026-12-22): its bosses drop it, and it is awake anywhere on a
+Truth Beyonder. Before that Pathway existed it was only a **borrowed** Uniqueness, and that drop stays: `BeyonderMobRules.BORROWED_UNIQUENESSES`
 maps a Pathway to Uniquenesses its Sequence 0 and 1 bosses may drop **beside** their own, each on its own roll at
 `BORROWED_DROP_CHANCE` (half the own drop's chance). `BeyonderMobRules.UNIQUENESSES` is a `Map.ofEntries` now, so it
 has no 10-entry limit.

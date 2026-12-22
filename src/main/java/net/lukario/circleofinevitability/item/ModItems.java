@@ -163,6 +163,23 @@ public final class ModItems {
                         Component.translatable("tooltip.circle_of_inevitability." + name))));
     }
 
+    // What a Broker's contacts sell, and the copy of a Shadow Contract (the Truth Pathway: truth/TruthContacts)
+    public static final RegistryObject<Item> LIFE_DRINKING_BULLET = ITEMS.register("life_drinking_bullet", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.LifeDrinkingBullet(good("life_drinking_bullet").stacksTo(16)));
+    public static final RegistryObject<Item> IMPLOSION_BULLET = ITEMS.register("implosion_bullet", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.ImplosionBullet(good("implosion_bullet").stacksTo(16)));
+    public static final RegistryObject<Item> SUBSTITUTE_FIGURINE = ITEMS.register("substitute_figurine", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.SubstituteFigurine(good("substitute_figurine").stacksTo(1)));
+    public static final RegistryObject<Item> COUNTERFEIT_EXIT = ITEMS.register("counterfeit_exit", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.CounterfeitExit(good("counterfeit_exit").stacksTo(1)));
+    public static final RegistryObject<Item> SOUL_CONTRACT = ITEMS.register("soul_contract", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.SoulContractItem(good("soul_contract").stacksTo(1)));
+
+    private static Item.Properties good(String name) {
+        return properties(name).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("tooltip.circle_of_inevitability." + name))));
+    }
+
     private ModItems() {}
 
     /** Properties with the item's id already set (the name is the one given to ITEMS.register). */

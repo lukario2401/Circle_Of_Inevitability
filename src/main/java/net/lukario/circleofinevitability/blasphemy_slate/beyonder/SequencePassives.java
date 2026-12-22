@@ -174,6 +174,15 @@ public final class SequencePassives {
         custom("Pale Emperor", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor::spiritPerception);                            // Spirit Medium: Spirit Perception
         effect("Pale Emperor", 5, MobEffects.RESISTANCE, 0);                                    // Gatekeeper: Gatekeeper's Senses
 
+        // ---- Truth (docs/pathways/truth/TRUTH.md, "Passives"). Also in Truth itself: who leaves you alone (9, 8), prices
+        // by Shade and by what a creature wants (9), the Case Book (7).
+        custom("Truth", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth::grayPerception);                    // Broker: Eloquence's moods, Gray Perception
+        effect("Truth", 9, MobEffects.HERO_OF_THE_VILLAGE, 0);                                  // Broker: Eloquence, cheaper trades
+        custom("Truth", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth::shadowSense);                       // Shadow Merchant: Pacifying Aura, Shadow Sense
+        effect("Truth", 6, MobEffects.STRENGTH, 0);                                             // Ambitionist: Ambitious Drive...
+        custom("Truth", 6, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthAmbition::ambitiousDrive);            // ...no phantoms, no need for sleep
+        custom("Truth", 4, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthOverseer::partialGodhood);            // Overseer: Partial Godhood
+
         // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "Passives by Sequence"). Also in AngelOfRedemption itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
         // Contractee's speed (7); in AngelOfRedemptionDance: seeing the living through walls while you dance (9).

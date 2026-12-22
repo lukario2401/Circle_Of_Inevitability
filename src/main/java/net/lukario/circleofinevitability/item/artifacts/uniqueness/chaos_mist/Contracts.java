@@ -232,6 +232,32 @@ public final class Contracts {
         return Math.max(1, basePrice(mob, player) / dealScale(gap(player, mob)));
     }
 
+    /** Changes what a mob asks of a player (their Pathway, a friendship): given the price so far, returns the new one. */
+    @FunctionalInterface
+    public interface PriceRule {
+        double price(LivingEntity mob, @Nullable Player player, double price);
+    }
+
+    /** Changes what one item of a stack is worth to a mob (it wants just that): given its worth, returns the new one. */
+    @FunctionalInterface
+    public interface WorthRule {
+        double worth(ServerPlayer player, LivingEntity mob, ItemStack stack, double worth);
+    }
+
+    private static final List<PriceRule> PRICES = new ArrayList<>();
+    private static final List<WorthRule> WORTHS = new ArrayList<>();
+
+    public static void addPriceRule(PriceRule rule) { PRICES.add(rule); }
+
+    public static void addWorthRule(WorthRule rule) { WORTHS.add(rule); }
+
+    /** What one item of the stack is worth to this mob, offered by this player (ItemWorth, then every WorthRule). */
+    public static double worthTo(ServerPlayer player, LivingEntity mob, ItemStack stack) {
+        double worth = ItemWorth.perItem(stack);
+        for (WorthRule rule : WORTHS) worth = rule.worth(player, mob, stack, worth);
+        return worth;
+    }
+
     /** What this mob asks of this player before the Sequence gap. */
     public static double basePrice(LivingEntity mob, @Nullable Player player) {
         boolean hostile = mob instanceof Enemy;
@@ -239,7 +265,9 @@ public final class Contracts {
         int sequence = BeyonderMobs.sequence(mob);
         int refusals = player == null ? 0 : ContractStore.refusals(mob, player.getUUID());
         int kept = player == null ? 0 : ContractStore.keptWith(mob, player.getUUID());
-        return price(mob.getMaxHealth(), hostile, angry, sequence, isBoss(mob), refusals, kept);
+        double price = price(mob.getMaxHealth(), hostile, angry, sequence, isBoss(mob), refusals, kept);
+        for (PriceRule rule : PRICES) price = rule.price(mob, player, price);
+        return Math.max(1, price);
     }
 
     /** price with every fact given (pure). 'sequence' -1 for a mob that is no Beyonder. */
@@ -449,7 +477,7 @@ public final class Contracts {
 
         Contract existing = with(player, mob);
         boolean hireRoom = (existing != null && existing.kind() == Contract.Kind.HIRE) || hired(player) < ChaosMistTuning.HIRE_CAP;
-        Terms terms = decide(ItemWorth.perItem(stack), stack.getCount(), price, isBoss(mob), canFight(mob), hireRoom, rolls,
+        Terms terms = decide(worthTo(player, mob, stack), stack.getCount(), price, isBoss(mob), canFight(mob), hireRoom, rolls,
                 standing);
 
         if (terms.result() == Result.REFUSED) {

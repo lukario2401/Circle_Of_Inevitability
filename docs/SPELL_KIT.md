@@ -4372,3 +4372,17 @@ WheelOfFortuneLuck.homed(dir, from, point, pull)   WheelOfFortuneLuck.thrownWide
 ```
 
 Tests: `-PonlyTests=wheel_of_fortune_luck`.
+
+## Dealing and guilt (made for the Truth Pathway, 2026-12-22)
+
+| Class | What it does |
+| --- | --- |
+| `combat/SidePrompt` | Asks a player yes or no at the side of the screen without stopping them: `ask(player, title, lines, item, ticks, answered)`. Y accepts, X refuses, silence is a no (`Answer.TIME`). One question at a time: `isAsked(player)`. |
+| `status/Shade` | How gray a creature is, 0 to 100: `of(entity)`, `raise(entity, amount)`, `word(shade)`, `priceScale(shade)`. A rule for a new creature: `Shade.addRule(entity -> points)`. |
+| `status/Crimes` | What a creature really did, each deed punishable once: `open(entity, accuser)`, `isGuilty`, `charge`, `commit`, `victims`. Something guilty by nature: `Crimes.addInnate(crime, rule)`. |
+| `status/SoulPact` | A contract on two souls for a day: `make(maker, signer, term, twist, secret)`, `between(a, b)`, `breach`, `end`, `onMade`, `onBroken`. |
+| `combat/Wants` | The one item a creature wants most: `of(creature)`, `is(creature, stack)`. A new creature: `Wants.add(type, items...)`. |
+| `combat/MobLoot` | What a mob would drop, without killing it: `roll(mob, level, killer)`, `one(...)`. |
+| `Contracts.addPriceRule / addWorthRule` | Change what a mob asks for, or what an item is worth to it, in every deal (the Mist Sphere's too). |
+
+Tests: `-PtruthTests`.

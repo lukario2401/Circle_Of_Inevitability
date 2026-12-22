@@ -24,6 +24,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Snake Of Mercury | [Design / gameplay](SNAKE_OF_MERCURY.md) |
 | Star Dragon | [Design / gameplay](star_dragon/STAR_DRAGON.md), [Boss](star_dragon/STAR_DRAGON_BOSS.md) |
 | Thunder God | [Design / gameplay](thunder_god/THUNDER_GOD.md), [Assets](thunder_god/THUNDER_GOD_ASSETS.md), [Implementation](thunder_god/THUNDER_GOD_IMPLEMENTATION.md) |
+| Truth | [Design / gameplay](truth/TRUTH.md) |
 | White Angel | [Design / gameplay](white_angel/WHITE_ANGEL.md), [Assets](white_angel/WHITE_ANGEL_ASSETS.md) |
 | Worm Of Time | [Design / gameplay](WORM_OF_TIME.md) |
 

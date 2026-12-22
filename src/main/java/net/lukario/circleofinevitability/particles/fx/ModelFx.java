@@ -260,6 +260,7 @@ public final class ModelFx implements ParticleOptions {
     private boolean turns;                  // turns with the entity it follows (wings, a shield)
     private boolean head;                   // ...with its HEAD: looks where it looks, nods when it nods (a crown, a halo)
     private boolean wearerSees;             // worn on the head, and still drawn for the wearer in first person
+    private boolean wearerMisses;           // stuck to someone, and not drawn for them in first person
     private boolean whileHidden;            // drawn even while what it is stuck to is concealed
     private boolean clear;                  // special: removes models stuck to followId
     private boolean move;                   // special: moves the free models with this tag here (ParticleShapes.moveModel)
@@ -279,7 +280,7 @@ public final class ModelFx implements ParticleOptions {
         c.lifetime = lifetime; c.delay = delay; c.fadeIn = fadeIn; c.fadeOut = fadeOut; c.spin = spin;
         c.frames = frames; c.smooth = smooth;
         c.followId = followId; c.followOffset = followOffset; c.turns = turns; c.head = head; c.clear = clear; c.tag = tag;
-        c.wearerSees = wearerSees; c.whileHidden = whileHidden; c.move = move;
+        c.wearerSees = wearerSees; c.wearerMisses = wearerMisses; c.whileHidden = whileHidden; c.move = move;
         c.keys = keys;
         return c;
     }
@@ -503,7 +504,7 @@ public final class ModelFx implements ParticleOptions {
 
     public ModelFx notFollowing() {
         ModelFx c = copy(); c.followId = -1; c.followOffset = Vec3.ZERO; c.turns = false; c.head = false;
-        c.wearerSees = false; c.whileHidden = false;
+        c.wearerSees = false; c.wearerMisses = false; c.whileHidden = false;
         return c;
     }
 
@@ -528,6 +529,12 @@ public final class ModelFx implements ParticleOptions {
      * visor, a sight. Put it far enough ahead (pose().up/forward in its keys) that it does not fill the screen.
      */
     public ModelFx seenByWearer() { ModelFx c = copy(); c.wearerSees = true; return c; }
+
+    /**
+     * For a model stuck to an entity's body: that player does not see it in first person, everyone else does. For what
+     * surrounds the whole body and would fill the screen (a body of fog).
+     */
+    public ModelFx unseenByWearer() { ModelFx c = copy(); c.wearerMisses = true; return c; }
 
     /**
      * For a model stuck to an entity: it is drawn even while that entity is concealed (status/Concealment),
@@ -624,6 +631,7 @@ public final class ModelFx implements ParticleOptions {
     public boolean turnsWithEntity() { return turns; }
     public boolean turnsWithHead() { return turns && head; }
     public boolean isSeenByWearer() { return wearerSees; }
+    public boolean isUnseenByWearer() { return wearerMisses || head && !wearerSees; }
     public boolean isShownWhileHidden() { return whileHidden; }
     public boolean isClear() { return clear; }
     /** True for the special "effect" made by moving(...): it moves other models instead of being drawn. */
@@ -721,7 +729,7 @@ public final class ModelFx implements ParticleOptions {
     private record Shape(Vec3 scale, Vec3 pivot, Vec3 rotation) {}
     private record Timing(int lifetime, int delay, int fadeIn, int fadeOut, float spin, int frames, boolean smooth) {}
     private record Link(int followId, Vec3 followOffset, boolean clear, String tag, boolean turns, boolean head,
-                        boolean wearerSees, boolean whileHidden, boolean move) {}
+                        boolean wearerSees, boolean wearerMisses, boolean whileHidden, boolean move) {}
 
     private static final Identifier DEFAULT_MODEL =
             Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, FOLDER + "/order_hammer");
@@ -761,6 +769,7 @@ public final class ModelFx implements ParticleOptions {
             Codec.BOOL.optionalFieldOf("turns", false).forGetter(Link::turns),
             Codec.BOOL.optionalFieldOf("head", false).forGetter(Link::head),
             Codec.BOOL.optionalFieldOf("wearer_sees", false).forGetter(Link::wearerSees),
+            Codec.BOOL.optionalFieldOf("wearer_misses", false).forGetter(Link::wearerMisses),
             Codec.BOOL.optionalFieldOf("while_hidden", false).forGetter(Link::whileHidden),
             Codec.BOOL.optionalFieldOf("move", false).forGetter(Link::move)
     ).apply(i, Link::new));
@@ -781,6 +790,7 @@ public final class ModelFx implements ParticleOptions {
         fx.turns = link.turns();
         fx.head = link.head();
         fx.wearerSees = link.wearerSees();
+        fx.wearerMisses = link.wearerMisses();
         fx.whileHidden = link.whileHidden();
         fx.move = link.move();
         List<Key> sorted = new ArrayList<>(keys);
@@ -797,7 +807,7 @@ public final class ModelFx implements ParticleOptions {
             TIMING_CODEC.forGetter((ModelFx fx) -> new Timing(fx.lifetime, fx.delay, fx.fadeIn, fx.fadeOut, fx.spin,
                     fx.frames, fx.smooth)),
             LINK_CODEC.forGetter((ModelFx fx) -> new Link(fx.followId, fx.followOffset, fx.clear, fx.tag, fx.turns, fx.head,
-                    fx.wearerSees, fx.whileHidden, fx.move)),
+                    fx.wearerSees, fx.wearerMisses, fx.whileHidden, fx.move)),
             KEY_CODEC.listOf().optionalFieldOf("keys", List.of()).forGetter(ModelFx::keys)
     ).apply(i, ModelFx::fromParts));
 
@@ -838,6 +848,7 @@ public final class ModelFx implements ParticleOptions {
         buffer.writeBoolean(turns);
         buffer.writeBoolean(head);
         buffer.writeBoolean(wearerSees);
+        buffer.writeBoolean(wearerMisses);
         buffer.writeBoolean(whileHidden);
         buffer.writeBoolean(move);
         int count = Math.min(keys.size(), MAX_KEYS);
@@ -888,6 +899,7 @@ public final class ModelFx implements ParticleOptions {
         fx.turns = buffer.readBoolean();
         fx.head = buffer.readBoolean();
         fx.wearerSees = buffer.readBoolean();
+        fx.wearerMisses = buffer.readBoolean();
         fx.whileHidden = buffer.readBoolean();
         fx.move = buffer.readBoolean();
         int count = Math.min(buffer.readVarInt(), MAX_KEYS); // safety cap

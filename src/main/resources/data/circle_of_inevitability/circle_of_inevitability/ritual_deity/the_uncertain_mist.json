@@ -1,0 +1,148 @@
+{
+  "name": "The Uncertain Mist",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/truth/mythical_form.png",
+  "domain": "Neither true nor false. Patron of brokers, of those who deal in the gray, and of everything not yet decided. A Vortex Weaver of the Truth Pathway near you hears your prayers.",
+  "offering": "minecraft:gold_ingot",
+  "task": {
+    "kind": "assembly",
+    "description": "Gather ten living villagers within eight blocks of this altar at the same time.",
+    "count": 10,
+    "reward": 20,
+    "cooldown_seconds": 480,
+    "targets": [
+      "minecraft:villager"
+    ]
+  },
+  "blessing": {
+    "name": "The Gray Between",
+    "per_rank": "A lighter step, a luckier hand, and a body the world is less sure of.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "A gray hand on the scales: 0.5 luck.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:luck",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "A lighter step: 2% speed.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:movement_speed",
+            "amount": 0.02,
+            "operation": "add_multiplied_base"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "You fall a block further unhurt.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:safe_fall_distance",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "A long arm at the table: 0.5 blocks of reach.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:block_interaction_range",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "Another 2% speed.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:movement_speed",
+            "amount": 0.02,
+            "operation": "add_multiplied_base"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "Another 0.5 luck.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:luck",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "In danger the mist hides your outline for 3 seconds.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:safe_fall_distance",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:invisibility",
+            "ticks": 60
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 4,
+      "points": 8
+    },
+    {
+      "item": "minecraft:emerald",
+      "count": 3,
+      "points": 12
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "statistic",
+      "description": "Seal three bargains by trading with villagers.",
+      "count": 3,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "statistic": "minecraft.custom:minecraft.traded_with_villager"
+    },
+    {
+      "kind": "procession",
+      "description": "Lure pillager, vindicator, vex into the eight-block ring. Approach them outside the ring first, then kill them at the table yourself.",
+      "count": 2,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [
+        "minecraft:pillager",
+        "minecraft:vindicator",
+        "minecraft:vex"
+      ]
+    },
+    {
+      "kind": "delivery",
+      "description": "Bring 6 iron ingot to this altar and hand them in.",
+      "count": 6,
+      "reward": 12,
+      "cooldown_seconds": 180,
+      "item": "minecraft:iron_ingot"
+    }
+  ]
+}

@@ -74,6 +74,30 @@ public class PacketHandler {
                 .consumerMainThread(CHudTimerPacket::handle)
                 .add();
 
+        // The Truth Pathway's Vortex: who can be tied in, and the lines that were drawn (TruthVortex, client/truth/TruthVortexScreen)
+        INSTANCE.messageBuilder(TruthVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(TruthVortexPacket::encode)
+                .decoder(TruthVortexPacket::new)
+                .consumerMainThread(TruthVortexPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(TruthVortexActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(TruthVortexActionPacket::encode)
+                .decoder(TruthVortexActionPacket::new)
+                .consumerMainThread(TruthVortexActionPacket::handle)
+                .add();
+
+        // A question at the side of the screen and its answer (see combat/SidePrompt)
+        INSTANCE.messageBuilder(CSidePromptPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CSidePromptPacket::encode)
+                .decoder(CSidePromptPacket::new)
+                .consumerMainThread(CSidePromptPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(SSidePromptPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(SSidePromptPacket::encode)
+                .decoder(SSidePromptPacket::new)
+                .consumerMainThread(SSidePromptPacket::handle)
+                .add();
+
         INSTANCE.messageBuilder(CSyncPathwayPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CSyncPathwayPacket::encode)
                 .decoder(CSyncPathwayPacket::new)

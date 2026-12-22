@@ -61,6 +61,7 @@ final class SKeyPressAbilityFourUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerFiction(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorUnderworld(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelSin(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthAmbition(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionEndurance(player, level, serverLevel, false);
     }
 }

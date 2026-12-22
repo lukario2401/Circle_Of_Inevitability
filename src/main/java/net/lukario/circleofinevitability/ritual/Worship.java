@@ -176,12 +176,23 @@ public final class Worship {
         player.giveExperienceLevels(-1);
         data.putLong("prayer_ready", time() + 20 * 300);
         earn(6, room);
+        prayed(player);
         return true;
     }
 
     // =========================
     // For abilities (the Angel Of Redemption's Enigmatic Dance and Contracts)
     // =========================
+
+    private static final List<java.util.function.BiConsumer<ServerPlayer, String>> PRAYERS = new java.util.ArrayList<>();
+
+    /** Once, in a static block: who prayed at a Ritual Table just now, and to which deity (its id, see deityOf). */
+    public static void onPrayer(java.util.function.BiConsumer<ServerPlayer, String> listener) { PRAYERS.add(listener); }
+
+    private static void prayed(ServerPlayer player) {
+        String deity = deityOf(player);
+        for (var listener : PRAYERS) listener.accept(player, deity);
+    }
 
     /** The id of the deity this player worships ("circle_of_inevitability:circle_of_inevitability"), "" for none. */
     public static String deityOf(ServerPlayer player) {
@@ -218,6 +229,7 @@ public final class Worship {
         if (room <= 0 || worship.waitSeconds("prayer_ready") > 0) return false;
         worship.data.putLong("prayer_ready", worship.time() + 20 * 300);
         worship.earn(6, room);
+        prayed(player);
         return true;
     }
 

@@ -33,6 +33,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SACRIFICIAL_KNIFE.get());
                         output.accept(ModItems.MOB_BLOOD_VIAL.get());
                         output.accept(ModItems.RITUAL_BLOOD_VIAL.get());
+                        output.accept(ModItems.LIFE_DRINKING_BULLET.get());
+                        output.accept(ModItems.IMPLOSION_BULLET.get());
+                        output.accept(ModItems.SUBSTITUTE_FIGURINE.get());
+                        output.accept(ModItems.COUNTERFEIT_EXIT.get());
                     })
                     .build());
 
