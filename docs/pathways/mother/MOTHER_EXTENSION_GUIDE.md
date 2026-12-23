@@ -1,16 +1,16 @@
 # Extending Mother and reusing its spell-kit components
 
-The gameplay entry point is `NatureWalker`; the uploaded `MOTHER.md` is a
+The gameplay entry point is `Mother`; the uploaded `MOTHER.md` is a
 reference, not a second configuration file. The catalog has 39 entries. Costs,
 sequence gates, cooldowns, wheel placement and mob registration originate in
-`NatureWalker.SPELLS`, so adding a cast does not require editing seven packet handlers.
+`Mother.SPELLS`, so adding a cast does not require editing seven packet handlers.
 
 ## Add an ability
 
 1. Add one `Spell(id, key, sequence, cost, cooldownTicks)` to `SPELLS`. Keys 3, 5,
    6 and 7 use Harvest, Earth, Alchemy and Return. Keys 1, 2 and 4 are direct casts.
 2. Implement its operation in the corresponding pathway module. The core calls
-   `NatureWalkerAdvanced.cast(state, id)` for additional entries. Return `false`
+   `MotherAdvanced.cast(state, id)` for additional entries. Return `false`
    before changing state if targeting or prerequisites fail. The wheel and
    `MobCasting` charge only after success; do not charge again inside the operation.
 3. Use the existing `State` and `valid(state)` identity check in delayed work.
@@ -21,7 +21,7 @@ sequence gates, cooldowns, wheel placement and mob registration originate in
 5. Add a real-server test for success, refusal without payment, sequence gating
    and cleanup. Include players and mobs when their behavior differs.
 
-The `Field` helper in `NatureWalkerAdvanced` centralizes zone opening, replacement,
+The `Field` helper in `MotherAdvanced` centralizes zone opening, replacement,
 beats and teardown. To add another land effect, give it an entry in `cast` and
 `pulse`; `close` and `finishField` handle the lifecycle. Temporary realm growths
 are associated with that field and do not displace the ordinary garden.
@@ -42,7 +42,7 @@ clock.expireBy(level.getGameTime() + 100); // consumed fruit shortens life
 ```
 
 Tick each clock once per server tick. Do not reset its mature expiry on every
-refresh. `NatureWalkerGrowths` supplies the actual kinds, planting validation,
+refresh. `MotherGrowths` supplies the actual kinds, planting validation,
 cross-pollination, cap, harvest effects and presentation. Add a new kind there;
 other pathways can use `Growth` with an entirely different garden and renderer.
 
@@ -98,7 +98,7 @@ uses the new hook and verifies that its owner and field are still active.
   together; `Marionette.extendSummon` is available for other summoned creatures.
 - `Marionette.controlInGroup(mob, owner, ticks, group, cap)` gives existing creatures
   independent control caps without consuming ordinary marionette slots.
-  `NatureWalkerBrood` adds its trait table and removes transient health/damage
+  `MotherBrood` adds its trait table and removes transient health/damage
   modifiers before releasing a hybrid. Do not discard a real creature to clean up control.
 - `Fallen.Body.maxHealth()` records the health pool at death for proportional spirits.
   Consume a body with `Fallen.take` only after successful creation; never raise

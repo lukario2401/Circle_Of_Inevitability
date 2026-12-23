@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.BrassBookLawsBoon;
@@ -109,7 +109,7 @@ public final class Justiciar {
     public static final ConditionMustNotChangeDrawback CONDITION = new ConditionMustNotChangeDrawback(CLOSED_WITH_LAWS);
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Justiciar")
-            .pathway(HandOfOrder.PATHWAY, 3, 4, 5, 7)                                       // keys 3, 4, 5, 7 are wheels (both forms)
+            .pathway(JusticiarPathway.PATHWAY, 3, 4, 5, 7)                                       // keys 3, 4, 5, 7 are wheels (both forms)
             .form("Sword of Judgment", 0xF0D68C, true,
                     "Draw the sword again: Summons, Balance the Scales, Final Judgment, and the blade's might.")
             .form("Brass Book", 0xC9A24B, false,
@@ -156,16 +156,16 @@ public final class Justiciar {
 
                 @Override
                 public void formChanged(ServerLevel level, ServerPlayer player, Uniqueness.Form form) {
-                    HandOfOrderFx.brassPillar(level, player, 30, "justiciar_form");
-                    HandOfOrderFx.speak(level, player, form.weapon() ? HandOfOrderFx.Word.JUDGMENT : HandOfOrderFx.Word.ORDER);
+                    JusticiarPathwayFx.brassPillar(level, player, 30, "justiciar_form");
+                    JusticiarPathwayFx.speak(level, player, form.weapon() ? JusticiarPathwayFx.Word.JUDGMENT : JusticiarPathwayFx.Word.ORDER);
                     net.lukario.circleofinevitability.combat.Spells.sound(level, player.position(),
                             net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1.2f, form.weapon() ? 1.2f : .8f);
                 }
 
                 @Override
                 public void levelReached(ServerLevel level, ServerPlayer player, Uniqueness.Level reached) {
-                    HandOfOrderFx.brassPillar(level, player, 40, "justiciar_level");
-                    HandOfOrderFx.speak(level, player, HandOfOrderFx.Word.ORDER);
+                    JusticiarPathwayFx.brassPillar(level, player, 40, "justiciar_level");
+                    JusticiarPathwayFx.speak(level, player, JusticiarPathwayFx.Word.ORDER);
                 }
             });
 

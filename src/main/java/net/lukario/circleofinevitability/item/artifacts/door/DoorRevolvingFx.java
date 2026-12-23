@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -107,15 +107,15 @@ public final class DoorRevolvingFx {
 
         // the key turns once in the air before them
         Vec3 look = Spells.flatLook(p);
-        ModelFx key = KeyOfStarsFx.STAR_KEY.color(0xFFFFE7A8).scale(0.45f).lifetime(sweepStart + 4).fade(2, 4)
+        ModelFx key = DoorPathwayFx.STAR_KEY.color(0xFFFFE7A8).scale(0.45f).lifetime(sweepStart + 4).fade(2, 4)
                 .key(0, ModelFx.pose().pitch(90f).forward(-0.5f).alpha(0f))
                 .key(3, ModelFx.pose().pitch(90f).forward(0f).alpha(1f), Ease.OUT)
                 .key(sweepStart, ModelFx.pose().pitch(90f).roll(clockwise ? 90f : -90f), Ease.IN_OUT);
         ParticleShapes.model(sl, key, p.getEyePosition().add(look.scale(0.8)).add(0, -0.35, 0), start, 0f, 0f);
 
         // the star gate as wide as the reach, and the dotted reach on the ground
-        floor(sl, KeyOfStarsFx.STAR_GATE, center, DoorRevolving.RADIUS, 0x909DB4FF, LIFE, 5f, 0);
-        floor(sl, KeyOfStarsFx.STAR_GATE, center, RING * .55, 0xA0FFE6B0, LIFE - 4, -8f, 2);
+        floor(sl, DoorPathwayFx.STAR_GATE, center, DoorRevolving.RADIUS, 0x909DB4FF, LIFE, 5f, 0);
+        floor(sl, DoorPathwayFx.STAR_GATE, center, RING * .55, 0xA0FFE6B0, LIFE - 4, -8f, 2);
         ParticleShapes.slash(sl, REACH, center.add(0, 0.08, 0), start, 0f, 0f);
 
         // the doors stand up all round, then open one by one as the band passes

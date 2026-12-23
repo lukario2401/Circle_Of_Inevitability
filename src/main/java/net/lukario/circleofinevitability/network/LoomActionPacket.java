@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.network;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateLoom;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictLoom;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.network.CustomPayloadEvent;
@@ -9,7 +9,7 @@ import java.util.UUID;
 
 /**
  * Client -> Server: something was done on the Loom's screen. WEAVE: 'fate' (its number in LoomPacket), and the ids of the
- * two halves; UNPICK: the id of something woven; CLOSE. BladeOfFateLoom checks all of it.
+ * two halves; UNPICK: the id of something woven; CLOSE. EternalEdictLoom checks all of it.
  */
 public record LoomActionPacket(int what, int fate, String when, String then, UUID woven) {
     public static final int WEAVE = 0, UNPICK = 1, CLOSE = 2;
@@ -36,9 +36,9 @@ public record LoomActionPacket(int what, int fate, String when, String then, UUI
         ServerPlayer player = context.getSender();
         if (player == null) return;
         switch (what) {
-            case WEAVE -> BladeOfFateLoom.woven(player, fate, when, then);
-            case UNPICK -> BladeOfFateLoom.unpicked(player, woven);
-            default -> BladeOfFateLoom.closed(player);
+            case WEAVE -> EternalEdictLoom.woven(player, fate, when, then);
+            case UNPICK -> EternalEdictLoom.unpicked(player, woven);
+            default -> EternalEdictLoom.closed(player);
         }
     }
 }

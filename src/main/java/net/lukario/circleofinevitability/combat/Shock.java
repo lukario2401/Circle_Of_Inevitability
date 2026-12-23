@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.combat;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantFx;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Marks;
@@ -50,7 +50,7 @@ public final class Shock {
             for (LivingEntity next : (friendlyFire?Spells.livingAround(caster,sl,target.getBoundingBox().getCenter(),5):Spells.enemiesAround(caster, sl, target.getBoundingBox().getCenter(), 5)).stream()
                     .filter(e -> e != target && Soaked.isSoaked(e))
                     .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(target))).limit(3).toList()) {
-                ThunderGodFx.bolt(sl, target.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(), .05f, 5);
+                TyrantFx.bolt(sl, target.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(), .05f, 5);
                 hit(caster, next, damage * .5f, paralysis, cast);
             }
         }
@@ -60,7 +60,7 @@ public final class Shock {
         float actual = damage * (Soaked.isSoaked(target) ? 1.4f : 1f) * (Spells.isEvil(target) ? 1.5f : 1f);
         float before = target.getHealth() + target.getAbsorptionAmount();
         cast.strike(target, actual);
-        if(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodHigher.presence(caster))
+        if(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantHigher.presence(caster))
             net.lukario.circleofinevitability.status.Fear.apply(target,caster,40);
         if (target.getHealth() + target.getAbsorptionAmount() >= before || !target.isAlive()) return;
         if (paralysis > 0 && Marks.count(target, IMMUNITY) == 0) {

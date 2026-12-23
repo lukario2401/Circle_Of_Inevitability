@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.Projection;
 import net.lukario.circleofinevitability.combat.TestKit;
@@ -52,7 +52,7 @@ public final class HangedManServantGameTests {
     /** One Hanged Man zombie soul at Sequence 'sequence' in the glove (its body is discarded). */
     private static HangedManSoul soul(GameTestHelper h, ServerPlayer p, int sequence) {
         Zombie mob = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
-        BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);
+        BeyonderMobs.make(mob, HangedManPathway.PATHWAY, sequence);
         HangedManSoul soul = HangedManSouls.capture(p, mob);
         mob.discard();
         return soul;
@@ -72,7 +72,7 @@ public final class HangedManServantGameTests {
         Entity servant = servantOf(p, soul);
         h.assertTrue(servant instanceof Zombie, "As a zombie again");
         LivingEntity body = (LivingEntity) servant;
-        h.assertTrue(BeyonderMobs.isBeyonder(body) && DarkAngel.PATHWAY.equals(BeyonderMobs.pathway(body))
+        h.assertTrue(BeyonderMobs.isBeyonder(body) && HangedManPathway.PATHWAY.equals(BeyonderMobs.pathway(body))
                 && BeyonderMobs.sequence(body) == 7, "The same Beyonder: Pathway and Sequence");
         h.assertTrue(Projection.is(servant) && Marionette.isSummoned(servant) && Marionette.isMarionetteOf(servant, p),
                 "See-through and on its owner's side");

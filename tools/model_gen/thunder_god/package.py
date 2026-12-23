@@ -28,7 +28,7 @@ def main():
             for file in (REPO/folder).rglob('*'):
                 if file.is_file() and '__pycache__' not in file.parts:z.write(file,file.relative_to(REPO))
         for rel in ('LICENSE.txt','tools/model_gen/modelkit.py','docs/pathways/tyrant/TYRANT.md','docs/pathways/tyrant/TYRANT_ASSETS.md',
-                    'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/thunder_god/ThunderGodFx.java'):
+                    'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/tyrant/TyrantFx.java'):
             if rel=='docs/pathways/tyrant/TYRANT_ASSETS.md':
                 z.writestr(rel,(REPO/rel).read_text().replace('../../../src/main/resources/assets/','../../../assets/'))
             else:z.write(REPO/rel,rel)

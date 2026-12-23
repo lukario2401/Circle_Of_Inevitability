@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarCourt;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -28,7 +28,7 @@ public final class DueProcessDrawback implements UniquenessDrawback {
         long now = w.level().getGameTime();
         if (now - w.state().getLongOr(SHOWN, Long.MIN_VALUE / 2) >= 20) {
             w.state().putLong(SHOWN, now);
-            HandOfOrderFx.refused(w.level(), living);
+            JusticiarPathwayFx.refused(w.level(), living);
             w.player().sendOverlayMessage(Component.literal("Due process: they have done nothing to you.")
                     .withStyle(ChatFormatting.GOLD));
             w.reveal(this);

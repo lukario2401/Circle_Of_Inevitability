@@ -1,6 +1,6 @@
 """The small 2D particle pictures the Eternal Aeon (Circle of Inevitability) pathway uses, in
 textures/particle/fx/eternal_aeon/ (the asset folders keep the pathway's old name). They are white and grey so
-ParticleFx's .color(...) can tint them; AngelOfRedemptionFx turns each into a ready particle (THORN, PETAL, BEAD...).
+ParticleFx's .color(...) can tint them; EternalAeonFx turns each into a ready particle (THORN, PETAL, BEAD...).
 
 python3 tools/model_gen/eternal_aeon/particles.py src/main/resources/assets/circle_of_inevitability [--preview sheet.png]
 
@@ -28,7 +28,7 @@ python3 tools/model_gen/eternal_aeon/particles.py src/main/resources/assets/circ
 fx/glow, fx/sparkle, fx/star4, fx/smoke, fx/ash, fx/ray, fx/chain_link and fx/text_line, already there, are used too.
 
 To add one: draw it in ART (8x8 or 16x16 rows: W white, L light, G grey, D dark, H half see-through white, h faint)
-or as a function in DRAWN, run this again, and give it a ParticleFx constant in AngelOfRedemptionFx.
+or as a function in DRAWN, run this again, and give it a ParticleFx constant in EternalAeonFx.
 """
 import math
 import os
@@ -337,7 +337,7 @@ DRAWN = {
     'ripple': _ripple,
 }
 
-# The colors AngelOfRedemptionFx tints them with, for the preview sheet only
+# The colors EternalAeonFx tints them with, for the preview sheet only
 TINT = {
     'thorn': 0xFF1A161F, 'thorn_sigil': 0xFFC2324B, 'petal_0': 0xFFC2324B, 'petal_1': 0xFFC2324B,
     'tulip': 0xFFC2324B, 'bead': 0xFFDCE2F4, 'loop': 0xFFDCE2F4, 'fate_thread': 0xFF9FB4E0, 'fate_drop': 0xFF9FB4E0,

@@ -43,7 +43,7 @@ def generate(root,skip_audio=False):
     paths.append(root/f'textures/gui/pathway_icons/{PREFIX}.png')
     manifest={
         'schema_version':1,'namespace':NS,'pathway':'Sun','source':'SUN.md design draft',
-        'scope':'Assets and sound event registration; abilities and WhiteAngelFx are not implemented here.',
+        'scope':'Assets and sound event registration; abilities and SunFx are not implemented here.',
         'abilities':ABILITIES,'plain_key_abilities':BASIC,
         'wheels':{f'{PREFIX}_{k}':v for k,v in WHEELS.items()},
         'key_icons':{str(i+1):n for i,n in enumerate(KEYS)},'upgrade_icons':UPGRADES,

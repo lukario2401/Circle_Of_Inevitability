@@ -193,7 +193,7 @@ public final class ServantFavourites {
             for (var power : net.lukario.circleofinevitability.combat.AbilityCatalog.all().values()) {
                 String pathway = power.cast().pathway();
                 if (power.icon() == null || power.icon().isEmpty()) continue;
-                if (pathway.equals(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.PATHWAY))
+                if (pathway.equals(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.PATHWAY))
                     wheelIcons.put(key(bare(power.name())), power.icon());
                 else if (pathway.equals(ServantAbilitiesFerryMan.PATHWAY)) wheelIcons.putIfAbsent(key(bare(power.name())), power.icon());
             }

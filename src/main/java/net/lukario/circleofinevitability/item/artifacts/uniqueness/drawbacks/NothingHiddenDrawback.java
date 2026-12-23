@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -38,7 +38,7 @@ public final class NothingHiddenDrawback implements UniquenessDrawback {
         player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 40, 0, true, false));
         if (player.hasEffect(MobEffects.INVISIBILITY)) {
             player.removeEffect(MobEffects.INVISIBILITY);
-            HandOfOrderFx.revealed(w.level(), player);
+            JusticiarPathwayFx.revealed(w.level(), player);
             player.sendOverlayMessage(Component.literal("The law sees you. It always will.").withStyle(ChatFormatting.GOLD));
             w.reveal(this);
         }

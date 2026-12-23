@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability;
 
 import com.mojang.logging.LogUtils;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryGameTests;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayGameTests;
 import net.lukario.circleofinevitability.effects.ModEffects;
 import net.lukario.circleofinevitability.item.ModCreativeTabs;
 import net.lukario.circleofinevitability.item.ModDataComponents;
@@ -70,29 +70,29 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.door.DoorUnsealedGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolGameTests.FUNCTIONS.register(modEventBus);
         MountGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodHigherGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngelGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.AuthorGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.ObserverGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthHigherGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthChaosGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateSoundGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateDeathGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateEdictGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateBendingGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateLoomGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateMobGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantHigherGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.SunGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.VisionaryGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEyeGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathwayGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayHigherGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayChaosGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictSoundGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictDeathGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictEdictGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictBendingGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictLoomGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictMobGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarchGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalkerGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalkerHigherGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.ApocalypseGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.AbyssGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.MotherGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.MotherHigherGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessGameTests.FUNCTIONS.register(modEventBus);
         ModParticles.PARTICLES.register(modEventBus);
         ModSounds.SOUNDS.register(modEventBus);
         ModEffects.register(modEventBus);
@@ -127,11 +127,11 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessKeyGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.CreepingHungerGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.MonocleGameTests.FUNCTIONS.register(modEventBus);
-        SnakeOfMercuryGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEyeGameTests.FUNCTIONS.register(modEventBus);
+        WheelOfFortunePathwayGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTowerGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.boss.star_dragon.StarDragonBossGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolPart9GameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolHistoryGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolPassivesGameTests.FUNCTIONS.register(modEventBus);
@@ -170,12 +170,12 @@ public class CircleOfInevitability
     }
 
     private void commonSetup(final FMLCommonSetupEvent event){
-        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.death.DeathServants::registerAbilities);
-        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch::initialize);
-        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker::initialize);
-        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodEvents::initialize);
-        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayEvents::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantEvents::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.door.DoorHidden::initialize);
 
     }

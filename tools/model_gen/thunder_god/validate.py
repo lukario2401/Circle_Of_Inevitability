@@ -61,7 +61,7 @@ def main():
     assert all(frames[i]!=frames[(i+1)%4] for i in range(4))
     events=json.loads((root/'sounds.json').read_text());lang=json.loads((root/'lang/en_us.json').read_text())
     java=(REPO/'src/main/java/net/lukario/circleofinevitability/sounds/ModSounds.java').read_text()
-    fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/thunder_god/ThunderGodFx.java').read_text()
+    fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/tyrant/TyrantFx.java').read_text()
     for n in ABILITIES+UPGRADES:assert f'"{n}"' in fx,n
     assert 'LightningBolt' not in fx.replace('Never spawns a LightningBolt entity.','')
     for n in SILENT:

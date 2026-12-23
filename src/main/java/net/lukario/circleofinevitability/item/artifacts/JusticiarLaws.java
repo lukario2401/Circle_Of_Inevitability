@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.HudCounter;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -65,17 +65,17 @@ public final class JusticiarLaws {
     /** What the book can forbid. PRECIOUS is never written: it is in force whenever the book is open. */
     public enum Law {
         APPROACH("None May Approach the Book", "come within " + (int) Justiciar.APPROACH_DISTANCE + " blocks of its bearer",
-                HandOfOrderFx.Rule.STAND_INS),
-        FLIGHT("None May Take to the Air", "stay off the ground (flying, gliding, levitating) for 2 s", HandOfOrderFx.Rule.PASSAGE),
-        MISSILES("No Missile May Be Loosed", "shoot or throw anything", HandOfOrderFx.Rule.PROJECTILES),
-        PASSAGE("None May Step Through Space", "teleport (pearls, chorus fruit, endermen, abilities)", HandOfOrderFx.Rule.CONCEALMENT),
-        BLOODSHED("No Blood Shall Be Spilled", "hurt any living thing", HandOfOrderFx.Rule.RESURRECTION),
-        PRECIOUS("No Harm Shall Come to the Book", "hurt the book's bearer", HandOfOrderFx.Rule.SEALED);
+                JusticiarPathwayFx.Rule.STAND_INS),
+        FLIGHT("None May Take to the Air", "stay off the ground (flying, gliding, levitating) for 2 s", JusticiarPathwayFx.Rule.PASSAGE),
+        MISSILES("No Missile May Be Loosed", "shoot or throw anything", JusticiarPathwayFx.Rule.PROJECTILES),
+        PASSAGE("None May Step Through Space", "teleport (pearls, chorus fruit, endermen, abilities)", JusticiarPathwayFx.Rule.CONCEALMENT),
+        BLOODSHED("No Blood Shall Be Spilled", "hurt any living thing", JusticiarPathwayFx.Rule.RESURRECTION),
+        PRECIOUS("No Harm Shall Come to the Book", "hurt the book's bearer", JusticiarPathwayFx.Rule.SEALED);
 
         public final String title, breaks;
-        public final HandOfOrderFx.Rule rule;
+        public final JusticiarPathwayFx.Rule rule;
 
-        Law(String title, String breaks, HandOfOrderFx.Rule rule) {
+        Law(String title, String breaks, JusticiarPathwayFx.Rule rule) {
             this.title = title;
             this.breaks = breaks;
             this.rule = rule;
@@ -206,7 +206,7 @@ public final class JusticiarLaws {
         for (Written written : book.laws) {
             if (written.bindsAt() > now || book.announced.contains(written.law())) continue;
             book.announced.add(written.law());
-            HandOfOrderFx.clause(book.level, bearer.position(), Math.min(book.radius, 16), written.law().ordinal() + 1);
+            JusticiarPathwayFx.clause(book.level, bearer.position(), Math.min(book.radius, 16), written.law().ordinal() + 1);
             proclaim(book, Component.literal("It is now law: " + written.law().title + ".").withStyle(ChatFormatting.GOLD));
         }
         watch(book);
@@ -214,7 +214,7 @@ public final class JusticiarLaws {
         HudCounter.show(bearer, "justiciar_laws", "justiciar/law", seen ? "Laws" : "Laws (unseen)", book.laws.size(), book.cap,
                 seen ? 0xF0D68C : 0x808080);
         if (seen && !book.laws.isEmpty() && bearer.tickCount % 40 < 20)
-            HandOfOrderFx.decreeTick(book.level, bearer.position(), Math.min(book.radius, 12), book.laws.getLast().law().rule);
+            JusticiarPathwayFx.decreeTick(book.level, bearer.position(), Math.min(book.radius, 12), book.laws.getLast().law().rule);
     }
 
     /** The book closes (the sword drawn, put away, the bearer gone): its laws lapse. 'why' is told to them, or null. */
@@ -275,10 +275,10 @@ public final class JusticiarLaws {
         book.laws.add(new Written(law, now, now + Justiciar.LAW_TAKES_EFFECT));
         int ticks = Justiciar.LAW_TAKES_EFFECT + 20;
         String tag = "justiciar_law_" + law.name().toLowerCase(java.util.Locale.ROOT);
-        HandOfOrderFx.decree(book.level, bearer, bearer.position(), Math.min(book.radius, 16), ticks, law.rule, tag);
+        JusticiarPathwayFx.decree(book.level, bearer, bearer.position(), Math.min(book.radius, 16), ticks, law.rule, tag);
         Vec3 at = bearer.position();
-        Later.run(book.level, ticks, () -> HandOfOrderFx.decreeEnd(book.level, at, Math.min(book.radius, 16), tag));
-        HandOfOrderFx.speak(book.level, bearer, HandOfOrderFx.Word.ORDER);
+        Later.run(book.level, ticks, () -> JusticiarPathwayFx.decreeEnd(book.level, at, Math.min(book.radius, 16), tag));
+        JusticiarPathwayFx.speak(book.level, bearer, JusticiarPathwayFx.Word.ORDER);
         proclaim(book, Component.literal((byItself ? "The Brass Book writes a law of its own: " : "A new law is written: ")
                 + law.title + ". Whoever would " + law.breaks + " will be punished. It binds in "
                 + Justiciar.LAW_TAKES_EFFECT / 20 + " s.").withStyle(ChatFormatting.GOLD));
@@ -391,7 +391,7 @@ public final class JusticiarLaws {
      */
     public static void punish(ServerLevel sl, ServerPlayer bearer, LivingEntity who, int breach, Law law) {
         boolean self = who == bearer;
-        HandOfOrderFx.judged(sl, who, Math.min(4, breach));
+        JusticiarPathwayFx.judged(sl, who, Math.min(4, breach));
         if (who instanceof ServerPlayer player)
             player.sendOverlayMessage(Component.literal((self ? "Your own law: " : "The law of the Brass Book: ") + law.title + ". "
                     + switch (Math.min(4, breach)) {
@@ -412,7 +412,7 @@ public final class JusticiarLaws {
     public static void lash(ServerLevel sl, LivingEntity who, float damage) {
         if (!who.isAlive()) return;
         Spells.sound(sl, who.position(), ModSounds.ORDER_WHIP.get(), 1f, .9f + who.getRandom().nextFloat() * .2f);
-        HandOfOrderFx.violation(sl, who, 1);
+        JusticiarPathwayFx.violation(sl, who, 1);
         who.invulnerableTime = 0;
         who.hurtServer(sl, Justiciar.UNIQUENESS.damage(sl), damage);
         who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
@@ -438,8 +438,8 @@ public final class JusticiarLaws {
                 if (lifted) who.setNoGravity(true);
             }
         }
-        HandOfOrderFx.halted(sl, who, held, tag);
-        HandOfOrderFx.speak(sl, who, HandOfOrderFx.Word.DEATH, .5f, false);
+        JusticiarPathwayFx.halted(sl, who, held, tag);
+        JusticiarPathwayFx.speak(sl, who, JusticiarPathwayFx.Word.DEATH, .5f, false);
         Root.apply(who, held, RootRestriction.EVERYTHING);
         Later.times(sl, 10, 10, held / 10, i -> {                         // every half second while held
             if (!who.isAlive()) return;
@@ -461,7 +461,7 @@ public final class JusticiarLaws {
     /** The last rung: the fist of the law. A plain thing dies; a boss or a player takes a heavy blow; the bearer too. */
     private static void deathSentence(ServerLevel sl, ServerPlayer bearer, LivingEntity who, boolean self) {
         boolean slain = !self && !Spells.isGreat(who);
-        HandOfOrderFx.executionStrike(sl, bearer, who, slain);
+        JusticiarPathwayFx.executionStrike(sl, bearer, who, slain);
         float damage = self ? Justiciar.DEATH_SENTENCE_ON_YOU : slain ? Spells.lethal(who)
                 : Justiciar.DEATH_SENTENCE_ON_THE_GREAT;
         Later.run(sl, 4, () -> {

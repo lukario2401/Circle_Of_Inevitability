@@ -6,14 +6,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteries;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTime;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -42,9 +42,9 @@ import java.util.concurrent.CompletableFuture;
  * /slashfx: plays a SlashFx from the code in the game and lets you change its numbers on the spot,
  * to find the right values without restarting. Needs cheats. The guide: docs/SLASH_FX.md
  *
- *   /slashfx WormOfTime.COMBO_TILTED_RING_4                        the slash as it is in the code
- *   /slashfx WormOfTime.COMBO_TILTED_RING_4 pitch 45 roll 20       the same with these numbers changed
- *   /slashfx WormOfTime.COMBO_TILTED_RING_4 radius 3 arc -200 slow 4 times 5
+ *   /slashfx ErrorPathway.COMBO_TILTED_RING_4                        the slash as it is in the code
+ *   /slashfx ErrorPathway.COMBO_TILTED_RING_4 pitch 45 roll 20       the same with these numbers changed
+ *   /slashfx ErrorPathway.COMBO_TILTED_RING_4 radius 3 arc -200 slow 4 times 5
  *   /slashfx arc radius 2 arc 200 color FF70F0E0                   a new one, from SlashFx.arc(...)'s defaults
  *
  * The names are the SlashFx constants of the classes in SOURCES: Class.CONSTANT. The words after the name are
@@ -60,8 +60,8 @@ public final class SlashFxCommand {
 
     /** The classes whose SlashFx constants the command knows. A new Pathway class goes here. */
     private static final List<Class<?>> SOURCES = List.of(
-            AttendantOfMysteries.class, HandOfOrderFx.class, Wanderer.class, KeyOfStarsFx.class,
-            Ferry_Man.class, FrenziedMage.class, WormOfTime.class, Conqueror.class);
+            FoolPathway.class, JusticiarPathwayFx.class, Wanderer.class, DoorPathwayFx.class,
+            Ferry_Man.class, FrenziedMage.class, ErrorPathway.class, RedPriestPathway.class);
 
     // =========================
     // Tuning
@@ -158,7 +158,7 @@ public final class SlashFxCommand {
     private static String help() {
         return "/slashfx <name> [what value]...   Names: Class.CONSTANT of a SlashFx in the code, or arc / line for a new one."
                 + " What: " + String.join(", ", SLASH_KEYS) + ". Showing it: " + String.join(", ", SHOW_KEYS)
-                + ". Example: /slashfx WormOfTime.COMBO_TILTED_RING_4 pitch 45 roll 20 slow 4";
+                + ". Example: /slashfx ErrorPathway.COMBO_TILTED_RING_4 pitch 45 roll 20 slow 4";
     }
 
     // =========================

@@ -3,7 +3,7 @@
   "namespace": "circle_of_inevitability",
   "pathway": "Sun",
   "source": "SUN.md design draft",
-  "scope": "Assets and sound event registration; abilities and WhiteAngelFx are not implemented here.",
+  "scope": "Assets and sound event registration; abilities and SunFx are not implemented here.",
   "abilities": [
     "hymn_of_valor",
     "hymn_of_renewal",

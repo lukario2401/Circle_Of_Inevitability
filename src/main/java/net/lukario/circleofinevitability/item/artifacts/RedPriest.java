@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorHigher;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayHigher;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
@@ -53,34 +53,34 @@ public final class RedPriest {
             .pathway("Red Priest")
             .power(UniquePower.of("red_priest/iron_blood", "Iron Blood", "red_priest/iron_blood", 4, 20 * 8,
                     "Heal a third of your health and put out your fire. Works even when nothing else heals you.",
-                    ConquerorHigher::ironBlood))
+                    RedPriestPathwayHigher::ironBlood))
             .power(UniquePower.of("red_priest/storm_of_war", "Storm of War", "red_priest/storm_of_war", 2, 20 * 3,
                     "Weather Warlock: a storm over where you look; 8 lightning strikes on everyone in it, then a gale.",
-                    ConquerorHigher::stormOfWar))
+                    RedPriestPathwayHigher::stormOfWar))
             .power(UniquePower.of("red_priest/conquest", "Conquest", "red_priest/conquest", 1, 20 * 5,
                     "Conqueror: everyone hostile in sight kneels and loses a quarter of their health; the broken ones serve you for 30 s.",
-                    ConquerorHigher::conquest))
+                    RedPriestPathwayHigher::conquest))
             .power(UniquePower.of("red_priest/crimson_dominion", "Crimson Dominion", "red_priest/crimson_dominion", 0, 20 * 20,
                     "Red Priest: the sky bleeds, burning spears rain on your enemies, and a legion of shadow soldiers rises for you.",
-                    ConquerorHigher::crimsonDominion))
+                    RedPriestPathwayHigher::crimsonDominion))
             .power(UniquePower.of("red_priest/hailstorm", "Hailstorm", "red_priest/hailstorm", 2, 20 * 4,
                     "Weather Warlock: ice falls over where you look for 4 s, battering, slowing and freezing everyone in it.",
-                    ConquerorHigher::hailstorm))
+                    RedPriestPathwayHigher::hailstorm))
             .power(UniquePower.of("red_priest/war_cyclone", "War Cyclone", "red_priest/war_cyclone", 2, 20 * 6,
                     "Weather Warlock: a whirlwind drags enemies in and grinds them for 5 s, then flings them away.",
-                    ConquerorHigher::warCyclone))
+                    RedPriestPathwayHigher::warCyclone))
             .power(UniquePower.of("red_priest/banner_of_conquest", "Banner of Conquest", "red_priest/banner_of_conquest", 1, 20 * 25,
                     "Conqueror: raise a war banner for 20 s. Within 12 blocks you and your allies gain Strength II, Speed and Resistance; enemies are weakened, slowed and revealed.",
-                    ConquerorHigher::bannerOfConquest))
+                    RedPriestPathwayHigher::bannerOfConquest))
             .power(UniquePower.of("red_priest/subjugation", "Subjugation", "red_priest/subjugation", 1, 20 * 8,
                     "Conqueror: break the one you look at for 40% of its health (12% for bosses). A mob left under half serves you for 60 s.",
-                    ConquerorHigher::subjugation))
+                    RedPriestPathwayHigher::subjugation))
             .power(UniquePower.of("red_priest/spear_of_judgement", "Spear of Judgement", "red_priest/spear_of_judgement", 0, 20 * 12,
                     "Red Priest: hurl a giant burning spear through everything in a line (60 damage), bursting in fire where it lands.",
-                    ConquerorHigher::spearOfJudgement))
+                    RedPriestPathwayHigher::spearOfJudgement))
             .power(UniquePower.of("red_priest/endless_war", "Endless War", "red_priest/endless_war", 0, 20 * 60,
                     "Red Priest: for 30 s you gain Strength II and Speed II, and everyone you kill rises again as your shadow soldier (up to 8).",
-                    ConquerorHigher::endlessWar))
+                    RedPriestPathwayHigher::endlessWar))
             .standardMeter("Corruption", new String[]{"Low", "Medium", "High", "Extreme"},   // StandardMeter: levels at 0/25/50/75,
                     0xD8B060, 0xE8902E, 0xE8452A, 0xC0102E)                              // gates, price, bound from Extreme, 0.2 s
             .damageTaken(.1f)                                                                 // 90% less

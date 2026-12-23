@@ -2,7 +2,7 @@
 
 This collection supplies presentation resources for all **39 abilities** in the supplied
 [Mother design](MOTHER.md). The uploaded design is preserved verbatim for reference.
-The collection adds icons, models, particles, sound registrations, reusable `NatureWalkerFx` helpers
+The collection adds icons, models, particles, sound registrations, reusable `MotherFx` helpers
 and an operator-only `/motherfx` preview command. [Gameplay integration](MOTHER_GAMEPLAY.md)
 now makes all 39 ability entries playable; the preview command itself only displays FX.
 
@@ -81,17 +81,17 @@ lightning, rebirth seed, earth lance and life/return rings. `world_of_nature_til
 
 ## Runtime contract
 
-Use `NatureWalkerFx` in
-`blasphemy_slate/beyonder_characteristics/nature_walker/NatureWalkerFx.java`:
+Use `MotherFx` in
+`blasphemy_slate/beyonder_characteristics/mother/MotherFx.java`:
 
 ```java
 String tag = "nature_" + java.util.UUID.randomUUID();
-NatureWalkerFx.cast(level, caster, point, NatureWalkerFx.Ability.ROOT_ERUPTION, 160, tag);
-NatureWalkerFx.growth(level, point, "heartfruit", "ripe", 200, tag);
-NatureWalkerFx.mutation(level, target, "vines", 3, 120, tag);
-NatureWalkerFx.form(level, summon, "stone_bird", 240, tag, 1f);
-NatureWalkerFx.realm(level, center, 20f, false, 200, tag);
-NatureWalkerFx.end(level, target, point, tag);
+MotherFx.cast(level, caster, point, MotherFx.Ability.ROOT_ERUPTION, 160, tag);
+MotherFx.growth(level, point, "heartfruit", "ripe", 200, tag);
+MotherFx.mutation(level, target, "vines", 3, 120, tag);
+MotherFx.form(level, summon, "stone_bird", 240, tag, 1f);
+MotherFx.realm(level, center, 20f, false, 200, tag);
+MotherFx.end(level, target, point, tag);
 ```
 
 Use a unique, nonempty tag for each concurrent effect; the examples are alternative calls.
@@ -123,7 +123,7 @@ Particle IDs are `circle_of_inevitability:fx/nature_walker/<name>`. Sprites are 
 existing particle loader; model materials are included by the existing model_fx atlas source.
 Sound IDs are `circle_of_inevitability:nature_walker.<name>`, registered as
 `ModSounds.NATURE_WALKER.get("<name>").get()`. All 39 cast cues and 20 supporting cues have subtitles.
-Use `NatureWalkerFx.sound` once per event; avoid replaying cast audio on every aura tick.
+Use `MotherFx.sound` once per event; avoid replaying cast audio on every aura tick.
 
 ## In-game inspection
 

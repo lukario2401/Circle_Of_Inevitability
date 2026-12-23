@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.Provoked;
 import net.lukario.circleofinevitability.combat.TestKit;
@@ -71,7 +71,7 @@ public final class ChaosMistProtectionGameTests {
 
     private static Mob beyonder(GameTestHelper h, int sequence) {
         Mob mob = TestKit.dummy(h, EntityTypes.ZOMBIE, AT, 60, 60);
-        BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);
+        BeyonderMobs.make(mob, HangedManPathway.PATHWAY, sequence);
         return mob;
     }
 
@@ -175,7 +175,7 @@ public final class ChaosMistProtectionGameTests {
         Mob spider = TestKit.dummy(h, EntityTypes.SPIDER, AT);
         Mob zombie = TestKit.dummy(h, EntityTypes.ZOMBIE, AT);
         Mob beyonderSpider = TestKit.dummy(h, EntityTypes.SPIDER, AT);
-        BeyonderMobs.make(beyonderSpider, DarkAngel.PATHWAY, 9);
+        BeyonderMobs.make(beyonderSpider, HangedManPathway.PATHWAY, 9);
         h.assertTrue(ChaosMistAura.BOON.refusesTarget(w(p), spider), "The spider cannot pick the bearer");
         h.assertTrue(!ChaosMistAura.BOON.refusesTarget(w(p), zombie), "A zombie is not weak");
         h.assertTrue(!ChaosMistAura.BOON.refusesTarget(w(p), beyonderSpider), "A Beyonder is never calmed");

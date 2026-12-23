@@ -2,8 +2,8 @@ package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.minecraft.core.registries.Registries;
@@ -45,11 +45,11 @@ public final class SuppressionGameTests {
         ServerPlayer p = player(h);
         h.assertTrue(Suppression.of(p, MonocleItem.ID) == 0, "No Pathway: nothing suppressed");
         Suppression.forget(p.getUUID());
-        beyonder(p, KnightOfMisfortune.PATHWAY, 9);
+        beyonder(p, DarknessPathway.PATHWAY, 9);
         h.assertTrue(near(Suppression.fromPathway(p), .10), "Darkness Sequence 9: 10%");
-        beyonder(p, KnightOfMisfortune.PATHWAY, 0);
+        beyonder(p, DarknessPathway.PATHWAY, 0);
         h.assertTrue(near(Suppression.fromPathway(p), .55), "Darkness Sequence 0: 55%");
-        beyonder(p, PaleEmperor.PATHWAY, 4);
+        beyonder(p, DeathPathway.PATHWAY, 4);
         h.assertTrue(near(Suppression.fromPathway(p), .35), "Death Sequence 4: 35%");
         beyonder(p, "Red Priest", 0);
         h.assertTrue(Suppression.fromPathway(p) == 0, "Other Pathways suppress nothing");
@@ -66,7 +66,7 @@ public final class SuppressionGameTests {
         h.assertTrue(near(Suppression.of(p, MonocleItem.ID), .12), "The Unlit Road carried: 12%");
         p.getInventory().clearContent();                // Inventory.add moved the boots out of 'boots'
         p.setItemSlot(EquipmentSlot.FEET, new ItemStack(road.item()));
-        beyonder(p, KnightOfMisfortune.PATHWAY, 0);
+        beyonder(p, DarknessPathway.PATHWAY, 0);
         Suppression.forget(p.getUUID());
         h.assertTrue(near(Suppression.of(p, MonocleItem.ID), 1 - .45 * .70), "Both stack: 1 - 45% x 70% = 68.5%");
         h.succeed();
@@ -74,7 +74,7 @@ public final class SuppressionGameTests {
 
     private static void monocle(GameTestHelper h) {
         ServerPlayer plain = player(h), knight = player(h);
-        beyonder(knight, KnightOfMisfortune.PATHWAY, 0);
+        beyonder(knight, DarknessPathway.PATHWAY, 0);
         plain.setItemSlot(EquipmentSlot.HEAD, new ItemStack(MonocleItem.item()));
         knight.setItemSlot(EquipmentSlot.HEAD, new ItemStack(MonocleItem.item()));
         for (int i = 0; i < 20; i++) {
@@ -89,7 +89,7 @@ public final class SuppressionGameTests {
     private static void corruption(GameTestHelper h) {
         Uniqueness priest = RedPriest.UNIQUENESS;
         ServerPlayer plain = player(h), emperor = player(h);
-        beyonder(emperor, PaleEmperor.PATHWAY, 0);
+        beyonder(emperor, DeathPathway.PATHWAY, 0);
         ItemStack a = new ItemStack(priest.item()), b = new ItemStack(priest.item());
         plain.setItemInHand(InteractionHand.MAIN_HAND, a);
         emperor.setItemInHand(InteractionHand.MAIN_HAND, b);

@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -39,7 +39,7 @@ public final class ForeseenBoon implements UniquenessBoon {
         ServerLevel level = w.level();
         for (LivingEntity e : Spells.foesAround(player, level, player.position(), radius)) {
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30, 0, true, false), player);
-            ParticleShapes.spawn(level, AngelOfRedemptionFx.MARK, e.position().add(0, e.getBbHeight() + .45, 0));
+            ParticleShapes.spawn(level, EternalAeonFx.MARK, e.position().add(0, e.getBbHeight() + .45, 0));
         }
     }
 

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -67,7 +67,7 @@ public final class TwelveHoursBoon implements UniquenessBoon, OnlyInMode.Bound {
             if (w.every(CLOCK, regainSeconds)) {
                 left++;
                 w.state().putInt(HOURS, left);
-                AngelOfRedemptionFx.soundFor(w.player(), "bead", .5f, 1.6f);
+                EternalAeonFx.soundFor(w.player(), "bead", .5f, 1.6f);
             }
         }
         // The clock face, drawn four times a second so it turns smoothly.
@@ -87,8 +87,8 @@ public final class TwelveHoursBoon implements UniquenessBoon, OnlyInMode.Bound {
         for (int i = 0; i < hours; i++) {
             double a = turn + Math.PI * 2 * i / hours;
             Vec3 at = waist.add(Math.cos(a) * 1.05, 0, Math.sin(a) * 1.05);
-            if (i < shown) ParticleShapes.spawn(level, AngelOfRedemptionFx.BEAD.color(AngelOfRedemptionFx.HOLY_GOLD), at);
-            else if (i == shown) ParticleShapes.spawn(level, AngelOfRedemptionFx.MOTE, at);
+            if (i < shown) ParticleShapes.spawn(level, EternalAeonFx.BEAD.color(EternalAeonFx.HOLY_GOLD), at);
+            else if (i == shown) ParticleShapes.spawn(level, EternalAeonFx.MOTE, at);
         }
     }
 
@@ -104,10 +104,10 @@ public final class TwelveHoursBoon implements UniquenessBoon, OnlyInMode.Bound {
         ServerPlayer player = w.player();
         ServerLevel level = w.level();
         Vec3 chest = player.position().add(0, player.getBbHeight() * .6, 0);
-        AngelOfRedemptionFx.sound(level, chest, "endure", .9f, 1.3f);
-        AngelOfRedemptionFx.ripples(level, chest, AngelOfRedemptionFx.HOLY_GOLD, 2);
-        AngelOfRedemptionFx.cracks(level, chest, AngelOfRedemptionFx.HOLY_GOLD, 6, .5);
-        ParticleShapes.spawn(level, AngelOfRedemptionFx.CLOCK, player.position().add(0, player.getBbHeight() + .5, 0));
+        EternalAeonFx.sound(level, chest, "endure", .9f, 1.3f);
+        EternalAeonFx.ripples(level, chest, EternalAeonFx.HOLY_GOLD, 2);
+        EternalAeonFx.cracks(level, chest, EternalAeonFx.HOLY_GOLD, 6, .5);
+        ParticleShapes.spawn(level, EternalAeonFx.CLOCK, player.position().add(0, player.getBbHeight() + .5, 0));
         if (attacker instanceof LivingEntity living && living.distanceToSqr(player) < 64) {
             Vec3 away = living.position().subtract(player.position()).multiply(1, 0, 1);
             if (away.lengthSqr() > 1e-4) {

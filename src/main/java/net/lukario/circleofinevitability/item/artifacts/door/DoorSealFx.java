@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -126,7 +126,7 @@ public final class DoorSealFx {
 
         // the key in the air, turning in an unseen lock
         Vec3 hand = bearer.getEyePosition().add(bearer.getLookAngle().scale(0.8)).add(0, -0.25, 0);
-        ModelFx key = KeyOfStarsFx.STAR_KEY.color(keyForm ? 0xFFFFE7A8 : 0xFFC8D4FF).scale(0.35f).lifetime(SWALLOW + 4).fade(2, 4)
+        ModelFx key = DoorPathwayFx.STAR_KEY.color(keyForm ? 0xFFFFE7A8 : 0xFFC8D4FF).scale(0.35f).lifetime(SWALLOW + 4).fade(2, 4)
                 .key(0, ModelFx.pose().pitch(90f).forward(-0.3f).alpha(0f))
                 .key(4, ModelFx.pose().pitch(90f).forward(0f).alpha(1f), Ease.OUT)
                 .key(9, ModelFx.pose().pitch(90f).roll(90f), Ease.IN_OUT);
@@ -139,7 +139,7 @@ public final class DoorSealFx {
 
         // the door stands up behind it and opens; the seal closes on the ground under it
         door(sl, door, yaw, size, color, 5, SWALLOW, SWALLOW + 6, 0);
-        ModelFx ring = KeyOfStarsFx.SEAL_RING.color(keyForm ? 0xC0FFE6B0 : 0xC09DB4FF)
+        ModelFx ring = DoorPathwayFx.SEAL_RING.color(keyForm ? 0xC0FFE6B0 : 0xC09DB4FF)
                 .scale(Math.max(1.6f, target.getBbWidth() * 2.4f)).lifetime(SWALLOW + 8).fade(0, 8).spin(keyForm ? 9f : -9f)
                 .key(0, ModelFx.pose().scale(1.4f).alpha(0f))
                 .key(SWALLOW, ModelFx.pose().scale(0.6f).alpha(1f), Ease.IN);
@@ -175,12 +175,12 @@ public final class DoorSealFx {
     public static void sealed(ServerLevel sl, LivingEntity target, Vec3 at, float yaw, int ticks, boolean keyForm, String tag) {
         Vec3 door = doorSpot(at, yaw, target);
         float size = doorSize(target);
-        ModelFx barred = KeyOfStarsFx.CLOSED_DOOR.color(keyForm ? KEY_BARS : PANTS_BARS)
+        ModelFx barred = DoorPathwayFx.CLOSED_DOOR.color(keyForm ? KEY_BARS : PANTS_BARS)
                 .scale(size * 1.0f, size * 2.0f, 1f).lifetime(ticks + 10).fade(2, 12).tag(tag)
                 .key(0, ModelFx.pose().scale(1.5f).alpha(0f))
                 .key(4, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
         ParticleShapes.model(sl, barred, door, yaw, 0f, 0f);
-        ModelFx sigil = KeyOfStarsFx.DOOR_SIGIL.color(keyForm ? 0x70FFE6B0 : 0x709DB4FF).scale(size * 1.3f)
+        ModelFx sigil = DoorPathwayFx.DOOR_SIGIL.color(keyForm ? 0x70FFE6B0 : 0x709DB4FF).scale(size * 1.3f)
                 .lifetime(ticks + 10).fade(6, 12).spin(keyForm ? 1.5f : -1f).tag(tag);
         ParticleShapes.model(sl, sigil, door.add(0, size, 0), yaw, 0f, 0f);
 
@@ -216,7 +216,7 @@ public final class DoorSealFx {
                     .add(0, (sl.getRandom().nextDouble() - 0.5) * size * 1.8, 0);
             ParticleShapes.spawn(sl, i % 3 == 0 ? CRACK : EMBER_SPARK, edge, ahead(yaw).scale(-0.06).add(jitter(0.04)));
         }
-        ModelFx shudder = KeyOfStarsFx.DOOR_SIGIL.color(0xA0FF9A5A).scale(size * 1.1f).lifetime(8).fade(0, 6)
+        ModelFx shudder = DoorPathwayFx.DOOR_SIGIL.color(0xA0FF9A5A).scale(size * 1.1f).lifetime(8).fade(0, 6)
                 .key(0, ModelFx.pose().scale(1.15f).alpha(1f))
                 .key(8, ModelFx.pose().scale(0.95f).alpha(0f), Ease.OUT);
         ParticleShapes.model(sl, shudder, middle, yaw, 0f, 0f);

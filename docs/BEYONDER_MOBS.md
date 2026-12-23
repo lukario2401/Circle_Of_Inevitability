@@ -2,7 +2,7 @@
 
 Some mobs carry a Beyonder Characteristic of one Pathway and Sequence. When one dies, it drops that characteristic (the `beyonder_characteristic` item, see `item/BeyonderCharacteristicItem`). Abilities that steal or copy powers only find something in a Beyonder mob, and only from its Pathway, up to its Sequence.
 
-Code: `blasphemy_slate/beyonder_mobs/` (`BeyonderMobRules`, `BeyonderMobs`, `BeyonderMobCommands`, and for casting `MobCasting`, `MobAbilities`, `MobAbility`, `MobSpirituality`, `MobSpells`), `blasphemy_slate/beyonder/Beyonders`, and one `...Mobs` class per Pathway next to its player abilities (`hand_of_order/HandOfOrderMobs`, `key_of_stars/KeyOfStarsMobs`, `star_dragon/StarDragonMobs`).
+Code: `blasphemy_slate/beyonder_mobs/` (`BeyonderMobRules`, `BeyonderMobs`, `BeyonderMobCommands`, and for casting `MobCasting`, `MobAbilities`, `MobAbility`, `MobSpirituality`, `MobSpells`), `blasphemy_slate/beyonder/Beyonders`, and one `...Mobs` class per Pathway next to its player abilities (`justiciar/JusticiarPathwayMobs`, `door/DoorPathwayMobs`, `condenser/CondenserMobs`).
 
 ## Who is one
 
@@ -144,11 +144,11 @@ An ability's own cooldown and weight are in its Pathway's `...Mobs` class.
 
 ### A kit for a new Pathway (when its player abilities are written only for players)
 
-Write `NewPathwayMobs` in its package (copy `ThunderGodMobs`) and add `NewPathwayMobs.register();` to the static block of `MobAbilities`. `MobKit` has the pieces: `MobKit.ability(P, key, sneak, name, sequence, cooldown, range)` (cost by Sequence), `MobKit.damage(sequence)`, `bolt`, `burst`, `zone`, `volley`, `summon`/`canSummon`, `effect`. Mobs already spawn as the new Pathway without it (every Pathway in `SequenceCommands.PATHWAYS` does); they just only melee until it exists.
+Write `NewPathwayMobs` in its package (copy `TyrantMobs`) and add `NewPathwayMobs.register();` to the static block of `MobAbilities`. `MobKit` has the pieces: `MobKit.ability(P, key, sneak, name, sequence, cooldown, range)` (cost by Sequence), `MobKit.damage(sequence)`, `bolt`, `burst`, `zone`, `volley`, `summon`/`canSummon`, `effect`. Mobs already spawn as the new Pathway without it (every Pathway in `SequenceCommands.PATHWAYS` does); they just only melee until it exists.
 
 ### Giving mobs another ability (one that is already made for players)
 
-1. Open the Pathway's `...Mobs` class (for a Pathway without one, copy `HandOfOrderMobs` into its package, and add `NewPathwayMobs.register();` to the static block of `MobAbilities`).
+1. Open the Pathway's `...Mobs` class (for a Pathway without one, copy `JusticiarPathwayMobs` into its package, and add `NewPathwayMobs.register();` to the static block of `MobAbilities`).
 2. Make the constants the ability needs package-private (remove `private`), so the mob version uses the same numbers.
 3. Register it in `register()`:
 
@@ -176,7 +176,7 @@ MobAbilities.register(MobAbility.of(PATHWAY, 4, MobAbility.NORMAL)   // key 4 of
 | `Cooldowns`, `pay(...)`, messages to the player | nothing: `MobCasting` does the paying and the cooldown |
 
    Return true when it went off, false when it refused (nothing is spent then).
-5. The ability's looks (`...Fx`) usually take a `Player`. If the method only uses where the caster is and where it faces, change its parameter to `LivingEntity` (the player calls still compile). That is how `HandOfOrderFx.halt`, `KeyOfStarsFx.doorOpening` and `StarDragonFx.piercingRay` were done.
+5. The ability's looks (`...Fx`) usually take a `Player`. If the method only uses where the caster is and where it faces, change its parameter to `LivingEntity` (the player calls still compile). That is how `JusticiarPathwayFx.halt`, `DoorPathwayFx.doorOpening` and `CondenserFx.piercingRay` were done.
 
 Some abilities are not worth porting as they are: ones that open a wheel, need the player's screen or items, or are a toggle the same key ends. Give mobs a simple version of those instead.
 
@@ -220,7 +220,7 @@ public static final Rule HOSTILE = Rule.chance(0.05)                           /
 
 ```java
 register(ModEntities.MY_BOSS.get(), BOSS);
-register(ModEntities.MY_GHOUL.get(), Rule.chance(0.20).pathways(HandOfOrder.PATHWAY)
+register(ModEntities.MY_GHOUL.get(), Rule.chance(0.20).pathways(JusticiarPathway.PATHWAY)
         .sequence(8, 70, 0.5, 0.3)
         .sequence(7, 30, 1.0, 0.5));
 register(EntityTypes.SILVERFISH, Rule.NEVER);          // a hostile mob that is never one
@@ -304,5 +304,5 @@ A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with
 
 - Every ability of every Pathway, wheels included, is castable by its mobs now (`MobAutoKit`, "Every ability"
   above). The ones still filled in rather than hand-made only have the short `MobKit` version of their kind.
-- Every Pathway has a mob kit now (the game test `-PbeyonderMobTests` fails if a Pathway has none). Some kits are the player abilities themselves (Frenzied Mage, Demoness...); the ones made 2026-12-08 (Tyrant, Sun, Second Law, Ferry Man, Death, Hanged Man, Abyss, Wheel Of Fortune, White Tower, Visionary, Sublunary Eye), Chaos Mist (2026-12-22, `TruthMobs` and `TruthHigherMobs`) and Eternal Edict (2026-12-22, `BladeOfFateMobs` and `BladeOfFateHigherMobs`) are short mob versions built from `MobKit`, with each Pathway's own looks.
+- Every Pathway has a mob kit now (the game test `-PbeyonderMobTests` fails if a Pathway has none). Some kits are the player abilities themselves (Frenzied Mage, Demoness...); the ones made 2026-12-08 (Tyrant, Sun, Second Law, Ferry Man, Death, Hanged Man, Abyss, Wheel Of Fortune, White Tower, Visionary, Sublunary Eye), Chaos Mist (2026-12-22, `ChaosMistPathwayMobs` and `ChaosMistPathwayHigherMobs`) and Eternal Edict (2026-12-22, `EternalEdictMobs` and `EternalEdictHigherMobs`) are short mob versions built from `MobKit`, with each Pathway's own looks.
 - Mobs from spawners can be Beyonders too, so a spawner farm yields characteristics. If that is too generous, the roll can skip `EntitySpawnReason.SPAWNER` mobs.

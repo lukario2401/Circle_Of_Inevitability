@@ -163,21 +163,21 @@ public final class ModItems {
                         Component.translatable("tooltip.circle_of_inevitability." + name))));
     }
 
-    // What a Broker's contacts sell, and the copy of a Shadow Contract (the Chaos Mist Pathway: truth/TruthContacts)
+    // What a Broker's contacts sell, and the copy of a Shadow Contract (the Chaos Mist Pathway: chaos_mist/ChaosMistPathwayContacts)
     public static final RegistryObject<Item> LIFE_DRINKING_BULLET = ITEMS.register("life_drinking_bullet", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.LifeDrinkingBullet(good("life_drinking_bullet").stacksTo(16)));
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.LifeDrinkingBullet(good("life_drinking_bullet").stacksTo(16)));
     public static final RegistryObject<Item> IMPLOSION_BULLET = ITEMS.register("implosion_bullet", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.ImplosionBullet(good("implosion_bullet").stacksTo(16)));
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.ImplosionBullet(good("implosion_bullet").stacksTo(16)));
     public static final RegistryObject<Item> SUBSTITUTE_FIGURINE = ITEMS.register("substitute_figurine", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.SubstituteFigurine(good("substitute_figurine").stacksTo(1)));
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.SubstituteFigurine(good("substitute_figurine").stacksTo(1)));
     public static final RegistryObject<Item> COUNTERFEIT_EXIT = ITEMS.register("counterfeit_exit", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.CounterfeitExit(good("counterfeit_exit").stacksTo(1)));
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGoods.CounterfeitExit(good("counterfeit_exit").stacksTo(1)));
     public static final RegistryObject<Item> SOUL_CONTRACT = ITEMS.register("soul_contract", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.SoulContractItem(good("soul_contract").stacksTo(1)));
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.SoulContractItem(good("soul_contract").stacksTo(1)));
 
     // One creature's destiny, drawn out by an Eternal Edict (blade_of_fate/DestinyThread)
     public static final RegistryObject<Item> DESTINY_THREAD = ITEMS.register("destiny_thread", () ->
-            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.DestinyThread(properties("destiny_thread")
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.DestinyThread(properties("destiny_thread")
                     .stacksTo(1).rarity(Rarity.RARE).component(DataComponents.LORE, new ItemLore(List.of(
                             Component.translatable("tooltip.circle_of_inevitability.destiny_thread"),
                             Component.translatable("tooltip.circle_of_inevitability.destiny_thread.use"),

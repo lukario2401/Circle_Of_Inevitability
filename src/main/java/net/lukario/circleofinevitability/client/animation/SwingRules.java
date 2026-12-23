@@ -34,10 +34,10 @@ public final class SwingRules {
     public static final SwingRule PRINCE_OF_ABOLITION_SWORD = SwingRule.of(
             (player, held) -> hasPathway(player, "Black Emperor") && held.is(ItemTags.SWORDS),
             40,
-            PrinceSwordSwings.IMPERIAL_DRAW, PrinceSwordSwings.SILK_RETURN, PrinceSwordSwings.ROYAL_LUNGE,
-            PrinceSwordSwings.GUILLOTINE, PrinceSwordSwings.CROWN_LIFT, PrinceSwordSwings.ECLIPSE_SWEEP,
-            PrinceSwordSwings.OBLIQUE_RISE, PrinceSwordSwings.SOVEREIGN_FALL, PrinceSwordSwings.NEEDLE_DECREE,
-            PrinceSwordSwings.LOW_REPRISAL, PrinceSwordSwings.ASCENDANT_REAP, PrinceSwordSwings.ABOLITION_FINISH);
+            BlackEmperorSwordSwings.IMPERIAL_DRAW, BlackEmperorSwordSwings.SILK_RETURN, BlackEmperorSwordSwings.ROYAL_LUNGE,
+            BlackEmperorSwordSwings.GUILLOTINE, BlackEmperorSwordSwings.CROWN_LIFT, BlackEmperorSwordSwings.ECLIPSE_SWEEP,
+            BlackEmperorSwordSwings.OBLIQUE_RISE, BlackEmperorSwordSwings.SOVEREIGN_FALL, BlackEmperorSwordSwings.NEEDLE_DECREE,
+            BlackEmperorSwordSwings.LOW_REPRISAL, BlackEmperorSwordSwings.ASCENDANT_REAP, BlackEmperorSwordSwings.ABOLITION_FINISH);
 
     private static final List<SwingRule> RULES = new ArrayList<>();
 

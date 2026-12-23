@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.client.blade_of_fate;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateLoom;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictLoom;
 import net.lukario.circleofinevitability.combat.FateWeave;
 import net.lukario.circleofinevitability.network.LoomActionPacket;
 import net.lukario.circleofinevitability.network.LoomPacket;
@@ -33,7 +33,7 @@ import java.util.Map;
  * The Loom of the Eternal Edict Pathway. On the left whose fate it is, in the middle the loom with a silver drop for each
  * "when" and each "then", on the right what is woven already. Pick one of each: the drops light up, a thread ties them,
  * and the sentence is written underneath with its price. Weave (or Enter) sends it; the small x unpicks something woven.
- * The wheel goes through the choices under the mouse. The server checks everything (BladeOfFateLoom).
+ * The wheel goes through the choices under the mouse. The server checks everything (EternalEdictLoom).
  *
  * New halves (FateWeave.addWhen, addThen) show here by themselves; past what fits, a grid scrolls with the pick.
  */
@@ -104,7 +104,7 @@ public final class LoomScreen extends Screen {
         whenRow = thenRow = 0;
     }
 
-    private float price() { return when == null || then == null ? 0 : BladeOfFateLoom.price(when, then, whose().web() > 0) * loom.costScale(); }
+    private float price() { return when == null || then == null ? 0 : EternalEdictLoom.price(when, then, whose().web() > 0) * loom.costScale(); }
 
     /** Why the button is grey, or null. */
     private @Nullable String missing() {
@@ -440,7 +440,7 @@ public final class LoomScreen extends Screen {
     }
 
     private boolean great() {
-        return when != null && then != null && loom.sequence() == 3 && BladeOfFateLoom.price(when, then, whose().web() > 0) >= BladeOfFateLoom.GREAT;
+        return when != null && then != null && loom.sequence() == 3 && EternalEdictLoom.price(when, then, whose().web() > 0) >= EternalEdictLoom.GREAT;
     }
 
     private static String clock(int seconds) {
@@ -476,7 +476,7 @@ public final class LoomScreen extends Screen {
         } else if (t >= 0) {
             FateWeave.Then one = thens().get(t);
             tip(g, capital(self() ? one.selfWords() : one.words().replace("{it}", "it").replace("{its}", "its")) + "\n" + one.tip()
-                    + (open(one) ? "\n" + String.format(Locale.ROOT, "Up to %,d spirituality", Math.round(Math.min(BladeOfFateLoom.MOST, one.price()) * loom.costScale())) : "\nFrom Sequence " + one.sequence()), mx, my);
+                    + (open(one) ? "\n" + String.format(Locale.ROOT, "Up to %,d spirituality", Math.round(Math.min(EternalEdictLoom.MOST, one.price()) * loom.costScale())) : "\nFrom Sequence " + one.sequence()), mx, my);
         } else if (held >= 0) tip(g, onCross(mx, my, held) ? "Unpick it. Nothing comes back." : loom.woven().get(held).sentence(), mx, my);
         else if (in(mx, my, buttonX(), buttonY(), 96, 24)) {
             String missing = missing();

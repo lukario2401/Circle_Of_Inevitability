@@ -12,7 +12,7 @@ The old Pathway that used to share this name is now `"Ferry Man"` in code (`Ferr
 
 ## What is built
 
-Code: `blasphemy_slate/beyonder_characteristics/pale_emperor/`. `PaleEmperor` holds the keys, the six wheels, the passives, the Legion rules and every event. Each wheel has its own class: `PaleEmperorSight` (key 1), `PaleEmperorSpirits` (key 2), `PaleEmperorDead` (key 3), `PaleEmperorUnderworld` (key 4), `PaleEmperorBody` (key 5), `PaleEmperorDeath` (key 6) and `PaleEmperorSovereign` (key 7). The numbers are constants at the top of each class. The game tests are in `PaleEmperorGameTests` (`./gradlew runGameTestServer -PpaleEmperorTests`).
+Code: `blasphemy_slate/beyonder_characteristics/death/`. `DeathPathway` holds the keys, the six wheels, the passives, the Legion rules and every event. Each wheel has its own class: `DeathPathwaySight` (key 1), `DeathPathwaySpirits` (key 2), `DeathPathwayDead` (key 3), `DeathPathwayUnderworld` (key 4), `DeathPathwayBody` (key 5), `DeathPathwayDeath` (key 6) and `DeathPathwaySovereign` (key 7). The numbers are constants at the top of each class. The game tests are in `DeathPathwayGameTests` (`./gradlew runGameTestServer -PpaleEmperorTests`).
 
 New reusable parts: `status/Legion` (a roster of servants with a cap, stow and unleash, rebellion, and the servants that just fell: `Legion.fallen`, `Legion.raiseAgain`), `status/Pallor` (levels 1 to 5 of drained color), `combat/Gate` (a door that pulls, takes behind it and spits back with a toll) and `Marionette.turnOn` (a servant turns on its master for a while).
 
@@ -22,8 +22,8 @@ Every ability in the tables below works as written, with these readings:
 - Servants let out of the Internal Underworld come back as summons, with fresh time.
 - One Illusory Eye, one lake, one swamp and one frost domain per player at a time.
 - Spirit Swap moves the hit and the Silence to the servant; taking out a spirit (another Pathway's spirit extraction) is not redirected yet.
-- `SpiritCall` was not written: `PaleEmperorFx` already holds each spirit's timing, so the spirit code only waits for its ticks.
-- Field guide: `/sequence` opens PaleEmperorGuide (key 1, the six wheels with every entry's numbers taken from the constants, and the passives). A new wheel entry gets a card from its description by itself; add its numbers in `PaleEmperorGuide.details`.
+- `SpiritCall` was not written: `DeathPathwayFx` already holds each spirit's timing, so the spirit code only waits for its ticks.
+- Field guide: `/sequence` opens DeathPathwayGuide (key 1, the six wheels with every entry's numbers taken from the constants, and the passives). A new wheel entry gets a card from its description by itself; add its numbers in `DeathPathwayGuide.details`.
 - Sequence 0 to 2 have 78400 spirituality at most (`Beyonder`), so the Death costs are lowered to fit: Eternal Sleep 60000, Endpoint 70000, Cycle of Reincarnation 75000.
 - Nation of the Dead, Pale World and Endpoint lie where you stood when you cast them; they do not follow you.
 - Aversion to Light ends completely at Ferryman (3), Sun and Tyrant powers included.
@@ -112,7 +112,7 @@ The Gatekeeper's Door and Internal Underworld, and the Undying's authority over 
 
 | Entry | Sequence | Cost | What it does |
 | --- | --- | --- | --- |
-| Door to the Underworld | Gatekeeper (5) | 3500 | You imprint the Door's mark on your palm and slam it down where you aim (20 blocks). The Door stands open for 4 s with a terrifying suction (`Spells.pull`, 0.9 blocks a tick) on the target and everything within 10 blocks, and the spare force tugs at the area. Bloody skinless arms, toothy tentacles and vines with baby faces reach out (`PaleEmperorFx.UNDERWORLD_ARM`, `DragUnder`). Whoever is pulled in is behind the gate (`Exile` 3 s): non-boss mobs with up to 60 max health die there; everything else comes back spat out with 35% of its max health gone (a boss 10%). It also drinks airborne poison: potion clouds within 10 blocks are cleared. |
+| Door to the Underworld | Gatekeeper (5) | 3500 | You imprint the Door's mark on your palm and slam it down where you aim (20 blocks). The Door stands open for 4 s with a terrifying suction (`Spells.pull`, 0.9 blocks a tick) on the target and everything within 10 blocks, and the spare force tugs at the area. Bloody skinless arms, toothy tentacles and vines with baby faces reach out (`DeathPathwayFx.UNDERWORLD_ARM`, `DragUnder`). Whoever is pulled in is behind the gate (`Exile` 3 s): non-boss mobs with up to 60 max health die there; everything else comes back spat out with 35% of its max health gone (a boss 10%). It also drinks airborne poison: potion clouds within 10 blocks are cleared. |
 | Internal Underworld | Gatekeeper (5) | 2500 | You use your body as a cage. Legion servants within 16 blocks are drawn into the center of your brow: stowed, safe, no upkeep, their time paused. Capacity is twice the Legion cap. |
 | Unleash the Dead | Gatekeeper (5) | free | Its own wheel entry beside Internal Underworld: the servants sealed inside you step out where you aim (16 blocks), as many as the Legion has room for. |
 | Death Envoy | Gatekeeper (5) | 3000 | Your arm turns illusory and reaches 16 blocks to the enemy you look at (`Ray`, 6 tick warning shown as the pale palm approaching). The target is numbed as if possessed by a wraith (Slowness IV 3 s, Weakness) while its Spirit Body is extracted: 40 damage and held 2 s. A target under half health is squashed for 70 instead. |
@@ -217,7 +217,7 @@ The plan leans on what is in the spell kit. These new parts are worth writing on
 2. **`Pallor`** (`status/`, built): levels 1 to 5 on an entity, like `Weight`. Each level slows 10%, makes it deal 8% less (through `Enfeebled`) and makes its casts cost 10% more (`Spells.addCostScale`). Level 5 is dead color: held 1.5 s, then it falls back to level 2. `Pallor.apply(target, level, ticks)`, `level`, `end`, `addImmunity`, and the grey screen of the victim as its look. Used by the Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
 3. **`Gate`** (`combat/`, built): a door that pulls, takes someone behind it (`Exile`) and spits them back with a toll. `Gate.at(ground, radius).pulls(speed).behind(ticks).toll(fraction).keeps(maxHealth)`. Used by the Door to the Underworld, the Ferry Across the Styx (the boat's arrival) and the Cycle of Reincarnation (the Door that carries allies back).
 4. **`SpiritCall`** (`combat/`): a spirit that appears, acts on a beat and dissolves: one `ModelFx` whose keys come from named tick constants, a `Zone` for what it does, one tag for cleanup, and an optional blood price. Used by Grasping Spirits, Illusory Eye, Frost Shadow, Earth Spirit, Goddess of the Lake and Pale Girl. Writing it once keeps six spirits from repeating the same model, timing and tag code.
-5. **`PaleEmperorFx`**: keep what is there (the underworld arm, the wraith, wings, crown) and add the new looks below.
+5. **`DeathPathwayFx`**: keep what is there (the underworld arm, the wraith, wings, crown) and add the new looks below.
 
 Parts that already exist and need no new code: the Light aversion (`Spells.addEvilCheck` and `Spells.addCostScale`), Absolute Death and Endpoint (`Decree`), Pale Death (`Dispel`), Eternal Sleep (`Slumber.ETERNAL` and `Seal`), Reincarnation and the Cycle (`DeathWard`), every body (`Form`).
 
@@ -229,7 +229,7 @@ Parts that already exist and need no new code: the Light aversion (`Spells.addEv
 - Add the Pathway to `AbilityGuide.PATHWAYS` with a card for each key and wheel entry.
 - The seven key handlers (`SKeyPressAbilityOneUsed` through `SevenUsed`) each get one call next to the other Pathways.
 - Passives run from `SequencePassives`; the once-a-second body changes go in one `bodyTick`.
-- Split the code like the Condenser: `PaleEmperor` (keys, wheels, passives), `PaleEmperorSpirits`, `PaleEmperorDead`, `PaleEmperorUnderworld`, `PaleEmperorBody`, `PaleEmperorDeath`, `PaleEmperorSovereign`, and `PaleEmperorFx` for every look and sound.
+- Split the code like the Condenser: `DeathPathway` (keys, wheels, passives), `DeathPathwaySpirits`, `DeathPathwayDead`, `DeathPathwayUnderworld`, `DeathPathwayBody`, `DeathPathwayDeath`, `DeathPathwaySovereign`, and `DeathPathwayFx` for every look and sound.
 
 ## New looks and models needed
 
@@ -237,15 +237,15 @@ Illusory Eye, frost shadow and scythe, earth spirit hands, the lake and its figu
 
 ## Looks, sounds and pictures
 
-Everything the abilities need to look and sound right is built already, in `PaleEmperorFx.java` (`blasphemy_slate/beyonder_characteristics/pale_emperor/`). It only shows things. The ability code does the damage, holding, pulling, raising and healing, at the ticks the constants name (`GRASP_CLOSES`, `EYE_OPENS`, `FROST_RISEN`, `SCYTHE_HITS`, `EARTH_GRASPS`, `LAKE_SPREAD`, `RESURRECTION_RISES`, `CHANT_TICKS`, `PULL_TICKS`, `DOOR_MARK_SLAMS`, `DOOR_OPEN`, `ENVOY_REACHES`, `SERPENT_FORMED`, `FERRY_LEAVES`, `FERRY_ARRIVES`, `FLAME_REACHES`, `KNIGHT_RISES`, `DECREE_WARN`, `SOUL_TAKEN`, `FEATHER_SEAL_FUSES`, `CYCLE_RISES`), waiting for them with `Later.run`.
+Everything the abilities need to look and sound right is built already, in `DeathPathwayFx.java` (`blasphemy_slate/beyonder_characteristics/death/`). It only shows things. The ability code does the damage, holding, pulling, raising and healing, at the ticks the constants name (`GRASP_CLOSES`, `EYE_OPENS`, `FROST_RISEN`, `SCYTHE_HITS`, `EARTH_GRASPS`, `LAKE_SPREAD`, `RESURRECTION_RISES`, `CHANT_TICKS`, `PULL_TICKS`, `DOOR_MARK_SLAMS`, `DOOR_OPEN`, `ENVOY_REACHES`, `SERPENT_FORMED`, `FERRY_LEAVES`, `FERRY_ARRIVES`, `FLAME_REACHES`, `KNIGHT_RISES`, `DECREE_WARN`, `SOUL_TAKEN`, `FEATHER_SEAL_FUSES`, `CYCLE_RISES`), waiting for them with `Later.run`.
 
 ![In game](assets/in_game.png)
 
 Pictures of the rest: [the box models](assets/models.png), [the picture models](assets/pictures.png), [the wheel, status, Legion and Pathway icons and the full-screen pictures](assets/icons.png).
 
-**See them in game** (cheats on): `/deathfx all` plays every display one after another (`/deathfx all 2` twice over), and `/deathfx <name>` plays one (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, so spawn a zombie or a villager in front of you first. `/deathfx wheel_icons` lays all 36 wheel pictures on your screen, `/deathfx statuses` every status picture. The command is in `PaleEmperorFxGallery.java`: each display is a `Case` there, and each `Case` is also a worked example of the calls one ability makes.
+**See them in game** (cheats on): `/deathfx all` plays every display one after another (`/deathfx all 2` twice over), and `/deathfx <name>` plays one (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, so spawn a zombie or a villager in front of you first. `/deathfx wheel_icons` lays all 36 wheel pictures on your screen, `/deathfx statuses` every status picture. The command is in `DeathPathwayFxGallery.java`: each display is a `Case` there, and each `Case` is also a worked example of the calls one ability makes.
 
-Every timed look takes a `tag` (one per cast: `PaleEmperorFx.tagFor("name")`) and has an `...End` that takes it away early. Looks that only one player should see take a `ServerPlayer viewer`.
+Every timed look takes a `tag` (one per cast: `DeathPathwayFx.tagFor("name")`) and has an `...End` that takes it away early. Looks that only one player should see take a `ServerPlayer viewer`.
 
 | Ability | Calls |
 | --- | --- |
@@ -261,9 +261,9 @@ Every timed look takes a `tag` (one per cast: `PaleEmperorFx.tagFor("name")`) an
 | 7 Death | `decreeWarn(sl, from, to)` then `decree(sl, from, to)` at `DECREE_WARN`, `decreeStruck(sl, target)`; `paleWorld(sl, center, radius, ticks, tag)` / `paleWorldEnd`; `soulControl(sl, emperor, target, taken)` (in the hand at `SOUL_TAKEN`); `featherSeal(sl, emperor, targets, bird)` (fuses at `FEATHER_SEAL_FUSES`), `featherSealed(sl, target, bird, ticks, tag)`, `featherSealEnd`; `paleDeath(sl, target)`, `unmade(sl, thing)`; `eternalSleep(sl, sleeper, ticks, tag)` / `eternalSleepEnd`; `endpoint(sl, center, radius, ticks, tag)`, `endpointPulse` every 20 ticks, `endpointRise`, `endpointEnd`; `cycleOfReincarnation(sl, death, allies, ticks, tag)`, `cycleMark`, `cycleReturn(sl, ally, door, yaw)`, `cycleRise` at `CYCLE_RISES` |
 | Passives | `huntedChime(gatekeeper, hunterAt)` (Gatekeeper's Senses), `undying(sl, e)`, `freshDead(sl, at)` (Source of the Undead) |
 
-Statuses above the hotbar: `PaleEmperorFx.status(player, Status.X, ticks)`, `statusForever` for toggles, `statusEnd` to take one away. There are 34: 18 for what the Death holds (`SPIRIT_VISION`, `EYE_OF_DEATH`, `ILLUSORY_EYE`, `FROST_SHADOW`, `PALE_GIRL`, `SPIRIT_SWAP`, `INTERNAL_UNDERWORLD`, `ZOMBIE_DISGUISE`, `SPIRIT_BODY`, `REINCARNATION`, `FEATHERED_SERPENT`, `SERPENT_AFTERMATH`, `FERRYMANS_GAZE`, `NATION_OF_THE_DEAD`, `KING_OF_THE_DEAD`, `PALE_WORLD`, `ENDPOINT`, `CYCLE`) and 16 for what is done to others when they are players (`PALLOR`, `GRASPED`, `MIRED`, `DRAWN`, `SEEN_BY_DEATH`, `SPIRIT_DRAWN`, `BEHIND_THE_DOOR`, `SEALED`, `WITHERING`, `DEATH_NEAR`, `STYX_WATER`, `ABSOLUTE_DEATH`, `FEATHER_SEALED`, `ETERNAL_SLEEP`, `MET_THE_GAZE`, `PALE_FIRE`). The 36 wheel pictures are `PaleEmperorFx.WHEEL_SPIRIT_VISION` ... `WHEEL_CYCLE_OF_REINCARNATION`, for `.entry(...)`. The Pathway's icon beside the hotbar is in `PathwayHudIcon` under `"Death"`.
+Statuses above the hotbar: `DeathPathwayFx.status(player, Status.X, ticks)`, `statusForever` for toggles, `statusEnd` to take one away. There are 34: 18 for what the Death holds (`SPIRIT_VISION`, `EYE_OF_DEATH`, `ILLUSORY_EYE`, `FROST_SHADOW`, `PALE_GIRL`, `SPIRIT_SWAP`, `INTERNAL_UNDERWORLD`, `ZOMBIE_DISGUISE`, `SPIRIT_BODY`, `REINCARNATION`, `FEATHERED_SERPENT`, `SERPENT_AFTERMATH`, `FERRYMANS_GAZE`, `NATION_OF_THE_DEAD`, `KING_OF_THE_DEAD`, `PALE_WORLD`, `ENDPOINT`, `CYCLE`) and 16 for what is done to others when they are players (`PALLOR`, `GRASPED`, `MIRED`, `DRAWN`, `SEEN_BY_DEATH`, `SPIRIT_DRAWN`, `BEHIND_THE_DOOR`, `SEALED`, `WITHERING`, `DEATH_NEAR`, `STYX_WATER`, `ABSOLUTE_DEATH`, `FEATHER_SEALED`, `ETERNAL_SLEEP`, `MET_THE_GAZE`, `PALE_FIRE`). The 36 wheel pictures are `DeathPathwayFx.WHEEL_SPIRIT_VISION` ... `WHEEL_CYCLE_OF_REINCARNATION`, for `.entry(...)`. The Pathway's icon beside the hotbar is in `PathwayHudIcon` under `"Death"`.
 
-The sounds are in `ModSounds.PALE_EMPEROR`, by name: `ModSounds.paleEmperor("door_slam")`, or `PaleEmperorFx.sound(sl, at, "door_slam", volume, pitch)`. The wings, crown and underworld arms come from the old Pathway's `FerryManFx` (`wings`, `crown`, `underworldArm`) and are used as they are.
+The sounds are in `ModSounds.PALE_EMPEROR`, by name: `ModSounds.paleEmperor("door_slam")`, or `DeathPathwayFx.sound(sl, at, "door_slam", volume, pitch)`. The wings, crown and underworld arms come from the old Pathway's `FerryManFx` (`wings`, `crown`, `underworldArm`) and are used as they are.
 
 What is in the repository, all of it made by the scripts in `tools/model_gen/pale_emperor/`. Run `python3 tools/model_gen/pale_emperor/generate.py src/main/resources/assets/circle_of_inevitability` from the repository root to remake everything (`--only models,icons` for some parts, `--preview <folder>` for an icon contact sheet), then F3+T in game:
 

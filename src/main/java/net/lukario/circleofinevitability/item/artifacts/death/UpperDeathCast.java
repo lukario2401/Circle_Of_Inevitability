@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayFx;
 import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.status.Marionette;
@@ -164,7 +164,7 @@ final class UpperDeathCast {
         float max = Spells.maxSpiritualityOf(owner);
         if (max > 0f && Spells.spiritualityOf(owner) >= max * share && Spells.paySpirituality(owner, max * share)) return;
         Spells.payBlood(owner, blood, blood * 2f);
-        if (owner.level() instanceof ServerLevel sl) PaleEmperorFx.withering(sl, owner);
+        if (owner.level() instanceof ServerLevel sl) DeathPathwayFx.withering(sl, owner);
     }
 
     // =========================
@@ -189,7 +189,7 @@ final class UpperDeathCast {
         Mob risen = Fallen.rise(body, owner, sl, ticks);
         if (risen == null) return null;
         risen.getPersistentData().putBoolean(RAISED, true);
-        PaleEmperorFx.rise(sl, risen);
+        DeathPathwayFx.rise(sl, risen);
         return risen;
     }
 

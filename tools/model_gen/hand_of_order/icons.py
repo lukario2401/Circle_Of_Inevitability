@@ -5,7 +5,7 @@ python3 tools/model_gen/hand_of_order/icons.py src/main/resources/assets/circle_
   textures/gui/ability_menus/hand_of_order/*.png   32x32, the four wheels (Interrogation on key 3, Verdict on key 4,
                                                    Decree on key 5, Order on key 7), in a round frame of brass. The
                                                    three old pictures there (explosion, speed, judgement) belong to
-                                                   the first HandOfOrder class and are left alone.
+                                                   the first JusticiarPathway class and are left alone.
   textures/gui/hand_of_order/*.png                 16x16, the statuses shown above the hotbar, and the seven clause
                                                    pictures of the Court (clause_1 .. clause_7); court_clauses.png
                                                    (64x64) is the whole tablet of clauses

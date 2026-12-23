@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.combat.HealthDrop;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -66,13 +66,13 @@ public final class WordEdict {
         String tag = "chaos_mist_edict_" + player.getId() + "_" + start;
         Map<UUID, Command.Heard> heard = new HashMap<>();
 
-        HandOfOrderFx.decree(sl, player, center, radius, ticks, HandOfOrderFx.Rule.SEALED, tag);
+        JusticiarPathwayFx.decree(sl, player, center, radius, ticks, JusticiarPathwayFx.Rule.SEALED, tag);
         Decree.at(center, radius)
                 .forbid(Decree.Rule.DEFIANCE, Decree.Rule.PASSAGE)
                 .lasts(ticks)
                 .binds(enemy -> bound(sl, player, enemy, heard, start, ticks))
                 .onViolation((who, rule, count, level) -> violated(level, player, who, count))
-                .onEnd(() -> HandOfOrderFx.decreeEnd(sl, center, radius, tag))
+                .onEnd(() -> JusticiarPathwayFx.decreeEnd(sl, center, radius, tag))
                 .write(player, sl, DECREE);
         ChaosMistKeys.say(player, "Edict of Peace: no hand is raised against you here.");
     }
@@ -94,7 +94,7 @@ public final class WordEdict {
 
     /** A Rule of the Edict broken: pushed away and marked guilty, harder each time. */
     static void violated(ServerLevel sl, ServerPlayer player, LivingEntity who, int count) {
-        HandOfOrderFx.violation(sl, who, count);
+        JusticiarPathwayFx.violation(sl, who, count);
         Spells.push(who, player.position(), ChaosMistTuning.EDICT_PUSH * Math.min(3, count), .3);
         Guilt.mark(who, player, Math.min(count, ChaosMistTuning.EDICT_GUILT_MAX));
     }

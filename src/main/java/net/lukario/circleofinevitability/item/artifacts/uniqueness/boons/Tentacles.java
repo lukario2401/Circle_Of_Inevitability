@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortuneFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx;
 import net.lukario.circleofinevitability.combat.Darkness;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -30,7 +30,7 @@ import java.util.function.BiConsumer;
  */
 public final class Tentacles {
     /** The Nightmare Limb, darkened to the colour of night. */
-    public static final ModelFx LIMB = KnightOfMisfortuneFx.NIGHTMARE_LIMB.color(0xFF6A4AA0);
+    public static final ModelFx LIMB = DarknessPathwayFx.NIGHTMARE_LIMB.color(0xFF6A4AA0);
     /** The tick the limbs have grown out. */
     public static final int GROWN = 10;
 
@@ -67,7 +67,7 @@ public final class Tentacles {
      */
     public static void lash(Wielder w, LivingEntity target, float damage, int index, boolean asBlow) {
         ServerLevel level = w.level();
-        if (!NightTendrilsBoon.showLash(w, target)) KnightOfMisfortuneFx.limbLash(level, w.player(), target, index);
+        if (!NightTendrilsBoon.showLash(w, target)) DarknessPathwayFx.limbLash(level, w.player(), target, index);
         if (asBlow) asLash(() -> {
             Spells.strike(w.player(), target, damage);
             return true;
@@ -97,7 +97,7 @@ public final class Tentacles {
 
     /** A tentacle of 'body' (a mob turned on its own) lashes 'target' as the body's blow. */
     public static void lash(ServerLevel level, LivingEntity body, LivingEntity target, float damage, int index) {
-        KnightOfMisfortuneFx.limbLash(level, body, target, index);
+        DarknessPathwayFx.limbLash(level, body, target, index);
         Spells.strike(body, target, damage);
     }
 

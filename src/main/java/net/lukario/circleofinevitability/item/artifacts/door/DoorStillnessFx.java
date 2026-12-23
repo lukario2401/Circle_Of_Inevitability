@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -18,7 +18,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 /**
  * What the stillness price looks and sounds like (DoorStillness decides when). The doors are the Key of Stars
- * Pathway's own Door models (KeyOfStarsFx.DOOR_FRAME / DOOR_LEAF) and its sounds (ModSounds.STARS_...):
+ * Pathway's own Door models (DoorPathwayFx.DOOR_FRAME / DOOR_LEAF) and its sounds (ModSounds.STARS_...):
  *
  *   standing still   a door outline fades in on the floor under them (everyone nearby sees it); a key turns once a
  *                    second, higher and faster at the end; the screen timer (client/door/DoorStillnessHud)
@@ -97,7 +97,7 @@ public final class DoorStillnessFx {
         hear(p, p.position(), ModSounds.STARS_TEARING_WARN, 0.8f, 1.1f);
         int ticks = DoorStillness.TIMER_SECONDS * 20;
         Vec3 floor = p.position().add(0, 0.03, 0);
-        ModelFx frame = KeyOfStarsFx.DOOR_FRAME.color(0xFFE05A6A).scale(0.9f).lifetime(ticks + 10).fade(0, 6)
+        ModelFx frame = DoorPathwayFx.DOOR_FRAME.color(0xFFE05A6A).scale(0.9f).lifetime(ticks + 10).fade(0, 6)
                 .key(0, ModelFx.pose().alpha(0f))
                 .key(ticks, ModelFx.pose().alpha(1f), Ease.IN)
                 .tag(floorTag(p));
@@ -219,7 +219,7 @@ public final class DoorStillnessFx {
     /** Out where they stood, a little shaken. */
     static void backHome(ServerLevel level, ServerPlayer p) {
         DoorStillness.send(p, DoorStillnessPacket.hide());
-        KeyOfStarsFx.doorStep(level, p, p.position());
+        DoorPathwayFx.doorStep(level, p, p.position());
         p.sendOverlayMessage(DoorStillness.line("You found your way back. Don't stand still.", ChatFormatting.GOLD));
         hear(p, p.position(), ModSounds.STARS_TRAVELERS_ARRIVE, 1.0f, 1.0f);
     }

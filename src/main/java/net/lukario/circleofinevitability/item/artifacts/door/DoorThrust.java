@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -189,7 +189,7 @@ public final class DoorThrust {
 
         Vec3 middle = door.add(0, 0.9 * size, 0);
         Vec3 ahead = DoorTeleportFx.ahead(yaw);
-        ModelFx key = KeyOfStarsFx.STAR_KEY.color(0xFFFFE7A8).scale(0.42f * size).lifetime(DELAY + 6).fade(2, 4)
+        ModelFx key = DoorPathwayFx.STAR_KEY.color(0xFFFFE7A8).scale(0.42f * size).lifetime(DELAY + 6).fade(2, 4)
                 .key(0, ModelFx.pose().pitch(90f).forward(-0.5f).alpha(0f))
                 .key(DELAY - 1, ModelFx.pose().pitch(90f).forward(-0.2f).alpha(1f), Ease.OUT)
                 .key(DELAY + 1, ModelFx.pose().pitch(90f).forward(0.9f).roll(90f), Ease.IN)  // thrust and turn

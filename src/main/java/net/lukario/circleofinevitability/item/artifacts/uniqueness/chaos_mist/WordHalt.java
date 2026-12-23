@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
@@ -45,7 +45,7 @@ public final class WordHalt {
     /** Speaks it at these, now (no checks of how many, or of the wait). Returns how many heeded it. */
     public static int speak(ServerLevel sl, ServerPlayer player, List<LivingEntity> hearers) {
         WordsOfOrder.cooldown(player, WordsOfOrder.Word.HALT, ChaosMistTuning.HALT_COOLDOWN_SECONDS);
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.HALT);
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.HALT);
         int heeded = 0;
         Command.Heard last = null;
         for (LivingEntity hearer : hearers) {
@@ -54,7 +54,7 @@ public final class WordHalt {
             if (heard.heeds()) {
                 int ticks = heard.ticks(ChaosMistTuning.HALT_TICKS);
                 Root.apply(hearer, ticks, RootRestriction.EVERYTHING);
-                HandOfOrderFx.halted(sl, hearer, ticks, "chaos_mist_halt_" + hearer.getId());
+                JusticiarPathwayFx.halted(sl, hearer, ticks, "chaos_mist_halt_" + hearer.getId());
                 heeded++;
             } else {
                 WordsOfOrder.defiedFx(sl, hearer);

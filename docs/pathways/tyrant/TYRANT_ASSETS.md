@@ -74,7 +74,7 @@ have an aura around their cube bounds. The windblade's low opacity is intentiona
 
 ## Cosmetic playback and integration
 
-[`ThunderGodFx`](../../../src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/thunder_god/ThunderGodFx.java)
+[`TyrantFx`](../../../src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/tyrant/TyrantFx.java)
 provides `model`, `bolt`, `wave`, `cloud`, `kingdom`, `cue`, `rage` and `rageEnd` helpers.
 These only show things: they do not hurt, move, hold, target or summon entities, change weather,
 place water, or create vanilla lightning. Rage displays a supplied integer and performs no accounting.
@@ -82,12 +82,12 @@ Call the helpers at the gameplay code's charge, impact and end ticks. The galler
 at a small inspection scale; they are not finished cast choreography.
 
 ```java
-ThunderGodFx.bolt(level, target.position().add(0, 18, 0), target.position(), .12f, 8);
-ThunderGodFx.wave(level, player.position(), player.getYRot(), 3f, 18f, 25);
-ThunderGodFx.cloud(level, center.add(0, 12, 0), player.getYRot(), 7f, 200, true);
-ThunderGodFx.kingdom(level, center, 15f, 1200, false);
-ThunderGodFx.rage(player, 6);
-ThunderGodFx.cue(level, center, "heavenly_punishment");
+TyrantFx.bolt(level, target.position().add(0, 18, 0), target.position(), .12f, 8);
+TyrantFx.wave(level, player.position(), player.getYRot(), 3f, 18f, 25);
+TyrantFx.cloud(level, center.add(0, 12, 0), player.getYRot(), 7f, 200, true);
+TyrantFx.kingdom(level, center, 15f, 1200, false);
+TyrantFx.rage(player, 6);
+TyrantFx.cue(level, center, "heavenly_punishment");
 ```
 
 Wheel icon keys are `ability_menus/thunder_god/<entry>`, and HUD image keys are

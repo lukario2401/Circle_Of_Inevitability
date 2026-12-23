@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         pale_emperor/death_knight_0,pale_emperor/death_knight_1 pale_emperor/styx_boat
 
 Everything goes to models/model_fx/pale_emperor/ and textures/model_fx/pale_emperor/. Each JSON's "credit" says what it
-is, how big, where its pivot is and how to play it; PaleEmperorFx.java plays them all. The flat pictures (circles,
+is, how big, where its pivot is and how to play it; DeathPathwayFx.java plays them all. The flat pictures (circles,
 pools, the lake, the decree line, the Pale World's dome) are made by pictures.py. The Ferry Man's older models
 (models/model_fx/ferry_man/: the underworld arm, the wraith, the pale wings and crown) are reused, not remade.
 
@@ -22,7 +22,7 @@ Front = north (-Z) for everything that has a front; right = +X.
 Worn models (forms, armor, the pale girl) put the wearer's feet at y = -16 and use the pivot 8,-16,8, so a player
 (32 pixels tall) stands from -16 to 16 inside them and there is room above the head.
 
-To add a model: a function returning (models, materials), one line in BUILDERS, a constant in PaleEmperorFx.
+To add a model: a function returning (models, materials), one line in BUILDERS, a constant in DeathPathwayFx.
 """
 import json
 import math

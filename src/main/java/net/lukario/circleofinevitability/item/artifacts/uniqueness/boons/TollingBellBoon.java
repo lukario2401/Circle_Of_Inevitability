@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -61,18 +61,18 @@ public final class TollingBellBoon implements UniquenessBoon, OnlyInMode.Bound {
         ServerPlayer player = w.player();
         ServerLevel level = w.level();
         Vec3 over = player.position().add(0, player.getBbHeight() + .9, 0);
-        AngelOfRedemptionFx.flash(level, AngelOfRedemptionFx.REDEMPTION_BELL, over, player.getYRot(), AngelOfRedemptionFx.TULIP_CRIMSON, .9f, 22);
-        AngelOfRedemptionFx.floor(level, AngelOfRedemptionFx.ERUPT_RING, player.position(), radius, AngelOfRedemptionFx.TULIP_CRIMSON, 16, 4f, null);
-        AngelOfRedemptionFx.ripples(level, player.position().add(0, .1, 0), AngelOfRedemptionFx.TULIP_CRIMSON, 3);
+        EternalAeonFx.flash(level, EternalAeonFx.REDEMPTION_BELL, over, player.getYRot(), EternalAeonFx.TULIP_CRIMSON, .9f, 22);
+        EternalAeonFx.floor(level, EternalAeonFx.ERUPT_RING, player.position(), radius, EternalAeonFx.TULIP_CRIMSON, 16, 4f, null);
+        EternalAeonFx.ripples(level, player.position().add(0, .1, 0), EternalAeonFx.TULIP_CRIMSON, 3);
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.4f, .55f);
-        AngelOfRedemptionFx.sound(level, player.position(), "the_end", .6f, 1f);
+        EternalAeonFx.sound(level, player.position(), "the_end", .6f, 1f);
         int struck = 0;
         for (LivingEntity e : Spells.foesAround(player, level, player.position(), radius)) {
             e.invulnerableTime = 0;
             e.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
             e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, effectTicks, 1), player);
             e.addEffect(new MobEffectInstance(MobEffects.GLOWING, effectTicks, 0), player);
-            AngelOfRedemptionFx.cracks(level, e.position().add(0, e.getBbHeight() * .5, 0), AngelOfRedemptionFx.TULIP_CRIMSON, 4, .4);
+            EternalAeonFx.cracks(level, e.position().add(0, e.getBbHeight() * .5, 0), EternalAeonFx.TULIP_CRIMSON, 4, .4);
             struck++;
         }
         if (struck > 0) w.reveal(this);

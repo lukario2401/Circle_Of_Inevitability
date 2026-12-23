@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarCourt;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.DoomClock;
@@ -53,12 +53,12 @@ public final class FinalVerdictDrawback implements UniquenessDrawback {
     public void execute(Wielder w) {
         ServerPlayer player = w.player();
         w.state().putBoolean(FALLING, true);
-        HandOfOrderFx.execution(w.level(), player, player, "justiciar_final_verdict");
-        Later.run(w.level(), HandOfOrderFx.EXECUTION_LANDS, () -> {
+        JusticiarPathwayFx.execution(w.level(), player, player, "justiciar_final_verdict");
+        Later.run(w.level(), JusticiarPathwayFx.EXECUTION_LANDS, () -> {
             w.state().putBoolean(FALLING, false);
             w.state().putInt(CLOCK, 0);
             if (!player.isAlive()) return;
-            HandOfOrderFx.executionStrike(w.level(), player, player, true);
+            JusticiarPathwayFx.executionStrike(w.level(), player, player, true);
             w.killOutright();
         });
     }

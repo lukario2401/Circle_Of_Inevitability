@@ -11,20 +11,20 @@ arms and gathers the river of fate. The right one has no head and holds a silver
 
 Every key is a wheel: sneak + key chooses, the key alone fires the last pick. No cooldowns: spirituality, the threads you
 hold and the Vow of Silence are the limits. Damage grows 15% for each Sequence past the one an ability unlocks at
-(`BladeOfFate.growth`) and 10% for each thread you hold of the target (`BladeOfFate.grip`). What an entry does is its
-`.description(...)` in `BladeOfFate.java`; its numbers are the constants at the top of its class.
+(`EternalEdict.growth`) and 10% for each thread you hold of the target (`EternalEdict.grip`). What an entry does is its
+`.description(...)` in `EternalEdict.java`; its numbers are the constants at the top of its class.
 
 | Key | Wheel | From | Class |
 | --- | --- | --- | --- |
-| 1 | Fate Sensation | 9 | `BladeOfFateSensation` |
-| 2 | Fate Symphony | 8 | `BladeOfFateSymphony` |
-| 3 | Fate Prying | 7 | `BladeOfFatePrying` |
-| 4 | Words of Fate | 6 | `BladeOfFateWords` |
-| 5 | False Death | 5 | `BladeOfFateDeath` |
-| 6 | Fatebending | 4 | `BladeOfFateBending`, `BladeOfFateForm` (Mythical Form), `DestinyThread` (item) |
-| 7 | Weave, Judge, Gather (9 entries, so it opens as a list) | 3 | `BladeOfFateLoom`, `BladeOfFatePast`, `BladeOfFateBlade`, `BladeOfFateJudgement` |
+| 1 | Fate Sensation | 9 | `EternalEdictSensation` |
+| 2 | Fate Symphony | 8 | `EternalEdictSymphony` |
+| 3 | Fate Prying | 7 | `EternalEdictPrying` |
+| 4 | Words of Fate | 6 | `EternalEdictWords` |
+| 5 | False Death | 5 | `EternalEdictDeath` |
+| 6 | Fatebending | 4 | `EternalEdictBending`, `EternalEdictForm` (Mythical Form), `DestinyThread` (item) |
+| 7 | Weave, Judge, Gather (9 entries, so it opens as a list) | 3 | `EternalEdictLoom`, `EternalEdictPast`, `EternalEdictBlade`, `EternalEdictJudgement` |
 
-`/sequence guide` shows all of it in the game (`BladeOfFateGuide`).
+`/sequence guide` shows all of it in the game (`EternalEdictGuide`).
 
 ## How it works
 
@@ -38,7 +38,7 @@ hold and the Vow of Silence are the limits. Damage grows 15% for each Sequence p
 - **The performance** (`combat/Performance`): movements at 1, 3 and 5 seconds, the crescendo at 7. You walk while you play, 35%
   slower. One blow for a fifth of your health breaks it off. Picked again after a movement it ends on a last chord, half a
   crescendo. A prepared score opens it with a full crescendo.
-- **The Vow of Silence** (`BladeOfFateWords`): after each Word you keep silent for 30 seconds (20 at Sequence 4, 10 at 3 and 2,
+- **The Vow of Silence** (`EternalEdictWords`): after each Word you keep silent for 30 seconds (20 at Sequence 4, 10 at 3 and 2,
   none from 1). None of your threads fray while the vow holds. Another Word breaks it: the first press only warns, a second
   within 3 seconds speaks, for twice the cost and 15% of your health (never the last heart). At Sequence 0 a Word against an enemy
   is said to every enemy within 32 blocks.
@@ -237,13 +237,13 @@ Your own body is hidden and the women in white stand in its place. Every other a
 | 1 | Severing Blows | A fifth of a plain blow goes past armour, what is left below 5% ends (bosses 2%), a thread once a second. Strength II |
 | 0 | Eternal Life | Killed, you step out of the river after 5 s with half your health, if 4 others live within 64 blocks. Again within ten minutes: 10 s and 8 lives, 20 s and 16, 40 s and 32. Resistance II |
 
-They are in `BladeOfFatePassives`, given out by `SequencePassives`; Eternal Life is in `BladeOfFateJudgement`.
+They are in `EternalEdictPassives`, given out by `SequencePassives`; Eternal Life is in `EternalEdictJudgement`.
 Dreamless, Mute, Severing Blows and most of Deceased hold for Beyonder mobs
 of the pathway too.
 
 ## Beyonder mobs
 
-`BladeOfFateMobs` (keys 1 to 4) and `BladeOfFateHigherMobs` (5 to 7). A mob gathers threads of its target as a player does. Each
+`EternalEdictMobs` (keys 1 to 4) and `EternalEdictHigherMobs` (5 to 7). A mob gathers threads of its target as a player does. Each
 ability says or shows what is coming, and each has an answer.
 
 | Key | Normal | Sneak |
@@ -261,7 +261,7 @@ What has no hand-made version gets a short one from `MobAutoKit`. The pathway ha
 ## Looks and sounds
 
 Moonlit silver, river blue, near-black, white linen and violin wood; muted red only for a cut. Ability classes never spawn
-particles themselves: they call `BladeOfFateFx` (keys 1 to 4), `BladeOfFateFxHigher` (5 and 6) and `BladeOfFateFxHighest` (7).
+particles themselves: they call `EternalEdictFx` (keys 1 to 4), `EternalEdictFxHigher` (5 and 6) and `EternalEdictFxHighest` (7).
 Models, pictures, icons and sounds are made by scripts in `tools/model_gen/blade_of_fate/` (Pillow, numpy, and ffmpeg for the sounds):
 
 ```
@@ -274,16 +274,16 @@ python3 tools/model_gen/blade_of_fate/generate.py <assets> --preview /tmp/bof   
 
 | To add | Where |
 | --- | --- |
-| An ability | its cast in the key's class, one `.entry(...)` and `.description(...)` in `BladeOfFate`, its icon, one line in `BladeOfFateGuide.details` |
-| Somewhere a thread can lead | `BladeOfFateSensation.addLead(...)` |
+| An ability | its cast in the key's class, one `.entry(...)` and `.description(...)` in `EternalEdict`, its icon, one line in `EternalEdictGuide.details` |
+| Somewhere a thread can lead | `EternalEdictSensation.addLead(...)` |
 | Something that can wait in a creature | `LatentFates.add(...)` |
-| A kind of thread Pry Into Fate shows | `BladeOfFatePrying.addRelation(...)` |
-| A guess of Foretell | `BladeOfFatePrying.addGuess(...)` |
+| A kind of thread Pry Into Fate shows | `EternalEdictPrying.addRelation(...)` |
+| A guess of Foretell | `EternalEdictPrying.addGuess(...)` |
 | How many threads someone can hold, who has none | `FateThreads.addCapRule`, `FateThreads.addImmunity` |
 | A When or a Then on the Loom | one line in `FateWeave` (`addWhen`, `addThen`), and its picture |
-| A false past, a new fate | one `past(...)` or `fate(...)` in `BladeOfFatePast`, and its picture |
-| A mob ability | `BladeOfFateMobs` or `BladeOfFateHigherMobs` |
-| A sound | one line in `sounds.py` and its name in `ModSounds.BLADE_OF_FATE`, then `BladeOfFateFx.play(sl, at, "name", volume, pitch)` |
+| A false past, a new fate | one `past(...)` or `fate(...)` in `EternalEdictPast`, and its picture |
+| A mob ability | `EternalEdictMobs` or `EternalEdictHigherMobs` |
+| A sound | one line in `sounds.py` and its name in `ModSounds.BLADE_OF_FATE`, then `EternalEdictFx.play(sl, at, "name", volume, pitch)` |
 
 The helpers made for this pathway are described in [SPELL_KIT.md](../../SPELL_KIT.md), "Threads of fate and music".
 

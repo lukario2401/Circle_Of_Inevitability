@@ -277,7 +277,7 @@ What exists today, so most of the Pathway is a few lines each:
 | Heavenly Punishment | `Spells.strikeTrue`, `Concealment`, `Exile`, `Swarm` |
 | Starfall | `Transit`, `Concealment`, `SpellFx.runeCircle` (the warning ring), `Zone` |
 | Thunderclap, Sound of Horror, Roar of the Thunder God, Tyrant's Presence | `Fear`, `Root`, `Silence`, `Parasite`, `Concealment`, `AbilityLock`, `Spells.enemiesAround` |
-| Storm Incarnation, Lightning Forest | `Zone`; the moving tornado (`tornadoTick`) and the falling-spot helpers (`fallingSpot`, `doomFalls`) of `Apocalypse.java` |
+| Storm Incarnation, Lightning Forest | `Zone`; the moving tornado (`tornadoTick`) and the falling-spot helpers (`fallingSpot`, `doomFalls`) of `Demoness.java` |
 | Chasm of Storms, Dreadful Heaven | `Dome`, `Fear`, `Falter`, `AbilityWheel.costBy` / `cooldownBy` (the halved costs and cooldowns) |
 | Wrath of the Sea, Banish into the Storm | `Marks`, `Exile` |
 | Rage | `HudCounter`, `Marks`, `ScreenImages` |
@@ -294,7 +294,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 | Cosmetic bolt (`SpellFx.bolt`) | A zigzag, branching silver-white bolt from a point to a point, thickness and life as parameters, with the sound. Never the vanilla bolt. | Every lightning entry |
 | `SequenceBoost` (status/) | "N Sequences stronger for a while" read by the wheel gate and by any Sequence check the abilities make. | Source of Wrath |
 | Wet check (`Soaked.isWet`) | One question: in water, in open-sky rain, or inside any Tyrant zone. | Passives, Tideheal doubling, Veil, Strike |
-| Storm-spot picker | The falling-spot and doom-falls code in `Apocalypse.java` promoted into `combat/` ("things falling near random enemies in a circle") plus the moving-tornado tick. | Lightning Storm, Forest, Storm Incarnation, Storm Hell |
+| Storm-spot picker | The falling-spot and doom-falls code in `Demoness.java` promoted into `combat/` ("things falling near random enemies in a circle") plus the moving-tornado tick. | Lightning Storm, Forest, Storm Incarnation, Storm Hell |
 | Information hook | One check, `Information.blocked(entity)`, that `Connection`, `Prediction`, `Dossier` and `Study` ask before they work, like the Black Emperor's `Field.separated` hook in `Spells`. | Electromagnetic Disruption, Dance of Thunder |
 | Aura toggle | The Black Emperor's Majesty-style timed aura with a start stiffening and an every-second tick. | Tyrant's Presence, Death Dirge, Chasm of Storms, Dreadful Heaven |
 | Item-use root | A `RootRestriction` for using Sealed Artifacts (if one does not exist; Sealed Artifacts already respect roots that block item use). | Death Dirge, Sound of Horror |
@@ -306,7 +306,7 @@ For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `Seven
 
 ## What needs looks, sounds and pictures
 
-Modelled on `PrinceOfAbolitionFx`: one `ThunderGodFx` that only shows things. The big shared ones: the silver bolt and its sound, the rain cloud (with a face for Storm Incarnation), the wave crest, the whirlpool, the water film and sphere, the windblade shimmer, the cloud sword, the sky pillar of Heavenly Punishment, the kingdom shell (two tints), the Rage sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 44.
+Modelled on `BlackEmperorPathwayFx`: one `TyrantFx` that only shows things. The big shared ones: the silver bolt and its sound, the rain cloud (with a face for Storm Incarnation), the wave crest, the whirlpool, the water film and sphere, the windblade shimmer, the cloud sword, the sky pillar of Heavenly Punishment, the kingdom shell (two tints), the Rage sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 44.
 
 ## Left out on purpose
 

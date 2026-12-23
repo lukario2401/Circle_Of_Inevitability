@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.MeterTooltip;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
@@ -129,11 +129,11 @@ public final class ChaosMist {
     }
 
     /**
-     * True while the sphere is in either hand, or anywhere on a Beyonder of its own Pathway (Truth: it never sleeps on
+     * True while the sphere is in either hand, or anywhere on a Beyonder of its own Pathway (Chaos Mist: it never sleeps on
      * them, luka 2026-12-22): it acts at full strength. Client and server.
      */
     public static boolean awake(@Nullable Player player) {
-        return player != null && (hand(player) != null || Truth.PATHWAY.equals(SoulCore.getPathway(player)) && inInventory(player));
+        return player != null && (hand(player) != null || ChaosMistPathway.PATHWAY.equals(SoulCore.getPathway(player)) && inInventory(player));
     }
 
     /** True while the sphere is anywhere on the player (hands, inventory, armour slots). Server. */

@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -46,7 +46,7 @@ public final class HourStrikesBoon implements UniquenessBoon {
         if (striking || amount <= 0 || source.getDirectEntity() != player) return amount;
         int count = w.state().getIntOr(COUNT, 0) + 1;
         w.state().putInt(COUNT, count % everyNth);
-        if (count == everyNth - 1) AngelOfRedemptionFx.soundFor(player, "present_state", .6f, 1.5f);   // one more
+        if (count == everyNth - 1) EternalAeonFx.soundFor(player, "present_state", .6f, 1.5f);   // one more
         if (count < everyNth) return amount;
         ServerLevel level = w.level();
         float again = amount * share;
@@ -57,9 +57,9 @@ public final class HourStrikesBoon implements UniquenessBoon {
     private void strike(Wielder w, ServerLevel level, ServerPlayer player, LivingEntity victim, float again) {
         if (!player.isAlive() || player.level() != level) return;
         Vec3 at = victim.isAlive() ? victim.position() : player.position();
-        AngelOfRedemptionFx.floor(level, AngelOfRedemptionFx.CIRCLE_OF_PLACE, at, radius, AngelOfRedemptionFx.TULIP_CRIMSON, 18, 8f, null);
-        ParticleShapes.spawn(level, AngelOfRedemptionFx.CLOCK, at.add(0, victim.getBbHeight() + .6, 0));
-        AngelOfRedemptionFx.sound(level, at, "it_is_inevitable", 1f, 1.1f);
+        EternalAeonFx.floor(level, EternalAeonFx.CIRCLE_OF_PLACE, at, radius, EternalAeonFx.TULIP_CRIMSON, 18, 8f, null);
+        ParticleShapes.spawn(level, EternalAeonFx.CLOCK, at.add(0, victim.getBbHeight() + .6, 0));
+        EternalAeonFx.sound(level, at, "it_is_inevitable", 1f, 1.1f);
         striking = true;
         try {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius),
@@ -73,7 +73,7 @@ public final class HourStrikesBoon implements UniquenessBoon {
                     e.push(away.x, .35, away.z);
                     e.hurtMarked = true;
                 }
-                AngelOfRedemptionFx.shards(level, e.position().add(0, e.getBbHeight() * .5, 0), AngelOfRedemptionFx.TULIP_CRIMSON, 6, .25);
+                EternalAeonFx.shards(level, e.position().add(0, e.getBbHeight() * .5, 0), EternalAeonFx.TULIP_CRIMSON, 6, .25);
             }
         } finally {
             striking = false;

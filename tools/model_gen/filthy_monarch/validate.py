@@ -85,7 +85,7 @@ def validate(root):
         data=json.loads((root/rel).read_text());assert all(k in data for k in keys),rel
     doc=(REPO/'docs/pathways/abyss/ABYSS_ASSETS.md').read_text()
     assert all('`'+n+'`' in doc for n in ABILITIES),'Undocumented ability'
-    fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/filthy_monarch/FilthyMonarchFx.java').read_text()
+    fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/abyss/AbyssFx.java').read_text()
     for ability,refs in ABILITY_MODELS.items():
         signature=ability.upper()+'('+', '.join(chr(34)+n+chr(34) for n in refs)+')'
         assert signature in fx,ability+' Java asset mapping'

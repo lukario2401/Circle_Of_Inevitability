@@ -1,10 +1,10 @@
 package net.lukario.circleofinevitability.menu;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.DemonessGuide;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorGuide;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessGuide;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayGuide;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGuide;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorGuide;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionGuide;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayGuide;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayGuide;
 import net.lukario.circleofinevitability.combat.AbilityCombos.Combo;
 import net.lukario.circleofinevitability.combat.AbilityCombos.Input;
 
@@ -16,14 +16,14 @@ import java.util.function.Supplier;
 public record AbilityGuide(String title, List<Card> cards) {
     public static final Map<String, Supplier<AbilityGuide>> PATHWAYS = Map.of(
             "Demoness", DemonessGuide::guide,
-            "Red Priest", ConquerorGuide::guide,
+            "Red Priest", RedPriestPathwayGuide::guide,
             "Profane Presbyter", ProfanePresbyterGuide::guide,
-            "Hanged Man", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGuide::guide,
-            "Death", PaleEmperorGuide::guide,
-            "Eternal Aeon", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionGuide::guide,
-            "Chaos Mist", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGuide::guide,
-            "Eternal Edict", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateGuide::guide,
-            "Black Emperor", PrinceOfAbolitionGuide::guide);
+            "Hanged Man", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathwayGuide::guide,
+            "Death", DeathPathwayGuide::guide,
+            "Eternal Aeon", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonGuide::guide,
+            "Chaos Mist", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGuide::guide,
+            "Eternal Edict", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictGuide::guide,
+            "Black Emperor", BlackEmperorPathwayGuide::guide);
 
     public AbilityGuide {
         cards = List.copyOf(cards);

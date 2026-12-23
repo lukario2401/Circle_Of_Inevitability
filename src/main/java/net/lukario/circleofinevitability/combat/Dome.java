@@ -70,7 +70,7 @@ import java.util.function.Predicate;
  *
  * Raising one with a name that player already has closes the old one first. It ends by itself when its time is
  * up, when .keepWhile(...) says false, or when its owner dies, logs out or changes dimension. It has no look of
- * its own: draw it when you raise it (HandOfGodFx.dome and sphere are made for this) and clear the look in onEnd.
+ * its own: draw it when you raise it (TwilightGiantFx.dome and sphere are made for this) and clear the look in onEnd.
  * Not saved: a server restart drops it.
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md

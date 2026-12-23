@@ -94,17 +94,17 @@ Self-history is sampled every five ticks, capped to five seconds, cleared on dea
 
 ## Implementation and assets
 
-- `WormOfTime.java`: original power theft, the two host modes, their existing visuals, and the existing melee combo. G delegates to the new Marauder implementation.
-- `worm_of_time/WormOfTimePowers.java`: observation, the Thought/Destiny wheels, passives, avatars and succession.
-- `worm_of_time/WormOfTimeAuthority.java`: Time/Error wheel, bounded history and projectile suspension lifecycle.
-- `worm_of_time/WormOfTimeFx.java`: common cyan-black threads, bursts, ancient clock and avatar displays. Costs and gameplay stay in the power classes.
-- `WormOfTimeMobs.java`: combat adaptations for NPCs: life/distance theft, intent/dream theft, deceit, lifespan theft, a short target time stop and Error misdirection. Inventory theft, held-power management, host camera control, avatars and rewind are player-only.
+- `ErrorPathway.java`: original power theft, the two host modes, their existing visuals, and the existing melee combo. G delegates to the new Marauder implementation.
+- `error/ErrorPathwayPowers.java`: observation, the Thought/Destiny wheels, passives, avatars and succession.
+- `error/ErrorPathwayAuthority.java`: Time/Error wheel, bounded history and projectile suspension lifecycle.
+- `error/ErrorPathwayFx.java`: common cyan-black threads, bursts, ancient clock and avatar displays. Costs and gameplay stay in the power classes.
+- `ErrorPathwayMobs.java`: combat adaptations for NPCs: life/distance theft, intent/dream theft, deceit, lifespan theft, a short target time stop and Error misdirection. Inventory theft, held-power management, host camera control, avatars and rewind are player-only.
 - Keys 4â€“7 dispatch through their normal network handlers and existing restrictions; `PathwayAbilities` lists all seven keys. Stateful Destiny/Time keys and entries cannot be stolen or copied. Delayed menu picks recheck Pathway ownership unless executing an authorized copied/stolen cast.
 - `tools/model_gen/worm_of_time/generate.py` regenerates twenty 32Ã—32 RGBA wheel glyphs, three model JSONs and two model textures. Requires Pillow. Every wheel icon and model has its own Error asset path.
 
 Error keeps its eight custom sword swings. Its six-hit melee FX chain uses opening, return, rising/thrust, falling and cross cuts, then a random clock-break, time-fracture or spear finisher. Main cuts draw large 175–205 degree half circles around the player, with a 3–3.5 block radius, layered cyan-blue ribbons, muted violet tails and pale mint-white tips. A thin delayed echo adds motion without filling the arc. The third hit can instead form a long spear with a split head, from the player through and beyond the target. Cross cuts place two large diagonal crystal blades directly on the victim; the time-fracture finisher adds staggered afterimages. Brief clock dials and sparks accent the impacts. Target accents scale within a bounded range; the main player sweeps retain their large size. Delayed particles stay at their original positions. These are cosmetic effects and do not extend melee reach or change damage, cooldown or attack-charge rules.
 
-Melee visuals are implemented in `WormOfTimeFx.java` and wired through `WormOfTime.MELEE_COMBO`; theft and parasite transition visuals remain separate. See [CUSTOM_SWING_IMPLEMENTATION.md](../CUSTOM_SWING_IMPLEMENTATION.md) for the sword render hooks. To check the effects in game, land six fully charged hits as Error, then repeat on a small and large mob, from different directions and in first and third person. Check both random finishers.
+Melee visuals are implemented in `ErrorPathwayFx.java` and wired through `ErrorPathway.MELEE_COMBO`; theft and parasite transition visuals remain separate. See [CUSTOM_SWING_IMPLEMENTATION.md](../CUSTOM_SWING_IMPLEMENTATION.md) for the sword render hooks. To check the effects in game, land six fully charged hits as Error, then repeat on a small and large mob, from different directions and in first and third person. Check both random finishers.
 
 ## Verification
 

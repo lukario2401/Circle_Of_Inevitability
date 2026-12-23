@@ -2,7 +2,7 @@
 sister, what Sever and the Eternal Edict show, the river. sculpt.py says how a figure is made, pictures3.py draws the plates.
 
     python3 tools/model_gen/blade_of_fate/generate.py src/main/resources/assets/circle_of_inevitability --only models3
-    python3 tools/model_gen/blade_of_fate/key7_look.py out.png                  the scenes as BladeOfFateFxHighest places them
+    python3 tools/model_gen/blade_of_fate/key7_look.py out.png                  the scenes as EternalEdictFxHighest places them
 """
 import math
 import sys

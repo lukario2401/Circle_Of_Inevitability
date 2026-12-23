@@ -323,8 +323,8 @@ release temporary ledgers, reads, areas, loops and anchors. Active buffs are not
 promised to survive a restart. The signed reserve and paid cooldown timestamps are
 saved normally; there is no additional luck carry-over rule on player death.
 
-Implemented classes are `SnakeOfMercury`, `SnakeOfMercuryPowers`,
-`SnakeOfMercuryEvents`, `SnakeOfMercuryCycle`, the Fate classes and shared statuses.
+Implemented classes are `WheelOfFortunePathway`, `WheelOfFortunePathwayPowers`,
+`WheelOfFortunePathwayEvents`, `WheelOfFortunePathwayCycle`, the Fate classes and shared statuses.
 All seven keys are listed in `PathwayAbilities` and `docs/SEQUENCES.md`.
 
 Run with Java 25:

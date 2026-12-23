@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
 import net.lukario.circleofinevitability.combat.Abolish;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.TestKit;
@@ -138,7 +138,7 @@ public final class BlackEmperorGameTests {
         Spells.strike(p, zombie, 2);
         float dealt = zBefore - zombie.getHealth();
         h.assertTrue(dealt >= .5f && dealt <= 6.5f, "Your blows roll x0.5 to x3 (dealt " + dealt + " of 2)");
-        h.assertTrue(PrinceOfAbolition.duration(p, 100) == 200, "Their Order: what you leave standing lasts twice as long");
+        h.assertTrue(BlackEmperorPathway.duration(p, 100) == 200, "Their Order: what you leave standing lasts twice as long");
         U.reset(p);
         h.succeed();
     }
@@ -322,7 +322,7 @@ public final class BlackEmperorGameTests {
             p.invulnerableTime = 0;
             p.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 4);
             h.assertTrue(p.getHealth() == bearer, "No hand raised against the Emperor lands");
-            h.runAfterDelay(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx.VERDICT_LANDS + 2, () -> {
+            h.runAfterDelay(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.VERDICT_LANDS + 2, () -> {
                 h.assertTrue(!zombie.isAlive() || zombie.getHealth() < 12, "The breaker is judged");
                 net.lukario.circleofinevitability.status.Decree.close(p, BlackEmperorPowers.LAW);
                 zombie.discard();
@@ -460,8 +460,8 @@ public final class BlackEmperorGameTests {
         Mob pillager = h.spawn(EntityTypes.PILLAGER, new BlockPos(1, 1, 1));
         h.assertTrue(BlackEmperor.KNEEL.refusesTarget(wielder(p), pillager), "An illager will not target you");
         BlackEmperor.KNEEL.second(wielder(p));
-        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks
-                .has(pillager, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks.Kind.KNEELING),
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks
+                .has(pillager, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks.Kind.KNEELING),
                 "It kneels");
         BlackEmperor.KNEEL.struck(wielder(p), pillager);
         h.assertFalse(BlackEmperor.KNEEL.refusesTarget(wielder(p), pillager), "Unless you strike it");

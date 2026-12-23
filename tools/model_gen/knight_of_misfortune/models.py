@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         knight_of_misfortune/bone_sword knight_of_misfortune/demonic_wolf
 
 Everything goes to models/model_fx/knight_of_misfortune/ and textures/model_fx/knight_of_misfortune/. Each JSON's
-"credit" says what it is, how big, where its pivot is and how to play it; KnightOfMisfortuneFx.java plays them all.
+"credit" says what it is, how big, where its pivot is and how to play it; DarknessPathwayFx.java plays them all.
 
 The model writer is the one of tools/model_gen/hand_of_god/models.py (same atlas layout, same rules), copied here so
 the two Pathways can change without touching each other.
@@ -650,7 +650,7 @@ def veil_wall(assets):
                                'a wall of the Concealed World: dark violet fog with pale wisps drifting across it '
                                '(animated), 1 block wide, standing (it faces north and south). Its own colors: play it '
                                '.seeThrough() WITHOUT .glow() (it is dark). Pivot 8,0,8 = the middle of its bottom edge. '
-                               'KnightOfMisfortuneFx.veilShell lays many of them into a sphere.',
+                               'DarknessPathwayFx.veilShell lays many of them into a sphere.',
                                STANDING, img, frames, 4)
 
 

@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonLent;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
@@ -352,11 +352,11 @@ public final class UnbrokenCircleGameTests {
         h.assertTrue(U.selectedIn(p, UnbrokenCircle.ANGEL_PHASE) == UnbrokenCircle.FIXED_FATE, "A pick from another phase is ignored");
 
         seconds(p, 1);
-        h.assertFalse(AngelOfRedemptionLent.inPresentState(p),
+        h.assertFalse(EternalAeonLent.inPresentState(p),
                 "No Present State in the past");
         turnTo(p, UnbrokenCircle.SUFFERER_PHASE);
         seconds(p, 1);
-        h.assertTrue(AngelOfRedemptionLent.inPresentState(p),
+        h.assertTrue(EternalAeonLent.inPresentState(p),
                 "The Present State holds in the present");
         h.succeed();
     }

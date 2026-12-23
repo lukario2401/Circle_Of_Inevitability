@@ -2,7 +2,7 @@
 
 The Mother Pathway of Lord of the Mysteries, Planter (Sequence 9) up to Mother (Sequence 0). This is a design only, with no code. It has the same shape as TWILIGHT_GIANT.md: seven keys, every Sequence written, numbers named so they can become constants, and the spell-kit parts each ability is built from (docs/SPELL_KIT.md).
 
-Sources: the Mother Pathway and Mother Pathway/Abilities pages of the Lord of the Mysteries wiki, plus AttendantOfMysteries, HandOfGod and PrinceOfAbolition for structure. SEQUENCES.md was not readable while writing this, so every cost is a placeholder on the Fool's ladder (250 at Sequence 9, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3) and needs one balance pass against the real spirituality pools.
+Sources: the Mother Pathway and Mother Pathway/Abilities pages of the Lord of the Mysteries wiki, plus FoolPathway, TwilightGiant and BlackEmperorPathway for structure. SEQUENCES.md was not readable while writing this, so every cost is a placeholder on the Fool's ladder (250 at Sequence 9, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3) and needs one balance pass against the real spirituality pools.
 
 Pathway name: `Mother` (the exact string for `PATHWAY`, `SequenceCommands.PATHWAYS` and `AbilityWheel.pathway(...)`).
 
@@ -321,7 +321,7 @@ The creature's class only changes numbers: melee fighters keep their damage, sho
 
 ## 6. New parts for the spell kit (so the code is easy later)
 
-Each is written once in the shared code, not in `NatureWalker`, so other pathways can use it.
+Each is written once in the shared code, not in `Mother`, so other pathways can use it.
 
 | Part | What it does | Used here | Could be used by |
 |---|---|---|---|
@@ -338,7 +338,7 @@ Each is written once in the shared code, not in `NatureWalker`, so other pathway
 
 ## 7. Files and registration
 
-- Classes in `blasphemy_slate/beyonder_characteristics/nature_walker/`: `NatureWalker` (keys 1, 2 and 4, passives, events), `NatureWalkerHarvest`, `NatureWalkerEarth`, `NatureWalkerAlchemy`, `NatureWalkerReturn` (one per wheel), `NatureWalkerGrowths` (the kinds), `NatureWalkerMutations`, `NatureWalkerFx` (every look and sound, previewed with a `/motherfx` command).
+- Classes in `blasphemy_slate/beyonder_characteristics/mother/`: `Mother` (keys 1, 2 and 4, passives, events), `MotherHarvest`, `MotherEarth`, `MotherAlchemy`, `MotherReturn` (one per wheel), `MotherGrowths` (the kinds), `MotherMutations`, `MotherFx` (every look and sound, previewed with a `/motherfx` command).
 - The four new wheels call `.pathway("Mother")` so the catalog owns them, and their classes are initialized at mod setup.
 - Key packets `SKeyPressAbilityOneUsed` to `SevenUsed` get one import and one line each.
 - `PathwayAbilities.ALL` gets a line per ability. Mark as own-pathway-only (not stealable): Reap, Great Harvest, Awaken, Cross-breed (they read Growth state). Mark `.notCopyable()`: Quicken Life, Bear Form, Brood Form and World of Nature (they control an ongoing effect).

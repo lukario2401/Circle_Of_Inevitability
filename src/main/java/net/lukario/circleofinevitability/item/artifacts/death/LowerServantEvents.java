@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.LowerServantLent;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.LowerServantLent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;

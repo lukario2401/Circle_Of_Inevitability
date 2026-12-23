@@ -28,7 +28,7 @@ def main():
             for face in el['faces'].values():
                 assert face['texture']=='#0'
                 assert all(0<=v<=16 for v in face['uv']), p
-    fx=(JAVA/'blasphemy_slate/beyonder_characteristics/god_of_decay/GodOfDecayFx.java').read_text()
+    fx=(JAVA/'blasphemy_slate/beyonder_characteristics/second_law/SecondLawFx.java').read_text()
     for name in re.findall(r'model\("([a-z_]+)"',fx):
         assert (ASSETS/f'models/model_fx/god_of_decay/{name}.json').exists(), name
     for name in re.findall(r'ParticleFx.of\("([a-z_/]+)"',fx):

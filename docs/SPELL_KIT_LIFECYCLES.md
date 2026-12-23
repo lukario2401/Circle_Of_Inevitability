@@ -77,7 +77,7 @@ Healing.apply(caster, target, 12);
 
 Attack tempo changes players' real attack-speed attribute; mobs receive a minimum interval between melee attempts. The strongest active named slowdown wins, and removing one source preserves the rest. Expiry, death, removal and logout clean up the attribute. Unlike `Falter`, attacks do not randomly miss. `Falter.addDurationScale` lets innate mind resistance reduce future application durations without replacing other rules.
 
-Use `Healing.apply` for attributable healing abilities. It still posts Forge's heal event, honors NoHeal and other vetoes, and exposes `Healing.isSpellHealing()` during the call. The King of Filth aura blocks unattributed recovery but permits these healing spells. Sun is exempt from the aura; new purification effects can register `FilthyMonarchPassives.addPurificationExemption` once at setup. Vanilla events lack a universal heal-source field, so direct `entity.heal(...)` calls are treated as unattributed.
+Use `Healing.apply` for attributable healing abilities. It still posts Forge's heal event, honors NoHeal and other vetoes, and exposes `Healing.isSpellHealing()` during the call. The King of Filth aura blocks unattributed recovery but permits these healing spells. Sun is exempt from the aura; new purification effects can register `AbyssPassives.addPurificationExemption` once at setup. Vanilla events lack a universal heal-source field, so direct `entity.heal(...)` calls are treated as unattributed.
 
 ## Ownership and verification
 

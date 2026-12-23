@@ -56,11 +56,11 @@ public final class RepetitionBoon implements UniquenessBoon {
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 12, .3, .3, .3, .1);
             level.playSound(null, victim.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .8f, .6f);
             // The same blow, seen again: the loop's arrows round the one struck and a pale echo of the wielder.
-            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.loopLook(level, victim);
-            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.flash(level,
-                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.PAST_SELF,
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.loopLook(level, victim);
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.flash(level,
+                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.PAST_SELF,
                     player.position(), player.getYRot(),
-                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.RIVER_BLUE, .95f, 10);
+                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.RIVER_BLUE, .95f, 10);
         });
         return amount;
     }

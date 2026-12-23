@@ -25,7 +25,7 @@ SET = 'death'
 ATLAS_W, ATLAS_H = 256, 256      # UV space, in model pixels (what the model and the rig's uv use)
 DENSITY = 2                       # texels per model pixel: the PNG is ATLAS_W*DENSITY wide
 
-# Base colors. 'soul' is the Pale Emperor's pale green (PaleEmperorFx glows 0x9CFFD2).
+# Base colors. 'soul' is the Pale Emperor's pale green (DeathPathwayFx glows 0x9CFFD2).
 COLORS = {
     'cloth': (31, 28, 36),      # the black robe
     'shroud': (40, 46, 44),     # the Ferryman's grave-green shroud

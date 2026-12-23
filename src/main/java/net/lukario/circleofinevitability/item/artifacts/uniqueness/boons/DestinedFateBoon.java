@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -63,8 +63,8 @@ public final class DestinedFateBoon implements UniquenessBoon {
         if (absorptionHearts > 0)
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, absorptionSeconds * 20, Math.max(0, absorptionHearts / 2 - 1)));
         Timers.of(w).start(UNTIL, untouchableSeconds * 20);
-        AngelOfRedemptionFx.flash(w.level(), AngelOfRedemptionFx.DESTINED_FATE, player.position().add(0, 1.2, 0), player.getYRot(),
-                AngelOfRedemptionFx.HOLY_GOLD, 2f, 40);
+        EternalAeonFx.flash(w.level(), EternalAeonFx.DESTINED_FATE, player.position().add(0, 1.2, 0), player.getYRot(),
+                EternalAeonFx.HOLY_GOLD, 2f, 40);
         w.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 60, .6, 1, .6, .08);
         w.hear(SoundEvents.TOTEM_USE, .6f, 1.2f);
         player.sendSystemMessage(Component.literal("The circle closes as it was destined to. For a moment, so is your fate.")

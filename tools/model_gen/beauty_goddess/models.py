@@ -5,7 +5,7 @@ Run from the repository root:
 then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG without the game.
 
 Everything goes to models/model_fx/beauty_goddess/ and textures/model_fx/beauty_goddess/. Each JSON's "credit"
-says what it is, how big, where its pivot is and how to play it; BeautyGoddessFx.java plays them all.
+says what it is, how big, where its pivot is and how to play it; MoonFx.java plays them all.
 
 Rotations follow the right-hand rule, as in the Hanged Man and Death generators:
   axis x: +Y tilts toward +Z for a positive angle;  axis z: +Y tilts toward -X (so +X tilts toward +Y);

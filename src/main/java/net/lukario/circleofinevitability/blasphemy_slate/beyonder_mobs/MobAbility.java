@@ -11,12 +11,12 @@ import net.minecraft.world.entity.Mob;
  * is registered in MobAbilities. It keeps the player ability's Pathway, key, name and Sequence, so what a mob can
  * cast is always what a player of that Pathway and Sequence could.
  *
- *   MobAbilities.register(MobAbility.of(HandOfOrder.PATHWAY, 1, MobAbility.NORMAL)   // Halt: key 1, not sneaking
+ *   MobAbilities.register(MobAbility.of(JusticiarPathway.PATHWAY, 1, MobAbility.NORMAL)   // Halt: key 1, not sneaking
  *           .cost(HALT_COST)                  // spirituality (MobSpirituality)
  *           .cooldown(160)                    // ticks, for this mob
  *           .range(HALT_RANGE).sight()        // its target within 16 blocks, and seen
  *           .when((mob, target, sl) -> !Root.isRooted(target))     // only worth it then (optional)
- *           .cast(HandOfOrderMobs::halt));    // does it: true if it went off, false = refused, nothing spent
+ *           .cast(JusticiarPathwayMobs::halt));    // does it: true if it went off, false = refused, nothing spent
  *
  * MobCasting checks everything before cast() runs: the mob's Pathway, its Sequence, its spirituality, this
  * ability's cooldown, the range, sight and when(). cast() only does the ability. It pays and starts the cooldown

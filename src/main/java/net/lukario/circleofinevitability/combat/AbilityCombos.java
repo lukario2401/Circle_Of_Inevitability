@@ -1,8 +1,8 @@
 package net.lukario.circleofinevitability.combat;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorCombos;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayCombos;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterCombos;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.ApocalypseCombos;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessCombos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -69,7 +69,7 @@ public final class AbilityCombos {
         }
     }
 
-    private static final List<Combo> ALL = Stream.of(ConquerorCombos.ALL, ProfanePresbyterCombos.ALL, ApocalypseCombos.ALL)
+    private static final List<Combo> ALL = Stream.of(RedPriestPathwayCombos.ALL, ProfanePresbyterCombos.ALL, DemonessCombos.ALL)
             .flatMap(List::stream).toList();
 
     private AbilityCombos() {}

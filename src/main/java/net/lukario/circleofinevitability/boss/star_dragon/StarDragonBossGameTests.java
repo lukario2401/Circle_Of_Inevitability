@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.boss.star_dragon;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.*;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.*;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.*;
 import net.lukario.circleofinevitability.root.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -137,7 +137,7 @@ public final class StarDragonBossGameTests {
             if (power.equals("quantum_uncertainty")) {
                 var intended=b.position().add(2,1,0);
                 var teleport=new net.minecraftforge.event.entity.EntityTeleportEvent.ChorusFruit(t,intended.x,intended.y,intended.z);
-                StarDragon.StarDragonEvents.onStarDragonTeleport(teleport);
+                Condenser.CondenserEvents.onCondenserTeleport(teleport);
                 h.assertTrue(teleport.getTarget().subtract(intended).horizontalDistance()>1,"Mob-owned Quantum field displaces enemy teleports");
             }
             if (power.equals("singularity")) {

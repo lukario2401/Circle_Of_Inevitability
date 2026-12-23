@@ -226,7 +226,7 @@ public class Ferry_Man {
     //   (THE CURSED LAND, below).
     // Sneak cast: the enemy under the crosshair is held by a seal and four chains.
 
-    public static void paleEmperorRoot(
+    public static void deathPathwayRoot(
             Player player,
             ServerLevel sl,
             boolean bypassClassCheck
@@ -749,7 +749,7 @@ public class Ferry_Man {
     // Normal cast: the gate of the underworld opens above the caster and drags everything near into it.
     // Sneak cast: for 30 seconds death cannot keep the caster (THE SECOND LIFE, below).
 
-    public static void paleEmperorDoor(
+    public static void deathPathwayDoor(
             Player player,
             ServerLevel sl,
             boolean bypassClassCheck
@@ -1737,7 +1737,7 @@ public class Ferry_Man {
     // PALE EMPEROR SERPENT
     // =====================================================================================
 
-    public static void paleEmperorSerpent(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void deathPathwaySerpent(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
         if (SoulCore.getSpirituality(player) < 6000) return;
         if (!Beyonder.hasSequence(player, 7)) return;
@@ -1837,7 +1837,7 @@ public class Ferry_Man {
             .lifetime(16, 10).gravity(-0.02f).friction(0.9f)
             .glow();
 
-    public static void paleEmperorSpearSkull(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void deathPathwaySpearSkull(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
         if (SoulCore.getSpirituality(player) < 600) return;
         if (!Beyonder.hasSequence(player, 7)) return;
@@ -1973,7 +1973,7 @@ public class Ferry_Man {
     /** The name of the hits an enemy remembers (status/Marks), and of the feathers over its head that show them. */
     public static final String SPIKE_HITS = "ferry_man_hits";
 
-    public static void paleEmperorSpikes(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void deathPathwaySpikes(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
         if (!Beyonder.hasSequence(player, SPIKES_SEQUENCE)) return;
 
@@ -2289,7 +2289,7 @@ public class Ferry_Man {
     /** The name of the wing models on the player. */
     private static final String WINGS_TAG = "ferry_man_wings";
 
-    public static void paleEmperorWings(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void deathPathwayWings(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
         if (!Beyonder.hasSequence(player, WINGS_SEQUENCE)) return;
 
@@ -2476,7 +2476,7 @@ public class Ferry_Man {
     /** Set while the player is in the underworld. Saved with the player. */
     private static final String IN_UNDERWORLD = "ferry_man_underworld";
 
-    public static void paleEmperorWraiths(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void deathPathwayWraiths(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!canUseCharacteristic(player, bypassClassCheck)) return;
         if (!Beyonder.hasSequence(player, WRAITHS_SEQUENCE)) return;
 

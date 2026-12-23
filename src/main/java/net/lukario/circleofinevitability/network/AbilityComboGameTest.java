@@ -5,7 +5,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorCombos;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayCombos;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Dome;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -43,7 +43,7 @@ public final class AbilityComboGameTest {
             DeferredRegister.create(Registries.TEST_FUNCTION, CircleOfInevitability.MOD_ID);
 
     static {
-        FUNCTIONS.register("key_of_stars_replication", () -> KeyOfStarsReplicationTest::run);
+        FUNCTIONS.register("key_of_stars_replication", () -> DoorPathwayReplicationTest::run);
         FUNCTIONS.register("apocalypse_combo_keys", () -> AbilityComboGameTest::apocalypse);
         FUNCTIONS.register("profane_presbyter_techniques", () -> AbilityComboGameTest::techniques);
         FUNCTIONS.register("profane_presbyter_ability_keys", () -> AbilityComboGameTest::profanePresbyter);
@@ -71,12 +71,12 @@ public final class AbilityComboGameTest {
                     AbilityKeys.input(player, 3, PRESS);
                     test.assertTrue(SoulCore.getSpirituality(player) == before, "A chord starter waits");
                     AbilityKeys.input(player, 1, PRESS);
-                    assertCombo(test, player, ConquerorCombos.RAVEN_TRAP, before, 700);
+                    assertCombo(test, player, RedPriestPathwayCombos.RAVEN_TRAP, before, 700);
                     AbilityKeys.input(player, 3, REPEAT);
                     AbilityKeys.input(player, 1, REPEAT);
                     release(player, 3);
                     release(player, 1);
-                    test.assertTrue(Trap.count(player, ConquerorCombos.RAVEN_TRAP, 3) == 1
+                    test.assertTrue(Trap.count(player, RedPriestPathwayCombos.RAVEN_TRAP, 3) == 1
                             && Trap.count(player, "conqueror_trap", 3) == 0, "Only the fused trap is armed");
                     test.assertTrue(SoulCore.getSpirituality(player) == before - 700, "Chord repeats and releases cost nothing");
                     trapVictim.setPos(trapPosition.x, trapPosition.y, trapPosition.z);
@@ -84,14 +84,14 @@ public final class AbilityComboGameTest {
                     before = SoulCore.getSpirituality(player);
                     AbilityKeys.input(player, 2, PRESS);
                     AbilityKeys.input(player, 4, PRESS);
-                    assertCombo(test, player, ConquerorCombos.ASHEN_BASTION, before, 1600);
-                    test.assertTrue(Dome.isRaised(player, ConquerorCombos.ASHEN_BASTION), "The bastion raises a dome");
+                    assertCombo(test, player, RedPriestPathwayCombos.ASHEN_BASTION, before, 1600);
+                    test.assertTrue(Dome.isRaised(player, RedPriestPathwayCombos.ASHEN_BASTION), "The bastion raises a dome");
                     release(player, 2);
                     release(player, 4);
                 })
                 .thenIdle(35)
                 .thenExecute(() -> {
-                    test.assertTrue(Trap.count(player, ConquerorCombos.RAVEN_TRAP, 3) == 0
+                    test.assertTrue(Trap.count(player, RedPriestPathwayCombos.RAVEN_TRAP, 3) == 0
                             && trapVictim.getHealth() < 960, "The trap springs and its ravens deal damage");
                     trapVictim.discard();
                     player.setXRot(0);

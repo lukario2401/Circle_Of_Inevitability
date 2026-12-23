@@ -28,18 +28,18 @@ Disease contains Laziness, Obesity, Degeneration, Incubation and Rot. Doom conta
 Certain Death, Sure Hit, Decay, Swollen Form, Left Hand of Decay, Withering Palm and
 Gravel Shot. Time contains Slow Time, Segmented Time, Senescence, Entropy, Virus
 Incarnation and Ragnarök. Each entry unlocks at its design Sequence. Numeric costs
-and cooldowns are centralized in `GodOfDecay.SPECS` (durations use server ticks).
+and cooldowns are centralized in `SecondLaw.SPECS` (durations use server ticks).
 
 ## Gameplay and ownership
 
-`GodOfDecayMarks` stores marks per source UUID and disease kind. Reapplication does
+`SecondLawMarks` stores marks per source UUID and disease kind. Reapplication does
 not duplicate Sickness or restart damage timers. Incubation remains hidden and
 uncleansable until its outbreak. Health/armor/attack-speed modifiers are transient
 and removed when their marks expire. Second Law marks resist cleansing and dispel.
 The seven sickness kinds count toward six displayed pips and a maximum 30% damage
 bonus. Friendly targets are excluded from hostile applications and contagion.
 
-`GodOfDecayPowers` owns live cast lifetimes, destructible Division constructs, safe
+`SecondLawPowers` owns live cast lifetimes, destructible Division constructs, safe
 reforming, forms and moving domains. Death, logout, dimension changes and level
 unload end active casts. Large Sequence 2/1 forms use tall visual models with a
 practical six-block body. Terrain is not damaged. The FX preview command remains
@@ -85,7 +85,7 @@ healing without a source must be migrated to `Support` to participate in Corrupt
 
 ## Validation
 
-`GodOfDecayGameTests` registers server regression tests covering all three wheels,
+`SecondLawGameTests` registers server regression tests covering all three wheels,
 fixed recast accounting, failed casts, free dismissal, latent outbreak, owner scope,
 cleansing, temporary attributes, prior wards, expiry damage, Division, weathering,
 delayed execution, allied support, projectile travel and friendly-target safety.

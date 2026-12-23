@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -99,7 +99,7 @@ public final class PentUpPowerBoon implements UniquenessBoon, OnlyInMode.Bound {
             }
             struck++;
         }
-        AngelOfRedemptionFx.floor(level, AngelOfRedemptionFx.ERUPT_RING, player.position(), radius, AngelOfRedemptionFx.TULIP_CRIMSON, 24, 6f, null);
+        EternalAeonFx.floor(level, EternalAeonFx.ERUPT_RING, player.position(), radius, EternalAeonFx.TULIP_CRIMSON, 24, 6f, null);
         for (int i = 0; i < 48; i++) {
             double a = Math.PI * 2 * i / 48;
             level.sendParticles(ParticleTypes.SONIC_BOOM, player.getX() + Math.cos(a) * radius * .6, player.getY() + .5,

@@ -72,7 +72,7 @@ def validate(root):
         assert im.size==(64,256)
         assert len({im.crop((0,f*64,64,(f+1)*64)).tobytes() for f in range(4)})==4
     assert json.loads((root/'textures/model_fx/nature_walker/cycle_atlas.png.mcmeta').read_text())['animation']['frametime']==4
-    fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/nature_walker/NatureWalkerFx.java').read_text()
+    fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/mother/MotherFx.java').read_text()
     enum=fx.split('public enum Ability {',1)[1].split('private final List',1)[0]
     for ability,refs in ABILITY_MODELS.items():
         match=re.search(r'\b'+ability.upper()+r'\(([^)]+)\)',enum)

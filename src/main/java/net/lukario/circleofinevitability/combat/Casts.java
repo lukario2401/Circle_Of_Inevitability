@@ -380,7 +380,7 @@ public final class Casts {
     }
 
     private static void tellAnyCaster(LivingEntity caster, ServerLevel sl, Cast cast) {
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.Codex.observe(caster, sl, cast);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.Codex.observe(caster, sl, cast);
         for (AnyCasterListener listener : List.copyOf(ANY_CASTER_LISTENERS)) {
             try {
                 listener.cast(caster, sl, cast);

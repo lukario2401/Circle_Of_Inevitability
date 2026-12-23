@@ -1,13 +1,13 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonLent;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.network.chat.Component;
 
 /**
  * The Sufferer's Present State, lent: while this boon works, the wielder is held in the present, so fear, madness,
- * sleep and silence slide off them (AngelOfRedemptionCircle.presentState). Bind it to a mode with InModeBoon.
+ * sleep and silence slide off them (EternalAeonCircle.presentState). Bind it to a mode with InModeBoon.
  */
 public final class PresentStateBoon implements UniquenessBoon {
     /** Ticks each second's hold lasts: a little over a second, so it never flickers between seconds. */
@@ -20,6 +20,6 @@ public final class PresentStateBoon implements UniquenessBoon {
 
     @Override
     public void second(Wielder w) {
-        AngelOfRedemptionLent.holdPresent(w.player(), HOLD);
+        EternalAeonLent.holdPresent(w.player(), HOLD);
     }
 }

@@ -2,23 +2,23 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGodMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.IlluminatorMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortuneMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.WandererMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTimeMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.beauty_goddess.BeautyGoddessMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.MoonMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMageMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteriesMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.ApocalypseMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragonMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.CondenserMobs;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -31,8 +31,8 @@ import java.util.Map;
  * Every ability a Beyonder mob can cast (MobAbility), by Pathway. A mob casts one only if it is of that Pathway and
  * at that Sequence or stronger (and has the spirituality: MobCasting).
  *
- * Each Pathway keeps its mob versions in one class next to its player abilities (hand_of_order/HandOfOrderMobs,
- * key_of_stars/KeyOfStarsMobs, star_dragon/StarDragonMobs), with a register() that this class calls once.
+ * Each Pathway keeps its mob versions in one class next to its player abilities (justiciar/JusticiarPathwayMobs,
+ * door/DoorPathwayMobs, condenser/CondenserMobs), with a register() that this class calls once.
  *
  * To give mobs another ability of a Pathway that already has a ...Mobs class: one more MobAbilities.register(...)
  * in its register(). To give mobs a Pathway that has none yet: write its ...Mobs class the same way, add one line
@@ -44,38 +44,38 @@ public final class MobAbilities {
     private static final Map<String, Float> CHEAPEST = new HashMap<>(); // cheapestCost, by "Pathway/sequence"
 
     static {
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.registerMobs();
-        HandOfOrderMobs.register();
-        KeyOfStarsMobs.register();
-        StarDragonMobs.register();
-        AbominationMobs.register();
-        HandOfGodMobs.register();
-        IlluminatorMobs.register();
-        KnightOfMisfortuneMobs.register();
-        KnowledgeEmperorMobs.register();
-        PrinceOfAbolitionMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.registerMobs();
+        JusticiarPathwayMobs.register();
+        DoorPathwayMobs.register();
+        CondenserMobs.register();
+        ChainedMobs.register();
+        TwilightGiantMobs.register();
+        ParagonMobs.register();
+        DarknessPathwayMobs.register();
+        HermitMobs.register();
+        BlackEmperorPathwayMobs.register();
         WandererMobs.register();
-        WormOfTimeMobs.register();
-        ConquerorMobs.register();
+        ErrorPathwayMobs.register();
+        RedPriestPathwayMobs.register();
         ProfanePresbyterMobs.register();
-        BeautyGoddessMobs.register();
+        MoonMobs.register();
         FrenziedMageMobs.register();
-        AttendantOfMysteriesMobs.register();
-        ApocalypseMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngelMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecayMobs.register();
+        FoolPathwayMobs.register();
+        DemonessMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.SunMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.FerryManMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarchMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEyeMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.AuthorMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.ObserverMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathwayMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.AbyssMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTowerMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.VisionaryMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEyeMobs.register();
     }
 
     private MobAbilities() {}

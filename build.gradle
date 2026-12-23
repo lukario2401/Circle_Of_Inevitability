@@ -54,33 +54,33 @@ minecraft {
                 args '--tests', 'circle_of_inevitability:death_armor_*'
             }
             if (providers.gradleProperty('ritualTests').isPresent()) { args '--tests', 'circle_of_inevitability:ritual_*' }
-            if (providers.gradleProperty('keyOfStarsTests').isPresent()) { args '--tests', 'circle_of_inevitability:key_of_stars_*' }
+            if (providers.gradleProperty('doorPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:key_of_stars_*' }
             if (providers.gradleProperty('cameraTests').isPresent()) { args '--tests', 'circle_of_inevitability:camera_*' }
             if (providers.gradleProperty('profanePresbyterTests').isPresent()) { args '--tests', 'circle_of_inevitability:profane_presbyter_*' }
-            if (providers.gradleProperty('conquerorComboTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_ability_combos' }
-            if (providers.gradleProperty('filthyMonarchTests').isPresent()) { args '--tests', 'circle_of_inevitability:filthy_monarch_*' }
-            if (providers.gradleProperty('natureWalkerTests').isPresent()) { args '--tests', 'circle_of_inevitability:nature_walker_*' }
-            if (providers.gradleProperty('apocalypseTests').isPresent()) {
+            if (providers.gradleProperty('redPriestPathwayComboTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_ability_combos' }
+            if (providers.gradleProperty('abyssTests').isPresent()) { args '--tests', 'circle_of_inevitability:filthy_monarch_*' }
+            if (providers.gradleProperty('motherTests').isPresent()) { args '--tests', 'circle_of_inevitability:nature_walker_*' }
+            if (providers.gradleProperty('demonessTests').isPresent()) {
                 args '--tests', 'circle_of_inevitability:apocalypse_*'
             }
-            if (providers.gradleProperty('authorTests').isPresent()) { args '--tests', 'circle_of_inevitability:author_*' }
-            if (providers.gradleProperty('observerTests').isPresent()) { args '--tests', 'circle_of_inevitability:observer_*' }
-            if (providers.gradleProperty('paleEmperorTests').isPresent()) { args '--tests', 'circle_of_inevitability:pale_emperor_*' }
-            if (providers.gradleProperty('darkAngelTests').isPresent()) { args '--tests', 'circle_of_inevitability:dark_angel_*' }
-            if (providers.gradleProperty('truthTests').isPresent()) { args '--tests', 'circle_of_inevitability:truth_*' }
-            if (providers.gradleProperty('bladeOfFateTests').isPresent()) { args '--tests', 'circle_of_inevitability:blade_of_fate_*' }
-            if (providers.gradleProperty('angelOfRedemptionTests').isPresent()) { args '--tests', 'circle_of_inevitability:angel_of_redemption_*' }
+            if (providers.gradleProperty('visionaryTests').isPresent()) { args '--tests', 'circle_of_inevitability:author_*' }
+            if (providers.gradleProperty('sublunaryEyeTests').isPresent()) { args '--tests', 'circle_of_inevitability:observer_*' }
+            if (providers.gradleProperty('deathPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:pale_emperor_*' }
+            if (providers.gradleProperty('hangedManPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:dark_angel_*' }
+            if (providers.gradleProperty('chaosMistPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:truth_*' }
+            if (providers.gradleProperty('eternalEdictTests').isPresent()) { args '--tests', 'circle_of_inevitability:blade_of_fate_*' }
+            if (providers.gradleProperty('eternalAeonTests').isPresent()) { args '--tests', 'circle_of_inevitability:angel_of_redemption_*' }
             if (providers.gradleProperty('beyonderMobTests').isPresent()) { args '--tests', 'circle_of_inevitability:beyonder_mob_*' }
-            if (providers.gradleProperty('conquerorTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_*' }
-            if (providers.gradleProperty('whiteAngelTests').isPresent()) { args '--tests', 'circle_of_inevitability:white_angel_*' }
-            if (providers.gradleProperty('thunderGodTests').isPresent()) {
+            if (providers.gradleProperty('redPriestPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_*' }
+            if (providers.gradleProperty('sunTests').isPresent()) { args '--tests', 'circle_of_inevitability:white_angel_*' }
+            if (providers.gradleProperty('tyrantTests').isPresent()) {
                 args '--tests', 'circle_of_inevitability:thunder_*'
             }
             if (providers.gradleProperty('friendTests').isPresent()) {
                 args '--tests', 'circle_of_inevitability:friend_*'
             }
             // Focus this encounter's regressions without running unrelated pathway suites.
-            if (providers.gradleProperty('omniscientEyeTests').isPresent()) {
+            if (providers.gradleProperty('whiteTowerTests').isPresent()) {
                 args '--tests', 'circle_of_inevitability:omniscient_*'
             }
             if (providers.gradleProperty('creepingHungerTests').isPresent()) {

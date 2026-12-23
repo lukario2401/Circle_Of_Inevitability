@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         prince_of_abolition/gavel prince_of_abolition/mausoleum_0,prince_of_abolition/mausoleum_1
 
 Everything goes to models/model_fx/prince_of_abolition/ and textures/model_fx/prince_of_abolition/. Each JSON's
-"credit" says what it is, how big, where its pivot is and how to play it; PrinceOfAbolitionFx.java plays them all.
+"credit" says what it is, how big, where its pivot is and how to play it; BlackEmperorPathwayFx.java plays them all.
 
 That folder also holds five older models this script does not touch: blade, entropy_disc, entropy_orb, hammer and
 spear belong to the Frenzied Mage class (it was called Black Emperor before), which still loads them from here.
@@ -700,7 +700,7 @@ def seal_lattice(assets):
                                'a tile of the shell of a Seal (and the gate wall from Sequence 4): a lattice of thin '
                                'bars with a keyhole in every cell over a faint shimmering sheet (animated); 1 block '
                                'wide, standing (it faces north and south). White: tint it imperial gold. Pivot 8,0,8 = '
-                               'the middle of its bottom edge. PrinceOfAbolitionFx.shell lays many of them into a '
+                               'the middle of its bottom edge. BlackEmperorPathwayFx.shell lays many of them into a '
                                'sphere, gate() into a wall. .glow().unshaded().seeThrough()',
                                STANDING, img, frames, 4)
 
@@ -732,7 +732,7 @@ def abolition_fog(assets):
                                'a tile of the shell of Abolition (and of Exile\'s fold): colorless grey fog drifting, '
                                'pale wisps across it, no light in it (animated); 1 block wide, standing (it faces north '
                                'and south). Its own colors: play it .seeThrough().unshaded() WITHOUT .glow(). Pivot '
-                               '8,0,8 = the middle of its bottom edge. PrinceOfAbolitionFx.shell lays them into a '
+                               '8,0,8 = the middle of its bottom edge. BlackEmperorPathwayFx.shell lays them into a '
                                'sphere.', STANDING, img, frames, 4)
 
 

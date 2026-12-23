@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
 import net.lukario.circleofinevitability.combat.Abolish;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -19,11 +19,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Locale;
 
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx.*;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.*;
 
 /**
  * How the Black Emperor's crown looks and sounds, all in one place (BlackEmperor holds the numbers, the uniqueness
- * framework the mechanics). Built on the Black Emperor's own models, particles and sounds (PrinceOfAbolitionFx),
+ * framework the mechanics). Built on the Black Emperor's own models, particles and sounds (BlackEmperorPathwayFx),
  * plus its own pictures from tools/model_gen/black_emperor/laws.py:
  *
  *   rule(rule)          black_emperor/rule_<id>     a rule of the world cracked in two (Abolish a Rule)
@@ -309,7 +309,7 @@ public final class BlackEmperorFx {
 
     /**
      * A law broken: the law flares red over the breaker, a gold chain runs from the nearest tablet to it, and the gavel
-     * falls (PrinceOfAbolitionFx.verdict: it lands at VERDICT_LANDS).
+     * falls (BlackEmperorPathwayFx.verdict: it lands at VERDICT_LANDS).
      */
     public static void lawBroken(ServerLevel sl, LivingEntity judge, LivingEntity breaker, Decree.Rule rule, Vec3 center, double radius) {
         ModelFx glyph = law(rule).color(0xF0FF6050).scale(0.8f).lifetime(28).fade(2, 10)

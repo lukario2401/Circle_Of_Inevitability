@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.TestKit;
@@ -55,7 +55,7 @@ public final class HangedManGameTests {
     /** A Hanged Man Beyonder zombie (no AI) at Sequence 'sequence'. */
     private static Zombie beyonder(GameTestHelper h, int sequence) {
         Zombie mob = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
-        BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);
+        BeyonderMobs.make(mob, HangedManPathway.PATHWAY, sequence);
         return mob;
     }
 
@@ -69,7 +69,7 @@ public final class HangedManGameTests {
         h.assertTrue(U.picker() != null, "Sneak + R opens its own screen (Hooks.openScreen)");
         h.assertTrue(U.ownPowers().size() == 1 && U.ownPowers().getFirst() == HangedMan.SOULS_GIFT, "One power on R: Soul's Gift");
         h.assertTrue(!U.boons().isEmpty() && U.boons().getFirst() == HangedMan.CORE, "HangedManCore is its first boon");
-        var drop = BeyonderMobRules.UNIQUENESSES.get(DarkAngel.PATHWAY);
+        var drop = BeyonderMobRules.UNIQUENESSES.get(HangedManPathway.PATHWAY);
         h.assertTrue(drop != null && drop.get() == ModItems.HANGED_MAN.get(), "Dark Angel bosses drop it");
         h.assertTrue(U.tooltip() != null, "It has its tooltip");
         h.assertTrue(U.keyOnly(), "A plain right-click does nothing: only R casts it");
@@ -88,7 +88,7 @@ public final class HangedManGameTests {
         h.assertTrue(HangedManSouls.capturable(mob), "A Beyonder zombie can give its soul");
         HangedManSoul soul = HangedManCapture.take(h.getLevel(), p, mob);
         h.assertTrue(soul != null && HangedManSouls.count(p) == 1, "Its soul is in the glove");
-        h.assertTrue(DarkAngel.PATHWAY.equals(soul.pathway()) && soul.sequence() == 7, "The soul keeps Pathway and Sequence");
+        h.assertTrue(HangedManPathway.PATHWAY.equals(soul.pathway()) && soul.sequence() == 7, "The soul keeps Pathway and Sequence");
         h.assertTrue("minecraft:zombie".equals(soul.type()) && soul.in(), "It knows its mob type and starts inside the glove");
         h.assertTrue(!soul.body().contains("UUID") && !soul.body().contains("Pos"), "The saved body forgets where it died");
         h.succeed();
@@ -173,12 +173,12 @@ public final class HangedManGameTests {
     private static void saveLoad(GameTestHelper h) {
         CompoundTag body = new CompoundTag();
         body.putString("marker", "kept");
-        HangedManSoul soul = new HangedManSoul(UUID.randomUUID(), "minecraft:husk", "Husk", 30f, true, DarkAngel.PATHWAY,
+        HangedManSoul soul = new HangedManSoul(UUID.randomUUID(), "minecraft:husk", "Husk", 30f, true, HangedManPathway.PATHWAY,
                 4, HangedManSoul.State.IN, null, true, 1234L, body);
         HangedManSoul back = HangedManSoul.load(soul.save());
         h.assertTrue(back != null && back.id().equals(soul.id()) && back.type().equals(soul.type()), "Id and type");
         h.assertTrue(back.baby() && back.guard() && back.sequence() == 4 && back.maxHealth() == 30f, "Its details");
-        h.assertTrue(DarkAngel.PATHWAY.equals(back.pathway()) && back.caught() == 1234L, "Pathway and when it was taken");
+        h.assertTrue(HangedManPathway.PATHWAY.equals(back.pathway()) && back.caught() == 1234L, "Pathway and when it was taken");
         h.assertTrue("kept".equals(back.body().getStringOr("marker", "")), "Its body");
         h.assertTrue(HangedManSoul.load(soul.lost().save()) == null, "A lost soul does not come back");
         h.assertTrue(HangedManSoul.load(new CompoundTag()) == null, "An empty tag is no soul");

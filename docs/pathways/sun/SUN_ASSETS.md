@@ -5,7 +5,7 @@ casts and five wheels containing 5, 4, 6, 4 and 6 entries. Gold, pure white, sol
 carry Light, Order and Faith through the collection. The design's wheel IDs are preserved.
 
 The collection provides resources and registers their sound events. [All 29 abilities](SUN.md) use
-these resources through `WhiteAngelFx`, with `/sunfx` previews and Pact/Believer HUD counters.
+these resources through `SunFx`, with `/sunfx` previews and Pact/Believer HUD counters.
 Gameplay costs, consent and passives live in the Java implementation.
 
 ## Inspect the assets
@@ -84,7 +84,7 @@ its center and Sunbird forms turn around the body. Numeric `pivot_pixels` entrie
 recommendation per model. Cube bounds are recorded before element rotations.
 
 ```java
-// Runtime placement and animated poses are wired through WhiteAngelFx.
+// Runtime placement and animated poses are wired through SunFx.
 ModelFx sunbird = ModelFx.of("white_angel/sunbird")
         .frames(4).smooth().pivot(8, 8, 8).glow().unshaded();
 ModelFx incomplete = ModelFx.of("white_angel/sunbird_incomplete")

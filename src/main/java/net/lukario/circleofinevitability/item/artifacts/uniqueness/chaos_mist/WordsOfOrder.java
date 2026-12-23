@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -152,7 +152,7 @@ public final class WordsOfOrder {
 
     /** The look for one who defied a Word: the red seal of a refusal over it. */
     static void defiedFx(ServerLevel sl, LivingEntity target) {
-        HandOfOrderFx.refused(sl, target);
+        JusticiarPathwayFx.refused(sl, target);
     }
 
     // =========================

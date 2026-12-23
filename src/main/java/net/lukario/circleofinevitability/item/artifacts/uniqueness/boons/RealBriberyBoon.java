@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourtier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.ShadowSoldier;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -74,14 +74,14 @@ public final class RealBriberyBoon implements UniquenessBoon {
             return true;
         }
         if (isBoss(mob)) {
-            if (PrinceOfAbolitionMarks.put(buyer, mob, PrinceOfAbolitionMarks.Kind.CHARMED, bossCalmTicks) <= 0) return true;
+            if (BlackEmperorPathwayMarks.put(buyer, mob, BlackEmperorPathwayMarks.Kind.CHARMED, bossCalmTicks) <= 0) return true;
             if (mob.getTarget() == buyer) mob.setTarget(null);
         } else if (!Marionette.control(mob, buyer, servantTicks)) {
             buyer.sendOverlayMessage(Component.literal("It is not for sale: you already keep as many as you can.").withStyle(ChatFormatting.GOLD));
             return true;
         }
         Valuables.take(buyer, price);
-        PrinceOfAbolitionFx.coinShot(w.level(), buyer, mob.position().add(0, mob.getBbHeight() * .6, 0), true);
+        BlackEmperorPathwayFx.coinShot(w.level(), buyer, mob.position().add(0, mob.getBbHeight() * .6, 0), true);
         buyer.sendOverlayMessage(Component.literal((isBoss(mob) ? "Paid off: " : "Bought: ") + mob.getName().getString()
                 + " for " + price + " coins.").withStyle(ChatFormatting.GOLD));
         return true;

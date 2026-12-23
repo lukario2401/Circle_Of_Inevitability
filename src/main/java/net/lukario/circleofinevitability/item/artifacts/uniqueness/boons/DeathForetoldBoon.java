@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -53,15 +53,15 @@ public final class DeathForetoldBoon implements UniquenessBoon {
                 .min(Comparator.<LivingEntity>comparingDouble(e -> e.distanceToSqr(from)).thenComparingInt(Entity::getId)).orElse(null);
         if (next == null) return;
         Vec3 to = next.position().add(0, next.getBbHeight() * .5, 0);
-        AngelOfRedemptionFx.fateLine(level, at, to, .18f, AngelOfRedemptionFx.TULIP_CRIMSON, 14);
-        AngelOfRedemptionFx.sound(level, to, "the_end", .8f, 1.1f);
+        EternalAeonFx.fateLine(level, at, to, .18f, EternalAeonFx.TULIP_CRIMSON, 14);
+        EternalAeonFx.sound(level, to, "the_end", .8f, 1.1f);
         Later.run(level, 4, () -> {
             if (!next.isAlive() || !player.isAlive()) return;
             float damage = next.getMaxHealth() * share;
             if (next instanceof Player || next instanceof WitherBoss || next instanceof EnderDragon) damage = Math.min(damage, cap);
             next.invulnerableTime = 0;
             next.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
-            AngelOfRedemptionFx.cracks(level, to, AngelOfRedemptionFx.TULIP_CRIMSON, 8, .4);
+            EternalAeonFx.cracks(level, to, EternalAeonFx.TULIP_CRIMSON, 8, .4);
             w.reveal(this);
             if (!next.isAlive()) leap(w, level, player, next, left - 1);
         });

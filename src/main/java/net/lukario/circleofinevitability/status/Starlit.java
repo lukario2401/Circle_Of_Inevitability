@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  *                                                  // consumed, the target died or left); for taking its look off
  *   Starlit.addImmunity(entity -> ...)          // once, in a static block: nothing can mark these (mark says false)
  *
- * Nothing shows by itself: the Pathway draws it (KeyOfStarsFx.starlit, starlitSeen each second).
+ * Nothing shows by itself: the Pathway draws it (DoorPathwayFx.starlit, starlitSeen each second).
  * Not saved: marks are gone after a restart, and when their caster logs out.
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md

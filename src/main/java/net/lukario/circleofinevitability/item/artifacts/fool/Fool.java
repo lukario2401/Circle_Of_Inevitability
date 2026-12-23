@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Fool's Mask: the Uniqueness of the Fool Pathway (AttendantOfMysteries in code), a blank white clown mask worn
+ * The Fool's Mask: the Uniqueness of the Fool Pathway (FoolPathway in code), a blank white clown mask worn
  * on the head, gray fog curling round it. It has nothing to cast (Uniqueness.passive, luka 2026-12-17): every power
  * is always on or goes off by itself when something happens. While it is worn, only the mask and a cape show on its
  * wearer, wrapped in gray fog (client/fool, part 2). docs/SEALED_ARTIFACTS.md describes it for players.

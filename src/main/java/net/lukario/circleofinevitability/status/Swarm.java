@@ -31,7 +31,7 @@ import java.util.UUID;
  *   Swarm.end(entity);        // over now (its 'over' hook runs with End.ENDED)
  *
  * It is only the counting. Flying, invisibility and the look of the swarm are yours to add
- * (BeautyGoddess's Bat Swarm adds Flight, invisibility and BeautyGoddessFx.batSwarm).
+ * (Moon's Bat Swarm adds Flight, invisibility and MoonFx.batSwarm).
  * The void and /kill go through it. Starting again replaces the old swarm (without its 'over').
  * Not saved: a swarm is gone after its entity dies or logs out (no 'over' then) or the server stops.
  *

@@ -6,7 +6,7 @@ The Hunter pathway of Lord of the Mysteries, called Red Priest on the wiki and R
 
 ## Keys
 
-All seven keys are wheels in the Death pattern (`ConquerorWheels`): sneak + key opens the wheel and a pick only
+All seven keys are wheels in the Death pattern (`RedPriestPathwayWheels`): sneak + key opens the wheel and a pick only
 selects it; the key alone fires the selected entry. No cooldowns: spirituality is the only bound.
 
 | Key | Wheel | Opens at | Entries |
@@ -20,7 +20,7 @@ selects it; the key alone fires the selected entry. No cooldowns: spirituality i
 | 7 M | Conquest | 1 | Conquest, Banner of Conquest, Subjugation, **Puppets into Soldiers**, **Spear of Destruction**, **Heaven-piercing Sword**, **Self-Sacrifice** (1); Crimson Dominion, Spear of Judgement, Endless War, **Conquer the Sealed** (0) |
 
 **Bold** = new in the wheel rework. The Sequence 4-0 abilities that used to be lent only by the Red Priest spear
-(`ConquerorHigher`) are now in the pathway's own wheels too; the spear still lends them with its own numbers, so their
+(`RedPriestPathwayHigher`) are now in the pathway's own wheels too; the spear still lends them with its own numbers, so their
 wheel entries are `notCopyable` (the spear would list them twice otherwise). Every other entry is lent by the spear
 through the ability catalog: a Pathway whose keys open wheels lends its wheel entries, not the keys
 (`Uniqueness.powers`).
@@ -53,26 +53,26 @@ through the ability catalog: a Pathway whose keys open wheels lends its wheel en
 | Self-Sacrifice | 1 | A Red Priest who sacrifices themselves gets a power burst | Half your health: 30 s of +50% damage, Strength IV, Resistance II, Speed II; then burned out 30 s; every 10 minutes |
 | Conquer the Sealed | 0 | Make a Sealed Artifact enter a Conquered state, cancelling its negative effects | 2 minutes without artifact downsides, for you and allies near who carry one (`item/artifacts/Conquered`) |
 
-The exact numbers are constants at the top of `ConquerorHunt`, `ConquerorPyromancy`, `ConquerorConspiracy`, `ConquerorIron`, `ConquerorWar`, `ConquerorWeather` and `ConquerorConquest`; the /sequence guide reads them
-from there (`ConquerorGuide.details`).
+The exact numbers are constants at the top of `RedPriestPathwayHunt`, `RedPriestPathwayPyromancy`, `RedPriestPathwayConspiracy`, `RedPriestPathwayIron`, `RedPriestPathwayWar`, `RedPriestPathwayWeather` and `RedPriestPathwayConquest`; the /sequence guide reads them
+from there (`RedPriestPathwayGuide.details`).
 
 ## Adding an entry
 
-See the class comment of `ConquerorWheels`: a method in the class of its Sequence, one `.entry(...).description(...)`
+See the class comment of `RedPriestPathwayWheels`: a method in the class of its Sequence, one `.entry(...).description(...)`
 line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGameTestServer -PconquerorTests`.
 
 ## Look and sound
 
-`ConquerorLooks` holds the particles, models and helpers the wheel abilities share; `ConquerorLooks.say(sl, at, "name",
+`RedPriestPathwayLooks` holds the particles, models and helpers the wheel abilities share; `RedPriestPathwayLooks.say(sl, at, "name",
 volume, pitch)` plays a Red Priest sound. The fire has three colours by rank: orange, pale blue (the Knight's sword,
 lightning) and violet (Sequence 1 and 0).
 
 - Sounds: `tools/model_gen/conqueror/sounds.py` synthesizes all 41 (`sounds/conqueror/*.ogg`, `sounds.json`, the
   subtitles). A new one: a `s_name()` function there, run it, add the name to `ModSounds.CONQUEROR`.
 - Models: `tools/model_gen/conqueror_models.py` (fire serpent, flame sword, meteor, destruction spear, war cloud,
-  war bolt, and the older ones). The weather is drawn with models, not particles: `ConquerorLooks.boltDown`, `boltBetween`, `whirlwind`, `gale` and `hailstone` (the tornado and hailstone are the Demoness's, the
+  war bolt, and the older ones). The weather is drawn with models, not particles: `RedPriestPathwayLooks.boltDown`, `boltBetween`, `whirlwind`, `gale` and `hailstone` (the tornado and hailstone are the Demoness's, the
   wave the Condenser's). The Weather wheel draws no storm cloud (luka removed it 2026-12-07); the war cloud model
-  is still there through `WeatherFx.cloud` if a later ability wants one. Wall of Fire's wall is `ConquerorLooks.risenFlame`, the Fool's flame model
+  is still there through `WeatherFx.cloud` if a later ability wants one. Wall of Fire's wall is `RedPriestPathwayLooks.risenFlame`, the Fool's flame model
   rising out of the ground.
 
 ## Conquered sealed artifacts

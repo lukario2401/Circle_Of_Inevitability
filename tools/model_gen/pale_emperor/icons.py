@@ -5,7 +5,7 @@ python3 tools/model_gen/pale_emperor/icons.py src/main/resources/assets/circle_o
   textures/gui/ability_menus/pale_emperor/*.png   32x32, one per ability (37: the two on key 1 and every wheel entry),
                                                   in a round bone frame with grave ticks; each key has its own inside
                                                   colour
-  textures/gui/pale_emperor/*.png                 16x16, the statuses shown above the hotbar (PaleEmperorFx.Status)
+  textures/gui/pale_emperor/*.png                 16x16, the statuses shown above the hotbar (DeathPathwayFx.Status)
                                                   and legion.png, the Legion counter's picture (HudCounter)
   textures/gui/pale_emperor/screen_*.png          256x144, pictures laid over the whole screen: the grey Pallor wash
                                                   (screen_pallor_1 to 5), Spirit Vision, the Eye of Death's colorless

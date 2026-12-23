@@ -6,7 +6,7 @@ Presentation assets for all **35 abilities** in [the supplied design](ABYSS.md):
 - Depravity and Offerings strips for counts 0–5, plus the pathway icon.
 - 51 base models and 28 animation poses (79 model files), with seven compatible four-pose animations: Devil Form, Demon Form, Devil projection, liquid desire, filth phantom, grasping hand and shifting Abyss silhouette. Devil forms have digitigrade legs, curling horns, clawed hands with palm fire, a spade tail and flapping membrane wings; liquid forms melt into a mound with dripping arms and tendrils.
 - Two 128 × 128 material atlases with 16 painted 32 px materials (sulfur flame and fading flame tips, icy core, abyss tar, venetian red, blood, filth, scum, bone, wing membrane, magma-cracked ember, Devil glyphs, glowing eye, raw flesh and translucent desire liquid). The Abyss atlas has four vertically stacked frames at four ticks per frame whose noise scrolls one full period, so flames rise and liquids flow in a seamless loop.
-- Soft grayscale particle masks with an opaque core, tinted by `FilthyMonarchFx`.
+- Soft grayscale particle masks with an opaque core, tinted by `AbyssFx`.
 - 59 original mono 44.1 kHz Ogg Vorbis sound cues with English subtitles and registered `ModSounds.FILTHY_MONARCH` events.
 
 Pale sulfur blue `#7FD8FF`, icy core `#E6FAFF`, abyss black `#120A0E`, venetian red `#C80815`, congealed blood `#8A0F1A` and green-brown filth `#5C5A1E`. Fire remains blue and black, including Sword of Lava and Volcanic Eruption. Lava, sludge and sea are visual geometry; the presentation layer never edits blocks.
@@ -41,7 +41,7 @@ All ability, model and sound names autocomplete. `model` also exposes upgraded a
 
 ## Integration contract
 
-`FilthyMonarchFx.Ability` supplies `id()`, `icon()` and `models()` for every entry. Wheel icon paths are `ability_menus/filthy_monarch/<ability>`; sound event IDs are `circle_of_inevitability:filthy_monarch.<cue>`.
+`AbyssFx.Ability` supplies `id()`, `icon()` and `models()` for every entry. Wheel icon paths are `ability_menus/filthy_monarch/<ability>`; sound event IDs are `circle_of_inevitability:filthy_monarch.<cue>`.
 
 Use `cast(level, caster, targetPoint, ability, ticks, uniqueTag)` for a cast vignette. Callers resolve targets, run warnings at the correct time, own status lifecycles and invoke subsequent hit/channel beats. The preview is a visual inspection tool, not the combat implementation. More precise hooks:
 

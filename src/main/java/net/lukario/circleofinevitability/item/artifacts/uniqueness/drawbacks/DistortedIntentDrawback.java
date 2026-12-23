@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -41,7 +41,7 @@ public final class DistortedIntentDrawback implements UniquenessDrawback {
         ServerPlayer player = w.player();
         if (player.getRandom().nextFloat() >= w.at(chance)) return power;
         if (w.corruptionLevel() >= backfireFrom && player.getRandom().nextBoolean()) {
-            PrinceOfAbolitionFx.disorder(w.level(), player, player, 20, w.key("backfire"));
+            BlackEmperorPathwayFx.disorder(w.level(), player, player, 20, w.key("backfire"));
             w.hurt((float) backfire.applyAsDouble(power.sequence()));
             player.sendOverlayMessage(Component.literal(power.name() + " is distorted, and turns on you.").withStyle(ChatFormatting.DARK_PURPLE));
             return null;

@@ -6,7 +6,7 @@ Every canvas is the same model: a lacquered black frame with gilt corners round 
 raw linen and stretcher bars. The Painting on its front is the model's second texture ("1"), so each Painting is one
 picture in textures/model_fx/observer/paintings/ and one small JSON, canvas_<name>.json, that names it.
 
-  Wide canvases (1.5 x 1 block at scale 1; ObserverFx plays them at 2, the 3 x 2 canvas of the plan): riot_of_colours
+  Wide canvases (1.5 x 1 block at scale 1; SublunaryEyeFx plays them at 2, the 3 x 2 canvas of the plan): riot_of_colours
   (animated), itching_house, golden_sun, boat_in_a_storm (animated), giants_fist, painting_world (animated), blank.
   Tall canvases (1 x 1.5 block): self_portrait, hide_in_painting, hide_in_painting_empty, fantasy.
 
@@ -14,7 +14,7 @@ The front is north (-Z); the pivot is the middle of the canvas (8, 8, 8), so a c
 it with the wall's yaw, and a canvas lying on the ground is pitched 90.
 
 To add a Painting: a function p_<name>(w, h) returning one RGBA image (or a list of frames), one line in PAINTINGS
-(name, painter, 'wide' or 'tall', frametime), and ObserverFx.Painting gets a constant with the same name.
+(name, painter, 'wide' or 'tall', frametime), and SublunaryEyeFx.Painting gets a constant with the same name.
 Each picture is drawn at three times its size and brought down, so the brush strokes stay soft.
 """
 import json

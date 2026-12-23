@@ -158,7 +158,7 @@ public final class Circle {
 
     /**
      * How a member looks (and sounds) when it loops back, called right after it is reset. Without one it gives off a
-     * plain puff of reverse-portal particles. A Pathway sets its own, e.g. AngelOfRedemptionFx::loopBack.
+     * plain puff of reverse-portal particles. A Pathway sets its own, e.g. EternalAeonFx::loopBack.
      */
     public Circle onLoop(java.util.function.Consumer<LivingEntity> look) {
         this.loopLook = look;

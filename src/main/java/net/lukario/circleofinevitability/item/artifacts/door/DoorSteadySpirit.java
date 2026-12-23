@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
@@ -149,7 +149,7 @@ public final class DoorSteadySpirit {
                         .key(16, ModelFx.pose().scale(0.6f).alpha(0f), Ease.IN))
                 .show(sl, behind, yaw);
 
-        ModelFx ring = KeyOfStarsFx.STAR_GATE.color(0xB09DB4FF).scale(2.2f).lifetime(20).fade(0, 10).spin(-5f)
+        ModelFx ring = DoorPathwayFx.STAR_GATE.color(0xB09DB4FF).scale(2.2f).lifetime(20).fade(0, 10).spin(-5f)
                 .key(0, ModelFx.pose().scale(1.4f).alpha(0f))
                 .key(8, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT)
                 .key(20, ModelFx.pose().scale(0.5f).alpha(0f), Ease.IN);

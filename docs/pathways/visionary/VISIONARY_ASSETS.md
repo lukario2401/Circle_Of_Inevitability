@@ -2,7 +2,7 @@
 
 The [ability design](VISIONARY.md) covers Spectator (9) through Visionary (0), with **Visionary** as the
 Sequence 1 class title. All 26 abilities are now playable through the registered Visionary pathway,
-with these resources connected through `AuthorFx` and registered sound events.
+with these resources connected through `VisionaryFx` and registered sound events.
 
 ## Review
 
@@ -62,7 +62,7 @@ The complete dragon has a halo and larger wings; the incomplete form has shorter
 The imagined drake has reduced wing span; use a smaller runtime scale for the summoned creature.
 
 ```java
-// ModelFx integration patterns used by AuthorFx.
+// ModelFx integration patterns used by VisionaryFx.
 ModelFx dragon = ModelFx.of("author/mind_dragon")
         .frames(4).smooth().pivot(8, 0, 8).glow().unshaded();
 ModelFx incomplete = ModelFx.of("author/mind_dragon_incomplete")

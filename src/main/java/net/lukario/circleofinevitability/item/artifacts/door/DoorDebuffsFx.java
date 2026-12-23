@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -79,11 +79,11 @@ public final class DoorDebuffsFx {
         int color = debuff.color;
         ParticleFx tinted = MOTE.color(color).endColor(color & 0x00FFFFFF);
 
-        ModelFx key = KeyOfStarsFx.STAR_KEY.color(0xFFFFE7A8).scale(0.3f).lifetime(12).fade(2, 4)
+        ModelFx key = DoorPathwayFx.STAR_KEY.color(0xFFFFE7A8).scale(0.3f).lifetime(12).fade(2, 4)
                 .key(0, ModelFx.pose().pitch(90f).alpha(0f))
                 .key(3, ModelFx.pose().pitch(90f).alpha(1f), Ease.OUT)
                 .key(8, ModelFx.pose().pitch(90f).roll(90f), Ease.IN_OUT);
-        ModelFx sigil = KeyOfStarsFx.DOOR_SIGIL.color(color | 0xFF000000).scale(0.9f).lifetime(16).fade(0, 8)
+        ModelFx sigil = DoorPathwayFx.DOOR_SIGIL.color(color | 0xFF000000).scale(0.9f).lifetime(16).fade(0, 8)
                 .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
                 .key(4, ModelFx.pose().scale(1.1f).alpha(1f), Ease.OUT_BACK)
                 .key(16, ModelFx.pose().scale(0.6f).alpha(0f), Ease.IN);
@@ -112,20 +112,20 @@ public final class DoorDebuffsFx {
         switch (debuff) {
             case BLINDNESS -> {
                 Vec3 eyes = victim.getEyePosition().add(DoorTeleportFx.ahead(yaw).scale(victim.getBbWidth() * 0.5 + 0.25));
-                ModelFx shut = KeyOfStarsFx.CLOSED_DOOR.color(0xE0303040).scale(0.45f).lifetime(20).fade(2, 8)
+                ModelFx shut = DoorPathwayFx.CLOSED_DOOR.color(0xE0303040).scale(0.45f).lifetime(20).fade(2, 8)
                         .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
                         .key(5, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
                 show(sl, only, shut, eyes.subtract(0, 0.3, 0), yaw);
             }
             case LEVITATION -> {
-                ModelFx gate = KeyOfStarsFx.STAR_GATE.color(0xC0CEFFFF).scale(1.6f).lifetime(20).fade(0, 10).spin(9f)
+                ModelFx gate = DoorPathwayFx.STAR_GATE.color(0xC0CEFFFF).scale(1.6f).lifetime(20).fade(0, 10).spin(9f)
                         .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
                         .key(6, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
                 show(sl, only, gate, victim.position().add(0, 0.05, 0), sl.getRandom().nextFloat() * 360f);
                 for (int i = 0; i < 6; i++) spawn(sl, only, TWINKLE, victim.position().add(jitter(0.5).x, 0.1, jitter(0.5).z), new Vec3(0, 0.12, 0));
             }
             case GLOWING -> {
-                ModelFx mark = KeyOfStarsFx.STARLIT_MARK.color(0xFFFFE6B0).scale(0.6f).lifetime(24).fade(2, 12)
+                ModelFx mark = DoorPathwayFx.STARLIT_MARK.color(0xFFFFE6B0).scale(0.6f).lifetime(24).fade(2, 12)
                         .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
                         .key(5, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
                 show(sl, only, mark, head.add(0, 0.25, 0), yaw);
@@ -134,7 +134,7 @@ public final class DoorDebuffsFx {
                 for (int i = 0; i < 8; i++) spawn(sl, only, DARK, middle.add(jitter(0.5)), jitter(0.02));
             }
             case SLOWNESS, MINING_FATIGUE -> {
-                ModelFx ring = KeyOfStarsFx.SEAL_RING.color(debuff.color & 0x00FFFFFF | 0xB0000000).scale(1.4f).lifetime(18).fade(0, 8)
+                ModelFx ring = DoorPathwayFx.SEAL_RING.color(debuff.color & 0x00FFFFFF | 0xB0000000).scale(1.4f).lifetime(18).fade(0, 8)
                         .key(0, ModelFx.pose().scale(1.4f).alpha(0f))
                         .key(8, ModelFx.pose().scale(0.8f).alpha(1f), Ease.OUT);
                 show(sl, only, ring, victim.position().add(0, 0.05, 0), yaw);
@@ -166,7 +166,7 @@ public final class DoorDebuffsFx {
         float size = Math.max(0.6f, Math.min(1.1f, victim.getBbHeight() * 0.5f));
         smallDoor(sl, only, from, yaw, size, 14);
         Vec3 middle = from.add(0, victim.getBbHeight() * 0.5, 0);
-        ModelFx sigil = KeyOfStarsFx.DOOR_SIGIL.color(DOOR_GOLD).scale(size * 1.2f).lifetime(10).fade(0, 5)
+        ModelFx sigil = DoorPathwayFx.DOOR_SIGIL.color(DOOR_GOLD).scale(size * 1.2f).lifetime(10).fade(0, 5)
                 .key(0, ModelFx.pose().scale(0.3f).alpha(0f))
                 .key(3, ModelFx.pose().scale(1.1f).alpha(1f), Ease.OUT_BACK);
         show(sl, only, sigil, middle, yaw);
@@ -190,7 +190,7 @@ public final class DoorDebuffsFx {
         float size = Math.max(0.6f, Math.min(1.1f, victim.getBbHeight() * 0.5f));
         Vec3 behind = at.subtract(DoorTeleportFx.ahead(yaw).scale(victim.getBbWidth() * 0.5 + 0.4));
         smallDoor(sl, only, behind, yaw, size, 10);
-        ModelFx gate = KeyOfStarsFx.STAR_GATE.color(0xC0FFE6B0).scale(size * 1.6f).lifetime(16).fade(0, 8).spin(-8f)
+        ModelFx gate = DoorPathwayFx.STAR_GATE.color(0xC0FFE6B0).scale(size * 1.6f).lifetime(16).fade(0, 8).spin(-8f)
                 .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
                 .key(6, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
         show(sl, only, gate, at.add(0, 0.05, 0), sl.getRandom().nextFloat() * 360f);

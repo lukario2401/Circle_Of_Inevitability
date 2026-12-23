@@ -9,13 +9,13 @@ What a `SlashFx` is and what each of its methods does is in the comment at the t
 ## The short version
 
 ```
-/slashfx WormOfTime.COMBO_TILTED_RING_4
+/slashfx ErrorPathway.COMBO_TILTED_RING_4
 ```
 
 plays that constant as it is in the code. It appears around you, turned the way you look, three times in a row.
 
 ```
-/slashfx WormOfTime.COMBO_TILTED_RING_4 pitch 45 roll 20
+/slashfx ErrorPathway.COMBO_TILTED_RING_4 pitch 45 roll 20
 ```
 
 plays the same slash with those two numbers changed. Everything you do not name stays as it is in the code. Press the up arrow in the chat to get the line back, change a number, press Enter, look again.
@@ -23,13 +23,13 @@ plays the same slash with those two numbers changed. Everything you do not name 
 When it looks right, the chat line shows the changed part as Java:
 
 ```
-Playing WormOfTime.COMBO_TILTED_RING_4 with .rotation(0f, 45f, 20f)   (the whole slash is in the log)
+Playing ErrorPathway.COMBO_TILTED_RING_4 with .rotation(0f, 45f, 20f)   (the whole slash is in the log)
 ```
 
 Type that into the constant. The whole slash is also written to the game log (the Run window in IntelliJ), where it can be copied:
 
 ```
-[slashfx] WormOfTime.COMBO_TILTED_RING_4 pitch 45 roll 20 =
+[slashfx] ErrorPathway.COMBO_TILTED_RING_4 pitch 45 roll 20 =
 SlashFx.arc("slash/band")
         .color(0xEE52E3C4).tailColor(0xA05B3B33).headColor(0xF2F4F2C9).translucent()
         .radius(2.4f).arc(-270f).width(1.2f).taper(SlashFx.Taper.COMET)
@@ -91,8 +91,8 @@ These four are not part of the slash. They only say how the command shows it, an
 | `ahead` | Blocks in front of you | 0: around you |
 
 ```
-/slashfx WormOfTime.COMBO_GROUND_SPIRAL height 0.1 slow 3 times 5
-/slashfx AttendantOfMysteries.DAGGER_STREAK ahead 3 height 1.5
+/slashfx ErrorPathway.COMBO_GROUND_SPIRAL height 0.1 slow 3 times 5
+/slashfx FoolPathway.DAGGER_STREAK ahead 3 height 1.5
 ```
 
 ## Good to know

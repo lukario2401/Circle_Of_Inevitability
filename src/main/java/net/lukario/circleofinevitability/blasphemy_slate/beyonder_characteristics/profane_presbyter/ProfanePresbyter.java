@@ -8,12 +8,12 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.HangedManFx;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.HangedManFx.Status;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.Abomination;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGod;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperor;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.Illuminator;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.Chained;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser;
 import net.lukario.circleofinevitability.combat.AbilityCharge;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -701,13 +701,13 @@ public class ProfanePresbyter {
             case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/JUSTICIAR.md)
             case "Fool" -> 0xB09CFFE6;
             case "Frenzied Mage" -> 0xB0FF7A3A;
-            case PrinceOfAbolition.PATHWAY -> 0xB0E0B04A;
+            case BlackEmperorPathway.PATHWAY -> 0xB0E0B04A;
             case "Ferry Man" -> 0xB0E8E4D0;
             case "Death" -> 0xB0C9D8C5;
-            case "Chaos Mist" -> 0xB0A6A6A6;                              // gray (truth/TruthFx)
-            case "Eternal Edict" -> 0xB0C9D6E8;                      // moonlit silver (blade_of_fate/BladeOfFateFx)
-            case "Hanged Man" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
-            case "Eternal Aeon" -> 0xB08C93A8;                       // slate ash (eternal_aeon/AngelOfRedemptionFx)
+            case "Chaos Mist" -> 0xB0A6A6A6;                              // gray (chaos_mist/ChaosMistPathwayFx)
+            case "Eternal Edict" -> 0xB0C9D6E8;                      // moonlit silver (eternal_edict/EternalEdictFx)
+            case "Hanged Man" -> 0xB05A2A7A;                         // shadow violet (hanged_man/HangedManPathwayFx)
+            case "Eternal Aeon" -> 0xB08C93A8;                       // slate ash (eternal_aeon/EternalAeonFx)
             case "Red Priest" -> 0xB0FF4A1A;
             case "Mother" -> 0xB0A3CA6F;                      // life green (nature_walker)
             case "Visionary" -> 0xB0B4D4E8;                             // spirit blue (author)
@@ -716,12 +716,12 @@ public class ProfanePresbyter {
             case "Darkness" -> 0xB05A2E8C;               // darkness (knight_of_misfortune)
             case "Demoness" -> 0xB0B050FF;
             case "Moon" -> 0xB0DCE8FF;
-            case HandOfGod.PATHWAY -> 0xB0FF7A1A;
-            case Abomination.PATHWAY -> 0xB06C3082;
-            case KnowledgeEmperor.PATHWAY -> 0xB0C070E8;
-            case Illuminator.PATHWAY -> 0xB0D9A441;
-            case StarDragon.PATHWAY -> 0xB06A5CFF;
-            case net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.PATHWAY -> 0xB06C5CE7;
+            case TwilightGiant.PATHWAY -> 0xB0FF7A1A;
+            case Chained.PATHWAY -> 0xB06C3082;
+            case Hermit.PATHWAY -> 0xB0C070E8;
+            case Paragon.PATHWAY -> 0xB0D9A441;
+            case Condenser.PATHWAY -> 0xB06A5CFF;
+            case net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.PATHWAY -> 0xB06C5CE7;
             case PATHWAY -> 0xB0D0283C;
             default -> HangedManFx.SOUL;
         };

@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         knowledge_emperor/pendulum knowledge_emperor/study_eye_0,knowledge_emperor/study_eye_1,knowledge_emperor/study_eye_2
 
 Everything goes to models/model_fx/knowledge_emperor/ and textures/model_fx/knowledge_emperor/. Each JSON's "credit"
-says what it is, how big, where its pivot is and how to play it; KnowledgeEmperorFx.java plays them all.
+says what it is, how big, where its pivot is and how to play it; HermitFx.java plays them all.
 
 The model writer is the one of ../prince_of_abolition/models.py (same atlas layout, same rules, faces={...} for
 single faces in another material), copied here so the Pathways can change without touching each other.

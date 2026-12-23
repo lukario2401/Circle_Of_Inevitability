@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.combat;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -33,9 +33,9 @@ import static net.lukario.circleofinevitability.particles.fx.ModelFx.pose;
  */
 public final class DoorFx {
 
-    /** The frame and the leaf (KeyOfStarsFx's models). */
-    public static final ModelFx FRAME = KeyOfStarsFx.DOOR_FRAME;
-    public static final ModelFx LEAF = KeyOfStarsFx.DOOR_LEAF;
+    /** The frame and the leaf (DoorPathwayFx's models). */
+    public static final ModelFx FRAME = DoorPathwayFx.DOOR_FRAME;
+    public static final ModelFx LEAF = DoorPathwayFx.DOOR_LEAF;
 
     /** The gold of the Door's own frames. */
     public static final int GOLD = 0xFFFFE6B0;

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.root.Root;
@@ -46,8 +46,8 @@ public final class OverruledBoon implements UniquenessBoon {
         long now = w.level().getGameTime();
         if (now - w.state().getLongOr(AT, Long.MIN_VALUE / 2) < cooldownTicks) return amount;
         w.state().putLong(AT, now);
-        HandOfOrderFx.halt(w.level(), w.player(), attacker);
-        HandOfOrderFx.halted(w.level(), attacker, haltTicks, "justiciar_overruled");
+        JusticiarPathwayFx.halt(w.level(), w.player(), attacker);
+        JusticiarPathwayFx.halted(w.level(), attacker, haltTicks, "justiciar_overruled");
         Root.apply(attacker, haltTicks, RootRestriction.EVERYTHING);
         w.player().sendOverlayMessage(Component.literal("Overruled.").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         return 0f;

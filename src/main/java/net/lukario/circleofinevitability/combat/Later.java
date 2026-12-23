@@ -28,7 +28,7 @@ import java.util.function.IntConsumer;
  *       if (!servant.isAlive()) return false;              // false stops it
  *       ...
  *       return true;
- *   }, () -> PaleEmperorFx.gazeEnd(sl, servant, tag));    // runs once when it stops, either way
+ *   }, () -> DeathPathwayFx.gazeEnd(sl, servant, tag));    // runs once when it stops, either way
  *
  *   Later.times(sl, 0, 6, 3, i -> lash(sl, who));         // three lashes, 6 ticks apart, the first now
  *   Later.each(sl, guilty, 10, 3, one -> strike(one));     // one after another, 3 ticks apart, from tick 10

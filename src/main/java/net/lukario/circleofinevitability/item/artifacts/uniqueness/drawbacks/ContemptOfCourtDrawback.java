@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarCourt;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
@@ -46,8 +46,8 @@ public final class ContemptOfCourtDrawback implements UniquenessDrawback {
         float amount = damage[Math.min(count, damage.length) - 1];
         ServerPlayer player = w.player();
         w.reveal(this);
-        HandOfOrderFx.speak(w.level(), player, HandOfOrderFx.Word.GUILTY);
-        HandOfOrderFx.judged(w.level(), player, Math.min(4, count));
+        JusticiarPathwayFx.speak(w.level(), player, JusticiarPathwayFx.Word.GUILTY);
+        JusticiarPathwayFx.judged(w.level(), player, Math.min(4, count));
         Later.run(w.level(), 6, () -> {
             if (!player.isAlive()) return;
             w.hurt(amount);
