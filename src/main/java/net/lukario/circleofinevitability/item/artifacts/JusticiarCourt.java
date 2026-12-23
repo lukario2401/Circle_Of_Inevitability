@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.boons.JurisdictionBoon;
@@ -53,7 +53,7 @@ public final class JusticiarCourt {
         boolean fresh = until == null || until < now;
         mine.put(offender.getUUID(), Math.max(until == null ? 0L : until, now + ticks));
         offender.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, false));
-        if (fresh) HandOfOrderFx.speak(sl, offender, HandOfOrderFx.Word.GUILTY, 0.5f, false);
+        if (fresh) JusticiarPathwayFx.speak(sl, offender, JusticiarPathwayFx.Word.GUILTY, 0.5f, false);
     }
 
     /** True while 'who' stands Charged before 'wielder'. */
@@ -123,7 +123,7 @@ public final class JusticiarCourt {
                 if (!(boon.getValue() instanceof JurisdictionBoon jurisdiction)) continue;
                 double r = jurisdiction.radius();
                 if (wielder.distanceToSqr(one) > r * r && wielder.distanceToSqr(event.getTarget()) > r * r) continue;
-                HandOfOrderFx.refused(sl, one);
+                JusticiarPathwayFx.refused(sl, one);
                 return true;
             }
         }

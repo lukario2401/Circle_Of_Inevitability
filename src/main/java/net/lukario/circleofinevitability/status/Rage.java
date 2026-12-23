@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.status;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantFx;
 import net.lukario.circleofinevitability.combat.DamageFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,9 +17,9 @@ public final class Rage {
     private Rage() {}
     public static int count(LivingEntity owner) { return Marks.count(owner, owner, MARK); }
     public static void add(LivingEntity owner, int amount) {
-        if (!ThunderGod.is(owner, 8) || amount <= 0) return;
+        if (!Tyrant.is(owner, 8) || amount <= 0) return;
         Marks.add(owner, owner, MARK, amount * (tipsy(owner) ? 2 : 1), 10, 100);
-        if (owner instanceof Player p) ThunderGodFx.rage(p, count(owner));
+        if (owner instanceof Player p) TyrantFx.rage(p, count(owner));
     }
     public static int spend(LivingEntity owner) { return Marks.take(owner, owner, MARK); }
     public static boolean tipsy(LivingEntity owner) { return Marks.count(owner, TIPSY) > 0; }
@@ -27,16 +27,16 @@ public final class Rage {
     public static void clear(LivingEntity owner) {
         Marks.clear(owner, owner, MARK); Marks.clear(owner, TIPSY);
         owner.getPersistentData().remove("thunder_god_hit_ready");
-        if (owner instanceof Player p) ThunderGodFx.rageEnd(p);
+        if (owner instanceof Player p) TyrantFx.rageEnd(p);
     }
     /** Called only after a damage event confirms a hit; blocked/missed attempts never add Rage. */
     public static void landed(LivingEntity owner, LivingEntity target, boolean spell, boolean melee) {
-        if (!ThunderGod.is(owner, 8) || !Spells.isEnemy(owner, target)) return;
+        if (!Tyrant.is(owner, 8) || !Spells.isEnemy(owner, target)) return;
         if (spell) {
             if (current == null || current.owner != owner || !current.hits.add(target.getUUID())) return;
             melee = current.blow;
         }
-        add(owner, 1 + (melee && owner instanceof Player p && Form.isIn(p, ThunderGod.WRATH) ? 1 : 0));
+        add(owner, 1 + (melee && owner instanceof Player p && Form.isIn(p, Tyrant.WRATH) ? 1 : 0));
     }
     public static boolean stormHit(LivingEntity owner){return current!=null&&current.owner==owner&&(current.origin.contains("_sky/")||current.origin.contains("_thunder/")||current.origin.contains("_storm/"));}
     public static Cast cast(LivingEntity owner) { return new Cast(owner, false); }

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -61,7 +61,7 @@ public final class WordRelease {
     public static Command.Heard speak(ServerLevel sl, ServerPlayer player, LivingEntity strongest) {
         WordsOfOrder.cooldown(player, WordsOfOrder.Word.RELEASE, ChaosMistTuning.RELEASE_COOLDOWN_SECONDS);
         Command.Heard heard = WordsOfOrder.hear(player, WordsOfOrder.gap(player, strongest), strongest);
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.RELEASE);
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.RELEASE);
         if (heard.obeyed()) free(sl, player);
         else if (heard.strained()) Later.run(sl, ChaosMistTuning.RELEASE_STRAIN_DELAY_TICKS, () -> {
             if (player.isAlive()) free(sl, player);

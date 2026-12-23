@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         star_dragon/asteroid star_dragon/star_dragon_0,star_dragon/star_dragon_1,star_dragon/star_dragon_2
 
 Everything goes to models/model_fx/star_dragon/ and textures/model_fx/star_dragon/. Each JSON's "credit" says what
-it is, how big, where its pivot is and how to play it; StarDragonFx.java plays them all. The pictures (circles on the
+it is, how big, where its pivot is and how to play it; CondenserFx.java plays them all. The pictures (circles on the
 ground, the rays, the wells, the accretion disc, the marks) are in pictures.py, which this runs too.
 
 The model writer is the one of ../illuminator/models.py (same atlas layout, same rules, faces={...} for single faces

@@ -240,7 +240,7 @@ What exists today, so most of the Pathway is a few lines each:
 
 | Entry | Kit parts |
 |---|---|
-| Lawless Lunge | `Spells.aimEnemy`, `Spells.strike`, `Root`, `FallGuard`, the Iron Charge step of `Conqueror.java` (`ironChargeStep`) |
+| Lawless Lunge | `Spells.aimEnemy`, `Spells.strike`, `Root`, `FallGuard`, the Iron Charge step of `RedPriestPathway.java` (`ironChargeStep`) |
 | Dirty Trick | `Spells.aimEnemy`, `Blind`, `Falter` |
 | Sulfur Flame, Sword of Lava | `Spells.enemiesInCone`, `Spells.strike`, `Spells.keepEffect`, `SlashFx.arc` |
 | Sink | `Spells.aimEnemy`, `Root` (JUMP), `Spells.holdLength`, `Spells.push` |
@@ -267,7 +267,7 @@ What exists today, so most of the Pathway is a few lines each:
 
 ## New reusable parts worth writing first
 
-In this order, most abilities unlocked first. Each one is general, so other Pathways can use it too. Casts should be written against `LivingEntity` where they can (as `Apocalypse.java` does), so Beyonder mobs can cast them if you want that later.
+In this order, most abilities unlocked first. Each one is general, so other Pathways can use it too. Casts should be written against `LivingEntity` where they can (as `Demoness.java` does), so Beyonder mobs can cast them if you want that later.
 
 | Part | What it is | Unlocks |
 |---|---|---|
@@ -284,11 +284,11 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 
 ## Registration (when the code is written)
 
-For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Abyss"`, `PathwayAbilities.ALL` (seven lines; keys 1 to 3 are stealable with a sneak form, the four wheels are `OWN_PATHWAY_ONLY`), `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, `ProfanePresbyter.pathwayColor` (one case for the soul color) and a row for Abyss in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 6, 7: 4. Suggested classes, like Tyrant's: `FilthyMonarch` (keys 1 to 3, events, shared), `FilthyMonarchDevil`, `FilthyMonarchDesire`, `FilthyMonarchTongue`, `FilthyMonarchBlood` (one per wheel), `FilthyMonarchFx` (only looks and sounds), `status/Depravity`.
+For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Abyss"`, `PathwayAbilities.ALL` (seven lines; keys 1 to 3 are stealable with a sneak form, the four wheels are `OWN_PATHWAY_ONLY`), `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, `ProfanePresbyter.pathwayColor` (one case for the soul color) and a row for Abyss in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 6, 7: 4. Suggested classes, like Tyrant's: `Abyss` (keys 1 to 3, events, shared), `AbyssDevil`, `AbyssDesire`, `AbyssTongue`, `AbyssBlood` (one per wheel), `AbyssFx` (only looks and sounds), `status/Depravity`.
 
 ## What needs looks, sounds and pictures
 
-Modelled on `PrinceOfAbolitionFx`: one `FilthyMonarchFx` that only shows things. The shared ones: the pale blue sulfur flame (jet, ball, pillar, cage bars), the black liquid and sludge (shadows, Desire Incarnation, the Tide), the corrupted black fog, the Seed sigil, the Devil Form (horns, wings of blue flame, black skin) and its Demon Form version, the Devil's projection, the filth phantoms, the congealed blood spray, the corrosion beam, the kingdom shell, the Abyss form (a silhouette that changes), the Offerings sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 29.
+Modelled on `BlackEmperorPathwayFx`: one `AbyssFx` that only shows things. The shared ones: the pale blue sulfur flame (jet, ball, pillar, cage bars), the black liquid and sludge (shadows, Desire Incarnation, the Tide), the corrupted black fog, the Seed sigil, the Devil Form (horns, wings of blue flame, black skin) and its Demon Form version, the Devil's projection, the filth phantoms, the congealed blood spray, the corrosion beam, the kingdom shell, the Abyss form (a silhouette that changes), the Offerings sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 29.
 
 ## Left out on purpose
 

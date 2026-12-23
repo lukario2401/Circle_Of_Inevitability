@@ -215,7 +215,7 @@ Death resets the corruption. Creative and spectator players gain corruption but 
 Timings: about 10 minutes carried reaches Extreme, and about 13 minutes reaches 100.
 
 All numbers are in `item/artifacts/RedPriest.java`; the four abilities are in
-`blasphemy_slate/beyonder_characteristics/conqueror/ConquerorHigher.java`. The spear model and textures come from
+`blasphemy_slate/beyonder_characteristics/red_priest/RedPriestPathwayHigher.java`. The spear model and textures come from
 `python tools/model_gen/red_priest/spear.py`, the soldier rig and skins from `shadow_soldier.py`, and the HUD icon,
 war flash and ability icons from `gui.py`. Tests: `./gradlew runGameTestServer -PredPriestTests`.
 
@@ -574,7 +574,7 @@ All numbers are in `item/artifacts/Justiciar.java`; the court (Charged, innocenc
 Jurisdiction check) is `item/artifacts/JusticiarCourt.java`, the Brass Book's laws `item/artifacts/JusticiarLaws.java`,
 the six abilities `item/artifacts/JusticiarPowers.java`,
 and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawbacks/`. The look reuses the
-Justiciar effects (`HandOfOrderFx`); the 3-D sword and book models come from
+Justiciar effects (`JusticiarPathwayFx`); the 3-D sword and book models come from
 `tools/model_gen/justiciar/models.py`. Tests: `./gradlew runGameTestServer -PjusticiarTests`.
 
 ## The Death Lantern (Uniqueness)
@@ -684,7 +684,7 @@ Game tests: `./gradlew runGameTestServer -PdeathServantTests`.
 /give @s circle_of_inevitability:door_uniqueness
 ```
 
-The Uniqueness of the Door Pathway (the Door Pathway in code, `KeyOfStars.PATHWAY`): a key of black iron, silver and
+The Uniqueness of the Door Pathway (the Door Pathway in code, `DoorPathway.PATHWAY`): a key of black iron, silver and
 starlight. Its bow is an octagonal silver ring round an eight-pointed iron star, with a raised keyhole plate full of
 night sky in the middle and starlight gems on the ring; a faceted collar with a burning band, an octagonal shaft with a
 starlit silver band and a star finial; its bit is a tiny gold door under a pointed pediment, standing ajar with
@@ -1200,7 +1200,7 @@ Each Word that lands gives 1 Gray. A mob you have a deal with is never spoken at
 Code: `WordsOfOrder` (the odds, the gap, cooldowns), `WordsOfOrderBoon` (tooltip, Halt / Exile / Release triggers),
 `WordHalt`, `WordSilence` (a `MobCasting` blocker), `WordExile`, `WordGuilty` (a `Guilt.onChange` listener),
 `WordEdict` (a `status/Decree` through `HealthDrop`), `WordRelease`, `BrokenWordDrawback`; the shared
-`combat/Command`. Looks and words: `HandOfOrderFx`. Tests: `-PonlyTests=chaos_mist_words`.
+`combat/Command`. Looks and words: `JusticiarPathwayFx`. Tests: `-PonlyTests=chaos_mist_words`.
 
 ### Chaos and Uncertainty, Accusation (round 2)
 
@@ -1562,7 +1562,7 @@ to one with `.onlyInMode(MODE)`): boons
   `.onlyInMode(PHASE)` unless it takes a phase itself (then it asks `OnlyInMode.in(w, phase)` and implements
   `OnlyInMode.Bound`); the tooltip names each power's phase from that (`OnlyInMode.of`). Prices apply in every phase;
 - a new ability of a state: one `UniquePower` constant and one `.power(IT, PHASE)` line (the Pathway's abilities are
-  reached through `AngelOfRedemptionLent`); a state passive is a boon with `.onlyInMode(PHASE)`, like
+  reached through `EternalAeonLent`); a state passive is a boon with `.onlyInMode(PHASE)`, like
   `PresentStateBoon` and `RedemptionInstinctBoon`;
 - a new step of the Dance: one `.demand(...)` line in `DANCE` (or inside `.from(PHASE, ...)` for a later phase).
 

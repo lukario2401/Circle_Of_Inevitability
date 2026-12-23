@@ -4,7 +4,7 @@ The Darkness Pathway is one of the Pathways of Lord of the Mysteries: Sleepless 
 
 **Status: all seven keys, everything that grows with the Sequence, and every passive are written** (see "What is built", which also lists where the code differs from the plan). Every look, sound and picture is ready (see "Looks, sounds and pictures (ready)"). The rest of this file is the plan they were written from: what every ability does, the numbers to start from, which parts of the [spell kit](../SPELL_KIT.md) build it.
 
-Pathway name in code: `"Darkness"` (already in `KnightOfMisfortune.PATHWAY` and `SequenceCommands.PATHWAYS`).
+Pathway name in code: `"Darkness"` (already in `DarknessPathway.PATHWAY` and `SequenceCommands.PATHWAYS`).
 
 ## Theme
 
@@ -203,17 +203,17 @@ Every ability uses what is in the spell kit already, except the names in **bold*
 | Requiem, Soothing Requiem | `Zone.around` (`onInside` with `ticksInside` for "slows more, then freezes"), **`Silence`**, `Root`, `Spells.isEvil`, `Spells.cleanse`, `SupernaturalResistance.grant` |
 | Terror Banshee | `Marionette.spawnSummon`, **`Fear`**, `Blind`, `Spells.wave` for the shriek, `Spells.addAllyCheck` once |
 | Earthen Spirit | **`GroundSlide`** (lifted from Mercury Liquefaction), `Concealment`, `Spells.blinkSpot`, `FallGuard` |
-| Gale Spirit | `Flight.grant`, `PaleEmperorFx.wings` or a model of your own |
+| Gale Spirit | `Flight.grant`, `DeathPathwayFx.wings` or a model of your own |
 | Command Spirits | **`Slumber`**, `Marionette.control`, `Spells.isEvil`, `HudTimer` |
 | Night Domain | **`Domain`** (lifted from Divine Kingdom) or two `Zone`s, `Decay`, **`Misfortune`**, **`Nocturnality.forceNight`**, `Spells.keepEffect` |
 | Hair Entanglement | `Spells.enemiesInCone`, `Root`, `SpellFx.tether` (one hair each), **`Slumber`** |
-| Curse of Misfortune, Misfortune, Catastrophe | **`Misfortune`**, `SpellFx.circleUnder`, `Zone.at` for the area; Catastrophe may lift small disasters from `Apocalypse.DISASTERS` |
+| Curse of Misfortune, Misfortune, Catastrophe | **`Misfortune`**, `SpellFx.circleUnder`, `Zone.at` for the area; Catastrophe may lift small disasters from `Demoness.DISASTERS` |
 | Demonic Wolf Form | `GiantForm` (size, reach, madness), `Physique`, a `ModelFx` wolf that grows with the Sequence |
 | Sword of Darkness | `ConjuredWeapon` (full-swing detection in `onHit`), `Spells.wave`, `Spells.strikeThrough`, **`Slumber`**, **`Silence`**, **`Fear`**, `Decay` for the wear of Destruction |
 | Nightmare World | `Dome.sphere` (`keepsEnemiesIn`, `shields`, `wardsEffects`), `Zone` for the second-by-second part, **`Slumber`**, `Spells.pull`, **`Nocturnality.forceNight`** |
 | Concealed State | `Concealment.hide` + `Root` + `Blind` as one package, `Concealment.reveal` for Reverse Concealment |
 | Secret Concealment | `Unnoticed`, **`Spells.addUnchoosableCheck`**, `Zone.at` |
-| Concealed World | `Dome.sphere` (`keepsEnemiesIn`, `stopsProjectiles`), **`Spells.addUnchoosableCheck`**, `HandOfGodFx.sphere`-style opaque shell |
+| Concealed World | `Dome.sphere` (`keepsEnemiesIn`, `stopsProjectiles`), **`Spells.addUnchoosableCheck`**, `TwilightGiantFx.sphere`-style opaque shell |
 | Mantle of Darkness | `ConjuredWeapon` (reach, damage, the two nearest hit for half), `ConjuredArmor` (a quarter of damage shed), `Physique` |
 | Eternal Rest | **`Slumber`** (ETERNAL), `Spells.strikeThrough`, `DeathWard.arm` for your own rest |
 | Destination of All Things | `Dome.sphere`, `Zone`, `Spells.pull`, `Spells.strikeThrough`, `DeathWard` re-armed once a second so you cannot die inside |
@@ -231,8 +231,8 @@ Every one of these is wanted by more than one ability, and by other Pathways too
 | `status/Silence` **(written, on `Root`)** | Ability keys do nothing for a while; a mob cannot attack, in melee or with what it shoots. | Requiem, Despair edict, the "Silence" authority |
 | `status/Nocturnality` **(written)** | One number 0 to 1 for "how dark is it for this entity" (light level, time of day, open sky), and `forceNight(entity or area, ticks)`, `inDaySun`. `Spells.inDaylight` is its other half. | The whole passive ladder, Night Domain, Nightmare World |
 | `Spells.addUnchoosableCheck((chooser, target) -> ...)` **(written)** | Extends `canBeChosen` (now also `canBeChosen(chooser, target)`), which only knew `Unnoticed`: an area or a Pathway may say "this one cannot be picked". | Secret Concealment, Concealed World; `Unnoticed` itself could use it |
-| `combat/Domain` | **A lift, not new:** Divine Kingdom is written inline in `HandOfGodTwilight` (`divineKingdom`, `kingdomTouches`, `kingdomCut`). Pull the shared shape out: allies buffed, enemies weakened, an ambient look, cast again to end. | Night Domain, Divine Kingdom, Nightmare World |
-| `status/GroundSlide` | **A lift:** Mercury Liquefaction's sliding movement is private in `HandOfGodTwilight` (`mercuryStep`). Hidden, fast along the ground, re-forming where aimed. | Earthen Spirit, Mercury Liquefaction |
+| `combat/Domain` | **A lift, not new:** Divine Kingdom is written inline in `TwilightGiantTwilight` (`divineKingdom`, `kingdomTouches`, `kingdomCut`). Pull the shared shape out: allies buffed, enemies weakened, an ambient look, cast again to end. | Night Domain, Divine Kingdom, Nightmare World |
+| `status/GroundSlide` | **A lift:** Mercury Liquefaction's sliding movement is private in `TwilightGiantTwilight` (`mercuryStep`). Hidden, fast along the ground, re-forming where aimed. | Earthen Spirit, Mercury Liquefaction |
 
 All but the two lifts are written. The lifts are still optional: Night Domain is a `Zone` plus `Nocturnality.forceNight`, and Earthen Spirit hides you and speeds you along the earth on its own. Written on the way, also for other Pathways: `Silence.addCastsThrough` and `.castsWhileSilenced` on `AbilityWheel` / `AbilityMenu` (a power that needs no voice), and `Trap.hiddenNear` (where traps lie, for a sight that sees what is hidden).
 
@@ -242,15 +242,15 @@ Every key, everything in "Grows with the Sequence" and every passive. Set the Pa
 
 | Key | Class and method | Notes |
 | --- | --- | --- |
-| 1 Night Sight | `KnightOfMisfortune.knightOfMisfortuneNightSight` | Spirit Vision marks everything alive once a second, for the caster alone (`ParticleShapes.spawnFor`), and hidden traps as a ring of runes (`Trap.hiddenNear`). From Sequence 6 the one you look at shows its health (and whether it sleeps or fears) above the hotbar, and in full dark the vision has no cooldown. Dowsing costs nothing when it finds nothing. |
-| 2 Midnight Poem | `KnightOfMisfortunePoems.knightOfMisfortuneMidnightPoem` (wheel) | All five poems. Resonance (Sequence 7) gives back a quarter of the price after the cast (`AbilityWheel.onCast`) and lets the key and the wheel through a silence. From Sequence 3 Lullaby and Pacify reach 40 blocks all round you. |
-| 3 Nightmare | `KnightOfMisfortune.knightOfMisfortuneNightmare` | Limbs: their "flesh" is a `ConjuredArmor` absorption layer; when it is gone they tear off. Nightmare State: `Concealment` + `Flight`, the body's spot is saved on the player (a relog puts the soul back in it). Dream Shaping is an `AbilityMenu` of three; no pick in 5 s = Secrets. |
-| 4 Requiem | `KnightOfMisfortune.knightOfMisfortuneRequiem` | A `Zone` on the ground where it was sung. Soothed allies are immune to `Slumber` and `Fear` while it lasts (`addImmunity`). From Sequence 4 whoever stays 5 s falls asleep. |
-| 5 Spirit Commanding | `KnightOfMisfortuneSpirits.knightOfMisfortuneSpiritCommanding` (wheel) | All four entries, Command Spirits (Sequence 1) included. Earthen and Gale Spirit: pick them again (free) to rise / come down. |
-| 6 Nightwatcher | `KnightOfMisfortuneNightwatcher.knightOfMisfortuneNightwatcher` (wheel) | Night Domain: a `Zone` with `Nocturnality.forceNight`, enemies rot (`Decay`) and gain Misfortune; pick it again to lift it. Hair Entanglement: a `Root` (movement and attacks) and `Slumber` for whoever was not hurt while held. Curse of Misfortune becomes Misfortune (an area) at 1 and Catastrophe at 0. Demonic Wolf Form: `GiantForm` with madness, a `ConjuredWeapon` for the bite; pick it again to leave it. |
-| 7 Darkness and Concealment | `KnightOfMisfortuneDarkness.knightOfMisfortuneDarkness` (wheel) | All eight entries. Sword and Mantle are `ConjuredWeapon`s (the Mantle also a `ConjuredArmor`); Nightmare World and Concealed World are `Dome`s (the first with a `Zone` for the sleep); Secret Concealment is a `Zone` of `Unnoticed`; both concealments hide their side from being picked (`Spells.addUnchoosableCheck`). Eternal Rest aimed at nothing arms a `DeathWard`. Destination of All Things is a `Zone` that pulls and strikes through every ward. Picking a lasting one again ends it (free). |
+| 1 Night Sight | `DarknessPathway.darknessPathwayNightSight` | Spirit Vision marks everything alive once a second, for the caster alone (`ParticleShapes.spawnFor`), and hidden traps as a ring of runes (`Trap.hiddenNear`). From Sequence 6 the one you look at shows its health (and whether it sleeps or fears) above the hotbar, and in full dark the vision has no cooldown. Dowsing costs nothing when it finds nothing. |
+| 2 Midnight Poem | `DarknessPathwayPoems.darknessPathwayMidnightPoem` (wheel) | All five poems. Resonance (Sequence 7) gives back a quarter of the price after the cast (`AbilityWheel.onCast`) and lets the key and the wheel through a silence. From Sequence 3 Lullaby and Pacify reach 40 blocks all round you. |
+| 3 Nightmare | `DarknessPathway.darknessPathwayNightmare` | Limbs: their "flesh" is a `ConjuredArmor` absorption layer; when it is gone they tear off. Nightmare State: `Concealment` + `Flight`, the body's spot is saved on the player (a relog puts the soul back in it). Dream Shaping is an `AbilityMenu` of three; no pick in 5 s = Secrets. |
+| 4 Requiem | `DarknessPathway.darknessPathwayRequiem` | A `Zone` on the ground where it was sung. Soothed allies are immune to `Slumber` and `Fear` while it lasts (`addImmunity`). From Sequence 4 whoever stays 5 s falls asleep. |
+| 5 Spirit Commanding | `DarknessPathwaySpirits.darknessPathwaySpiritCommanding` (wheel) | All four entries, Command Spirits (Sequence 1) included. Earthen and Gale Spirit: pick them again (free) to rise / come down. |
+| 6 Nightwatcher | `DarknessPathwayNightwatcher.darknessPathwayNightwatcher` (wheel) | Night Domain: a `Zone` with `Nocturnality.forceNight`, enemies rot (`Decay`) and gain Misfortune; pick it again to lift it. Hair Entanglement: a `Root` (movement and attacks) and `Slumber` for whoever was not hurt while held. Curse of Misfortune becomes Misfortune (an area) at 1 and Catastrophe at 0. Demonic Wolf Form: `GiantForm` with madness, a `ConjuredWeapon` for the bite; pick it again to leave it. |
+| 7 Darkness and Concealment | `DarknessPathwayDarkness.darknessPathwayDarkness` (wheel) | All eight entries. Sword and Mantle are `ConjuredWeapon`s (the Mantle also a `ConjuredArmor`); Nightmare World and Concealed World are `Dome`s (the first with a `Zone` for the sleep); Secret Concealment is a `Zone` of `Unnoticed`; both concealments hide their side from being picked (`Spells.addUnchoosableCheck`). Eternal Rest aimed at nothing arms a `DeathWard`. Destination of All Things is a `Zone` that pulls and strikes through every ward. Picking a lasting one again ends it (free). |
 
-Every number is a constant at the top of its class. `PathwayAbilities.ALL` has the seven lines (Nightmare and Spirit Commanding are own-Pathway-only), the key packets 1 to 7 call them, `SequencePassives` has the passives that run once a second (Night Vision, Nocturnality and Deep Night, Resonance, Spirit Sight, Veil, Horror Aura, the Requiem's presence, the Archangel's Strength and Speed, Eternal Slumber and Horror) and `KnightOfMisfortune` the ones that react to events (the danger chime, Steady Hand's falls and bow, the gale's empty hands, Ill Omen, the Archangel's hearts, what does not take on Darkness, the Presence of Concealment).
+Every number is a constant at the top of its class. `PathwayAbilities.ALL` has the seven lines (Nightmare and Spirit Commanding are own-Pathway-only), the key packets 1 to 7 call them, `SequencePassives` has the passives that run once a second (Night Vision, Nocturnality and Deep Night, Resonance, Spirit Sight, Veil, Horror Aura, the Requiem's presence, the Archangel's Strength and Speed, Eternal Slumber and Horror) and `DarknessPathway` the ones that react to events (the danger chime, Steady Hand's falls and bow, the gale's empty hands, Ill Omen, the Archangel's hearts, what does not take on Darkness, the Presence of Concealment).
 
 Where it differs from the design above:
 - **Terror Banshee** is a spirit floating at your shoulder, not a creature: it wails round you and has no body to strike at all (which is "weapons cannot hurt it" taken all the way).
@@ -269,7 +269,7 @@ Where it differs from the design above:
 
 ## Looks, sounds and pictures (ready)
 
-Everything the abilities need to look and sound right is in `KnightOfMisfortuneFx.java` (next to the other pathway classes). It only shows things; the ability does the sleeping, holding, hiding, damage and moving, at the ticks its constants name. `/darknessfx all` plays every display in game, `/darknessfx <name>` one of them.
+Everything the abilities need to look and sound right is in `DarknessPathwayFx.java` (next to the other pathway classes). It only shows things; the ability does the sleeping, holding, hiding, damage and moving, at the ticks its constants name. `/darknessfx all` plays every display in game, `/darknessfx <name>` one of them.
 
 | Ability | Normal cast | Sneak cast |
 | --- | --- | --- |
@@ -282,7 +282,7 @@ Everything the abilities need to look and sound right is in `KnightOfMisfortuneF
 | 7 Darkness and Concealment (wheel) | Sword: `darkSword` (formed at `SWORD_FORMED`), `darkSwing`, `darkTide` (returns its ticks), `tideMelt`, `edict(sl, player, target, Edict.X)`, `darkSwordEnd`. `nightmareWorld` (closed at `WORLD_CLOSED`), `nightmareWorldPulse`. `concealedState` (gone at `CONCEALED`), `concealedStateEnd`, `reverseConcealment`. `secretConcealment`, `secretPulse`. `concealedWorld`, `concealedWorldEnd`. `mantle`, `mantleTick`, `mantleSwing`, `mantleEnd`. `eternalRest` (falls at `REST_FALLS`), `restWard`, `restWake`. `destination` (open at `DESTINATION_OPENS`), `destinationTick`, `dissolve`, `destinationEnd`. Icons `WHEEL_SWORD_OF_DARKNESS` ... `WHEEL_DESTINATION_OF_ALL_THINGS` | the last pick again |
 | Passives | `nocturnality`, `dangerChime`, `horrorAura`, `horrorFlinch`, `illOmen` | |
 
-Every timed cast can show its picture and clock above the hotbar: `KnightOfMisfortuneFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses, `SLUMBER` and `FEAR` included for whoever carries them). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Darkness"`.
+Every timed cast can show its picture and clock above the hotbar: `DarknessPathwayFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses, `SLUMBER` and `FEAR` included for whoever carries them). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Darkness"`.
 
 What is in the repository, all of it generated by the scripts in `tools/model_gen/knight_of_misfortune/` (see "Darkness: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 

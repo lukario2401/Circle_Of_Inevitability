@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarCourt;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -40,12 +40,12 @@ public final class SentenceCarriedOutBoon implements UniquenessBoon {
             long now = w.level().getGameTime();
             if (now - w.state().getLongOr(HEAVY_AT, Long.MIN_VALUE / 2) < heavyCooldownTicks) return amount;
             w.state().putLong(HEAVY_AT, now);
-            HandOfOrderFx.executionStrike(w.level(), w.player(), victim, false);
+            JusticiarPathwayFx.executionStrike(w.level(), w.player(), victim, false);
             return amount * heavy;
         }
         if ((victim.getHealth() - amount) / victim.getMaxHealth() >= threshold) return amount;
-        HandOfOrderFx.speak(w.level(), w.player(), HandOfOrderFx.Word.EXECUTE, 0.55f, false);
-        HandOfOrderFx.executionStrike(w.level(), w.player(), victim, true);
+        JusticiarPathwayFx.speak(w.level(), w.player(), JusticiarPathwayFx.Word.EXECUTE, 0.55f, false);
+        JusticiarPathwayFx.executionStrike(w.level(), w.player(), victim, true);
         return Spells.lethal(victim);
     }
 }

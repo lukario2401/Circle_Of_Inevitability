@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -28,7 +28,7 @@ import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
  * open before the bearer with a Key turning in it, layers of fainter Doors open behind it into the Spirit World, the
  * floor becomes a turning star gate, and the stars are drawn in through it. Where they come out, a Door stands behind
  * them, a ring of starlight breaks outward and rings of light rise. Built from Door's own models and sounds
- * (KeyOfStarsFx.DOOR_FRAME, DOOR_LEAF, STAR_GATE, ANCHOR_SEAL, DOOR_SIGIL, STAR_KEY; ModSounds.STARS_...).
+ * (DoorPathwayFx.DOOR_FRAME, DOOR_LEAF, STAR_GATE, ANCHOR_SEAL, DOOR_SIGIL, STAR_KEY; ModSounds.STARS_...).
  *
  * Every display takes 'seen': false while the bearer walks the Spirit World (DoorHidden), when only they get the
  * particles and the sounds and nobody else sees a thing.
@@ -96,13 +96,13 @@ public final class DoorTeleportFx {
             door(sl, door, yaw, 1.6f, DOOR_GOLD, 6, ENTERED + 6, ENTERED + 16, 0);
             door(sl, door.add(ahead(yaw).scale(0.7)), yaw, 1.35f, 0xB0C8D4FF, 8, ENTERED + 6, ENTERED + 14, 2);
             door(sl, door.add(ahead(yaw).scale(1.4)), yaw, 1.1f, 0x709DB4FF, 10, ENTERED + 6, ENTERED + 12, 4);
-            ModelFx key = KeyOfStarsFx.STAR_KEY.color(0xFFFFE7A8).scale(0.5f).lifetime(ENTERED + 2).fade(2, 4)
+            ModelFx key = DoorPathwayFx.STAR_KEY.color(0xFFFFE7A8).scale(0.5f).lifetime(ENTERED + 2).fade(2, 4)
                     .key(0, ModelFx.pose().pitch(90f).forward(-0.6f).alpha(0f))
                     .key(4, ModelFx.pose().pitch(90f).forward(0f).alpha(1f), Ease.OUT)
                     .key(8, ModelFx.pose().pitch(90f).roll(90f), Ease.IN_OUT);
             ParticleShapes.model(sl, key, middle.subtract(ahead(yaw).scale(0.15)), yaw, 0f, 0f);
-            floor(sl, KeyOfStarsFx.STAR_GATE, from, 2.0, 0xC0FFE6B0, ENTERED + 14, 4f, 0);
-            floor(sl, KeyOfStarsFx.STAR_GATE, from, 1.3, 0xA09DB4FF, ENTERED + 12, -6f, 2);
+            floor(sl, DoorPathwayFx.STAR_GATE, from, 2.0, 0xC0FFE6B0, ENTERED + 14, 4f, 0);
+            floor(sl, DoorPathwayFx.STAR_GATE, from, 1.3, 0xA09DB4FF, ENTERED + 12, -6f, 2);
             SpellFx.closingRing(sl, from, 3.0, 0xA09DB4FF, ENTERED, 0);
             ParticleShapes.burst(sl, DOOR_SPARK, middle, 10, 0.03, 0.1);
             Later.run(sl, ENTERED, () -> {
@@ -132,7 +132,7 @@ public final class DoorTeleportFx {
         if (seen) {
             door(sl, behind, yaw, 1.6f, DOOR_GOLD, 3, 14, 26, 0);
             door(sl, behind.subtract(ahead(yaw).scale(0.6)), yaw, 1.3f, 0x909DB4FF, 4, 12, 22, 1);
-            floor(sl, KeyOfStarsFx.STAR_GATE, at, 2.0, 0xC0FFE6B0, 26, -4f, 0);
+            floor(sl, DoorPathwayFx.STAR_GATE, at, 2.0, 0xC0FFE6B0, 26, -4f, 0);
             SpellFx.shockRing(sl, at, 2.6, 0xC09DB4FF, 10, 2);
             SpellFx.risingRings(sl, at, 1.0, 2.2, 3, 0xA0FFE6B0);
             ParticleShapes.burst(sl, MOTE, at.add(0, 1.0, 0), 16, 0.04, 0.12);
@@ -153,8 +153,8 @@ public final class DoorTeleportFx {
      */
     public static void pulled(ServerLevel sl, LivingEntity player, Vec3 from, boolean seen) {
         if (seen) {
-            floor(sl, KeyOfStarsFx.STAR_GATE, from, 1.4, 0xE0C8D4FF, 14, 10f, 0);
-            flash(sl, KeyOfStarsFx.DOOR_SIGIL, from.add(0, 1.0, 0), player.getYRot(), 0xFFFFE6B0, 1.8f, 12);
+            floor(sl, DoorPathwayFx.STAR_GATE, from, 1.4, 0xE0C8D4FF, 14, 10f, 0);
+            flash(sl, DoorPathwayFx.DOOR_SIGIL, from.add(0, 1.0, 0), player.getYRot(), 0xFFFFE6B0, 1.8f, 12);
             ParticleShapes.burst(sl, DOOR_SPARK, from.add(0, 0.8, 0), 10, 0.04, 0.12);
             sound(sl, from, ModSounds.STARS_DOOR_OPEN, 1.0f, wobble(0.8f));
         } else if (player instanceof ServerPlayer owner) {
@@ -170,8 +170,8 @@ public final class DoorTeleportFx {
     /** A place is marked: a compass of starlight sinks into the ground and a small Door stands on it for a moment. */
     public static void marked(ServerLevel sl, LivingEntity player, Vec3 at, boolean seen) {
         if (seen) {
-            floor(sl, KeyOfStarsFx.ANCHOR_SEAL, at, 1.0, 0xE0FFE6B0, 40, 0.8f, 0);
-            ModelFx mark = KeyOfStarsFx.DOOR_FRAME.color(0xA0FFE6B0).scale(0.55f).lifetime(40).fade(4, 16)
+            floor(sl, DoorPathwayFx.ANCHOR_SEAL, at, 1.0, 0xE0FFE6B0, 40, 0.8f, 0);
+            ModelFx mark = DoorPathwayFx.DOOR_FRAME.color(0xA0FFE6B0).scale(0.55f).lifetime(40).fade(4, 16)
                     .key(0, ModelFx.pose().up(1.6f).alpha(0f))
                     .key(12, ModelFx.pose().up(0f).alpha(0.8f), Ease.OUT);
             ParticleShapes.model(sl, mark, at, player.getYRot(), 0f, 0f);

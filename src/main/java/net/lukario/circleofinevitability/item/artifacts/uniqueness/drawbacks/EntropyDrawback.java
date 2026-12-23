@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMausoleums;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMausoleums;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
@@ -69,7 +69,7 @@ public final class EntropyDrawback implements UniquenessDrawback {
     public void second(Wielder w) {
         if (!UniquenessItem.active(this, w)) return;
         float wear = w.at(mausoleumWear);
-        if (wear > 0) PrinceOfAbolitionMausoleums.wearAll(w.player(), wear);
+        if (wear > 0) BlackEmperorPathwayMausoleums.wearAll(w.player(), wear);
         if (w.corruptionLevel() >= decayFrom) decay(w, w.at(decayBlocks));
     }
 

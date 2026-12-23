@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -111,7 +111,7 @@ public final class JusticiarPowers {
         if (target == null) return false;
         if (!JusticiarLaws.lawbreaker(player, target))
             return CastCheck.refuse(player, target.getDisplayName().getString() + " has broken none of the book's laws.", ChatFormatting.GRAY);
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.EXECUTE);
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.EXECUTE);
         JusticiarLaws.hang(sl, target, Justiciar.HANGING_POWER_TICKS, Justiciar.HANGING_POWER_DAMAGE, true);
         return true;
     }
@@ -119,14 +119,14 @@ public final class JusticiarPowers {
     static boolean rulesIneffective(ServerPlayer player, ServerLevel sl) {
         Vec3 center = player.position();
         String tag = "justiciar_rules_ineffective";
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.REALITY, .8f, true);
-        HandOfOrderFx.reality(sl, player, center, INEFFECTIVE_RADIUS, INEFFECTIVE_HOLD, tag);
-        Later.run(sl, INEFFECTIVE_HOLD, () -> HandOfOrderFx.realityEnd(sl, center, INEFFECTIVE_RADIUS, tag));
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.REALITY, .8f, true);
+        JusticiarPathwayFx.reality(sl, player, center, INEFFECTIVE_RADIUS, INEFFECTIVE_HOLD, tag);
+        Later.run(sl, INEFFECTIVE_HOLD, () -> JusticiarPathwayFx.realityEnd(sl, center, INEFFECTIVE_RADIUS, tag));
         for (LivingEntity one : Spells.enemiesAround(player, sl, center, INEFFECTIVE_RADIUS)) {
             if (one instanceof ArmorStand) continue;
             one.removeAllEffects();
             Root.apply(one, Spells.holdLength(one, INEFFECTIVE_HOLD), RootRestriction.EVERYTHING);
-            HandOfOrderFx.quelled(sl, one);
+            JusticiarPathwayFx.quelled(sl, one);
         }
         for (var shot : Spells.hostileShotsAround(player, sl, center, INEFFECTIVE_RADIUS)) shot.discard();
         net.lukario.circleofinevitability.combat.Zone.closeNear(sl, center, INEFFECTIVE_RADIUS, owner -> owner != player && !Spells.isFriend(player, owner));
@@ -143,8 +143,8 @@ public final class JusticiarPowers {
             target.setDeltaMovement(Vec3.ZERO);
             target.hurtMarked = true;
         }
-        HandOfOrderFx.halt(sl, player, target);
-        HandOfOrderFx.halted(sl, target, SUMMONS_HOLD, "justiciar_summons");
+        JusticiarPathwayFx.halt(sl, player, target);
+        JusticiarPathwayFx.halted(sl, target, SUMMONS_HOLD, "justiciar_summons");
         Root.apply(target, Spells.holdLength(target, SUMMONS_HOLD), RootRestriction.EVERYTHING);
         JusticiarCourt.charge(sl, player, target, SUMMONS_CHARGE);
         return true;
@@ -157,10 +157,10 @@ public final class JusticiarPowers {
         float theirs = target.getHealth() / target.getMaxHealth();
         if (theirs <= mine) return CastCheck.refuse(player, "The scales already lean your way.", ChatFormatting.GRAY);
         String tag = "justiciar_balance";
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.BALANCE);
-        HandOfOrderFx.balance(sl, player, target, HandOfOrderFx.BALANCE_SETTLED + 10, tag);
-        Later.run(sl, HandOfOrderFx.BALANCE_SETTLED, () -> {
-            HandOfOrderFx.balanceEnd(sl, player, target, tag);
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.BALANCE);
+        JusticiarPathwayFx.balance(sl, player, target, JusticiarPathwayFx.BALANCE_SETTLED + 10, tag);
+        Later.run(sl, JusticiarPathwayFx.BALANCE_SETTLED, () -> {
+            JusticiarPathwayFx.balanceEnd(sl, player, target, tag);
             if (!player.isAlive() || !target.isAlive()) return;
             float now = target.getHealth() / target.getMaxHealth();
             float floor = Spells.isGreat(target) ? now - BALANCE_MOST_FROM_THE_GREAT : 0f;
@@ -177,12 +177,12 @@ public final class JusticiarPowers {
                                 && e.distanceToSqr(player) <= JUDGMENT_RADIUS * JUDGMENT_RADIUS && JusticiarCourt.guilty(player, e))
                 .stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).limit(JUDGMENT_MOST).toList();
         if (guilty.isEmpty()) return CastCheck.refuse(player, "No one here stands guilty.", ChatFormatting.GRAY);
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.JUDGMENT);
-        HandOfOrderFx.brassPillar(sl, player, 40, "justiciar_final_judgment");
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.JUDGMENT);
+        JusticiarPathwayFx.brassPillar(sl, player, 40, "justiciar_final_judgment");
         Later.each(sl, guilty, 10, 3, one -> {                         // nearest first, a few ticks apart
             if (!one.isAlive() || !player.isAlive()) return;
             boolean slain = !Spells.isGreat(one) && one.getHealth() / one.getMaxHealth() < JUDGMENT_EXECUTES_UNDER;
-            HandOfOrderFx.executionStrike(sl, player, one, slain);
+            JusticiarPathwayFx.executionStrike(sl, player, one, slain);
             Later.run(sl, 4, () -> {
                 if (!one.isAlive()) return;
                 Spells.strikeTrue(player, one, slain ? Spells.lethal(one) : JUDGMENT_DAMAGE);

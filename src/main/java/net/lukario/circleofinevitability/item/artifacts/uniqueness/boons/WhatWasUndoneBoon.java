@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -58,9 +58,9 @@ public final class WhatWasUndoneBoon implements UniquenessBoon, OnlyInMode.Bound
         float undone = Math.min(player.getMaxHealth(), then) - player.getHealth();
         player.setHealth(Math.min(player.getMaxHealth(), then));
         past.putFloat("s0", player.getHealth());
-        AngelOfRedemptionFx.loopBack(player);
-        AngelOfRedemptionFx.motes(w.level(), AngelOfRedemptionFx.MEMORY, player.position().add(0, 1, 0), 14, .6, .03);
-        AngelOfRedemptionFx.sound(w.level(), player.position(), "loop", .8f, .8f);
+        EternalAeonFx.loopBack(player);
+        EternalAeonFx.motes(w.level(), EternalAeonFx.MEMORY, player.position().add(0, 1, 0), 14, .6, .03);
+        EternalAeonFx.sound(w.level(), player.position(), "loop", .8f, .8f);
         player.sendOverlayMessage(Component.literal("What was done is undone: " + Math.round(undone) / 2.0 + " hearts back.")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         w.reveal(this);

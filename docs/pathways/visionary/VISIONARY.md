@@ -151,9 +151,9 @@ system. None of these passives changes another pathway's globals or grants immun
 
 ## Implementation map and lifecycle
 
-Implemented classes: `author/Author` (basic abilities, wheels, dispatch and lifecycle), `AuthorMind`
-(Insight, Resolve and owned marks), `AuthorAdvanced` (dragon, scripts, fields and summons), and
-`AuthorFx` (models, particles, sounds and HUD). Registration connects characteristic items, sequence commands,
+Implemented classes: `visionary/Visionary` (basic abilities, wheels, dispatch and lifecycle), `VisionaryMind`
+(Insight, Resolve and owned marks), `VisionaryAdvanced` (dragon, scripts, fields and summons), and
+`VisionaryFx` (models, particles, sounds and HUD). Registration connects characteristic items, sequence commands,
 all seven key handlers, ability menus, the catalog and the pathway HUD icon. State-dependent entries are
 not copyable: they require the caster's Visionary Insight store and lifecycle.
 

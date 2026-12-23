@@ -2,51 +2,51 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.combat.AbilityCharge.Rule;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.Abomination;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationChains;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationCurses;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationWraith;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationZombie;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.Apocalypse;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteries;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.beauty_goddess.BeautyGoddess;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.Chained;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedChains;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedCurses;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedWraith;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedZombie;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGod;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsReplication;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsTravel;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsTricks;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderDecrees;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderInterrogation;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderVerdicts;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGodDawn;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGodDemonHunting;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGodTwilight;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.Illuminator;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.IlluminatorAlchemy;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.IlluminatorAstronomy;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.IlluminatorCivilization;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.IlluminatorWorkshop;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.*;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperor;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorKnowledge;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorRetellings;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorStars;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionBribes;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFallen;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionSovereign;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryPowers;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTravel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTricks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayDecrees;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayInterrogation;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayOrder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayVerdicts;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDawn;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDemonHunting;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantTwilight;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonAlchemy;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonAstronomy;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonCivilization;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonWorkshop;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.*;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitKnowledge;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitRetellings;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitStars;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayBribes;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFallen;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwaySovereign;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayPowers;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTime;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTimePowers;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTimeAuthority;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayPowers;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayAuthority;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -107,77 +107,77 @@ public final class PathwayAbilities {
     private static final boolean STEALABLE = true, OWN_PATHWAY_ONLY = false;
 
     public static final List<Ability> ALL = List.of(
-            new Ability("Abyss", 1, "Criminal's Kit", 9, SNEAK, STEALABLE, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,1,true)),
-            new Ability("Abyss", 2, "Demonic Attribute", 8, SNEAK, STEALABLE, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,2,true)),
-            new Ability("Abyss", 3, "Serial Killer", 7, SNEAK, STEALABLE, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,3,true)),
-            new Ability("Abyss", 4, "Devil Arts", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,4,false)),
-            new Ability("Abyss", 5, "Desire and Malice", 5, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,5,false)),
-            new Ability("Abyss", 6, "Foul Tongue", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,6,false)),
-            new Ability("Abyss", 7, "Blood and Filth", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(p,level,sl,7,false)),
-            new Ability("Mother", 1, "Sow", 9, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,1,false)),
-            new Ability("Mother", 2, "Treatment", 8, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,2,false)),
-            new Ability("Mother", 3, "Harvest", 7, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,3,false)),
-            new Ability("Mother", 4, "Biology", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,4,false)),
-            new Ability("Mother", 5, "Earth", 5, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,5,false)),
-            new Ability("Mother", 6, "Alchemy", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,6,false)),
-            new Ability("Mother", 7, "Return", 3, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(p,level,sl,7,false)),
-            new Ability("Visionary", 1, "Observation", 9, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,1,false)),
-            new Ability("Visionary", 2, "Emotions", 8, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,2,false)),
-            new Ability("Visionary", 3, "Therapy", 7, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,3,false)),
-            new Ability("Visionary", 4, "Hypnosis", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,4,false)),
-            new Ability("Visionary", 5, "Dreams", 5, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,5,false)),
-            new Ability("Visionary", 6, "Mind", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,6,false)),
-            new Ability("Visionary", 7, "Authorship", 1, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(p,level,sl,7,false)),
-            new Ability("Sun", 1, "Hymn", 9, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,1,true)),
-            new Ability("Sun", 2, "Light", 8, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,2,true)),
-            new Ability("Sun", 3, "Theurgy", 7, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,3,true)),
-            new Ability("Sun", 4, "Notarization", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,4,true)),
-            new Ability("Sun", 5, "Radiance", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,5,true)),
-            new Ability("Sun", 6, "Justice", 3, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,6,true)),
-            new Ability("Sun", 7, "Sun", 2, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(p,level,sl,7,true)),
+            new Ability("Abyss", 1, "Criminal's Kit", 9, SNEAK, STEALABLE, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,1,true)),
+            new Ability("Abyss", 2, "Demonic Attribute", 8, SNEAK, STEALABLE, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,2,true)),
+            new Ability("Abyss", 3, "Serial Killer", 7, SNEAK, STEALABLE, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,3,true)),
+            new Ability("Abyss", 4, "Devil Arts", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,4,false)),
+            new Ability("Abyss", 5, "Desire and Malice", 5, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,5,false)),
+            new Ability("Abyss", 6, "Foul Tongue", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,6,false)),
+            new Ability("Abyss", 7, "Blood and Filth", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(p,level,sl,7,false)),
+            new Ability("Mother", 1, "Sow", 9, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,1,false)),
+            new Ability("Mother", 2, "Treatment", 8, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,2,false)),
+            new Ability("Mother", 3, "Harvest", 7, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,3,false)),
+            new Ability("Mother", 4, "Biology", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,4,false)),
+            new Ability("Mother", 5, "Earth", 5, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,5,false)),
+            new Ability("Mother", 6, "Alchemy", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,6,false)),
+            new Ability("Mother", 7, "Return", 3, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(p,level,sl,7,false)),
+            new Ability("Visionary", 1, "Observation", 9, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,1,false)),
+            new Ability("Visionary", 2, "Emotions", 8, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,2,false)),
+            new Ability("Visionary", 3, "Therapy", 7, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,3,false)),
+            new Ability("Visionary", 4, "Hypnosis", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,4,false)),
+            new Ability("Visionary", 5, "Dreams", 5, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,5,false)),
+            new Ability("Visionary", 6, "Mind", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,6,false)),
+            new Ability("Visionary", 7, "Authorship", 1, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(p,level,sl,7,false)),
+            new Ability("Sun", 1, "Hymn", 9, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,1,true)),
+            new Ability("Sun", 2, "Light", 8, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,2,true)),
+            new Ability("Sun", 3, "Theurgy", 7, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,3,true)),
+            new Ability("Sun", 4, "Notarization", 6, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,4,true)),
+            new Ability("Sun", 5, "Radiance", 4, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,5,true)),
+            new Ability("Sun", 6, "Justice", 3, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,6,true)),
+            new Ability("Sun", 7, "Sun", 2, SNEAK, OWN_PATHWAY_ONLY, (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(p,level,sl,7,true)),
 
             new Ability("Tyrant", 7, "Storm", 4, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,7,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,7,true)),
             new Ability("Tyrant", 1, "Sailor's Kit", 9, SNEAK, STEALABLE,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,1,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,1,true)),
             new Ability("Tyrant", 2, "Rage", 8, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,2,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,2,true)),
             new Ability("Tyrant", 3, "Tides", 7, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,3,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,3,true)),
             new Ability("Tyrant", 4, "Sky", 6, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,4,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,4,true)),
             new Ability("Tyrant", 5, "Thunder", 5, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,5,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,5,true)),
             new Ability("Tyrant", 6, "Voice", 5, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(p,level,sl,6,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(p,level,sl,6,true)),
             new Ability("White Tower", 6, "Fate and Cognizing", 4, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p,level,sl,6,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p,level,sl,6,true)),
             new Ability("White Tower", 7, "Omniscience", 2, SNEAK, OWN_PATHWAY_ONLY,
-                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p,level,sl,7,true)),
+                    (p,level,sl)->net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p,level,sl,7,true)),
             new Ability("White Tower", 1, "Reading", 9, SNEAK, STEALABLE,
-                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p, level, sl, 1, true)),
+                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p, level, sl, 1, true)),
             new Ability("White Tower", 2, "Deduction", 8, SNEAK, STEALABLE,
-                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p, level, sl, 2, true)),
+                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p, level, sl, 2, true)),
             new Ability("White Tower", 3, "Reconstruction", 7, SNEAK, STEALABLE,
-                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p, level, sl, 3, true)),
+                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p, level, sl, 3, true)),
             new Ability("White Tower", 4, "Replication", 6, SNEAK, OWN_PATHWAY_ONLY,
-                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p, level, sl, 4, true)),
+                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p, level, sl, 4, true)),
             new Ability("White Tower", 5, "Mystic Arts", 6, SNEAK, OWN_PATHWAY_ONLY,
-                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(p, level, sl, 5, true)),
+                    (p, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(p, level, sl, 5, true)),
             new Ability("Wheel Of Fortune", 1, "Premonition", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> SnakeOfMercury.premonition(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathway.premonition(player, level, sl, true)),
             new Ability("Wheel Of Fortune", 2, "Calculation", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> SnakeOfMercuryPowers.calculation(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathwayPowers.calculation(player, level, sl, true)),
             new Ability("Wheel Of Fortune", 3, "Luck", 7, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> SnakeOfMercuryPowers.luck(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathwayPowers.luck(player, level, sl, true)),
             new Ability("Wheel Of Fortune", 4, "Calamity", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> SnakeOfMercuryPowers.calamity(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathwayPowers.calamity(player, level, sl, true)),
             new Ability("Wheel Of Fortune", 5, "Misfortune", 5, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> SnakeOfMercuryPowers.misfortuneWheel(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathwayPowers.misfortuneWheel(player, level, sl, true)),
             new Ability("Wheel Of Fortune", 6, "Chaos and Prophecy", 3, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> SnakeOfMercuryPowers.chaosWheel(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathwayPowers.chaosWheel(player, level, sl, true)),
             new Ability("Wheel Of Fortune", 7, "Cycle", 1, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> SnakeOfMercuryPowers.cycleWheel(player, level, sl, true)),
+                    (player, level, sl) -> WheelOfFortunePathwayPowers.cycleWheel(player, level, sl, true)),
             // ---- Wanderer ----
             new Ability("Wanderer", 1, "Star Burst", 9, SNEAK, OWN_PATHWAY_ONLY,      // spends the Pathway's stars
                     (player, level, sl) -> Wanderer.wandererStarBurst(player, level, sl, true)),
@@ -196,51 +196,51 @@ public final class PathwayAbilities {
 
             // ---- Fool ----
             new Ability("Fool", 1, "Paper Dagger", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesPaperDagger(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayPaperDagger(player, level, sl, true)),
             new Ability("Fool", 2, "Flaming Jump", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesFlamingJump(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayFlamingJump(player, level, sl, true)),
             new Ability("Fool", 3, "Damage Transfer", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesDamageTransfer(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayDamageTransfer(player, level, sl, true)),
             new Ability("Fool", 4, "Air Cannon", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesAirCannon(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayAirCannon(player, level, sl, true)),
             new Ability("Fool", 5, "Spirit Body Threads", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesCountdown(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayCountdown(player, level, sl, true)),
             new Ability("Fool", 6, "Historical Void", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesHistoricalVoid(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayHistoricalVoid(player, level, sl, true)),
             new Ability("Fool", 7, "Grafting", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesGrafting(player, level, sl, true)),
+                    (player, level, sl) -> FoolPathway.foolPathwayGrafting(player, level, sl, true)),
 
             // ---- Door (docs/pathways/DOOR.md) ----
             new Ability("Door", 1, "Door Opening", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> KeyOfStars.keyOfStarsDoorOpening(player, level, sl, true)),
+                    (player, level, sl) -> DoorPathway.doorPathwayDoorOpening(player, level, sl, true)),
             new Ability("Door", 2, "Tricks", 8, SNEAK, STEALABLE,                       // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KeyOfStarsTricks.keyOfStarsTricks(player, level, sl, true)),
+                    (player, level, sl) -> DoorPathwayTricks.doorPathwayTricks(player, level, sl, true)),
             new Ability("Door", 3, "Star Divination", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> KeyOfStars.keyOfStarsAstrology(player, level, sl, true)),
+                    (player, level, sl) -> DoorPathway.doorPathwayAstrology(player, level, sl, true)),
             new Ability("Door", 4, "Record", 6, SNEAK, OWN_PATHWAY_ONLY,                 // the pages are the Scribe's own
-                    (player, level, sl) -> KeyOfStars.keyOfStarsRecord(player, level, sl, true)),
+                    (player, level, sl) -> DoorPathway.doorPathwayRecord(player, level, sl, true)),
             new Ability("Door", 5, "Travel", 5, SNEAK, OWN_PATHWAY_ONLY,                // Wandering needs its own Pathway's tick and key
-                    (player, level, sl) -> KeyOfStarsTravel.keyOfStarsTravel(player, level, sl, true)),
+                    (player, level, sl) -> DoorPathwayTravel.doorPathwayTravel(player, level, sl, true)),
             new Ability("Door", 6, "Secrets and Space", 4, SNEAK, STEALABLE,             // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KeyOfStars.keyOfStarsSecrets(player, level, sl, true)),
+                    (player, level, sl) -> DoorPathway.doorPathwaySecrets(player, level, sl, true)),
             new Ability("Door", 7, "Replication", 2, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> KeyOfStarsReplication.use(player)),
+                    (player, level, sl) -> DoorPathwayReplication.use(player)),
 
             // ---- Justiciar (docs/pathways/JUSTICIAR.md) ----
             new Ability("Justiciar", 1, "Halt", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> HandOfOrder.handOfOrderAuthority(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathway.justiciarPathwayAuthority(player, level, sl, true)),
             new Ability("Justiciar", 2, "Jurisdiction", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> HandOfOrder.handOfOrderJurisdiction(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathway.justiciarPathwayJurisdiction(player, level, sl, true)),
             new Ability("Justiciar", 3, "Interrogation", 7, SNEAK, STEALABLE,               // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> HandOfOrderInterrogation.handOfOrderInterrogation(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathwayInterrogation.justiciarPathwayInterrogation(player, level, sl, true)),
             new Ability("Justiciar", 4, "Verdict", 6, SNEAK, STEALABLE,                     // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> HandOfOrderVerdicts.handOfOrderVerdict(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathwayVerdicts.justiciarPathwayVerdict(player, level, sl, true)),
             new Ability("Justiciar", 5, "Decree", 6, SNEAK, STEALABLE,                      // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> HandOfOrderDecrees.handOfOrderDecree(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathwayDecrees.justiciarPathwayDecree(player, level, sl, true)),
             new Ability("Justiciar", 6, "Punishment", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> HandOfOrder.handOfOrderJudgment(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathway.justiciarPathwayJudgment(player, level, sl, true)),
             new Ability("Justiciar", 7, "Order", 2, SNEAK, OWN_PATHWAY_ONLY,                // a power too great to steal
-                    (player, level, sl) -> HandOfOrderOrder.handOfOrderOrder(player, level, sl, true)),
+                    (player, level, sl) -> JusticiarPathwayOrder.justiciarPathwayOrder(player, level, sl, true)),
 
             // ---- Frenzied Mage ----
             new Ability("Frenzied Mage", 1, "Spear", 9, SNEAK, STEALABLE,
@@ -260,67 +260,67 @@ public final class PathwayAbilities {
 
             // ---- Ferry Man (the old Death pathway, moved from the Death Pathway) ----
             new Ability("Ferry Man", 1, "Root", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorRoot(player, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwayRoot(player, sl, true)),
             new Ability("Ferry Man", 2, "Door", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorDoor(player, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwayDoor(player, sl, true)),
             new Ability("Ferry Man", 3, "Serpent", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorSerpent(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwaySerpent(player, level, sl, true)),
             new Ability("Ferry Man", 4, "Spear Skull", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorSpearSkull(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwaySpearSkull(player, level, sl, true)),
             new Ability("Ferry Man", 5, "Spikes", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorSpikes(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwaySpikes(player, level, sl, true)),
             new Ability("Ferry Man", 6, "Wings", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorWings(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwayWings(player, level, sl, true)),
             new Ability("Ferry Man", 7, "Wraiths", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> Ferry_Man.paleEmperorWraiths(player, level, sl, true)),
+                    (player, level, sl) -> Ferry_Man.deathPathwayWraiths(player, level, sl, true)),
 
             // ---- Error ----
             new Ability("Error", 1, "Marauder Theft", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> WormOfTime.wormOfTimeAbility1(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathway.errorPathwayAbility1(player, level, sl, true)),
             new Ability("Error", 2, "Power Theft", 6, SNEAK, OWN_PATHWAY_ONLY,           // the theft itself is not stolen
-                    (player, level, sl) -> WormOfTime.wormOfTimeAbility2(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathway.errorPathwayAbility2(player, level, sl, true)),
             new Ability("Error", 3, "Parasite", 4, SNEAK, OWN_PATHWAY_ONLY,     // the same key is the way back out, and only this Pathway has it
-                    (player, level, sl) -> WormOfTime.wormOfTimeAbility3(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathway.errorPathwayAbility3(player, level, sl, true)),
             new Ability("Error", 4, "Observation and Decryption", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> WormOfTimePowers.insight(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathwayPowers.insight(player, level, sl, true)),
             new Ability("Error", 5, "Thought and Deceit", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> WormOfTimePowers.deceit(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathwayPowers.deceit(player, level, sl, true)),
             new Ability("Error", 6, "Parasite and Destiny", 4, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> WormOfTimePowers.destiny(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathwayPowers.destiny(player, level, sl, true)),
             new Ability("Error", 7, "Time and Error", 2, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> WormOfTimeAuthority.authority(player, level, sl, true)),
+                    (player, level, sl) -> ErrorPathwayAuthority.authority(player, level, sl, true)),
 
-            // ---- Red Priest: all seven keys are wheels (ConquerorWheels); stolen, a wheel casts its last (or a random) entry ----
+            // ---- Red Priest: all seven keys are wheels (RedPriestPathwayWheels); stolen, a wheel casts its last (or a random) entry ----
             new Ability("Red Priest", 1, "Hunt", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorHuntersTrap(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayHuntersTrap(player, level, sl, true)),
             new Ability("Red Priest", 2, "Pyromancy", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorProvocation(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayProvocation(player, level, sl, true)),
             new Ability("Red Priest", 3, "Conspiracy", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorFireRavens(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayFireRavens(player, level, sl, true)),
             new Ability("Red Priest", 4, "Iron and Blood", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorFlameTransformation(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayFlameTransformation(player, level, sl, true)),
             new Ability("Red Priest", 5, "War", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorCull(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayCull(player, level, sl, true)),
             new Ability("Red Priest", 6, "Weather", 2, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorGalvanization(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayGalvanization(player, level, sl, true)),
             new Ability("Red Priest", 7, "Conquest", 1, SNEAK, STEALABLE,
-                    (player, level, sl) -> Conqueror.conquerorFogOfWar(player, level, sl, true)),
+                    (player, level, sl) -> RedPriestPathway.redPriestPathwayFogOfWar(player, level, sl, true)),
 
             // ---- Demoness ----
             new Ability("Demoness", 1, "Fatal Step", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> Apocalypse.apocalypseFatalStep(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessFatalStep(player, level, sl, true)),
             new Ability("Demoness", 2, "Black Flame", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> Apocalypse.apocalypseBlackFlame(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessBlackFlame(player, level, sl, true)),
             new Ability("Demoness", 3, "Mirror World", 7, SNEAK, OWN_PATHWAY_ONLY,      // the same key is the way back out
-                    (player, level, sl) -> Apocalypse.apocalypseMirrorWorld(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessMirrorWorld(player, level, sl, true)),
             new Ability("Demoness", 4, "Silk Weaver", 6, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) silk
-                    (player, level, sl) -> Apocalypse.apocalypseSilkWeaver(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessSilkWeaver(player, level, sl, true)),
             new Ability("Demoness", 5, "Plague", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> Apocalypse.apocalypsePlague(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessPlague(player, level, sl, true)),
             new Ability("Demoness", 6, "Unaging", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> Apocalypse.apocalypseUnaging(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessUnaging(player, level, sl, true)),
             new Ability("Demoness", 7, "Catastrophe", 3, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) disaster
-                    (player, level, sl) -> Apocalypse.apocalypseCatastrophe(player, level, sl, true)),
+                    (player, level, sl) -> Demoness.demonessCatastrophe(player, level, sl, true)),
 
             // ---- Profane Presbyter ----
             new Ability("Profane Presbyter", 1, "Divination", 9, SNEAK, STEALABLE,
@@ -340,237 +340,237 @@ public final class PathwayAbilities {
 
             // ---- Moon ----
             new Ability("Moon", 1, "Medicine Concoction", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessMedicine(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonMedicine(player, level, sl, true)),
             new Ability("Moon", 2, "Taming", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessTaming(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonTaming(player, level, sl, true)),
             new Ability("Moon", 3, "Wings of Darkness", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessWings(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonWings(player, level, sl, true)),
             new Ability("Moon", 4, "Potions", 6, SNEAK, STEALABLE,                 // stolen: no wheel, its last (or a random) potion
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessPotions(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonPotions(player, level, sl, true)),
             new Ability("Moon", 5, "Lunar Battlefield", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessLunarBattlefield(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonLunarBattlefield(player, level, sl, true)),
             new Ability("Moon", 6, "Gaze of Darkness", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessGaze(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonGaze(player, level, sl, true)),
             new Ability("Moon", 7, "Moon", 3, SNEAK, STEALABLE,                   // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> BeautyGoddess.beautyGoddessMoonWheel(player, level, sl, true)),
+                    (player, level, sl) -> Moon.moonMoonWheel(player, level, sl, true)),
 
             // ---- Darkness (docs/pathways/DARKNESS.md) ----
             new Ability("Darkness", 1, "Night Sight", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> KnightOfMisfortune.knightOfMisfortuneNightSight(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathway.darknessPathwayNightSight(player, level, sl, true)),
             new Ability("Darkness", 2, "Midnight Poem", 8, SNEAK, STEALABLE,       // stolen: no wheel, its last (or a random) poem
-                    (player, level, sl) -> KnightOfMisfortunePoems.knightOfMisfortuneMidnightPoem(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathwayPoems.darknessPathwayMidnightPoem(player, level, sl, true)),
             new Ability("Darkness", 3, "Nightmare", 7, SNEAK, OWN_PATHWAY_ONLY,     // the Nightmare's own flesh and soul
-                    (player, level, sl) -> KnightOfMisfortune.knightOfMisfortuneNightmare(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathway.darknessPathwayNightmare(player, level, sl, true)),
             new Ability("Darkness", 4, "Requiem", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> KnightOfMisfortune.knightOfMisfortuneRequiem(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathway.darknessPathwayRequiem(player, level, sl, true)),
             new Ability("Darkness", 5, "Spirit Commanding", 5, SNEAK, OWN_PATHWAY_ONLY,   // the spirits live in its teeth
-                    (player, level, sl) -> KnightOfMisfortuneSpirits.knightOfMisfortuneSpiritCommanding(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathwaySpirits.darknessPathwaySpiritCommanding(player, level, sl, true)),
             new Ability("Darkness", 6, "Nightwatcher", 4, SNEAK, STEALABLE,         // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KnightOfMisfortuneNightwatcher.knightOfMisfortuneNightwatcher(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathwayNightwatcher.darknessPathwayNightwatcher(player, level, sl, true)),
             new Ability("Darkness", 7, "Darkness and Concealment", 3, SNEAK, STEALABLE,   // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KnightOfMisfortuneDarkness.knightOfMisfortuneDarkness(player, level, sl, true)),
+                    (player, level, sl) -> DarknessPathwayDarkness.darknessPathwayDarkness(player, level, sl, true)),
 
             // ---- Second Law ----
             new Ability("Second Law", 1, "Ulcerous Burst", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 1, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 1, true)),
             new Ability("Second Law", 2, "Red Tape", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 2, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 2, true)),
             new Ability("Second Law", 3, "Corruption", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 3, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 3, true)),
             new Ability("Second Law", 4, "Disease", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 4, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 4, true)),
             new Ability("Second Law", 5, "Division", 5, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 5, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 5, true)),
             new Ability("Second Law", 6, "Doom", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 6, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 6, true)),
             new Ability("Second Law", 7, "Time and Entropy", 2, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 7, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 7, true)),
 
             // ---- Twilight Giant (docs/pathways/TWILIGHT_GIANT.md) ----
             new Ability("Twilight Giant", 1, "Warrior's Charge", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> HandOfGod.handOfGodWarriorsCharge(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiant.twilightGiantWarriorsCharge(player, level, sl, true)),
             new Ability("Twilight Giant", 2, "Gladiator's Flurry", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> HandOfGod.handOfGodGladiatorsFlurry(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiant.twilightGiantGladiatorsFlurry(player, level, sl, true)),
             new Ability("Twilight Giant", 3, "Grandmaster's Edge", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> HandOfGod.handOfGodGrandmastersEdge(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiant.twilightGiantGrandmastersEdge(player, level, sl, true)),
             new Ability("Twilight Giant", 4, "Dawn", 6, SNEAK, STEALABLE,                       // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> HandOfGodDawn.handOfGodDawn(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiantDawn.twilightGiantDawn(player, level, sl, true)),
             new Ability("Twilight Giant", 5, "Protection", 5, SNEAK, OWN_PATHWAY_ONLY,          // the Guardian's own sword and body
-                    (player, level, sl) -> HandOfGod.handOfGodProtection(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiant.twilightGiantProtection(player, level, sl, true)),
             new Ability("Twilight Giant", 6, "Demon Hunting", 4, SNEAK, STEALABLE,              // stolen: no wheel; Giant Form refuses a thief
-                    (player, level, sl) -> HandOfGodDemonHunting.handOfGodDemonHunting(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiantDemonHunting.twilightGiantDemonHunting(player, level, sl, true)),
             new Ability("Twilight Giant", 7, "Silver and Twilight", 3, SNEAK, STEALABLE,        // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> HandOfGodTwilight.handOfGodTwilight(player, level, sl, true)),
+                    (player, level, sl) -> TwilightGiantTwilight.twilightGiantTwilight(player, level, sl, true)),
 
             // ---- Chained (docs/pathways/CHAINED.md) ----
             new Ability("Chained", 1, "Blood Chain", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> Abomination.abominationBloodChain(player, level, sl, true)),
+                    (player, level, sl) -> Chained.chainedBloodChain(player, level, sl, true)),
             new Ability("Chained", 2, "Moonstruck", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> Abomination.abominationMoonstruck(player, level, sl, true)),
+                    (player, level, sl) -> Chained.chainedMoonstruck(player, level, sl, true)),
             new Ability("Chained", 3, "Rending Pounce", 7, SNEAK, STEALABLE,              // Werewolf Form refuses a thief
-                    (player, level, sl) -> Abomination.abominationRendingPounce(player, level, sl, true)),
+                    (player, level, sl) -> Chained.chainedRendingPounce(player, level, sl, true)),
             new Ability("Chained", 4, "Zombie", 6, SNEAK, STEALABLE,                      // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> AbominationZombie.abominationZombie(player, level, sl, true)),
+                    (player, level, sl) -> ChainedZombie.chainedZombie(player, level, sl, true)),
             new Ability("Chained", 5, "Wraith", 5, SNEAK, OWN_PATHWAY_ONLY,               // Possession needs this key to step out
-                    (player, level, sl) -> AbominationWraith.abominationWraith(player, level, sl, true)),
+                    (player, level, sl) -> ChainedWraith.chainedWraith(player, level, sl, true)),
             new Ability("Chained", 6, "Chains", 4, SNEAK, STEALABLE,                      // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> AbominationChains.abominationChains(player, level, sl, true)),
+                    (player, level, sl) -> ChainedChains.chainedChains(player, level, sl, true)),
             new Ability("Chained", 7, "Curses", 3, SNEAK, STEALABLE,                      // stolen: no wheel; Abomination Form refuses a thief
-                    (player, level, sl) -> AbominationCurses.abominationCurses(player, level, sl, true)),
+                    (player, level, sl) -> ChainedCurses.chainedCurses(player, level, sl, true)),
 
             // ---- Black Emperor (docs/pathways/BLACK_EMPEROR.md). Its wheels open on sneak; a plain press recasts.
             new Ability("Black Emperor", 1, "Verdict", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> PrinceOfAbolition.princeOfAbolitionVerdict(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayVerdict(player, level, sl, true)),
             new Ability("Black Emperor", 2, "Brute Force", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> PrinceOfAbolition.princeOfAbolitionBruteForce(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayBruteForce(player, level, sl, true)),
             new Ability("Black Emperor", 3, "Bribe", 7, SNEAK, STEALABLE,                // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> PrinceOfAbolitionBribes.princeOfAbolitionBribe(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathwayBribes.blackEmperorPathwayBribe(player, level, sl, true)),
             new Ability("Black Emperor", 4, "Distort", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> PrinceOfAbolition.princeOfAbolitionDistort(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayDistort(player, level, sl, true)),
             new Ability("Black Emperor", 5, "Disorder", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> PrinceOfAbolition.princeOfAbolitionDisorder(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayDisorder(player, level, sl, true)),
             new Ability("Black Emperor", 6, "The Fallen", 8, SNEAK, OWN_PATHWAY_ONLY,    // the mausoleums are the Black Emperor's own
-                    (player, level, sl) -> PrinceOfAbolitionFallen.princeOfAbolitionFallen(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathwayFallen.blackEmperorPathwayFallen(player, level, sl, true)),
             new Ability("Black Emperor", 7, "Sovereign", 6, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> PrinceOfAbolitionSovereign.princeOfAbolitionSovereign(player, level, sl, true)),
+                    (player, level, sl) -> BlackEmperorPathwaySovereign.blackEmperorPathwaySovereign(player, level, sl, true)),
 
             // ---- Hermit (docs/pathways/HERMIT.md) ----
             new Ability("Hermit", 1, "Mystery Prying", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> KnowledgeEmperor.knowledgeEmperorMysteryPrying(player, level, sl, true)),
+                    (player, level, sl) -> Hermit.hermitMysteryPrying(player, level, sl, true)),
             new Ability("Hermit", 2, "Weak-Point Strike", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> KnowledgeEmperor.knowledgeEmperorWeakPointStrike(player, level, sl, true)),
+                    (player, level, sl) -> Hermit.hermitWeakPointStrike(player, level, sl, true)),
             new Ability("Hermit", 3, "Hex", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> KnowledgeEmperor.knowledgeEmperorSpells(player, level, sl, true)),
+                    (player, level, sl) -> Hermit.hermitSpells(player, level, sl, true)),
             new Ability("Hermit", 4, "Read Scroll", 6, SNEAK, OWN_PATHWAY_ONLY,     // reads the Professor's own pouch
-                    (player, level, sl) -> KnowledgeEmperor.knowledgeEmperorScrolls(player, level, sl, true)),
+                    (player, level, sl) -> Hermit.hermitScrolls(player, level, sl, true)),
             new Ability("Hermit", 5, "Stars", 5, SNEAK, STEALABLE,                  // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KnowledgeEmperorStars.knowledgeEmperorStars(player, level, sl, true)),
+                    (player, level, sl) -> HermitStars.hermitStars(player, level, sl, true)),
             new Ability("Hermit", 6, "Retellings and Prophecy", 4, SNEAK, STEALABLE,  // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KnowledgeEmperorRetellings.knowledgeEmperorRetellings(player, level, sl, true)),
+                    (player, level, sl) -> HermitRetellings.hermitRetellings(player, level, sl, true)),
             new Ability("Hermit", 7, "Knowledge", 2, SNEAK, STEALABLE,                // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> KnowledgeEmperorKnowledge.knowledgeEmperorKnowledge(player, level, sl, true)),
+                    (player, level, sl) -> HermitKnowledge.hermitKnowledge(player, level, sl, true)),
 
             // ---- Paragon (docs/pathways/PARAGON.md) ----
             new Ability("Paragon", 1, "Compound Flask", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> Illuminator.illuminatorCompoundFlask(player, level, sl, true)),
+                    (player, level, sl) -> Paragon.paragonCompoundFlask(player, level, sl, true)),
             new Ability("Paragon", 2, "Survey", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> Illuminator.illuminatorSurvey(player, level, sl, true)),
+                    (player, level, sl) -> Paragon.paragonSurvey(player, level, sl, true)),
             new Ability("Paragon", 3, "Appraise", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> Illuminator.illuminatorAppraise(player, level, sl, true)),
+                    (player, level, sl) -> Paragon.paragonAppraise(player, level, sl, true)),
             new Ability("Paragon", 4, "Workshop", 6, SNEAK, STEALABLE,                     // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> IlluminatorWorkshop.illuminatorWorkshop(player, level, sl, true)),
+                    (player, level, sl) -> ParagonWorkshop.paragonWorkshop(player, level, sl, true)),
             new Ability("Paragon", 5, "Astronomy", 5, SNEAK, STEALABLE,                    // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> IlluminatorAstronomy.illuminatorAstronomy(player, level, sl, true)),
+                    (player, level, sl) -> ParagonAstronomy.paragonAstronomy(player, level, sl, true)),
             new Ability("Paragon", 6, "Alchemy and Arcana", 4, SNEAK, STEALABLE,           // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> IlluminatorAlchemy.illuminatorAlchemy(player, level, sl, true)),
+                    (player, level, sl) -> ParagonAlchemy.paragonAlchemy(player, level, sl, true)),
             new Ability("Paragon", 7, "Civilization", 2, SNEAK, STEALABLE,                 // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> IlluminatorCivilization.illuminatorCivilization(player, level, sl, true)),
+                    (player, level, sl) -> ParagonCivilization.paragonCivilization(player, level, sl, true)),
             // ---- Condenser (docs/pathways/condenser/CONDENSER.md) ----
             new Ability("Condenser", 1, "Star Chart", 9, SNEAK, STEALABLE,                       // sneak: Fate Glimpse (8)
-                    (player, level, sl) -> StarDragon.starDragonAstronomy(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserAstronomy(player, level, sl, true)),
             new Ability("Condenser", 2, "Star Sacrifice", 7, SNEAK, STEALABLE,                   // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> StarDragon.starDragonStarSacrifice(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserStarSacrifice(player, level, sl, true)),
             new Ability("Condenser", 3, "Void Passage", 6, SNEAK, STEALABLE,                     // sneak: Piercing Ray
-                    (player, level, sl) -> StarDragon.starDragonNavigator(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserNavigator(player, level, sl, true)),
             new Ability("Condenser", 4, "Tidal Surge", 5, SNEAK, STEALABLE,                      // sneak: Scaled Form
-                    (player, level, sl) -> StarDragon.starDragonTidalScholar(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserTidalScholar(player, level, sl, true)),
             new Ability("Condenser", 5, "Heavybringing", 4, SNEAK, STEALABLE,                    // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> StarDragon.starDragonHeavybringer(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserHeavybringer(player, level, sl, true)),
             new Ability("Condenser", 6, "Star Grazing", 3, SNEAK, STEALABLE,                     // sneak: Fission Pulse
-                    (player, level, sl) -> StarDragon.starDragonStarShepherd(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserStarShepherd(player, level, sl, true)),
             new Ability("Condenser", 7, "Cosmos", 2, SNEAK, STEALABLE,                           // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> StarDragon.starDragonCosmos(player, level, sl, true)),
+                    (player, level, sl) -> Condenser.condenserCosmos(player, level, sl, true)),
             // ---- Sublunary Eye (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md): stolen, a wheel casts its last (or a random) entry ----
             new Ability("Sublunary Eye", 1, "Territory", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerTerritory(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeTerritory(player, level, sl, true)),
             new Ability("Sublunary Eye", 2, "Sight", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSight(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeSight(player, level, sl, true)),
             new Ability("Sublunary Eye", 3, "Canvas", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerCanvas(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeCanvas(player, level, sl, true)),
             new Ability("Sublunary Eye", 4, "Fiction", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerFiction(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeFiction(player, level, sl, true)),
             new Ability("Sublunary Eye", 5, "Dimension", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerDimension(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeDimension(player, level, sl, true)),
             new Ability("Sublunary Eye", 6, "Strings", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerStrings(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeStrings(player, level, sl, true)),
             new Ability("Sublunary Eye", 7, "Sublunary", 1, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSublunary(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeSublunary(player, level, sl, true)),
             // ---- Death (docs/pathways/death/DEATH.md): all seven keys; stolen, a wheel casts its last (or a random) entry ----
             new Ability("Death", 1, "Sight", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSight(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwaySight(player, level, sl, true)),
             new Ability("Death", 2, "Spirit Channeling", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSpirits(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwaySpirits(player, level, sl, true)),
             new Ability("Death", 3, "The Dead", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDead(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwayDead(player, level, sl, true)),
             new Ability("Death", 4, "Underworld", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorUnderworld(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwayUnderworld(player, level, sl, true)),
             new Ability("Death", 5, "Body of the Dead", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorBody(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwayBody(player, level, sl, true)),
             new Ability("Death", 6, "Death", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDeath(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwayDeath(player, level, sl, true)),
             new Ability("Death", 7, "Pale Emperor", 1, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSovereign(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwaySovereign(player, level, sl, true)),
             // ---- Hanged Man (docs/pathways/hanged_man/HANGED_MAN.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
             new Ability("Hanged Man", 1, "Profane Language", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelLanguage(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayLanguage(player, level, sl, true)),
             new Ability("Hanged Man", 2, "Shadow", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelShadow(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayShadow(player, level, sl, true)),
             new Ability("Hanged Man", 3, "Degeneration", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelDegeneration(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayDegeneration(player, level, sl, true)),
             new Ability("Hanged Man", 4, "Sin and Sacrifice", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelSin(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwaySin(player, level, sl, true)),
             new Ability("Hanged Man", 5, "Depraved Dependents", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelDependents(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayDependents(player, level, sl, true)),
             new Ability("Hanged Man", 6, "Ocean of Darkness", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayOcean(player, level, sl, true)),
             new Ability("Hanged Man", 7, "Fallen Angel", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayFallen(player, level, sl, true)),
             // ---- Chaos Mist (docs/pathways/chaos_mist/CHAOS_MIST.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
             new Ability("Chaos Mist", 1, "Brokering", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthBrokering(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayBrokering(player, level, sl, true)),
             new Ability("Chaos Mist", 2, "Shadows", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthShadows(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayShadows(player, level, sl, true)),
             new Ability("Chaos Mist", 3, "Prosecution", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthProsecution(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayProsecution(player, level, sl, true)),
             new Ability("Chaos Mist", 4, "Ambition", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthAmbition(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayAmbition(player, level, sl, true)),
             new Ability("Chaos Mist", 5, "Under the Table", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthUnderTheTable(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayUnderTheTable(player, level, sl, true)),
             new Ability("Chaos Mist", 6, "Overseer and Vortex", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthOversight(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayOversight(player, level, sl, true)),
             new Ability("Chaos Mist", 7, "Truth and Chaos", 2, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthChaos(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayChaos(player, level, sl, true)),
 
             // Eternal Edict (docs/pathways/eternal_edict/ETERNAL_EDICT.md)
             new Ability("Eternal Edict", 1, "Fate Sensation", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fateSensation(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.fateSensation(player, level, sl, true)),
             new Ability("Eternal Edict", 2, "Fate Symphony", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fateSymphony(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.fateSymphony(player, level, sl, true)),
             new Ability("Eternal Edict", 3, "Fate Prying", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatePrying(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.fatePrying(player, level, sl, true)),
             new Ability("Eternal Edict", 4, "Words of Fate", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.wordsOfFate(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.wordsOfFate(player, level, sl, true)),
             new Ability("Eternal Edict", 5, "False Death", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.falseDeath(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.falseDeath(player, level, sl, true)),
             new Ability("Eternal Edict", 6, "Fatebending", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatebending(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.fatebending(player, level, sl, true)),
             new Ability("Eternal Edict", 7, "Weave, Judge, Gather", 3, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.weaveJudgeGather(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.weaveJudgeGather(player, level, sl, true)),
             // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
             new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionDance(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonDance(player, level, sl, true)),
             new Ability("Eternal Aeon", 2, "Ritual Spells", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionRituals(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonRituals(player, level, sl, true)),
             new Ability("Eternal Aeon", 3, "Contract Book", 7, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionContracts(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonContracts(player, level, sl, true)),
             new Ability("Eternal Aeon", 4, "Endurance", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionEndurance(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonEndurance(player, level, sl, true)),
             new Ability("Eternal Aeon", 5, "River of Fate", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionFate(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonFate(player, level, sl, true)),
             new Ability("Eternal Aeon", 6, "The Circle", 4, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionCircle(player, level, sl, true)),
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonCircle(player, level, sl, true)),
             new Ability("Eternal Aeon", 7, "Past, Present, Future", 3, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionTrinity(player, level, sl, true)));
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonTrinity(player, level, sl, true)));
 
 
 

@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         abomination/doll_vessel abomination/coffin_0,abomination/coffin_1,abomination/coffin_2,abomination/coffin_3
 
 Everything goes to models/model_fx/abomination/ and textures/model_fx/abomination/. Each JSON's "credit" says what
-it is, how big, where its pivot is and how to play it; AbominationFx.java plays them all.
+it is, how big, where its pivot is and how to play it; ChainedFx.java plays them all.
 
 Rotations follow the right-hand rule, as in the Twilight Giant, Moon and Hanged Man generators:
   axis x: +Y tilts toward +Z for a positive angle;  axis z: +Y tilts toward -X (so +X tilts toward +Y);
@@ -978,7 +978,7 @@ def thorn_wall(assets):
     return write_picture_model(assets, 'thorn_wall',
                                'Thorned Mausoleum, one tile of the shell: black thorny vines crossing over yellow '
                                'bandages, a purple gloom between them, 1 block wide, standing (it faces north and south), '
-                               'in its own colors. Pivot 8,0,8 = the middle of its bottom edge. AbominationFx.mausoleum '
+                               'in its own colors. Pivot 8,0,8 = the middle of its bottom edge. ChainedFx.mausoleum '
                                'lays many of them into a sphere. .seeThrough(), no glow', STANDING, img)
 
 

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
 import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Rewind;
 import net.lukario.circleofinevitability.combat.Seize;
@@ -239,7 +239,7 @@ public final class BlackEmperorEdicts {
         BlackEmperorFx.pourOut(level, player, POUR_RADIUS);
         for (LivingEntity enemy : Spells.enemiesAround(player, level, player.position(), POUR_RADIUS)) {
             Spells.strikeThrough(player, enemy, damage);
-            if (enemy.isAlive()) PrinceOfAbolitionMarks.put(player, enemy, PrinceOfAbolitionMarks.Kind.DISORDERED, POUR_DISORDERED_TICKS);
+            if (enemy.isAlive()) BlackEmperorPathwayMarks.put(player, enemy, BlackEmperorPathwayMarks.Kind.DISORDERED, POUR_DISORDERED_TICKS);
         }
         crown().setCorruption(player, disorder * POUR_KEEP);
         player.sendOverlayMessage(Component.literal("Your Disorder pours out: " + (int) disorder + " falls to "

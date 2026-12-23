@@ -85,8 +85,8 @@ public final class MobAutoKit {
             CircleOfInevitability.LOGGER.error("Could not load the ability catalog for the mob abilities", e);
         }
         String base = "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.";
-        for (String name : new String[]{"thunder_god.ThunderGod", "nature_walker.NatureWalker",
-                "omniscient_eye.OmniscientEyeHigher", "white_angel.WhiteAngelJustice", "white_angel.WhiteAngelSun"}) {
+        for (String name : new String[]{"tyrant.Tyrant", "mother.Mother",
+                "white_tower.WhiteTowerHigher", "sun.SunJustice", "sun.SunSolar"}) {
             try {
                 Class.forName(base + name);
             } catch (ClassNotFoundException | RuntimeException | LinkageError e) {

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -76,7 +76,7 @@ public final class FateFragmentsBoon implements UniquenessBoon, OnlyInMode.Bound
             Vec3 p = a.lerp(b, s / 10.0);
             level.sendParticles(ParticleTypes.ENCHANT, p.x, p.y, p.z, 2, .05, .05, .05, 0);
         }
-        AngelOfRedemptionFx.flash(level, AngelOfRedemptionFx.FATE_SYMBOL, a, w.player().getYRot(), AngelOfRedemptionFx.LUCK_GOLD, .8f, 20);
+        EternalAeonFx.flash(level, EternalAeonFx.FATE_SYMBOL, a, w.player().getYRot(), EternalAeonFx.LUCK_GOLD, .8f, 20);
         w.hear(SoundEvents.AMETHYST_CLUSTER_BREAK, .7f, 1.6f);
         w.player().sendOverlayMessage(Component.literal("A fragment of its fate is yours. (" + (held + 1) + "/" + max + ")"
                         + (gatherMode == spendMode ? " +" + Math.round(damagePerFragment * (held + 1) * 100) + "% to every blow" : ""))
@@ -100,8 +100,8 @@ public final class FateFragmentsBoon implements UniquenessBoon, OnlyInMode.Bound
         var player = w.player();
         net.lukario.circleofinevitability.fate.LuckUse.bless(player, luckPerFragment * held);
         w.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 12 * held, .5, .8, .5, .15);
-        AngelOfRedemptionFx.flash(w.level(), AngelOfRedemptionFx.FATE_GLYPHS, player.position().add(0, 2.4, 0), player.getYRot(),
-                AngelOfRedemptionFx.LUCK_GOLD, 1.4f, 30);
+        EternalAeonFx.flash(w.level(), EternalAeonFx.FATE_GLYPHS, player.position().add(0, 2.4, 0), player.getYRot(),
+                EternalAeonFx.LUCK_GOLD, 1.4f, 30);
         w.hear(SoundEvents.BEACON_POWER_SELECT, .7f, 1.8f);
         player.sendSystemMessage(Component.literal("You spend " + held + " fragment" + (held == 1 ? "" : "s") + " of fate: +"
                 + Math.round(damagePerFragment * held * 100) + "% to every blow until the End is over.").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));

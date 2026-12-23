@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
 import net.lukario.circleofinevitability.combat.Abolish;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -148,11 +148,11 @@ public final class BlackEmperorPowers {
         if (who instanceof ServerPlayer breaker)
             breaker.sendOverlayMessage(Component.literal("You broke the law: " + rule.title() + ".").withStyle(ChatFormatting.GOLD));
         float damage = Math.min(LAW_MAX, LAW_DAMAGE + LAW_STEP * (count - 1));
-        Later.run(level, PrinceOfAbolitionFx.VERDICT_LANDS, () -> {
+        Later.run(level, BlackEmperorPathwayFx.VERDICT_LANDS, () -> {
             if (!who.isAlive() || !judge.isAlive()) return;
             who.invulnerableTime = 0;
             Spells.strikeThrough(judge, who, damage);
-            PrinceOfAbolitionMarks.put(judge, who, PrinceOfAbolitionMarks.Kind.COMPROMISED, LAW_COMPROMISED_TICKS);
+            BlackEmperorPathwayMarks.put(judge, who, BlackEmperorPathwayMarks.Kind.COMPROMISED, LAW_COMPROMISED_TICKS);
         });
     }
 

@@ -23,7 +23,7 @@ Source: the two Fandom wiki pages luka pasted (Eternal Aeon Pathway, and its Abi
 
 **The sacred three.** Three is holy to this pathway (Past, Present, Future; Beginning, Process, End), so the numbers keep landing on it: 3 Prophecy questions, 3 starting Contracts, 3 stored Fate Fragments, Circles of 3, 6 or 9 loops, 3 targets for a Fixed Fate, a three-headed giant. A pathway-wide passive, Beginning, Process, End, makes every third cast count (see Passives).
 
-**In code:** pathway name `"Eternal Aeon"`, package `blasphemy_slate/beyonder_characteristics/angel_of_redemption/`; models, icons, data keys and `tools/model_gen/eternal_aeon` keep the old `eternal_aeon_` prefix. Colors: slate ash 0x8C93A8 (pathway color, free in `pathwayColor`), thorn black 0x1A161F, gray amber 0xA8916B, and tulip crimson 0xC2324B for every Destined Fate. The black thorn sigil (the mark on Lumian's chest) is the pathway's recurring picture: it glows on the caster's chest during dances, on a Circle's ring and on a fated target.
+**In code:** pathway name `"Eternal Aeon"`, package `blasphemy_slate/beyonder_characteristics/eternal_aeon/`; models, icons, data keys and `tools/model_gen/eternal_aeon` keep the old `eternal_aeon_` prefix. Colors: slate ash 0x8C93A8 (pathway color, free in `pathwayColor`), thorn black 0x1A161F, gray amber 0xA8916B, and tulip crimson 0xC2324B for every Destined Fate. The black thorn sigil (the mark on Lumian's chest) is the pathway's recurring picture: it glows on the caster's chest during dances, on a Circle's ring and on a fated target.
 
 ## The systems underneath
 
@@ -35,7 +35,7 @@ One declaration per creature feeds both the Summoning Dance (a loan of 60 s, up 
 
 ```java
 Bestiary.creature(EntityType.ENDERMAN, 7)
-        .power("Ender Step", AngelOfRedemptionContracts::enderStep)
+        .power("Ender Step", EternalAeonContracts::enderStep)
         .possession(SideEffect.WATER_BURNS)
         .price(Price.items(Items.ENDER_PEARL, 2).and(Price.blood(6)))
         .burden(ContractBurden.WATER_SHY);
@@ -94,13 +94,13 @@ Every key is a wheel, as in the Hanged Man and Death: sneak + key chooses an ent
 
 | Key | Wheel | Opens at | Entries | Shows as | Class |
 | --- | --- | --- | --- | --- | --- |
-| 1 (G) | Dance | Dancer (9) | 5 | Ring | `AngelOfRedemptionDance` |
-| 2 (H) | Ritual Spells | Alms Monk (8) | 6 | Ring | `AngelOfRedemptionRituals` |
-| 3 (J) | Contract Book | Contractee (7) | 2 + one per Contract (up to 14) | List | `AngelOfRedemptionContracts` |
-| 4 (K) | Endurance | Ascetic (6) | 5 | Ring | `AngelOfRedemptionEndurance` |
-| 5 (L) | River of Fate | Fate Appropriator (5) | 5 | Ring | `AngelOfRedemptionFate` |
-| 6 (N) | The Circle | Circle Inhabitant (4) | 5 | Ring | `AngelOfRedemptionCircle` |
-| 7 (M) | Past, Present, Future | Sufferer (3) | 10 | List, in four groups | `AngelOfRedemptionTrinity` |
+| 1 (G) | Dance | Dancer (9) | 5 | Ring | `EternalAeonDance` |
+| 2 (H) | Ritual Spells | Alms Monk (8) | 6 | Ring | `EternalAeonRituals` |
+| 3 (J) | Contract Book | Contractee (7) | 2 + one per Contract (up to 14) | List | `EternalAeonContracts` |
+| 4 (K) | Endurance | Ascetic (6) | 5 | Ring | `EternalAeonEndurance` |
+| 5 (L) | River of Fate | Fate Appropriator (5) | 5 | Ring | `EternalAeonFate` |
+| 6 (N) | The Circle | Circle Inhabitant (4) | 5 | Ring | `EternalAeonCircle` |
+| 7 (M) | Past, Present, Future | Sufferer (3) | 10 | List, in four groups | `EternalAeonTrinity` |
 
 Costs fit each Sequence's spirituality bar (Sequence 9 holds only 20, so its dances cost 5 to 15 and blood). From Sequence 2 the bar refills every tick, so the top entries are limited by the lore instead: Fragments held, Circle cooldowns, three Fixed Fates at once, Sufferings used up after three Reenactments.
 
@@ -203,7 +203,7 @@ The Ascetic is defined by three words in the wiki: endurance, accumulation, erup
 - **Endure.** 5 s of knockback immunity and 30% less damage. Every point of damage taken adds 2 Pent-up.
 - **Mental Compression.** A toggle (picking it again lets go, free). While on, Fear, Charm, Rage, Taunt and Madness do not take; each one blocked adds 10 Pent-up (Madness 5 a point). Contract burdens and sealed artifact downsides are 30% weaker, through `Suppression` (the wiki says it makes Contracts, Mystical Items and Sealed Artifacts more bearable). The catch is the store: 30 s at 100 without venting and you snap.
 - **Strength Compression.** Hold up to 3 s (`AbilityCharge`), Slowness IV while you hold. Let go: up to half your spirituality refills at once, and you become a giant for 90 s (`GiantForm` 1.6x, Strength II, Speed I, Resistance I, +2 reach), the wiki's "fight a Dawn Paladin for 1 or 2 minutes". Each 10 Pent-up it uses adds 5 s. Afterwards Weakness and Slowness for 10 s.
-- **Shortened rites (2026-12-09, luka).** While the Ascetic is transformed (Strength Compression's giant, or the Mythical Form) every rite's prayer (Animal Hide, Exorcism, Fate Ritual) takes half as long, rounded up and at least 1 s. From Sequence 5 they are always shortened. Constants `RITE_SHORTENED` (0.5) and `SHORT_RITES_SEQUENCE` in AngelOfRedemption; a new rite only needs to wrap its seconds in `AngelOfRedemption.riteSeconds(player, seconds)`.
+- **Shortened rites (2026-12-09, luka).** While the Ascetic is transformed (Strength Compression's giant, or the Mythical Form) every rite's prayer (Animal Hide, Exorcism, Fate Ritual) takes half as long, rounded up and at least 1 s. From Sequence 5 they are always shortened. Constants `RITE_SHORTENED` (0.5) and `SHORT_RITES_SEQUENCE` in EternalAeon; a new rite only needs to wrap its seconds in `EternalAeon.riteSeconds(player, seconds)`.
 - **Erupt.** A shockwave of 4 + Pent-up/20 blocks: 4 + 0.3 x Pent-up damage and a strong knockback (at 100: 34 damage over 9 blocks), and 1% of max spirituality back per Pent-up. Empties the store.
 - **Mythical Form.** See Mythical Creature Form below: incomplete at 4, two-headed at 2, three-headed at 1, a closed circle at 0.
 
@@ -346,17 +346,17 @@ The Eternal Aeon reuses more than it adds: luck, misfortune, history, rewinds, c
 | Wheel Of Fortune | Shares `Luck` and `Misfortune`, so luck the Wheel Of Fortune bestows can be taken as a Fortune fragment, and the Wheel Of Fortune's Fate Resistance halves luck exchanges on it. The Wheel Of Fortune's Loop and Reboot rewind a small area on a timer; Circles differ by having triggers, one target and a Destined Fate at the end. |
 | Sealed artifacts | Mental Compression adds a 30% share to `Suppression` while it is on, and Through the River's Unburdened silences downsides for 10 minutes. The pathway's Uniqueness is **The Unbroken Circle** (`item/artifacts/UnbrokenCircle.java`): a halo that turns by itself through Beginning, Process and End; players and modders see docs/SEALED_ARTIFACTS.md. It does not suppress (no `.suppresses(x)`). |
 | Ritual Table | A fourth deity, the Circle of Inevitability, is one JSON file in `data/circle_of_inevitability/circle_of_inevitability/ritual_deity/` (offerings: tulips and resin clumps). The Enigmatic Dance at its altar counts as a prayer, and friendship 50+ is the "backing of a great figure" that cuts Contract prices. |
-| Beyonder mobs | Adding "Eternal Aeon" to `SequenceCommands.PATHWAYS` makes its mobs spawn by themselves. It needs a mob kit (`AngelOfRedemptionMobs`): Rhythm Step, Magnified Fate, a Misfortune exchange, a Circle that snaps a player back to where they stood, and a Reenactment of the last hit it took. |
+| Beyonder mobs | Adding "Eternal Aeon" to `SequenceCommands.PATHWAYS` makes its mobs spawn by themselves. It needs a mob kit (`EternalAeonMobs`): Rhythm Step, Magnified Fate, a Misfortune exchange, a Circle that snaps a player back to where they stood, and a Reenactment of the last hit it took. |
 | Death, `Fallen` | A Death fragment taken from a body locks its fate: Resurrection and `Fallen.rise` cannot raise it. `Fallen` also learns who killed each body, for the Memory Dance. |
 | `Madness`, `Fear`, Charm, `Slumber` | Mental Compression and Present State block them; reading a stronger Beyonder's River of Fate adds Madness. |
 | Sun, Twilight Giant, Degeneration | The Sinner's Depraved Nature makes purification and Degeneration hurt more (Sequence 2, and any past state). |
-| `/sequence` field guide | `AngelOfRedemptionGuide`, built like `PaleEmperorGuide`: each wheel card uses its hover text, numbers come from `details(key)`. |
+| `/sequence` field guide | `EternalAeonGuide`, built like `DeathPathwayGuide`: each wheel card uses its hover text, numbers come from `details(key)`. |
 
 Two ideas that reach beyond this pathway are under Questions for luka: compatible pathways for Characteristic switching, and a set bonus with the Vestments of the Inevitability.
 
 ## Models and icons (built 2026-12-08)
 
-Every look the pathway needs is made, before the ability code, as with the Death and Sublunary Eye Pathways. Nothing here does anything in play yet: `AngelOfRedemptionFx` only shows things. See them with `/eternalaeonfx lineup`, `/eternalaeonfx all` or `/eternalaeonfx <name>`.
+Every look the pathway needs is made, before the ability code, as with the Death and Sublunary Eye Pathways. Nothing here does anything in play yet: `EternalAeonFx` only shows things. See them with `/eternalaeonfx lineup`, `/eternalaeonfx all` or `/eternalaeonfx <name>`.
 
 ![Box models](assets/models.png)
 ![Pictures](assets/pictures.png)
@@ -372,13 +372,13 @@ Every look the pathway needs is made, before the ability code, as with the Death
 | 5 River of Fate | `fate_fragment_<kind>` x6, `river_of_fate` (3 frames) | `fate_symbol`, `fixed_fate_line` |
 | 6 The Circle | `circle_ring`, `trinity_beads` (Beginning, Process, End) | `circle_of_place` + `circle_wall`, `loop_arrow`, `destined_fate` |
 | 7 Past, Present, Future | `suffering_ledger` (3 frames), `past_self`, `holy_pillar`, `redemption_bell`, `inevitable_crown` | `false_cause`, `inevitable_seal`, `great_cycle` |
-| Mythical Creature Form | `giant_incomplete` (4), `giant_sinner` (2), `giant_redemption` (1), `giant_aeon` (0): worn rigs drawn round the caster, `AngelOfRedemptionFx.giant(..., Form.forSequence(seq), ...)` | |
+| Mythical Creature Form | `giant_incomplete` (4), `giant_sinner` (2), `giant_redemption` (1), `giant_aeon` (0): worn rigs drawn round the caster, `EternalAeonFx.giant(..., Form.forSequence(seq), ...)` | |
 
-Icons: one 16x16 icon per wheel entry (40, `AngelOfRedemptionFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Eternal Aeon" to it).
+Icons: one 16x16 icon per wheel entry (40, `EternalAeonFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Eternal Aeon" to it).
 
 Readings I took: "models" meant every visual asset (box models, pictures, icons) plus the Fx class and gallery that make them render, not the abilities. Sounds and particles came later: see Particles and sounds below. The giant was put in `models.py` (the `giant_*` models) instead of a separate `giant.py`. Contract rows share one icon; a creature-specific icon is one function in `icons.py` if wanted.
 
-**Adding one later** (a new creature, a new fragment kind, a new Form): draw it in `tools/model_gen/eternal_aeon/models.py`, `pictures.py` or `icons.py`, run `generate.py`, then add a constant (or an enum value in `Fragment`/`Form`) in `AngelOfRedemptionFx` and a line in `AngelOfRedemptionFxGallery`.
+**Adding one later** (a new creature, a new fragment kind, a new Form): draw it in `tools/model_gen/eternal_aeon/models.py`, `pictures.py` or `icons.py`, run `generate.py`, then add a constant (or an enum value in `Fragment`/`Form`) in `EternalAeonFx` and a line in `EternalAeonFxGallery`.
 
 ## Particles and sounds (built 2026-12-11)
 
@@ -393,9 +393,9 @@ Every ability, the beads, the Contract burdens and the mob kit now have their ow
 
 ![Particles](assets/particles.png)
 
-**Particles** (24 textures in `textures/particle/fx/eternal_aeon/`, drawn by `tools/model_gen/eternal_aeon/particles.py`; top row of the sheet on dark, bottom on sky): `thorn`, `thorn_sigil`, `petal_0/1`, `tulip`, `bead`, `loop`, `fate_thread`, `fate_drop`, `shard` (tinted by `Fragment.color()`), `script_0..2` (the contract script), `seal`, `scrap`, `spirit_0/1`, `clover`, `crack`, `memory`, `clock`, `bell`, `ripple`, `mark` (an end named). They are `ParticleFx` constants in `AngelOfRedemptionFx` (`THORN`, `SIGIL`, `PETAL`... plus `MOTE`, `HOLY_MOTE` and `ASH` from the shared `fx/` set), and the shared looks built from them sit under them (`thornBurst`, `petals`, `beadRing`, `loopLook`/`loopBack`, `fateStream`, `scriptRise`, `spiritSwirl`, `holyColumn`, `shards`, `cracks`, `memories`, `ripples`, `bells`).
+**Particles** (24 textures in `textures/particle/fx/eternal_aeon/`, drawn by `tools/model_gen/eternal_aeon/particles.py`; top row of the sheet on dark, bottom on sky): `thorn`, `thorn_sigil`, `petal_0/1`, `tulip`, `bead`, `loop`, `fate_thread`, `fate_drop`, `shard` (tinted by `Fragment.color()`), `script_0..2` (the contract script), `seal`, `scrap`, `spirit_0/1`, `clover`, `crack`, `memory`, `clock`, `bell`, `ripple`, `mark` (an end named). They are `ParticleFx` constants in `EternalAeonFx` (`THORN`, `SIGIL`, `PETAL`... plus `MOTE`, `HOLY_MOTE` and `ASH` from the shared `fx/` set), and the shared looks built from them sit under them (`thornBurst`, `petals`, `beadRing`, `loopLook`/`loopBack`, `fateStream`, `scriptRise`, `spiritSwirl`, `holyColumn`, `shards`, `cracks`, `memories`, `ripples`, `bells`).
 
-**Sounds** (72 events `eternal_aeon.<name>`, files in `sounds/eternal_aeon/`, all generated from scratch by `tools/model_gen/eternal_aeon/sounds.py` for keys 1 to 3 and `sounds_fate.py` for keys 4 to 7). One palette runs through them: a bronze bell tuned to D, chimes in D minor pentatonic (holy light turns the chord major), dances as bare-foot stamps, a hand drum and ankle bells, rites as a low monk chant with a small hand bell, fate as flowing water with glassy partials, loops as sounds played backwards, contracts as quill, paper and wax, endurance as stone pressure, heartbeats and booms. Java plays them with `AngelOfRedemptionFx.sound(level, at, "name", volume, pitch)` (everyone near hears it) or `soundFor(player, ...)` (only that player, for readings and visions); the names are `ModSounds.ANGEL_OF_REDEMPTION`.
+**Sounds** (72 events `eternal_aeon.<name>`, files in `sounds/eternal_aeon/`, all generated from scratch by `tools/model_gen/eternal_aeon/sounds.py` for keys 1 to 3 and `sounds_fate.py` for keys 4 to 7). One palette runs through them: a bronze bell tuned to D, chimes in D minor pentatonic (holy light turns the chord major), dances as bare-foot stamps, a hand drum and ankle bells, rites as a low monk chant with a small hand bell, fate as flowing water with glassy partials, loops as sounds played backwards, contracts as quill, paper and wax, endurance as stone pressure, heartbeats and booms. Java plays them with `EternalAeonFx.sound(level, at, "name", volume, pitch)` (everyone near hears it) or `soundFor(player, ...)` (only that player, for readings and visions); the names are `ModSounds.ANGEL_OF_REDEMPTION`.
 
 | Where | Sounds |
 | --- | --- |
@@ -409,43 +409,43 @@ Every ability, the beads, the Contract burdens and the mob kit now have their ow
 | Key 7 and passives | `reenactment`, `return_to_the_past`, `past_self`, `sins_come_due`, `false_cause`, `fixed_fate`, `a_new_possibility`, `river_dive`, `river_rise`, `it_is_inevitable`, `inevitable_end`, `great_cycle`, `every_suffering`, `redemption`, `inevitability` |
 | Mobs | `mob_bolt`, and the same looks as the players' abilities |
 
-Each ability class keeps its own looks at its bottom, under "Looks and sounds" (`AngelOfRedemptionDance.stepLook`, `AngelOfRedemptionEndurance.eruptLook`, `AngelOfRedemptionFate.magnifyLook`...), so the mob kit calls the same ones. A new reusable hook came with it: `status/Circle.onLoop(look)` replaces the plain portal puff when a Circle sends someone back, for any pathway's Circles (here the loop arrows, a clock running back and the `loop` sound).
+Each ability class keeps its own looks at its bottom, under "Looks and sounds" (`EternalAeonDance.stepLook`, `EternalAeonEndurance.eruptLook`, `EternalAeonFate.magnifyLook`...), so the mob kit calls the same ones. A new reusable hook came with it: `status/Circle.onLoop(look)` replaces the plain portal puff when a Circle sends someone back, for any pathway's Circles (here the loop arrows, a clock running back and the `loop` sound).
 
 Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' own sounds and particles (a bat's screech, a blaze's shot), a reenacted explosion still explodes, the Short Fuse burden still goes off like a creeper and the witch-cackle side effect still cackles.
 
-**Adding one later.** A sound: write an `s_<name>()` function in `sounds.py` (keys 1 to 3) or `sounds_fate.py` (keys 4 to 7) with its subtitle, add the name to `ModSounds.ANGEL_OF_REDEMPTION`, run `python3 tools/model_gen/eternal_aeon/sounds.py src/main/resources/assets/circle_of_inevitability --only <name>` (needs numpy, scipy and ffmpeg) and play it with `AngelOfRedemptionFx.sound(...)`; the gallery finds it by itself. A particle: draw it in `particles.py` (a character grid in `ART` or a function in `DRAWN`), run `generate.py <assets> --only particles`, then add a `ParticleFx` constant in `AngelOfRedemptionFx` and a line in the gallery's `PARTICLES`.
+**Adding one later.** A sound: write an `s_<name>()` function in `sounds.py` (keys 1 to 3) or `sounds_fate.py` (keys 4 to 7) with its subtitle, add the name to `ModSounds.ANGEL_OF_REDEMPTION`, run `python3 tools/model_gen/eternal_aeon/sounds.py src/main/resources/assets/circle_of_inevitability --only <name>` (needs numpy, scipy and ffmpeg) and play it with `EternalAeonFx.sound(...)`; the gallery finds it by itself. A particle: draw it in `particles.py` (a character grid in `ART` or a function in `DRAWN`), run `generate.py <assets> --only particles`, then add a `ParticleFx` constant in `EternalAeonFx` and a line in the gallery's `PARTICLES`.
 
 ## Built so far
 
-**All three batches are on main: every key, Sequence 9 to 0.** Eternal Aeon Beyonder mobs spawn and fight with their kit (`AngelOfRedemptionMobs`), and `/sequence` opens its field guide (`AngelOfRedemptionGuide`).
+**All three batches are on main: every key, Sequence 9 to 0.** Eternal Aeon Beyonder mobs spawn and fight with their kit (`EternalAeonMobs`), and `/sequence` opens its field guide (`EternalAeonGuide`).
 
 | Piece | Code |
 | --- | --- |
-| Keys, wheels, hover texts, Beginning Process End, passives 9 to 7 | `angel_of_redemption/AngelOfRedemption` |
-| Dance wheel | `angel_of_redemption/AngelOfRedemptionDance` |
-| Ritual Spells wheel | `angel_of_redemption/AngelOfRedemptionRituals` (+ `client/AngelOfRedemptionGiftTooltip`) |
-| Contract Book (list, sneak opens the book) | `angel_of_redemption/AngelOfRedemptionContracts` |
-| Endurance wheel and Pent-up | `angel_of_redemption/AngelOfRedemptionEndurance` |
-| River of Fate wheel and Fate Fragments | `angel_of_redemption/AngelOfRedemptionFate` |
+| Keys, wheels, hover texts, Beginning Process End, passives 9 to 7 | `eternal_aeon/EternalAeon` |
+| Dance wheel | `eternal_aeon/EternalAeonDance` |
+| Ritual Spells wheel | `eternal_aeon/EternalAeonRituals` (+ `client/EternalAeonGiftTooltip`) |
+| Contract Book (list, sneak opens the book) | `eternal_aeon/EternalAeonContracts` |
+| Endurance wheel and Pent-up | `eternal_aeon/EternalAeonEndurance` |
+| River of Fate wheel and Fate Fragments | `eternal_aeon/EternalAeonFate` |
 | Magnified Fate rules (any pathway can use them) | `combat/MagnifiedFates` |
-| Mythical Creature Form (key 4, Sequence 4 up) | `angel_of_redemption/AngelOfRedemptionForm` |
-| The Circle wheel, Present State, every Destined Fate and cheated death | `angel_of_redemption/AngelOfRedemptionCircle` |
-| Past, Present, Future (a list of 10) and the passives of Sequences 3 to 0 | `angel_of_redemption/AngelOfRedemptionTrinity` |
+| Mythical Creature Form (key 4, Sequence 4 up) | `eternal_aeon/EternalAeonForm` |
+| The Circle wheel, Present State, every Destined Fate and cheated death | `eternal_aeon/EternalAeonCircle` |
+| Past, Present, Future (a list of 10) and the passives of Sequences 3 to 0 | `eternal_aeon/EternalAeonTrinity` |
 | A loop for anything (any pathway) | `status/Circle` |
 | Hurts survived, harm done, past selves (any pathway) | `status/Sufferings`, `status/Ledger`, `beyonder/PastSelves` |
-| Mob kit, field guide | `AngelOfRedemptionMobs`, `AngelOfRedemptionGuide` |
+| Mob kit, field guide | `EternalAeonMobs`, `EternalAeonGuide` |
 | Bestiary, prices, possession side effects, Contract burdens | `eternal_aeon/bestiary/` (`Bestiary`, `BestiaryPowers`, `Price`, `SideEffect`, `ContractBurden`) |
 | A creature in another creature's hide | `status/Transformed` |
 | Circle of Inevitability altar deity | `data/.../ritual_deity/circle_of_inevitability.json` |
-| Tests | `AngelOfRedemptionGameTests`, `./gradlew runGameTestServer -PangelOfRedemptionTests` |
+| Tests | `EternalAeonGameTests`, `./gradlew runGameTestServer -PangelOfRedemptionTests` |
 
 **Adding a creature** is one `creature(EntityTypes.X, status)` block in `Bestiary` (power, possession side effect, price, burden). A new burden or side effect is one enum constant. Beyonder mobs need no entry: their spells come from their soul, as with Grazing.
 
 **Defaults taken for the open questions** (each is one constant to flip):
 
-- Signing only while a spirit possesses you: `AngelOfRedemptionContracts.SIGN_ONLY_WHILE_POSSESSED = true`.
+- Signing only while a spirit possesses you: `EternalAeonContracts.SIGN_ONLY_WHILE_POSSESSED = true`.
 - Burdens last while the Contract holds and linger a day after annulling: `BURDENS_PERMANENT = true`.
-- Beginning, Process, End is kept: `AngelOfRedemption.END_POWER`, `END_COST`, `BEAD_WINDOW`.
+- Beginning, Process, End is kept: `EternalAeon.END_POWER`, `END_COST`, `BEAD_WINDOW`.
 - An Enigmatic Dance at a Circle of Inevitability altar is a free prayer (friendship), not digestion. No acting rule was added.
 
 **Batch 2 differs from the design in a few places:**
@@ -456,7 +456,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 - Fate Observation prints its three columns (Past, Present, Future) in chat rather than on a card.
 - River Sense shows the ribbon to you alone. The Fate Appropriator's shadow does not scare villagers yet.
 
-**Adding a Magnified Fate rule** is one line: `MagnifiedFates.add(name, (target, level) -> fits, (target, level, caster) -> outcome)` (or `addFirst` to put it ahead of the built-in ones). A new Fate Fragment kind is one value in `AngelOfRedemptionFx.Fragment` and a case in `AngelOfRedemptionFate.offers / take / give / weight`.
+**Adding a Magnified Fate rule** is one line: `MagnifiedFates.add(name, (target, level) -> fits, (target, level, caster) -> outcome)` (or `addFirst` to put it ahead of the built-in ones). A new Fate Fragment kind is one value in `EternalAeonFx.Fragment` and a case in `EternalAeonFate.offers / take / give / weight`.
 
 **Batch 3 differs from the design in a few places:**
 
@@ -468,7 +468,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 - Depraved Nature makes Sun and Twilight Giant hits 50% stronger on you; the extra Degeneration time is not built.
 - The Mythical Form is drawn with the giant models; the Sinner's "every hit lands twice" is one hit at 150%.
 
-**Adding a Circle trigger or fate** is one value in `AngelOfRedemptionCircle.Trigger` (and a `met(entity, Trigger.X)` where it happens) or `AngelOfRedemptionCircle.Fate` (and a case in `befall`). Any pathway can loop something with `status/Circle`.
+**Adding a Circle trigger or fate** is one value in `EternalAeonCircle.Trigger` (and a `met(entity, Trigger.X)` where it happens) or `EternalAeonCircle.Fate` (and a case in `befall`). Any pathway can loop something with `status/Circle`.
 
 **Not built in batch 1:** Substitution moves Misfortune and hunting mobs onto the stand-in, but not other luck or fate effects yet (those arrive with Fate Fragments in batch 2). The Ascetic's thrown exorcism waits for key 4. The pathway uses vanilla sounds for now.
 
@@ -476,7 +476,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 
 It follows the Hanged Man and Death layout: one class per wheel in `blasphemy_slate/beyonder_characteristics/eternal_aeon/`, numbers as constants at the top of each class, and every reusable piece written so other pathways can use it. Once approved, this doc becomes `docs/pathways/eternal_aeon/ETERNAL_AEON.md`.
 
-**Pathway files.** `AngelOfRedemption` (keys, wheels, hover texts, passives, growth), one class per wheel (`AngelOfRedemptionDance`, `AngelOfRedemptionRituals`, `AngelOfRedemptionContracts`, `AngelOfRedemptionEndurance`, `AngelOfRedemptionFate`, `AngelOfRedemptionCircle`, `AngelOfRedemptionTrinity`), `AngelOfRedemptionFx` (looks and sounds), `AngelOfRedemptionGuide`, `AngelOfRedemptionMobs`, `AngelOfRedemptionGameTests` (`-PangelOfRedemptionTests`). Icons from `tools/model_gen/eternal_aeon/icons.py`, the giant from `giant.py`.
+**Pathway files.** `EternalAeon` (keys, wheels, hover texts, passives, growth), one class per wheel (`EternalAeonDance`, `EternalAeonRituals`, `EternalAeonContracts`, `EternalAeonEndurance`, `EternalAeonFate`, `EternalAeonCircle`, `EternalAeonTrinity`), `EternalAeonFx` (looks and sounds), `EternalAeonGuide`, `EternalAeonMobs`, `EternalAeonGameTests` (`-PangelOfRedemptionTests`). Icons from `tools/model_gen/eternal_aeon/icons.py`, the giant from `giant.py`.
 
 **New reusable pieces.**
 

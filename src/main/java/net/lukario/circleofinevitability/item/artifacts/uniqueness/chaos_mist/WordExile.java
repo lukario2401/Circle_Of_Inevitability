@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -76,15 +76,15 @@ public final class WordExile {
             Vec3 flat = new Vec3(away.x, 0, away.z);
             Vec3 direction = flat.lengthSqr() < 1.0E-4 ? Spells.flatLook(player) : flat.normalize();
             double push = heard.amount(ChaosMistTuning.EXILE_PUSH);
-            HandOfOrderFx.exile(sl, player, target, target.position().add(direction.scale(push * ChaosMistTuning.EXILE_SHOWN_PER_PUSH)));
+            JusticiarPathwayFx.exile(sl, player, target, target.position().add(direction.scale(push * ChaosMistTuning.EXILE_SHOWN_PER_PUSH)));
             Vec3 from = player.position();
-            Later.run(sl, HandOfOrderFx.EXILE_LANDS, () -> {
+            Later.run(sl, JusticiarPathwayFx.EXILE_LANDS, () -> {
                 if (!target.isAlive() || target.level() != sl) return;
                 Spells.push(target, from, push, ChaosMistTuning.EXILE_LIFT);
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, heard.ticks(ChaosMistTuning.EXILE_SLOW_TICKS), 1), player);
             });
         } else {
-            HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.EXILE);
+            JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.EXILE);
             WordsOfOrder.defiedFx(sl, target);
         }
         WordsOfOrder.tell(player, WordsOfOrder.Word.EXILE, target, heard);

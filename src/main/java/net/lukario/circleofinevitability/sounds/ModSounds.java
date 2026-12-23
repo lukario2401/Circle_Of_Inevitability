@@ -21,7 +21,7 @@ import net.minecraftforge.registries.RegistryObject;
  * tools/model_gen/illuminator/sounds.py, the Condenser ones by tools/model_gen/star_dragon/sounds.py, the Sublunary Eye ones by
  * tools/model_gen/observer/sounds.py (the OBSERVER map), the Death ones by tools/model_gen/pale_emperor/sounds.py
  * (the PALE_EMPEROR map), the Eternal Aeon ones by tools/model_gen/eternal_aeon/sounds.py (the ANGEL_OF_REDEMPTION
- * map), the Truth ones by tools/model_gen/truth/sounds.py (the TRUTH map), the Eternal Edict ones by
+ * map), the Chaos Mist ones by tools/model_gen/truth/sounds.py (the TRUTH map), the Eternal Edict ones by
  * tools/model_gen/blade_of_fate/sounds.py (the BLADE_OF_FATE map) and the Door Pathway
  * ones by tools/model_gen/key_of_stars/sounds.py, which write
  * the .ogg files, sounds.json and the subtitles' names.
@@ -400,7 +400,7 @@ public final class ModSounds {
     /** Something dissolves into darkness. */
     public static final RegistryObject<SoundEvent> KNIGHT_DISSOLVE = sound("knight_of_misfortune.dissolve");
 
-    // ---- Chained (made by tools/model_gen/abomination/sounds.py, played by AbominationFx)
+    // ---- Chained (made by tools/model_gen/abomination/sounds.py, played by ChainedFx)
     /** A chain of blood lashes out. */
     public static final RegistryObject<SoundEvent> ABOMINATION_CHAIN_WHIP = sound("abomination.chain_whip");
     /** Chains bind tight. */
@@ -951,7 +951,7 @@ public final class ModSounds {
 
     /**
      * The Death Pathway's (Death pathway) sounds by name: event "pale_emperor.<name>". Play one with
-     * ModSounds.paleEmperor("door_slam"), or through PaleEmperorFx, which plays them with every look. A new sound: its
+     * ModSounds.paleEmperor("door_slam"), or through DeathPathwayFx, which plays them with every look. A new sound: its
      * function in tools/model_gen/pale_emperor/sounds.py, run it, and its name in this list.
      */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> PALE_EMPEROR = group("pale_emperor",
@@ -970,7 +970,7 @@ public final class ModSounds {
             "undying");
 
     /** One of the Death Pathway's sounds (see PALE_EMPEROR). A name that is not there is a mistake in the code: it throws. */
-    public static SoundEvent paleEmperor(String name) {
+    public static SoundEvent deathPathway(String name) {
         RegistryObject<SoundEvent> sound = PALE_EMPEROR.get(name);
         if (sound == null) throw new IllegalArgumentException("No Death sound called " + name);
         return sound.get();
@@ -1004,7 +1004,7 @@ public final class ModSounds {
 
     /**
      * The Eternal Aeon Pathway's (Circle of Inevitability pathway) sounds by name: event "eternal_aeon.<name>". Play one
-     * with AngelOfRedemptionFx.sound(sl, at, "loop", 1f, 1f) or ModSounds.angelOfRedemption("loop"). A new sound: its
+     * with EternalAeonFx.sound(sl, at, "loop", 1f, 1f) or ModSounds.angelOfRedemption("loop"). A new sound: its
      * s_ function and subtitle in tools/model_gen/eternal_aeon/sounds.py (or sounds_fate.py), run it, and its name here.
      */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> ANGEL_OF_REDEMPTION = group("eternal_aeon",
@@ -1031,18 +1031,18 @@ public final class ModSounds {
             "every_suffering", "redemption", "inevitability");
 
     /** One of the Eternal Aeon Pathway's sounds (see ANGEL_OF_REDEMPTION). A name that is not there is a mistake in the code: it throws. */
-    public static SoundEvent angelOfRedemption(String name) {
+    public static SoundEvent eternalAeon(String name) {
         RegistryObject<SoundEvent> sound = ANGEL_OF_REDEMPTION.get(name);
         if (sound == null) throw new IllegalArgumentException("No Eternal Aeon sound called " + name);
         return sound.get();
     }
 
-    /** The Chaos Mist Pathway's (tools/model_gen/truth/sounds.py): play one with TruthFx.play(sl, at, "gavel", 1f, 1f). */
+    /** The Chaos Mist Pathway's (tools/model_gen/truth/sounds.py): play one with ChaosMistPathwayFx.play(sl, at, "gavel", 1f, 1f). */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> TRUTH = group("truth",
             "coins", "stamp", "gavel", "deal", "whispers", "deconstruct", "profane", "truth_written", "flaw", "uncertain",
             "chaos_mist", "settled", "fog_form");
 
-    /** The Eternal Edict Pathway's (tools/model_gen/blade_of_fate/sounds.py): play one with BladeOfFateFx.play(sl, at, "pluck", 1f, 1f). */
+    /** The Eternal Edict Pathway's (tools/model_gen/blade_of_fate/sounds.py): play one with EternalEdictFx.play(sl, at, "pluck", 1f, 1f). */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> BLADE_OF_FATE = group("blade_of_fate",
             "movement_1", "movement_2", "movement_3", "crescendo", "phrase", "gentle", "tuning", "sour", "score_written",
             "pluck", "snap", "thread", "ripple", "pry", "read", "premonition", "foretell_true", "word", "vow", "fall_here",
@@ -1145,7 +1145,7 @@ public final class ModSounds {
     /** A gavel slams down. */
     public static final RegistryObject<SoundEvent> ORDER_GAVEL_SLAM = sound("hand_of_order.gavel_slam");
 
-    // ---------- Door (tools/model_gen/key_of_stars/sounds.py, played by KeyOfStarsFx) ----------
+    // ---------- Door (tools/model_gen/key_of_stars/sounds.py, played by DoorPathwayFx) ----------
 
     /** An illusory Door opens. */
     public static final RegistryObject<SoundEvent> STARS_DOOR_OPEN = sound("key_of_stars.door_open");

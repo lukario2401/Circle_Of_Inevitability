@@ -86,7 +86,7 @@ public final class BeyonderMobGameTests {
             h.assertTrue(BeyonderMobs.make(mob, pathway, 5), "A Husk can be a " + pathway + " Beyonder");
             h.assertTrue(pathway.equals(BeyonderMobs.pathway(mob)) && BeyonderMobs.sequence(mob) == 5, pathway + " is saved on it");
             boolean takeable = net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities.of(pathway)
-                    .stream().anyMatch(a -> a.stealable() && a.sequence() >= 5);   // (all-own-Pathway ones, like Author, have none)
+                    .stream().anyMatch(a -> a.stealable() && a.sequence() >= 5);   // (all-own-Pathway ones, like Visionary, have none)
             if (takeable && ProfanePresbyterGrazing.soulOf(mob).abilities().isEmpty()) empty.add(pathway);
             mob.discard();
         }

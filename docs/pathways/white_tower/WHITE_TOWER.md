@@ -21,7 +21,7 @@ The seven keys are G, H, J, K, L, N, M unless rebound.
 Visible real casts within 32 blocks and a forward 120-degree field of view add study. A wall blocks observation.
 Player and Beyonder-mob casts both count. Own casts, echoes and replicated casts do not feed recursive study.
 
-Study gain, in percentage points, is `min(100, 5 * 2^(abilitySequence - observerSequence) / (10 - abilitySequence))`.
+Study gain, in percentage points, is `min(100, 5 * 2^(abilitySequence - sublunaryEyeSequence) / (10 - abilitySequence))`.
 Lower Sequence numbers mean stronger powers. A power stronger than the observer cannot be studied, selected or
 replicated. At Sequence 0, a Sequence 9 power is fully learned in one observation.
 

@@ -160,10 +160,10 @@ Twenty ticks are one second. Weights are relative among eligible attacks. `cost`
 an attack releases successfully. Health limits are fractions of maximum health. `range` is a selection
 limit; the shared spell still uses its own physical range, radius and damage constants. To increase a
 spell's physical reach or change its individual damage/status behavior, edit its constants in the
-characteristic's `StarDragonRays`, `StarDragonGravity`, `StarDragonSky`, `StarDragonVoid`, `StarDragonTides`,
-or `StarDragonForms` class. The global damage multiplier offers live encounter balancing.
+characteristic's `CondenserRays`, `CondenserGravity`, `CondenserSky`, `CondenserVoid`, `CondenserTides`,
+or `CondenserForms` class. The global damage multiplier offers live encounter balancing.
 
-A new eligible ability registered in `StarDragonMobs` is automatically available with inherited
+A new eligible ability registered in `CondenserMobs` is automatically available with inherited
 cost/cooldown/range and a default cast animation. Add a config entry to customize it. Tuning copies each
 `MobAbility`; it never mutates the registry used by players or other mobs. Removing a config entry restores
 those inherited settings. Per-boss command overrides still apply after a config reload; `/stardragon reset`

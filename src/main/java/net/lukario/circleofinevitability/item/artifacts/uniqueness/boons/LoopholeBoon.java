@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -41,7 +41,7 @@ public final class LoopholeBoon implements UniquenessBoon {
         player.setHealth(1);
         player.invulnerableTime = 20;
         LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
-        if (attacker != null) PrinceOfAbolitionMarks.put(player, attacker, PrinceOfAbolitionMarks.Kind.COMPROMISED, compromiseTicks);
+        if (attacker != null) BlackEmperorPathwayMarks.put(player, attacker, BlackEmperorPathwayMarks.Kind.COMPROMISED, compromiseTicks);
         w.uniqueness().effects().cheatedDeath(w.level(), player, attacker);
         player.sendSystemMessage(Component.literal("A loophole: that blow should have killed you. It did not.").withStyle(ChatFormatting.GOLD));
         return true;

@@ -2,17 +2,17 @@ package net.lukario.circleofinevitability.combat;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteries;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperor;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.Illuminator;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryPowers;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayPowers;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTime;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -33,22 +33,22 @@ public final class MeleeCombos {
     private static final Map<String, MeleeCombo> COMBOS = new HashMap<>();
 
     static {
-        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.COMBO);
-        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.COMBO);
-        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.COMBO);
-        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.COMBO);
-        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.COMBO);
-        register(SnakeOfMercuryPowers.MELEE_COMBO);
-        register(HandOfOrder.MELEE_COMBO);
-        register(AttendantOfMysteries.MELEE_COMBO);
+        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.COMBO);
+        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.COMBO);
+        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.COMBO);
+        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.COMBO);
+        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.COMBO);
+        register(WheelOfFortunePathwayPowers.MELEE_COMBO);
+        register(JusticiarPathway.MELEE_COMBO);
+        register(FoolPathway.MELEE_COMBO);
         register(Wanderer.MELEE_COMBO);
         register(FrenziedMage.MELEE_COMBO);
         register(Ferry_Man.MELEE_COMBO);
-        register(WormOfTime.MELEE_COMBO);
-        register(Conqueror.MELEE_COMBO);
-        register(PrinceOfAbolition.MELEE_COMBO);
-        register(KnowledgeEmperor.MELEE_COMBO);
-        register(Illuminator.MELEE_COMBO);
+        register(ErrorPathway.MELEE_COMBO);
+        register(RedPriestPathway.MELEE_COMBO);
+        register(BlackEmperorPathway.MELEE_COMBO);
+        register(Hermit.MELEE_COMBO);
+        register(Paragon.MELEE_COMBO);
     }
 
     private MeleeCombos() {}

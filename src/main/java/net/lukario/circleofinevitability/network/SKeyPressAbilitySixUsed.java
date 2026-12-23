@@ -1,68 +1,68 @@
 package net.lukario.circleofinevitability.network;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercuryPowers;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.WormOfTimePowers;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayPowers;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayPowers;
 
 import net.lukario.circleofinevitability.combat.AbilityCharge;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.Apocalypse.apocalypseUnaging;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.Demoness.demonessUnaging;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.Wanderer.wandererOrbital;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.keyOfStarsSecrets;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror.conquerorGalvanization;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.paleEmperorWings;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.doorPathwaySecrets;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway.redPriestPathwayGalvanization;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwayWings;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.hangedManCull;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.beauty_goddess.BeautyGoddess.beautyGoddessGaze;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder.handOfOrderJudgment;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon.moonGaze;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway.justiciarPathwayJudgment;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageEntropy;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.attendant_of_mysteries.AttendantOfMysteries.attendantOfMysteriesHistoricalVoid;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.AbominationChains.abominationChains;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGodDemonHunting.handOfGodDemonHunting;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortuneNightwatcher.knightOfMisfortuneNightwatcher;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFallen.princeOfAbolitionFallen;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorRetellings.knowledgeEmperorRetellings;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.IlluminatorAlchemy.illuminatorAlchemy;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragon.starDragonStarShepherd;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool.FoolPathway.foolPathwayHistoricalVoid;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedChains.chainedChains;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDemonHunting.twilightGiantDemonHunting;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayNightwatcher.darknessPathwayNightwatcher;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFallen.blackEmperorPathwayFallen;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitRetellings.hermitRetellings;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonAlchemy.paragonAlchemy;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser.condenserStarShepherd;
 
 final class SKeyPressAbilitySixUsed {
     private SKeyPressAbilitySixUsed() {}
 
     static void cast(ServerPlayer player, Level level, ServerLevel serverLevel, AbilityCharge charge) {
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_angel.WhiteAngel.key(player, level, serverLevel, 6, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.author.Author.key(player, level, serverLevel, 6, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.filthy_monarch.FilthyMonarch.key(player, level, serverLevel, 6, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.nature_walker.NatureWalker.key(player, level, serverLevel, 6, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGod.key(player, level, serverLevel, 6, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(player, level, serverLevel, 6, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, serverLevel, 6, false);
-        SnakeOfMercuryPowers.chaosWheel(player, level, serverLevel, false);
-        WormOfTimePowers.destiny(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.key(player, level, serverLevel, 6, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(player, level, serverLevel, 6, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(player, level, serverLevel, 6, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(player, level, serverLevel, 6, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(player, level, serverLevel, 6, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(player, level, serverLevel, 6, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, serverLevel, 6, false);
+        WheelOfFortunePathwayPowers.chaosWheel(player, level, serverLevel, false);
+        ErrorPathwayPowers.destiny(player, level, serverLevel, false);
 
         wandererOrbital(player,level,serverLevel,false);
 
-        keyOfStarsSecrets(player, level, serverLevel, false);
-        handOfOrderJudgment(player,level,serverLevel,false);
+        doorPathwaySecrets(player, level, serverLevel, false);
+        justiciarPathwayJudgment(player,level,serverLevel,false);
         frenziedMageEntropy(player,level,serverLevel,false);
-        attendantOfMysteriesHistoricalVoid(player,level,serverLevel,false);
-        paleEmperorWings(player,level,serverLevel,false);
-        conquerorGalvanization(player,level,serverLevel,false);
-        apocalypseUnaging(player,level,serverLevel,false);
+        foolPathwayHistoricalVoid(player,level,serverLevel,false);
+        deathPathwayWings(player,level,serverLevel,false);
+        redPriestPathwayGalvanization(player,level,serverLevel,false);
+        demonessUnaging(player,level,serverLevel,false);
         hangedManCull(player,level,serverLevel,false);
-        beautyGoddessGaze(player,level,serverLevel,false);
-        handOfGodDemonHunting(player,level,serverLevel,false);
-        knightOfMisfortuneNightwatcher(player,level,serverLevel,false);
-        abominationChains(player,level,serverLevel,false);
-        princeOfAbolitionFallen(player,level,serverLevel,false);
-        knowledgeEmperorRetellings(player,level,serverLevel,false);
-        illuminatorAlchemy(player,level,serverLevel,false);
-        starDragonStarShepherd(player,level,serverLevel,false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDeath(player, level, serverLevel, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, serverLevel, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthOversight(player, level, serverLevel, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatebending(player, level, serverLevel, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionCircle(player, level, serverLevel, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerStrings(player, level, serverLevel, false);
+        moonGaze(player,level,serverLevel,false);
+        twilightGiantDemonHunting(player,level,serverLevel,false);
+        darknessPathwayNightwatcher(player,level,serverLevel,false);
+        chainedChains(player,level,serverLevel,false);
+        blackEmperorPathwayFallen(player,level,serverLevel,false);
+        hermitRetellings(player,level,serverLevel,false);
+        paragonAlchemy(player,level,serverLevel,false);
+        condenserStarShepherd(player,level,serverLevel,false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway.deathPathwayDeath(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.hangedManPathwayOcean(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayOversight(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.fatebending(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonCircle(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye.sublunaryEyeStrings(player, level, serverLevel, false);
     }
 }

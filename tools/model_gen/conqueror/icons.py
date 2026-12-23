@@ -6,7 +6,7 @@ spear also lends keep their icons in textures/gui/red_priest (tools/model_gen/re
 
 Every icon is a dark disc in its key's ring color with a few flat shapes on it, so it reads at 32 pixels.
 TO ADD ONE: write a function that draws on 'd' (a 32x32 ImageDraw), then put (name, key, function) in ICONS.
-The name is the wheel entry's icon name (ConquerorWheels: ICON + "name").
+The name is the wheel entry's icon name (RedPriestPathwayWheels: ICON + "name").
 """
 import math
 from pathlib import Path

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFallen;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFallen;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public final class KneelBoon implements UniquenessBoon {
                 e -> e.isAlive() && subjects.test(e))) {
             if (now < subject.getPersistentData().getLongOr(KNELT, 0L)) continue;
             subject.getPersistentData().putLong(KNELT, now + againTicks);
-            PrinceOfAbolitionFallen.kneel(w.player(), w.level(), subject, kneelTicks);
+            BlackEmperorPathwayFallen.kneel(w.player(), w.level(), subject, kneelTicks);
         }
     }
 

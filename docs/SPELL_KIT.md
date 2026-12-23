@@ -264,7 +264,7 @@ myPathwayIceLance(player, level, serverLevel, false);
 
 Give it a line in `PathwayAbilities.ALL` too (the same name and Sequence), so that it can be listed and stolen.
 
-A new Pathway also goes into `SequenceCommands.PATHWAYS`, so that `/sequence pathway` offers its name. `Conqueror.java` is the smallest Pathway class to copy: one ability, and a list at its top of every place the next one touches.
+A new Pathway also goes into `SequenceCommands.PATHWAYS`, so that `/sequence pathway` offers its name. `RedPriestPathway.java` is the smallest Pathway class to copy: one ability, and a list at its top of every place the next one touches.
 
 Two habits worth keeping:
 
@@ -307,7 +307,7 @@ Card.wheel("Silk", 4, silkWheel.entry("snare"),
 
 ### Ability key combos
 
-Define each combo alongside its pathway's abilities and include it in `AbilityCombos.ALL`. A definition specifies the pathway, stable key, name, required Sequence, input style, two ability slots, spirituality, cooldown in ticks, and a prepare callback. See [ConquerorCombos.java](../src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/conqueror/ConquerorCombos.java) for working examples.
+Define each combo alongside its pathway's abilities and include it in `AbilityCombos.ALL`. A definition specifies the pathway, stable key, name, required Sequence, input style, two ability slots, spirituality, cooldown in ticks, and a prepare callback. See [RedPriestPathwayCombos.java](../src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/red_priest/RedPriestPathwayCombos.java) for working examples.
 
 ```java
 new Combo(PATHWAY, "my_pathway_frost_trap", "Frost Trap", 7,
@@ -318,7 +318,7 @@ Use `Input.CHORD` for two overlapping presses in either order and `Input.SEQUENC
 
 The prepare callback checks the target and returns a `Runnable` that performs the effect, or returns `null` to refuse the cast. It should leave the world untouched until the effect runs. The key handler checks both slots, pays once, and applies the combo cooldown on success. Unmatched inputs fall back to the original ability, including its charge duration.
 
-For a charged chord, use the `Combo` constructor that takes a metered `AbilityCharge.Rule`, a charge-feedback callback, and a three-argument prepare callback. The combo cost is the initial payment. The rule sets the cap, interval and subsequent installment cost. The server starts timing when the second key completes the chord. It pays once per interval, shows feedback on each payment, and fires once when either key is released, the cap is reached, or another installment is unaffordable. The prepare callback receives the paid charge and the caster’s aim at release. The shared handler records the cast and starts its cooldown on success. See `ApocalypseCombos` for Obsidian Lance.
+For a charged chord, use the `Combo` constructor that takes a metered `AbilityCharge.Rule`, a charge-feedback callback, and a three-argument prepare callback. The combo cost is the initial payment. The rule sets the cap, interval and subsequent installment cost. The server starts timing when the second key completes the chord. It pays once per interval, shows feedback on each payment, and fires once when either key is released, the cap is reached, or another installment is unaffordable. The prepare callback receives the paid charge and the caster’s aim at release. The shared handler records the cast and starts its cooldown on success. See `DemonessCombos` for Obsidian Lance.
 
 Profane Presbyter uses both input styles. At Sequence 7, press slots 1 and 3 together for Hangman's Snare. It reveals and roots the strongest enemy within 24 blocks for 3 seconds, costs 900 Spirituality, and has a 6-second cooldown. At Sequence 6, tap and release slot 2, then press slot 4 within the 8-tick combo window for Choir of Flesh. After a 1-second warning, the target and enemies within 6 blocks receive Weakness II for 5 seconds. It costs 1,500 Spirituality and has an 8-second cooldown.
 
@@ -393,7 +393,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 | `isEvil(entity)` | Undead, every monster (`Enemy`), and what an `addEvilCheck(entity -> ...)` rule names. For "burns evil and undead" |
 | `canBeChosen(entity)` | `false` for one an ability may not pick as its target (an `Unnoticed` mind) though it is there. The aiming above already asks it; ask it yourself when you pick a target another way |
 | `strikeThrough(player, target, damage)` | Like `strike`, but no `Dome` shield softens it, no `Substitute` takes it and no `DeathWard` saves from it (none of them is used up). `isPiercing(entity)` is `true` while one lands: a shield or ward of your own should let it through too |
-| `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`PrinceOfAbolitionSovereign`) |
+| `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`BlackEmperorPathwaySovereign`) |
 | `isSpellHit(entity)` | `true` while any of the three strikes above is landing on it. Such a hit looks like a player's attack to the game; this tells it from a swing in a hurt event (an Imperative: Reality halves only abilities) |
 | `cleanse(entity)` | Every harmful potion effect off, the fire out, and every status that listens to [`Cleansing`](#cleansing) (Corrosion, and any of your own) |
 | `lightNear(sl, center, radius, minLight)` | The blocks giving off at least `minLight` light (torch 14, lantern and glowstone 15) within `radius` (8 at most: every block is looked at), nearest first |
@@ -498,7 +498,7 @@ for (int i = 0; i < 5; i++) {
 }
 ```
 
-**An exploding shell:** hit in `onHit`, splash in `onEnd` (see `airCannon` in `AttendantOfMysteries.java`).
+**An exploding shell:** hit in `onHit`, splash in `onEnd` (see `airCannon` in `FoolPathway.java`).
 
 **How it works.** The whole flight is worked out the moment it is fired: where the first block is and which enemies are on the path. The model is told to fly exactly that far and the hits are delivered with `Later.run` when it gets there. An enemy that moved more than about 2 blocks off the path by then is missed. A mob that walks *into* the path after the shot was fired is not hit, so keep shots fast (2 blocks per tick or more).
 
@@ -631,7 +631,7 @@ FogVeil.show(player, 0xC4C5CC, 5, 52, 30);      // clear for 5 blocks, nothing l
 FogVeil.lift(player);                           // before its time
 ```
 
-- It rolls in and lifts over a second and a half. For a fog that lies somewhere, show it once a second, for a little longer than that, to whoever stands in it (`TruthFxHighest.fogBeat`: its owner sees farther than the enemies).
+- It rolls in and lifts over a second and a half. For a fog that lies somewhere, show it once a second, for a little longer than that, to whoever stands in it (`ChaosMistPathwayFxHighest.fogBeat`: its owner sees farther than the enemies).
 - It is dark at night, never thins a thicker fog (Blindness, Darkness), and is not seen under water. One veil at a time: the newest.
 
 ### HudCounter: a small counter next to the hotbar
@@ -687,7 +687,7 @@ Zone.at(ground, 8)                                       // its middle on the gr
 
 | Call | What you get |
 |---|---|
-| `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between 1.5 blocks under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `PrinceOfAbolitionSovereign.entropySwing`) |
+| `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between 1.5 blocks under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `BlackEmperorPathwaySovereign.entropySwing`) |
 | `Zone.centerOf(player, name)`, `radiusOf`, `ticksOpen` | Where its middle is now (an aura moves), how far it reaches, how long it has been open (a field that grows stronger the longer it stands) |
 | `Zone.addShelter((zoneOwner, entity) -> ...)` | Once, in a static block: while it says `true`, no zone of `zoneOwner` acts on `entity` (it is skipped as if it stood outside). A pocket out of the world, a sanctuary no field reaches (the Black Emperor's Abolition) |
 | `Zone.extend(player, name, ticks)` | It lasts that much longer (a second layer of a Prohibition). `false` if there is none |
@@ -740,19 +740,19 @@ Trap.at(ground, 1.5)                                     // its middle on the gr
 Good to know:
 
 - **One more than `max` replaces the oldest** (its `onExpire` runs). Always give the same `max` for the same name. Start the name with your Pathway.
-- **Only the one who stepped on it is handed to `onSpring`.** To catch everything standing on the trap, ask `Spells.enemiesAround(player, sl, ground.add(0, 0.5, 0), radius)` there (`springTrap` in `Conqueror.java`).
+- **Only the one who stepped on it is handed to `onSpring`.** To catch everything standing on the trap, ask `Spells.enemiesAround(player, sl, ground.add(0, 0.5, 0), radius)` there (`springTrap` in `RedPriestPathway.java`).
 - **It has no look of its own**, so that it can stay hidden. Draw the setting of it when you set it (`SpellFx.warningCircle` for as long as it takes to arm) and what gives it away in `onWait`.
 - Animals are enemies like everything else that is not on the caster's side, so a cow springs it too. `.catches(...)` narrows that.
 - Build a new one for every cast. Do not keep one in a constant: it remembers whether it sprang.
 - It is a `Zone` underneath (`set` returns that zone's name): it ends when its owner dies, logs out or changes dimension, and a server restart drops it.
 
-Something that goes off after a time instead of under a foot needs no trap: `Later.run(sl, ticks, () -> ...)` with a `SpellFx.warningCircle` of the same length (`plantCharge` in `Conqueror.java`).
+Something that goes off after a time instead of under a foot needs no trap: `Later.run(sl, ticks, () -> ...)` with a `SpellFx.warningCircle` of the same length (`plantCharge` in `RedPriestPathway.java`).
 
 ---
 
 ## Dome: a shell that holds a line
 
-A shell round a spot that things cannot cross the wrong way: enemies are kept out (or in), their projectiles end at it, and allies inside take less harm. A dome of light, a barrier, a cage, the walls of a kingdom. Used by Twilight Giant's Protection and Cage (`protection`, `cage` in `HandOfGod.java`).
+A shell round a spot that things cannot cross the wrong way: enemies are kept out (or in), their projectiles end at it, and allies inside take less harm. A dome of light, a barrier, a cage, the walls of a kingdom. Used by Twilight Giant's Protection and Cage (`protection`, `cage` in `TwilightGiant.java`).
 
 ```java
 Dome.at(ground, 6)                                       // a half sphere on the ground (Dome.sphere(middle, r): a whole one)
@@ -762,8 +762,8 @@ Dome.at(ground, 6)                                       // a half sphere on the
         .shields(0.6f)                                   // allies inside take 60% less damage (not the owner)
         .wardsEffects()                                  // no harmful potion effect can be put on an ally inside
         .holdsOwner()                                    // the owner cannot leave it
-        .onBlock(at -> HandOfGodFx.domeHit(sl, at))      // something was stopped, at this spot on the shell
-        .onEnd(() -> HandOfGodFx.protectionEnd(sl, ground, tag))
+        .onBlock(at -> TwilightGiantFx.domeHit(sl, at))      // something was stopped, at this spot on the shell
+        .onEnd(() -> TwilightGiantFx.protectionEnd(sl, ground, tag))
         .raise(player, sl, "my_pathway_dome");
 ```
 
@@ -791,21 +791,21 @@ Anyone's domes, for powers that act on other people's shells:
 |---|---|
 | `Dome.raisedAt(sl, spot)` | Every dome whose inside holds that spot, as `Dome.Raised(owner, name, center, radius, whole)` |
 | `Dome.crossedBy(sl, from, to)` | Every dome whose shell the line passes through, nearest first: what a player aims at when they aim at a shell. `Dome.crossedBy(sl, player.getEyePosition(), Spells.aimPoint(player, sl, 24))` |
-| `Dome.flip(owner, name)` | Turns it inside out: from now on it is a cage for its own owner and the owner's side (neither they nor their projectiles cross it), it no longer shields or wards anyone, and everyone else crosses freely. It keeps its time and its look. `false` if there is none or it was flipped already; `Dome.isFlipped(owner, name)` asks. Duke of Entropy's Distort (`PrinceOfAbolition`) |
+| `Dome.flip(owner, name)` | Turns it inside out: from now on it is a cage for its own owner and the owner's side (neither they nor their projectiles cross it), it no longer shields or wards anyone, and everyone else crosses freely. It keeps its time and its look. `false` if there is none or it was flipped already; `Dome.isFlipped(owner, name)` asks. Duke of Entropy's Distort (`BlackEmperorPathway`) |
 
 Good to know:
 
 - **Crossing is checked every tick** from where each one is, so walking, being knocked back, an ender pearl or any other teleport all count. Someone put back stands just on their own side of the shell and is pushed off it. Creative players and riders (their mount is moved instead) are left alone.
 - **Who is who:** outsiders are the owner's enemies unless `.outsiders(...)` says otherwise. Everyone else is an ally and crosses freely both ways.
 - A shot that gets through between two ticks still does not land on someone sheltered when its shooter stands outside (`LivingAttackEvent`).
-- **It has no look of its own.** Draw it when you raise it (`HandOfGodFx.dome` and `HandOfGodFx.sphere` draw a shell of light tiles in any color) and clear the look in `onEnd`.
+- **It has no look of its own.** Draw it when you raise it (`TwilightGiantFx.dome` and `TwilightGiantFx.sphere` draw a shell of light tiles in any color) and clear the look in `onEnd`.
 - It falls when its owner dies, logs out or changes dimension. Build a new one for every cast. Not saved: a server restart drops it.
 
 ---
 
 ## Wall: a flat barrier in the air
 
-The flat cousin of `Dome`: a wall standing in the air that enemies cannot cross, either way, and whose plane their projectiles end at. A gate slammed shut, a curtain of fire, a line of shields, a ward across a corridor. Used by the Black Emperor's Seal from Earl of the Fallen (`gate` in `PrinceOfAbolition.java`).
+The flat cousin of `Dome`: a wall standing in the air that enemies cannot cross, either way, and whose plane their projectiles end at. A gate slammed shut, a curtain of fire, a line of shields, a ward across a corridor. Used by the Black Emperor's Seal from Earl of the Fallen (`gate` in `BlackEmperorPathway.java`).
 
 ```java
 Wall.at(middle, player.getYRot(), 10, 5)                 // the middle of its bottom edge, the way its face looks, width, height
@@ -831,7 +831,7 @@ Wall.at(middle, player.getYRot(), 10, 5)                 // the middle of its bo
 Good to know:
 
 - **Crossing its plane is what counts**, checked every tick, so walking, being knocked through or a teleport across all count; someone put back stands just on their own side and is pushed off it. Its ends and its top are open: going round or over is allowed.
-- It has no thickness and no look of its own. Draw it when you raise it (`PrinceOfAbolitionFx.gate` draws a lattice 10 wide and 5 tall) and clear the look in `onEnd`.
+- It has no thickness and no look of its own. Draw it when you raise it (`BlackEmperorPathwayFx.gate` draws a lattice 10 wide and 5 tall) and clear the look in `onEnd`.
 - It falls when its owner dies, logs out or changes dimension. Build a new one for every cast. Not saved.
 
 ---
@@ -873,7 +873,7 @@ else if (!wanted && out) FollowerSummon.dismiss(player, "my_guide");
 
 ## Orbit: bodies that circle and guard
 
-A few small bodies circling a player for a while. Each can stop one hostile projectile (and is back some time later), and one of them strikes an enemy that comes too close every so often. Guarding stars, orbiting blades, motes of light, a ring of shields. Hermit's Star Guard (`KnowledgeEmperorStars.starGuard`).
+A few small bodies circling a player for a while. Each can stop one hostile projectile (and is back some time later), and one of them strikes an enemy that comes too close every so often. Guarding stars, orbiting blades, motes of light, a ring of shields. Hermit's Star Guard (`HermitStars.starGuard`).
 
 ```java
 String tag = "my_pathway_guard_" + player.getId() + "_" + sl.getGameTime();
@@ -902,7 +902,7 @@ Orbit.around(player, 4)                                             // four bodi
 
 `Orbit.isOpen(player, name)`, `ticksLeft`, `ready` (bodies there now), `age` (what `onTick` was last given), `firstReady` (a body that is there, or -1), `close`. It ends when its time is up or its owner dies, logs out or changes dimension. Not saved.
 
-**Sending one away yourself.** `Orbit.release(player, name, index, awayTicks)` launches body `index`: it returns where the body was (fire a `Shot` from there), or `null` if it is away already, and the body is back `awayTicks` later through `onBack`, or never in this orbit with `0`. The orbit draws nothing, so take its model away yourself. The Condenser's asteroid (`StarDragonForms`, thrown on a blow, back 3 seconds later) and Fusion Cluster (`StarDragonSky`, all of them launched after a second of circling):
+**Sending one away yourself.** `Orbit.release(player, name, index, awayTicks)` launches body `index`: it returns where the body was (fire a `Shot` from there), or `null` if it is away already, and the body is back `awayTicks` later through `onBack`, or never in this orbit with `0`. The orbit draws nothing, so take its model away yourself. The Condenser's asteroid (`CondenserForms`, thrown on a blow, back 3 seconds later) and Fusion Cluster (`CondenserSky`, all of them launched after a second of circling):
 
 ```java
 int i = Orbit.firstReady(player, "my_pathway_rock");
@@ -914,7 +914,7 @@ if (from != null) ROCK_SHOT.onHit((target, at) -> Spells.strike(player, target, 
 
 ## GravityField: gravity gone wrong
 
-A round piece of ground, or an aura round someone, where gravity is not what it should be. It is a `Zone` underneath (its beat, time, owner and name, `Zone.ticksLeft`, `Zone.covers`...), with the pulling, pressing and lifting done for you. Condenser's Gravity Abnormality, Heavybringing, Time Dilation, the Neutron Star and the Singularity (`StarDragonGravity`).
+A round piece of ground, or an aura round someone, where gravity is not what it should be. It is a `Zone` underneath (its beat, time, owner and name, `Zone.ticksLeft`, `Zone.covers`...), with the pulling, pressing and lifting done for you. Condenser's Gravity Abnormality, Heavybringing, Time Dilation, the Neutron Star and the Singularity (`CondenserGravity`).
 
 ```java
 GravityField.at(ground, 8)                        // on the ground; GravityField.around(player, 16) goes with them
@@ -945,7 +945,7 @@ GravityField.at(ground, 8)                        // on the ground; GravityField
 
 ## Ray: a beam at light speed
 
-An instant beam from a point along a direction. It cannot be dodged once it fires, so it shows where it will go first and fires a few ticks later along that same line. `Shot` is for things that fly and can be seen coming; a `Ray` is there at once. Condenser's Weakening, Piercing, Sunlight and Series of Rays (`StarDragonRays`).
+An instant beam from a point along a direction. It cannot be dodged once it fires, so it shows where it will go first and fires a few ticks later along that same line. `Shot` is for things that fly and can be seen coming; a `Ray` is there at once. Condenser's Weakening, Piercing, Sunlight and Series of Rays (`CondenserRays`).
 
 ```java
 Ray.from(player.getEyePosition(), player.getLookAngle())
@@ -974,7 +974,7 @@ The line is fixed at the cast; who is on it is worked out when it fires, so step
 
 ## Tellings: less each time
 
-A player's use history of something, kept for a while and turned into a multiplier. The Hermit's Obscurity (`KnowledgeEmperorRetellings.tell`): a story told often loses its power.
+A player's use history of something, kept for a while and turned into a multiplier. The Hermit's Obscurity (`HermitRetellings.tell`): a story told often loses its power.
 
 ```java
 float strength = Tellings.strength(player, "my_pathway_tale", 6000, 0.2f, 0.4f);   // 1, less 0.2 for each telling in the
@@ -989,7 +989,7 @@ Ask `strength` before you `tell`, so the first is at full power. `sinceLast(play
 
 ## History: where a player was
 
-Where every player stood, which way they looked and how much health they had, over the last 10 seconds (`KEEP_TICKS`), written every 2 ticks (`EVERY`). For anything that goes back in time: a step back, a wound undone, an echo that walks your path again. The Paragon's Recall (`Illuminator.recall`).
+Where every player stood, which way they looked and how much health they had, over the last 10 seconds (`KEEP_TICKS`), written every 2 ticks (`EVERY`). For anything that goes back in time: a step back, a wound undone, an echo that walks your path again. The Paragon's Recall (`Paragon.recall`).
 
 ```java
 History.Moment then = History.asFarAs(player, 60);      // 3 seconds ago, or as far back as it goes (null: nothing yet)
@@ -1058,7 +1058,7 @@ Decree.addImmunity((owner, entity, rule) -> ...)            // once, in a static
 ```
 
 - The same Rule broken again by the same one within `Decree.VIOLATION_GAP` (20 ticks) is one Violation, so a heal every tick or a held key does not climb the ladder at once.
-- `onViolation` runs inside whatever caught the try (a heal, a teleport, an attack). Put damage a tick later (`Later.run(sl, 1, ...)`), as `HandOfOrderDecrees.punish` does.
+- `onViolation` runs inside whatever caught the try (a heal, a teleport, an attack). Put damage a tick later (`Later.run(sl, 1, ...)`), as `JusticiarPathwayDecrees.punish` does.
 - `PASSAGE` holds through `Root.addHold`: no root ring, nothing counted toward `Disorder` as a root.
 - It is a `Zone` underneath: writing one with a name the owner has closes the old one first, it ends with its owner, and `Zone.closeNear` ends it. Not saved.
 - Every Rule has `title()` ("No Running") and `text()` (one line on what it stops), for a list to pick laws from (the Black Emperor's Write the Law).
@@ -1183,7 +1183,7 @@ Good to know:
 - **Nobody catches the same outbreak twice**, so it always moves outward. Two casts are two outbreaks: both can be on the same enemy.
 - It stops when its owner dies, logs out or leaves the dimension. Build a new one for every cast; it is not saved.
 
-Used in `plague` in `Apocalypse.java`.
+Used in `plague` in `Demoness.java`.
 
 ---
 
@@ -1209,7 +1209,7 @@ for (Fallen.Body body : Fallen.near(sl, spot, 10, 200)) {        // fell within 
 - Bodies are forgotten after `Fallen.KEEP_TICKS` (400). Nothing is saved: a restart forgets them all.
 - Take a body when you start showing it rise and `rise` it when the look is done; `rise` takes it too if nobody did.
 - A death that a `DeathWard` cheats is written down all the same, but `rise` sees that it is still up and does nothing.
-- Used by Raise the Dead and Death Sentence (`raiseTheDead`, `sentenceFalls` in `AbominationZombie.java`).
+- Used by Raise the Dead and Death Sentence (`raiseTheDead`, `sentenceFalls` in `ChainedZombie.java`).
 
 ---
 
@@ -1243,7 +1243,7 @@ for (int i = 0; i < things.size(); i++) {
 - **What it carries itself** flies straight at the target's middle every tick with no gravity, hits the first of the owner's enemies it touches (`Spells.strike`, so the hit is the owner's), bounces off and drops. It falls when it bumps into a wall, when its time is up, or when the target is gone. A dropped item cannot be picked up while it flies.
 - **A projectile is different**: its owner becomes the thrower and it is shot at the target, then flies and hits as it always would (an arrow does an arrow's damage). `damage` and `onHit` are not used for it. An arrow stuck in a wall is pulled out first.
 - Nothing here touches blocks. Not saved: if the server stops mid-flight, the thing falls where it was.
-- Used by Animate Objects (`animateObjects` in `AbominationChains.java`).
+- Used by Animate Objects (`animateObjects` in `ChainedChains.java`).
 
 ---
 
@@ -1268,7 +1268,7 @@ Reel.in(mob, () -> Spells.casterStillHere(player, sl) ? player.position() : null
 - It stops when the entity dies or leaves the level. `.onEnd(() -> ...)` runs however it ended.
 - `Spells.pull` is the soft version: sideways only, call it again and again for a steady drag (a tornado drawing things in).
 
-Used in `webSwing` and `drawInFate` in `Apocalypse.java`.
+Used in `webSwing` and `drawInFate` in `Demoness.java`.
 
 ---
 
@@ -2252,7 +2252,7 @@ StoredDamage.start(target, player, 200,
 
 - What is written down is what the entity really lost, after armor and everything else.
 - `StoredDamage.deal(victim, owner, amount)` hits as magic from the owner: armor does not take its share a second time, and damage dealt this way is never written down, so a curse does not feed on its own payment.
-- The part that comes due can wait for a look of its own: `Later.run(level, 4, () -> StoredDamage.deal(...))` (`curse` in `Apocalypse.java`).
+- The part that comes due can wait for a look of its own: `Later.run(level, 4, () -> StoredDamage.deal(...))` (`curse` in `Demoness.java`).
 - One per entity: starting another replaces it. It ends with nothing due when the entity dies. Not saved.
 
 ### NoHeal
@@ -2264,7 +2264,7 @@ NoHeal.apply(target, 100);         // 5 seconds; applying it again only ever mak
 NoHeal.isApplied(entity);   NoHeal.ticksLeft(entity);   NoHeal.remove(target);
 ```
 
-Health set straight away (`setHealth`, a `DeathWard` bringing someone back) is not healing and still works. Saved with the entity. Used by the Hopeless Ice Age (`iceAge` in `Apocalypse.java`).
+Health set straight away (`setHealth`, a `DeathWard` bringing someone back) is not healing and still works. Saved with the entity. Used by the Hopeless Ice Age (`iceAge` in `Demoness.java`).
 
 ### Bleeding
 
@@ -2279,7 +2279,7 @@ Bleeding.addListener((victim, amount, source) -> ...);   // the look and sound o
 
 - Applying again makes it last longer if the new time is longer and keeps the bigger of the two numbers, so a scratch never softens a deep wound. The newest source gets the credit.
 - Magic damage: armor does not soften it. It ends when the target dies, or at once when it becomes immune. Creative players do not bleed.
-- The look is a listener's: Chained shows `AbominationFx.bleed` for the wounds its own players open. Saved with the entity. Used by Blood Chain, Rending Pounce and Werewolf Form's claws (`Abomination.java`).
+- The look is a listener's: Chained shows `ChainedFx.bleed` for the wounds its own players open. Saved with the entity. Used by Blood Chain, Rending Pounce and Werewolf Form's claws (`Chained.java`).
 
 ### Corrosion
 
@@ -2301,7 +2301,7 @@ Corrosion.addListener(new Corrosion.Listener() {   // every method optional: its
 - **What ends it:** anything that calls `Spells.cleanse` (every cleanse ability), a milk bucket (both through [`Cleansing`](#cleansing)), death, or the time limit when you gave one.
 - Applying again keeps the bigger bite and the faster growth and never restarts its clock, so the no-healing time counts from the first touch. To make a second hit bite deeper: `Corrosion.apply(target, player, Corrosion.perSecond(target) + 5f, 1.5f)` (Ruin).
 - `Corrosion.MAX_PER_SECOND` (40) caps a single bite; `Corrosion.EVERY` is the beat (20 ticks).
-- Magic damage: armor does not soften it. Creative players do not rot. Saved with the entity. Used by Corrosion and Ruin (`PrinceOfAbolitionFallen`, `PrinceOfAbolitionSovereign`); their look is a listener in `PrinceOfAbolition`.
+- Magic damage: armor does not soften it. Creative players do not rot. Saved with the entity. Used by Corrosion and Ruin (`BlackEmperorPathwayFallen`, `BlackEmperorPathwaySovereign`); their look is a listener in `BlackEmperorPathway`.
 
 ### Cleansing
 
@@ -2327,7 +2327,7 @@ Falter.clear(target)
 Falter.addListener((attacker, victim, name) -> ...)    // the look of a miss
 ```
 
-Damage that bypasses invulnerability is never missed. Saved with the entity. The Black Emperor's Arrogance, Disorder, Corrosion's greed and Anxious use it (`PrinceOfAbolitionMarks`: a kind with a `miss` share).
+Damage that bypasses invulnerability is never missed. Saved with the entity. The Black Emperor's Arrogance, Disorder, Corrosion's greed and Anxious use it (`BlackEmperorPathwayMarks`: a kind with a `miss` share).
 
 ### SupernaturalResistance
 
@@ -2335,7 +2335,7 @@ For a while the supernatural has less hold on an entity: supernatural damage is 
 
 ```java
 SupernaturalResistance.grant(player, "my_pathway_resist", 160, 0.4f, true,        // 8 seconds, 40% less, shakes off
-        shaken -> HandOfGodFx.resistanceShrug(sl, player));                        // something was shaken off (may be null)
+        shaken -> TwilightGiantFx.resistanceShrug(sl, player));                        // something was shaken off (may be null)
 SupernaturalResistance.grant(player, "my_pathway_innate", 40, 0.25f, false, null);  // a passive: renewed every second
 ```
 
@@ -2358,7 +2358,7 @@ Decay.addImmunity(entity -> ...);               // some cannot rot (a Pathway wi
 
 - Applying it again never makes it shorter or shallower. `Decay.MAX_DEPTH` (0.6) is the most health it can take; the health comes back when it ends.
 - `WEAR_EVERY` and `WEAR` say how fast the gear wears out.
-- Saved with the entity. Used by Twilight Giant's Decay, Twilight Sword, Divine Right Hand, the Glory Hurricane and Alchemy's Decay coating; Glory and up are immune (`HandOfGodEvents` in `HandOfGod.java`).
+- Saved with the entity. Used by Twilight Giant's Decay, Twilight Sword, Divine Right Hand, the Glory Hurricane and Alchemy's Decay coating; Glory and up are immune (`TwilightGiantEvents` in `TwilightGiant.java`).
 
 ### WeaponCoat
 
@@ -2374,7 +2374,7 @@ WeaponCoat.isArmed(player, name);   WeaponCoat.charges(player, name);   WeaponCo
 
 - Only real swings use a charge, as for `EmpoweredHit`. Several coats under different names are all used by each hit.
 - Inside the coat's part, add to `amount` rather than calling `Spells.strike` on the same target; hurt others a tick later (`Later.run`).
-- The look is yours: Twilight Giant's Alchemy shows a glow on the hand every few ticks while `isArmed` (`HandOfGodDemonHunting.tick`). Not saved.
+- The look is yours: Twilight Giant's Alchemy shows a glow on the hand every few ticks while `isArmed` (`TwilightGiantDemonHunting.tick`). Not saved.
 
 ### Unnoticed
 
@@ -2405,7 +2405,7 @@ Slumber.addWakeListener((entity, kind) -> ...);     // it woke (hurt, time up or
 
 - Asleep (SLEEP, DEEP, ETERNAL) it is held completely (`Root` EVERYTHING); a player's screen goes dark (`Blind`), a mob forgets what it hunted and picks no one. `put` returns `false` for a creative player, the dead and the immune.
 - Putting it to sleep again never makes it shorter; a new kind replaces the old one. `wake` removes only Slumber's owned root lease; unrelated restrictions remain. Only positive damage after defenses counts as a waking blow. `putOwned(..., owner)` and `owner(entity)` let a pathway identify its own sleep.
-- The look is yours (`KnightOfMisfortuneFx.slumber` and `wake`). Saved with the entity. Used by the Darkness Pathway's poems, Dream Invasion, Requiem and Command Spirits.
+- The look is yours (`DarknessPathwayFx.slumber` and `wake`). Saved with the entity. Used by the Darkness Pathway's poems, Dream Invasion, Requiem and Command Spirits.
 
 ### Fear
 
@@ -2474,7 +2474,7 @@ Fortune mirrors it (`status/GoodFortune`): the `FORTUNE` bar is a level of good 
 | `CATACLYSM` | 80 | A blast and a heavy fall |
 | `ANNIHILATION` | 100 | The worst: everything at once |
 
-The damage is the status's own; the look is a listener's (Darkness's shows the mishaps it caused). Adding never lowers the level and makes all of it last again. Saved with the entity. Every number is a `public static` at the top of the class. Used by the Curse of Misfortune, the Night Domain, Misfortune, Catastrophe and Ill Omen, and by every Chained curse (through `Abomination.curse`, which never shortens a longer curse and makes the cursed one a `Connection`).
+The damage is the status's own; the look is a listener's (Darkness's shows the mishaps it caused). Adding never lowers the level and makes all of it last again. Saved with the entity. Every number is a `public static` at the top of the class. Used by the Curse of Misfortune, the Night Domain, Misfortune, Catastrophe and Ill Omen, and by every Chained curse (through `Chained.curse`, which never shortens a longer curse and makes the cursed one a `Connection`).
 
 
 A level is 1 on the `MISFORTUNE` fate bar (`FortuneBars.MISFORTUNE_PER_LEVEL`), see [FortuneBars](#fortunebars-luck-hex-fortune-and-misfortune). Old saves are divided by 10 once when loaded.
@@ -2570,7 +2570,7 @@ LuckMath.skew(roll, net, true);     // past 100 net luck, a material roll leans 
 | Winner's Gambit jackpot, Cycle revival, Opportunity, Body of Mercury, Fate Fragments boon | bless | |
 | Wheel Of Fortune HUD and vision | | shows Luck, Hex and the bias |
 | Misfortune (every Pathway) | Misfortune.add fills the Misfortune bar (part 2) | mishap chance x mishapOdds; Hex / Luck pick the worse / milder of two draws (up to 50% at 200) |
-| Darkness curse | +4 Hex per level laid (`KnightOfMisfortune.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
+| Darkness curse | +4 Hex per level laid (`DarknessPathway.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
 | Magnified Fate | leaves 5 Hex (`MagnifiedFates.HEX_LEFT`) | shrugged off by Luck (10% at 100, 20% at 200); a second fitting fate on Hex (25% at 100, 50% at 200) |
 | Eternal Aeon Fate Fragments | Fortune fragment carries Luck (up to 40) and the Fortune bar (up to 50); Misfortune fragment carries Hex (up to 40), the curse and its bar | a creature can offer both at once |
 | Misfortune Gift | carries Hex and the curse with its bar; the taker gets Hex | the Hex bar |
@@ -2660,7 +2660,7 @@ Study.addListener(new Study.Listener() {              // the look: Study shows n
 });
 ```
 
-Not saved: a restart forgets everything; a caster who logs out or dies forgets what they knew, and a gauge on something that dies is gone. `hold` works on the immune too (it is a power over that one entity, not study). Hermit's listener draws an eye over each enemy that only the caster sees (`KnowledgeEmperor.showStudy`).
+Not saved: a restart forgets everything; a caster who logs out or dies forgets what they knew, and a gauge on something that dies is gone. `hold` works on the immune too (it is a power over that one entity, not study). Hermit's listener draws an eye over each enemy that only the caster sees (`Hermit.showStudy`).
 
 ### Scrolls
 
@@ -2694,11 +2694,11 @@ FOLDER.putBack(player, one);                                 // unused: back in 
 FOLDER.addListener((player, keys) -> MyFx.showFolder(player, keys));
 ```
 
-Also `takeOldest`, `entries`, `keys`, `count(player, key)`, `size`, `isFull`, `clear`, `show`. Every pouch is kept through relogging, burnt on death, and shown to its listeners again on login and respawn. The Sublunary Eye Pathway's Gallery is one (`ObserverGallery`: folded Paintings with their age as the note).
+Also `takeOldest`, `entries`, `keys`, `count(player, key)`, `size`, `isFull`, `clear`, `show`. Every pouch is kept through relogging, burnt on death, and shown to its listeners again on login and respawn. The Sublunary Eye Pathway's Gallery is one (`SublunaryEyeGallery`: folded Paintings with their age as the note).
 
 ### Dispel
 
-Everything that keeps someone safe, off at once. Hermit's Erase (`KnowledgeEmperorKnowledge.erase`).
+Everything that keeps someone safe, off at once. Hermit's Erase (`HermitKnowledge.erase`).
 
 ```java
 if (Dispel.isConjured(target)) {                 // a summon, or what a rule names (a decoy, a projection)
@@ -2724,7 +2724,7 @@ float taken = Invulnerable.end(player);          // ends now; everything it abso
 
 ### Appraisal
 
-One caster has read an entity for a while: they know what it is weak to, and their **ability** hits on it land harder, by the mark's own bonus and by `MATCH_BONUS` (50%) more when the hit is of the kind it is weak to. Every caster has marks of their own. The Paragon is built on it (`Illuminator.appraise`); it fits any "I have studied you, now I know where to strike".
+One caster has read an entity for a while: they know what it is weak to, and their **ability** hits on it land harder, by the mark's own bonus and by `MATCH_BONUS` (50%) more when the hit is of the kind it is weak to. Every caster has marks of their own. The Paragon is built on it (`Paragon.appraise`); it fits any "I have studied you, now I know where to strike".
 
 ```java
 Appraisal.mark(player, target, "corrosion", 240, 0.15f);   // 12 s: weak to corrosion, +15% from my abilities
@@ -2773,7 +2773,7 @@ Enfeebled.apply(target, "my_pathway_sapped", 0.3f, 200);   // 10 s: 30% less
 Enfeebled.cut(entity)   Enfeebled.ticksLeft(entity, name)   Enfeebled.remove(target, name)   Enfeebled.clear(target)
 ```
 
-Every reason has a name; the biggest running cut counts, and applying a name again never makes it shorter or smaller. Made before the target's armor. Saved with the entity. The Paragon's Mutation (`IlluminatorAstronomy`); the planned Eroded uses it too.
+Every reason has a name; the biggest running cut counts, and applying a name again never makes it shorter or smaller. Made before the target's armor. Saved with the entity. The Paragon's Mutation (`ParagonAstronomy`); the planned Eroded uses it too.
 
 ### Gravity
 
@@ -2849,7 +2849,7 @@ Starlit.addListener((caster, target) -> ...) // once: a mark ended (time up, rep
 Starlit.addImmunity(entity -> ...)           // once: nothing can mark these (mark returns false); a Seal's guard
 ```
 
-Nothing shows by itself (`KeyOfStars.starlit` marks and shows it). Not saved.
+Nothing shows by itself (`DoorPathway.starlit` marks and shows it). Not saved.
 
 ### Anchors
 
@@ -2915,7 +2915,7 @@ Mob golem = Construct.of(EntityTypes.IRON_GOLEM)
 MyFx.golemBody(sl, golem, 1800, tag);               // the look is yours
 ```
 
-`.shown()` keeps the vanilla body visible (a decoy that looks like a person). `ofOwner(player, group)` (oldest first; `null` = all), `ownerOf(entity)`, `isBuilt(entity)`, `ticksLeft(mob)`, `extend(mob, ticks)` (a kingdom where made things do not run out), `end(mob)`, `endAll(player, group)`. After a restart a built one is a plain summon that runs out (`lasts` plus two seconds, or an hour). The Paragon's Living Doll and Golem (`IlluminatorAlchemy`).
+`.shown()` keeps the vanilla body visible (a decoy that looks like a person). `ofOwner(player, group)` (oldest first; `null` = all), `ownerOf(entity)`, `isBuilt(entity)`, `ticksLeft(mob)`, `extend(mob, ticks)` (a kingdom where made things do not run out), `end(mob)`, `endAll(player, group)`. After a restart a built one is a plain summon that runs out (`lasts` plus two seconds, or an hour). The Paragon's Living Doll and Golem (`ParagonAlchemy`).
 
 ### AbilityLock
 
@@ -2927,7 +2927,7 @@ AbilityLock.isLocked(entity)   AbilityLock.ticksLeft(entity)   AbilityLock.lift(
 AbilityLock.addImmunity(entity -> ...)
 ```
 
-Saved with the entity. The Paragon's Mathematical Maze and Reality Knowledge (`IlluminatorCivilization`).
+Saved with the entity. The Paragon's Mathematical Maze and Reality Knowledge (`ParagonCivilization`).
 
 ### Connection
 
@@ -2947,7 +2947,7 @@ Connection.addListener((owner, target, fresh) -> ...);   // fresh = new, or it h
 - The ability says how long ago still counts, so one connection serves them all (10 minutes for one, 30 for a stronger one). Nothing older than `KEEP_TICKS` (30 minutes) is kept, and each player keeps their `MAX_PER_OWNER` (64) newest.
 - Hits connect by themselves: any damage whose source is a player (melee, arrows, spells), once it really lands. `Connection.HITS_CONNECT = false` leaves it to `touch` alone.
 - A mob that dies is forgotten by everyone; a player is not (they come back). Time is the server's, so it counts the same in every dimension. Not saved.
-- Used by Curse by Connection and Cursed Artifact (`AbominationCurses.java`), and every Chained curse (`Abomination.curse`) and Death Sentence make one.
+- Used by Curse by Connection and Cursed Artifact (`ChainedCurses.java`), and every Chained curse (`Chained.curse`) and Death Sentence make one.
 
 ### Nocturnality
 
@@ -2981,7 +2981,7 @@ GiantForm.isGiant(entity);   GiantForm.madness(entity);   GiantForm.scale(entity
 
 - The body is attribute modifiers with fixed ids, so one form at a time; it is on top of what the entity already has (a Pathway's own `Physique` stays).
 - It ends, and shrinks back, on death, logout and a change of dimension. Nothing is saved: after a restart nobody is left giant.
-- The look is yours (`HandOfGodFx.giantForm` shows the one-eyed Giant round the caster; show it before `grow`, so it grows from the old size). Used by Twilight Giant's Giant Form, the Chained Pathway's Werewolf Form, and Abomination Form, which shrinks to half.
+- The look is yours (`TwilightGiantFx.giantForm` shows the one-eyed Giant round the caster; show it before `grow`, so it grows from the old size). Used by Twilight Giant's Giant Form, the Chained Pathway's Werewolf Form, and Abomination Form, which shrinks to half.
 
 ### Root and Freeze immunities
 
@@ -3001,11 +3001,11 @@ Root.addDurationScale((entity, restriction) -> isSlippery(entity) ? 0.75f : 1f);
 Root.scaledTicks(entity, restriction, ticks)                                       // what a root of 'ticks' really lasts on it
 ```
 
-A restriction it is immune to is left out when a root is applied, and one it already had ends at its next tick; ice it already had breaks. A frozen player is rooted through `Root` too, so give both rules. A hold you put on yourself must get past your own rule (the Condenser's Singularity holds a Condenser while it gathers: its rule says false while `StarDragonGravity.isGathering`). The Condenser's Weight and Density and Neutron Star (MOVE, JUMP and TELEPORT, and no freezing), in `StarDragon`'s events.
+A restriction it is immune to is left out when a root is applied, and one it already had ends at its next tick; ice it already had breaks. A frozen player is rooted through `Root` too, so give both rules. A hold you put on yourself must get past your own rule (the Condenser's Singularity holds a Condenser while it gathers: its rule says false while `CondenserGravity.isGathering`). The Condenser's Weight and Density and Neutron Star (MOVE, JUMP and TELEPORT, and no freezing), in `Condenser`'s events.
 
 ### Form
 
-A player takes another shape for a while: the body of that shape (attribute changes and potion effects, kept up while it lasts), a weakness afterwards if you want, and a clean end whatever ends it. One manager for every transformation, so each is a few lines. Condenser's Scaled Form and Heavy Body (`StarDragonTides`), Radiant Angel Form and Star Dragon Form (`StarDragonForms`).
+A player takes another shape for a while: the body of that shape (attribute changes and potion effects, kept up while it lasts), a weakness afterwards if you want, and a clean end whatever ends it. One manager for every transformation, so each is a few lines. Condenser's Scaled Form and Heavy Body (`CondenserTides`), Radiant Angel Form and Star Dragon Form (`CondenserForms`).
 
 ```java
 Form.of("my_pathway_scales")
@@ -3042,7 +3042,7 @@ ConjuredArmor.isWorn(entity, name);   ConjuredArmor.ticksLeft(entity, name);   C
 ```
 
 - Several under different names: the biggest cut counts and the layers add up. Works on mobs too. Not saved.
-- Used by Twilight Giant's Dawn Armor and Silver Armor (`dawnArmor` in `HandOfGodDawn.java`), by Mercury Liquefaction on an ally, by Chained's Undying Flesh (`undyingFlesh` in `AbominationZombie.java`, with `projectileCut`), by the Condenser's Neutron Star (`steady`), and by every `Form` with `.cutsDamage(...)` (the Star Dragon Form).
+- Used by Twilight Giant's Dawn Armor and Silver Armor (`dawnArmor` in `TwilightGiantDawn.java`), by Mercury Liquefaction on an ally, by Chained's Undying Flesh (`undyingFlesh` in `ChainedZombie.java`, with `projectileCut`), by the Condenser's Neutron Star (`steady`), and by every `Form` with `.cutsDamage(...)` (the Star Dragon Form).
 
 ### ConjuredWeapon
 
@@ -3061,7 +3061,7 @@ ConjuredWeapon.isDrawn(player, name);   ConjuredWeapon.ticksLeft(player, name); 
 
 - `damage` is scaled by the attack bar, so a spam click adds little. As for `WeaponCoat`, add to `amount` in `onHit` and hurt others a tick later.
 - The look is yours (a model held beside the body with `ParticleShapes.modelOnTurning`, cleared in `onEnd`). Not saved.
-- Used by Twilight Giant's Sword of Dawn (`drawSword`, `purifyingHit` in `HandOfGodDawn.java`).
+- Used by Twilight Giant's Sword of Dawn (`drawSword`, `purifyingHit` in `TwilightGiantDawn.java`).
 
 ### Marionette
 
@@ -3143,7 +3143,7 @@ Exile.addListener(new Exile.Listener() { ... })               // banished / retu
 
 - While out it is hidden, unhurt and untargeted (`Concealment`) and can do nothing at all (`Root`, `EVERYTHING`); it hangs where it was. Coming back takes off the hiding and every hold.
 - Banishing what is out already only keeps it out longer. Saved with the entity (the end and the spot); the code given to `banish` does not survive a restart.
-- Used by Exile and Last Rebirth (`PrinceOfAbolitionSovereign`, `PrinceOfAbolitionMausoleums`).
+- Used by Exile and Last Rebirth (`BlackEmperorPathwaySovereign`, `BlackEmperorPathwayMausoleums`).
 
 ### DeathWard
 
@@ -3429,7 +3429,7 @@ if (Burial.bury(target, 20, 40)) { ... }       // under in 1 second, stays for 2
 - While it is under it can do nothing (it is rooted for that time) and the ground chokes it the way it chokes anything buried: the game's own damage, about 2 a second.
 - When something visible drags it down, give that thing's depth and the two go down together: arms that sink 3.4 blocks with `Ease.IN` in 20 ticks are `Burial.bury(target, 20, 40, 3.4)`. The entity stops going down once all of it is under.
 - Not buried: what is buried already, anything taller than `Burial.MAX_HEIGHT` (4) or wider than `MAX_WIDTH` (3), creative players and spectators. `Burial.canBury(target)` tells you beforehand.
-- Only part of the way: `Burial.buryTo(target, 8, 100, target.getBbHeight() * 0.5, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT)` buries it to the waist. It still breathes, and is held only by what you name (`TruthPunishments`, "The grave takes it").
+- Only part of the way: `Burial.buryTo(target, 8, 100, target.getBbHeight() * 0.5, RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT)` buries it to the waist. It still breathes, and is held only by what you name (`ChaosMistPathwayPunishments`, "The grave takes it").
 - `Burial.isBuried(entity)`, `ticksLeft(entity)`, `release(target)`.
 - Saved with the entity: one that is under when the world closes still comes back up when it opens again.
 - Whatever dies while it is under is put back on the surface first, so its loot and experience are not left in the ground.
@@ -3509,10 +3509,10 @@ Glide.start(player, 50, 0.95, 0.08);                   // 50 ticks, 0.95 blocks 
 Glide.start(player, 50, 0.95, 0.08, 2.5, (glider, passed) -> {
     // at the end: every enemy that came within 2.5 blocks on the way (still alive), the first one passed first
 });
-BeautyGoddessFx.wings(sl, player, 50, "my_pathway_wings"); // something to show for it
+MoonFx.wings(sl, player, 50, "my_pathway_wings"); // something to show for it
 ```
 
-`Glide.isGliding(entity)`, `ticksLeft(entity)`, `end(player)` (lands them now; the callback still runs). Looking down dives faster (at most `Glide.MAX_DIVE`), looking up climbs. The landing after it is safe for `Glide.LANDING_GUARD_TICKS`. Not saved: dying or logging out drops the glide without its callback. Used by Wings of Darkness (`wings`, `wingsBurst` in `BeautyGoddess.java`).
+`Glide.isGliding(entity)`, `ticksLeft(entity)`, `end(player)` (lands them now; the callback still runs). Looking down dives faster (at most `Glide.MAX_DIVE`), looking up climbs. The landing after it is safe for `Glide.LANDING_GUARD_TICKS`. Not saved: dying or logging out drops the glide without its callback. Used by Wings of Darkness (`wings`, `wingsBurst` in `Moon.java`).
 
 ### WallWalk
 
@@ -3523,7 +3523,7 @@ WallWalk.start(player, "my_pathway_walk");    // until stopped: pair it with wha
 WallWalk.stop(player, "my_pathway_walk");     // ends it only if this source started it (stop(player) ends any)
 ```
 
-`WallWalk.isOn(player)`, `source(player)`. Walls only give way while the player flies or is already inside blocks, so on the ground in the open they walk as usual and never sink through the floor. Inside blocks they always fly (flight is lent while they are inside if they have none of their own) and nothing smothers them; they cannot leave the bottom of the world or cross the world border. When it ends inside blocks they are put out at the nearest spot where they fit (`OUT_SEARCH` blocks, else on top of the ground above) and the fall after is safe (`FALL_GUARD_TICKS`). It ends on death, logout and a change of dimension, and is not saved. `client/ClientWallWalk` and `network/CWallWalkPacket` are the part that runs on the player's own client; you should not need to touch them. Used by the Sublunary Eye Pathway's Phase in the complete Shadow Form (`updateWallWalk` in `ObserverDimension.java`).
+`WallWalk.isOn(player)`, `source(player)`. Walls only give way while the player flies or is already inside blocks, so on the ground in the open they walk as usual and never sink through the floor. Inside blocks they always fly (flight is lent while they are inside if they have none of their own) and nothing smothers them; they cannot leave the bottom of the world or cross the world border. When it ends inside blocks they are put out at the nearest spot where they fit (`OUT_SEARCH` blocks, else on top of the ground above) and the fall after is safe (`FALL_GUARD_TICKS`). It ends on death, logout and a change of dimension, and is not saved. `client/ClientWallWalk` and `network/CWallWalkPacket` are the part that runs on the player's own client; you should not need to touch them. Used by the Sublunary Eye Pathway's Phase in the complete Shadow Form (`updateWallWalk` in `SublunaryEyeDimension.java`).
 
 ### Swarm
 
@@ -3536,11 +3536,11 @@ Swarm.start(player, 120, 12, 4f, new Swarm.Hooks() {     // 6 seconds, 12 bodies
 });
 ```
 
-`Swarm.isActive(entity)`, `bodiesLeft(entity)`, `ticksLeft(entity)`, `end(entity)` (its `over` runs with `End.ENDED`). Both hooks are optional. It is only the counting: flying, invisibility and the look are yours to add. The void and `/kill` go through. Works on mobs too. Not saved: dying or logging out drops it without `over`. Used by Bat Swarm Transformation (`batSwarm`, `reform` in `BeautyGoddess.java`).
+`Swarm.isActive(entity)`, `bodiesLeft(entity)`, `ticksLeft(entity)`, `end(entity)` (its `over` runs with `End.ENDED`). Both hooks are optional. It is only the counting: flying, invisibility and the look are yours to add. The void and `/kill` go through. Works on mobs too. Not saved: dying or logging out drops it without `over`. Used by Bat Swarm Transformation (`batSwarm`, `reform` in `Moon.java`).
 
 ### Parasite
 
-A player leaves their own body and lives inside another living thing, a mob or a player. The host carries them and keeps acting on its own, unless they steer it (a mob only, see "Steering the host" below). Error's Parasite (`wormOfTimeAbility3`) uses it.
+A player leaves their own body and lives inside another living thing, a mob or a player. The host carries them and keeps acting on its own, unless they steer it (a mob only, see "Steering the host" below). Error's Parasite (`errorPathwayAbility3`) uses it.
 
 ```java
 Parasite.enter(serverPlayer, host, 2400, HOOKS);     // two minutes at most (0 = no limit). False if refused
@@ -3600,7 +3600,7 @@ private static final ParasiteControl.Settings STEERING = new ParasiteControl.Set
 - What it strikes or hunts is picked like `Spells.aimEnemy`, from the host's eyes along the parasite's look, not through walls, and never the parasite's allies or its own marionettes.
 - The clicks never reach the game while steering, so a spectator's click does not jump the view into what it hits.
 
-To add to what Error's parasite does, go to "Parasite: what it does" in `WormOfTime.java`: `parasiteEntered`, `parasiteTick`, `parasiteLeft`, `parasiteStruck` (after a steered strike) and `parasiteRefusal` (who cannot be taken). Each has a `TODO(parasite)` line where new effects go; its numbers are the `PARASITE_` constants at the top of the file.
+To add to what Error's parasite does, go to "Parasite: what it does" in `ErrorPathway.java`: `parasiteEntered`, `parasiteTick`, `parasiteLeft`, `parasiteStruck` (after a steered strike) and `parasiteRefusal` (who cannot be taken). Each has a `TODO(parasite)` line where new effects go; its numbers are the `PARASITE_` constants at the top of the file.
 
 ### Root and Freeze
 
@@ -3638,7 +3638,7 @@ Physique.keep(player, Attributes.SCALE, TALL, 0.15, AttributeModifier.Operation.
 Physique.keep(player, Attributes.MAX_HEALTH, HEARTS, 4.0, AttributeModifier.Operation.ADD_VALUE, mine);       // two more hearts
 ```
 
-`Physique.remove(entity, attribute, id)` and `Physique.has(entity, attribute, id)`. The modifiers are not saved with the player, so call `keep` once a second for everyone (not only those who have it, or it is never taken off): `bodyTick` in `HandOfGod.java` does this for Weapon Mastery, Giant's Physique, the Guardian's footing and the Grandmaster's Edge.
+`Physique.remove(entity, attribute, id)` and `Physique.has(entity, attribute, id)`. The modifiers are not saved with the player, so call `keep` once a second for everyone (not only those who have it, or it is never taken off): `bodyTick` in `TwilightGiant.java` does this for Weapon Mastery, Giant's Physique, the Guardian's footing and the Grandmaster's Edge.
 
 ---
 
@@ -3700,13 +3700,13 @@ private static AbilityWheel.Result fireball(ServerPlayer player, ServerLevel sl)
 | `.radius(pixels)` | How far from the middle of the screen the icons sit (default 72) |
 | `.quickCastCooldown(false)` | A sneak recast (`quickCast`) ignores cooldowns: it works while the pick is cooling down and starts none. The cost is still paid. Picks from the wheel keep their cooldowns |
 | `.quickCastCost(2f)` | A sneak recast costs that many times the entry's cost (default 1). With `.quickCastCooldown(false)`: no cooldown, double the price (Moon's two wheels) |
-| `.quickCastCostBy(player -> ...)` | The recast price read from the player instead of one fixed number: 3 at Sequence 9, 1 from Sequence 5 (the Black Emperor's wheels, `PrinceOfAbolition.recastCost`) |
+| `.quickCastCostBy(player -> ...)` | The recast price read from the player instead of one fixed number: 3 at Sequence 9, 1 from Sequence 5 (the Black Emperor's wheels, `BlackEmperorPathway.recastCost`) |
 | `.noCooldownsWhen(player -> ...)` | While this says true for a player, no entry has a cooldown for them, picked from the wheel or recast (the Black Emperor from Sequence 4) |
-| `.cooldownBy((player, ticks) -> ...)` | Every entry's cooldown worked out when it starts and shown under its icon; never longer than the entry's own. Hermit's three wheels: 30% shorter while Indoctrination enlightens you (`KnowledgeEmperor.cooldownFor`) |
+| `.cooldownBy((player, ticks) -> ...)` | Every entry's cooldown worked out when it starts and shown under its icon; never longer than the entry's own. Hermit's three wheels: 30% shorter while Indoctrination enlightens you (`Hermit.cooldownFor`) |
 | `.costBy((player, cost) -> ...)` | After an entry: its cost worked out when it is cast and shown under its icon. `cost` is what it costs otherwise (already times a recast's price). Raise Mausoleum costs 100 more for every mausoleum standing; a Bribe on a Connected enemy costs half |
 | `open(player)`, `quickCast(player)`, `cast(player, entry)` | Show it / cast the last pick / cast one entry with every check |
 | `lastPick(player)`, `entry(key)`, `entries()`, `unlocked(player)`, `cooldownLeft(player, entry)`, `reset(player)` | Asking about it |
-| `resetCooldown(player, key)` | That one entry is ready again now (the Paragon's arm cannon fires again at once: `IlluminatorWorkshop`) |
+| `resetCooldown(player, key)` | That one entry is ready again now (the Paragon's arm cannon fires again at once: `ParagonWorkshop`) |
 
 What the cast returns:
 
@@ -3718,15 +3718,15 @@ The wheel checks the Sequence, the cooldown and that the spirituality is there *
 
 It is built on `AbilityMenu` (`menu/`), which any menu can use for the same look: `.ring(radius)` lays its icons round a circle, and `.details(player -> ...)` and `.lockedWhen(player -> ...)` after an option give it a second line and grey it out.
 
-Used for keys 4 and 7 in `Apocalypse.java` (`SILKS`, `CATASTROPHES`). A new disaster there is one line in `DISASTERS` and a method.
+Used for keys 4 and 7 in `Demoness.java` (`SILKS`, `CATASTROPHES`). A new disaster there is one line in `DISASTERS` and a method.
 
-**The other way round** (sneak opens the wheel, a plain press recasts): call `open` on sneak and `quickCast` otherwise. `quickCast` opens the wheel by itself while there is no last pick. The Black Emperor's three wheels do this (`PrinceOfAbolitionBribes`, `PrinceOfAbolitionFallen`, `PrinceOfAbolitionSovereign`).
+**The other way round** (sneak opens the wheel, a plain press recasts): call `open` on sneak and `quickCast` otherwise. `quickCast` opens the wheel by itself while there is no last pick. The Black Emperor's three wheels do this (`BlackEmperorPathwayBribes`, `BlackEmperorPathwayFallen`, `BlackEmperorPathwaySovereign`).
 
 ---
 
 ## Another Pathway's abilities: listing, casting and stealing them
 
-Three small parts. Error's Theft (`wormOfTimeAbility2` in `WormOfTime.java`) uses all three.
+Three small parts. Error's Theft (`errorPathwayAbility2` in `ErrorPathway.java`) uses all three.
 
 ### PathwayAbilities: every ability as a list
 
@@ -3786,7 +3786,7 @@ StolenAbilities.spend(thief, newest);                                           
 - Both players see a clock by the hotbar (`HudTimer`): the holder with the ability's name, the victim with `Lost: ...`.
 - Nothing is saved. A server restart gives everything back.
 
-To release a held ability in the form it was stolen in, whatever the player is doing, set the sneak for the length of the cast, as `castStolen` in `WormOfTime.java` does:
+To release a held ability in the form it was stolen in, whatever the player is doing, set the sneak for the length of the cast, as `castStolen` in `ErrorPathway.java` does:
 
 ```java
 boolean wasSneaking = player.isShiftKeyDown();
@@ -3900,23 +3900,23 @@ The Hanged Man for the soul wisp on a kill (`HangedManCapture`).
 
 ## 7. Where each tool is used
 
-Every tool has a worked example in `AttendantOfMysteries.java`:
+Every tool has a worked example in `FoolPathway.java`:
 
 | Tool | Look at |
 |---|---|
 | `Shot` | `throwDagger` (a fan of them: `paperDaggers`), `airCannon` (a shell with a blast) |
-| `AnimatedShot` | `paleEmperorSpearSkull` in `Ferry_Man.java` (a spear that pierces, a skull that bursts; both leave a trail with `.onMove`) |
+| `AnimatedShot` | `deathPathwaySpearSkull` in `Ferry_Man.java` (a spear that pierces, a skull that bursts; both leave a trail with `.onMove`) |
 | `Countdown` | `seizeThreads`, `threadWeb` (silent, with a picture) |
 | `SpellFx.tether` | `seizeThreads`, `damageTransfer`, `stitchTogether` |
 | `DamageLink.redirect` | `damageTransfer` |
 | `DamageLink.share` | `stitchTogether` |
 | `Substitute` | `readySubstitute` and `figurineEscape` |
 | `Marionette` | `takeHold` |
-| `Concealment` | `hideInHistory`, `miracleReturn`; kept up for as long as the caster wants in `enterUnderworld` / `underworldTick` (`PaleEmperor.java`) |
+| `Concealment` | `hideInHistory`, `miracleReturn`; kept up for as long as the caster wants in `enterUnderworld` / `underworldTick` (`DeathPathway.java`) |
 | `DeathWard` | `miracle` and `miracleReturn` |
-| `FallGuard` | `attendantOfMysteriesAirCannon` |
+| `FallGuard` | `foolPathwayAirCannon` |
 | `Spells.pull` | `graftImpact` |
-| `Spells.enemiesInSight`, `Marks`, `SpellFx.overHead`, `Blind` | `paleEmperorSpikes`, `spikesHit` in `Ferry_Man.java` |
+| `Spells.enemiesInSight`, `Marks`, `SpellFx.overHead`, `Blind` | `deathPathwaySpikes`, `spikesHit` in `Ferry_Man.java` |
 | `Burial` | `handsTake` in `Ferry_Man.java` |
 | `Spells.wave`, `SpellFx.steadyRing` | `screech` in `Ferry_Man.java` |
 | `SpellFx.blast` | `skullBursts` in `Ferry_Man.java` |
@@ -3930,51 +3930,51 @@ Every tool has a worked example in `AttendantOfMysteries.java`:
 | `Spells.groundNear` | `landGraves`, `landBeats` in `Ferry_Man.java` |
 | `SpellFx.risingRings` | `risesAgain` in `Ferry_Man.java` |
 | Model tags | `stringUp`, `summonProjection` |
-| `PathwayAbilities`, `Beyonder.castUnbound`, `StolenAbilities` | `steal`, `pickToSteal`, `releaseStolen`, `castStolen` in `WormOfTime.java` |
-| `Trap`, a fuse with `Later.run`, a blast that is weaker at its rim | `setTrap`, `springTrap`, `plantCharge`, `burnFuse`, `fireBlast` in `Conqueror.java` |
-| `Taunt` (on the caster, and `brawl`) with `Vulnerable` and `SpellFx.circleUnder` | `provoke`, `repugnantAura`, `provokeShows`, `auraShows` in `Conqueror.java` |
-| `Transit.steered` with a `Shot` whose range grows with digestion; `Concealment` with a decoy that blows up | `flameTransformation`, `flameRange`, `misdirection`, `fuseBlast` in `Conqueror.java` |
-| `ConquerorFx` displays timed to the ability (`trapSet` / `trapSnap`, `powderKeg` with sparks at `kegFuse`, `battleCry`, `flameFigure`) | `setTrap`, `springTrap`, `plantCharge`, `provokeShows`, `misdirection` in `Conqueror.java` |
-| `Seeker.launchAt` (a flock of fire ravens with flapping wings), a dash with `FallGuard` | `fireRavens`, `ravenStrikes`, `dash`, `dashTrail` in `Conqueror.java` |
-| `SpellFx.tether`, `SpellFx.closingRing`, a model that circles over a head (a pivot away from its middle, and `.spin`) | `theftShows`, `flyInto` in `WormOfTime.java` |
-| `Parasite` with `HudTimer`, an upkeep paid once a second | `parasitize`, `parasiteEntered`, `parasiteTick`, `parasiteLeft` in `WormOfTime.java` |
-| `Contagion` (a plague that jumps on, stronger each time) | `plague` in `Apocalypse.java` |
-| `AbilityWheel` (silk and catastrophe selection, with nearby mirror charge feeding the chosen catastrophe) | `SILKS`, `CATASTROPHES`, `castDisaster` in `Apocalypse.java`; `feedCatastrophe` in `ApocalypseMechanics.java` |
-| `Zone` that holds once then slows (a snare), that gets worse every second until frozen, one whose size grows with every victim | `laySnare`, `iceAge`, `blackDeath` in `Apocalypse.java` |
-| A line between two points that springs on the first enemy through it, tied with two casts | `tripWeb`, `watchTripLine` in `Apocalypse.java` |
-| `Reel` (a grappling line, a pull to the middle), `DamageLink.share` growing as the web catches more | `webSwing`, `tangle`, `drawInFate` in `Apocalypse.java` |
-| A drain that heals the caster, and a mob it would kill rising as a `Marionette` instead | `drain`, `riseAsServant` in `Apocalypse.java` |
-| Things falling near random enemies in a circle (meteors, lightning), a moving tornado that lifts and throws | `fallingSpot`, `doomFalls`, `tornadoTick` in `Apocalypse.java` |
-| `StoredDamage` (a curse that comes due) | `curse` in `Apocalypse.java` |
-| `EmpoweredHit` (a backstab), a teleport behind someone that faces them | `fatalStep`, `spotBehind` in `Apocalypse.java` |
-| `Substitute` with a mirror that rises and shatters at the attacker | `readyMirrorSubstitute`, `mirrorEscape` in `Apocalypse.java` |
-| `Concealment` that the same key ends (out where you aim, or back where you went in) | `enterMirrorWorld`, `exitWhereYouAim`, `returnFromMirror`, `mirrorWorldTick` in `Apocalypse.java` |
-| Things on the ground that charge while enemies stand in front of them, and go off together | `placeShard`, `chargeShards`, `shatterShards` in `Apocalypse.java` |
-| `Glide` with a `Seeker` flock at the end that goes for everyone passed | `wings`, `wingsBurst` in `BeautyGoddess.java` |
-| `Swarm` with `Flight` and invisibility | `batSwarm`, `swarmTick`, `reform` in `BeautyGoddess.java` |
-| `Marionette.spawnSummon` (creatures out of a door, one after another), `Spells.growPlants` in a `Zone` | `doorOfSummoning`, `creation` in `BeautyGoddess.java` |
-| `AbilityWheel.quickCastCooldown(false).quickCastCost(2f)` (sneak recast: no cooldown, double price) | `POTIONS`, `MOON_WHEEL` in `BeautyGoddess.java` |
-| `Concealment` forms that end each other (only one at a time), `DeathWard` armed only inside your own `Zone` | `endForms`, `moonlightForm` in `BeautyGoddess.java` |
-| `Dome` (a dome that keeps out, a sphere that holds in, mended in place), `DamageLink.redirect` from every ally | `protection`, `cage`, `mendDome`, `transference` in `HandOfGod.java` |
-| `Zone` for friend and foe alike (`affects(one -> true)`), `ConjuredArmor` timed or until cast again, `ConjuredWeapon` with an upkeep and a crescent on a full swing | `lightOfDawn`, `dawnTouches`, `dawnArmor`, `drawSword`, `purifyingHit` in `HandOfGodDawn.java` |
-| A hurricane that rolls along a line tick by tick and hits each one once | `releaseHurricane`, `hurricaneReaches` in `HandOfGodDawn.java` |
-| `WeaponCoat` chosen by the target, `Unnoticed`, `GiantForm` with madness, reading an enemy into chat | `alchemy`, `coatFor`, `mindConcealment`, `giantForm`, `giantSecond`, `read` in `HandOfGodDemonHunting.java` |
-| `Concealment` riding along with a host, `Reel` while hidden, `Spells.lightNear` / `lightAimed`, `Spells.strikeThrough`, `Burial`, `StoredDamage` paid back twice, a `Zone` that weakens what enemies deal | `mercuryLiquefaction`, `mercuryStep`, `lightConcealment`, `twilightSword`, `slam`, `passageOfTime`, `divineKingdom`, `kingdomCut` in `HandOfGodTwilight.java` |
-| `Reel` that drags an enemy in and a `Root` that holds it until a fixed moment, `Bleeding`, `Reel` on the caster for a leap, `GiantForm` + `ConjuredWeapon` claws, `Taunt` or `Fear` by what the target is, `Spells.isFullMoonNight` | `chainOne`, `restraint`, `moonstruck`, `pounce`, `claws`, `werewolfForm`, `fullMoonTick` in `Abomination.java` |
-| `Fallen` (the dead rise, reserved first), `Zone.around` that freezes each one once, `ConjuredArmor.projectileCut`, one `Countdown` for several targets | `raiseTheDead`, `graveChill`, `undyingFlesh`, `deathSentence` in `AbominationZombie.java` |
-| `Hurled` things shared out among the enemies in sight, `DamageLink.share` with a listener for its look, a `Root` renewed while the caster stands still, `Dome.sphere` with a `Zone` inside, a seal that is `Slumber` + `Root` + its own "untouchable" mark (not `Concealment`, which would hide the coffin too), two `Zone`s on one spot (foes and friends) | `animateObjects`, `graveShackles`, `thornedMausoleum`, `coffinOfAges`, `thornGarden` in `AbominationChains.java` |
-| `Connection` (the one in sight, else the newest anywhere), `Trap` seen by its owner only, `Zone` + `Taunt.brawl` + `Nocturnality.forceNight`, `Contagion` that deepens by stage, a shrinking `GiantForm` whose end is a `Misfortune.befall` on everyone with your curse (`Misfortune.sourceId`), a wheel entry that ends itself for free (`.free(...)`) | `curseByConnection`, `cursedArtifact`, `riteOfSilence`, `baneMist`, `ancientBlight`, `abominationForm` in `AbominationCurses.java` |
-| `Spells.reflectionNear` / `reflectionAimed` with `Concealment` on the way, `Parasite` entered a moment after the cast (paid back if it fails) with an upkeep and the key that steps out, `Marionette.control` on wild vexes before summoning the rest | `mirrorStep`, `possession`, `HOOKS`, `ghostHost` in `AbominationWraith.java` |
-| `Study` (every hit on what you know is stronger; an eye only the caster sees through a listener), `Scrolls` (four kinds registered at once, read later, written by hand), `Orbit` with `KnowledgeEmperorFx.starGuardTick` as its look, a wheel whose every entry's cost goes through one rule (`.costBy(KnowledgeEmperor::costFor)`: a free next cast), `Substitute` + `EmpoweredHit` (slip a blow, the next hit is a strike), `Spells.strikeTrue` for "ignores armor" | `pry`, `spellbolts`, `readScroll`, `inscribe`, `sidestep`, `costFor` / `pay` / `afterCast` in `KnowledgeEmperor.java`; `cage`, `stellarSelf`, `fall`, `starGuard` in `KnowledgeEmperorStars.java` |
-| `Tellings` (Obscurity), `Slumber` with a stronger waking blow, an armor-free hit on one marked target (as `strikeTrue` does, by hand), `Countdown` with a rebound, `Invulnerable` + a lure to a decoy, `Dispel`, `Study.takeAround`, `Concealment` that ends on any other cast, `AbilityWheel.cooldownBy`, a `Zone` that halves costs and refills a pouch | `beauty`, `achillesHeel`, `prophecyOfRuin` in `KnowledgeEmperorRetellings.java`; `informatization`, `erase`, `condenseKnowledge`, `embodiment`, `indoctrination`, `divineKingdom` in `KnowledgeEmperorKnowledge.java` |
-| `Corrosion` with a listener for its look, `Falter` through a mark's miss share, `Wall` (a gate), `Dome.crossedBy` + `Dome.flip`, `Zone.covers` (a field that swings damage and makes casts free), `Zone.addShelter`, `Exile` (an enemy, an ally, yourself), `Spells.strikeTrue`, `AbilityWheel.free` for a recast that closes | `corrosion`, `blast`, `magnify`, `exploit` in `PrinceOfAbolitionFallen.java`; `ruin`, `entropy`, `abolition`, `exile`, `decree` in `PrinceOfAbolitionSovereign.java`; `gate`, `aimedShell`, the events in `PrinceOfAbolition.java` |
-| `Appraisal` with a `WeaknessTable` and a listener for the lens, every hit routed through one helper that names its kind (`hit`), `Exposed`, `History` (a step back with half the lost health), `Cooldowns` on single keys, one cost rule for keys and wheels (`costFor` / `pay` / `afterCast`, with `addCostRule` for later), a `Zone` that helps allies and slows enemies and counts its own beats, `Zone.covers` for a bonus to casts made inside it | `appraise`, `exploitFlaw`, `flawGives`, `recall`, `survey`, `ritualCircle`, `costFor`, `lasting` in `Illuminator.java` |
-| `Construct` builders with a material table and a decoy (`.shown()` with copied gear and `Taunt`), creative flight with fuel as a jetpack, `Concealment` + `Spells.blinkSpot` as a steam form, a beam through blocks that touches the hidden too (`Spells.isFriend`), `Enfeebled` + `Spells.addCostScale` (Eroded), a wheel entry that is free while what it made lasts (`.free(...)`); `GiantForm` + `ConjuredArmor` that end each other, a held target kept in its cube by hand, `AbilityLock`, `Exile` with a toll on return, a `Zone` that keeps constructs going (`Construct.extend`) and scales costs and cooldowns (`Cooldowns.addScale`) | `livingDoll`, `golem`, `mechanicalBody`, `bodyTick`, `dissociation`, `knowledgeSpirit` in `IlluminatorAlchemy.java`; `rewritePrinciples`, `colossus`, `mathematicalMaze`, `illusoryBook`, `mechanicalHeaven` in `IlluminatorCivilization.java` |
-| A hitscan volley that carries the target's weakness, a `Zone` used as a turret (it fires on its own beat, a `Shot` each time), `ConjuredArmor` as a ward that bursts when used up, `Spells.aimAlly`, `AbilityWheel.resetCooldown`; a ladder of curses (`Bleeding` + `NoHeal`, `Enfeebled` + `Vulnerable`), `Gravity` in a `Zone`, `Unreadable` put on again by a `Zone`, a shower that is stronger under another of your zones | `clockworkRifle`, `spiritCannon`, `mysticBrooch` in `IlluminatorWorkshop.java`; `starOfCurses`, `blessingOfStars`, `falseConstellations`, `meteorShower` in `IlluminatorAstronomy.java` |
+| `PathwayAbilities`, `Beyonder.castUnbound`, `StolenAbilities` | `steal`, `pickToSteal`, `releaseStolen`, `castStolen` in `ErrorPathway.java` |
+| `Trap`, a fuse with `Later.run`, a blast that is weaker at its rim | `setTrap`, `springTrap`, `plantCharge`, `burnFuse`, `fireBlast` in `RedPriestPathway.java` |
+| `Taunt` (on the caster, and `brawl`) with `Vulnerable` and `SpellFx.circleUnder` | `provoke`, `repugnantAura`, `provokeShows`, `auraShows` in `RedPriestPathway.java` |
+| `Transit.steered` with a `Shot` whose range grows with digestion; `Concealment` with a decoy that blows up | `flameTransformation`, `flameRange`, `misdirection`, `fuseBlast` in `RedPriestPathway.java` |
+| `RedPriestPathwayFx` displays timed to the ability (`trapSet` / `trapSnap`, `powderKeg` with sparks at `kegFuse`, `battleCry`, `flameFigure`) | `setTrap`, `springTrap`, `plantCharge`, `provokeShows`, `misdirection` in `RedPriestPathway.java` |
+| `Seeker.launchAt` (a flock of fire ravens with flapping wings), a dash with `FallGuard` | `fireRavens`, `ravenStrikes`, `dash`, `dashTrail` in `RedPriestPathway.java` |
+| `SpellFx.tether`, `SpellFx.closingRing`, a model that circles over a head (a pivot away from its middle, and `.spin`) | `theftShows`, `flyInto` in `ErrorPathway.java` |
+| `Parasite` with `HudTimer`, an upkeep paid once a second | `parasitize`, `parasiteEntered`, `parasiteTick`, `parasiteLeft` in `ErrorPathway.java` |
+| `Contagion` (a plague that jumps on, stronger each time) | `plague` in `Demoness.java` |
+| `AbilityWheel` (silk and catastrophe selection, with nearby mirror charge feeding the chosen catastrophe) | `SILKS`, `CATASTROPHES`, `castDisaster` in `Demoness.java`; `feedCatastrophe` in `DemonessMechanics.java` |
+| `Zone` that holds once then slows (a snare), that gets worse every second until frozen, one whose size grows with every victim | `laySnare`, `iceAge`, `blackDeath` in `Demoness.java` |
+| A line between two points that springs on the first enemy through it, tied with two casts | `tripWeb`, `watchTripLine` in `Demoness.java` |
+| `Reel` (a grappling line, a pull to the middle), `DamageLink.share` growing as the web catches more | `webSwing`, `tangle`, `drawInFate` in `Demoness.java` |
+| A drain that heals the caster, and a mob it would kill rising as a `Marionette` instead | `drain`, `riseAsServant` in `Demoness.java` |
+| Things falling near random enemies in a circle (meteors, lightning), a moving tornado that lifts and throws | `fallingSpot`, `doomFalls`, `tornadoTick` in `Demoness.java` |
+| `StoredDamage` (a curse that comes due) | `curse` in `Demoness.java` |
+| `EmpoweredHit` (a backstab), a teleport behind someone that faces them | `fatalStep`, `spotBehind` in `Demoness.java` |
+| `Substitute` with a mirror that rises and shatters at the attacker | `readyMirrorSubstitute`, `mirrorEscape` in `Demoness.java` |
+| `Concealment` that the same key ends (out where you aim, or back where you went in) | `enterMirrorWorld`, `exitWhereYouAim`, `returnFromMirror`, `mirrorWorldTick` in `Demoness.java` |
+| Things on the ground that charge while enemies stand in front of them, and go off together | `placeShard`, `chargeShards`, `shatterShards` in `Demoness.java` |
+| `Glide` with a `Seeker` flock at the end that goes for everyone passed | `wings`, `wingsBurst` in `Moon.java` |
+| `Swarm` with `Flight` and invisibility | `batSwarm`, `swarmTick`, `reform` in `Moon.java` |
+| `Marionette.spawnSummon` (creatures out of a door, one after another), `Spells.growPlants` in a `Zone` | `doorOfSummoning`, `creation` in `Moon.java` |
+| `AbilityWheel.quickCastCooldown(false).quickCastCost(2f)` (sneak recast: no cooldown, double price) | `POTIONS`, `MOON_WHEEL` in `Moon.java` |
+| `Concealment` forms that end each other (only one at a time), `DeathWard` armed only inside your own `Zone` | `endForms`, `moonlightForm` in `Moon.java` |
+| `Dome` (a dome that keeps out, a sphere that holds in, mended in place), `DamageLink.redirect` from every ally | `protection`, `cage`, `mendDome`, `transference` in `TwilightGiant.java` |
+| `Zone` for friend and foe alike (`affects(one -> true)`), `ConjuredArmor` timed or until cast again, `ConjuredWeapon` with an upkeep and a crescent on a full swing | `lightOfDawn`, `dawnTouches`, `dawnArmor`, `drawSword`, `purifyingHit` in `TwilightGiantDawn.java` |
+| A hurricane that rolls along a line tick by tick and hits each one once | `releaseHurricane`, `hurricaneReaches` in `TwilightGiantDawn.java` |
+| `WeaponCoat` chosen by the target, `Unnoticed`, `GiantForm` with madness, reading an enemy into chat | `alchemy`, `coatFor`, `mindConcealment`, `giantForm`, `giantSecond`, `read` in `TwilightGiantDemonHunting.java` |
+| `Concealment` riding along with a host, `Reel` while hidden, `Spells.lightNear` / `lightAimed`, `Spells.strikeThrough`, `Burial`, `StoredDamage` paid back twice, a `Zone` that weakens what enemies deal | `mercuryLiquefaction`, `mercuryStep`, `lightConcealment`, `twilightSword`, `slam`, `passageOfTime`, `divineKingdom`, `kingdomCut` in `TwilightGiantTwilight.java` |
+| `Reel` that drags an enemy in and a `Root` that holds it until a fixed moment, `Bleeding`, `Reel` on the caster for a leap, `GiantForm` + `ConjuredWeapon` claws, `Taunt` or `Fear` by what the target is, `Spells.isFullMoonNight` | `chainOne`, `restraint`, `moonstruck`, `pounce`, `claws`, `werewolfForm`, `fullMoonTick` in `Chained.java` |
+| `Fallen` (the dead rise, reserved first), `Zone.around` that freezes each one once, `ConjuredArmor.projectileCut`, one `Countdown` for several targets | `raiseTheDead`, `graveChill`, `undyingFlesh`, `deathSentence` in `ChainedZombie.java` |
+| `Hurled` things shared out among the enemies in sight, `DamageLink.share` with a listener for its look, a `Root` renewed while the caster stands still, `Dome.sphere` with a `Zone` inside, a seal that is `Slumber` + `Root` + its own "untouchable" mark (not `Concealment`, which would hide the coffin too), two `Zone`s on one spot (foes and friends) | `animateObjects`, `graveShackles`, `thornedMausoleum`, `coffinOfAges`, `thornGarden` in `ChainedChains.java` |
+| `Connection` (the one in sight, else the newest anywhere), `Trap` seen by its owner only, `Zone` + `Taunt.brawl` + `Nocturnality.forceNight`, `Contagion` that deepens by stage, a shrinking `GiantForm` whose end is a `Misfortune.befall` on everyone with your curse (`Misfortune.sourceId`), a wheel entry that ends itself for free (`.free(...)`) | `curseByConnection`, `cursedArtifact`, `riteOfSilence`, `baneMist`, `ancientBlight`, `abominationForm` in `ChainedCurses.java` |
+| `Spells.reflectionNear` / `reflectionAimed` with `Concealment` on the way, `Parasite` entered a moment after the cast (paid back if it fails) with an upkeep and the key that steps out, `Marionette.control` on wild vexes before summoning the rest | `mirrorStep`, `possession`, `HOOKS`, `ghostHost` in `ChainedWraith.java` |
+| `Study` (every hit on what you know is stronger; an eye only the caster sees through a listener), `Scrolls` (four kinds registered at once, read later, written by hand), `Orbit` with `HermitFx.starGuardTick` as its look, a wheel whose every entry's cost goes through one rule (`.costBy(Hermit::costFor)`: a free next cast), `Substitute` + `EmpoweredHit` (slip a blow, the next hit is a strike), `Spells.strikeTrue` for "ignores armor" | `pry`, `spellbolts`, `readScroll`, `inscribe`, `sidestep`, `costFor` / `pay` / `afterCast` in `Hermit.java`; `cage`, `stellarSelf`, `fall`, `starGuard` in `HermitStars.java` |
+| `Tellings` (Obscurity), `Slumber` with a stronger waking blow, an armor-free hit on one marked target (as `strikeTrue` does, by hand), `Countdown` with a rebound, `Invulnerable` + a lure to a decoy, `Dispel`, `Study.takeAround`, `Concealment` that ends on any other cast, `AbilityWheel.cooldownBy`, a `Zone` that halves costs and refills a pouch | `beauty`, `achillesHeel`, `prophecyOfRuin` in `HermitRetellings.java`; `informatization`, `erase`, `condenseKnowledge`, `embodiment`, `indoctrination`, `divineKingdom` in `HermitKnowledge.java` |
+| `Corrosion` with a listener for its look, `Falter` through a mark's miss share, `Wall` (a gate), `Dome.crossedBy` + `Dome.flip`, `Zone.covers` (a field that swings damage and makes casts free), `Zone.addShelter`, `Exile` (an enemy, an ally, yourself), `Spells.strikeTrue`, `AbilityWheel.free` for a recast that closes | `corrosion`, `blast`, `magnify`, `exploit` in `BlackEmperorPathwayFallen.java`; `ruin`, `entropy`, `abolition`, `exile`, `decree` in `BlackEmperorPathwaySovereign.java`; `gate`, `aimedShell`, the events in `BlackEmperorPathway.java` |
+| `Appraisal` with a `WeaknessTable` and a listener for the lens, every hit routed through one helper that names its kind (`hit`), `Exposed`, `History` (a step back with half the lost health), `Cooldowns` on single keys, one cost rule for keys and wheels (`costFor` / `pay` / `afterCast`, with `addCostRule` for later), a `Zone` that helps allies and slows enemies and counts its own beats, `Zone.covers` for a bonus to casts made inside it | `appraise`, `exploitFlaw`, `flawGives`, `recall`, `survey`, `ritualCircle`, `costFor`, `lasting` in `Paragon.java` |
+| `Construct` builders with a material table and a decoy (`.shown()` with copied gear and `Taunt`), creative flight with fuel as a jetpack, `Concealment` + `Spells.blinkSpot` as a steam form, a beam through blocks that touches the hidden too (`Spells.isFriend`), `Enfeebled` + `Spells.addCostScale` (Eroded), a wheel entry that is free while what it made lasts (`.free(...)`); `GiantForm` + `ConjuredArmor` that end each other, a held target kept in its cube by hand, `AbilityLock`, `Exile` with a toll on return, a `Zone` that keeps constructs going (`Construct.extend`) and scales costs and cooldowns (`Cooldowns.addScale`) | `livingDoll`, `golem`, `mechanicalBody`, `bodyTick`, `dissociation`, `knowledgeSpirit` in `ParagonAlchemy.java`; `rewritePrinciples`, `colossus`, `mathematicalMaze`, `illusoryBook`, `mechanicalHeaven` in `ParagonCivilization.java` |
+| A hitscan volley that carries the target's weakness, a `Zone` used as a turret (it fires on its own beat, a `Shot` each time), `ConjuredArmor` as a ward that bursts when used up, `Spells.aimAlly`, `AbilityWheel.resetCooldown`; a ladder of curses (`Bleeding` + `NoHeal`, `Enfeebled` + `Vulnerable`), `Gravity` in a `Zone`, `Unreadable` put on again by a `Zone`, a shower that is stronger under another of your zones | `clockworkRifle`, `spiritCannon`, `mysticBrooch` in `ParagonWorkshop.java`; `starOfCurses`, `blessingOfStars`, `falseConstellations`, `meteorShower` in `ParagonAstronomy.java` |
 
 ## Tricks worth copying
 
-All in `AttendantOfMysteries.java`, with the method to look at in brackets.
+All in `FoolPathway.java`, with the method to look at in brackets.
 
 **Write a spell as a function of where it starts and how hard it hits** (`paperDaggers`, `airCannon`, `flameBurst`). Then the player can cast it and so can anything else: the Historical Void projection repeats them from its own hand at half power with one line each (`echo`). One thing to watch: a copy that repeats a *blast* should do it at once. A moment later it would only find what the first blast threw away.
 
@@ -4408,7 +4408,7 @@ Tests: `-PonlyTests=wheel_of_fortune_luck`.
 | `combat/MobLoot` | What a mob would drop, without killing it: `roll(mob, level, killer)`, `one(...)`. |
 | `Spells.addSidelessCheck(who -> ...)` | Two creatures for whom this holds are never friends (Deconstruct: Friend and Foe). |
 | `Spells.addNeitherCheck(who -> ...)` | It is neither good nor evil: no bonus against evil counts on it. |
-| `AngelOfRedemptionTrinity.isNamed / unname` | Whether an end has been named for a creature, and taking that end back. |
+| `EternalAeonTrinity.isNamed / unname` | Whether an end has been named for a creature, and taking that end back. |
 | `AbilityWheel.group(name)` | The entries added after it belong together: a wheel that opens as a list shows the name beside each cost. |
 | `Contracts.addPriceRule / addWorthRule` | Change what a mob asks for, or what an item is worth to it, in every deal (the Mist Sphere's too). |
 
@@ -4522,7 +4522,7 @@ FateWeave.addThen(new Then("burn", "{it} burns", null, "8 seconds of fire.", "my
 
 In order: id, words (`{it}`, `{its}` are the target), words for oneself (null: not for oneself), tooltip, icon under `textures/gui/`, then the price's factor and the check, or the price, whether it is good, the Sequence and what happens. `h.damage(n)` and `h.hold(ticks)` follow the strength and the rules for bosses and players; `h.stopBlow()` stops the blow that made it come true.
 
-Nothing comes true while the weaver is gone, and after 5 minutes of that the weave ends. The target's death ends it (a When with the id `FateWeave.DIES` hears of it first). A Then never makes its own weave come true again. In memory only. No looks of its own: `addListener((weave, moment, target) -> ...)` and `addLook("sky", (h, at, ticks) -> ...)`. `addImmunity((weaver, target) -> ...)` for those without a fate. Prices and limits are the caller's (`BladeOfFateLoom`).
+Nothing comes true while the weaver is gone, and after 5 minutes of that the weave ends. The target's death ends it (a When with the id `FateWeave.DIES` hears of it first). A Then never makes its own weave come true again. In memory only. No looks of its own: `addListener((weave, moment, target) -> ...)` and `addLook("sky", (h, at, ticks) -> ...)`. `addImmunity((weaver, target) -> ...)` for those without a fate. Prices and limits are the caller's (`EternalEdictLoom`).
 
 ### FateThreads: threads of a creature's fate
 
@@ -4584,7 +4584,7 @@ FalseBody.of(player)     FalseBody.isFalse(entity)     FalseBody.ownerId(entity)
 FalseBody.end(body)      FalseBody.endAll(player)
 ```
 
-It is a vanilla `Mannequin`, so a `LivingEntity`: enemies' spells can choose it, and it carries potion effects, Misfortune and marks if you move them onto it (`BladeOfFateDeath.shed`). The player and their friends do not hurt it, nobody heals it, and poison or wither without an attacker does not wear it down. A mob the player strikes after the body fell is not drawn any more. The armour is only its look: no stats, no enchantments, never an item. Its destruction is no death to the game: no drops, no experience, no `LivingDeathEvent`. Not saved. For a decoy that walks or is built on a mob, use `Lure`.
+It is a vanilla `Mannequin`, so a `LivingEntity`: enemies' spells can choose it, and it carries potion effects, Misfortune and marks if you move them onto it (`EternalEdictDeath.shed`). The player and their friends do not hurt it, nobody heals it, and poison or wither without an attacker does not wear it down. A mob the player strikes after the body fell is not drawn any more. The armour is only its look: no stats, no enchantments, never an item. Its destruction is no death to the game: no drops, no experience, no `LivingDeathEvent`. Not saved. For a decoy that walks or is built on a mob, use `Lure`.
 
 ### DeclaredDead: dead to the world
 

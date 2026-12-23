@@ -7,13 +7,13 @@ Run from the repository root (generate.py runs this and everything else):
         truth/scales_0,truth/scales_1,truth/scales_2 truth/stranger
 
 Everything goes to models/model_fx/truth/ and textures/model_fx/truth/. Each JSON's "credit" says what it is, where its
-pivot is and how to play it; TruthFx.java plays them all. The flat pictures (crime marks, the guilty seal, shadows on the
+pivot is and how to play it; ChaosMistPathwayFx.java plays them all. The flat pictures (crime marks, the guilty seal, shadows on the
 ground) are made by pictures.py.
 
 Rotations follow the right-hand rule: axis x: +Y tilts toward +Z; axis z: +Y tilts toward -X; axis y: +X toward -Z.
 Front = north (-Z); right = +X.
 
-To add a model: a function returning ([models], materials) and one line in BUILDERS, then a constant in TruthFx.
+To add a model: a function returning ([models], materials) and one line in BUILDERS, then a constant in ChaosMistPathwayFx.
 """
 import json
 import os

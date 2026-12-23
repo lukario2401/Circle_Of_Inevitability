@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarLaws;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.Suppression;
@@ -31,7 +31,7 @@ public final class ConditionMustNotChangeDrawback implements UniquenessDrawback 
         // Called only because it acted in the old form (the stack is already the sword): only Suppression can spare them.
         if (laws == 0 || !w.suffering() || Suppression.resists(w.player(), w.uniqueness().id())) return;
         w.reveal(this);
-        HandOfOrderFx.judged(w.level(), w.player(), Math.min(4, laws));
+        JusticiarPathwayFx.judged(w.level(), w.player(), Math.min(4, laws));
         w.player().sendOverlayMessage(Component.literal("You changed the Brass Book with " + laws + (laws == 1 ? " law" : " laws")
                 + " still written in it.").withStyle(ChatFormatting.RED));
         JusticiarLaws.lash(w.level(), w.player(), perLaw * laws);

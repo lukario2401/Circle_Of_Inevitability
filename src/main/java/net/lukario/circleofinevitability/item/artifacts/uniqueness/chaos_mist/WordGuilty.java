@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.root.Root;
@@ -50,18 +50,18 @@ public final class WordGuilty {
 
     /** The Verdict on 'target' now (no checks of its guilt or the wait). The answer. */
     public static Command.Heard pronounce(ServerLevel sl, ServerPlayer player, LivingEntity target) {
-        HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.GUILTY);
+        JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.GUILTY);
         Command.Heard heard = WordsOfOrder.hear(player, target);
         if (heard.heeds()) {
             float damage = (float) heard.amount(ChaosMistTuning.GUILTY_DAMAGE + ChaosMistTuning.GUILTY_HEALTH_SHARE * target.getMaxHealth());
             int stagger = heard.ticks(ChaosMistTuning.GUILTY_STAGGER_TICKS);
             int stacks = Guilt.stacks(target, player);                  // read before the blow: a death clears it
-            HandOfOrderFx.violation(sl, target, heard.obeyed() ? 3 : 2);
+            JusticiarPathwayFx.violation(sl, target, heard.obeyed() ? 3 : 2);
             target.invulnerableTime = 0;
             target.hurtServer(sl, sl.damageSources().indirectMagic(player, player), damage);
             if (target.isAlive()) {
                 Root.apply(target, stagger, RootRestriction.EVERYTHING);
-                HandOfOrderFx.halted(sl, target, stagger, "chaos_mist_guilty_" + target.getId());
+                JusticiarPathwayFx.halted(sl, target, stagger, "chaos_mist_guilty_" + target.getId());
             }
             if (stacks > 0) {
                 if (target.isAlive()) Guilt.spend(target, player, stacks);

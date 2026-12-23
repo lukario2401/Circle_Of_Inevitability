@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -351,7 +351,7 @@ public final class DoorLastExit {
             Vec3 floor = at.add(0, 0.05, 0).subtract(DoorTeleportFx.ahead(yaw).scale(0.75));
             DoorFx.door(FRAME, 1.5f).leafColor(PANTS_BLUE).lifetime(26).fade(0, 10).grows(0.3f, 4).opens(8, -110f).shuts(20, 26)
                     .show(sl, floor, yaw, -90f);                                 // lying in the floor
-            ModelFx gate = KeyOfStarsFx.STAR_GATE.color(0xC0C8D0FF).scale(3.4f).lifetime(24).fade(0, 12).spin(-9f)
+            ModelFx gate = DoorPathwayFx.STAR_GATE.color(0xC0C8D0FF).scale(3.4f).lifetime(24).fade(0, 12).spin(-9f)
                     .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
                     .key(6, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
             ParticleShapes.model(sl, gate, at.add(0, 0.06, 0), sl.getRandom().nextFloat() * 360f, 0f, 0f);

@@ -126,7 +126,9 @@ A player's Pathway is saved as its name, so a new name has to be the same text i
 | `ProfanePresbyter.pathwayColor` | the color of its souls for Grazing |
 | this file | the tables above |
 
-Players who already have the old name keep it until `/sequence pathway <player> "<new name>"` sets the new one. The class and method names (`hangedManDivination`, `HangedManFx`) can stay as they are; only the text matters.
+Add the old and new name to `PathwayNames.RENAMED`: players, mobs, items and commands with the old name then get the new one by themselves.
+
+Classes and packages are named after the Pathway: `beyonder_characteristics/twilight_giant/TwilightGiant.java`. Where a sealed artifact already has the name (`Fool`, `Justiciar`, `Door...`), or Java or the spell kit does (`Error`, `Darkness`), the Pathway's classes add `Pathway`: `FoolPathway`, `DoorPathwayFx`, `ErrorPathway`. The ids of icons, sounds, models, saved data and game tests keep the older names, because worlds and resource packs depend on them.
 
 ## Passives
 
@@ -138,101 +140,101 @@ What a Beyonder always has from a Sequence on (that Sequence and every stronger 
 | Poison does not take (removed at every check) | Moon | 9 |
 | Strength I | Moon | 8 |
 | Night Vision, and half a heart back every second while hurt | Moon | 7 |
-| Its own potions and medicine last 1.5 times as long (in `BeautyGoddess`, `POTION_MASTERY`) | Moon | 6 |
-| Speed II while it is dark outside (the last one given runs out up to 30 s into the day); afterimages of moonlight while sprinting (in `BeautyGoddess`) | Moon | 5 |
+| Its own potions and medicine last 1.5 times as long (in `Moon`, `POTION_MASTERY`) | Moon | 6 |
+| Speed II while it is dark outside (the last one given runs out up to 30 s into the day); afterimages of moonlight while sprinting (in `Moon`) | Moon | 5 |
 | Regeneration I | Moon | 4 |
 | A mob hunting you loses you now and then (30% each second) | Moon | 1 |
 | Strength I | Twilight Giant | 9 |
 | Supernatural damage (magic, wither, explosions, lightning, freezing) 25% less; blindness and nausea do not take (`status/SupernaturalResistance`) | Twilight Giant | 8 |
-| Weapon Mastery: attacks 10% faster, half a block more reach (in `HandOfGod`, `beyonder/Physique`) | Twilight Giant | 7 |
-| Giant's Physique: 15% taller, two more hearts (in `HandOfGod`) | Twilight Giant | 6 |
-| Resistance I; half knockback (in `HandOfGod`) | Twilight Giant | 5 |
-| Tracking: enemies you hit leave footprints only you see for 20 s; Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight (in `HandOfGod`) | Twilight Giant | 4 |
+| Weapon Mastery: attacks 10% faster, half a block more reach (in `TwilightGiant`, `beyonder/Physique`) | Twilight Giant | 7 |
+| Giant's Physique: 15% taller, two more hearts (in `TwilightGiant`) | Twilight Giant | 6 |
+| Resistance I; half knockback (in `TwilightGiant`) | Twilight Giant | 5 |
+| Tracking: enemies you hit leave footprints only you see for 20 s; Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight (in `TwilightGiant`) | Twilight Giant | 4 |
 | Dawn Aura: evil and undead within 6 blocks take 1.5 damage each second | Twilight Giant | 3 |
 | Twilight Resistance: wither does not take, nothing stops your healing, you cannot rot (`status/Decay`) | Twilight Giant | 2 |
-| Divine Touch: bare-handed blows do 6 more and the target cannot heal for 3 s (in `HandOfGod`) | Twilight Giant | 1 |
+| Divine Touch: bare-handed blows do 6 more and the target cannot heal for 3 s (in `TwilightGiant`) | Twilight Giant | 1 |
 | Twilight Aura: enemies within 16 blocks are slowed and weakened and cannot heal | Twilight Giant | 0 |
-| Night Vision; Nocturnality: in full dark (night, caves) Strength I, Speed I and half a heart back each second (in `KnightOfMisfortune`, `nocturnality`) | Darkness | 9 |
-| A chime only you hear when a mob starts hunting you unseen or in the dark (in `KnightOfMisfortune`) | Darkness | 9 |
-| Steady Hand: falls shorter than 6 blocks do not hurt; bows and crossbows draw 25% faster (in `KnightOfMisfortune`) | Darkness | 8 |
-| Resonance: poems give back a quarter of their price and can be cast while silenced; spirituality comes back 25% faster (in `KnightOfMisfortune` and `KnightOfMisfortunePoems`) | Darkness | 7 |
+| Night Vision; Nocturnality: in full dark (night, caves) Strength I, Speed I and half a heart back each second (in `DarknessPathway`, `nocturnality`) | Darkness | 9 |
+| A chime only you hear when a mob starts hunting you unseen or in the dark (in `DarknessPathway`) | Darkness | 9 |
+| Steady Hand: falls shorter than 6 blocks do not hurt; bows and crossbows draw 25% faster (in `DarknessPathway`) | Darkness | 8 |
+| Resonance: poems give back a quarter of their price and can be cast while silenced; spirituality comes back 25% faster (in `DarknessPathway` and `DarknessPathwayPoems`) | Darkness | 7 |
 | Spirit Sight: spirits, summons, the undead and sleepers within 16 blocks are marked for you alone | Darkness | 6 |
-| Spirit Teeth: four spirits out at once (eight from Sequence 4) (in `KnightOfMisfortuneSpirits`) | Darkness | 5 |
+| Spirit Teeth: four spirits out at once (eight from Sequence 4) (in `DarknessPathwaySpirits`) | Darkness | 5 |
 | Deep Night: Strength II and Regeneration I in full dark, Weakness I in bright day sun; Veil: still in the dark for 3 s, you are `Unnoticed` | Darkness | 4 |
 | Horror Aura: weaker enemies within 8 blocks (4 sneaking) tremble: weak mobs flee, weaker players are slowed, sick when they look at you | Darkness | 3 |
-| Presence of Concealment: no ability can pick you in the dark or while you sneak; enemies within 10 blocks are always slowed and cannot sprint (in `KnightOfMisfortune`) | Darkness | 2 |
-| Archangel Body: six more hearts, Strength I, Speed I; Ill Omen: whoever hurts you has a 25% chance to carry a level of Misfortune; Misfortune does not take on you (in `KnightOfMisfortune`) | Darkness | 1 |
+| Presence of Concealment: no ability can pick you in the dark or while you sneak; enemies within 10 blocks are always slowed and cannot sprint (in `DarknessPathway`) | Darkness | 2 |
+| Archangel Body: six more hearts, Strength I, Speed I; Ill Omen: whoever hurts you has a 25% chance to carry a level of Misfortune; Misfortune does not take on you (in `DarknessPathway`) | Darkness | 1 |
 | Eternal Slumber: sleep, fear and taunts do not take, supernatural damage halved; Horror: every 6 s whoever looks at you within 24 blocks flinches; Ill Omen always, as Catastrophe | Darkness | 0 |
 | Strength I | Chained | 9 |
-| Lunatic Mind: fear and nausea do not take; Full Moon: on a full-moon night under the open sky Strength II and Speed I, Werewolf Form's madness fills twice as fast, Restraint cuts only 35% and Lunar Frenzy's crash lasts twice as long (in `Abomination`) | Chained | 8 |
-| Keen Senses: Speed I, Night Vision, and a sound only you hear when a mob starts hunting you out of sight (in `Abomination`) | Chained | 7 |
-| Unliving Body: Regeneration I; poison, hunger and freezing do not take; projectiles do 25% less (in `Abomination`) | Chained | 6 |
-| Weightless: no fall damage; spirits, ghosts and summons within 16 blocks are marked for you alone (in `Abomination`) | Chained | 5 |
-| Puppeteer: what you summon or take over lasts 1.5 times as long (in `Abomination`, `servantTicks`) | Chained | 4 |
-| Whispering Curse: whoever hits you in melee has a 15% chance to be cursed (Misfortune I); a hush does not stop your abilities (in `Abomination`) | Chained | 3 |
-| Bane Aura: enemies within 10 blocks carry Misfortune I; Misfortune, fear and decay do not take on you (`Abomination.baneAura`) | Chained | 2 |
-| Collection of Curses: the curses you lay last 1.5 times as long; a melee attacker is cursed 25% of the time (in `Abomination`) | Chained | 1 |
-| Chained Aura: enemies within 16 blocks are slowed and cannot teleport; a melee attacker takes 4 thorn damage (`Abomination.chainedAura`) | Chained | 0 |
-| Sequence Might: 5% more attack, defense, range, area and duration for every Sequence reached (5% at 9, 50% at 0), and 5% more attack and defense for every standing mausoleum; Law & Order: 2% less damage taken for every standing order (in `PrinceOfAbolition`) | Black Emperor | 9 |
+| Lunatic Mind: fear and nausea do not take; Full Moon: on a full-moon night under the open sky Strength II and Speed I, Werewolf Form's madness fills twice as fast, Restraint cuts only 35% and Lunar Frenzy's crash lasts twice as long (in `Chained`) | Chained | 8 |
+| Keen Senses: Speed I, Night Vision, and a sound only you hear when a mob starts hunting you out of sight (in `Chained`) | Chained | 7 |
+| Unliving Body: Regeneration I; poison, hunger and freezing do not take; projectiles do 25% less (in `Chained`) | Chained | 6 |
+| Weightless: no fall damage; spirits, ghosts and summons within 16 blocks are marked for you alone (in `Chained`) | Chained | 5 |
+| Puppeteer: what you summon or take over lasts 1.5 times as long (in `Chained`, `servantTicks`) | Chained | 4 |
+| Whispering Curse: whoever hits you in melee has a 15% chance to be cursed (Misfortune I); a hush does not stop your abilities (in `Chained`) | Chained | 3 |
+| Bane Aura: enemies within 10 blocks carry Misfortune I; Misfortune, fear and decay do not take on you (`Chained.baneAura`) | Chained | 2 |
+| Collection of Curses: the curses you lay last 1.5 times as long; a melee attacker is cursed 25% of the time (in `Chained`) | Chained | 1 |
+| Chained Aura: enemies within 16 blocks are slowed and cannot teleport; a melee attacker takes 4 thorn damage (`Chained.chainedAura`) | Chained | 0 |
+| Sequence Might: 5% more attack, defense, range, area and duration for every Sequence reached (5% at 9, 50% at 0), and 5% more attack and defense for every standing mausoleum; Law & Order: 2% less damage taken for every standing order (in `BlackEmperorPathway`) | Black Emperor | 9 |
 | Silver Tongue: Hero of the Village (better prices) | Black Emperor | 9 |
-| Physical Enhancement: Strength I and two more hearts; Mental Resistance: mind effects of this Pathway last half as long on you (hearts in `PrinceOfAbolition`, the rest in `PrinceOfAbolitionMarks`) | Black Emperor | 8 |
-| Everyone Has A Price: piglins never turn on you; Sanctuary round your mausoleums (in `PrinceOfAbolition`, `PrinceOfAbolitionMausoleums`) | Black Emperor | 7 |
-| Weakness Detection: a gold keyhole over the enemy you look at, for you alone; the first hit on a mob that was not after you is a crit (in `PrinceOfAbolition`) | Black Emperor | 6 |
-| Presence: weak hostile mobs (30 health or less) within 6 blocks are slowed and half as likely to pick you (`PrinceOfAbolition.presence`) | Black Emperor | 5 |
-| Favorable Ground: hidden or invisible enemies within 16 blocks cannot stay hidden near you, and the invisible ones glow (in `PrinceOfAbolition`) | Black Emperor | 4 |
-| Loose Order: projectiles coming at you drift up to 10 degrees off (in `PrinceOfAbolition`) | Black Emperor | 2 |
-| Beyond the World: damage with no attacker (lightning, explosions, magic, fire) is half lost (in `PrinceOfAbolition`) | Black Emperor | 1 |
-| Their Order: everything you leave standing lasts 25% longer, mausoleums too (`PrinceOfAbolition.duration`); Last Rebirth: with no mausoleum left but 3 orders standing, a killing blow puts you out of the world for 10 seconds and you rise where you fell, once every 10 minutes (`PrinceOfAbolitionMausoleums`) | Black Emperor | 0 |
-| Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight, and hidden things within 6 blocks show faintly to you; Whisper of the Hidden Sage: every 4 to 6 minutes your next ability costs nothing (`KnowledgeEmperor.mysteryPryerSenses`, the chime in `KnowledgeEmperor`) | Hermit | 9 |
-| Fighting Knowledge: attacks 10% faster, half a block more reach, every melee hit adds 5% Study (in `KnowledgeEmperor`, `beyonder/Physique`, `status/Study`) | Hermit | 8 |
-| Warlock's Mind: harmful effects put on you last a quarter less (in `KnowledgeEmperor`) | Hermit | 7 |
-| Starlight: at night under open sky, spirituality comes back 25% faster (`KnowledgeEmperor.starlight`) | Hermit | 5 |
-| Information Skin: damage with no attacker 25% less, knockback 25% less (`KnowledgeEmperor.informationSkin`, `status/SupernaturalResistance`, `beyonder/Physique`) | Hermit | 4 |
-| Clairaudience: a concealed enemy within 32 blocks that moves or strikes chimes from where it is, for you alone (`KnowledgeEmperor.clairaudience`) | Hermit | 3 |
-| Sage's Mind: nausea, blindness and darkness do not take; nobody can build Study on you (in `KnowledgeEmperor`) | Hermit | 2 |
-| Law of Three: the third cast in a row, each within 20 s of the last, is free and your hits do half again as much for 3 s (`KnowledgeEmperor.costFor`, `afterCast`) | Hermit | 1 |
-| Embodiment: enemies within 24 blocks gain 2% Study a second; your Study fades half as fast (`KnowledgeEmperor.hermitPresence`) | Hermit | 0 |
-| Quick Study: an ability cast again within 20 s of the last time costs 10% less (`Illuminator.costFor`) | Paragon | 9 |
-| Field Physique: two more hearts; falls, drowning, cacti and walls hurt a quarter less (in `Illuminator`) | Paragon | 8 |
-| Appraiser's Eye: the name and health of the enemy you look at (24 blocks) by the hotbar, in its weakness's color once Appraised (in `Illuminator`, `combat/HudCounter`) | Paragon | 7 |
-| Craftsman's Hands: the Workshop wheel's cooldowns 15% shorter, what it makes lasts 25% longer (`IlluminatorWorkshop`, `Illuminator.lasting`) | Paragon | 6 |
-| Starlight: at night under open sky, spirituality comes back 20% faster and you see in the dark (`Illuminator.starlight`) | Paragon | 5 |
-| Constructor's Bond: your constructs within 16 blocks heal 1% a second and are traced for you (`Illuminator.constructorsBond`) | Paragon | 4 |
-| Absorption: every enemy within 6 blocks loses 1 a second and you heal half of it, 2 a second at most (`Illuminator.absorption`) | Paragon | 3 |
-| Analysis: the concealed, unnoticed and invisible within 16 blocks are dragged into the open (`status/Exposed`) and marked for you, as are those with a Substitute ready (`Illuminator.analysis`) | Paragon | 2 |
-| Enlightenment Aura: allies within 16 blocks (you too) spend 10% less on every ability, and nausea and blindness on them last half as long (`Illuminator.auraCost`, `enlightenmentAura`, the effect event in `Illuminator`) | Paragon | 1 |
-| Reality Knowledge: your Appraised marks last twice as long; nobody can Appraise you, lock your abilities or build Study on you (in `Illuminator`) | Paragon | 0 |
+| Physical Enhancement: Strength I and two more hearts; Mental Resistance: mind effects of this Pathway last half as long on you (hearts in `BlackEmperorPathway`, the rest in `BlackEmperorPathwayMarks`) | Black Emperor | 8 |
+| Everyone Has A Price: piglins never turn on you; Sanctuary round your mausoleums (in `BlackEmperorPathway`, `BlackEmperorPathwayMausoleums`) | Black Emperor | 7 |
+| Weakness Detection: a gold keyhole over the enemy you look at, for you alone; the first hit on a mob that was not after you is a crit (in `BlackEmperorPathway`) | Black Emperor | 6 |
+| Presence: weak hostile mobs (30 health or less) within 6 blocks are slowed and half as likely to pick you (`BlackEmperorPathway.presence`) | Black Emperor | 5 |
+| Favorable Ground: hidden or invisible enemies within 16 blocks cannot stay hidden near you, and the invisible ones glow (in `BlackEmperorPathway`) | Black Emperor | 4 |
+| Loose Order: projectiles coming at you drift up to 10 degrees off (in `BlackEmperorPathway`) | Black Emperor | 2 |
+| Beyond the World: damage with no attacker (lightning, explosions, magic, fire) is half lost (in `BlackEmperorPathway`) | Black Emperor | 1 |
+| Their Order: everything you leave standing lasts 25% longer, mausoleums too (`BlackEmperorPathway.duration`); Last Rebirth: with no mausoleum left but 3 orders standing, a killing blow puts you out of the world for 10 seconds and you rise where you fell, once every 10 minutes (`BlackEmperorPathwayMausoleums`) | Black Emperor | 0 |
+| Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight, and hidden things within 6 blocks show faintly to you; Whisper of the Hidden Sage: every 4 to 6 minutes your next ability costs nothing (`Hermit.mysteryPryerSenses`, the chime in `Hermit`) | Hermit | 9 |
+| Fighting Knowledge: attacks 10% faster, half a block more reach, every melee hit adds 5% Study (in `Hermit`, `beyonder/Physique`, `status/Study`) | Hermit | 8 |
+| Warlock's Mind: harmful effects put on you last a quarter less (in `Hermit`) | Hermit | 7 |
+| Starlight: at night under open sky, spirituality comes back 25% faster (`Hermit.starlight`) | Hermit | 5 |
+| Information Skin: damage with no attacker 25% less, knockback 25% less (`Hermit.informationSkin`, `status/SupernaturalResistance`, `beyonder/Physique`) | Hermit | 4 |
+| Clairaudience: a concealed enemy within 32 blocks that moves or strikes chimes from where it is, for you alone (`Hermit.clairaudience`) | Hermit | 3 |
+| Sage's Mind: nausea, blindness and darkness do not take; nobody can build Study on you (in `Hermit`) | Hermit | 2 |
+| Law of Three: the third cast in a row, each within 20 s of the last, is free and your hits do half again as much for 3 s (`Hermit.costFor`, `afterCast`) | Hermit | 1 |
+| Embodiment: enemies within 24 blocks gain 2% Study a second; your Study fades half as fast (`Hermit.hermitPresence`) | Hermit | 0 |
+| Quick Study: an ability cast again within 20 s of the last time costs 10% less (`Paragon.costFor`) | Paragon | 9 |
+| Field Physique: two more hearts; falls, drowning, cacti and walls hurt a quarter less (in `Paragon`) | Paragon | 8 |
+| Appraiser's Eye: the name and health of the enemy you look at (24 blocks) by the hotbar, in its weakness's color once Appraised (in `Paragon`, `combat/HudCounter`) | Paragon | 7 |
+| Craftsman's Hands: the Workshop wheel's cooldowns 15% shorter, what it makes lasts 25% longer (`ParagonWorkshop`, `Paragon.lasting`) | Paragon | 6 |
+| Starlight: at night under open sky, spirituality comes back 20% faster and you see in the dark (`Paragon.starlight`) | Paragon | 5 |
+| Constructor's Bond: your constructs within 16 blocks heal 1% a second and are traced for you (`Paragon.constructorsBond`) | Paragon | 4 |
+| Absorption: every enemy within 6 blocks loses 1 a second and you heal half of it, 2 a second at most (`Paragon.absorption`) | Paragon | 3 |
+| Analysis: the concealed, unnoticed and invisible within 16 blocks are dragged into the open (`status/Exposed`) and marked for you, as are those with a Substitute ready (`Paragon.analysis`) | Paragon | 2 |
+| Enlightenment Aura: allies within 16 blocks (you too) spend 10% less on every ability, and nausea and blindness on them last half as long (`Paragon.auraCost`, `enlightenmentAura`, the effect event in `Paragon`) | Paragon | 1 |
+| Reality Knowledge: your Appraised marks last twice as long; nobody can Appraise you, lock your abilities or build Study on you (in `Paragon`) | Paragon | 0 |
 | Physical Enhancement: Strength I | Condenser | 9 |
-| Stargazing: standing still for 3 s under the open sky brings spirituality back 30% faster, twice that at night (`StarDragon.stargazing`) | Condenser | 9 |
-| Spiritual Intuition: a chime and a ring on the ground, for you alone, when a mob starts hunting you from out of sight (in `StarDragon`) | Condenser | 8 |
-| Star's Embrace: two more hearts and half fall damage (in `StarDragon`) | Condenser | 7 |
-| Sense of Passages: the concealed, unnoticed and invisible within 12 blocks are outlined for you and cannot stay unnoticed (`StarDragon.senseOfPassages`) | Condenser | 6 |
-| Starlight Scales: Resistance I, half knockback, fast swimming in water (`StarDragon.starlightScales`, its footing in `StarDragon`) | Condenser | 5 |
-| Dense Body: nothing pulls, pushes or lifts you (`Spells.addMoveImmunity`), no knockback, no fall damage (in `StarDragon`) | Condenser | 4 |
-| Fission Touch: a blow you strike arcs on to the nearest other enemy within 4 blocks for a quarter of it (in `StarDragon`) | Condenser | 3 |
-| Radiance: enemies within 8 blocks are burned 4 a second, twice the undead; only a glow is drawn (`StarDragon.radiance`) | Condenser | 2 |
-| Gravity Authority: no Heaviness takes on you (`Weight.addImmunity`), and projectiles of the other side within 6 blocks fly at half speed (in `StarDragon`) | Condenser | 1 |
-| Weight and Density: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`), and your steps shake the ground (in `StarDragon`) | Condenser | 0 |
-| Spirit Sense: night vision wherever it is dark (`Observer.spiritSense`), and a chime when a mob starts hunting you from out of sight (in `Observer`) | Sublunary Eye | 9 |
-| Reporter's Hands: Speed I, and 20% faster attacks (in `Observer`) | Sublunary Eye | 8 |
-| Painter's Eye: others' hung Paintings and hidden Traps within 16 blocks show for you, and a Painting new to you says who made it and what it does (`Observer.paintersEye`) | Sublunary Eye | 7 |
-| Fiction and Reality: Blindness, Nausea and Darkness on you last 40% shorter (an `EffectDuration` rule in `Observer`) | Sublunary Eye | 6 |
-| Featherfall: no fall damage, and sneaking in the air you drift down slowly (in `Observer`) | Sublunary Eye | 5 |
-| Demigod Body: two more hearts (`Physique.keep`), and Teleport roots on you last half as long (`Root.addDurationScale`, in `Observer`) | Sublunary Eye | 4 |
-| Prayers Heard: an ally within 48 blocks under 30% health prays: a chime, and you see them through walls for 5 seconds (`Observer.prayersHeard`) | Sublunary Eye | 3 |
-| Shadow Body: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`, in `Observer`) | Sublunary Eye | 2 |
-| Eyes Everywhere: Observation builds twice as fast (`Observation.addSpeed`), and every living thing in your Territory shows through walls (in `Observer`) | Sublunary Eye | 1 |
-| Sublunary Sight: every living thing within 64 blocks shows, nothing hidden stays hidden within 32, True Sight is always open, and attacks on you do 20% less (in `Observer`) | Sublunary Eye | 0 |
-| Dreamless: no power of sleep or dreams takes you, no phantoms, Luck I; the threads you hold of whoever you look at show (`BladeOfFatePassives`) | Eternal Edict | 9 |
-| Hears what hides: hidden and invisible creatures within 12 blocks are outlined (`BladeOfFatePassives.hearHidden`) | Eternal Edict | 8 |
-| Danger Premonition: a thread twitches about a second before a blow, shot or blast lands; Speed I (`BladeOfFatePassives.premonition`) | Eternal Edict | 7 |
-| Mute: sculk sensors and wardens do not hear your steps, swings and shots (`BladeOfFatePassives.isMuted`) | Eternal Edict | 6 |
-| Deceased: the undead leave you alone until you strike one, no need for air, poison, wither and hunger do not take, a search from beyond 32 blocks finds a dead man (`BladeOfFatePassives.deceased`) | Eternal Edict | 5 |
-| Partial Godhood: four more hearts and two for each Sequence past 4, Resistance I, half of any Misfortune; holds, fear and faltering last half as long (`BladeOfFatePassives.partialGodhood`) | Eternal Edict | 4 |
-| Prayers: you hear prayers to the Goddess of Fate at Ritual Tables within 256 blocks, and can answer; Regeneration I (`BladeOfFatePassives.prayed`) | Eternal Edict | 3 |
-| Eyeless: nothing blinds you, Night Vision, and everything alive within 48 blocks that your eyes would miss shows through walls (`BladeOfFatePassives.eyeless`) | Eternal Edict | 2 |
-| Severing Blows: a fifth of a plain blow goes past armour, what is left below 5% of its health ends, a thread once a second; Strength II (in `BladeOfFatePassives`) | Eternal Edict | 1 |
-| Eternal Life: killed, you come back out of the river of fate if 4 others live within 64 blocks (8, 16, then 32 for each time again within ten minutes); Resistance II (`BladeOfFateJudgement.diedNot`) | Eternal Edict | 0 |
+| Stargazing: standing still for 3 s under the open sky brings spirituality back 30% faster, twice that at night (`Condenser.stargazing`) | Condenser | 9 |
+| Spiritual Intuition: a chime and a ring on the ground, for you alone, when a mob starts hunting you from out of sight (in `Condenser`) | Condenser | 8 |
+| Star's Embrace: two more hearts and half fall damage (in `Condenser`) | Condenser | 7 |
+| Sense of Passages: the concealed, unnoticed and invisible within 12 blocks are outlined for you and cannot stay unnoticed (`Condenser.senseOfPassages`) | Condenser | 6 |
+| Starlight Scales: Resistance I, half knockback, fast swimming in water (`Condenser.starlightScales`, its footing in `Condenser`) | Condenser | 5 |
+| Dense Body: nothing pulls, pushes or lifts you (`Spells.addMoveImmunity`), no knockback, no fall damage (in `Condenser`) | Condenser | 4 |
+| Fission Touch: a blow you strike arcs on to the nearest other enemy within 4 blocks for a quarter of it (in `Condenser`) | Condenser | 3 |
+| Radiance: enemies within 8 blocks are burned 4 a second, twice the undead; only a glow is drawn (`Condenser.radiance`) | Condenser | 2 |
+| Gravity Authority: no Heaviness takes on you (`Weight.addImmunity`), and projectiles of the other side within 6 blocks fly at half speed (in `Condenser`) | Condenser | 1 |
+| Weight and Density: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`), and your steps shake the ground (in `Condenser`) | Condenser | 0 |
+| Spirit Sense: night vision wherever it is dark (`SublunaryEye.spiritSense`), and a chime when a mob starts hunting you from out of sight (in `SublunaryEye`) | Sublunary Eye | 9 |
+| Reporter's Hands: Speed I, and 20% faster attacks (in `SublunaryEye`) | Sublunary Eye | 8 |
+| Painter's Eye: others' hung Paintings and hidden Traps within 16 blocks show for you, and a Painting new to you says who made it and what it does (`SublunaryEye.paintersEye`) | Sublunary Eye | 7 |
+| Fiction and Reality: Blindness, Nausea and Darkness on you last 40% shorter (an `EffectDuration` rule in `SublunaryEye`) | Sublunary Eye | 6 |
+| Featherfall: no fall damage, and sneaking in the air you drift down slowly (in `SublunaryEye`) | Sublunary Eye | 5 |
+| Demigod Body: two more hearts (`Physique.keep`), and Teleport roots on you last half as long (`Root.addDurationScale`, in `SublunaryEye`) | Sublunary Eye | 4 |
+| Prayers Heard: an ally within 48 blocks under 30% health prays: a chime, and you see them through walls for 5 seconds (`SublunaryEye.prayersHeard`) | Sublunary Eye | 3 |
+| Shadow Body: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`, in `SublunaryEye`) | Sublunary Eye | 2 |
+| Eyes Everywhere: Observation builds twice as fast (`Observation.addSpeed`), and every living thing in your Territory shows through walls (in `SublunaryEye`) | Sublunary Eye | 1 |
+| Sublunary Sight: every living thing within 64 blocks shows, nothing hidden stays hidden within 32, True Sight is always open, and attacks on you do 20% less (in `SublunaryEye`) | Sublunary Eye | 0 |
+| Dreamless: no power of sleep or dreams takes you, no phantoms, Luck I; the threads you hold of whoever you look at show (`EternalEdictPassives`) | Eternal Edict | 9 |
+| Hears what hides: hidden and invisible creatures within 12 blocks are outlined (`EternalEdictPassives.hearHidden`) | Eternal Edict | 8 |
+| Danger Premonition: a thread twitches about a second before a blow, shot or blast lands; Speed I (`EternalEdictPassives.premonition`) | Eternal Edict | 7 |
+| Mute: sculk sensors and wardens do not hear your steps, swings and shots (`EternalEdictPassives.isMuted`) | Eternal Edict | 6 |
+| Deceased: the undead leave you alone until you strike one, no need for air, poison, wither and hunger do not take, a search from beyond 32 blocks finds a dead man (`EternalEdictPassives.deceased`) | Eternal Edict | 5 |
+| Partial Godhood: four more hearts and two for each Sequence past 4, Resistance I, half of any Misfortune; holds, fear and faltering last half as long (`EternalEdictPassives.partialGodhood`) | Eternal Edict | 4 |
+| Prayers: you hear prayers to the Goddess of Fate at Ritual Tables within 256 blocks, and can answer; Regeneration I (`EternalEdictPassives.prayed`) | Eternal Edict | 3 |
+| Eyeless: nothing blinds you, Night Vision, and everything alive within 48 blocks that your eyes would miss shows through walls (`EternalEdictPassives.eyeless`) | Eternal Edict | 2 |
+| Severing Blows: a fifth of a plain blow goes past armour, what is left below 5% of its health ends, a thread once a second; Strength II (in `EternalEdictPassives`) | Eternal Edict | 1 |
+| Eternal Life: killed, you come back out of the river of fate if 4 others live within 64 blocks (8, 16, then 32 for each time again within ten minutes); Resistance II (`EternalEdictJudgement.diedNot`) | Eternal Edict | 0 |
 
 To add one, add a line to that list (and a row here):
 

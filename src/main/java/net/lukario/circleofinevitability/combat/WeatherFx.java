@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.combat;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.apocalypse.DemonessFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragonFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness.DemonessFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.CondenserFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.minecraft.server.level.ServerLevel;
@@ -33,7 +33,7 @@ public final class WeatherFx {
     /** A funnel of wind, 2 blocks tall and wide at the top. */
     public static final ModelFx TORNADO = DemonessFx.TORNADO;
     /** A rolling crest of water, 1 block at scale 1, its curl rolling forward. */
-    public static final ModelFx WAVE = StarDragonFx.WAVE;
+    public static final ModelFx WAVE = CondenserFx.WAVE;
     /** A burning stone, its front its top (a Shot). */
     public static final ModelFx METEOR = ModelFx.of("conqueror/meteor").pivot(8, 8, 8).glow().aura(0xC0FF6A1A, 0.15f, 3).spin(18f);
     /** A flame 1 wide and 2 tall (the one the Fool steps out of). */

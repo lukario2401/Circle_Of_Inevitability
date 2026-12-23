@@ -4,7 +4,7 @@
     python3 tools/model_gen/hanged_man/render.py src/main/resources/assets/circle_of_inevitability out.png \\
         blade_of_fate/violin blade_of_fate/strands_0,blade_of_fate/strands_8          (a look at them without the game)
 
-To add one: a function under @model, named as the model; BladeOfFateFx has a constant for each.
+To add one: a function under @model, named as the model; EternalEdictFx has a constant for each.
 """
 import math
 import sys

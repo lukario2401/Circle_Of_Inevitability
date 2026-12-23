@@ -200,7 +200,7 @@ public final class RedPriestGameTests {
         U.select(p, U.power("red_priest/endless_war"));
         U.state(p).putLong("ready_at", 0);
         U.item().use(p.level(), p, InteractionHand.MAIN_HAND);
-        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.ConquerorHigher.endlessWarActive(p),
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayHigher.endlessWarActive(p),
                 "Endless War rages");
         Spells.strike(p, zombie, 1000);
         h.runAfterDelay(20, () -> {

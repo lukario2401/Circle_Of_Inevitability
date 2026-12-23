@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.boss.star_dragon;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.*;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.*;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Weighted;
@@ -82,7 +82,7 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
         if (encounterSequence() == 0 && base.id().equals("Condenser/7/singularity")) {
             var profile = settings().singularity();
             tuned.when((mob, target, sl) -> true).cast((mob, target, sl) ->
-                    StarDragonMobs.bossSingularity(mob, target, sl, profile.healthCostFraction(), profile.spentTicks(), profile.damageCap()));
+                    CondenserMobs.bossSingularity(mob, target, sl, profile.healthCostFraction(), profile.spentTicks(), profile.damageCap()));
         }
         if (base.id().equals("Condenser/7/star_dragon_form"))
             tuned.when((mob, target, sl) -> MobForm.current(mob) == null);
@@ -116,7 +116,7 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
             // Persistent data is restored before the first tick. Never refill health or spirituality on reload.
             boolean fresh = !getPersistentData().getBooleanOr("star_dragon_boss_initialized", false);
             if (fresh) {
-                BeyonderMobs.make(this, StarDragon.PATHWAY, encounterSequence());
+                BeyonderMobs.make(this, Condenser.PATHWAY, encounterSequence());
                 getPersistentData().putBoolean("star_dragon_boss_initialized", true);
             }
             applySettings();
@@ -127,11 +127,11 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
         bossBar.setProgress(getHealth() / getMaxHealth());
         if (!isAlive()) { stopHover(); bossBar.setVisible(false); cancelWindup(); return; }
         // Form id is supplied by the characteristic, never inferred from a cosmetic phase.
-        entityData.set(RADIANT, StarDragonForms.isRadiantAngel(this));
+        entityData.set(RADIANT, CondenserForms.isRadiantAngel(this));
         bossBar.setColor(radiant() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
         if (isNoAi()) { stopHover(); if (pending != null) cancelWindup(); return; }
         if (mode.equals("passive")) { setTarget(null); return; }
-        if (settings().passives()) StarDragonMobs.bossPassiveTick(this, sl);
+        if (settings().passives()) CondenserMobs.bossPassiveTick(this, sl);
         if (commandedTarget != null) {
             Entity e = sl.getEntity(commandedTarget);
             if (e instanceof LivingEntity living && validTarget(living)) setTarget(living);
@@ -160,7 +160,7 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
     }
     private void updateHover(ServerLevel sl) {
         LivingEntity target=getTarget();
-        if (!(radiant() || StarDragonForms.isDragon(this)) || !settings().radiantFlight() || !mode.equals("auto") || !validTarget(target)
+        if (!(radiant() || CondenserForms.isDragon(this)) || !settings().radiantFlight() || !mode.equals("auto") || !validTarget(target)
                 || Root.has(this,RootRestriction.MOVE)) { stopHover(); return; }
         if (!hovering) { gravityBeforeHover=isNoGravity(); hovering=true; setNoGravity(true); }
         getNavigation().stop();
@@ -231,7 +231,7 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
         if (!mode.equals("auto") || pending != null || Root.has(this, RootRestriction.ATTACK)) return false;
         animate("bite", 14);
         boolean hit = super.doHurtTarget(sl, target);
-        if (hit && target instanceof LivingEntity living && settings().passives()) StarDragonMobs.bossMelee(this, living, sl);
+        if (hit && target instanceof LivingEntity living && settings().passives()) CondenserMobs.bossMelee(this, living, sl);
         return hit;
     }
     @Override public boolean causeFallDamage(double distance, float modifier, net.minecraft.world.damagesource.DamageSource source) { return false; }

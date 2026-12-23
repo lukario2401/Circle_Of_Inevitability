@@ -1,7 +1,7 @@
 # Second Law effects
 
 The presentation kit for the Second Law pathway is implemented in
-`god_of_decay/GodOfDecayFx.java`. It provides visuals, audio, wheel/status icons,
+`second_law/SecondLawFx.java`. It provides visuals, audio, wheel/status icons,
 owner-only Sickness pips and preview commands. Gameplay is integrated; see
 [SECOND_LAW.md](SECOND_LAW.md) for controls, mechanics and reusable APIs.
 The presentation class itself does not apply damage or modify terrain.

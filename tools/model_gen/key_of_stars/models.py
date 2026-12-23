@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         key_of_stars/door_frame,key_of_stars/door_leaf key_of_stars/crystal_ball
 
 Everything goes to models/model_fx/key_of_stars/ and textures/model_fx/key_of_stars/. Each JSON's "credit" says
-what it is, how big, where its pivot is and how to play it; KeyOfStarsFx.java plays them all.
+what it is, how big, where its pivot is and how to play it; DoorPathwayFx.java plays them all.
 
 The model writer is the one of ../hand_of_order/models.py (same atlas layout, same rules, faces={...} for single
 faces in another material), copied here so the Pathways can change without touching each other.

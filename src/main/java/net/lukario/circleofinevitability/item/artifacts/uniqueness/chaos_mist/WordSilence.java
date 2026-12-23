@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbility;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobCasting;
 import net.lukario.circleofinevitability.combat.Command;
@@ -48,9 +48,9 @@ public final class WordSilence {
         if (heard.heeds()) {
             int ticks = heard.ticks(ChaosMistTuning.SILENCE_TICKS);
             AbilityLock.apply(mob, ticks);
-            HandOfOrderFx.maintainSecrecy(sl, player, mob, ticks, "chaos_mist_silence_" + mob.getId());
+            JusticiarPathwayFx.maintainSecrecy(sl, player, mob, ticks, "chaos_mist_silence_" + mob.getId());
         } else {
-            HandOfOrderFx.speak(sl, player, HandOfOrderFx.Word.SILENCE, .5f, false);
+            JusticiarPathwayFx.speak(sl, player, JusticiarPathwayFx.Word.SILENCE, .5f, false);
             WordsOfOrder.defiedFx(sl, mob);
         }
         WordsOfOrder.tell(player, WordsOfOrder.Word.SILENCE, mob, heard);

@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
  * The modifiers are transient: not saved with the player, so a passive that stops applying (a new Pathway, a
  * lost Sequence) never leaves its body behind after a relog. Call keep(...) once a second for every player, with
  * 'wanted' saying whether they should have it (not from SequencePassives, which only runs for those who do, so it
- * would never take it off): see bodyTick in HandOfGod.
+ * would never take it off): see bodyTick in TwilightGiant.
  */
 public final class Physique {
 

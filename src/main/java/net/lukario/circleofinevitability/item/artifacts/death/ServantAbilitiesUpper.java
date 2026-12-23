@@ -1,9 +1,9 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorFx.SerpentStage;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.UpperPaleEmperorLent;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayFx.SerpentStage;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.UpperDeathPathwayLent;
 import net.lukario.circleofinevitability.combat.Dome;
 import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Gaze;
@@ -120,7 +120,7 @@ public final class ServantAbilitiesUpper {
     }
 
     public static void registerAll() {
-        UpperPaleEmperorLent.wake();
+        UpperDeathPathwayLent.wake();
         // Undying (4)
         ServantAbilities.register(ability("withering_wind", 4, Role.CONTROL, 240, false, ServantAbilitiesUpper::canWind, ServantAbilitiesUpper::witheringWind));
         ServantAbilities.register(ability("sealing", 4, Role.CONTROL, 400, false, ServantAbilitiesUpper::canSeal, ServantAbilitiesUpper::sealing));
@@ -176,21 +176,21 @@ public final class ServantAbilitiesUpper {
     private static void witheringWind(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         if (target == null) return;
         UpperDeathCast.face(servant, target);
-        PaleEmperorFx.witheringWind(sl, servant, WIND_LENGTH, WIND_ANGLE);
+        DeathPathwayFx.witheringWind(sl, servant, WIND_LENGTH, WIND_ANGLE);
         int ticks = UpperDeathCast.ticks(servant, WIND_TICKS);
         for (LivingEntity enemy : UpperDeathCast.foesInCone(servant, owner, sl, servant.getEyePosition(),
                 UpperDeathCast.toward(servant, target), WIND_LENGTH, WIND_ANGLE)) {
             boolean summoned = Marionette.isSummoned(enemy) || Construct.isBuilt(enemy);
             if (UpperDeathCast.weakMob(enemy, WIND_KILLS * servant.power()) || summoned) {
-                PaleEmperorFx.crumble(sl, enemy);
+                DeathPathwayFx.crumble(sl, enemy);
                 UpperDeathCast.kill(servant, enemy);
                 if (enemy.isAlive() && summoned && enemy instanceof Mob mob) Marionette.collapse(mob);
                 continue;
             }
             Decay.apply(enemy, ticks, WIND_DECAY);
             NoHeal.apply(enemy, ticks);
-            PaleEmperorFx.withering(sl, enemy);
-            PaleEmperorFx.status(enemy, PaleEmperorFx.Status.WITHERING, ticks);
+            DeathPathwayFx.withering(sl, enemy);
+            DeathPathwayFx.status(enemy, DeathPathwayFx.Status.WITHERING, ticks);
         }
     }
 
@@ -207,10 +207,10 @@ public final class ServantAbilitiesUpper {
         if (target == null) return;
         UpperDeathCast.face(servant, target);
         int ticks = UpperDeathCast.ticks(servant, SEAL_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_sealing");
+        String tag = DeathPathwayFx.tagFor("servant_sealing");
         Seal.apply(target, ticks);
-        PaleEmperorFx.sealing(sl, target, ticks, tag);
-        Later.run(sl, ticks, () -> PaleEmperorFx.sealingEnd(sl, target, tag));
+        DeathPathwayFx.sealing(sl, target, ticks, tag);
+        Later.run(sl, ticks, () -> DeathPathwayFx.sealingEnd(sl, target, tag));
     }
 
     // Spirit Step: across the Spirit World to just behind the target, hidden STEP_HIDDEN, and a blow from there.
@@ -232,7 +232,7 @@ public final class ServantAbilitiesUpper {
         if (spot == null) return;
         Vec3 from = servant.position();
         if (!Teleport.of(servant).go(sl, spot)) return;
-        PaleEmperorFx.spiritStep(sl, servant, from, spot);
+        DeathPathwayFx.spiritStep(sl, servant, from, spot);
         Concealment.hide(servant, STEP_HIDDEN);
         UpperDeathCast.face(servant, target);
         UpperDeathCast.hit(servant, target, STEP_DAMAGE * servant.power());
@@ -256,13 +256,13 @@ public final class ServantAbilitiesUpper {
 
     private static void spiritBody(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         int ticks = UpperDeathCast.ticks(servant, SPIRIT_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_spirit_body");
+        String tag = DeathPathwayFx.tagFor("servant_spirit_body");
         Timers.start(servant, SPIRIT_UNTIL, ticks);
         servant.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 2));
         Unreadable.apply(servant, ticks, SPIRIT_UNREADABLE);
-        PaleEmperorFx.spiritBody(sl, servant, ticks, tag);
+        DeathPathwayFx.spiritBody(sl, servant, ticks, tag);
         Later.run(sl, ticks, () -> {
-            PaleEmperorFx.spiritBodyEnd(sl, servant, tag);
+            DeathPathwayFx.spiritBodyEnd(sl, servant, tag);
             Timers.clear(servant, SPIRIT_UNTIL);
         });
     }
@@ -280,11 +280,11 @@ public final class ServantAbilitiesUpper {
         int ticks = UpperDeathCast.ticks(servant, REBIRTH_TICKS);
         DeathWard.arm(servant, ticks, REBIRTH_HEALTH, (saved, source, level) -> {
             Spells.cleanse(saved);
-            PaleEmperorFx.statusEnd(saved, PaleEmperorFx.Status.REINCARNATION);
-            PaleEmperorFx.dieAndRise(level, saved, 1);
+            DeathPathwayFx.statusEnd(saved, DeathPathwayFx.Status.REINCARNATION);
+            DeathPathwayFx.dieAndRise(level, saved, 1);
             Concealment.hide(saved, 40);
         });
-        PaleEmperorFx.reincarnation(sl, servant, ticks);
+        DeathPathwayFx.reincarnation(sl, servant, ticks);
     }
 
     // Feathered Serpent: a half-formed serpent coils round the servant for SERPENT_TICKS (SERPENT_TICKS_AWAKE awake):
@@ -305,11 +305,11 @@ public final class ServantAbilitiesUpper {
     private static void featheredSerpent(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         boolean awake = servant.awake();
         int ticks = awake ? SERPENT_TICKS_AWAKE : SERPENT_TICKS;
-        String tag = PaleEmperorFx.tagFor("servant_serpent");
-        GiantForm.of(UpperPaleEmperorLent.serpentSize()).reach(SERPENT_REACH).lasts(ticks).grow(servant);
+        String tag = DeathPathwayFx.tagFor("servant_serpent");
+        GiantForm.of(UpperDeathPathwayLent.serpentSize()).reach(SERPENT_REACH).lasts(ticks).grow(servant);
         servant.addEffect(new MobEffectInstance(MobEffects.STRENGTH, ticks, 1));
         servant.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, ticks, 0));
-        PaleEmperorFx.featheredSerpent(sl, servant, awake ? SerpentStage.GROWN : SerpentStage.HALF, ticks, tag);
+        DeathPathwayFx.featheredSerpent(sl, servant, awake ? SerpentStage.GROWN : SerpentStage.HALF, ticks, tag);
         Later.repeat(sl, 20, ticks, tick -> serpentBeat(servant, owner, sl, tick), () -> serpentEnd(servant, sl, awake, tag));
     }
 
@@ -319,15 +319,15 @@ public final class ServantAbilitiesUpper {
         for (LivingEntity enemy : UpperDeathCast.foesAround(servant, owner, sl, servant.position(), SERPENT_GAZE)) {
             if (!Gaze.lookingAt(enemy, servant, 40, SERPENT_GAZE + 2)) continue;
             Decay.apply(enemy, 60, Math.min(Decay.MAX_DEPTH, Decay.depth(enemy) + SERPENT_ROT));
-            PaleEmperorFx.serpentGaze(sl, enemy);
+            DeathPathwayFx.serpentGaze(sl, enemy);
         }
-        if (tick % 100 == 0) PaleEmperorFx.serpentHiss(sl, servant);
+        if (tick % 100 == 0) DeathPathwayFx.serpentHiss(sl, servant);
         return true;
     }
 
     private static void serpentEnd(DeathServant servant, ServerLevel sl, boolean awake, String tag) {
         if (GiantForm.isGiant(servant)) GiantForm.end(servant);
-        PaleEmperorFx.featheredSerpentEnd(sl, servant, !awake && servant.isAlive(), SERPENT_AFTER, tag);
+        DeathPathwayFx.featheredSerpentEnd(sl, servant, !awake && servant.isAlive(), SERPENT_AFTER, tag);
         if (!awake && servant.isAlive()) {
             servant.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SERPENT_AFTER, 0));
             servant.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SERPENT_AFTER, 0));
@@ -359,12 +359,12 @@ public final class ServantAbilitiesUpper {
 
     private static void ferrymansGaze(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         int ticks = UpperDeathCast.ticks(servant, GAZE_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_gaze");
+        String tag = DeathPathwayFx.tagFor("servant_gaze");
         Timers.start(servant, GAZE_UNTIL, ticks);
-        PaleEmperorFx.ferrymansGaze(sl, servant, ticks, tag);
+        DeathPathwayFx.ferrymansGaze(sl, servant, ticks, tag);
         Later.repeat(sl, 20, ticks, tick -> gazeBeat(servant, owner, sl), () -> {
             Timers.clear(servant, GAZE_UNTIL);
-            PaleEmperorFx.ferrymansGazeEnd(sl, servant, tag);
+            DeathPathwayFx.ferrymansGazeEnd(sl, servant, tag);
         });
     }
 
@@ -377,10 +377,10 @@ public final class ServantAbilitiesUpper {
         for (LivingEntity enemy : UpperDeathCast.foesAround(servant, owner, sl, servant.position(), GAZE_RANGE)) {
             if (Gaze.lookingAt(servant, enemy, GAZE_ANGLE, GAZE_RANGE) && servant.hasLineOfSight(enemy)) {
                 Decay.apply(enemy, 60, Math.min(Decay.MAX_DEPTH, Decay.depth(enemy) + GAZE_ROT * power));
-                PaleEmperorFx.gazeWithers(sl, servant, enemy);
+                DeathPathwayFx.gazeWithers(sl, servant, enemy);
             }
             if (enemy.distanceTo(servant) <= MET_RANGE && Gaze.lookingAt(enemy, servant, MET_ANGLE, MET_RANGE) && enemy.hasLineOfSight(servant)) {
-                PaleEmperorFx.gazeMet(sl, servant, enemy);
+                DeathPathwayFx.gazeMet(sl, servant, enemy);
                 if (UpperDeathCast.weakMob(enemy, MET_KILLS * power)) {
                     UpperDeathCast.kill(servant, enemy);
                 } else {
@@ -427,7 +427,7 @@ public final class ServantAbilitiesUpper {
             Corrosion.remove(owner);
             Pallor.end(owner);
             owner.removeEffect(MobEffects.WITHER);
-            PaleEmperorFx.handRight(sl, owner);
+            DeathPathwayFx.handRight(sl, owner);
             return;
         }
         if (target == null) return;
@@ -439,11 +439,11 @@ public final class ServantAbilitiesUpper {
         Timers.of(target.getPersistentData(), now).start(TOUCHED_UNTIL, HANDS_TICKS);
         Decay.apply(target, HANDS_TICKS, Math.min(Decay.MAX_DEPTH, Decay.depth(target) + HANDS_ROT));
         NoHeal.apply(target, HANDS_TICKS);
-        PaleEmperorFx.handLeft(sl, servant, target, Math.min(HANDS_CLAIM, touches), HANDS_TICKS);
+        DeathPathwayFx.handLeft(sl, servant, target, Math.min(HANDS_CLAIM, touches), HANDS_TICKS);
         if (touches < HANDS_CLAIM) return;
         target.getPersistentData().remove(TOUCHES);
         Timers.clear(target, TOUCHED_UNTIL);
-        PaleEmperorFx.claimed(sl, target);
+        DeathPathwayFx.claimed(sl, target);
         if (UpperDeathCast.weakMob(target, Float.MAX_VALUE)) UpperDeathCast.kill(servant, target);
         else UpperDeathCast.hitThrough(servant, target, target.getMaxHealth() * (Spells.isBoss(target) ? HANDS_BOSS_TOLL : HANDS_TOLL) * servant.power());
     }
@@ -489,13 +489,13 @@ public final class ServantAbilitiesUpper {
         }
         Vec3 from = owner.position();
         Vec3 shore = to;
-        String tag = PaleEmperorFx.tagFor("servant_ferry");
-        PaleEmperorFx.ferryAcrossTheStyx(sl, from, shore, passengers, POOL_TICKS, tag);
+        String tag = DeathPathwayFx.tagFor("servant_ferry");
+        DeathPathwayFx.ferryAcrossTheStyx(sl, from, shore, passengers, POOL_TICKS, tag);
         styxPool(servant, owner, sl, from, tag);
-        Later.run(sl, PaleEmperorFx.FERRY_LEAVES, () -> {
-            for (LivingEntity one : passengers) if (one.isAlive()) Concealment.hide(one, PaleEmperorFx.FERRY_ARRIVES - PaleEmperorFx.FERRY_LEAVES + 4);
+        Later.run(sl, DeathPathwayFx.FERRY_LEAVES, () -> {
+            for (LivingEntity one : passengers) if (one.isAlive()) Concealment.hide(one, DeathPathwayFx.FERRY_ARRIVES - DeathPathwayFx.FERRY_LEAVES + 4);
         });
-        Later.run(sl, PaleEmperorFx.FERRY_ARRIVES, () -> {
+        Later.run(sl, DeathPathwayFx.FERRY_ARRIVES, () -> {
             int i = 0;
             for (LivingEntity one : passengers) {
                 if (!one.isAlive() || one.level() != sl || !Teleport.canGo(one)) continue;
@@ -513,9 +513,9 @@ public final class ServantAbilitiesUpper {
                 .onInside((enemy, inside) -> {
                     enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 2));
                     NoHeal.apply(enemy, 30);
-                    if (inside == 0) PaleEmperorFx.status(enemy, PaleEmperorFx.Status.STYX_WATER, 30);
+                    if (inside == 0) DeathPathwayFx.status(enemy, DeathPathwayFx.Status.STYX_WATER, 30);
                 })
-                .onEnd(() -> PaleEmperorFx.styxPoolEnd(sl, ground, tag))
+                .onEnd(() -> DeathPathwayFx.styxPoolEnd(sl, ground, tag))
                 .open(owner, sl, "coi_death_servant_styx_pool");
     }
 
@@ -547,8 +547,8 @@ public final class ServantAbilitiesUpper {
         float power = servant.power();
         Vec3 ground = Spells.groundUnder(servant, sl, target);
         Vec3 center = ground.add(0, 1.5, 0);
-        String tag = PaleEmperorFx.tagFor("servant_absolute_death");
-        PaleEmperorFx.absoluteDeath(sl, center, ground, radius, ticks, tag);
+        String tag = DeathPathwayFx.tagFor("servant_absolute_death");
+        DeathPathwayFx.absoluteDeath(sl, center, ground, radius, ticks, tag);
         Decree.at(ground, radius)
                 .height(radius + 1.5)
                 .forbid(Decree.Rule.HEALING, Decree.Rule.RESURRECTION, Decree.Rule.STAND_INS)
@@ -559,14 +559,14 @@ public final class ServantAbilitiesUpper {
                 .height(radius + 1.5)
                 .lasts(ticks).every(20)
                 .affects(one -> UpperDeathCast.foe(owner, servant, one))
-                .onEnter(one -> PaleEmperorFx.status(one, PaleEmperorFx.Status.ABSOLUTE_DEATH, ticks))
+                .onEnter(one -> DeathPathwayFx.status(one, DeathPathwayFx.Status.ABSOLUTE_DEATH, ticks))
                 .onInside((one, inside) -> {
                     if (servant.isAlive()) UpperDeathCast.hitThrough(servant, one,
                             one.getMaxHealth() * (Spells.isBoss(one) ? ABSOLUTE_BOSS_TOLL : ABSOLUTE_TOLL) * power);
                 })
-                .onLeave(one -> PaleEmperorFx.statusEnd(one, PaleEmperorFx.Status.ABSOLUTE_DEATH))
-                .onPulse(left -> PaleEmperorFx.absoluteDeathPulse(sl, center, radius))
-                .onEnd(() -> PaleEmperorFx.absoluteDeathEnd(sl, ground, tag))
+                .onLeave(one -> DeathPathwayFx.statusEnd(one, DeathPathwayFx.Status.ABSOLUTE_DEATH))
+                .onPulse(left -> DeathPathwayFx.absoluteDeathPulse(sl, center, radius))
+                .onEnd(() -> DeathPathwayFx.absoluteDeathEnd(sl, ground, tag))
                 .open(owner, sl, ABSOLUTE + "_zone");
     }
 
@@ -591,15 +591,15 @@ public final class ServantAbilitiesUpper {
     private static void nationOfTheDead(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         Vec3 center = servant.position();
         int ticks = UpperDeathCast.ticks(servant, NATION_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_nation");
-        PaleEmperorFx.nationOfTheDead(sl, center, NATION_RADIUS, ticks, tag);
+        String tag = DeathPathwayFx.tagFor("servant_nation");
+        DeathPathwayFx.nationOfTheDead(sl, center, NATION_RADIUS, ticks, tag);
         Zone.at(center, NATION_RADIUS)
                 .height(12).lasts(ticks).every(20)
                 .affects(one -> UpperDeathCast.foe(owner, servant, one))
                 .onInside((one, inside) -> {
                     if (!servant.isAlive()) return;
                     if (UpperDeathCast.weakMob(one, NATION_KILLS) && !Legion.isServant(one) && one instanceof Mob mob) {
-                        killAndRaise(servant, owner, sl, mob, PaleEmperorFx::nationRise);
+                        killAndRaise(servant, owner, sl, mob, DeathPathwayFx::nationRise);
                         return;
                     }
                     float growing = 1f + inside / 200f;
@@ -612,7 +612,7 @@ public final class ServantAbilitiesUpper {
                         if (own != servant && own.position().distanceTo(center) <= NATION_RADIUS) own.heal(own.getMaxHealth() * NATION_HEAL);
                     }
                 })
-                .onEnd(() -> PaleEmperorFx.nationEnd(sl, center, NATION_RADIUS, tag))
+                .onEnd(() -> DeathPathwayFx.nationEnd(sl, center, NATION_RADIUS, tag))
                 .open(owner, sl, NATION);
     }
 
@@ -655,18 +655,18 @@ public final class ServantAbilitiesUpper {
         Vec3 eye = servant.getEyePosition();
         Vec3 look = UpperDeathCast.toward(servant, target);
         Vec3 end = Spells.groundUnder(servant, sl, target);
-        PaleEmperorFx.paleWhiteFlame(sl, servant, length, angle, serpent);
-        Later.run(sl, PaleEmperorFx.FLAME_REACHES, () -> {
+        DeathPathwayFx.paleWhiteFlame(sl, servant, length, angle, serpent);
+        Later.run(sl, DeathPathwayFx.FLAME_REACHES, () -> {
             if (!servant.isAlive()) return;
             for (LivingEntity enemy : UpperDeathCast.foesInCone(servant, owner, sl, eye, look, length, angle)) {
                 UpperDeathCast.hitThrough(servant, enemy, damage);
                 if (!enemy.isAlive()) continue;
                 Decay.apply(enemy, FLAME_DECAY_TICKS, Math.max(Decay.depth(enemy), FLAME_DECAY));
                 Pallor.apply(enemy, FLAME_PALLOR, FLAME_DECAY_TICKS);
-                PaleEmperorFx.flameStruck(sl, enemy);
+                DeathPathwayFx.flameStruck(sl, enemy);
             }
-            String tag = PaleEmperorFx.tagFor("servant_pale_fire");
-            PaleEmperorFx.paleFire(sl, end, FIRE_RADIUS, FIRE_TICKS, tag);
+            String tag = DeathPathwayFx.tagFor("servant_pale_fire");
+            DeathPathwayFx.paleFire(sl, end, FIRE_RADIUS, FIRE_TICKS, tag);
             float fire = FIRE_DAMAGE * servant.power();
             Zone.at(end, FIRE_RADIUS)
                     .lasts(FIRE_TICKS).every(20)
@@ -675,9 +675,9 @@ public final class ServantAbilitiesUpper {
                         if (!servant.isAlive()) return;
                         UpperDeathCast.hitThrough(servant, enemy, fire);
                         Pallor.gather(enemy, 1, FLAME_PALLOR + 1, 60);
-                        PaleEmperorFx.status(enemy, PaleEmperorFx.Status.PALE_FIRE, 30);
+                        DeathPathwayFx.status(enemy, DeathPathwayFx.Status.PALE_FIRE, 30);
                     })
-                    .onEnd(() -> PaleEmperorFx.paleFireEnd(sl, end, tag))
+                    .onEnd(() -> DeathPathwayFx.paleFireEnd(sl, end, tag))
                     .open(owner, sl, "coi_death_servant_pale_fire");
         });
     }
@@ -696,35 +696,35 @@ public final class ServantAbilitiesUpper {
 
     private static void kingOfTheDead(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         int ticks = UpperDeathCast.ticks(servant, KING_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_king");
-        PaleEmperorFx.kingOfTheDead(sl, servant, ticks, tag);
+        String tag = DeathPathwayFx.tagFor("servant_king");
+        DeathPathwayFx.kingOfTheDead(sl, servant, ticks, tag);
         int room = UpperDeathCast.roomToRaise(owner);
         int raised = 0;
         for (Fallen.Body body : Fallen.near(sl, servant.position(), KING_RANGE, KING_FRESH)) {
             if (raised >= room - 1) break;                                  // the knight keeps one place
             if (!Fallen.take(body)) continue;
             raised++;
-            PaleEmperorFx.resurrection(sl, body.where());
-            Later.run(sl, PaleEmperorFx.RESURRECTION_RISES, () -> {
+            DeathPathwayFx.resurrection(sl, body.where());
+            Later.run(sl, DeathPathwayFx.RESURRECTION_RISES, () -> {
                 if (!servant.isAlive()) return;
                 Mob risen = UpperDeathCast.raise(owner, sl, body, RAISED_TICKS);
-                if (risen != null) PaleEmperorFx.kingMark(sl, risen, ticks, tag + "_mark");
+                if (risen != null) DeathPathwayFx.kingMark(sl, risen, ticks, tag + "_mark");
             });
         }
         float yaw = servant.getYRot();
         Vec3 at = servant.position().add(Spells.flatLook(servant).scale(2.5));
         Vec3 feet = Spells.groundAt(servant, sl, at);
-        PaleEmperorFx.deathKnightRises(sl, feet, yaw);
-        Later.run(sl, PaleEmperorFx.KNIGHT_RISES, () -> {
+        DeathPathwayFx.deathKnightRises(sl, feet, yaw);
+        Later.run(sl, DeathPathwayFx.KNIGHT_RISES, () -> {
             if (!servant.isAlive() || UpperDeathCast.roomToRaise(owner) <= 0) return;
-            Mob knight = UpperPaleEmperorLent.deathKnight(owner, sl, feet, yaw, RAISED_TICKS);
+            Mob knight = UpperDeathPathwayLent.deathKnight(owner, sl, feet, yaw, RAISED_TICKS);
             if (knight != null) knight.getPersistentData().putBoolean(UpperDeathCast.RAISED, true);
         });
         for (Mob own : Marionette.of(owner)) {
             if (own == servant) continue;
             own.addEffect(new MobEffectInstance(MobEffects.STRENGTH, ticks, 0));
             own.addEffect(new MobEffectInstance(MobEffects.REGENERATION, ticks, 0));
-            PaleEmperorFx.kingMark(sl, own, ticks, tag + "_mark");
+            DeathPathwayFx.kingMark(sl, own, ticks, tag + "_mark");
         }
     }
 
@@ -758,12 +758,12 @@ public final class ServantAbilitiesUpper {
         float power = servant.power();
         Ray.from(servant.getEyePosition(), UpperDeathCast.toward(servant, target))
                 .range(DECREE_RANGE).width(0.8).pierces()
-                .warning(PaleEmperorFx.DECREE_WARN)
-                .onWarn((from, to) -> PaleEmperorFx.decreeWarn(sl, from, to))
-                .onFire((from, to) -> PaleEmperorFx.decree(sl, from, to))
+                .warning(DeathPathwayFx.DECREE_WARN)
+                .onWarn((from, to) -> DeathPathwayFx.decreeWarn(sl, from, to))
+                .onFire((from, to) -> DeathPathwayFx.decree(sl, from, to))
                 .onHit((hit, at) -> {
                     if (!servant.isAlive() || !UpperDeathCast.foe(owner, servant, hit)) return;
-                    PaleEmperorFx.decreeStruck(sl, hit);
+                    DeathPathwayFx.decreeStruck(sl, hit);
                     if (UpperDeathCast.weakMob(hit, DECREE_KILLS * power)) UpperDeathCast.kill(servant, hit);
                     else UpperDeathCast.hitTrue(servant, hit, hit.getMaxHealth() * (Spells.isBoss(hit) ? DECREE_BOSS_TOLL : DECREE_TOLL) * power);
                 })
@@ -783,15 +783,15 @@ public final class ServantAbilitiesUpper {
     private static void paleWorld(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         Vec3 center = servant.position();
         int ticks = UpperDeathCast.ticks(servant, WORLD_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_pale_world");
+        String tag = DeathPathwayFx.tagFor("servant_pale_world");
         Zone.closeNear(sl, center, WORLD_RADIUS, zoneOwner -> zoneOwner != owner && UpperDeathCast.foe(owner, servant, zoneOwner));
         Dome.closeNear(sl, center, WORLD_RADIUS, domeOwner -> domeOwner != owner && UpperDeathCast.foe(owner, servant, domeOwner));
-        PaleEmperorFx.paleWorld(sl, center, WORLD_RADIUS, ticks, tag);
+        DeathPathwayFx.paleWorld(sl, center, WORLD_RADIUS, ticks, tag);
         Zone.at(center, WORLD_RADIUS)
                 .height(WORLD_RADIUS).lasts(ticks).every(20)
                 .affects(one -> UpperDeathCast.foe(owner, servant, one))
                 .onInside((enemy, inside) -> Pallor.gather(enemy, 1, Pallor.MAX_LEVEL, 60))
-                .onEnd(() -> PaleEmperorFx.paleWorldEnd(sl, center, tag))
+                .onEnd(() -> DeathPathwayFx.paleWorldEnd(sl, center, tag))
                 .open(owner, sl, PALE_WORLD);
     }
 
@@ -816,8 +816,8 @@ public final class ServantAbilitiesUpper {
         UpperDeathCast.face(servant, target);
         float power = servant.power();
         boolean taken = target instanceof Mob mob && !Spells.isBoss(mob) && mob.getMaxHealth() <= SOUL_TAKES * power;
-        PaleEmperorFx.soulControl(sl, servant, target, taken);
-        Later.run(sl, PaleEmperorFx.SOUL_TAKEN, () -> {
+        DeathPathwayFx.soulControl(sl, servant, target, taken);
+        Later.run(sl, DeathPathwayFx.SOUL_TAKEN, () -> {
             if (!target.isAlive() || !servant.isAlive()) return;
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SOUL_CHAOS, 1));
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SOUL_CHAOS, 1));
@@ -842,7 +842,7 @@ public final class ServantAbilitiesUpper {
     private static List<LivingEntity> featherTargets(DeathServant servant, Player owner, ServerLevel sl) {
         List<LivingEntity> targets = new ArrayList<>();
         for (LivingEntity enemy : UpperDeathCast.foesAround(servant, owner, sl, servant.position(), FEATHER_RANGE)) {
-            if (servant.hasLineOfSight(enemy) && !enemy.getPersistentData().contains(UpperPaleEmperorLent.FEATHER_HOLD)) targets.add(enemy);
+            if (servant.hasLineOfSight(enemy) && !enemy.getPersistentData().contains(UpperDeathPathwayLent.FEATHER_HOLD)) targets.add(enemy);
         }
         targets.sort(Comparator.comparingDouble(enemy -> enemy.distanceToSqr(servant)));
         return targets;
@@ -860,18 +860,18 @@ public final class ServantAbilitiesUpper {
         boolean bird = !GiantForm.isGiant(servant);
         int ticks = UpperDeathCast.ticks(servant, FEATHER_TICKS);
         UpperDeathCast.face(servant, sealed.get(0));
-        PaleEmperorFx.featherSeal(sl, servant, sealed, bird);
+        DeathPathwayFx.featherSeal(sl, servant, sealed, bird);
         for (LivingEntity one : sealed) {
-            Later.run(sl, PaleEmperorFx.FEATHER_SEAL_FUSES, () -> {
+            Later.run(sl, DeathPathwayFx.FEATHER_SEAL_FUSES, () -> {
                 if (!one.isAlive() || !servant.isAlive()) return;
-                String tag = PaleEmperorFx.tagFor("servant_feather_seal");
-                one.getPersistentData().putString(UpperPaleEmperorLent.FEATHER_HOLD, tag);
+                String tag = DeathPathwayFx.tagFor("servant_feather_seal");
+                one.getPersistentData().putString(UpperDeathPathwayLent.FEATHER_HOLD, tag);
                 Nocturnality.forceNight(one, ticks);
-                Root.applyOwned(one, UpperPaleEmperorLent.FEATHER_HOLD, ticks, RootRestriction.EVERYTHING);
+                Root.applyOwned(one, UpperDeathPathwayLent.FEATHER_HOLD, ticks, RootRestriction.EVERYTHING);
                 Seal.apply(one, ticks);
-                PaleEmperorFx.featherSealed(sl, one, bird, ticks, tag);
+                DeathPathwayFx.featherSealed(sl, one, bird, ticks, tag);
                 Later.repeat(sl, 20, ticks, tick -> featherBeat(servant, one), () -> {
-                    if (one.getPersistentData().contains(UpperPaleEmperorLent.FEATHER_HOLD)) unseal(sl, one);  // unless dead color opened it
+                    if (one.getPersistentData().contains(UpperDeathPathwayLent.FEATHER_HOLD)) unseal(sl, one);  // unless dead color opened it
                 });
             });
         }
@@ -879,19 +879,19 @@ public final class ServantAbilitiesUpper {
 
     /** One beat of a feather seal, every second; false once it is opened or should break. */
     private static boolean featherBeat(DeathServant servant, LivingEntity one) {
-        if (!one.getPersistentData().contains(UpperPaleEmperorLent.FEATHER_HOLD)) return false;    // dead color already opened it
+        if (!one.getPersistentData().contains(UpperDeathPathwayLent.FEATHER_HOLD)) return false;    // dead color already opened it
         if (!one.isAlive() || !servant.isAlive() || servant.distanceTo(one) > SEAL_LEASH) return false;
         Pallor.gather(one, 1, Pallor.MAX_LEVEL, 60);
         return true;
     }
 
     private static void unseal(ServerLevel sl, LivingEntity one) {
-        String tag = one.getPersistentData().getStringOr(UpperPaleEmperorLent.FEATHER_HOLD, "");
-        one.getPersistentData().remove(UpperPaleEmperorLent.FEATHER_HOLD);
-        Root.removeOwned(one, UpperPaleEmperorLent.FEATHER_HOLD);
+        String tag = one.getPersistentData().getStringOr(UpperDeathPathwayLent.FEATHER_HOLD, "");
+        one.getPersistentData().remove(UpperDeathPathwayLent.FEATHER_HOLD);
+        Root.removeOwned(one, UpperDeathPathwayLent.FEATHER_HOLD);
         Seal.lift(one);
         Nocturnality.endNight(one);
-        PaleEmperorFx.featherSealEnd(sl, one, tag);
+        DeathPathwayFx.featherSealEnd(sl, one, tag);
     }
 
     // Pale Death (awake): everything borrowed ends: the target loses its boons, wards and forms, everything it summoned
@@ -915,7 +915,7 @@ public final class ServantAbilitiesUpper {
     private static void paleDeath(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         if (target == null) return;
         UpperDeathCast.face(servant, target);
-        PaleEmperorFx.paleDeath(sl, target);
+        DeathPathwayFx.paleDeath(sl, target);
         Dispel.boons(target);
         Dispel.statuses(target);
         if (target instanceof Player victim && !Form.current(victim).isEmpty()) Form.end(victim);
@@ -935,7 +935,7 @@ public final class ServantAbilitiesUpper {
         for (Mob made : sl.getEntitiesOfClass(Mob.class, master.getBoundingBox().inflate(PALE_DEATH_REACH),
                 mob -> mob.isAlive() && (Marionette.isMarionetteOf(mob, master)
                         || (Construct.isBuilt(mob) && master.getUUID().equals(Construct.ownerOf(mob)))))) {
-            PaleEmperorFx.unmade(sl, made);
+            DeathPathwayFx.unmade(sl, made);
             if (Dispel.isConjured(made) || Marionette.isSummoned(made) || Construct.isBuilt(made)) Dispel.unmake(made);
             if (made.isAlive()) made.kill(sl);
         }
@@ -962,16 +962,16 @@ public final class ServantAbilitiesUpper {
         Dispel.statuses(target);
         unmakeItsOwn(sl, target);
         if (UpperDeathCast.weakMob(target, Float.MAX_VALUE)) {
-            PaleEmperorFx.crumble(sl, target);
+            DeathPathwayFx.crumble(sl, target);
             UpperDeathCast.kill(servant, target);
             return;
         }
         int ticks = UpperDeathCast.ticks(servant, Spells.isBoss(target) ? SLEEP_BOSS_TICKS : SLEEP_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_sleep");
+        String tag = DeathPathwayFx.tagFor("servant_sleep");
         Slumber.put(target, ticks, Slumber.Kind.ETERNAL);
         Seal.apply(target, ticks);
-        PaleEmperorFx.eternalSleep(sl, target, ticks, tag);
-        Later.run(sl, ticks, () -> PaleEmperorFx.eternalSleepEnd(sl, target, tag));
+        DeathPathwayFx.eternalSleep(sl, target, ticks, tag);
+        Later.run(sl, ticks, () -> DeathPathwayFx.eternalSleepEnd(sl, target, tag));
     }
 
     // Endpoint (awake): the servant is where all things end. ENDPOINT_RADIUS round it for ENDPOINT_TICKS foes cannot heal,
@@ -991,8 +991,8 @@ public final class ServantAbilitiesUpper {
     private static void endpoint(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         Vec3 center = servant.position();
         int ticks = UpperDeathCast.ticks(servant, ENDPOINT_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_endpoint");
-        PaleEmperorFx.endpoint(sl, center, ENDPOINT_RADIUS, ticks, tag);
+        String tag = DeathPathwayFx.tagFor("servant_endpoint");
+        DeathPathwayFx.endpoint(sl, center, ENDPOINT_RADIUS, ticks, tag);
         Decree.at(center, ENDPOINT_RADIUS)
                 .height(ENDPOINT_RADIUS)
                 .forbid(Decree.Rule.HEALING, Decree.Rule.RESURRECTION, Decree.Rule.STAND_INS)
@@ -1002,8 +1002,8 @@ public final class ServantAbilitiesUpper {
         Zone.at(center, ENDPOINT_RADIUS)
                 .height(ENDPOINT_RADIUS).lasts(ticks).every(20)
                 .affects(one -> UpperDeathCast.foe(owner, servant, one))
-                .onPulse(left -> PaleEmperorFx.endpointPulse(sl, center, ENDPOINT_RADIUS))
-                .onEnd(() -> PaleEmperorFx.endpointEnd(sl, center, tag))
+                .onPulse(left -> DeathPathwayFx.endpointPulse(sl, center, ENDPOINT_RADIUS))
+                .onEnd(() -> DeathPathwayFx.endpointEnd(sl, center, tag))
                 .open(owner, sl, ENDPOINT);
     }
 
@@ -1023,7 +1023,7 @@ public final class ServantAbilitiesUpper {
                 if (max > 0f) Spells.giveSpirituality(owner, max * (Spells.isBoss(dead) ? ENDPOINT_BOSS_REFUND : ENDPOINT_REFUND));
                 else owner.heal(2f);
                 if (dead instanceof Mob && !Legion.isServant(dead)) {
-                    UpperDeathCast.raiseWhenFallen(owner, sl, dead.getUUID(), dead.position(), RAISED_TICKS, PaleEmperorFx::endpointRise);
+                    UpperDeathCast.raiseWhenFallen(owner, sl, dead.getUUID(), dead.position(), RAISED_TICKS, DeathPathwayFx::endpointRise);
                 }
                 return;
             }
@@ -1059,13 +1059,13 @@ public final class ServantAbilitiesUpper {
         Vec3 door = servant.position();
         float yaw = servant.getYRot() + 180f;
         int ticks = UpperDeathCast.ticks(servant, CYCLE_TICKS);
-        String tag = PaleEmperorFx.tagFor("servant_cycle");
-        PaleEmperorFx.cycleOfReincarnation(sl, servant, allies, ticks, tag);
+        String tag = DeathPathwayFx.tagFor("servant_cycle");
+        DeathPathwayFx.cycleOfReincarnation(sl, servant, allies, ticks, tag);
         for (LivingEntity ally : allies) {
             DeathWard.arm(ally, ticks, CYCLE_HEALTH, (saved, source, level) -> {
-                PaleEmperorFx.statusEnd(saved, PaleEmperorFx.Status.CYCLE);
-                PaleEmperorFx.cycleReturn(level, saved, door, yaw);
-                Exile.banish(saved, PaleEmperorFx.CYCLE_RISES, door, (who, back) -> PaleEmperorFx.cycleRise(back, who));
+                DeathPathwayFx.statusEnd(saved, DeathPathwayFx.Status.CYCLE);
+                DeathPathwayFx.cycleReturn(level, saved, door, yaw);
+                Exile.banish(saved, DeathPathwayFx.CYCLE_RISES, door, (who, back) -> DeathPathwayFx.cycleRise(back, who));
             });
         }
     }
@@ -1091,7 +1091,7 @@ public final class ServantAbilitiesUpper {
         float damage = HARVEST_DAMAGE * servant.power();
         for (LivingEntity enemy : UpperDeathCast.foesAround(servant, owner, sl, servant.position(), HARVEST_RADIUS)) {
             if (UpperDeathCast.weakMob(enemy, Float.MAX_VALUE) && enemy.getHealth() <= enemy.getMaxHealth() * HARVEST_EXECUTE) {
-                PaleEmperorFx.crumble(sl, enemy);
+                DeathPathwayFx.crumble(sl, enemy);
                 UpperDeathCast.kill(servant, enemy);
                 if (!enemy.isAlive()) servant.heal(servant.getMaxHealth() * HARVEST_HEAL);
                 continue;
@@ -1099,7 +1099,7 @@ public final class ServantAbilitiesUpper {
             UpperDeathCast.hit(servant, enemy, damage);
             if (!enemy.isAlive()) continue;
             Decay.apply(enemy, 60, Math.max(Decay.depth(enemy), 0.05f));
-            PaleEmperorFx.withering(sl, enemy);
+            DeathPathwayFx.withering(sl, enemy);
         }
     }
 
@@ -1127,8 +1127,8 @@ public final class ServantAbilitiesUpper {
         UpperDeathCast.face(servant, struck.get(0));
         float damage = LANCE_DAMAGE * servant.power();
         for (LivingEntity one : struck) {
-            PaleEmperorFx.deathEnvoy(sl, servant, one);
-            Later.run(sl, PaleEmperorFx.ENVOY_REACHES, () -> {
+            DeathPathwayFx.deathEnvoy(sl, servant, one);
+            Later.run(sl, DeathPathwayFx.ENVOY_REACHES, () -> {
                 if (!one.isAlive() || !servant.isAlive() || !servant.hasLineOfSight(one)) return;
                 UpperDeathCast.hit(servant, one, damage);
                 if (one.isAlive()) Pallor.gather(one, 1, 2, 80);
@@ -1170,13 +1170,13 @@ public final class ServantAbilitiesUpper {
         Vec3 wanted = owner.position().add(between.normalize().scale(Math.min(1.8, between.length() / 2))).add(0, 0.5, 0);
         Vec3 spot = Teleport.standNear(servant, sl, wanted, 2.0);
         Vec3 from = servant.position();
-        if (spot != null && Teleport.canGo(servant) && Teleport.of(servant).go(sl, spot)) PaleEmperorFx.spiritStep(sl, servant, from, spot);
+        if (spot != null && Teleport.canGo(servant) && Teleport.of(servant).go(sl, spot)) DeathPathwayFx.spiritStep(sl, servant, from, spot);
         UpperDeathCast.face(servant, attacker);
         for (LivingEntity one : UpperDeathCast.foesAround(servant, owner, sl, owner.position(), BULWARK_TAUNT)) {
             if (one instanceof Mob mob && (mob.getTarget() == owner || one == attacker)) mob.setTarget(servant);
         }
         for (Projectile shot : Spells.hostileShotsAround(owner, sl, owner.position(), 5.0)) {
-            PaleEmperorFx.spiritFade(sl, shot.position());
+            DeathPathwayFx.spiritFade(sl, shot.position());
             shot.discard();
         }
         int ticks = UpperDeathCast.ticks(servant, BULWARK_TICKS);
@@ -1198,8 +1198,8 @@ public final class ServantAbilitiesUpper {
     private static void styxChains(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         if (target == null) return;
         UpperDeathCast.face(servant, target);
-        PaleEmperorFx.graspingSpirits(sl, target, 3);
-        PaleEmperorFx.status(target, PaleEmperorFx.Status.GRASPED, CHAINS_HOLD + 20);
+        DeathPathwayFx.graspingSpirits(sl, target, 3);
+        DeathPathwayFx.status(target, DeathPathwayFx.Status.GRASPED, CHAINS_HOLD + 20);
         Spells.pull(target, servant.position(), 1.6, 0.3);
         Later.run(sl, 8, () -> {
             if (!target.isAlive() || !servant.isAlive()) return;
@@ -1220,7 +1220,7 @@ public final class ServantAbilitiesUpper {
 
     private static void tollingKnell(DeathServant servant, Player owner, @Nullable LivingEntity target, ServerLevel sl) {
         Vec3 center = servant.position();
-        PaleEmperorFx.absoluteDeathPulse(sl, center.add(0, 1, 0), KNELL_RADIUS);
+        DeathPathwayFx.absoluteDeathPulse(sl, center.add(0, 1, 0), KNELL_RADIUS);
         float damage = KNELL_DAMAGE * servant.power();
         int fear = UpperDeathCast.ticks(servant, KNELL_FEAR);
         for (LivingEntity enemy : UpperDeathCast.foesAround(servant, owner, sl, center, KNELL_RADIUS)) {
@@ -1252,13 +1252,13 @@ public final class ServantAbilitiesUpper {
             if (gathered >= HARVEST_SOULS) break;
             if (!Fallen.take(body)) continue;
             gathered++;
-            PaleEmperorFx.spiritFade(sl, body.where().add(0, 0.8, 0));
+            DeathPathwayFx.spiritFade(sl, body.where().add(0, 0.8, 0));
             owner.heal(HARVEST_SOUL_HEAL * servant.power());
             servant.heal(servant.getMaxHealth() * 0.1f);
             float max = Spells.maxSpiritualityOf(owner);
             if (max > 0f) Spells.giveSpirituality(owner, max * 0.01f);
         }
-        if (gathered > 0) PaleEmperorFx.handRight(sl, owner);
+        if (gathered > 0) DeathPathwayFx.handRight(sl, owner);
     }
 
     // The Last Hour (awake): the servant names the target's hour. For HOUR_TICKS it cannot heal and Death reads it; when
@@ -1282,15 +1282,15 @@ public final class ServantAbilitiesUpper {
         long strikes = sl.getGameTime() + HOUR_TICKS;
         target.getPersistentData().putLong(HOUR, strikes);
         NoHeal.apply(target, HOUR_TICKS);
-        PaleEmperorFx.status(target, PaleEmperorFx.Status.DEATH_NEAR, HOUR_TICKS);
-        if (owner instanceof ServerPlayer viewer) PaleEmperorFx.deathRead(viewer, target, HOUR_TICKS);
+        DeathPathwayFx.status(target, DeathPathwayFx.Status.DEATH_NEAR, HOUR_TICKS);
+        if (owner instanceof ServerPlayer viewer) DeathPathwayFx.deathRead(viewer, target, HOUR_TICKS);
         float power = servant.power();
         Later.run(sl, HOUR_TICKS, () -> {
             if (!target.isAlive() || target.getPersistentData().getLongOr(HOUR, 0L) != strikes) return;
             target.getPersistentData().remove(HOUR);
-            PaleEmperorFx.statusEnd(target, PaleEmperorFx.Status.DEATH_NEAR);
+            DeathPathwayFx.statusEnd(target, DeathPathwayFx.Status.DEATH_NEAR);
             if (!servant.isAlive()) return;                                       // the herald fell: the hour passes
-            PaleEmperorFx.claimed(sl, target);
+            DeathPathwayFx.claimed(sl, target);
             if (UpperDeathCast.weakMob(target, Float.MAX_VALUE) && target.getHealth() <= target.getMaxHealth() * HOUR_EXECUTE) {
                 UpperDeathCast.kill(servant, target);
             } else {

@@ -180,7 +180,7 @@ def observation_eye(assets):
     return write_picture_model(assets, 'observation_eye',
                                'Observation: a small eye with lashes and a bright pupil, on two crossed planes so it '
                                'reads from every side; 1 block at scale 1 (play it at 0.35 over the head, one per '
-                               'level: SpellFx.overHead or ObserverFx.observed). White: tint it per level (pale, '
+                               'level: SpellFx.overHead or SublunaryEyeFx.observed). White: tint it per level (pale, '
                                'teal, violet). Pivot 8,8,8. .glow().unshaded().seeThrough()',
                                CROSSED, smooth(img, size))
 

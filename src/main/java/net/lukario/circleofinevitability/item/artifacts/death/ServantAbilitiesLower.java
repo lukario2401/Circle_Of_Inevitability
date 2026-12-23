@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.LowerServantLent;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.LowerServantLent;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;

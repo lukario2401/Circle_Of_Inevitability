@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.Command;
 import net.lukario.circleofinevitability.combat.TestKit;
@@ -90,7 +90,7 @@ public final class ChaosMistWordsGameTests {
 
     private static Mob beyonder(GameTestHelper h, ServerPlayer p, int sequence) {
         Mob mob = hunter(h, p, 2);
-        BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);
+        BeyonderMobs.make(mob, HangedManPathway.PATHWAY, sequence);
         mob.setTarget(p);
         return mob;
     }

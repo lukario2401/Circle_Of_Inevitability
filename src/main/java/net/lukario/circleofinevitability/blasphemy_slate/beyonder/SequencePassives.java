@@ -1,14 +1,14 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.beauty_goddess.BeautyGoddess;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.Abomination;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_god.HandOfGod;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.illuminator.Illuminator;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperor;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.star_dragon.StarDragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.moon.Moon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.Chained;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -57,10 +57,10 @@ public final class SequencePassives {
         effect("Tyrant", 9, MobEffects.STRENGTH, 0);
         effect("Tyrant", 9, MobEffects.WATER_BREATHING, 0);
         effect("Tyrant", 6, MobEffects.NIGHT_VISION, 0);
-        custom("Tyrant", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.thunder_god.ThunderGodEvents::seaFavor);
+        custom("Tyrant", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantEvents::seaFavor);
         effect(4, MobEffects.SATURATION); // Sequence 4 and stronger: never hungry
 
-        // ---- Moon (docs/pathways/MOON.md). Also in BeautyGoddess itself: afterimages when you sprint
+        // ---- Moon (docs/pathways/MOON.md). Also in Moon itself: afterimages when you sprint
         // (Sequence 5), your potions and medicine last longer (Sequence 6).
         custom("Moon", 9, player -> player.removeEffect(MobEffects.POISON));          // Apothecary: poison does not take
         effect("Moon", 8, MobEffects.STRENGTH, 0);                                    // Beast Tamer: Strength I
@@ -72,140 +72,140 @@ public final class SequencePassives {
             if (player.level().isDarkOutside()) keepEffect(player, MobEffects.SPEED, 1);
         });
         effect("Moon", 4, MobEffects.REGENERATION, 0);                                // Shaman King: strong regeneration
-        custom("Moon", 1, BeautyGoddess::hesitate);                                   // Beauty Goddess: mobs hesitate to hunt you
+        custom("Moon", 1, Moon::hesitate);                                   // Beauty Goddess: mobs hesitate to hunt you
 
         effect("Second Law", 5, MobEffects.REGENERATION, 0);
 
-        // ---- Twilight Giant (docs/pathways/TWILIGHT_GIANT.md). Also in HandOfGod itself: Weapon Mastery (Sequence 7), Giant's
+        // ---- Twilight Giant (docs/pathways/TWILIGHT_GIANT.md). Also in TwilightGiant itself: Weapon Mastery (Sequence 7), Giant's
         // Physique (6), half knockback (5), Tracking and Spiritual Intuition (4), wither does not take (2), Divine Touch (1).
         effect("Twilight Giant", 9, MobEffects.STRENGTH, 0);                                       // Warrior: Strength I (Divine Blood)
-        custom("Twilight Giant", 8, HandOfGod::innateResistance);                                  // Pugilist: Supernatural Resistance
+        custom("Twilight Giant", 8, TwilightGiant::innateResistance);                                  // Pugilist: Supernatural Resistance
         effect("Twilight Giant", 5, MobEffects.RESISTANCE, 0);                                     // Guardian: Resistance I
-        custom("Twilight Giant", 3, HandOfGod::dawnAura);                                          // Silver Knight: Dawn Aura burns evil
-        custom("Twilight Giant", 2, HandOfGod::twilightResistance);                                // Glory: nothing stops your healing
-        custom("Twilight Giant", 0, HandOfGod::twilightAura);                                      // Twilight Giant: Twilight Aura
+        custom("Twilight Giant", 3, TwilightGiant::dawnAura);                                          // Silver Knight: Dawn Aura burns evil
+        custom("Twilight Giant", 2, TwilightGiant::twilightResistance);                                // Glory: nothing stops your healing
+        custom("Twilight Giant", 0, TwilightGiant::twilightAura);                                      // Twilight Giant: Twilight Aura
 
-        // ---- Darkness (docs/pathways/DARKNESS.md). Also in KnightOfMisfortune itself: the sense of hidden
-        // danger (Sequence 9), Steady Hand's falls and bow (8), Spirit Teeth (5, in KnightOfMisfortuneSpirits), Presence of
+        // ---- Darkness (docs/pathways/DARKNESS.md). Also in DarknessPathway itself: the sense of hidden
+        // danger (Sequence 9), Steady Hand's falls and bow (8), Spirit Teeth (5, in DarknessPathwaySpirits), Presence of
         // Concealment (2), the Archangel's hearts and Ill Omen (1), what does not take on Darkness (0).
         effect("Darkness", 9, MobEffects.NIGHT_VISION, 0);                          // Sleepless: sees in the dark...
-        custom("Darkness", 9, KnightOfMisfortune::nocturnality);                    // ...and is stronger in it
-        custom("Darkness", 7, KnightOfMisfortune::resonance);                       // Nightmare: spirituality back faster
-        custom("Darkness", 6, KnightOfMisfortune::spiritSight);                     // Soul Assurer: spirits are seen
-        custom("Darkness", 4, KnightOfMisfortune::deepNight);                       // Nightwatcher: the sun weakens, the dark veils
-        custom("Darkness", 3, KnightOfMisfortune::horrorAura);                      // Horror Bishop: the weak tremble
-        custom("Darkness", 2, KnightOfMisfortune::requiemPresence);                 // Servant of Concealment: extreme peace
+        custom("Darkness", 9, DarknessPathway::nocturnality);                    // ...and is stronger in it
+        custom("Darkness", 7, DarknessPathway::resonance);                       // Nightmare: spirituality back faster
+        custom("Darkness", 6, DarknessPathway::spiritSight);                     // Soul Assurer: spirits are seen
+        custom("Darkness", 4, DarknessPathway::deepNight);                       // Nightwatcher: the sun weakens, the dark veils
+        custom("Darkness", 3, DarknessPathway::horrorAura);                      // Horror Bishop: the weak tremble
+        custom("Darkness", 2, DarknessPathway::requiemPresence);                 // Servant of Concealment: extreme peace
         effect("Darkness", 1, MobEffects.STRENGTH, 0);                              // Knight of Misfortune: the Archangel's
-        effect("Darkness", 1, MobEffects.SPEED, 0);                                 // body (and its hearts, in KnightOfMisfortune)
-        custom("Darkness", 0, KnightOfMisfortune::eternalSlumber);                  // Darkness: Eternal Slumber, Horror
+        effect("Darkness", 1, MobEffects.SPEED, 0);                                 // body (and its hearts, in DarknessPathway)
+        custom("Darkness", 0, DarknessPathway::eternalSlumber);                  // Darkness: Eternal Slumber, Horror
 
-        // ---- Chained (docs/pathways/CHAINED.md). Also in Abomination itself: Lunatic Mind and the Full Moon (Sequence 8),
+        // ---- Chained (docs/pathways/CHAINED.md). Also in Chained itself: Lunatic Mind and the Full Moon (Sequence 8),
         // Keen Senses' warning (7), Unliving Body's immunities and projectile cut (6), Weightless (5), Puppeteer (4, in
         // the summons' times), Whispering Curse (3), the Bane's immunities (2), Collection of Curses (1), Chained's thorns (0).
         effect("Chained", 9, MobEffects.STRENGTH, 0);                                       // Prisoner: Strength I
         effect("Chained", 7, MobEffects.SPEED, 0);                                          // Werewolf: Keen Senses, Speed I...
         effect("Chained", 7, MobEffects.NIGHT_VISION, 0);                                   // ...and Night Vision
         effect("Chained", 6, MobEffects.REGENERATION, 0);                                   // Zombie: Unliving Body, Regeneration I
-        custom("Chained", 2, Abomination::baneAura);                                        // Ancient Bane: enemies near you lose their luck
-        custom("Chained", 0, Abomination::chainedAura);                                     // Chained: enemies near you are slowed and held to the ground
+        custom("Chained", 2, Chained::baneAura);                                        // Ancient Bane: enemies near you lose their luck
+        custom("Chained", 0, Chained::chainedAura);                                     // Chained: enemies near you are slowed and held to the ground
 
-        // ---- Black Emperor (docs/pathways/BLACK_EMPEROR.md). Also in PrinceOfAbolition itself: Sequence Might and Law &
+        // ---- Black Emperor (docs/pathways/BLACK_EMPEROR.md). Also in BlackEmperorPathway itself: Sequence Might and Law &
         // Order (Sequence 9), Physical Enhancement's hearts and Mental Resistance (8), Everyone Has A Price (7), Weakness
-        // Detection (6), Presence's hesitation (5); the mausoleums' Sanctuary (7) in PrinceOfAbolitionMausoleums.
+        // Detection (6), Presence's hesitation (5); the mausoleums' Sanctuary (7) in BlackEmperorPathwayMausoleums.
         effect("Black Emperor", 9, MobEffects.HERO_OF_THE_VILLAGE, 0);                     // Lawyer: Silver Tongue, better prices
         effect("Black Emperor", 8, MobEffects.STRENGTH, 0);                                // Barbarian: Physical Enhancement, Strength I
-        custom("Black Emperor", 5, PrinceOfAbolition::presence);                           // Mentor of Disorder: weak hostile mobs hesitate
+        custom("Black Emperor", 5, BlackEmperorPathway::presence);                           // Mentor of Disorder: weak hostile mobs hesitate
 
-        // ---- Justiciar (docs/pathways/JUSTICIAR.md). Also in HandOfOrder itself: Weapon Proficiency's speed and reach and
+        // ---- Justiciar (docs/pathways/JUSTICIAR.md). Also in JusticiarPathway itself: Weapon Proficiency's speed and reach and
         // Sheriff's Intuition (Sequence 8), Demolition Proficiency (7), Judge's Aura (6), Self-Restraint's shorter mind
         // effects (5). Law of Order (0) and the rest of Sense of Order (1) come with the Decrees.
         effect("Justiciar", 9, MobEffects.STRENGTH, 0);                                      // Arbiter: Order, Strength I...
-        custom("Justiciar", 9, HandOfOrder::order);                                          // ...and weak mobs keep their distance
+        custom("Justiciar", 9, JusticiarPathway::order);                                          // ...and weak mobs keep their distance
         effect("Justiciar", 5, MobEffects.RESISTANCE, 0);                                    // Disciplinary Paladin: Self-Restraint, Resistance I
-        custom("Justiciar", 4, HandOfOrder::beyonderSense);                                  // Imperative Mage: Beyonders are marked
-        custom("Justiciar", 3, HandOfOrder::disorderSense);                                  // Chaos Hunter: the disorderly smoulder
-        custom("Justiciar", 2, HandOfOrder::senseImbalance);                                 // Balancer: the concealed cannot hide
-        custom("Justiciar", 1, HandOfOrder::senseOfOrder);                                   // Hand of Order: casts near chime
+        custom("Justiciar", 4, JusticiarPathway::beyonderSense);                                  // Imperative Mage: Beyonders are marked
+        custom("Justiciar", 3, JusticiarPathway::disorderSense);                                  // Chaos Hunter: the disorderly smoulder
+        custom("Justiciar", 2, JusticiarPathway::senseImbalance);                                 // Balancer: the concealed cannot hide
+        custom("Justiciar", 1, JusticiarPathway::senseOfOrder);                                   // Hand of Order: casts near chime
 
-        // ---- Hermit (docs/pathways/HERMIT.md). Also in KnowledgeEmperor itself: Spiritual Intuition's chime
+        // ---- Hermit (docs/pathways/HERMIT.md). Also in Hermit itself: Spiritual Intuition's chime
         // (Sequence 9), Fighting Knowledge's reach, speed and Study on every hit (8), Warlock's Mind (7), Information
         // Skin's footing (4), Clairaudience on a blow (3), Sage's Mind (2), Law of Three (1), the Hermit's slow fading (0).
-        custom("Hermit", 9, KnowledgeEmperor::mysteryPryerSenses);                    // Mystery Pryer: hidden things show faintly; the Whisper
-        custom("Hermit", 5, KnowledgeEmperor::starlight);                             // Constellations Master: Starlight
-        custom("Hermit", 4, KnowledgeEmperor::informationSkin);                       // Mysticologist: Information Skin
-        custom("Hermit", 3, KnowledgeEmperor::clairaudience);                         // Clairvoyant: Clairaudience
-        custom("Hermit", 0, KnowledgeEmperor::hermitPresence);                        // Hermit: enemies near come to be known
-        custom("Hermit", 9, KnowledgeEmperor::enlightenment);                         // an Indoctrination's blessing
+        custom("Hermit", 9, Hermit::mysteryPryerSenses);                    // Mystery Pryer: hidden things show faintly; the Whisper
+        custom("Hermit", 5, Hermit::starlight);                             // Constellations Master: Starlight
+        custom("Hermit", 4, Hermit::informationSkin);                       // Mysticologist: Information Skin
+        custom("Hermit", 3, Hermit::clairaudience);                         // Clairvoyant: Clairaudience
+        custom("Hermit", 0, Hermit::hermitPresence);                        // Hermit: enemies near come to be known
+        custom("Hermit", 9, Hermit::enlightenment);                         // an Indoctrination's blessing
 
-        // ---- Paragon (docs/pathways/PARAGON.md). Also in Illuminator itself: Quick Study's cheaper recasts (Sequence 9,
+        // ---- Paragon (docs/pathways/PARAGON.md). Also in Paragon itself: Quick Study's cheaper recasts (Sequence 9,
         // in costFor), Field Physique's hearts and lighter falls (8), Appraiser's Eye by the hotbar (7), Craftsman's
         // Hands in the Workshop wheel (6), the Enlightenment Aura's cheaper casts and shorter confusion for allies (1,
-        // Illuminator.auraCost and its effect event), Reality Knowledge's marks twice as long and nothing reads it (0).
-        custom("Paragon", 5, Illuminator::starlight);                                        // Astronomer: Starlight
-        custom("Paragon", 4, Illuminator::constructorsBond);                                 // Alchemist: Constructor's Bond
-        custom("Paragon", 3, Illuminator::absorption);                                       // Arcane Scholar: Absorption
-        custom("Paragon", 2, Illuminator::analysis);                                         // Knowledge Magister: Analysis
-        custom("Paragon", 1, Illuminator::enlightenmentAura);                                // Illuminator: Enlightenment Aura
+        // Paragon.auraCost and its effect event), Reality Knowledge's marks twice as long and nothing reads it (0).
+        custom("Paragon", 5, Paragon::starlight);                                        // Astronomer: Starlight
+        custom("Paragon", 4, Paragon::constructorsBond);                                 // Alchemist: Constructor's Bond
+        custom("Paragon", 3, Paragon::absorption);                                       // Arcane Scholar: Absorption
+        custom("Paragon", 2, Paragon::analysis);                                         // Knowledge Magister: Analysis
+        custom("Paragon", 1, Paragon::enlightenmentAura);                                // Illuminator: Enlightenment Aura
 
-        // ---- Condenser (docs/pathways/condenser/CONDENSER.md). Also in StarDragon itself: Spiritual Intuition's chime (Sequence 8), Star's
+        // ---- Condenser (docs/pathways/condenser/CONDENSER.md). Also in Condenser itself: Spiritual Intuition's chime (Sequence 8), Star's
         // Embrace's hearts and half falls (7), Starlight Scales' footing (5), Dense Body's footing, no falls and nothing
         // moving it (4), Fission Touch on a blow (3), Gravity Authority's lightness and slowed projectiles (1), Weight and
         // Density's steps and nothing rooting or freezing it (0).
         effect("Condenser", 9, MobEffects.STRENGTH, 0);                                       // Astronomy Aficionado: Physical Enhancement
-        custom("Condenser", 9, StarDragon::stargazing);                                       // ...and Stargazing
-        custom("Condenser", 6, StarDragon::senseOfPassages);                                  // Navigator: Sense of Passages
+        custom("Condenser", 9, Condenser::stargazing);                                       // ...and Stargazing
+        custom("Condenser", 6, Condenser::senseOfPassages);                                  // Navigator: Sense of Passages
         effect("Condenser", 5, MobEffects.RESISTANCE, 0);                                     // Tidal Scholar: Starlight Scales, Resistance I...
-        custom("Condenser", 5, StarDragon::starlightScales);                                  // ...and fast swimming
-        custom("Condenser", 2, StarDragon::radiance);                                         // Radiant Angel: Radiance
+        custom("Condenser", 5, Condenser::starlightScales);                                  // ...and fast swimming
+        custom("Condenser", 2, Condenser::radiance);                                         // Radiant Angel: Radiance
 
-        // ---- Sublunary Eye (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md). Also in Observer itself: Spirit Sense's chime (Sequence 9),
+        // ---- Sublunary Eye (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md). Also in SublunaryEye itself: Spirit Sense's chime (Sequence 9),
         // Reporter's Hands' faster attacks (8), Fiction and Reality's shorter illusions (6, an EffectDuration rule),
         // Featherfall (5), Demigod Body (4), Shadow Body (2), Eyes Everywhere (1) and Sublunary Sight (0).
-        custom("Sublunary Eye", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer::spiritSense);                                                  // Shaman: Spirit Sense
+        custom("Sublunary Eye", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye::spiritSense);                                                  // Shaman: Spirit Sense
         effect("Sublunary Eye", 8, MobEffects.SPEED, 0);                                             // Reporter: Reporter's Hands
-        custom("Sublunary Eye", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer::paintersEye);                                                  // Painter: Painter's Eye
-        custom("Sublunary Eye", 3, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer::prayersHeard);                                                // String Player: Prayers Heard
+        custom("Sublunary Eye", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye::paintersEye);                                                  // Painter: Painter's Eye
+        custom("Sublunary Eye", 3, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEye::prayersHeard);                                                // String Player: Prayers Heard
 
-        // ---- Death (docs/pathways/death/DEATH.md). Also in PaleEmperor itself: Gloom and Knowledge
+        // ---- Death (docs/pathways/death/DEATH.md). Also in DeathPathway itself: Gloom and Knowledge
         // (Sequence 9), Aversion to Light (9, a cost scale and an evil check), the Legion (6, status/Legion), the
         // Gatekeeper's chime and half knockback (5) and Undying (4).
         effect("Death", 8, MobEffects.STRENGTH, 0);                                      // Gravedigger: Strong Body...
         effect("Death", 8, MobEffects.SPEED, 0);                                         // ...Strength I and Speed I
-        custom("Death", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor::spiritPerception);                            // Spirit Medium: Spirit Perception
+        custom("Death", 7, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway::spiritPerception);                            // Spirit Medium: Spirit Perception
         effect("Death", 5, MobEffects.RESISTANCE, 0);                                    // Gatekeeper: Gatekeeper's Senses
 
-        // ---- Chaos Mist (docs/pathways/chaos_mist/CHAOS_MIST.md, "Passives"). Also in Truth itself: who leaves you alone (9, 8), prices
+        // ---- Chaos Mist (docs/pathways/chaos_mist/CHAOS_MIST.md, "Passives"). Also in ChaosMistPathway itself: who leaves you alone (9, 8), prices
         // by Shade and by what a creature wants (9), the Case Book (7). A Cut of
-        // Everything (2) is in TruthTable, The Gray Is the Truth (1) in Truth, Uncertain Existence (0) in TruthUncertain.
-        custom("Chaos Mist", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth::grayPerception);                    // Broker: Eloquence's moods, Gray Perception
+        // Everything (2) is in ChaosMistPathwayTable, The Gray Is the Truth (1) in ChaosMistPathway, Uncertain Existence (0) in ChaosMistPathwayUncertain.
+        custom("Chaos Mist", 9, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway::grayPerception);                    // Broker: Eloquence's moods, Gray Perception
         effect("Chaos Mist", 9, MobEffects.HERO_OF_THE_VILLAGE, 0);                                  // Broker: Eloquence, cheaper trades
-        custom("Chaos Mist", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth::shadowSense);                       // Shadow Merchant: Pacifying Aura, Shadow Sense
+        custom("Chaos Mist", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway::shadowSense);                       // Shadow Merchant: Pacifying Aura, Shadow Sense
         effect("Chaos Mist", 6, MobEffects.STRENGTH, 0);                                             // Ambitionist: Ambitious Drive...
-        custom("Chaos Mist", 6, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthAmbition::ambitiousDrive);            // ...no phantoms, no need for sleep
-        custom("Chaos Mist", 4, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthOverseer::partialGodhood);            // Overseer: Partial Godhood
+        custom("Chaos Mist", 6, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayAmbition::ambitiousDrive);            // ...no phantoms, no need for sleep
+        custom("Chaos Mist", 4, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayOverseer::partialGodhood);            // Overseer: Partial Godhood
 
-        // ---- Eternal Edict (docs/pathways/eternal_edict/ETERNAL_EDICT.md). Also in BladeOfFatePassives itself: no power of dreams
+        // ---- Eternal Edict (docs/pathways/eternal_edict/ETERNAL_EDICT.md). Also in EternalEdictPassives itself: no power of dreams
         // takes a Dreamless and the threads they hold show (9), Danger Premonition (7), nobody hears a Mute (6), what
         // kills only the living does not hurt a Deceased (5), Misfortune and holds count half for a Fatebender (4), prayers to
-        // the Goddess of Fate are heard (3), nothing blinds the Eyeless (2), Severing Blows (1). Eternal Life (0) is in BladeOfFateJudgement.
-        custom("Eternal Edict", 9, "Dreamless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::dreamless);                                // Dreamless: no phantoms, no need for sleep...
+        // the Goddess of Fate are heard (3), nothing blinds the Eyeless (2), Severing Blows (1). Eternal Life (0) is in EternalEdictJudgement.
+        custom("Eternal Edict", 9, "Dreamless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictPassives::dreamless);                                // Dreamless: no phantoms, no need for sleep...
         effect("Eternal Edict", 9, MobEffects.LUCK, 0);                                         // ...and fate is kind in small things
-        custom("Eternal Edict", 8, "Hears the hidden", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::hearHidden);                        // Musician: hears what hides
+        custom("Eternal Edict", 8, "Hears the hidden", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictPassives::hearHidden);                        // Musician: hears what hides
         effect("Eternal Edict", 7, MobEffects.SPEED, 0);                                        // Fate Pryer: always a step ahead, Speed I
-        custom("Eternal Edict", 5, "Deceased", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::deceased);                                  // Deceased: the undead leave them alone, no need for air...
-        custom("Eternal Edict", 4, "Partial Godhood", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::partialGodhood);                     // Fatebender: Partial Godhood, more health...
+        custom("Eternal Edict", 5, "Deceased", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictPassives::deceased);                                  // Deceased: the undead leave them alone, no need for air...
+        custom("Eternal Edict", 4, "Partial Godhood", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictPassives::partialGodhood);                     // Fatebender: Partial Godhood, more health...
         effect("Eternal Edict", 4, MobEffects.RESISTANCE, 0);                                   // ...and Resistance I
         effect("Eternal Edict", 3, MobEffects.REGENERATION, 0);                                 // Fate's Attendant: what is frayed mends itself, Regeneration I
-        custom("Eternal Edict", 2, "Eyeless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::eyeless);                                    // Web Weaver: sees by the threads, through walls...
+        custom("Eternal Edict", 2, "Eyeless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictPassives::eyeless);                                    // Web Weaver: sees by the threads, through walls...
         effect("Eternal Edict", 2, MobEffects.NIGHT_VISION, 0);                                 // ...and the dark is no different from the day
         effect("Eternal Edict", 1, MobEffects.STRENGTH, 1);                                     // Blade of Fate: Strength II
         effect("Eternal Edict", 0, MobEffects.RESISTANCE, 1);                                   // Eternal Edict: Resistance II
 
-        // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Passives by Sequence"). Also in AngelOfRedemption itself:
+        // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Passives by Sequence"). Also in EternalAeon itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
-        // Contractee's speed (7); in AngelOfRedemptionDance: seeing the living through walls while you dance (9).
-        custom("Eternal Aeon", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption::endurance);       // Alms Monk: Endurance
-        custom("Eternal Aeon", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption::luckIntuition);   // Alms Monk: Luck Intuition
+        // Contractee's speed (7); in EternalAeonDance: seeing the living through walls while you dance (9).
+        custom("Eternal Aeon", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon::endurance);       // Alms Monk: Endurance
+        custom("Eternal Aeon", 8, net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon::luckIntuition);   // Alms Monk: Luck Intuition
     }
 
     // =========================

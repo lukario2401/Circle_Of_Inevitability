@@ -54,9 +54,9 @@ public class PacketHandler {
                 .consumerMainThread(SAbilityKeyPacket::handle)
                 .add();
 
-        INSTANCE.messageBuilder(CWhiteAngelLabelPacket.class, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(CWhiteAngelLabelPacket::encode).decoder(CWhiteAngelLabelPacket::new)
-                .consumerMainThread(CWhiteAngelLabelPacket::handle).add();
+        INSTANCE.messageBuilder(CSunLabelPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CSunLabelPacket::encode).decoder(CSunLabelPacket::new)
+                .consumerMainThread(CSunLabelPacket::handle).add();
         INSTANCE.messageBuilder(CMobStatsPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CMobStatsPacket::encode).decoder(CMobStatsPacket::new)
                 .consumerMainThread(CMobStatsPacket::handle).add();
@@ -81,19 +81,19 @@ public class PacketHandler {
                 .consumerMainThread(CFogVeilPacket::handle)
                 .add();
 
-        // The Chaos Mist Pathway's Vortex: who can be tied in, and the lines that were drawn (TruthVortex, client/truth/TruthVortexScreen)
-        INSTANCE.messageBuilder(TruthVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(TruthVortexPacket::encode)
-                .decoder(TruthVortexPacket::new)
-                .consumerMainThread(TruthVortexPacket::handle)
+        // The Chaos Mist Pathway's Vortex: who can be tied in, and the lines that were drawn (ChaosMistPathwayVortex, client/chaos_mist/ChaosMistPathwayVortexScreen)
+        INSTANCE.messageBuilder(ChaosMistPathwayVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ChaosMistPathwayVortexPacket::encode)
+                .decoder(ChaosMistPathwayVortexPacket::new)
+                .consumerMainThread(ChaosMistPathwayVortexPacket::handle)
                 .add();
-        INSTANCE.messageBuilder(TruthVortexActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(TruthVortexActionPacket::encode)
-                .decoder(TruthVortexActionPacket::new)
-                .consumerMainThread(TruthVortexActionPacket::handle)
+        INSTANCE.messageBuilder(ChaosMistPathwayVortexActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ChaosMistPathwayVortexActionPacket::encode)
+                .decoder(ChaosMistPathwayVortexActionPacket::new)
+                .consumerMainThread(ChaosMistPathwayVortexActionPacket::handle)
                 .add();
 
-        // The Eternal Edict Pathway's Loom: whose fates can be woven, and the sentence that was (BladeOfFateLoom, client/blade_of_fate/LoomScreen)
+        // The Eternal Edict Pathway's Loom: whose fates can be woven, and the sentence that was (EternalEdictLoom, client/blade_of_fate/LoomScreen)
         INSTANCE.messageBuilder(LoomPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(LoomPacket::encode)
                 .decoder(LoomPacket::new)

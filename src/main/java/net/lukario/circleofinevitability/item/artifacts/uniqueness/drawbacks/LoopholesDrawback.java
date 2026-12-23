@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionMausoleums;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMausoleums;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.status.DeathWard;
@@ -56,7 +56,7 @@ public final class LoopholesDrawback implements UniquenessDrawback {
 
     @Override
     public void lethalHit(Wielder w, DamageSource source) {
-        if (w.corruptionLevel() < rebirthFrom || !PrinceOfAbolitionMausoleums.rebirthArmed(w.player())
+        if (w.corruptionLevel() < rebirthFrom || !BlackEmperorPathwayMausoleums.rebirthArmed(w.player())
                 || !w.player().getRandom().nextBoolean()) return;
         DeathWard.disarm(w.player());
         w.player().sendSystemMessage(Component.literal("Your mausoleums find a loophole in their own law. No one rises.").withStyle(ChatFormatting.DARK_PURPLE));

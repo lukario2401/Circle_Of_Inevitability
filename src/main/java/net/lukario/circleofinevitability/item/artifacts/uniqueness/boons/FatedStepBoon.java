@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -41,10 +41,10 @@ public final class FatedStepBoon implements UniquenessBoon {
         if (!w.isReady(READY) || !w.roll(chance)) return amount;
         w.cooldown(READY, cooldownTicks);
         ServerPlayer player = w.player();
-        AngelOfRedemptionFx.flash(w.level(), AngelOfRedemptionFx.PAST_SELF, player.position(), player.getYRot(),
-                AngelOfRedemptionFx.SLATE_LIGHT, player.getBbHeight() / 1.8f, 18);
-        AngelOfRedemptionFx.loopLook(w.level(), player);
-        AngelOfRedemptionFx.sound(w.level(), player.position(), "memory_glimpse", .9f, 1.2f);
+        EternalAeonFx.flash(w.level(), EternalAeonFx.PAST_SELF, player.position(), player.getYRot(),
+                EternalAeonFx.SLATE_LIGHT, player.getBbHeight() / 1.8f, 18);
+        EternalAeonFx.loopLook(w.level(), player);
+        EternalAeonFx.sound(w.level(), player.position(), "memory_glimpse", .9f, 1.2f);
         player.sendOverlayMessage(Component.literal("You saw it coming.").withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
         w.reveal(this);
         return 0f;

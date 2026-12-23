@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -112,7 +112,7 @@ public final class DoorKeyAbilitiesFx {
             ParticleShapes.burst(sl, DOOR_SPARK, behind.add(0, 1.1, 0), 8, 0.04, 0.12);
             if (target != null && target.isAlive()) {
                 Vec3 back = target.position().add(0, target.getBbHeight() * 0.6, 0);
-                ModelFx crack = KeyOfStarsFx.SPACE_TEAR.color(0xE0FFE6B0).scale(0.45f).lifetime(14).fade(1, 8)
+                ModelFx crack = DoorPathwayFx.SPACE_TEAR.color(0xE0FFE6B0).scale(0.45f).lifetime(14).fade(1, 8)
                         .key(0, ModelFx.pose().scale(0.1f).alpha(0f))
                         .key(3, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
                 ParticleShapes.model(sl, crack, back, yaw, 0f, 90f);
@@ -127,7 +127,7 @@ public final class DoorKeyAbilitiesFx {
 
     /** While the double blow waits: a small gold key turns slowly over their head (everyone sees it: it is a threat). */
     public static void armed(ServerLevel sl, ServerPlayer player, int ticks) {
-        ModelFx key = KeyOfStarsFx.STAR_KEY.color(0xFFFFE7A8).scale(0.32f).lifetime(Math.max(10, ticks)).fade(4, 6)
+        ModelFx key = DoorPathwayFx.STAR_KEY.color(0xFFFFE7A8).scale(0.32f).lifetime(Math.max(10, ticks)).fade(4, 6)
                 .spin(6f).tag(ARMED_TAG);
         ParticleShapes.modelOnHead(sl, key, player, 0.35, 0f, 0f, 0f);
         soundFor(player, player.position(), ModSounds.STARS_KEY_TURN, 0.4f, wobble(1.8f));
@@ -142,12 +142,12 @@ public final class DoorKeyAbilitiesFx {
     public static void backstab(ServerLevel sl, ServerPlayer player, LivingEntity victim) {
         Vec3 middle = victim.position().add(0, victim.getBbHeight() * 0.55, 0);
         float yaw = player.getYRot();
-        ModelFx slam = KeyOfStarsFx.CLOSED_DOOR.color(0xD0FFE6B0).scale(0.8f).lifetime(10).fade(0, 6)
+        ModelFx slam = DoorPathwayFx.CLOSED_DOOR.color(0xD0FFE6B0).scale(0.8f).lifetime(10).fade(0, 6)
                 .key(0, ModelFx.pose().scale(1.4f).alpha(0f))
                 .key(2, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT)
                 .key(10, ModelFx.pose().scale(0.8f).alpha(0f), Ease.IN);
         ParticleShapes.model(sl, slam, middle.subtract(DoorTeleportFx.ahead(yaw).scale(0.3)), yaw, 0f, 0f);
-        ModelFx crack = KeyOfStarsFx.SPACE_TEAR.color(0xFFFFE6B0).scale(0.7f).lifetime(12).fade(0, 8)
+        ModelFx crack = DoorPathwayFx.SPACE_TEAR.color(0xFFFFE6B0).scale(0.7f).lifetime(12).fade(0, 8)
                 .key(0, ModelFx.pose().scale(0.3f).alpha(1f))
                 .key(3, ModelFx.pose().scale(1.15f), Ease.OUT_BACK);
         ParticleShapes.model(sl, crack, middle, yaw, 0f, 45f);
@@ -210,7 +210,7 @@ public final class DoorKeyAbilitiesFx {
     public static void sharpenedCast(ServerLevel sl, ServerPlayer player) {
         Vec3 look = player.getLookAngle();
         Vec3 at = player.getEyePosition().add(look.scale(0.9)).subtract(0, 0.15, 0);
-        ModelFx ring = KeyOfStarsFx.SEAL_RING.color(0xC0CFE0FF).scale(0.9f).lifetime(10).fade(0, 6).spin(18f)
+        ModelFx ring = DoorPathwayFx.SEAL_RING.color(0xC0CFE0FF).scale(0.9f).lifetime(10).fade(0, 6).spin(18f)
                 .key(0, ModelFx.pose().scale(1.6f).alpha(0f))
                 .key(4, ModelFx.pose().scale(0.7f).alpha(1f), Ease.OUT);
         ParticleShapes.modelFacing(sl, ring, at, look);

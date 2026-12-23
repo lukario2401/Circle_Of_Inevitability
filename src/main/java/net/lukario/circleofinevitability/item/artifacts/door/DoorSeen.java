@@ -3,8 +3,8 @@ package net.lukario.circleofinevitability.item.artifacts.door;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.StudyRules;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.StudyRules;
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Cooldowns;
@@ -194,7 +194,7 @@ public final class DoorSeen {
         if (deliberate && recovery(power.sequence()) > 0) Cooldowns.start(player, COOLDOWN + s.abilityId(), recovery(power.sequence()));
         CompoundTag entry = entry(player, s.abilityId());
         if (entry != null) entry.putInt(USED, entry.getIntOr(USED, 0) + 1);
-        KeyOfStarsFx.replication(sl, player);
+        DoorPathwayFx.replication(sl, player);
         return true;
     }
 
@@ -439,7 +439,7 @@ public final class DoorSeen {
         switch (learned) {
             case NEW -> {
                 boolean angel = cast.sequence() <= ANGEL_LEVEL;
-                KeyOfStarsFx.recorded(sl, bearer, caster.getEyePosition(), angel);
+                DoorPathwayFx.recorded(sl, bearer, caster.getEyePosition(), angel);
                 boolean first = count(bearer) == 1;
                 MutableComponent line = Component.literal("The Door remembers ").withStyle(ChatFormatting.GRAY)
                         .append(Component.literal(cast.name()).withStyle(angel ? ChatFormatting.GOLD : ChatFormatting.AQUA))
@@ -449,7 +449,7 @@ public final class DoorSeen {
                 bearer.sendOverlayMessage(Component.literal("Seen: " + cast.name()).withStyle(angel ? ChatFormatting.GOLD : ChatFormatting.AQUA));
             }
             case SEALED_NEW -> {
-                KeyOfStarsFx.recordFailed(sl, bearer);
+                DoorPathwayFx.recordFailed(sl, bearer);
                 bearer.sendSystemMessage(Component.literal("The Door saw " + cast.name() + ", but will not open it: "
                         + whySealed(cast) + ".").withStyle(ChatFormatting.DARK_GRAY));
             }
@@ -457,7 +457,7 @@ public final class DoorSeen {
                 long now = sl.getGameTime();
                 if (GLINT_READY.getOrDefault(bearer.getUUID(), 0L) > now) return;
                 GLINT_READY.put(bearer.getUUID(), now + GLINT_REST);
-                KeyOfStarsFx.quickStudy(bearer, caster);              // a glint: known already
+                DoorPathwayFx.quickStudy(bearer, caster);              // a glint: known already
             }
             case SEALED_AGAIN -> { }
         }

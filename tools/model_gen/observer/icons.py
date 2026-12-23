@@ -4,7 +4,7 @@ python3 tools/model_gen/observer/icons.py src/main/resources/assets/circle_of_in
 
   textures/gui/ability_menus/observer/*.png   32x32, one per wheel entry (39), in a round frame like an iris with
                                               a painted rim; each of the seven wheels has its own inside colour
-  textures/gui/observer/*.png                 16x16, the statuses shown above the hotbar (ObserverFx.Status)
+  textures/gui/observer/*.png                 16x16, the statuses shown above the hotbar (SublunaryEyeFx.Status)
   textures/gui/pathway_icons/observer.png     16x16, the Pathway's icon beside the hotbar
 
 Every picture is drawn in flat colors and then outlined automatically, so the shapes stay simple to change.

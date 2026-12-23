@@ -4,7 +4,7 @@
     python3 tools/model_gen/blade_of_fate/look.py --columns 6 out.png ...
 
 From Python: scene([Item(...), ...], eye, target, size, fov) draws Items placed as ModelFx places them (the same matrices as
-particles/fx/ModelFxRenderer), so a pose can be tried here before it goes into BladeOfFateFx.
+particles/fx/ModelFxRenderer), so a pose can be tried here before it goes into EternalEdictFx.
 """
 import json
 import math

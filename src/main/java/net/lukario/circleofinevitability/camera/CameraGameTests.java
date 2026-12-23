@@ -6,7 +6,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -142,26 +142,26 @@ public final class CameraGameTests {
         var tick = new TickEvent.PlayerTickEvent.Post(player);
         var body = player.position();
         var eye = player.getEyePosition();
-        KeyOfStars.beginCameraCharge(player);
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 20;
-        SoulCore.setPathway(player, KeyOfStars.PATHWAY);
-        h.assertTrue(!KeyOfStars.releaseCameraCharge(player), "Other pathways cannot prime the teleport");
+        SoulCore.setPathway(player, DoorPathway.PATHWAY);
+        h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Other pathways cannot prime the teleport");
 
-        KeyOfStars.beginCameraCharge(player);
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 9;
-        h.assertTrue(!KeyOfStars.releaseCameraCharge(player) && !DetachedCamera.active(player), "A short tap stays in body");
-        KeyOfStars.beginCameraCharge(player);
+        h.assertTrue(!DoorPathway.releaseCameraCharge(player) && !DetachedCamera.active(player), "A short tap stays in body");
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 20;
-        KeyOfStars.cancelCameraCharge(player);
-        h.assertTrue(!KeyOfStars.releaseCameraCharge(player), "Cancelling discards the charge");
+        DoorPathway.cancelCameraCharge(player);
+        h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Cancelling discards the charge");
 
-        KeyOfStars.beginCameraCharge(player);
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 18;
-        KeyOfStars.beginCameraCharge(player);
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 7;
         h.assertTrue(!DetachedCamera.active(player), "Holding the chord keeps the normal view");
         player.setXRot(-90);
-        h.assertTrue(KeyOfStars.releaseCameraCharge(player), "Release opens the charged view from the body");
+        h.assertTrue(DoorPathway.releaseCameraCharge(player), "Release opens the charged view from the body");
         var camera = DetachedCamera.handle(player).orElseThrow();
         Vec3 target = eye.add(0, 2, 0);
         h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-5,
@@ -174,28 +174,28 @@ public final class CameraGameTests {
         h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-5 && player.position().equals(body),
                 "The camera stays at its landing point and the body stays put");
         DetachedCamera.input(player, new CameraInput(camera.id(), Input.EMPTY, 0, 0, false, true, false, false));
-        h.assertTrue(!DetachedCamera.active(player) && !KeyOfStars.releaseCameraCharge(player),
+        h.assertTrue(!DetachedCamera.active(player) && !DoorPathway.releaseCameraCharge(player),
                 "Backspace restores the body and a duplicate release cannot reopen the view");
 
-        KeyOfStars.beginCameraCharge(player);
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 600;
-        h.assertTrue(KeyOfStars.releaseCameraCharge(player), "A long hold opens one view");
+        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A long hold opens one view");
         h.assertTrue(Math.abs(DetachedCamera.handle(player).orElseThrow().view().orElseThrow().position().distanceTo(eye) - 48) < 1e-5,
                 "The preset caps charge distance");
         DetachedCamera.stop(player);
         BlockPos ward = BlockPos.containing(eye.add(0, 2, 0));
         h.getLevel().setBlockAndUpdate(ward, Blocks.OBSIDIAN.defaultBlockState());
-        KeyOfStars.beginCameraCharge(player);
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 50;
-        h.assertTrue(KeyOfStars.releaseCameraCharge(player), "A ward clips the cast");
+        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A ward clips the cast");
         var blocked = DetachedCamera.handle(player).orElseThrow();
         h.assertTrue(blocked.view().orElseThrow().position().y < ward.getY(), "A charged teleport cannot cross the ward");
         blocked.stop();
 
-        h.assertTrue(KeyOfStars.openScoutingCamera(player), "Z+C still opens free flight");
-        KeyOfStars.beginCameraCharge(player);
+        h.assertTrue(DoorPathway.openScoutingCamera(player), "Z+C still opens free flight");
+        DoorPathway.beginCameraCharge(player);
         player.tickCount += 20;
-        h.assertTrue(!KeyOfStars.releaseCameraCharge(player), "Scouting cannot be replaced by the charged cast");
+        h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Scouting cannot be replaced by the charged cast");
         var scout = DetachedCamera.handle(player).orElseThrow();
         var held = new CameraInput(scout.id(), Input.EMPTY, 0, 0, false, false, false, true);
         for (int i = 0; i < 20; i++) {

@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         illuminator/clockwork_rifle illuminator/golem_0,illuminator/golem_1,illuminator/golem_2
 
 Everything goes to models/model_fx/illuminator/ and textures/model_fx/illuminator/. Each JSON's "credit" says what
-it is, how big, where its pivot is and how to play it; IlluminatorFx.java plays them all. The pictures (marks,
+it is, how big, where its pivot is and how to play it; ParagonFx.java plays them all. The pictures (marks,
 circles, murals, the lattice, the sky of gears) are in pictures.py, which this runs too.
 
 The model writer is the one of ../knowledge_emperor/models.py (same atlas layout, same rules, faces={...} for single

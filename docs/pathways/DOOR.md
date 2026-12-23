@@ -4,7 +4,7 @@ The Door Pathway is one of the Pathways of Lord of the Mysteries, the Magician t
 
 Every key is written, with what grows on it and every passive ("What is built" at the end says how, and what was left out). This file was the plan: what every ability does, the numbers to start from, which existing parts of the spell kit build it, and which new reusable parts are worth writing first. Every look, sound and picture is already made ("Looks, sounds and pictures" at the end).
 
-Pathway name in code: `"Door"`. The first `KeyOfStars` class (Star Burst, Dash, Buff, Seal, Transport, Orbital, Cosmic Plague) is now the `Wanderer` Pathway (`Wanderer.java`, `"Wanderer"`); it is not part of this design.
+Pathway name in code: `"Door"`. The first `DoorPathway` class (Star Burst, Dash, Buff, Seal, Transport, Orbital, Cosmic Plague) is now the `Wanderer` Pathway (`Wanderer.java`, `"Wanderer"`); it is not part of this design.
 
 ## Theme
 
@@ -120,7 +120,7 @@ All are Trickmaster (8). The book calls them "strange but relatively weak"; they
 
 ## Starting numbers
 
-Cost is Spirituality. Costs follow AttendantOfMysteries up to Sequence 3 (250 for Sequence 9 up to 12000 for Sequence 3); the higher ones are guesses, set them from your Spirituality at those Sequences. Cooldowns are in seconds.
+Cost is Spirituality. Costs follow FoolPathway up to Sequence 3 (250 for Sequence 9 up to 12000 for Sequence 3); the higher ones are guesses, set them from your Spirituality at those Sequences. Cooldowns are in seconds.
 
 | Entry | Cost | Cooldown |
 |---|---|---|
@@ -229,7 +229,7 @@ All made; see "Looks, sounds and pictures" at the end. The door is two models (`
 
 ## Rules for every ability
 
-- Same signature as the Fool's: `(Player player, Level level, ServerLevel sl, boolean bypassClassCheck)`, with a `ready(player, bypassClassCheck, sequence)` check per ability, and wheel entries each with their own Sequence. Method names like `keyOfStarsDoorOpening`.
+- Same signature as the Fool's: `(Player player, Level level, ServerLevel sl, boolean bypassClassCheck)`, with a `ready(player, bypassClassCheck, sequence)` check per ability, and wheel entries each with their own Sequence. Method names like `doorPathwayDoorOpening`.
 - Nothing is spent when a cast cannot happen (no room, no target, nothing recorded): a message and `return`, like the Fool.
 - Casting anything else ends Concealment-style hiding, as in the Fool; the exceptions are Wandering and Transfiguration, which are their own hiding.
 - Anything copied by Record, Replay or Replication runs free, adds no stack and cannot be copied again.
@@ -250,10 +250,10 @@ Gas Transfer, Fog, Ignition, Object Manipulation and Electric Shock (the weaker 
 
 ## What is built
 
-The code is in `beyonder_characteristics/key_of_stars/`, one class per key that needs one: `KeyOfStars` (keys 1 and 3, the
-Starlit mark, the passives, the cost, cooldown and free-travel rules, and the events), `KeyOfStarsTricks` (key 2),
-`KeyOfStarsRecord` (key 4 and Quick Study), `KeyOfStarsTravel` (key 5), `KeyOfStarsSecrets` (key 6) and
-`KeyOfStarsStarlight` (sneak + key 6). `KeyOfStarsReplication` handles key 7. Every number is a constant at the top of its class, with the line of this plan it comes from.
+The code is in `beyonder_characteristics/door/`, one class per key that needs one: `DoorPathway` (keys 1 and 3, the
+Starlit mark, the passives, the cost, cooldown and free-travel rules, and the events), `DoorPathwayTricks` (key 2),
+`DoorPathwayRecord` (key 4 and Quick Study), `DoorPathwayTravel` (key 5), `DoorPathwaySecrets` (key 6) and
+`DoorPathwayStarlight` (sneak + key 6). `DoorPathwayReplication` handles key 7. Every number is a constant at the top of its class, with the line of this plan it comes from.
 `PathwayAbilities` lists all seven keys: 1, 2, 3 and 6 can be stolen; 4 (the pages are the Scribe's own), 5 (Wandering needs
 its own key) and 7 (Replication uses its owner's memory) cannot.
 
@@ -288,7 +288,7 @@ To try it: `/sequence pathway @s "Door"`, `/sequence set @s 0`, `/sequence spiri
 
 ## Looks, sounds and pictures
 
-Everything the abilities need to look and sound right is in `KeyOfStarsFx.java` (`beyonder_characteristics/key_of_stars/`). It only shows things; the ability does the damage, holding, hiding, healing and moving, at the ticks its constants name. `/doorfx all` plays every display in game, `/doorfx <name>` one of them (TAB lists the names; there are also `real_door`, `divination_sweep`, `starlit`, `dimension_sight`, `blink_echo`, `conceptualization`, `spatial_cage`, `seal_ally`, `passives` and `statuses`).
+Everything the abilities need to look and sound right is in `DoorPathwayFx.java` (`beyonder_characteristics/door/`). It only shows things; the ability does the damage, holding, hiding, healing and moving, at the ticks its constants name. `/doorfx all` plays every display in game, `/doorfx <name>` one of them (TAB lists the names; there are also `real_door`, `divination_sweep`, `starlit`, `dimension_sight`, `blink_echo`, `conceptualization`, `spatial_cage`, `seal_ally`, `passives` and `statuses`).
 
 | Ability | Normal cast | Sneak cast |
 | --- | --- | --- |
@@ -303,7 +303,7 @@ Everything the abilities need to look and sound right is in `KeyOfStarsFx.java` 
 | Starlit | `starlit(sl, caster, target, ticks, tag)`, `starlitSeen(viewer, who)` each second for the caster and each ally (only they see it through walls), `dimensionSight(owner, who)` (Planeswalker), `starlitEnd` | |
 | Passives | `wormAura(sl, player, ticks, tag)` (Secrets Sorcerer), `intuition(owner, from)`, `divinationFelt(owner)`, `quickStudy(owner, caster)` (show the chance in the action bar), `safeLanding(sl, player)`, `illusionBroken(sl, player)`, `afterimageMiss(sl, player)`, `doorOfDoors(sl, player)` (only the owner sees or hears the ones that take `owner`) | |
 
-Every timed cast can show its picture and clock above the hotbar: `KeyOfStarsFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 12 for what the Beyonder holds, 12 for what is done to others when they are players; most displays above already show theirs). `layersLeft(player, layers, ticks)` shows Transfiguration with the layers left. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Door"`, its soul color in `ProfanePresbyter.pathwayColor`.
+Every timed cast can show its picture and clock above the hotbar: `DoorPathwayFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 12 for what the Beyonder holds, 12 for what is done to others when they are players; most displays above already show theirs). `layersLeft(player, layers, ticks)` shows Transfiguration with the layers left. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Door"`, its soul color in `ProfanePresbyter.pathwayColor`.
 
 Things to know when the abilities are written:
 - Models stuck to an entity (the Seal, the Starlit mark, the toy's key, the veil) are taken off with `ParticleShapes.clearModels(sl, entity, tag)`; the ones on the ground (the shell, the maze, the Alternate World) with the same tag from any spot, so give every cast its own tag. Omnipresence tags each afterimage `tag + "_" + index`.

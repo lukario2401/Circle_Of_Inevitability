@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
@@ -42,7 +42,7 @@ public final class DistortedContractsBoon implements UniquenessBoon {
     public boolean deflects(Wielder w, Projectile shot) {
         Entity sender = shot.getOwner();
         if (sender == w.player() || !w.ready(SHOT_READY, shotCooldownTicks)) return false;
-        PrinceOfAbolition.distortShot(w.player(), w.level(), shot);
+        BlackEmperorPathway.distortShot(w.player(), w.level(), shot);
         return true;
     }
 
@@ -61,7 +61,7 @@ public final class DistortedContractsBoon implements UniquenessBoon {
                 vex.setTarget(summoner);
             } else continue;
             w.cooldown(PET_READY, contractCooldownTicks);
-            PrinceOfAbolitionFx.distortShot(w.level(), player, mob.position().add(0, mob.getBbHeight() / 2, 0), player.position());
+            BlackEmperorPathwayFx.distortShot(w.level(), player, mob.position().add(0, mob.getBbHeight() / 2, 0), player.position());
             player.sendOverlayMessage(Component.literal("Its contract bends: " + mob.getName().getString() + " is yours now.").withStyle(ChatFormatting.LIGHT_PURPLE));
             return;
         }

@@ -46,7 +46,7 @@ client overrides take precedence until reset.
 | File | What it is |
 | --- | --- |
 | `SwingAnimation` | One swing: id, length in ticks, mirror flag, keyframes. Also `Easing` and `Pose`. Pure data. |
-| `SwingAnimations` | Registry and compiled global defaults/shared presets; Black Emperor definitions live in `PrinceSwordSwings`. |
+| `SwingAnimations` | Registry and compiled global defaults/shared presets; Black Emperor definitions live in `BlackEmperorSwordSwings`. |
 | `SwingTuning` / `SwingAnimationEdits` | Client overrides, validated edits, JSON persistence and Java export. |
 | `SwingRule` | Interface: condition on (player, main-hand stack) + sequence of swing ids + reset time. |
 | `SwingRules` | The registered rules (first match wins) and helpers (`hasPathway`, `pathwayOf`). |
@@ -382,7 +382,7 @@ one-line change in `ThirdPersonSwing` (the `current != ITEM && current != EMPTY`
 
 ## Black Emperor variants
 
-`PrinceSwordSwings.java` contains twelve dedicated animations registered by `SwingAnimations`.
+`BlackEmperorSwordSwings.java` contains twelve dedicated animations registered by `SwingAnimations`.
 See [the implementation guide](CUSTOM_SWING_IMPLEMENTATION.md#prince-choreography-and-previews)
 for their order and preview IDs. These use a softer `OUT` cut easing, smaller hand paths and
 restrained body yaw; the shared presets above remain the Error animations.

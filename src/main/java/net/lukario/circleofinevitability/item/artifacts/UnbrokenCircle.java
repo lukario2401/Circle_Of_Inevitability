@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionLent;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonLent;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.demands.Demand;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
@@ -68,7 +68,7 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
  *   the future, the Angel of Redemption (Seq 1): Fixed Fate, A New Possibility, Through the River, and the
  *     Redemption Instinct always on
  * The wiki (Circle of Inevitability) puts the Sinner in the past and the Sufferer in the present; to swap them, swap
- * SINNER_PHASE and SUFFERER_PHASE. The abilities themselves are the Pathway's own (AngelOfRedemptionLent).
+ * SINNER_PHASE and SUFFERER_PHASE. The abilities themselves are the Pathway's own (EternalAeonLent).
  * Every number lives here; the mechanics are the reusable boons and downsides of item/artifacts/uniqueness.
  * Its look: tools/model_gen/unbroken_circle/circle.py. docs/SEALED_ARTIFACTS.md describes it for players.
  * In survival it drops from an Eternal Aeon Beyonder mob of Sequence 1 or 0 killed by a player
@@ -110,33 +110,33 @@ public final class UnbrokenCircle {
 
     // ---- the abilities each state lends (UniquePower: id, name, icon, Sequence, own cooldown ticks, words, what it does)
     public static final UniquePower RETURN_TO_THE_PAST = UniquePower.choosing("unbroken_circle/return_to_the_past", "Return to the Past",
-            AngelOfRedemptionFx.icon("return_to_the_past"), 2, 20 * 30,
+            EternalAeonFx.icon("return_to_the_past"), 2, 20 * 30,
             "Sinner: pick a moment 5, 10, 20 or 30 s ago; you stand where you stood then, with the body you had.",
-            (player, level, done) -> AngelOfRedemptionLent.returnToThePast(player, level, done));
+            (player, level, done) -> EternalAeonLent.returnToThePast(player, level, done));
     public static final UniquePower SINS_COME_DUE = UniquePower.of("unbroken_circle/sins_come_due", "Sins Come Due",
-            AngelOfRedemptionFx.icon("sins_come_due"), 2, 20 * 20,
+            EternalAeonFx.icon("sins_come_due"), 2, 20 * 20,
             "Sinner: the one you look at pays at once for the harm it has done (its past sins become its present).",
-            AngelOfRedemptionLent::sinsComeDue);
+            EternalAeonLent::sinsComeDue);
     public static final UniquePower FALSE_CAUSE = UniquePower.choosing("unbroken_circle/false_cause", "False Cause",
-            AngelOfRedemptionFx.icon("false_cause"), 2, 20 * 8,
+            EternalAeonFx.icon("false_cause"), 2, 20 * 8,
             "Sinner: plant a false cause in the one you look at; its outcome happens, then the River washes the cause away.",
-            (player, level, done) -> AngelOfRedemptionLent.falseCause(player, level, done));
+            (player, level, done) -> EternalAeonLent.falseCause(player, level, done));
     public static final UniquePower REENACTMENT = UniquePower.choosing("unbroken_circle/reenactment", "Reenactment",
-            AngelOfRedemptionFx.icon("reenactment"), 3, 20 * 10,
+            EternalAeonFx.icon("reenactment"), 3, 20 * 10,
             "Sufferer: pick a great hurt you lived through (worn, the Circle writes them down); the one you look at suffers it in full.",
-            (player, level, done) -> AngelOfRedemptionLent.reenactment(player, level, REENACT_STRENGTH, done));
+            (player, level, done) -> EternalAeonLent.reenactment(player, level, REENACT_STRENGTH, done));
     public static final UniquePower FIXED_FATE = UniquePower.choosing("unbroken_circle/fixed_fate", "Fixed Fate",
-            AngelOfRedemptionFx.icon("fixed_fate"), 1, 20 * 45,
+            EternalAeonFx.icon("fixed_fate"), 1, 20 * 45,
             "Angel of Redemption: pick a current of fate and up to three around you; it is fixed for them. An angel or a boss lashes back.",
-            (player, level, done) -> AngelOfRedemptionLent.fixedFate(player, level, done));
+            (player, level, done) -> EternalAeonLent.fixedFate(player, level, done));
     public static final UniquePower A_NEW_POSSIBILITY = UniquePower.of("unbroken_circle/a_new_possibility", "A New Possibility",
-            AngelOfRedemptionFx.icon("a_new_possibility"), 1, 20 * 40,
+            EternalAeonFx.icon("a_new_possibility"), 1, 20 * 40,
             "Angel of Redemption: a new tributary of fate: the catastrophe nearest you is slowed and turned aside.",
-            AngelOfRedemptionLent::aNewPossibility);
+            EternalAeonLent::aNewPossibility);
     public static final UniquePower THROUGH_THE_RIVER = UniquePower.choosing("unbroken_circle/through_the_river", "Through the River",
-            AngelOfRedemptionFx.icon("through_the_river"), 1, 0,
+            EternalAeonFx.icon("through_the_river"), 1, 0,
             "Angel of Redemption: dive into the River of Fate and come out in holy light, the past shed: unharmed, or elsewhere.",
-            (player, level, done) -> AngelOfRedemptionLent.throughTheRiver(player, level, done));
+            (player, level, done) -> EternalAeonLent.throughTheRiver(player, level, done));
 
     public static final LedgerOfSufferingsBoon LEDGER = new LedgerOfSufferingsBoon(END, .8f, 1.5f, 48);
 
@@ -245,8 +245,8 @@ public final class UnbrokenCircle {
                                 case PROCESS -> "The present" + state(PROCESS) + ": dance. Blows miss you, and yours repeat.";
                                 default -> "The future" + state(END) + ": the bell tolls, and their deaths are foretold.";
                             }).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
-                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.floor(level,
-                            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.GREAT_CYCLE,
+                    net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.floor(level,
+                            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.GREAT_CYCLE,
                             player.position(), 3.5, 0xFF000000 | reached.rgb(), 40, 3f, null);
                     player.sendSystemMessage(Component.literal(switch (phase) {
                         case BEGINNING -> "The Circle begins again. Endure.";
@@ -260,7 +260,7 @@ public final class UnbrokenCircle {
         UNIQUENESS.tooltip(tooltip());
         // Worn, the Circle keeps what Reenactment and Return to the Past need: the great hurts and the last minute.
         Sufferings.recordFor(UnbrokenCircle::wears);
-        AngelOfRedemptionLent.rememberFor(UnbrokenCircle::wears);
+        EternalAeonLent.rememberFor(UnbrokenCircle::wears);
     }
 
     /** True while this player wears the Circle. */

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knowledge_emperor.KnowledgeEmperorFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -53,7 +53,7 @@ public final class FortuneEncounterFx {
             .size(0.11f).endSize(0.03f).sizeRandom(0.4f)
             .lifetime(18, 8).gravity(0.02f).friction(0.92f).glow();
 
-    private static final ModelFx WHEEL = KnowledgeEmperorFx.FATE_WHEEL;
+    private static final ModelFx WHEEL = HermitFx.FATE_WHEEL;
 
     // =========================
     // Every encounter

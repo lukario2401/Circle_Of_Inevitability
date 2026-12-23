@@ -12,21 +12,21 @@ Depraved Dependents (Grazed souls released as servants), Sin-bearing, Sacrifice,
 
 Every key is a wheel (`AbilityWheel.selectThenFire`): sneak + key chooses an entry, the key alone fires the last
 pick. No entry has a cooldown; spirituality is the only limit. Every damaging entry grows 15% for each Sequence past the one it unlocks at
-(`DarkAngel.growth`).
+(`HangedManPathway.growth`).
 
 ## Keys
 
 | Key | Wheel | Entries (Sequence) | Class |
 | --- | --- | --- | --- |
-| 1 | Profane Language | Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4, Profane Sermon 2, Speak My Name 2 | `DarkAngelLanguage` |
-| 2 | Shadow | Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Shadow World 3, Shadow of the Sun 1 | `DarkAngelShadow` |
-| 3 | Degeneration | Rebellious Flesh 7, Turncoat Servants 5, Traitor Weapon 4, Backlash 3, Mass Degeneration 1 | `DarkAngelDegeneration` |
-| 4 | Sin and Sacrifice | Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2, Sacrifice for Hope 0 | `DarkAngelSin` |
-| 5 | Depraved Dependents | Release Dependent 5, Command 5, Devour Dependent 4, Recall 4, Release All 1 | `DarkAngelDependents` |
-| 6 | Ocean of Darkness | Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1 | `DarkAngelOcean` |
-| 7 | Fallen Angel | Dark Angel Form 1, Awaken Depravity 0, Dark Monsters 0, Divine Grazing 0, Grazed Power 0 | `DarkAngelFallen` |
+| 1 | Profane Language | Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4, Profane Sermon 2, Speak My Name 2 | `HangedManPathwayLanguage` |
+| 2 | Shadow | Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Shadow World 3, Shadow of the Sun 1 | `HangedManPathwayShadow` |
+| 3 | Degeneration | Rebellious Flesh 7, Turncoat Servants 5, Traitor Weapon 4, Backlash 3, Mass Degeneration 1 | `HangedManPathwayDegeneration` |
+| 4 | Sin and Sacrifice | Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2, Sacrifice for Hope 0 | `HangedManPathwaySin` |
+| 5 | Depraved Dependents | Release Dependent 5, Command 5, Devour Dependent 4, Recall 4, Release All 1 | `HangedManPathwayDependents` |
+| 6 | Ocean of Darkness | Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1 | `HangedManPathwayOcean` |
+| 7 | Fallen Angel | Dark Angel Form 1, Awaken Depravity 0, Dark Monsters 0, Divine Grazing 0, Grazed Power 0 | `HangedManPathwayFallen` |
 
-Every Profane Presbyter ability is in these wheels too (`DarkAngelPresbyter`): its key N (normal and sneak form) is in
+Every Profane Presbyter ability is in these wheels too (`HangedManPathwayPresbyter`): its key N (normal and sneak form) is in
 wheel N, and each of its combos is in the wheel of the combo's second key. So every wheel opens as a list. Key 6 opens
 at Sequence 4 (Cull of Spiritual Flesh) and key 7 at Sequence 3 (Presbyter's Degeneration). Flesh Bomb is thrown
 uncharged from the wheel. Grazing (`profane_presbyter/ProfanePresbyterGrazing`, shared with Profane Presbyter): a Beyonder kill grazes its
@@ -35,7 +35,7 @@ Sequence 5/4/3/2/1/0 (wiki numbers; Sequence 0 has none, so 30 is ours). Sneak +
 Favorites panel beside it (right-click a soul to discard it, after a confirm); a soul opens its powers, where you ready 1 (3 from Sequence 3) and right-click to favorite.
 Grazing unleashes every ready ability at once at its own cost. A grazed passive works only while ready.
 
-What each entry does is its wheel hover text (the `.description(...)` in `DarkAngel.java`); its numbers are the
+What each entry does is its wheel hover text (the `.description(...)` in `HangedManPathway.java`); its numbers are the
 constants at the top of its class.
 
 ## Reusable helpers added
@@ -49,7 +49,7 @@ constants at the top of its class.
 - `FerryManFx.wings(sl, wearer, ticks, tag, color)`: the Ferry Man wing models in any color (Dark Angel Form uses dark
   violet ones).
 
-The `/sequence` guide for this pathway is `DarkAngelGuide` (numbers per entry in `details(key)`).
+The `/sequence` guide for this pathway is `HangedManPathwayGuide` (numbers per entry in `details(key)`).
 
 - `ProfanePresbyter.castFor(player, level, key, sneak)` and `ProfanePresbyterCombos.castFor(player, level, comboKey)`:
   cast those abilities for another pathway. Add a pathway name to `ProfanePresbyter.ALSO_HELD_BY` so its kills feed
@@ -64,10 +64,10 @@ The `/sequence` guide for this pathway is `DarkAngelGuide` (numbers per entry in
 ## Adding an ability
 
 1. Write the cast in the key's class (returns `AbilityWheel.Result`; refuse with a message when it has no target).
-2. Add `.entry(...)` and `.description(...)` to the wheel in `DarkAngel.java`.
+2. Add `.entry(...)` and `.description(...)` to the wheel in `HangedManPathway.java`.
 3. Draw its icon in `tools/model_gen/dark_angel/icons.py` and run
    `python3 tools/model_gen/dark_angel/icons.py src/main/resources/assets/circle_of_inevitability`.
-4. Looks and sounds go in `DarkAngelFx`.
+4. Looks and sounds go in `HangedManPathwayFx`.
 
 Tests: `./gradlew runGameTestServer -PdarkAngelTests`.
 

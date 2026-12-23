@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
@@ -79,7 +79,7 @@ public final class BlackEmperor {
             "The crown remembers your last " + BlackEmperorEdicts.ANNUL_SECONDS + " seconds, for Annulment to undo.");
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Black Emperor")
-            .pathway(PrinceOfAbolition.PATHWAY, 3, 6, 7)                                    // keys 3, 6, 7 are wheels
+            .pathway(BlackEmperorPathway.PATHWAY, 3, 6, 7)                                    // keys 3, 6, 7 are wheels
             .power(BlackEmperorPowers.ABOLISH_A_RULE)                                        // its own two, beyond the pathway
             .power(BlackEmperorPowers.WRITE_THE_LAW)
             .power(BlackEmperorEdicts.POUR_OUT_DISORDER)                                     // and its edicts

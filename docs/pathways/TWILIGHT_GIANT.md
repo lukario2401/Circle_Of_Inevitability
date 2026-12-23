@@ -147,12 +147,12 @@ Most of it is parts that existed already; the new ones are listed under "New reu
 | Divine Blood | `Beyonder` healing, `Spells.keepEffect` |
 | Gladiator's Flurry | `Later.run` five times, `Spells.strike`, `Root.apply` (short), `SpellFx` rings |
 | Supernatural Resistance | `Spells.cleanse` every tick (`Later` loop), plus the damage cut: `SupernaturalResistance` |
-| Grandmaster's Edge | `EmpoweredHit` for the finisher, a short status for the swing arc; `Spells.enemiesInCone` for the sweep, from the real-swing hook in `HandOfGod` (`landed`) |
+| Grandmaster's Edge | `EmpoweredHit` for the finisher, a short status for the swing arc; `Spells.enemiesInCone` for the sweep, from the real-swing hook in `TwilightGiant` (`landed`) |
 | Riposte | `Substitute.arm` (its callback staggers the attacker with `Root.apply`) plus `EmpoweredHit.arm` for the counter |
 | Light of Dawn | `Zone.around` (reveals concealed enemies with `Concealment.reveal`, cleanses allies with `Spells.cleanse`, burns evil), `SpellFx.shockRing` |
 | Dawn Armor | `ConjuredArmor` (planned as `ArmorOfLight`) plus `ParticleShapes.modelOnTurning` for the look |
 | Sword of Dawn | `ConjuredWeapon` (planned as `DawnBlade`), `ParticleShapes.modelOnTurning` beside the body, `Vulnerable.add` on each hit |
-| Hurricane of Light | `HandOfGodFx.hurricane` and a sweep along its line tick by tick (`releaseHurricane`), `Spells.strike`, `Spells.isEvil`, `Decay` from Glory |
+| Hurricane of Light | `TwilightGiantFx.hurricane` and a sweep along its line tick by tick (`releaseHurricane`), `Spells.strike`, `Spells.isEvil`, `Decay` from Glory |
 | Protection | `Dome` (stops projectiles, keeps enemies out or in, shelters allies, holds you in) |
 | Damage Transference | `DamageLink.redirect` from each ally to you (planned as a new `Aegis`, not needed) |
 | Eye of Demon Hunting | `Spells.livingAround` plus `SpellFx.overHead`, `Vulnerable.add`, `Marks` |
@@ -162,7 +162,7 @@ Most of it is parts that existed already; the new ones are listed under "New reu
 | Mercury Liquefaction | `Concealment.hide`, `Glide`, `Substitute`, `Root.apply` on the wrapped, `DamageLink.redirect` (for the Silver Armor variant) |
 | Silver Rapier | `Shot` fired from points around the target with `.windup(0)` and no trail, or `SpellFx.homing` |
 | Light Concealment | `Concealment.hide`, `Spells.blinkSpot`, `Spells.lightNear` / `lightAimed` / `inDaylight` |
-| Twilight Sword | `HandOfGodFx.twilightSword` (the falling sword), `Spells.enemiesAround`, `Spells.strikeThrough`, `Decay.apply` |
+| Twilight Sword | `TwilightGiantFx.twilightSword` (the falling sword), `Spells.enemiesAround`, `Spells.strikeThrough`, `Decay.apply` |
 | Divine Right Hand | `Reel`, `Root.apply`, `Burial.bury` for the slam, `ModelFx` for the hand |
 | Passage of Time | `Root.apply` (EVERYTHING), `StoredDamage.start`, `Freeze.apply` for the look |
 | Decay | `Zone.at` with `Decay.apply` and `NoHeal` inside it |
@@ -204,20 +204,20 @@ Two ideas are cheap and give the most: `Decay` and `Dome`. Four of the abilities
 
 Follow the same steps as Moon ([SPELL_KIT.md](../SPELL_KIT.md), "The shape of an ability"):
 
-1. Done: `blasphemy_slate/beyonder_characteristics/HandOfGod.java`, `PATHWAY = "Twilight Giant"`, with `handOfGodWarriorsCharge`, `handOfGodGladiatorsFlurry`, `handOfGodGrandmastersEdge` and `handOfGodProtection`; the wheels each in a class of their own beside it: `HandOfGodDawn.handOfGodDawn`, `HandOfGodDemonHunting.handOfGodDemonHunting`, `HandOfGodTwilight.handOfGodTwilight`. Every number is a constant at the top of its class.
+1. Done: `blasphemy_slate/beyonder_characteristics/TwilightGiant.java`, `PATHWAY = "Twilight Giant"`, with `twilightGiantWarriorsCharge`, `twilightGiantGladiatorsFlurry`, `twilightGiantGrandmastersEdge` and `twilightGiantProtection`; the wheels each in a class of their own beside it: `TwilightGiantDawn.twilightGiantDawn`, `TwilightGiantDemonHunting.twilightGiantDemonHunting`, `TwilightGiantTwilight.twilightGiantTwilight`. Every number is a constant at the top of its class.
 2. Done: wheels `"hand_of_god_dawn"` (key 4), `"hand_of_god_demon_hunting"` (key 6) and `"hand_of_god_twilight"` (key 7, radius 92 for its eight entries), each with `.quickCastCooldown(false).quickCastCost(2f)` like Moon.
 3. Done: one `import static` and one line in each `network/SKeyPressAbilityOneUsed` to `SevenUsed`.
 4. Done: seven lines in `PathwayAbilities.ALL`: key 1 at Sequence 9, key 2 at 8, key 3 at 7, key 4 at 6, key 5 at 5, key 6 at 4, key 7 at 3.
 5. Done: `"Twilight Giant"` in `SequenceCommands.PATHWAYS`.
 6. Done: the passives as lines in `SequencePassives`; a misspelt Pathway name stops the game on purpose.
 7. Done: a row for it in the tables of [SEQUENCES.md](../SEQUENCES.md) and in the Pathway list at its top, and the list in the README.
-8. Done already: `HandOfGodFx.java` and the icon in `PathwayHudIcon` under `"Twilight Giant"`. Done too: the Pathway color in `ProfanePresbyter.pathwayColor`.
+8. Done already: `TwilightGiantFx.java` and the icon in `PathwayHudIcon` under `"Twilight Giant"`. Done too: the Pathway color in `ProfanePresbyter.pathwayColor`.
 9. Done already: models, wheel pictures (32 px), status pictures (16 px), particles and sounds, generated by the scripts in `tools/model_gen/hand_of_god/`, and `/twilightgiantfx all` to play every display.
 10. Set it with `/sequence pathway <player> "Twilight Giant"`.
 
 ## What is built
 
-Every key and every passive. Keys 1, 2, 3 and 5 and the passives are in `blasphemy_slate/beyonder_characteristics/HandOfGod.java`; the wheels are in `HandOfGodDawn.java` (key 4), `HandOfGodDemonHunting.java` (key 6) and `HandOfGodTwilight.java` (key 7) beside it, which `HandOfGod` ticks and clears after a relog or a death. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Protection is not stealable: it is the Guardian's own sword), a row in [SEQUENCES.md](../SEQUENCES.md), and the passives in `SequencePassives` and `HandOfGod`. Set the Pathway with `/sequence pathway <player> "Twilight Giant"`.
+Every key and every passive. Keys 1, 2, 3 and 5 and the passives are in `blasphemy_slate/beyonder_characteristics/TwilightGiant.java`; the wheels are in `TwilightGiantDawn.java` (key 4), `TwilightGiantDemonHunting.java` (key 6) and `TwilightGiantTwilight.java` (key 7) beside it, which `TwilightGiant` ticks and clears after a relog or a death. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Protection is not stealable: it is the Guardian's own sword), a row in [SEQUENCES.md](../SEQUENCES.md), and the passives in `SequencePassives` and `TwilightGiant`. Set the Pathway with `/sequence pathway <player> "Twilight Giant"`.
 
 How it works where the tables above do not say:
 - Warrior's Charge rushes at the enemy you look at if one is within 9 blocks, else 8 blocks straight ahead (`combat/Reel`). The first enemy in front of you is hit and thrown, and the rush stops there; enemies beside your path are shoved aside. It cannot be started while you are held in place.
@@ -252,7 +252,7 @@ The wheels (sneak on a wheel key casts the last pick again with no cooldown, for
 
 ## Looks, sounds and pictures (ready)
 
-Everything an ability needs to look and sound right is in `HandOfGodFx.java` (next to the other pathway classes). It only shows things: the ability does the damage, holding, hiding and moving, at the ticks its constants name. `/twilightgiantfx all` plays every display in game, `/twilightgiantfx <name>` one of them (TAB lists the names; there is also `silver_armor`, `hurricane_glory`, `cage`, `withering`, `hand_slam`, `giant_twilight` and `passives`).
+Everything an ability needs to look and sound right is in `TwilightGiantFx.java` (next to the other pathway classes). It only shows things: the ability does the damage, holding, hiding and moving, at the ticks its constants name. `/twilightgiantfx all` plays every display in game, `/twilightgiantfx <name>` one of them (TAB lists the names; there is also `silver_armor`, `hurricane_glory`, `cage`, `withering`, `hand_slam`, `giant_twilight` and `passives`).
 
 | Ability | Normal cast | Sneak cast |
 | --- | --- | --- |
@@ -261,13 +261,13 @@ Everything an ability needs to look and sound right is in `HandOfGodFx.java` (ne
 | 3 Grandmaster's Edge | `grandmastersEdge(sl, player, ticks)`, `edgeTick` every few ticks, `edgeSwing(sl, player, index)`, `edgeFinisher(sl, player, target)` | Riposte: `riposte(sl, player)`, `riposteParry(sl, player, attacker)`, `riposteCounter(sl, player, target)` |
 | 4 Dawn (wheel) | Light of Dawn: `lightOfDawn(sl, center, radius, ticks, tag)` (bright at `LIGHT_RISEN`), `lightOfDawnPulse` every second, `lightOfDawnBurn`, `lightOfDawnReveal`, `lightOfDawnHeal`, `lightOfDawnEnd`. Dawn Armor: `dawnArmor(sl, player, ticks, tag, silver)` (`silver` = the Silver Armor from Sequence 3), `armorHit`, `dawnArmorEnd`. Sword of Dawn: `swordOfDawn(sl, player, ticks, tag)`, `dawnSlash(sl, player, crescent)`, `purify(sl, target)`, `swordOfDawnEnd`. Hurricane of Light: `hurricaneGather(sl, player)`, then at `HURRICANE_GATHERS` `hurricane(sl, ground, yaw, length, ticks, glory)` (`glory` = the Sequence 2 form), `hurricaneHit`. Icons `WHEEL_LIGHT_OF_DAWN`, `WHEEL_DAWN_ARMOR`, `WHEEL_SWORD_OF_DAWN`, `WHEEL_HURRICANE` | the same, without the wheel |
 | 5 Protection | `protection(sl, player, center, radius, ticks, tag)` (whole at `PROTECTION_RAISED`), `domeHit(sl, at)`, `domeWeaken(sl, center, radius)`, `protectionEnd`. The Glory Cage: `cage(sl, center, radius, ticks, tag)` (closed at `CAGE_CLOSED`), `cageEnd` | Damage Transference: `transference(sl, player, allies, ticks, tag)`, `transferenceTaken(sl, ally, guardian)` for each wound passed on, `transferenceEnd` |
-| 6 Demon Hunting (wheel) | Eye: `eye(sl, player, ticks, tag)` (open at `EYE_OPENS`), `eyeMark(sl, target, ticks, tag)`, `eyeEvil(sl, evil, ticks)`, `eyeEnd`. Alchemy: `alchemy(sl, player, coat)` (on the weapon at `VIAL_POURED`), `coatTick`, `coatHit(sl, target, coat)`; the coatings are `HandOfGodFx.Coat`. Mind Concealment: `mindConcealment(sl, player, ticks, tag)`, `mindConcealmentEnd`. Giant Form: `giantForm(sl, player, height, ticks, tag)` (full size at `GIANT_RISEN`), `giantStep`, `giantTerror(sl, onlooker)`, `giantMadness(sl, player, madness, height)`, `giantFormEnd`. Icons `WHEEL_EYE`, `WHEEL_ALCHEMY`, `WHEEL_MIND_CONCEALMENT`, `WHEEL_GIANT_FORM` | the same, without the wheel |
+| 6 Demon Hunting (wheel) | Eye: `eye(sl, player, ticks, tag)` (open at `EYE_OPENS`), `eyeMark(sl, target, ticks, tag)`, `eyeEvil(sl, evil, ticks)`, `eyeEnd`. Alchemy: `alchemy(sl, player, coat)` (on the weapon at `VIAL_POURED`), `coatTick`, `coatHit(sl, target, coat)`; the coatings are `TwilightGiantFx.Coat`. Mind Concealment: `mindConcealment(sl, player, ticks, tag)`, `mindConcealmentEnd`. Giant Form: `giantForm(sl, player, height, ticks, tag)` (full size at `GIANT_RISEN`), `giantStep`, `giantTerror(sl, onlooker)`, `giantMadness(sl, player, madness, height)`, `giantFormEnd`. Icons `WHEEL_EYE`, `WHEEL_ALCHEMY`, `WHEEL_MIND_CONCEALMENT`, `WHEEL_GIANT_FORM` | the same, without the wheel |
 | 7 Silver and Twilight (wheel) | Mercury: `mercury(sl, player, ticks, tag)`, `mercuryTick`, `mercuryWrap(sl, enemy, ticks)`, `mercuryReform`, `mercuryArmor(sl, ally, ticks, tag)`. Silver Rapier: `silverRapiers(sl, target, count)` (they strike at `RAPIER_STRIKES`). Light Concealment: `lightEnter(sl, player, light)`, `lightExit(sl, player, at)`, Glory's `withering(sl, player)`. Twilight Sword: `twilightSword(sl, ground, radius)` (lands at `TWILIGHT_SWORD_HITS`). Divine Right Hand: `divineHand(sl, player, target, ticks, tag)` (grips at `HAND_GRIPS`), `divineHandFling`, `divineHandSlam(sl, player, ground, radius)` (lands at `HAND_SLAMS`). Passage of Time: `passageOfTime(sl, center, radius, ticks, tag)` (still at `TIME_FROZEN`), `timeFrozen`, `timeResume`. Decay: `decay(sl, center, radius, ticks, tag)`, `decayTick`, `decayOn`, `decayEnd`. Divine Kingdom: `divineKingdom(sl, player, radius, ticks, tag)` (down at `KINGDOM_RISEN`), `kingdomTick`, `kingdomAcknowledged`, `kingdomEnd`. Icons `WHEEL_MERCURY`, `WHEEL_RAPIER`, `WHEEL_LIGHT_CONCEALMENT`, `WHEEL_TWILIGHT_SWORD`, `WHEEL_DIVINE_HAND`, `WHEEL_PASSAGE_OF_TIME`, `WHEEL_DECAY`, `WHEEL_DIVINE_KINGDOM` | the same, without the wheel |
 | Passives | `dawnAura(sl, player, radius)` once a second (Silver Knight), `footprint(sl, at, yaw)` (Tracking), `divineTouch(sl, target)` (Hand of God) | |
 
-Every timed cast can show its picture and clock above the hotbar: `HandOfGodFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Twilight Giant"`.
+Every timed cast can show its picture and clock above the hotbar: `TwilightGiantFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Twilight Giant"`.
 
-Reusable for any Pathway: `HandOfGodFx.dome(...)` and `sphere(...)` (a shell of light tiles in any color, the look for the planned `Dome`), and `HandOfGodFx.seal(...)`.
+Reusable for any Pathway: `TwilightGiantFx.dome(...)` and `sphere(...)` (a shell of light tiles in any color, the look for the planned `Dome`), and `TwilightGiantFx.seal(...)`.
 
 Two things to know when the abilities are written:
 - The Sword of Dawn is shown held at the ready beside the body and turning with it; a model cannot follow the arm. Each swing is shown with `dawnSlash`.

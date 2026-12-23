@@ -14,7 +14,7 @@ item-type change or leaving the world. Ordinary pathway rules and server combat 
 
 The implementation lives in `src/main/java/net/lukario/circleofinevitability/client/animation/`.
 
-- `SwingAnimations` registers named keyframe animations. The eight shared presets remain available for Error; `PrinceSwordSwings` supplies twelve dedicated Black Emperor animations and registers them through `registerAll`. Each definition contains its duration and normalized keyframe times.
+- `SwingAnimations` registers named keyframe animations. The eight shared presets remain available for Error; `BlackEmperorSwordSwings` supplies twelve dedicated Black Emperor animations and registers them through `registerAll`. Each definition contains its duration and normalized keyframe times.
 - `SwingRule` pairs a player/item predicate with an ordered sequence and reset timeout. `SwingRules.find` uses the first matching rule. Both pathways require the main-hand item to belong to `minecraft:swords`; modded swords work when tagged correctly.
 - `SwingRules.pathwayOf` reads `ClientPathwayData` for the local player and `PlayerPathwayCache` for remote players. Pathway synchronization supplies those values.
 - `SwingPlayer` watches vanilla `swinging` and `swingTime` each client tick. A start or restart selects the next animation. Local playback also requires an attack-key event, so local block interactions do not advance the chain. Remote playback uses vanilla swing synchronization; no custom swing packet is required.
@@ -37,7 +37,7 @@ Error cycles eight moves and resets after more than 30 ticks without a swing. Bl
 
 ## Server hit effects
 
-`MeleeCombos` dispatches uncancelled living-target attack events to the pathway's registered `MeleeCombo`. `MeleeCombo` checks attack charge and stores the next hit, last qualifying hit time and pathway in player persistent data. The Black Emperor's twelve hit callbacks call `PrinceOfAbolitionFx.combo` with indices 0 through 11. `SlashFx` descriptions are immutable copies sent through `ParticleShapes`; their delay, sweep and lifetime animate particle ribbons on clients.
+`MeleeCombos` dispatches uncancelled living-target attack events to the pathway's registered `MeleeCombo`. `MeleeCombo` checks attack charge and stores the next hit, last qualifying hit time and pathway in player persistent data. The Black Emperor's twelve hit callbacks call `BlackEmperorPathwayFx.combo` with indices 0 through 11. `SlashFx` descriptions are immutable copies sent through `ParticleShapes`; their delay, sweep and lifetime animate particle ribbons on clients.
 
 Client swings count attack swings, including misses. Server effects count qualifying target attacks. Consequently matching sequence lengths and reset windows do not guarantee alignment. Particle trails approximate the move direction; they do not track the rendered sword tip. Exact alignment would require explicit server-selected animation synchronization.
 

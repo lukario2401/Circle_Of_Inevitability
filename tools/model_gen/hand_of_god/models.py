@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         hand_of_god/dawn_sword hand_of_god/giant_hand_0,hand_of_god/giant_hand_2,hand_of_god/giant_hand_4
 
 Everything goes to models/model_fx/hand_of_god/ and textures/model_fx/hand_of_god/. Each JSON's "credit" says what
-it is, how big, where its pivot is and how to play it; HandOfGodFx.java plays them all.
+it is, how big, where its pivot is and how to play it; TwilightGiantFx.java plays them all.
 
 Rotations follow the right-hand rule, as in the Moon and Hanged Man generators:
   axis x: +Y tilts toward +Z for a positive angle;  axis z: +Y tilts toward -X (so +X tilts toward +Y);
@@ -538,7 +538,7 @@ def dawn_wall(assets):
     return write_picture_model(assets, 'dawn_wall',
                                'Protection, one tile of the dome: a square of light with a hexagon lattice and a '
                                'shimmer running across it (animated), 1 block wide, standing (it faces north and '
-                               'south). White: tint it. Pivot 8,0,8 = the middle of its bottom edge. HandOfGodFx.dome '
+                               'south). White: tint it. Pivot 8,0,8 = the middle of its bottom edge. TwilightGiantFx.dome '
                                'lays many of them into a dome. .glow().unshaded().seeThrough()',
                                STANDING, img, frames, 3)
 

@@ -2,11 +2,11 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.knight_of_misfortune.KnightOfMisfortune;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
 import net.lukario.circleofinevitability.combat.Weighted;
 import net.lukario.circleofinevitability.item.ModItems;
 import net.minecraft.world.item.Item;
@@ -107,19 +107,19 @@ public final class BeyonderMobRules {
     /** Each Pathway's Uniqueness (the Pathway's name, as in SequenceCommands.PATHWAYS). Map.ofEntries: no limit. */
     public static final Map<String, Supplier<? extends Item>> UNIQUENESSES = Map.ofEntries(
             Map.entry("Red Priest", ModItems.RED_PRIEST),                     // the Red Priest, a war spear
-            Map.entry(PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR),    // the Black Emperor, a crown
-            Map.entry(KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD),      // the Unlit Road (Darkness), boots
-            Map.entry(AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
-            Map.entry(HandOfOrder.PATHWAY, ModItems.JUSTICIAR),              // the Justiciar, a brass longsword
-            Map.entry(PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN),          // the Death Lantern, a soul lantern
-            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
+            Map.entry(BlackEmperorPathway.PATHWAY, ModItems.BLACK_EMPEROR),    // the Black Emperor, a crown
+            Map.entry(DarknessPathway.PATHWAY, ModItems.UNLIT_ROAD),      // the Unlit Road (Darkness), boots
+            Map.entry(EternalAeon.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
+            Map.entry(JusticiarPathway.PATHWAY, ModItems.JUSTICIAR),              // the Justiciar, a brass longsword
+            Map.entry(DeathPathway.PATHWAY, ModItems.DEATH_LANTERN),          // the Death Lantern, a soul lantern
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathway.PATHWAY,
                     ModItems.DOOR),                                          // the Key With No Door, a starlight key
             Map.entry("Fool", ModItems.FOOL),              // the Fool's Mask, a blank clown mask
-            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.PATHWAY,
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway.PATHWAY,
                     ModItems.HANGED_MAN),                                    // the Hanged Man, a soul glove
-            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury.PATHWAY,
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathway.PATHWAY,
                     ModItems.WHEEL_OF_FORTUNE),                              // the Wheel of Fortune, a bone die
-            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.PATHWAY,
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.PATHWAY,
                     ModItems.CHAOS_MIST));  // the Mist Sphere, glass and fog
 
     /**
@@ -129,8 +129,8 @@ public final class BeyonderMobRules {
      * BORROWED_DROP_CHANCE. A new one: one entry here per Pathway that may drop it.
      */
     public static final Map<String, List<Supplier<? extends Item>>> BORROWED_UNIQUENESSES = Map.ofEntries(
-            Map.entry(PrinceOfAbolition.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)),   // the Mist Sphere, glass and fog
-            Map.entry(HandOfOrder.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)));
+            Map.entry(BlackEmperorPathway.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)),   // the Mist Sphere, glass and fog
+            Map.entry(JusticiarPathway.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)));
 
     /**
      * The chance a borrowed Uniqueness drops, by Sequence (index 0 is Sequence 0): half the Pathway's own (default), so

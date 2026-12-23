@@ -90,7 +90,7 @@ import java.util.function.Predicate;
  * is where it faces (MobSpells.face turns it first), and a player takes BeyonderMobRules.DAMAGE_TO_PLAYERS of its
  * strikes. paySpirituality, costFor and the rules added with addAllyCheck and addCostScale stay players' only.
  *
- * (PrinceOfAbolition has private copies of several of these: it was written before this class existed.)
+ * (BlackEmperorPathway has private copies of several of these: it was written before this class existed.)
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -158,7 +158,7 @@ public final class Spells {
     /** Sealed spaces make bodies inaccessible without treating enemies as allies. */
     public static void addSeparationCheck(java.util.function.BiPredicate<LivingEntity,LivingEntity> check){SEPARATIONS.add(check);}
     private static final List<Predicate<LivingEntity>> SIDELESS = new ArrayList<>();
-    /** Where nobody has a side (Truth's Deconstruct: friend and foe): two for whom this holds are never friends. */
+    /** Where nobody has a side (the Chaos Mist Pathway's Deconstruct: friend and foe): two for whom this holds are never friends. */
     public static void addSidelessCheck(Predicate<LivingEntity> check) { SIDELESS.add(check); }
     public static boolean isEnemy(LivingEntity caster, LivingEntity other) {
         if(caster!=null)for(var check:SEPARATIONS)if(check.test(caster,other))return false;

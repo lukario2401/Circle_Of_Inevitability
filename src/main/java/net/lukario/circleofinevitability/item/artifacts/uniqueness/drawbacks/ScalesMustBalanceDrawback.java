@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.JusticiarCourt;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
@@ -54,7 +54,7 @@ public final class ScalesMustBalanceDrawback implements UniquenessDrawback {
         float owed = Math.min(JusticiarCourt.collect(player) * w.at(share), player.getMaxHealth() * capShare);
         if (owed < 1f || !UniquenessItem.bites(this, w)) return;
         w.reveal(this);
-        HandOfOrderFx.speak(w.level(), player, HandOfOrderFx.Word.BALANCE, 0.55f, false);
+        JusticiarPathwayFx.speak(w.level(), player, JusticiarPathwayFx.Word.BALANCE, 0.55f, false);
         Later.run(w.level(), 10, () -> {
             if (!player.isAlive()) return;
             w.hurt(owed);

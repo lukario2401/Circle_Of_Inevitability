@@ -1,0 +1,36 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * What the Death Uniqueness's servant borrows from the Death (item/artifacts/death/ServantAbilitiesUpper):
+ * the few package-private pieces it needs, unchanged. Nothing here changes how the Pathway itself plays.
+ */
+public final class UpperDeathPathwayLent {
+
+    private UpperDeathPathwayLent() {}
+
+    /** The tag a Feather Seal leaves on its target: at dead color the Death Pathway's own Pallor listener claims it. */
+    public static final String FEATHER_HOLD = DeathPathwaySovereign.FEATHER_HOLD;
+
+    /** A Death Knight standing up for 'owner' (Door to the Underworld, King of the Dead). Null if it could not. */
+    public static Mob deathKnight(LivingEntity owner, ServerLevel sl, Vec3 feet, float yaw, int ticks) {
+        return DeathPathwayUnderworld.deathKnight(owner, sl, feet, yaw, ticks);
+    }
+
+    /**
+     * Makes sure the Death Pathway's rules are in (its static block registers them): the servant's Feather Seal relies
+     * on the Pathway's own Pallor listener to claim a sealed target at dead color.
+     */
+    public static void wake() {
+        if (DeathPathway.SPIRITS == null) throw new IllegalStateException("Death wheels missing");
+    }
+
+    /** The Feathered Serpent's size at Undying (4). */
+    public static double serpentSize() {
+        return DeathPathwayBody.SERPENT_SIZE;
+    }
+}

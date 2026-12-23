@@ -3,10 +3,10 @@ package net.lukario.circleofinevitability.combat;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsRecord;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsReplication;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.Codex;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.StolenAbilities;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayRecord;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayReplication;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.Codex;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.StolenAbilities;
 import net.lukario.circleofinevitability.status.KeySeal;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -26,10 +26,10 @@ public final class AbilityKeys {
       for (var held : StolenAbilities.held(p))
         candidates.add(new Candidate(2, held.ability().sequence()));
     if (pathway.equals("Door"))
-      for (var page : KeyOfStarsRecord.recorded(p))
+      for (var page : DoorPathwayRecord.recorded(p))
         candidates.add(new Candidate(4, page.cast().sequence()));
-    if (KeyOfStarsReplication.enabled(p))
-      for (var row : KeyOfStarsReplication.MEMORY.rows(p, AbilityCatalog.all().values()))
+    if (DoorPathwayReplication.enabled(p))
+      for (var row : DoorPathwayReplication.MEMORY.rows(p, AbilityCatalog.all().values()))
         if (row.study() >= 100 && row.sequence() >= SoulCore.getSequence(p))
           candidates.add(new Candidate(7, row.sequence()));
     if (pathway.equals("White Tower"))

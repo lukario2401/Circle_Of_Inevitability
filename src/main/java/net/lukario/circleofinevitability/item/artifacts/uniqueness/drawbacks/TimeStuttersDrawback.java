@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
@@ -76,9 +76,9 @@ public final class TimeStuttersDrawback implements UniquenessDrawback, OnlyInMod
         Vec3 back = new Vec3(then.getDoubleOr("x", player.getX()), then.getDoubleOr("y", player.getY()), then.getDoubleOr("z", player.getZ()));
         double distance = back.distanceTo(player.position());
         if (distance < 1.5 || distance > maxDistance) return;
-        AngelOfRedemptionFx.loopLook(w.level(), player);
+        EternalAeonFx.loopLook(w.level(), player);
         if (!Teleport.of(player).go(w.level(), back)) return;
-        AngelOfRedemptionFx.loopBack(player);
+        EternalAeonFx.loopBack(player);
         player.sendOverlayMessage(Component.literal("Time stutters. You are where you were.")
                 .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
         w.reveal(this);

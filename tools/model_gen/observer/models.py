@@ -7,7 +7,7 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         observer/totem observer/pixie_wings_0,observer/pixie_wings_1,observer/pixie_wings_2
 
 Everything goes to models/model_fx/observer/ and textures/model_fx/observer/. Each JSON's "credit" says what it is,
-how big, where its pivot is and how to play it; ObserverFx.java plays them all. The framed canvases are made by
+how big, where its pivot is and how to play it; SublunaryEyeFx.java plays them all. The framed canvases are made by
 paintings.py and the flat pictures (circles, rings, eyes, strings, the Painting World) by pictures.py.
 
 The model writer is the one of ../star_dragon/models.py (same atlas layout, same rules, faces={...} for single faces
@@ -18,7 +18,7 @@ Rotations follow the right-hand rule, as in the other generators:
   axis z: +Y tilts toward -X (so +X tilts toward +Y: a right wing rises);  axis y: +X turns toward -Z.
 Front = north (-Z) for everything that has a front; right = +X.
 
-To add a model: a function returning (models, materials), one line in BUILDERS, a constant in ObserverFx.
+To add a model: a function returning (models, materials), one line in BUILDERS, a constant in SublunaryEyeFx.
 """
 import json
 import math

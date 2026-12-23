@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolitionFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourtier;
@@ -58,10 +58,10 @@ public final class EmperorsMausoleumDrawback implements UniquenessDrawback {
     public void entomb(Wielder w) {
         ServerPlayer player = w.player();
         Vec3 ground = player.position();
-        PrinceOfAbolitionFx.raiseMausoleum(w.level(), ground, player.getYRot(), PrinceOfAbolitionFx.MAUSOLEUM_RISEN + 60, w.key("tomb"));
-        Root.apply(player, PrinceOfAbolitionFx.MAUSOLEUM_RISEN + 5, RootRestriction.EVERYTHING);
+        BlackEmperorPathwayFx.raiseMausoleum(w.level(), ground, player.getYRot(), BlackEmperorPathwayFx.MAUSOLEUM_RISEN + 60, w.key("tomb"));
+        Root.apply(player, BlackEmperorPathwayFx.MAUSOLEUM_RISEN + 5, RootRestriction.EVERYTHING);
         Spells.sound(w.level(), ground, SoundEvents.WITHER_SPAWN, .8f, .4f);
-        Later.run(w.level(), PrinceOfAbolitionFx.MAUSOLEUM_RISEN, () -> {
+        Later.run(w.level(), BlackEmperorPathwayFx.MAUSOLEUM_RISEN, () -> {
             if (!player.isAlive()) return;
             w.state().putBoolean(ENTOMBED, true);
             w.killOutright();

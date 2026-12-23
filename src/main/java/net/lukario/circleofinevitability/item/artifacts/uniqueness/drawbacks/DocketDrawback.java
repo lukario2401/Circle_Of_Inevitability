@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrderFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathwayFx;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -102,8 +102,8 @@ public final class DocketDrawback implements UniquenessDrawback {
         if (!UniquenessItem.bites(this, w)) return;
         w.reveal(this);
         float amount = w.at(damage);
-        HandOfOrderFx.speak(w.level(), player, HandOfOrderFx.Word.VIOLATION);
-        HandOfOrderFx.violation(w.level(), player, 3);
+        JusticiarPathwayFx.speak(w.level(), player, JusticiarPathwayFx.Word.VIOLATION);
+        JusticiarPathwayFx.violation(w.level(), player, 3);
         w.uniqueness().addCorruption(player, penalty);
         Later.run(w.level(), 8, () -> {
             if (!player.isAlive()) return;
@@ -133,7 +133,7 @@ public final class DocketDrawback implements UniquenessDrawback {
         w.state().putString(CONVICT, convict.getUUID().toString());
         w.state().putLong(DEADLINE, w.level().getGameTime() + ticks);
         JusticiarCourt.charge(w.level(), player, convict, ticks);
-        HandOfOrderFx.speak(w.level(), convict, HandOfOrderFx.Word.DEATH);
+        JusticiarPathwayFx.speak(w.level(), convict, JusticiarPathwayFx.Word.DEATH);
         HudTimer.show(player, w.key("docket"), "Convict: " + convict.getName().getString(), ticks, 0xF0D68C);
         player.sendSystemMessage(Component.literal("The docket names " + convict.getName().getString() + ". Carry out the sentence within "
                 + deadlineSeconds + " seconds.").withStyle(ChatFormatting.GOLD));

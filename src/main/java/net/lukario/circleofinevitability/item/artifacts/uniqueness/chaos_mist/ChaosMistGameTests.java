@@ -1,8 +1,8 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.prince_of_abolition.PrinceOfAbolition;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
@@ -113,13 +113,13 @@ public final class ChaosMistGameTests {
     /** Black Emperor and Justiciar bosses drop it beside their own Uniqueness; the own list keeps all ten. */
     private static void drops(GameTestHelper h) {
         h.assertTrue(BeyonderMobRules.UNIQUENESSES.size() >= 10, "The own list still has every Pathway's Uniqueness");
-        var black = BeyonderMobRules.UNIQUENESSES.get(PrinceOfAbolition.PATHWAY);
+        var black = BeyonderMobRules.UNIQUENESSES.get(BlackEmperorPathway.PATHWAY);
         h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "Black Emperor still drops the Black Emperor");
-        var justiciar = BeyonderMobRules.UNIQUENESSES.get(HandOfOrder.PATHWAY);
+        var justiciar = BeyonderMobRules.UNIQUENESSES.get(JusticiarPathway.PATHWAY);
         h.assertTrue(justiciar != null && justiciar.get() == ModItems.JUSTICIAR.get(), "Justiciar still drops the Justiciar");
-        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(PrinceOfAbolition.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
+        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(BlackEmperorPathway.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
                 "Black Emperor bosses may drop the Mist Sphere too");
-        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(HandOfOrder.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
+        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(JusticiarPathway.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
                 "Justiciar bosses may drop the Mist Sphere too");
         h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf("Red Priest").isEmpty(), "Other Pathways do not");
         h.assertTrue(BeyonderMobRules.borrowedDropChance(0) > 0 && BeyonderMobRules.borrowedDropChance(1) > 0,

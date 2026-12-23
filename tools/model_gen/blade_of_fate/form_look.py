@@ -1,4 +1,4 @@
-"""A picture of the Mythical Form without the game: everything placed as BladeOfFateFxHigher.drawForm places it, at every Sequence
+"""A picture of the Mythical Form without the game: everything placed as EternalEdictFxHigher.drawForm places it, at every Sequence
 and from every side.
 
     python3 tools/model_gen/blade_of_fate/form_look.py out.png [frame 0..4]

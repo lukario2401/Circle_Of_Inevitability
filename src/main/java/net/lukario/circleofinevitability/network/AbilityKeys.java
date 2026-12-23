@@ -4,7 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.worm_of_time.StolenAbilities;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.StolenAbilities;
 import net.lukario.circleofinevitability.camera.DetachedCamera;
 import net.lukario.circleofinevitability.combat.AbilityCharge;
 import net.lukario.circleofinevitability.combat.AbilityCombos;

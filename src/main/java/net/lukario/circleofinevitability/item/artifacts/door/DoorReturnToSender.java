@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStarsFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayFx;
 import net.lukario.circleofinevitability.combat.DoorFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -326,7 +326,7 @@ public final class DoorReturnToSender {
 
         /** The Door takes the shot and shuts on it. */
         static void swallowed(ServerLevel sl, LivingEntity bearer, Vec3 at, Vec3 came) {
-            ModelFx shut = KeyOfStarsFx.CLOSED_DOOR.color(FRAME).scale(0.5f).lifetime(10).fade(0, 6)
+            ModelFx shut = DoorPathwayFx.CLOSED_DOOR.color(FRAME).scale(0.5f).lifetime(10).fade(0, 6)
                     .key(0, ModelFx.pose().scale(0.2f).alpha(0f))
                     .key(3, ModelFx.pose().scale(1f).alpha(1f), Ease.OUT_BACK);
             ParticleShapes.modelFacing(sl, shut, at, facing(came, bearer));

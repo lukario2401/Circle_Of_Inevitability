@@ -7,8 +7,8 @@ then press F3+T in game. ../hanged_man/render.py draws any of them to a PNG with
         hand_of_order/brass_pillar hand_of_order/scales_stand,hand_of_order/scales_beam
 
 Everything goes to models/model_fx/hand_of_order/ and textures/model_fx/hand_of_order/. Each JSON's "credit" says
-what it is, how big, where its pivot is and how to play it; HandOfOrderFx.java plays them all. The old
-models/model_fx/hand_of_order/sword.json (the first HandOfOrder class) is left alone; the Sword of Judgment here is
+what it is, how big, where its pivot is and how to play it; JusticiarPathwayFx.java plays them all. The old
+models/model_fx/hand_of_order/sword.json (the first JusticiarPathway class) is left alone; the Sword of Judgment here is
 judgment_sword.
 
 The model writer is the one of ../knowledge_emperor/models.py (same atlas layout, same rules, faces={...} for
@@ -869,7 +869,7 @@ def word(assets, key, text):
                                f'The word "{text}" spoken as a Verdict or a Decree: engraved capitals between two '
                                'rules, 3 blocks wide and 0.75 tall, standing (it faces north and south). White: tint '
                                'it. Pivot 8,0,8 = the middle of its bottom edge. Shown above the caster or the target '
-                               'by HandOfOrderFx.speak. .glow().unshaded().seeThrough()',
+                               'by JusticiarPathwayFx.speak. .glow().unshaded().seeThrough()',
                                [('word', [-16, 0, 8], [32, 12, 8], ['north', 'south'])], img)
 
 

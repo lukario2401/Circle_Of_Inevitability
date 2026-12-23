@@ -19,7 +19,7 @@ def package(output):
   for p in sorted(folder.iterdir()):
    if p.is_file():entries[p.relative_to(REPO).as_posix()]=p.read_bytes()
  for rel in ('tools/model_gen/modelkit.py','LICENSE.txt','docs/pathways/abyss/ABYSS.md','docs/pathways/abyss/ABYSS_ASSETS.md','docs/pathways/abyss/ABYSS_GAMEPLAY.md','docs/SPELL_KIT_LIFECYCLES.md',
-             'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/filthy_monarch/FilthyMonarchFx.java'):
+             'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/abyss/AbyssFx.java'):
   entries[rel]=(REPO/rel).read_bytes()
  java=(REPO/'src/main/java/net/lukario/circleofinevitability/sounds/ModSounds.java').read_text()
  start=java.index('    /** Abyss presentation');end=java.index('    /** Visionary (Spectator)',start)
@@ -31,7 +31,7 @@ def package(output):
   'Copy assets into src/main/resources/assets/circle_of_inevitability/.\n'
   'MERGE the supplied sounds.json and lang/en_us.json keys; do not replace the project files.\n'
   'The manifest hashes refer to asset paths, relative to assets/circle_of_inevitability/.\n'
-  'FilthyMonarchFx.java requires the existing Circle Of Inevitability ModelFx/ParticleFx/Spells APIs.\n'
+  'AbyssFx.java requires the existing Circle Of Inevitability ModelFx/ParticleFx/Spells APIs.\n'
   'Merge the sound and HUD integration snippets into the corresponding existing classes.\n'
   'This archive is a source asset handoff, not a standalone mod or Minecraft resource pack.\n').encode()
  output.parent.mkdir(parents=True,exist_ok=True)

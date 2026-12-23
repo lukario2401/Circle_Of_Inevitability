@@ -14,18 +14,18 @@ and approved on 2026-12-22, built in thirds.
 ## Controls
 
 Every key is a wheel: sneak + key chooses, the key alone fires the last pick. No cooldowns; spirituality is the limit.
-Damage grows 15% for each Sequence past the one an ability unlocks at (`Truth.growth`). What an entry does is its
-`.description(...)` in `Truth.java`; its numbers are the constants at the top of its class.
+Damage grows 15% for each Sequence past the one an ability unlocks at (`ChaosMistPathway.growth`). What an entry does is its
+`.description(...)` in `ChaosMistPathway.java`; its numbers are the constants at the top of its class.
 
 | Key | Wheel | Class |
 | --- | --- | --- |
-| 1 | Brokering | `TruthBrokering`, `TruthContacts` |
-| 2 | Shadows | `TruthShadows`, `TruthNightMarket` |
-| 3 | Prosecution | `TruthProsecution`, `TruthPunishments` |
-| 4 | Ambition | `TruthAmbition`, `TruthForm` (Mythical Form) |
-| 5 | Under the Table | `TruthTable`, `TruthSealedTable` |
-| 6 | Overseer and Vortex | `TruthOverseer`, `TruthVortex`, screen `client/truth/TruthVortexScreen` |
-| 7 | Truth and Chaos (8 entries, so it opens as a list) | `TruthOpposites`, `TruthSentences`, `TruthFlaws`, `TruthUncertain` |
+| 1 | Brokering | `ChaosMistPathwayBrokering`, `ChaosMistPathwayContacts` |
+| 2 | Shadows | `ChaosMistPathwayShadows`, `ChaosMistPathwayNightMarket` |
+| 3 | Prosecution | `ChaosMistPathwayProsecution`, `ChaosMistPathwayPunishments` |
+| 4 | Ambition | `ChaosMistPathwayAmbition`, `ChaosMistPathwayForm` (Mythical Form) |
+| 5 | Under the Table | `ChaosMistPathwayTable`, `ChaosMistPathwaySealedTable` |
+| 6 | Overseer and Vortex | `ChaosMistPathwayOverseer`, `ChaosMistPathwayVortex`, screen `client/chaos_mist/ChaosMistPathwayVortexScreen` |
+| 7 | Truth and Chaos (8 entries, so it opens as a list) | `ChaosMistPathwayOpposites`, `ChaosMistPathwaySentences`, `ChaosMistPathwayFlaws`, `ChaosMistPathwayUncertain` |
 
 When someone offers a player a deal, a small prompt opens at the side: **Y** accepts, **X** refuses (rebindable), and
 8 seconds of silence is a no.
@@ -38,16 +38,16 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
   punished once. A false accusation hurts the accuser and makes them a fraud.
 - **Favours** (the Mist Sphere's `Favours`): earned by ending a fight, arranging one that is won, handing a creature what
   it wants (sneak + right-click), or overpaying a deal.
-- **Orders** (`TruthContacts`): paid at once, and kept until the parcel is opened; logging out or dying loses nothing.
-- **The shadow** (`TruthShadows`): bodiless, so arrows and falls miss it, and it climbs whatever wall it is walked into.
+- **Orders** (`ChaosMistPathwayContacts`): paid at once, and kept until the parcel is opened; logging out or dying loses nothing.
+- **The shadow** (`ChaosMistPathwayShadows`): bodiless, so arrows and falls miss it, and it climbs whatever wall it is walked into.
   A spell or shot out of Concealment hits 1.5 times as hard and shows the caster.
-- **Sentences** (`TruthPunishments`): fall with the gavel, follow a player through a relog, and end with a server restart,
+- **Sentences** (`ChaosMistPathwayPunishments`): fall with the gavel, follow a player through a relog, and end with a server restart,
   the death of the mob that accused, or a cleansing by a higher Sequence than the judge's. The best item is lost at
   most once in 5 minutes.
 - **Protection** (Overseer): inside the area nothing without Godhood can hurt you. The Mist Sphere's own protection is
   weaker and does not add up with it.
 - **The Sealed Table** takes only as much of the stack as the answer costs; "Bring me something" and a bundle go
-  whole. Food and everyday blocks count for little there (`TruthSealedTable.laid`). Whoever leaves the room, dies or logs
+  whole. Food and everyday blocks count for little there (`ChaosMistPathwaySealedTable.laid`). Whoever leaves the room, dies or logs
   out before the answer comes gets the item back.
 - **An offer** that comes to nothing stills the same creature once in 30 seconds. An ability that cannot be copied cannot be
   lent.
@@ -83,27 +83,27 @@ The third person camera moves back so that it stays outside the fog.
 
 ## Passives of the highest Sequences
 
-- **A Cut of Everything (2):** a tenth of every healing, blessing and trade within 24 blocks (`TruthTable`).
+- **A Cut of Everything (2):** a tenth of every healing, blessing and trade within 24 blocks (`ChaosMistPathwayTable`).
 - **The Gray Is the Truth (1):** neither good nor evil, so no bonus against evil counts (`Spells.addNeitherCheck`).
-- **Uncertain Existence (0):** one hit in five never happened, and a death may not have happened (`TruthUncertain`).
+- **Uncertain Existence (0):** one hit in five never happened, and a death may not have happened (`ChaosMistPathwayUncertain`).
 
 ## Trading with Chaos Mist mobs
 
-Right-click a calm Chaos Mist Beyonder mob: it offers three trades of the Night Market (`TruthTrader`). They change every day, and
+Right-click a calm Chaos Mist Beyonder mob: it offers three trades of the Night Market (`ChaosMistPathwayTrader`). They change every day, and
 each is sold out for 10 minutes after it is bought.
 
 ## Adding things later
 
 | To add | Where |
 | --- | --- |
-| Goods from Contacts | one line in `TruthContacts.GOODS` |
-| A Night Market trade | one line in `TruthNightMarket.TRADES` |
-| A punishment | one more `Punishment` in `TruthPunishments.POOLS` |
-| A demand or a request at a table | `TruthTable.Demand`, `TruthSealedTable` |
-| A sentence of This Is the Truth | a `Subject` or a `Predicate` in `TruthSentences`, and what it does there |
-| A pair of opposites, a flaw | `TruthOpposites.Pair`, `TruthFlaws.Flaw` |
-| A certain thing for Settle the Mist | one line in `TruthUncertain.OUTCOMES` |
-| A sound | one line in `ModSounds` and `sounds.json`, then `TruthFx.play(sl, at, "name", volume, pitch)` |
+| Goods from Contacts | one line in `ChaosMistPathwayContacts.GOODS` |
+| A Night Market trade | one line in `ChaosMistPathwayNightMarket.TRADES` |
+| A punishment | one more `Punishment` in `ChaosMistPathwayPunishments.POOLS` |
+| A demand or a request at a table | `ChaosMistPathwayTable.Demand`, `ChaosMistPathwaySealedTable` |
+| A sentence of This Is the Truth | a `Subject` or a `Predicate` in `ChaosMistPathwaySentences`, and what it does there |
+| A pair of opposites, a flaw | `ChaosMistPathwayOpposites.Pair`, `ChaosMistPathwayFlaws.Flaw` |
+| A certain thing for Settle the Mist | one line in `ChaosMistPathwayUncertain.OUTCOMES` |
+| A sound | one line in `ModSounds` and `sounds.json`, then `ChaosMistPathwayFx.play(sl, at, "name", volume, pitch)` |
 | What a creature wants, how gray or guilty it is | `Wants.add`, `Shade.addRule`, `Crimes.addInnate` |
 
 Models, pictures and icons come from `tools/model_gen/truth/generate.py`, sounds from `tools/model_gen/truth/sounds.py`.
