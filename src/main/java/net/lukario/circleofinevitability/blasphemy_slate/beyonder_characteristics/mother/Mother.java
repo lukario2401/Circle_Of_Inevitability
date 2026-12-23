@@ -389,8 +389,14 @@ public final class Mother {
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { clear(e.getEntity()); }
     @SubscribeEvent public static void death(LivingDeathEvent e) { clear(e.getEntity());MotherBrood.death(e.getEntity()); }
     @SubscribeEvent public static void leave(EntityLeaveLevelEvent e) {
-        if(e.getEntity() instanceof LivingEntity living)clear(living);
-        MotherBrood.leave(e.getEntity());
+        // A tick later: this also comes while a chunk unloads and walks through its creatures, and taking the brood out of the
+        // same chunk right then crashes the server.
+        if(!(e.getLevel() instanceof ServerLevel sl)||STATES.isEmpty())return;
+        Entity gone=e.getEntity();
+        Later.run(sl,1,()-> {
+            if(gone instanceof LivingEntity living)clear(living);
+            MotherBrood.leave(gone);
+        });
     }
     @SubscribeEvent public static void unload(LevelEvent.Unload e) {
         for(State s:new ArrayList<>(STATES.values()))if(s.level==e.getLevel())clear(s.owner);
