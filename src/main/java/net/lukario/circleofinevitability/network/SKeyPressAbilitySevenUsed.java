@@ -40,6 +40,7 @@ final class SKeyPressAbilitySevenUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayChaos(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.weaveJudgeGather(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawTimeAndTheEnd(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingTheVoice(player, level, serverLevel, false);
         WheelOfFortunePathwayPowers.cycleWheel(player, level, serverLevel, false);
         ErrorPathwayAuthority.authority(player, level, serverLevel, false);
 

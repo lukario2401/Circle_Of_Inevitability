@@ -54,6 +54,9 @@ import java.util.function.ToDoubleFunction;
  * - .quickCastCostBy(player -> ...): the recast price read from the player (3x at Sequence 9, 1x at Sequence 5...).
  * - .noCooldownsWhen(player -> ...): while it says true for a player, none of the wheel's entries has a cooldown.
  * - .cooldownBy((player, ticks) -> ...): every entry's cooldown worked out when it starts (30% shorter while blessed).
+ * - .needs(player -> gateIsOpen(player) ? "" : "The Gate of Lead is closed to you.") after an entry: what else it asks for
+ *   besides the Sequence (something learned, found or worn). While it answers with a reason, the entry shows dimmed with
+ *   that reason and cannot be cast; "" or null: nothing is missing.
  * - .notCopyable() after an entry: Record, Replication and the echoes (combat/Casts) never copy it.
  * - .noCooldowns(): none of the wheel's entries ever has a cooldown (spirituality is the only limit).
  * - .selectThenFire(): sneak + key opens the wheel and a pick only SELECTS the entry (nothing is cast); the key
@@ -125,6 +128,7 @@ public final class AbilityWheel {
         private Predicate<ServerPlayer> free;
         private CostRule costBy;
         private boolean copyable = true;
+        private java.util.function.Function<ServerPlayer, String> needs;
         private java.util.function.Function<ServerPlayer, String> description = player -> "";
         private boolean described;
         private String group = "";
@@ -154,6 +158,12 @@ public final class AbilityWheel {
         }
         /** True once .description(...) was given for this entry. */
         public boolean described() { return described; }
+        /** What this player still lacks for it besides the Sequence (see needs), or "". */
+        public String missing(Player player) {
+            if (needs == null || !(player instanceof ServerPlayer one)) return "";
+            String why = needs.apply(one);
+            return why == null ? "" : why;
+        }
 
         private boolean isFree(ServerPlayer player) {
             return free != null && free.test(player);
@@ -266,6 +276,15 @@ public final class AbilityWheel {
      */
     public AbilityWheel notCopyable() {
         if (!entries.isEmpty()) entries.get(entries.size() - 1).copyable = false;
+        return this;
+    }
+
+    /**
+     * What the entry added last asks for besides its Sequence: why this player cannot use it yet, or "" (or null) when nothing is
+     * missing. Shown in place of its cost, and said when it is tried.
+     */
+    public AbilityWheel needs(java.util.function.Function<ServerPlayer, String> why) {
+        if (!entries.isEmpty()) entries.get(entries.size() - 1).needs = why;
         return this;
     }
 
@@ -459,6 +478,11 @@ public final class AbilityWheel {
             player.sendSystemMessage(Component.literal(entry.name + " needs Sequence " + entry.sequence + "."));
             return Result.REFUSED;
         }
+        String missing = entry.missing(player);
+        if (!missing.isEmpty()) {
+            player.sendSystemMessage(Component.literal(missing));
+            return Result.REFUSED;
+        }
         boolean free = entry.isFree(player);
         if (!free) {
             int wait = ignoreCooldown ? 0 : cooldownLeft(player, entry);
@@ -566,7 +590,7 @@ public final class AbilityWheel {
                     })
                     .details(player -> details(player, entry))
                     .description(entry::description)
-                    .lockedWhen(player -> !unlocked(player, entry));
+                    .lockedWhen(player -> !unlocked(player, entry) || !entry.missing(player).isEmpty());
         }
         warnUndescribed();
         menu = built;
@@ -582,7 +606,7 @@ public final class AbilityWheel {
         for (Entry entry : entries) {
             list.row(entry.icon, entry.name, (entry.group.isEmpty() ? "" : entry.group + " \u00b7 ") + details(player, entry))
                     .description(entry.description(player))
-                    .locked(!unlocked(player, entry))
+                    .locked(!unlocked(player, entry) || !entry.missing(player).isEmpty())
                     .marked(last != null && last.key.equals(entry.key));
         }
         return list.onPick((picker, picks) -> {
@@ -605,6 +629,7 @@ public final class AbilityWheel {
     /** "Sequence 5" while locked, "1250 · 2s" (cost · cooldown) when ready, "ready in 3s" while cooling down. */
     private String details(ServerPlayer player, Entry entry) {
         if (!unlocked(player, entry)) return "Sequence " + entry.sequence;
+        if (!entry.missing(player).isEmpty()) return entry.missing(player);
         if (entry.isFree(player)) return "free now";
         int cost = Math.round(Spells.costFor(player, entry.costFor(player, 1f)));
         if (noCooldowns(player)) return String.valueOf(cost);

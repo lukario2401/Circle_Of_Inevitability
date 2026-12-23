@@ -205,6 +205,10 @@ public final class SequencePassives {
         effect("Second Law", 8, MobEffects.HERO_OF_THE_VILLAGE, 0);                              // Secretary: Eloquence, cheaper trades
         effect("Second Law", 4, MobEffects.RESISTANCE, 0);                                       // Doomed One: Partial Godhood
 
+        // ---- Everlasting (docs/pathways/everlasting/EVERLASTING.md). Everything that is not a plain effect is in EverlastingPassives.
+        effect("Everlasting", 7, MobEffects.HERO_OF_THE_VILLAGE, 0);                             // Orator: Carrying Voice, cheaper trades
+        effect("Everlasting", 4, MobEffects.RESISTANCE, 0);                                      // Philosopher: Partial Godhood
+
         // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Passives by Sequence"). Also in EternalAeon itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
         // Contractee's speed (7); in EternalAeonDance: seeing the living through walls while you dance (9).

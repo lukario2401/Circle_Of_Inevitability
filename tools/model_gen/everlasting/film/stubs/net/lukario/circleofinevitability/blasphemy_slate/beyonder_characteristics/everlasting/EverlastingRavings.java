@@ -1,0 +1,1 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting; final class EverlastingRavings { static boolean irresistible(net.minecraft.world.entity.LivingEntity w) { return false; } }

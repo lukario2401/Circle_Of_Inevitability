@@ -1066,6 +1066,24 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /** The Everlasting Pathway's (tools/model_gen/everlasting/sounds.py): everlasting("gate_opens"). Songs: song_GATE_1 to 5, one for each bar. */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> EVERLASTING = group("everlasting",
+            "song_lead_1", "song_lead_2", "song_lead_3", "song_lead_4", "song_lead_5",
+            "song_tin_1", "song_tin_2", "song_tin_3", "song_tin_4", "song_tin_5",
+            "song_bronze_1", "song_bronze_2", "song_bronze_3", "song_bronze_4", "song_bronze_5",
+            "song_iron_1", "song_iron_2", "song_iron_3", "song_iron_4", "song_iron_5",
+            "song_mixed_1", "song_mixed_2", "song_mixed_3", "song_mixed_4", "song_mixed_5",
+            "song_silver_1", "song_silver_2", "song_silver_3", "song_silver_4", "song_silver_5",
+            "song_gold_1", "song_gold_2", "song_gold_3", "song_gold_4", "song_gold_5",
+            "song_formless_1", "song_formless_2", "song_formless_3", "song_formless_4", "song_formless_5");
+
+    /** One of the Everlasting Pathway's sounds (see EVERLASTING). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent everlasting(String name) {
+        RegistryObject<SoundEvent> sound = EVERLASTING.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Everlasting sound called " + name);
+        return sound.get();
+    }
+
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {
         java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();

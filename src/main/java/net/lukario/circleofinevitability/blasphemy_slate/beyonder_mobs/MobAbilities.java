@@ -71,6 +71,7 @@ public final class MobAbilities {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.EverlastingMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.AbyssMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayMobs.register();

@@ -573,6 +573,23 @@ public final class PathwayAbilities {
             new Ability("Second Law", 7, "Time and the End", 2, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawTimeAndTheEnd(player, level, sl, true)),
             // end of Second Law
+
+            // Everlasting (docs/pathways/everlasting/EVERLASTING.md)
+            new Ability("Everlasting", 1, "Initiation", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingInitiation(player, level, sl, true)),
+            new Ability("Everlasting", 2, "Commentary", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingCommentary(player, level, sl, true)),
+            new Ability("Everlasting", 3, "Oratory", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingOratory(player, level, sl, true)),
+            new Ability("Everlasting", 4, "Song", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingSong(player, level, sl, true)),
+            new Ability("Everlasting", 5, "Secrets", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingSecrets(player, level, sl, true)),
+            new Ability("Everlasting", 6, "Philosophy", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingPhilosophy(player, level, sl, true)),
+            new Ability("Everlasting", 7, "The Voice", 3, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingTheVoice(player, level, sl, true)),
+            // end of Everlasting
             // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
             new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonDance(player, level, sl, true)),

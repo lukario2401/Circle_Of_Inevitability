@@ -359,6 +359,19 @@ public class PacketHandler {
                 .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.BrokeredConflictsPacket::new)
                 .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.BrokeredConflictsPacket::handle).add();
         // (end of Mist Sphere packets)
+        // Server -> Client: words written over a mouth, letter by letter (combat/SpokenWords)
+        INSTANCE.messageBuilder(CSpokenWordsPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CSpokenWordsPacket::encode)
+                .decoder(CSpokenWordsPacket::new)
+                .consumerMainThread(CSpokenWordsPacket::handle).add();
+        // Server -> Client: the Everlasting Pathway's ladder of gates: open, changed or shut (client/everlasting/LadderScreen)
+        INSTANCE.messageBuilder(LadderPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(LadderPacket::encode).decoder(LadderPacket::new)
+                .consumerMainThread(LadderPacket::handle).add();
+        // Client -> Server: a gate on that ladder was clicked, or it was left (EverlastingLadder)
+        INSTANCE.messageBuilder(LadderActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(LadderActionPacket::encode).decoder(LadderActionPacket::new)
+                .consumerMainThread(LadderActionPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
