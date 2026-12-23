@@ -103,15 +103,18 @@ public final class SecondLawGuide {
     private static void disease(List<Card> cards) {
         card(cards, "Disease", "Your Strain", SecondLawFx.WHEEL + "my_strain", SecondLaw.PATIENT, "One disease, and it is yours. Name it and build it in My Strain.",
                 "You, your friends and your servants never catch it. Symptoms at Sequence 9 to 0: " + row(Strain::slots) + ". Ways to travel besides touch: " + row(Strain::carrierSlots)
-                        + ". Rare symptoms: " + row(Strain::sampleSlots) + ".");
+                        + ". Rare symptoms among them: " + row(Strain::sampleSlots) + ".");
+        card(cards, "Disease", "Strength of the Plague", SecondLawFx.WHEEL + "outbreak", SecondLaw.PATIENT, "The higher you stand, the harder your Strain bites.",
+                "Its damage and its Rot at Sequence 9 to 0: times " + strengths() + ". Holds, slowness and chances grow too, but more gently. Whoever stands above you feels less of it, and a boss a third of what is added. "
+                        + "Before Sequence " + Cases.KILLS_ANYONE + " your symptoms alone cannot kill a boss or anyone of your Sequence or stronger: they keep " + pct(Cases.SPARED) + " of their health.");
         card(cards, "Disease", "A Case", SecondLawFx.WHEEL + "open_an_ulcer", SecondLaw.PATIENT, "Incubation, Symptoms, Crisis. The Rot it leaves stays.",
-                "Incubation " + s(Cases.INCUBATION) + "s: nothing shows, but it can pass on. Symptoms " + s(Cases.SYMPTOMS) + "s: " + n(Cases.SYMPTOMS_ROT) + " Rot a second. Crisis "
+                "Incubation " + s(Cases.INCUBATION) + "s: nothing shows, but it can pass on. Symptoms " + s(Cases.SYMPTOMS) + "s: " + n(Cases.SYMPTOMS_ROT) + " Rot a second at Sequence 9. Crisis "
                         + s(Cases.CRISIS) + "s: symptoms twice as strong, everything within " + n(Cases.CRISIS_REACH) + " blocks catches it, " + n(Cases.CRISIS_ROT) + " Rot a second. "
                         + "Milk and any cleanse end it, and so does burning for " + s(Cases.BURNS_OUT) + "s during Incubation. Whoever had it is immune for "
                         + s(Cases.IMMUNE) + "s, or until you change a symptom.");
         card(cards, "Disease", "Colonies", "second_law/colonies", SecondLaw.PATIENT, "What lives in you: your ammunition now, your spare lives later.",
                 "You gain " + Colonies.PER_CASE + " for each new case, " + Colonies.PER_DEATH + " when someone dies ill, 1 for each heart you lose and " + Colonies.PER_ROTTEN_MEAL
-                        + " for rotten food. With nobody ill for " + Colonies.STARVES_AFTER + "s one dies every " + Colonies.STARVE_EVERY + "s, down to a quarter of your limit. Fire kills one for each point of damage.");
+                        + " for rotten food. One grows back by itself every " + row(Colonies::growsEvery) + " seconds at Sequence 9 to 0. Fire kills one for each point of damage.");
         card(cards, "Disease", "Rot", SecondLawFx.WHEEL + "collapse", SecondLaw.PATIENT, "What your victims have lost for good, from 0 to 100. Time does not lower it.",
                 "25: it heals less, and good effects run out sooner. 50: weaker blows and slower steps, and its gear wears out. 75: one blow or ability in four fails. 100: it cannot heal and dies of it. "
                         + "Only purifying powers and an enchanted golden apple lower it. A player who gains none for 3 minutes recovers. Golems and other made things do not fall ill, but they rust.");
@@ -208,6 +211,17 @@ public final class SecondLawGuide {
             text.append(text.isEmpty() ? "" : ", ").append(rule.applyAsInt(sequence));
         }
         return text.toString();
+    }
+
+    private static String strengths() {
+        StringBuilder text = new StringBuilder();
+        for (int sequence = SecondLaw.PATIENT; sequence >= SecondLaw.SECOND_LAW; sequence--) text.append(text.isEmpty() ? "" : ", ").append(times(Strain.strength(sequence)));
+        return text.toString();
+    }
+
+    /** 3.5 or 1, without the noise of a float. */
+    static String times(float strength) {
+        return n(Math.round(strength * 10) / 10.0);
     }
 
     private static void passive(List<Card> cards, String name, String icon, int sequence, String summary, String details) {

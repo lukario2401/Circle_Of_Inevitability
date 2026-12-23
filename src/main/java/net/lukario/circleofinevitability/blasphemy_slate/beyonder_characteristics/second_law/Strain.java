@@ -19,14 +19,19 @@ import java.util.List;
  *   Strain strain = Strain.of(owner);       // read it (a copy: change it, then strain.save(owner))
  *   strain.symptoms()   strain.carriers()   // the ids of what works at the owner's Sequence now (Trait.byId)
  *   Strain.slots(sequence)   Strain.carrierSlots(sequence)   Strain.sampleSlots(sequence)
+ *   Strain.strength(sequence)               // how hard it bites (Case.strength uses it)
  *   strain.change()                         // it is a new Strain: nobody is immune to it any more
  */
 public final class Strain {
 
     /** How many symptoms, ways to travel (besides contact) and rare symptoms it can carry, by Sequence 0 to 9. */
-    private static final int[] SYMPTOMS = {5, 5, 4, 4, 3, 3, 2, 2, 1, 1};
-    private static final int[] CARRIERS = {3, 3, 3, 3, 3, 2, 2, 1, 1, 0};
-    private static final int[] RARE = {3, 3, 2, 2, 2, 1, 1, 1, 1, 1};
+    private static final int[] SYMPTOMS = {10, 8, 7, 6, 5, 4, 3, 2, 2, 1};
+    private static final int[] CARRIERS = {5, 5, 5, 4, 4, 3, 3, 2, 1, 0};
+    private static final int[] RARE = {7, 5, 4, 3, 3, 2, 2, 1, 1, 1};
+    /** How hard the whole disease bites, by Sequence 0 to 9: a half god from 4, authority over it from 2, the law itself at 0. */
+    private static final float[] STRENGTH = {3.5f, 2.7f, 2.3f, 1.8f, 1.6f, 1.2f, 1.1f, 1f, 1f, 1f};
+    /** A Beyonder mob's own disease never holds more than this, or meeting a strong one would be nothing but its plague. */
+    private static final int MOB_SYMPTOMS = 5, MOB_CARRIERS = 3;
 
     public static final int NAME_LENGTH = 24;
     private static final String TAG = "coi_second_law_strain";
@@ -41,6 +46,8 @@ public final class Strain {
     public boolean sudden;
     /** It leaves animals, villagers and other harmless creatures alone unless it is put on them on purpose. */
     public boolean sparesHarmless = true;
+    /** /secondlaw symptoms unlock: everything can be chosen, whatever the Sequence. */
+    private boolean unlocked;
     private int sequence;
 
     private Strain() {}
@@ -48,6 +55,7 @@ public final class Strain {
     public static int slots(int sequence) { return SYMPTOMS[Math.clamp(sequence, 0, 9)]; }
     public static int carrierSlots(int sequence) { return CARRIERS[Math.clamp(sequence, 0, 9)]; }
     public static int sampleSlots(int sequence) { return RARE[Math.clamp(sequence, 0, 9)]; }
+    public static float strength(int sequence) { return STRENGTH[Math.clamp(sequence, 0, 9)]; }
 
     // =========================
     // Reading and saving
@@ -71,6 +79,7 @@ public final class Strain {
         strain.generation = tag.getIntOr("generation", 0);
         strain.sudden = tag.getBooleanOr("sudden", false);
         strain.sparesHarmless = tag.getBooleanOr("spares", true);
+        strain.unlocked = tag.getBooleanOr("unlocked", false);
         return strain;
     }
 
@@ -83,6 +92,7 @@ public final class Strain {
         tag.putInt("generation", generation);
         tag.putBoolean("sudden", sudden);
         tag.putBoolean("spares", sparesHarmless);
+        tag.putBoolean("unlocked", unlocked);
         CompoundTag root = root(owner);
         root.put(TAG, tag);
         store(owner, root);
@@ -111,8 +121,8 @@ public final class Strain {
     /** A Beyonder mob's own disease: a name and as many symptoms and ways to travel as its Sequence can carry. */
     private void roll(RandomSource random) {
         name = FIRST[random.nextInt(FIRST.length)] + " " + LAST[random.nextInt(LAST.length)];
-        symptoms.addAll(some(random, Trait.all(Trait.Kind.SYMPTOM), slots(sequence)));
-        carriers.addAll(some(random, Trait.all(Trait.Kind.CARRIER), carrierSlots(sequence)));
+        symptoms.addAll(some(random, Trait.all(Trait.Kind.SYMPTOM), Math.min(MOB_SYMPTOMS, slots(sequence))));
+        carriers.addAll(some(random, Trait.all(Trait.Kind.CARRIER), Math.min(MOB_CARRIERS, carrierSlots(sequence))));
         if (random.nextFloat() < 0.25f) {                                   // one in four has something rare, to be met before it is found
             List<String> rare = some(random, Trait.all(Trait.Kind.SAMPLE), 1);
             samples.addAll(rare);
@@ -137,7 +147,7 @@ public final class Strain {
         int rare = 0;
         for (String id : symptoms) {
             Trait trait = Trait.byId(id);
-            if (trait == null || sequence > trait.sequence || now.size() >= slots(sequence)) continue;
+            if (trait == null || !reaches(trait) || now.size() >= slots(sequence)) continue;
             if (trait.kind == Trait.Kind.SAMPLE && (!hasSample(id) || ++rare > sampleSlots(sequence))) continue;
             now.add(id);
         }
@@ -148,7 +158,7 @@ public final class Strain {
         List<String> now = new ArrayList<>();
         for (String id : carriers) {
             Trait trait = Trait.byId(id);
-            if (trait != null && sequence <= trait.sequence && now.size() < carrierSlots(sequence)) now.add(id);
+            if (trait != null && reaches(trait) && now.size() < carrierSlots(sequence)) now.add(id);
         }
         return now;
     }
@@ -185,6 +195,23 @@ public final class Strain {
     // =========================
     // Samples
     // =========================
+
+    /** Whether the owner's Sequence is high enough for this one, or everything was unlocked. */
+    boolean reaches(Trait trait) {
+        return unlocked || sequence <= trait.sequence;
+    }
+
+    /** Every symptom, rare or not, and every way to travel can be chosen from now on. Save it afterwards. */
+    public void unlockAll() {
+        unlocked = true;
+        for (Trait trait : Trait.all(Trait.Kind.SAMPLE)) addSample(trait.id);
+    }
+
+    /** Only what its Sequence allows again, and no samples found. Save it afterwards. */
+    public void lockAll() {
+        unlocked = false;
+        samples.clear();
+    }
 
     public boolean hasSample(String id) {
         return samples.contains(id);

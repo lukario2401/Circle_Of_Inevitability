@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules;
+import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.status.BodyKind;
 import net.lukario.circleofinevitability.status.Cleansing;
@@ -59,7 +60,7 @@ public final class Cases {
 
     /** How long each stage lasts (ticks of the disease). */
     static final int INCUBATION = 160, SYMPTOMS = 320, CRISIS = 200;
-    /** Rot each second: half a point while the symptoms show, one in Crisis. */
+    /** Rot each second: half a point while the symptoms show, one in Crisis, times Strain.strength. */
     static final float SYMPTOMS_ROT = 0.5f, CRISIS_ROT = 1f;
     /** In Crisis everything this near catches it. */
     static final double CRISIS_REACH = 4;
@@ -72,6 +73,12 @@ public final class Cases {
     /** How near two bodies must be to touch, and how often it is looked at (ticks). */
     private static final double TOUCH = 0.35;
     private static final int TOUCH_EVERY = 10;
+    /**
+     * From this Sequence the disease alone can kill anyone. Before it, whoever is as strong as its owner or stronger, and every
+     * boss, is left with this share of its health: someone has to finish them.
+     */
+    static final int KILLS_ANYONE = 4;
+    static final float SPARED = 0.3f;
     /** At most so many ill with one owner's Strain at once. */
     static final int MOST = 80;
 
@@ -371,8 +378,9 @@ public final class Cases {
     }
 
     static void hurt(Case c, float amount) {
-        if (!c.victim.isAlive() || amount <= 0f) return;
         LivingEntity owner = c.owner();
+        amount = bearable(owner, c.victim, amount);
+        if (!c.victim.isAlive() || amount <= 0f) return;
         if (c.victim instanceof Player && !(owner instanceof Player)) amount *= BeyonderMobRules.DAMAGE_TO_PLAYERS;
         // the disease neither waits for the moment of grace after a blow nor gives one: a sword right after it still bites
         int grace = c.victim.invulnerableTime;
@@ -381,10 +389,23 @@ public final class Cases {
         c.victim.invulnerableTime = grace;
     }
 
+    /** Whether this owner's disease may be the death of this one (KILLS_ANYONE). */
+    static boolean mayKill(@Nullable LivingEntity owner, LivingEntity victim) {
+        if (owner == null || SecondLaw.sequenceOf(owner) <= KILLS_ANYONE) return true;
+        return !Spells.isBoss(victim) && SequenceGap.of(owner, victim) > 0;
+    }
+
+    /** As much of this damage as leaves alive whom it may not kill. */
+    static float bearable(@Nullable LivingEntity owner, LivingEntity victim, float amount) {
+        return mayKill(owner, victim) ? amount : Math.min(amount, Math.max(0f, victim.getHealth() - victim.getMaxHealth() * SPARED));
+    }
+
     /** Health that is simply gone: nothing softens it, and it can kill. */
     static void drain(Case c, float amount) {
+        boolean spares = !mayKill(c.owner(), c.victim);
+        amount = bearable(c.owner(), c.victim, amount);
         if (!c.victim.isAlive() || amount <= 0f) return;
-        if (c.victim.getHealth() > amount + 1f) c.victim.setHealth(c.victim.getHealth() - amount);
+        if (spares || c.victim.getHealth() > amount + 1f) c.victim.setHealth(c.victim.getHealth() - amount);
         else hurt(c, amount + 1000f);
     }
 
@@ -413,8 +434,9 @@ public final class Cases {
     /** 'ticks' of world time pass for one case. */
     private static void step(Case c, int ticks) {
         LivingEntity victim = c.victim;
-        double pace = ticks;
-        for (ToDoubleFunction<Case> rule : PACES) pace *= rule.applyAsDouble(c);
+        c.pace = 1;
+        for (ToDoubleFunction<Case> rule : PACES) c.pace *= rule.applyAsDouble(c);
+        double pace = c.pace * ticks;
         if (c.stage == Case.Stage.INCUBATION && !c.has("burning_blood")) {
             c.burning = victim.isOnFire() ? c.burning + ticks : 0;
             if (c.burning >= BURNS_OUT) {
@@ -451,10 +473,15 @@ public final class Cases {
         LivingEntity owner = c.owner();
         for (Trait trait : c.traits()) if ((trait.isCarrier() || c.showing) && c.victim.isAlive()) trait.secondPassed(c);
         if (!c.victim.isAlive() || !isRunning(c) || c.stage == Case.Stage.INCUBATION) return;
-        Rot.add(c.victim, owner, c.stage == Case.Stage.CRISIS ? CRISIS_ROT : SYMPTOMS_ROT);
+        Rot.add(c.victim, owner, (c.stage == Case.Stage.CRISIS ? CRISIS_ROT : SYMPTOMS_ROT) * rotOf(c, owner));
         if (c.stage == Case.Stage.CRISIS && owner != null && c.victim.isAlive()) {
             infectAround(owner, c.level(), c.victim.position(), CRISIS_REACH, false);
         }
+    }
+
+    /** The Rot grows with the owner's Sequence too. The strong and bosses are Rot's own business (Rot.scaled). */
+    private static float rotOf(Case c, @Nullable LivingEntity owner) {
+        return owner == null || c.victim instanceof Player && !(owner instanceof Player) ? 1f : Strain.strength(SecondLaw.sequenceOf(owner));
     }
 
     /** Contact: bodies that touch pass it on, from the first moment. */

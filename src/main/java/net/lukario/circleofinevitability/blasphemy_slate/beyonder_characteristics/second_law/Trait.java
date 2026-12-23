@@ -28,7 +28,11 @@ import java.util.function.Consumer;
  *   .ends(c)          it stops showing, for any reason: cured, mutated away, the case is over, the victim died. Undo
  *                     everything that was put on the victim here
  *   .died(c)          the victim died of anything while the case ran (before ends)
- * Multiply what it does by c.power(): 1 in Symptoms, 2 in Crisis.
+ * Multiply what it does, so that it grows with its owner's Sequence and doubles in Crisis:
+ *   c.strength()      damage, and whatever is taken for good
+ *   c.might()         everything else that has a size: slowness, chances, shares. It grows more gently
+ *   c.hold(40, 8)     a hold of 40 ticks every 8 seconds, in ticks: never so long that the victim cannot act between two
+ *   c.power()         only 1 in Symptoms and 2 in Crisis: for counts
  */
 public final class Trait {
 
@@ -119,6 +123,7 @@ public final class Trait {
 
     /** Whether this one is strong enough for it and, for a sample, has found it. */
     public boolean openTo(LivingEntity owner) {
-        return SecondLaw.sequenceOf(owner) <= sequence && (kind != Kind.SAMPLE || Strain.of(owner).hasSample(id));
+        Strain strain = Strain.of(owner);
+        return strain.reaches(this) && (kind != Kind.SAMPLE || strain.hasSample(id));
     }
 }

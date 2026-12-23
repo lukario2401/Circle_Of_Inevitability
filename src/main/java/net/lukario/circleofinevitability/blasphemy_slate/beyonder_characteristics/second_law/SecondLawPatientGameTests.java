@@ -217,8 +217,9 @@ public final class SecondLawPatientGameTests {
         Strain strain = Strain.of(p);
         strain.addSample("deafness");
         strain.addSample("ill_luck");
+        strain.addSample("relapse");
         strain.save(p);
-        h.assertTrue(SecondLawStrainMenu.change(p, wanted("x", List.of("deafness", "ill_luck"), List.of(), false)) != null, "One rare symptom at Sequence 5");
+        h.assertTrue(SecondLawStrainMenu.change(p, wanted("x", List.of("deafness", "ill_luck", "relapse"), List.of(), false)) != null, "Two rare symptoms at Sequence 5");
         h.assertTrue(SecondLawStrainMenu.change(p, wanted("x", List.of("deafness", "sores"), List.of(), false)) == null, "A found one");
 
         p.setLastHurtByMob(husk(h, 1.5, 2.5));

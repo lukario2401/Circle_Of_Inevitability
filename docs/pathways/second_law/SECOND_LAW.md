@@ -52,6 +52,7 @@ last pick), nothing has a cooldown, damage grows 15% for each Sequence past the 
 - The Office, Avatars, and tainted chests and water are not kept over a restart or relog. The Colonies in Avatars come back.
 - Certain Death pierces: no ward, Embodiment or Reservoir answers it. A stand-in or an Avatar dies in place of the real one.
 - Whatever has more than 150 max health counts as a boss.
+- Rare symptoms, slots, strength and the regrowth of Colonies were raised after the design (luka, 2026-12-23). Colonies no longer starve.
 - Equilibrium moves a boss by 8% of its health at most.
 - Sure Hit needs an enemy you look at or saw in the last 5 seconds. Its three whip blows do your weapon's damage.
 - Old Age gives 80 Rot in all, so it kills whoever had about 20 before.
@@ -99,16 +100,27 @@ The end · At 100 it cannot heal and dies · Old Age and Ragnarök use Rot
 
 You have one disease and it is yours. You name it, choose what it does and how it travels, and it grows with you from Sequence 9 to 0. Death messages use its name: “Steve died of Grey Cough”. You, your friends and your servants never catch it.
 
-| Sequence | Symptoms it can carry | Ways it can travel, besides contact |
-| --- | --- | --- |
-| 9 | 1 | none |
-| 8 | 1 | 1 |
-| 7 | 2 | 1 |
-| 6 | 2 | 2 |
-| 5 | 3 | 2 |
-| 4 | 3 | 3 |
-| 3 and 2 | 4 | 3 |
-| 1 and 0 | 5 | 3 |
+| Sequence | Symptoms it can carry | Ways it can travel, besides contact | Rare ones among them | Strength | A Colony grows back every |
+| --- | --- | --- | --- | --- | --- |
+| 9 | 1 | none | 1 | 1 | 20 s |
+| 8 | 2 | 1 | 1 | 1 | 15 s |
+| 7 | 2 | 2 | 1 | 1 | 12 s |
+| 6 | 3 | 3 | 2 | 1.1 | 10 s |
+| 5 | 4 | 3 | 2 | 1.2 | 8 s |
+| 4 | 5 | 4 | 3 | 1.6 | 5 s |
+| 3 | 6 | 4 | 3 | 1.8 | 4 s |
+| 2 | 7 | 5 | 4 | 2.3 | 3 s |
+| 1 | 8 | 5 | 5 | 2.7 | 2 s |
+| 0 | 10 | 5 | 7 | 3.5 | 1 s |
+
+- **Rare ones** take normal symptom slots. A Beyonder mob's own disease holds 5 symptoms and 3 ways to travel at most.
+- **Strength** multiplies the damage and the Rot of the disease. Slowness, chances and holds grow with its root, and a hold that comes
+  back takes at most 60% of the time. The numbers in the tables below are those of Sequence 9.
+- A victim above its owner feels less of it, a boss a third of what is added, and a player nothing of what is added to a mob's disease.
+- **Before Sequence 4** the symptoms alone cannot kill a boss or anyone as strong as their owner or stronger: they keep 30% of their
+  health. The Rot, burning and everybody's blows still can.
+- All of these are single lines: `Strain` (slots, strength), `Colonies.GROWS_EVERY`, `Cases.KILLS_ANYONE` and `SPARED`.
+- `/secondlaw symptoms unlock [player]` opens every symptom and way to travel, `lock` takes that and the samples back.
 
 Every case runs the same course:
 
@@ -157,28 +169,28 @@ Fifteen rare symptoms cannot be learned by advancing. You take them as samples f
 - **How to take one.** Infect the creature with your Strain and stay within 32 blocks until its case reaches Crisis or it dies sick. A creature that cannot fall ill gives its sample if you kill it at 50 Rot or more.
 - **Beyonders** can be mobs or players, of any Sequence. A player loses nothing by it.
 - **You keep it for good,** through death too. Each sample is found once.
-- **Using it.** A rare symptom takes one of your normal symptom slots. A Strain can hold 1 of them, 2 from Sequence 4 and 3 from Sequence 1.
+- **Using it.** A rare symptom takes one of your normal symptom slots. How many fit is in the table under Your Strain.
 
 | Mob | Where it lives | Rare symptom | What it does |
 | --- | --- | --- | --- |
-| Warden | Ancient cities in the deep dark | Deafness | Mobs notice nothing further than 8 blocks away. A player hears no sound at all |
-| Phantom | The night sky, after three nights without sleep | Sleeplessness | No natural healing, and it hits 2% weaker each second, down to 30% |
-| Shulker | End cities | Weightlessness | Every 8 seconds it drifts 3 blocks up and drops |
-| Enderman | The End, warped forests, the Overworld at night | Displacement | One blow in four throws it to a random spot within 6 blocks |
-| Cave spider | Mineshafts | Black Blood | A poison that does not stop at half a heart |
-| Guardian | Ocean monuments | Lead Limbs | It sinks in water, cannot jump, and is dragged down out of flight |
+| Warden | Ancient cities in the deep dark | Deafness | Mobs notice nothing further than 5 blocks away. A player hears no sound at all. Blows from behind do 40% more. |
+| Phantom | The night sky, after three nights without sleep | Sleeplessness | No natural healing, and it hits 4% weaker each second, down to 15%. |
+| Shulker | End cities | Weightlessness | Every 5 seconds it drifts 3 blocks up and drops, and falls hurt it twice as much. |
+| Enderman | The End, warped forests, the Overworld at night | Displacement | Every second blow tears it away to a random spot within 8 blocks, for 3 damage. |
+| Cave spider | Mineshafts | Black Blood | A poison that does not stop at half a heart: 2 damage a second, or 1.5% of its max health if that is more (5 at most). |
+| Guardian | Ocean monuments | Lead Limbs | It walks 30% slower, sinks in water, cannot jump and is dragged down out of flight. |
 
 | Pathway | Rare symptom | What it does |
 | --- | --- | --- |
-| Sun | Photophobia | Bright light burns it for 2 damage a second |
-| Darkness | Sleeping Sickness | It falls asleep for 2 seconds every 10. A blow wakes it |
-| Red Priest | Burning Blood | Each blow it takes sets it alight for 2 seconds, and fire no longer cures your Strain |
-| Demoness | Relapse | Once cured, it falls ill again after 10 seconds, one time |
-| Death | Grave Call | If it dies sick, it rises and fights for you for 30 seconds. Not players or bosses |
-| Error | Stolen Vigour | Its good effects pass to you, one every 5 seconds |
-| Fool | Puppet Limbs | Every 8 seconds its body strikes its nearest ally |
-| Wheel Of Fortune | Ill Luck | It gains 1 Misfortune every 2 seconds |
-| Tyrant | Storm in the Lungs | Every 5 seconds a spark jumps to two others within 5 blocks for 3 damage and infects them |
+| Sun | Photophobia | Bright light burns it for 3 damage a second, or 2% of its max health if that is more (6 at most). |
+| Darkness | Sleeping Sickness | It falls asleep for 3 seconds every 8. A blow wakes it. |
+| Red Priest | Burning Blood | Each blow it takes sets it alight for 3 seconds and does 3 more damage, and fire no longer cures your Strain. |
+| Demoness | Relapse | Once cured, it falls ill again after 5 seconds, straight into Crisis, up to three times. |
+| Death | Grave Call | If it dies sick, it rises and fights for you for 90 seconds. Not players or bosses. |
+| Error | Stolen Vigour | Its good effects pass to you, one every 2 seconds. With none left it loses 4 health instead. |
+| Fool | Puppet Limbs | Every 5 seconds its body strikes its nearest ally, half again as hard as it would. |
+| Wheel Of Fortune | Ill Luck | It gains 1 Misfortune every second. |
+| Tyrant | Storm in the Lungs | Every 3 seconds a spark jumps to three others within 6 blocks for 5 damage and infects them. |
 
 **The sample book.** Type /sequence and open the **Samples** tab of your pathway guide. It has a page entry for each of the 15: a picture, where to find it, how to take it, what the symptom does, and whether you have it. All places are shown from the start, and the top of the tab counts what you have found, such as 4 of 15. For the pathways it explains that any hostile mob has a small chance to be a Beyonder, that bosses are the best chance, and that the name above its head shows its pathway.
 
@@ -190,7 +202,7 @@ Colonies are your ammunition early on and your spare lives later. A small counte
 
 - **You gain** 1 when the Strain infects a new creature, 2 when a sick creature dies, 1 for each heart you lose, and 3 for eating rotten flesh or spoiled food.
 - **You spend** them on spreading, splitting and not dying.
-- **They starve.** When nobody has been sick for 30 seconds, one dies every 10 seconds, down to a quarter of your limit.
+- **They grow back** by themselves, from one every 20 seconds at Sequence 9 to one a second at Sequence 0.
 - **They burn.** Every point of fire damage you take kills one.
 
 | Sequence | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 and 0 |
@@ -499,7 +511,7 @@ Every way this pathway has of not dying is paid in Colonies: Avatars, Reservoirs
 When a blow would kill you, they are used in this order: Embodiment (5), an Avatar (4), a Reservoir (5), Virus Incarnation (0). Only one of them answers each blow.
 
 - **Fire** burns Colonies and stops young infections. It is the cheap answer at every Sequence.
-- **Distance** starves it. No sick creatures means no new Colonies, and a player who leaves for 3 minutes starts to recover.
+- **Distance** starves it. No sick creatures means Colonies only grow back slowly, and a player who leaves for 3 minutes starts to recover.
 - **Burst** beats it early. Rot needs time, and the Strain shows nothing for its first 8 seconds.
 - **Purifiers** are the natural enemy, since they are the only ones who can lower Rot.
 - **One curse for all.** Shared damage and curses reach every Avatar through any one of them.

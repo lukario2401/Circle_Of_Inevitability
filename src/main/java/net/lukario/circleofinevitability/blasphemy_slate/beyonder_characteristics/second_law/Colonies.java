@@ -12,7 +12,7 @@ import java.util.UUID;
 
 /**
  * The pathogens living in a Second Law Beyonder: what the Pathway spends to spread, to split and not to die. More of them come
- * with every new case and every death of the sick; they starve when nobody is ill, and fire kills them.
+ * with every new case and every death of the sick, they grow back by themselves (faster at every Sequence), and fire kills them.
  *
  *   Colonies.of(owner)   Colonies.cap(owner)   Colonies.add(owner, 2)   Colonies.has(owner, 5)
  *   if (!Colonies.spend(owner, 3)) return SecondLaw.refuse(player, Colonies.tooFew(3));
@@ -28,14 +28,13 @@ public final class Colonies {
     static final int PER_CASE = 1, PER_DEATH = 2, PER_ROTTEN_MEAL = 3;
     /** Health it takes to lose to grow one. */
     static final float HEALTH_PER_COLONY = 2f;
-    /** With nobody ill for so long (seconds) one dies every STARVE_EVERY seconds, down to a quarter of the cap. */
-    static final int STARVES_AFTER = 30, STARVE_EVERY = 10;
-    static final float STARVE_FLOOR = 0.25f;
+    /** One grows back by itself every so many seconds, by Sequence 0 to 9. */
+    private static final int[] GROWS_EVERY = {1, 2, 3, 4, 5, 8, 10, 12, 15, 20};
 
     private static final String TAG = "coi_second_law_colonies", HUD = "second_law_colonies";
     private static final int RGB = 0xB7C23A;
-    /** Seconds without a case, and hearts lost that did not make a whole Colony yet. */
-    private static final Map<UUID, Integer> ALONE = PlayerMap.untilLogout();
+    /** Seconds since the last one grew back, and hearts lost that did not make a whole Colony yet. */
+    private static final Map<UUID, Integer> GROWING = PlayerMap.untilLogout();
     private static final Map<UUID, Float> BLED = PlayerMap.untilLogout();
     private static final Map<UUID, Integer> SHOWN = PlayerMap.untilLogout();
 
@@ -43,6 +42,11 @@ public final class Colonies {
 
     public static int cap(LivingEntity owner) {
         return CAPS[Math.clamp(SecondLaw.sequenceOf(owner), 0, 9)];
+    }
+
+    /** Seconds until one more grows back by itself. */
+    public static int growsEvery(int sequence) {
+        return GROWS_EVERY[Math.clamp(sequence, 0, 9)];
     }
 
     /** The most it can carry now: the cap, less what is locked in its other bodies. */
@@ -97,11 +101,10 @@ public final class Colonies {
 
     /** Once a second. */
     static void second(ServerPlayer player) {
-        if (Cases.all(player).isEmpty()) {
-            int alone = ALONE.merge(player.getUUID(), 1, Integer::sum);
-            if (alone >= STARVES_AFTER && alone % STARVE_EVERY == 0 && of(player) > Math.ceil(cap(player) * STARVE_FLOOR)) add(player, -1);
-        } else {
-            ALONE.remove(player.getUUID());
+        if (of(player) >= room(player)) GROWING.remove(player.getUUID());
+        else if (GROWING.merge(player.getUUID(), 1, Integer::sum) >= growsEvery(SecondLaw.sequenceOf(player))) {
+            GROWING.remove(player.getUUID());
+            add(player, 1);
         }
         show(player);
     }

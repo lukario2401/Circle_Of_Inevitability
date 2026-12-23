@@ -1,7 +1,10 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
 
+import net.lukario.circleofinevitability.combat.SequenceGap;
+import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -14,6 +17,11 @@ import java.util.UUID;
 public final class Case {
 
     public enum Stage { INCUBATION, SYMPTOMS, CRISIS }
+
+    /** The share of what a Sequence adds to the disease that a boss feels. */
+    static final float BOSS_SHARE = 1f / 3;
+    /** A hold that comes again and again takes at most this share of the time between two. */
+    static final double HOLD_MOST = 0.6;
 
     public final LivingEntity victim;
     public final UUID owner;
@@ -30,6 +38,8 @@ public final class Case {
     /** Patient Zero: it stays in Crisis this many more ticks, and only purity cures it. */
     int zero;
     int burning;
+    /** How fast the disease runs in it now (Short Course, a hurried River). */
+    double pace = 1;
     /** Whether the symptoms were started (so they are ended exactly once). */
     boolean showing;
     private final Map<String, Float> numbers = new HashMap<>();
@@ -67,6 +77,35 @@ public final class Case {
             case SYMPTOMS -> 1;
             case CRISIS -> 2;
         };
+    }
+
+    /** power() times how hard this Strain bites in this victim (scale). For damage. */
+    public float strength() {
+        return power() * scale();
+    }
+
+    /** The same for what is not damage: it grows only with the root of the scale. */
+    public float might() {
+        return power() * (float) Math.sqrt(scale());
+    }
+
+    /**
+     * What the owner's Sequence makes of the disease (Strain.strength). Whoever stands above the owner feels less of it, a
+     * boss only a part of what the Sequence adds, and a mob's disease in a player none of it.
+     */
+    public float scale() {
+        LivingEntity owner = owner();
+        if (owner == null) return 1f;
+        float scale = owner instanceof Player || !(victim instanceof Player) ? Strain.strength(SecondLaw.sequenceOf(owner)) : 1f;
+        if (Spells.isBoss(victim)) scale = 1f + (scale - 1f) * BOSS_SHARE;
+        int gap = SequenceGap.of(owner, victim);
+        return gap < 0 ? scale * (float) SequenceGap.scale(gap) : scale;
+    }
+
+    /** How long a hold that comes every so many seconds lasts now (ticks). It always leaves some time to act. */
+    public int hold(int ticks, int everySeconds) {
+        double most = everySeconds * 20 * HOLD_MOST / Math.max(1, pace);
+        return Spells.holdLength(victim, (int) Math.max(1, Math.min(most, ticks * might())));
     }
 
     /** Damage of the disease itself: credited to its owner, and a death by it bears its name. */

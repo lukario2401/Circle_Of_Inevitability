@@ -34,7 +34,7 @@ import java.util.Map;
  */
 public final class StrainScreen extends Screen {
     private static final int MOST_W = 420, MOST_H = 236, SIDE = 96, HEAD = 24, FOOT = 45, GAP = 5;
-    private static final int CELL_H = 20, FOOT_LINES = 4, CELL_LEAST = 98, TITLE_H = 13, DISH = 38, BUTTON_H = 15, NAME_LENGTH = 24;
+    private static final int CELL_H = 20, FOOT_LINES = 4, CELL_LEAST = 98, OUTER = 7, TITLE_H = 13, DISH = 38, BUTTON_H = 15, NAME_LENGTH = 24;
     private static final int PAPER = 0xFFE9E0C8, SHADE = 0xFFD8CDAF, LINE = 0xFFB8AB88, INK = 0xFF2A3144, FAINT = 0xFF7C7768, RED = 0xFFA8322C;
     private static final int BOARD = 0xFF4A3B2A, CLIP = 0xFF8C9098, AGAR = 0xFFB7C23A, AGAR_DARK = 0xFF8E9A2C, GLASS = 0xFFDDE8E4, CHOSEN = 0xFFCBD07A;
 
@@ -164,18 +164,27 @@ public final class StrainScreen extends Screen {
         return null;
     }
 
-    /** Where a symptom grows in the dish: one in the middle, more in a ring. */
+    /** Where a symptom grows in the dish: one in the middle, up to five in a ring, more in a wide ring with the rest inside it. */
     private int[] spot(int index, int of) {
-        if (of <= 1) return new int[]{dishX(), dishY()};
-        double angle = -Math.PI / 2 + Math.PI * 2 * index / of;
-        return new int[]{dishX() + (int) Math.round(Math.cos(angle) * 19), dishY() + (int) Math.round(Math.sin(angle) * 19)};
+        if (of <= 5) return ring(index, of, of <= 1 ? 0 : 19);
+        int outer = Math.min(OUTER, of - 1);
+        return index < outer ? ring(index, outer, 25) : ring(index - outer, of - outer, of - outer == 1 ? 0 : 9);
     }
 
+    private int[] ring(int index, int of, int radius) {
+        double angle = -Math.PI / 2 + Math.PI * 2 * index / of;
+        return new int[]{dishX() + (int) Math.round(Math.cos(angle) * radius), dishY() + (int) Math.round(Math.sin(angle) * radius)};
+    }
+
+    private int slotsShown() { return Math.max(strain.slots(), symptoms.size()); }
+    /** Half the size of a spot in the dish: smaller when there are many. */
+    private int spotSize() { return slotsShown() <= 5 ? 9 : 7; }
+
     private int dishAt(double mx, double my) {
-        int slots = Math.max(strain.slots(), symptoms.size());
+        int slots = slotsShown(), half = spotSize();
         for (int i = 0; i < slots; i++) {
             int[] at = spot(i, slots);
-            if (in(mx, my, at[0] - 9, at[1] - 9, 18, 18)) return i;
+            if (in(mx, my, at[0] - half, at[1] - half, half * 2, half * 2)) return i;
         }
         return -1;
     }
@@ -355,14 +364,14 @@ public final class StrainScreen extends Screen {
         disc(g, cx, cy, DISH - 1, GLASS);
         disc(g, cx, cy, DISH - 4, AGAR_DARK);
         disc(g, cx, cy, DISH - 5, AGAR);
-        int slots = Math.max(strain.slots(), symptoms.size()), over = dishAt(mx, my);
+        int slots = slotsShown(), half = spotSize(), over = dishAt(mx, my);
         for (int i = 0; i < slots; i++) {
             int[] at = spot(i, slots);
             boolean grown = i < symptoms.size();
-            disc(g, at[0], at[1], 10, i == over ? PAPER : AGAR_DARK);
+            disc(g, at[0], at[1], half + 1, i == over ? PAPER : AGAR_DARK);
             Row row = grown ? rows.get(symptoms.get(i)) : null;
-            if (row != null) picture(g, row.icon(), at[0] - 8, at[1] - 8, true);
-            else disc(g, at[0], at[1], 8, AGAR);
+            if (row != null) picture(g, row.icon(), at[0] - half + 1, at[1] - half + 1, half * 2 - 2, true);
+            else disc(g, at[0], at[1], half - 1, AGAR);
         }
         int x = left() + GAP, y = cy + DISH + 4;
         line(g, x, y, "Symptoms", count(symptoms.size(), strain.slots()));
@@ -469,7 +478,7 @@ public final class StrainScreen extends Screen {
         }
         if (in(mx, my, left() + GAP, cancelY(), SIDE, BUTTON_H)) return "Close it and change nothing.";
         if (!canEdit()) return strain.readOnly();
-        return strain.mutate() ? "Take out one symptom and put in another." : "Click what your disease should do, and how it travels. Touch always passes it on.";
+        return strain.mutate() ? "Take out one symptom and put in another." : "Click what your disease should do, and how it travels. Touch always passes it on. At your Sequence it bites " + strain.strength() + " times as hard as the numbers here say.";
     }
 
     private String cut(String text, int room) {
@@ -482,15 +491,19 @@ public final class StrainScreen extends Screen {
 
     /** A picture that is missing is two letters in a box instead. */
     private void picture(GuiGraphicsExtractor g, String icon, int x, int y, boolean lit) {
+        picture(g, icon, x, y, 16, lit);
+    }
+
+    private void picture(GuiGraphicsExtractor g, String icon, int x, int y, int size, boolean lit) {
         Identifier picture = texture(icon);
         if (there(picture)) {
-            g.blit(RenderPipelines.GUI_TEXTURED, picture, x, y, 0f, 0f, 16, 16, 16, 16, 16, 16, lit ? 0xFFFFFFFF : 0x70808080);
+            g.blit(RenderPipelines.GUI_TEXTURED, picture, x, y, 0f, 0f, size, size, 16, 16, 16, 16, lit ? 0xFFFFFFFF : 0x70808080);
             return;
         }
-        g.fill(x, y, x + 16, y + 16, lit ? INK : LINE);
+        g.fill(x, y, x + size, y + size, lit ? INK : LINE);
         String letters = icon.substring(Math.max(icon.lastIndexOf('/'), icon.indexOf("trait_") + 5) + 1);
         letters = letters.substring(0, Math.min(2, letters.length())).toUpperCase(Locale.ROOT);
-        g.text(font, letters, x + 8 - font.width(letters) / 2, y + 4, PAPER, false);
+        g.text(font, letters, x + size / 2 - font.width(letters) / 2, y + size / 2 - 4, PAPER, false);
     }
 
     private boolean there(Identifier picture) {

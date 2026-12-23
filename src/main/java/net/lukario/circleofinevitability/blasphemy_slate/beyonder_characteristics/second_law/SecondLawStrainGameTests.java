@@ -30,6 +30,11 @@ public final class SecondLawStrainGameTests {
     private static final int COURSE = Cases.SYMPTOMS + Cases.CRISIS;
 
     static {
+        FUNCTIONS.register("second_law_strain_grows", () -> SecondLawStrainGameTests::grows);
+        FUNCTIONS.register("second_law_strain_spares", () -> SecondLawStrainGameTests::spares);
+        FUNCTIONS.register("second_law_strain_holds", () -> SecondLawStrainGameTests::holds);
+        FUNCTIONS.register("second_law_strain_unlock", () -> SecondLawStrainGameTests::unlock);
+        FUNCTIONS.register("second_law_strain_regrows", () -> SecondLawStrainGameTests::regrows);
         FUNCTIONS.register("second_law_course", () -> SecondLawStrainGameTests::course);
         FUNCTIONS.register("second_law_immunity", () -> SecondLawStrainGameTests::immunity);
         FUNCTIONS.register("second_law_cures", () -> SecondLawStrainGameTests::cures);
@@ -192,7 +197,7 @@ public final class SecondLawStrainGameTests {
         h.assertTrue(about(cow.getHealth(), 50, 0.1), "Half of what heals it harms it: " + cow.getHealth());
         Cases.pass(c, COURSE);
         h.assertTrue(!Cases.isIll(cow) && !Deafened.isDeaf(cow), "It hears again");
-        h.assertTrue(about(cow.getMaxHealth(), 64, 2.1), "What it aged does not come back: " + cow.getMaxHealth());
+        h.assertTrue(about(cow.getMaxHealth(), 100 - 36 * Strain.strength(1), 2.8), "What it aged does not come back: " + cow.getMaxHealth());
 
         ServerPlayer enemy = player(h, "none", 9, 2.5);
         KeySeal.pressed(enemy, 3);
@@ -212,7 +217,7 @@ public final class SecondLawStrainGameTests {
         Mob cow = mob(h, EntityTypes.COW, 1.5, 2.5), other = mob(h, EntityTypes.COW, 0.5, 2.5);
         Case c = infect(h, cow, p);
         Cases.pass(c, Cases.INCUBATION + COURSE);
-        h.assertTrue(about(cow.getHealth(), 64, 2.1) && !Cases.isIll(cow), "It was eaten from: " + cow.getHealth());
+        h.assertTrue(about(cow.getHealth(), 100 - 36 * Strain.strength(5), 2.5) && !Cases.isIll(cow), "It was eaten from: " + cow.getHealth());
         float before = other.getHealth();
         h.runAfterDelay(3, () -> {
             h.assertTrue(before - other.getHealth() > 30, "The growth bursts for what it ate: " + (before - other.getHealth()));
@@ -229,7 +234,7 @@ public final class SecondLawStrainGameTests {
         h.assertTrue(Cases.isIll(cow), "Not over yet");
         Cases.pass(c, 10);
         h.assertTrue(!Cases.isIll(cow), "Over in a third of the time");
-        h.assertTrue(about(Rot.of(cow), TOLL, 1.6) && about(cow.getHealth(), 64, 3.1), "The same toll: Rot " + Rot.of(cow) + ", health " + cow.getHealth());
+        h.assertTrue(about(Rot.of(cow), TOLL * Strain.strength(2), 3.7) && about(cow.getHealth(), 100 - 36 * Strain.strength(2), 7.2), "The same toll: Rot " + Rot.of(cow) + ", health " + cow.getHealth());
         h.succeed();
     }
 
@@ -239,9 +244,9 @@ public final class SecondLawStrainGameTests {
         infect(h, cow, p);
         Cases.cure(cow);
         h.assertTrue(!Cases.isIll(cow) && !Cases.canCatch(cow, p), "Cured, and immune");
-        RareSymptoms.fallIllAgain(cow, p);
+        RareSymptoms.fallIllAgain(cow, p, 1);
         h.assertTrue(Cases.isIll(cow), "It comes back");
-        h.assertTrue(Cases.of(cow, p).number("relapsed") == 1, "But only this once");
+        h.assertTrue(Cases.of(cow, p).number("relapsed") == 1 && Cases.of(cow, p).stage() == Case.Stage.CRISIS, "It counts how often, and is in Crisis at once");
         h.succeed();
     }
 
@@ -259,6 +264,98 @@ public final class SecondLawStrainGameTests {
         Spells.strike(out.getFirst(), other, 1);
         h.assertTrue(Cases.of(other, p) != null, "Their bite infects");
         out.forEach(Mob::discard);
+        h.succeed();
+    }
+
+    // =========================
+    // How it grows with the Sequence
+    // =========================
+
+    private static float fever(GameTestHelper h, ServerPlayer p, int sequence) {
+        SoulCore.setSequence(p, sequence);
+        Mob cow = mob(h, EntityTypes.COW, 1.5, 2.5);
+        Case c = infect(h, cow, p);
+        Cases.pass(c, Cases.INCUBATION + 200);
+        float lost = 100 - cow.getHealth();
+        Cases.end(c, Cases.End.RELEASED);
+        cow.discard();
+        return lost;
+    }
+
+    /** Every step up carries more and bites harder. */
+    private static void grows(GameTestHelper h) {
+        for (int sequence = 9; sequence > 0; sequence--) {
+            h.assertTrue(Strain.slots(sequence - 1) >= Strain.slots(sequence) && Strain.sampleSlots(sequence - 1) >= Strain.sampleSlots(sequence)
+                    && Strain.carrierSlots(sequence - 1) >= Strain.carrierSlots(sequence) && Strain.strength(sequence - 1) >= Strain.strength(sequence)
+                    && Colonies.growsEvery(sequence - 1) < Colonies.growsEvery(sequence)
+                    && Strain.slots(sequence - 1) + Strain.carrierSlots(sequence - 1) > Strain.slots(sequence) + Strain.carrierSlots(sequence), "More at Sequence " + (sequence - 1));
+        }
+        ServerPlayer p = owner(h, 9, "fever");
+        h.assertTrue(about(fever(h, p, 9), 10, 1.1) && about(fever(h, p, 4), 10 * Strain.strength(4), 1.7) && about(fever(h, p, 0), 10 * Strain.strength(0), 3.6), "The same fever, harder");
+        h.succeed();
+    }
+
+    /** Before Sequence 4 it leaves whoever is as strong as its owner with a rest of their health; from 4 it kills. */
+    private static void spares(GameTestHelper h) {
+        ServerPlayer p = owner(h, 5, "fever", "tumours"), equal = player(h, SecondLaw.PATHWAY, 5, 2.5);
+        SoulCore.setPathway(equal, "Sun");
+        equal.setHealth(equal.getMaxHealth() * 0.5f);
+        h.assertTrue(Cases.infect(equal, p, true), "They catch it");
+        Case c = Cases.of(equal, p);
+        Cases.toCrisis(c);
+        Cases.pass(c, 180);
+        h.assertTrue(equal.isAlive() && about(equal.getHealth(), equal.getMaxHealth() * Cases.SPARED, 0.1), "They are left with a share: " + equal.getHealth());
+        SoulCore.setSequence(p, 4);
+        SoulCore.setSequence(equal, 4);
+        Cases.makePatientZero(c, 600);
+        Cases.pass(c, 300);
+        h.assertTrue(!equal.isAlive(), "A half god's plague kills: " + equal.getHealth());
+        SoulCore.setSequence(p, 5);
+        Mob weak = mob(h, EntityTypes.COW, 0.5, 2.5);
+        TestKit.health(weak, 10, 10);
+        h.assertTrue(Cases.canCatch(weak, p), "alive " + weak.isAlive() + ", ill " + Cases.isIll(weak) + ", immune " + Cases.isImmune(weak, p));
+        Case its = infect(h, weak, p);
+        Cases.toCrisis(its);
+        Cases.pass(its, 190);
+        h.assertTrue(!weak.isAlive(), "And the weak die of any");
+        h.succeed();
+    }
+
+    /** However strong, a hold that comes back leaves time to act; a faster course does not chain them. */
+    private static void holds(GameTestHelper h) {
+        ServerPlayer p = owner(h, 0, "cough", "sleeping_sickness", "short_course");
+        Mob cow = mob(h, EntityTypes.COW, 1.5, 2.5);
+        Case c = infect(h, cow, p);
+        Cases.toCrisis(c);
+        Cases.pass(c, 1);
+        h.assertTrue(c.pace == Symptoms.SHORT_COURSE_PACE && c.hold(60, 8) <= 160 * Case.HOLD_MOST / c.pace + 1 && c.hold(1, 8) < c.hold(60, 8), "Held " + c.hold(60, 8));
+        h.succeed();
+    }
+
+    private static void unlock(GameTestHelper h) {
+        ServerPlayer p = owner(h, 9, "fever");
+        Strain strain = Strain.of(p);
+        strain.unlockAll();
+        strain.setSymptoms(List.of("senescence"));
+        strain.save(p);
+        h.assertTrue(Trait.all().stream().allMatch(trait -> trait.openTo(p)) && Strain.of(p).symptoms().equals(List.of("senescence")), "Everything can be chosen, and works");
+        h.assertTrue(Strain.slots(9) == 1 && SecondLawStrainMenu.problem(p, List.of("fever", "deafness"), List.of()) != null, "But no more at once");
+        strain = Strain.of(p);
+        strain.lockAll();
+        strain.save(p);
+        h.assertTrue(Strain.of(p).symptoms().isEmpty() && Samples.found(p) == 0 && !Trait.byId("deafness").openTo(p) && Trait.byId("fever").openTo(p), "Locked again");
+        h.succeed();
+    }
+
+    private static void regrows(GameTestHelper h) {
+        ServerPlayer weak = owner(h, 9, "fever"), strong = player(h, SecondLaw.PATHWAY, 0, 2.5);
+        Colonies.spendAll(weak);
+        Colonies.spendAll(strong);
+        for (int i = 0; i < 40; i++) {
+            Colonies.second(weak);
+            Colonies.second(strong);
+        }
+        h.assertTrue(Colonies.of(weak) == 2 && Colonies.of(strong) == 40, "Faster the higher: " + Colonies.of(weak) + " and " + Colonies.of(strong));
         h.succeed();
     }
 

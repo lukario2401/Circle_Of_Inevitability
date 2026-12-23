@@ -12,10 +12,11 @@ import java.util.List;
  * much it can carry. The screen knows nothing else, so a new Trait shows in it by itself.
  *
  * mutate: exactly one symptom may be swapped and nothing else. readOnly: why nothing can be changed now ("": it can).
+ * strength: how many times as hard it bites as at Sequence 9.
  */
 public record StrainPacket(boolean mutate, String readOnly, String name, int sequence, int slots, int sampleSlots, int carrierSlots,
                            List<String> symptoms, List<String> carriers, boolean sudden, boolean canBeSudden, boolean sparesHarmless,
-                           int colonies, int colonyCap, List<Row> rows) {
+                           String strength, int colonies, int colonyCap, List<Row> rows) {
     /** Row.kind */
     public static final int SYMPTOM = 0, SAMPLE = 1, CARRIER = 2;
 
@@ -27,7 +28,7 @@ public record StrainPacket(boolean mutate, String readOnly, String name, int seq
     public StrainPacket(FriendlyByteBuf buffer) {
         this(buffer.readBoolean(), buffer.readUtf(), buffer.readUtf(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt(),
                 buffer.readList(b -> b.readUtf()), buffer.readList(b -> b.readUtf()), buffer.readBoolean(), buffer.readBoolean(), buffer.readBoolean(),
-                buffer.readVarInt(), buffer.readVarInt(),
+                buffer.readUtf(), buffer.readVarInt(), buffer.readVarInt(),
                 buffer.readList(b -> new Row(b.readUtf(), b.readVarInt(), b.readUtf(), b.readUtf(), b.readUtf(), b.readVarInt(), b.readUtf())));
     }
 
@@ -44,6 +45,7 @@ public record StrainPacket(boolean mutate, String readOnly, String name, int seq
         buffer.writeBoolean(sudden);
         buffer.writeBoolean(canBeSudden);
         buffer.writeBoolean(sparesHarmless);
+        buffer.writeUtf(strength);
         buffer.writeVarInt(colonies);
         buffer.writeVarInt(colonyCap);
         buffer.writeCollection(rows, (b, row) -> {

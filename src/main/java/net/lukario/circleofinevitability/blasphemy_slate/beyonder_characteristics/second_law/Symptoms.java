@@ -61,7 +61,8 @@ import java.util.UUID;
 
 /**
  * The symptoms a Strain can be given as its owner advances (the rare ones, found as samples, are in RareSymptoms). One
- * chain each: what it says in My Strain, and what it does and when (Trait). Everything counts double in Crisis.
+ * chain each: what it says in My Strain, and what it does and when (Trait). Everything counts double in Crisis, and
+ * grows with the owner's Sequence (Case.strength, might); the numbers here and in the descriptions are those of Sequence 9.
  */
 final class Symptoms {
 
@@ -72,8 +73,8 @@ final class Symptoms {
     static final double SORES_REACH = 2;
     /** Cough: every so many seconds it stops for so long (ticks). */
     static final int COUGH_EVERY = 4, COUGH_TICKS = 10;
-    /** Fatigue: this much slower blows. */
-    static final double FATIGUE = 0.25;
+    /** Fatigue: this much slower blows, down to this share. */
+    static final double FATIGUE = 0.25, FATIGUE_LEAST = 0.2;
     /** Delirium: how far off it finds the wrong target, and how often it finds another (seconds). */
     static final double DELIRIUM_REACH = 10;
     static final int DELIRIUM_EVERY = 4;
@@ -83,7 +84,7 @@ final class Symptoms {
     /** Laziness: every so many seconds it stands still for so long (ticks). */
     static final int LAZY_EVERY = 6, LAZY_TICKS = 30;
     /** Obesity: slower, jumps less than a block, bigger (a player only as much as still fits under a door), and falls hurt this much more. */
-    static final double OBESE_SLOW = -0.25, OBESE_JUMP = -0.2, OBESE_SIZE = 0.25, OBESE_PLAYER_SIZE = 0.1;
+    static final double OBESE_SLOW = -0.25, OBESE_JUMP = -0.2, OBESE_SIZE = 0.25, OBESE_PLAYER_SIZE = 0.1, OBESE_MOST = -0.8;
     static final float OBESE_FALL = 2f;
     /** Degeneracy: how often it forgets whom it was hunting (seconds), for how long (ticks), and how far off it sees things to grab. */
     static final int DEGENERATE_EVERY = 4, DEGENERATE_FORGETS = 40;
@@ -121,14 +122,14 @@ final class Symptoms {
     static {
         Trait.symptom("fever", "Fever", 9, "It burns up: 1 damage a second, or 1% of its max health if that is more (5 at most).")
                 .second(c -> {
-                    c.hurt(Math.clamp(c.victim.getMaxHealth() * FEVER_SHARE, FEVER, FEVER_MOST) * c.power());
+                    c.hurt(Math.clamp(c.victim.getMaxHealth() * FEVER_SHARE, FEVER, FEVER_MOST) * c.strength());
                     SecondLawFx.symptom(c, "fever");
                 });
 
         Trait.symptom("sores", "Sores", 9, "Every blow it takes does 10% more and infects whatever stands within 2 blocks.")
                 .struck((c, blow) -> {
                     if (!isBlow(c, blow)) return;
-                    blow.setAmount(blow.getAmount() * (1f + SORES * c.power()));
+                    blow.setAmount(blow.getAmount() * (1f + SORES * c.might()));
                     if (c.owner() != null) Cases.infectAround(c.owner(), c.level(), c.victim.position(), SORES_REACH, false);
                     SecondLawFx.symptom(c, "sores");
                 });
@@ -181,7 +182,7 @@ final class Symptoms {
         Trait.symptom("senescence", "Senescence", 1, "It ages: each second 1% of its max health is gone, and no cure brings that back.")
                 .second(c -> {
                     float whole = c.victim.getMaxHealth() + (float) MaxHealthDrain.drained(c.victim, AGE_ID);
-                    MaxHealthDrain.drain(c.victim, AGE_ID, whole * SENESCENCE_SHARE * c.power());
+                    MaxHealthDrain.drain(c.victim, AGE_ID, whole * SENESCENCE_SHARE * c.strength());
                     SecondLawFx.symptom(c, "senescence");
                 });
 
@@ -232,13 +233,13 @@ final class Symptoms {
         LivingEntity victim = c.victim;
         victim.stopUsingItem();
         if (victim instanceof Mob mob) mob.getNavigation().stop();
-        Root.applyOwned(victim, NAME + "cough", Spells.holdLength(victim, COUGH_TICKS * c.power()),
+        Root.applyOwned(victim, NAME + "cough", c.hold(COUGH_TICKS, COUGH_EVERY),
                 EnumSet.of(RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.ATTACK, RootRestriction.ABILITIES, RootRestriction.USE_ITEMS));
         SecondLawFx.symptom(c, "cough");
     }
 
     private static void tire(Case c) {
-        AttackTempo.apply(c.victim, NAME + "fatigue", 1 - FATIGUE * c.power(), LEASE);
+        AttackTempo.apply(c.victim, NAME + "fatigue", Math.max(FATIGUE_LEAST, 1 - FATIGUE * c.might()), LEASE);
     }
 
     /** A mob goes for whoever stands near, the wrong one. A player's view sways, and something comes for them. */
@@ -291,7 +292,7 @@ final class Symptoms {
 
     private static void laze(Case c) {
         if (c.victim instanceof Mob mob) mob.getNavigation().stop();
-        Root.applyOwned(c.victim, NAME + "laziness", Spells.holdLength(c.victim, LAZY_TICKS * c.power()),
+        Root.applyOwned(c.victim, NAME + "laziness", c.hold(LAZY_TICKS, LAZY_EVERY),
                 EnumSet.of(RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.ABILITIES));
         SecondLawFx.symptom(c, "laziness");
     }
@@ -300,9 +301,10 @@ final class Symptoms {
         LivingEntity victim = c.victim;
         AttributeModifier.Operation share = AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
         int power = Math.max(1, c.power());
+        double might = Math.max(1, c.might());
         double size = victim instanceof Player ? OBESE_PLAYER_SIZE : OBESE_SIZE * power;
-        Physique.keep(victim, Attributes.MOVEMENT_SPEED, OBESE_SPEED_ID, OBESE_SLOW * power, share, on);
-        Physique.keep(victim, Attributes.JUMP_STRENGTH, OBESE_JUMP_ID, OBESE_JUMP * power, share, on);
+        Physique.keep(victim, Attributes.MOVEMENT_SPEED, OBESE_SPEED_ID, Math.max(OBESE_MOST, OBESE_SLOW * might), share, on);
+        Physique.keep(victim, Attributes.JUMP_STRENGTH, OBESE_JUMP_ID, Math.max(OBESE_MOST, OBESE_JUMP * might), share, on);
         Physique.keep(victim, Attributes.SCALE, OBESE_SIZE_ID, size, share, on);
     }
 
@@ -337,8 +339,8 @@ final class Symptoms {
     }
 
     private static void feedGrowth(Case c) {
-        float bite = c.victim.getMaxHealth() * TUMOUR_SHARE * c.power();
-        c.number(GROWTH, Math.min(TUMOUR_MOST, c.number(GROWTH) + Math.min(bite, c.victim.getHealth())));
+        float bite = c.victim.getMaxHealth() * TUMOUR_SHARE * c.strength();
+        c.number(GROWTH, Math.min(TUMOUR_MOST * c.scale(), c.number(GROWTH) + Math.min(bite, c.victim.getHealth())));
         c.drain(bite);
         SecondLawFx.symptom(c, "tumours");
     }
@@ -353,7 +355,7 @@ final class Symptoms {
         Vec3 at = c.victim.position().add(0, c.victim.getBbHeight() / 2, 0);
         Later.run(sl, 1, () -> {
             SecondLawFx.burst(sl, at, TUMOUR_REACH);
-            for (LivingEntity foe : foesAround(owner, sl, at, TUMOUR_REACH)) Spells.strike(owner, foe, ate);
+            for (LivingEntity foe : foesAround(owner, sl, at, TUMOUR_REACH)) Spells.strike(owner, foe, Cases.bearable(owner, foe, ate));
         });
     }
 
@@ -369,7 +371,7 @@ final class Symptoms {
         float ready = c.number(TORN);
         if (ready > now && ready - now <= BRITTLE_REST) return;
         c.number(TORN, now + BRITTLE_REST);
-        c.drain(c.victim.getMaxHealth() * BRITTLE_SHARE * c.power());
+        c.drain(c.victim.getMaxHealth() * BRITTLE_SHARE * c.might());
         SecondLawFx.symptom(c, "brittle_blood");
     }
 

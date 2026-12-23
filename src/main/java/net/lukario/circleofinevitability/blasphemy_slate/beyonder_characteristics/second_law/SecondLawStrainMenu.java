@@ -74,7 +74,7 @@ public final class SecondLawStrainMenu implements SecondLawPart {
         }
         return new StrainPacket(mutate, !mutate && inFight(player) ? IN_FIGHT : "", strain.name, sequence, Strain.slots(sequence), Strain.sampleSlots(sequence),
                 Strain.carrierSlots(sequence), strain.symptoms(), strain.carriers(), strain.sudden, canBeSudden(player), strain.sparesHarmless,
-                Colonies.of(player), Colonies.cap(player), rows);
+                SecondLawGuide.times(Strain.strength(sequence)), Colonies.of(player), Colonies.cap(player), rows);
     }
 
     /** Why this one cannot be chosen, or "". */
