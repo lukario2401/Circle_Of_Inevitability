@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Illuminator (Paragon pathway) uses (textures/particle/fx/), white and grey so
+"""The small 2D particle pictures the Paragon pathway uses (textures/particle/fx/), white and grey so
 ParticleFx's .color(...) can tint them (brass, blueprint blue, steam white), like the others already there.
 
 python3 tools/model_gen/illuminator/particles.py src/main/resources/assets/circle_of_inevitability
@@ -13,7 +13,7 @@ python3 tools/model_gen/illuminator/particles.py src/main/resources/assets/circl
   lens           a magnifying lens (Appraise, Survey, the Appraiser's Eye)
   compass        a drafting compass (Survey, Ritual Circle, the melee combo's blueprint spiral)
 
-fx/page (made by ../knowledge_emperor/particles.py) is the Illuminator's page too.
+fx/page (made by ../knowledge_emperor/particles.py) is the Paragon's page too.
 """
 import math
 import os

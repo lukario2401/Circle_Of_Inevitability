@@ -1,5 +1,5 @@
 """
-Makes the Conqueror models and their textures (models/model_fx/conqueror/*, textures/model_fx/conqueror/*).
+Makes the Red Priest models and their textures (models/model_fx/conqueror/*, textures/model_fx/conqueror/*).
 
     python3 tools/model_gen/conqueror_models.py                 # writes into src/main/resources/assets/circle_of_inevitability
     python3 tools/model_gen/conqueror_models.py some/other/root
@@ -129,7 +129,7 @@ def bear_trap():
 
     for frame, angle in enumerate([0.0, 45.0, 90.0]):
         m = Model("conqueror/bear_trap", tex,
-                  "a steel bear trap for the Conqueror's Hunter's Trap, 1 block wide, its teeth red with old blood. "
+                  "a steel bear trap for the Red Priest's Hunter's Trap, 1 block wide, its teeth red with old blood. "
                   "Frame %d of 0..2 (0 = open flat, 2 = snapped shut). ModelFx.of(\"conqueror/bear_trap\").frames(3).smooth(). "
                   "Pivot 8,0,8 = the middle of its base." % frame)
         m.cube("pan", (5, 0, 5), (11, 0.6, 11), "plate")
@@ -170,7 +170,7 @@ def powder_keg():
     tex.save(ROOT)
 
     m = Model("conqueror/powder_keg", tex,
-              "a powder keg with a burning fuse, for the Conqueror's Explosive Charge, 0.6 blocks wide. "
+              "a powder keg with a burning fuse, for the Red Priest's Explosive Charge, 0.6 blocks wide. "
               "A red flame is painted on its front. Pivot 8,0,8 = the middle of its bottom.")
     m.cube("staves", (4, 0, 4), (12, 11, 12), "wood", faces={"north": "wood_mark"})
     m.cube("belly_x", (3.4, 1.5, 5), (12.6, 9.5, 11), "wood", faces={"north": "wood_mark"})
@@ -195,7 +195,7 @@ def flame_spear():
     tex.save(ROOT)
 
     m = Model("conqueror/flame_spear", tex,
-              "a spear of fire for the Conqueror's Flame Transformation, 2.6 blocks long, tip up: a white-hot "
+              "a spear of fire for the Red Priest's Flame Transformation, 2.6 blocks long, tip up: a white-hot "
               "leaf-shaped head, a burning shaft, flames streaming back from it. The texture flickers. "
               "Pivot 8,8,8 = the middle of the shaft, tip 8,32,8.")
     m.cube("shaft", (7.3, -10, 7.3), (8.7, 18, 8.7), "shaft")
@@ -230,7 +230,7 @@ def flame_figure():
     tex.save(ROOT)
 
     m = Model("conqueror/flame_figure", tex,
-              "a figure of flame in a person's shape, 2 blocks tall, for the Conqueror's Misdirection: the decoy "
+              "a figure of flame in a person's shape, 2 blocks tall, for the Red Priest's Misdirection: the decoy "
               "left behind. White-hot eyes; the texture flickers. Face = north. Pivot 8,0,8 = its feet.")
     m.cube("leg_west", (4.2, 0, 6), (7.8, 12, 10), "limb")
     m.cube("leg_east", (8.2, 0, 6), (11.8, 12, 10), "limb")
@@ -321,7 +321,7 @@ def reaper_scythe():
     tex.save(ROOT)
 
     m = Model("conqueror/reaper_scythe", tex,
-              "the Reaper's scythe for the Conqueror's Cull, 3 blocks tall: a black blade curving down to the right "
+              "the Reaper's scythe for the Red Priest's Cull, 3 blocks tall: a black blade curving down to the right "
               "(+X) from the top of a dark shaft, its edge glowing blood-red, red wraps, two grips, a skull and a "
               "red gem on the head. The shaft stands at x 4. Pivot 4,-12,8 = the lower grip.")
     # the shaft stands at x = 4 (left of the middle), so the blade has room to reach far out to the right
@@ -378,7 +378,7 @@ def iron_mantle():
     tex.save(ROOT)
 
     m = Model("conqueror/iron_mantle", tex,
-              "a mantle of dark iron with red-hot veins, worn over a player's body, for the Conqueror's "
+              "a mantle of dark iron with red-hot veins, worn over a player's body, for the Red Priest's "
               "Galvanization: pauldrons, a breastplate with a red sword on it, faulds and vambraces. Sized to a "
               "player at scale 1. Front = north. Pivot 8,0,8 = between the feet: play it with modelOnTurning.")
     m.cube("breastplate", (3.4, 13, 5.3), (12.6, 23.6, 10.7), "plate", faces={"north": "chest"})
@@ -443,7 +443,7 @@ def war_sigil():
     tex.save(ROOT)
 
     m = Model("conqueror/war_sigil", tex,
-              "the War Bishop's seal for the Conqueror's Fog of War: a flat circle, 1 block wide at scale 1, gold "
+              "the War Bishop's seal for the Red Priest's Fog of War: a flat circle, 1 block wide at scale 1, gold "
               "and blood-red rings of runes, eight swords pointing in, a mitre over a drop of blood. "
               "Lies flat like rune_circle. Pivot 8,0,8 = its middle.")
     m.cube("plate", (0, 0, 0), (16, 0, 16), "plate", skip=("north", "south", "east", "west"))
@@ -467,7 +467,7 @@ def flame_serpent():
     tex.save(ROOT)
 
     m = Model("conqueror/flame_serpent", tex,
-              "the head of a serpent of fire for the Conqueror's Wall of Fire, 1.5 blocks long, snout up (+Y, its "
+              "the head of a serpent of fire for the Red Priest's Wall of Fire, 1.5 blocks long, snout up (+Y, its "
               "front when it flies like a Shot): open jaws with a white-hot throat, white-hot eyes, a mane of flame "
               "streaming back. The texture flickers. Pivot 8,0,8 = the back of its neck.")
     m.cube("neck", (5, 0, 5), (11, 8, 11), "scale")
@@ -484,7 +484,7 @@ def flame_serpent():
 
 # =====================================================================================================
 # Flame Sword in the Ground / Heaven-piercing Sword: a sword made of white-hot flame, 3 blocks, point up. The
-# texture is pale so a tint colours it (pale blue for the Knight's sword, violet for the Conqueror's). Flickers.
+# texture is pale so a tint colours it (pale blue for the Knight's sword, violet for the Red Priest's). Flickers.
 # =====================================================================================================
 def flame_sword():
     pale = (120, 120, 130, 255), (180, 180, 190, 255), (220, 220, 228, 255), (240, 240, 245, 255), (255, 255, 255, 255)
@@ -496,7 +496,7 @@ def flame_sword():
     tex.save(ROOT)
 
     m = Model("conqueror/flame_sword", tex,
-              "a great sword of pale flame for the Conqueror's Flame Sword in the Ground and Heaven-piercing Sword: "
+              "a great sword of pale flame for the Red Priest's Flame Sword in the Ground and Heaven-piercing Sword: "
               "3 blocks, point up, a broad blade with flames along its edges, a cross-guard and grip. Pale, to be "
               "tinted. The texture flickers. Pivot 8,-16,8 = the end of the grip (it stands from y -16 to 32).")
     m.cube("grip", (7.2, 0, 7.2), (8.8, 8, 8.8), "hilt")
@@ -531,7 +531,7 @@ def meteor():
     tex.save(ROOT)
 
     m = Model("conqueror/meteor", tex,
-              "a burning stone for the Conqueror's Meteor Shower and Remote Bombardment: a rough black rock with "
+              "a burning stone for the Red Priest's Meteor Shower and Remote Bombardment: a rough black rock with "
               "glowing cracks, front up (+Y), flames streaming back down from it. The texture flickers. "
               "Pivot 8,8,8 = the middle of the stone.")
     m.cube("stone", (3, 3, 3), (13, 13, 13), "rock")
@@ -560,7 +560,7 @@ def destruction_spear():
     tex.save(ROOT)
 
     m = Model("conqueror/destruction_spear", tex,
-              "the Conqueror's Spear of Destruction (Sequence 1): a long black-iron war spear, 3 blocks, tip up, with "
+              "the Red Priest's Spear of Destruction (Sequence 1): a long black-iron war spear, 3 blocks, tip up, with "
               "a broad barbed head of violet fire, gold bands and a crimson pennant. Front = its top (a Shot). "
               "The flames flicker. Pivot 8,8,8.")
     m.cube("shaft", (7.3, -16, 7.3), (8.7, 18, 8.7), "shaft")
@@ -597,7 +597,7 @@ def war_cloud():
     tex.save(ROOT)
 
     m = Model("conqueror/war_cloud", tex,
-              "a storm cloud for the Conqueror's Weather Warlock abilities: flat and lumpy, 1 block wide at scale 1 "
+              "a storm cloud for the Red Priest's Weather Warlock abilities: flat and lumpy, 1 block wide at scale 1 "
               "(scale it up), dark grey, lit crimson from below as if the war under it burned. It churns. "
               "Pivot 8,0,8 = the middle of its underside.")
     lumps = [(0, 0, 16, 16, 0, 3), (2, 2, 9, 9, 3, 6), (8, 3, 15, 10, 2, 5), (4, 8, 12, 15, 2, 6), (-1, 5, 5, 12, 1, 4),
@@ -619,7 +619,7 @@ def war_bolt():
     tex.save(ROOT)
 
     m = Model("conqueror/war_bolt", tex,
-              "a bolt of lightning for the Conqueror's Weather Warlock abilities: 3 blocks tall, jagged, white-hot "
+              "a bolt of lightning for the Red Priest's Weather Warlock abilities: 3 blocks tall, jagged, white-hot "
               "with a blue edge; tint it. It flickers. Pivot 8,-16,8 = where it strikes (the bottom).")
     # zig-zag pieces from the strike point (y -16) to the sky (y 32), each turned 22.5 one way or the other
     pieces = [(-16, -8, 8, 22.5), (-8, 0, 11, -22.5), (0, 8, 8, 22.5), (8, 16, 11, -22.5), (16, 24, 8, 22.5), (24, 32, 10, -22.5)]

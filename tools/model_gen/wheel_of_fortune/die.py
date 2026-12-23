@@ -1,4 +1,4 @@
-"""The Wheel of Fortune's die (the Snake Of Mercury / Wheel of Fortune Uniqueness): its texture and item model.
+"""The Wheel of Fortune's die (the Wheel Of Fortune Uniqueness): its texture and item model.
 
 A bone white die with black edges and glowing blood red pips in dark red sockets (luka, 2026-12-19). Opposite faces add up to 7:
 up 1, down 6, north 2, south 5, west 3, east 4 (the same faces as client/wheel_of_fortune/DieShape, whose die-space

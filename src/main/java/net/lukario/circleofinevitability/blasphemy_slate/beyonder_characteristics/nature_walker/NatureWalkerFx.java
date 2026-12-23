@@ -24,7 +24,7 @@ import java.util.Set;
 
 /** Presentation only: no damage, healing, movement, weather, terrain or summon AI changes.
  * Callers own durations and periodic beats. All models share a unique cast tag and expire.
- * Geometry and resource contracts: docs/pathways/nature_walker/NATURE_WALKER_ASSETS.md.
+ * Geometry and resource contracts: docs/pathways/mother/MOTHER_ASSETS.md.
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class NatureWalkerFx {
@@ -417,7 +417,7 @@ public final class NatureWalkerFx {
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                            "/naturefx <ability> | model <id> | sound <id> | growth <kind> <stage> | particles | stop"), false);
+                            "/motherfx <ability> | model <id> | sound <id> | growth <kind> <stage> | particles | stop"), false);
                     return 1;
                 })
                 .then(Commands.literal("stop").executes(ctx -> {

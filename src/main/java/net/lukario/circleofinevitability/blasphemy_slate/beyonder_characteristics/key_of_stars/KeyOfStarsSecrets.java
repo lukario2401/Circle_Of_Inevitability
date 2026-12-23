@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Door, key 6: the Secrets and Space wheel (Secrets Sorcerer, Sequence 4). docs/pathways/KEY_OF_STARS.md, "Key 6 wheel".
+ * Door, key 6: the Secrets and Space wheel (Secrets Sorcerer, Sequence 4). docs/pathways/DOOR.md, "Key 6 wheel".
  *
  *   Space Concealment   a sphere of space split off from the world where you aim (or round you): nothing outside
  *                       sees in or shoots in, allies inside are hidden and healed, enemies inside are Starlit and kept

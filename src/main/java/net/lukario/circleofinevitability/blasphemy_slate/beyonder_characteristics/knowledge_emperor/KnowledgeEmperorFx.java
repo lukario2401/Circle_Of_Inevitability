@@ -43,11 +43,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * higher Sequences (Eyes of Secret Inquiry, the Knowledge Orbs, three lances), the shared Study eye and scroll pouch,
  * the passives that show and the melee combo. Visual only: nothing here hurts, holds, hides, heals or moves anyone.
  * The ability code does that, at the ticks named by the constants below (..._LANDS, ..._OPENS, ..._RISEN...), with
- * Later.run. See docs/pathways/KNOWLEDGE_EMPEROR.md.
+ * Later.run. See docs/pathways/HERMIT.md.
  *
  * ---------- See them in game ----------
- *   /knowledgefx all              every display one after another (/knowledgefx all 3 = three times over)
- *   /knowledgefx star_fall        just that one (press TAB after /knowledgefx for the names)
+ *   /hermitfx all              every display one after another (/hermitfx all 3 = three times over)
+ *   /hermitfx star_fall        just that one (press TAB after /hermitfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -459,7 +459,7 @@ public final class KnowledgeEmperorFx {
     }
 
     // =====================================================================================
-    // The scroll pouch: one picture per scroll, in the row beside the hotbar (where the Attendant's stacks are)
+    // The scroll pouch: one picture per scroll, in the row beside the hotbar (where the Fool's stacks are)
     // =====================================================================================
 
     /** How many slots the pouch can show (5 from Mysticologist; 3 before). */
@@ -586,7 +586,7 @@ public final class KnowledgeEmperorFx {
     }
 
     // =====================================================================================
-    // Study: the eye over an enemy that only the Hermit sees (docs/pathways/KNOWLEDGE_EMPEROR.md, "Study")
+    // Study: the eye over an enemy that only the Hermit sees (docs/pathways/HERMIT.md, "Study")
     // =====================================================================================
 
     private static String studyTag(LivingEntity viewer) {
@@ -1922,7 +1922,7 @@ public final class KnowledgeEmperorFx {
     }
 
     // =====================================================================================
-    // Melee combo (docs/pathways/KNOWLEDGE_EMPEROR.md, "Melee combo")
+    // Melee combo (docs/pathways/HERMIT.md, "Melee combo")
     // =====================================================================================
 
     private static final SlashFx COMBO_RING = SlashFx.arc("slash/streaks")
@@ -1980,7 +1980,7 @@ public final class KnowledgeEmperorFx {
     }
 
     // =====================================================================================
-    // /knowledgefx: every display, to look at in game
+    // /hermitfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -2262,7 +2262,7 @@ public final class KnowledgeEmperorFx {
                 for (Status s : Status.values()) status(v, s, 90);
             }));
 
-    /** The names /knowledgefx knows. */
+    /** The names /hermitfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

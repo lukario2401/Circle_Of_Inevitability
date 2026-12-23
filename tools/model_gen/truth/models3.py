@@ -1,4 +1,4 @@
-"""The last third of the Truth pathway's models (Blasphemer, Truth, Chaos Mist).
+"""The last third of the Chaos Mist pathway's models (Blasphemer, Truth, Chaos Mist).
 
 Run from the repository root (generate.py runs this and everything else):
     python3 tools/model_gen/truth/models3.py src/main/resources/assets/circle_of_inevitability

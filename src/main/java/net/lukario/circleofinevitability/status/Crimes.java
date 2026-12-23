@@ -61,7 +61,7 @@ import java.util.function.Predicate;
  *
  * What is noticed by itself: blows and kills, fire set on creatures and places, stealing powers (Casts whose name says
  * so), summoned dead, broken and crooked deals (the Mist Sphere's and SoulPact's), harm done to someone near their
- * Ritual Table. Saved with the creature; a player's crimes outlive the player. Guide: docs/pathways/truth/TRUTH.md.
+ * Ritual Table. Saved with the creature; a player's crimes outlive the player. Guide: docs/pathways/chaos_mist/CHAOS_MIST.md.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Crimes {

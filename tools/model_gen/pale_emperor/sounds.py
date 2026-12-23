@@ -1,4 +1,4 @@
-"""Synthesizes the Pale Emperor (Death pathway) sounds and writes sounds.json.
+"""Synthesizes the Death pathway sounds and writes sounds.json.
 
 python3 tools/model_gen/pale_emperor/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 
@@ -65,7 +65,7 @@ def swell(seconds, power=1.0):
 
 
 # =====================================================================================================
-# The Pale Emperor's own building blocks
+# The Death Pathway's own building blocks
 # =====================================================================================================
 
 def toll(freq=73.4, seconds=3.0, level=1.0):

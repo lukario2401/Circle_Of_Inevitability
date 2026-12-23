@@ -44,7 +44,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Key 7, the Death wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 7 wheel"): Death Decree, Pale World,
+ * Key 7, the Death wheel (docs/pathways/death/DEATH.md, "Key 7 wheel"): Death Decree, Pale World,
  * Soul Control, Feather Seal and Pale Death (Pale Emperor 1); Eternal Sleep, Endpoint and the Cycle of Reincarnation
  * (Death 0).
  */

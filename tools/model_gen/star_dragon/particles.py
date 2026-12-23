@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Star Dragon (Condenser pathway) uses (textures/particle/fx/), white and grey so
+"""The small 2D particle pictures the Condenser pathway uses (textures/particle/fx/), white and grey so
 ParticleFx's .color(...) can tint them (star white, void violet, ray green, sunlight gold), like the others there.
 
 python3 tools/model_gen/star_dragon/particles.py src/main/resources/assets/circle_of_inevitability

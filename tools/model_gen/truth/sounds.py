@@ -1,4 +1,4 @@
-"""Synthesizes the Truth Pathway's sounds and writes its events into sounds.json and their subtitles into the language file.
+"""Synthesizes the Chaos Mist Pathway's sounds and writes its events into sounds.json and their subtitles into the language file.
 
 python3 tools/model_gen/truth/sounds.py src/main/resources/assets/circle_of_inevitability [--only a,b]
 

@@ -20,7 +20,7 @@ import java.util.function.ToDoubleFunction;
 
 /**
  * Territory: one home ground per owner, with a bonus for the owner while they stand in it. A Shaman's Totem Territory
- * (docs/pathways/observer/OBSERVER.md), a sanctuary, a camp, any "my ground" power. A Zone underneath (combat/Zone),
+ * (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md), a sanctuary, a camp, any "my ground" power. A Zone underneath (combat/Zone),
  * opened under one name, so an owner has one Territory: opening another closes the old one.
  *
  *   Territory.at(ground, 16)

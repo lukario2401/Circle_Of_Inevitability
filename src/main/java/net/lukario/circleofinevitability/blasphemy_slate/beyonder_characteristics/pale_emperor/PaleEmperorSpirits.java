@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 2, the Spirit Channeling wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 2 wheel"): Grasping Spirits
+ * Key 2, the Spirit Channeling wheel (docs/pathways/death/DEATH.md, "Key 2 wheel"): Grasping Spirits
  * (Gravedigger 8), Illusory Eye, Frost Shadow, Earth Spirit (Spirit Medium 7), Goddess of the Lake (Spirit Guide 6) and
  * Pale Girl (Gatekeeper 5). From Spirit Guide (6) every spirit called lasts 50% longer (PaleEmperor.spiritTicks).
  */

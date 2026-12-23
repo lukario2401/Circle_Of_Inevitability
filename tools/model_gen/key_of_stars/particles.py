@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Key Of Stars uses (textures/particle/fx/), white and grey so ParticleFx's
+"""The small 2D particle pictures the Door uses (textures/particle/fx/), white and grey so ParticleFx's
 .color(...) can tint them, like star4, sparkle, keyhole, padlock, page and quill already there (it uses those too).
 
 python3 tools/model_gen/key_of_stars/particles.py src/main/resources/assets/circle_of_inevitability

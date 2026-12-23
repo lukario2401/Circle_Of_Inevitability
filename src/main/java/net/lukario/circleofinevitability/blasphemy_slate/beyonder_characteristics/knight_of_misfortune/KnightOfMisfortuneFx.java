@@ -46,11 +46,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's edicts) and the
  * passives that show. Visual only: nothing here hurts, holds, hides, puts to sleep or moves anyone. The ability code
  * does that, at the ticks named by the constants below (..._GROWN, ..._RISEN, ..._OPENS...), with Later.run.
- * See docs/pathways/KNIGHT_OF_MISFORTUNE.md.
+ * See docs/pathways/DARKNESS.md.
  *
  * ---------- See them in game ----------
- *   /knightfx all              every display one after another (/knightfx all 3 = three times over)
- *   /knightfx night_domain     just that one (press TAB after /knightfx for the names)
+ *   /darknessfx all              every display one after another (/darknessfx all 3 = three times over)
+ *   /darknessfx night_domain     just that one (press TAB after /darknessfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -167,7 +167,7 @@ public final class KnightOfMisfortuneFx {
         }
     }
 
-    /** The Misfortunes that befall someone who carries Misfortune (docs/pathways/KNIGHT_OF_MISFORTUNE.md, "Misfortune"). */
+    /** The Misfortunes that befall someone who carries Misfortune (docs/pathways/DARKNESS.md, "Misfortune"). */
     public enum Mishap {
         STUMBLE,
         FUMBLE,
@@ -1565,7 +1565,7 @@ public final class KnightOfMisfortuneFx {
     }
 
     // =====================================================================================
-    // /knightfx: every display, to look at in game
+    // /darknessfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1833,7 +1833,7 @@ public final class KnightOfMisfortuneFx {
                 }
             }));
 
-    /** The names /knightfx knows. */
+    /** The names /darknessfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

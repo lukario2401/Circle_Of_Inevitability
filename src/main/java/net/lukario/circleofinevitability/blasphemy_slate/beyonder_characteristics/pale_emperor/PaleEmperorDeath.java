@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Key 6, the Death wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 6 wheel"): Ferryman's Gaze, Hands of the
+ * Key 6, the Death wheel (docs/pathways/death/DEATH.md, "Key 6 wheel"): Ferryman's Gaze, Hands of the
  * Ferryman and Ferry Across the Styx (Ferryman 3); Absolute Death, Nation of the Dead, Pale-White Flame and King of the
  * Dead (Death Consul 2).
  */

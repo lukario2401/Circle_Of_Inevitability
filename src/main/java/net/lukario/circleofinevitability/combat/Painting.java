@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 
 /**
  * Painting: a picture hung in the world that takes hold of whoever keeps it in view. The Sublunary Eye Pathway's Canvas wheel
- * (docs/pathways/observer/OBSERVER.md, "Paintings"), and any placed picture, glyph or sign that has to be looked at:
+ * (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Paintings"), and any placed picture, glyph or sign that has to be looked at:
  *
  *   Painting.of("my_pathway_riot")
  *           .lasts(900)                                   // ticks it hangs (default 900)

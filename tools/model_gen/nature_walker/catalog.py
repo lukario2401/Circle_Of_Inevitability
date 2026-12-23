@@ -1,9 +1,9 @@
-"""Stable presentation IDs for the supplied Nature Walker design; no balance decisions."""
+"""Stable presentation IDs for the supplied Mother design; no balance decisions."""
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 ASSETS = REPO / 'src/main/resources/assets/circle_of_inevitability'
-PREVIEW = REPO / 'docs/pathways/nature_walker/assets'
+PREVIEW = REPO / 'docs/pathways/mother/assets'
 NS = 'circle_of_inevitability'
 BASIC = 'thorn_seed heartfruit_seed treatment soul_suture cross_breed toxin_bloom'.split()
 WHEELS = {

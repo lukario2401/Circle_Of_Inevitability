@@ -61,7 +61,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Justiciar Pathway of Lord of the Mysteries, the Judgment card (docs/pathways/HAND_OF_ORDER.md). Seven keys
+ * The Justiciar Pathway of Lord of the Mysteries, the Judgment card (docs/pathways/JUSTICIAR.md). Seven keys
  * in the Fool pattern, from Arbiter (Sequence 9) up to Justiciar (Sequence 0); every ability has a
  * normal and a sneak cast:
  *
@@ -87,7 +87,7 @@ import java.util.UUID;
  * and every wheel's cooldown through cooldownFor. Order Proxy's "free, no cooldown" is a Spells.addCostScale and a
  * Cooldowns.addScale (below, in HandOfOrderEvents), so it reaches every key and every wheel at once.
  *
- * Every look and sound is in HandOfOrderFx (see /orderfx); this class only decides who is held, hurt and judged, and
+ * Every look and sound is in HandOfOrderFx (see /justiciarfx); this class only decides who is held, hurt and judged, and
  * when. Nothing here breaks blocks or lights real fire. The numbers for every ability are below.
  */
 public class HandOfOrder {
@@ -162,7 +162,7 @@ public class HandOfOrder {
     static final float SWORD_PER_DISORDER = 0.15f;               // +15% for each point of Disorder...
     static final float SWORD_MAX = 2.5f;                         // ...up to this many times
 
-    // Passives (docs/pathways/HAND_OF_ORDER.md, "Passives"); the once-a-second ones run from SequencePassives
+    // Passives (docs/pathways/JUSTICIAR.md, "Passives"); the once-a-second ones run from SequencePassives
     static final double ORDER_RADIUS = 5.0;                      // Arbiter: weak mobs this close keep their distance
     static final float ORDER_WEAK_HEALTH = 30f;
     static final int PROFICIENCY_SEQUENCE = 8;                   // Weapon Proficiency: faster attacks, more reach

@@ -1,4 +1,4 @@
-"""3-D item model of The Key With No Door (the Door Pathway uniqueness, the Key Of Stars class in code):
+"""3-D item model of The Key With No Door (the Door Pathway uniqueness, the Door class in code):
 
   A key of black iron, silver and starlight, standing upright like the Justiciar's sword so it is held like one.
   the bow at the bottom   an octagonal silver ring engraved with stars, an eight-pointed star of black iron inside it

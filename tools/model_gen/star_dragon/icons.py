@@ -1,4 +1,4 @@
-"""Screen pictures for the Star Dragon (Condenser pathway).
+"""Screen pictures for the Condenser pathway.
 
 python3 tools/model_gen/star_dragon/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
@@ -399,7 +399,7 @@ def s(fn):
     return outlined(img)
 
 
-# what the Star Dragon holds
+# what the Condenser holds
 
 def i_fate_glimpse(d):
     d.polygon([(1, 7.5), (7.5, 3), (14, 7.5), (7.5, 12)], fill=STAR_DIM)

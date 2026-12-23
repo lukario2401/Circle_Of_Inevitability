@@ -207,7 +207,7 @@ public final class HangedManFx {
         }
     }
 
-    /** Shows the status's picture (the same row and spacing as the Attendant's) and a clock beside the hotbar. */
+    /** Shows the status's picture (the same row and spacing as the Fool's) and a clock beside the hotbar. */
     public static void status(LivingEntity player, Status status, int ticks) {
         if (player instanceof Player viewerOfHud) ScreenImages.show(viewerOfHud, status.id(), "hanged_man/" + status.image,
                 ScreenAnchor.BOTTOM, 103 + status.ordinal() * 18, -21, 16, ticks);
@@ -772,7 +772,7 @@ public final class HangedManFx {
     /** How far each extra body stands to the side, in blocks. */
     public static final double TRINITY_SIDE = 0.95;
 
-    /** The historical projection (Attendant of Mysteries), tinted dark crimson: the two extra bodies. */
+    /** The historical projection (Fool), tinted dark crimson: the two extra bodies. */
     public static final ModelFx TRINITY_BODY = ModelFx.of("attendant_of_mysteries/projection")
             .pivot(8, -6, 8).color(0xB0401020).glow().seeThrough();
     /** A head of shadow, 0.45 blocks wide, face = front. Pivot = the bottom of its neck. */

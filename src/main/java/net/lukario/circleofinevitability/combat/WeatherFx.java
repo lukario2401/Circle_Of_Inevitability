@@ -36,7 +36,7 @@ public final class WeatherFx {
     public static final ModelFx WAVE = StarDragonFx.WAVE;
     /** A burning stone, its front its top (a Shot). */
     public static final ModelFx METEOR = ModelFx.of("conqueror/meteor").pivot(8, 8, 8).glow().aura(0xC0FF6A1A, 0.15f, 3).spin(18f);
-    /** A flame 1 wide and 2 tall (the one the Attendant of Mysteries steps out of). */
+    /** A flame 1 wide and 2 tall (the one the Fool steps out of). */
     public static final ModelFx FLAME = SpellFx.FLAMES;
 
     /** Ticks from a hailstone appearing high up to it hitting the ground. */

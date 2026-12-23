@@ -69,7 +69,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Hermit Pathway of Lord of the Mysteries (docs/pathways/KNOWLEDGE_EMPEROR.md). Seven keys in the
+ * The Hermit Pathway of Lord of the Mysteries (docs/pathways/HERMIT.md). Seven keys in the
  * Fool pattern, from Mystery Pryer (Sequence 9) up to Hermit (Sequence 0); every ability has a
  * normal and a sneak cast:
  *
@@ -96,7 +96,7 @@ import java.util.UUID;
  * (Informatization). Every cast's cost goes through costFor / pay / afterCast (the Whisper, Law of Three and the
  * Divine Kingdom's half price live there) and every wheel's cooldown through cooldownFor (Indoctrination).
  *
- * Every look and sound is in KnowledgeEmperorFx (see /knowledgefx); this class only decides who is hurt, held, read
+ * Every look and sound is in KnowledgeEmperorFx (see /hermitfx); this class only decides who is hurt, held, read
  * and helped, and when. Nothing here breaks blocks or lights real fire. The numbers for every ability are below.
  */
 public class KnowledgeEmperor {
@@ -183,7 +183,7 @@ public class KnowledgeEmperor {
     static final int EYE_TICKS = 120;                    // the eye's life; it is shown again before it fades
     static final int EYE_REFRESH = 100;
 
-    // Passives (docs/pathways/KNOWLEDGE_EMPEROR.md, "Passives"); the once-a-second ones run from SequencePassives
+    // Passives (docs/pathways/HERMIT.md, "Passives"); the once-a-second ones run from SequencePassives
     static final int INTUITION_SEQUENCE = 9;             // Spiritual Intuition: a chime when hunted unseen...
     static final int INTUITION_REST = 60;
     static final double INTUITION_RADIUS = 6.0;          // ...and hidden things this close show faintly

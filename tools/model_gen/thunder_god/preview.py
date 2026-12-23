@@ -1,5 +1,5 @@
 """Render actual generated ModelFx geometry/UVs to a contact sheet and turntable.
-Uses the same UV projection as the Omniscient Eye preview.
+Uses the same UV projection as the White Tower preview.
 Software orthographic preview; Minecraft lighting and translucency differ.
 """
 import math
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 from generate import ASSETS, REPO, PREFIX, SILVER, FOAM, PARTICLES
 
 ROOT=ASSETS
-OUT=REPO/'docs/pathways/thunder_god/assets'
+OUT=REPO/'docs/pathways/tyrant/assets'
 
 
 def rotated(p,rotation):

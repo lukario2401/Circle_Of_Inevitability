@@ -29,7 +29,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Eternal Aeon: the Circle of Inevitability pathway, Dancer (9) to Eternal Aeon (0)
- * (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md). Every key is a wheel: sneak + key chooses an entry, the key alone fires
+ * (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Every key is a wheel: sneak + key chooses an entry, the key alone fires
  * the last pick. No entry has a cooldown: spirituality is the limit.
  *
  * Every key is built:

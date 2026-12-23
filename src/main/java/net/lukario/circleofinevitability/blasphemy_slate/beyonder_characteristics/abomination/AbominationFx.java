@@ -42,11 +42,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * How the Chained pathway looks and sounds: every key, both casts, every wheel entry, and the passives
  * that show. Visual only: nothing here hurts, binds, curses, hides or moves anyone. The ability code does that, at
  * the ticks named by the constants below (..._REACHES, ..._LOCKED, ..._RISEN, ..._SHUT...), with Later.run.
- * See docs/pathways/ABOMINATION.md for which call goes with which ability.
+ * See docs/pathways/CHAINED.md for which call goes with which ability.
  *
  * ---------- See them in game ----------
- *   /abominationfx all            every display one after another (/abominationfx all 3 = three times over)
- *   /abominationfx coffin         just that one (press TAB after /abominationfx for the names)
+ *   /chainedfx all            every display one after another (/chainedfx all 3 = three times over)
+ *   /chainedfx coffin         just that one (press TAB after /chainedfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -1624,7 +1624,7 @@ public final class AbominationFx {
     }
 
     // =====================================================================================
-    // /abominationfx: every display, to look at in game
+    // /chainedfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1848,7 +1848,7 @@ public final class AbominationFx {
                 }
             }));
 
-    /** The names /abominationfx knows. */
+    /** The names /chainedfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

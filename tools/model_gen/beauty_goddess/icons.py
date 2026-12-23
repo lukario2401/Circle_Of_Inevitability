@@ -1,9 +1,9 @@
-"""Screen pictures for the Beauty Goddess (Moon pathway).
+"""Screen pictures for the Moon pathway.
 
 python3 tools/model_gen/beauty_goddess/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
   textures/gui/ability_menus/beauty_goddess/*.png   32x32, the two wheels (Potions on key 4, the Moon wheel on key 7),
-                                                    in a round silver frame like the Apocalypse wheels' violet one
+                                                    in a round silver frame like the Demoness wheels' violet one
   textures/gui/beauty_goddess/*.png                 16x16, the statuses shown above the hotbar
   textures/gui/pathway_icons/beauty_goddess.png     16x16, the Pathway's icon beside the hotbar
 

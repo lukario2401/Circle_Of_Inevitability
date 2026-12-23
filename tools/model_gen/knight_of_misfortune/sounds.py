@@ -1,4 +1,4 @@
-"""Synthesizes the Knight Of Misfortune sounds and writes sounds.json.
+"""Synthesizes the Darkness sounds and writes sounds.json.
 
 python3 tools/model_gen/knight_of_misfortune/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

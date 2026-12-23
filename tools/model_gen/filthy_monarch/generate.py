@@ -1,4 +1,4 @@
-"""Regenerate Filthy Monarch assets and merge only owned keys in shared JSON resources."""
+"""Regenerate Abyss assets and merge only owned keys in shared JSON resources."""
 import argparse
 import hashlib
 import json
@@ -24,7 +24,7 @@ def generate(root,skip_audio=False):
     if not skip_audio:merge(root/'sounds.json',sounds.generate(root))
     lang={f'ability.{NS}.filthy_monarch.{n}':v for n,v in NAMES.items()}
     lang.update({f'subtitles.{NS}.filthy_monarch.{n}':v for n,v in sounds.SUBTITLES.items()})
-    lang.update({f'pathway.{NS}.filthy_monarch':'Filthy Monarch',f'hud.{NS}.filthy_monarch.depravity':'Depravity %s/5',
+    lang.update({f'pathway.{NS}.filthy_monarch':'Abyss',f'hud.{NS}.filthy_monarch.depravity':'Depravity %s/5',
                  f'hud.{NS}.filthy_monarch.offerings':'Offerings %s/5'})
     merge(root/'lang/en_us.json',lang)
     files=[]
@@ -32,7 +32,7 @@ def generate(root,skip_audio=False):
                    'models/model_fx/filthy_monarch','textures/particle/fx/filthy_monarch','sounds/filthy_monarch'):
         files.extend(p for p in (root/folder).rglob('*') if p.is_file())
     files.append(root/'textures/gui/pathway_icons/filthy_monarch.png')
-    manifest={'schema_version':1,'namespace':NS,'pathway':'Filthy Monarch','source_design':'docs/pathways/filthy_monarch/FILTHY_MONARCH.md',
+    manifest={'schema_version':1,'namespace':NS,'pathway':'Abyss','source_design':'docs/pathways/abyss/ABYSS.md',
               'scope':'Presentation assets and gameplay implementations for all 35 designed abilities.',
               'implemented_abilities':ABILITIES,
               'abilities':ABILITIES,'sequences':SEQUENCES,'basic':BASIC,

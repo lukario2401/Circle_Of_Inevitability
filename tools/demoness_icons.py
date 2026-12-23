@@ -1,5 +1,5 @@
 """
-Draws the Demoness (Apocalypse) wheel icons: 32x32 pixel art in a round violet frame, one per silk and disaster.
+Draws the Demoness wheel icons: 32x32 pixel art in a round violet frame, one per silk and disaster.
 Run from the repository root:  python3 tools/demoness_icons.py
 They go to src/main/resources/assets/circle_of_inevitability/textures/gui/ability_menus/apocalypse/ and are named
 as the wheel entries' icons in Apocalypse.java. Replace any of them with a hand-drawn PNG of the same name.

@@ -124,8 +124,8 @@ public final class BeyonderMobRules {
 
     /**
      * Uniquenesses of another Pathway, dropped by the bosses of Pathways near it, beside (not instead of) their own: the
-     * Mist Sphere (the Chaos Mist Pathway's own, a Son of Chaos Pathway) also comes from Prince Of
-     * Abolition and Justiciar Sequence 0 and 1 bosses (luka 2026-12-21). Each one rolls by itself, at
+     * Mist Sphere (the Chaos Mist Pathway's own, a Son of Chaos Pathway) also comes from Black
+     * Emperor and Justiciar Sequence 0 and 1 bosses (luka 2026-12-21). Each one rolls by itself, at
      * BORROWED_DROP_CHANCE. A new one: one entry here per Pathway that may drop it.
      */
     public static final Map<String, List<Supplier<? extends Item>>> BORROWED_UNIQUENESSES = Map.ofEntries(

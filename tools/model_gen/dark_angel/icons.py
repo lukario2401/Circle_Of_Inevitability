@@ -1,4 +1,4 @@
-"""16x16 pixel-art wheel icons for the Dark Angel (textures/gui/dark_angel/) and its HUD pathway icon.
+"""16x16 pixel-art wheel icons for the Hanged Man (textures/gui/dark_angel/) and its HUD pathway icon.
 
 python3 icons.py <assets/circle_of_inevitability dir> [preview.png]
 

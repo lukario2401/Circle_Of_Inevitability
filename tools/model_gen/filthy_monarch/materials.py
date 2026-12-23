@@ -1,4 +1,4 @@
-"""Painted 128 x 128 material atlases for the Filthy Monarch models.
+"""Painted 128 x 128 material atlases for the Abyss models.
 
 Sixteen 32 x 32 px materials (4 x 4 uv each). The static flesh atlas is frame 0 of the same painting; the abyss atlas
 stacks four frames whose noise scrolls by exactly one period, so the 4-tick-per-frame loop is seamless.

@@ -1,5 +1,5 @@
-"""Bundle owned Thunder God resources and integration sources; shared JSON is filtered.
-This does not overwrite existing mod resource files. See THUNDER_GOD_ASSETS.md.
+"""Bundle owned Tyrant resources and integration sources; shared JSON is filtered.
+This does not overwrite existing mod resource files. See TYRANT_ASSETS.md.
 """
 import argparse
 import json
@@ -22,20 +22,20 @@ def main():
             only={k:v for k,v in data.items() if k.startswith(f'{PREFIX}.') or k.startswith(f'subtitles.{NS}.{PREFIX}.')}
             z.writestr(f'assets/{NS}/{rel}',json.dumps(only,indent=2)+'\n')
         meta=json.loads((ASSETS.parent.parent/'pack.mcmeta').read_text())
-        meta['pack']['description']='Thunder God: storm, sea and silver lightning resources'
+        meta['pack']['description']='Tyrant: storm, sea and silver lightning resources'
         z.writestr('pack.mcmeta',json.dumps(meta,indent=2)+'\n')
-        for folder in ('tools/model_gen/thunder_god','docs/pathways/thunder_god/assets'):
+        for folder in ('tools/model_gen/thunder_god','docs/pathways/tyrant/assets'):
             for file in (REPO/folder).rglob('*'):
                 if file.is_file() and '__pycache__' not in file.parts:z.write(file,file.relative_to(REPO))
-        for rel in ('LICENSE.txt','tools/model_gen/modelkit.py','docs/pathways/thunder_god/THUNDER_GOD.md','docs/pathways/thunder_god/THUNDER_GOD_ASSETS.md',
+        for rel in ('LICENSE.txt','tools/model_gen/modelkit.py','docs/pathways/tyrant/TYRANT.md','docs/pathways/tyrant/TYRANT_ASSETS.md',
                     'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/thunder_god/ThunderGodFx.java'):
-            if rel=='docs/pathways/thunder_god/THUNDER_GOD_ASSETS.md':
+            if rel=='docs/pathways/tyrant/TYRANT_ASSETS.md':
                 z.writestr(rel,(REPO/rel).read_text().replace('../../../src/main/resources/assets/','../../../assets/'))
             else:z.write(REPO/rel,rel)
         events='\n'.join(f'Map.entry("{key}", sound("{PREFIX}.{key}"))' for key in manifest['sound_events'])
         z.writestr('integration/sound-registrations.txt','// Entries for ModSounds.THUNDER_GOD = Map.ofEntries(...):\n'+events.replace('\n',',\n')+'\n')
-        z.writestr('integration/pathway-icon.txt','ICONS.put("Thunder God", icon("thunder_god"));\n')
-        z.writestr('README.txt','Thunder God asset pack\n\nStart with docs/pathways/thunder_god/THUNDER_GOD_ASSETS.md.\nAssets are at assets/circle_of_inevitability/.\nThe bundled sounds.json and lang/en_us.json contain only Thunder God entries. Merge them into existing mod JSON; do not overwrite other pathways.\nForge sound registration and cosmetic adapter source are included under integration/ and src/.\nAbility gameplay remains unimplemented.\n')
+        z.writestr('integration/pathway-icon.txt','ICONS.put("Tyrant", icon("thunder_god"));\n')
+        z.writestr('README.txt','Tyrant asset pack\n\nStart with docs/pathways/tyrant/TYRANT_ASSETS.md.\nAssets are at assets/circle_of_inevitability/.\nThe bundled sounds.json and lang/en_us.json contain only Tyrant entries. Merge them into existing mod JSON; do not overwrite other pathways.\nForge sound registration and cosmetic adapter source are included under integration/ and src/.\nAbility gameplay remains unimplemented.\n')
     with zipfile.ZipFile(args.output) as z:
         assert z.testzip() is None
         for rel,digest in manifest['files'].items():

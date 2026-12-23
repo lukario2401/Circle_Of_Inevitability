@@ -11,9 +11,8 @@ sudden pains, a kill owed every few minutes, and a life that ebbs away. Every pi
 
 A Minecraft Forge mod by Luka (Lukario2401): a soul system (stage, tier, shards, Soul Essence, corruption)
 and beyonder characteristics to take on: Wanderer, Error, Justiciar, Fool,
-Black Emperor, Death, Conqueror, Demoness (the Demoness), Profane Presbyter (the Hanged Man), Moon (the Moon),
-Twilight Giant (the Twilight Giant), Darkness, Chained (the Chained), Hermit (the Hermit), Paragon (the Paragon), Condenser (the Condenser) and Door (the Door).
-They come
+Black Emperor, Death, Red Priest, Demoness, Hanged Man, Profane Presbyter, Moon, Twilight Giant, Darkness, Chained, Hermit,
+Paragon, Condenser, Door and more (the full list is in [Sequences, Pathways, digestion](docs/SEQUENCES.md)). They come
 with abilities on seven keys, melee combos and their own particles, slashes and 3D effects.
 
 - Minecraft 26.2, Forge 65.1.0 or newer, Java 25
@@ -61,12 +60,12 @@ The seven abilities are on G, H, J, K, L, N and M (category "Circle Of Inevitabi
 sneak while pressing a key for the second cast. Soul Essence is shown above the hotbar.
 
 Demoness now weaves flame, silk and plague into Despair, harvests it with backstabs, prepares mirror
-ambushes and spends mirror charge on chosen catastrophes. See [Demoness mechanics](docs/pathways/APOCALYPSE.md)
+ambushes and spends mirror charge on chosen catastrophes. See [Demoness mechanics](docs/pathways/DEMONESS.md)
 for timings, combos and the focused server tests.
 
 Summon the animated Sequence 2 Star Dragon boss with `/stardragon summon ~ ~ ~8`, or the hard Sequence 0
 Condenser with `/stardragon summon_condenser ~ ~ ~8`. Their attacks, chains, windups, cooldowns, forms and
-manual controls are documented in [Star Dragon bosses](docs/pathways/star_dragon/STAR_DRAGON_BOSS.md).
+manual controls are documented in [Star Dragon bosses](docs/pathways/condenser/CONDENSER_BOSS.md).
 
 Custom sword swings can be tuned live with `/swinganim`: repeat or hold a preview, edit keyframe numbers,
 timing, easing and global placement, then save local overrides or export Java. See
@@ -104,24 +103,24 @@ while viewing. Turning it off leaves Paragon's natural Appraiser's Eye passive a
 This is a port of the author's 1.21 mod; `MIGRATION_NOTES.md` records how it was ported and what is
 still to check.
 
-The [White Tower asset collection](docs/pathways/omniscient_eye/OMNISCIENT_EYE_ASSETS.md) supplies models, textures,
+The [White Tower asset collection](docs/pathways/white_tower/WHITE_TOWER_ASSETS.md) supplies models, textures,
 icons, particles and sound cues for the White Tower pathway design. The
-[complete White Tower abilities and fully studied replication](docs/pathways/omniscient_eye/OMNISCIENT_EYE.md) use all seven keys.
+[complete White Tower abilities and fully studied replication](docs/pathways/white_tower/WHITE_TOWER.md) use all seven keys.
 
-The [Sun asset collection](docs/pathways/white_angel/WHITE_ANGEL_ASSETS.md) supplies icons, models, animated
+The [Sun asset collection](docs/pathways/sun/SUN_ASSETS.md) supplies icons, models, animated
 Sunbird forms, particles and registered sound cues for the Sun pathway design, with generators and previews.
 
-The [Visionary / Spectator pathway design](docs/pathways/author/AUTHOR.md) covers all ten sequences and 26 abilities.
-Its [asset collection](docs/pathways/author/AUTHOR_ASSETS.md) includes icons, animated Mind Dragons, dream and authorship
+The [Visionary / Spectator pathway design](docs/pathways/visionary/VISIONARY.md) covers all ten sequences and 26 abilities.
+Its [asset collection](docs/pathways/visionary/VISIONARY_ASSETS.md) includes icons, animated Mind Dragons, dream and authorship
 models, particles, sound cues and previews. All 26 abilities are playable, with Insight, hypnosis, dream fields, Mind Dragon form and authored outcomes.
 Run the dedicated server checks with `./gradlew runGameTestServer -PauthorTests`.
 
-The [Mother asset collection](docs/pathways/nature_walker/NATURE_WALKER_ASSETS.md) covers all 39 abilities in the
-[Mother pathway design](docs/pathways/nature_walker/NATURE_WALKER.md), with staged Growths, animated constructs and forms,
-icons, particles and 59 original sound cues. Operators can inspect the presentation with `/naturefx`.
-[All 39 Mother abilities are playable](docs/pathways/nature_walker/NATURE_WALKER_GAMEPLAY.md), including mutations, spirits, rebirth, realms and Mother authorities. The [extension guide](docs/pathways/nature_walker/NATURE_WALKER_EXTENSION_GUIDE.md) explains the reusable spell-kit APIs and how to add future abilities.
+The [Mother asset collection](docs/pathways/mother/MOTHER_ASSETS.md) covers all 39 abilities in the
+[Mother pathway design](docs/pathways/mother/MOTHER.md), with staged Growths, animated constructs and forms,
+icons, particles and 59 original sound cues. Operators can inspect the presentation with `/motherfx`.
+[All 39 Mother abilities are playable](docs/pathways/mother/MOTHER_GAMEPLAY.md), including mutations, spirits, rebirth, realms and Mother authorities. The [extension guide](docs/pathways/mother/MOTHER_EXTENSION_GUIDE.md) explains the reusable spell-kit APIs and how to add future abilities.
 
-The [Abyss asset collection](docs/pathways/filthy_monarch/FILTHY_MONARCH_ASSETS.md) covers all 35 abilities in the supplied Abyss pathway design with icons, animated forms, models, particles and 59 original sound cues. All **35 abilities are playable**, with passive progression, Depravity Seeds, Offerings, summons and four combat wheels; see the [controls and gameplay guide](docs/pathways/filthy_monarch/FILTHY_MONARCH_GAMEPLAY.md). Operators can inspect all presentation assets with `/filthyfx`.
+The [Abyss asset collection](docs/pathways/abyss/ABYSS_ASSETS.md) covers all 35 abilities in the supplied Abyss pathway design with icons, animated forms, models, particles and 59 original sound cues. All **35 abilities are playable**, with passive progression, Depravity Seeds, Offerings, summons and four combat wheels; see the [controls and gameplay guide](docs/pathways/abyss/ABYSS_GAMEPLAY.md). Operators can inspect all presentation assets with `/abyssfx`.
 
 Abilities can open a **detached camera** for player-controlled flight, fixed-point clairvoyance, orbiting an entity, or a scripted shot. An ability can move and aim a scripted camera every tick or send it to a new pose over a chosen duration.
 Operators can try `/coicamera start circle_of_inevitability:spirit_scouting` and press Backspace to return.

@@ -130,7 +130,7 @@ def paint():
             pen.putpixel((x, y), clamp((r * shade, g * shade, b * shade)) + (255,))
     d.rectangle([0, 0, 15, 1], fill=(222, 174, 70, 255))                      # top hem
     d.line([(0, 0), (0, 15)], fill=(222, 174, 70, 255))                       # the side at the shaft
-    crown = [(4, 9), (4, 5), (6, 7), (8, 4), (10, 7), (12, 5), (12, 9)]       # the Conqueror's crown
+    crown = [(4, 9), (4, 5), (6, 7), (8, 4), (10, 7), (12, 5), (12, 9)]       # the Red Priest's crown
     d.polygon(crown, fill=(22, 6, 8, 255))
     d.line([(4, 10), (12, 10)], fill=(22, 6, 8, 255))
     d.point([(8, 6)], fill=(255, 120, 80, 255))

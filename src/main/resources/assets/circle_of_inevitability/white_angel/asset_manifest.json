@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "namespace": "circle_of_inevitability",
-  "pathway": "White Angel",
-  "source": "WHITE_ANGEL.md design draft",
+  "pathway": "Sun",
+  "source": "SUN.md design draft",
   "scope": "Assets and sound event registration; abilities and WhiteAngelFx are not implemented here.",
   "abilities": [
     "hymn_of_valor",

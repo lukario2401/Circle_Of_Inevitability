@@ -30,16 +30,16 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.*;
 
 /**
- * /angelofredemptionfx: every Eternal Aeon model, picture, icon, particle and sound shown (or played) in front of you,
+ * /eternalaeonfx: every Eternal Aeon model, picture, icon, particle and sound shown (or played) in front of you,
  * so they can be checked without casting anything. Game masters only.
  *
- *   /angelofredemptionfx all            every display one after another
- *   /angelofredemptionfx lineup         every box model at once, in rows in front of you (30 s)
- *   /angelofredemptionfx circle_ring    just that one (TAB lists the names)
- *   /angelofredemptionfx particles      every particle at once, in two rows in front of you (10 s, names in chat)
- *   /angelofredemptionfx looks          the shared particle looks (thorn burst, petals, loop, River...) one after another
- *   /angelofredemptionfx sound loop     one of the pathway's sounds (TAB lists the 72 names)
- *   /angelofredemptionfx sounds         every sound one after another, each named in chat (about 4 minutes)
+ *   /eternalaeonfx all            every display one after another
+ *   /eternalaeonfx lineup         every box model at once, in rows in front of you (30 s)
+ *   /eternalaeonfx circle_ring    just that one (TAB lists the names)
+ *   /eternalaeonfx particles      every particle at once, in two rows in front of you (10 s, names in chat)
+ *   /eternalaeonfx looks          the shared particle looks (thorn burst, petals, loop, River...) one after another
+ *   /eternalaeonfx sound loop     one of the pathway's sounds (TAB lists the 72 names)
+ *   /eternalaeonfx sounds         every sound one after another, each named in chat (about 4 minutes)
  *
  * Displays on a target use the nearest mob within 12 blocks, or you when there is none. To add one, add a Case; a new
  * particle goes in PARTICLES, a new shared look in LOOKS, and a new sound needs nothing here (it is read from ModSounds).
@@ -169,7 +169,7 @@ public final class AngelOfRedemptionFxGallery {
         return List.copyOf(cases);
     }
 
-    /** The names /angelofredemptionfx knows. */
+    /** The names /eternalaeonfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         names.add("all");
@@ -257,7 +257,7 @@ public final class AngelOfRedemptionFxGallery {
 
     private record Named<T>(String name, T value) {}
 
-    /** Every particle of the pathway, in the order /angelofredemptionfx particles shows them (left to right). */
+    /** Every particle of the pathway, in the order /eternalaeonfx particles shows them (left to right). */
     private static final List<Named<ParticleFx>> PARTICLES = List.of(
             new Named<>("thorn", THORN), new Named<>("sigil", SIGIL), new Named<>("petal", PETAL), new Named<>("tulip", TULIP),
             new Named<>("bead", BEAD), new Named<>("loop", LOOP), new Named<>("thread", THREAD), new Named<>("drop", DROP),

@@ -126,7 +126,7 @@ final class ConquerorLooks {
             .pivot(8, 8, 8).glow().unshaded().seeThrough().aura(0xB0A050FF, 0.14f, 3);
     /** A jagged bolt of lightning, 3 blocks tall at scale 1, pivot its lower end (the strike point). */
     static final ModelFx WAR_BOLT = WeatherFx.BOLT;
-    /** The flame of a risen fire wall (the same flame the Attendant of Mysteries steps out of), 1 wide, 2 tall. */
+    /** The flame of a risen fire wall (the same flame the Fool steps out of), 1 wide, 2 tall. */
     static final ModelFx WALL_FLAME = WeatherFx.FLAME;
 
     /** A funnel of wind, 2 blocks tall and wide at the top (shared with the Demoness). Tint it. */

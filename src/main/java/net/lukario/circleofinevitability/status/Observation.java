@@ -25,7 +25,7 @@ import java.util.UUID;
 /**
  * Observation: "I have studied you". One watcher's levels on one enemy (status/Marks with an owner, so two watchers
  * keep their own levels on the same enemy), built by keeping it in sight and worn off one level at a time once the
- * watching stops. The Sublunary Eye Pathway's rule (docs/pathways/observer/OBSERVER.md, "Observation"):
+ * watching stops. The Sublunary Eye Pathway's rule (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Observation"):
  *
  *   Observation.watch(viewer, target, 5);        // every check (here every 5 ticks) while 'target' is in its sight:
  *                                                // a level every BUILD_TICKS, and the levels it has stop wearing off

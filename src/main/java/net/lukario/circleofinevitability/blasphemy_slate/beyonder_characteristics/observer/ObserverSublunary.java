@@ -45,7 +45,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 7, the Sublunary wheel (docs/pathways/observer/OBSERVER.md, "Key 7: Sublunary"): Foregone Loss, Foregone Survival
+ * Key 7, the Sublunary wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 7: Sublunary"): Foregone Loss, Foregone Survival
  * and Higher Revival (Observer 1), Bloom, Fall Silent and Erase (Sublunary Eye 0). Foregone Loss and Erase need
  * Observation 3 on the one they are aimed at; without it nothing is spent.
  */

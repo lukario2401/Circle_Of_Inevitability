@@ -19,19 +19,19 @@ def package(output):
     for folder in (Path(__file__).resolve().parent,PREVIEW):
         for p in sorted(folder.iterdir()):
             if p.is_file():entries[p.relative_to(REPO).as_posix()]=p.read_bytes()
-    for rel in ('tools/model_gen/modelkit.py','docs/pathways/nature_walker/NATURE_WALKER.md','docs/pathways/nature_walker/NATURE_WALKER_ASSETS.md',
+    for rel in ('tools/model_gen/modelkit.py','docs/pathways/mother/MOTHER.md','docs/pathways/mother/MOTHER_ASSETS.md',
                 'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/nature_walker/NatureWalkerFx.java'):
         entries[rel]=(REPO/rel).read_bytes()
     java=(REPO/'src/main/java/net/lukario/circleofinevitability/sounds/ModSounds.java').read_text()
-    start=java.index('    /** Nature Walker presentation');end=java.index(');',start)+2
+    start=java.index('    /** Mother presentation');end=java.index(');',start)+2
     entries['integration/ModSounds_NATURE_WALKER.txt']=java[start:end].encode()
     entries['README.txt']=(
-        'Nature Walker presentation handoff: 39 abilities, 101 model files, 59 original sound cues.\n'
+        'Mother presentation handoff: 39 abilities, 101 model files, 59 original sound cues.\n'
         'Copy owned assets into src/main/resources/assets/circle_of_inevitability/.\n'
         'MERGE sounds.json and lang/en_us.json; never replace the existing shared files.\n'
         'Copy NatureWalkerFx.java into the matching package; it requires this repository’s ModelFx, ParticleFx and combat helpers.\n'
         'Merge integration/ModSounds_NATURE_WALKER.txt into ModSounds.java.\n'
-        'See docs/pathways/nature_walker/NATURE_WALKER_ASSETS.md for contracts, regeneration and /naturefx previews.\n'
+        'See docs/pathways/mother/MOTHER_ASSETS.md for contracts, regeneration and /motherfx previews.\n'
         'This asset ZIP excludes gameplay code. The repository implements all 39 abilities.\n'
         'This is not a standalone mod or resource pack.\n').encode()
     output.parent.mkdir(parents=True,exist_ok=True)

@@ -58,8 +58,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Demoness: the Demoness pathway of Lord of the Mysteries, played as an assassin. Seven keys in the Attendant
- * Of Mysteries pattern, and every ability has a normal cast and a sneak cast:
+ * Demoness: the Demoness pathway of Lord of the Mysteries, played as an assassin. Seven keys in the Fool
+ * pattern, and every ability has a normal cast and a sneak cast:
  *
  *   1 Fatal Step       (Assassin)    behind the target you look at; your next hit is a backstab | sneak: leave a mirror shard
  *   2 Black Flame      (Instigator)  a bolt of cold black fire that burns, slows and creeps on  | sneak: Mirror Substitute
@@ -76,7 +76,7 @@ import java.util.function.Supplier;
  * it gets for them, and the bigger the shard's blast when key 6 (sneak) sets them all off.
  * Flame, silk and plague on the same enemy weave Despair. Fatal Step's backstab harvests it to mend you and
  * charge nearby mirrors. Leaving Mirror World after two seconds prepares a brief melee ambush. Catastrophes
- * drain nearby shards for extra power, competing with Shatter for their charge. See docs/pathways/APOCALYPSE.md.
+ * drain nearby shards for extra power, competing with Shatter for their charge. See docs/pathways/DEMONESS.md.
  * The two wheels are AbilityWheel (menu/): every entry its own Sequence, cost and cooldown, shown on the wheel.
  *
  * The look of every ability is in DemonessFx (see /demonessfx). What is reusable lives outside this class,

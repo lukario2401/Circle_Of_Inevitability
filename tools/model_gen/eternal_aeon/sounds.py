@@ -1,4 +1,4 @@
-"""Synthesizes the Angel Of Redemption (Circle of Inevitability pathway) sounds and writes sounds.json.
+"""Synthesizes the Eternal Aeon (Circle of Inevitability pathway) sounds and writes sounds.json.
 
 python3 tools/model_gen/eternal_aeon/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir] [--only a,b]
 
@@ -24,7 +24,7 @@ in lang/en_us.json. The same names are in sounds/ModSounds.java (the ANGEL_OF_RE
 ModSounds.angelOfRedemption("name")): a new sound here needs its name added there too.
 
 To change one: edit its function, run this again (--only name,name to redo just those), press F3+T in game.
---wav dir also writes .wav copies there, to listen to them outside the game. In game: /angelofredemptionfx sound <name>.
+--wav dir also writes .wav copies there, to listen to them outside the game. In game: /eternalaeonfx sound <name>.
 """
 import importlib.util
 import json
@@ -96,7 +96,7 @@ def chime(freq, seconds=1.2, bright=0.8):
 
 
 def toll(freq=D2, seconds=3.0, level=1.0):
-    """A deep, slow funeral toll (the Pale Emperor's), ringing out at its end."""
+    """A deep, slow funeral toll (the Death Pathway's), ringing out at its end."""
     return ring_out(pale.toll(freq, seconds, level))
 
 

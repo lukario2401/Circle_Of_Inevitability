@@ -64,7 +64,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The Darkness Pathway of Lord of the Mysteries (docs/pathways/KNIGHT_OF_MISFORTUNE.md). Seven keys in
+ * The Darkness Pathway of Lord of the Mysteries (docs/pathways/DARKNESS.md). Seven keys in
  * the Fool pattern, from Sleepless (Sequence 9) up to Darkness (Sequence 0). All seven keys and every
  * passive are written.
  *
@@ -86,7 +86,7 @@ import java.util.List;
  *                                      State, Secret Concealment, Concealed World, Mantle of Darkness, Eternal Rest,
  *                                      Destination of All Things (KnightOfMisfortuneDarkness) | sneak: the last pick again
  *
- * Every look and sound is in KnightOfMisfortuneFx (see /knightfx); the ability classes only decide who sleeps, fears,
+ * Every look and sound is in KnightOfMisfortuneFx (see /darknessfx); the ability classes only decide who sleeps, fears,
  * is held and helped, and when. The reusable pieces new with this Pathway: status/Slumber, status/Fear, status/Silence
  * (and Silence.addCastsThrough), status/Misfortune, status/Nocturnality, Spells.addUnchoosableCheck and
  * Trap.hiddenNear; it also uses status/Concealment, Flight, ConjuredArmor, ConjuredWeapon, GiantForm, Marionette,

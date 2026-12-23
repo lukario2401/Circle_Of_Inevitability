@@ -84,7 +84,7 @@ import net.minecraftforge.fml.common.Mod;
  *
  * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a
  * .description(...) below, draw its icon in tools/model_gen/truth/icons.py. A new item for Contacts, a new trade for the
- * Night Market or a new punishment is one line in that class. Design: docs/pathways/truth/TRUTH.md.
+ * Night Market or a new punishment is one line in that class. Design: docs/pathways/chaos_mist/CHAOS_MIST.md.
  */
 public final class Truth {
 

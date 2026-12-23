@@ -41,6 +41,9 @@ public final class BeyonderMobGameTests {
         h.assertTrue(PathwayNames.migrateId("key/Key Of Stars/1/false").equals("key/Door/1/false")
                 && PathwayNames.migrateId("Observer|5\nTruth|3").equals("Sublunary Eye|5\nChaos Mist|3")
                 && PathwayNames.migrateId("wheel/truth_ambition/x").equals("wheel/truth_ambition/x"), "Ids");
+        var commands = h.getLevel().getServer().getCommands().getDispatcher().getRoot();
+        h.assertTrue(commands.getChild("whitefx") != null && commands.getChild("sunfx") != null
+                && commands.getChild("sunfx").getRedirect() == commands.getChild("whitefx"), "The preview commands go by both names");
         h.assertTrue(MobAbilities.byId("Hand Of Order/1") == MobAbilities.byId("Justiciar/1") && MobAbilities.byId("Justiciar/1") != null, "Old mob ability ids");
 
         CompoundTag saved = new CompoundTag();

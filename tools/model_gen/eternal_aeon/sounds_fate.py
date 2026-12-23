@@ -1,4 +1,4 @@
-"""The Angel Of Redemption's sounds, part 2: keys 4-7 (Endurance and the Mythical Form, Fate, the Circle, Past /
+"""The Eternal Aeon's sounds, part 2: keys 4-7 (Endurance and the Mythical Form, Fate, the Circle, Past /
 Present / Future) and the passives (Redemption Instinct, Inevitability).
 
 Not run by itself: tools/model_gen/eternal_aeon/sounds.py merges these SOUNDS and SUBTITLES with its own and writes

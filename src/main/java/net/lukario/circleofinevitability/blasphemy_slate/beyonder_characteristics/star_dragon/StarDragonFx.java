@@ -44,11 +44,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * Heavy Body, the three asteroids, the electromagnetic storm, the imploding clusters), the marks it leaves on others,
  * the statuses, the three forms and the passives that show. Visual only: nothing here hurts, holds, pulls, hides or
  * moves anyone. The ability code does that, at the ticks named by the constants below (..._LANDS, ..._READY,
- * ..._RISEN...), with Later.run. See docs/pathways/star_dragon/STAR_DRAGON.md.
+ * ..._RISEN...), with Later.run. See docs/pathways/condenser/CONDENSER.md.
  *
  * ---------- See them in game ----------
- *   /stardragonfx all              every display one after another (/stardragonfx all 3 = three times over)
- *   /stardragonfx planetfall       just that one (press TAB after /stardragonfx for the names)
+ *   /condenserfx all              every display one after another (/condenserfx all 3 = three times over)
+ *   /condenserfx planetfall       just that one (press TAB after /condenserfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -161,7 +161,7 @@ public final class StarDragonFx {
     public static final int FROST = 0xFFD8F4FF;
     public static final int MISFORTUNE_RED = 0xFFE05050;
 
-    /** The rays, with the color of their beam and their core (docs/pathways/star_dragon/STAR_DRAGON.md, "Theme"). */
+    /** The rays, with the color of their beam and their core (docs/pathways/condenser/CONDENSER.md, "Theme"). */
     public enum RayKind {
         WEAKENING(0xE02E8A4A, 0xFFB8FFC0, 0xFF7CE08A),
         PIERCING(0xE0A8D8FF, 0xFFFFFFFF, 0xFFD8F0FF),
@@ -1972,7 +1972,7 @@ public final class StarDragonFx {
         }
         Vec3 toward = from.subtract(viewer.position()).normalize();
         ParticleShapes.spawnFor(viewer, TWINKLE.lifetime(30, 0), feet.add(toward.scale(1.4)).add(0, 0.4, 0), Vec3.ZERO);
-        if (StarDragonToggles.on(viewer, StarDragonToggles.WARNING))      // /stardragonpassive warning off: silent
+        if (StarDragonToggles.on(viewer, StarDragonToggles.WARNING))      // /condenserpassive warning off: silent
             soundFor(viewer, viewer.position(), ModSounds.STAR_DRAGON_INTUITION, 0.7f, 1.0f);
     }
 
@@ -2022,7 +2022,7 @@ public final class StarDragonFx {
     }
 
     // =====================================================================================
-    // /stardragonfx: every display, to look at in game
+    // /condenserfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -2353,7 +2353,7 @@ public final class StarDragonFx {
                 for (Status s : Status.values()) status(v, s, 90);
             }));
 
-    /** The names /stardragonfx knows. */
+    /** The names /condenserfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

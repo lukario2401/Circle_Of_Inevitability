@@ -1,4 +1,4 @@
-"""Screen pictures for the Knight Of Misfortune (Darkness pathway).
+"""Screen pictures for the Darkness pathway.
 
 python3 tools/model_gen/knight_of_misfortune/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

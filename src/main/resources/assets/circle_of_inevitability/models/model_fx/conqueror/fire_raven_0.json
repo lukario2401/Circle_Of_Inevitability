@@ -1,5 +1,5 @@
 {
-  "credit": "Circle Of Inevitability - a raven of fire for the Conqueror's Fire Ravens: charred body, burning wings, white-hot beak and eyes. Frame 0 of 0..2 (wings up). ModelFx: ModelFx.of(\"conqueror/fire_raven\").frames(3).smooth(), flown by combat/Seeker with .flap(ticks). Face = north. Pivot 8,2.5,9 = the middle of its body. Generated",
+  "credit": "Circle Of Inevitability - a raven of fire for the Red Priest's Fire Ravens: charred body, burning wings, white-hot beak and eyes. Frame 0 of 0..2 (wings up). ModelFx: ModelFx.of(\"conqueror/fire_raven\").frames(3).smooth(), flown by combat/Seeker with .flap(ticks). Face = north. Pivot 8,2.5,9 = the middle of its body. Generated",
   "texture_size": [
     32,
     32

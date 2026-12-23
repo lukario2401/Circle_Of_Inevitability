@@ -82,7 +82,7 @@ public final class PrinceOfAbolitionGuide {
         cards.add(passive("Physical Enhancement", "iron_will", 8, "Gain Strength I and two extra hearts.",
                 "Increase maximum health by 4 and maintain Strength I from Sequence 8 onward."));
         cards.add(passive("Mental Resistance", "seal", 8, "Recover more quickly from mental marks.",
-                "Halve the duration of incoming Prince mental marks, including Brainwash, Charm, Arrogance, Corrosion's greed, kneeling and Bestowment."));
+                "Halve the duration of incoming Black Emperor mental marks, including Brainwash, Charm, Arrogance, Corrosion's greed, kneeling and Bestowment."));
         cards.add(passive("Rebirth", "rebirth", 8, "A mausoleum can save you from a lethal hit.",
                 "Recover 50% maximum health and hide, immobilized, for 10s. Rise from your nearest surviving mausoleum and consume it. "
                         + "Enemies within 10 base blocks kneel for 1.5 base seconds. If all mausoleums fall meanwhile, rise where you fell."));
@@ -191,7 +191,7 @@ public final class PrinceOfAbolitionGuide {
                 case "decree" -> new Copy("Speak a word of judgment that pierces defenses.",
                         "Aim within 40 blocks. After 0.9s deal 300 true damage plus 30 per standing mausoleum. If a survivor with at most 150 maximum health falls below 40%, "
                                 + "strike again for 10× its remaining health and absorption plus 100.");
-                default -> throw new IllegalStateException("Missing Prince guide entry for " + entry.key());
+                default -> throw new IllegalStateException("Missing Black Emperor guide entry for " + entry.key());
             };
             cards.add(Card.wheel(section, key, SNEAK_WHEEL, entry, copy.summary(), BASE + copy.details() + WHEEL_RULE));
         }

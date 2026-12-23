@@ -22,13 +22,13 @@ import java.util.Locale;
  * How the Eternal Aeon (Circle of Inevitability) pathway looks and sounds: every model, picture and icon the
  * design doc calls for, its own particles and sounds, and the shared looks the ability code builds from. Visual (and
  * audible) only: nothing here hurts, loops or binds anyone.
- * See docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "Models and icons" and "Particles and sounds".
+ * See docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Models and icons" and "Particles and sounds".
  *
  * ---------- See and hear them in game ----------
- *   /angelofredemptionfx all             every model one after another
- *   /angelofredemptionfx circle_ring     just that one (press TAB after /angelofredemptionfx for the names)
- *   /angelofredemptionfx particles       every particle in a row, then the shared looks
- *   /angelofredemptionfx sound loop      one of the sounds (TAB lists them); /angelofredemptionfx sounds plays them all
+ *   /eternalaeonfx all             every model one after another
+ *   /eternalaeonfx circle_ring     just that one (press TAB after /eternalaeonfx for the names)
+ *   /eternalaeonfx particles       every particle in a row, then the shared looks
+ *   /eternalaeonfx sound loop      one of the sounds (TAB lists them); /eternalaeonfx sounds plays them all
  *
  * ---------- What is where ----------
  *   Key 1 Dance        DANCE_SPIRIT, DANCE_RING, SPIRIT_WALL + SPIRIT_WALL_FLOOR, MEMORY_GLIMPSE; the THORN_SIGIL on the chest

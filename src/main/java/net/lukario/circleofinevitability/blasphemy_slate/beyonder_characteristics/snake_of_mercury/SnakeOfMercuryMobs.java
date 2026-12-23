@@ -174,7 +174,7 @@ public final class SnakeOfMercuryMobs {
                 }));
         MobAbilities.register(MobKit.ability(P, 6, MobAbility.NORMAL, "Words of Fortune", 2, 400, 32).entry("words_bless")
                 .support().weight(8)
-                .describe("Blesses an ally: +" + Math.round(WORDS_LUCK) + " luck and the Snake's blessing for a minute (a third of blows miss them, 20% critical hits).")
+                .describe("Blesses an ally: +" + Math.round(WORDS_LUCK) + " luck and the Wheel Of Fortune's blessing for a minute (a third of blows miss them, 20% critical hits).")
                 .when((mob, ally, sl) -> ally != mob && !SnakeOfMercuryPowers.active(ally, "blessing"))
                 .cast((mob, ally, sl) -> {
                     Luck.bestow(mob, ally, WORDS_LUCK);

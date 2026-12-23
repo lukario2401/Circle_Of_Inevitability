@@ -1,4 +1,4 @@
-"""Deterministic, code-native God of Decay assets. Requires Pillow and ffmpeg.
+"""Deterministic, code-native Second Law assets. Requires Pillow and ffmpeg.
 Run: python3 tools/model_gen/god_of_decay/generate.py <assets root> [preview.png]
 No downloaded artwork or audio. Incubation deliberately has no cast sound.
 """
@@ -166,7 +166,7 @@ def sounds(root):
             subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-c:a','libvorbis','-q:a','4',str(folder/(name+'.ogg'))],check=True)
         key='god_of_decay.'+name; sub='subtitles.circle_of_inevitability.'+key
         events[key]={'subtitle':sub,'sounds':[{'name':'circle_of_inevitability:god_of_decay/'+name}]}
-        lang[sub]='God of Decay: '+name.replace('_',' ').capitalize()
+        lang[sub]='Second Law: '+name.replace('_',' ').capitalize()
     (root/'sounds.json').write_text(json.dumps(events,indent=2)+'\n')
     (root/'lang/en_us.json').write_text(json.dumps(lang,indent=2,ensure_ascii=False)+'\n')
 

@@ -1,4 +1,4 @@
-"""Author contact sheets; software UV renderer adapted from this repo's White Angel preview."""
+"""Visionary contact sheets; software UV renderer adapted from this repo's Sun preview."""
 import json
 import math
 from pathlib import Path

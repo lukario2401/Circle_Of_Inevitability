@@ -52,8 +52,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * The Condenser Pathway of Lord of the Mysteries (docs/pathways/star_dragon/STAR_DRAGON.md). Seven keys in the Attendant Of
- * Mysteries pattern, from Astronomy Aficionado (Sequence 9) up to Condenser (Sequence 0); every key has a normal and a
+ * The Condenser Pathway of Lord of the Mysteries (docs/pathways/condenser/CONDENSER.md). Seven keys in the Fool
+ * pattern, from Astronomy Aficionado (Sequence 9) up to Condenser (Sequence 0); every key has a normal and a
  * sneak cast:
  *
  *   1 Astronomy       (Astronomy Aficionado, Star Worshipper)  Star Chart: the enemy looked at is Charted
@@ -75,7 +75,7 @@ import java.util.function.BiConsumer;
  * and addAfterCast take more: the Condenser's cheaper Fusion Cluster is one, a Starlight meter would be another). The
  * abilities live in StarDragonGravity, StarDragonRays, StarDragonVoid, StarDragonTides, StarDragonSky and
  * StarDragonForms beside this class; this one holds the keys, the wheels, the passives and what they share. Every look
- * and sound is in StarDragonFx (see /stardragonfx). Nothing here breaks blocks or lights real fire.
+ * and sound is in StarDragonFx (see /condenserfx). Nothing here breaks blocks or lights real fire.
  */
 public class StarDragon {
 
@@ -116,7 +116,7 @@ public class StarDragon {
     // Ability 7 - Cosmos (the wheel, Sequence 2): every entry's numbers are in the class it lives in
     static final int COSMOS_SEQUENCE = 2;
 
-    // Passives (docs/pathways/star_dragon/STAR_DRAGON.md, "Passives"); the once-a-second ones run from SequencePassives
+    // Passives (docs/pathways/condenser/CONDENSER.md, "Passives"); the once-a-second ones run from SequencePassives
     static final int STARGAZING_SEQUENCE = 9;               // Stargazing: still this long under open sky...
     static final int STARGAZING_STILL = 60;
     static final float STARGAZING_REGEN = 0.3f;             // ...and spirituality comes back this much faster...
@@ -644,7 +644,7 @@ public class StarDragon {
     /** Radiant Angel (2), once a second: Radiance. Enemies near you are burned (only a glow is drawn, no light blocks). */
     public static void radiance(LivingEntity player) {
         if (!(player.level() instanceof ServerLevel sl)) return;
-        if (!StarDragonToggles.on(player, StarDragonToggles.RADIANCE)) return;  // /stardragonpassive radiance off
+        if (!StarDragonToggles.on(player, StarDragonToggles.RADIANCE)) return;  // /condenserpassive radiance off
         StarDragonFx.radianceAura(sl, player, RADIANCE_RADIUS);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), RADIANCE_RADIUS)) {
             hit(player, enemy, RADIANCE_BURN * (enemy.is(EntityTypeTags.UNDEAD) ? 2f : 1f));

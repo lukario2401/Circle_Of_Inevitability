@@ -59,7 +59,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Twilight Giant Pathway of Lord of the Mysteries (docs/pathways/HAND_OF_GOD.md). Seven keys in the
+ * The Twilight Giant Pathway of Lord of the Mysteries (docs/pathways/TWILIGHT_GIANT.md). Seven keys in the
  * Fool pattern, from Warrior (Sequence 9) up to Twilight Giant (Sequence 0); every ability has
  * a normal and a sneak cast:
  *
@@ -81,7 +81,7 @@ import java.util.UUID;
  *                                         Divine Kingdom (HandOfGodTwilight)    | sneak: the last pick again
  *
  * The three wheels each have a class of their own beside this one, with their numbers at the top; this class
- * ticks them and starts them clean after a relog or a death. Every look and sound is in HandOfGodFx (see /handfx);
+ * ticks them and starts them clean after a relog or a death. Every look and sound is in HandOfGodFx (see /twilightgiantfx);
  * the ability classes only decide who is hurt, held and helped, and when. The reusable pieces come from docs/SPELL_KIT.md: combat/Reel (the charge), combat/Dome (Protection
  * and the Cage), status/SupernaturalResistance, status/Substitute + status/EmpoweredHit (Riposte),
  * status/DamageLink (Damage Transference: a redirect from each ally to the guardian), beyonder/Physique (the

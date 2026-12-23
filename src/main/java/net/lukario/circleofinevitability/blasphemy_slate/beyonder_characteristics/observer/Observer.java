@@ -45,7 +45,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * The Sublunary Eye Pathway of Lord of the Mysteries (docs/pathways/observer/OBSERVER.md). Every key is a
+ * The Sublunary Eye Pathway of Lord of the Mysteries (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md). Every key is a
  * wheel in the Condenser pattern: sneak + key opens the wheel to choose an entry, the key alone fires the last pick.
  * No entry has a cooldown; spirituality and the limits in the plan are the only bounds.
  *
@@ -67,7 +67,7 @@ import java.util.function.BiConsumer;
  * up to 3, and each level does more (it cannot hide, your hits lead it and do more, it cannot teleport). Paintings
  * (combat/Painting): a canvas that takes hold of the enemy who keeps it in view. Both are reusable on their own. The
  * Territory (combat/Territory) is the Shaman's home ground. Every cast's cost goes through costFor (addCostRule for more).
- * Every look and sound is in ObserverFx (see /observerfx).
+ * Every look and sound is in ObserverFx (see /sublunaryfx).
  */
 public class Observer {
 
@@ -88,7 +88,7 @@ public class Observer {
     static final int SUBLUNARY_EYE = 0;
 
     // =========================
-    // Observation (docs/pathways/observer/OBSERVER.md, "Observation"); the levels themselves are in status/Observation
+    // Observation (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Observation"); the levels themselves are in status/Observation
     // =========================
     static final double OBSERVATION_RANGE = 32.0;            // the crosshair reaches this far
     static final int OBSERVATION_CHECK = 5;                  // ticks between looks
@@ -96,7 +96,7 @@ public class Observer {
     static final int EYES_TICKS = 6000;                      // the eyes over a watched enemy, at most
 
     // =========================
-    // Passives (docs/pathways/observer/OBSERVER.md, "Passives"); the once-a-second ones run from SequencePassives
+    // Passives (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Passives"); the once-a-second ones run from SequencePassives
     // =========================
     static final float SPIRIT_SENSE_DARK = 0.5f;            // Spirit Sense (9): night vision where it is this dark...
     static final int SPIRIT_SENSE_REST = 60;                // ...and the chime of something hunting you, at most this often

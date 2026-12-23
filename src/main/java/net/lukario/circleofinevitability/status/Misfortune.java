@@ -523,7 +523,7 @@ public final class Misfortune {
         CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(TAG);
         long now = entity.level().getGameTime();
         long decay = tag.getLongOr("snake_decay", 0L);
-        if (decay > 0 && now >= decay) {                          // an early Snake curse fades a level every 3 seconds
+        if (decay > 0 && now >= decay) {                          // an early Wheel Of Fortune curse fades a level every 3 seconds
             FortuneBars.spend(entity, FortuneBars.Bar.MISFORTUNE, 1);
             level = level(entity);
             if (level <= 0) { entity.getPersistentData().remove(TAG); return; }

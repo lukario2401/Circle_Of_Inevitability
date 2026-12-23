@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Hand Of God uses (textures/particle/fx/), white and grey so ParticleFx's
+"""The small 2D particle pictures the Twilight Giant uses (textures/particle/fx/), white and grey so ParticleFx's
 .color(...) can tint them, like glow, spark, sparkle and the others already there.
 
 python3 tools/model_gen/hand_of_god/particles.py src/main/resources/assets/circle_of_inevitability

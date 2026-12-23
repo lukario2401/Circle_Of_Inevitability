@@ -44,11 +44,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * the spoken words of the Verdicts and Decrees, the Convict, the Decree zones and their Violations, the Court of
  * Judgment and its clauses, the passives that show and the melee combo. Visual only: nothing here hurts, holds, hides,
  * heals or moves anyone. The ability code does that, at the ticks named by the constants below (..._LANDS, ..._RISEN,
- * ...), with Later.run. See docs/pathways/HAND_OF_ORDER.md.
+ * ...), with Later.run. See docs/pathways/JUSTICIAR.md.
  *
  * ---------- See them in game ----------
- *   /orderfx all              every display one after another (/orderfx all 3 = three times over)
- *   /orderfx court            just that one (press TAB after /orderfx for the names)
+ *   /justiciarfx all              every display one after another (/justiciarfx all 3 = three times over)
+ *   /justiciarfx court            just that one (press TAB after /justiciarfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -405,7 +405,7 @@ public final class HandOfOrderFx {
     }
 
     /**
-     * The clauses written so far (1 to 7) as pictures in the row beside the hotbar, where the Attendant's stacks
+     * The clauses written so far (1 to 7) as pictures in the row beside the hotbar, where the Fool's stacks
      * are, and the whole tablet in the top right corner for 'ticks'. Call it again each time a clause is written.
      */
     public static void courtClauses(LivingEntity player, int written, int ticks) {
@@ -1513,7 +1513,7 @@ public final class HandOfOrderFx {
         if (player instanceof Player viewerOfHud) status(viewerOfHud, Status.COURT, ticks);
     }
 
-    /** Clause 'index' (1 to 7, in the order of docs/pathways/HAND_OF_ORDER.md) is written: a gavel strikes, law rains down. */
+    /** Clause 'index' (1 to 7, in the order of docs/pathways/JUSTICIAR.md) is written: a gavel strikes, law rains down. */
     public static void clause(ServerLevel sl, Vec3 center, double radius, int index) {
         ModelFx gavel = GAVEL.color(0xFFF0D68C).scale(2.5f).lifetime(18).fade(2, 8)
                 .key(0, pose().pitch(-60f).alpha(0f))
@@ -1627,7 +1627,7 @@ public final class HandOfOrderFx {
     }
 
     // =====================================================================================
-    // Melee combo (docs/pathways/HAND_OF_ORDER.md, "Melee combo")
+    // Melee combo (docs/pathways/JUSTICIAR.md, "Melee combo")
     // =====================================================================================
 
     private static final SlashFx COMBO_RING = SlashFx.arc("slash/streaks")
@@ -1679,7 +1679,7 @@ public final class HandOfOrderFx {
     }
 
     // =====================================================================================
-    // /orderfx: every display, to look at in game
+    // /justiciarfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1946,7 +1946,7 @@ public final class HandOfOrderFx {
                 Later.run(sl, 90, () -> courtClausesHide(v));
             }));
 
-    /** The names /orderfx knows. */
+    /** The names /justiciarfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

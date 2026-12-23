@@ -30,7 +30,7 @@ import java.util.List;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGrazing;
 import java.util.function.Consumer;
 
-/** The Hanged Man's wheels (docs/pathways/dark_angel/DARK_ANGEL.md). Run: ./gradlew runGameTestServer -PdarkAngelTests */
+/** The Hanged Man's wheels (docs/pathways/hanged_man/HANGED_MAN.md). Run: ./gradlew runGameTestServer -PdarkAngelTests */
 public final class DarkAngelGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

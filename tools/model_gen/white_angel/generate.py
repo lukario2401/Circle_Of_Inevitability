@@ -1,4 +1,4 @@
-"""Build all White Angel resources. Requires Pillow, numpy, ffmpeg and ffprobe.
+"""Build all Sun resources. Requires Pillow, numpy, ffmpeg and ffprobe.
 
 python3 tools/model_gen/white_angel/generate.py [--assets DIRECTORY] [--skip-audio]
 Assets are original deterministic geometry/pixel art/synthesis. Audio container serials may vary.
@@ -33,7 +33,7 @@ def generate(root,skip_audio=False):
     lang={f'subtitles.{NS}.{PREFIX}.{n}':text for n,text in sounds.SUBTITLES.items()}
     lang.update({f'ability.{NS}.{PREFIX}.{n}':name for n,name in NAMES.items()})
     lang.update({f'hud.{NS}.{PREFIX}.pacts':'Pacts %s/%s',f'hud.{NS}.{PREFIX}.believers':'Believers %s/%s',
-                 f'hud.{NS}.{PREFIX}.guilt':'Guilt %s',f'pathway.{NS}.{PREFIX}':'White Angel'})
+                 f'hud.{NS}.{PREFIX}.guilt':'Guilt %s',f'pathway.{NS}.{PREFIX}':'Sun'})
     merge(root/'lang/en_us.json',lang)
     paths=[]
     for folder in (f'textures/gui/ability_menus/{PREFIX}',f'textures/gui/{PREFIX}',
@@ -42,7 +42,7 @@ def generate(root,skip_audio=False):
         paths.extend(p for p in (root/folder).rglob('*') if p.is_file())
     paths.append(root/f'textures/gui/pathway_icons/{PREFIX}.png')
     manifest={
-        'schema_version':1,'namespace':NS,'pathway':'White Angel','source':'WHITE_ANGEL.md design draft',
+        'schema_version':1,'namespace':NS,'pathway':'Sun','source':'SUN.md design draft',
         'scope':'Assets and sound event registration; abilities and WhiteAngelFx are not implemented here.',
         'abilities':ABILITIES,'plain_key_abilities':BASIC,
         'wheels':{f'{PREFIX}_{k}':v for k,v in WHEELS.items()},

@@ -97,7 +97,7 @@ def generate(assets):
     solid.save(assets);animated.save(assets)
     records=[]
     def make(name,fn,texture=solid,pivot='center (8,8,8)',note=''):
-        m=Model('white_angel/'+name,texture,'White Angel / original solar, ivory and gold geometry.')
+        m=Model('white_angel/'+name,texture,'Sun / original solar, ivory and gold geometry.')
         fn(m);m.save(assets)
         records.append({'name':name,'elements':len(m.elements),'pivot':pivot,
                         'pivot_pixels':[8,0,8] if 'grip' in pivot or 'feet' in pivot else [8,8,8],'notes':note,

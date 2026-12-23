@@ -55,7 +55,7 @@ import java.util.List;
 
 
 /**
- * The Door Pathway of Lord of the Mysteries, the Magician card (docs/pathways/KEY_OF_STARS.md). Seven keys in
+ * The Door Pathway of Lord of the Mysteries, the Magician card (docs/pathways/DOOR.md). Seven keys in
  * the Fool pattern, from Apprentice (Sequence 9) up to Door (Sequence 0):
  *
  *   1 Door Opening   (Apprentice)        step through a wall by an illusory Door; a real door swings open for free
@@ -81,7 +81,7 @@ import java.util.List;
  * Every cast's cost goes through costFor (the wheels through wheelCostFor) and every wheel's cooldown through
  * cooldownFor: the Secrets Sorcerer's quick powers after a Blink live there, Door of Doors in doorOfDoors.
  *
- * Every look and sound is in KeyOfStarsFx (see /starsfx); this class only decides who goes where, who is marked and
+ * Every look and sound is in KeyOfStarsFx (see /doorfx); this class only decides who goes where, who is marked and
  * hurt, and when. Nothing here breaks blocks or lights real fire (a real door is only swung). Numbers are right below.
  */
 public class KeyOfStars {
@@ -130,7 +130,7 @@ public class KeyOfStars {
     public static final int STARLIT_TICKS = 240;
     static final double STARLIT_SEEN = 64.0;                     // you and your allies see your marks this close
 
-    // Passives (docs/pathways/KEY_OF_STARS.md, "Passives")
+    // Passives (docs/pathways/DOOR.md, "Passives")
     static final float FOOTPRINTS_SHORTER = 0.75f;               // Apprentice: roots and holds on you last 25% less
     static final int NIMBLE_SEQUENCE = 8;                        // Trickmaster: no fall damage under...
     static final double NIMBLE_FALL = 6.0;
@@ -637,8 +637,8 @@ public class KeyOfStars {
     }
 
     /**
-     * What a key's cast of 'cost' really costs this player now. The one place for the rules that change only a Key Of
-     * Stars' own costs.
+     * What a key's cast of 'cost' really costs this player now. The one place for the rules that change only a Door
+     * Beyonder's own costs.
      */
     public static int costFor(Player player, int cost) {
         return cost;

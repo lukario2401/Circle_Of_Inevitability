@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  *
  *   Unbound.addBreaker(entity -> MyCharm.isCharmed(entity) && MyCharm.end(entity));
  *
- * Who has one today: nobody yet. Spirit Body Threads (Fool) run on the Attendant's own countdown,
+ * Who has one today: nobody yet. Spirit Body Threads (Fool) run on the Fool's own countdown,
  * so they cannot be found from the one they hold; give them a breaker when that changes.
  *
  * free(...) takes off: every root put on it (root/Root; a Teleport root only when asked), every harmful potion effect,

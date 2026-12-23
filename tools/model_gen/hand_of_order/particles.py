@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Hand Of Order uses (textures/particle/fx/), white and grey so ParticleFx's
+"""The small 2D particle pictures the Justiciar uses (textures/particle/fx/), white and grey so ParticleFx's
 .color(...) can tint them, like glow, spark, gavel, chain_link and the others already there.
 
 python3 tools/model_gen/hand_of_order/particles.py src/main/resources/assets/circle_of_inevitability

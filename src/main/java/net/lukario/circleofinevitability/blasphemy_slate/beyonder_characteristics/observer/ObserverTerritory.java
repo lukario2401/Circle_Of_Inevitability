@@ -41,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Key 1, the Territory wheel (docs/pathways/observer/OBSERVER.md, "Key 1: Territory"): Totem Territory and Borrowed
+ * Key 1, the Territory wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 1: Territory"): Totem Territory and Borrowed
  * Power (Shaman 9), Ink Servants and Painting World (Pixie 5).
  */
 final class ObserverTerritory {

@@ -1,4 +1,4 @@
-"""Screen pictures for the Hand Of Order (Justiciar pathway).
+"""Screen pictures for the Justiciar pathway.
 
 python3 tools/model_gen/hand_of_order/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

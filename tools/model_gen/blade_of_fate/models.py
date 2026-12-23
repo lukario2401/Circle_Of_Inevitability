@@ -1,4 +1,4 @@
-"""The box models of keys 1 to 4 of the Blade Of Fate pathway (kit.py says how a model is made, pictures.py draws the plates).
+"""The box models of keys 1 to 4 of the Eternal Edict pathway (kit.py says how a model is made, pictures.py draws the plates).
 
     python3 tools/model_gen/blade_of_fate/generate.py src/main/resources/assets/circle_of_inevitability --only models
     python3 tools/model_gen/hanged_man/render.py src/main/resources/assets/circle_of_inevitability out.png \\

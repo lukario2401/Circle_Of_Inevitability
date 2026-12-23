@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * KeptSouls: a player keeps the souls of creatures they killed, by kind, and can call them back as servants (the Dark
- * Angel's Depraved Dependents; any summoner can use it). Souls are saved on the player and kept through death.
+ * KeptSouls: a player keeps the souls of creatures they killed, by kind, and can call them back as servants (the Hanged
+ * Man's Depraved Dependents; any summoner can use it). Souls are saved on the player and kept through death.
  *
  *   KeptSouls.keep(player, "my_store", victim, 6)     // keeps its kind; full: the oldest soul makes room
  *   KeptSouls.souls(player, "my_store")               // the kinds kept, oldest first ("minecraft:zombie", ...)

@@ -44,11 +44,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension
  * Sight, Blink's lingering afterimages), the Starlit mark, the Recorded Powers' pages, the passives that show. Visual
  * only: nothing here hurts, holds, hides, heals or moves anyone. The ability code does that, at the ticks named by the
- * constants below (..._OPENED, ..._LANDS, ...), with Later.run. See docs/pathways/KEY_OF_STARS.md.
+ * constants below (..._OPENED, ..._LANDS, ...), with Later.run. See docs/pathways/DOOR.md.
  *
  * ---------- See them in game ----------
- *   /starsfx all              every display one after another (/starsfx all 3 = three times over)
- *   /starsfx alternate_world  just that one (press TAB after /starsfx for the names)
+ *   /doorfx all              every display one after another (/doorfx all 3 = three times over)
+ *   /doorfx alternate_world  just that one (press TAB after /doorfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -397,7 +397,7 @@ public final class KeyOfStarsFx {
         if (player instanceof Player viewerOfHud) status(viewerOfHud, Status.TRANSFIGURATION, "key_of_stars/layers_" + Math.min(8, layers), ticks);
     }
 
-    // ---------- the Recorded Powers' pages, in the row right of the hotbar (where Attendant's stacks are)
+    // ---------- the Recorded Powers' pages, in the row right of the hotbar (where the Fool's stacks are)
 
     private static String pageId(int slot) {
         return "ks_recorded_" + slot;
@@ -1756,7 +1756,7 @@ public final class KeyOfStarsFx {
     }
 
     // =====================================================================================
-    // /starsfx: every display, to look at in game
+    // /doorfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -2040,7 +2040,7 @@ public final class KeyOfStarsFx {
                 Later.run(sl, 90, () -> recordedPagesHide(v));
             }));
 
-    /** The names /starsfx knows. */
+    /** The names /doorfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key 6, the Strings wheel (docs/pathways/observer/OBSERVER.md, "Key 6: Strings"): Taut Chord, Resonance, Harmony and
+ * Key 6, the Strings wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 6: Strings"): Taut Chord, Resonance, Harmony and
  * Dissonance (String Player 3), Shadow From Above and Fold Space (Dimensional Shadow 2). Every range here grows by a
  * block per level of Ascension in Shadow Form (ObserverDimension.ascension).
  */

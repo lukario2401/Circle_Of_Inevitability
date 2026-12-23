@@ -1,4 +1,4 @@
-"""The plates: every bigger picture on a Blade Of Fate model, and the signs the icons share with them.
+"""The plates: every bigger picture on an Eternal Edict model, and the signs the icons share with them.
 
 A sign is fn(new): 'new()' gives an empty Ink in 16 x 16 units, whatever the real size; it returns a finished image. SIGNS
 holds them by id: 'wound', 'fire'... are combat/LatentFates' ids, 'guess_strike'... Foretell's guesses. A new sign here

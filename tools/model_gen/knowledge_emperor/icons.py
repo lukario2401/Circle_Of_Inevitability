@@ -1,4 +1,4 @@
-"""Screen pictures for the Knowledge Emperor (Hermit pathway).
+"""Screen pictures for the Hermit pathway.
 
 python3 tools/model_gen/knowledge_emperor/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

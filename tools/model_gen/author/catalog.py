@@ -1,9 +1,9 @@
-"""Spectator / Author design and asset IDs; no gameplay registration is implied."""
+"""Spectator / Visionary design and asset IDs; no gameplay registration is implied."""
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 ASSETS = REPO / 'src/main/resources/assets/circle_of_inevitability'
-PREVIEW = REPO / 'docs/pathways/author/assets'
+PREVIEW = REPO / 'docs/pathways/visionary/assets'
 NS = 'circle_of_inevitability'
 BASIC = 'observe spectator_state awe frenzy psychoanalysis placate'.split()
 WHEELS = {

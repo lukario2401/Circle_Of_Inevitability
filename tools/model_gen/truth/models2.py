@@ -1,4 +1,4 @@
-"""The second third of the Truth pathway's models (Ambition, Under the Table, Overseer, the Vortex, the first fog forms).
+"""The second third of the Chaos Mist pathway's models (Ambition, Under the Table, Overseer, the Vortex, the first fog forms).
 
 Run from the repository root (generate.py runs this and everything else):
     python3 tools/model_gen/truth/models2.py src/main/resources/assets/circle_of_inevitability

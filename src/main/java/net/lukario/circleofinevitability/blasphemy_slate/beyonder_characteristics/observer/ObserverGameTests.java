@@ -39,7 +39,7 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
-/** The Sublunary Eye Pathway's rules and wheels (docs/pathways/observer/OBSERVER.md). Run: ./gradlew runGameTestServer -PobserverTests */
+/** The Sublunary Eye Pathway's rules and wheels (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md). Run: ./gradlew runGameTestServer -PobserverTests */
 public final class ObserverGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

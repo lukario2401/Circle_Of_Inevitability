@@ -29,11 +29,11 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.ObserverFx.*;
 
 /**
- * /observerfx: every Sublunary Eye look and sound played in front of you, so they can be checked before (and after) the
+ * /sublunaryfx: every Sublunary Eye look and sound played in front of you, so they can be checked before (and after) the
  * ability code exists. Game masters only.
  *
- *   /observerfx all            every display one after another (/observerfx all 2 = twice over)
- *   /observerfx giants_fist    just that one (TAB lists the names)
+ *   /sublunaryfx all            every display one after another (/sublunaryfx all 2 = twice over)
+ *   /sublunaryfx giants_fist    just that one (TAB lists the names)
  *
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none. Each display is a
  * Case: a name, how long it runs, whether it is shown on you, and what it plays. To add one, add a Case to CASES.
@@ -449,7 +449,7 @@ public final class ObserverFxGallery {
         return List.copyOf(cases);
     }
 
-    /** The names /observerfx knows. */
+    /** The names /sublunaryfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

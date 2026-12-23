@@ -1,4 +1,4 @@
-"""Synthesizes the Beauty Goddess sounds and writes sounds.json.
+"""Synthesizes the Moon sounds and writes sounds.json.
 
 python3 tools/model_gen/beauty_goddess/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

@@ -1,4 +1,4 @@
-"""Screen pictures for the Illuminator (Paragon pathway).
+"""Screen pictures for the Paragon pathway.
 
 python3 tools/model_gen/illuminator/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
@@ -416,7 +416,7 @@ def s(fn):
     return outlined(img)
 
 
-# what the Illuminator holds
+# what the Paragon holds
 
 def i_survey(d):
     d.ellipse([1, 1, 14, 14], outline=BLUE)

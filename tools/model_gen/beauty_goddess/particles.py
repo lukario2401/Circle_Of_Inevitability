@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Beauty Goddess uses (textures/particle/fx/), white and grey so ParticleFx's
+"""The small 2D particle pictures the Moon uses (textures/particle/fx/), white and grey so ParticleFx's
 .color(...) can tint them, like glow, spark and the others already there.
 
 python3 tools/model_gen/beauty_goddess/particles.py src/main/resources/assets/circle_of_inevitability

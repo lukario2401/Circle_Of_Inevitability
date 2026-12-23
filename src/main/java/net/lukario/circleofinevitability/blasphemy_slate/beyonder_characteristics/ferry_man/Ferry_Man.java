@@ -1197,7 +1197,7 @@ public class Ferry_Man {
             .width(0.12f).taper(SlashFx.Taper.UNIFORM)
             .lifetime(12).sweep(3).delay(3);
 
-    // hit 4a: a tall golden cleave coming down in front (the same stance as the Prince's cleave)
+    // hit 4a: a tall golden cleave coming down in front (the same stance as the Black Emperor's cleave)
     private static final SlashFx TOLL_CLEAVE = SlashFx.arc("slash/edge")
             .color(TOLL_GOLD).tailColor(TOLL_TAIL).headColor(TOLL_WHITE)
             .radius(2.45f).arc(130f).width(0.85f).taper(SlashFx.Taper.CRESCENT)

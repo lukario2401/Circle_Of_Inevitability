@@ -1,4 +1,4 @@
-"""Original, deterministic Omniscient Eye resources (Pillow + ffmpeg).
+"""Original, deterministic White Tower resources (Pillow + ffmpeg).
 
 python tools/model_gen/omniscient_eye/generate.py [--assets PATH] [--preview PATH]
 Geometry follows the mod's ModelFx/Blockbench cube format, not an entity rig.
@@ -469,12 +469,12 @@ def sounds(root):
             subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-c:a','libvorbis','-q:a','4','-map_metadata','-1',str(dest)],check=True)
         key=f'{PREFIX}.{name}'; sub=f'subtitles.{NS}.{key}'
         events[key]={'subtitle':sub,'sounds':[{'name':f'{NS}:{PREFIX}/{name}'}]}
-        lang[sub]='Omniscient Eye: '+name.replace('_',' ').capitalize()
+        lang[sub]='White Tower: '+name.replace('_',' ').capitalize()
     write_json(root/'sounds.json',events); write_json(langpath,lang)
 
 
 def manifest(root,records):
-    data={'pathway':'Omniscient Eye','palette':{'brass':'#D1A94B','cream':'#F4EBD0','ink':'#221B14','madness':'#733D9D'},
+    data={'pathway':'White Tower','palette':{'brass':'#D1A94B','cream':'#F4EBD0','ink':'#221B14','madness':'#733D9D'},
           'scope':'Resources only; ability behavior, dynamic dossier text, countdowns and runtime animation playback require gameplay wiring.',
           'wheels':WHEELS,'abilities':{},'models':records,
           'particles':{n:f'fx/{PREFIX}/{n}' for n in PARTICLES},
@@ -548,7 +548,7 @@ def preview(root,path):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--assets',type=Path,default=DEFAULT_ASSETS)
-    p.add_argument('--preview',type=Path,default=REPO/'docs/pathways/omniscient_eye/assets/preview.png')
+    p.add_argument('--preview',type=Path,default=REPO/'docs/pathways/white_tower/assets/preview.png')
     args=p.parse_args(); records=models(args.assets)
     gui(args.assets); particles(args.assets); sounds(args.assets)
     data=manifest(args.assets,records); preview(args.assets,args.preview)

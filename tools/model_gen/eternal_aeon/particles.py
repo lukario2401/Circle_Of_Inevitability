@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Angel Of Redemption (Circle of Inevitability) pathway uses, in
+"""The small 2D particle pictures the Eternal Aeon (Circle of Inevitability) pathway uses, in
 textures/particle/fx/eternal_aeon/ (the asset folders keep the pathway's old name). They are white and grey so
 ParticleFx's .color(...) can tint them; AngelOfRedemptionFx turns each into a ready particle (THORN, PETAL, BEAD...).
 

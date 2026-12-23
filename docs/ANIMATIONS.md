@@ -7,7 +7,7 @@ lives in `src/main/java/net/lukario/circleofinevitability/client/animation/`.
 
 **Error** cycles through the eight shared presets and **Black Emperor** has twelve dedicated
 swings; both require a sword (`minecraft:swords` item tag). See [CUSTOM_SWING_IMPLEMENTATION.md](CUSTOM_SWING_IMPLEMENTATION.md)
-for the Prince choreography.
+for the Black Emperor choreography.
 
 For immediate in-game edits, repeat playback, held poses, save/load and Java export, start with
 [Live sword swing tuning](SWING_TUNING.md). The Java definitions below provide the compiled defaults;
@@ -46,7 +46,7 @@ client overrides take precedence until reset.
 | File | What it is |
 | --- | --- |
 | `SwingAnimation` | One swing: id, length in ticks, mirror flag, keyframes. Also `Easing` and `Pose`. Pure data. |
-| `SwingAnimations` | Registry and compiled global defaults/shared presets; Prince definitions live in `PrinceSwordSwings`. |
+| `SwingAnimations` | Registry and compiled global defaults/shared presets; Black Emperor definitions live in `PrinceSwordSwings`. |
 | `SwingTuning` / `SwingAnimationEdits` | Client overrides, validated edits, JSON persistence and Java export. |
 | `SwingRule` | Interface: condition on (player, main-hand stack) + sequence of swing ids + reset time. |
 | `SwingRules` | The registered rules (first match wins) and helpers (`hasPathway`, `pathwayOf`). |

@@ -30,7 +30,7 @@ import java.util.UUID;
 
 /** Second Law presentation only. No damage, status application, terrain edits or forced movement.
  * Timed models expire on their own; end(...) cancels a cast's tagged models early. The ability owns
- * periodic calls and therefore stops them when dispelled. See docs/pathways/god_of_decay/GOD_OF_DECAY_FX.md for the contract.
+ * periodic calls and therefore stops them when dispelled. See docs/pathways/second_law/SECOND_LAW_FX.md for the contract.
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class GodOfDecayFx {
@@ -374,7 +374,7 @@ public final class GodOfDecayFx {
             case "laziness" -> disease(sl, target, Disease.LAZY, ticks, tag);
             case "obesity" -> disease(sl, target, Disease.OBESE, ticks, tag);
             case "degeneration" -> disease(sl, target, Disease.DEGENERATE, ticks, tag);
-            case "incubation" -> { /* Intentionally nothing; /decayfx outbreak is the separate reveal. */ }
+            case "incubation" -> { /* Intentionally nothing; /secondlawfx outbreak is the separate reveal. */ }
             case "rot" -> disease(sl, target, Disease.ROTTING, ticks, tag);
             case "division" -> division(sl, at, viewer.getYRot(), ticks, tag);
             case "pathogen_form", "virus_incarnation" -> {

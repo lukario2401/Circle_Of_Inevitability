@@ -1,4 +1,4 @@
-"""Regenerate Author assets and merge only owned keys in shared JSON resources."""
+"""Regenerate Visionary assets and merge only owned keys in shared JSON resources."""
 import argparse
 import hashlib
 import json
@@ -24,7 +24,7 @@ def generate(root,skip_audio=False):
     if not skip_audio:merge(root/'sounds.json',sounds.generate(root))
     lang={f'ability.{NS}.author.{n}':v for n,v in NAMES.items()}
     lang.update({f'subtitles.{NS}.author.{n}':v for n,v in sounds.SUBTITLES.items()})
-    lang.update({f'pathway.{NS}.author':'Author',f'hud.{NS}.author.insight':'Insight %s/5',
+    lang.update({f'pathway.{NS}.author':'Visionary',f'hud.{NS}.author.insight':'Insight %s/5',
                  f'hud.{NS}.author.strain':'Strain %s/100',f'hud.{NS}.author.resolve':'Resolve %s s'})
     merge(root/'lang/en_us.json',lang)
     files=[]
@@ -32,8 +32,8 @@ def generate(root,skip_audio=False):
                    'models/model_fx/author','textures/particle/fx/author','sounds/author'):
         files.extend(p for p in (root/folder).rglob('*') if p.is_file())
     files.append(root/'textures/gui/pathway_icons/author.png')
-    manifest={'schema_version':1,'namespace':NS,'pathway':'Author','source_design':'docs/pathways/author/AUTHOR.md',
-              'scope':'Registered Author pathway with all 26 playable abilities, connected visual assets and sounds.',
+    manifest={'schema_version':1,'namespace':NS,'pathway':'Visionary','source_design':'docs/pathways/visionary/VISIONARY.md',
+              'scope':'Registered Visionary pathway with all 26 playable abilities, connected visual assets and sounds.',
               'abilities':ABILITIES,'sequences':SEQUENCES,'basic':BASIC,
               'wheels':{'author_'+k:v for k,v in WHEELS.items()},
               'key_icons':dict(enumerate(KEYS,1)),'status_icons':STATUSES,'particles':PARTICLES,

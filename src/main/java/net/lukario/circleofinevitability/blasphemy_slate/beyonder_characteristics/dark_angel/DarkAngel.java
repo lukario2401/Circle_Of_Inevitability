@@ -46,7 +46,7 @@ import net.minecraftforge.fml.common.Mod;
  * .description(...) to the wheel below, and draw its icon in tools/model_gen/dark_angel/icons.py. Reusable parts
  * live outside: status/Betrayal (a servant or weapon turns on its owner), status/SinBond (bearing another's hits),
  * status/KeptSouls (souls kept by kind, called back as servants), status/Madness, status/Phase. Looks and sounds: DarkAngelFx. Numbers: the top of each key's class.
- * Design: docs/pathways/dark_angel/DARK_ANGEL.md.
+ * Design: docs/pathways/hanged_man/HANGED_MAN.md.
  */
 public class DarkAngel {
 

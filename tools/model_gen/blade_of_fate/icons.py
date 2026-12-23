@@ -1,4 +1,4 @@
-"""Screen pictures of the Blade Of Fate pathway.
+"""Screen pictures of the Eternal Edict pathway.
 
 python3 tools/model_gen/blade_of_fate/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

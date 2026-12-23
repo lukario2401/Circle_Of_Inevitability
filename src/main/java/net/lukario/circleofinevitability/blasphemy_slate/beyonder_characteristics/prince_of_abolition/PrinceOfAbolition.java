@@ -59,7 +59,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.List;
 
 /**
- * The Black Emperor Pathway of Lord of the Mysteries (docs/pathways/PRINCE_OF_ABOLITION.md). Seven keys,
+ * The Black Emperor Pathway of Lord of the Mysteries (docs/pathways/BLACK_EMPEROR.md). Seven keys,
  * from Lawyer (Sequence 9) up to Black Emperor (0); every plain key has a normal and a sneak cast, and the three
  * wheels are the other way round (sneak opens the wheel, a normal press recasts the last pick):
  *
@@ -84,14 +84,14 @@ import java.util.List;
  * duration(...) below; attack and defense in the hurt event), and every standing mausoleum another 5% attack and
  * defense. Order: what the Beyonder leaves standing (PrinceOfAbolitionOrders). The small statuses put on others are
  * PrinceOfAbolitionMarks; what they do is read by the events here. Every look and sound is in PrinceOfAbolitionFx
- * (see /abolitionfx); nothing here breaks or places blocks.
+ * (see /blackemperorfx); nothing here breaks or places blocks.
  */
 public class PrinceOfAbolition {
 
     public static final String PATHWAY = "Black Emperor";
 
     // =========================
-    // Sequence Might, mausoleums and Order (docs/pathways/PRINCE_OF_ABOLITION.md)
+    // Sequence Might, mausoleums and Order (docs/pathways/BLACK_EMPEROR.md)
     // =========================
     static final float MIGHT_PER_SEQUENCE = 0.05f;      // attack, defense, range, area, duration: 5% for every Sequence reached
     static final float MIGHT_PER_MAUSOLEUM = 0.05f;     // attack and defense: 5% for every standing mausoleum
@@ -217,7 +217,7 @@ public class PrinceOfAbolition {
     /** True while Inversion turns a heal into harm (so nothing that harm sets off is turned again). */
     private static boolean inverting;
 
-    /** The melee combo (docs/pathways/PRINCE_OF_ABOLITION.md, "Melee combo"), registered in combat/MeleeCombos. */
+    /** The melee combo (docs/pathways/BLACK_EMPEROR.md, "Melee combo"), registered in combat/MeleeCombos. */
     public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway(PATHWAY)
             .resetAfter(40)
             .step((player, target, level) -> PrinceOfAbolitionFx.combo(level, player, target, 0))
@@ -728,7 +728,7 @@ public class PrinceOfAbolition {
 
     /**
      * The attacker's nearest "ally": for a blow meant for a Black Emperor (or their side), the nearest other one
-     * who is also that Prince's enemy; otherwise the nearest other living thing that is not the victim.
+     * who is also that Black Emperor's enemy; otherwise the nearest other living thing that is not the victim.
      */
     private static LivingEntity nearestAllyOf(ServerLevel sl, LivingEntity attacker, LivingEntity victim) {
         LivingEntity distorter = PrinceOfAbolitionMarks.owner(attacker, Kind.DISTORTED);
@@ -737,7 +737,7 @@ public class PrinceOfAbolition {
         AABB box = attacker.getBoundingBox().inflate(DISTORT_ALLY_REACH);
         for (LivingEntity other : sl.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
             if (other == attacker || other == victim || other == distorter) continue;
-            if (distorter != null && !Spells.isEnemy(distorter, other)) continue;     // never the Prince's own side
+            if (distorter != null && !Spells.isEnemy(distorter, other)) continue;     // never the Black Emperor's own side
             double distance = other.distanceToSqr(attacker);
             if (distance < bestDistance && distance <= DISTORT_ALLY_REACH * DISTORT_ALLY_REACH) {
                 best = other;
@@ -1090,7 +1090,7 @@ public class PrinceOfAbolition {
     }
 
     // =========================
-    // The wheels' recast rules (docs/pathways/PRINCE_OF_ABOLITION.md, "How it is laid out")
+    // The wheels' recast rules (docs/pathways/BLACK_EMPEROR.md, "How it is laid out")
     // =========================
     static final int RECAST_TWICE_SEQUENCE = 6;         // Baron of Corruption: a recast costs 2x (3x before)
     static final int RECAST_ONCE_SEQUENCE = 5;          // Mentor of Disorder: 1x

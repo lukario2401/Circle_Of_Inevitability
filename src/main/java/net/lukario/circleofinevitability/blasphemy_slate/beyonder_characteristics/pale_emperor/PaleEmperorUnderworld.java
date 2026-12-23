@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Key 4, the Underworld wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 4 wheel"): Door to the Underworld,
+ * Key 4, the Underworld wheel (docs/pathways/death/DEATH.md, "Key 4 wheel"): Door to the Underworld,
  * Internal Underworld and Death Envoy (Gatekeeper 5), Sealing and Spirit Step (Undying 4).
  */
 final class PaleEmperorUnderworld {
