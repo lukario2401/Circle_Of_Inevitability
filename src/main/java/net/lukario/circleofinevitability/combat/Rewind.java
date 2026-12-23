@@ -61,7 +61,7 @@ public final class Rewind {
     /** Puts the entity back as it was 'seconds' ago. False if nothing is remembered. */
     public static boolean restore(LivingEntity entity, int seconds) {
         Moment then = moment(entity, seconds);
-        if (then == null || !entity.isAlive()) return false;
+        if (then == null || !entity.isAlive() || OneWay.stops(entity, null)) return false;
         entity.setHealth(Math.max(1, Math.min(entity.getMaxHealth(), then.health())));
         entity.setAbsorptionAmount(then.absorption());
         entity.removeAllEffects();

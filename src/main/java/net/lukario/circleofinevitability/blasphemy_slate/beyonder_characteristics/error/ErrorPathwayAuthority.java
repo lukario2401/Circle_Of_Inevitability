@@ -230,6 +230,7 @@ public final class ErrorPathwayAuthority {
                 .filter(m -> m.level == sl && sl.getGameTime() - m.tick >= 60).reduce((a, b) -> b).orElse(null);
         if (then == null) return ErrorPathwayPowers.refuse(p, "Three seconds of uninterrupted history are needed.");
         if (!Spells.fits(p, sl, then.position)) return ErrorPathwayPowers.refuse(p, "Your earlier position is obstructed.");
+        if (net.lukario.circleofinevitability.combat.OneWay.stops(p, p)) return ErrorPathwayPowers.refuse(p, "Time runs one way here.");
         Vec3 from = p.position();
         p.teleportTo(then.position.x, then.position.y, then.position.z);
         p.setHealth(Math.max(p.getHealth(), Math.min(p.getMaxHealth(), then.health)));

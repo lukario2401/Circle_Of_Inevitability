@@ -564,6 +564,14 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawOffice(player, level, sl, true)),
             new Ability("Second Law", 3, "Corruption", 7, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawCorruption(player, level, sl, true)),
+            new Ability("Second Law", 4, "Disease", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawDisease(player, level, sl, true)),
+            new Ability("Second Law", 5, "Putrid Body", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawPutridBody(player, level, sl, true)),
+            new Ability("Second Law", 6, "Decay and Doom", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawDoom(player, level, sl, true)),
+            new Ability("Second Law", 7, "Time and the End", 2, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawTimeAndTheEnd(player, level, sl, true)),
             // end of Second Law
             // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
             new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,

@@ -69,7 +69,7 @@ public final class ConjuredArmor {
 
     private static final class Worn {
         final ConjuredArmor armor;
-        final long until;                          // Long.MAX_VALUE = until taken off
+        long until;                          // Long.MAX_VALUE = until taken off
         long lastHit;
 
         Worn(ConjuredArmor armor, long until, long now) {
@@ -126,6 +126,19 @@ public final class ConjuredArmor {
         if (worn == null) return 0;
         if (worn.until == Long.MAX_VALUE) return Integer.MAX_VALUE;
         return (int) Math.max(0, worn.until - entity.level().getGameTime());
+    }
+
+    /** Every armor it wears that way loses this share (0.05 = a twentieth) of its whole time. True if it had one that runs out. */
+    public static boolean wear(LivingEntity entity, float share) {
+        Map<String, Worn> mine = WORN.get(entity.getUUID());
+        if (mine == null || share <= 0f) return false;
+        boolean worn = false;
+        for (Worn one : mine.values()) {
+            if (one.until == Long.MAX_VALUE) continue;
+            one.until -= Math.max(1, Math.round(one.armor.lasts * share));
+            worn = true;
+        }
+        return worn;
     }
 
     /** Takes it off now (its onEnd runs). */

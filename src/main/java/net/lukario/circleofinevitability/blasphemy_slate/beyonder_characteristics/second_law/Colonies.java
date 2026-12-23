@@ -17,7 +17,9 @@ import java.util.UUID;
  *   Colonies.of(owner)   Colonies.cap(owner)   Colonies.add(owner, 2)   Colonies.has(owner, 5)
  *   if (!Colonies.spend(owner, 3)) return SecondLaw.refuse(player, Colonies.tooFew(3));
  *
- * A Beyonder mob starts with as many as it can carry.
+ * A Beyonder mob starts with as many as it can carry. Those that make up another body of the owner (Divide) are locked in it:
+ * until it is gone the owner has room for so many fewer (room). An Avatar has none of its own: what its victims
+ * feed goes to its owner, and what it casts is free.
  */
 public final class Colonies {
 
@@ -43,14 +45,21 @@ public final class Colonies {
         return CAPS[Math.clamp(SecondLaw.sequenceOf(owner), 0, 9)];
     }
 
-    public static int of(LivingEntity owner) {
-        CompoundTag root = Strain.root(owner);
-        return Math.min(cap(owner), root.getIntOr(TAG, owner instanceof Player ? 0 : cap(owner)));
+    /** The most it can carry now: the cap, less what is locked in its other bodies. */
+    public static int room(LivingEntity owner) {
+        return Math.max(0, cap(owner) - SecondLawBodies.locked(owner));
     }
 
-    private static void set(LivingEntity owner, int count) {
+    public static int of(LivingEntity one) {
+        LivingEntity owner = SecondLawBodies.mindOf(one);
         CompoundTag root = Strain.root(owner);
-        root.putInt(TAG, Math.clamp(count, 0, cap(owner)));
+        return Math.min(room(owner), root.getIntOr(TAG, owner instanceof Player ? 0 : cap(owner)));
+    }
+
+    private static void set(LivingEntity one, int count) {
+        LivingEntity owner = SecondLawBodies.mindOf(one);
+        CompoundTag root = Strain.root(owner);
+        root.putInt(TAG, Math.clamp(count, 0, room(owner)));
         Strain.store(owner, root);
         show(owner);
     }
@@ -60,14 +69,18 @@ public final class Colonies {
     }
 
     public static boolean has(LivingEntity owner, int count) {
-        return of(owner) >= count || owner instanceof Player player && player.getAbilities().instabuild;
+        return isFree(owner) || of(owner) >= count;
     }
 
-    /** False, and nothing is taken, if there are too few. Free in creative. */
+    /** False, and nothing is taken, if there are too few. Free in creative, and for an Avatar. */
     public static boolean spend(LivingEntity owner, int count) {
         if (!has(owner, count)) return false;
-        if (!(owner instanceof Player player && player.getAbilities().instabuild)) add(owner, -count);
+        if (!isFree(owner)) add(owner, -count);
         return true;
+    }
+
+    private static boolean isFree(LivingEntity owner) {
+        return SecondLawBodies.isAvatar(owner) || owner instanceof Player player && player.getAbilities().instabuild;
     }
 
     public static void spendAll(LivingEntity owner) {
@@ -93,9 +106,9 @@ public final class Colonies {
         show(player);
     }
 
-    /** Hearts lost feed them; fire kills them. */
+    /** Hearts lost feed them; fire kills them. Only in the owner's own body. */
     static void bled(LivingEntity owner, float health, boolean fire) {
-        if (health <= 0f) return;
+        if (health <= 0f || SecondLawBodies.isAvatar(owner)) return;        // or a dying Avatar would pay for the next one
         if (fire) {
             add(owner, -Math.max(1, Math.round(health)));
             return;
@@ -109,10 +122,10 @@ public final class Colonies {
 
     private static void show(LivingEntity owner) {
         if (!(owner instanceof ServerPlayer player)) return;
-        int count = of(owner), key = count * 1000 + cap(owner);
+        int count = of(owner), key = count * 1000 + room(owner);
         if (SHOWN.getOrDefault(player.getUUID(), -1) == key) return;
         SHOWN.put(player.getUUID(), key);
-        HudCounter.show(player, HUD, "second_law/colonies", "Colonies", count, cap(owner), RGB);
+        HudCounter.show(player, HUD, "second_law/colonies", "Colonies", count, room(owner), RGB);
     }
 
     /** No longer on this Pathway: the counter goes. */

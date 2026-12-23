@@ -25,7 +25,11 @@ public final class SecondLawGuide {
     private static final List<Key> KEYS = List.of(
             new Key("Patient", "Patient", 1, SecondLaw.PATIENT, SecondLaw.PATIENT_WHEEL, "Be sick near people: hurt yourself a little to hurt everyone else more."),
             new Key("Office", "Office", 2, SecondLaw.SECRETARY, SecondLaw.OFFICE, "Speak for a village, a team or a pack. Strong with your staff around, weak alone."),
-            new Key("Corruption", "Corruption", 3, SecondLaw.VERMIN, SecondLaw.CORRUPTION, "Hollow out a group from inside, feed on it, then push it over."));
+            new Key("Corruption", "Corruption", 3, SecondLaw.VERMIN, SecondLaw.CORRUPTION, "Hollow out a group from inside, feed on it, then push it over."),
+            new Key("Disease", "Disease", 4, SecondLaw.DISEASE_ENVOY, SecondLaw.DISEASE, "Decide when the plague begins: let it sleep, let it spread, then wake it everywhere at once."),
+            new Key("Putrid Body", "Putrid Body", 5, SecondLaw.CHILD_OF_DECAY, SecondLaw.PUTRID_BODY, "You are pathogens in the shape of a person, and shapes can be changed. Every extra body is paid for in Colonies."),
+            new Key("Decay and Doom", "Decay and Doom", 6, SecondLaw.DOOMED_ONE, SecondLaw.DOOM, "A strike is certain to hit or certain to kill, never both."),
+            new Key("Time and the End", "Time and the End", 7, SecondLaw.TIME_GIANT, SecondLaw.TIME_AND_THE_END, "Hurry time, slow it or break it. It can never be stopped or turned back."));
 
     static final String SAMPLES = "Samples";
     private static final String RECAST = "Fire your last pick from this wheel without opening it. With no pick yet, the wheel opens.";
@@ -122,6 +126,23 @@ public final class SecondLawGuide {
         passive(cards, "Eloquence", SecondLawFx.WHEEL + "take_office", SecondLaw.SECRETARY, "Villagers trade 20% cheaper.", "The price is your empathy: healing you give to others is 10% weaker.");
         passive(cards, "Corruption Aura", SecondLawFx.WHEEL + "corrupt", SecondLaw.VERMIN, "Now and then someone near you is hollowed without a word.",
                 "A member of an organisation within 12 blocks, about one every 20 seconds.");
+        passive(cards, "Nose for Sickness", SecondLawFx.WHEEL + "patient_zero", SecondLaw.DISEASE_ENVOY, "You see the sick through walls.",
+                "Every creature ill with your Strain within " + n(SecondLawPassives.NOSE) + " blocks, with its stage and its Rot.");
+        passive(cards, "Embodiment", SecondLawFx.WHEEL + "divide", SecondLaw.CHILD_OF_DECAY, "A killing blow costs Colonies instead of your life.",
+                SecondLawBodies.EMBODIMENT_COLONIES + " Colonies, once every " + s(SecondLawBodies.EMBODIMENT_EVERY) + "s. If it cannot answer, an Avatar does, then a Reservoir. What pierces, like another Certain Death, is not stopped.");
+        passive(cards, "Partial Godhood", SecondLawFx.WHEEL + "mythical_form", SecondLaw.DOOMED_ONE, "Four more hearts and Resistance I.",
+                "Arrows and thrown things do a quarter less to you. Exactly at Sequence 3 two of the hearts are in the hand, and every older ability keeps its Sequence 4 strength.");
+        passive(cards, "Prayers", SecondLawFx.WHEEL + "the_left_hand", SecondLaw.LEFT_HAND, "You hear who prays to the Monarch of Decay.",
+                "At a Ritual Table within " + n(SecondLawPassives.PRAYER_HEARING) + " blocks. Answering costs " + SecondLawPassives.PRAYER_COST + " spirituality, cures them, and gives you " + SecondLawPassives.PRAYER_LEVELS + " of their levels.");
+        passive(cards, "Sudden Onset", SecondLawFx.WHEEL + "outbreak", SecondLaw.LEFT_HAND, "Your Strain can skip Incubation.", "Switch it on or off in My Strain.");
+        passive(cards, "Out of Step", SecondLawFx.WHEEL + "the_rivers_pace", SecondLaw.TIME_GIANT, "Time does not treat you like the others.",
+                "Enemies within " + n(SecondLawPassives.OUT_OF_STEP) + " blocks are slowed, and what is put on you runs out in half the time.");
+        passive(cards, "The Most Terrible Pathogen", SecondLawFx.WHEEL + "old_age", SecondLaw.GOD_OF_DECAY, "The Rot you cause stays.",
+                "Only a purifier of your Sequence or stronger can lower it. Nothing slows you.");
+        passive(cards, "Virus Incarnation", SecondLawFx.WHEEL + "one_virus", SecondLaw.SECOND_LAW, "You have no single body.",
+                "While anything carries your Strain and you hold at least " + SecondLawBodies.VIRUS_COLONIES + " Colonies, death costs you all of them and you stand up out of the nearest carrier at half health.");
+        passive(cards, "Entropy", SecondLawFx.WHEEL + "the_arrow", SecondLaw.SECOND_LAW, "Whatever an enemy does wears it down.",
+                "Each blow and each ability within " + n(SecondLawPassives.ENTROPY) + " blocks of you adds " + n(SecondLawPassives.ENTROPY_ROT) + " Rot to whoever did it.");
     }
 
     // =========================
@@ -149,6 +170,33 @@ public final class SecondLawGuide {
             case "parasitic_counterpart" -> "Reach " + n(SecondLawCorruption.COUNTERPART_RANGE) + " blocks. It cannot replace a player.";
             case "live_off_the_host" -> n(SecondLawCorruption.HOST_REACH) + " blocks, " + SecondLawCorruption.HOST_MOST + " members at most.";
             case "collapse" -> "The one you look at if any of it is hollow, else the most hollow one within " + n(SecondLawCorruption.COLLAPSE_REACH) + " blocks. Never your own.";
+            case "release" -> "Aim up to " + n(SecondLawDisease.RELEASE_RANGE) + " blocks. Radius " + n(SecondLawDisease.RELEASE_RADIUS) + ", then " + n(SecondLawDisease.RELEASE_RADIUS_5) + ", then as wide as Decline. " + SecondLawDisease.RELEASE_COLONIES + " Colonies.";
+            case "let_it_sleep" -> "Lasts " + s(SecondLawDisease.SLEEP_TICKS) + "s, and whoever catches it meanwhile sleeps too. Cases that already show are not put back to sleep.";
+            case "outbreak" -> n(SecondLawDisease.OUTBREAK_REACH) + " blocks. It ends Let It Sleep.";
+            case "mutate" -> "" + SecondLawDisease.MUTATE_COLONIES + " Colonies, paid when you have chosen.";
+            case "patient_zero" -> "Reach " + n(SecondLawDisease.ZERO_RANGE) + " blocks, " + s(SecondLawDisease.ZERO_TICKS) + "s, burst " + n(SecondLawDisease.ZERO_BURST) + " blocks. Immunity does not help. " + SecondLawDisease.ZERO_COLONIES + " Colonies.";
+            case "call_it_back" -> "Reach " + n(SecondLawDisease.CALL_BACK_RANGE) + " blocks. It cannot cure a Patient Zero.";
+            case "rot_away" -> "Reach " + n(SecondLawRotting.ROT_RANGE) + " blocks, " + SecondLawRotting.ROT_SECONDS + "s. A cleanse does not stop it, your death does.";
+            case "dissolve" -> s(SecondLawRotting.DISSOLVE_TICKS) + "s. Your own blows do nothing meanwhile, but you can cast.";
+            case "divide" -> "Bodies at Sequence 5 to 0: 1, 1, 2, 3, 4, 6. The Colonies stay locked in a body and are lost if it is killed. The copy at 5 has " + pct(SecondLawBodies.COPY_HEALTH) + " of your health for " + s(SecondLawBodies.COPY_TICKS) + "s, and you miss " + pct(SecondLawBodies.COPY_MISSES) + ". Trade places within " + n(SecondLawBodies.TRADE_RANGE) + " blocks.";
+            case "reservoir" -> "Reach " + n(SecondLawBodies.RESERVOIR_RANGE) + " blocks, one at a time. A cure of its host ends it.";
+            case "burst" -> "" + SecondLawBodies.BURST_COLONIES + " Colonies. Certain Death " + n(SecondLawBodies.BURST_DEATH_RADIUS) + " blocks. Sure Hit " + SecondLawBodies.BURST_SURE_TARGETS + " enemies within " + n(SecondLawBodies.BURST_SURE_RADIUS) + ", " + n(SecondLawBodies.BURST_SURE_DAMAGE) + " damage each.";
+            case "mythical_form" -> s(SecondLawForms.SWOLLEN_TICKS) + "s at Sequence 4, " + s(SecondLawForms.HAND_TICKS) + "s at 3, " + s(SecondLawForms.TIME_TICKS) + "s at 2, until you end it from 1. A sore infects " + n(SecondLawForms.SORE_RADIUS) + " blocks. After it you are weak for " + s(SecondLawForms.WEAK_TICKS) + "s, except at Sequence 0.";
+            case "decline" -> "48, 64, 96, 128 blocks at Sequence 4 to 1. " + n(SecondLawDecline.ROT_NEAR) + " Rot a second within " + n(SecondLawDecline.NEAR) + " blocks, " + n(SecondLawDecline.ROT_FAR) + " beyond. Powers lose " + pct(SecondLawDecline.WEAR) + " a second, shots " + pct(SecondLawDecline.SHOT_LOSS) + " a block. Purifying light halves it.";
+            case "certain_death" -> "Those stronger than you lose " + pct(SecondLawDoom.DEATH_LOSS_STRONGER) + ". Dying takes 1.5% of max health a second until it is purified. Stand-ins and Avatars die in place of the real one, and no ward helps.";
+            case "sure_hit" -> "Reach " + n(SecondLawDoom.SURE_RANGE) + " blocks, at whoever you look at or saw in the last " + s(SecondLawDoom.SEEN_FOR) + "s. Shields and death wards still work.";
+            case "the_left_hand" -> "It opens " + s(SecondLawHand.HEARTBEAT) + "s after the heartbeat. Sequence 2 and stronger get free after " + s(SecondLawHand.ANGEL_HELD) + "s. A blow for " + pct(SecondLawHand.LOWERED_BY) + " of your health lowers it. In the Mythical Form it costs half and lasts " + s(SecondLawHand.GROWN_TICKS) + "s.";
+            case "withering_palm" -> s(SecondLawDoom.PALM_TICKS) + "s, everything from within " + n(SecondLawDoom.PALM_ANGLE) + " degrees to each side.";
+            case "grave_dirt" -> "" + SecondLawDoom.DIRT_PIECES + " pieces, " + n(SecondLawDoom.DIRT_DAMAGE) + " damage each.";
+            case "the_rivers_pace" -> n(SecondLawTime.PACE_RADIUS) + " blocks, " + s(SecondLawTime.PACE_TICKS) + "s, where you cast it. Bosses keep two thirds of their speed. Broken: " + pct(SecondLawTime.BROKEN_MISSES) + " of blows miss and casts come late. Nothing slows a God of Decay.";
+            case "cut_the_moment" -> "Reach " + n(SecondLawTime.CUT_RANGE) + " blocks. No beginning and No outcome wait " + s(SecondLawTime.CUT_LASTS) + "s for their " + SecondLawTime.CUT_THINGS + " things. No process finishes a disease, Rot Away, burning, poison and Dying, but not Old Age.";
+            case "old_age" -> "Reach " + n(SecondLawAges.OLD_AGE_RANGE) + " blocks. It gives " + n(SecondLawAges.OLD_AGE_ROT) + " Rot a second for " + SecondLawAges.OLD_AGE_SECONDS + "s, so about 20 Rot from earlier in the fight is enough. Bosses take half. If you die or leave, all it lost comes back.";
+            case "the_years_fall" -> n(SecondLawAges.YEARS_RADIUS) + " blocks, " + n(SecondLawAges.YEARS_ROT) + " Rot a second. The undead lose " + pct(SecondLawAges.UNDEAD_CRUMBLE) + " of their health a second, bosses 1%. The world is back after " + s(SecondLawAges.YEARS_BACK) + "s.";
+            case "it_is_obsolete" -> n(SecondLawAges.OBSOLETE_RANGE) + " blocks. A sealed artifact sleeps " + s(SecondLawAges.ARTIFACT_SLEEPS) + "s, an ability is gone for " + s(SecondLawAges.ABILITY_GONE) + "s. With nothing there it costs nothing.";
+            case "the_arrow" -> n(SecondLawEnd.ARROW_RADIUS) + " blocks, " + s(SecondLawEnd.ARROW_TICKS) + "s, where you cast it. It ends if you die or leave the dimension.";
+            case "equilibrium" -> n(SecondLawEnd.EVEN_RADIUS) + " blocks. It cannot kill. A boss gives or takes at most " + pct(SecondLawEnd.EVEN_BOSS) + " of its health.";
+            case "one_virus" -> "Nothing is paid until you pick. The carrier dies; a boss or player loses " + pct(SecondLawBodies.GREAT_LOSES) + " of its health instead.";
+            case "ragnarok" -> n(SecondLawRagnarok.RADIUS) + " blocks, " + SecondLawRagnarok.SECONDS + "s, about 60 Rot in all. The end takes whoever has " + n(SecondLawRagnarok.ENDS_AT) + " Rot. Bosses take half and never end outright. It stops if your last body dies or an enemy drives you out.";
             default -> "";
         };
     }

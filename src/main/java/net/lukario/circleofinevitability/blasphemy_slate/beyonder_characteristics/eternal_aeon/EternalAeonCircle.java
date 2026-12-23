@@ -677,7 +677,7 @@ final class EternalAeonCircle {
             LivingEntity dead = event.getEntity();
             if (!(dead.level() instanceof ServerLevel sl)) return false;
             Circle circle = Circle.on(dead);
-            if (circle != null && triggers(circle).contains(Trigger.WOULD_DIE)) {
+            if (circle != null && triggers(circle).contains(Trigger.WOULD_DIE) && !circle.isHeld(dead)) {
                 dead.setHealth(1);
                 circle.loop(dead);
                 return true;

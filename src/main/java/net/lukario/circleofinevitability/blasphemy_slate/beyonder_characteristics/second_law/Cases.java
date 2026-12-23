@@ -128,6 +128,7 @@ public final class Cases {
 
     /** Whether this Strain could take this one now. */
     public static boolean canCatch(LivingEntity victim, LivingEntity owner) {
+        owner = SecondLawBodies.mindOf(owner);
         if (!victim.isAlive() || victim == owner || victim instanceof ArmorStand || victim.isSpectator() || !canCarry(victim)) return false;
         if (victim instanceof Player player && player.getAbilities().instabuild) return false;
         // a player's Strain takes everyone who is not on their side; a mob's only whom it really fights
@@ -154,7 +155,9 @@ public final class Cases {
 
     /** 'deliberate': put on it on purpose, so a harmless creature catches it too. False if it did not catch it. */
     public static boolean infect(LivingEntity victim, @Nullable LivingEntity owner, boolean deliberate) {
-        if (owner == null || !(victim.level() instanceof ServerLevel sl) || !canCatch(victim, owner)) return false;
+        if (owner == null || !(victim.level() instanceof ServerLevel sl)) return false;
+        owner = SecondLawBodies.mindOf(owner);
+        if (!canCatch(victim, owner)) return false;
         Strain strain = Strain.of(owner);
         if (!deliberate && strain.sparesHarmless && isHarmless(victim, owner)) return false;
         if (all(owner).size() >= MOST) return false;
@@ -164,7 +167,7 @@ public final class Cases {
         CASES.computeIfAbsent(victim.getUUID(), id -> new LinkedHashMap<>()).put(owner.getUUID(), c);
         for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);
         tell(listener -> listener.caught(c));
-        if (strain.sudden && SecondLaw.sequenceOf(owner) <= SecondLaw.LEFT_HAND) enter(c, Case.Stage.SYMPTOMS);
+        if (strain.sudden && !c.isAsleep() && SecondLaw.sequenceOf(owner) <= SecondLaw.LEFT_HAND) enter(c, Case.Stage.SYMPTOMS);
         return true;
     }
 
@@ -188,6 +191,7 @@ public final class Cases {
     // =========================
 
     public static @Nullable Case of(LivingEntity victim, LivingEntity owner) {
+        owner = SecondLawBodies.mindOf(owner);
         return CASES.getOrDefault(victim.getUUID(), Map.of()).get(owner.getUUID());
     }
 
@@ -201,6 +205,7 @@ public final class Cases {
     }
 
     public static List<Case> all(LivingEntity owner) {
+        owner = SecondLawBodies.mindOf(owner);
         List<Case> found = new ArrayList<>();
         for (Map<UUID, Case> cases : CASES.values()) {
             Case c = cases.get(owner.getUUID());
@@ -296,7 +301,7 @@ public final class Cases {
     }
 
     public static void end(Case c, End why) {
-        if (!isRunning(c)) return;
+        if (!isRunning(c) || why == End.CURED && net.lukario.circleofinevitability.combat.OneWay.stops(c.victim, null)) return;
         tell(listener -> listener.ended(c, why));
         hide(c);
         for (Trait trait : c.traits()) if (trait.isCarrier()) trait.end(c);
@@ -313,11 +318,13 @@ public final class Cases {
 
     /** Nobody is immune to this owner's Strain any more. */
     public static void forgetImmunity(LivingEntity owner) {
-        IMMUNITY.values().forEach(map -> map.remove(owner.getUUID()));
+        UUID mind = SecondLawBodies.mindOf(owner).getUUID();
+        IMMUNITY.values().forEach(map -> map.remove(mind));
     }
 
     /** This one is not immune to this owner's Strain any more (Relapse). */
     static void forgetImmunity(LivingEntity owner, LivingEntity victim) {
+        owner = SecondLawBodies.mindOf(owner);
         Map<UUID, Immunity> its = IMMUNITY.get(victim.getUUID());
         if (its != null) its.remove(owner.getUUID());
     }

@@ -332,6 +332,7 @@ public final class Decree {
 
     /** True when a Decree forbids 'rule' to this entity where it stands now. */
     public static boolean forbids(LivingEntity entity, Rule rule) {
+        if (entity != null && net.lukario.circleofinevitability.combat.OneWay.bans(entity, rule)) return true;                // no Decree: nothing is undone there
         if (entity == null || WRITTEN.isEmpty()) return false;
         for (Decree decree : WRITTEN) {
             if (decree.bound(entity, rule)) return true;
@@ -344,6 +345,7 @@ public final class Decree {
      * the Violation and runs its onViolation (once per VIOLATION_GAP for the same Rule). False: it is allowed.
      */
     public static boolean violate(LivingEntity entity, Rule rule) {
+        if (entity != null && net.lukario.circleofinevitability.combat.OneWay.bans(entity, rule)) return true;
         if (entity == null || WRITTEN.isEmpty() || !(entity.level() instanceof ServerLevel)) return false;
         boolean forbidden = false;
         for (Decree decree : new ArrayList<>(WRITTEN)) {

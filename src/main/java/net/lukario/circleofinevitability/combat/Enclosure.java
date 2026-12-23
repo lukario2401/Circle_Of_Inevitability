@@ -152,6 +152,16 @@ public final class Enclosure {
         return owners;
     }
 
+    /** Enemy fields, walls or domes near a point lose this share (0.05 = a twentieth) of their whole time. Weathering.wear does all kinds at once. */
+    public static void wearNear(ServerLevel level, Vec3 point, double radius, java.util.function.Predicate<LivingEntity> whose, float share) {
+        if (share <= 0f) return;
+        for (Enclosure enclosure : new ArrayList<>(OPEN)) {
+            if (enclosure.closed || enclosure.level != level || !whose.test(enclosure.owner) || enclosure.center.distanceToSqr(point) > radius * radius) continue;
+            enclosure.age += Math.max(1, Math.round(enclosure.lasts * share));
+            if (enclosure.age >= enclosure.lasts) enclosure.end();
+        }
+    }
+
     private static Enclosure find(LivingEntity owner, String name) {
         for (Enclosure open : OPEN) {
             if (!open.closed && open.name.equals(name) && open.owner.getUUID().equals(owner.getUUID())) return open;

@@ -274,7 +274,7 @@ public final class Dome {
     /** Its whole time again, from now. */
     public static void renew(LivingEntity owner, String name) {
         Dome dome = find(owner, name);
-        if (dome != null) {
+        if (dome != null && !OneWay.stops(owner, null)) {
             dome.age = 0;
             dome.weakUntil = 0;
         }
@@ -352,6 +352,16 @@ public final class Dome {
         for (Dome dome : new ArrayList<>(RAISED)) {
             if (dome.closed || dome.level != level || !whose.test(dome.owner) || dome.center.distanceToSqr(point) > radius * radius) continue;
             dome.age += ticks;
+            if (dome.age >= dome.lasts) dome.end();
+        }
+    }
+
+    /** Enemy fields, walls or domes near a point lose this share (0.05 = a twentieth) of their whole time. Weathering.wear does all kinds at once. */
+    public static void wearNear(ServerLevel level, Vec3 point, double radius, java.util.function.Predicate<LivingEntity> whose, float share) {
+        if (share <= 0f) return;
+        for (Dome dome : new ArrayList<>(RAISED)) {
+            if (dome.closed || dome.level != level || !whose.test(dome.owner) || dome.center.distanceToSqr(point) > radius * radius) continue;
+            dome.age += Math.max(1, Math.round(dome.lasts * share));
             if (dome.age >= dome.lasts) dome.end();
         }
     }

@@ -20,6 +20,14 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Who belongs together: a village, a pack, a raid, a master's court, a player's team | [`Organisations`](#organisations-who-belongs-together) | `combat/` |
 | Hold every blow of one attacker back whole and let it land later, unless something denies it by then | [`FiledDamage`](#fileddamage-a-blow-that-comes-due-later) | `combat/` |
 | Slip out of a domain, a Decree or an abolished rule at the moment it catches you | [`Zone.addEscape`](#slipping-out-of-what-binds) | `combat/` |
+| A mob that everyone sees as a player, with their skin, armor, hands and name (a double, an avatar, a clone, a stolen face) | [`Likeness`](#likeness-a-mob-with-a-players-face) | `combat/` |
+| Real blocks that age for a while and then are what they were (wood sags, stone crumbles, iron rusts, crops wither), a few at a time however wide the field is | [`BlockAging`](#blockaging-blocks-that-age-and-grow-back) | `combat/` |
+| Wear down whatever an enemy holds up by power (fields, walls, domes, enclosures, conjured weapons and armor) by a share of its time | [`Weathering.wear`](#weatheringwear-powers-wear-away) | `combat/` |
+| Make time run slower or faster for one body: walking, flying, striking, jumping and falling together | [`Tempo`](#tempo) | `status/` |
+| Let the next things someone does begin, happen, and lead to nothing | [`InVain`](#invain) | `status/` |
+| Take away ONE ability of someone for a while, not a key and not all of them | [`SpellSeal`](#spellseal) | `status/` |
+| A death nobody dealt: no ward, stand-in or totem helps, only a power that starts a life over | [`NaturalDeath`](#naturaldeath) | `combat/` |
+| Somewhere, or for someone, nothing can be undone: no healing, cleansing, purifying, renewed absorption, rewinding or return from death, whoever tries | [`OneWay`](#oneway-nothing-is-undone) | `combat/` |
 | Store study/favorites/selection for key variants and individual wheel spells | [`AbilityCatalog`, `AbilityStudy`](#study-prediction-and-borrowed-powers) | `combat/` |
 | Predict moving targets, inspect an entity or lend a concrete spell | [`Prediction`, `Dossier`, `AbilityGrants`](#study-prediction-and-borrowed-powers) | `combat/` |
 | Modify the next successful cast's cost and damage, with the current spell ID available | [`NextCast`, `CastContext`](#study-prediction-and-borrowed-powers) | `combat/` |
@@ -4797,3 +4805,163 @@ BodyPose.isHeld(caster, Pose.SLEEPING)
 - `Pose.SLEEPING` makes the body very small (0.2 blocks), so a player can hardly hit it. `Pose.SWIMMING` keeps 0.6 blocks, but only players lie down in it: a mob stays upright.
 - Not saved: a relog, a respawn or a restart stands a player up. Let go of it in `leaves` and `clearState` as well.
 - The model is Sickbed in `SecondLawPatient` (`lieDown`, `getUp`): moving away, a hard blow or the clock ends it.
+
+## Likeness: a mob with a player's face
+
+The mob's own body is hidden, and a likeness of the player walks where it walks, looks where it looks and swings when it swings.
+
+```java
+LivingEntity face = Likeness.wear(mob, player);   // from now on; null if it could not be placed. A new face replaces the old
+Likeness.faceOf(mob);                             // the likeness it wears now, or null
+Likeness.bodyOf(entity);                          // the mob behind a likeness, or null when this is none
+Likeness.takeOff(mob);                            // its own body is seen again
+```
+
+- The likeness is only a look (a vanilla `Mannequin`). No ability picks it or counts it as an enemy, arrows pass it by, and a player's blow at it lands on the mob, enchantments and all. `Spells.livingAround` does find it: skip it with `Likeness.bodyOf(one) != null` if that matters.
+- What it holds and wears is a copy with no effect. Give the mob its own health, armor and damage.
+- Use a mob as big as a person, or blows and arrows will seem to miss.
+- It goes when the mob dies, vanishes or leaves the dimension. Not saved.
+- Used by the Avatars of the Second Law Pathway (`SecondLawAvatars.java`). The Chaos Mist's Substitute Figurine has an older one of its own.
+
+## BlockAging: blocks that age and grow back
+
+For decay, entropy, a hundred years in a minute. One table says what a block becomes as it ages, and everything goes back to what it was first.
+
+```java
+// in a field, every 2 ticks: up to 3 blocks somewhere within 48 blocks, found in 40 tries, for 5 minutes. Returns how many aged
+BlockAging.sprinkle(caster, sl, center, 48, 3, 40, 6000, pos -> MyFx.flakes(sl, pos));
+
+BlockAging.age(caster, sl, pos, 6000);          // this block, one stage. false: it does not age, or may not be changed
+BlockAging.next(state);                         // what it would become, or null
+BlockAging.isAged(sl, pos);   BlockAging.original(sl, pos);   BlockAging.restore(sl, pos);   BlockAging.restoreAll(sl);
+BlockAging.becomes("stone", "cobblestone");     // one more line of the table, once, in a static block
+BlockAging.chain("smooth_stone", "stone", "cobblestone", "gravel");
+```
+
+| Block | Ages into |
+| --- | --- |
+| Logs, stems, bamboo blocks | stripped |
+| Planks | their slab: they sag |
+| Stone, deepslate, granite, diorite, andesite, tuff | cobblestone (or its cobbled form), then gravel |
+| Bricks of stone, deepslate, blackstone, nether brick | cracked, then rubble |
+| Sandstone | sand |
+| Iron blocks, iron bars | raw iron, copper-red bars |
+| Copper that is not waxed | the next stage of its patina |
+| Grass, podzol, moss | dirt, then coarse dirt |
+| Crops, leaves, small flowers, short grass | back to seedlings, gone, dead bushes, dry grass |
+
+- **The budget is yours, not the radius's.** `sprinkle` picks random places near the surface or near the height of the center and stops at `most`. A wider field changes more slowly and costs the same.
+- **It grows back** when its time is up, when its chunk unloads and when the server stops. Ageing again starts the time over and still leads back to the first block. A whole block waits while somebody stands where it has to come back. Only a crash of the server can leave aged blocks behind.
+- **What people change stays theirs.** Whatever is something else by then is left alone, and what a player placed less than a minute ago (`TOUCHED`) does not age.
+- **Never** block entities, unbreakable blocks, doors, or a block whose change would let something fall, pop off or flow. Gravel that loses its hold turns back at once instead of falling.
+- **Who may.** Nothing ages while the mobGriefing rule is off. Mobs also need `BeyonderMobRules.MOBS_CHANGE_BLOCKS`; players only age what they may build on. Pass `null` as the cause for the world itself, which asks nobody.
+
+Used by the Second Law Pathway's Decline.
+
+## Weathering.wear: powers wear away
+
+```java
+Weathering.wear(sl, center, radius, owner -> Spells.isEnemy(caster, owner), 0.05f);   // each loses a twentieth of its whole time
+```
+
+It reaches every `Zone`, `Dome`, `Wall` and `Enclosure` whose owner passes the test, and every `ConjuredWeapon` and `ConjuredArmor` on such a one; what has no time limit does not wear. Call it once a second for a field. One kind alone: `Zone.wearNear(...)`, `ConjuredWeapon.wear(entity, share)` and so on. `ageNear(..., ticks)` takes a fixed number of ticks instead.
+
+### Tempo
+
+How fast time runs for one body. At a third it still jumps as high as ever, only slowly.
+
+```java
+Tempo.apply(target, "my_pathway_slow", 1.0 / 3, 10);    // a third of its speed for half a second: call it again and again
+Tempo.of(target);                                       // its speed now (1 = its own)
+Tempo.remove(target, "my_pathway_slow");
+```
+
+- **Reasons never add up.** Every name is its own reason. The slowest counts, and only if nothing slows it the fastest does.
+- **What it changes:** walking, flying, jumping, gravity and how fast it strikes. Not timers, effects or cooldowns; shots in the air are `ProjectileTempo`'s.
+- For players and mobs. Nothing is saved. Between `SLOWEST` (0.05) and `FASTEST` (4).
+
+Used by the Second Law Pathway's The River's Pace.
+
+### InVain
+
+The next things someone does begin, happen, and lead to nothing. They still swing, shoot, cast and pay for it.
+
+```java
+InVain.next(target, 3, 1200, one -> MyFx.nothing(one));   // the next 3 things within a minute; runs for each of them (may be null)
+InVain.left(target);
+InVain.end(target);
+```
+
+| One thing is | What becomes of it |
+|---|---|
+| a blow (a sweep is one) | it does not land |
+| a shot (a volley is one) | it flies, and is gone where it hits |
+| an ability that was paid for | for `WINDOW` (40) ticks nothing the caster does harms anyone, heals or strengthens them, and the `Zone`, `Dome`, summons or `Form` it brought are gone at once |
+
+- What was under way before goes on: a shot in the air, a wound that bleeds, a field that stands.
+- A move, a teleport or a hold that an ability brought is not taken back.
+- Opening a menu costs nothing and is no thing. What a player pays for inside a menu is not counted either.
+
+Used by the Second Law Pathway's Cut the Moment (No outcome).
+
+### SpellSeal
+
+One ability cannot be used for a while: one entry of one wheel. By what they cast before, for players and Beyonder mobs.
+
+```java
+Casts.Cast last = Casts.last(target);                     // what it cast last
+if (last != null) SpellSeal.seal(target, last, 1200);     // false: this kind of cast cannot be sealed (a combo)
+SpellSeal.canSeal(last);   SpellSeal.ticksLeft(target, last);   SpellSeal.unsealAll(target);
+```
+
+- A player who tries it is told how long it takes, and pays nothing.
+- An ability that has a key of its own is sealed with `KeySeal`.
+- Logging out does not help. Forgotten when the server stops.
+
+Used by the Second Law Pathway's It Is Obsolete.
+
+### NaturalDeath
+
+It was simply this one's time: old age, the end of a life's thread, the last page. There is no blow to stop, so no `DeathWard`, `Substitute`, totem or `DamageLink` helps. Only a power that starts a whole life over does: Reincarnation (Death, Wheel Of Fortune) and the Resurrection of the Fool's Mask.
+
+```java
+switch (NaturalDeath.die(target, caster, true)) {
+    case DEAD   -> ...      // it is gone; 'caster' has the credit for it
+    case REBORN -> ...      // it started over
+    case SPARED -> ...      // it cannot die at all (creative, a spectator, a training dummy)
+}
+NaturalDeath.die(target, null, false);                    // nobody's work, and not even a new life is allowed
+NaturalDeath.addRebirth(dying -> MyPhoenix.rises(dying)); // once, in a static block: it raises them itself and says true
+```
+
+- A `DeathWard` that is a rebirth and not a save is armed under the name `NaturalDeath.REBIRTH` (`DeathWard.armWhen` with an ability name). Unnamed wards of a Death or Wheel Of Fortune Beyonder count as their Reincarnation.
+- To kill someone who fights back, use `Spells.execute` or `Spells.strikeThrough`. This is for the rare death that is nobody's blow.
+
+Used by the Second Law Pathway's Old Age.
+
+## OneWay: nothing is undone
+
+For an arrow of time, a wound that never closes, a death that is final. You say whom it holds; the rest is done.
+
+```java
+OneWay.addRule(new OneWay.Rule() {                                             // once, in a static block or a setUp
+    public boolean holds(LivingEntity entity) { return isInMyField(entity); }  // asked often: keep it cheap
+    public boolean yields(LivingEntity entity, LivingEntity to) { return false; }  // optional: a power of the same rank gets through
+    public void refused(LivingEntity entity) { MyFx.no(entity); }              // optional: its look, once a second at most
+});
+
+OneWay.holds(entity)                    // is it held now
+if (OneWay.stops(entity, by)) return;   // in your own power that turns something back (a rewind, a loop, a renewal). by: whose power, or null
+```
+
+| What | How it is stopped |
+| --- | --- |
+| Healing, totems, `Rot.purify`, a harmful effect taken off (milk too) | Refused when it is tried |
+| Health or absorption put back, Rot lowered, harmful effects wiped by a power that asks nobody | Put right within a tick |
+| Any second life, `DeathWard`, sealed ward or stand-in that cancels the death | They die on the next tick, wherever they are by then |
+
+- **It is for everyone it holds,** friends and the caster too. Creative players and spectators are never held, and /kill dummies stay alive.
+- **A place is only kept if the power asks.** A rewind that moves somebody back still moves them unless it calls `stops` first.
+- **Not covered:** endless effects (gear puts them on and takes them off), fire going out, new shields and domes that are cast afresh, and damage that is prevented instead of undone.
+
+Used by the Second Law Pathway's The Arrow.

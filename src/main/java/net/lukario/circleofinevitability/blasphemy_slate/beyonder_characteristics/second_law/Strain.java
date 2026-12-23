@@ -54,6 +54,7 @@ public final class Strain {
     // =========================
 
     public static Strain of(LivingEntity owner) {
+        owner = SecondLawBodies.mindOf(owner);
         CompoundTag tag = root(owner).getCompoundOrEmpty(TAG);
         Strain strain = new Strain();
         strain.sequence = SecondLaw.sequenceOf(owner);

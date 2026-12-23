@@ -247,6 +247,7 @@ public final class EternalAeonTrinity {
             Spells.tell(player, Component.literal("That moment is out of your reach."));
             return false;
         }
+        if (net.lukario.circleofinevitability.combat.OneWay.stops(player, player)) return false;
         EternalAeonFx.flash(sl, EternalAeonFx.PAST_SELF, player.position(), player.getYRot(), EternalAeonFx.SEPIA, 1f, 30);
         leftLook(sl, player);
         player.teleportTo(then.place().x, then.place().y, then.place().z);

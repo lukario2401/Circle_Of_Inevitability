@@ -88,6 +88,13 @@ public class PacketHandler {
                 .consumerMainThread(CDeafenedPacket::handle)
                 .add();
 
+        // The Second Law Pathway's Left Hand fills one player's screen (SecondLawFxHighest, client/second_law/LeftHandOverlay)
+        INSTANCE.messageBuilder(CLeftHandPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CLeftHandPacket::encode)
+                .decoder(CLeftHandPacket::new)
+                .consumerMainThread(CLeftHandPacket::handle)
+                .add();
+
         // The Chaos Mist Pathway's Vortex: who can be tied in, and the lines that were drawn (ChaosMistPathwayVortex, client/chaos_mist/ChaosMistPathwayVortexScreen)
         INSTANCE.messageBuilder(ChaosMistPathwayVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ChaosMistPathwayVortexPacket::encode)

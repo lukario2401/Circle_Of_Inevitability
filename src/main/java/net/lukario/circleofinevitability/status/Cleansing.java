@@ -45,7 +45,7 @@ public final class Cleansing {
 
     /** Every status that listens here is taken off 'entity' (potion effects and fire are left alone). */
     public static void cleanseStatuses(LivingEntity entity) {
-        if (entity == null || entity.level().isClientSide()) return;
+        if (entity == null || entity.level().isClientSide() || net.lukario.circleofinevitability.combat.OneWay.stops(entity, null)) return;
         for (Consumer<LivingEntity> listener : LISTENERS) {
             try {
                 listener.accept(entity);

@@ -25,12 +25,27 @@ public final class Weathering {
             if(remaining>0)entity.addEffect(new MobEffectInstance(effect.getEffect(),remaining,effect.getAmplifier(),effect.isAmbient(),effect.isVisible(),effect.showIcon()));
         }
     }
+    /**
+     * What is held up by power wears away: every Zone, Dome, Wall and Enclosure near the point whose owner passes the test, and
+     * every ConjuredWeapon and ConjuredArmor on such a one, loses this share (0.05 = a twentieth) of its whole time.
+     */
+    public static void wear(ServerLevel sl,Vec3 center,double radius,java.util.function.Predicate<LivingEntity> whose,float share){
+        Zone.wearNear(sl,center,radius,whose,share);
+        Dome.wearNear(sl,center,radius,whose,share);
+        Wall.wearNear(sl,center,radius,whose,share);
+        Enclosure.wearNear(sl,center,radius,whose,share);
+        for(LivingEntity one:sl.getEntitiesOfClass(LivingEntity.class,net.minecraft.world.phys.AABB.ofSize(center,radius*2,radius*2,radius*2),
+                one->one.distanceToSqr(center)<=radius*radius&&whose.test(one))) {
+            net.lukario.circleofinevitability.status.ConjuredWeapon.wear(one,share);
+            net.lukario.circleofinevitability.status.ConjuredArmor.wear(one,share);
+        }
+    }
     public static void area(LivingEntity owner,ServerLevel sl,Vec3 center,double radius,int extraTicks){
         if(extraTicks<=0)return;
         for(LivingEntity target:Spells.enemiesAround(owner,sl,center,radius)) {
             effects(target,extraTicks,false);Marks.age(target,extraTicks);
             for(var adapter:List.copyOf(ADAPTERS))adapter.accept(target,extraTicks);
-            if(Construct.isBuilt(target))Construct.extend(target,-extraTicks);
+            if(Construct.isBuilt(target))Construct.age(target,extraTicks);
             else if(Marionette.isSummoned(target))Marionette.ageSummon(target,extraTicks);
         }
         Zone.ageNear(sl,center,radius,e->Spells.isEnemy(owner,e),extraTicks);

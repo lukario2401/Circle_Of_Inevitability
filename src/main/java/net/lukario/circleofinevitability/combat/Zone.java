@@ -363,6 +363,16 @@ public final class Zone {
         }
     }
 
+    /** Enemy fields, walls or domes near a point lose this share (0.05 = a twentieth) of their whole time. Weathering.wear does all kinds at once. */
+    public static void wearNear(ServerLevel level, Vec3 point, double radius, java.util.function.Predicate<LivingEntity> whose, float share) {
+        if (share <= 0f) return;
+        for (Zone zone : new ArrayList<>(OPEN)) {
+            if (zone.closed || zone.level != level || !whose.test(zone.owner) || zone.center().distanceToSqr(point) > radius * radius) continue;
+            zone.age += Math.max(1, Math.round(zone.lasts * share));
+            if (zone.age >= zone.lasts) zone.end();
+        }
+    }
+
     private static Zone find(LivingEntity owner, String name) {
         for (Zone zone : OPEN) {
             if (!zone.closed && zone.name.equals(name) && zone.owner.getUUID().equals(owner.getUUID())) return zone;

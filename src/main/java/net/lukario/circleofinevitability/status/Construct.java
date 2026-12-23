@@ -234,6 +234,14 @@ public final class Construct {
     }
 
     /** It stands 'ticks' longer (a Divine Kingdom where made things do not run out). */
+    public static void age(Entity entity, int ticks) {
+        Built built = entity == null ? null : BUILT.get(entity.getUUID());
+        if (built == null || ticks <= 0 || built.until == Long.MAX_VALUE) return;
+        built.until -= ticks;
+        Marionette.ageSummon(entity, ticks);
+    }
+
+    /** It lasts this much longer. */
     public static void extend(Entity entity, int ticks) {
         Built built = entity == null ? null : BUILT.get(entity.getUUID());
         if (built == null || ticks <= 0) return;

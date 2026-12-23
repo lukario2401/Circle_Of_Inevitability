@@ -125,6 +125,20 @@ public final class ConjuredWeapon {
         return (int) Math.max(0, drawn.started() + drawn.weapon().lasts - player.level().getGameTime());
     }
 
+    /** Every weapon it holds that way loses this share (0.05 = a twentieth) of its whole time. True if it had one that runs out. */
+    public static boolean wear(LivingEntity wielder, float share) {
+        Map<String, Drawn> mine = DRAWN.get(wielder.getUUID());
+        if (mine == null || share <= 0f) return false;
+        boolean worn = false;
+        for (Map.Entry<String, Drawn> entry : mine.entrySet()) {
+            Drawn drawn = entry.getValue();
+            if (drawn.weapon().lasts <= 0) continue;
+            entry.setValue(new Drawn(drawn.weapon(), drawn.started() - Math.max(1, Math.round(drawn.weapon().lasts * share))));
+            worn = true;
+        }
+        return worn;
+    }
+
     /** Puts it away now (its onEnd runs with PUT_AWAY). */
     public static void putAway(LivingEntity player, String name) {
         if (isDrawn(player, name)) finish(player, name, Ending.PUT_AWAY);

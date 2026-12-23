@@ -217,7 +217,14 @@ public final class Circle {
         if (left <= 0) fulfil();
     }
 
+    /** Whether something there forbids that this member goes back (combat/OneWay). */
+    public boolean isHeld(LivingEntity member) {
+        LivingEntity by = member.level() instanceof net.minecraft.server.level.ServerLevel sl && sl.getEntity(owner) instanceof LivingEntity one ? one : null;
+        return net.lukario.circleofinevitability.combat.OneWay.stops(member, by);
+    }
+
     private void reset(LivingEntity member, Snapshot then) {
+        if (isHeld(member)) return;
         if (resets.contains(Reset.PLACE) && member.level().dimension() == then.dimension()) {
             member.teleportTo(then.place().x, then.place().y, then.place().z);
             member.setYRot(then.yRot());

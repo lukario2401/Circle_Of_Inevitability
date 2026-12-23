@@ -52,6 +52,7 @@ public final class FateTimeline {
     public static boolean has(Entity entity, int ticksAgo) { return at(entity, ticksAgo) != null; }
     public static boolean rewind(Entity entity, int ticksAgo, boolean positionOnly) {
         Snapshot frame = at(entity, ticksAgo);
+        if (entity instanceof LivingEntity held && net.lukario.circleofinevitability.combat.OneWay.stops(held, null)) return false;
         if (frame == null || !entity.isAlive() || !(entity.level() instanceof ServerLevel sl)
                 || Root.has(entity, RootRestriction.TELEPORT) || entity.isPassenger() || entity.isVehicle()) return false;
         Vec3 destination = frame.position;

@@ -180,6 +180,16 @@ public final class Wall {
         }
     }
 
+    /** Enemy fields, walls or domes near a point lose this share (0.05 = a twentieth) of their whole time. Weathering.wear does all kinds at once. */
+    public static void wearNear(ServerLevel level, Vec3 point, double radius, java.util.function.Predicate<LivingEntity> whose, float share) {
+        if (share <= 0f) return;
+        for (Wall wall : new ArrayList<>(RAISED)) {
+            if (wall.closed || wall.level != level || !whose.test(wall.owner) || wall.middle.distanceToSqr(point) > radius * radius) continue;
+            wall.age += Math.max(1, Math.round(wall.lasts * share));
+            if (wall.age >= wall.lasts) wall.end();
+        }
+    }
+
     public record Raised(LivingEntity owner, String name, Object token) {}
     public static java.util.List<Raised> crossedBy(ServerLevel level, Vec3 from, Vec3 to) {
         java.util.List<Raised> hits=new java.util.ArrayList<>();
