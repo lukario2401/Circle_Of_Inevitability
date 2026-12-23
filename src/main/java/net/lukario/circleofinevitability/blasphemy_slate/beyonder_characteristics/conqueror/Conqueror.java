@@ -42,7 +42,7 @@ import java.util.function.Consumer;
 
 /**
  * Red Priest: the Hunter pathway (Red Priest) of Lord of the Mysteries. All seven keys are wheels (ConquerorWheels,
- * docs/pathways/conqueror/CONQUEROR.md). This class holds the first abilities (written before the wheels, each paying
+ * docs/pathways/red_priest/RED_PRIEST.md). This class holds the first abilities (written before the wheels, each paying
  * its own cost with pay(...), which a wheel takes over through viaWheel), the shared fire helpers and the events:
  *
  *   Hunter's Trap, Explosive Charge (Hunter 9), Provocation, Repugnant Aura (Provoker 8), Fire Ravens, Dash,

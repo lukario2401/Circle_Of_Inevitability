@@ -24,9 +24,9 @@ import java.util.List;
 import java.util.Map;
 
 /** Cosmetic asset adapter. No damage, statuses, weather changes, real blocks or movement.
- * /thunderfx <ability> previews its component assets, cue and icon, at small gallery scale.
- * /thunderfx all schedules every preview; /thunderfx bolt shows the branching bolt helper.
- * Asset dimensions, animation and production placement are documented in THUNDER_GOD_ASSETS.md.
+ * /tyrantfx <ability> previews its component assets, cue and icon, at small gallery scale.
+ * /tyrantfx all schedules every preview; /tyrantfx bolt shows the branching bolt helper.
+ * Asset dimensions, animation and production placement are documented in TYRANT_ASSETS.md.
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class ThunderGodFx {

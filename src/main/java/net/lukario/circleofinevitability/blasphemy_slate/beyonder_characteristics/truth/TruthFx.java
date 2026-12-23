@@ -25,7 +25,7 @@ import java.util.Set;
 /**
  * Every look and sound of the Chaos Mist Pathway (Truth.java). The abilities only call these. Its colours are the gray
  * between white and black; gold is only ever money, red only ever a verdict. The models are drawn by
- * tools/model_gen/truth (docs/pathways/truth/TRUTH.md says how to change one).
+ * tools/model_gen/truth (docs/pathways/chaos_mist/CHAOS_MIST.md says how to change one).
  */
 public final class TruthFx {
 

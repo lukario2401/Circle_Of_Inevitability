@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 /**
- * Disorder: how much an entity is bending the order of things right now, as a score from 0 up. What the Hand Of
- * Order's Sword of Judgment strikes hardest, and what Disorder Sense and Recognition show. Ask it from anywhere:
+ * Disorder: how much an entity is bending the order of things right now, as a score from 0 up. What the
+ * Justiciar's Sword of Judgment strikes hardest, and what Disorder Sense and Recognition show. Ask it from anywhere:
  *
  *   int disorder = Disorder.of(entity);
  *

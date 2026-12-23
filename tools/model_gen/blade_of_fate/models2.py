@@ -1,4 +1,4 @@
-"""The models of keys 5 and 6 of the Blade Of Fate pathway: the three women of the Mythical Form, and what False Death and
+"""The models of keys 5 and 6 of the Eternal Edict pathway: the three women of the Mythical Form, and what False Death and
 Fatebending show. sculpt.py says how a figure is made, pictures2.py draws the plates.
 
     python3 tools/model_gen/blade_of_fate/generate.py src/main/resources/assets/circle_of_inevitability --only models2

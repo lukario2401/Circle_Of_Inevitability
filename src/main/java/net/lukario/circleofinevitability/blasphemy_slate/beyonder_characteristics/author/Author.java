@@ -80,7 +80,7 @@ public final class Author {
     /** The wheel's hover text for each entry (shown when the mouse is over its icon). */
     static String description(String id) {
         return switch (id) {
-            case "observe" -> "Watch the enemy you aim at for up to 2 seconds to gain Insight on it (up to 5). Other Author powers spend that Insight.";
+            case "observe" -> "Watch the enemy you aim at for up to 2 seconds to gain Insight on it (up to 5). Other Visionary powers spend that Insight.";
             case "spectator_state" -> "Calm composure for 8 seconds: less damage from mob melee, and your next completed Observe gains an extra Insight.";
             case "awe" -> "Frighten the enemy you aim at for 3 seconds. With 2 Insight on it, also deals mental damage.";
             case "frenzy" -> "Spend 2 Insight: the enemy you aim at falters on its attacks for 6 seconds, and a mob loses its current target.";
@@ -97,7 +97,7 @@ public final class Author {
             case "dragon_form" -> "Your Mind Dragon form: less damage taken, more reach, flight and stronger claws, with a fear pulse on entry. Strain builds until it ends.";
             case "mind_storm" -> "A storm of thought in a cone ahead: three pulses of mental damage, the first adding Insight on everyone hit.";
             case "manipulate" -> "Spend 5 Insight to turn an ordinary hostile mob into your puppet for 12 seconds. Players and bosses deal you less damage instead.";
-            case "virtual_persona" -> "A mental double orbits you and intercepts one Author mental control aimed at you, then shatters.";
+            case "virtual_persona" -> "A mental double orbits you and intercepts one Visionary mental control aimed at you, then shatters.";
             case "mind_walk" -> "Spend 3 Insight to walk the mind link: after a moment you appear next to the target.";
             case "discern" -> "For 10 seconds Observe gains extra Insight, and enemies' delayed effects warn you just before they resolve.";
             case "foreshadow" -> "Spend 3 Insight on an enemy: its next direct attack on you triggers a heavy mental counter.";

@@ -83,7 +83,7 @@ def validate(root):
     assert len(set(decoded))==len(SOUNDS),'Duplicated audio'
     for rel,keys in manifest['shared_files'].items():
         data=json.loads((root/rel).read_text());assert all(k in data for k in keys),rel
-    doc=(REPO/'docs/pathways/filthy_monarch/FILTHY_MONARCH_ASSETS.md').read_text()
+    doc=(REPO/'docs/pathways/abyss/ABYSS_ASSETS.md').read_text()
     assert all('`'+n+'`' in doc for n in ABILITIES),'Undocumented ability'
     fx=(REPO/'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/filthy_monarch/FilthyMonarchFx.java').read_text()
     for ability,refs in ABILITY_MODELS.items():

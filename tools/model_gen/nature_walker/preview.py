@@ -1,4 +1,4 @@
-"""Contact sheets rendered from the packaged Nature Walker geometry and UVs."""
+"""Contact sheets rendered from the packaged Mother geometry and UVs."""
 import argparse
 import json
 import math

@@ -1,4 +1,4 @@
-"""The materials every Blade Of Fate model shares: 32 x 32 pixels each, 2 texture pixels per model pixel.
+"""The materials every Eternal Edict model shares: 32 x 32 pixels each, 2 texture pixels per model pixel.
 
 To add one: a function under @material that takes a seed and returns a 32 x 32 RGBA image; then name it on a box.
 """

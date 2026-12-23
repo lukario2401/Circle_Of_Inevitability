@@ -80,7 +80,7 @@ def generate(root):
     solid,animated=material(),material(True);solid.save(root);animated.save(root)
     records=[]
     def make(name,fn,texture=solid,pivot=(8,8,8)):
-        m=Model('author/'+name,texture,'Author / original Spectator pathway geometry.');fn(m);m.save(root)
+        m=Model('author/'+name,texture,'Visionary / original Spectator pathway geometry.');fn(m);m.save(root)
         records.append({'name':name,'elements':len(m.elements),'pivot_pixels':list(pivot),
                         'bounds':[[min(e['from'][i] for e in m.elements) for i in range(3)],
                                   [max(e['to'][i] for e in m.elements) for i in range(3)]]})

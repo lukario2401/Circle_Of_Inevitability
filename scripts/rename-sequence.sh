@@ -9,7 +9,7 @@
 #
 # Exceptions (words kept on purpose, or renamed to a neutral word because they never meant the progression):
 #   Pale Emperor curse "stage"      -> "depth"   (how deep a curse has sunk, not the player's progression)
-#   Hand Of Order BindTier          -> BindLevel (bind strength chosen by distance)
+#   Justiciar BindTier          -> BindLevel (bind strength chosen by distance)
 #   particle / model "shard"        -> "splinter" (a texture shape: fx/shard.png -> fx/splinter.png)
 #   comment wording "in stages"     -> "in steps" (Later, Zone, ModelFx, ParticleShapes, AttendantOfMysteries)
 set -eu

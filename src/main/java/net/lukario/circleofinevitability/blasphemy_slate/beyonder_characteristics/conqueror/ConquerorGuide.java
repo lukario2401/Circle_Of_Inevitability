@@ -52,7 +52,7 @@ public final class ConquerorGuide {
                 case "conqueror_iron_quake" -> new Copy("nature_walker/earthquake", "Send a shockwave outward along the ground.",
                         "Cast while grounded. The wave reaches 8 blocks in 0.6s, catching enemies within 2 blocks vertically. "
                                 + "Deal 70 once to each enemy, knock them back and apply Slowness II for 3s.");
-                default -> throw new IllegalStateException("Missing Conqueror guide entry for " + combo.key());
+                default -> throw new IllegalStateException("Missing Red Priest guide entry for " + combo.key());
             };
             cards.add(Card.combo("Combos", combo, ICON + copy.icon(), copy.summary(), copy.details()));
         }

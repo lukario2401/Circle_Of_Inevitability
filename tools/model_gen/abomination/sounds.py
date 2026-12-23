@@ -1,4 +1,4 @@
-"""Synthesizes the Abomination sounds and writes sounds.json.
+"""Synthesizes the Chained sounds and writes sounds.json.
 
 python3 tools/model_gen/abomination/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

@@ -30,11 +30,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * carry it (Observation and Paintings), the growth at higher Sequences, the marks it leaves on others, the statuses,
  * the two Mythical Creature Forms and the passives that show. Visual only: nothing here hurts, holds, hides, moves or
  * heals anyone. The ability code does that, at the ticks named by the constants below (..._READY, ..._LANDS...), with
- * Later.run. See docs/pathways/observer/OBSERVER.md: the design, and under "Looks, sounds and pictures" this class entry by entry.
+ * Later.run. See docs/pathways/sublunary_eye/SUBLUNARY_EYE.md: the design, and under "Looks, sounds and pictures" this class entry by entry.
  *
  * ---------- See them in game ----------
- *   /observerfx all                every display one after another (/observerfx all 2 = twice over)
- *   /observerfx giants_fist        just that one (press TAB after /observerfx for the names)
+ *   /sublunaryfx all                every display one after another (/sublunaryfx all 2 = twice over)
+ *   /sublunaryfx giants_fist        just that one (press TAB after /sublunaryfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none (ObserverFxGallery).
  *
  * ---------- What is where ----------

@@ -14,7 +14,7 @@ item-type change or leaving the world. Ordinary pathway rules and server combat 
 
 The implementation lives in `src/main/java/net/lukario/circleofinevitability/client/animation/`.
 
-- `SwingAnimations` registers named keyframe animations. The eight shared presets remain available for Error; `PrinceSwordSwings` supplies twelve dedicated Prince animations and registers them through `registerAll`. Each definition contains its duration and normalized keyframe times.
+- `SwingAnimations` registers named keyframe animations. The eight shared presets remain available for Error; `PrinceSwordSwings` supplies twelve dedicated Black Emperor animations and registers them through `registerAll`. Each definition contains its duration and normalized keyframe times.
 - `SwingRule` pairs a player/item predicate with an ordered sequence and reset timeout. `SwingRules.find` uses the first matching rule. Both pathways require the main-hand item to belong to `minecraft:swords`; modded swords work when tagged correctly.
 - `SwingRules.pathwayOf` reads `ClientPathwayData` for the local player and `PlayerPathwayCache` for remote players. Pathway synchronization supplies those values.
 - `SwingPlayer` watches vanilla `swinging` and `swingTime` each client tick. A start or restart selects the next animation. Local playback also requires an attack-key event, so local block interactions do not advance the chain. Remote playback uses vanilla swing synchronization; no custom swing packet is required.
@@ -37,7 +37,7 @@ Error cycles eight moves and resets after more than 30 ticks without a swing. Bl
 
 ## Server hit effects
 
-`MeleeCombos` dispatches uncancelled living-target attack events to the pathway's registered `MeleeCombo`. `MeleeCombo` checks attack charge and stores the next hit, last qualifying hit time and pathway in player persistent data. Prince's twelve hit callbacks call `PrinceOfAbolitionFx.combo` with indices 0 through 11. `SlashFx` descriptions are immutable copies sent through `ParticleShapes`; their delay, sweep and lifetime animate particle ribbons on clients.
+`MeleeCombos` dispatches uncancelled living-target attack events to the pathway's registered `MeleeCombo`. `MeleeCombo` checks attack charge and stores the next hit, last qualifying hit time and pathway in player persistent data. The Black Emperor's twelve hit callbacks call `PrinceOfAbolitionFx.combo` with indices 0 through 11. `SlashFx` descriptions are immutable copies sent through `ParticleShapes`; their delay, sweep and lifetime animate particle ribbons on clients.
 
 Client swings count attack swings, including misses. Server effects count qualifying target attacks. Consequently matching sequence lengths and reset windows do not guarantee alignment. Particle trails approximate the move direction; they do not track the rendered sword tip. Exact alignment would require explicit server-selected animation synchronization.
 
@@ -45,14 +45,14 @@ Client swings count attack swings, including misses. Server effects count qualif
 
 1. Set the pathway to `Black Emperor`, equip a sword, and attack through all twelve moves in first person and F5. Pause over two seconds and check the restart. Compare Error's eight-move chain.
 2. Test the left main hand, a tagged modded sword, a non-sword, item use, rapid interruptions, misses and partially charged attacks.
-3. Use `/swinganim list` and `/swinganim spin_slash 5` for slow local pose previews. Use `/abolitionfx combo` for the full particle chain; repeat to inspect all three finisher variants.
+3. Use `/swinganim list` and `/swinganim spin_slash 5` for slow local pose previews. Use `/blackemperorfx combo` for the full particle chain; repeat to inspect all three finisher variants.
 4. Check another player observing the attacks, bright daylight visibility and cleanup after changing worlds. Viewer sequences may differ because their swing histories differ.
 
 Build with `gradlew.bat build`. In-game visual verification is separate from compilation.
 
-## Prince choreography and previews
+## Black Emperor choreography and previews
 
-Prince now uses twelve unique definitions instead of repeating the eight shared presets. Each has a compact first-person hand path and its own third-person arm and torso movement. Cut easing uses `OUT` instead of the shared presets' sharper `OUT_EXPO`; wind-up occupies 28%, impact arrives at 48%, follow-through ends at 66%, and recovery returns to rest at 100%. Durations range from 13 to 18 ticks. Eclipse Sweep and Final Decree have an intermediate passing pose; the two thrusts have a recoil pose. All twelve retain interruption blending and automatic left-hand mirroring.
+Black Emperor now uses twelve unique definitions instead of repeating the eight shared presets. Each has a compact first-person hand path and its own third-person arm and torso movement. Cut easing uses `OUT` instead of the shared presets' sharper `OUT_EXPO`; wind-up occupies 28%, impact arrives at 48%, follow-through ends at 66%, and recovery returns to rest at 100%. Durations range from 13 to 18 ticks. Eclipse Sweep and Final Decree have an intermediate passing pose; the two thrusts have a recoil pose. All twelve retain interruption blending and automatic left-hand mirroring.
 
 The ordered preview IDs (prefix each with `/swinganim `, optionally followed by `5` for slow playback) are:
 

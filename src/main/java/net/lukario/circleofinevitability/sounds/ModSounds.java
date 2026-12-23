@@ -95,7 +95,7 @@ public final class ModSounds {
             java.util.Map.entry("melee_swing", sound("filthy_monarch.melee_swing")),
             java.util.Map.entry("melee_impact", sound("filthy_monarch.melee_impact")));
 
-    /** Visionary (Spectator) asset cues; gameplay is designed in docs/pathways/author/AUTHOR.md. */
+    /** Visionary (Spectator) asset cues; gameplay is designed in docs/pathways/visionary/VISIONARY.md. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> AUTHOR = java.util.Map.ofEntries(
             java.util.Map.entry("observe", sound("author.observe")),
             java.util.Map.entry("spectator_state", sound("author.spectator_state")),
@@ -1059,7 +1059,7 @@ public final class ModSounds {
         return java.util.Collections.unmodifiableMap(map);
     }
 
-    // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/HAND_OF_ORDER.md)
+    // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/JUSTICIAR.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");
     /** A wave of Authority. */

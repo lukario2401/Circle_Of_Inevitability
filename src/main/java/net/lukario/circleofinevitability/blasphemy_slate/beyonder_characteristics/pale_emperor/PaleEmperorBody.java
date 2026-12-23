@@ -25,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 /**
- * Key 5, the Body wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 5 wheel"): Zombie Disguise (Spirit Medium 7),
+ * Key 5, the Body wheel (docs/pathways/death/DEATH.md, "Key 5 wheel"): Zombie Disguise (Spirit Medium 7),
  * Spirit Body, Reincarnation and Feathered Serpent (Undying 4). Each body is a status/Form, so one at a time: casting
  * another replaces the first. Reincarnation is a DeathWard, not a body.
  */

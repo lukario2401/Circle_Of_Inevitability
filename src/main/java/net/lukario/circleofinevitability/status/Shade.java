@@ -28,7 +28,7 @@ import java.util.function.ToIntFunction;
  *   Shade.priceScale(shade)                       // x1.5 at 0, x1 at 50, x0.5 at 100
  *   Shade.addRule(e -> e is a saint ? 5 : Shade.UNKNOWN);    // your own creatures: the first rule that knows it wins
  *
- * A Pathway's own shade is one line in PATHWAYS. Guide: docs/pathways/truth/TRUTH.md.
+ * A Pathway's own shade is one line in PATHWAYS. Guide: docs/pathways/chaos_mist/CHAOS_MIST.md.
  */
 public final class Shade {
 

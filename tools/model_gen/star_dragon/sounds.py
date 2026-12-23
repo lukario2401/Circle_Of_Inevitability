@@ -1,4 +1,4 @@
-"""Synthesizes the Star Dragon (Condenser pathway) sounds and writes sounds.json.
+"""Synthesizes the Condenser pathway sounds and writes sounds.json.
 
 python3 tools/model_gen/star_dragon/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

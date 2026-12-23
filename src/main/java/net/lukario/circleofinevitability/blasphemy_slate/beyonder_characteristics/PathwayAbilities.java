@@ -210,7 +210,7 @@ public final class PathwayAbilities {
             new Ability("Fool", 7, "Grafting", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> AttendantOfMysteries.attendantOfMysteriesGrafting(player, level, sl, true)),
 
-            // ---- Door (docs/pathways/KEY_OF_STARS.md) ----
+            // ---- Door (docs/pathways/DOOR.md) ----
             new Ability("Door", 1, "Door Opening", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> KeyOfStars.keyOfStarsDoorOpening(player, level, sl, true)),
             new Ability("Door", 2, "Tricks", 8, SNEAK, STEALABLE,                       // stolen: no wheel, its last (or a random) entry
@@ -226,7 +226,7 @@ public final class PathwayAbilities {
             new Ability("Door", 7, "Replication", 2, SNEAK, OWN_PATHWAY_ONLY,
                     (player, level, sl) -> KeyOfStarsReplication.use(player)),
 
-            // ---- Justiciar (docs/pathways/HAND_OF_ORDER.md) ----
+            // ---- Justiciar (docs/pathways/JUSTICIAR.md) ----
             new Ability("Justiciar", 1, "Halt", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> HandOfOrder.handOfOrderAuthority(player, level, sl, true)),
             new Ability("Justiciar", 2, "Jurisdiction", 8, SNEAK, STEALABLE,
@@ -354,7 +354,7 @@ public final class PathwayAbilities {
             new Ability("Moon", 7, "Moon", 3, SNEAK, STEALABLE,                   // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> BeautyGoddess.beautyGoddessMoonWheel(player, level, sl, true)),
 
-            // ---- Darkness (docs/pathways/KNIGHT_OF_MISFORTUNE.md) ----
+            // ---- Darkness (docs/pathways/DARKNESS.md) ----
             new Ability("Darkness", 1, "Night Sight", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> KnightOfMisfortune.knightOfMisfortuneNightSight(player, level, sl, true)),
             new Ability("Darkness", 2, "Midnight Poem", 8, SNEAK, STEALABLE,       // stolen: no wheel, its last (or a random) poem
@@ -386,7 +386,7 @@ public final class PathwayAbilities {
             new Ability("Second Law", 7, "Time and Entropy", 2, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, sl, 7, true)),
 
-            // ---- Twilight Giant (docs/pathways/HAND_OF_GOD.md) ----
+            // ---- Twilight Giant (docs/pathways/TWILIGHT_GIANT.md) ----
             new Ability("Twilight Giant", 1, "Warrior's Charge", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> HandOfGod.handOfGodWarriorsCharge(player, level, sl, true)),
             new Ability("Twilight Giant", 2, "Gladiator's Flurry", 8, SNEAK, STEALABLE,
@@ -402,7 +402,7 @@ public final class PathwayAbilities {
             new Ability("Twilight Giant", 7, "Silver and Twilight", 3, SNEAK, STEALABLE,        // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> HandOfGodTwilight.handOfGodTwilight(player, level, sl, true)),
 
-            // ---- Chained (docs/pathways/ABOMINATION.md) ----
+            // ---- Chained (docs/pathways/CHAINED.md) ----
             new Ability("Chained", 1, "Blood Chain", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> Abomination.abominationBloodChain(player, level, sl, true)),
             new Ability("Chained", 2, "Moonstruck", 8, SNEAK, STEALABLE,
@@ -418,7 +418,7 @@ public final class PathwayAbilities {
             new Ability("Chained", 7, "Curses", 3, SNEAK, STEALABLE,                      // stolen: no wheel; Abomination Form refuses a thief
                     (player, level, sl) -> AbominationCurses.abominationCurses(player, level, sl, true)),
 
-            // ---- Black Emperor (docs/pathways/PRINCE_OF_ABOLITION.md). Its wheels open on sneak; a plain press recasts.
+            // ---- Black Emperor (docs/pathways/BLACK_EMPEROR.md). Its wheels open on sneak; a plain press recasts.
             new Ability("Black Emperor", 1, "Verdict", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> PrinceOfAbolition.princeOfAbolitionVerdict(player, level, sl, true)),
             new Ability("Black Emperor", 2, "Brute Force", 8, SNEAK, STEALABLE,
@@ -434,7 +434,7 @@ public final class PathwayAbilities {
             new Ability("Black Emperor", 7, "Sovereign", 6, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> PrinceOfAbolitionSovereign.princeOfAbolitionSovereign(player, level, sl, true)),
 
-            // ---- Hermit (docs/pathways/KNOWLEDGE_EMPEROR.md) ----
+            // ---- Hermit (docs/pathways/HERMIT.md) ----
             new Ability("Hermit", 1, "Mystery Prying", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> KnowledgeEmperor.knowledgeEmperorMysteryPrying(player, level, sl, true)),
             new Ability("Hermit", 2, "Weak-Point Strike", 8, SNEAK, STEALABLE,
@@ -450,7 +450,7 @@ public final class PathwayAbilities {
             new Ability("Hermit", 7, "Knowledge", 2, SNEAK, STEALABLE,                // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> KnowledgeEmperorKnowledge.knowledgeEmperorKnowledge(player, level, sl, true)),
 
-            // ---- Paragon (docs/pathways/ILLUMINATOR.md) ----
+            // ---- Paragon (docs/pathways/PARAGON.md) ----
             new Ability("Paragon", 1, "Compound Flask", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> Illuminator.illuminatorCompoundFlask(player, level, sl, true)),
             new Ability("Paragon", 2, "Survey", 8, SNEAK, STEALABLE,
@@ -465,7 +465,7 @@ public final class PathwayAbilities {
                     (player, level, sl) -> IlluminatorAlchemy.illuminatorAlchemy(player, level, sl, true)),
             new Ability("Paragon", 7, "Civilization", 2, SNEAK, STEALABLE,                 // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> IlluminatorCivilization.illuminatorCivilization(player, level, sl, true)),
-            // ---- Condenser (docs/pathways/star_dragon/STAR_DRAGON.md) ----
+            // ---- Condenser (docs/pathways/condenser/CONDENSER.md) ----
             new Ability("Condenser", 1, "Star Chart", 9, SNEAK, STEALABLE,                       // sneak: Fate Glimpse (8)
                     (player, level, sl) -> StarDragon.starDragonAstronomy(player, level, sl, true)),
             new Ability("Condenser", 2, "Star Sacrifice", 7, SNEAK, STEALABLE,                   // stolen: no wheel, its last (or a random) entry
@@ -480,7 +480,7 @@ public final class PathwayAbilities {
                     (player, level, sl) -> StarDragon.starDragonStarShepherd(player, level, sl, true)),
             new Ability("Condenser", 7, "Cosmos", 2, SNEAK, STEALABLE,                           // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> StarDragon.starDragonCosmos(player, level, sl, true)),
-            // ---- Sublunary Eye (docs/pathways/observer/OBSERVER.md): stolen, a wheel casts its last (or a random) entry ----
+            // ---- Sublunary Eye (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md): stolen, a wheel casts its last (or a random) entry ----
             new Ability("Sublunary Eye", 1, "Territory", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerTerritory(player, level, sl, true)),
             new Ability("Sublunary Eye", 2, "Sight", 8, SNEAK, STEALABLE,
@@ -495,7 +495,7 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerStrings(player, level, sl, true)),
             new Ability("Sublunary Eye", 7, "Sublunary", 1, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.Observer.observerSublunary(player, level, sl, true)),
-            // ---- Death (docs/pathways/pale_emperor/PALE_EMPEROR.md): all seven keys; stolen, a wheel casts its last (or a random) entry ----
+            // ---- Death (docs/pathways/death/DEATH.md): all seven keys; stolen, a wheel casts its last (or a random) entry ----
             new Ability("Death", 1, "Sight", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSight(player, level, sl, true)),
             new Ability("Death", 2, "Spirit Channeling", 8, SNEAK, STEALABLE,
@@ -510,7 +510,7 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorDeath(player, level, sl, true)),
             new Ability("Death", 7, "Pale Emperor", 1, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperor.paleEmperorSovereign(player, level, sl, true)),
-            // ---- Hanged Man (docs/pathways/dark_angel/DARK_ANGEL.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
+            // ---- Hanged Man (docs/pathways/hanged_man/HANGED_MAN.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
             new Ability("Hanged Man", 1, "Profane Language", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelLanguage(player, level, sl, true)),
             new Ability("Hanged Man", 2, "Shadow", 8, SNEAK, STEALABLE,
@@ -525,7 +525,7 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelOcean(player, level, sl, true)),
             new Ability("Hanged Man", 7, "Fallen Angel", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.darkAngelFallen(player, level, sl, true)),
-            // ---- Chaos Mist (docs/pathways/truth/TRUTH.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
+            // ---- Chaos Mist (docs/pathways/chaos_mist/CHAOS_MIST.md): every key a wheel; stolen, a wheel casts its last (or a random) entry ----
             new Ability("Chaos Mist", 1, "Brokering", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthBrokering(player, level, sl, true)),
             new Ability("Chaos Mist", 2, "Shadows", 8, SNEAK, STEALABLE,
@@ -541,7 +541,7 @@ public final class PathwayAbilities {
             new Ability("Chaos Mist", 7, "Truth and Chaos", 2, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthChaos(player, level, sl, true)),
 
-            // Eternal Edict (docs/pathways/blade_of_fate/BLADE_OF_FATE.md)
+            // Eternal Edict (docs/pathways/eternal_edict/ETERNAL_EDICT.md)
             new Ability("Eternal Edict", 1, "Fate Sensation", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fateSensation(player, level, sl, true)),
             new Ability("Eternal Edict", 2, "Fate Symphony", 8, SNEAK, STEALABLE,
@@ -556,7 +556,7 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.fatebending(player, level, sl, true)),
             new Ability("Eternal Edict", 7, "Weave, Judge, Gather", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.weaveJudgeGather(player, level, sl, true)),
-            // ---- Eternal Aeon (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md): all 7 keys built ----
+            // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
             new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemption.angelOfRedemptionDance(player, level, sl, true)),
             new Ability("Eternal Aeon", 2, "Ritual Spells", 8, SNEAK, STEALABLE,

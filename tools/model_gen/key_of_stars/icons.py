@@ -1,4 +1,4 @@
-"""Screen pictures for the Key Of Stars (Door pathway).
+"""Screen pictures for the Door pathway.
 
 python3 tools/model_gen/key_of_stars/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
@@ -482,7 +482,7 @@ def s(fn):
     return outlined(img)
 
 
-# what the Key Of Stars Beyonder holds
+# what the Door Beyonder holds
 
 def i_interference(d):
     for r, a0 in ((6, 20), (4, 200)):

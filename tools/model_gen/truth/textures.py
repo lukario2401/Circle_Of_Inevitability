@@ -1,10 +1,10 @@
-"""Procedural material cells for the Truth (Chaos Mist / Broker pathway) model atlases.
+"""Procedural material cells for the Chaos Mist (Broker pathway) model atlases.
 
 Every model texture is an atlas of 4-wide rows of cells, 32x32 pixels each (one cell = 16 model pixels, 2 texture pixels
 per model pixel). A cube face samples the part of its material's cell that matches its size, so the texel density stays
 even; a face listed in a cube's 'full' shows its whole cell, stretched.
 
-The palette (docs/pathways/truth/TRUTH.md, "Looks and sounds"): pale gray fog, black and white that blur to gray where
+The palette (docs/pathways/chaos_mist/CHAOS_MIST.md, "Looks and sounds"): pale gray fog, black and white that blur to gray where
 they meet, worn dark wood (the table), dull brass and gray wax. No bright colours. Pathway color 0xA6A6A6.
 
 To add a material: a function m_<name>(seed) returning a 32x32 RGBA image, then use '<name>' in a model's materials.

@@ -1,4 +1,4 @@
-"""The Observer's framed canvases: one frame, many Paintings.
+"""The Sublunary Eye's framed canvases: one frame, many Paintings.
 
     python3 tools/model_gen/observer/paintings.py src/main/resources/assets/circle_of_inevitability
 

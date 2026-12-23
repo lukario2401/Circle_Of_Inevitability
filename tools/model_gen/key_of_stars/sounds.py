@@ -1,4 +1,4 @@
-"""Synthesizes the Key Of Stars sounds and writes sounds.json.
+"""Synthesizes the Door sounds and writes sounds.json.
 
 python3 tools/model_gen/key_of_stars/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

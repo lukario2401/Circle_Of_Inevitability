@@ -531,7 +531,7 @@ The wings and the crown are worn: they move with the entity they are on. The win
 
 `ConquerorFx` (next to `Conqueror`) holds the Red Priest's looks: war, blood, iron and fire, each one call, for the abilities that exist and for those still to be built. The models come from `tools/model_gen/conqueror_models.py`: change a number there, run `python3 tools/model_gen/conqueror_models.py`, press F3+T.
 
-**See them in game** (cheats on), on flat ground: `/conquerorfx all` (every display in a ring 16 blocks out, three times; `/conquerorfx all 5` five times) or `/conquerorfx cull` (just that one, 7 blocks ahead; TAB lists the names: trap_set, trap_snap, keg, spear, figure, banner, cull, fog, battle_cry, galvanize, ravens).
+**See them in game** (cheats on), on flat ground: `/redpriestfx all` (every display in a ring 16 blocks out, three times; `/redpriestfx all 5` five times) or `/redpriestfx cull` (just that one, 7 blocks ahead; TAB lists the names: trap_set, trap_snap, keg, spear, figure, banner, cull, fog, battle_cry, galvanize, ravens).
 
 | Call | What happens | Ticks to hang things on |
 |---|---|---|
@@ -562,7 +562,7 @@ Grazing souls are free-standing models, and clearing by tag clears that tag ever
 
 ### Moon: ready-made displays
 
-`BeautyGoddessFx` (next to the other pathway classes) holds the Moon pathway looks for all seven keys, both casts, the four potions of key 4 and the four entries of the Moon wheel on key 7: moonlight, blood, bats, darkness, potions and the Spirit World. They only show things; the damage, healing, taming and summoning are the ability's, at the ticks the constants name (`TAME_LANDS`, `SHACKLES_LOCK`, `DRINK_DONE`, `MOON_RISEN`, `GAZE_GRIPS`, `DOOR_OPEN`, `SEED_BLOOMS`...). The class comment lists every call by key; [BEAUTY_GODDESS.md](pathways/BEAUTY_GODDESS.md) says which call goes with which ability.
+`BeautyGoddessFx` (next to the other pathway classes) holds the Moon pathway looks for all seven keys, both casts, the four potions of key 4 and the four entries of the Moon wheel on key 7: moonlight, blood, bats, darkness, potions and the Spirit World. They only show things; the damage, healing, taming and summoning are the ability's, at the ticks the constants name (`TAME_LANDS`, `SHACKLES_LOCK`, `DRINK_DONE`, `MOON_RISEN`, `GAZE_GRIPS`, `DOOR_OPEN`, `SEED_BLOOMS`...). The class comment lists every call by key; [MOON.md](pathways/MOON.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/beauty_goddess/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -573,7 +573,7 @@ Everything it uses is generated, from `tools/model_gen/beauty_goddess/` (run eac
 | `particles.py` | The particle pictures `fx/bat_0`, `bat_1`, `petal`, `crescent`, `bubble`, `droplet`, `sparkle`, `leaf` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/beauty_goddess/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` |
 
-**See them in game** (cheats on): `/beautyfx all` (every display one after another; those on a spot in a ring 8 blocks out) or `/beautyfx moon` (TAB lists the names: medicine, spirit_vision, tame, animal_sense, wings, shackles, invisibility, fire_breath, sun_water, shadow, moon, moonlight_form, gaze, bat_swarm, door, creation, beauty, blood_moon). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/moonfx all` (every display one after another; those on a spot in a ring 8 blocks out) or `/moonfx moon` (TAB lists the names: medicine, spirit_vision, tame, animal_sense, wings, shackles, invisibility, fire_breath, sun_water, shadow, moon, moonlight_form, gaze, bat_swarm, door, creation, beauty, blood_moon). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Statuses: `BeautyGoddessFx.status(player, Status.MOONLIGHT_FORM, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away.
 
@@ -581,7 +581,7 @@ The flock of bats from Wings of Darkness is a ready `Seeker`: `BeautyGoddessFx.B
 
 ### Twilight Giant: ready-made displays
 
-`HandOfGodFx` (next to the other pathway classes) holds the Twilight Giant pathway looks for all seven keys, both casts, the three wheels (Dawn on key 4, Demon Hunting on key 6, Silver and Twilight on key 7) and what grows at higher Sequences (Silver Armor, the Cage, the Glory hurricane, the bigger Giant). They only show things; the damage, holding, hiding and moving are the ability's, at the ticks the constants name (`LIGHT_RISEN`, `HURRICANE_GATHERS`, `PROTECTION_RAISED`, `EYE_OPENS`, `VIAL_POURED`, `GIANT_RISEN`, `RAPIER_STRIKES`, `TWILIGHT_SWORD_HITS`, `HAND_GRIPS`, `TIME_FROZEN`, `KINGDOM_RISEN`...). The class comment lists every call by key; [HAND_OF_GOD.md](pathways/HAND_OF_GOD.md) says which call goes with which ability.
+`HandOfGodFx` (next to the other pathway classes) holds the Twilight Giant pathway looks for all seven keys, both casts, the three wheels (Dawn on key 4, Demon Hunting on key 6, Silver and Twilight on key 7) and what grows at higher Sequences (Silver Armor, the Cage, the Glory hurricane, the bigger Giant). They only show things; the damage, holding, hiding and moving are the ability's, at the ticks the constants name (`LIGHT_RISEN`, `HURRICANE_GATHERS`, `PROTECTION_RAISED`, `EYE_OPENS`, `VIAL_POURED`, `GIANT_RISEN`, `RAPIER_STRIKES`, `TWILIGHT_SWORD_HITS`, `HAND_GRIPS`, `TIME_FROZEN`, `KINGDOM_RISEN`...). The class comment lists every call by key; [TWILIGHT_GIANT.md](pathways/TWILIGHT_GIANT.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/hand_of_god/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -592,7 +592,7 @@ Everything it uses is generated, from `tools/model_gen/hand_of_god/` (run each f
 | `particles.py` | The particle pictures `fx/ray`, `rune_0`, `rune_1`, `rune_2`, `ash`, `hourglass`, `footprint`, `feather_light` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/hand_of_god/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`HAND_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` |
 
-**See them in game** (cheats on): `/handfx all` or `/handfx hurricane` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/twilightgiantfx all` or `/twilightgiantfx hurricane` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Two parts are worth using for other Pathways too:
 - **A shell of light**: `HandOfGodFx.dome(sl, center, radius, color, ticks, tag)` and `sphere(...)` lay `DAWN_WALL` tiles into a dome or a whole sphere, row by row, any color (one model per tile, so about 45 for a dome 6 blocks across). A barrier, a ward, a cage.
@@ -602,7 +602,7 @@ Statuses: `HandOfGodFx.status(player, Status.DAWN_ARMOR, ticks)` shows the pictu
 
 ### Darkness: ready-made displays
 
-`KnightOfMisfortuneFx` (next to the other pathway classes) holds the Darkness pathway looks for all seven keys, both casts, the four wheels (Midnight Poem on key 2, Spirit Commanding on key 5, Nightwatcher on key 6, Darkness and Concealment on key 7) and what grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's three edicts). They only show things; the sleep, fear, damage, hiding and moving are the ability's, at the ticks the constants name (`POEM_LANDS`, `LIMBS_GROWN`, `SOUL_OUT`, `DREAM_OPENS`, `REQUIEM_RISEN`, `EARTH_SUNK`, `DOMAIN_RISEN`, `HAIR_BINDS`, `CURSE_LANDS`, `WOLF_RISEN`, `SWORD_FORMED`, `WORLD_CLOSED`, `CONCEALED`, `MANTLE_RISEN`, `REST_FALLS`, `DESTINATION_OPENS`). The class comment lists every call by key; [KNIGHT_OF_MISFORTUNE.md](pathways/KNIGHT_OF_MISFORTUNE.md) says which call goes with which ability.
+`KnightOfMisfortuneFx` (next to the other pathway classes) holds the Darkness pathway looks for all seven keys, both casts, the four wheels (Midnight Poem on key 2, Spirit Commanding on key 5, Nightwatcher on key 6, Darkness and Concealment on key 7) and what grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's three edicts). They only show things; the sleep, fear, damage, hiding and moving are the ability's, at the ticks the constants name (`POEM_LANDS`, `LIMBS_GROWN`, `SOUL_OUT`, `DREAM_OPENS`, `REQUIEM_RISEN`, `EARTH_SUNK`, `DOMAIN_RISEN`, `HAIR_BINDS`, `CURSE_LANDS`, `WOLF_RISEN`, `SWORD_FORMED`, `WORLD_CLOSED`, `CONCEALED`, `MANTLE_RISEN`, `REST_FALLS`, `DESTINATION_OPENS`). The class comment lists every call by key; [DARKNESS.md](pathways/DARKNESS.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/knight_of_misfortune/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -613,7 +613,7 @@ Everything it uses is generated, from `tools/model_gen/knight_of_misfortune/` (r
 | `particles.py` | The particle pictures `fx/note`, `sleep_z`, `wisp`, `hair`, `tooth`, `horseshoe`, `skull`, `eye` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/knight_of_misfortune/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`KNIGHT_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` |
 
-**See them in game** (cheats on): `/knightfx all` or `/knightfx night_domain` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/darknessfx all` or `/darknessfx night_domain` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Three parts are worth using for other Pathways too:
 - **A shell of fog**: `KnightOfMisfortuneFx.veilShell(sl, center, radius, color, ticks, tag)` lays `VEIL_WALL` tiles into a whole sphere, as `HandOfGodFx.sphere` does with light. The tile is dark and drawn in its own colors, so it is played without `.glow()`; tint it to change the fog. A wall of darkness, a sealed room, a dream.
@@ -622,7 +622,7 @@ Three parts are worth using for other Pathways too:
 
 ### Black Emperor: ready-made displays
 
-`PrinceOfAbolitionFx` (in `beyonder_characteristics/prince_of_abolition/`) holds the Black Emperor pathway looks for all seven keys, both casts, the three wheels (Bribe on key 3, the Fallen on key 6, Sovereign on key 7), the mausoleums, Rebirth, the Order counter and what grows at higher Sequences (the gate, the flipped shell, the Moon leap). They only show things; the damage, holding, sealing, hiding and reviving are the ability's, at the ticks the constants name (`VERDICT_LANDS`, `WORDS_LAND`, `BRUTE_LANDS`, `BRIBE_LANDS`, `SEAL_SLAMS`, `GATE_SLAMS`, `MAUSOLEUM_RISEN`, `STEP_OUT`, `BESTOW_LANDS`, `SALVO_STEP`, `RUIN_FIRES`, `FRENZY_FIRST`, `ABOLITION_CLOSED`, `CROWNED`, `DECREE_LANDS`). The class comment lists every call by key; [PRINCE_OF_ABOLITION.md](pathways/PRINCE_OF_ABOLITION.md) says which call goes with which ability.
+`PrinceOfAbolitionFx` (in `beyonder_characteristics/prince_of_abolition/`) holds the Black Emperor pathway looks for all seven keys, both casts, the three wheels (Bribe on key 3, the Fallen on key 6, Sovereign on key 7), the mausoleums, Rebirth, the Order counter and what grows at higher Sequences (the gate, the flipped shell, the Moon leap). They only show things; the damage, holding, sealing, hiding and reviving are the ability's, at the ticks the constants name (`VERDICT_LANDS`, `WORDS_LAND`, `BRUTE_LANDS`, `BRIBE_LANDS`, `SEAL_SLAMS`, `GATE_SLAMS`, `MAUSOLEUM_RISEN`, `STEP_OUT`, `BESTOW_LANDS`, `SALVO_STEP`, `RUIN_FIRES`, `FRENZY_FIRST`, `ABOLITION_CLOSED`, `CROWNED`, `DECREE_LANDS`). The class comment lists every call by key; [BLACK_EMPEROR.md](pathways/BLACK_EMPEROR.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/prince_of_abolition/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -633,7 +633,7 @@ Everything it uses is generated, from `tools/model_gen/prince_of_abolition/` (ru
 | `particles.py` | The particle pictures `fx/coin`, `section`, `crown`, `cog`, `keyhole`, `stele`, `twist`, `gavel` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/prince_of_abolition/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`ABOLITION_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../knight_of_misfortune/sounds.py` |
 
-**See them in game** (cheats on): `/abolitionfx all` or `/abolitionfx seal` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/blackemperorfx all` or `/blackemperorfx seal` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Three parts are worth using for other Pathways too:
 - **A shell of tiles**: `PrinceOfAbolitionFx.shell(sl, center, radius, Shell.SEAL or Shell.ABOLITION, color, ticks, tag)` lays gold lattice or grey fog into a whole sphere, like `KnightOfMisfortuneFx.veilShell`.
@@ -644,7 +644,7 @@ Statuses: `KnightOfMisfortuneFx.status(player, Status.MANTLE, ticks)` shows the 
 
 ### Chained: ready-made displays
 
-`AbominationFx` (in `beyonder_characteristics/abomination/`) holds the Chained pathway looks for all seven keys, both casts, the four wheels (Zombie on key 4, Wraith on key 5, Chains on key 6, Curses on key 7) and the passives that show. The abilities are not written yet; the displays are ready for them. They only show things; the binding, damage, curses, hiding and moving are the ability's, at the ticks the constants name (`CHAIN_REACHES`, `RESTRAINT_LOCKED`, `MOON_SHOWN`, `WOLF_RISEN`, `HANDS_UP`, `CHILL_SPREAD`, `SENTENCE_LANDS`, `MIRROR_OPENS`, `GHOST_ARRIVES`, `GHOSTS_RISEN`, `OBJECTS_RISE`, `SHACKLES_LOCK`, `MAUSOLEUM_SEALED`, `COFFIN_SHUT`, `COFFIN_OPENED`, `GARDEN_GROWN`, `CURSE_LANDS`, `RITE_FALLS`, `FORM_RISEN`). The class comment lists every call by key; [ABOMINATION.md](pathways/ABOMINATION.md) says which call goes with which ability.
+`AbominationFx` (in `beyonder_characteristics/abomination/`) holds the Chained pathway looks for all seven keys, both casts, the four wheels (Zombie on key 4, Wraith on key 5, Chains on key 6, Curses on key 7) and the passives that show. The abilities are not written yet; the displays are ready for them. They only show things; the binding, damage, curses, hiding and moving are the ability's, at the ticks the constants name (`CHAIN_REACHES`, `RESTRAINT_LOCKED`, `MOON_SHOWN`, `WOLF_RISEN`, `HANDS_UP`, `CHILL_SPREAD`, `SENTENCE_LANDS`, `MIRROR_OPENS`, `GHOST_ARRIVES`, `GHOSTS_RISEN`, `OBJECTS_RISE`, `SHACKLES_LOCK`, `MAUSOLEUM_SEALED`, `COFFIN_SHUT`, `COFFIN_OPENED`, `GARDEN_GROWN`, `CURSE_LANDS`, `RITE_FALLS`, `FORM_RISEN`). The class comment lists every call by key; [CHAINED.md](pathways/CHAINED.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/abomination/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -655,7 +655,7 @@ Everything it uses is generated, from `tools/model_gen/abomination/` (run each f
 | `particles.py` | The particle pictures `fx/chain_link`, `thorn`, `bandage`, `curse_0`, `curse_1`, `claw`, `padlock`, `stitch` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/abomination/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`ABOMINATION_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../hand_of_god/sounds.py` |
 
-**See them in game** (cheats on): `/abominationfx all` or `/abominationfx coffin` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/chainedfx all` or `/chainedfx coffin` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -681,7 +681,7 @@ Statuses: `AbominationFx.status(player, Status.RESTRAINT, ticks)` shows the pict
 
 ### Hermit: ready-made displays
 
-`KnowledgeEmperorFx` (in `beyonder_characteristics/knowledge_emperor/`) holds the Hermit pathway looks for all seven keys, both casts, the three wheels (Stars on key 5, Retellings and Prophecy on key 6, Knowledge on key 7), the Study eye, the scroll pouch, the passives that show, the melee combo and what grows at higher Sequences (Eyes of Secret Inquiry, the Knowledge Orbs, the Hermit's three lances and Overload on everyone). The abilities are not written yet; the displays are ready for them. They only show things; the damage, holding, hiding, healing and moving are the ability's, at the ticks the constants name (`STRIKE_LANDS`, `HEX_LANDS`, `BOLT_FLIGHT`, `BOLT_STEP`, `ORB_FLIGHT`, `READ_FIRES`, `RAY_FALLS`, `RAY_HITS`, `INSCRIBED`, `CAGE_LANDS`, `STELLAR_ARRIVES`, `STAR_LANDS`, `SPINDLE_SLEEPS`, `AVALON_RISEN`, `ARROW_LANDS`, `BOX_OPENS`, `HOPE_RISES`, `ERASE_LANDS`, `OVERLOAD_REACHES`, `LANCE_THROWN`, `CONDENSED`, `KINGDOM_RISEN`). The class comment lists every call by key; [KNOWLEDGE_EMPEROR.md](pathways/KNOWLEDGE_EMPEROR.md) says which call goes with which ability.
+`KnowledgeEmperorFx` (in `beyonder_characteristics/knowledge_emperor/`) holds the Hermit pathway looks for all seven keys, both casts, the three wheels (Stars on key 5, Retellings and Prophecy on key 6, Knowledge on key 7), the Study eye, the scroll pouch, the passives that show, the melee combo and what grows at higher Sequences (Eyes of Secret Inquiry, the Knowledge Orbs, the Hermit's three lances and Overload on everyone). The abilities are not written yet; the displays are ready for them. They only show things; the damage, holding, hiding, healing and moving are the ability's, at the ticks the constants name (`STRIKE_LANDS`, `HEX_LANDS`, `BOLT_FLIGHT`, `BOLT_STEP`, `ORB_FLIGHT`, `READ_FIRES`, `RAY_FALLS`, `RAY_HITS`, `INSCRIBED`, `CAGE_LANDS`, `STELLAR_ARRIVES`, `STAR_LANDS`, `SPINDLE_SLEEPS`, `AVALON_RISEN`, `ARROW_LANDS`, `BOX_OPENS`, `HOPE_RISES`, `ERASE_LANDS`, `OVERLOAD_REACHES`, `LANCE_THROWN`, `CONDENSED`, `KINGDOM_RISEN`). The class comment lists every call by key; [HERMIT.md](pathways/HERMIT.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/knowledge_emperor/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -692,7 +692,7 @@ Everything it uses is generated, from `tools/model_gen/knowledge_emperor/` (run 
 | `particles.py` | The particle pictures `fx/glyph_0` to `glyph_3`, `star5`, `ink`, `page`, `quill`, `text_line` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/knowledge_emperor/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`KNOWLEDGE_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` |
 
-**See them in game** (cheats on): `/knowledgefx all` or `/knowledgefx star_fall` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/hermitfx all` or `/hermitfx star_fall` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -715,11 +715,11 @@ Everything it uses is generated, from `tools/model_gen/knowledge_emperor/` (run 
 
 Star Guard's stars circle the caster with `ParticleShapes.moveModel`: call `starGuardTick(sl, player, tag, age)` every tick while it lasts (a model's own keys cannot orbit a moving entity; the planned `combat/Orbit` can take this over).
 
-Statuses: `KnowledgeEmperorFx.status(player, Status.FORESIGHT, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away. `pouch(player, scrolls)` shows the scrolls in the row beside the hotbar, where the Attendant's stacks are.
+Statuses: `KnowledgeEmperorFx.status(player, Status.FORESIGHT, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away. `pouch(player, scrolls)` shows the scrolls in the row beside the hotbar, where the Fool's stacks are.
 
 ### Paragon: ready-made displays
 
-`IlluminatorFx` (in `beyonder_characteristics/illuminator/`) holds the Paragon pathway looks for all seven keys, both casts, the four wheels (Workshop on key 4, Astronomy on key 5, Alchemy and Arcana on key 6, Civilization on key 7), the Appraised mark, the statuses, the passives that show, the melee combo and what grows at higher Sequences (the acid puddle, Recall on an ally, Exploit Flaw on every mark, the arm cannon, the steam form). Every key uses them (`Illuminator`, `IlluminatorWorkshop`, `IlluminatorAstronomy`, `IlluminatorAlchemy`, `IlluminatorCivilization`). They only show things; the damage, holding, hiding, healing and moving are the ability's, at the ticks the constants name (`SURVEY_PULSE`, `RITUAL_DRAWN`, `APPRAISE_LANDS`, `FLAW_LANDS`, `RIFLE_FIRES`, `RIFLE_STEP`, `CANNON_READY`, `CURSE_LANDS`, `BLESSING_RISEN`, `METEOR_LANDS`, `DOLL_STANDS`, `GOLEM_STANDS`, `GOLEM_STRIKE_LANDS`, `MECH_ON`, `PRINCIPLES_RISEN`, `COLOSSUS_READY`, `FUSION_FIRES`, `SCROLLS_FLY`, `MAZE_CLOSED`, `REALITY_LANDS`, `BOOK_OPEN`, `BOOK_RELEASES`, `HEAVEN_RISEN`). The class comment lists every call by key; [ILLUMINATOR.md](pathways/ILLUMINATOR.md) says which call goes with which ability.
+`IlluminatorFx` (in `beyonder_characteristics/illuminator/`) holds the Paragon pathway looks for all seven keys, both casts, the four wheels (Workshop on key 4, Astronomy on key 5, Alchemy and Arcana on key 6, Civilization on key 7), the Appraised mark, the statuses, the passives that show, the melee combo and what grows at higher Sequences (the acid puddle, Recall on an ally, Exploit Flaw on every mark, the arm cannon, the steam form). Every key uses them (`Illuminator`, `IlluminatorWorkshop`, `IlluminatorAstronomy`, `IlluminatorAlchemy`, `IlluminatorCivilization`). They only show things; the damage, holding, hiding, healing and moving are the ability's, at the ticks the constants name (`SURVEY_PULSE`, `RITUAL_DRAWN`, `APPRAISE_LANDS`, `FLAW_LANDS`, `RIFLE_FIRES`, `RIFLE_STEP`, `CANNON_READY`, `CURSE_LANDS`, `BLESSING_RISEN`, `METEOR_LANDS`, `DOLL_STANDS`, `GOLEM_STANDS`, `GOLEM_STRIKE_LANDS`, `MECH_ON`, `PRINCIPLES_RISEN`, `COLOSSUS_READY`, `FUSION_FIRES`, `SCROLLS_FLY`, `MAZE_CLOSED`, `REALITY_LANDS`, `BOOK_OPEN`, `BOOK_RELEASES`, `HEAVEN_RISEN`). The class comment lists every call by key; [PARAGON.md](pathways/PARAGON.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/illuminator/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -730,7 +730,7 @@ Everything it uses is generated, from `tools/model_gen/illuminator/` (run each f
 | `particles.py` | The particle pictures `fx/gear`, `steam`, `equation_0` to `equation_2`, `spring`, `screw`, `lens`, `compass` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/illuminator/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`ILLUMINATOR_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../knowledge_emperor/sounds.py` |
 
-**See them in game** (cheats on): `/illuminatorfx all` or `/illuminatorfx golem` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/paragonfx all` or `/paragonfx golem` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -759,7 +759,7 @@ Everything it uses is generated, from `tools/model_gen/illuminator/` (run each f
 
 ### Condenser: ready-made displays
 
-`StarDragonFx` (in `beyonder_characteristics/star_dragon/`) holds the Condenser pathway looks for all seven keys, both casts, the three wheels (Star Sacrifice on key 2, Heavybringer on key 5, Cosmos on key 7), Heaviness and the rays they share, the marks on others, the statuses, the three forms, the passives that show and what grows at higher Sequences (the lightening and the slam, the true and the frozen void, the Heavy Body, three asteroids, the storm, the imploding clusters). The abilities are not written yet; the displays are ready for them. They only show things; the damage, holding, pulling and moving are the ability's, at the ticks the constants name (`RAY_WARNING`, `CHART_LANDS`, `GRAVITY_RISEN`, `VOID_CLOSED`, `SUNLIGHT_FIRES`, `PASSAGE_ARRIVES`, `SURGE_TICKS`, `SCALES_ON`, `SPHERE_CLOSED`, `SERIES_FIRES`, `SERIES_STEP`, `GRAZE_LANDS`, `FISSION_SPLITS`, `FUSION_READY`, `ANGEL_READY`, `DILATION_RISEN`, `PLANET_LANDS`, `DRAGON_READY`, `NEUTRON_READY`, `SINGULARITY_GATHER`). The class comment lists every call by key; [STAR_DRAGON.md](pathways/star_dragon/STAR_DRAGON.md) says which call goes with which ability.
+`StarDragonFx` (in `beyonder_characteristics/star_dragon/`) holds the Condenser pathway looks for all seven keys, both casts, the three wheels (Star Sacrifice on key 2, Heavybringer on key 5, Cosmos on key 7), Heaviness and the rays they share, the marks on others, the statuses, the three forms, the passives that show and what grows at higher Sequences (the lightening and the slam, the true and the frozen void, the Heavy Body, three asteroids, the storm, the imploding clusters). The abilities are not written yet; the displays are ready for them. They only show things; the damage, holding, pulling and moving are the ability's, at the ticks the constants name (`RAY_WARNING`, `CHART_LANDS`, `GRAVITY_RISEN`, `VOID_CLOSED`, `SUNLIGHT_FIRES`, `PASSAGE_ARRIVES`, `SURGE_TICKS`, `SCALES_ON`, `SPHERE_CLOSED`, `SERIES_FIRES`, `SERIES_STEP`, `GRAZE_LANDS`, `FISSION_SPLITS`, `FUSION_READY`, `ANGEL_READY`, `DILATION_RISEN`, `PLANET_LANDS`, `DRAGON_READY`, `NEUTRON_READY`, `SINGULARITY_GATHER`). The class comment lists every call by key; [CONDENSER.md](pathways/condenser/CONDENSER.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/star_dragon/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -770,7 +770,7 @@ Everything it uses is generated, from `tools/model_gen/star_dragon/` (run each f
 | `particles.py` | The particle pictures `fx/star4`, `chevron`, `arc_0`, `arc_1`, `nucleus`, `scale`, `rock`, `flare` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/star_dragon/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`STAR_DRAGON_...`). It borrows the building blocks of `../beauty_goddess/sounds.py`, `../knowledge_emperor/sounds.py` and `../illuminator/sounds.py` |
 
-**See them in game** (cheats on): `/stardragonfx all` or `/stardragonfx planetfall` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/condenserfx all` or `/condenserfx planetfall` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -794,7 +794,7 @@ Everything it uses is generated, from `tools/model_gen/star_dragon/` (run each f
 
 ### Justiciar: ready-made displays
 
-`HandOfOrderFx` (in `beyonder_characteristics/hand_of_order/`) holds the Justiciar pathway looks for all seven keys, both casts, the four wheels (Interrogation on key 3, Verdict on key 4, Decree on key 5, Order on key 7), the spoken words of the Verdicts and Decrees, the Convict, the Decree zones and their Violations, the Court of Judgment and its clauses, the statuses, the passives that show, the melee combo and what grows at higher Sequences (Intimidation, Confinement, the void Exile and its hurricane, Death on the latest wound, Prohibition layers, the Brass Pillar). All seven keys use them (`HandOfOrder`, `HandOfOrderInterrogation`, `HandOfOrderVerdicts`, `HandOfOrderDecrees`, `HandOfOrderOrder`). They only show things; the damage, holding, hiding, healing and moving are the ability's, at the ticks the constants name (`HALT_LANDS`, `JURISDICTION_CLAIMED`, `WHIP_LANDS`, `IMPRISON_LANDS`, `EXILE_LANDS`, `DEATH_LANDS`, `DEPRIVED`, `EXECUTION_LANDS`, `DECREE_RISEN`, `CONTRACT_SIGNED`, `SWORD_LANDS`, `BALANCE_SETTLED`, `DIVIDE_RISEN`, `COURT_RISEN`). The class comment lists every call by key; [HAND_OF_ORDER.md](pathways/HAND_OF_ORDER.md) says which call goes with which ability.
+`HandOfOrderFx` (in `beyonder_characteristics/hand_of_order/`) holds the Justiciar pathway looks for all seven keys, both casts, the four wheels (Interrogation on key 3, Verdict on key 4, Decree on key 5, Order on key 7), the spoken words of the Verdicts and Decrees, the Convict, the Decree zones and their Violations, the Court of Judgment and its clauses, the statuses, the passives that show, the melee combo and what grows at higher Sequences (Intimidation, Confinement, the void Exile and its hurricane, Death on the latest wound, Prohibition layers, the Brass Pillar). All seven keys use them (`HandOfOrder`, `HandOfOrderInterrogation`, `HandOfOrderVerdicts`, `HandOfOrderDecrees`, `HandOfOrderOrder`). They only show things; the damage, holding, hiding, healing and moving are the ability's, at the ticks the constants name (`HALT_LANDS`, `JURISDICTION_CLAIMED`, `WHIP_LANDS`, `IMPRISON_LANDS`, `EXILE_LANDS`, `DEATH_LANDS`, `DEPRIVED`, `EXECUTION_LANDS`, `DECREE_RISEN`, `CONTRACT_SIGNED`, `SWORD_LANDS`, `BALANCE_SETTLED`, `DIVIDE_RISEN`, `COURT_RISEN`). The class comment lists every call by key; [JUSTICIAR.md](pathways/JUSTICIAR.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/hand_of_order/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -805,7 +805,7 @@ Everything it uses is generated, from `tools/model_gen/hand_of_order/` (run each
 | `particles.py` | The particle pictures `fx/law_0` to `law_2`, `prohibit`, `shackle`, `brand`, `bolt`, `verdict` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/hand_of_order/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`ORDER_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../knowledge_emperor/sounds.py` |
 
-**See them in game** (cheats on): `/orderfx all` or `/orderfx court` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/justiciarfx all` or `/justiciarfx court` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -826,7 +826,7 @@ Statuses: `HandOfOrderFx.status(player, Status.CONVICT, ticks)` shows the pictur
 
 ### Door: ready-made displays
 
-`KeyOfStarsFx` (in `beyonder_characteristics/key_of_stars/`) holds the Door pathway looks for all seven keys, both casts, the four wheels (Tricks on key 2, Travel on key 5, Secrets and Space on key 6, Starlight on key 7), the Starlit mark, the Recorded Powers' pages, the statuses, the passives that show and what grows at higher Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension Sight, Blink's lingering afterimages). Every key uses them (`KeyOfStars`, `KeyOfStarsTricks`, `KeyOfStarsRecord`, `KeyOfStarsTravel`, `KeyOfStarsSecrets`, `KeyOfStarsStarlight`); they only show things, and the damage, holding, hiding and moving are the ability's, at the ticks the constants name (`DOOR_OPENED`, `SCREEN_DOWN`, `DIVINED`, `TRAVEL_ENTERED`, `HAND_GRABS`, `CONCEALED`, `EXILE_SWALLOWED`, `TEAR_LANDS`, `TOY_SHRUNK`, `SEALED_AT`, `LABYRINTH_RISEN`, `WORLD_UNFOLDED`, `DOORS_SHUT`). The class comment lists every call by key; [KEY_OF_STARS.md](pathways/KEY_OF_STARS.md) says which call goes with which ability.
+`KeyOfStarsFx` (in `beyonder_characteristics/key_of_stars/`) holds the Door pathway looks for all seven keys, both casts, the four wheels (Tricks on key 2, Travel on key 5, Secrets and Space on key 6, Starlight on key 7), the Starlit mark, the Recorded Powers' pages, the statuses, the passives that show and what grows at higher Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension Sight, Blink's lingering afterimages). Every key uses them (`KeyOfStars`, `KeyOfStarsTricks`, `KeyOfStarsRecord`, `KeyOfStarsTravel`, `KeyOfStarsSecrets`, `KeyOfStarsStarlight`); they only show things, and the damage, holding, hiding and moving are the ability's, at the ticks the constants name (`DOOR_OPENED`, `SCREEN_DOWN`, `DIVINED`, `TRAVEL_ENTERED`, `HAND_GRABS`, `CONCEALED`, `EXILE_SWALLOWED`, `TEAR_LANDS`, `TOY_SHRUNK`, `SEALED_AT`, `LABYRINTH_RISEN`, `WORLD_UNFOLDED`, `DOORS_SHUT`). The class comment lists every call by key; [DOOR.md](pathways/DOOR.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/key_of_stars/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -837,7 +837,7 @@ Everything it uses is generated, from `tools/model_gen/key_of_stars/` (run each 
 | `particles.py` | The particle pictures `fx/star_door`, `star_worm`, `star_key`, `wind_key`, `sound_wave`, `planet`, `rift_crack`, `maze` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/key_of_stars/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`STARS_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../knowledge_emperor/sounds.py` |
 
-**See them in game** (cheats on): `/starsfx all` or `/starsfx alternate_world` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/doorfx all` or `/doorfx alternate_world` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 | Model | What it is | Pivot | Notes |
 |---|---|---|---|
@@ -856,7 +856,7 @@ Statuses: `KeyOfStarsFx.status(player, Status.STARLIT, ticks)` shows the picture
 
 ### Sublunary Eye: ready-made displays
 
-`ObserverFx` (in `beyonder_characteristics/observer/`) holds the Sublunary Eye pathway looks for all seven wheels (Territory, Sight, Canvas, Fiction, Dimension, Strings, Sublunary), the two rules that carry it (Observation and Paintings), the marks on others, the statuses, the two forms (Shadow Form and the Sublunary Eye Pathway) and the passives that show. The abilities are not written yet; the displays are ready for them. They only show things; the damage, holding and moving are the ability's, at the ticks the constants name (`PAINT_TICKS`, `TOTEM_RISEN`, `WORLD_OPEN`, `GIANT_FIST_LANDS`, `MANIFEST_READY`, `WINGS_READY`, `PASSAGE_ARRIVES`, `SHADOW_READY`, `TAUT_PLAYS`, `FOLD_ARRIVES`, `EYE_OPEN`, `ERASE_GONE`). The class comment lists every call by key; "Looks, sounds and pictures" in [OBSERVER.md](pathways/observer/OBSERVER.md) says which call goes with which ability.
+`ObserverFx` (in `beyonder_characteristics/observer/`) holds the Sublunary Eye pathway looks for all seven wheels (Territory, Sight, Canvas, Fiction, Dimension, Strings, Sublunary), the two rules that carry it (Observation and Paintings), the marks on others, the statuses, the two forms (Shadow Form and the Sublunary Eye Pathway) and the passives that show. The abilities are not written yet; the displays are ready for them. They only show things; the damage, holding and moving are the ability's, at the ticks the constants name (`PAINT_TICKS`, `TOTEM_RISEN`, `WORLD_OPEN`, `GIANT_FIST_LANDS`, `MANIFEST_READY`, `WINGS_READY`, `PASSAGE_ARRIVES`, `SHADOW_READY`, `TAUT_PLAYS`, `FOLD_ARRIVES`, `EYE_OPEN`, `ERASE_GONE`). The class comment lists every call by key; "Looks, sounds and pictures" in [SUBLUNARY_EYE.md](pathways/sublunary_eye/SUBLUNARY_EYE.md) says which call goes with which ability.
 
 Everything it uses is generated by `tools/model_gen/observer/generate.py` (run from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T; `--only models,paintings,pictures,particles,icons,sounds` picks parts):
 
@@ -869,21 +869,21 @@ Everything it uses is generated by `tools/model_gen/observer/generate.py` (run f
 | `icons.py` | The wheel pictures (`textures/gui/ability_menus/observer/`), the status pictures (`textures/gui/observer/`) and the Pathway icon |
 | `sounds.py` | The sounds in `sounds/observer/`, their events in `sounds.json` and their subtitles; registered by name in `sounds/ModSounds.OBSERVER` (`ModSounds.observer("name")`) |
 
-**See them in game** (cheats on): `/observerfx all` or `/observerfx giants_fist` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/sublunaryfx all` or `/sublunaryfx giants_fist` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 ### Death pathway: ready-made displays
 
-`PaleEmperorFx` (in `beyonder_characteristics/pale_emperor/`) holds the looks of the new Death pathway for Sight and all six wheels (Spirit Channeling, The Dead, Underworld, Body of the Dead, Death, Death), Pallor, the Legion, the statuses, the Feathered Serpent's four stages and the passives that show. Not to be confused with `FerryManFx`, the old Death's looks, now the Ferry Man's (above); the new one reuses its wings, crown and underworld arms. The abilities are not written yet. The looks only show things, at the ticks the constants name (`GRASP_CLOSES`, `DOOR_OPEN`, `SERPENT_FORMED`, `FERRY_ARRIVES`, `SOUL_TAKEN`, `FEATHER_SEAL_FUSES`, `CYCLE_RISES` ...). "Looks, sounds and pictures" in [PALE_EMPEROR.md](pathways/pale_emperor/PALE_EMPEROR.md) says which call goes with which ability.
+`PaleEmperorFx` (in `beyonder_characteristics/pale_emperor/`) holds the looks of the new Death pathway for Sight and all six wheels (Spirit Channeling, The Dead, Underworld, Body of the Dead, Death, Death), Pallor, the Legion, the statuses, the Feathered Serpent's four stages and the passives that show. Not to be confused with `FerryManFx`, the old Death's looks, now the Ferry Man's (above); the new one reuses its wings, crown and underworld arms. The abilities are not written yet. The looks only show things, at the ticks the constants name (`GRASP_CLOSES`, `DOOR_OPEN`, `SERPENT_FORMED`, `FERRY_ARRIVES`, `SOUL_TAKEN`, `FEATHER_SEAL_FUSES`, `CYCLE_RISES` ...). "Looks, sounds and pictures" in [DEATH.md](pathways/death/DEATH.md) says which call goes with which ability.
 
 Everything it uses is generated by `tools/model_gen/pale_emperor/generate.py` (run from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T; `--only models,pictures,particles,icons,sounds` picks parts). The sounds are registered by name in `ModSounds.PALE_EMPEROR` (`ModSounds.paleEmperor("name")`).
 
-**See them in game** (cheats on): `/paleemperorfx all` or `/paleemperorfx door_to_the_underworld` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/deathfx all` or `/deathfx door_to_the_underworld` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Each model's JSON `"credit"` says what it is, how big it is at scale 1, its pivot and how to play it. A model with more than one texture works (each face names its texture with `"#0"`, `"#1"` ...), which is how one frame model serves every Painting.
 
 ### Eternal Aeon (Circle of Inevitability pathway): models
 
-`AngelOfRedemptionFx` (in `beyonder_characteristics/angel_of_redemption/`) holds every model, picture and icon the Eternal Aeon design calls for (Dance, Ritual Spells, Contract Book, Endurance, River of Fate, The Circle, Past/Present/Future, the Fate Fragments and the four shapes of the Mythical Creature Form), with a few small helpers (`sigilOnChest`, `circleRound`, `fragment`, `giant`, `river`, `fateLine`, `flash`, `floor`, `unfold`). The abilities are not written yet. Everything is generated by `tools/model_gen/eternal_aeon/generate.py` (same arguments as the Death Pathway's; parts `models,pictures,icons`). See "Models and icons" in [ETERNAL_AEON.md](pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md).
+`AngelOfRedemptionFx` (in `beyonder_characteristics/angel_of_redemption/`) holds every model, picture and icon the Eternal Aeon design calls for (Dance, Ritual Spells, Contract Book, Endurance, River of Fate, The Circle, Past/Present/Future, the Fate Fragments and the four shapes of the Mythical Creature Form), with a few small helpers (`sigilOnChest`, `circleRound`, `fragment`, `giant`, `river`, `fateLine`, `flash`, `floor`, `unfold`). The abilities are not written yet. Everything is generated by `tools/model_gen/eternal_aeon/generate.py` (same arguments as the Death Pathway's; parts `models,pictures,icons`). See "Models and icons" in [ETERNAL_AEON.md](pathways/eternal_aeon/ETERNAL_AEON.md).
 
 **See them in game** (cheats on): `/eternalaeonfx lineup` (every box model in rows in front of you), `/eternalaeonfx all`, or `/eternalaeonfx circle_ring` (TAB lists the names).
 

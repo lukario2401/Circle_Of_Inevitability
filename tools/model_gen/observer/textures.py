@@ -1,11 +1,11 @@
-"""Procedural material cells for the Observer (Sublunary Eye pathway) model atlases.
+"""Procedural material cells for the Sublunary Eye pathway model atlases.
 
 Same layout as tools/model_gen/star_dragon/textures.py: every model texture is an atlas of 4-wide rows of cells,
 32x32 texture pixels each (one cell = 16 model pixels at 2 texture pixels per model pixel). A cube face samples the
 part of its material's cell that matches its size, so the texel density stays even; a face listed in a cube's
 'full' (or given another material through faces={...}) shows its whole cell, stretched (a wing, a petal, a blade).
 
-The palette (docs/pathways/observer/OBSERVER.md, "Theme"): ink black and parchment cream for Paintings and the
+The palette (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Theme"): ink black and parchment cream for Paintings and the
 figures of fiction, earth brown and moss green for the Totem, pale teal for the Pixie's wings, black-violet for the
 Dimensional Shadow, white-gold for the Sublunary Eye. Pathway color 0x6C5CE7.
 

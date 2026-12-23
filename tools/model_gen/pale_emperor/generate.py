@@ -1,4 +1,4 @@
-"""Remake every Pale Emperor (Death pathway) asset: models, pictures, particles, icons and sounds.
+"""Remake every Death pathway asset: models, pictures, particles, icons and sounds.
 
 python3 tools/model_gen/pale_emperor/generate.py src/main/resources/assets/circle_of_inevitability
 python3 tools/model_gen/pale_emperor/generate.py <assets> --only models,icons     just those parts

@@ -28,11 +28,11 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorFx.*;
 
 /**
- * /paleemperorfx: every Death pathway look and sound played in front of you, so they can be checked
+ * /deathfx: every Death pathway look and sound played in front of you, so they can be checked
  * before (and after) the ability code exists. Game masters only.
  *
- *   /paleemperorfx all                    every display one after another (/paleemperorfx all 2 = twice over)
- *   /paleemperorfx door_to_the_underworld just that one (TAB lists the names)
+ *   /deathfx all                    every display one after another (/deathfx all 2 = twice over)
+ *   /deathfx door_to_the_underworld just that one (TAB lists the names)
  *
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none. Each display is a
  * Case: a name, how long it runs, whether it is shown on you, and what it plays. To add one, add a Case to CASES.
@@ -416,7 +416,7 @@ public final class PaleEmperorFxGallery {
         return List.copyOf(cases);
     }
 
-    /** The names /paleemperorfx knows. */
+    /** The names /deathfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

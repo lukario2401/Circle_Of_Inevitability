@@ -9,8 +9,8 @@ are game adaptations rather than claims about the novels' numerical rules.
 
 Open the **Sealed Artifacts** creative tab or use `/give` with an item's id. Artifacts currently have
 no crafting recipes or Curios requirement. The only survival source is for the **Uniquenesses** (The Red Priest, The
-Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Prince Of
-Abolition, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
+Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Black
+Emperor, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
 Sequence 0 and 25% of the time at Sequence 1. Only bosses reach those Sequences (docs/BEYONDER_MOBS.md); the odds and
 the Pathway-to-Uniqueness list are in `blasphemy_slate/beyonder_mobs/BeyonderMobRules.java` (`UNIQUENESSES`). They work with any pathway, including
 players without a pathway. Right-click in either hand to activate. Tooltips explain powers and risks.
@@ -573,8 +573,8 @@ The Unshadowed Halo Helm, creative and spectator players hold back the book's do
 All numbers are in `item/artifacts/Justiciar.java`; the court (Charged, innocence, the Scales' ledger and the
 Jurisdiction check) is `item/artifacts/JusticiarCourt.java`, the Brass Book's laws `item/artifacts/JusticiarLaws.java`,
 the six abilities `item/artifacts/JusticiarPowers.java`,
-and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawbacks/`. The look reuses the Hand Of
-Order effects (`HandOfOrderFx`); the 3-D sword and book models come from
+and the boons and downsides are in `item/artifacts/uniqueness/boons/` and `drawbacks/`. The look reuses the
+Justiciar effects (`HandOfOrderFx`); the 3-D sword and book models come from
 `tools/model_gen/justiciar/models.py`. Tests: `./gradlew runGameTestServer -PjusticiarTests`.
 
 ## The Death Lantern (Uniqueness)
@@ -665,8 +665,8 @@ ability's own. **Corruption strengthens it**: at 100 Flame +75% damage, health a
 cooldowns (growing evenly from 0). Each cast costs you 0.5 exhaustion (an ultimate 4 and a tenth of your life). Every
 number is at the top of `DeathServant` and `ServantFavourites`.
 
-The servant's look: a floating, hooded skull in Death's colours (bone, a pale-white flame with a green rim, the Pale
-Emperor's green). Its robe is open over a ribcage with the flame burning inside; it has a high collar, bone spikes and
+The servant's look: a floating, hooded skull in Death's colours (bone, a pale-white flame with a green rim, the Death
+Pathway's green). Its robe is open over a ribcage with the flame burning inside; it has a high collar, bone spikes and
 white feathers on its shoulders (the lantern's roof), a short tattered cape, a chain belt with a skull buckle, a little
 copy of the lantern at its hip, bone arms in bell sleeves, a scythe with a curved, glowing-edged blade in one hand and
 an open claw for the other, and a skirt torn into seven strips over a wisp of flame. Awake, three souls circle it.
@@ -713,8 +713,8 @@ Lost Coordinates. The Door then rests 1 s plus a tick per 16 blocks travelled, a
 dimension); that rest is its only wait.
 
 **Seeing** (`DoorSeen`): any ability that goes off near you, a player's or a Beyonder mob's, of any Pathway, is
-learned if you carry the key and witness it (within 32 blocks, in line of sight, facing the caster, the Omniscient
-Eye's rule), unless you are blinded or the caster is invisible to you. You learn in the spirit world too. What you
+learned if you carry the key and witness it (within 32 blocks, in line of sight, facing the caster, the White
+Tower's rule), unless you are blinded or the caster is invisible to you. You learn in the spirit world too. What you
 have seen is kept with you, not the key: it survives relogging and death, and a new bearer starts with their own.
 Abilities that only work for their own Pathway, or wheel entries marked not copyable, are remembered as sealed: you
 are told once, and they never show in the list. Nothing is cast from it while you are in the spirit world, while your
@@ -1086,7 +1086,7 @@ the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune"
 ```
 
 The Uniqueness of the Broker (Chaos Mist) Pathway of the Uncertain Mist: a clear glass sphere with pale white fog
-shifting inside (luka, 2026-12-21). It drops from the Sequence 0 and 1 bosses of the **Truth** Pathway, its own (`UNIQUENESSES`, full
+shifting inside (luka, 2026-12-21). It drops from the Sequence 0 and 1 bosses of the **Chaos Mist** Pathway, its own (`UNIQUENESSES`, full
 chance), and on a Beyonder of that Pathway it is awake wherever they carry it. It also drops from the bosses of two
 other Son of Chaos Pathways, **Black Emperor** and **Justiciar**, killed by a player: beside (not instead of)
 their own Uniqueness, on its own roll (50% at Sequence 0, 12.5% at Sequence 1; `BeyonderMobRules.BORROWED_UNIQUENESSES`).
@@ -1172,8 +1172,8 @@ yourself, putting the sphere away or walking 48 blocks off voids it. At most 3 a
 
 ### Words of Order (round 2)
 
-The Broker's words bind (luka, 2026-12-21: "abilities that hold aspects of ... Words of Order"), as the Hand of
-Order's do. Nothing new on a key: every Word is spoken by itself when its moment comes, its word rises over you, and
+The Broker's words bind (luka, 2026-12-21: "abilities that hold aspects of ... Words of Order"), as the
+Justiciar's do. Nothing new on a key: every Word is spoken by itself when its moment comes, its word rises over you, and
 the one it is spoken at **obeys** (it lands in full), **strains** against it (half as strong, half as long) or
 **defies** it (nothing), by the **Sequence gap**: a mob of a lower Sequence than you obeys almost always (25% defy or
 strain at an even gap, none two Sequences below you), a higher one defies more and more (up to 90%); bosses defy a
@@ -1214,8 +1214,8 @@ chance is halved (the sphere's power) and the Disorder aura reaches half as far.
 
 - **Disorder:** every 3 s, enemies within 12 blocks may fall into disorder for 4 s (20% each, at most 3 a pulse, the
   nearest first). Disordered, a mob either **turns** on the nearest other enemy of yours, **swings wide** (half its
-  blows miss), or **stumbles** (Slowness II and a lurch). A mob is left alone for 6 s after its disorder ends. A disordered mind also counts toward Disorder for the Hand Of
-  Order's Sword of Judgment. 1 Gray each.
+  blows miss), or **stumbles** (Slowness II and a lurch). A mob is left alone for 6 s after its disorder ends. A disordered mind also counts toward Disorder for the
+  Justiciar's Sword of Judgment. 1 Gray each.
 - **Scrambled Powers:** each hit you land on a Beyonder (a Beyonder mob, or a player with a Pathway) may scramble its
   powers (15%, twice as likely in Disorder): its abilities lock for 3 s (it still fights with its hands) and a mob loses
   20% of its spirituality. Once per target every 8 s. 2 Gray.

@@ -1,4 +1,4 @@
-"""Synthesizes the Observer (Sublunary Eye pathway) sounds and writes sounds.json.
+"""Synthesizes the Sublunary Eye pathway sounds and writes sounds.json.
 
 python3 tools/model_gen/observer/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 
@@ -6,7 +6,7 @@ Every sound is built from scratch (sine partials, filtered noise, formant choirs
 copied from anywhere. The building blocks come from tools/model_gen/beauty_goddess/sounds.py (tone, bell, choir, harp,
 room, thump, creak, drone, finish...), tools/model_gen/knowledge_emperor/sounds.py (whoosh, chime, shimmer, scratch,
 rustle, whispers...), tools/model_gen/illuminator/sounds.py (boom, hiss, strings) and
-tools/model_gen/star_dragon/sounds.py (void_breath, rumble, arc); this file adds the Observer's own: a brush on
+tools/model_gen/star_dragon/sounds.py (void_breath, rumble, arc); this file adds the Sublunary Eye's own: a brush on
 canvas, a totem drum, a plucked and a taut string, a dragonfly's wings, paper folding, an eraser. Needs numpy, scipy
 and ffmpeg (with libvorbis).
 
@@ -59,7 +59,7 @@ def rnd(lo, hi):
 
 
 # =====================================================================================================
-# The Observer's own building blocks
+# The Sublunary Eye's own building blocks
 # =====================================================================================================
 
 def brush_stroke(seconds=0.35, bright=2200.0):

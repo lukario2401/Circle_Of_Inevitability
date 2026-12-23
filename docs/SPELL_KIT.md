@@ -1120,7 +1120,7 @@ Cooldowns.addFree(Cooldowns.keysStartingWith("my_pathway_", "my_pathway_beam"));
 Cooldowns.addFree((player, key) -> ...);                                          // any rule
 ```
 
-A free key is always `ready`, `start` does nothing for it and `left` is 0; the wheels keep their own cooldowns. Illuminator, Door, Condenser and Justiciar do this behind a `KEY_COOLDOWNS` switch in their main class, and give every wheel `.quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)` with `QUICK_CAST_COST = 3f`: a pick from the wheel waits for its cooldown, a sneak recast does not and costs 3 times as much.
+A free key is always `ready`, `start` does nothing for it and `left` is 0; the wheels keep their own cooldowns. Paragon, Door, Condenser and Justiciar do this behind a `KEY_COOLDOWNS` switch in their main class, and give every wheel `.quickCastCooldown(false).quickCastCost(QUICK_CAST_COST)` with `QUICK_CAST_COST = 3f`: a pick from the wheel waits for its cooldown, a sneak recast does not and costs 3 times as much.
 
 ## CastCheck: why a cast is refused
 
@@ -1864,8 +1864,8 @@ Used by the Chaos Mist's favours. Tests: `chaos_mist_ledger_helper_ends`, `chaos
 ## Casts: who cast what
 
 What every Beyonder cast, where and when: every ability key press that went off and every wheel pick that went off, of
-any Pathway, is told here without that Pathway knowing. For powers that watch, copy or answer other powers (the Key Of
-Stars' Record, Replication and Quick Study, the "last power" a Divination reads).
+any Pathway, is told here without that Pathway knowing. For powers that watch, copy or answer other powers (the Door
+Pathway's Record, Replication and Quick Study, the "last power" a Divination reads).
 
 ```java
 Casts.Cast last = Casts.last(entity);                       // what it cast last (null: nothing in KEPT ticks)
@@ -1908,8 +1908,8 @@ What is not a hit (a root, a heal) is whole.
 
 ## Enclosure: no way out
 
-A round place the ones it keeps cannot walk out of: whoever steps out of its edge comes back in at the opposite side. The Key
-Of Stars' Space-Time Labyrinth and Alternate World. Not a wall (that is `Dome`): they walk on, and are somewhere else.
+A round place the ones it keeps cannot walk out of: whoever steps out of its edge comes back in at the opposite side. The Door
+Pathway's Space-Time Labyrinth and Alternate World. Not a wall (that is `Dome`): they walk on, and are somewhere else.
 
 ```java
 Enclosure.at(ground, 14)
@@ -2563,16 +2563,16 @@ LuckMath.skew(roll, net, true);     // past 100 net luck, a material roll leans 
 
 | Power | Fills / spends | Reads |
 |---|---|---|
-| Snake's Wheel (Fate, FateOdds) | lucky result spends Luck, unlucky spends Hex (1-3) | Luck - Hex: 1% a point to leave Gold up to 100 (unchanged); past 100 always leaves Gold and leans toward Netherite / Wood (at 200 the material roll is squared toward that end) |
-| Snake passives (dodge, crit, bonus drop) | spendSmall 1 Luck (free at 100+) | the Luck bar, 0.2% a point to 20% at 100, 30% at 200; crits also x goodOdds |
-| Snake Hex trip | uses 1 Hex up | the Hex bar, same ramp |
+| Wheel Of Fortune's wheel (Fate, FateOdds) | lucky result spends Luck, unlucky spends Hex (1-3) | Luck - Hex: 1% a point to leave Gold up to 100 (unchanged); past 100 always leaves Gold and leans toward Netherite / Wood (at 200 the material roll is squared toward that end) |
+| Wheel Of Fortune passives (dodge, crit, bonus drop) | spendSmall 1 Luck (free at 100+) | the Luck bar, 0.2% a point to 20% at 100, 30% at 200; crits also x goodOdds |
+| Wheel Of Fortune Hex trip | uses 1 Hex up | the Hex bar, same ramp |
 | Calamity Attraction / Serpent fray | pay 10 / 1 (Luck first, rest Hex) | |
 | Winner's Gambit jackpot, Cycle revival, Opportunity, Body of Mercury, Fate Fragments boon | bless | |
-| Snake HUD and vision | | shows Luck, Hex and the bias |
+| Wheel Of Fortune HUD and vision | | shows Luck, Hex and the bias |
 | Misfortune (every Pathway) | Misfortune.add fills the Misfortune bar (part 2) | mishap chance x mishapOdds; Hex / Luck pick the worse / milder of two draws (up to 50% at 200) |
-| Knight of Misfortune curse | +4 Hex per level laid (`KnightOfMisfortune.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
+| Darkness curse | +4 Hex per level laid (`KnightOfMisfortune.CURSE_HEX_PER_LEVEL`) | Ill Omen chance x the attacker's mishapOdds |
 | Magnified Fate | leaves 5 Hex (`MagnifiedFates.HEX_LEFT`) | shrugged off by Luck (10% at 100, 20% at 200); a second fitting fate on Hex (25% at 100, 50% at 200) |
-| Angel of Redemption Fate Fragments | Fortune fragment carries Luck (up to 40) and the Fortune bar (up to 50); Misfortune fragment carries Hex (up to 40), the curse and its bar | a creature can offer both at once |
+| Eternal Aeon Fate Fragments | Fortune fragment carries Luck (up to 40) and the Fortune bar (up to 50); Misfortune fragment carries Hex (up to 40), the curse and its bar | a creature can offer both at once |
 | Misfortune Gift | carries Hex and the curse with its bar; the taker gets Hex | the Hex bar |
 | Fate Ritual, Broken Oath, Misfortune Gift (mob), Ruin | bless / curse; Ruin empties Luck and sets Hex to at least 100 | |
 | Fortune halo, Fate of a name | | Luck - Hex; a Misfortune bar of 80+ reads as a coming disaster, a Fortune bar of 80+ as a coming fortune |
@@ -3810,7 +3810,7 @@ ParticleShapes.clearModels(sl, target, "my_pathway_mark");       // cast again: 
 ParticleShapes.modelOn(sl, mark, target, new Vec3(0, target.getBbHeight() + 0.4, 0), 0f, 0f, 0f);
 ```
 
-Tags in use: `freeze`, `marionette`, Error's `worm_of_time_stolen_<slot>` (one light over the thief's head for each stolen ability) and `worm_of_time_emptied` (the mark under a mob that was stolen from), the Attendant's `aom_strings`, `aom_transfer`, `aom_projection`, `aom_miracle`, and the Death Pathway's `pale_emperor_hits`, `pale_emperor_wings`, `pale_emperor_crown`, `pale_emperor_curse` (the mark under those on cursed land), `pale_emperor_revive` (the mark of the second life), `pale_emperor_wraith_curse` (the mark under those the wraiths cursed), `pale_emperor_revive_wings` and `pale_emperor_land_<player UUID>` (what the cursed land put on the ground: seal, headstones, arms).
+Tags in use: `freeze`, `marionette`, Error's `worm_of_time_stolen_<slot>` (one light over the thief's head for each stolen ability) and `worm_of_time_emptied` (the mark under a mob that was stolen from), the Fool's `aom_strings`, `aom_transfer`, `aom_projection`, `aom_miracle`, and the Death Pathway's `pale_emperor_hits`, `pale_emperor_wings`, `pale_emperor_crown`, `pale_emperor_curse` (the mark under those on cursed land), `pale_emperor_revive` (the mark of the second life), `pale_emperor_wraith_curse` (the mark under those the wraiths cursed), `pale_emperor_revive_wings` and `pale_emperor_land_<player UUID>` (what the cursed land put on the ground: seal, headstones, arms).
 
 A tag also lets you remove a model that is **not** on an entity before its time is up, for something that must vanish the moment it hits. An `AnimatedShot` does this by itself; this is for when you build something of your own. Give every cast a tag of its own, or one cast would remove the models of another:
 
@@ -4327,7 +4327,7 @@ healing and durations keep the original ability behavior.
 
 ## Growths, mutations and owned wards
 
-See [Mother's extension guide](pathways/nature_walker/NATURE_WALKER_EXTENSION_GUIDE.md) for renderer-independent
+See [Mother's extension guide](pathways/mother/MOTHER_EXTENSION_GUIDE.md) for renderer-independent
 `Growth` clocks, source-owned `Mutation`, `Healing.addScale`, attributed `Corrosion.onBite`,
 independently capped marionette groups, ward snapshot cleanup, and dynamic mob costs/cooldowns.
 These public helpers can be used without registering the Mother pathway.

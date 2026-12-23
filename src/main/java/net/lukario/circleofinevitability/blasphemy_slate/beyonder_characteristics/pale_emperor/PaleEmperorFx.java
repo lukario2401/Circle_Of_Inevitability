@@ -32,12 +32,12 @@ import java.util.concurrent.ThreadLocalRandom;
  * Pallor, the Legion, the growth at higher Sequences, the marks it leaves on others, the statuses and the passives
  * that show. Visual only: nothing here hurts, holds, pulls, hides, raises or heals anyone. The ability code does that,
  * at the ticks named by the constants below (..._CLOSES, ..._OPEN, ..._ARRIVES...), with Later.run.
- * See docs/pathways/pale_emperor/PALE_EMPEROR.md: the design, and under "Looks, sounds and pictures" this class entry
+ * See docs/pathways/death/DEATH.md: the design, and under "Looks, sounds and pictures" this class entry
  * by entry.
  *
  * ---------- See them in game ----------
- *   /paleemperorfx all             every display one after another (/paleemperorfx all 2 = twice over)
- *   /paleemperorfx door            just that one (press TAB after /paleemperorfx for the names)
+ *   /deathfx all             every display one after another (/deathfx all 2 = twice over)
+ *   /deathfx door            just that one (press TAB after /deathfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none (PaleEmperorFxGallery).
  *
  * ---------- What is where ----------

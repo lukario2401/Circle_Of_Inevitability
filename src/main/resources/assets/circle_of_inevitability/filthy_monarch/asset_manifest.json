@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "namespace": "circle_of_inevitability",
-  "pathway": "Filthy Monarch",
-  "source_design": "docs/pathways/filthy_monarch/FILTHY_MONARCH.md",
+  "pathway": "Abyss",
+  "source_design": "docs/pathways/abyss/ABYSS.md",
   "scope": "Presentation assets and gameplay implementations for all 35 designed abilities.",
   "implemented_abilities": [
     "lawless_lunge",

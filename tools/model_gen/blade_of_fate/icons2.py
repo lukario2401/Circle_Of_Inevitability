@@ -1,4 +1,4 @@
-"""Pictures of keys 5 and 6 of the Blade Of Fate pathway, drawn as icons.py draws the others (its @wheel and @small; the sets
+"""Pictures of keys 5 and 6 of the Eternal Edict pathway, drawn as icons.py draws the others (its @wheel and @small; the sets
 are kept apart, so each script writes its own).
 
 python3 tools/model_gen/blade_of_fate/icons2.py src/main/resources/assets/circle_of_inevitability [preview.png]

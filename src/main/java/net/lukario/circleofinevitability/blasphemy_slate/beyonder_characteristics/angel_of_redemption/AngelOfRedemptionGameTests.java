@@ -25,7 +25,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The Eternal Aeon Pathway's seven keys (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md). Run: ./gradlew runGameTestServer -PangelOfRedemptionTests */
+/** The Eternal Aeon Pathway's seven keys (docs/pathways/eternal_aeon/ETERNAL_AEON.md). Run: ./gradlew runGameTestServer -PangelOfRedemptionTests */
 public final class AngelOfRedemptionGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

@@ -1,4 +1,4 @@
-"""Original cube geometry and textured materials for Nature Walker's life/return cycle."""
+"""Original cube geometry and textured materials for Mother's life/return cycle."""
 import math
 import sys
 from pathlib import Path
@@ -151,7 +151,7 @@ def spirit(m,frame):
 def generate(root):
     solid,magic=material(),material(True);solid.save(root);magic.save(root);records=[]
     def make(name,fn,animated=False,pivot=(8,0,8)):
-        m=Model('nature_walker/'+name,magic if animated else solid,'Nature Walker / original geometry.');fn(m);m.save(root)
+        m=Model('nature_walker/'+name,magic if animated else solid,'Mother / original geometry.');fn(m);m.save(root)
         records.append({'name':name,'elements':len(m.elements),'pivot_pixels':list(pivot),
                         'bounds':[[min(e['from'][i] for e in m.elements) for i in range(3)],
                                   [max(e['to'][i] for e in m.elements) for i in range(3)]]})

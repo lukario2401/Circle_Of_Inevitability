@@ -1,4 +1,4 @@
-"""Remake every Observer (Sublunary Eye pathway) asset: models, paintings, pictures, particles, icons and sounds.
+"""Remake every Sublunary Eye pathway asset: models, paintings, pictures, particles, icons and sounds.
 
 python3 tools/model_gen/observer/generate.py src/main/resources/assets/circle_of_inevitability
 python3 tools/model_gen/observer/generate.py <assets> --only models,icons     just those parts

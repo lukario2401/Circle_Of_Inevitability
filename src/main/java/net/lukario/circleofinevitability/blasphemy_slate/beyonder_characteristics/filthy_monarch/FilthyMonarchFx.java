@@ -255,7 +255,7 @@ public final class FilthyMonarchFx {
         event.getDispatcher().register(Commands.literal("filthyfx")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {ctx.getSource().sendSuccess(() -> Component.literal(
-                        "/filthyfx <ability> | model <id> | sound <id> | particles | seeds | stop"),false);return 1;})
+                        "/abyssfx <ability> | model <id> | sound <id> | particles | seeds | stop"),false);return 1;})
                 .then(Commands.literal("stop").executes(ctx -> {
                     ServerPlayer p=ctx.getSource().getPlayerOrException();end(p.level(),p,previewPoint(p),previewTag(p));return 1;
                 }))

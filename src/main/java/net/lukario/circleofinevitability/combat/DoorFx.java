@@ -14,7 +14,7 @@ import java.util.function.UnaryOperator;
 import static net.lukario.circleofinevitability.particles.fx.ModelFx.pose;
 
 /**
- * The door that opens and shuts: the Key of Stars frame with its leaf, grown in, swung open, swung shut. Build it one
+ * The door that opens and shuts: the Door Pathway frame with its leaf, grown in, swung open, swung shut. Build it one
  * step at a time, then show it (visual only):
  *
  *   DoorFx.door(DoorFx.GOLD, 1.2f).lifetime(40).fade(3, 8)

@@ -63,7 +63,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The Chained Pathway of Lord of the Mysteries (docs/pathways/ABOMINATION.md). Seven keys in the Twilight Giant
+ * The Chained Pathway of Lord of the Mysteries (docs/pathways/CHAINED.md). Seven keys in the Twilight Giant
  * pattern, from Prisoner (Sequence 9) up to Chained (Sequence 0); every plain key has a normal and a sneak cast:
  *
  *   1 Blood Chain     (Prisoner)  a chain of blood drags the enemy you look at to you and holds it; the wound bleeds
@@ -82,7 +82,7 @@ import java.util.UUID;
  *                                 Bane Mist, Ancient Blight, Abomination Form (AbominationCurses) | sneak: the last pick again
  *
  * The wheels each have a class of their own beside this one, with their numbers at the top; this class ticks them
- * and starts them clean after a relog or a death. Every look and sound is in AbominationFx (see /abominationfx);
+ * and starts them clean after a relog or a death. Every look and sound is in AbominationFx (see /chainedfx);
  * the ability classes only decide who is hurt, held and helped, and when. The reusable pieces come from
  * docs/SPELL_KIT.md: status/Bleeding (the wounds), combat/Fallen (the dead that rise), combat/Reel (the chain and
  * the pounce), status/GiantForm + status/ConjuredWeapon (Werewolf Form), Taunt and Fear (Moonstruck), root/Root,

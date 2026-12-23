@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Key 2, the Sight wheel (docs/pathways/observer/OBSERVER.md, "Key 2: Sight"): True Sight and Many Angles (Reporter 8),
+ * Key 2, the Sight wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 2: Sight"): True Sight and Many Angles (Reporter 8),
  * Read Intent (Painter 7). Seeing, never breaking: nothing here dispels or ends what it shows.
  */
 final class ObserverSight {

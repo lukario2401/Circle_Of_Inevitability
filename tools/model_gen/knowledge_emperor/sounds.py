@@ -1,4 +1,4 @@
-"""Synthesizes the Knowledge Emperor sounds and writes sounds.json.
+"""Synthesizes the Hermit sounds and writes sounds.json.
 
 python3 tools/model_gen/knowledge_emperor/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

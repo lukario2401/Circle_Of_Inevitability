@@ -1,4 +1,4 @@
-"""Remake every Angel Of Redemption (ex Eternal Aeon, Circle of Inevitability pathway) asset: box models, pictures, icons,
+"""Remake every Eternal Aeon (Circle of Inevitability pathway) asset: box models, pictures, icons,
 particles and sounds.
 
 python3 tools/model_gen/eternal_aeon/generate.py src/main/resources/assets/circle_of_inevitability

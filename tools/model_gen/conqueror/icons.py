@@ -1,4 +1,4 @@
-"""Wheel icons for the Conqueror (Red Priest) pathway: 32x32, the ability wheel's size.
+"""Wheel icons for the Red Priest pathway: 32x32, the ability wheel's size.
 
 Run from any directory: python3 tools/model_gen/conqueror/icons.py   (Pillow required)
 Writes textures/gui/ability_menus/conqueror/<name>.png, one per wheel entry. The Sequence 4-0 abilities the Red Priest

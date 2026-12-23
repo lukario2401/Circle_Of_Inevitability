@@ -1,4 +1,4 @@
-"""Generate the complete Nature Walker presentation collection, preserving shared resource entries."""
+"""Generate the complete Mother presentation collection, preserving shared resource entries."""
 import argparse
 import hashlib
 import json
@@ -27,7 +27,7 @@ def generate(root,skip_audio=False):
         raise ValueError('--skip-audio requires a previously generated audio collection')
     lang={f'ability.{NS}.nature_walker.{n}':v for n,v in NAMES.items()}
     lang.update({f'subtitles.{NS}.nature_walker.{n}':v for n,v in sounds.SUBTITLES.items()})
-    lang.update({f'pathway.{NS}.nature_walker':'Nature Walker',
+    lang.update({f'pathway.{NS}.nature_walker':'Mother',
                  f'hud.{NS}.nature_walker.growths':'Growths %s/%s',
                  f'hud.{NS}.nature_walker.brood':'Brood %s/%s',
                  f'hud.{NS}.nature_walker.rebirth':'Rebirth %s s',
@@ -38,8 +38,8 @@ def generate(root,skip_audio=False):
                    'textures/particle/fx','sounds'):
         files.extend(p for p in (root/folder/'nature_walker').rglob('*') if p.is_file())
     files.append(root/'textures/gui/pathway_icons/nature_walker.png')
-    manifest={'schema_version':1,'namespace':NS,'pathway':'Nature Walker','source_design':'docs/pathways/nature_walker/NATURE_WALKER.md',
-              'scope':'Complete presentation collection; all 39 ability entries have gameplay integration documented in docs/pathways/nature_walker/NATURE_WALKER_GAMEPLAY.md.',
+    manifest={'schema_version':1,'namespace':NS,'pathway':'Mother','source_design':'docs/pathways/mother/MOTHER.md',
+              'scope':'Complete presentation collection; all 39 ability entries have gameplay integration documented in docs/pathways/mother/MOTHER_GAMEPLAY.md.',
               'abilities':ABILITIES,'sequences':SEQUENCES,'basic':BASIC,
               'wheels':{'nature_walker_'+k:v for k,v in WHEELS.items()},
               'key_icons':dict(enumerate(KEYS,1)),'upgrade_icons':UPGRADES,'status_icons':STATUSES,

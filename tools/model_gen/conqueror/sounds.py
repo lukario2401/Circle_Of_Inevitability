@@ -1,11 +1,11 @@
-"""Synthesizes the Conqueror (Red Priest pathway) sounds and writes sounds.json.
+"""Synthesizes the Red Priest pathway sounds and writes sounds.json.
 
 python3 tools/model_gen/conqueror/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 
 Every sound is built from scratch (sine partials, filtered noise, a synthetic room), so nothing here is copied from
 anywhere. The building blocks come from the other pathways' sound files (loaded through ../pale_emperor/sounds.py:
 tone, bell, thump, boom, whoosh, crackle, rumble, hiss, flame_roar, serpent_hiss, brass, timpani, arc...); this file
-adds the Conqueror's own: a war drum, a fire whose pitch rises as it is pressed, a steel ring, a blade of fire, a
+adds the Red Priest's own: a war drum, a fire whose pitch rises as it is pressed, a steel ring, a blade of fire, a
 falling meteor, a war horn and a wave. Needs numpy, scipy and ffmpeg (with libvorbis).
 
 The .ogg files go to sounds/conqueror/, mono 44.1 kHz, and each one gets an event "conqueror.<name>" in sounds.json
@@ -51,7 +51,7 @@ def rnd(lo, hi):
 
 
 # =====================================================================================================
-# The Conqueror's own building blocks
+# The Red Priest's own building blocks
 # =====================================================================================================
 
 def war_drum(freq=58, level=1.0):

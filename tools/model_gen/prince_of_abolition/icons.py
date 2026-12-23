@@ -1,4 +1,4 @@
-"""Screen pictures for the Prince Of Abolition (Black Emperor pathway).
+"""Screen pictures for the Black Emperor pathway.
 
 python3 tools/model_gen/prince_of_abolition/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

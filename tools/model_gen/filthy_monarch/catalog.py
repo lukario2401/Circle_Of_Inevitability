@@ -1,8 +1,8 @@
-"""Asset contract for the supplied Filthy Monarch design; no gameplay registration."""
+"""Asset contract for the supplied Abyss design; no gameplay registration."""
 from pathlib import Path
 REPO=Path(__file__).resolve().parents[3]
 ASSETS=REPO/'src/main/resources/assets/circle_of_inevitability'
-PREVIEW=REPO/'docs/pathways/filthy_monarch/assets'
+PREVIEW=REPO/'docs/pathways/abyss/assets'
 NS='circle_of_inevitability'
 BASIC='lawless_lunge dirty_trick sulfur_flame sink killing_spree devil_worship'.split()
 WHEELS={

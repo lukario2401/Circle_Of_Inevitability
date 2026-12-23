@@ -34,7 +34,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 5, the Dimension wheel (docs/pathways/observer/OBSERVER.md, "Key 5: Dimension"): Phase, Pixie Wings and Painted
+ * Key 5, the Dimension wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 5: Dimension"): Phase, Pixie Wings and Painted
  * Lightning (Pixie 5), Dimensional Passage, Hostel and Shadow Form (Visitor 4). Phase is status/Phase and the Hostel is
  * status/Hostel, both reusable on their own.
  */

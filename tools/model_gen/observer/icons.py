@@ -1,4 +1,4 @@
-"""Screen pictures for the Observer (Sublunary Eye pathway).
+"""Screen pictures for the Sublunary Eye pathway.
 
 python3 tools/model_gen/observer/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

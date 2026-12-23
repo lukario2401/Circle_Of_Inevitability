@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Key 3, the Dead wheel (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Key 3 wheel"): Resurrection, Language of the
+ * Key 3, the Dead wheel (docs/pathways/death/DEATH.md, "Key 3 wheel"): Resurrection, Language of the
  * Dead and Spirit Swap (Spirit Guide 6), Withering Wind (Undying 4). Everything raised or taken here joins the Legion.
  */
 final class PaleEmperorDead {

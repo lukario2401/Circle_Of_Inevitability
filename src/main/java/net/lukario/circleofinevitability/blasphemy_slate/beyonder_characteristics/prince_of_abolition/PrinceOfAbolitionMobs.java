@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Black Emperor abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * The Prince's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing), so a mob
+ * The Black Emperor's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing), so a mob
  * casts the code a player does: the wheel entries through MobSpells.aimedEntry, the keys' parts (verdict, brainwash,
  * bruteForce, ironWill, distortShot / distortIntent, seal / gate, paces, disorder / unbind) once the mob has paid. Its
  * marks are its own (PrinceOfAbolitionMarks), its mausoleums stand for it (and bring it back once), and Sequence Might

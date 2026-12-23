@@ -1,4 +1,4 @@
-"""Remake every Truth (Chaos Mist / Broker pathway) asset.
+"""Remake every Chaos Mist (Broker pathway) asset.
 
 python3 tools/model_gen/truth/generate.py src/main/resources/assets/circle_of_inevitability
 python3 tools/model_gen/truth/generate.py <assets> --only models,icons     just those parts

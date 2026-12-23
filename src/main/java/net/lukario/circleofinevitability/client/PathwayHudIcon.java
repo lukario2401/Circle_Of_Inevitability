@@ -32,23 +32,23 @@ public class PathwayHudIcon {
         ICONS.put("Sun", icon("white_angel"));
         ICONS.put("White Tower", icon("omniscient_eye"));
         ICONS.put("Fool", icon("attendant_of_mysteries"));
-        ICONS.put("Moon", icon("beauty_goddess"));            // shows once the Pathway exists (docs/pathways/BEAUTY_GODDESS.md)
+        ICONS.put("Moon", icon("beauty_goddess"));            // shows once the Pathway exists (docs/pathways/MOON.md)
         ICONS.put("Second Law", icon("god_of_decay"));
-        ICONS.put("Twilight Giant", icon("hand_of_god"));                  // shows once the Pathway exists (docs/pathways/HAND_OF_GOD.md)
-        ICONS.put("Darkness", icon("knight_of_misfortune")); // docs/pathways/KNIGHT_OF_MISFORTUNE.md
-        ICONS.put("Chained", icon("abomination"));                  // shows once the Pathway exists (docs/pathways/ABOMINATION.md)
-        ICONS.put("Black Emperor", icon("prince_of_abolition"));  // docs/pathways/PRINCE_OF_ABOLITION.md
-        ICONS.put("Hermit", icon("knowledge_emperor"));      // shows once the Pathway exists (docs/pathways/KNOWLEDGE_EMPEROR.md)
-        ICONS.put("Paragon", icon("illuminator"));                  // shows once the Pathway exists (docs/pathways/ILLUMINATOR.md)
-        ICONS.put("Condenser", icon("star_dragon"));                  // shows once the Pathway exists (docs/pathways/star_dragon/STAR_DRAGON.md)
-        ICONS.put("Justiciar", icon("hand_of_order"));              // docs/pathways/HAND_OF_ORDER.md
-        ICONS.put("Door", icon("key_of_stars"));                // shows once the Pathway exists (docs/pathways/KEY_OF_STARS.md)
-        ICONS.put("Sublunary Eye", icon("observer"));                        // shows once the Pathway exists (docs/pathways/observer/OBSERVER.md)
-        ICONS.put("Chaos Mist", icon("truth"));                              // docs/pathways/truth/TRUTH.md
-        ICONS.put("Eternal Edict", icon("blade_of_fate"));              // docs/pathways/blade_of_fate/BLADE_OF_FATE.md
-        ICONS.put("Hanged Man", icon("dark_angel"));                    // docs/pathways/dark_angel/DARK_ANGEL.md
-        ICONS.put("Death", icon("pale_emperor"));                // the Death pathway (docs/pathways/pale_emperor/PALE_EMPEROR.md)
-        ICONS.put("Eternal Aeon", icon("eternal_aeon"));                // shows once the Pathway exists (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md)
+        ICONS.put("Twilight Giant", icon("hand_of_god"));                  // shows once the Pathway exists (docs/pathways/TWILIGHT_GIANT.md)
+        ICONS.put("Darkness", icon("knight_of_misfortune")); // docs/pathways/DARKNESS.md
+        ICONS.put("Chained", icon("abomination"));                  // shows once the Pathway exists (docs/pathways/CHAINED.md)
+        ICONS.put("Black Emperor", icon("prince_of_abolition"));  // docs/pathways/BLACK_EMPEROR.md
+        ICONS.put("Hermit", icon("knowledge_emperor"));      // shows once the Pathway exists (docs/pathways/HERMIT.md)
+        ICONS.put("Paragon", icon("illuminator"));                  // shows once the Pathway exists (docs/pathways/PARAGON.md)
+        ICONS.put("Condenser", icon("star_dragon"));                  // shows once the Pathway exists (docs/pathways/condenser/CONDENSER.md)
+        ICONS.put("Justiciar", icon("hand_of_order"));              // docs/pathways/JUSTICIAR.md
+        ICONS.put("Door", icon("key_of_stars"));                // shows once the Pathway exists (docs/pathways/DOOR.md)
+        ICONS.put("Sublunary Eye", icon("observer"));                        // shows once the Pathway exists (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md)
+        ICONS.put("Chaos Mist", icon("truth"));                              // docs/pathways/chaos_mist/CHAOS_MIST.md
+        ICONS.put("Eternal Edict", icon("blade_of_fate"));              // docs/pathways/eternal_edict/ETERNAL_EDICT.md
+        ICONS.put("Hanged Man", icon("dark_angel"));                    // docs/pathways/hanged_man/HANGED_MAN.md
+        ICONS.put("Death", icon("pale_emperor"));                // the Death pathway (docs/pathways/death/DEATH.md)
+        ICONS.put("Eternal Aeon", icon("eternal_aeon"));                // shows once the Pathway exists (docs/pathways/eternal_aeon/ETERNAL_AEON.md)
     }
 
     private static Identifier icon(String fileName) {

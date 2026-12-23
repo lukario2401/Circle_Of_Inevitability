@@ -1,4 +1,4 @@
-"""Screen pictures for the Abomination (Chained pathway).
+"""Screen pictures for the Chained pathway.
 
 python3 tools/model_gen/abomination/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

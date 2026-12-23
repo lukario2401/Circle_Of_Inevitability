@@ -606,7 +606,7 @@ def generate(root):
             (hand(dry, f, counts[base], True) if base == 'filth_hand' else humanoid(dry, base, f, counts[base], True))
 
     def make(name, base, frame=0):
-        m = Model('filthy_monarch/' + name, solid if base in SOLID_ONLY else animated, 'Original Filthy Monarch geometry')
+        m = Model('filthy_monarch/' + name, solid if base in SOLID_ONLY else animated, 'Original Abyss geometry')
         if base == 'filth_hand':
             hand(m, frame, counts[base])
         elif base in ANIMATED:

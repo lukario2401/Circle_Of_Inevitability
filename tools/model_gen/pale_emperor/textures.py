@@ -1,4 +1,4 @@
-"""Procedural material cells for the Pale Emperor (Death pathway) model atlases.
+"""Procedural material cells for the Death pathway model atlases.
 
 Same layout as tools/model_gen/observer/textures.py and ../star_dragon/textures.py: every model texture is an atlas of
 4-wide rows of cells, 32x32 texture pixels each (one cell = 16 model pixels at 2 texture pixels per model pixel). A cube
@@ -6,7 +6,7 @@ face samples the part of its material's cell that matches its size, so the texel
 cube's 'full' (or given another material through faces={...}) shows its whole cell, stretched (a face, a feather, an
 eye).
 
-The palette (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Theme"): bone ivory (E8E4D0), dark green scales (2F5D3A),
+The palette (docs/pathways/death/DEATH.md, "Theme"): bone ivory (E8E4D0), dark green scales (2F5D3A),
 pale yellow oil (D9CF7A), black, and the pale-white flame (F2F6EE with a green rim). Pathway color C9D8C5. Spirits are
 pale and see-through, the Underworld is black stone, bone and raw flesh, the Styx is black-green water.
 

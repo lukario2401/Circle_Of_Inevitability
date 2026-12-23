@@ -18,15 +18,15 @@ def package(output):
  for folder in (Path(__file__).resolve().parent,PREVIEW):
   for p in sorted(folder.iterdir()):
    if p.is_file():entries[p.relative_to(REPO).as_posix()]=p.read_bytes()
- for rel in ('tools/model_gen/modelkit.py','LICENSE.txt','docs/pathways/filthy_monarch/FILTHY_MONARCH.md','docs/pathways/filthy_monarch/FILTHY_MONARCH_ASSETS.md','docs/pathways/filthy_monarch/FILTHY_MONARCH_GAMEPLAY.md','docs/SPELL_KIT_LIFECYCLES.md',
+ for rel in ('tools/model_gen/modelkit.py','LICENSE.txt','docs/pathways/abyss/ABYSS.md','docs/pathways/abyss/ABYSS_ASSETS.md','docs/pathways/abyss/ABYSS_GAMEPLAY.md','docs/SPELL_KIT_LIFECYCLES.md',
              'src/main/java/net/lukario/circleofinevitability/blasphemy_slate/beyonder_characteristics/filthy_monarch/FilthyMonarchFx.java'):
   entries[rel]=(REPO/rel).read_bytes()
  java=(REPO/'src/main/java/net/lukario/circleofinevitability/sounds/ModSounds.java').read_text()
- start=java.index('    /** Filthy Monarch presentation');end=java.index('    /** Author (Spectator)',start)
+ start=java.index('    /** Abyss presentation');end=java.index('    /** Visionary (Spectator)',start)
  entries['integration/ModSounds_FILTHY_MONARCH.txt']=java[start:end].encode()
- entries['integration/PathwayHudIcon_FILTHY_MONARCH.txt']=b'        ICONS.put("Filthy Monarch", icon("filthy_monarch"));\n'
+ entries['integration/PathwayHudIcon_FILTHY_MONARCH.txt']=b'        ICONS.put("Abyss", icon("filthy_monarch"));\n'
  entries['README.txt']=(
-  'Filthy Monarch: 35 ability presentations, models, particles, icons and 59 original sounds.\n'
+  'Abyss: 35 ability presentations, models, particles, icons and 59 original sounds.\n'
   'Presentation only: no combat or playable pathway is included.\n'
   'Copy assets into src/main/resources/assets/circle_of_inevitability/.\n'
   'MERGE the supplied sounds.json and lang/en_us.json keys; do not replace the project files.\n'

@@ -3,7 +3,7 @@ package net.lukario.circleofinevitability.client.animation;
 import net.lukario.circleofinevitability.client.animation.SwingAnimation.Easing;
 import net.lukario.circleofinevitability.client.animation.SwingAnimation.Pose;
 
-/** Prince-only choreography. Compact screen paths, restrained torso turns and a readable impact hold.
+/** Black-Emperor-only choreography. Compact screen paths, restrained torso turns and a readable impact hold.
  * Shared Error presets remain available independently. Preview with /swinganim abolition_<name>.
  */
 public final class PrinceSwordSwings {

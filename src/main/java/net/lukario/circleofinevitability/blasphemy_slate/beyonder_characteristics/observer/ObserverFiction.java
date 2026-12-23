@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 4, the Fiction wheel (docs/pathways/observer/OBSERVER.md, "Key 4: Fiction"): Painted Mark and Hide in Painting
+ * Key 4, the Fiction wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 4: Fiction"): Painted Mark and Hide in Painting
  * (Painter 7), Painted Face, Manifest Knight and Manifest Archer (Literature Enthusiast 6), Fantasy Double (Observer 1).
  */
 final class ObserverFiction {

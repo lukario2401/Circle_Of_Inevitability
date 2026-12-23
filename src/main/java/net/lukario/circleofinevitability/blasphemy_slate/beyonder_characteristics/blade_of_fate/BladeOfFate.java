@@ -51,7 +51,7 @@ import java.util.List;
  *
  * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a
  * .description(...) below, draw its icon in tools/model_gen/blade_of_fate/icons.py. Design:
- * docs/pathways/blade_of_fate/BLADE_OF_FATE.md.
+ * docs/pathways/eternal_edict/ETERNAL_EDICT.md.
  */
 public final class BladeOfFate {
 

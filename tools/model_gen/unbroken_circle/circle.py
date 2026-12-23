@@ -1,4 +1,4 @@
-"""The Unbroken Circle, the uniqueness of the Angel Of Redemption pathway (the Circle of Inevitability, whose last
+"""The Unbroken Circle, the uniqueness of the Eternal Aeon pathway (the Circle of Inevitability, whose last
 step is the Eternal Aeon). Not an angel's look: the look of the Circle itself, in the pathway's colours (dark iron,
 crimson, the slate grey 8C93A8, as its circle_ring, inevitable_crown and giant_aeon models).
 

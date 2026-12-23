@@ -44,11 +44,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * How the Twilight Giant pathway looks and sounds: every key, both casts, every wheel entry, the
  * growth at higher Sequences (Silver Armor, Cage, the larger Giant) and the passives that show. Visual only: nothing
  * here hurts, heals, roots, hides or moves anyone. The ability code does that, at the ticks named by the constants
- * below (..._RISEN, ..._GRIPS, ..._HITS...), with Later.run. See docs/pathways/HAND_OF_GOD.md.
+ * below (..._RISEN, ..._GRIPS, ..._HITS...), with Later.run. See docs/pathways/TWILIGHT_GIANT.md.
  *
  * ---------- See them in game ----------
- *   /handfx all              every display one after another (/handfx all 3 = three times over)
- *   /handfx hurricane        just that one (press TAB after /handfx for the names)
+ *   /twilightgiantfx all              every display one after another (/twilightgiantfx all 3 = three times over)
+ *   /twilightgiantfx hurricane        just that one (press TAB after /twilightgiantfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -1489,7 +1489,7 @@ public final class HandOfGodFx {
     }
 
     // =====================================================================================
-    // /handfx: every display, to look at in game
+    // /twilightgiantfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1697,7 +1697,7 @@ public final class HandOfGodFx {
                 if (t != v) Later.run(sl, 20, () -> divineTouch(sl, t));
             }));
 
-    /** The names /handfx knows. */
+    /** The names /twilightgiantfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

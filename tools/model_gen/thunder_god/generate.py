@@ -1,4 +1,4 @@
-"""Original Thunder God pixel art, ModelFx geometry, animation and synthesized audio.
+"""Original Tyrant pixel art, ModelFx geometry, animation and synthesized audio.
 Run from any directory with Python 3, Pillow, NumPy and ffmpeg installed.
 No external artwork, recordings, game rules or balance decisions are included.
 """
@@ -364,7 +364,7 @@ def materials(root):
 def models(root):
     mats=materials(root); records=[]
     def model(name,mat,description,pivot=(8,0,8)):
-        m=Model(f'{PREFIX}/{name}',mats[mat],f'Thunder God: {description} Pivot {pivot}; 16 units = 1 block; front north (-Z).')
+        m=Model(f'{PREFIX}/{name}',mats[mat],f'Tyrant: {description} Pivot {pivot}; 16 units = 1 block; front north (-Z).')
         records.append({'name':name,'pivot':list(pivot),'material':mat,'description':description,
                         'render':{'see_through':mat not in ('silver','rope'),'glow':mat in ('lightning','foam')},'model':m})
         return m
@@ -575,7 +575,7 @@ def sounds(root):
             subprocess.run(['ffmpeg','-v','error','-y','-i',str(wav),'-c:a','libvorbis','-q:a','4','-map_metadata','-1',str(target)],check=True)
         key=f'{PREFIX}.{name}';sub=f'subtitles.{NS}.{key}'
         events[key]={'subtitle':sub,'sounds':[{'name':f'{NS}:{PREFIX}/{name}','stream':False}]}
-        lang[sub]=CUE_TEXT.get(name,'Thunder God: '+name.replace('_',' ').capitalize())
+        lang[sub]=CUE_TEXT.get(name,'Tyrant: '+name.replace('_',' ').capitalize())
     write_json(root/'sounds.json',events);write_json(lp,lang)
 
 
@@ -605,7 +605,7 @@ ABILITY_MODELS = {
 
 
 def manifest(root,records):
-    data={'pathway':'Thunder God','scope':'Assets and cosmetic playback only. Ability rules and balance remain unimplemented.',
+    data={'pathway':'Tyrant','scope':'Assets and cosmetic playback only. Ability rules and balance remain unimplemented.',
           'palette':{'sea':'#10294A','lightning':'#D6ECFF','water':'#1F6F8B','rage':'#C0392B'},
           'wheels':WHEELS,'basic':BASIC,'upgrades':UPGRADES,'statuses':STATUSES,'models':records,
           'particles':{n:f'fx/{PREFIX}/{n}' for n in PARTICLES},'abilities':{},
@@ -658,7 +658,7 @@ def preview(root,path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--assets',type=Path,default=ASSETS)
-    p.add_argument('--preview',type=Path,default=REPO/'docs/pathways/thunder_god/assets/icons.png');args=p.parse_args()
+    p.add_argument('--preview',type=Path,default=REPO/'docs/pathways/tyrant/assets/icons.png');args=p.parse_args()
     records=models(args.assets);gui(args.assets);particles(args.assets);sounds(args.assets)
     data=manifest(args.assets,records);preview(args.assets,args.preview)
     print(f'Created {len(records)} models, {len(ABILITIES)+len(UPGRADES)} menu icons, {len(STATUSES)} status glyphs, '

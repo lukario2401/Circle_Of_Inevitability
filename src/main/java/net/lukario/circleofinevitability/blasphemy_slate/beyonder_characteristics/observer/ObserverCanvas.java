@@ -44,7 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 3, the Canvas wheel (docs/pathways/observer/OBSERVER.md, "Key 3: Canvas"). Every entry is a Painting
+ * Key 3, the Canvas wheel (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Key 3: Canvas"). Every entry is a Painting
  * (combat/Painting): painted in the air where you aim (PAINT_RANGE, on the block face it meets or in the air), it hangs
  * and waits; an enemy that keeps it in view for the stare takes its effect. Golden Sun, Boat in a Storm and Self
  * Portrait are field Paintings that work from the moment they hang. Every number is a fresh canvas: a Painting fades to

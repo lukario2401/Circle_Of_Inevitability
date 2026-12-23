@@ -13,7 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Key 1, Sight (docs/pathways/pale_emperor/PALE_EMPEROR.md, "Keys"): Spirit Vision (Corpse Collector 9) on the plain
+ * Key 1, Sight (docs/pathways/death/DEATH.md, "Keys"): Spirit Vision (Corpse Collector 9) on the plain
  * key, Eye of Death (Gravedigger 8) sneaking. Both grow at Spirit Medium (7) and Undying (4). No cooldown.
  */
 final class PaleEmperorSight {

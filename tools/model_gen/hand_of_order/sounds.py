@@ -1,4 +1,4 @@
-"""Synthesizes the Hand Of Order sounds and writes sounds.json.
+"""Synthesizes the Justiciar sounds and writes sounds.json.
 
 python3 tools/model_gen/hand_of_order/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

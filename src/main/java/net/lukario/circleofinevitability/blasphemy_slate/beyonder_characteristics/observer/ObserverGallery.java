@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.List;
 
 /**
- * The Gallery (docs/pathways/observer/OBSERVER.md, "Paintings"): the Painter's folded canvases, carried instead of hung.
+ * The Gallery (docs/pathways/sublunary_eye/SUBLUNARY_EYE.md, "Paintings"): the Painter's folded canvases, carried instead of hung.
  *
  * Casting any Canvas wheel entry (Riot of Colours, Itching House, Golden Sun, Boat in a Storm, Self Portrait, Giant's
  * Fist) while aiming at one of your own hung canvases within FOLD_RANGE folds that canvas into your Gallery: free and

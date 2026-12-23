@@ -1,4 +1,4 @@
-"""Drawing for the Blade Of Fate pictures: smooth strokes on a big sheet, made small, then lit like silver.
+"""Drawing for the Eternal Edict pictures: smooth strokes on a big sheet, made small, then lit like silver.
 
     ink = Ink(24, 24)                  a sheet of 24 x 24 pixels; you draw in 16 x 16 units (or units=(w, h))
     ink.line([(2, 2), (14, 9)], 1)     also: curve (through the points), poly, oval, arc, dot, cut(...) to take away

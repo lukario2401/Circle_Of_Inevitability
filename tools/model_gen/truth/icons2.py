@@ -1,10 +1,10 @@
-"""Screen pictures for the second and third part of the Truth pathway (Sequence 6 to 0).
+"""Screen pictures for the second and third part of the Chaos Mist pathway (Sequence 6 to 0).
 
 python3 tools/model_gen/truth/icons2.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
   textures/gui/ability_menus/truth/*.png   32x32, one per wheel entry, on the same round table as icons.py; each key has its cloth
   textures/gui/truth/*.png                 16x16: moods, demands, requests, words, flows, patterns, pairs, the two halves of a
-                                           Truth ("something" is a bare picture, "counts as" is the same kind of picture cut
+                                           truth ("something" is a bare picture, "counts as" is the same kind of picture cut
                                            into a pale stone tablet) and the events Nothing Is Certain can question
   textures/gui/truth/vortex_background.png 256x160, the cloth the Vortex is drawn on
 

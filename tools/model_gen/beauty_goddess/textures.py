@@ -1,4 +1,4 @@
-"""Procedural material cells for the Beauty Goddess (Moon pathway) model atlases.
+"""Procedural material cells for the Moon pathway model atlases.
 
 Same layout as tools/model_gen/hanged_man/textures.py: every model texture is an atlas of 4-wide rows of cells,
 32x32 texture pixels each (one cell = 16 model pixels at 2 texture pixels per model pixel). A cube face samples

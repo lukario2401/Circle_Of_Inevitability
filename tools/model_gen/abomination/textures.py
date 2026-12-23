@@ -1,4 +1,4 @@
-"""Procedural material cells for the Abomination (Chained pathway) model atlases.
+"""Procedural material cells for the Chained pathway model atlases.
 
 Same layout as tools/model_gen/hand_of_god/textures.py (and its helpers are borrowed from there): every model
 texture is an atlas of 4-wide rows of cells, 32x32 texture pixels each (one cell = 16 model pixels at 2 texture

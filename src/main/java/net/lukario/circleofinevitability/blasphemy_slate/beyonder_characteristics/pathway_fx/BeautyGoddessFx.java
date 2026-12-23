@@ -41,11 +41,11 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * How the Moon pathway looks and sounds: every key, both casts, and the four disasters of the Moon
  * wheel. Visual only: nothing here hurts, heals, roots or summons anyone. The ability code does that, at the ticks
- * named by the constants below (..._LANDS, ..._LOCKS, ..._GRIPS...), with Later.run. See docs/pathways/BEAUTY_GODDESS.md.
+ * named by the constants below (..._LANDS, ..._LOCKS, ..._GRIPS...), with Later.run. See docs/pathways/MOON.md.
  *
  * ---------- See them in game ----------
- *   /beautyfx all              every display one after another (/beautyfx all 3 = three times over)
- *   /beautyfx moon             just that one (press TAB after /beautyfx for the names)
+ *   /moonfx all              every display one after another (/moonfx all 3 = three times over)
+ *   /moonfx moon             just that one (press TAB after /moonfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -1373,7 +1373,7 @@ public final class BeautyGoddessFx {
     }
 
     // =====================================================================================
-    // /beautyfx: every display, to look at in game
+    // /moonfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1510,7 +1510,7 @@ public final class BeautyGoddessFx {
                 Later.run(sl, BLOOD_MOON_RISEN, () -> bloodMoonEmpower(sl, v));
             }));
 
-    /** The names /beautyfx knows. */
+    /** The names /moonfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

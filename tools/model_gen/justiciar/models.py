@@ -1,4 +1,4 @@
-"""3-D item models of The Justiciar (the Hand Of Order uniqueness), one for each of its two forms:
+"""3-D item models of The Justiciar (the Justiciar uniqueness), one for each of its two forms:
 
   Sword of Judgment   a brass and white-gold longsword. Its crossguard is a pair of scales: a beam across the
                       blade with a pan hanging from each end on fine chains, a small fulcrum spire over the middle.

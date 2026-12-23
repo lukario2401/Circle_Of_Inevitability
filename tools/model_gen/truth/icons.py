@@ -1,4 +1,4 @@
-"""Screen pictures for the Truth pathway.
+"""Screen pictures for the Chaos Mist pathway.
 
 python3 tools/model_gen/truth/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 

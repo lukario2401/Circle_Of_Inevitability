@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "namespace": "circle_of_inevitability",
-  "pathway": "Author",
-  "source_design": "docs/pathways/author/AUTHOR.md",
-  "scope": "Registered Author pathway with all 26 playable abilities, connected visual assets and sounds.",
+  "pathway": "Visionary",
+  "source_design": "docs/pathways/visionary/VISIONARY.md",
+  "scope": "Registered Visionary pathway with all 26 playable abilities, connected visual assets and sounds.",
   "abilities": [
     "observe",
     "spectator_state",

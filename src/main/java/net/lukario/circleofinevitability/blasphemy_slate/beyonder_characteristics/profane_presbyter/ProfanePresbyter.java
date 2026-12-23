@@ -696,9 +696,9 @@ public class ProfanePresbyter {
             case "White Tower" -> 0xB0D1A94B;
             case "Second Law" -> 0xB09AB82E;
             case "Wanderer" -> 0xB0A0B4FF;
-            case "Door" -> 0xB09DB4FF;                        // starlight (docs/pathways/KEY_OF_STARS.md)
+            case "Door" -> 0xB09DB4FF;                        // starlight (docs/pathways/DOOR.md)
             case "Error" -> 0xB052E3C4;
-            case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/HAND_OF_ORDER.md)
+            case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/JUSTICIAR.md)
             case "Fool" -> 0xB09CFFE6;
             case "Frenzied Mage" -> 0xB0FF7A3A;
             case PrinceOfAbolition.PATHWAY -> 0xB0E0B04A;

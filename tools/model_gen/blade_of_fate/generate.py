@@ -1,4 +1,4 @@
-"""Remake every Blade Of Fate (Goddess of Fate pathway) asset.
+"""Remake every Eternal Edict (Goddess of Fate pathway) asset.
 
 python3 tools/model_gen/blade_of_fate/generate.py src/main/resources/assets/circle_of_inevitability
 python3 tools/model_gen/blade_of_fate/generate.py <assets> --only models,icons     just those parts

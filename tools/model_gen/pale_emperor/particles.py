@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Pale Emperor (Death pathway) uses (textures/particle/fx/pale_emperor/), white and
+"""The small 2D particle pictures the Death pathway uses (textures/particle/fx/pale_emperor/), white and
 grey so ParticleFx's .color(...) can tint them, like the others there.
 
 python3 tools/model_gen/pale_emperor/particles.py src/main/resources/assets/circle_of_inevitability

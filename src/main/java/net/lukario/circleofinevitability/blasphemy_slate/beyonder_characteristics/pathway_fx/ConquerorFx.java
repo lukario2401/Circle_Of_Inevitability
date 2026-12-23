@@ -33,8 +33,8 @@ import java.util.List;
  * The models are in models/model_fx/conqueror/ and are made by tools/model_gen/conqueror_models.py.
  *
  * ---------- See them in game ----------
- *   /conquerorfx all          every display in a ring around you, three times over (/conquerorfx all 5 = five times)
- *   /conquerorfx cull         just that one, 7 blocks in front of you (press TAB after /conquerorfx for the names)
+ *   /redpriestfx all          every display in a ring around you, three times over (/redpriestfx all 5 = five times)
+ *   /redpriestfx cull         just that one, 7 blocks in front of you (press TAB after /redpriestfx for the names)
  * Stand on flat ground: they are placed at the height of your feet.
  *
  * ---------- Use them in an ability ----------
@@ -591,7 +591,7 @@ public final class ConquerorFx {
     }
 
     // =====================================================================================
-    // The display cases (/conquerorfx)
+    // The display cases (/redpriestfx)
     // =====================================================================================
 
     private interface Show {
@@ -633,7 +633,7 @@ public final class ConquerorFx {
                 .launchAt(viewer, sl, from, List.of(), 6, 2);
     }
 
-    /** The names /conquerorfx knows. */
+    /** The names /redpriestfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

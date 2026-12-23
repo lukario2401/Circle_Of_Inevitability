@@ -1,4 +1,4 @@
-"""Synthesizes the Hand Of God sounds and writes sounds.json.
+"""Synthesizes the Twilight Giant sounds and writes sounds.json.
 
 python3 tools/model_gen/hand_of_god/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 

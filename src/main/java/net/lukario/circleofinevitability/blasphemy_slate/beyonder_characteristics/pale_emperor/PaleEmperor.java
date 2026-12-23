@@ -48,7 +48,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * The Death Pathway of Lord of the Mysteries (docs/pathways/pale_emperor/PALE_EMPEROR.md). Key 1 is one
+ * The Death Pathway of Lord of the Mysteries (docs/pathways/death/DEATH.md). Key 1 is one
  * ability with a normal and a sneak cast; keys 2 to 7 are wheels in the Condenser pattern: sneak + key opens the
  * wheel to choose an entry, the key alone fires the last pick. No ability has a cooldown; spirituality, the Legion
  * cap, upkeep, a blood price and the Light are the bounds.
@@ -66,7 +66,7 @@ import net.minecraftforge.fml.common.Mod;
  *                   Eternal Sleep, Endpoint, Cycle of Reincarnation (Death 0)
  *
  * Everything raised or taken joins the Legion (status/Legion): one roster per player, its cap by Sequence (LEGION_CAP).
- * Pallor is status/Pallor. The Door is a combat/Gate. Every look and sound is in PaleEmperorFx (see /paleemperorfx).
+ * Pallor is status/Pallor. The Door is a combat/Gate. Every look and sound is in PaleEmperorFx (see /deathfx).
  */
 public class PaleEmperor {
 

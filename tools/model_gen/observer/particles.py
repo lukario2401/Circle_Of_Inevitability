@@ -1,4 +1,4 @@
-"""The small 2D particle pictures the Observer (Sublunary Eye pathway) uses (textures/particle/fx/observer/), white
+"""The small 2D particle pictures the Sublunary Eye pathway uses (textures/particle/fx/observer/), white
 and grey so ParticleFx's .color(...) can tint them, like the others there.
 
 python3 tools/model_gen/observer/particles.py src/main/resources/assets/circle_of_inevitability

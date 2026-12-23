@@ -1,4 +1,4 @@
-"""The models of key 7 of the Blade Of Fate pathway (Weave, Judge, Gather): the loom, the web, the Blade of Fate and its giant
+"""The models of key 7 of the Eternal Edict pathway (Weave, Judge, Gather): the loom, the web, the Blade of Fate and its giant
 sister, what Sever and the Eternal Edict show, the river. sculpt.py says how a figure is made, pictures3.py draws the plates.
 
     python3 tools/model_gen/blade_of_fate/generate.py src/main/resources/assets/circle_of_inevitability --only models3

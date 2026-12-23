@@ -75,7 +75,7 @@ import java.util.UUID;
  *
  * The two wheels' sneak recast (the last pick again) has no cooldown but costs twice as much (QUICK_CAST_COST).
  *
- * Every look and sound is in BeautyGoddessFx (see /beautyfx); this class only decides who is hurt, held and
+ * Every look and sound is in BeautyGoddessFx (see /moonfx); this class only decides who is hurt, held and
  * helped, and when (at the ticks BeautyGoddessFx names: TAME_LANDS, SHACKLES_LOCK, DRINK_DONE, MOON_RISEN...).
  * The reusable pieces come from docs/SPELL_KIT.md: combat/Zone (the cloud, the moons, Beauty, Creation),
  * status/Marionette (the tamed, and the summoned with Marionette.spawnSummon), status/Glide (the wings),

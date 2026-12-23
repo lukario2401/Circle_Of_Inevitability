@@ -1,4 +1,4 @@
-"""Screen pictures for the Pale Emperor (Death pathway).
+"""Screen pictures for the Death pathway.
 
 python3 tools/model_gen/pale_emperor/icons.py src/main/resources/assets/circle_of_inevitability [preview.png]
 
@@ -632,7 +632,7 @@ def s(fn):
     return outlined(img)
 
 
-# what the Pale Emperor holds
+# what the Death Beyonder holds
 def i_spirit_vision(d):
     eye(d, 7.5, 8.5, 6.5, 3.5, BONE, PALE)
     d.ellipse([1, 0, 4, 3], fill=SPIRIT)

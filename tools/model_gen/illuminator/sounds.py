@@ -1,4 +1,4 @@
-"""Synthesizes the Illuminator (Paragon pathway) sounds and writes sounds.json.
+"""Synthesizes the Paragon pathway sounds and writes sounds.json.
 
 python3 tools/model_gen/illuminator/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 
