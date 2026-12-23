@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
@@ -11,15 +11,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import java.util.EnumMap;
 import java.util.Map;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawFx.Ability.*;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayFx.Ability.*;
 
 /** Seven keys, 26 abilities. Wheel accounting is exclusively AbilityWheel's responsibility. */
-public final class SecondLaw {
-    public static final String PATHWAY = "Second Law";
+public final class LeftHandOfDecay {
+    public static final String PATHWAY = "Left Hand Of Decay";
     static final String PREFIX = "god_of_decay_";
     public static final float RECAST_COST = 3f;
     public record Spec(int sequence, int cost, int cooldown) {}
-    static final Map<SecondLawFx.Ability, Spec> SPECS = new EnumMap<>(SecondLawFx.Ability.class);
+    static final Map<LeftHandOfDecayFx.Ability, Spec> SPECS = new EnumMap<>(LeftHandOfDecayFx.Ability.class);
     static {
         SPECS.put(ULCEROUS_BURST, new Spec(9, 250, 160));
         SPECS.put(CARRIERS_TOUCH, new Spec(9, 250, 400));
@@ -52,26 +52,26 @@ public final class SecondLaw {
     public static final AbilityWheel DOOM = wheel("doom", "Doom", CERTAIN_DEATH, SURE_HIT, DECAY, SWOLLEN_FORM, LEFT_HAND_OF_DECAY, WITHERING_PALM, GRAVEL_SHOT);
     public static final AbilityWheel TIME = wheel("time", "Time and Entropy", SLOW_TIME, SEGMENTED_TIME, SENESCENCE, ENTROPY, VIRUS_INCARNATION, RAGNAROK);
     public static final MeleeCombo COMBO = MeleeCombo.forPathway(PATHWAY)
-            .step((p,t,sl) -> SecondLawFx.infectedHit(sl,t))
-            .step((p,t,sl) -> SecondLawFx.weathering(sl,p.position()))
-            .step((p,t,sl) -> SecondLawMarks.put(p,t,SecondLawMarks.Kind.INFECTED,120));
-    private SecondLaw() {}
+            .step((p,t,sl) -> LeftHandOfDecayFx.infectedHit(sl,t))
+            .step((p,t,sl) -> LeftHandOfDecayFx.weathering(sl,p.position()))
+            .step((p,t,sl) -> LeftHandOfDecayMarks.put(p,t,LeftHandOfDecayMarks.Kind.INFECTED,120));
+    private LeftHandOfDecay() {}
 
-    private static AbilityWheel wheel(String id, String title, SecondLawFx.Ability... abilities) {
+    private static AbilityWheel wheel(String id, String title, LeftHandOfDecayFx.Ability... abilities) {
         AbilityWheel wheel = AbilityWheel.create(PREFIX + id, title).radius(abilities.length > 6 ? 92 : 80)
                 .quickCastCooldown(false).quickCastCost(RECAST_COST);
-        for (SecondLawFx.Ability ability : abilities) {
+        for (LeftHandOfDecayFx.Ability ability : abilities) {
             Spec spec = SPECS.get(ability);
             wheel.entry(ability.id(), ability.icon(), label(ability), spec.sequence, spec.cost, spec.cooldown,
-                    (p,sl) -> ready(p,spec.sequence,Casts.isCopying(p)) ? SecondLawPowers.cast(p,sl,ability) : AbilityWheel.Result.REFUSED)
-                    .description(SecondLawPowers.description(ability) + " Sneak repeats the last pick for 3x spirituality, ignoring cooldowns.");
+                    (p,sl) -> ready(p,spec.sequence,Casts.isCopying(p)) ? LeftHandOfDecayPowers.cast(p,sl,ability) : AbilityWheel.Result.REFUSED)
+                    .description(LeftHandOfDecayPowers.description(ability) + " Sneak repeats the last pick for 3x spirituality, ignoring cooldowns.");
             if (ability == SWOLLEN_FORM || ability == VIRUS_INCARNATION || ability == RAGNAROK)
-                wheel.free(p -> SecondLawPowers.active(p,ability)).notCopyable();
+                wheel.free(p -> LeftHandOfDecayPowers.active(p,ability)).notCopyable();
             if (ability == ENTROPY || ability == DECAY || ability == SLOW_TIME) wheel.notCopyable();
         }
         return wheel;
     }
-    static String label(SecondLawFx.Ability ability) {
+    static String label(LeftHandOfDecayFx.Ability ability) {
         return java.util.Arrays.stream(ability.id().split("_")).map(s -> Character.toUpperCase(s.charAt(0))+s.substring(1))
                 .collect(java.util.stream.Collectors.joining(" "));
     }
@@ -84,14 +84,14 @@ public final class SecondLaw {
     }
     public static void key(Player p, Level level, ServerLevel sl, int key, boolean borrowed) {
         if (!(p instanceof ServerPlayer player)) return;
-        SecondLawEvents.initialize();
+        LeftHandOfDecayEvents.initialize();
         if (key == 4 || key == 6 || key == 7) {
             if (!ready(p,key == 4 ? 6 : key == 6 ? 4 : 2,borrowed)) return;
             AbilityWheel wheel = key == 4 ? DISEASE : key == 6 ? DOOM : TIME;
             if (p.isShiftKeyDown()) wheel.quickCast(p); else wheel.open(p);
             return;
         }
-        SecondLawFx.Ability ability = switch(key) {
+        LeftHandOfDecayFx.Ability ability = switch(key) {
             case 1 -> p.isShiftKeyDown() ? CARRIERS_TOUCH : ULCEROUS_BURST;
             case 2 -> p.isShiftKeyDown() ? OFFICIAL_CAPACITY : RED_TAPE;
             case 3 -> p.isShiftKeyDown() ? HOLLOW_OUT : CORRUPTION;
@@ -102,11 +102,11 @@ public final class SecondLaw {
         Spec spec = SPECS.get(ability);
         if (!ready(p,spec.sequence,borrowed)) return;
         // Recasting Division while its doubles stand is a true no-op, even during cooldown.
-        if (ability == DIVISION && SecondLawPowers.hasDoubles(player)) return;
+        if (ability == DIVISION && LeftHandOfDecayPowers.hasDoubles(player)) return;
         String id = PREFIX + ability.id();
         if (!Cooldowns.ready(p,id,label(ability))) return;
         if (SoulCore.getSpirituality(p) < Spells.costFor(p,spec.cost)) { Spells.paySpirituality(p,spec.cost); return; }
-        AbilityWheel.Result result = SecondLawPowers.cast(player,sl,ability);
+        AbilityWheel.Result result = LeftHandOfDecayPowers.cast(player,sl,ability);
         if (result == AbilityWheel.Result.DONE) {
             Spells.paySpirituality(p,spec.cost);
             Cooldowns.start(p,id,spec.cooldown);

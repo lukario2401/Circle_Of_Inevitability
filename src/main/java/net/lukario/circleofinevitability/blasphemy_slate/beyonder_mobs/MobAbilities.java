@@ -64,7 +64,7 @@ public final class MobAbilities {
         DemonessMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.SunMobs.register();
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.FerryManMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathwayMobs.register();

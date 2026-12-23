@@ -55,6 +55,16 @@ public final class BeyonderMobGameTests {
         CompoundTag now = saved.getCompoundOrEmpty("inner");
         h.assertTrue(now.getStringOr("pathway", "").equals("Fool") && now.getIntOr("key/Tyrant/2/true", 0) == 40, "Texts and keys: " + saved);
 
+        // the few hours when Second Law was the name of today's Left Hand Of Decay
+        CompoundTag early = new CompoundTag();
+        early.putString("pathway", "Second Law");
+        early.putInt("key/Second Law/2/true", 40);
+        h.assertTrue(PathwayNames.splitSecondLaw(early) && early.getStringOr("pathway", "").equals("Left Hand Of Decay")
+                && early.getIntOr("key/Left Hand Of Decay/2/true", 0) == 40, "The old Second Law: " + early);
+        CompoundTag older = new CompoundTag();
+        older.putString("pathway", "God Of Decay");
+        h.assertTrue(PathwayNames.migrate(older) && older.getStringOr("pathway", "").equals("Left Hand Of Decay"), "God Of Decay: " + older);
+
         // a mob of an old world: made, given back its old name, then it enters the world
         Husk mob = EntityTypes.HUSK.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         h.assertTrue(BeyonderMobs.make(mob, "Justiciar", 7), "A Husk");

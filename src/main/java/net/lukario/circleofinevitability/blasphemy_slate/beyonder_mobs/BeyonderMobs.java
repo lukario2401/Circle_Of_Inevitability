@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNameUpdates;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
@@ -139,6 +140,7 @@ public final class BeyonderMobs {
         tag.putBoolean(NAMED, name);
         entity.getPersistentData().put(TAG, tag);
         entity.getPersistentData().putBoolean(ROLLED, true);
+        PathwayNameUpdates.markSplit(entity);
 
         BeyonderMobRules.Rule.Tier tier = tierFor(entity, clamped);
         boost(entity, Attributes.MAX_HEALTH, HEALTH_ID, tier == null ? 0 : tier.extraHealth());

@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -44,7 +45,7 @@ public final class PathwayNames {
             new Renamed("Apocalypse", "Demoness"),
             new Renamed("Beauty Goddess", "Moon"),
             new Renamed("Hand Of God", "Twilight Giant"),
-            new Renamed("God Of Decay", "Second Law"),
+            new Renamed("God Of Decay", "Left Hand Of Decay"),
             new Renamed("Knight Of Misfortune", "Darkness"),
             new Renamed("Thunder God", "Tyrant"),
             new Renamed("Abomination", "Chained"),
@@ -65,6 +66,9 @@ public final class PathwayNames {
     private static final Map<String, String> SLUGS = new HashMap<>();
     /** An old name standing as one part of an id: "Observer/3", "key/Observer/1/false", "Observer|5". */
     private static final Pattern IN_ID;
+
+    private static final Map<String, String> SPLIT = Map.of("Second Law", "Left Hand Of Decay");
+    private static final Pattern SECOND_LAW = Pattern.compile("(?<![^/|\\n])(Second Law)(?=[/|])");
 
     static {
         for (Renamed one : RENAMED) {
@@ -94,27 +98,40 @@ public final class PathwayNames {
 
     /** An ability id, or a saved line of them, with every old Pathway name in it brought up to date. */
     public static String migrateId(String id) {
-        String whole = NOW.get(id);
+        return replace(id, IN_ID, NOW);
+    }
+
+    private static String replace(String id, Pattern inId, Map<String, String> names) {
+        String whole = names.get(id);
         if (whole != null) return whole;
         if (id.indexOf('/') < 0 && id.indexOf('|') < 0) return id;
-        return IN_ID.matcher(id).replaceAll(found -> Matcher.quoteReplacement(NOW.get(found.group(1))));
+        return inId.matcher(id).replaceAll(found -> Matcher.quoteReplacement(names.get(found.group(1))));
     }
 
     /** Brings every key and every text in the tag (and the tags in it) up to date. True if anything changed. */
     public static boolean migrate(CompoundTag tag) {
+        return migrate(tag, PathwayNames::migrateId);
+    }
+
+    /** Only for what was saved on 2026-12-23 before the new Second Law existed (PathwayNameUpdates). */
+    public static boolean splitSecondLaw(CompoundTag tag) {
+        return migrate(tag, id -> replace(id, SECOND_LAW, SPLIT));
+    }
+
+    private static boolean migrate(CompoundTag tag, UnaryOperator<String> names) {
         boolean changed = false;
         for (String key : List.copyOf(tag.keySet())) {
             Tag value = tag.get(key);
             if (value instanceof StringTag text) {
-                String now = migrateId(text.value());
+                String now = names.apply(text.value());
                 if (!now.equals(text.value())) {
                     tag.putString(key, now);
                     changed = true;
                 }
             } else {
-                changed |= migrateInside(value);
+                changed |= migrateInside(value, names);
             }
-            String keyNow = migrateId(key);
+            String keyNow = names.apply(key);
             if (!keyNow.equals(key)) {
                 Tag moved = tag.get(key);
                 tag.remove(key);
@@ -125,19 +142,19 @@ public final class PathwayNames {
         return changed;
     }
 
-    private static boolean migrateInside(Tag value) {
-        if (value instanceof CompoundTag inner) return migrate(inner);
+    private static boolean migrateInside(Tag value, UnaryOperator<String> names) {
+        if (value instanceof CompoundTag inner) return migrate(inner, names);
         if (!(value instanceof ListTag list)) return false;
         boolean changed = false;
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i) instanceof StringTag text) {
-                String now = migrateId(text.value());
+                String now = names.apply(text.value());
                 if (!now.equals(text.value())) {
                     list.set(i, StringTag.valueOf(now));
                     changed = true;
                 }
             } else {
-                changed |= migrateInside(list.get(i));
+                changed |= migrateInside(list.get(i), names);
             }
         }
         return changed;

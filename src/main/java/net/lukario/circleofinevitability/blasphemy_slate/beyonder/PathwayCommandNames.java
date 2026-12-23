@@ -25,7 +25,7 @@ public final class PathwayCommandNames {
             {"beautyfx", "moonfx"},
             {"conquerorfx", "redpriestfx"},
             {"filthyfx", "abyssfx"},
-            {"decayfx", "secondlawfx"},
+            {"decayfx", "lefthandofdecayfx"},
             {"illuminatorfx", "paragonfx"},
             {"knowledgefx", "hermitfx"},
             {"observerfx", "sublunaryfx"},

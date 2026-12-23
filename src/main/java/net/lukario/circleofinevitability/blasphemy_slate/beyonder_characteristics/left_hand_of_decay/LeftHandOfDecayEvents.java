@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
@@ -25,36 +25,36 @@ import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.listener.*;
 import net.minecraftforge.fml.common.Mod;
 import java.util.*;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawFx.Ability.*;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawMarks.Kind;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawPowers.*;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayFx.Ability.*;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayMarks.Kind;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayPowers.*;
 
 @Mod.EventBusSubscriber(modid=CircleOfInevitability.MOD_ID)
-public final class SecondLawEvents {
+public final class LeftHandOfDecayEvents {
     private static boolean initialized,redirecting;
-    private SecondLawEvents(){}
+    private LeftHandOfDecayEvents(){}
     public static void initialize(){
         if(initialized)return;initialized=true;
-        Support.addBlocker((provider,receiver)->SecondLawMarks.has(receiver,Kind.CORRUPTED)&&Spells.isFriend(provider,receiver));
-        Cleansing.addListener(SecondLawMarks::cleanse);
-        Dispel.addRule(SecondLawMarks::cleanse);
-        Weathering.addAdapter(SecondLawMarks::age);
+        Support.addBlocker((provider,receiver)->LeftHandOfDecayMarks.has(receiver,Kind.CORRUPTED)&&Spells.isFriend(provider,receiver));
+        Cleansing.addListener(LeftHandOfDecayMarks::cleanse);
+        Dispel.addRule(LeftHandOfDecayMarks::cleanse);
+        Weathering.addAdapter(LeftHandOfDecayMarks::age);
         ProjectileTempo.addRule(shot->{
             if(!(shot.level() instanceof ServerLevel sl)||!(shot.getOwner() instanceof LivingEntity owner))return 1;
             double factor=1;
             for(ServerPlayer p:sl.players())if(Spells.isEnemy(p,owner)){
                 double distance=p.distanceToSqr(shot);
                 if(active(p,SLOW_TIME)&&distance<=24*24)factor=Math.min(factor,.5);
-                if(SecondLaw.is(p,2)&&distance<=144)factor=Math.min(factor,.7);
-                if(SecondLaw.is(p,3)&&distance<=16){factor=Math.min(factor,.7);shot.getPersistentData().putBoolean("god_decay_weathered",true);}
+                if(LeftHandOfDecay.is(p,2)&&distance<=144)factor=Math.min(factor,.7);
+                if(LeftHandOfDecay.is(p,3)&&distance<=16){factor=Math.min(factor,.7);shot.getPersistentData().putBoolean("god_decay_weathered",true);}
             }
             return factor;
         });
-        Decay.addImmunity(e->SecondLaw.is(e,4));
-        Spells.addMoveImmunity(e->SecondLawMarks.has(e,Kind.OBESE)||active(e,WITHERING_PALM));
+        Decay.addImmunity(e->LeftHandOfDecay.is(e,4));
+        Spells.addMoveImmunity(e->LeftHandOfDecayMarks.has(e,Kind.OBESE)||active(e,WITHERING_PALM));
         Spells.addUnchoosableCheck((viewer,target)->active(target,PATHOGEN_FORM)||active(target,VIRUS_INCARNATION));
         Spells.addCostScale(p->{
-            float result=(1+.5f*SecondLawMarks.strength(p,Kind.DEGENERATE));
+            float result=(1+.5f*LeftHandOfDecayMarks.strength(p,Kind.DEGENERATE));
             if(active(p,OFFICIAL_CAPACITY)&&protectedByCapacity(p))result*=.8f;
             float entropy=0;
             for(State s:domains(p,ENTROPY))entropy=Math.max(entropy,Math.min(1,s.counts.getOrDefault(p.getUUID(),0)*.05f));
@@ -62,11 +62,11 @@ public final class SecondLawEvents {
         });
         HeldActions.addRule(e->{
             boolean tape=false;
-            for(var m:SecondLawMarks.all(e))if(m.kind()==Kind.RED_TAPE&&SecondLawMarks.alive(e,m.data())&&!m.data().getBooleanOr("held",false)){m.data().putBoolean("held",true);tape=true;}
-            return tape||SecondLawMarks.has(e,Kind.SEGMENTED)?40:SecondLawMarks.has(e,Kind.LAZY)?20:0;
+            for(var m:LeftHandOfDecayMarks.all(e))if(m.kind()==Kind.RED_TAPE&&LeftHandOfDecayMarks.alive(e,m.data())&&!m.data().getBooleanOr("held",false)){m.data().putBoolean("held",true);tape=true;}
+            return tape||LeftHandOfDecayMarks.has(e,Kind.SEGMENTED)?40:LeftHandOfDecayMarks.has(e,Kind.LAZY)?20:0;
         });
         Casts.addListener((p,sl,cast)->{
-            if(!SecondLaw.is(p,4)||!hasDoubles(p)||cast.wheel()!=SecondLaw.DISEASE&&cast.wheel()!=SecondLaw.DOOM)return;
+            if(!LeftHandOfDecay.is(p,4)||!hasDoubles(p)||cast.wheel()!=LeftHandOfDecay.DISEASE&&cast.wheel()!=LeftHandOfDecay.DOOM)return;
             List<net.minecraft.world.phys.Vec3> positions=Construct.ofOwner(p,DOUBLE_GROUP).stream().map(Entity::position).toList();
             Echo.repeat(p,cast,positions,.5f,null);
         });
@@ -93,17 +93,17 @@ public final class SecondLawEvents {
         // Segmentation holds every blow. Red Tape holds only the first ranged attack or ability.
         boolean ranged=source.is(DamageTypeTags.IS_PROJECTILE)||Spells.isSpellHit(victim);
         int delay=0;
-        if(SecondLawMarks.has(dealer,Kind.SEGMENTED))delay=40;
-        else if(ranged)for(var m:SecondLawMarks.all(dealer))if(m.kind()==Kind.RED_TAPE&&SecondLawMarks.alive(dealer,m.data())&&!m.data().getBooleanOr("held",false)){m.data().putBoolean("held",true);delay=40;break;}
+        if(LeftHandOfDecayMarks.has(dealer,Kind.SEGMENTED))delay=40;
+        else if(ranged)for(var m:LeftHandOfDecayMarks.all(dealer))if(m.kind()==Kind.RED_TAPE&&LeftHandOfDecayMarks.alive(dealer,m.data())&&!m.data().getBooleanOr("held",false)){m.data().putBoolean("held",true);delay=40;break;}
         if(delay>0){
             float damage=event.getAmount();double range=ranged?Math.max(7,dealer.distanceTo(victim)+2):7;
-            SecondLawFx.heldBlow(sl,dealer,false);
+            LeftHandOfDecayFx.heldBlow(sl,dealer,false);
             Later.run(sl,delay,()->{
                 if(!Spells.casterStillHere(dealer,sl)||!victim.isAlive()||victim.level()!=sl||dealer.distanceToSqr(victim)>range*range)return;
-                HeldActions.replay(dealer,()->{victim.invulnerableTime=0;victim.hurt(source,damage);});SecondLawFx.heldBlow(sl,victim,true);
+                HeldActions.replay(dealer,()->{victim.invulnerableTime=0;victim.hurt(source,damage);});LeftHandOfDecayFx.heldBlow(sl,victim,true);
             });return true;
         }
-        if(!redirecting&&SecondLawMarks.has(dealer,Kind.CORRUPTED)&&sl.getRandom().nextFloat()<.25f){
+        if(!redirecting&&LeftHandOfDecayMarks.has(dealer,Kind.CORRUPTED)&&sl.getRandom().nextFloat()<.25f){
             LivingEntity ally=Spells.livingAround(dealer,sl,dealer.position(),16).stream().filter(e->e!=dealer&&e!=victim&&Spells.isFriend(dealer,e))
                     .min(Comparator.comparingDouble(dealer::distanceToSqr)).orElse(null);
             if(ally!=null){redirecting=true;try{ally.invulnerableTime=0;ally.hurt(source,event.getAmount());}finally{redirecting=false;}return true;}
@@ -117,33 +117,33 @@ public final class SecondLawEvents {
         LivingEntity dealer=event.getSource().getEntity() instanceof LivingEntity e?e:null;
         float amount=event.getAmount();
         if(dealer!=null){
-            amount*=1+Math.min(.30f,.06f*SecondLawMarks.count(dealer,victim));
-            amount*=Math.max(0,1-.25f*SecondLawMarks.strength(dealer,Kind.DEGENERATE));
-            if(event.getSource().getDirectEntity() instanceof Projectile shot && (shot.getPersistentData().getBooleanOr("god_decay_weathered",false)||SecondLaw.is(victim,3)))amount*=.7f;
+            amount*=1+Math.min(.30f,.06f*LeftHandOfDecayMarks.count(dealer,victim));
+            amount*=Math.max(0,1-.25f*LeftHandOfDecayMarks.strength(dealer,Kind.DEGENERATE));
+            if(event.getSource().getDirectEntity() instanceof Projectile shot && (shot.getPersistentData().getBooleanOr("god_decay_weathered",false)||LeftHandOfDecay.is(victim,3)))amount*=.7f;
             if(active(victim,WITHERING_PALM)&&dealer.position().subtract(victim.position()).normalize().dot(Spells.flatLook(victim))>.3)
                 amount*=Spells.isSpellHit(victim)||event.getSource().is(DamageTypeTags.IS_PROJECTILE)?.3f:.6f;
             boolean melee=event.getSource().getDirectEntity()==dealer&&!Spells.isSpellHit(victim);
             if(melee&&Spells.isEnemy(dealer,victim)){
                 if(active(dealer,CARRIERS_TOUCH)) {
-                    SecondLawMarks.put(dealer,victim,Kind.INFECTED,160);SecondLawFx.infectedHit(sl,victim);
+                    LeftHandOfDecayMarks.put(dealer,victim,Kind.INFECTED,160);LeftHandOfDecayFx.infectedHit(sl,victim);
                     Spells.enemiesAround(dealer,sl,victim.position(),3).stream().filter(e->e!=victim).min(Comparator.comparingDouble(victim::distanceToSqr))
-                            .ifPresent(e->{SecondLawMarks.put(dealer,e,Kind.INFECTED,160);SecondLawFx.contagion(sl,victim,e);});
+                            .ifPresent(e->{LeftHandOfDecayMarks.put(dealer,e,Kind.INFECTED,160);LeftHandOfDecayFx.contagion(sl,victim,e);});
                 }
-                if(SecondLaw.is(victim,9)&&sl.getRandom().nextInt(5)==0)SecondLawMarks.put(victim,dealer,Kind.INFECTED,160);
+                if(LeftHandOfDecay.is(victim,9)&&sl.getRandom().nextInt(5)==0)LeftHandOfDecayMarks.put(victim,dealer,Kind.INFECTED,160);
             }
         }
-        float obese=SecondLawMarks.strength(victim,Kind.OBESE);
+        float obese=LeftHandOfDecayMarks.strength(victim,Kind.OBESE);
         amount*=1+.15f*obese;
         if(obese>0&&event.getSource().is(DamageTypeTags.IS_FALL))amount*=2;
         if(protectedByCapacity(victim))amount*=.8f;
         if(active(victim,VIRUS_INCARNATION))amount*=.3f;
         event.setAmount(amount);
-        if(amount>=20&&SecondLawMarks.has(victim,Kind.HOLLOWED)) {
-            for(var m:SecondLawMarks.all(victim))if(m.kind()==Kind.HOLLOWED&&SecondLawMarks.alive(victim,m.data())) {
-                LivingEntity caster=SecondLawMarks.owner(sl,m);SecondLawMarks.remove(victim,m);
-                if(caster!=null)Later.run(sl,1,()->{if(victim.isAlive()&&victim.level()==sl&&Spells.casterStillHere(caster,sl)){SecondLawFx.collapse(sl,victim);Spells.strikeTrue(caster,victim,victim.getMaxHealth()*.25f);}});
+        if(amount>=20&&LeftHandOfDecayMarks.has(victim,Kind.HOLLOWED)) {
+            for(var m:LeftHandOfDecayMarks.all(victim))if(m.kind()==Kind.HOLLOWED&&LeftHandOfDecayMarks.alive(victim,m.data())) {
+                LivingEntity caster=LeftHandOfDecayMarks.owner(sl,m);LeftHandOfDecayMarks.remove(victim,m);
+                if(caster!=null)Later.run(sl,1,()->{if(victim.isAlive()&&victim.level()==sl&&Spells.casterStillHere(caster,sl)){LeftHandOfDecayFx.collapse(sl,victim);Spells.strikeTrue(caster,victim,victim.getMaxHealth()*.25f);}});
             }
-            SecondLawMarks.refreshBody(victim);
+            LeftHandOfDecayMarks.refreshBody(victim);
         }
     }
     @SubscribeEvent(priority=Priority.LOWEST)
@@ -162,18 +162,18 @@ public final class SecondLawEvents {
     public static void death(LivingDeathEvent event){
         LivingEntity e=event.getEntity();if(!(e.level() instanceof ServerLevel sl))return;
         Set<UUID> healed=new HashSet<>();
-        for(var m:SecondLawMarks.all(e)){
-            LivingEntity owner=SecondLawMarks.owner(sl,m);if(owner==null||!SecondLawMarks.alive(e,m.data()))continue;
-            if(m.kind()==Kind.ROTTING)for(LivingEntity t:Spells.enemiesAround(owner,sl,e.position(),5))if(t!=e)SecondLawMarks.put(owner,t,Kind.ROTTING,Math.max(1,(int)(m.data().getLongOr("until",sl.getGameTime())-sl.getGameTime())));
+        for(var m:LeftHandOfDecayMarks.all(e)){
+            LivingEntity owner=LeftHandOfDecayMarks.owner(sl,m);if(owner==null||!LeftHandOfDecayMarks.alive(e,m.data()))continue;
+            if(m.kind()==Kind.ROTTING)for(LivingEntity t:Spells.enemiesAround(owner,sl,e.position(),5))if(t!=e)LeftHandOfDecayMarks.put(owner,t,Kind.ROTTING,Math.max(1,(int)(m.data().getLongOr("until",sl.getGameTime())-sl.getGameTime())));
             if(m.kind().sickness&&active(owner,VIRUS_INCARNATION)&&event.getSource().getEntity()==owner&&healed.add(owner.getUUID()))owner.heal(owner.getMaxHealth()*.1f);
         }
-        clear(e);SecondLawMarks.clear(e);
+        clear(e);LeftHandOfDecayMarks.clear(e);
     }
     @SubscribeEvent
     public static boolean heal(LivingHealEvent event){
         LivingEntity e=event.getEntity();if(e.level().isClientSide())return false;
-        if(SecondLawMarks.has(e,Kind.ROTTING)||SecondLawMarks.has(e,Kind.DOOMED)||inEnemyDomain(e,ENTROPY))return true;
-        if(e.level() instanceof ServerLevel sl)for(ServerPlayer p:sl.players())if(SecondLaw.is(p,1)&&active(p,SWOLLEN_FORM)&&Spells.isEnemy(p,e)&&p.distanceToSqr(e)<=400)return true;
+        if(LeftHandOfDecayMarks.has(e,Kind.ROTTING)||LeftHandOfDecayMarks.has(e,Kind.DOOMED)||inEnemyDomain(e,ENTROPY))return true;
+        if(e.level() instanceof ServerLevel sl)for(ServerPlayer p:sl.players())if(LeftHandOfDecay.is(p,1)&&active(p,SWOLLEN_FORM)&&Spells.isEnemy(p,e)&&p.distanceToSqr(e)<=400)return true;
         return false;
     }
     @SubscribeEvent(priority=Priority.LOWEST)
@@ -184,7 +184,7 @@ public final class SecondLawEvents {
         State s=state(p,SURE_HIT);
         float charge=p.getAttackStrengthScale(.5f);
         float damage=(float)p.getAttributeValue(Attributes.ATTACK_DAMAGE)*(.2f+.8f*charge*charge);
-        SecondLawFx.sureHitSwing(player.level(),p,target);
+        LeftHandOfDecayFx.sureHitSwing(player.level(),p,target);
         CertainDamage.strike(p,target,damage,DeathWard.snapshot(target));
         p.resetAttackStrengthTicker();
         if(--s.charges<=0)end(p,SURE_HIT);
@@ -192,13 +192,13 @@ public final class SecondLawEvents {
     }
 
     @SubscribeEvent
-    public static boolean knockback(LivingKnockBackEvent event){return !event.getEntity().level().isClientSide()&&(SecondLawMarks.has(event.getEntity(),Kind.OBESE)||active(event.getEntity(),WITHERING_PALM));}
+    public static boolean knockback(LivingKnockBackEvent event){return !event.getEntity().level().isClientSide()&&(LeftHandOfDecayMarks.has(event.getEntity(),Kind.OBESE)||active(event.getEntity(),WITHERING_PALM));}
     @SubscribeEvent
     public static void effects(MobEffectEvent.Applicable event){
         LivingEntity e=event.getEntity();if(e.level().isClientSide())return;
         var effect=event.getEffectInstance().getEffect();
-        if(SecondLaw.is(e,9)&&(effect==MobEffects.POISON||effect==MobEffects.NAUSEA||effect==MobEffects.HUNGER)
-                ||SecondLaw.is(e,4)&&effect==MobEffects.WITHER)event.setResult(Result.DENY);
+        if(LeftHandOfDecay.is(e,9)&&(effect==MobEffects.POISON||effect==MobEffects.NAUSEA||effect==MobEffects.HUNGER)
+                ||LeftHandOfDecay.is(e,4)&&effect==MobEffects.WITHER)event.setResult(Result.DENY);
     }
     @SubscribeEvent
     public static void addedEffect(MobEffectEvent.Added event) {
@@ -217,7 +217,7 @@ public final class SecondLawEvents {
     @SubscribeEvent
     public static void trade(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof Villager villager) || !(villager.level() instanceof ServerLevel sl)
-                || !(villager.getTradingPlayer() instanceof ServerPlayer player) || !SecondLaw.is(player,8)) return;
+                || !(villager.getTradingPlayer() instanceof ServerPlayer player) || !LeftHandOfDecay.is(player,8)) return;
         boolean changed=false;
         for(var offer:villager.getOffers())if(offer.getCostA().getCount()>1){
             offer.addToSpecialPriceDiff(1-offer.getCostA().getCount());changed=true;
@@ -229,42 +229,42 @@ public final class SecondLawEvents {
     @SubscribeEvent
     public static boolean target(LivingChangeTargetEvent event){
         LivingEntity target=event.getNewTarget();
-        return target!=null && (SecondLaw.is(target,8)&&event.getEntity() instanceof AbstractPiglin
-                || active(target,PATHOGEN_FORM)||active(target,VIRUS_INCARNATION)||SecondLawMarks.has(event.getEntity(),Kind.LAZY)||SecondLawMarks.has(event.getEntity(),Kind.SEGMENTED));
+        return target!=null && (LeftHandOfDecay.is(target,8)&&event.getEntity() instanceof AbstractPiglin
+                || active(target,PATHOGEN_FORM)||active(target,VIRUS_INCARNATION)||LeftHandOfDecayMarks.has(event.getEntity(),Kind.LAZY)||LeftHandOfDecayMarks.has(event.getEntity(),Kind.SEGMENTED));
     }
     @SubscribeEvent
     public static void tick(LivingEvent.LivingTickEvent event){
         LivingEntity e=event.getEntity();if(!(e.level() instanceof ServerLevel sl))return;
-        if(e.getPersistentData().contains(SecondLawMarks.DATA))SecondLawMarks.tick(e,sl);
-        else if(e.tickCount%20==0)SecondLawMarks.refreshBody(e);
+        if(e.getPersistentData().contains(LeftHandOfDecayMarks.DATA))LeftHandOfDecayMarks.tick(e,sl);
+        else if(e.tickCount%20==0)LeftHandOfDecayMarks.refreshBody(e);
         long now=sl.getGameTime();
         boolean slowed=e.getPersistentData().getLongOr("decay_slowed",0L)>now,quick=e.getPersistentData().getLongOr("decay_quickened",0L)>now;
         Physique.keep(e,Attributes.ATTACK_SPEED,Physique.id("god_decay_time_speed"),slowed?-.4:.2,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,slowed||quick);
         if(!(e instanceof ServerPlayer p))return;
-        SecondLawPowers.tick(p,sl);
-        Physique.keep(p,Attributes.MAX_HEALTH,Physique.id("god_decay_constitution"),4,AttributeModifier.Operation.ADD_VALUE,SecondLaw.is(p,9));
+        LeftHandOfDecayPowers.tick(p,sl);
+        Physique.keep(p,Attributes.MAX_HEALTH,Physique.id("god_decay_constitution"),4,AttributeModifier.Operation.ADD_VALUE,LeftHandOfDecay.is(p,9));
         Physique.keep(p,Attributes.ENTITY_INTERACTION_RANGE,Physique.id("god_decay_sure_reach"),Math.max(0,7-p.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).getBaseValue()),AttributeModifier.Operation.ADD_VALUE,active(p,SURE_HIT));
-        if(!SecondLaw.is(p,9))return;
-        if(SecondLaw.is(p,2)&&p.isFullyFrozen())p.setTicksFrozen(Math.max(0,p.getTicksFrozen()-2));
+        if(!LeftHandOfDecay.is(p,9))return;
+        if(LeftHandOfDecay.is(p,2)&&p.isFullyFrozen())p.setTicksFrozen(Math.max(0,p.getTicksFrozen()-2));
         if(p.tickCount%20!=0)return;
         int diseased=0;
         for(LivingEntity t:Spells.enemiesAround(p,sl,p.position(),32)) {
-            int count=SecondLawMarks.count(p,t);if(count>0&&p.distanceToSqr(t)<=144)diseased++;
-            if(SecondLaw.is(p,6)&&p.distanceToSqr(t)<=32*32)SecondLawFx.sickness(p,t,count);
-            if(SecondLaw.is(p,4)&&p.distanceToSqr(t)<=64&&!inEnemyDomain(t,DECAY)){Weathering.effects(t,20,true);t.clearFire();}
-            if(active(p,SWOLLEN_FORM)&&SecondLaw.is(p,2)&&p.distanceToSqr(t)<=400)t.getPersistentData().putLong("decay_giant_drag",now+25);
-            if(SecondLaw.is(p,1)&&p.distanceToSqr(t)<=256){
+            int count=LeftHandOfDecayMarks.count(p,t);if(count>0&&p.distanceToSqr(t)<=144)diseased++;
+            if(LeftHandOfDecay.is(p,6)&&p.distanceToSqr(t)<=32*32)LeftHandOfDecayFx.sickness(p,t,count);
+            if(LeftHandOfDecay.is(p,4)&&p.distanceToSqr(t)<=64&&!inEnemyDomain(t,DECAY)){Weathering.effects(t,20,true);t.clearFire();}
+            if(active(p,SWOLLEN_FORM)&&LeftHandOfDecay.is(p,2)&&p.distanceToSqr(t)<=400)t.getPersistentData().putLong("decay_giant_drag",now+25);
+            if(LeftHandOfDecay.is(p,1)&&p.distanceToSqr(t)<=256){
                 float depth=Math.min(active(p,SWOLLEN_FORM)?.4f:.2f,t.getPersistentData().getFloatOr("decay_passive_age",0)+.01f);
                 t.getPersistentData().putFloat("decay_passive_age",depth);t.getPersistentData().putLong("decay_passive_until",now+25);
             }
         }
-        if(SecondLaw.is(p,7)&&diseased>0)Spells.keepEffect(p,MobEffects.REGENERATION,diseased>=3?1:0,25);
-        if(SecondLaw.is(p,5)) {
+        if(LeftHandOfDecay.is(p,7)&&diseased>0)Spells.keepEffect(p,MobEffects.REGENERATION,diseased>=3?1:0,25);
+        if(LeftHandOfDecay.is(p,5)) {
             for(var effect:new ArrayList<>(p.getActiveEffects()))if(!effect.getEffect().value().isBeneficial()&&!effect.isInfiniteDuration()) {
                 // 30% shorter remaining duration is applied on acquisition, not compounded every second.
                 String key="decay_effect_seen_"+net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect().value());
                 long expires=now+effect.getDuration();long seen=p.getPersistentData().getLongOr(key,0L);
-                if(expires>seen+5){int ticks=Math.max(1,Math.round(effect.getDuration()*(SecondLaw.is(p,2)&&effect.getEffect()==MobEffects.SLOWNESS?.5f:.7f)));p.removeEffect(effect.getEffect());p.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect.getEffect(),ticks,effect.getAmplifier(),effect.isAmbient(),effect.isVisible(),effect.showIcon()));p.getPersistentData().putLong(key,now+ticks);}
+                if(expires>seen+5){int ticks=Math.max(1,Math.round(effect.getDuration()*(LeftHandOfDecay.is(p,2)&&effect.getEffect()==MobEffects.SLOWNESS?.5f:.7f)));p.removeEffect(effect.getEffect());p.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect.getEffect(),ticks,effect.getAmplifier(),effect.isAmbient(),effect.isVisible(),effect.showIcon()));p.getPersistentData().putLong(key,now+ticks);}
             }
         }
     }
@@ -278,9 +278,9 @@ public final class SecondLawEvents {
         Physique.keep(e,Attributes.MOVEMENT_SPEED,Physique.id("god_decay_giant_drag"),-.15,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,drag);
     }
     @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event){clear(event.getEntity());SecondLawMarks.clear(event.getEntity());}
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event){clear(event.getEntity());LeftHandOfDecayMarks.clear(event.getEntity());}
     @SubscribeEvent
-    public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event){clear(event.getEntity());SecondLawMarks.clear(event.getEntity());}
+    public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event){clear(event.getEntity());LeftHandOfDecayMarks.clear(event.getEntity());}
     @SubscribeEvent
     public static void unload(LevelEvent.Unload event){if(event.getLevel() instanceof ServerLevel sl)for(var states:List.copyOf(STATES.values()))for(State s:List.copyOf(states.values()))if(s.level==sl)end(s.owner,s.ability,false);}
 }

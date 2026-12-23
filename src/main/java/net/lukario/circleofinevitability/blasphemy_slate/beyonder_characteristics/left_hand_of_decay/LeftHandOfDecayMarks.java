@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -15,7 +15,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.*;
 
 /** Owner-scoped persistent marks. LATENT is invisible to has/count/FX and resists cleansing. */
-public final class SecondLawMarks {
+public final class LeftHandOfDecayMarks {
     public enum Kind {
         INFECTED(true), LAZY(true), OBESE(true), DEGENERATE(true), LATENT(false), ROTTING(true),
         CORRUPTED(true), HOLLOWED(false), DOOMED(false), AGED(true), SEGMENTED(false), FATED(false), RED_TAPE(false);
@@ -24,7 +24,7 @@ public final class SecondLawMarks {
     }
     static final String DATA = "god_of_decay_marks";
     public record Mark(String key, UUID owner, Kind kind, CompoundTag data) {}
-    private SecondLawMarks() {}
+    private LeftHandOfDecayMarks() {}
     static String key(LivingEntity owner, Kind kind) { return owner.getUUID()+"/"+kind.name(); }
     static boolean alive(LivingEntity target, CompoundTag data) { return data.getLongOr("until",0L)>target.level().getGameTime(); }
     static List<Mark> all(LivingEntity target) {
@@ -63,16 +63,16 @@ public final class SecondLawMarks {
         data.putFloat("power",Math.max(potency*Echo.strength(owner),previous.getFloatOr("power",0f)));
         data.putFloat("health",alive(target,previous)?previous.getFloatOr("health",target.getMaxHealth()):target.getMaxHealth());
         data.putBoolean("count_only",countOnly);
-        data.putBoolean("irreversible",SecondLaw.is(owner,0));
-        data.putBoolean("contagious",SecondLaw.is(owner,6));
-        data.putBoolean("advanced",SecondLaw.is(owner,3));
+        data.putBoolean("irreversible",LeftHandOfDecay.is(owner,0));
+        data.putBoolean("contagious",LeftHandOfDecay.is(owner,6));
+        data.putBoolean("advanced",LeftHandOfDecay.is(owner,3));
         if (kind==Kind.INFECTED && alive(target,previous)) data.putLong("until",Math.min(now+400,previous.getLongOr("until",now)+ticks));
         if (kind==Kind.DOOMED) root.remove(key(owner,Kind.FATED));
-        if (kind==Kind.FATED) { root.remove(key(owner,Kind.DOOMED)); SecondLawPowers.forgetDoom(owner.getUUID(),target); }
+        if (kind==Kind.FATED) { root.remove(key(owner,Kind.DOOMED)); LeftHandOfDecayPowers.forgetDoom(owner.getUUID(),target); }
         root.put(key,data); target.getPersistentData().put(DATA,root);
         if (kind!=Kind.LATENT && kind!=Kind.FATED && kind!=Kind.RED_TAPE) {
-            SecondLawFx.end(sl,target,target.position(),tag(target,key));
-            SecondLawFx.disease(sl,target,SecondLawFx.Disease.valueOf(kind.name()),ticks,tag(target,key));
+            LeftHandOfDecayFx.end(sl,target,target.position(),tag(target,key));
+            LeftHandOfDecayFx.disease(sl,target,LeftHandOfDecayFx.Disease.valueOf(kind.name()),ticks,tag(target,key));
         }
         refreshBody(target);
         return ticks;
@@ -86,7 +86,7 @@ public final class SecondLawMarks {
     }
     public static int count(LivingEntity owner, LivingEntity target) {
         int count=(int)all(target).stream().filter(m -> m.owner.equals(owner.getUUID()) && m.kind.sickness && alive(target,m.data)).count();
-        if (SecondLawPowers.inEnemyDomain(target,SecondLawFx.Ability.ENTROPY)) count*=2;
+        if (LeftHandOfDecayPowers.inEnemyDomain(target,LeftHandOfDecayFx.Ability.ENTROPY)) count*=2;
         return Math.min(6,count);
     }
     static float strength(LivingEntity target, Kind kind) {
@@ -95,10 +95,10 @@ public final class SecondLawMarks {
     static LivingEntity owner(ServerLevel sl, Mark mark) { return sl.getEntity(mark.owner) instanceof LivingEntity e && e.isAlive()?e:null; }
     static String tag(LivingEntity target,String key) { return "decay_mark_"+target.getUUID()+"_"+key; }
     static void remove(LivingEntity target, Mark mark) {
-        if(mark.kind==Kind.DOOMED) SecondLawPowers.forgetDoom(mark.owner,target);
+        if(mark.kind==Kind.DOOMED) LeftHandOfDecayPowers.forgetDoom(mark.owner,target);
         CompoundTag root=target.getPersistentData().getCompoundOrEmpty(DATA); root.remove(mark.key);
         if (root.isEmpty()) target.getPersistentData().remove(DATA); else target.getPersistentData().put(DATA,root);
-        if (target.level() instanceof ServerLevel sl) SecondLawFx.end(sl,target,target.position(),tag(target,mark.key));
+        if (target.level() instanceof ServerLevel sl) LeftHandOfDecayFx.end(sl,target,target.position(),tag(target,mark.key));
     }
     static void end(LivingEntity owner,LivingEntity target,Kind kind) {
         for (Mark m:all(target)) if (m.kind==kind && m.owner.equals(owner.getUUID())) remove(target,m);
@@ -133,8 +133,8 @@ public final class SecondLawMarks {
             LivingEntity caster=owner(sl,m);
             if(!alive(target,m.data)) {
                 if(caster!=null && target.isAlive() && m.kind==Kind.DOOMED) {
-                    SecondLawFx.collapse(sl,target);
-                    SecondLawPowers.doomHit(caster,target,m.data.getFloatOr("health",target.getMaxHealth())*(.30f+.03f*count(caster,target))*m.data.getFloatOr("power",1f));
+                    LeftHandOfDecayFx.collapse(sl,target);
+                    LeftHandOfDecayPowers.doomHit(caster,target,m.data.getFloatOr("health",target.getMaxHealth())*(.30f+.03f*count(caster,target))*m.data.getFloatOr("power",1f));
                 }
                 remove(target,m);
                 continue;
@@ -143,7 +143,7 @@ public final class SecondLawMarks {
                 if(now-m.data.getLongOr("start",now)>=160 && caster!=null) {
                     remove(target,m);
                     for(Kind disease:List.of(Kind.LAZY,Kind.OBESE,Kind.DEGENERATE)) put(caster,target,disease,200,2);
-                    SecondLawFx.outbreak(sl,target,200,tag(target,m.key));
+                    LeftHandOfDecayFx.outbreak(sl,target,200,tag(target,m.key));
                 }
                 continue;
             }
@@ -159,30 +159,30 @@ public final class SecondLawMarks {
             float power=m.data.getFloatOr("power",1f), health=m.data.getFloatOr("health",target.getMaxHealth());
             if(caster!=null) switch(m.kind) {
                 case INFECTED -> Spells.strike(caster,target,2*power);
-                case ROTTING -> { Spells.strike(caster,target,health*.02f*power); SecondLawPowers.wear(target,1,false,true); }
-                case DOOMED -> SecondLawPowers.doomHit(caster,target,health*.03f*power);
+                case ROTTING -> { Spells.strike(caster,target,health*.02f*power); LeftHandOfDecayPowers.wear(target,1,false,true); }
+                case DOOMED -> LeftHandOfDecayPowers.doomHit(caster,target,health*.03f*power);
                 case AGED -> {
                     if(m.data.getBooleanOr("count_only",false))break;
-                    SecondLawPowers.wear(target,.1f,true);
+                    LeftHandOfDecayPowers.wear(target,.1f,true);
                     if(!(target instanceof net.minecraft.world.entity.player.Player) && health<=150 && !Spells.isNaturalBoss(target) && now-m.data.getLongOr("start",now)>=120) {
-                        SecondLawFx.collapse(sl,target); net.lukario.circleofinevitability.combat.CertainDamage.strike(caster,target,target.getHealth()+target.getMaxHealth()*4,null); remove(target,m);
+                        LeftHandOfDecayFx.collapse(sl,target); net.lukario.circleofinevitability.combat.CertainDamage.strike(caster,target,target.getHealth()+target.getMaxHealth()*4,null); remove(target,m);
                     }
                 }
                 default -> { }
             }
             if(m.kind==Kind.LAZY || m.kind==Kind.OBESE) Spells.keepEffect(target,MobEffects.SLOWNESS,Math.min(8,(int)(2*power)-1),25);
             if(m.kind==Kind.LAZY) Spells.keepEffect(target,MobEffects.MINING_FATIGUE,Math.min(8,(int)(2*power)-1),25);
-            if(m.kind!=Kind.FATED && m.kind!=Kind.RED_TAPE) SecondLawFx.diseaseTick(sl,target,SecondLawFx.Disease.valueOf(m.kind.name()));
+            if(m.kind!=Kind.FATED && m.kind!=Kind.RED_TAPE) LeftHandOfDecayFx.diseaseTick(sl,target,LeftHandOfDecayFx.Disease.valueOf(m.kind.name()));
             if(caster!=null && m.kind.sickness && m.data.getBooleanOr("contagious",false)
-                    && (SecondLaw.is(caster,0)||count(caster,target)>=2) && now>=m.data.getLongOr("hop",0L)) {
-                int interval=SecondLawPowers.active(caster,SecondLawFx.Ability.VIRUS_INCARNATION)?20:SecondLaw.is(caster,0)?40:80;
+                    && (LeftHandOfDecay.is(caster,0)||count(caster,target)>=2) && now>=m.data.getLongOr("hop",0L)) {
+                int interval=LeftHandOfDecayPowers.active(caster,LeftHandOfDecayFx.Ability.VIRUS_INCARNATION)?20:LeftHandOfDecay.is(caster,0)?40:80;
                 // One disease per carrier/owner/interval, not one hop per mark.
                 String hopKey="decay_hop_"+caster.getUUID();
                 if(target.getPersistentData().getLongOr(hopKey,0L)<=now) {
                     for(LivingEntity next:Spells.enemiesAround(caster,sl,target.position(),5).stream().sorted(Comparator.comparingDouble(target::distanceToSqr)).toList()) {
                         if(next==target || Spells.isBoss(next) || from(next,m.kind,caster)) continue;
                         put(caster,next,m.kind,(int)(m.data.getLongOr("until",now)-now),power);
-                        SecondLawFx.contagion(sl,target,next); break;
+                        LeftHandOfDecayFx.contagion(sl,target,next); break;
                     }
                     target.getPersistentData().putLong(hopKey,now+interval);
                 }

@@ -6,7 +6,7 @@ The progression system, Lord of the Mysteries style. Acting, potions, ingredient
 
 | Word | Meaning | Where |
 | --- | --- | --- |
-| Pathway | The class a player follows, by its exact name: Wanderer, Error, Justiciar, Fool, Frenzied Mage, Ferry Man, Red Priest, Demoness, Profane Presbyter, Abyss, Mother, Visionary, Sun, White Tower, Moon, Twilight Giant, Second Law, Darkness, Tyrant, Chained, Black Emperor, Hermit, Paragon, Condenser, Door, Wheel Of Fortune, Sublunary Eye, Death, Hanged Man, Eternal Aeon, Chaos Mist, Eternal Edict (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
+| Pathway | The class a player follows, by its exact name: Wanderer, Error, Justiciar, Fool, Frenzied Mage, Ferry Man, Red Priest, Demoness, Profane Presbyter, Abyss, Mother, Visionary, Sun, White Tower, Moon, Twilight Giant, Left Hand Of Decay, Darkness, Tyrant, Chained, Black Emperor, Hermit, Paragon, Condenser, Door, Wheel Of Fortune, Sublunary Eye, Death, Hanged Man, Eternal Aeon, Chaos Mist, Eternal Edict (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
 | Sequence | 9 (weakest) down to 0 (strongest), stored directly. Everyone starts at 9. | `SoulCore.getSequence / setSequence` |
 | Digestion | 0 to 100 percent of the current Sequence. At 100 the player may run `/sequence advance`. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
 | Spirituality | The resource abilities spend (was "soul essence"; same numbers, same costs). | `SoulCore.getSpirituality / setSpirituality`, `Spells.paySpirituality` |

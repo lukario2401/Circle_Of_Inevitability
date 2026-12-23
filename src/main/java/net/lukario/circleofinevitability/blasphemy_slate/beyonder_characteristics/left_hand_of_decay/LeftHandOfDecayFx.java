@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.lukario.circleofinevitability.combat.HudTimer;
@@ -28,13 +28,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/** Second Law presentation only. No damage, status application, terrain edits or forced movement.
+/** Left Hand Of Decay presentation only. No damage, status application, terrain edits or forced movement.
  * Timed models expire on their own; end(...) cancels a cast's tagged models early. The ability owns
- * periodic calls and therefore stops them when dispelled. See docs/pathways/second_law/SECOND_LAW_FX.md for the contract.
+ * periodic calls and therefore stops them when dispelled. See docs/pathways/left_hand_of_decay/LEFT_HAND_OF_DECAY_FX.md for the contract.
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
-public final class SecondLawFx {
-    private SecondLawFx() {}
+public final class LeftHandOfDecayFx {
+    private LeftHandOfDecayFx() {}
 
     public static final int PATHWAY_COLOR = 0xFF9AB82E, PUS = 0xFFB5C43A, BLUE = 0xFF1F3350,
             DEATH = 0xFF16261A, SURE_HIT = 0xFFB8860B, GOLD = 0xFFA8903C,
@@ -374,7 +374,7 @@ public final class SecondLawFx {
             case "laziness" -> disease(sl, target, Disease.LAZY, ticks, tag);
             case "obesity" -> disease(sl, target, Disease.OBESE, ticks, tag);
             case "degeneration" -> disease(sl, target, Disease.DEGENERATE, ticks, tag);
-            case "incubation" -> { /* Intentionally nothing; /secondlawfx outbreak is the separate reveal. */ }
+            case "incubation" -> { /* Intentionally nothing; /lefthandofdecayfx outbreak is the separate reveal. */ }
             case "rot" -> disease(sl, target, Disease.ROTTING, ticks, tag);
             case "division" -> division(sl, at, viewer.getYRot(), ticks, tag);
             case "pathogen_form", "virus_incarnation" -> {
@@ -428,7 +428,7 @@ public final class SecondLawFx {
                     for (String name : names()) {
                         Later.run(sl, delay, () -> {
                             if (!viewer.isAlive() || viewer.level() != sl || viewer.hasDisconnected()) return;
-                            viewer.sendOverlayMessage(Component.literal("Second Law FX: " + name));
+                            viewer.sendOverlayMessage(Component.literal("Left Hand Of Decay FX: " + name));
                             show(sl, viewer, name);
                         });
                         delay += 100;
@@ -440,7 +440,7 @@ public final class SecondLawFx {
                         .executes(ctx -> {
                             String name = StringArgumentType.getString(ctx, "name");
                             if (show(ctx.getSource().getLevel(), ctx.getSource().getPlayerOrException(), name)) return 1;
-                            ctx.getSource().sendFailure(Component.literal("Unknown Second Law FX: " + name));
+                            ctx.getSource().sendFailure(Component.literal("Unknown Left Hand Of Decay FX: " + name));
                             return 0;
                         })));
     }

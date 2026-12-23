@@ -16,7 +16,7 @@ final class AbilityCatalogBootstrap {
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedCurses",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedWraith",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.ChainedZombie",
-"net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw",
+"net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDawn",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantDemonHunting",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiantTwilight",

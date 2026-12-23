@@ -36,7 +36,7 @@ final class SKeyPressAbilityOneUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(player, level, serverLevel, 1, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(player, level, serverLevel, 1, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(player, level, serverLevel, 1, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, serverLevel, 1, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, serverLevel, 1, false);
 
         wandererStarBurst(player,level,serverLevel,false);
 

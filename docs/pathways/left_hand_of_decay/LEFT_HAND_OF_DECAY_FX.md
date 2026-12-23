@@ -1,23 +1,23 @@
-# Second Law effects
+# Left Hand Of Decay effects
 
-The presentation kit for the Second Law pathway is implemented in
-`second_law/SecondLawFx.java`. It provides visuals, audio, wheel/status icons,
+The presentation kit for the Left Hand Of Decay pathway is implemented in
+`left_hand_of_decay/LeftHandOfDecayFx.java`. It provides visuals, audio, wheel/status icons,
 owner-only Sickness pips and preview commands. Gameplay is integrated; see
-[SECOND_LAW.md](SECOND_LAW.md) for controls, mechanics and reusable APIs.
+[LEFT_HAND_OF_DECAY.md](LEFT_HAND_OF_DECAY.md) for controls, mechanics and reusable APIs.
 The presentation class itself does not apply damage or modify terrain.
 
 ## Preview
 
-As an operator, use `/secondlawfx <name>` (TAB completes names), or `/secondlawfx all`.
+As an operator, use `/lefthandofdecayfx <name>` (TAB completes names), or `/lefthandofdecayfx all`.
 The gallery plays 40 displays five seconds apart (about 3 minutes 20 seconds).
 It uses the nearest living target within 12 blocks, falling back to the viewer.
 Placed displays appear six blocks ahead. Models and overlays expire automatically.
 Use third-person view to inspect worn effects and the giant forms.
 The command requires a player and gamemaster permission.
 
-`/secondlawfx incubation` deliberately produces nothing. `/secondlawfx outbreak` previews
+`/lefthandofdecayfx incubation` deliberately produces nothing. `/lefthandofdecayfx outbreak` previews
 its visible payoff separately; the gallery's label is command feedback only.
-Extra previews cover avatars, Time Giant, the ancient Second Law, reforming,
+Extra previews cover avatars, Time Giant, the ancient Left Hand Of Decay, reforming,
 contagion, collapse, pathogen pools, Sickness, weathering, dissolved beams,
 Sure Hit melee, held blows and madness.
 
@@ -27,7 +27,7 @@ Every ability has an `Ability` enum entry. `Ability.icon()` returns the wheel im
 path for `AbilityWheel.entry`. `status(player, ability, ticks)` shows a timed icon
 and HUD timer; `statusEnd` removes them early. Incubation is excluded from both
 visual status creation and sounds. Its wheel icon remains available for selection.
-The HUD pathway icon and Profane Presbyter's pathway color recognize `Second Law`.
+The HUD pathway icon and Profane Presbyter's pathway color recognize `Left Hand Of Decay`.
 
 Pass a unique, nonempty tag per cast to all its persistent models. They expire at
 `ticks`; call `end(level, entity, center, tag)` on each affected entity/location
@@ -106,4 +106,4 @@ Models can be rendered without Minecraft using `tools/model_gen/hanged_man/rende
 
 Validation: `./gradlew build`, resource-reference checks, audio decoding checks and
 software-rendered model/icon inspection. In-game camera, transparency, audio mix and
-multiplayer presentation should still be checked with `/secondlawfx all` in a client.
+multiplayer presentation should still be checked with `/lefthandofdecayfx all` in a client.

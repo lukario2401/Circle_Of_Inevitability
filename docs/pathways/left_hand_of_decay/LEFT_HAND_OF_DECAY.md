@@ -1,8 +1,8 @@
-# Second Law
+# Left Hand Of Decay
 
 Implemented from the ability design: 26 abilities from Patient (Sequence 9) through
-Second Law (Sequence 0), with disease tracking, contagion, passives, doubles,
-mythical forms and the existing visual/audio kit. Select `Second Law` through the
+Left Hand Of Decay (Sequence 0), with disease tracking, contagion, passives, doubles,
+mythical forms and the existing visual/audio kit. Select `Left Hand Of Decay` through the
 pathway command, then set the desired Sequence using the existing sequence command.
 
 ## Controls
@@ -28,22 +28,22 @@ Disease contains Laziness, Obesity, Degeneration, Incubation and Rot. Doom conta
 Certain Death, Sure Hit, Decay, Swollen Form, Left Hand of Decay, Withering Palm and
 Gravel Shot. Time contains Slow Time, Segmented Time, Senescence, Entropy, Virus
 Incarnation and Ragnarök. Each entry unlocks at its design Sequence. Numeric costs
-and cooldowns are centralized in `SecondLaw.SPECS` (durations use server ticks).
+and cooldowns are centralized in `LeftHandOfDecay.SPECS` (durations use server ticks).
 
 ## Gameplay and ownership
 
-`SecondLawMarks` stores marks per source UUID and disease kind. Reapplication does
+`LeftHandOfDecayMarks` stores marks per source UUID and disease kind. Reapplication does
 not duplicate Sickness or restart damage timers. Incubation remains hidden and
 uncleansable until its outbreak. Health/armor/attack-speed modifiers are transient
-and removed when their marks expire. Second Law marks resist cleansing and dispel.
+and removed when their marks expire. Left Hand Of Decay marks resist cleansing and dispel.
 The seven sickness kinds count toward six displayed pips and a maximum 30% damage
 bonus. Friendly targets are excluded from hostile applications and contagion.
 
-`SecondLawPowers` owns live cast lifetimes, destructible Division constructs, safe
+`LeftHandOfDecayPowers` owns live cast lifetimes, destructible Division constructs, safe
 reforming, forms and moving domains. Death, logout, dimension changes and level
 unload end active casts. Large Sequence 2/1 forms use tall visual models with a
 practical six-block body. Terrain is not damaged. The FX preview command remains
-available; see [SECOND_LAW_FX.md](SECOND_LAW_FX.md).
+available; see [LEFT_HAND_OF_DECAY_FX.md](LEFT_HAND_OF_DECAY_FX.md).
 
 Certain Death captures Substitute and DeathWard identities before the beam lands.
 A ward armed afterward cannot replace the captured protection. Senescence and
@@ -52,7 +52,7 @@ remain protected. Named vanilla bosses are excluded from weak-mob execution.
 
 ## Shared APIs for future pathways
 
-These helpers live in `combat`, independent of Second Law's rules:
+These helpers live in `combat`, independent of Left Hand Of Decay's rules:
 
 - `HeldActions.addRule(entity -> delayTicks)` registers a delay rule. Key packets,
   wheel casts and normal mob casts call `defer(entity, action)` after validation.
@@ -85,7 +85,7 @@ healing without a source must be migrated to `Support` to participate in Corrupt
 
 ## Validation
 
-`SecondLawGameTests` registers server regression tests covering all three wheels,
+`LeftHandOfDecayGameTests` registers server regression tests covering all three wheels,
 fixed recast accounting, failed casts, free dismissal, latent outbreak, owner scope,
 cleansing, temporary attributes, prior wards, expiry damage, Division, weathering,
 delayed execution, allied support, projectile travel and friendly-target safety.

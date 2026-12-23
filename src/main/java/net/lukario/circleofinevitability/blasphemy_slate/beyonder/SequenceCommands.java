@@ -29,7 +29,7 @@ public class SequenceCommands {
     /** The Pathway names exactly as the classes check them, each its Sequence 0 (what they were called before: PathwayNames). */
     public static final List<String> PATHWAYS = List.of(
             "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
-            "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Second Law","Darkness",
+            "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay","Darkness",
             "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict");
 
     @SubscribeEvent

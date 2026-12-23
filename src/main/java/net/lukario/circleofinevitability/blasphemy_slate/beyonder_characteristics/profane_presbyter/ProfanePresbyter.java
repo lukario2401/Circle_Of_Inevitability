@@ -694,7 +694,7 @@ public class ProfanePresbyter {
             case "Abyss" -> 0xB07FD8FF;
             case "Tyrant" -> 0xB010294A;
             case "White Tower" -> 0xB0D1A94B;
-            case "Second Law" -> 0xB09AB82E;
+            case "Left Hand Of Decay" -> 0xB09AB82E;
             case "Wanderer" -> 0xB0A0B4FF;
             case "Door" -> 0xB09DB4FF;                        // starlight (docs/pathways/DOOR.md)
             case "Error" -> 0xB052E3C4;

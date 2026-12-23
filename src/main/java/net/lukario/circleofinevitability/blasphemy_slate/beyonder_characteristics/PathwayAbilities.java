@@ -370,21 +370,21 @@ public final class PathwayAbilities {
             new Ability("Darkness", 7, "Darkness and Concealment", 3, SNEAK, STEALABLE,   // stolen: no wheel, its last (or a random) entry
                     (player, level, sl) -> DarknessPathwayDarkness.darknessPathwayDarkness(player, level, sl, true)),
 
-            // ---- Second Law ----
-            new Ability("Second Law", 1, "Ulcerous Burst", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 1, true)),
-            new Ability("Second Law", 2, "Red Tape", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 2, true)),
-            new Ability("Second Law", 3, "Corruption", 7, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 3, true)),
-            new Ability("Second Law", 4, "Disease", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 4, true)),
-            new Ability("Second Law", 5, "Division", 5, SNEAK, OWN_PATHWAY_ONLY,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 5, true)),
-            new Ability("Second Law", 6, "Doom", 4, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 6, true)),
-            new Ability("Second Law", 7, "Time and Entropy", 2, SNEAK, STEALABLE,
-                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, sl, 7, true)),
+            // ---- Left Hand Of Decay ----
+            new Ability("Left Hand Of Decay", 1, "Ulcerous Burst", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 1, true)),
+            new Ability("Left Hand Of Decay", 2, "Red Tape", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 2, true)),
+            new Ability("Left Hand Of Decay", 3, "Corruption", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 3, true)),
+            new Ability("Left Hand Of Decay", 4, "Disease", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 4, true)),
+            new Ability("Left Hand Of Decay", 5, "Division", 5, SNEAK, OWN_PATHWAY_ONLY,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 5, true)),
+            new Ability("Left Hand Of Decay", 6, "Doom", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 6, true)),
+            new Ability("Left Hand Of Decay", 7, "Time and Entropy", 2, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, sl, 7, true)),
 
             // ---- Twilight Giant (docs/pathways/TWILIGHT_GIANT.md) ----
             new Ability("Twilight Giant", 1, "Warrior's Charge", 9, SNEAK, STEALABLE,

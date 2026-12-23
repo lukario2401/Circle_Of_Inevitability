@@ -37,7 +37,7 @@ public final class MeleeCombos {
         register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.COMBO);
         register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun.Sun.COMBO);
         register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.COMBO);
-        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.COMBO);
+        register(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.COMBO);
         register(WheelOfFortunePathwayPowers.MELEE_COMBO);
         register(JusticiarPathway.MELEE_COMBO);
         register(FoolPathway.MELEE_COMBO);

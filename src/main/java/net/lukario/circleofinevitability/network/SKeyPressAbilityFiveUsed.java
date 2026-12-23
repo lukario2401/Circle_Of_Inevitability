@@ -36,7 +36,7 @@ final class SKeyPressAbilityFiveUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.Visionary.key(player, level, serverLevel, 5, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss.key(player, level, serverLevel, 5, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(player, level, serverLevel, 5, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, serverLevel, 5, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, serverLevel, 5, false);
         WheelOfFortunePathwayPowers.misfortuneWheel(player, level, serverLevel, false);
         ErrorPathwayPowers.deceit(player, level, serverLevel, false);
 

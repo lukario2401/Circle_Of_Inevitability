@@ -1278,7 +1278,7 @@ public final class ModSounds {
             java.util.Map.entry("madness_break", sound("omniscient_eye.madness_break")),
             java.util.Map.entry("tower_end", sound("omniscient_eye.tower_end")));
 
-    /** Generated Second Law cues; incubation has no audible cast. */
+    /** Generated Left Hand Of Decay cues; incubation has no audible cast. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> GOD_OF_DECAY = java.util.Map.ofEntries(
             java.util.Map.entry("ulcerous_burst", sound("god_of_decay.ulcerous_burst")),
             java.util.Map.entry("carriers_touch", sound("god_of_decay.carriers_touch")),

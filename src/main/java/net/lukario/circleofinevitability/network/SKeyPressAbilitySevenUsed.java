@@ -36,7 +36,7 @@ final class SKeyPressAbilitySevenUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother.key(player, level, serverLevel, 7, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.Tyrant.key(player, level, serverLevel, 7, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTower.key(player, level, serverLevel, 7, false);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.key(player, level, serverLevel, 7, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecay.key(player, level, serverLevel, 7, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.chaosMistPathwayChaos(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.weaveJudgeGather(player, level, serverLevel, false);
         WheelOfFortunePathwayPowers.cycleWheel(player, level, serverLevel, false);

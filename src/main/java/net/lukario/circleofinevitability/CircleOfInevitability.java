@@ -130,7 +130,7 @@ public class CircleOfInevitability
         WheelOfFortunePathwayGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTowerGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.boss.star_dragon.StarDragonBossGameTests.FUNCTIONS.register(modEventBus);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolPart9GameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolHistoryGameTests.FUNCTIONS.register(modEventBus);
@@ -175,7 +175,7 @@ public class CircleOfInevitability
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.Abyss::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.mother.Mother::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tyrant.TyrantEvents::initialize);
-        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawEvents::initialize);
+        event.enqueueWork(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.left_hand_of_decay.LeftHandOfDecayEvents::initialize);
         event.enqueueWork(net.lukario.circleofinevitability.item.artifacts.door.DoorHidden::initialize);
 
     }

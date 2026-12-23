@@ -74,7 +74,7 @@ public final class SequencePassives {
         effect("Moon", 4, MobEffects.REGENERATION, 0);                                // Shaman King: strong regeneration
         custom("Moon", 1, Moon::hesitate);                                   // Beauty Goddess: mobs hesitate to hunt you
 
-        effect("Second Law", 5, MobEffects.REGENERATION, 0);
+        effect("Left Hand Of Decay", 5, MobEffects.REGENERATION, 0);
 
         // ---- Twilight Giant (docs/pathways/TWILIGHT_GIANT.md). Also in TwilightGiant itself: Weapon Mastery (Sequence 7), Giant's
         // Physique (6), half knockback (5), Tracking and Spiritual Intuition (4), wither does not take (2), Divine Touch (1).
