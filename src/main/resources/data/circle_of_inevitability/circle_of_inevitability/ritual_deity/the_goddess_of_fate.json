@@ -1,0 +1,163 @@
+{
+  "name": "The Goddess of Fate",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/blade_of_fate/mythical_form.png",
+  "domain": "The Weaver of All Fates; The Symbol of Ultimate Judgement; The Eternal Goddess of the Future. A Fate's Attendant of the Blade Of Fate Pathway near you hears your prayers, and may answer.",
+  "offering": "minecraft:string",
+  "task": {
+    "kind": "delivery",
+    "description": "Bring 16 string to this altar and hand them in, to be woven.",
+    "count": 16,
+    "reward": 12,
+    "cooldown_seconds": 180,
+    "item": "minecraft:string"
+  },
+  "blessing": {
+    "name": "The Woven Path",
+    "per_rank": "The weaver guides your hand, the gatherer heals you, the judge sharpens your blade.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "A kind thread: 0.5 luck.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:luck",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "The weaver's quick fingers: 3% attack speed.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:attack_speed",
+            "amount": 0.03,
+            "operation": "add_multiplied_base"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "She sees without eyes: a hostile near you is outlined for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:glowing",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "The gatherer's river: 2% speed, and 5 seconds of regeneration when wounded.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:movement_speed",
+            "amount": 0.02,
+            "operation": "add_multiplied_base"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "wounded",
+            "effect": "minecraft:regeneration",
+            "ticks": 100
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "You fall where you were meant to: one block further unhurt, and 3 seconds of slow falling.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:safe_fall_distance",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "falling",
+            "effect": "minecraft:slow_falling",
+            "ticks": 60
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "The judge's knife: 0.5 attack damage.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:attack_damage",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "Fate is on your side: another 0.5 luck, and 4 seconds of resistance in danger.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:luck",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:resistance",
+            "ticks": 80
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:string",
+      "count": 8,
+      "points": 8
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "points": 12
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "procession",
+      "description": "Lure spider, cave spider, phantom into the eight-block ring. Approach them outside the ring first, then kill them at the table yourself.",
+      "count": 3,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [
+        "minecraft:spider",
+        "minecraft:cave_spider",
+        "minecraft:phantom"
+      ]
+    },
+    {
+      "kind": "assembly",
+      "description": "Gather six living sheep within eight blocks of this altar at the same time, for their wool.",
+      "count": 6,
+      "reward": 16,
+      "cooldown_seconds": 480,
+      "targets": [
+        "minecraft:sheep"
+      ]
+    },
+    {
+      "kind": "statistic",
+      "description": "Let the thread run out: fish three times successfully.",
+      "count": 3,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "statistic": "minecraft.custom:minecraft.fish_caught"
+    }
+  ]
+}

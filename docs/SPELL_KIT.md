@@ -58,6 +58,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Make what already waits in a creature happen now (an old wound opens, ill luck strikes, its mind slips, sickness spreads), with new fates in one line | [`LatentFates`](#latentfates-what-already-waits-in-a-creature) | `combat/` |
 | Something played, danced or written in stages up to a finale, that a heavy blow or a silence breaks off | [`Performance`](#performance-played-in-stages-up-to-a-finale) | `combat/` |
 | "The longer I work on you, the worse it gets": threads one creature gathers of another's fate, that fray with time and can be used up | [`FateThreads`](#fatethreads-threads-of-a-creatures-fate) | `status/` |
+| A condition laid on someone: "when it strikes me, the sky falls on it", with new halves in one line | [`FateWeave`](#fateweave-when-this-happens-then-that) | `combat/` |
 | A dead body of the player left lying there, in their skin and armour, that mobs hunt instead of them and that can be destroyed | [`FalseBody`](#falsebody-a-dead-body-of-a-player) | `combat/` |
 | "The world takes you for dead": no healing, no help, no blessings, its servants stand down, wild mobs lose it, weaker blows | [`DeclaredDead`](#declareddead-dead-to-the-world) | `status/` |
 | Blind something (mobs too) | [`Blind`](#blind) | `status/` |
@@ -1776,6 +1777,7 @@ SequenceGap.odds(.2, gap)                 // THEIR chance (resist, refuse, swind
 SequenceGap.resists(random, .2, gap)      // roll it
 SequenceGap.chance(.25, gap)              // YOUR chance (land, bind): base x scale, 0..1
 SequenceGap.level(entity, 5, 300)         // for 300 ticks it counts as no stronger than Sequence 5
+SequenceGap.lower(entity, 2, 300)         // ... as two Sequences weaker than it is (never adds up with itself)
 SequenceGap.label(gap)                    // "3 Sequences above" / "level" / "2 Sequences below"
 ```
 
@@ -4422,6 +4424,7 @@ Tests: `-PtruthTests`.
 | `combat/FalseBody` | A lifelike dead body of a player, hunted and destroyed instead of them: `FalseBody.leave(player).draws(24).at(sl, feet)`. |
 | `status/DeclaredDead` | The world treats a creature as dead: `apply(caster, target, ticks)`, `isDeclared`, `ticksLeft`, `end`. |
 | `status/BentFate` | For a while everything goes wrong, or right, for someone: `wrong(target, source, ticks)`, `right(...)`, `isWrong`, `isRight`, `end`, `addListener`. |
+| `combat/FateWeave` | "When X happens to this one, then Y": `FateWeave.on(target).by(weaver).when("strikes_me").then("sky").lay()`, `of`, `byWeaver`, `count`, `unpick`, `clear`. A new When or Then is one line. |
 
 Tests: `-PonlyTests=blade_of_fate_*`.
 
@@ -4474,6 +4477,52 @@ Performance.of(player)                       // the one it is giving, or null: s
 ```
 
 It runs by itself, for mobs too. Death, leaving, another dimension, a silence, a stun or a heavy blow breaks it off. `.still(1)` also breaks it when the performer walks more than a block away, for something written or drawn. Undo looks in `onEnd`. For a steady beat you tick yourself, use `Channel`.
+
+### FateWeave: when this happens, then that
+
+A When and a Then, freely combined, laid on any creature by any other. Built for the Blade Of Fate's Loom; for any Pathway, artifact or mob.
+
+```java
+FateWeave.on(husk).by(player).when("strikes_me").then("sky").lay();      // once, within two minutes
+FateWeave.Weave weave = FateWeave.on(friend).by(player).when("half").then("heal")
+        .times(3)                 // how often it may come true (default 1; 0 = as often as it happens)
+        .lasts(3600)              // ticks it waits
+        .every(100)               // ticks at least between two times (default 40)
+        .strength(1.5f)           // half again as much of everything
+        .onTrue(h -> ...)         // h.weaver, h.target, h.other, h.sl, h.blow
+        .onEnd(end -> ...)        // FULFILLED, TIME, TARGET_DIED, WEAVER_GONE or UNPICKED; exactly once
+        .lay();                   // null: dead or immune
+FateWeave.of(target)   FateWeave.byWeaver(weaver)   FateWeave.count(target)   FateWeave.unpick(weave)   FateWeave.clear(target)
+FateWeave.sentence(when, then, "the Husk", false, false)                 // "When the Husk strikes me, the sky falls on it."
+```
+
+"Me" is the weaver. The same When and Then by the same weaver on the same target replaces the older one.
+
+| Whens | |
+| --- | --- |
+| Told by an event | `strikes_me`, `strikes`, `healed`, `death_near` (10 blocks), `kills` |
+| Asked four times a second | `half` (below half health), `runs`, `still` (3 s), `looks` (at the weaver), `time` (10 s), `night`, `sun`, `water` |
+| Both | `power` (an ability, a shot, a spell, a fuse), `jumps` |
+
+| Thens | At strength 1 |
+| --- | --- |
+| For an enemy | `sky` 120 damage after a second, `ground` buried 4 s and 50, `disarm` 6 s, `self` its blow lands on itself, `backfire` 60 and no powers 6 s, `sleep` 6 s, `fear` 6 s, `wound` 90 over 10 s, `betray` those near fight it, `brought` to the weaver, `heart` a quarter of its health (120 at most, no boss dies of it) |
+| For a friend or oneself | `heal` 40, `live` a death ward for 10 s, `step` to a safe place, `luck`, `shield` 30, `stumble` whoever did it |
+
+A new half is one line, once, in a static block, and shows on the Loom by itself. A When with a check comes true when the check turns true; one without is told by an event of yours:
+
+```java
+FateWeave.addWhen(new When("burns", "{it} burns", "I burn", "It is on fire.", "my_pathway/when_burns", 0.9f, (weave, who, sl) -> who.isOnFire()));
+FateWeave.addWhen(new When("prays", "{it} prays", "I pray", "At any altar.", "my_pathway/when_prays", 0.8f, null));
+FateWeave.tell(player, "prays", null);                                   // from your own event
+
+FateWeave.addThen(new Then("burn", "{it} burns", null, "8 seconds of fire.", "my_pathway/then_burn", 22000, false, 3,
+        h -> { h.target.igniteForSeconds(8 * h.strength); return true; }));      // false: it could not take hold, and waits on
+```
+
+In order: id, words (`{it}`, `{its}` are the target), words for oneself (null: not for oneself), tooltip, icon under `textures/gui/`, then the price's factor and the check, or the price, whether it is good, the Sequence and what happens. `h.damage(n)` and `h.hold(ticks)` follow the strength and the rules for bosses and players; `h.stopBlow()` stops the blow that made it come true.
+
+Nothing comes true while the weaver is gone, and after 5 minutes of that the weave ends. The target's death ends it (a When with the id `FateWeave.DIES` hears of it first). A Then never makes its own weave come true again. In memory only. No looks of its own: `addListener((weave, moment, target) -> ...)` and `addLook("sky", (h, at, ticks) -> ...)`. `addImmunity((weaver, target) -> ...)` for those without a fate. Prices and limits are the caller's (`BladeOfFateLoom`).
 
 ### FateThreads: threads of a creature's fate
 

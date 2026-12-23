@@ -14,7 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-PARTS = ('models', 'models2', 'icons', 'icons2', 'sounds')
+PARTS = ('models', 'models2', 'models3', 'icons', 'icons2', 'icons3', 'sounds')
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

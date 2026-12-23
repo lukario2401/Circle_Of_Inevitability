@@ -58,10 +58,10 @@ public final class BladeOfFateFxHigher {
     }
 
     /** Bits of white cloth. */
-    private static final ParticleFx SCRAP = SNIPPET.color(LINEN).endColor(0x00F2F0EA).size(0.2f).endSize(0.14f).lifetime(30, 10).gravity(0.025f).spin(8f);
+    static final ParticleFx SCRAP = SNIPPET.color(LINEN).endColor(0x00F2F0EA).size(0.2f).endSize(0.14f).lifetime(30, 10).gravity(0.025f).spin(8f);
     /** The judge's edge: black with a white middle, and the silver that follows it. */
-    private static final SlashFx BLACK_CUT = SlashFx.arc("slash/smooth").color(0xF0101219).core(0xFF040508).translucent().radius(1.6f).arc(150).width(0.2f).lifetime(12).sweep(2);
-    private static final SlashFx SILVER_CUT = SlashFx.arc("slash/smooth").color(0xE0D8E2EE).core(0xFFFFFFFF).translucent().radius(1.66f).arc(150).width(0.07f).lifetime(13).sweep(2);
+    static final SlashFx BLACK_CUT = SlashFx.arc("slash/smooth").color(0xF0101219).core(0xFF040508).translucent().radius(1.6f).arc(150).width(0.2f).lifetime(12).sweep(2);
+    static final SlashFx SILVER_CUT = SlashFx.arc("slash/smooth").color(0xE0D8E2EE).core(0xFFFFFFFF).translucent().radius(1.66f).arc(150).width(0.07f).lifetime(13).sweep(2);
 
     static final String DEAD_TAG = "bof_dead", FOLDED_TAG = "bof_folded", BENT_TAG = "bof_bent", TIED_TAG = "bof_tied", FORM_TAG = "bof_form", FORM_GROUND_TAG = "bof_form_ground";
 
@@ -72,7 +72,7 @@ public final class BladeOfFateFxHigher {
     // =========================
 
     /** Goes through a looping model's frames there and back for 'ticks', 'round' ticks each way (longer when there is not room for so many keys). */
-    private static ModelFx swaying(ModelFx model, int from, int ticks, int round) {
+    static ModelFx swaying(ModelFx model, int from, int ticks, int round) {
         int step = Math.max(round, ticks / 48 + 1);
         for (int i = 1; from + (i - 1) * step < ticks; i++) model = model.key(from + i * step, ModelFx.pose().frame(i % 2 == 0 ? 0 : LOOP));
         return model;
@@ -85,7 +85,7 @@ public final class BladeOfFateFxHigher {
     }
 
     /** A pale shape of someone, for a moment. */
-    private static ModelFx pale(Entity who, int ticks) {
+    static ModelFx pale(Entity who, int ticks) {
         return DOUBLE.scale(0.95f * tall(who)).lifetime(ticks);
     }
 

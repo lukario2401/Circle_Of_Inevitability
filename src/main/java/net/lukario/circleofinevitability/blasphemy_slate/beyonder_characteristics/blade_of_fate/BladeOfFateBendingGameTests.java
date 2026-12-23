@@ -78,6 +78,7 @@ public final class BladeOfFateBendingGameTests {
 
     private static Husk husk(GameTestHelper h, double x, double z) {
         Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(x, 1, z));
+        BeyonderMobs.roll(husk);                                // now, not on its first tick: then it stays what it is
         BeyonderMobs.clear(husk);
         for (InteractionHand hand : InteractionHand.values()) husk.setItemInHand(hand, ItemStack.EMPTY);
         TestKit.health(husk, 100, 100);

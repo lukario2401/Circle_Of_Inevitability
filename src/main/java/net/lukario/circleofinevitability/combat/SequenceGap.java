@@ -60,6 +60,11 @@ public final class SequenceGap {
         Timers.start(who, LEVELLED, ticks);
     }
 
+    /** For 'ticks' it counts as this many Sequences weaker than it is. Again and again does not add up: the greater one stays. */
+    public static void lower(LivingEntity who, int by, int ticks) {
+        level(who, Math.min(NO_PATHWAY, Math.max(ownSequenceOf(who) + by, sequenceOf(who))), ticks);
+    }
+
     private static int ownSequenceOf(@Nullable LivingEntity who) {
         if (who instanceof Player player) {
             String pathway = SoulCore.getPathway(player);

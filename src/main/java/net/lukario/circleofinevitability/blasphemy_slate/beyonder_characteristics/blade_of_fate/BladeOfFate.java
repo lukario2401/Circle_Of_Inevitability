@@ -39,6 +39,12 @@ import java.util.List;
  *   5 False Death      False Death 5, Prepared Death 5, Rise Again 5, Declared Dead 5                BladeOfFateDeath
  *   6 Fatebending      Bend Fate 4, Tie Fates 4, Fated Meeting 4, Mythical Form 4,                   BladeOfFateBending, BladeOfFateForm
  *                      Destiny Thread 3                                                              DestinyThread
+ *   7 Weave, Judge,    The Loom 3, The Web 3                                                         BladeOfFateLoom
+ *     Gather           Woven Past 2, A New Fate 2                                                    BladeOfFatePast
+ *                      The Blade of Fate 1, Sever 1                                                  BladeOfFateBlade
+ *                      Final Judgement 0, The River of Fate 0, The Eternal Edict 0                   BladeOfFateJudgement
+ *
+ * Passives are in BladeOfFatePassives (9 to 1) and BladeOfFateJudgement (Eternal Life, 0).
  *
  * Reusable parts live outside: status/FateThreads (threads one creature holds of another's fate) and combat/LatentFates
  * (what already waits in a creature, made to happen).
@@ -153,8 +159,41 @@ public final class BladeOfFate {
             .description("Draw the destiny of the creature you look at out as a thread you can hold. Whoever holds it knows where that creature is, how it fares and what it does, in any world. Use it to follow it; it snaps when the creature dies.")
             .notCopyable();
 
+    /** More than six entries: it opens as a list, in groups. */
+    static final AbilityWheel EDICT = wheel("blade_of_fate_edict", "Weave, Judge, Gather")
+            .group("Weave")
+            .entry("the_loom", BladeOfFateFx.WHEEL + "the_loom", "The Loom", FATES_ATTENDANT, 0, 0, BladeOfFateLoom::openLoom)
+            .description(BladeOfFateLoom::description)
+            .notCopyable()
+            .entry("the_web", BladeOfFateFx.WHEEL + "the_web", "The Web", FATES_ATTENDANT, BladeOfFateLoom.WEB_COST, 0, BladeOfFateLoom::theWeb)
+            .description(BladeOfFateLoom::webDescription)
+            .notCopyable()
+            .entry("woven_past", BladeOfFateFx.WHEEL + "woven_past", "Woven Past", WEB_WEAVER, BladeOfFatePast.COST, 0, BladeOfFatePast::wovenPast)
+            .description("Weave something into a past that never had it. An enemy was wounded long ago, never learnt its powers, always feared you, lost someone dear, or was your friend. You or your friend rested well, trained for this, or has survived worse. What really happened stays as it was; everyone only lives with the other.")
+            .notCopyable()
+            .entry("a_new_fate", BladeOfFateFx.WHEEL + "a_new_fate", "A New Fate", WEB_WEAVER, BladeOfFatePast.FATE_COST, 0, BladeOfFatePast::aNewFate)
+            .description("Draw three possible futures for yourself, or for the friend you look at, and choose one. Each is a gift and a price, and lasts 3 minutes. Choosing none costs nothing.")
+            .notCopyable()
+            .group("Judge")
+            .entry("the_blade", BladeOfFateFx.WHEEL + "the_blade", "The Blade of Fate", BLADE, BladeOfFateBlade.COST, 0, BladeOfFateBlade::theBlade)
+            .description("Take the silver-black blade in your hand for a minute. Every blow cuts one branch from the target's fate: a blessing ends, you gather a thread, and half the blow goes past armour. What is left below a tenth of its health ends. Pick it again to put it away.")
+            .free(BladeOfFateBlade::isDrawn)
+            .notCopyable()
+            .entry("sever", BladeOfFateFx.WHEEL + "sever", "Sever", BLADE, BladeOfFateBlade.SEVER_COST, 0, BladeOfFateBlade::sever)
+            .description("Cut one thing out of the enemy you look at, with every thread you hold of it: its Future (it cannot act on what it plans), its Power (it counts as lower Sequences), its Fortune (every blessing, and its luck), its Bonds (servants and friends are gone), or its Life. The more threads, the deeper the cut.")
+            .entry("final_judgement", BladeOfFateFx.WHEEL + "final_judgement", "Final Judgement", ETERNAL_EDICT, BladeOfFateJudgement.JUDGEMENT_COST, 0, BladeOfFateJudgement::finalJudgement)
+            .description("The blade falls on everything within 64 blocks you hold threads of, one after another, harder for each thread. Whoever you hold completely and is already below a third of its health simply ends.")
+            .group("Gather")
+            .entry("river_of_fate", BladeOfFateFx.WHEEL + "river_of_fate", "The River of Fate", ETERNAL_EDICT, BladeOfFateJudgement.RIVER_COST, 0, BladeOfFateJudgement::river)
+            .description("For 30 seconds the river runs through everything within 48 blocks. You gather a thread of every enemy in it every 2 seconds and the current carries them where you look. You and your friends are healed in it, and none of you can die there.")
+            .free(BladeOfFateJudgement::riverRuns)
+            .notCopyable()
+            .entry("eternal_edict", BladeOfFateFx.WHEEL + "eternal_edict", "The Eternal Edict", ETERNAL_EDICT, BladeOfFateJudgement.EDICT_COST, 0, BladeOfFateJudgement::eternalEdict)
+            .description("Name the end of one creature you hold threads of, however far in this world. After 30 seconds it comes: it dies, sleeps, leaves the world for a minute, serves you for three, or is forgiven and healed. Only your death, or your word, undoes it.")
+            .notCopyable();
+
     /** Every wheel, key 1 first. */
-    static final List<AbilityWheel> WHEELS = List.of(SENSATION, SYMPHONY, PRYING, WORDS, FALSE_DEATH, FATEBENDING);
+    static final List<AbilityWheel> WHEELS = List.of(SENSATION, SYMPHONY, PRYING, WORDS, FALSE_DEATH, FATEBENDING, EDICT);
 
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns();
@@ -194,6 +233,11 @@ public final class BladeOfFate {
     /** Key 6: the Fatebending wheel. */
     public static void fatebending(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, FATEBENDER)) FATEBENDING.press(player);
+    }
+
+    /** Key 7: the Weave, Judge, Gather list. */
+    public static void weaveJudgeGather(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, FATES_ATTENDANT)) EDICT.press(player);
     }
 
     // =========================
@@ -237,6 +281,10 @@ public final class BladeOfFate {
             BladeOfFateDeath.tick(player, sl);
             BladeOfFateBending.tick(player, sl);
             BladeOfFateForm.tick(player, sl);
+            BladeOfFateLoom.tick(player, sl);
+            BladeOfFatePast.tick(player, sl);
+            BladeOfFateBlade.tick(player, sl);
+            BladeOfFateJudgement.tick(player, sl);
         }
 
         /** A blow about to land: true stops it. */
@@ -244,7 +292,8 @@ public final class BladeOfFate {
         public static boolean onBladeOfFateAttacked(LivingAttackEvent event) {
             return !event.getEntity().level().isClientSide()
                     && (BladeOfFateSensation.attacked(event) || BladeOfFatePrying.attacked(event) || BladeOfFateWords.attacked(event)
-                    || BladeOfFateDeath.attacked(event) || BladeOfFateBending.attacked(event) || BladeOfFateForm.attacked(event));
+                    || BladeOfFateDeath.attacked(event) || BladeOfFateBending.attacked(event) || BladeOfFateForm.attacked(event)
+                    || BladeOfFatePast.attacked(event) || BladeOfFateJudgement.attacked(event));
         }
 
         @SubscribeEvent
@@ -257,6 +306,16 @@ public final class BladeOfFate {
             BladeOfFateDeath.hurt(event);
             BladeOfFateBending.hurt(event);
             BladeOfFateForm.hurt(event);
+            BladeOfFateLoom.hurt(event);
+            BladeOfFatePast.hurt(event);
+            BladeOfFateBlade.hurt(event);
+            BladeOfFateJudgement.hurt(event);
+        }
+
+        /** Eternal Life: true, and they are not dead. */
+        @SubscribeEvent(priority = Priority.NORMAL)
+        public static boolean onBladeOfFateNotDead(LivingDeathEvent event) {
+            return !event.getEntity().level().isClientSide() && BladeOfFateJudgement.diedNot(event);
         }
 
         @SubscribeEvent(priority = Priority.LOW)
@@ -321,5 +380,9 @@ public final class BladeOfFate {
         BladeOfFateDeath.clearState(player);
         BladeOfFateBending.clearState(player);
         BladeOfFateForm.clearState(player);
+        BladeOfFateLoom.clearState(player);
+        BladeOfFatePast.clearState(player);
+        BladeOfFateBlade.clearState(player);
+        BladeOfFateJudgement.clearState(player);
     }
 }

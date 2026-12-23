@@ -30,6 +30,8 @@ import java.util.Map;
  * so the parts of the block-model format these files use are read here: elements with from/to, an optional rotation
  * (origin with axis + angle, or x/y/z; rescale) and faces with uv, rotation and texture. The corners come out in the
  * same order, at the same places and with the same texture spots as the game's own FaceBakery makes them.)
+ * One key of our own: "enlarge": 2 makes everything in the file twice as large round the middle of the block (8, 8, 8). The
+ * game looks through these files too and complains about anything outside -16..32, so larger models are kept small in the file.
  * A file that cannot be read is logged and left out; ModelFxRenderer then simply draws nothing for it.
  */
 final class ModelFxModels {
@@ -98,23 +100,24 @@ final class ModelFxModels {
             }
         }
         List<Quad> quads = new ArrayList<>();
+        float enlarge = root.has("enlarge") ? root.get("enlarge").getAsFloat() : 1f;
         if (root.has("elements")) {
             for (JsonElement element : root.getAsJsonArray("elements")) {
-                readElement(element.getAsJsonObject(), textures, quads);
+                readElement(element.getAsJsonObject(), textures, enlarge, quads);
             }
         }
         return new Model(List.copyOf(quads));
     }
 
-    private static void readElement(JsonObject element, Map<String, String> textures, List<Quad> quads) {
-        Vector3f from = vector(element.getAsJsonArray("from"));
-        Vector3f to = vector(element.getAsJsonArray("to"));
+    private static void readElement(JsonObject element, Map<String, String> textures, float enlarge, List<Quad> quads) {
+        Vector3f from = enlarged(vector(element.getAsJsonArray("from")), enlarge);
+        Vector3f to = enlarged(vector(element.getAsJsonArray("to")), enlarge);
 
         Matrix4f rotation = null;
         Vector3f origin = null;
         if (element.has("rotation")) {
             JsonObject r = element.getAsJsonObject("rotation");
-            origin = vector(r.getAsJsonArray("origin")).mul(1f / 16f);
+            origin = enlarged(vector(r.getAsJsonArray("origin")), enlarge).mul(1f / 16f);
             rotation = new Matrix4f();
             if (r.has("axis") || r.has("angle")) {
                 float angle = r.get("angle").getAsFloat();
@@ -199,6 +202,10 @@ final class ModelFxModels {
         Identifier id = Identifier.tryParse(name);
         if (id == null) throw new IllegalArgumentException("Invalid texture " + name);
         return id;
+    }
+
+    private static Vector3f enlarged(Vector3f at, float times) {
+        return times == 1f ? at : at.sub(8f, 8f, 8f).mul(times).add(8f, 8f, 8f);
     }
 
     private static Vector3f vector(JsonArray array) {

@@ -195,6 +195,8 @@ public final class ModelFxRenderer {
             if (fx.followsEntity() && fx.isUnseenByWearer() && !camera.isDetached() && camera.entity() != null
                     && camera.entity().getId() == fx.followId()) continue;
 
+            if (fx.isFirstPersonOnly() && (camera.isDetached() || camera.entity() == null || camera.entity().getId() != fx.followId())) continue;
+
             ModelFx.Pose pose = fx.poseAt(time);
             float alpha = ((fx.tintColor() >>> 24) / 255f) * pose.alpha() * fx.fadeAt(time);
             if (alpha <= 0.004f) continue;

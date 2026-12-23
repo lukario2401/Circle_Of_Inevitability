@@ -84,6 +84,7 @@ public final class BladeOfFateSoundGameTests {
     /** A husk with nothing on its mind and nothing in its hands, strong enough to live through a test. */
     private static Husk husk(GameTestHelper h, double x, double z) {
         Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(x, 1, z));
+        BeyonderMobs.roll(husk);                                // now, not on its first tick: then it stays what it is
         BeyonderMobs.clear(husk);
         for (InteractionHand hand : InteractionHand.values()) husk.setItemInHand(hand, ItemStack.EMPTY);
         TestKit.health(husk, 100, 100);

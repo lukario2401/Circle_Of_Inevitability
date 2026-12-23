@@ -93,6 +93,18 @@ public class PacketHandler {
                 .consumerMainThread(TruthVortexActionPacket::handle)
                 .add();
 
+        // The Blade Of Fate Pathway's Loom: whose fates can be woven, and the sentence that was (BladeOfFateLoom, client/blade_of_fate/LoomScreen)
+        INSTANCE.messageBuilder(LoomPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(LoomPacket::encode)
+                .decoder(LoomPacket::new)
+                .consumerMainThread(LoomPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(LoomActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(LoomActionPacket::encode)
+                .decoder(LoomActionPacket::new)
+                .consumerMainThread(LoomActionPacket::handle)
+                .add();
+
         // A question at the side of the screen and its answer (see combat/SidePrompt)
         INSTANCE.messageBuilder(CSidePromptPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CSidePromptPacket::encode)

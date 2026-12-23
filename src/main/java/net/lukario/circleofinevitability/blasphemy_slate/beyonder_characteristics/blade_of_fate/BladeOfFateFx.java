@@ -206,7 +206,7 @@ public final class BladeOfFateFx {
     }
 
     /** What the viewer wears on the head, shown to the viewer alone, in first person too. */
-    private static void beforeEyes(ServerPlayer viewer, ModelFx model) {
+    static void beforeEyes(ServerPlayer viewer, ModelFx model) {
         Vec3 eyes = new Vec3(0, viewer.getEyeHeight() - viewer.getBbHeight(), 0);
         ParticleShapes.modelOnFor(viewer, model.turningWithHead().seenByWearer(), viewer, eyes, 0, 0, 0);
     }
@@ -977,5 +977,6 @@ public final class BladeOfFateFx {
         GUESSING.remove(id);
         WALL_SHOWN.remove(id);
         BladeOfFateFxHigher.forget(id);
+        BladeOfFateFxHighest.forget(id);
     }
 }

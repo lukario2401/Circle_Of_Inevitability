@@ -186,7 +186,8 @@ public final class SequencePassives {
 
         // ---- Blade Of Fate (docs/pathways/blade_of_fate/BLADE_OF_FATE.md). Also in BladeOfFatePassives itself: no power of dreams
         // takes a Dreamless and the threads they hold show (9), Danger Premonition (7), nobody hears a Mute (6), what
-        // kills only the living does not hurt a Deceased (5), Misfortune and holds count half for a Fatebender (4).
+        // kills only the living does not hurt a Deceased (5), Misfortune and holds count half for a Fatebender (4), prayers to
+        // the Goddess of Fate are heard (3), nothing blinds the Eyeless (2), Severing Blows (1). Eternal Life (0) is in BladeOfFateJudgement.
         custom("Blade Of Fate", 9, "Dreamless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::dreamless);                                // Dreamless: no phantoms, no need for sleep...
         effect("Blade Of Fate", 9, MobEffects.LUCK, 0);                                         // ...and fate is kind in small things
         custom("Blade Of Fate", 8, "Hears the hidden", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::hearHidden);                        // Musician: hears what hides
@@ -194,6 +195,11 @@ public final class SequencePassives {
         custom("Blade Of Fate", 5, "Deceased", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::deceased);                                  // Deceased: the undead leave them alone, no need for air...
         custom("Blade Of Fate", 4, "Partial Godhood", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::partialGodhood);                     // Fatebender: Partial Godhood, more health...
         effect("Blade Of Fate", 4, MobEffects.RESISTANCE, 0);                                   // ...and Resistance I
+        effect("Blade Of Fate", 3, MobEffects.REGENERATION, 0);                                 // Fate's Attendant: what is frayed mends itself, Regeneration I
+        custom("Blade Of Fate", 2, "Eyeless", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFatePassives::eyeless);                                    // Web Weaver: sees by the threads, through walls...
+        effect("Blade Of Fate", 2, MobEffects.NIGHT_VISION, 0);                                 // ...and the dark is no different from the day
+        effect("Blade Of Fate", 1, MobEffects.STRENGTH, 1);                                     // Blade of Fate: Strength II
+        effect("Blade Of Fate", 0, MobEffects.RESISTANCE, 1);                                   // Eternal Edict: Resistance II
 
         // ---- Angel Of Redemption (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "Passives by Sequence"). Also in AngelOfRedemption itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the

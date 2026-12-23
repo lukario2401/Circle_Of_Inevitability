@@ -67,7 +67,8 @@ public final class BladeOfFateGameTests {
 
     static Husk husk(GameTestHelper h, double x, double z) {
         Husk husk = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(x, 1, z));
-        BeyonderMobs.clear(husk);                               // it may have rolled a Pathway of its own
+        BeyonderMobs.roll(husk);                                // now, not on its first tick: then it stays what it is
+        BeyonderMobs.clear(husk);
         return husk;
     }
 
@@ -324,6 +325,7 @@ public final class BladeOfFateGameTests {
         phantom.setTarget(husk);
         h.assertTrue(phantom.getTarget() == null, "Phantoms leave a Dreamless alone");
         phantom.discard();
+        BeyonderMobs.roll(husk);                                // now, not on its first tick: then it stays what it is
         BeyonderMobs.clear(husk);
 
         FateThreads.gather(p, husk, 2);

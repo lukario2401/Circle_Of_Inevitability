@@ -38,6 +38,7 @@ final class SKeyPressAbilitySevenUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.omniscient_eye.OmniscientEye.key(player, level, serverLevel, 7, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.god_of_decay.GodOfDecay.key(player, level, serverLevel, 7, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.Truth.truthChaos(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFate.weaveJudgeGather(player, level, serverLevel, false);
         SnakeOfMercuryPowers.cycleWheel(player, level, serverLevel, false);
         WormOfTimeAuthority.authority(player, level, serverLevel, false);
 

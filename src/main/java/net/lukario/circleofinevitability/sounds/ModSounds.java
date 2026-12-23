@@ -1048,7 +1048,9 @@ public final class ModSounds {
             "pluck", "snap", "thread", "ripple", "pry", "read", "premonition", "foretell_true", "word", "vow", "fall_here",
             "lived", "trauma",
             "body_falls", "cloth", "death_arranged", "rise", "bend_wrong", "bend_right", "knot", "meeting", "form", "form_ends",
-            "loom", "judge_cut", "destiny");
+            "loom", "judge_cut", "destiny",
+            "shuttle", "weave", "backlash", "sky_falls", "heart_stops", "web", "past", "new_fate", "blade_drawn", "blade_cut", "sever",
+            "judgement_begins", "judgement_falls", "river", "edict", "edict_comes", "into_river", "out_of_river", "prayer");
 
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {

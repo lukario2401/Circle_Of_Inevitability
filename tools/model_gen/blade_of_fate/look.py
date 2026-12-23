@@ -59,6 +59,7 @@ def quads(name):
                 o = np.array(q['origin'], float)
             for face, d in e['faces'].items():
                 c = np.array([r[:3, :3] @ (np.array(p, float) - o) + o for p in corners(e['from'], e['to'], face)]) / 16
+                c = 0.5 + (c - 0.5) * model.get('enlarge', 1)
                 out.append((c, np.array(d['uv'], float) / 16, model['textures'][d['texture'][1:]], face))
         _models[name] = out
     return _models[name]

@@ -172,3 +172,12 @@ def threads_soft(seed):
     rnd = np.random.RandomState(seed)
     alive = (rnd.rand(1, CELL) < .5).repeat(CELL, 0)
     return picture(ramp(noise(6, seed), 'B4C8E2', BRIGHT), alive * (.45 + .4 * noise(8, seed + 1)))
+
+
+# ------------------------------------------------------------------ key 7
+
+@material
+def glass_thin(seed):
+    """Glass one looks through: a cold skin and two streaks."""
+    streak = np.exp(-((U - .3) / .07) ** 2) + .5 * np.exp(-((U - .75) / .04) ** 2)
+    return picture(ramp(streak, RIVER, 'FFFFFF'), .13 + streak * .3)

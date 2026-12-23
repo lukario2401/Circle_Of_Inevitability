@@ -69,6 +69,7 @@ or 7. Abilities a Pathway keeps to itself (marked own Pathway only in PathwayAbi
 | Dark Angel | Profane Language (9), Shadow (8), Degeneration (7), Sin and Sacrifice (6), Depraved Dependents (5), Ocean of Darkness (4), Fallen Angel (3) |
 | Angel Of Redemption | Dance (9), Ritual Spells (8), Endurance (6), River of Fate (5) |
 | Truth | Brokering (9), Shadows (8), Prosecution (7), Ambition (6), Under the Table (5), Overseer and Vortex (4), Truth and Chaos (2) |
+| Blade Of Fate | Fate Sensation (9), Fate Symphony (8), Fate Prying (7), Words of Fate (6), False Death (5), Fatebending (4), Weave, Judge, Gather (3) |
 
 ## Game tests
 

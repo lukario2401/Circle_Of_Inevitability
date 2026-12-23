@@ -14,7 +14,7 @@ This guide is about the models themselves. What to do *with* them (make one fly 
 2. Build it out of cubes and paint it.
 3. Keep these rules in mind:
    - The model's **front is North (-Z)**. When played, the front points the way you tell it to face (usually the player's yaw). Up is +Y.
-   - Blockbench keeps this model type between **-16 and 32 pixels** on every axis (3 blocks) and, depending on its version, turns a cube only by **-45, -22.5, 0, 22.5 or 45 degrees** on one axis. Make big things small and enlarge them with `.scale(...)` in code. The mod reads the files itself and has neither limit, but every model in it stays inside them.
+   - Blockbench keeps this model type between **-16 and 32 pixels** on every axis (3 blocks) and, depending on its version, turns a cube only by **-45, -22.5, 0, 22.5 or 45 degrees** on one axis. Make big things small and enlarge them with `.scale(...)` in code. The mod reads the files itself and has neither limit, but every model in it stays inside them. A larger model may also be kept small in the file with a top-level `"enlarge": 2` (twice as large round `8, 8, 8`): the game itself logs an error for cuboids outside -16..32.
    - Only the cubes count: their place, their turn and what each face shows. A `parent`, `display` settings and a cube's `shade` setting are not read.
 4. Decide the **pivot**: the point the model turns and scales around and that sits exactly on the spawn position.
    - Default: bottom center `(8, 0, 8)`, which is right for things standing on the ground (crystals, pillars).
@@ -100,6 +100,7 @@ private static final ModelFx RUNE = ModelFx.of("rune")      // models/model_fx/r
 | `.smooth()` | With `.frames(n)`: glide between the frames instead of jumping |
 | `.mirrored()` | Flipped left-right, like in a mirror: a left hand out of a right hand |
 | `.tag("name")` | A name for a model, so it can be removed on its own (see section 5) |
+| `.unseenByWearer()` / `.firstPersonOnly()` | Stuck to a player: everyone but them in first person sees it / only they do, in first person. Use both for a thing in the hand: one model beside the body, one before the eyes |
 
 ### Solid things, or fire and light?
 

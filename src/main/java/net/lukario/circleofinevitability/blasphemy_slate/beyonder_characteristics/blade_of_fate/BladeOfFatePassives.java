@@ -12,11 +12,15 @@ import net.lukario.circleofinevitability.combat.Information;
 import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Provoked;
+import net.lukario.circleofinevitability.combat.SidePrompt;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Threats;
 import net.lukario.circleofinevitability.combat.Timers;
+import net.lukario.circleofinevitability.fate.FortuneBars;
 import net.lukario.circleofinevitability.item.artifacts.door.DoorHidden;
+import net.lukario.circleofinevitability.ritual.Worship;
 import net.lukario.circleofinevitability.root.Root;
+import net.lukario.circleofinevitability.status.Blind;
 import net.lukario.circleofinevitability.status.Concealment;
 import net.lukario.circleofinevitability.status.Falter;
 import net.lukario.circleofinevitability.status.FateThreads;
@@ -38,6 +42,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -75,9 +80,15 @@ import java.util.UUID;
  *                          hunger takes hold, and a search from further than 32 blocks passes over them as over a dead man
  *   4 Partial Godhood      more health with every Sequence, Resistance, half of any Misfortune, and what binds,
  *                          frightens or confuses them lasts half as long
+ *   3 Prayers              whoever prays to the Goddess of Fate at a Ritual Table near is heard, and can be answered
+ *   2 Eyeless              blindness and darkness mean nothing to them, and everything alive within 48 blocks that their
+ *                          eyes cannot see shows through the walls
+ *   1 Severing Blows       a fifth of their plain blows goes past armour, what is left below 5% of its health ends, and
+ *                          once a second a blow gathers a thread
+ *   0 Eternal Life         killed, they come back out of the river if enough others live near: BladeOfFateJudgement.diedNot
  *
- * Dreamless and Mute hold for Beyonder mobs of the Pathway too, and so does Deceased except for the far
- * search. The effects are in SequencePassives.
+ * Dreamless, Mute, Severing Blows and not being blinded hold for Beyonder mobs of the Pathway too, and so does Deceased
+ * except for the far search. The effects are in SequencePassives.
  */
 public final class BladeOfFatePassives {
 
@@ -102,6 +113,16 @@ public final class BladeOfFatePassives {
     static final float GODHOOD_HOLDS = 0.5f;                    // roots, fear and faltering last this share
     private static final Identifier GODHOOD_ID = Physique.id("blade_of_fate_godhood");
     private static final String GODHOOD = "blade_of_fate_godhood";
+
+    static final double PRAYER_HEARING = 256;
+    static final int PRAYER_COST = 1500, PRAYER_LEVELS = 5, PRAYER_FORTUNE = 3, PRAYER_TICKS = 1200;
+
+    static final double EYELESS_SIGHT = 48;
+    static final int EYELESS_SHOWN = 30;
+
+    static final float SEVERING_PAST_ARMOUR = 0.2f, SEVERING_ENDS = 0.05f, SEVERING_ENDS_BOSS = 0.02f;
+    static final int SEVERING_THREAD_EVERY = 20;
+    private static final String SEVERING = "blade_of_fate_severing";
 
     private static final String THREADS = "blade_of_fate_threads", HEARD = "blade_of_fate_heard", FELT = "blade_of_fate_felt";
 
@@ -281,6 +302,84 @@ public final class BladeOfFatePassives {
     }
 
     // =========================
+    // 3: Prayers
+    // =========================
+
+    /** Someone prayed at a Ritual Table: every Attendant of fate near hears it, if it was meant for the Goddess of Fate. One of them can answer. */
+    static void prayed(ServerPlayer worshipper, String deity) {
+        if (!deity.endsWith(":the_goddess_of_fate") || !(worshipper.level() instanceof ServerLevel sl)) return;
+        boolean[] answered = {false};
+        for (ServerPlayer weaver : List.copyOf(sl.players())) {
+            if (weaver == worshipper || !BladeOfFate.isBladeOfFate(weaver, BladeOfFate.FATES_ATTENDANT)
+                    || weaver.distanceToSqr(worshipper) > PRAYER_HEARING * PRAYER_HEARING) continue;
+            boolean asked = SidePrompt.ask(weaver, "A prayer to the Goddess of Fate", List.of(worshipper.getDisplayName().getString() + " prays, "
+                    + Math.round(weaver.distanceTo(worshipper)) + " blocks from you.", "Answer? You give " + PRAYER_COST
+                    + " spirituality. They get good fortune and a minute of Luck and Regeneration, and you get " + PRAYER_LEVELS + " levels of theirs."), null, 200, answer -> {
+                if (!answer.yes()) return;
+                if (answered[0]) BladeOfFate.refuse(weaver, "Someone else has answered it.");
+                else answered[0] = answerPrayer(weaver, worshipper);
+            });
+            if (asked) BladeOfFateFxHighest.prayerHeard(weaver);
+        }
+    }
+
+    static boolean answerPrayer(ServerPlayer weaver, ServerPlayer worshipper) {
+        if (!worshipper.isAlive() || worshipper.isRemoved()) {
+            BladeOfFate.refuse(weaver, "The prayer has ended.");
+            return false;
+        }
+        if (!Spells.paySpirituality(weaver, PRAYER_COST)) return false;
+        int levels = Math.min(PRAYER_LEVELS, worshipper.experienceLevel);
+        worshipper.giveExperienceLevels(-levels);
+        weaver.giveExperienceLevels(levels);
+        FortuneBars.add(worshipper, FortuneBars.Bar.FORTUNE, PRAYER_FORTUNE);
+        for (var effect : List.of(MobEffects.LUCK, MobEffects.REGENERATION)) worshipper.addEffect(new MobEffectInstance(effect, PRAYER_TICKS, 0), weaver);
+        Spells.tell(worshipper, Component.literal("A thread of your fate is taken up by a gentle hand."));
+        BladeOfFateFxHighest.prayerHeard(worshipper);
+        return true;
+    }
+
+    // =========================
+    // 2: Eyeless
+    // =========================
+
+    static boolean isEyeless(LivingEntity one) {
+        return BladeOfFate.isBladeOfFate(one, BladeOfFate.WEB_WEAVER);
+    }
+
+    /** SequencePassives, once a second: they see by the threads, so whatever lives behind walls or hides is outlined. */
+    public static void eyeless(Player who) {
+        if (!(who instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+        player.removeEffect(MobEffects.BLINDNESS);
+        player.removeEffect(MobEffects.DARKNESS);
+        for (LivingEntity one : byThreads(player, sl)) EntitySight.show(player, one, EYELESS_SHOWN);
+    }
+
+    /** Everything alive near that their eyes would miss. */
+    static List<LivingEntity> byThreads(ServerPlayer player, ServerLevel sl) {
+        List<LivingEntity> seen = Spells.livingAround(player, sl, player.position(), EYELESS_SIGHT);
+        seen.removeIf(one -> DoorHidden.isHidden(one) || Information.blocked(player, one)
+                || !one.isInvisible() && !Concealment.isHidden(one) && player.hasLineOfSight(one));
+        return seen;
+    }
+
+    // =========================
+    // 1: Severing Blows
+    // =========================
+
+    /** A plain blow by hand cuts a little into the fate itself. The Blade of Fate does it better, and in its place. */
+    private static void severingBlow(LivingEntity striker, LivingEntity struck, DamageSource source) {
+        if (!BladeOfFate.isBladeOfFate(striker, BladeOfFate.BLADE) || !Spells.isMelee(source, struck) || Spells.isSpellHit(struck)
+                || Spells.isPiercing(struck) || Spells.isFriend(striker, struck) || BladeOfFateBlade.isDrawn(striker) || !(struck.level() instanceof ServerLevel sl)) return;
+        BladeOfFateBlade.pastArmour(struck, SEVERING_PAST_ARMOUR);
+        BladeOfFateBlade.endsBelow(striker, struck, SEVERING_ENDS, SEVERING_ENDS_BOSS, sl);
+        if (Timers.active(striker, SEVERING)) return;
+        Timers.start(striker, SEVERING, SEVERING_THREAD_EVERY);
+        BladeOfFate.gather(striker, struck, 1);
+        BladeOfFateFxHighest.severingBlow(sl, striker, struck);
+    }
+
+    // =========================
     // Events
     // =========================
 
@@ -297,11 +396,12 @@ public final class BladeOfFatePassives {
         return false;
     }
 
-    /** The truce of the dead ends for whom they strike, and for its kin that saw it. */
+    /** A judge's blow cuts deeper; and the truce of the dead ends for whom they strike, and for its kin that saw it. */
     static void hurt(LivingHurtEvent event) {
         LivingEntity struck = event.getEntity();
-        if (!(event.getSource().getEntity() instanceof LivingEntity striker) || striker == struck
-                || !struck.is(EntityTypeTags.UNDEAD) || !isDeceased(striker)) return;
+        if (!(event.getSource().getEntity() instanceof LivingEntity striker) || striker == struck) return;
+        severingBlow(striker, struck, event.getSource());
+        if (!struck.is(EntityTypeTags.UNDEAD) || !isDeceased(striker)) return;
         Provoked.by(struck, striker);
         Provoked.spread(struck, striker, KIN_SAW);
     }
@@ -325,6 +425,8 @@ public final class BladeOfFatePassives {
             Root.addDurationScale((target, restriction) -> isDemigod(target) ? GODHOOD_HOLDS : 1f);
             Fear.addDurationScale(target -> isDemigod(target) ? GODHOOD_HOLDS : 1.0);
             Falter.addDurationScale(target -> isDemigod(target) ? GODHOOD_HOLDS : 1.0);
+            Blind.addImmunity(BladeOfFatePassives::isEyeless);
+            Worship.onPrayer(BladeOfFatePassives::prayed);
         }
 
         private PassiveEvents() {}
@@ -353,6 +455,8 @@ public final class BladeOfFatePassives {
             Holder<MobEffect> effect = event.getEffectInstance().getEffect();
             if ((effect.is(MobEffects.POISON) || effect.is(MobEffects.WITHER) || effect.is(MobEffects.HUNGER))
                     && !event.getEntity().level().isClientSide() && isDeceased(event.getEntity())) event.setResult(Result.DENY);
+            if ((effect.is(MobEffects.BLINDNESS) || effect.is(MobEffects.DARKNESS))
+                    && !event.getEntity().level().isClientSide() && isEyeless(event.getEntity())) event.setResult(Result.DENY);
         }
 
         /** A shot leaves someone's hand (Foretell waits for it), and what a Mute does is not heard. */

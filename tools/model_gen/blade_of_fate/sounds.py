@@ -620,6 +620,309 @@ def destiny():
     return room(out, 1.4, .4, 5000)
 
 
+# ------------------------------------------------------------------ keys 7 and 8
+
+def steel(freqs, seconds, climb=.0, decay=0.0):
+    """The ring of a long edge: a few pure tones that belong to no chord."""
+    t = axis(seconds)
+    out = np.zeros(len(t))
+    for i, freq in enumerate(freqs):
+        out += np.sin(TAU * np.cumsum(freq * (1 + climb * t / seconds)) / SR + RNG.uniform(0, TAU)) / (1 + .45 * i) * np.exp(-t * decay * (1 + .4 * i))
+    return out / len(freqs) * 1.6
+
+
+def swish(seconds, low, high, peak=.6):
+    """Something long and thin passes: air that rises to a point and stops."""
+    t = axis(seconds) / seconds
+    return noise(seconds, low, high) * np.where(t < peak, (t / peak) ** 2.4, np.clip((1 - t) / (1 - peak), 0, 1) ** 1.6)
+
+
+def bell(freq, seconds, slow=1.0):
+    """A great bell far away."""
+    t = axis(seconds)
+    out = np.zeros(len(t))
+    for ratio, gain, fast in ((.5, .8, .9), (1, 1, 1.2), (1.19, .6, 1.5), (1.5, .4, 1.9), (2, .5, 2.3), (2.74, .25, 3.3), (4.1, .12, 5)):
+        out += gain * np.sin(TAU * freq * ratio * t + RNG.uniform(0, TAU)) * np.exp(-t * fast * slow)
+    return out * np.minimum(1, t / .005) * .4
+
+
+def shuttle():
+    """The shuttle runs through, once: wood, the thread behind it, wood."""
+    out = put(silence(.9), wood(740), 0, .7)
+    put(out, swish(.24, 1800, 7500, .7), .03, .5)
+    put(out, gliding(hz('D5'), hz('A5'), .3, .22, 0, attack=.03, release=.06, press=.6), .03)
+    put(out, wood(620), .27, 1.0)
+    put(out, wood(590), .33, .4)
+    for i, note in enumerate(('A5', 'D6')):
+        put(out, bead(hz(note), .6, 8), .28 + .05 * i, .25)
+    return room(out, .6, .25, 4200)
+
+
+def weave():
+    """Four threads over and under each other, and the pattern closes."""
+    out = silence(1.9)
+    for i, (low, high) in enumerate((('D4', 'A5'), ('F4', 'G5'), ('G4', 'F5'), ('A4', 'D5'))):
+        put(out, pluck_string(hz(low), .9, .35), .16 * i, .55)
+        put(out, pluck_string(hz(high), .7, .4, .99), .08 + .16 * i, .35)
+        put(out, noise(.12, 1500, 5500) * np.sin(math.pi * axis(.12) / .12), .04 + .16 * i, .22)
+    for note, loud in (('D4', .6), ('A4', .55), ('D5', .6)):
+        put(out, violin(hz(note), 1.05, loud, attack=.14, release=.55, press=.6), .68)
+    put(out, wood(430, .14), .7, .6)
+    put(out, bead(hz('D6'), 1.0, 5), .72, .25)
+    return room(out, 1.2, .36, 4200)
+
+
+def backlash():
+    """Nine threads let go at once, and what they do to the hands."""
+    out = silence(1.9)
+    put(out, gliding(hz('A4'), hz('E5') * 1.02, .34, .8, 0, attack=.02, press=2.0), 0)                       # drawn too tight
+    at = .28
+    for i in range(9):
+        put(out, snap_(.45, RNG.uniform(620, 1700)), at, .85 - .05 * i)
+        at += .032 + .012 * RNG.random()
+    put(out, boom(56, .9, 5), .3, 1.1)
+    for note in ('D3', 'Eb3', 'A3'):
+        put(out, pluck_string(hz(note), 1.1, .95, .985), .31, .5)
+    put(out, voices(('D3',), .7, (780, 1250, 2700), 1.6, .12), .42, .35)                                      # a breath through the teeth
+    return room(out, 1.0, .32)
+
+
+def sky_falls():
+    """Something enormous comes loose, comes down (it lands at 0.8 s), and is in pieces."""
+    out = silence(3.0)
+    put(out, snap_(.4, 520), 0, .7)
+    put(out, snap_(.4, 610), .09, .5)
+    t = axis(.78)
+    fall = np.sin(TAU * np.cumsum(620 * 2 ** (-1.7 * t / .78)) / SR) * (t / .78) ** 2 * .35 + noise(.78, 180, 1900) * (t / .78) ** 2.4
+    put(out, fall, .02, .75)
+    put(out, boom(38, 1.8, 2.6), .8, 1.7)
+    put(out, thud(58, 700, .6), .8, 1.2)
+    put(out, noise(.6, 400, 7000) * np.exp(-axis(.6) * 9), .8, .8)
+    for i in range(30):                                                                                    # the sky was glass
+        put(out, bead(RNG.uniform(1500, 6200), .6, RNG.uniform(8, 22)), .81 + abs(RNG.normal(0, .3)), RNG.uniform(.06, .22))
+    put(out, bell(hz('D3'), 1.9), .8, .8)
+    return room(out, 1.8, .42, 3000)
+
+
+def heart_stops():
+    """Two beats. Then none. Then a drop falls (at 2.1 s)."""
+    out = silence(3.4)
+    for at, gain in ((.1, 1.0), (.27, .65), (.56, .85), (.73, .5)):
+        put(out, boom(60, .4, 12), at, gain * 1.3)
+        put(out, thud(95, 380, .25), at, gain * .5)
+    t = axis(1.25)
+    put(out, violin(hz('A5'), 1.25, .22, vibrato=0, attack=.5, release=.02, press=.4) * (t / 1.25), .85)               # the silence draws thin
+    put(out, np.sin(TAU * np.cumsum(520 + 1000 * (axis(.3) / .3) ** 2) / SR) * np.exp(-axis(.3) * 15) * np.minimum(1, axis(.3) / .003), 2.1, 1.0)
+    put(out, bead(hz('D5'), 1.2, 3.5), 2.12, .5)
+    put(out, bell(hz('D3'), 1.2, 1.6), 2.12, .5)
+    return room(out, 1.6, .42, 2600)
+
+
+def web():
+    """A web is strung: strings run outward round a circle, and all of it hums."""
+    out = silence(2.6)
+    for i, note in enumerate(('D4', 'F4', 'A4', 'C#5', 'E5', 'G5', 'Bb5', 'D6')):
+        put(out, pluck_string(hz(note), 1.2, .75), .055 * i, .5)
+        put(out, swish(.16, 2600, 9000, .7), .05 * i, .18)
+    for i, (note, loud) in enumerate((('D3', .55), ('A3', .45), ('Eb4', .3), ('D5', .3))):
+        put(out, violin(hz(note), 1.9, loud, vibrato=.3, attack=.4, release=.8, press=.8, tremolo=9 if i > 1 else 0), .42)
+    put(out, boom(50, 1.2, 4), .45, .8)
+    for i in range(9):                                                                                     # many small feet
+        put(out, wood(1900 + 160 * (i % 3), .05), .8 + .085 * i + .012 * (i % 2), .12)
+    return room(out, 1.5, .42)
+
+
+def past():
+    """An old tune played backwards, and sewn in with three stitches."""
+    back = tune(1.7, [('D5', 0, .5, .7), ('F5', .4, .45, .7), ('E5', .78, .4, .7), ('A4', 1.1, .6, .8)], press=.6)[::-1]
+    out = put(silence(3.2), back, 0, .8)
+    put(out, breath(1.8, 300, 2600, .8), 0, .28)
+    for i in range(3):
+        long = .16
+        rasp = .35 + .65 * np.abs(np.sin(TAU * np.cumsum(80 + 200 * axis(long) / long) / SR))
+        put(out, noise(long, 900, 4200) * rasp * np.sin(math.pi * axis(long) / long), 1.62 + .24 * i, .45)
+        put(out, bead(hz(('A5', 'F5', 'D5')[i]), .9, 5), 1.76 + .24 * i, .3)
+    put(out, pluck_string(hz('D3'), 1.0, .4), 2.4, .7)
+    put(out, pluck_string(hz('A3'), 1.0, .4), 2.41, .6)
+    return room(out, 1.4, .42, 3000)
+
+
+def new_fate():
+    """Of three notes one is taken, and it opens into a chord."""
+    out = silence(3.2)
+    for i, note in enumerate(('D5', 'F5', 'A5')):
+        put(out, bead(hz(note), 1.1, 4), .2 * i, .4)
+        put(out, pluck_string(hz(note) / 2, .8, .5), .2 * i, .35)
+    put(out, swish(.42, 1200, 7000, .85), .5, .4)
+    put(out, bell(hz('D4'), 2.0), .9, .7)
+    for i, (note, loud) in enumerate((('D4', .7), ('A4', .65), ('D5', .6), ('F#5', .65), ('A5', .4))):
+        put(out, violin(hz(note), 1.9 - .06 * i, loud, attack=.12, release=.9, press=.7), .9 + .05 * i)
+    for i, note in enumerate(('A6', 'F#6', 'D7')):
+        put(out, bead(hz(note), 1.2, 4.5), 1.05 + .11 * i, .16)
+    return room(out, 1.8, .45, 4600)
+
+
+def blade_drawn():
+    """A long, thin edge leaves the dark: one cold rising ring that will not stop."""
+    out = silence(2.6)
+    t = axis(.62)
+    put(out, (noise(.62, 2600, 9500) * (.6 + .4 * np.sin(TAU * 90 * t)) * .55 + steel((1870, 2790, 4210, 5630), .62, .22) * .5) * np.sin(math.pi * np.clip(t / .62, 0, 1)) ** .7, 0, .8)
+    put(out, steel((2281, 3404, 5136, 6868), 1.8, 0, 2.4), .56, .45)
+    put(out, violin(hz('D3'), 1.4, .7, vibrato=.2, attack=.03, release=.9, press=1.4), .56)
+    put(out, violin(hz('A3'), 1.3, .45, vibrato=.2, attack=.03, release=.9, press=1.2), .57)
+    put(out, boom(55, .9, 5), .56, .8)
+    return room(out, 1.5, .4, 5200)
+
+
+def blade_cut():
+    """So sharp that the air hardly notices."""
+    out = put(silence(.8), swish(.2, 1900, 10000, .55), 0, .9)
+    put(out, steel((3404, 5136, 6868), .6, -.02, 9), .09, .3)
+    put(out, snap_(.25, 1700), .1, .35)
+    put(out, boom(70, .3, 16), .1, .5)
+    return room(out, .6, .25, 6000)
+
+
+def sever():
+    """A thread is drawn taut, higher and higher. Nothing. One cut (at 0.8 s), and what hung on it falls."""
+    out = silence(3.2)
+    pull = gliding(hz('D4'), hz('A5'), .62, .55, 0, attack=.06, release=.02, press=1.1, vibrato=0)
+    put(out, pull * (axis(.62)[:len(pull)] / .62) ** .7, 0)
+    put(out, noise(.05, 1800, 12000) * np.exp(-axis(.05) * 60), .8, 1.1)
+    put(out, swish(.12, 2600, 12000, .8), .7, .5)
+    put(out, steel((2281, 3404, 5136, 6868), 2.0, -.01, 2.2), .8, .5)
+    put(out, snap_(.5, 1400), .805, .7)
+    put(out, boom(44, 1.5, 2.8), .81, 1.4)
+    for note, loud in (('D3', .8), ('Eb3', .35), ('A2', .6)):
+        put(out, violin(hz(note), 1.8, loud, vibrato=.3, attack=.03, release=1.2, press=1.2, end_bend=-1.0), .84)
+    for i, note in enumerate(('A5', 'F5', 'D5', 'A4')):                                                     # beads run off the loose ends
+        put(out, bead(hz(note), .9, 6), 1.15 + .13 * i + .03 * i * i, .22)
+    return room(out, 1.7, .42, 4600)
+
+
+def judgement_begins():
+    """The light goes. Low strings, a bell, the breath of a hall full of people, and steel being gathered overhead."""
+    out = silence(5.2)
+    for at in (0, 1.5, 3.0):
+        put(out, bell(hz('D2') * 2, 3.0, .9), at, 1.0)
+        put(out, boom(37, 1.4, 2.6), at, 1.2)
+    for i, (note, loud) in enumerate((('D2', .9), ('A2', .8), ('D3', .75), ('F3', .55), ('Bb3', .4), ('C#4', .35))):
+        put(out, violin(hz(note), 4.2 - .35 * i, loud, vibrato=.5, attack=.9, release=.7, press=1.1, tremolo=8 if i > 2 else 0), .2 + .35 * i)
+    put(out, voices(('D2', 'A2', 'D3', 'F3'), 4.0, (430, 820, 2400), .8, .8), .5, .9)
+    t = axis(3.2)
+    put(out, steel((1420, 2130, 3170, 4720), 3.2, .3) * (t / 3.2) ** 3 * np.clip((3.2 - t) / .2, 0, 1), 1.3, .3)
+    return room(out, 2.2, .48, 2600)
+
+
+def judgement_falls():
+    """It is already falling; it lands at 0.45 s, stands, and hums."""
+    out = silence(2.8)
+    t = axis(.45)
+    put(out, noise(.45, 500, 6500) * (t / .45) ** 2.6, 0, .9)
+    put(out, steel((1870, 2790, 4210), .45, -.25) * (t / .45) ** 2, 0, .5)
+    put(out, noise(.4, 900, 11000) * np.exp(-axis(.4) * 18), .45, 1.0)
+    put(out, boom(40, 1.7, 2.6), .45, 1.8)
+    put(out, thud(64, 900, .5), .45, 1.1)
+    put(out, steel((1140, 1706, 2568, 3434), 2.0, 0, 1.8), .46, .55)
+    for note in ('D3', 'A3', 'D4'):
+        put(out, pluck_string(hz(note), 1.4, .95), .46, .5)
+    return room(out, 1.8, .4, 3600)
+
+
+def river():
+    """Dark water, very wide and in no hurry, and drops that strike each other in it. It ends as softly as it begins, so that one can follow on another."""
+    seconds = 6.6
+    t = axis(seconds)
+    swell = np.sin(math.pi * np.clip(t / seconds, 0, 1)) ** .8
+    out = noise(seconds, 90, 620) * (.75 + .25 * wander(seconds, 1.4)) * swell * .8
+    out += noise(seconds, 500, 2100) * np.clip(.45 + .5 * wander(seconds, 2.3), 0, 1) * swell * .28
+    for i in range(16):                                                                                    # it laps
+        long = RNG.uniform(.05, .11)
+        at = RNG.uniform(.5, seconds - .9)
+        f = RNG.uniform(260, 620)
+        put(out, np.sin(TAU * np.cumsum(f + f * 1.1 * (axis(long) / long) ** 2) / SR) * np.sin(math.pi * axis(long) / long), at, .22)
+    for i in range(13):
+        put(out, bead(hz(('D5', 'F5', 'A5', 'D6', 'E5', 'C6', 'A4')[int(RNG.integers(0, 7))]), 1.6, 3.2), .5 + .38 * i + RNG.uniform(-.1, .1), RNG.uniform(.06, .16))
+    put(out, voices(('D3', 'A3', 'F3'), 5.6, (430, 900, 2400), 1.1, .5), .5, .28)
+    return room(out, 1.6, .4, 2400)
+
+
+def edict():
+    """An end is spoken; a glass is turned over, and the sand begins."""
+    out = put(silence(3.4), voices(('D2', 'A2', 'D3'), 1.5, (480, 950, 2600), .5, .25), 0, .9)
+    put(out, bell(hz('D3'), 2.4), .3, .8)
+    put(out, boom(46, 1.2, 3), .3, .9)
+    put(out, wood(880, .12), .82, .35)                                                                      # it is turned
+    t = axis(2.1)
+    put(out, noise(2.1, 3000, 9000) * np.clip(.5 + .6 * wander(2.1, 55), 0, 1) * np.clip(t / .3, 0, 1) * np.clip((2.1 - t) / 1.2, 0, 1), .95, .2)
+    for i in range(5):
+        put(out, bead(hz('A6' if i % 2 == 0 else 'D6'), .4, 14), 1.0 + .4 * i, .22 - .03 * i)
+    put(out, violin(hz('A5'), 1.7, .22, vibrato=.3, attack=.5, release=.9, press=.4), 1.0)
+    return room(out, 1.8, .42, 4200)
+
+
+def edict_comes():
+    """The last grain. The glass breaks, and it is as it was said."""
+    out = put(silence(3.2), bead(hz('A6'), .3, 18), 0, .5)
+    put(out, noise(.4, 2200, 11000) * np.exp(-axis(.4) * 17), .3, .7)
+    for i in range(18):
+        put(out, bead(RNG.uniform(2200, 7000), .5, RNG.uniform(10, 24)), .3 + abs(RNG.normal(0, .12)), RNG.uniform(.08, .22))
+    put(out, bell(hz('D3'), 2.5, .8), .32, 1.2)
+    put(out, bell(hz('A3'), 2.2, .9), .33, .6)
+    put(out, boom(41, 1.6, 2.6), .32, 1.4)
+    for note, loud in (('D3', .8), ('A3', .65), ('D4', .55)):
+        put(out, violin(hz(note), 1.9, loud, vibrato=.6, attack=.05, release=1.2, press=1.0), .34)
+    put(out, voices(('D3', 'A3'), 1.7, (560, 1000, 2600), 1.0, .2), .36, .4)
+    return room(out, 1.9, .45, 3600)
+
+
+def into_river():
+    """One long breath out; drops, more and more, and then only water."""
+    out = put(silence(4.2), breath(1.3, 320, 3000, .2), 0, .45)
+    put(out, gliding(hz('A4'), hz('D4'), 1.8, .6, .1, attack=.1, release=.9, press=.6), 0)
+    for i in range(26):
+        at = .25 + 1.9 * (i / 26) ** .8 + RNG.uniform(0, .05)
+        f = RNG.uniform(420, 980)
+        long = .12
+        put(out, np.sin(TAU * np.cumsum(f * (1 + 1.4 * (axis(long) / long) ** 2)) / SR) * np.exp(-axis(long) * 30) * np.minimum(1, axis(long) / .003), at, RNG.uniform(.2, .45))
+        if i % 3 == 0:
+            put(out, bead(hz(('A5', 'F5', 'D5', 'C5', 'A4', 'F4', 'D4', 'D4', 'D4')[i // 3]), 1.2, 4), at, .2)
+    t = axis(3.0)
+    put(out, noise(3.0, 90, 800) * np.sin(math.pi * t / 3.0) ** .8 * (.8 + .2 * wander(3.0, 2)), .9, .55)
+    put(out, voices(('D3', 'F3', 'A3'), 2.4, (430, 880, 2400), 1.2, .5), 1.2, .3)
+    return room(out, 2.0, .48, 2600)
+
+
+def out_of_river():
+    """The river gives back: the water rises, a breath, and three voices and the whole chord behind it."""
+    out = silence(4.6)
+    t = axis(.9)
+    put(out, noise(.9, 200, 3600) * (t / .9) ** 2.2, 0, .7)
+    put(out, breath(.8, 450, 4200, .88), .1, .55)
+    put(out, noise(.7, 700, 8000) * np.exp(-axis(.7) * 7), .88, .5)
+    put(out, boom(44, 1.8, 2.3), .88, 1.3)
+    put(out, bell(hz('D4'), 2.6), .88, .7)
+    for i, (note, loud) in enumerate((('D3', .8), ('A3', .75), ('D4', .75), ('F#4', .7), ('A4', .7), ('D5', .75))):
+        put(out, violin(hz(note), 2.7 - .08 * i, loud, attack=.09, release=1.3, press=.8), .9 + .03 * i)
+    for i, (note, mouth) in enumerate((('A3', (640, 1250, 2900)), ('D4', (520, 1150, 2700)), ('F#4', (420, 900, 2450)))):
+        put(out, voices((note,), 2.3, mouth, .7, .3), .95 + .18 * i, .4)
+    for i, note in enumerate(('D6', 'A6', 'F#6', 'D7', 'A6')):
+        put(out, bead(hz(note), 1.3, 4), 1.0 + .13 * i, .18)
+    return room(out, 2.2, .5, 4400)
+
+
+def prayer():
+    """Someone far away says a name; a thread by the ear answers."""
+    out = silence(2.7)
+    put(out, voices(('A3', 'D4'), 1.5, (620, 1250, 2700), 3.0, .4), 0, .4)
+    put(out, voices(('F4',), .8, (480, 1500, 2600), 4.0, .35), .55, .25)
+    put(out, pluck_string(hz('D5'), 1.1, .3), .8, .4)
+    for i, note in enumerate(('D6', 'A5', 'D6')):
+        put(out, bead(hz(note), 1.3, 3.6), .8 + .17 * i, .3)
+    put(out, violin(hz('A4'), 1.4, .3, attack=.4, release=.7, press=.5), .85)
+    return room(out, 1.8, .5, 3600)
+
+
 SOUNDS = {
     'movement_1': (movement_1,), 'movement_2': (movement_2,), 'movement_3': (movement_3,), 'crescendo': (crescendo,),
     'phrase': (phrase,), 'gentle': (gentle,), 'tuning': (tuning,), 'sour': (sour,), 'score_written': (score_written,),
@@ -631,6 +934,11 @@ SOUNDS = {
     'body_falls': (body_falls,), 'cloth': (cloth,), 'death_arranged': (death_arranged,), 'rise': (rise,), 'bend_wrong': (bend_wrong,),
     'bend_right': (bend_right,), 'knot': (knot,), 'meeting': (meeting,), 'form': (form,), 'form_ends': (form_ends,),
     'loom': (lambda: loom(0), lambda: loom(1), lambda: loom(2)), 'judge_cut': (judge_cut,), 'destiny': (destiny,),
+    # keys 7 and 8
+    'shuttle': (shuttle,), 'weave': (weave,), 'backlash': (backlash,), 'sky_falls': (sky_falls,), 'heart_stops': (heart_stops,), 'web': (web,),
+    'past': (past,), 'new_fate': (new_fate,), 'blade_drawn': (blade_drawn,), 'blade_cut': (blade_cut,), 'sever': (sever,),
+    'judgement_begins': (judgement_begins,), 'judgement_falls': (judgement_falls,), 'river': (river,), 'edict': (edict,), 'edict_comes': (edict_comes,),
+    'into_river': (into_river,), 'out_of_river': (out_of_river,), 'prayer': (prayer,),
 }
 
 SUBTITLES = {
@@ -644,12 +952,17 @@ SUBTITLES = {
     'bend_wrong': 'A note is bent out of tune', 'bend_right': 'A note comes true', 'knot': 'A knot is pulled tight', 'meeting': 'Two tunes become one',
     'form': 'Three voices breathe in', 'form_ends': 'Three voices breathe out', 'loom': 'A loom clacks', 'judge_cut': 'A long blade falls',
     'destiny': 'A thread is wound on a spindle',
+    'shuttle': 'A shuttle runs through', 'weave': 'A pattern is woven', 'backlash': 'Threads snap back', 'sky_falls': 'The sky falls', 'heart_stops': 'A heart stops',
+    'web': 'A web is strung', 'past': 'A past is sewn in', 'new_fate': 'A new fate opens', 'blade_drawn': 'A long blade is drawn', 'blade_cut': 'A thin blade cuts',
+    'sever': 'A fate is cut through', 'judgement_begins': 'The sky goes dark', 'judgement_falls': 'A giant blade falls', 'river': 'A dark river flows',
+    'edict': 'An end is spoken', 'edict_comes': 'An end comes', 'into_river': 'A body comes apart into drops', 'out_of_river': 'Someone steps out of the river',
+    'prayer': 'A distant prayer',
 }
 
 
 LOUDNESS = 10 ** (-16.5 / 20)       # the middle of the mod's other sounds, measured the way an ear hears (A-weighted)
 QUIET = {'thread': 5, 'premonition': 2, 'vow': 2, 'read': 4, 'score_written': 3, 'gentle': 1.5, 'tuning': 3,
-         'loom': 5, 'cloth': 2, 'knot': 2, 'body_falls': 1}     # dB below that
+         'loom': 5, 'cloth': 2, 'knot': 2, 'body_falls': 1, 'shuttle': 3, 'weave': 1, 'blade_cut': 3, 'river': 4, 'prayer': 4}     # dB below that
 PEAK = .8
 
 
