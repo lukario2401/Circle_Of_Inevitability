@@ -39,7 +39,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Hand Of God, key 7: the Silver and Twilight wheel (Silver Knight, Sequence 3, up to Twilight Giant, Sequence 0).
+ * Twilight Giant, key 7: the Silver and Twilight wheel (Silver Knight, Sequence 3, up to Twilight Giant, Sequence 0).
  * docs/pathways/HAND_OF_GOD.md, "Key 7 wheel". Every entry is cast where you aim.
  *
  *   Mercury Liquefaction (3)  melt into silver: slide to where you aim, wrapping enemies you pass; aimed at an ally

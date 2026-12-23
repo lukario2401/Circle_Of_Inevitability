@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 
 /**
  * Gaze: who is looking at a point or an entity, and for how long. For pictures that take hold of whoever looks at them
- * (Observer's Paintings), "do not look at it" mechanics, evil eyes, a stare that builds up:
+ * (Sublunary Eye's Paintings), "do not look at it" mechanics, evil eyes, a stare that builds up:
  *
  *   Gaze.looking(viewer, point, 55, 20)              // within 20 blocks, no more than 55 degrees off its look, clear line
  *   Gaze.lookingAt(viewer, entity, 30, 24)           // the same for an entity (its body or its eyes showing is enough)

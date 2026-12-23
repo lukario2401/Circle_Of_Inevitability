@@ -15,15 +15,15 @@ import java.util.function.Supplier;
 /** Read-only field guide. Descriptions live with the pathway and bindings are resolved by the viewing client. */
 public record AbilityGuide(String title, List<Card> cards) {
     public static final Map<String, Supplier<AbilityGuide>> PATHWAYS = Map.of(
-            "Apocalypse", DemonessGuide::guide,
-            "Conqueror", ConquerorGuide::guide,
+            "Demoness", DemonessGuide::guide,
+            "Red Priest", ConquerorGuide::guide,
             "Profane Presbyter", ProfanePresbyterGuide::guide,
-            "Dark Angel", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGuide::guide,
-            "Pale Emperor", PaleEmperorGuide::guide,
-            "Angel Of Redemption", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionGuide::guide,
-            "Truth", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGuide::guide,
-            "Blade Of Fate", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateGuide::guide,
-            "Prince Of Abolition", PrinceOfAbolitionGuide::guide);
+            "Hanged Man", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngelGuide::guide,
+            "Death", PaleEmperorGuide::guide,
+            "Eternal Aeon", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionGuide::guide,
+            "Chaos Mist", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGuide::guide,
+            "Eternal Edict", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateGuide::guide,
+            "Black Emperor", PrinceOfAbolitionGuide::guide);
 
     public AbilityGuide {
         cards = List.copyOf(cards);

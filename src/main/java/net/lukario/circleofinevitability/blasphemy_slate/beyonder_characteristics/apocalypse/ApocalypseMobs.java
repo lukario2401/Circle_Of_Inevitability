@@ -18,9 +18,9 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Apocalypse abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Demoness abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * Apocalypse's keys are written for any caster (its caster a LivingEntity, its aim the caster's facing, its sneak
+ * Demoness's keys are written for any caster (its caster a LivingEntity, its aim the caster's facing, its sneak
  * form read from isShiftKeyDown), so a mob runs the very key a player presses through MobSpells.key, and each entry of
  * its two wheels as an ability of its own. Affliction weaving, ambushes and mirror-fed catastrophes use the same
  * rules as players. ApocalypseMobs.Events runs its mirror world and charges its shards as a player's tick does.
@@ -143,7 +143,7 @@ public final class ApocalypseMobs {
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class Events {
 
-        /** An Apocalypse mob: its mirror world runs out and its shards charge, as a player's do. */
+        /** A Demoness mob: its mirror world runs out and its shards charge, as a player's do. */
         @SubscribeEvent
         public static void onApocalypseMobTick(LivingEvent.LivingTickEvent event) {
             if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel sl)) return;

@@ -1,4 +1,4 @@
-# Extending Nature Walker and reusing its spell-kit components
+# Extending Mother and reusing its spell-kit components
 
 The gameplay entry point is `NatureWalker`; the uploaded `NATURE_WALKER.md` is a
 reference, not a second configuration file. The catalog has 39 entries. Costs,
@@ -48,7 +48,7 @@ other pathways can use `Growth` with an entirely different garden and renderer.
 
 ## Mutations
 
-`status.Mutation` has no dependency on Nature Walker art or balance. Its public
+`status.Mutation` has no dependency on Mother art or balance. Its public
 API supports players and mobs and isolates each source's mutations:
 
 ```java
@@ -64,7 +64,7 @@ Organs increase incoming damage, Fungus weakens and spreads Madness on death,
 Wheat slows, and Vines make attacks falter and briefly root. Expiration and source
 loss remove owned modifiers. Multiple Organs sources use the strongest level,
 not a multiplicative stack. `Mutation.addListener` supplies presentation hooks;
-Nature Walker registers its FX once in setup. The status automatically participates
+Mother registers its FX once in setup. The status automatically participates
 in `Cleansing`. Short vanilla potion effects can remain for up to 25 ticks after
 cleanup; another spell's potion effect is never stripped just to hide that tail.
 
@@ -86,7 +86,7 @@ free and return a finite nonnegative factor. Ordinary healing must not call
 `Corrosion.apply(target, caster, bite, growth, ticks)` now retains mob as well as
 player attribution. `Corrosion.onBite((target, source, actualHealthLost) -> ...)`
 provides a generic callback for leeching or other secondary effects. The existing
-player-oriented `Corrosion.Listener` remains available. Nature Walker's Descent
+player-oriented `Corrosion.Listener` remains available. Mother's Descent
 uses the new hook and verifies that its owner and field are still active.
 
 ## Companions and snapshots
@@ -119,7 +119,7 @@ for the complete form's longer cooldown.
 
 ## Validation
 
-`./gradlew runGameTestServer -PnatureWalkerTests build` runs both Nature Walker
+`./gradlew runGameTestServer -PnatureWalkerTests build` runs both Mother
 suites and ordinary build checks. Higher-sequence fixtures force separate chunk
 areas and let the server promote them before ray targeting. Test behavior and
 ownership boundaries rather than mirroring the implementation's formulas.

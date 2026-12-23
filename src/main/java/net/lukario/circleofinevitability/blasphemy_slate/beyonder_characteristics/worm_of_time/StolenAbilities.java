@@ -20,7 +20,7 @@ import java.util.UUID;
 
 /**
  * The abilities a player holds that are not their own: who holds what, for how long, and whom it was taken from.
- * Worm Of Time's theft uses it; anything else that lends, steals or copies an ability can too.
+ * Error's theft uses it; anything else that lends, steals or copies an ability can too.
  *
  *   Held held = StolenAbilities.hold(thief, ability, sneakForm, victim, 1200, 5); // victim may be null (a mob); 5 at most
  *   Held newest = StolenAbilities.newest(thief);                                 // the one a release casts, or null

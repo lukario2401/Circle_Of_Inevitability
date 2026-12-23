@@ -28,7 +28,7 @@ import net.minecraftforge.fml.common.Mod;
 /** The Spectator pathway: 26 casts from Spectator to Visionary. */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Author {
-    public static final String PATHWAY = "Author";
+    public static final String PATHWAY = "Visionary";
     public static final AbilityWheel BASIC = wheel("basic", "Observation and Therapy");
     public static final AbilityWheel HYPNOSIS = wheel("hypnosis", "Hypnosis");
     public static final AbilityWheel DREAMS = wheel("dreams", "Dreams");

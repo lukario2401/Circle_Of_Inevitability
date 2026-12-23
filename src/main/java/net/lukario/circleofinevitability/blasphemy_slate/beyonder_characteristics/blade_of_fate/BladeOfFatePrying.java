@@ -62,7 +62,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 3 of the Blade Of Fate Pathway, Fate Prying (Fate Pryer, Sequence 7): seeing the threads between creatures,
+ * Key 3 of the Eternal Edict Pathway, Fate Prying (Fate Pryer, Sequence 7): seeing the threads between creatures,
  * reading one of them, having read a blow before it is struck, and saying what a creature is about to do.
  *
  * Two registries, one call each in a static block:

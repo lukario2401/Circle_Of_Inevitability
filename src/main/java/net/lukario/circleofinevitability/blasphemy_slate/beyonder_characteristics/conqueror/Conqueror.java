@@ -41,7 +41,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Conqueror: the Hunter pathway (Red Priest) of Lord of the Mysteries. All seven keys are wheels (ConquerorWheels,
+ * Red Priest: the Hunter pathway (Red Priest) of Lord of the Mysteries. All seven keys are wheels (ConquerorWheels,
  * docs/pathways/conqueror/CONQUEROR.md). This class holds the first abilities (written before the wheels, each paying
  * its own cost with pay(...), which a wheel takes over through viaWheel), the shared fire helpers and the events:
  *
@@ -65,7 +65,7 @@ import java.util.function.Consumer;
  */
 public class Conqueror {
 
-    static final String PATHWAY = "Conqueror";
+    static final String PATHWAY = "Red Priest";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -355,7 +355,7 @@ public class Conqueror {
             .lifetime(30, 10).friction(0.85f)
             .randomRotation();
 
-    public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway("Conqueror")
+    public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway("Red Priest")
             .step(Conqueror::edgeCrossCut)
             .step(Conqueror::edgeGroundRend)
             .step(Conqueror::edgeWideSweep)

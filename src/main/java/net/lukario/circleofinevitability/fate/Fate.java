@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Player;
 
 /** Server-owned material Wheel. Combat uses the displayed tier; paid native casts reroll after activation. */
 public final class Fate {
-    public static final String PATHWAY = "Snake Of Mercury";
+    public static final String PATHWAY = "Wheel Of Fortune";
     private static final String TIER = "snake_wheel_tier", NEXT = "snake_of_mercury_next_spin";
     private Fate() {}
     public static boolean applies(LivingEntity entity) {

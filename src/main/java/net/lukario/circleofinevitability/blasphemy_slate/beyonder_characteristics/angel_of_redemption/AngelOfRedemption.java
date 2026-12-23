@@ -28,7 +28,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Angel Of Redemption: the Circle of Inevitability pathway, Dancer (9) to Eternal Aeon (0)
+ * Eternal Aeon: the Circle of Inevitability pathway, Dancer (9) to Eternal Aeon (0)
  * (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md). Every key is a wheel: sneak + key chooses an entry, the key alone fires
  * the last pick. No entry has a cooldown: spirituality is the limit.
  *
@@ -45,14 +45,14 @@ import net.minecraftforge.fml.common.Mod;
  * The Bestiary (bestiary/) is one declaration per creature for both the Summoning Dance and Contracts: add a creature
  * there. To add a wheel ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...)
  * with a .description(...) and .costBy(AngelOfRedemption::cost) below, and its icon in tools/model_gen/eternal_aeon/icons.py.
- * Looks: AngelOfRedemptionFx. Numbers: the top of each key's class. Passives: SequencePassives ("Angel Of Redemption") and passives(...) here.
+ * Looks: AngelOfRedemptionFx. Numbers: the top of each key's class. Passives: SequencePassives ("Eternal Aeon") and passives(...) here.
  *
- * Beginning, Process, End (the sacred three, every Sequence): every third Angel Of Redemption cast within BEAD_WINDOW is the End:
+ * Beginning, Process, End (the sacred three, every Sequence): every third Eternal Aeon cast within BEAD_WINDOW is the End:
  * it costs half (cost) and lands a third stronger (power). Three beads by the hotbar count them.
  */
 public class AngelOfRedemption {
 
-    public static final String PATHWAY = "Angel Of Redemption";
+    public static final String PATHWAY = "Eternal Aeon";
 
     // =========================
     // The Sequences
@@ -338,7 +338,7 @@ public class AngelOfRedemption {
     // Beginning, Process, End
     // =========================
 
-    /** True when the next Angel Of Redemption cast of this player is the third: the End. */
+    /** True when the next Eternal Aeon cast of this player is the third: the End. */
     public static boolean isEnd(Player player) {
         return player.getPersistentData().getIntOr(BEADS, 0) == 2
                 && player.getPersistentData().getLongOr(BEADS_UNTIL, 0L) > player.level().getGameTime();
@@ -354,7 +354,7 @@ public class AngelOfRedemption {
         return cost(player, humble(player) ? (int) Math.round(cost * HUMILITY_DISCOUNT) : cost);
     }
 
-    /** An Angel Of Redemption cast went off: one more bead; the third is the End. */
+    /** An Eternal Aeon Beyonder cast went off: one more bead; the third is the End. */
     static void counted(ServerPlayer player, ServerLevel sl) {
         var data = player.getPersistentData();
         long now = sl.getGameTime();

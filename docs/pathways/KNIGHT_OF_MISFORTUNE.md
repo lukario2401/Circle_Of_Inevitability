@@ -1,22 +1,22 @@
-# Knight Of Misfortune: ability design
+# Darkness: ability design
 
-The Knight Of Misfortune Pathway is the Darkness Pathway of Lord of the Mysteries: Sleepless (9), Midnight Poet (8), Nightmare (7), Soul Assurer (6), Spirit Warlock (5), Nightwatcher (4), Horror Bishop (3), Servant of Concealment (2), Knight of Misfortune (1), Darkness (0). Source: the Darkness Pathway and Darkness Pathway/Abilities pages of the Lord of the Mysteries wiki.
+The Darkness Pathway is one of the Pathways of Lord of the Mysteries: Sleepless (9), Midnight Poet (8), Nightmare (7), Soul Assurer (6), Spirit Warlock (5), Nightwatcher (4), Horror Bishop (3), Servant of Concealment (2), Knight of Misfortune (1), Darkness (0). Source: the Darkness Pathway and Darkness Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 **Status: all seven keys, everything that grows with the Sequence, and every passive are written** (see "What is built", which also lists where the code differs from the plan). Every look, sound and picture is ready (see "Looks, sounds and pictures (ready)"). The rest of this file is the plan they were written from: what every ability does, the numbers to start from, which parts of the [spell kit](../SPELL_KIT.md) build it.
 
-Pathway name in code: `"Knight Of Misfortune"` (already in `KnightOfMisfortune.PATHWAY` and `SequenceCommands.PATHWAYS`).
+Pathway name in code: `"Darkness"` (already in `KnightOfMisfortune.PATHWAY` and `SequenceCommands.PATHWAYS`).
 
 ## Theme
 
 - A night Pathway: sleep, dreams, silence, spirits, fear, concealment and, at the top, Misfortune. Its authorities are Silence and Darkness; at Sequence 0 it also holds Concealment, Misfortune, Horror and mastery of spirits.
 - It does not win by raw damage. It puts things to sleep, takes their luck, hides what it likes and removes what it likes from the world. Its strength is **Nocturnality**: the darker it is, the stronger the Beyonder (see "Passives").
 - Colors: purpureus violet-black for Darkness (pathway color `0x5A2E8C`), pale moon-blue for dreams and Midnight Poems, bone white for the Sword of Darkness and the Demonic Wolf, ash grey with tarnished gold (`0xB8A25A`) for Misfortune.
-- Nothing here changes blocks. Darkness, dreams and concealment only show, hold and hurt; the ground is never touched (same rule as Hand Of God).
+- Nothing here changes blocks. Darkness, dreams and concealment only show, hold and hurt; the ground is never touched (same rule as Twilight Giant).
 - Midnight Poems are spoken. Show a faint ring of pale text-motes round the head instead of a projectile; at Sequence 7 and up the poem is "resonated" and needs no sound.
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Four keys (2, 5, 6, 7) are wheels like Apocalypse's, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`). Keys 1, 3 and 4 are plain normal / sneak pairs.
+It follows the Fool pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Four keys (2, 5, 6, 7) are wheels like Demoness's, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`). Keys 1, 3 and 4 are plain normal / sneak pairs.
 
 The abilities do not each get a Sequence of their own. Sequences 9 and 3 have two, Sequences 6, 5 and 2 have three, Sequences 8, 7 and 4 have four, and Sequences 1 and 0 have two each but also **strengthen what is already there** (see "Grows with the Sequence"). Sequences 2, 1 and 0 are not left without abilities. 29 abilities in all.
 
@@ -151,7 +151,7 @@ Levels last 20 seconds and a new level makes all of them last again. Bosses carr
 
 ## Starting numbers
 
-Spirituality costs and cooldowns follow the scale of Hand Of God (a Sequence 9 ability costs 250 even though Sequence 9 holds only 20, as in the other Pathways). `PL` is `Beyonder.powerLevel` (1 to 8). All are starting points: the code's constants are the truth once it exists.
+Spirituality costs and cooldowns follow the scale of Twilight Giant (a Sequence 9 ability costs 250 even though Sequence 9 holds only 20, as in the other Pathways). `PL` is `Beyonder.powerLevel` (1 to 8). All are starting points: the code's constants are the truth once it exists.
 
 | Ability | Cost | Cooldown | Numbers |
 | --- | --- | --- | --- |
@@ -238,7 +238,7 @@ All but the two lifts are written. The lifts are still optional: Night Domain is
 
 ## What is built
 
-Every key, everything in "Grows with the Sequence" and every passive. Set the Pathway with `/sequence pathway <player> "Knight Of Misfortune"` and the Sequence with `/sequence set <player> <0-9>`.
+Every key, everything in "Grows with the Sequence" and every passive. Set the Pathway with `/sequence pathway <player> "Darkness"` and the Sequence with `/sequence set <player> <0-9>`.
 
 | Key | Class and method | Notes |
 | --- | --- | --- |
@@ -282,9 +282,9 @@ Everything the abilities need to look and sound right is in `KnightOfMisfortuneF
 | 7 Darkness and Concealment (wheel) | Sword: `darkSword` (formed at `SWORD_FORMED`), `darkSwing`, `darkTide` (returns its ticks), `tideMelt`, `edict(sl, player, target, Edict.X)`, `darkSwordEnd`. `nightmareWorld` (closed at `WORLD_CLOSED`), `nightmareWorldPulse`. `concealedState` (gone at `CONCEALED`), `concealedStateEnd`, `reverseConcealment`. `secretConcealment`, `secretPulse`. `concealedWorld`, `concealedWorldEnd`. `mantle`, `mantleTick`, `mantleSwing`, `mantleEnd`. `eternalRest` (falls at `REST_FALLS`), `restWard`, `restWake`. `destination` (open at `DESTINATION_OPENS`), `destinationTick`, `dissolve`, `destinationEnd`. Icons `WHEEL_SWORD_OF_DARKNESS` ... `WHEEL_DESTINATION_OF_ALL_THINGS` | the last pick again |
 | Passives | `nocturnality`, `dangerChime`, `horrorAura`, `horrorFlinch`, `illOmen` | |
 
-Every timed cast can show its picture and clock above the hotbar: `KnightOfMisfortuneFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses, `SLUMBER` and `FEAR` included for whoever carries them). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Knight Of Misfortune"`.
+Every timed cast can show its picture and clock above the hotbar: `KnightOfMisfortuneFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses, `SLUMBER` and `FEAR` included for whoever carries them). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Darkness"`.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/knight_of_misfortune/` (see "Knight Of Misfortune: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/knight_of_misfortune/` (see "Darkness: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |
@@ -295,7 +295,7 @@ What is in the repository, all of it generated by the scripts in `tools/model_ge
 
 ## Left out on purpose
 
-- **Beyonder Extraction** (Servant of Concealment): taking a Beyonder's characteristics has no counterpart in the game and Worm Of Time's Theft already covers stealing abilities.
+- **Beyonder Extraction** (Servant of Concealment): taking a Beyonder's characteristics has no counterpart in the game and Error's Theft already covers stealing abilities.
 - **Rituals and divination beyond Dowsing**: the books' "limited divination" and "ritualistic magic" are left to Dowsing; a bigger ritual system would be a Pathway-wide feature, not an ability.
 - Anything that changes blocks (a real Concealed World that moves a whole area out of the world, a real dream dimension).
 

@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Star Dragon (Condenser) pathway looks and sounds: every key, both casts, every wheel entry, the growth at
+ * How the Condenser pathway looks and sounds: every key, both casts, every wheel entry, the growth at
  * higher Sequences (the self-lightening and the slam of Gravity Abnormality, the true and the frozen Cosmic Void, the
  * Heavy Body, the three asteroids, the electromagnetic storm, the imploding clusters), the marks it leaves on others,
  * the statuses, the three forms and the passives that show. Visual only: nothing here hurts, holds, pulls, hides or
@@ -67,7 +67,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *           magnetPull(sl, a, b, ticks) as two bodies are drawn together, magnetCollide(sl, at) as they meet,
  *               hammerBlow(sl, player, target) when the caster is drawn in
  *           cosmicVoid(sl, target, radius, ticks, VoidDepth.X, tag) (closed at VOID_CLOSED), voidManifest(sl, target)
- *               (Tidal Scholar: a ray manifests inside), voidFreeze(sl, target, radius) (Star Dragon, every 2 s),
+ *               (Tidal Scholar: a ray manifests inside), voidFreeze(sl, target, radius) (Condenser, every 2 s),
  *               voidEnd(sl, target, tag)
  *           Weakening Ray: rayWarning + rayFire with RayKind.WEAKENING, then weakened(sl, target, stacks, ticks, tag),
  *               weakenedEnd; melting(sl, target, ticks, tag) / meltingEnd (the Tidal Scholar's melting, three Series stacks)
@@ -94,7 +94,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *               grazedStarFeeds(sl, star, ally) every few seconds, grazedStarEnd(sl, above, tag)
  *           sneak: fissionPulse(sl, player, target) (it splits at FISSION_SPLITS), fissionBurst(sl, at, radius),
  *               irradiated(sl, target, ticks, tag) / irradiatedEnd, radiationZone(sl, ground, radius, ticks, tag) /
- *               radiationZoneEnd; Star Dragon: emStorm(sl, ground, radius, ticks, tag), emArc(sl, from, to),
+ *               radiationZoneEnd; Condenser: emStorm(sl, ground, radius, ticks, tag), emArc(sl, from, to),
  *               stormStop(sl, at), emStormEnd
  *   Key 7   the Cosmos wheel's pictures: WHEEL_FUSION_CLUSTER ... WHEEL_QUANTUM_UNCERTAINTY
  *           fusionCluster(sl, player, count, ticks, tag) (ready at FUSION_READY), then fusionOrbit(sl, player, count,
@@ -179,7 +179,7 @@ public final class StarDragonFx {
         }
     }
 
-    /** The three Cosmic Voids: the first (Star Sacrificer), the true pocket (Heavybringer), the frozen (Star Dragon). */
+    /** The three Cosmic Voids: the first (Star Sacrificer), the true pocket (Heavybringer), the frozen (Condenser). */
     public enum VoidDepth {
         HALF_REAL, TRUE_POCKET, ABSOLUTE_ZERO
     }
@@ -406,7 +406,7 @@ public final class StarDragonFx {
     // =====================================================================================
 
     public enum Status {
-        // what the Star Dragon holds
+        // what the Condenser holds
         FATE_GLIMPSE("fate_glimpse", "Fate Glimpse", 0xB8B0FF),
         LIGHTENED("lightened", "Lightened", 0xD8F0FF),
         SCALED_FORM("scaled_form", "Scaled Form", 0x8CD8D0),
@@ -835,7 +835,7 @@ public final class StarDragonFx {
 
     /**
      * The target falls into a half-real void 'radius' wide for 'ticks' (the void follows it: its body stays in the
-     * real world). TRUE_POCKET (Heavybringer) has a brighter, harder skin; ABSOLUTE_ZERO (Star Dragon) is wrapped in
+     * real world). TRUE_POCKET (Heavybringer) has a brighter, harder skin; ABSOLUTE_ZERO (Condenser) is wrapped in
      * ice near absolute zero and gives off frost and radiation.
      */
     public static void cosmicVoid(ServerLevel sl, LivingEntity target, double radius, int ticks, VoidDepth kind, String tag) {
@@ -873,7 +873,7 @@ public final class StarDragonFx {
         ParticleShapes.burst(sl, TWINKLE, at, 8, 0.04, 0.12);
     }
 
-    /** Star Dragon: every 2 seconds the frozen void freezes the target over: frost bursts off the sphere. */
+    /** Condenser: every 2 seconds the frozen void freezes the target over: frost bursts off the sphere. */
     public static void voidFreeze(ServerLevel sl, LivingEntity target, double radius) {
         Vec3 at = chestOf(target);
         ParticleShapes.sphere(sl, FROST_FLAKE, at, radius * 0.8, 20);
@@ -1314,7 +1314,7 @@ public final class StarDragonFx {
 
     /**
      * Star Grazing: a warning circle 'radius' wide opens on 'ground', and a small asteroid wrapped in fire falls onto
-     * it, striking at GRAZE_LANDS (the strike's dust and shock are played here too). Star Dragon's three asteroids: call
+     * it, striking at GRAZE_LANDS (the strike's dust and shock are played here too). Condenser's three asteroids: call
      * it three times, 10 ticks apart.
      */
     public static void starGrazing(ServerLevel sl, Vec3 ground, double radius) {
@@ -1437,7 +1437,7 @@ public final class StarDragonFx {
         ParticleShapes.clearModels(sl, ground.add(0, 0.05, 0), tag);
     }
 
-    /** Star Dragon: the electromagnetic storm left after the burst, field lines on the ground for 'ticks'. */
+    /** Condenser: the electromagnetic storm left after the burst, field lines on the ground for 'ticks'. */
     public static void emStorm(ServerLevel sl, Vec3 ground, double radius, int ticks, String tag) {
         floor(sl, FIELD_LINES, ground, radius, 0xD0B8D4FF, ticks, 1f, tag, 0);
         for (int t = 0; t < ticks; t += 5) {
@@ -1526,7 +1526,7 @@ public final class StarDragonFx {
         return at;
     }
 
-    /** A cluster bursts 'radius' wide. implode (Star Dragon's Inertial Confinement): it falls in first, then bursts. */
+    /** A cluster bursts 'radius' wide. implode (Condenser's Inertial Confinement): it falls in first, then bursts. */
     public static void fusionBurst(ServerLevel sl, Vec3 at, double radius, boolean implode) {
         if (implode) {
             ModelFx crush = ORB.color(0xF0FFF4D0).lifetime(6)
@@ -1597,7 +1597,7 @@ public final class StarDragonFx {
     /** The tick the field of slowed time has spread. */
     public static final int DILATION_RISEN = 14;
 
-    /** Time Dilation: a clock of slowed time 'radius' wide where the Star Dragon aims, for 'ticks'. */
+    /** Time Dilation: a clock of slowed time 'radius' wide where the Condenser aims, for 'ticks'. */
     public static void timeDilation(ServerLevel sl, Vec3 center, double radius, int ticks, String tag) {
         ModelFx field = TIME_FIELD.color(0xC0D8D0FF).scale((float) (radius * 2.0)).lifetime(ticks).fade(0, 14).spin(0.15f).tag(tag)
                 .key(0, pose().scale(0.1f).alpha(0f))
@@ -1688,9 +1688,9 @@ public final class StarDragonFx {
         ParticleShapes.clearModels(sl, ground.add(0, 0.05, 0), tag);
     }
 
-    // ---------- Star Dragon Form
+    // ---------- Condenser Form
 
-    /** The tick the Star Dragon is whole; its size; and one wingbeat's length. */
+    /** The tick the Condenser is whole; its size; and one wingbeat's length. */
     public static final int DRAGON_READY = 30;
     public static final float DRAGON_SCALE = 3.5f;
     public static final int DRAGON_BEAT = 20;
@@ -2009,7 +2009,7 @@ public final class StarDragonFx {
         ParticleShapes.ring(sl, SUN_MOTE, player.position().add(0, 0.8, 0), radius * 0.3, 6, 0.06);
     }
 
-    /** Gravity Authority (Star Dragon): a projectile slowed within 6 blocks: a ripple round it. */
+    /** Gravity Authority (Condenser): a projectile slowed within 6 blocks: a ripple round it. */
     public static void gravityAuthority(ServerLevel sl, Vec3 at) {
         ParticleShapes.ring(sl, VIOLET_MOTE.lifetime(8, 2), at, 0.3, 5, 0.02);
     }

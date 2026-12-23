@@ -242,7 +242,7 @@ final class ObserverSight {
     }
 
     // =========================
-    // Every 10 ticks, for an Observer
+    // Every 10 ticks, for a Sublunary Eye Beyonder
     // =========================
 
     static void tick(ServerPlayer player, ServerLevel sl) {

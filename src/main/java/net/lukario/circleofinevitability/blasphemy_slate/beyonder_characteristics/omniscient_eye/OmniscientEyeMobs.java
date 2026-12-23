@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Mob;
 import java.util.List;
 
 /**
- * Omniscient Eye abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
+ * White Tower abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
  *
  *   1  Reading (9: its weakness read)          2  Deduction (8: a bolt where it will be)
  *   3  Reconstruction (7: when hurt)           4  Replication (6: casts one of its Beyonder target's own mob abilities)
@@ -27,7 +27,7 @@ import java.util.List;
  */
 public final class OmniscientEyeMobs {
 
-    private static final String P = "Omniscient Eye";
+    private static final String P = "White Tower";
     private static final int GOLD = 0xD1A94B, ARCANE = 0x9A7AE8;
 
     private OmniscientEyeMobs() {}

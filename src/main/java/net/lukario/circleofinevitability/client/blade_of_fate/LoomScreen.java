@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Loom of the Blade Of Fate Pathway. On the left whose fate it is, in the middle the loom with a silver drop for each
+ * The Loom of the Eternal Edict Pathway. On the left whose fate it is, in the middle the loom with a silver drop for each
  * "when" and each "then", on the right what is woven already. Pick one of each: the drops light up, a thread ties them,
  * and the sentence is written underneath with its price. Weave (or Enter) sends it; the small x unpicks something woven.
  * The wheel goes through the choices under the mouse. The server checks everything (BladeOfFateLoom).

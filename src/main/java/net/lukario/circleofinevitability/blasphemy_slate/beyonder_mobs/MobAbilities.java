@@ -154,9 +154,11 @@ public final class MobAbilities {
         return found;
     }
 
-    /** The one with that id ("Hand Of Order/1/sneak", MobAbility.id), or null. */
+    /** The one with that id ("Justiciar/1/sneak", MobAbility.id), or null. */
     public static MobAbility byId(String id) {
+        if (id == null) return null;
         fill();
+        id = net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.migrateId(id);      // an id from before a rename still works
         for (MobAbility ability : ALL) {
             if (ability.id().equals(id) || ability.storageId().equals(id)) return ability;
         }
@@ -164,7 +166,7 @@ public final class MobAbilities {
     }
 
     /**
-     * The mob version of what was cast (combat/Casts), for the abilities that copy a power seen (Key Of Stars'
+     * The mob version of what was cast (combat/Casts), for the abilities that copy a power seen (Door'
      * Replication, Record): a wheel pick by its entry, a key by its key and form; a key whose mob versions are wheel
      * entries (a mob's own cast of one) gives one of them. Null when that power has no mob version.
      */

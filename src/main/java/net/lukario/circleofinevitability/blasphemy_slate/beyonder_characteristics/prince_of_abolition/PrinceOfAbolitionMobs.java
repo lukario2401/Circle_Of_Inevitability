@@ -19,7 +19,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Prince Of Abolition abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Black Emperor abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
  * The Prince's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing), so a mob
  * casts the code a player does: the wheel entries through MobSpells.aimedEntry, the keys' parts (verdict, brainwash,
@@ -254,7 +254,7 @@ public final class PrinceOfAbolitionMobs {
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class Events {
 
-        /** A Prince Of Abolition mob: what a player's tick does for its casts (Unbound, its orders and mausoleums). */
+        /** A Black Emperor mob: what a player's tick does for its casts (Unbound, its orders and mausoleums). */
         @SubscribeEvent
         public static void onPrinceOfAbolitionMobTick(LivingEvent.LivingTickEvent event) {
             if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel sl)) return;

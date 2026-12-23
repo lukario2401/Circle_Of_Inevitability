@@ -15,9 +15,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Conqueror abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Red Priest abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * Conqueror's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing) and pay
+ * Red Priest's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing) and pay
  * for themselves inside, so a mob runs the code a player does through MobSpells.paidCore: it turns to its target,
  * the ability pays (out of what the mob's cast covers) and goes off, or refuses and nothing is spent.
  *

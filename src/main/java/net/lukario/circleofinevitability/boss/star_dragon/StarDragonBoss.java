@@ -79,12 +79,12 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
     /** Encounter adapters keep the player's original self-sacrifice spell and other mobs unchanged. */
     public MobAbility configuredAbility(MobAbility base) {
         MobAbility tuned = settings().attack(base).tune(base);
-        if (encounterSequence() == 0 && base.id().equals("Star Dragon/7/singularity")) {
+        if (encounterSequence() == 0 && base.id().equals("Condenser/7/singularity")) {
             var profile = settings().singularity();
             tuned.when((mob, target, sl) -> true).cast((mob, target, sl) ->
                     StarDragonMobs.bossSingularity(mob, target, sl, profile.healthCostFraction(), profile.spentTicks(), profile.damageCap()));
         }
-        if (base.id().equals("Star Dragon/7/star_dragon_form"))
+        if (base.id().equals("Condenser/7/star_dragon_form"))
             tuned.when((mob, target, sl) -> MobForm.current(mob) == null);
         return tuned;
     }

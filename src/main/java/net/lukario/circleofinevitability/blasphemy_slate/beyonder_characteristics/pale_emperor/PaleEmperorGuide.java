@@ -12,7 +12,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Pale Emperor's field guide (/sequence opens it). Every number comes from the ability classes' constants, so a
+ * The Death Pathway's field guide (/sequence opens it). Every number comes from the ability classes' constants, so a
  * retune shows here by itself.
  *
  * A wheel entry's summary is its .description(...) hover text; its details come from details(key) below. A new entry
@@ -202,7 +202,7 @@ public final class PaleEmperorGuide {
             case "king_of_the_dead" -> "Raises bodies within " + b(PaleEmperorDeath.KING_RANGE) + " blocks that died in the last " + s(PaleEmperorDeath.KING_FRESH)
                     + "s. For " + s(PaleEmperorDeath.KING_TICKS) + "s the Legion deals " + PaleEmperorDeath.KING_HITS + "× damage and heals "
                     + pct(PaleEmperorDeath.KING_HEAL) + " a second.";
-            // Pale Emperor (7)
+            // Death (7)
             case "death_decree" -> "A " + b(PaleEmperorSovereign.DECREE_RANGE) + "-block line. Things up to " + b(PaleEmperorSovereign.DECREE_KILLS)
                     + " max health die; the strong lose " + pct(PaleEmperorSovereign.DECREE_TOLL) + ", a boss " + pct(PaleEmperorSovereign.DECREE_BOSS_TOLL) + ".";
             case "pale_world" -> b(PaleEmperorSovereign.WORLD_RADIUS) + " blocks round you for " + s(PaleEmperorSovereign.WORLD_TICKS)

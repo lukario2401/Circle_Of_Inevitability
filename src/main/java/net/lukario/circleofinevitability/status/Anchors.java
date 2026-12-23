@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Anchors: places a player has saved, to go back to later. Key Of Stars' Star Anchors are built on it; a recall
+ * Anchors: places a player has saved, to go back to later. Door's Star Anchors are built on it; a recall
  * point, a marked grave, a waypoint of any Pathway would be too. Every name is its own list, so start it with your
  * class. Works from any class/ability:
  *

@@ -1,4 +1,4 @@
-# God of Decay effects
+# Second Law effects
 
 The presentation kit for the Second Law pathway is implemented in
 `god_of_decay/GodOfDecayFx.java`. It provides visuals, audio, wheel/status icons,
@@ -17,7 +17,7 @@ The command requires a player and gamemaster permission.
 
 `/decayfx incubation` deliberately produces nothing. `/decayfx outbreak` previews
 its visible payoff separately; the gallery's label is command feedback only.
-Extra previews cover avatars, Time Giant, the ancient God of Decay, reforming,
+Extra previews cover avatars, Time Giant, the ancient Second Law, reforming,
 contagion, collapse, pathogen pools, Sickness, weathering, dissolved beams,
 Sure Hit melee, held blows and madness.
 
@@ -27,7 +27,7 @@ Every ability has an `Ability` enum entry. `Ability.icon()` returns the wheel im
 path for `AbilityWheel.entry`. `status(player, ability, ticks)` shows a timed icon
 and HUD timer; `statusEnd` removes them early. Incubation is excluded from both
 visual status creation and sounds. Its wheel icon remains available for selection.
-The HUD pathway icon and Profane Presbyter's pathway color recognize `God Of Decay`.
+The HUD pathway icon and Profane Presbyter's pathway color recognize `Second Law`.
 
 Pass a unique, nonempty tag per cast to all its persistent models. They expire at
 `ticks`; call `end(level, entity, center, tag)` on each affected entity/location

@@ -24,7 +24,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Dark Angel: the Hanged Man Pathway seen from its angel (Lord of the Mysteries, Sequence 1), Sequence 9 to 0.
+ * The Hanged Man Pathway seen from its angel (Lord of the Mysteries, Sequence 1), Sequence 9 to 0.
  * The older Hanged Man pathway is the Profane Presbyter (profane_presbyter/). Every key is a wheel: sneak + key
  * chooses an entry, the key alone fires the last pick. No entry has a cooldown (luka asked): spirituality is the only limit.
  *
@@ -50,7 +50,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 public class DarkAngel {
 
-    public static final String PATHWAY = "Dark Angel";
+    public static final String PATHWAY = "Hanged Man";
 
     // =========================
     // The Sequences (the Hanged Man pathway's names)
@@ -91,7 +91,7 @@ public class DarkAngel {
             .description("Preach in front of you: everyone in the cone is hurt, plunged into darkness and pushed toward madness, and half the damage heals you.")
             .entry("speak_my_name", DarkAngelFx.WHEEL + "speak_my_name", "Speak My Name",
                     DarkAngelLanguage.NAME_SEQUENCE, DarkAngelLanguage.NAME_COST, DarkAngelLanguage.NAME_COOLDOWN, DarkAngelLanguage::speakMyName)
-            .description("For 20 seconds every Dark Angel power you use makes all your damage 5% stronger, up to 50%.");
+            .description("For 20 seconds every Hanged Man power you use makes all your damage 5% stronger, up to 50%.");
 
     static final AbilityWheel SHADOW = wheel("dark_angel_shadow", "Shadow")
             .entry("shadow_step", DarkAngelFx.WHEEL + "shadow_step", "Shadow Step",
@@ -344,7 +344,7 @@ public class DarkAngel {
         return 1f + GROWTH_PER_SEQUENCE * past;
     }
 
-    /** An ability hit of the Dark Angel. */
+    /** An ability hit of the Hanged Man. */
     static void hit(LivingEntity caster, LivingEntity target, float damage) {
         Spells.strike(caster, target, damage);
     }

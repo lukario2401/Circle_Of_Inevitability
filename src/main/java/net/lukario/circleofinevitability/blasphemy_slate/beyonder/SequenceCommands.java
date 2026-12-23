@@ -26,11 +26,11 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public class SequenceCommands {
 
-    /** The Pathway names exactly as the classes check them. */
+    /** The Pathway names exactly as the classes check them, each its Sequence 0 (what they were called before: PathwayNames). */
     public static final List<String> PATHWAYS = List.of(
-            "Filthy Monarch", "Nature Walker", "Author", "White Angel", "Omniscient Eye", "Wanderer", "Worm Of Time", "Hand Of Order", "Attendant Of Mysteries", "Frenzied Mage", "Ferry Man",
-            "Conqueror", "Apocalypse", "Profane Presbyter", "Beauty Goddess", "Hand Of God", "God Of Decay","Knight Of Misfortune",
-            "Thunder God", "Abomination", "Prince Of Abolition", "Knowledge Emperor", "Illuminator", "Star Dragon", "Key Of Stars", "Snake Of Mercury", "Observer", "Pale Emperor", "Dark Angel", "Angel Of Redemption", "Truth", "Blade Of Fate");
+            "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
+            "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Second Law","Darkness",
+            "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict");
 
     @SubscribeEvent
     public static void onRegisterSequenceCommands(RegisterCommandsEvent event) {
@@ -83,7 +83,7 @@ public class SequenceCommands {
                                                 PATHWAYS.stream().map(name -> "\"" + name + "\""), builder))
                                         .executes(ctx -> {
                                             Player player = EntityArgument.getPlayer(ctx, "player");
-                                            SoulCore.setPathway(player, StringArgumentType.getString(ctx, "pathway_name"));
+                                            SoulCore.setPathway(player, PathwayNames.current(StringArgumentType.getString(ctx, "pathway_name")));
                                             ctx.getSource().sendSuccess(() -> Component.translatable("message.circle_of_inevitability.sequence.pathway_set", SoulCore.getPathway(player)), false);
                                             return 1;
                                         }))))

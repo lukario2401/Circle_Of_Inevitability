@@ -51,11 +51,11 @@ import java.util.List;
  *   /beyondermob unlock <targets>                        every lock off
  *   /beyondermob stats <targets> [true|false]            the live readout over them (MobStats)
  *   /beyondermob menu <mob>                              opens its command menu (also: sneak + right-click, empty hand)
- *   /beyondermob cast <mob> "<ability>" [target]         it casts that ability now (an id such as "Hand Of Order/1",
+ *   /beyondermob cast <mob> "<ability>" [target]         it casts that ability now (an id such as "Justiciar/1",
  *                                                        or its name), its spirituality and cooldowns aside: for testing
  *
  * Players among the targets are skipped (/sequence is for them). Example:
- * /beyondermob summon zombie "Hand Of Order" 7 ~ ~ ~ 3
+ * /beyondermob summon zombie "Justiciar" 7 ~ ~ ~ 3
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class BeyonderMobCommands {
@@ -302,7 +302,7 @@ public final class BeyonderMobCommands {
     private static int summon(CommandContext<CommandSourceStack> ctx, Vec3 at, int count, Extra extra) {
         CommandSourceStack source = ctx.getSource();
         Identifier id = IdentifierArgument.getId(ctx, "entity");
-        String pathway = StringArgumentType.getString(ctx, "pathway_name");
+        String pathway = net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.current(StringArgumentType.getString(ctx, "pathway_name"));
         int sequence = IntegerArgumentType.getInteger(ctx, "sequence");
         if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {      // getValue would quietly give a pig
             source.sendFailure(Component.literal("No mob is called \"" + id + "\"."));
@@ -358,7 +358,7 @@ public final class BeyonderMobCommands {
             }
         }
         if (ability == null) {
-            ctx.getSource().sendFailure(Component.literal("No mob ability is called \"" + id + "\" (use an id such as \"Hand Of Order/1\")."));
+            ctx.getSource().sendFailure(Component.literal("No mob ability is called \"" + id + "\" (use an id such as \"Justiciar/1\")."));
         }
         return ability;
     }
@@ -463,7 +463,7 @@ public final class BeyonderMobCommands {
     }
 
     private static int set(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        String pathway = StringArgumentType.getString(ctx, "pathway_name");
+        String pathway = net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.current(StringArgumentType.getString(ctx, "pathway_name"));
         int sequence = IntegerArgumentType.getInteger(ctx, "sequence");
         if (!SequenceCommands.PATHWAYS.contains(pathway)) {
             ctx.getSource().sendFailure(Component.literal("No Pathway is called \"" + pathway + "\"."));

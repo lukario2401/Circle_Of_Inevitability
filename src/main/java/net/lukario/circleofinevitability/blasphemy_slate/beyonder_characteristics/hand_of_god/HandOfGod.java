@@ -59,8 +59,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Hand Of God: the Twilight Giant Pathway of Lord of the Mysteries (docs/pathways/HAND_OF_GOD.md). Seven keys in the
- * Attendant Of Mysteries pattern, from Warrior (Sequence 9) up to Twilight Giant (Sequence 0); every ability has
+ * The Twilight Giant Pathway of Lord of the Mysteries (docs/pathways/HAND_OF_GOD.md). Seven keys in the
+ * Fool pattern, from Warrior (Sequence 9) up to Twilight Giant (Sequence 0); every ability has
  * a normal and a sneak cast:
  *
  *   1 Warrior's Charge   (Warrior)        rush up to 8 blocks; the first enemy in your way is hit hard and thrown
@@ -93,7 +93,7 @@ import java.util.UUID;
  */
 public class HandOfGod {
 
-    public static final String PATHWAY = "Hand Of God";
+    public static final String PATHWAY = "Twilight Giant";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -277,7 +277,7 @@ public class HandOfGod {
             }
         }
 
-        /** A Hand Of God Beyonder mob (blasphemy_slate/beyonder_mobs): what a player's tick above does for its casts. */
+        /** A Twilight Giant Beyonder mob (blasphemy_slate/beyonder_mobs): what a player's tick above does for its casts. */
         @SubscribeEvent
         public static void onHandOfGodMobTick(LivingEvent.LivingTickEvent event) {
             LivingEntity mob = event.getEntity();

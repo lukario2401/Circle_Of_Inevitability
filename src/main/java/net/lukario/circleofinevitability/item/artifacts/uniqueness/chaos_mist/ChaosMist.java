@@ -41,7 +41,7 @@ public final class ChaosMist {
     public static final String ID = "chaos_mist";
     public static final String NAME = "The Mist Sphere";
     /** As the tooltip names it ("the Uniqueness of ..."). */
-    public static final String PATHWAY = "the Broker (Chaos Mist) Pathway";
+    public static final String PATHWAY = "the Chaos Mist Pathway";
     /** Its gui icon (textures/gui/chaos_mist/sphere.png). */
     public static final String ICON = "chaos_mist/sphere";
 

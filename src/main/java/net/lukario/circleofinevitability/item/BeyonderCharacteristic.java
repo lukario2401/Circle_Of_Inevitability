@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -21,7 +22,8 @@ import net.minecraft.network.codec.StreamCodec;
 public record BeyonderCharacteristic(String pathway, int sequence) {
 
     public static final Codec<BeyonderCharacteristic> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.fieldOf("pathway").forGetter(BeyonderCharacteristic::pathway),
+            Codec.STRING.xmap(PathwayNames::current, name -> name).fieldOf("pathway")   // a stack from before a rename follows it
+                    .forGetter(BeyonderCharacteristic::pathway),
             Codec.intRange(Beyonder.STRONGEST_SEQUENCE, Beyonder.WEAKEST_SEQUENCE).fieldOf("sequence").forGetter(BeyonderCharacteristic::sequence)
     ).apply(instance, BeyonderCharacteristic::new));
 

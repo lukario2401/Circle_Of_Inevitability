@@ -39,7 +39,7 @@ public final class StoredAbilities {
         List<String> ids = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             String id = tag.getStringOr(ENTRY + i, "");
-            if (!id.isEmpty()) ids.add(id);
+            if (!id.isEmpty()) ids.add(net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.migrateId(id));
         }
         return ids;
     }

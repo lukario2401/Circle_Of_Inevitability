@@ -186,7 +186,7 @@ public final class ServantFavourites {
 
     private static java.util.Map<String, String> wheelIcons;
 
-    /** The icon the Pale Emperor's (or the Ferry Man's) own ability of that name shows on its wheel, by lower-case name. */
+    /** The icon the Death Pathway's (or the Ferry Man's) own ability of that name shows on its wheel, by lower-case name. */
     private static synchronized java.util.Map<String, String> wheelIcons() {
         if (wheelIcons == null) {
             wheelIcons = new java.util.HashMap<>();
@@ -201,7 +201,7 @@ public final class ServantFavourites {
         return wheelIcons;
     }
 
-    /** "Pale Emperor: Spirit Vision" -> "Spirit Vision". */
+    /** "Death: Spirit Vision" -> "Spirit Vision". */
     private static String bare(String label) {
         int colon = label.lastIndexOf(": ");
         return colon < 0 ? label : label.substring(colon + 2);
@@ -211,10 +211,10 @@ public final class ServantFavourites {
         return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
-    /** The icon of the Pale Emperor (or Ferry Man) ability of the same name, else a Pale Emperor texture of that id, else the flame. */
+    /** The icon of the Death (or Ferry Man) ability of the same name, else a Death texture of that id, else the flame. */
     static String icon(String id) {
         String menu = "ability_menus/pale_emperor/" + id;
-        if (exists(menu)) return menu;                                    // the Pale Emperor wheel's own icon
+        if (exists(menu)) return menu;                                    // the Death wheel's own icon
         String wheel = wheelIcons().get(key(name(id)));
         if (wheel != null && exists(wheel)) return wheel;
         return exists("pale_emperor/" + id) ? "pale_emperor/" + id : "death_lantern/flame";

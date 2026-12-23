@@ -1,7 +1,7 @@
-# Thunder God assets
+# Tyrant assets
 
 Original pixel art, ModelFx geometry, animated materials and synthesized audio for the
-[Thunder God ability design](THUNDER_GOD.md). This delivers the plan's asset needs, including
+[Tyrant ability design](THUNDER_GOD.md). This delivers the plan's asset needs, including
 all 44 wheel entries, both single-key normal/sneak pairs, five upgrade variants, statuses,
 passives and the optional melee vocabulary. The supplied design remains a design document:
 its questions are not implementation instructions or decisions made by this asset pack.
@@ -92,7 +92,7 @@ ThunderGodFx.cue(level, center, "heavenly_punishment");
 
 Wheel icon keys are `ability_menus/thunder_god/<entry>`, and HUD image keys are
 `thunder_god/<entry>` (no extension), matching `AbilityMenu`, `ScreenImages` and `HudCounter`.
-The `PathwayHudIcon` mapping is registered under the exact pathway name `Thunder God`.
+The `PathwayHudIcon` mapping is registered under the exact pathway name `Tyrant`.
 
 `ParticleFx` sprite IDs are `fx/thunder_god/<name>`: spark, three arcs, raindrop, splash, foam,
 ripple, wind streak, windblade, scale, cloud, rage ember, sound ring, spirit hand, crown and rope.

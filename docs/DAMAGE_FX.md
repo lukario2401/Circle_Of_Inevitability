@@ -67,7 +67,7 @@ target.hurt(sl.damageSources().magic(), damage);
 
 `credit` changes nothing about the damage itself, who gets the kill, or who the mob gets angry at. It is only remembered for the numbers: for the next 2 seconds anything that hurts `target` without naming an attacker counts as `player`'s, and burning, poison and wither do for 15 seconds.
 
-It is used for Wanderer's orbiting stars and their collapse, the Prince Of Abolition's Inversion, and `Bleeding`, `Misfortune` and `Corrosion`.
+It is used for Wanderer's orbiting stars and their collapse, the Black Emperor's Inversion, and `Bleeding`, `Misfortune` and `Corrosion`.
 
 Not covered: the damage a sealed entity takes back from Wanderer's seals (the code there does not know the player).
 

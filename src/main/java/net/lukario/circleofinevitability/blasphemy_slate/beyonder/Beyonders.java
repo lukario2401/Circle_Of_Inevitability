@@ -20,7 +20,7 @@ import java.util.function.Predicate;
  *   int sequence = Beyonders.sequenceOf(target);               // NO_SEQUENCE (10) when not a Beyonder
  *   List<PathwayAbilities.Ability> theirs = Beyonders.abilitiesOf(target);       // what their Sequence gives them
  *   PathwayAbilities.Ability one = Beyonders.randomTakeable(target, random, null); // a stealable one, or null
- *   Beyonders.describe(target)                                 // "Hand Of Order, Sequence 7" (or "")
+ *   Beyonders.describe(target)                                 // "Justiciar, Sequence 7" (or "")
  *
  * For a player who casts, keep using Beyonder.hasSequence: it knows about borrowed power (Beyonder.castUnbound).
  * Here the Sequence is always the real one.
@@ -89,7 +89,7 @@ public final class Beyonders {
         return choices.isEmpty() ? null : choices.get(random.nextInt(choices.size()));
     }
 
-    /** "Hand Of Order, Sequence 7", or "" for one who is no Beyonder. For the abilities that read someone. */
+    /** "Justiciar, Sequence 7", or "" for one who is no Beyonder. For the abilities that read someone. */
     public static String describe(LivingEntity entity) {
         if (!isBeyonder(entity)) return "";
         return pathwayOf(entity) + ", Sequence " + sequenceOf(entity);

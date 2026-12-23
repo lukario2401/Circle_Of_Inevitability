@@ -150,7 +150,7 @@ public final class BladeOfFateEdictGameTests {
         ServerPlayer p = player(h, 1);
         ServerLevel sl = h.getLevel();
         Husk target = husk(h, 1.5, 2.5, 140), servant = husk(h, 0.5, 2.5, 140);
-        BeyonderMobs.make(target, "Truth", 5);
+        BeyonderMobs.make(target, "Chaos Mist", 5);
         TestKit.health(target, 140, 140);
         p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
         h.assertTrue(cast(p, "sever") == AbilityWheel.Result.REFUSED, "Nothing to cut with");

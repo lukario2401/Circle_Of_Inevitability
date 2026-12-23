@@ -50,7 +50,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** The Loom, the Web, Woven Past and A New Fate of the Blade Of Fate Pathway, and combat/FateWeave. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
+/** The Loom, the Web, Woven Past and A New Fate of the Eternal Edict Pathway, and combat/FateWeave. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
 public final class BladeOfFateLoomGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

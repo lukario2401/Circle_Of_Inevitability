@@ -36,7 +36,7 @@ import java.util.List;
  * Then the ability's cast() runs. If it went off, the spirituality is paid, its cooldown starts, and the cast is
  * remembered like a player's (Casts.mobCast: the crystal ball shows it as its last power, Replication can copy it).
  *
- *   MobCasting.tryCast(mob, MobAbilities.byId("Hand Of Order/1"), target, sl);   // a cast now, with every check
+ *   MobCasting.tryCast(mob, MobAbilities.byId("Justiciar/1"), target, sl);   // a cast now, with every check
  *
  * addWatcher(...) sees every cast as it goes off (CastWatcher.before / after), for powers that act on it.
  */

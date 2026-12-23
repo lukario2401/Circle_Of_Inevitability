@@ -17,9 +17,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** Complete Thunder God pathway: Sailor (9) through Tyrant (0), with full-price, cooldown-free wheel recasts. */
+/** Complete Tyrant pathway: Sailor (9) through Tyrant (0), with full-price, cooldown-free wheel recasts. */
 public final class ThunderGod {
-    public static final String PATHWAY = "Thunder God", PREFIX = "thunder_god_";
+    public static final String PATHWAY = "Tyrant", PREFIX = "thunder_god_";
     public static final String SCALES = PREFIX + "scales", WRATH = PREFIX + "wrath", SOURCE = PREFIX + "source";
     public enum Spell {
         HARPOON(9,10,0,"Throw a harpoon; drag an enemy or grapple to solid ground/water."),

@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Key 2 of the Blade Of Fate Pathway, Fate Symphony (Musician, Sequence 8): music that makes what already waits in a
+ * Key 2 of the Eternal Edict Pathway, Fate Symphony (Musician, Sequence 8): music that makes what already waits in a
  * creature happen (combat/LatentFates), played in movements up to a crescendo (combat/Performance), gentle music for
  * friends, scores written ahead, and eyes closed to hear better.
  */

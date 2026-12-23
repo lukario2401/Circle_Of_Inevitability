@@ -18,7 +18,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Dark Angel abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
+ * Hanged Man abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
  *
  *   1  Binding Word (9), Silencing Word (9, sneak)    2  Shadow Step (8), Shadow Claws (8, sneak: in melee)
  *   3  Degeneration (7)                               4  Sin and Sacrifice (6: its own blood for a true blow)

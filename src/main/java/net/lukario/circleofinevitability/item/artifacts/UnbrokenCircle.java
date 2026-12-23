@@ -58,7 +58,7 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
 import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Kind.USE;
 
 /**
- * The Unbroken Circle: the Uniqueness of the Angel Of Redemption Pathway, the Circle of Inevitability made iron: a
+ * The Unbroken Circle: the Uniqueness of the Eternal Aeon Pathway, the Circle of Inevitability made iron: a
  * Ring of Fate around the waist, a clock wheel on the back, gorget, pauldrons and a chain of fate. No hand chooses its
  * mode: it TURNS by itself (Uniqueness.turns) through Beginning, Process and End, and then begins again: one circle.
  * Each phase is one of the three states of the Circle of Inevitability (the Eternal Aeon trinity, keys 7 of the
@@ -71,7 +71,7 @@ import static net.lukario.circleofinevitability.item.artifacts.demands.Demand.Ki
  * SINNER_PHASE and SUFFERER_PHASE. The abilities themselves are the Pathway's own (AngelOfRedemptionLent).
  * Every number lives here; the mechanics are the reusable boons and downsides of item/artifacts/uniqueness.
  * Its look: tools/model_gen/unbroken_circle/circle.py. docs/SEALED_ARTIFACTS.md describes it for players.
- * In survival it drops from an Angel Of Redemption Beyonder mob of Sequence 1 or 0 killed by a player
+ * In survival it drops from an Eternal Aeon Beyonder mob of Sequence 1 or 0 killed by a player
  * (BeyonderMobRules.UNIQUENESSES, like its sister uniquenesses); its own damage type is in the damage_type tags
  * bypasses_armor/enchantments/shield and no_knockback, so its price is never softened.
  *
@@ -286,7 +286,7 @@ public final class UnbrokenCircle {
     private static HiddenTooltip tooltip() {
         return HiddenTooltip.create()
                 .line(Component.translatable("tooltip.circle_of_inevitability." + ID + ".power").withStyle(ChatFormatting.GRAY))
-                .line(Component.literal("Tier VI · Uniqueness · the Angel Of Redemption Pathway").withStyle(ChatFormatting.GOLD))
+                .line(Component.literal("Tier VI · Uniqueness · the Eternal Aeon Pathway").withStyle(ChatFormatting.GOLD))
                 .line(stack -> Component.literal("Phase: ").withStyle(ChatFormatting.GRAY)
                         .append(UNIQUENESS.level(UNIQUENESS.mode(stack)).label())
                         .append(Component.literal(" (it turns by itself, worn: " + PHASE_SECONDS[0] + " s, " + PHASE_SECONDS[1] + " s, "

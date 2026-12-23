@@ -81,7 +81,7 @@ public final class JusticiarGameTests {
         h.assertTrue(U.requiredLevel(2) == Justiciar.SENTENCE && U.requiredLevel(0) == Justiciar.ABSOLUTE, "1-2 need Sentence, 0 Absolute");
         h.assertTrue(U.powers().contains(JusticiarPowers.SUMMONS) && U.powers().contains(JusticiarPowers.BALANCE)
                 && U.powers().contains(JusticiarPowers.FINAL_JUDGMENT), "Its own three powers are on the list");
-        h.assertTrue(U.powers().size() > 3, "...beside the Hand Of Order abilities it lends");
+        h.assertTrue(U.powers().size() > 3, "...beside the Justiciar abilities it lends");
         h.succeed();
     }
 

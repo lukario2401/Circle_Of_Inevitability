@@ -107,7 +107,7 @@ import java.util.function.Consumer;
  *
  * The helper has no looks of its own: FateWeave.addListener hears when one is laid, comes true or ends, and
  * FateWeave.addLook("sky", ...) draws what a Then needs drawn. Prices, limits and who may weave are the caller's;
- * the Blade Of Fate's Loom (BladeOfFateLoom) is the example. Kept in memory only: a restart unravels everything.
+ * the Eternal Edict Pathway's Loom (BladeOfFateLoom) is the example. Kept in memory only: a restart unravels everything.
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)

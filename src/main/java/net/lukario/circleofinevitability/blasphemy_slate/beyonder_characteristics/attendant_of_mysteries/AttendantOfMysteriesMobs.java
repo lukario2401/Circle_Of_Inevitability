@@ -17,7 +17,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Attendant Of Mysteries abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Fool abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
  * Its keys are written for any caster (its caster a LivingEntity, its aim the caster's facing, its sneak form read
  * from isShiftKeyDown), so a mob runs the very key a player presses: MobSpells.key turns it to its target, crouches it

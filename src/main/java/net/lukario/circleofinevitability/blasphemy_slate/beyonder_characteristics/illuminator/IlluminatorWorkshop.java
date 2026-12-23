@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Illuminator, key 4: the Workshop wheel (Artisan, Sequence 6). docs/pathways/ILLUMINATOR.md, "Key 4 wheel".
+ * Paragon, key 4: the Workshop wheel (Artisan, Sequence 6). docs/pathways/ILLUMINATOR.md, "Key 4 wheel".
  *
  *   Clockwork Rifle  a brass rifle in your hands fires a volley at what the crosshair is on; against an enemy you
  *                    Appraised the rounds carry its weakness. From Alchemist (4) five rounds
@@ -31,7 +31,7 @@ import java.util.List;
  *                    Alchemist (4) two at once
  *   Mystic Brooch    a brooch pinned on you, or on the ally you look at, soaks up the next 60 damage and bursts
  *
- * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Hand Of God. Every entry's
+ * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Twilight Giant. Every entry's
  * cost goes through Illuminator.costFor (Quick Study, the Rite); Craftsman's Hands (6) makes the wheel's cooldowns
  * shorter and what it makes last longer, and the Rite of a Ritual Circle you stand in adds to both
  * (Illuminator.lasting). The looks are IlluminatorFx's; every number is right below.

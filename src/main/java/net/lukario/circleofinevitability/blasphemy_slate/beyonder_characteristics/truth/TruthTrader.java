@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Beyonder mobs of the Truth Pathway would rather deal than fight: right-click a calm one (it hunts nobody, and you have
+ * Beyonder mobs of the Chaos Mist Pathway would rather deal than fight: right-click a calm one (it hunts nobody, and you have
  * not struck it for a minute) and it offers three of the Night Market's trades. Each one is gone for ten minutes once
  * bought. What it offers changes every day. A new trade: TruthNightMarket.TRADES.
  */

@@ -21,7 +21,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Blade Of Fate abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Keys 1 to 4 here, the
+ * Eternal Edict abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Keys 1 to 4 here, the
  * higher ones in BladeOfFateHigherMobs. A mob gathers threads of its target as a player does, and they make what it does
  * to it stronger (status/FateThreads).
  *

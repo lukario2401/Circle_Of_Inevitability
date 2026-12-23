@@ -9,8 +9,8 @@ are game adaptations rather than claims about the novels' numerical rules.
 
 Open the **Sealed Artifacts** creative tab or use `/give` with an item's id. Artifacts currently have
 no crafting recipes or Curios requirement. The only survival source is for the **Uniquenesses** (The Red Priest, The
-Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Conqueror, Prince Of
-Abolition, Knight Of Misfortune, Angel Of Redemption, Hand Of Order) killed by a player drops it beside its characteristic, always at
+Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Prince Of
+Abolition, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
 Sequence 0 and 25% of the time at Sequence 1. Only bosses reach those Sequences (docs/BEYONDER_MOBS.md); the odds and
 the Pathway-to-Uniqueness list are in `blasphemy_slate/beyonder_mobs/BeyonderMobRules.java` (`UNIQUENESSES`). They work with any pathway, including
 players without a pathway. Right-click in either hand to activate. Tooltips explain powers and risks.
@@ -87,7 +87,7 @@ their powers to anyone, with no pathway, Sequence or spirituality needed. The pr
 | Sneak + right-click | A scrollable list of the stored abilities: click one to select it. Empty slots show which Sequences they still accept. **Discard...** opens a list where you tick any number to free. |
 
 Abilities are saved on the glove itself, so they stay with it when it is dropped, traded or stored. Only
-abilities that can be copied (the same ones Key Of Stars and the Codex can learn) are taken.
+abilities that can be copied (the same ones Door and the Codex can learn) are taken.
 
 | Tier | Slots | Downsides (each tier adds one; all grow stronger) |
 | --- | --- | --- |
@@ -174,8 +174,8 @@ Tests: `./gradlew runGameTestServer -PmonocleTests`.
 /give @s circle_of_inevitability:red_priest_uniqueness
 ```
 
-The Uniqueness of the Conqueror Pathway, a "tier 6" sealed artifact: a crimson and gold war spear (12 attack
-damage, +1.5 reach, held and stabbed like a vanilla spear). Carried, it lends **every Conqueror ability** plus ten of
+The Uniqueness of the Red Priest Pathway, a "tier 6" sealed artifact: a crimson and gold war spear (12 attack
+damage, +1.5 reach, held and stabbed like a vanilla spear). Carried, it lends **every Red Priest ability** plus ten of
 its own, cast every **0.2 s** for no spirituality. Use casts the selected ability; **sneak + use** opens the picker,
 which lists Sequence 0 first, shows your corruption and locks what your level cannot reach yet. While you carry it you take **90% less damage**,
 deal **double damage**, and every kill **heals you by the victim's maximum health**. **Held in either hand** it also
@@ -227,9 +227,9 @@ war flash and ability icons from `gui.py`. Tests: `./gradlew runGameTestServer -
 /give @s circle_of_inevitability:black_emperor_uniqueness
 ```
 
-The Uniqueness of the Prince Of Abolition (Black Emperor) Pathway: a crown of black iron and gold with uneven spikes
+The Uniqueness of the Black Emperor Pathway: a crown of black iron and gold with uneven spikes
 and a pair of tipped scales hanging from its front spire. **Wear it** (it goes in the helmet slot; carried anywhere
-on you it works too). It lends **every Prince Of Abolition ability**: Verdict, Brute Force, Distort and Disorder with
+on you it works too). It lends **every Black Emperor ability**: Verdict, Brute Force, Distort and Disorder with
 their sneak forms, and every entry of the Bribe, Fallen and Sovereign wheels. Abilities are cast every **0.2 s** for no
 spirituality. The **Uniqueness key (default R)** casts the selected ability from the worn crown; **sneak + R** opens
 the list (Sequence 0 first, locked rows greyed out). Right-click with it in hand works too. **Anywhere on you** (worn,
@@ -366,7 +366,7 @@ paralysis screens) come from `python tools/model_gen/unlit_road/boots.py`. Tests
 /give @s circle_of_inevitability:unbroken_circle_uniqueness
 ```
 
-The Uniqueness of the Angel Of Redemption Pathway: the Circle of Inevitability made iron. A dark iron Ring of Fate
+The Uniqueness of the Eternal Aeon Pathway: the Circle of Inevitability made iron. A dark iron Ring of Fate
 hangs level around the waist with twelve crimson hours and three slate stones (Beginning, Process and End); a small
 clock wheel with three hands (past, present, future) sits on the upper back; an iron gorget, iron pauldrons and a chain
 of fate across the chest. It glides like an elytra, though it has no wings. It turns, and whoever wears it turns
@@ -471,8 +471,8 @@ prices in `item/artifacts/uniqueness/drawbacks/`. The look (item and worn model,
 /give @s circle_of_inevitability:justiciar_uniqueness
 ```
 
-The Uniqueness of the Hand Of Order Pathway: a brass and white-gold longsword whose crossguard is a pair of scales
-(15 attack damage, +1 reach). Carried, it lends **every Hand Of Order ability** plus three of its own, cast every
+The Uniqueness of the Justiciar Pathway: a brass and white-gold longsword whose crossguard is a pair of scales
+(15 attack damage, +1 reach). Carried, it lends **every Justiciar ability** plus three of its own, cast every
 **0.2 s** for no spirituality (use casts, sneak + use opens the picker). While you carry it you take **85% less
 damage**, deal **x1.75 damage**, and every kill heals you by **40% of the victim's maximum health**. **Held in either
 hand** it also gives **+28 armour and +20 armour toughness**. Tooltip: **Shift** for its powers, **Alt** for its price,
@@ -514,7 +514,7 @@ none of the downsides.
 ### Its two forms: the Sword of Judgment and the Brass Book
 
 The Justiciar has two forms. **Sneak + use** opens its ability list; the **first row** changes it into the other form
-(at most once every 3 s). The tooltip shows the form it is in. The Law meter, its levels, the lent Hand Of Order
+(at most once every 3 s). The tooltip shows the form it is in. The Law meter, its levels, the lent Justiciar
 abilities, the damage it shields you from, the x1.75 damage, the kill heal and the armour while held are the same in
 both forms, and so are the seven downsides above.
 
@@ -585,7 +585,7 @@ Order effects (`HandOfOrderFx`); the 3-D sword and book models come from
 /give @s circle_of_inevitability:death_lantern
 ```
 
-The Uniqueness of the Death (Pale Emperor) Pathway: a soul lantern of blackened iron with a bone skull in its foot,
+The Uniqueness of the Death Pathway: a soul lantern of blackened iron with a bone skull in its foot,
 bone spikes and white feathers on its roof, burning with Death's pale-white flame. It is a real 3-D model in the hand,
 in the inventory and on the ground. It lends **no Pathway abilities**: its Death servant casts them for you. Its one
 ability, **Spirit's Favourites** (use), lets you star the ones the servant should prefer (see the servant below). Tooltip: **Shift** for its powers, **Alt** for its price,
@@ -653,10 +653,10 @@ is on and tints the flame and glass (tintindex 0) with custom_model_data colour 
 from the Seal boon every second, only when they change. Game tests: `./gradlew runGameTestServer -PdeathLanternTests`.
 
 How the servant casts: every 0.25 s it may cast, at least 1 s apart (sealed 1.75 s), and every ability waits 70% of its
-listed cooldown. Besides the Pale Emperor's abilities it knows the **Ferry Man's** (the old Death Pathway's mob kit:
+listed cooldown. Besides the Death Pathway's abilities it knows the **Ferry Man's** (the old Death Pathway's mob kit:
 Underworld Chain, Door of the Dead, Bone Serpent, Spear Skull, Bone Spikes, Wings of Death, Wraiths;
 `ServantAbilitiesFerryMan`). **Spirit's Favourites** (the lantern's only ability: right-click it) opens a list of all
-its abilities, with the Pale Emperor wheel's icons: click one to star or unstar it. Each cast it listens 45% of the time
+its abilities, with the Death wheel's icons: click one to star or unstar it. Each cast it listens 45% of the time
 (30% sealed), **up to 45% more the deeper the Flame** (90% / 75% at 100), and casts one of your starred abilities that
 is ready; otherwise it picks for itself. Among your favourites **deeper Sequences come less often**: weight
 1 / (1 + 0.25 x (9 - Sequence)), so a Sequence 9 favourite comes about 3 times as often as a Sequence 0 one. The list
@@ -684,7 +684,7 @@ Game tests: `./gradlew runGameTestServer -PdeathServantTests`.
 /give @s circle_of_inevitability:door_uniqueness
 ```
 
-The Uniqueness of the Door Pathway (the Key Of Stars in code, `KeyOfStars.PATHWAY`): a key of black iron, silver and
+The Uniqueness of the Door Pathway (the Door Pathway in code, `KeyOfStars.PATHWAY`): a key of black iron, silver and
 starlight. Its bow is an octagonal silver ring round an eight-pointed iron star, with a raised keyhole plate full of
 night sky in the middle and starlight gems on the ring; a faceted collar with a burning band, an octagonal shaft with a
 starlit silver band and a star finial; its bit is a tiny gold door under a pointed pediment, standing ajar with
@@ -870,7 +870,7 @@ the bearer, and shows each pane one of four ways (turned over and/or mirrored) s
 /give @s circle_of_inevitability:fool
 ```
 
-The Uniqueness of the Fool (Attendant Of Mysteries) Pathway: a blank white porcelain clown mask on a black ribbon,
+The Uniqueness of the Fool Pathway: a blank white porcelain clown mask on a black ribbon,
 gray fog curling round it. It drops only from Fool Pathway Beyonder bosses killed by a player. Wear it on your head
 (right-click it in your hand puts it on, swapping your helmet into the hand). While it is worn, **only the mask and a
 gray cape show on you**, wrapped in gray fog; your body, armour and held items are hidden, to others and in your own
@@ -936,8 +936,8 @@ Sealing it again lets go of marionettes past 3. Numbers: `FoolUnsealed`. Tests: 
 /give @s circle_of_inevitability:hanged_man
 ```
 
-The Uniqueness of the Dark Angel (Hanged Man) Pathway: a glove of pale leather with a hangman's rope round the wrist,
-bone plates on the knuckles and an eye of soul light on its back. It drops only from Dark Angel Pathway Beyonder bosses
+The Uniqueness of the Hanged Man Pathway: a glove of pale leather with a hangman's rope round the wrist,
+bone plates on the knuckles and an eye of soul light on its back. It drops only from Hanged Man Pathway Beyonder bosses
 killed by a player. Held in **either hand** it is drawn on the hand itself, in first and third person; the eye and the
 veins under the leather glow brighter and bluer with every soul it holds (dim ash teal empty, soul cyan at 33).
 
@@ -1002,8 +1002,8 @@ Numbers: `HangedMan` (stats), `HangedManSouls` (33, 3 slots), `HangedManCapture`
 /give @s circle_of_inevitability:wheel_of_fortune
 ```
 
-The Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway: a bone white die with black edges and glowing blood
-red pips (luka, 2026-12-19). It drops only from Snake Of Mercury Beyonder bosses killed by a player. Held in **either
+The Uniqueness of the Wheel Of Fortune (Wheel of Fortune) Pathway: a bone white die with black edges and glowing blood
+red pips (luka, 2026-12-19). It drops only from Wheel Of Fortune Beyonder bosses killed by a player. Held in **either
 hand** it is drawn in the fingers, in first and third person; it turns slowly with its last face on top, is tossed and
 lands when it rolls, and its ivory shifts toward gold with Luck and toward a dark violet with Hex.
 
@@ -1021,7 +1021,7 @@ else on you it is **dormant**: its bars fill at **a quarter** of the speed and i
 
 Luck and Hex are separate: both can be high at once (they do not cancel). The bars are not the die's alone: **every
 creature has them** (fate/FortuneBars), and every older power that gave or took luck or laid the Misfortune curse now
-fills them (Snake Of Mercury, Angel Of Redemption, Knight Of Misfortune, Magnified Fate, the Circle, cleanses). Each
+fills them (Wheel Of Fortune, Eternal Aeon, Darkness, Magnified Fate, the Circle, cleanses). Each
 level of the Misfortune curse is 1 Misfortune. Those powers' rolls read Luck minus Hex.
 
 **The holder is spared** their own Fortune and Misfortune: while the die is on you, neither ever goes off on you. They
@@ -1088,7 +1088,7 @@ the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune"
 The Uniqueness of the Broker (Chaos Mist) Pathway of the Uncertain Mist: a clear glass sphere with pale white fog
 shifting inside (luka, 2026-12-21). It drops from the Sequence 0 and 1 bosses of the **Truth** Pathway, its own (`UNIQUENESSES`, full
 chance), and on a Beyonder of that Pathway it is awake wherever they carry it. It also drops from the bosses of two
-other Son of Chaos Pathways, **Prince Of Abolition** and **Hand Of Order**, killed by a player: beside (not instead of)
+other Son of Chaos Pathways, **Black Emperor** and **Justiciar**, killed by a player: beside (not instead of)
 their own Uniqueness, on its own roll (50% at Sequence 0, 12.5% at Sequence 1; `BeyonderMobRules.BORROWED_UNIQUENESSES`).
 
 Held in **either hand** it floats in the fingers, in first and third person; its fog thickens and grays as the Gray bar
@@ -1278,7 +1278,7 @@ tests; round 2: `chaos_mist_deal_gap`, `chaos_mist_chaos`, `chaos_mist_words`).
 
 ## Suppressing downsides
 
-Beyonders of the **Darkness** (Knight Of Misfortune) and **Death** (Pale Emperor) Pathways hold back what sealed
+Beyonders of the **Darkness** (Darkness) and **Death** (Death) Pathways hold back what sealed
 artifacts do to them, and so does **The Unlit Road**. The stronger the Beyonder, the more:
 
 | Source | Suppressed |
@@ -1391,7 +1391,7 @@ bearer. A new one is a declaration in one file:
 
 ```java
 public static final Uniqueness MY_UNIQUENESS = Uniqueness.create("my_uniqueness", "The Name")
-        .pathway("Conqueror")                                    // lends every catalog ability of this Pathway
+        .pathway("Red Priest")                                    // lends every catalog ability of this Pathway
         .power(UniquePower.of("my/power", "Name", "my/icon", 2, 20 * 3, "Description", MyAbilities::cast))
         .level("Low", 0, 0xD8B060).level("High", 50, 0xE8452A)  // corruption levels: name, from, colour
         .gate(sequence -> sequence <= 2 ? 1 : 0)                 // level needed by Sequence
@@ -1435,7 +1435,7 @@ end; `Wielder.killOutright()`, `DoomClock.takeAway(w)` and `DoomClock.tellNearby
 More options, used by the Black Emperor:
 
 ```java
-        .pathway("Prince Of Abolition", 3, 6, 7)                 // keys 3, 6, 7 open wheels: lend their entries; other keys as themselves
+        .pathway("Black Emperor", 3, 6, 7)                 // keys 3, 6, 7 open wheels: lend their entries; other keys as themselves
         .worn()                                                  // a helmet-slot item (a crown); the Uniqueness key (R) casts it
         .meter("Disorder")                                       // what the corruption is called on the HUD and in messages
         .damageDealt(.5f, 3f, .6f).damageTaken(.05f, .4f, 2f)    // rolled per hit instead of flat (min, max, skew)
@@ -1798,8 +1798,8 @@ show that icon in the GUI and a 3D orb everywhere else. docs/CHAOS_MIST_LOOKS.md
 
 ### A Uniqueness of a Pathway the mod lacks, and a chooser list of its own (The Mist Sphere)
 
-The Mist Sphere belongs to the Truth Pathway (since 2026-12-22): its bosses drop it, and it is awake anywhere on a
-Truth Beyonder. Before that Pathway existed it was only a **borrowed** Uniqueness, and that drop stays: `BeyonderMobRules.BORROWED_UNIQUENESSES`
+The Mist Sphere belongs to the Chaos Mist Pathway (since 2026-12-22): its bosses drop it, and it is awake anywhere on a
+Chaos Mist Beyonder. Before that Pathway existed it was only a **borrowed** Uniqueness, and that drop stays: `BeyonderMobRules.BORROWED_UNIQUENESSES`
 maps a Pathway to Uniquenesses its Sequence 0 and 1 bosses may drop **beside** their own, each on its own roll at
 `BORROWED_DROP_CHANCE` (half the own drop's chance). `BeyonderMobRules.UNIQUENESSES` is a `Map.ofEntries` now, so it
 has no 10-entry limit.

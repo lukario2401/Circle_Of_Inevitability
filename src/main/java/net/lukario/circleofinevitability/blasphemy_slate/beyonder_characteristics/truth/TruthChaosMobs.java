@@ -7,7 +7,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpells
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
 
-/** Key 7 of the Truth Pathway as a Beyonder mob casts it (MobKit). TruthMobs calls register() last. */
+/** Key 7 of the Chaos Mist Pathway as a Beyonder mob casts it (MobKit). TruthMobs calls register() last. */
 final class TruthChaosMobs {
 
     private static final String P = Truth.PATHWAY;

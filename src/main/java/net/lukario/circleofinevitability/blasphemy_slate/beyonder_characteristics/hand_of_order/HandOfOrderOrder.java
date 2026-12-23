@@ -36,7 +36,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Hand Of Order, key 7: the Order wheel (Balancer, Sequence 2). docs/pathways/HAND_OF_ORDER.md, "Key 7 wheel".
+ * Justiciar, key 7: the Order wheel (Balancer, Sequence 2). docs/pathways/HAND_OF_ORDER.md, "Key 7 wheel".
  *
  *   Balance (2)                 the enemy you look at is pulled down to your weight for a while: its damage, armor,
  *                               speed and max health lowered to yours (beyond/Physique); the heavier, the shorter
@@ -325,7 +325,7 @@ public final class HandOfOrderOrder {
         return "ho_proxy_" + player.getId();
     }
 
-    /** Every tick for a Hand Of Order: the proxy keeps its freedom, and pays when it ends. */
+    /** Every tick for a Justiciar: the proxy keeps its freedom, and pays when it ends. */
     static void tick(Player player, ServerLevel sl) {
         CompoundTag data = player.getPersistentData();
         if (!data.getBooleanOr(PROXY_ON, false)) return;

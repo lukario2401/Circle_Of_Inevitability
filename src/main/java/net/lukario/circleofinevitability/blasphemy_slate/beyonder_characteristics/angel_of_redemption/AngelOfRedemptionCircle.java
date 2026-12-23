@@ -669,7 +669,7 @@ final class AngelOfRedemptionCircle {
         }
 
         /**
-         * Every way an Angel Of Redemption cheats a death, in order: a Circle with "I would die", the Sinner form's second body,
+         * Every way an Eternal Aeon cheats a death, in order: a Circle with "I would die", the Sinner form's second body,
          * the Angel of Redemption's instinct (an ally), Inevitability (yourself). Then a death inside a Circle of Place.
          */
         @SubscribeEvent

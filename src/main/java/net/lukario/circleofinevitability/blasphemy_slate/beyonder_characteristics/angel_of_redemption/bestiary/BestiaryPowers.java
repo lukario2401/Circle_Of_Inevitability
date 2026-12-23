@@ -219,7 +219,7 @@ public final class BestiaryPowers {
     // Timed powers (AngelOfRedemption's events)
     // =========================
 
-    /** Every tick, for an Angel Of Redemption player: Wall Crawl climbs. */
+    /** Every tick, for an Eternal Aeon player: Wall Crawl climbs. */
     public static void tick(ServerPlayer player) {
         if (active(player, WALL_CRAWL) && player.horizontalCollision) {
             Vec3 motion = player.getDeltaMovement();

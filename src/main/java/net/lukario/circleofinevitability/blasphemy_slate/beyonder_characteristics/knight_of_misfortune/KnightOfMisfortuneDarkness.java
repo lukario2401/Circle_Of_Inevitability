@@ -41,7 +41,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Knight Of Misfortune, key 7: the Darkness and Concealment wheel (Horror Bishop, Sequence 3, and up).
+ * Darkness, key 7: the Darkness and Concealment wheel (Horror Bishop, Sequence 3, and up).
  * docs/pathways/KNIGHT_OF_MISFORTUNE.md, "Key 7 wheel".
  *
  *   Sword of Darkness         (3) a bone sword in your hand for SWORD_TICKS (status/ConjuredWeapon). A full swing that

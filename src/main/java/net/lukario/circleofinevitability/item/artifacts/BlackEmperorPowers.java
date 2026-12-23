@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The two powers only the Black Emperor's crown has (on top of every Prince Of Abolition ability it lends):
+ * The two powers only the Black Emperor's crown has (on top of every Black Emperor ability it lends):
  *
  *  Abolish a Rule (Sequence 1): a list of the rules of the world (combat/Abolish.Rule), each twice: abolished for you
  *  and yours, or turned against your enemies. It holds round you for ABOLISH_TICKS (x Their Order).

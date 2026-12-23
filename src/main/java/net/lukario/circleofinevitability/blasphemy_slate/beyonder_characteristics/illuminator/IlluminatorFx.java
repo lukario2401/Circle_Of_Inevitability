@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Illuminator (Paragon) pathway looks and sounds: every key, both casts, every wheel entry, the growth at
+ * How the Paragon pathway looks and sounds: every key, both casts, every wheel entry, the growth at
  * higher Sequences (two flasks and the acid puddle, Recall on an ally, Exploit Flaw on every mark, the arm cannon, the
  * steam form), the Appraised mark, the statuses, the passives that show and the melee combo. Visual only: nothing here
  * hurts, holds, hides, heals or moves anyone. The ability code does that, at the ticks named by the constants below
@@ -62,7 +62,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *               center, radius) every 3 seconds, ritualCleansed(sl, ally), ritualEnd(sl, center, radius, tag)
  *   Key 3   appraise(sl, player, target, weakness, ticks, tag) (the mark settles at APPRAISE_LANDS)
  *           sneak: exploitFlaw(sl, player, target) (it strikes at FLAW_LANDS), noFlaw(sl, player),
- *               constructTakenApart(sl, construct, destroyed); Illuminator: exploitAll(sl, player, targets)
+ *               constructTakenApart(sl, construct, destroyed); Paragon: exploitAll(sl, player, targets)
  *   Key 4   the Workshop wheel's pictures: WHEEL_CLOCKWORK_RIFLE, WHEEL_SPIRIT_CANNON, WHEEL_MYSTIC_BROOCH
  *           rifle(sl, player, rounds, armCannon) (round i leaves at RIFLE_FIRES + i * RIFLE_STEP), rifleShot(sl,
  *               player, from, to, weakness), ROUND for a Shot, rifleHit(sl, at, weakness)
@@ -411,7 +411,7 @@ public final class IlluminatorFx {
     // =====================================================================================
 
     public enum Status {
-        // what the Illuminator holds
+        // what the Paragon holds
         SURVEY("survey", "Survey", 0x4696F0),
         RITUAL("ritual", "Ritual Circle", 0xF3E6C4),
         BROOCH("brooch", "Mystic Brooch", 0x4696F0),
@@ -742,7 +742,7 @@ public final class IlluminatorFx {
 
     /**
      * Arcane Scholar (Environment Controller): where a Beyonder ability was cast, a faint column of equations in the
-     * caster's pathway color, seen by the Illuminator alone. Show it again every second or two while it is wanted.
+     * caster's pathway color, seen by the Paragon alone. Show it again every second or two while it is wanted.
      */
     public static void surveyResidue(ServerPlayer viewer, Vec3 at, int color) {
         for (int i = 0; i < 6; i++) {
@@ -835,7 +835,7 @@ public final class IlluminatorFx {
         });
     }
 
-    /** Illuminator: every Appraised enemy at once, a hairline to each. */
+    /** Paragon: every Appraised enemy at once, a hairline to each. */
     public static void exploitAll(ServerLevel sl, LivingEntity player, List<LivingEntity> targets) {
         for (LivingEntity target : targets) exploitFlaw(sl, player, target);
     }
@@ -1596,7 +1596,7 @@ public final class IlluminatorFx {
     /** How many mural scrolls stand in the ring. */
     public static final int MURAL_COUNT = 8;
 
-    /** Murals of history unfold in a ring 'radius' round the Illuminator for 'ticks', facing out, going where they go. */
+    /** Murals of history unfold in a ring 'radius' round the Paragon for 'ticks', facing out, going where they go. */
     public static void scrollsOfCivilization(ServerLevel sl, LivingEntity player, double radius, int ticks, String tag) {
         float start = randomYaw(sl);
         for (int k = 0; k < MURAL_COUNT; k++) {
@@ -1687,7 +1687,7 @@ public final class IlluminatorFx {
 
     // ---------- Masterwork
 
-    /** The Illuminator conducts for up to 'ticks': a baton in the hand, a ring of the score at their feet. */
+    /** The Paragon conducts for up to 'ticks': a baton in the hand, a ring of the score at their feet. */
     public static void masterwork(ServerLevel sl, LivingEntity player, double radius, int ticks, String tag) {
         ModelFx baton = BATON.scale(0.8f).fade(4, 6).key(0, pose().right(0.38f).forward(0.3f));
         for (int t = 0; t + 10 <= ticks && t < 300; t += 10) {                 // a beat every half second
@@ -1703,7 +1703,7 @@ public final class IlluminatorFx {
         sound(sl, player.position(), ModSounds.ILLUMINATOR_MASTERWORK, 2.0f, 1.0f);
     }
 
-    /** Every 10 ticks while the music plays: notes rise round the Illuminator and drift out to 'radius'. */
+    /** Every 10 ticks while the music plays: notes rise round the Paragon and drift out to 'radius'. */
     public static void masterworkTick(ServerLevel sl, LivingEntity player, double radius) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < 6; i++) {
@@ -1856,7 +1856,7 @@ public final class IlluminatorFx {
     // Passives
     // =====================================================================================
 
-    /** Starlight (Astronomer): at night under open sky, faint stars drift down onto the Illuminator now and then. */
+    /** Starlight (Astronomer): at night under open sky, faint stars drift down onto the Paragon now and then. */
     public static void starlight(ServerLevel sl, LivingEntity player) {
         Vec3 above = player.position().add(sl.getRandom().nextDouble() - 0.5, 3.0, sl.getRandom().nextDouble() - 0.5);
         ParticleShapes.spawn(sl, STAR_SPARK.gravity(0.01f).lifetime(40, 10), above, new Vec3(0, -0.04, 0));
@@ -1915,7 +1915,7 @@ public final class IlluminatorFx {
             .radius(1.0f).arc(150f).width(0.35f).lifetime(8).sweep(2);
 
     /**
-     * Hit 'step' (0, 1, 2) of the melee combo on 'target'. 0: a brass ring of gear teeth sweeps round the Illuminator.
+     * Hit 'step' (0, 1, 2) of the melee combo on 'target'. 0: a brass ring of gear teeth sweeps round the Paragon.
      * 1: a tilted ring of drifting pages, the other way. 2: either a blueprint spiral winding out on the ground, or two
      * crossed lines of equations on the target with a small lattice flashing round it.
      */

@@ -1,4 +1,4 @@
-# Apocalypse: weave suffering, harvest it, feed the mirrors
+# Demoness: weave suffering, harvest it, feed the mirrors
 
 The old “20 abilities cause a catastrophe” passive has been replaced by four interacting combat mechanics.
 The seven keys, Sequence unlocks, spirituality prices and catastrophe selection remain available.
@@ -26,7 +26,7 @@ of the victim** gains **25% charge**, capped at full. This spends the harvest wi
 healing suppression and Weakness retain their original duration.
 
 This lets a single dangerous enemy fuel your mirrors through a successful combo. Allies cannot supply
-seals or harvests, and another Apocalypse caster cannot spend your Despair.
+seals or harvests, and another Demoness caster cannot spend your Despair.
 
 ## Mirror Ambush
 

@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 
 /**
  * Unbound: every lock on an entity springs open at once, and for a moment nothing of that kind takes on it again.
- * For a lock picked, a chain slipped, a mind shaken free. Key Of Stars' Slip Free is built on it. Works from any
+ * For a lock picked, a chain slipped, a mind shaken free. Door's Slip Free is built on it. Works from any
  * class/ability, on players and mobs:
  *
  *   Unbound.free(target, 30, false);      // its roots and holds, harmful effects, fire and control end; for 1.5 s
@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  *
  *   Unbound.addBreaker(entity -> MyCharm.isCharmed(entity) && MyCharm.end(entity));
  *
- * Who has one today: nobody yet. Spirit Body Threads (Attendant Of Mysteries) run on the Attendant's own countdown,
+ * Who has one today: nobody yet. Spirit Body Threads (Fool) run on the Attendant's own countdown,
  * so they cannot be found from the one they hold; give them a breaker when that changes.
  *
  * free(...) takes off: every root put on it (root/Root; a Teleport root only when asked), every harmful potion effect,

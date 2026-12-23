@@ -1,7 +1,7 @@
 {
   "name": "The Goddess of Fate",
   "icon": "circle_of_inevitability:textures/gui/ability_menus/blade_of_fate/mythical_form.png",
-  "domain": "The Weaver of All Fates; The Symbol of Ultimate Judgement; The Eternal Goddess of the Future. A Fate's Attendant of the Blade Of Fate Pathway near you hears your prayers, and may answer.",
+  "domain": "The Weaver of All Fates; The Symbol of Ultimate Judgement; The Eternal Goddess of the Future. A Fate's Attendant of the Eternal Edict Pathway near you hears your prayers, and may answer.",
   "offering": "minecraft:string",
   "task": {
     "kind": "delivery",

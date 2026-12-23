@@ -28,7 +28,7 @@ import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import java.util.List;
 
 /**
- * The Mythical Form of the Truth Pathway: shifting fog (status/Form). Sequence 4: incomplete, 30 seconds, the outline
+ * The Mythical Form of the Chaos Mist Pathway: shifting fog (status/Form). Sequence 4: incomplete, 30 seconds, the outline
  * leaks. Sequence 3: a body of fog that fits through gaps, 45 seconds, and stops the abilities of whoever touches it.
  * Sequence 2: the full form, a great fog 8 blocks wide that flies, puts whoever is in it in disorder and corrupts whoever
  * stares at it, 60 seconds. Sequence 0: the Chaos Mist itself, 16 blocks wide, until ended, with no price; a double sneak

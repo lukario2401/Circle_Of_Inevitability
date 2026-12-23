@@ -64,8 +64,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Knight Of Misfortune: the Darkness Pathway of Lord of the Mysteries (docs/pathways/KNIGHT_OF_MISFORTUNE.md). Seven keys in
- * the Attendant Of Mysteries pattern, from Sleepless (Sequence 9) up to Darkness (Sequence 0). All seven keys and every
+ * The Darkness Pathway of Lord of the Mysteries (docs/pathways/KNIGHT_OF_MISFORTUNE.md). Seven keys in
+ * the Fool pattern, from Sleepless (Sequence 9) up to Darkness (Sequence 0). All seven keys and every
  * passive are written.
  *
  *   1 Night Sight     (Sleepless)      Spirit Vision: everything alive round you glows for you alone
@@ -98,7 +98,7 @@ import java.util.List;
  */
 public class KnightOfMisfortune {
 
-    public static final String PATHWAY = "Knight Of Misfortune";
+    public static final String PATHWAY = "Darkness";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)

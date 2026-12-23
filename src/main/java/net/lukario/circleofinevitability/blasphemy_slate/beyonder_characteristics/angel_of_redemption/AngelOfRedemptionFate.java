@@ -859,7 +859,7 @@ final class AngelOfRedemptionFate {
     // Ticks
     // =========================
 
-    /** Once a second for an Angel Of Redemption: River Sense from Sequence 5. */
+    /** Once a second for an Eternal Aeon Beyonder: River Sense from Sequence 5. */
     static void secondTick(ServerPlayer player, ServerLevel sl) {
         if (!Beyonder.hasSequence(player, AngelOfRedemption.FATE_APPROPRIATOR) || player.tickCount % 60 != 0) return;
         List<LivingEntity> near = sl.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RIVER_SENSE_RANGE),

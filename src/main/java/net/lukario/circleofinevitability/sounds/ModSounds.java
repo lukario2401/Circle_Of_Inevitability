@@ -14,15 +14,15 @@ import net.minecraftforge.registries.RegistryObject;
  *   Spells.sound(sl, at, ModSounds.BEAUTY_MOONRISE.get(), 1.0f, 1.0f);
  *
  * A new sound: its .ogg (mono, so it is placed in the world) in sounds/, an event in sounds.json with the same name
- * as here, a subtitle in lang/en_us.json, and a line below. The Beauty Goddess ones are made by
- * tools/model_gen/beauty_goddess/sounds.py, the Hand Of God ones by tools/model_gen/hand_of_god/sounds.py, the Abomination ones by
- * tools/model_gen/abomination/sounds.py, the Prince Of Abolition ones by tools/model_gen/prince_of_abolition/sounds.py, the
- * Knowledge Emperor ones by tools/model_gen/knowledge_emperor/sounds.py, the Illuminator ones by
- * tools/model_gen/illuminator/sounds.py, the Star Dragon ones by tools/model_gen/star_dragon/sounds.py, the Observer ones by
- * tools/model_gen/observer/sounds.py (the OBSERVER map), the Pale Emperor ones by tools/model_gen/pale_emperor/sounds.py
- * (the PALE_EMPEROR map), the Angel Of Redemption ones by tools/model_gen/eternal_aeon/sounds.py (the ANGEL_OF_REDEMPTION
- * map), the Truth ones by tools/model_gen/truth/sounds.py (the TRUTH map), the Blade Of Fate ones by
- * tools/model_gen/blade_of_fate/sounds.py (the BLADE_OF_FATE map) and the Key Of Stars
+ * as here, a subtitle in lang/en_us.json, and a line below. The Moon ones are made by
+ * tools/model_gen/beauty_goddess/sounds.py, the Twilight Giant ones by tools/model_gen/hand_of_god/sounds.py, the Chained ones by
+ * tools/model_gen/abomination/sounds.py, the Black Emperor ones by tools/model_gen/prince_of_abolition/sounds.py, the
+ * Hermit ones by tools/model_gen/knowledge_emperor/sounds.py, the Paragon ones by
+ * tools/model_gen/illuminator/sounds.py, the Condenser ones by tools/model_gen/star_dragon/sounds.py, the Sublunary Eye ones by
+ * tools/model_gen/observer/sounds.py (the OBSERVER map), the Death ones by tools/model_gen/pale_emperor/sounds.py
+ * (the PALE_EMPEROR map), the Eternal Aeon ones by tools/model_gen/eternal_aeon/sounds.py (the ANGEL_OF_REDEMPTION
+ * map), the Truth ones by tools/model_gen/truth/sounds.py (the TRUTH map), the Eternal Edict ones by
+ * tools/model_gen/blade_of_fate/sounds.py (the BLADE_OF_FATE map) and the Door Pathway
  * ones by tools/model_gen/key_of_stars/sounds.py, which write
  * the .ogg files, sounds.json and the subtitles' names.
  */
@@ -33,7 +33,7 @@ public final class ModSounds {
 
     private ModSounds() {}
 
-    /** Filthy Monarch presentation cues; no gameplay registration implied. */
+    /** Abyss presentation cues; no gameplay registration implied. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> FILTHY_MONARCH = java.util.Map.ofEntries(
             java.util.Map.entry("lawless_lunge", sound("filthy_monarch.lawless_lunge")),
             java.util.Map.entry("dirty_trick", sound("filthy_monarch.dirty_trick")),
@@ -95,7 +95,7 @@ public final class ModSounds {
             java.util.Map.entry("melee_swing", sound("filthy_monarch.melee_swing")),
             java.util.Map.entry("melee_impact", sound("filthy_monarch.melee_impact")));
 
-    /** Author (Spectator) asset cues; gameplay is designed in docs/pathways/author/AUTHOR.md. */
+    /** Visionary (Spectator) asset cues; gameplay is designed in docs/pathways/author/AUTHOR.md. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> AUTHOR = java.util.Map.ofEntries(
             java.util.Map.entry("observe", sound("author.observe")),
             java.util.Map.entry("spectator_state", sound("author.spectator_state")),
@@ -132,7 +132,7 @@ public final class ModSounds {
             java.util.Map.entry("script_trigger", sound("author.script_trigger")),
             java.util.Map.entry("field_end", sound("author.field_end")));
 
-    /** White Angel asset cues. Ability wiring can select a cue by its stable draft ID. */
+    /** Sun asset cues. Ability wiring can select a cue by its stable draft ID. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> WHITE_ANGEL = java.util.Map.ofEntries(
             java.util.Map.entry("hymn_of_valor", sound("white_angel.hymn_of_valor")),
             java.util.Map.entry("hymn_of_renewal", sound("white_angel.hymn_of_renewal")),
@@ -179,7 +179,7 @@ public final class ModSounds {
                 Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, name)));
     }
 
-    // ---------- Beauty Goddess (tools/model_gen/beauty_goddess/sounds.py) ----------
+    // ---------- Moon (tools/model_gen/beauty_goddess/sounds.py) ----------
 
     /** Flask thrown. */
     public static final RegistryObject<SoundEvent> BEAUTY_FLASK_THROW = sound("beauty_goddess.flask_throw");
@@ -238,7 +238,7 @@ public final class ModSounds {
     /** The Blood Moon rises. */
     public static final RegistryObject<SoundEvent> BEAUTY_BLOOD_MOON = sound("beauty_goddess.blood_moon");
 
-    // ---------- Hand Of God (tools/model_gen/hand_of_god/sounds.py) ----------
+    // ---------- Twilight Giant (tools/model_gen/hand_of_god/sounds.py) ----------
 
     /** A warrior charges. */
     public static final RegistryObject<SoundEvent> HAND_CHARGE = sound("hand_of_god.charge");
@@ -303,7 +303,7 @@ public final class ModSounds {
     /** A cage of light closes. */
     public static final RegistryObject<SoundEvent> HAND_CAGE = sound("hand_of_god.cage");
 
-    // ---------- Knight Of Misfortune (tools/model_gen/knight_of_misfortune/sounds.py) ----------
+    // ---------- Darkness (tools/model_gen/knight_of_misfortune/sounds.py) ----------
 
     /** Spirit Vision opens. */
     public static final RegistryObject<SoundEvent> KNIGHT_SPIRIT_VISION = sound("knight_of_misfortune.spirit_vision");
@@ -400,7 +400,7 @@ public final class ModSounds {
     /** Something dissolves into darkness. */
     public static final RegistryObject<SoundEvent> KNIGHT_DISSOLVE = sound("knight_of_misfortune.dissolve");
 
-    // ---- Abomination (made by tools/model_gen/abomination/sounds.py, played by AbominationFx)
+    // ---- Chained (made by tools/model_gen/abomination/sounds.py, played by AbominationFx)
     /** A chain of blood lashes out. */
     public static final RegistryObject<SoundEvent> ABOMINATION_CHAIN_WHIP = sound("abomination.chain_whip");
     /** Chains bind tight. */
@@ -494,7 +494,7 @@ public final class ModSounds {
     /** Roses heal. */
     public static final RegistryObject<SoundEvent> ABOMINATION_ROSE_HEAL = sound("abomination.rose_heal");
 
-    // ---------- Prince Of Abolition (tools/model_gen/prince_of_abolition/sounds.py) ----------
+    // ---------- Black Emperor (tools/model_gen/prince_of_abolition/sounds.py) ----------
 
     /** A gavel falls. */
     public static final RegistryObject<SoundEvent> ABOLITION_VERDICT = sound("prince_of_abolition.verdict");
@@ -579,7 +579,7 @@ public final class ModSounds {
     /** An order stands. */
     public static final RegistryObject<SoundEvent> ABOLITION_ORDER = sound("prince_of_abolition.order");
 
-    // ---------- Knowledge Emperor (tools/model_gen/knowledge_emperor/sounds.py) ----------
+    // ---------- Hermit (tools/model_gen/knowledge_emperor/sounds.py) ----------
 
     /** Hidden things are pried open. */
     public static final RegistryObject<SoundEvent> KNOWLEDGE_PRY = sound("knowledge_emperor.pry");
@@ -680,7 +680,7 @@ public final class ModSounds {
     /** The Law of Three. */
     public static final RegistryObject<SoundEvent> KNOWLEDGE_LAW_OF_THREE = sound("knowledge_emperor.law_of_three");
 
-    // ---------- Illuminator (tools/model_gen/illuminator/sounds.py) ----------
+    // ---------- Paragon (tools/model_gen/illuminator/sounds.py) ----------
 
     /** A flask is thrown. */
     public static final RegistryObject<SoundEvent> ILLUMINATOR_FLASK_THROW = sound("illuminator.flask_throw");
@@ -795,7 +795,7 @@ public final class ModSounds {
     /** A blueprint strike. */
     public static final RegistryObject<SoundEvent> ILLUMINATOR_BLUEPRINT_STRIKE = sound("illuminator.blueprint_strike");
 
-    // ---------- Star Dragon (tools/model_gen/star_dragon/sounds.py) ----------
+    // ---------- Condenser (tools/model_gen/star_dragon/sounds.py) ----------
 
     /** The stars are charted. */
     public static final RegistryObject<SoundEvent> STAR_DRAGON_STAR_CHART = sound("star_dragon.star_chart");
@@ -891,7 +891,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> STAR_DRAGON_PLANET_IMPACT = sound("star_dragon.planet_impact");
     /** Cracks of light burn. */
     public static final RegistryObject<SoundEvent> STAR_DRAGON_LIGHT_CRACKS = sound("star_dragon.light_cracks");
-    /** A Star Dragon roars. */
+    /** A Condenser roars. */
     public static final RegistryObject<SoundEvent> STAR_DRAGON_STAR_DRAGON = sound("star_dragon.star_dragon");
     /** Vast wings beat. */
     public static final RegistryObject<SoundEvent> STAR_DRAGON_DRAGON_WING = sound("star_dragon.dragon_wing");
@@ -918,10 +918,10 @@ public final class ModSounds {
     /** A heavy step. */
     public static final RegistryObject<SoundEvent> STAR_DRAGON_DENSE_STEP = sound("star_dragon.dense_step");
 
-    // ---------- Observer (tools/model_gen/observer/sounds.py writes the files, sounds.json and the subtitles)
+    // ---------- Sublunary Eye (tools/model_gen/observer/sounds.py writes the files, sounds.json and the subtitles)
 
     /**
-     * The Observer's sounds by name: event "observer.<name>". Play one with ModSounds.observer("bloom"). A new sound:
+     * The Sublunary Eye Pathway's sounds by name: event "observer.<name>". Play one with ModSounds.observer("bloom"). A new sound:
      * its function in tools/model_gen/observer/sounds.py, run it, and its name in this list.
      */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> OBSERVER = group("observer",
@@ -940,17 +940,17 @@ public final class ModSounds {
             "bloom", "bloom_flower", "fall_silent", "silenced", "wake", "erase", "erase_return", "unmade",
             "spirit_chime", "prayer");
 
-    /** One of the Observer's sounds (see OBSERVER). A name that is not there is a mistake in the code: it throws. */
+    /** One of the Sublunary Eye Pathway's sounds (see OBSERVER). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent observer(String name) {
         RegistryObject<SoundEvent> sound = OBSERVER.get(name);
         if (sound == null) throw new IllegalArgumentException("No Observer sound called " + name);
         return sound.get();
     }
 
-    // ---------- Pale Emperor (tools/model_gen/pale_emperor/sounds.py writes the files, sounds.json and the subtitles)
+    // ---------- Death (tools/model_gen/pale_emperor/sounds.py writes the files, sounds.json and the subtitles)
 
     /**
-     * The Pale Emperor's (Death pathway) sounds by name: event "pale_emperor.<name>". Play one with
+     * The Death Pathway's (Death pathway) sounds by name: event "pale_emperor.<name>". Play one with
      * ModSounds.paleEmperor("door_slam"), or through PaleEmperorFx, which plays them with every look. A new sound: its
      * function in tools/model_gen/pale_emperor/sounds.py, run it, and its name in this list.
      */
@@ -969,17 +969,17 @@ public final class ModSounds {
             "cycle", "cycle_return", "pallor", "pallor_dead", "legion_join", "legion_rebel", "hunted_chime",
             "undying");
 
-    /** One of the Pale Emperor's sounds (see PALE_EMPEROR). A name that is not there is a mistake in the code: it throws. */
+    /** One of the Death Pathway's sounds (see PALE_EMPEROR). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent paleEmperor(String name) {
         RegistryObject<SoundEvent> sound = PALE_EMPEROR.get(name);
-        if (sound == null) throw new IllegalArgumentException("No Pale Emperor sound called " + name);
+        if (sound == null) throw new IllegalArgumentException("No Death sound called " + name);
         return sound.get();
     }
 
-    // ---------- Conqueror (tools/model_gen/conqueror/sounds.py writes the files, sounds.json and the subtitles)
+    // ---------- Red Priest (tools/model_gen/conqueror/sounds.py writes the files, sounds.json and the subtitles)
 
     /**
-     * The Conqueror's (Red Priest pathway) sounds by name: event "conqueror.<name>". Play one with
+     * The Red Priest's (Red Priest pathway) sounds by name: event "conqueror.<name>". Play one with
      * ModSounds.conqueror("heavy_blast"). A new sound: its function in tools/model_gen/conqueror/sounds.py, run it, and
      * its name in this list.
      */
@@ -992,18 +992,18 @@ public final class ModSounds {
             "destruction_throw", "destruction_blast", "vortex", "heaven_sword", "self_sacrifice", "burned_out",
             "conquer_sealed");
 
-    /** One of the Conqueror's sounds (see CONQUEROR). A name that is not there is a mistake in the code: it throws. */
+    /** One of the Red Priest's sounds (see CONQUEROR). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent conqueror(String name) {
         RegistryObject<SoundEvent> sound = CONQUEROR.get(name);
         if (sound == null) throw new IllegalArgumentException("No Conqueror sound called " + name);
         return sound.get();
     }
 
-    // ---------- Angel Of Redemption (tools/model_gen/eternal_aeon/sounds.py writes the files, sounds.json and the
+    // ---------- Eternal Aeon (tools/model_gen/eternal_aeon/sounds.py writes the files, sounds.json and the
     // subtitles; keys 4-7 are drawn in sounds_fate.py next to it). Asset names keep the pathway's old name, eternal_aeon.
 
     /**
-     * The Angel Of Redemption's (Circle of Inevitability pathway) sounds by name: event "eternal_aeon.<name>". Play one
+     * The Eternal Aeon Pathway's (Circle of Inevitability pathway) sounds by name: event "eternal_aeon.<name>". Play one
      * with AngelOfRedemptionFx.sound(sl, at, "loop", 1f, 1f) or ModSounds.angelOfRedemption("loop"). A new sound: its
      * s_ function and subtitle in tools/model_gen/eternal_aeon/sounds.py (or sounds_fate.py), run it, and its name here.
      */
@@ -1030,19 +1030,19 @@ public final class ModSounds {
             "a_new_possibility", "river_dive", "river_rise", "it_is_inevitable", "inevitable_end", "great_cycle",
             "every_suffering", "redemption", "inevitability");
 
-    /** One of the Angel Of Redemption's sounds (see ANGEL_OF_REDEMPTION). A name that is not there is a mistake in the code: it throws. */
+    /** One of the Eternal Aeon Pathway's sounds (see ANGEL_OF_REDEMPTION). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent angelOfRedemption(String name) {
         RegistryObject<SoundEvent> sound = ANGEL_OF_REDEMPTION.get(name);
-        if (sound == null) throw new IllegalArgumentException("No Angel Of Redemption sound called " + name);
+        if (sound == null) throw new IllegalArgumentException("No Eternal Aeon sound called " + name);
         return sound.get();
     }
 
-    /** The Truth Pathway's (tools/model_gen/truth/sounds.py): play one with TruthFx.play(sl, at, "gavel", 1f, 1f). */
+    /** The Chaos Mist Pathway's (tools/model_gen/truth/sounds.py): play one with TruthFx.play(sl, at, "gavel", 1f, 1f). */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> TRUTH = group("truth",
             "coins", "stamp", "gavel", "deal", "whispers", "deconstruct", "profane", "truth_written", "flaw", "uncertain",
             "chaos_mist", "settled", "fog_form");
 
-    /** The Blade Of Fate Pathway's (tools/model_gen/blade_of_fate/sounds.py): play one with BladeOfFateFx.play(sl, at, "pluck", 1f, 1f). */
+    /** The Eternal Edict Pathway's (tools/model_gen/blade_of_fate/sounds.py): play one with BladeOfFateFx.play(sl, at, "pluck", 1f, 1f). */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> BLADE_OF_FATE = group("blade_of_fate",
             "movement_1", "movement_2", "movement_3", "crescendo", "phrase", "gentle", "tuning", "sour", "score_written",
             "pluck", "snap", "thread", "ripple", "pry", "read", "premonition", "foretell_true", "word", "vow", "fall_here",
@@ -1059,7 +1059,7 @@ public final class ModSounds {
         return java.util.Collections.unmodifiableMap(map);
     }
 
-    // ---------- Hand Of Order (tools/model_gen/hand_of_order/sounds.py, docs/pathways/HAND_OF_ORDER.md)
+    // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/HAND_OF_ORDER.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");
     /** A wave of Authority. */
@@ -1145,7 +1145,7 @@ public final class ModSounds {
     /** A gavel slams down. */
     public static final RegistryObject<SoundEvent> ORDER_GAVEL_SLAM = sound("hand_of_order.gavel_slam");
 
-    // ---------- Key Of Stars (tools/model_gen/key_of_stars/sounds.py, played by KeyOfStarsFx) ----------
+    // ---------- Door (tools/model_gen/key_of_stars/sounds.py, played by KeyOfStarsFx) ----------
 
     /** An illusory Door opens. */
     public static final RegistryObject<SoundEvent> STARS_DOOR_OPEN = sound("key_of_stars.door_open");
@@ -1244,7 +1244,7 @@ public final class ModSounds {
     /** A Key of Stars turns. */
     public static final RegistryObject<SoundEvent> STARS_KEY_TURN = sound("key_of_stars.key_turn");
 
-    /** Omniscient Eye resource cues; gameplay can select a cue by its asset-manifest key. */
+    /** White Tower resource cues; gameplay can select a cue by its asset-manifest key. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> OMNISCIENT_EYE = java.util.Map.ofEntries(
             java.util.Map.entry("reading", sound("omniscient_eye.reading")),
             java.util.Map.entry("ritual_circle", sound("omniscient_eye.ritual_circle")),
@@ -1278,7 +1278,7 @@ public final class ModSounds {
             java.util.Map.entry("madness_break", sound("omniscient_eye.madness_break")),
             java.util.Map.entry("tower_end", sound("omniscient_eye.tower_end")));
 
-    /** Generated God of Decay cues; incubation has no audible cast. */
+    /** Generated Second Law cues; incubation has no audible cast. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> GOD_OF_DECAY = java.util.Map.ofEntries(
             java.util.Map.entry("ulcerous_burst", sound("god_of_decay.ulcerous_burst")),
             java.util.Map.entry("carriers_touch", sound("god_of_decay.carriers_touch")),
@@ -1314,7 +1314,7 @@ public final class ModSounds {
             java.util.Map.entry("pathogen_pool", sound("god_of_decay.pathogen_pool")),
             java.util.Map.entry("weathering", sound("god_of_decay.weathering")));
 
-    /** Original Thunder God cues; disruption and Dance of Thunder are silent. */
+    /** Original Tyrant cues; disruption and Dance of Thunder are silent. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> THUNDER_GOD = java.util.Map.ofEntries(
             java.util.Map.entry("harpoon", sound("thunder_god.harpoon")),
             java.util.Map.entry("illusory_scales", sound("thunder_god.illusory_scales")),
@@ -1383,7 +1383,7 @@ public final class ModSounds {
             java.util.Map.entry("kingdom_end", sound("thunder_god.kingdom_end")),
             java.util.Map.entry("melee_swing", sound("thunder_god.melee_swing")));
 
-    /** Nature Walker presentation cues; original mono synthesis. */
+    /** Mother presentation cues; original mono synthesis. */
     public static final java.util.Map<String, RegistryObject<SoundEvent>> NATURE_WALKER = java.util.Map.ofEntries(
             java.util.Map.entry("thorn_seed", sound("nature_walker.thorn_seed")),
             java.util.Map.entry("heartfruit_seed", sound("nature_walker.heartfruit_seed")),

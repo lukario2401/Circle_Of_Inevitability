@@ -226,7 +226,7 @@ public final class ChaosMistGuiltGameTests {
 
     /** A strike of 6 at a pig: the guilty caster takes it, the pig nothing; a stack is paid and Gray earned. */
     private static MobAbility strikeSix() {
-        return MobAbility.of("Hand Of Order", 1, MobAbility.NORMAL).range(0).cooldown(0)
+        return MobAbility.of("Justiciar", 1, MobAbility.NORMAL).range(0).cooldown(0)
                 .cast((caster, target, sl) -> {
                     Spells.strike(caster, target, 6f);
                     return true;
@@ -235,7 +235,7 @@ public final class ChaosMistGuiltGameTests {
 
     private static Mob beyonder(GameTestHelper h, int x, int z) {
         Mob husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(x, 1, z), 60f, 60f);
-        BeyonderMobs.make(husk, "Hand Of Order", 0);                  // Sequence 0: every Hand Of Order ability is its
+        BeyonderMobs.make(husk, "Justiciar", 0);                  // Sequence 0: every Justiciar ability is its
         TestKit.health(husk, 60f, 60f);
         return husk;
     }
@@ -282,7 +282,7 @@ public final class ChaosMistGuiltGameTests {
         alwaysBackfire(h);
         Mob caster = beyonder(h, 1, 1);
         Guilt.mark(caster, p, 1);
-        MobAbility nothing = MobAbility.of("Hand Of Order", 1, MobAbility.NORMAL).range(0).cooldown(0).cast((c, t, sl) -> true);
+        MobAbility nothing = MobAbility.of("Justiciar", 1, MobAbility.NORMAL).range(0).cooldown(0).cast((c, t, sl) -> true);
         float before = caster.getHealth();
         MobCasting.forceCast(caster, nothing, caster, h.getLevel());
         h.assertTrue(GuiltBackfire.backfiring(caster), "The window is open");

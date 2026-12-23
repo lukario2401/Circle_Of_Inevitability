@@ -36,7 +36,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** The Blade Of Fate Pathway's mobs, its guide and its deity. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
+/** The Eternal Edict Pathway's mobs, its guide and its deity. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
 public final class BladeOfFateMobGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -105,7 +105,7 @@ public final class BladeOfFateMobGameTests {
             try {
                 ability.cast().run(mob, target, sl);
             } catch (RuntimeException e) {
-                CircleOfInevitability.LOGGER.error("A Blade Of Fate mob ability failed: {}", ability, e);
+                CircleOfInevitability.LOGGER.error("An Eternal Edict mob ability failed: {}", ability, e);
                 wrong.add(ability + ": " + e);
             }
             spawned.add(mob);

@@ -1,7 +1,7 @@
-# Author / Spectator asset collection
+# Visionary / Spectator asset collection
 
-The [ability design](AUTHOR.md) covers Spectator (9) through Visionary (0), with **Author** as the
-Sequence 1 class title. All 26 abilities are now playable through the registered Author pathway,
+The [ability design](AUTHOR.md) covers Spectator (9) through Visionary (0), with **Visionary** as the
+Sequence 1 class title. All 26 abilities are now playable through the registered Visionary pathway,
 with these resources connected through `AuthorFx` and registered sound events.
 
 ## Review
@@ -38,7 +38,7 @@ every owned resource hash, model bounds/pivot, ability-to-model mapping and stab
 All art and sounds are original procedural assets. Native pixel shapes and textured cube models are authored
 in the included generators; audio is synthesized without recordings or sample libraries. Preview labels
 use the system DejaVu font, which is not bundled. The preview renderer is adapted from this repository's
-White Angel renderer; the art and models are specific to Author.
+Sun renderer; the art and models are specific to Author.
 
 ## Stable IDs and visuals
 

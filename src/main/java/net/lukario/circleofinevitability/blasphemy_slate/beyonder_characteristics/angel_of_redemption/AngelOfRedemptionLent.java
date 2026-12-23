@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The Angel Of Redemption's trinity (key 7: the past Sinner, the present Sufferer, the future Angel of Redemption) lent
+ * The Eternal Aeon Pathway's trinity (key 7: the past Sinner, the present Sufferer, the future Angel of Redemption) lent
  * to someone outside the Pathway: the Unbroken Circle, its Uniqueness, casts these with the Uniqueness key. Each one is
  * the Pathway's own ability (AngelOfRedemptionTrinity), with what only a Beyonder of the Pathway has left out:
  * Return to the Past offers moments but no past selves, and Through the River rises Unharmed or Elsewhere but never

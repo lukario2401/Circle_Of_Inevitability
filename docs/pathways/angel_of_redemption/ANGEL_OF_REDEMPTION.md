@@ -1,10 +1,10 @@
-# Angel Of Redemption Pathway: Design
+# Eternal Aeon Pathway: Design
 
 *Circle Of Inevitability, docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md. Status: built (2026-12-08), every key on main; see Built so far. The working draft is the Claude Doc "Eternal Aeon Pathway: Design" (https://claude.ai/artifact/PBeSvgKoKmjhX3RTWuY1ij); keep the two in step. When the code is written, add a "What is built" section as in PALE_EMPEROR.md.*
 
 ## At a glance
 
-The Angel Of Redemption is a full new pathway (named after its Sequence 1; it was called the Eternal Aeon until 2026-12-09), Dancer (9) to Eternal Aeon (0), on 7 keys, built around one idea: **what is fated comes back around**. You dance spirits into your body, sign the ones you like into Contracts, swallow pain and let it out at the right moment, steal and trade pieces of other creatures' fates, close Circles that loop a target until its Destined Fate arrives, and at the top you walk the Past and the Future like rooms of a house. It is the pathway this mod is named after, so its systems tie into the ones already built (Luck, Misfortune, Grazing, sealed artifacts, the Ritual Table) instead of standing beside them.
+The Eternal Aeon Pathway is a full new pathway (named after its Sequence 0; it was called Angel Of Redemption, after its Sequence 1, from 2026-12-09 to 2026-12-23), Dancer (9) to Eternal Aeon (0), on 7 keys, built around one idea: **what is fated comes back around**. You dance spirits into your body, sign the ones you like into Contracts, swallow pain and let it out at the right moment, steal and trade pieces of other creatures' fates, close Circles that loop a target until its Destined Fate arrives, and at the top you walk the Past and the Future like rooms of a house. It is the pathway this mod is named after, so its systems tie into the ones already built (Luck, Misfortune, Grazing, sealed artifacts, the Ritual Table) instead of standing beside them.
 
 Source: the two Fandom wiki pages luka pasted (Eternal Aeon Pathway, and its Abilities page). Everything below is a proposal: cut, rename or change anything.
 
@@ -23,7 +23,7 @@ Source: the two Fandom wiki pages luka pasted (Eternal Aeon Pathway, and its Abi
 
 **The sacred three.** Three is holy to this pathway (Past, Present, Future; Beginning, Process, End), so the numbers keep landing on it: 3 Prophecy questions, 3 starting Contracts, 3 stored Fate Fragments, Circles of 3, 6 or 9 loops, 3 targets for a Fixed Fate, a three-headed giant. A pathway-wide passive, Beginning, Process, End, makes every third cast count (see Passives).
 
-**In code:** pathway name `"Angel Of Redemption"`, package `blasphemy_slate/beyonder_characteristics/angel_of_redemption/`; models, icons, data keys and `tools/model_gen/eternal_aeon` keep the old `eternal_aeon_` prefix. Colors: slate ash 0x8C93A8 (pathway color, free in `pathwayColor`), thorn black 0x1A161F, gray amber 0xA8916B, and tulip crimson 0xC2324B for every Destined Fate. The black thorn sigil (the mark on Lumian's chest) is the pathway's recurring picture: it glows on the caster's chest during dances, on a Circle's ring and on a fated target.
+**In code:** pathway name `"Eternal Aeon"`, package `blasphemy_slate/beyonder_characteristics/angel_of_redemption/`; models, icons, data keys and `tools/model_gen/eternal_aeon` keep the old `eternal_aeon_` prefix. Colors: slate ash 0x8C93A8 (pathway color, free in `pathwayColor`), thorn black 0x1A161F, gray amber 0xA8916B, and tulip crimson 0xC2324B for every Destined Fate. The black thorn sigil (the mark on Lumian's chest) is the pathway's recurring picture: it glows on the caster's chest during dances, on a Circle's ring and on a fated target.
 
 ## The systems underneath
 
@@ -43,7 +43,7 @@ Bestiary.creature(EntityType.ENDERMAN, 7)
 
 ### 2. Luck and Misfortune (keys 2 and 5)
 
-No new resource: the pathway reads and moves the luck that already exists. `status/Luck` is a signed reserve from -100 to +100 on any living thing, and `status/Misfortune` is the 0 to 10 mishap meter (both from Snake Of Mercury). Alms Monks see them, curse with them and trade them; Fate Appropriators take them out as Fate Fragments.
+No new resource: the pathway reads and moves the luck that already exists. `status/Luck` is a signed reserve from -100 to +100 on any living thing, and `status/Misfortune` is the 0 to 10 mishap meter (both from Wheel Of Fortune). Alms Monks see them, curse with them and trade them; Fate Appropriators take them out as Fate Fragments.
 
 ### 3. Contracts (key 3)
 
@@ -57,7 +57,7 @@ A Contract keeps one power of one creature for good. It costs a **price** once (
 
 A contracted power never hits harder than its creature's status allows. A Sequence 7 Blaze's volley stays a Sequence 7 volley even at Sequence 3, which is the wiki's point: low Contracts fade at the Demigod level unless you sign stronger creatures. Annulling is free, but the burden lingers for one in-game day.
 
-|  | Grazing (Profane Presbyter, Dark Angel) | Contracts (Angel Of Redemption) |
+|  | Grazing (Profane Presbyter, Hanged Man) | Contracts (Eternal Aeon) |
 | --- | --- | --- |
 | How you get it | Kill a Beyonder | Dance its spirit into you, then sign; nothing dies |
 | What you get | The whole soul: every power and passive | One power per Contract |
@@ -90,7 +90,7 @@ A target stronger than you (a boss, or a better Sequence) doubles the time for e
 
 ## The seven keys
 
-Every key is a wheel, as in the Dark Angel and Pale Emperor: sneak + key chooses an entry, the key alone fires the last pick (`AbilityWheel.selectThenFire().noCooldowns()`). Spirituality is the main limit. The only cooldowns are the ones the lore names (a Circle of the same kind every 3 minutes, Through the River every 3 minutes). Damaging entries grow 15% for each Sequence past the one they unlock at, and anything that lasts can be ended by picking it again, free.
+Every key is a wheel, as in the Hanged Man and Death: sneak + key chooses an entry, the key alone fires the last pick (`AbilityWheel.selectThenFire().noCooldowns()`). Spirituality is the main limit. The only cooldowns are the ones the lore names (a Circle of the same kind every 3 minutes, Through the River every 3 minutes). Damaging entries grow 15% for each Sequence past the one they unlock at, and anything that lasts can be ended by picking it again, free.
 
 | Key | Wheel | Opens at | Entries | Shows as | Class |
 | --- | --- | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ From Sequence 5 every thinking creature trails an illusory River of Fate, shown 
 **How they play**
 
 - **Fate Observation.** For 10 s (the wiki's time limit) a card shows three columns for the creature you look at within 32 blocks. Past: what last hurt it and who, what it last cast (`Casts.last`), what it killed lately. Present: health, effects, luck, Misfortune, Madness, Pathway and Sequence (`Dossier`). Future: every doom waiting on it (countdowns, stored damage, a Death fragment, Circle loops left, a death ward or Substitute armed) and its luck's direction. What a stronger Beyonder did shows blurred, and reading a target two or more Sequences above you costs 2 Madness. Circle Inhabitant (4): you filter out the dangerous parts, so no Madness.
-- **Fate Appropriation.** A small list shows the fragments this creature has (systems 5), then the channel starts. You hold them in body slots shown by the hotbar. The list also offers **Steal its Luck** and **Steal its Hex** (luka, 2026-12-19): a 2 s channel (doubled like Fortune's) that moves all of the creature's Luck or Hex straight into your own bar (fate/FortuneBars.transfer: its Luck resistance cuts it, it never overfills) and uses no slot, so it works even with your slots full. A Death fragment taken from a body locks its fate: nothing can raise it again (Pale Emperor's Resurrection, `Fallen.rise`). Circle Inhabitant (4): instant after a Fate Observation of the same target; Angels (Sequence 2 to 0 Beyonders) take 20 s.
+- **Fate Appropriation.** A small list shows the fragments this creature has (systems 5), then the channel starts. You hold them in body slots shown by the hotbar. The list also offers **Steal its Luck** and **Steal its Hex** (luka, 2026-12-19): a 2 s channel (doubled like Fortune's) that moves all of the creature's Luck or Hex straight into your own bar (fate/FortuneBars.transfer: its Luck resistance cuts it, it never overfills) and uses no slot, so it works even with your slots full. A Death fragment taken from a body locks its fate: nothing can raise it again (Death's Resurrection, `Fallen.rise`). Circle Inhabitant (4): instant after a Fate Observation of the same target; Angels (Sequence 2 to 0 Beyonders) take 20 s.
 - **Fate Exchange.** Pick a stored fragment, then a fate of the target's to take back (or nothing, to simply give). Aim at nothing to use it on yourself. Examples: give an enemy your Misfortune and take its Fortune; give a zombie Youth and it shrinks into a baby; give yourself Flight for 30 s; give a living enemy a Death and, 5 s later, that death comes for it (non-bosses with 60 max health or less die, players lose 40% of max health, bosses 15%). Different kinds take 6 s (the wiki's 5 to 6 minutes, in Minecraft time); Circle Inhabitant (4) makes every exchange instant.
 - **Magnified Fate.** The cast reads the surroundings and picks the fitting fate, which happens at a random moment in the next 10 s. Nothing outlandish, so every outcome is small. The rules are a list (`MagnifiedFates`), one line each:
   - a drop of 4+ blocks nearby: it stumbles toward the edge
@@ -291,7 +291,7 @@ Every trigger spends one loop and sends the target back; the last loop delivers 
 
 **How they play**
 
-- **Reenactment.** Opens the ledger (systems 6), deepest first, each row like "Neutron Star, 38 damage, from a Star Dragon". An ability is recast from you at the target (`Casts.recast` under `Echo.weaker`); anything else is reproduced by its kind: an explosion bursts on it, a fall lifts and slams it, fire or lava sets it burning, drowning drains its air, cold freezes it, lightning strikes it, wither or poison take hold, and a plain blow is struck by a ghostly copy of whoever dealt it. Strength: 75% of what you suffered at Sequence 3 ("a simulated reproduction", as Amon's supernova was), 100% at 2, 125% at 1, 150% at 0.
+- **Reenactment.** Opens the ledger (systems 6), deepest first, each row like "Neutron Star, 38 damage, from a Condenser". An ability is recast from you at the target (`Casts.recast` under `Echo.weaker`); anything else is reproduced by its kind: an explosion bursts on it, a fall lifts and slams it, fire or lava sets it burning, drowning drains its air, cold freezes it, lightning strikes it, wither or poison take hold, and a plain blow is struck by a ghostly copy of whoever dealt it. Strength: 75% of what you suffered at Sequence 3 ("a simulated reproduction", as Amon's supernova was), 100% at 2, 125% at 1, 150% at 0.
 - **Return to the Past.** A list of moments (5, 10, 20, 30 s ago; up to 60 s at Sequence 0) through `History` and `Rewind`, then the past selves: every Pathway and Sequence you have ever held, written down whenever yours changes. A past self lasts 30 s: its keys work at that Sequence (`PathwayAbilities`, `Beyonder.castUnbound`). A past self never brings back a Uniqueness (the wiki needs the current wielder's consent). In any past state you are a Sinner again, Depraved Nature included, even as an Angel of Redemption.
 - **Sins Come Due.** Needs a new small ledger of harm done (`status/Ledger`: damage each creature dealt and lives it took, kept 5 minutes). It takes 50% of all the damage it dealt, plus 10 for each animal or villager it killed and 20 for each player. A creature with no sins is refused, and nothing is spent.
 - **False Cause.** Four causes, each shown as a one-second sepia flash of a memory that never happened: **An old wound** (30% less max health for 60 s), **A sleepless week** (Slowness II, Weakness I, Mining Fatigue I, 20 s), **A broken oath** (luck -50, Misfortune +6), **A debt** (its abilities cost twice for 20 s; mobs cannot cast for 6 s). One false cause per creature every 30 s.
@@ -308,7 +308,7 @@ Every Sequence also grows what came before (the "strengthened abilities" of the 
 
 | Seq | Passive | What it does |
 | --- | --- | --- |
-| 9 to 0 | Beginning, Process, End | Every third Angel Of Redemption cast within 20 s is the End: it lands a third stronger and costs half. Three beads by the hotbar fill and empty. |
+| 9 to 0 | Beginning, Process, End | Every third Eternal Aeon cast within 20 s is the End: it lands a third stronger and costs half. Three beads by the hotbar fill and empty. |
 | 9 | Rhythm Master | 8% faster, 30% less fall damage, and while you dance you see living things through walls. |
 | 8 | Endurance | Powder snow never freezes you, Nausea never takes, hunger drains 20% slower. |
 | 8 | Humility | Ritual Spells cost 25% less and last 25% longer while you wear nothing heavier than leather and carry 9 item stacks or fewer (the wiki: act like a beggar). |
@@ -319,7 +319,7 @@ Every Sequence also grows what came before (the "strengthened abilities" of the 
 | 5 | River Sense | Creatures within 16 blocks that carry a fragment worth taking show a faint river ribbon. Rhythm Step grows to 6 blocks and your twisting shadow scares villagers. |
 | 4 | Partial Godhood | Immune to Charm (the wiki: resist a Despair's charm); Fate Observation filters danger; Appropriation and Exchange are instant after a reading. |
 | 3 | The Present | 20% less direct damage. The Suffering ledger opens. You hear anyone within 256 blocks who prays to the Circle at a Ritual Table, and can answer with luck +10. |
-| 2 | Depraved Nature | Sins Come Due and Reenactment hit 20% harder, but White Angel and Hand Of God purification hits you 50% harder, enemies' cleanses hurt you, and Degeneration (Profane Presbyter, Dark Angel) lasts twice as long on you. |
+| 2 | Depraved Nature | Sins Come Due and Reenactment hit 20% harder, but Sun and Twilight Giant purification hits you 50% harder, enemies' cleanses hurt you, and Degeneration (Profane Presbyter, Hanged Man) lasts twice as long on you. |
 | 1 | Redemption Instinct | Depraved Nature is gone (until you Return to the Past). Once every 5 minutes, an ally within 24 blocks who would die is redeemed instead, back at 30% health, with a bell only you hear. |
 | 0 | Inevitability | Circles have no cooldown. Once every 10 minutes, when you die you return to where and how you were 10 s earlier: a Circle that never needs drawing. |
 
@@ -338,25 +338,25 @@ One entry on key 4 that grows with you: the Ascetic's compressed giant becomes, 
 
 ## Fit with existing systems
 
-The Angel Of Redemption reuses more than it adds: luck, misfortune, history, rewinds, casts and the Ritual Table already exist. These are the places where it touches other parts of the mod.
+The Eternal Aeon reuses more than it adds: luck, misfortune, history, rewinds, casts and the Ritual Table already exist. These are the places where it touches other parts of the mod.
 
-| Existing system | How the Angel Of Redemption ties in |
+| Existing system | How the Eternal Aeon ties in |
 | --- | --- |
-| Grazing (Profane Presbyter, Dark Angel) | Contracts are its weaker cousin, as the wiki says (comparison in systems, 3). A Shepherd who grazes an Angel Of Redemption gets its wheel entries, except the ones that need its own state: Contract Book, Circles, Reenactment and Mythical Form are `.notCopyable()`. |
-| Snake Of Mercury | Shares `Luck` and `Misfortune`, so luck the Snake bestows can be taken as a Fortune fragment, and the Snake's Fate Resistance halves luck exchanges on it. The Snake's Loop and Reboot rewind a small area on a timer; Circles differ by having triggers, one target and a Destined Fate at the end. |
+| Grazing (Profane Presbyter, Hanged Man) | Contracts are its weaker cousin, as the wiki says (comparison in systems, 3). A Shepherd who grazes an Eternal Aeon gets its wheel entries, except the ones that need its own state: Contract Book, Circles, Reenactment and Mythical Form are `.notCopyable()`. |
+| Wheel Of Fortune | Shares `Luck` and `Misfortune`, so luck the Snake bestows can be taken as a Fortune fragment, and the Snake's Fate Resistance halves luck exchanges on it. The Snake's Loop and Reboot rewind a small area on a timer; Circles differ by having triggers, one target and a Destined Fate at the end. |
 | Sealed artifacts | Mental Compression adds a 30% share to `Suppression` while it is on, and Through the River's Unburdened silences downsides for 10 minutes. The pathway's Uniqueness is **The Unbroken Circle** (`item/artifacts/UnbrokenCircle.java`): a halo that turns by itself through Beginning, Process and End; players and modders see docs/SEALED_ARTIFACTS.md. It does not suppress (no `.suppresses(x)`). |
 | Ritual Table | A fourth deity, the Circle of Inevitability, is one JSON file in `data/circle_of_inevitability/circle_of_inevitability/ritual_deity/` (offerings: tulips and resin clumps). The Enigmatic Dance at its altar counts as a prayer, and friendship 50+ is the "backing of a great figure" that cuts Contract prices. |
-| Beyonder mobs | Adding "Angel Of Redemption" to `SequenceCommands.PATHWAYS` makes its mobs spawn by themselves. It needs a mob kit (`AngelOfRedemptionMobs`): Rhythm Step, Magnified Fate, a Misfortune exchange, a Circle that snaps a player back to where they stood, and a Reenactment of the last hit it took. |
-| Pale Emperor, `Fallen` | A Death fragment taken from a body locks its fate: Resurrection and `Fallen.rise` cannot raise it. `Fallen` also learns who killed each body, for the Memory Dance. |
+| Beyonder mobs | Adding "Eternal Aeon" to `SequenceCommands.PATHWAYS` makes its mobs spawn by themselves. It needs a mob kit (`AngelOfRedemptionMobs`): Rhythm Step, Magnified Fate, a Misfortune exchange, a Circle that snaps a player back to where they stood, and a Reenactment of the last hit it took. |
+| Death, `Fallen` | A Death fragment taken from a body locks its fate: Resurrection and `Fallen.rise` cannot raise it. `Fallen` also learns who killed each body, for the Memory Dance. |
 | `Madness`, `Fear`, Charm, `Slumber` | Mental Compression and Present State block them; reading a stronger Beyonder's River of Fate adds Madness. |
-| White Angel, Hand Of God, Degeneration | The Sinner's Depraved Nature makes purification and Degeneration hurt more (Sequence 2, and any past state). |
+| White Angel, Twilight Giant, Degeneration | The Sinner's Depraved Nature makes purification and Degeneration hurt more (Sequence 2, and any past state). |
 | `/sequence` field guide | `AngelOfRedemptionGuide`, built like `PaleEmperorGuide`: each wheel card uses its hover text, numbers come from `details(key)`. |
 
 Two ideas that reach beyond this pathway are under Questions for luka: compatible pathways for Characteristic switching, and a set bonus with the Vestments of the Inevitability.
 
 ## Models and icons (built 2026-12-08)
 
-Every look the pathway needs is made, before the ability code, as with the Pale Emperor and Observer. Nothing here does anything in play yet: `AngelOfRedemptionFx` only shows things. See them with `/angelofredemptionfx lineup`, `/angelofredemptionfx all` or `/angelofredemptionfx <name>`.
+Every look the pathway needs is made, before the ability code, as with the Death Pathway and Observer. Nothing here does anything in play yet: `AngelOfRedemptionFx` only shows things. See them with `/angelofredemptionfx lineup`, `/angelofredemptionfx all` or `/angelofredemptionfx <name>`.
 
 ![Box models](assets/models.png)
 ![Pictures](assets/pictures.png)
@@ -374,7 +374,7 @@ Every look the pathway needs is made, before the ability code, as with the Pale 
 | 7 Past, Present, Future | `suffering_ledger` (3 frames), `past_self`, `holy_pillar`, `redemption_bell`, `inevitable_crown` | `false_cause`, `inevitable_seal`, `great_cycle` |
 | Mythical Creature Form | `giant_incomplete` (4), `giant_sinner` (2), `giant_redemption` (1), `giant_aeon` (0): worn rigs drawn round the caster, `AngelOfRedemptionFx.giant(..., Form.forSequence(seq), ...)` | |
 
-Icons: one 16x16 icon per wheel entry (40, `AngelOfRedemptionFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Angel Of Redemption" to it).
+Icons: one 16x16 icon per wheel entry (40, `AngelOfRedemptionFx.WHEEL_ICONS`, with `contract` for the Contract rows), one per Fate Fragment kind (`Fragment.X.icon()`) and the HUD pathway icon (`PathwayHudIcon` already maps "Eternal Aeon" to it).
 
 Readings I took: "models" meant every visual asset (box models, pictures, icons) plus the Fx class and gallery that make them render, not the abilities. Sounds and particles came later: see Particles and sounds below. The giant was put in `models.py` (the `giant_*` models) instead of a separate `giant.py`. Contract rows share one icon; a creature-specific icon is one function in `icons.py` if wanted.
 
@@ -417,7 +417,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 
 ## Built so far
 
-**All three batches are on main: every key, Sequence 9 to 0.** Angel Of Redemption Beyonder mobs spawn and fight with their kit (`AngelOfRedemptionMobs`), and `/sequence` opens its field guide (`AngelOfRedemptionGuide`).
+**All three batches are on main: every key, Sequence 9 to 0.** Eternal Aeon Beyonder mobs spawn and fight with their kit (`AngelOfRedemptionMobs`), and `/sequence` opens its field guide (`AngelOfRedemptionGuide`).
 
 | Piece | Code |
 | --- | --- |
@@ -465,7 +465,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 - Present State and Mental Compression have no Charm to block, and Present State does not stop puppet control.
 - A New Possibility breaks Seals, Exile, ability locks, Silence, stored damage, a coming Death fragment and an enemy's Circle, and saves you from lava and the void. It does not break Enclosures, Decrees or hostile countdowns. With nothing to break, enemies within 24 blocks are slowed (Slowness II, 10 s) instead of "area powers at half speed".
 - The Present: hearing prayers to the Circle at a Ritual Table is not built.
-- Depraved Nature makes White Angel and Hand Of God hits 50% stronger on you; the extra Degeneration time is not built.
+- Depraved Nature makes Sun and Twilight Giant hits 50% stronger on you; the extra Degeneration time is not built.
 - The Mythical Form is drawn with the giant models; the Sinner's "every hit lands twice" is one hit at 150%.
 
 **Adding a Circle trigger or fate** is one value in `AngelOfRedemptionCircle.Trigger` (and a `met(entity, Trigger.X)` where it happens) or `AngelOfRedemptionCircle.Fate` (and a case in `befall`). Any pathway can loop something with `status/Circle`.
@@ -474,7 +474,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 
 ## Build plan
 
-It follows the Dark Angel and Pale Emperor layout: one class per wheel in `blasphemy_slate/beyonder_characteristics/eternal_aeon/`, numbers as constants at the top of each class, and every reusable piece written so other pathways can use it. Once approved, this doc becomes `docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md`.
+It follows the Hanged Man and Death layout: one class per wheel in `blasphemy_slate/beyonder_characteristics/eternal_aeon/`, numbers as constants at the top of each class, and every reusable piece written so other pathways can use it. Once approved, this doc becomes `docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md`.
 
 **Pathway files.** `AngelOfRedemption` (keys, wheels, hover texts, passives, growth), one class per wheel (`AngelOfRedemptionDance`, `AngelOfRedemptionRituals`, `AngelOfRedemptionContracts`, `AngelOfRedemptionEndurance`, `AngelOfRedemptionFate`, `AngelOfRedemptionCircle`, `AngelOfRedemptionTrinity`), `AngelOfRedemptionFx` (looks and sounds), `AngelOfRedemptionGuide`, `AngelOfRedemptionMobs`, `AngelOfRedemptionGameTests` (`-PangelOfRedemptionTests`). Icons from `tools/model_gen/eternal_aeon/icons.py`, the giant from `giant.py`.
 
@@ -492,7 +492,7 @@ It follows the Dark Angel and Pale Emperor layout: one class per wheel in `blasp
 | `PastSelves` | `beyonder/` | Every Pathway and Sequence a player has held |
 | `Inevitable` | `status/` | An outcome that ignores wards, stand-ins and teleports |
 
-**Batches**, each pushed to main for luka to test, as with the Dark Angel:
+**Batches**, each pushed to main for luka to test, as with the Hanged Man:
 
 1. Keys 1 to 3 (Sequences 9 to 7): Dance, Ritual Spells, Contract Book, the Bestiary and Contract screen, passives 9 to 7, Circle of Inevitability deity JSON.
 2. Keys 4 and 5 (Sequences 6 and 5): Endurance with Pent-up, River of Fate with Fate Fragments and Magnified Fate, passives 6 and 5.
@@ -507,10 +507,10 @@ Tests to write first: signing a Contract applies its burden and annulling keeps 
 3. **Burdens.** Contract burdens are permanent while the Contract holds. I kept clear of the downsides you ruled out for Uniquenesses (random movement, mobs hunting you, corruption, meters). Are permanent burdens fine for a pathway?
 4. **The sacred three.** Keep Beginning, Process, End (every third cast a third stronger and half price), or cut it?
 5. **Advancing by prayer.** The wiki says this pathway advances by praying to the Circle for a Boon. Should an Enigmatic Dance at a Circle of Inevitability altar add digestion (say 2%, once per in-game day)? It would be the mod's first acting rule.
-6. **Build and push.** It is a big pathway. Three batches pushed straight to main, as with the Dark Angel, or would you rather review each one first?
+6. **Build and push.** It is a big pathway. Three batches pushed straight to main, as with the Hanged Man, or would you rather review each one first?
 
 **Ideas that reach beyond this pathway** (I think they fit well; nothing is built until you say so):
 
-- **Compatible pathways.** The wiki lists the pathways the Angel Of Redemption can switch with by Characteristic: Wheel of Fortune (Snake Of Mercury), Error (Worm Of Time), Demoness (Apocalypse), Red Priest (Conqueror), Darkness (Knight Of Misfortune), Death (Pale Emperor), Twilight Giant (Hand Of God). `CharacteristicConsumption` could give neighbors double the switch chance, mod-wide.
-- **The Vestments of the Inevitability.** The armor shares the pathway's name. Worn in full by an Angel Of Redemption, it could give every Circle a free loop, or make Destined Fates need one step fewer.
-- **A Uniqueness slot.** The black thorn sigil would make a fine Angel Of Redemption Uniqueness one day, following your Uniqueness rules (no lent abilities, two modes, tasks and backlash).
+- **Compatible pathways.** The wiki lists the pathways the Eternal Aeon Pathway can switch with by Characteristic: Wheel of Fortune (Wheel Of Fortune), Error, Demoness, Red Priest, Darkness, Death, Twilight Giant. `CharacteristicConsumption` could give neighbors double the switch chance, mod-wide.
+- **The Vestments of the Inevitability.** The armor shares the pathway's name. Worn in full by an Eternal Aeon Beyonder, it could give every Circle a free loop, or make Destined Fates need one step fewer.
+- **A Uniqueness slot.** The black thorn sigil would make a fine Eternal Aeon Uniqueness one day, following your Uniqueness rules (no lent abilities, two modes, tasks and backlash).

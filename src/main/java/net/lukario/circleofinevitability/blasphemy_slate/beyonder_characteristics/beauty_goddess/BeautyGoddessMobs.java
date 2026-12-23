@@ -15,9 +15,9 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Beauty Goddess abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Moon abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * The Beauty Goddess's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing),
+ * The Moon Pathway's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing),
  * so a mob runs the code a player does: the wheel entries through MobSpells.aimedEntry, the keys' parts once it has
  * paid (or MobSpells.paidCore for the ones that pay inside). As for a player, casting brings it out of its moonlight
  * and shadow forms first. BeautyGoddessMobs.Events keeps its casts going as a player's tick does.
@@ -163,7 +163,7 @@ public final class BeautyGoddessMobs {
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class Events {
 
-        /** A Beauty Goddess mob: its potions, forms and swarm run out as a player's do. */
+        /** A Moon mob: its potions, forms and swarm run out as a player's do. */
         @SubscribeEvent
         public static void onBeautyGoddessMobTick(LivingEvent.LivingTickEvent event) {
             if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel sl)) return;

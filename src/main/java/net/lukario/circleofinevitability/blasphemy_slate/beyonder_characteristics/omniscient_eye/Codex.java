@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 public final class Codex {
     private Codex() {}
     public static boolean enabled(Player p) {
-        return SoulCore.getPathway(p).equals("Omniscient Eye") && SoulCore.getSequence(p) <= 6;
+        return SoulCore.getPathway(p).equals("White Tower") && SoulCore.getSequence(p) <= 6;
     }
     public static final AbilityStudy LIBRARY=new AbilityStudy("omniscient_codex");
     static CompoundTag data(Player p) { return LIBRARY.data(p); }

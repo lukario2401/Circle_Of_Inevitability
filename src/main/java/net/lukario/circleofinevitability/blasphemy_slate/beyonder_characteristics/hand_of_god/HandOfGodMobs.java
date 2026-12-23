@@ -20,9 +20,9 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.List;
 
 /**
- * Hand Of God abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Twilight Giant abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * Every Hand Of God ability is written for any caster (its caster a LivingEntity, its aim the caster's facing), so a
+ * Every Twilight Giant ability is written for any caster (its caster a LivingEntity, its aim the caster's facing), so a
  * mob casts the very code a player does: MobSpells.aimedCore runs a key's ability once it is paid for, and
  * MobSpells.aimedEntry turns the mob to its target and runs a wheel entry (each entry is an ability of its own: a mob
  * has no wheel). What a player's swing does (Grandmaster's Edge, the Sword of Dawn, Alchemy's coat, the Riposte

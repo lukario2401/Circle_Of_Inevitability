@@ -58,7 +58,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * The Death Servant's upper abilities: everything the Pale Emperor (the Death Pathway) holds from Undying (4) to Death (0),
+ * The Death Servant's upper abilities: everything the Death (the Death Pathway) holds from Undying (4) to Death (0),
  * cast by the servant on its own, and the abilities only Death's herald has (sequence -1). The lower half (9 to 5) is
  * ServantAbilitiesLower.
  *
@@ -833,7 +833,7 @@ public final class ServantAbilitiesUpper {
 
     // Feather Seal (awake): up to SEAL_TARGETS foes the servant sees within FEATHER_RANGE are sealed (held, Sealed, in
     // the dark) while it stays within SEAL_LEASH, FEATHER_TICKS at most, a level paler each second. At dead color the
-    // Pale Emperor's own rule claims them: a non-boss dies, anything else loses a quarter of its life.
+    // Death's own rule claims them: a non-boss dies, anything else loses a quarter of its life.
     static final double FEATHER_RANGE = 30.0;
     static final int SEAL_TARGETS = 3;
     static final double SEAL_LEASH = 40.0;

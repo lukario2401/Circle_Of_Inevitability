@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Knowledge Emperor (Hermit) pathway looks and sounds: every key, both casts, every wheel entry, the growth at
+ * How the Hermit pathway looks and sounds: every key, both casts, every wheel entry, the growth at
  * higher Sequences (Eyes of Secret Inquiry, the Knowledge Orbs, three lances), the shared Study eye and scroll pouch,
  * the passives that show and the melee combo. Visual only: nothing here hurts, holds, hides, heals or moves anyone.
  * The ability code does that, at the ticks named by the constants below (..._LANDS, ..._OPENS, ..._RISEN...), with

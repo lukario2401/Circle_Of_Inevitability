@@ -29,7 +29,7 @@ import java.util.*;
 /** Marauder through Trojan Horse of Destiny. See docs/pathways/WORM_OF_TIME.md for bindings and adaptations. */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class WormOfTimePowers {
-    public static final String PATHWAY = "Worm Of Time";
+    public static final String PATHWAY = "Error";
     public static final String DECRYPTED = "worm_of_time_decrypted";
     private static final String AVATARS = "worm_of_time_avatars";
     private static final Map<UUID, Long> SUCCESSION = new HashMap<>();

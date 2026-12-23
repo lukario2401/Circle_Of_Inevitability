@@ -9,7 +9,7 @@
   "enraged_weight_multiplier": 1.8,
   "passives": true,
   "attacks": {
-    "Star Dragon/1": {
+    "Condenser/1": {
       "enabled": true,
       "weight": 6,
       "windup_ticks": 10,
@@ -21,11 +21,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/2/gravity_abnormality",
-        "Star Dragon/3/sneak"
+        "Condenser/2/gravity_abnormality",
+        "Condenser/3/sneak"
       ]
     },
-    "Star Dragon/1/sneak": {
+    "Condenser/1/sneak": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 10,
@@ -37,7 +37,7 @@
       "max_health": 1,
       "animation": "ward"
     },
-    "Star Dragon/2/gravity_abnormality": {
+    "Condenser/2/gravity_abnormality": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 12,
@@ -49,11 +49,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/6/sneak",
-        "Star Dragon/2/weakening_ray"
+        "Condenser/6/sneak",
+        "Condenser/2/weakening_ray"
       ]
     },
-    "Star Dragon/2/electromagnetic_attraction": {
+    "Condenser/2/electromagnetic_attraction": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 12,
@@ -65,11 +65,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/4",
-        "Star Dragon/3/sneak"
+        "Condenser/4",
+        "Condenser/3/sneak"
       ]
     },
-    "Star Dragon/2/cosmic_void": {
+    "Condenser/2/cosmic_void": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 12,
@@ -81,11 +81,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/2/sunlight_ray"
+        "Condenser/7/fusion_cluster",
+        "Condenser/2/sunlight_ray"
       ]
     },
-    "Star Dragon/2/weakening_ray": {
+    "Condenser/2/weakening_ray": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 12,
@@ -97,11 +97,11 @@
       "max_health": 1,
       "animation": "ray",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/3/sneak"
+        "Condenser/7/fusion_cluster",
+        "Condenser/3/sneak"
       ]
     },
-    "Star Dragon/2/sunlight_ray": {
+    "Condenser/2/sunlight_ray": {
       "enabled": true,
       "weight": 12,
       "windup_ticks": 15,
@@ -113,7 +113,7 @@
       "max_health": 1,
       "animation": "ray"
     },
-    "Star Dragon/3": {
+    "Condenser/3": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 10,
@@ -125,11 +125,11 @@
       "max_health": 1,
       "animation": "ward",
       "followups": [
-        "Star Dragon/4",
-        "Star Dragon/4/sneak"
+        "Condenser/4",
+        "Condenser/4/sneak"
       ]
     },
-    "Star Dragon/3/sneak": {
+    "Condenser/3/sneak": {
       "enabled": true,
       "weight": 14,
       "windup_ticks": 12,
@@ -141,11 +141,11 @@
       "max_health": 1,
       "animation": "ray",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/6/sneak"
+        "Condenser/7/fusion_cluster",
+        "Condenser/6/sneak"
       ]
     },
-    "Star Dragon/4": {
+    "Condenser/4": {
       "enabled": true,
       "weight": 12,
       "windup_ticks": 12,
@@ -157,11 +157,11 @@
       "max_health": 1,
       "animation": "surge",
       "followups": [
-        "Star Dragon/3/sneak",
-        "Star Dragon/2/weakening_ray"
+        "Condenser/3/sneak",
+        "Condenser/2/weakening_ray"
       ]
     },
-    "Star Dragon/4/sneak": {
+    "Condenser/4/sneak": {
       "enabled": true,
       "weight": 8,
       "windup_ticks": 18,
@@ -173,7 +173,7 @@
       "max_health": 1,
       "animation": "transform"
     },
-    "Star Dragon/5/heavybringing": {
+    "Condenser/5/heavybringing": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 15,
@@ -185,11 +185,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/7/neutron_star",
-        "Star Dragon/4"
+        "Condenser/7/neutron_star",
+        "Condenser/4"
       ]
     },
-    "Star Dragon/5/fate_convergence": {
+    "Condenser/5/fate_convergence": {
       "enabled": true,
       "weight": 8,
       "windup_ticks": 12,
@@ -201,7 +201,7 @@
       "max_health": 1,
       "animation": "ward"
     },
-    "Star Dragon/5/heavy_sphere": {
+    "Condenser/5/heavy_sphere": {
       "enabled": true,
       "weight": 10,
       "windup_ticks": 18,
@@ -213,11 +213,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/5/series_of_rays"
+        "Condenser/7/fusion_cluster",
+        "Condenser/5/series_of_rays"
       ]
     },
-    "Star Dragon/5/series_of_rays": {
+    "Condenser/5/series_of_rays": {
       "enabled": true,
       "weight": 12,
       "windup_ticks": 18,
@@ -229,7 +229,7 @@
       "max_health": 1,
       "animation": "ray"
     },
-    "Star Dragon/5/remote_sight": {
+    "Condenser/5/remote_sight": {
       "enabled": true,
       "weight": 6,
       "windup_ticks": 10,
@@ -241,7 +241,7 @@
       "max_health": 1,
       "animation": "ward"
     },
-    "Star Dragon/6": {
+    "Condenser/6": {
       "enabled": true,
       "weight": 12,
       "windup_ticks": 18,
@@ -253,7 +253,7 @@
       "max_health": 1,
       "animation": "cast"
     },
-    "Star Dragon/6/sneak": {
+    "Condenser/6/sneak": {
       "enabled": true,
       "weight": 12,
       "windup_ticks": 18,
@@ -265,11 +265,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/7/planetfall",
-        "Star Dragon/3/sneak"
+        "Condenser/7/planetfall",
+        "Condenser/3/sneak"
       ]
     },
-    "Star Dragon/7/fusion_cluster": {
+    "Condenser/7/fusion_cluster": {
       "enabled": true,
       "weight": 14,
       "windup_ticks": 25,
@@ -281,7 +281,7 @@
       "max_health": 1,
       "animation": "cast"
     },
-    "Star Dragon/7/radiant_angel_form": {
+    "Condenser/7/radiant_angel_form": {
       "enabled": true,
       "weight": 16,
       "windup_ticks": 25,
@@ -293,11 +293,11 @@
       "max_health": 1,
       "animation": "transform",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/6"
+        "Condenser/7/fusion_cluster",
+        "Condenser/6"
       ]
     },
-    "Star Dragon/7/time_dilation": {
+    "Condenser/7/time_dilation": {
       "enabled": true,
       "weight": 18,
       "windup_ticks": 20,
@@ -309,11 +309,11 @@
       "max_health": 1,
       "animation": "ward",
       "followups": [
-        "Star Dragon/7/planetfall",
-        "Star Dragon/6/sneak"
+        "Condenser/7/planetfall",
+        "Condenser/6/sneak"
       ]
     },
-    "Star Dragon/7/planetfall": {
+    "Condenser/7/planetfall": {
       "enabled": true,
       "weight": 22,
       "windup_ticks": 28,
@@ -325,11 +325,11 @@
       "max_health": 1,
       "animation": "cast",
       "followups": [
-        "Star Dragon/3/sneak",
-        "Star Dragon/7/fusion_cluster"
+        "Condenser/3/sneak",
+        "Condenser/7/fusion_cluster"
       ]
     },
-    "Star Dragon/7/star_dragon_form": {
+    "Condenser/7/star_dragon_form": {
       "enabled": true,
       "weight": 24,
       "windup_ticks": 24,
@@ -341,11 +341,11 @@
       "max_health": 1,
       "animation": "transform",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/7/planetfall"
+        "Condenser/7/fusion_cluster",
+        "Condenser/7/planetfall"
       ]
     },
-    "Star Dragon/7/neutron_star": {
+    "Condenser/7/neutron_star": {
       "enabled": true,
       "weight": 20,
       "windup_ticks": 22,
@@ -357,11 +357,11 @@
       "max_health": 1,
       "animation": "transform",
       "followups": [
-        "Star Dragon/3",
-        "Star Dragon/4"
+        "Condenser/3",
+        "Condenser/4"
       ]
     },
-    "Star Dragon/7/singularity": {
+    "Condenser/7/singularity": {
       "enabled": true,
       "weight": 28,
       "windup_ticks": 32,
@@ -373,11 +373,11 @@
       "max_health": 0.7,
       "animation": "cast",
       "followups": [
-        "Star Dragon/7/fusion_cluster",
-        "Star Dragon/3/sneak"
+        "Condenser/7/fusion_cluster",
+        "Condenser/3/sneak"
       ]
     },
-    "Star Dragon/7/quantum_uncertainty": {
+    "Condenser/7/quantum_uncertainty": {
       "enabled": true,
       "weight": 16,
       "windup_ticks": 18,
@@ -389,8 +389,8 @@
       "max_health": 1,
       "animation": "ward",
       "followups": [
-        "Star Dragon/6/sneak",
-        "Star Dragon/3/sneak"
+        "Condenser/6/sneak",
+        "Condenser/3/sneak"
       ]
     }
   },

@@ -46,7 +46,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * Key 1 of the Blade Of Fate Pathway, Fate Sensation (Dreamless, Sequence 9): feeling who is near and who hunts you,
+ * Key 1 of the Eternal Edict Pathway, Fate Sensation (Dreamless, Sequence 9): feeling who is near and who hunts you,
  * plucking a thread out of an enemy, following a thread to what it is tied to, and stepping out of a blow before it
  * falls.
  *

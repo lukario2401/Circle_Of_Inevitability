@@ -39,7 +39,7 @@ import java.util.Set;
 
 public class WormOfTime {
 
-    private static final String PATHWAY = "Worm Of Time";
+    private static final String PATHWAY = "Error";
 
     static {
         // Single-key casts are limited by spirituality; AbilityWheel owns its separate cooldowns.
@@ -552,6 +552,6 @@ public class WormOfTime {
 
     private static boolean canUseCharacteristic(Player player, boolean bypassClassCheck){
         if (bypassClassCheck) return true;
-        return "Worm Of Time".equals(SoulCore.getPathway(player));
+        return "Error".equals(SoulCore.getPathway(player));
     }
 }

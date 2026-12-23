@@ -1,4 +1,4 @@
-# Filthy Monarch asset collection
+# Abyss asset collection
 
 Presentation assets for all **35 abilities** in [the supplied design](FILTHY_MONARCH.md): six direct casts and 29 entries across four wheels. The asset library includes sound registrations, pathway HUD icon lookup and an operator preview command. All **35 abilities have combat implementations**, including unlocks, counters, summons, passives and key routing; see the [gameplay guide](FILTHY_MONARCH_GAMEPLAY.md). The supplied design is preserved as reference, including its unresolved balance questions.
 
@@ -17,7 +17,7 @@ Pale sulfur blue `#7FD8FF`, icy core `#E6FAFF`, abyss black `#120A0E`, venetian 
 
 [All models](assets/models.png) · [HUD and particles](assets/hud_particles.png) · [Animated forms](assets/forms.gif) · [Sound sampler](assets/sound_sampler.ogg) ([cue times](assets/sound_sampler.json)).
 
-These are software renders of the actual model geometry and UVs. Each model is framed independently. The Abyss silhouette cycles through a shared abstract form; viewer-specific fear or desire appearances require gameplay/client state that this asset pack does not provide. Full Bloody Archduke and Filthy Monarch mythical forms remain outside the supplied design's scope. Foul Tongue cues are original synthetic formant effects, not intelligible spoken words or actor recordings.
+These are software renders of the actual model geometry and UVs. Each model is framed independently. The Abyss silhouette cycles through a shared abstract form; viewer-specific fear or desire appearances require gameplay/client state that this asset pack does not provide. Full Bloody Archduke and Abyss mythical forms remain outside the supplied design's scope. Foul Tongue cues are original synthetic formant effects, not intelligible spoken words or actor recordings.
 
 ## In-game inspection
 

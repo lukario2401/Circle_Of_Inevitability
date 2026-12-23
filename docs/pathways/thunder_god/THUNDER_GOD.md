@@ -1,12 +1,12 @@
-# Thunder God: ability design
+# Tyrant: ability design
 
 **Implementation update:** Sequences 9–0, all five wheels and Source of Wrath are playable; see [controls, costs and tests](THUNDER_GOD_IMPLEMENTATION.md). The original draft below is preserved, including its starting numbers and deferred questions.
 
 Design only · for the Circle Of Inevitability repo · drafted by Claude, November 1, 2026 · no code written yet
 
-The Thunder God Pathway is the Tyrant Pathway of Lord of the Mysteries, the Hierophant tarot card: Sailor (9), Folk of Rage (8), Seafarer (7), Wind-blessed (6), Ocean Songster (5), Cataclysmic Interrer (4), Sea King (3), Calamity (2), Thunder God (1), Tyrant (0). Above the Sequence: God Almighty. Sefirah: Chaos Sea. Source: the Tyrant Pathway and Tyrant Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no active ability for the Sailor (9) and almost none for the Sea King (3) beyond authorities, so those are designed from the Pathway's themes. Sequences 1 and 0 are written out in full, because the wiki has plenty for them.
+The Tyrant Pathway is one of the Pathways of Lord of the Mysteries, the Hierophant tarot card: Sailor (9), Folk of Rage (8), Seafarer (7), Wind-blessed (6), Ocean Songster (5), Cataclysmic Interrer (4), Sea King (3), Calamity (2), Thunder God (1), Tyrant (0). Above the Sequence: God Almighty. Sefirah: Chaos Sea. Source: the Tyrant Pathway and Tyrant Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no active ability for the Sailor (9) and almost none for the Sea King (3) beyond authorities, so those are designed from the Pathway's themes. Sequences 1 and 0 are written out in full, because the wiki has plenty for them.
 
-Pathway name in code: `"Thunder God"` (named after Sequence 1, like `"Prince Of Abolition"` and `"Attendant Of Mysteries"`).
+Pathway name in code: `"Tyrant"` (named after Sequence 0, like `"Black Emperor"` and `"Fool"`).
 
 **Status: design.** This file is the plan the code will follow. Nothing here is built, and every number is a starting value.
 
@@ -18,11 +18,11 @@ The ladder, in one line: a sailor with a harpoon, a brawler who gets angrier wit
 
 Colors: storm-sea blue (Pathway color `0x10294A`), silver-white lightning (accent `0xD6ECFF`), deep teal for the water spells (`0x1F6F8B`), ember red for Rage (`0xC0392B`).
 
-**World rule (same as Prince Of Abolition): nothing here breaks or places real blocks.** Water, rain, waves, whirlpools, storm clouds and kingdoms are statuses with visuals. Lightning is a drawn bolt plus damage, never a vanilla `LightningBolt` (which sets fires, turns villagers into witches and charges creepers). Weather is local and visual (a storm over a spot), not the world's rain/thunder state. See question 4 if you want the real one.
+**World rule (same as Black Emperor): nothing here breaks or places real blocks.** Water, rain, waves, whirlpools, storm clouds and kingdoms are statuses with visuals. Lightning is a drawn bolt plus damage, never a vanilla `LightningBolt` (which sets fires, turns villagers into witches and charges creepers). Weather is local and visual (a storm over a spot), not the world's rain/thunder state. See question 4 if you want the real one.
 
 ## Rage (this Pathway's own mechanic)
 
-Attendant Of Mysteries has stacks, Prince Of Abolition has Order; Thunder God has **Rage**, the wiki's "hits".
+Fool has stacks, Black Emperor has Order; Tyrant has **Rage**, the wiki's "hits".
 
 - **Gain:** +1 for every enemy hit by a blow or ability of yours (once per enemy per cast), and +1 when you take a hit (at most once every half second). Mentioned by the wiki: being intoxicated helps, so while **Tipsy** (you drank any potion or honey bottle in the last 30 seconds) everything counts double.
 - **Loss:** 1 every 5 seconds without gaining. Wrath, Raging Blow and Source of Wrath spend it (see below).
@@ -44,9 +44,9 @@ This is what makes the Pathway a combo: **water first, then thunder.** Allies ar
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 and 2 are single abilities. Keys 3 to 7 are wheels like Apocalypse's and Prince Of Abolition's, where every entry has its own Sequence, cost and cooldown.
+It follows the Fool pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 and 2 are single abilities. Keys 3 to 7 are wheels like Demoness's and Black Emperor's, where every entry has its own Sequence, cost and cooldown.
 
-**Wheels work the Prince Of Abolition way: sneak opens the wheel, a normal cast recasts the last pick** (`AbilityWheel.quickCast`, flipped). With no pick yet, the normal cast opens the wheel.
+**Wheels work the Black Emperor way: sneak opens the wheel, a normal cast recasts the last pick** (`AbilityWheel.quickCast`, flipped). With no pick yet, the normal cast opens the wheel.
 
 **Unlike Prince, a recast pays the same price and waits out the same cooldown.** It is a shortcut, not a bypass. The reason is in the balance notes: spirituality refills at once from Sequence 2, so only cooldowns can limit the top entries.
 
@@ -229,7 +229,7 @@ The registered `MeleeCombo` could have eight hits: Boarding Cut, Anchor Swing, G
 
 ## Starting numbers
 
-Costs follow the Attendant Of Mysteries curve (250 at Sequence 9 up to 12000 at Sequence 3). Sequences 2, 1 and 0 continue it by guess. Single keys have a cost only; wheel entries have a cost and a cooldown in seconds. **Cooldowns are kept on every entry** because spirituality refills at once from Sequence 2 and costs cannot limit anyone there (see the balance notes).
+Costs follow the Fool curve (250 at Sequence 9 up to 12000 at Sequence 3). Sequences 2, 1 and 0 continue it by guess. Single keys have a cost only; wheel entries have a cost and a cooldown in seconds. **Cooldowns are kept on every entry** because spirituality refills at once from Sequence 2 and costs cannot limit anyone there (see the balance notes).
 
 | Ability | Cost | Cooldown |
 |---|---|---|
@@ -293,7 +293,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 | `Rage` (status/) | The counter: add (with the Tipsy double), spend, decay, saved, shown by `HudCounter`, read by +2%-per-point damage. Same shape as Prince's `Orders` and Attendant's stacks. | Raging Blow, Wrath, Source of Wrath, Authority of Thunder |
 | Cosmetic bolt (`SpellFx.bolt`) | A zigzag, branching silver-white bolt from a point to a point, thickness and life as parameters, with the sound. Never the vanilla bolt. | Every lightning entry |
 | `SequenceBoost` (status/) | "N Sequences stronger for a while" read by the wheel gate and by any Sequence check the abilities make. | Source of Wrath |
-| Wet check (`Soaked.isWet`) | One question: in water, in open-sky rain, or inside any Thunder God zone. | Passives, Tideheal doubling, Veil, Strike |
+| Wet check (`Soaked.isWet`) | One question: in water, in open-sky rain, or inside any Tyrant zone. | Passives, Tideheal doubling, Veil, Strike |
 | Storm-spot picker | The falling-spot and doom-falls code in `Apocalypse.java` promoted into `combat/` ("things falling near random enemies in a circle") plus the moving-tornado tick. | Lightning Storm, Forest, Storm Incarnation, Storm Hell |
 | Information hook | One check, `Information.blocked(entity)`, that `Connection`, `Prediction`, `Dossier` and `Study` ask before they work, like Prince's `Field.separated` hook in `Spells`. | Electromagnetic Disruption, Dance of Thunder |
 | Aura toggle | Prince's Majesty-style timed aura with a start stiffening and an every-second tick. | Tyrant's Presence, Death Dirge, Chasm of Storms, Dreadful Heaven |
@@ -302,7 +302,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 
 ## Registration (when the code is written)
 
-For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Thunder God"`, `PathwayAbilities.ALL`, `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, and a row for Thunder God in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 5, 7: 4. Sequences 1 and 0 currently "unlock no new abilities yet" in `SEQUENCES.md`; the wheel entries gate themselves with their own Sequence, so that note changes once this Pathway exists.
+For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Tyrant"`, `PathwayAbilities.ALL`, `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, and a row for Tyrant in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 5, 7: 4. Sequences 1 and 0 currently "unlock no new abilities yet" in `SEQUENCES.md`; the wheel entries gate themselves with their own Sequence, so that note changes once this Pathway exists.
 
 ## What needs looks, sounds and pictures
 
@@ -311,8 +311,8 @@ Modelled on `PrinceOfAbolitionFx`: one `ThunderGodFx` that only shows things. Th
 ## Left out on purpose
 
 - **Mythical Creature Form** (a giant octopus with thick tentacles and silver-white lightning; partial at Cataclysmic Interrer (4), complete at Calamity (2)): the wiki gives its looks, but it needs a model. A `Form` with `.flies()` and `GiantForm` fits it when one exists.
-- **Earthquake** (Cataclysmic Interrer (4), and "earthquakes powerful enough to destroy the Earth" at Tyrant (0)): Apocalypse already has Earthquake, Hailstorm and Tornado. Left to it. If you want it here too, call that helper with a silver flavor (question 5).
-- **Snow Storm / extreme cold Calamity** (Calamity (2)): Apocalypse's Hopeless Ice Age covers it.
+- **Earthquake** (Cataclysmic Interrer (4), and "earthquakes powerful enough to destroy the Earth" at Tyrant (0)): Demoness already has Earthquake, Hailstorm and Tornado. Left to it. If you want it here too, call that helper with a silver flavor (question 5).
+- **Snow Storm / extreme cold Calamity** (Calamity (2)): Demoness's Hopeless Ice Age covers it.
 - **Eavesdrop with the wind, Navigation as a key, hearing prayers, sea creatures as scouts, octopus-ing aquatic life, seas surging to the clouds:** no gameplay, or needs chat access; flavor only.
 - **Gust Grab and Desiccation** are parts of Gale Burst and Destructive Droplet, not entries of their own.
 - **Spare ideas, dropped so the wheels stay at nine entries or fewer:** Storm Chant (singing that bends local winds and reveals the hidden), Slick (a lubricating, frictionless liquid), Silent Stream (an eroding jet of water), Thunder Cage (an `Enclosure` of lightning bars around one enemy). Any of them fits a wheel later.
@@ -328,7 +328,7 @@ Modelled on `PrinceOfAbolitionFx`: one `ThunderGodFx` that only shows things. Th
 
 ## Questions for Luka
 
-1. **Wheel convention.** I used Prince's (sneak opens, normal recasts). Want Hand Of God's (normal opens) instead?
+1. **Wheel convention.** I used Prince's (sneak opens, normal recasts). Want Twilight Giant's (normal opens) instead?
 2. **Cooldowns.** I kept them on every entry and made recasts full price. Do you want Prince's cheaper, cooldown-free recast instead (3x/2x/1x), or cooldowns gone from Sequence 4?
 3. **Friendly fire.** The wiki says Lightning Storm "does not distinguish friend from foe". I made allies take half. Full, half or none?
 4. **Weather.** Storm Hell, Storm Incarnation and Downpour only change the sky over their area (visual and local). Do you want them to switch the world's weather as well?

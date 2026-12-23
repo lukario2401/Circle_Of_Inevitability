@@ -46,15 +46,15 @@ public final class StarDragonBossGameTests {
     }
     private static void identity(GameTestHelper h) {
         var b=boss(h);
-        h.assertTrue("Star Dragon".equals(BeyonderMobs.pathway(b)) && BeyonderMobs.sequence(b)==2,"Always Star Dragon Sequence 2");
+        h.assertTrue("Condenser".equals(BeyonderMobs.pathway(b)) && BeyonderMobs.sequence(b)==2,"Always Condenser Sequence 2");
         h.assertTrue(MobAbilities.knownBy(b).size()==20,"All twenty abilities through Sequence 2, including Remote Sight");
-        MobAbility forbidden=MobAbilities.byId("Star Dragon/7/neutron_star");
+        MobAbility forbidden=MobAbilities.byId("Condenser/7/neutron_star");
         h.assertTrue(MobCasting.forceCast(b,forbidden,b,h.getLevel())==MobCasting.Refusal.SEQUENCE_TOO_WEAK,"Cannot force Sequence 0 ability");
         h.assertTrue(MobAbilities.knownBy(b).stream().noneMatch(a -> a.sequence()<2),"No Sequence 1/0 powers");
         float hp=b.getHealth()-17;b.setHealth(hp);b.tick();h.assertTrue(b.getHealth()<=hp,"Repeated ticks do not refill health");h.succeed();
     }
     private static void windup(GameTestHelper h) {
-        var b=boss(h);var t=target(h,b);var a=MobAbilities.byId("Star Dragon/1");
+        var b=boss(h);var t=target(h,b);var a=MobAbilities.byId("Condenser/1");
         float before=MobSpirituality.get(b);int windup=StarDragonBossSettings.get().attack(a).windupTicks();
         h.assertTrue(b.queueAttack(a,t),"Chart queued");h.assertTrue(MobSpirituality.get(b)==before,"Windup spends nothing");
         h.assertTrue(MobCasting.cooldownLeft(b,a)==0,"Windup starts no cooldown");
@@ -66,7 +66,7 @@ public final class StarDragonBossGameTests {
     }
     private static void interrupt(GameTestHelper h) { interrupt(h,false); }
     private static void interrupt(GameTestHelper h,boolean condenser) {
-        var b=boss(h,condenser);var t=target(h,b);var a=MobAbilities.byId("Star Dragon/1");float before=MobSpirituality.get(b);
+        var b=boss(h,condenser);var t=target(h,b);var a=MobAbilities.byId("Condenser/1");float before=MobSpirituality.get(b);
         h.assertTrue(b.queueAttack(a,t),"Chart queued");Root.apply(b,80,RootRestriction.ABILITIES);
         h.runAfterDelay(30,() -> {
             h.assertTrue(MobCasting.cooldownLeft(b,a)==0,"Interrupted windup starts no cooldown");
@@ -74,7 +74,7 @@ public final class StarDragonBossGameTests {
         });
     }
     private static void controls(GameTestHelper h) {
-        var b=boss(h);var t=target(h,b);var a=MobAbilities.byId("Star Dragon/1");
+        var b=boss(h);var t=target(h,b);var a=MobAbilities.byId("Condenser/1");
         b.enable(a.id(),false);h.assertTrue(!b.queueAttack(a,t),"Disabled attack cannot be queued");
         b.resetAttacks();b.mode("passive");h.assertTrue(!b.queueAttack(a,t),"Passive mode refuses casts");
         b.mode("manual");h.assertTrue(b.queueAttack(a,t),"Manual mode allows directed cast");b.mode("passive");
@@ -91,15 +91,15 @@ public final class StarDragonBossGameTests {
             var data=h.getLevel().getEntitiesOfClass(ItemEntity.class,b.getBoundingBox().inflate(8)).stream()
                     .map(i -> i.getItem().get(net.lukario.circleofinevitability.item.ModDataComponents.CHARACTERISTIC.get()))
                     .filter(java.util.Objects::nonNull).findFirst().orElseThrow();
-            h.assertTrue(data.sequence()==(condenser?0:2) && data.pathway().equals("Star Dragon"),"Correct Sequence characteristic");h.succeed();
+            h.assertTrue(data.sequence()==(condenser?0:2) && data.pathway().equals("Condenser"),"Correct Sequence characteristic");h.succeed();
         });
     }
     private static void savedState(GameTestHelper h) { savedState(h,false); }
     private static void savedState(GameTestHelper h,boolean condenser) {
-        var b=boss(h,condenser);var t=target(h,b);var a=MobAbilities.byId("Star Dragon/1");
+        var b=boss(h,condenser);var t=target(h,b);var a=MobAbilities.byId("Condenser/1");
         // Start actual hovering, then serialize: temporary no-gravity must not survive the lost form on reload.
         b.setNoGravity(false);b.mode("auto");
-        h.assertTrue(MobCasting.forceCast(b,MobAbilities.byId("Star Dragon/7/radiant_angel_form"),t,h.getLevel())==MobCasting.Refusal.NONE,"Angel form cast");
+        h.assertTrue(MobCasting.forceCast(b,MobAbilities.byId("Condenser/7/radiant_angel_form"),t,h.getLevel())==MobCasting.Refusal.NONE,"Angel form cast");
         b.tick();h.assertTrue(b.isNoGravity(),"Radiant boss hovers");
         b.enable(a.id(),false);b.weight(a.id(),37);b.setHealth(123);MobSpirituality.set(b,4567);
         var output=net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING,h.getLevel().registryAccess());
@@ -115,7 +115,7 @@ public final class StarDragonBossGameTests {
     }
     private static void condenserIdentity(GameTestHelper h) {
         var b=boss(h,true);
-        h.assertTrue(BeyonderMobs.sequence(b)==0 && BeyonderMobs.pathway(b).equals("Star Dragon"),"Sequence 0 identity");
+        h.assertTrue(BeyonderMobs.sequence(b)==0 && BeyonderMobs.pathway(b).equals("Condenser"),"Sequence 0 identity");
         h.assertTrue(MobAbilities.knownBy(b).size()==26,"All twenty-six powers unlocked");
         for (var base:MobAbilities.knownBy(b)) h.assertTrue(b.configuredAbility(base).cost()<=MobSpirituality.max(b),"Affordable power: "+base.id());
         h.assertTrue(b.getMaxHealth()>=1000 && b.getMaxHealth()<=1024,"Finite encounter health");
@@ -127,7 +127,7 @@ public final class StarDragonBossGameTests {
         h.assertTrue(rejected,"Sequence 2 profile rejects stronger powers");h.succeed();
     }
     private static void highPower(GameTestHelper h,String power) {
-        var b=boss(h,true);var t=target(h,b);var a=MobAbilities.byId("Star Dragon/7/"+power);
+        var b=boss(h,true);var t=target(h,b);var a=MobAbilities.byId("Condenser/7/"+power);
         b.setHealth(b.getMaxHealth()*.6f);float before=b.getHealth();
         int windup=b.windupTicks(b.settings().attack(a));
         h.assertTrue(b.queueAttack(a,t),"Higher-sequence power queued: "+power);
@@ -149,9 +149,9 @@ public final class StarDragonBossGameTests {
         });
     }
     private static void chain(GameTestHelper h,boolean blocked) {
-        var b=boss(h,true);var t=target(h,b);var chart=MobAbilities.byId("Star Dragon/1");
-        var gravity=MobAbilities.byId("Star Dragon/2/gravity_abnormality");
-        var ray=MobAbilities.byId("Star Dragon/3/sneak");
+        var b=boss(h,true);var t=target(h,b);var chart=MobAbilities.byId("Condenser/1");
+        var gravity=MobAbilities.byId("Condenser/2/gravity_abnormality");
+        var ray=MobAbilities.byId("Condenser/3/sneak");
         b.mode("auto");
         if (blocked) b.enable(gravity.id(),false);
         h.assertTrue(b.queueAttack(chart,t),"Opening chart queued");
@@ -162,7 +162,7 @@ public final class StarDragonBossGameTests {
         });
     }
     private static void enrage(GameTestHelper h) {
-        var b=boss(h,true);var t=target(h,b);var a=MobAbilities.byId("Star Dragon/1");
+        var b=boss(h,true);var t=target(h,b);var a=MobAbilities.byId("Condenser/1");
         var settings=b.settings().attack(a);int normal=b.windupTicks(settings);
         b.setHealth(b.getMaxHealth()*.4f);
         int fast=b.windupTicks(settings);
@@ -174,7 +174,7 @@ public final class StarDragonBossGameTests {
         });
     }
     private static void cost(GameTestHelper h) {
-        var b=boss(h);var t=target(h,b);var original=MobAbilities.byId("Star Dragon/2/cosmic_void");
+        var b=boss(h);var t=target(h,b);var original=MobAbilities.byId("Condenser/2/cosmic_void");
         var tuned=original.copy().cost(1);float before=MobSpirituality.get(b);
         h.assertTrue(MobCasting.tryCast(b,tuned,t,h.getLevel(),5),"Tuned spell cast");
         h.assertTrue(MobSpirituality.get(b)==before-1,"Tuned cost charged exactly once");

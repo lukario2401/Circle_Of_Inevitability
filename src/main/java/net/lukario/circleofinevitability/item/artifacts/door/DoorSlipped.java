@@ -39,7 +39,7 @@ import java.util.UUID;
  * mobs doesn't fill the air with doors that change nothing.
  *
  * The look: a small door of starlight flickers open between the bearer and the attacker and snaps shut, a few motes
- * spill through, and the Key Of Stars' slip sound plays; the attacker hears their swing hit nothing.
+ * spill through, and the Door's slip sound plays; the attacker hears their swing hit nothing.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class DoorSlipped {

@@ -21,7 +21,7 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid=CircleOfInevitability.MOD_ID)
 public final class StarDragonBossCommands {
     private static final SimpleCommandExceptionType NOT_BOSS=new SimpleCommandExceptionType(Component.literal("Select a Star Dragon boss."));
-    private static final SimpleCommandExceptionType BAD_ABILITY=new SimpleCommandExceptionType(Component.literal("Unknown Star Dragon ability or unavailable at this boss's Sequence."));
+    private static final SimpleCommandExceptionType BAD_ABILITY=new SimpleCommandExceptionType(Component.literal("Unknown Condenser ability or unavailable at this boss's Sequence."));
     private StarDragonBossCommands() {}
     @SubscribeEvent public static void start(ServerStartingEvent e) {
         try { StarDragonBossSettings.reload(); }
@@ -87,17 +87,17 @@ public final class StarDragonBossCommands {
     }
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack,String> abilityArg() {
         return Commands.argument("ability",StringArgumentType.string()).suggests((c,b) -> SharedSuggestionProvider.suggest(
-                MobAbilities.of("Star Dragon").stream().map(a -> "\""+a.id()+"\""),b));
+                MobAbilities.of("Condenser").stream().map(a -> "\""+a.id()+"\""),b));
     }
     private static StarDragonBoss boss(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         if (EntityArgument.getEntity(c,"boss") instanceof StarDragonBoss boss) return boss;throw NOT_BOSS.create();
     }
     private static MobAbility ability(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
         String id=StringArgumentType.getString(c,"ability");MobAbility a=MobAbilities.byId(id);
-        if (a==null || !a.pathway().equals("Star Dragon") || a.sequence()<boss(c).encounterSequence()) throw BAD_ABILITY.create();return a;
+        if (a==null || !a.pathway().equals("Condenser") || a.sequence()<boss(c).encounterSequence()) throw BAD_ABILITY.create();return a;
     }
     private static int summon(CommandContext<CommandSourceStack> c,Vec3 at,int sequence) {
-        LivingEntity boss=BeyonderMobs.summon(c.getSource().getLevel(),sequence==0?StarDragonBossRegistry.CONDENSER.get():StarDragonBossRegistry.BOSS.get(),at,"Star Dragon",sequence);
+        LivingEntity boss=BeyonderMobs.summon(c.getSource().getLevel(),sequence==0?StarDragonBossRegistry.CONDENSER.get():StarDragonBossRegistry.BOSS.get(),at,"Condenser",sequence);
         return boss==null?0:success(c,"Summoned a Sequence "+sequence+" Star Dragon boss.");
     }
     private static int success(CommandContext<CommandSourceStack> c,String text) {c.getSource().sendSuccess(() -> Component.literal(text),false);return 1;}

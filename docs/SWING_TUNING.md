@@ -2,7 +2,7 @@
 
 `/swinganim` is a client-only workbench for custom weapon swings. Change numbers in chat and see the
 result immediately, in first person or F5, without rebuilding the mod, reconnecting, or restarting
-Minecraft. It works with the shared presets, Prince Of Abolition's swings, and future animations
+Minecraft. It works with the shared presets, Black Emperor's swings, and future animations
 registered through `SwingAnimations.register`.
 
 No OP permission is needed. Previews work on your own player with any pathway. Hold a sword in your

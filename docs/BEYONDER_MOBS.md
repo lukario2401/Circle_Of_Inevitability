@@ -8,7 +8,7 @@ Code: `blasphemy_slate/beyonder_mobs/` (`BeyonderMobRules`, `BeyonderMobs`, `Bey
 
 | Mobs | Chance to be a Beyonder | Sequences | Pathways |
 | --- | --- | --- | --- |
-| Every hostile mob (anything that is an `Enemy`) | 5% | 9 to 5 | Key Of Stars, Hand Of Order, Star Dragon |
+| Every hostile mob (anything that is an `Enemy`) | 5% | 9 to 5 | Door, Justiciar, Condenser |
 | Wither, Warden, Ender Dragon | 50% | 4 to 0 | the same |
 
 Within each row, a stronger Sequence is rarer:
@@ -31,25 +31,25 @@ Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, sum
 
 ## How it looks
 
-- **Name**: "Zombie (Hand Of Order, Sequence 7)" above its head, in its Pathway's color. A mob that already had a name (a name tag) keeps it. `SHOW_NAME`, `NAME_ALWAYS_VISIBLE`.
+- **Name**: "Zombie (Justiciar, Sequence 7)" above its head, in its Pathway's color. A mob that already had a name (a name tag) keeps it. `SHOW_NAME`, `NAME_ALWAYS_VISIBLE`.
 - **Aura**: a few motes of its Pathway's color around its body every half second. None while it is invisible. `AURA_EVERY_TICKS`, `AURA_MOTES`.
 - **Stronger**: the extra health and damage in the tables above, as permanent attribute modifiers (saved with the mob). It spawns at full health.
-- The abilities that read someone (Hand Of Order's Recognition and Beyonder Sense, Knowledge Emperor's Mystery Prying, Key Of Stars' crystal ball, Knight Of Misfortune's dream secrets, Hand Of God's Demon Hunting) show its Pathway and Sequence as they do a player's. Hand Of Order's Rules count a Beyonder mob of a stronger Sequence as stronger.
+- The abilities that read someone (Justiciar's Recognition and Beyonder Sense, Hermit's Mystery Prying, Door's crystal ball, Darkness's dream secrets, Twilight Giant's Demon Hunting) show its Pathway and Sequence as they do a player's. Justiciar's Rules count a Beyonder mob of a stronger Sequence as stronger.
 
 ## Its characteristic
 
 When it dies, the characteristic of its Pathway and Sequence drops where it fell. If it fell over the void (no ground within 64 blocks below, like the Ender Dragon over the End), it drops at the killer's feet instead. One body drops one characteristic. A death undone by a death ward drops nothing.
 
-Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tier VI sealed artifact: Conqueror's Red Priest, Prince Of Abolition's Black Emperor, Knight Of Misfortune's Unlit Road, Angel Of Redemption's Unbroken Circle) also drops it, where the characteristic fell: always at Sequence 0, 25% of the time at Sequence 1, never weaker. Only bosses reach those Sequences. `UNIQUENESSES`, `UNIQUENESS_DROP_CHANCE` in `BeyonderMobRules`.
+Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tier VI sealed artifact: Red Priest's Red Priest, Black Emperor's Black Emperor, Darkness's Unlit Road, Eternal Aeon's Unbroken Circle) also drops it, where the characteristic fell: always at Sequence 0, 25% of the time at Sequence 1, never weaker. Only bosses reach those Sequences. `UNIQUENESSES`, `UNIQUENESS_DROP_CHANCE` in `BeyonderMobRules`.
 
 ## What can be taken from it
 
 | Ability | From a player with a Pathway | From a Beyonder mob | From any other mob |
 | --- | --- | --- | --- |
-| Worm Of Time: Theft (H) | one of their abilities, up to their Sequence | one of its Pathway's, up to its Sequence (then empty for 30 s, as before) | nothing |
+| Error: Theft (H) | one of their abilities, up to their Sequence | one of its Pathway's, up to its Sequence (then empty for 30 s, as before) | nothing |
 | Profane Presbyter: Grazing (L) | the same, when you kill them | the same, when you kill it | nothing |
-| Key Of Stars: Replication (M) | study powers you see them cast, then select one at 100% | study powers you see it cast under the same rules | nothing |
-| Key Of Stars: Record (K) | the first thing they cast while you watch | looking at it when you press Record: one of its abilities, rolled for at once; or, while you watch, the first thing it really casts (Quick Study glints at its casts too) | nothing |
+| Door: Replication (M) | study powers you see them cast, then select one at 100% | study powers you see it cast under the same rules | nothing |
+| Door: Record (K) | the first thing they cast while you watch | looking at it when you press Record: one of its abilities, rolled for at once; or, while you watch, the first thing it really casts (Quick Study glints at its casts too) | nothing |
 
 Only abilities marked `STEALABLE` in `PathwayAbilities` can be taken, as before.
 
@@ -78,11 +78,11 @@ The abilities mobs have so far:
 
 | Pathway | Ability | Sequence | Cost | Mob cooldown | When a mob casts it |
 | --- | --- | --- | --- | --- | --- |
-| Hand Of Order | Halt | 9 | 250 | 8 s | its target is within 16 blocks, in sight and not held already: held 2 s (a player 1 s; from Judge 6: 3 s / 1.5 s) |
-| Hand Of Order | Presence | 9 | 400 | 14 s | its target is within the wave (8 blocks, Judge 12): enemies slowed; non-players weakened, and cowed if weak; Intimidation from 4 |
-| Key Of Stars | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
-| Key Of Stars | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
-| Star Dragon | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |
+| Justiciar | Halt | 9 | 250 | 8 s | its target is within 16 blocks, in sight and not held already: held 2 s (a player 1 s; from Judge 6: 3 s / 1.5 s) |
+| Justiciar | Presence | 9 | 400 | 14 s | its target is within the wave (8 blocks, Judge 12): enemies slowed; non-players weakened, and cowed if weak; Intimidation from 4 |
+| Door | Door Opening | 9 | 250 | 5 s | its target is 6 to 16 blocks away, or behind a wall: it steps out of a Door beside it |
+| Door | Slip Free | 9 | 400 | 20 s | it is rooted, burning or under a harmful effect: all of it ends (Teleport roots too from 4) |
+| Condenser | Piercing Ray | 6 | 2450 | 8 s | its target is within 28 blocks and in sight: 40 damage to each enemy on the line, and Dimmed |
 
 What a mob's ability deals to a player is halved (`DAMAGE_TO_PLAYERS`): the player numbers were made against mobs. A mob's cast is remembered like a player's: the crystal ball shows it as its last power, Replication can copy it, and a watching Record writes it down.
 
@@ -237,10 +237,10 @@ Beyonders.sequenceOf(target)               // 10 (Beyonders.NO_SEQUENCE) when no
 Beyonders.abilitiesOf(target)              // what its Sequence gives it
 Beyonders.takeableFrom(target)             // the stealable ones of those
 Beyonders.randomTakeable(target, random, null)
-Beyonders.describe(target)                 // "Hand Of Order, Sequence 7"
+Beyonders.describe(target)                 // "Justiciar, Sequence 7"
 
-BeyonderMobs.make(mob, "Hand Of Order", 7) // whatever its Rule says (and a full spirituality bar)
-BeyonderMobs.summon(sl, EntityTypes.ZOMBIE, pos, "Star Dragon", 3)  // a new mob that already is one (rituals, structures, boss fights)
+BeyonderMobs.make(mob, "Justiciar", 7) // whatever its Rule says (and a full spirituality bar)
+BeyonderMobs.summon(sl, EntityTypes.ZOMBIE, pos, "Condenser", 3)  // a new mob that already is one (rituals, structures, boss fights)
 BeyonderMobs.clear(mob)
 BeyonderMobs.roll(mob)                     // by its Rule
 BeyonderMobs.castOf(mob, sl, random)       // a cast of one of its abilities, for Record
@@ -276,10 +276,10 @@ Op level 2:
 Examples:
 
 ```
-/beyondermob summon zombie "Hand Of Order" 7                 a Sequence 7 Hand Of Order zombie where you stand
-/beyondermob summon skeleton "Key Of Stars" 5 ~ ~ ~5 3       three Sequence 5 Key Of Stars skeletons, 5 blocks away
-/beyondermob summon wither "Star Dragon" 0                   a Sequence 0 Star Dragon Wither
-/beyondermob summon villager "Hand Of Order" 9               any living mob works, not only hostile ones
+/beyondermob summon zombie "Justiciar" 7                 a Sequence 7 Justiciar zombie where you stand
+/beyondermob summon skeleton "Door" 5 ~ ~ ~5 3       three Sequence 5 Door skeletons, 5 blocks away
+/beyondermob summon wither "Condenser" 0                   a Sequence 0 Condenser Wither
+/beyondermob summon villager "Justiciar" 9               any living mob works, not only hostile ones
 ```
 
 A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with the health, damage, name and aura of its Sequence, and drops its characteristic when it dies like any other. A mob from another mod is named by its full id (`mymod:ghoul`). The Sequence is not limited by the mob's Rule: a zombie can be Sequence 0.
@@ -297,12 +297,12 @@ A summoned one spawns the way `/summon` spawns it (a skeleton has its bow), with
 - **Orders** (`MobFriends.Order`): Follow (fights what you fight), Guard (follows, fights only what attacks you or it), Stay (holds the spot). Attack (friends list): they go after what you looked at as you opened the list (under the crosshair, else within `MobCommand.AIM_SLACK_DEGREES`, 6°) (`MobFriends.attack`), up to `FOCUS_RANGE` (64) away, until it dies.
 - **Friends list** (`MobCommand.openFriends`; key U or `/beyondermob friends`): every friend with its Pathway, health, distance and order; click one for its menu from afar. Side: Attack, All follow, All guard, All stay, Call to me (same dimension).
 - **Stats** (`MobStats`; menu, `/beyondermob stats <targets> [true|false]`, on for dummy summons): a live panel on the right of the HUD, for the mob you look at (or the nearest within 12 blocks): health, absorption, armor, spirituality and its regen, damage taken since the last Refill and per second, the last `LOG_SIZE` (5) hits with what dealt each (`MobStats.sourceOf`: the dealer's last ability within 10 s, melee, or the damage type), damage per source, its target, friend, settings, repeat cast, cooldowns and effects.
-- **Helping abilities** (`MobAbility.support()`, a blessing, a heal, a ward): picked in the menu or as a repeat cast they go on what you look at, else on you (`MobCommand.allyFor`); on its own a friend casts them on its player, any other mob on itself (`MobCasting.supportTarget`). Their `when()` gets that ally. `.describe("...")` sets a mob ability's own hover text (else the wheel entry's or the guide's). Example: a Snake Of Mercury friend's Bestow Luck and Words of Fortune raise your luck by themselves.
+- **Helping abilities** (`MobAbility.support()`, a blessing, a heal, a ward): picked in the menu or as a repeat cast they go on what you look at, else on you (`MobCommand.allyFor`); on its own a friend casts them on its player, any other mob on itself (`MobCasting.supportTarget`). Their `when()` gets that ally. `.describe("...")` sets a mob ability's own hover text (else the wheel entry's or the guide's). Example: a Wheel Of Fortune friend's Bestow Luck and Words of Fortune raise your luck by themselves.
 - **Settings** (`MobCommand.Lock`, saved with the mob; another is one line in the enum): movement (no walking or flying; knockback still moves it), attacks (no target, no melee, no casting on its own; ordered casts still go), facing (keeps one direction; from the menu it turns to face you first), free casts (ordered and repeat casts cost nothing and skip cooldowns), unkillable (health never below 1; `/kill` and the void still kill it), auto-refill (`AUTO_REFILL_DELAY`, 3 s, after the last hit: health, spirituality, cooldowns; the damage count is kept). A dummy summon and `lock all` turn on the ones marked `dummy` (all but free casts).
 
 ## Not done yet
 
 - Every ability of every Pathway, wheels included, is castable by its mobs now (`MobAutoKit`, "Every ability"
   above). The ones still filled in rather than hand-made only have the short `MobKit` version of their kind.
-- Every Pathway has a mob kit now (the game test `-PbeyonderMobTests` fails if a Pathway has none). Some kits are the player abilities themselves (Frenzied Mage, Apocalypse...); the ones made 2026-12-08 (Thunder God, White Angel, God Of Decay, Ferry Man, Pale Emperor, Dark Angel, Filthy Monarch, Snake Of Mercury, Omniscient Eye, Author, Observer) Truth (2026-12-22, `TruthMobs` and `TruthHigherMobs`) and Blade Of Fate (2026-12-22, `BladeOfFateMobs` and `BladeOfFateHigherMobs`) are short mob versions built from `MobKit`, with each Pathway's own looks.
+- Every Pathway has a mob kit now (the game test `-PbeyonderMobTests` fails if a Pathway has none). Some kits are the player abilities themselves (Frenzied Mage, Apocalypse...); the ones made 2026-12-08 (Tyrant, White Angel, Second Law, Ferry Man, Death, Hanged Man, Filthy Monarch, Wheel Of Fortune, White Tower, Visionary, Sublunary Eye) Truth (2026-12-22, `TruthMobs` and `TruthHigherMobs`) and Eternal Edict (2026-12-22, `BladeOfFateMobs` and `BladeOfFateHigherMobs`) are short mob versions built from `MobKit`, with each Pathway's own looks.
 - Mobs from spawners can be Beyonders too, so a spawner farm yields characteristics. If that is too generous, the roll can skip `EntitySpawnReason.SPAWNER` mobs.

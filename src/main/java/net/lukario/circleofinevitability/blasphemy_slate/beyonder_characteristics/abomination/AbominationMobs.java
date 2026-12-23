@@ -32,11 +32,11 @@ import net.minecraftforge.fml.common.Mod;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abomination.Abomination.*;
 
 /**
- * Abomination abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Chained abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * Most of them are written for any caster (Abomination's keys after payment and its wheel entries take a
+ * Most of them are written for any caster (Chained's keys after payment and its wheel entries take a
  * LivingEntity, their aim the caster's facing), so a mob casts the same code a player does. Its Restraint, its
- * forms and its curses answer blows through Abomination's own hurt event (which serves this Pathway's mobs too); the
+ * forms and its curses answer blows through Chained's own hurt event (which serves this Pathway's mobs too); the
  * parts a player's tick keeps going are kept going here (AbominationMobEvents).
  *
  *   1  Blood Chain (9), Restraint (9, sneak)

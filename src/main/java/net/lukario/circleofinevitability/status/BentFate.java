@@ -40,7 +40,7 @@ import java.util.function.Predicate;
 
 /**
  * Bent fate: for a while everything goes wrong for someone, or everything goes right. A curse of a thousand small
- * failures, and the blessing that is its mirror. Built for the Blade Of Fate's Bend Fate; works from any class, ability
+ * failures, and the blessing that is its mirror. Built for the Eternal Edict Pathway's Bend Fate; works from any class, ability
  * or artifact, on players and mobs:
  *
  *   BentFate.wrong(target, caster, 400);       // 20 seconds in which nothing works out for it

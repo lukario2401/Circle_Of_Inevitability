@@ -6,14 +6,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What the Death Uniqueness's servant borrows from the Pale Emperor (item/artifacts/death/ServantAbilitiesUpper):
+ * What the Death Uniqueness's servant borrows from the Death (item/artifacts/death/ServantAbilitiesUpper):
  * the few package-private pieces it needs, unchanged. Nothing here changes how the Pathway itself plays.
  */
 public final class UpperPaleEmperorLent {
 
     private UpperPaleEmperorLent() {}
 
-    /** The tag a Feather Seal leaves on its target: at dead color the Pale Emperor's own Pallor listener claims it. */
+    /** The tag a Feather Seal leaves on its target: at dead color the Death Pathway's own Pallor listener claims it. */
     public static final String FEATHER_HOLD = PaleEmperorSovereign.FEATHER_HOLD;
 
     /** A Death Knight standing up for 'owner' (Door to the Underworld, King of the Dead). Null if it could not. */
@@ -22,11 +22,11 @@ public final class UpperPaleEmperorLent {
     }
 
     /**
-     * Makes sure the Pale Emperor's rules are in (its static block registers them): the servant's Feather Seal relies
+     * Makes sure the Death Pathway's rules are in (its static block registers them): the servant's Feather Seal relies
      * on the Pathway's own Pallor listener to claim a sealed target at dead color.
      */
     public static void wake() {
-        if (PaleEmperor.SPIRITS == null) throw new IllegalStateException("Pale Emperor wheels missing");
+        if (PaleEmperor.SPIRITS == null) throw new IllegalStateException("Death wheels missing");
     }
 
     /** The Feathered Serpent's size at Undying (4). */

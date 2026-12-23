@@ -55,7 +55,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Beauty Goddess: the Moon Pathway of Lord of the Mysteries. Seven keys in the Attendant Of Mysteries pattern,
+ * The Moon Pathway of Lord of the Mysteries. Seven keys in the Fool pattern,
  * from Apothecary (Sequence 9) up to Moon (Sequence 0); every ability has a normal and a sneak cast:
  *
  *   1 Medicine Concoction (Apothecary)       a flask that bursts into a cloud: heals allies, poisons enemies
@@ -88,7 +88,7 @@ import java.util.UUID;
  */
 public class BeautyGoddess {
 
-    static final String PATHWAY = "Beauty Goddess";
+    static final String PATHWAY = "Moon";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)

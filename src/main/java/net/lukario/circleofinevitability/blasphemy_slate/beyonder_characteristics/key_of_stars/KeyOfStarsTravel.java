@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key Of Stars, key 5: the Travel wheel (Traveler, Sequence 5). docs/pathways/KEY_OF_STARS.md, "Key 5 wheel: Travel".
+ * Door, key 5: the Travel wheel (Traveler, Sequence 5). docs/pathways/KEY_OF_STARS.md, "Key 5 wheel: Travel".
  *
  *   Traveler's Door   a Door to the Spirit World and out of another where you aim (or at the Star Anchor you aim at);
  *                     the further, the longer you wait inside; allies touching you come along
@@ -199,7 +199,7 @@ public final class KeyOfStarsTravel {
         AFTERIMAGES.remove(player.getUUID());
     }
 
-    /** Every tick for a Key Of Stars: the Wandering moves on. */
+    /** Every tick for a Door Beyonder: the Wandering moves on. */
     static void tick(Player player, ServerLevel sl) {
         if (isWandering(player)) wanderTick(player, sl);
     }
@@ -364,7 +364,7 @@ public final class KeyOfStarsTravel {
         KeyOfStarsFx.blinkEcho(sl, player, at, ECHO_TICKS, tag);
     }
 
-    /** Every cast of this Key Of Stars: each Blink afterimage still standing casts it too. */
+    /** Every cast of this Door: each Blink afterimage still standing casts it too. */
     static void echo(ServerPlayer player, ServerLevel sl, Casts.Cast cast) {
         List<Afterimage> images = AFTERIMAGES.get(player.getUUID());
         if (images == null) return;

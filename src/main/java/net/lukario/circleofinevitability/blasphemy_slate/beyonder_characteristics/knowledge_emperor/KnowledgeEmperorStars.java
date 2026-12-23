@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Knowledge Emperor, key 5: the Stars wheel (Constellations Master, Sequence 5). docs/pathways/KNOWLEDGE_EMPEROR.md, "Key 5 wheel".
+ * Hermit, key 5: the Stars wheel (Constellations Master, Sequence 5). docs/pathways/KNOWLEDGE_EMPEROR.md, "Key 5 wheel".
  *
  *   Starlight Cage   starlight flies to the enemy you look at and sets into amber round it and everyone near it:
  *                    held until the amber breaks or melts. Scrollable. From Sage (2) wider, and bosses held as long
@@ -48,7 +48,7 @@ import java.util.UUID;
  *   Star Guard       four stars circle you (combat/Orbit): each stops a projectile and comes back, and an enemy that
  *                    comes close is struck
  *
- * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Hand Of God. Every entry's
+ * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Twilight Giant. Every entry's
  * cost goes through KnowledgeEmperor.costFor, every cooldown through cooldownFor. The looks are KnowledgeEmperorFx's; every
  * number is right below.
  */

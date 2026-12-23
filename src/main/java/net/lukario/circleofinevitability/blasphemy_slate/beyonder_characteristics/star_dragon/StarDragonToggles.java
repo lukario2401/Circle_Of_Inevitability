@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Star Dragon passives a player can switch off for themselves, with /stardragonpassive (any player, no permission):
+ * Condenser passives a player can switch off for themselves, with /stardragonpassive (any player, no permission):
  *
  *   /stardragonpassive                      lists every toggle and whether it is on
  *   /stardragonpassive warning off          Spiritual Intuition's warning chime is silent (the stars at your feet stay)
@@ -51,7 +51,7 @@ public final class StarDragonToggles {
 
     public static List<Toggle> all() { return List.copyOf(ALL); }
 
-    /** True unless this player switched it off. Anything that is not a player (a Star Dragon mob) always has it on. */
+    /** True unless this player switched it off. Anything that is not a player (a Condenser mob) always has it on. */
     public static boolean on(net.minecraft.world.entity.Entity entity, Toggle toggle) {
         return !(entity instanceof Player player) || !player.getPersistentData().getBooleanOr(toggle.tag(), false);
     }
@@ -81,7 +81,7 @@ public final class StarDragonToggles {
 
     private static int list(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        StringBuilder text = new StringBuilder("Star Dragon passives (/stardragonpassive <name> on|off):");
+        StringBuilder text = new StringBuilder("Condenser passives (/stardragonpassive <name> on|off):");
         for (Toggle toggle : ALL) {
             text.append("\n  ").append(toggle.id()).append(": ").append(on(player, toggle) ? "on" : "off")
                     .append(" - ").append(toggle.description());

@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * How the Angel Of Redemption (Circle of Inevitability) pathway looks and sounds: every model, picture and icon the
+ * How the Eternal Aeon (Circle of Inevitability) pathway looks and sounds: every model, picture and icon the
  * design doc calls for, its own particles and sounds, and the shared looks the ability code builds from. Visual (and
  * audible) only: nothing here hurts, loops or binds anyone.
  * See docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "Models and icons" and "Particles and sounds".

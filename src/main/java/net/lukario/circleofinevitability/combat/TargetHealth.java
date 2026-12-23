@@ -10,7 +10,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** OP opt-in to Illuminator's Appraiser's Eye health counter, regardless of pathway. */
+/** OP opt-in to Paragon's Appraiser's Eye health counter, regardless of pathway. */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class TargetHealth {
     private static final String KEY = "circle_of_inevitability_target_health";

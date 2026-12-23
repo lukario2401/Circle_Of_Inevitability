@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key Of Stars, key 6: the Secrets and Space wheel (Secrets Sorcerer, Sequence 4). docs/pathways/KEY_OF_STARS.md, "Key 6 wheel".
+ * Door, key 6: the Secrets and Space wheel (Secrets Sorcerer, Sequence 4). docs/pathways/KEY_OF_STARS.md, "Key 6 wheel".
  *
  *   Space Concealment   a sphere of space split off from the world where you aim (or round you): nothing outside
  *                       sees in or shoots in, allies inside are hidden and healed, enemies inside are Starlit and kept
@@ -182,7 +182,7 @@ public final class KeyOfStarsSecrets {
         if (player.level() instanceof ServerLevel sl) endAll(player, sl);
     }
 
-    /** Every tick for a Key Of Stars. */
+    /** Every tick for a Door Beyonder. */
     static void tick(Player player, ServerLevel sl) {
         if (player.tickCount % 10 == 0) concealmentTick(player, sl);
         transfigurationTick(player, sl);

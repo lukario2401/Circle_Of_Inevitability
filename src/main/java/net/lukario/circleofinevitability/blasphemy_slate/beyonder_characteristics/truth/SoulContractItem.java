@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A copy of a Shadow Contract (status/SoulPact), given to both who signed. Use it to read it; sneak + use to read it
- * closely, small print and all. Whoever wrote it, the law (Hand Of Order) and other Truth Beyonders see the small print
+ * closely, small print and all. Whoever wrote it, the law (Justiciar) and other Chaos Mist Beyonders see the small print
  * at once. The paper is only a copy: losing or burning it changes nothing.
  */
 public final class SoulContractItem extends Item {

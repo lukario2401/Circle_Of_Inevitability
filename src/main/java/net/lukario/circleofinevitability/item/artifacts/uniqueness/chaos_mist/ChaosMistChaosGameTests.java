@@ -192,7 +192,7 @@ public final class ChaosMistChaosGameTests {
     private static void scramble(GameTestHelper h) {
         ServerPlayer p = TestKit.player(h, "cmc-scr");
         Mob z = zombie(h, 1, 2), plain = zombie(h, 2, 2);
-        BeyonderMobs.make(z, "Hand Of Order", 7);
+        BeyonderMobs.make(z, "Justiciar", 7);
         Gray gray = setUp(h, p, 0, true);
         h.assertTrue(ScrambledPowers.isBeyonder(z) && !ScrambledPowers.isBeyonder(plain), "Who counts as a Beyonder");
         h.assertTrue(ScrambledPowers.tryScramble(p, z) && AbilityLock.isLocked(z), "Its powers are locked");

@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Star Dragon, the gravity half of the wheels (docs/pathways/star_dragon/STAR_DRAGON.md): Gravity Abnormality and Electromagnetic Attraction
+ * Condenser, the gravity half of the wheels (docs/pathways/star_dragon/STAR_DRAGON.md): Gravity Abnormality and Electromagnetic Attraction
  * (Star Sacrifice, key 2), Heavybringing and the Heavy Sphere (Heavybringer, key 5), Gravitational Time Dilation, the
  * Neutron Star and the Singularity (the Cosmos wheel, key 7). All of them are combat/GravityField and status/Weight
  * underneath. Every number is right below; the looks are StarDragonFx's.
@@ -105,7 +105,7 @@ public final class StarDragonGravity {
     static final double SPHERE_RADIUS = 3.0;
     static final int SPHERE_TICKS = 120;
 
-    // Gravitational Time Dilation (Star Dragon, the Cosmos wheel)
+    // Gravitational Time Dilation (Condenser, the Cosmos wheel)
     static final int DILATION_SEQUENCE = 1;
     static final int DILATION_COST = 40000;
     static final int DILATION_COOLDOWN = 900;
@@ -434,7 +434,7 @@ public final class StarDragonGravity {
     }
 
     // =========================
-    // Gravitational Time Dilation (the Cosmos wheel, Star Dragon): heaviness causes slowness, and gravity drags on time.
+    // Gravitational Time Dilation (the Cosmos wheel, Condenser): heaviness causes slowness, and gravity drags on time.
     // A field DILATION_RADIUS wide where you aim (DILATION_RANGE) spreads by StarDragonFx.DILATION_RISEN and holds for
     // the rest of DILATION_TICKS: enemies in it move at about a quarter of their speed (DILATION_SLOW), strike slowly
     // (DILATION_FATIGUE), fall at DILATION_FALL; players are held 70% as long (Spells.holdLength); bosses are only

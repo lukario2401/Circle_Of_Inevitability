@@ -88,7 +88,7 @@ public final class FilthyMonarchFx {
     /** Animated forms have a 360-tick lease (61 keys); refresh them before expiry. */
     public static ModelFx model(String name, int ticks, String tag) {
         requireTag(tag);
-        if (!MODELS.contains(name)) throw new IllegalArgumentException("Unknown Filthy Monarch model: " + name);
+        if (!MODELS.contains(name)) throw new IllegalArgumentException("Unknown Abyss model: " + name);
         int life = Math.clamp(ticks, 1, ANIMATED.contains(name) ? 360 : 6000);
         ModelFx fx = ModelFx.of("filthy_monarch/" + name).pivot(8,0,8).lifetime(life)
                 .fade(Math.min(4,life/4),Math.min(8,life/4)).tag(tag);
@@ -104,13 +104,13 @@ public final class FilthyMonarchFx {
         return fx;
     }
     public static ParticleFx particle(String name, int color) {
-        if (!PARTICLES.contains(name)) throw new IllegalArgumentException("Unknown Filthy Monarch particle: " + name);
+        if (!PARTICLES.contains(name)) throw new IllegalArgumentException("Unknown Abyss particle: " + name);
         return ParticleFx.of("fx/filthy_monarch/"+name).color(color).endColor(color & 0x00FFFFFF)
                 .size(.18f).endSize(.04f).lifetime(24,6).friction(.94f).randomRotation();
     }
     public static void sound(ServerLevel sl, Vec3 at, String name) {
         var event=ModSounds.FILTHY_MONARCH.get(name);
-        if (event==null) throw new IllegalArgumentException("Unknown Filthy Monarch sound: "+name);
+        if (event==null) throw new IllegalArgumentException("Unknown Abyss sound: "+name);
         Spells.sound(sl,at,event.get(),.65f,1f);
     }
     private static void at(ServerLevel sl,Vec3 at,String name,int ticks,String tag,float scale) {

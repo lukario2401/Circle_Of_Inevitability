@@ -357,7 +357,7 @@ final class ObserverFiction {
                 Construct.ticksLeft(knight));
     }
 
-    /** Every 10 ticks, for an Observer: their Archers shoot, and step back from an enemy too close. */
+    /** Every 10 ticks, for a Sublunary Eye Beyonder: their Archers shoot, and step back from an enemy too close. */
     static void archers(ServerPlayer player, ServerLevel sl) {
         java.util.List<Mob> archers = Construct.ofOwner(player, ARCHERS);
         if (archers.isEmpty()) return;
@@ -444,7 +444,7 @@ final class ObserverFiction {
     }
 
     // =========================
-    // Once a second, for an Observer
+    // Once a second, for a Sublunary Eye Beyonder
     // =========================
 
     static void tick(ServerPlayer player, ServerLevel sl) {

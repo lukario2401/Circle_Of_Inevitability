@@ -33,7 +33,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The Pale Emperor's rules and wheels (docs/pathways/pale_emperor/PALE_EMPEROR.md). Run: ./gradlew runGameTestServer -PpaleEmperorTests */
+/** The Death Pathway's rules and wheels (docs/pathways/pale_emperor/PALE_EMPEROR.md). Run: ./gradlew runGameTestServer -PpaleEmperorTests */
 public final class PaleEmperorGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

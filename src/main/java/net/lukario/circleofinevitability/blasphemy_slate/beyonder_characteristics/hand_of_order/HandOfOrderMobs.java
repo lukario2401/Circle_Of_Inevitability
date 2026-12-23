@@ -56,7 +56,7 @@ import java.util.UUID;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hand_of_order.HandOfOrder.*;
 
 /**
- * Hand Of Order abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Justiciar abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  * The numbers are the player abilities' own (HandOfOrder and its wheel classes), so the two never disagree; only the
  * cooldowns, and when a mob thinks a cast worth it, are a mob's. A mob has no wheels: every wheel entry is an ability
  * of its own. To port another ability: one more MobAbilities.register(...) in register(), and its cast method below.

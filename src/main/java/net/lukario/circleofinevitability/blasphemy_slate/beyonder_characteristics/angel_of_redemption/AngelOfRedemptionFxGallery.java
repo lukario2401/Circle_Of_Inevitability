@@ -30,7 +30,7 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.angel_of_redemption.AngelOfRedemptionFx.*;
 
 /**
- * /angelofredemptionfx: every Angel Of Redemption model, picture, icon, particle and sound shown (or played) in front of you,
+ * /angelofredemptionfx: every Eternal Aeon model, picture, icon, particle and sound shown (or played) in front of you,
  * so they can be checked without casting anything. Game masters only.
  *
  *   /angelofredemptionfx all            every display one after another

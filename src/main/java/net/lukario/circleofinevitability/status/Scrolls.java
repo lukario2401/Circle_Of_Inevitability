@@ -19,7 +19,7 @@ import java.util.Map;
  * Scrolls: spells kept on paper. A player carries a pouch of them, oldest first; reading one casts its spell at
  * once, for free, with no chant and no cooldown of its own. Any spell can be a scroll: it is registered once with
  * a key and written as a function of who reads it and how strong it is, with no payment inside, so the same code
- * runs when it is cast by hand, read from a scroll, repeated by an echo or empowered by a passive. Knowledge Emperor's
+ * runs when it is cast by hand, read from a scroll, repeated by an echo or empowered by a passive. Hermit's
  * Scrolls Professor is built on it (docs/pathways/KNOWLEDGE_EMPEROR.md, "Scroll pouch").
  *
  *   // once, in a static block: the key (no commas, no '|'), its name, what it costs to cast by hand, and the spell
@@ -38,7 +38,7 @@ import java.util.Map;
  * A spell returns true when it went off and false when it found nothing to do (no target): a scroll that is read is
  * only used up when it went off. The pouch is saved with the player (relogging keeps it); dying burns it.
  *
- * Pouches of their own. The calls above are the one pouch every player carries (Knowledge Emperor's). Anything else
+ * Pouches of their own. The calls above are the one pouch every player carries (Hermit's). Anything else
  * that keeps spells on paper gets a pouch of its own, by name, saved apart and shown by its own listeners, so two
  * Pathways (or an artifact) never mix their scrolls. Each scroll in it may carry a short note of the keeper's (how
  * strong it was written, how much life a folded Painting had left), without commas or '|':

@@ -9,14 +9,14 @@ import java.util.function.BiPredicate;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.conqueror.Conqueror.*;
 
 /**
- * The Conqueror's seven ability keys, each a wheel in the Pale Emperor pattern: sneak + key opens the wheel and a pick
+ * The Red Priest's seven ability keys, each a wheel in the Death pattern: sneak + key opens the wheel and a pick
  * only selects it; the key alone fires the selected entry. No cooldowns: spirituality is the only bound.
  *
- *   1 Hunt          Hunter 9, Provoker 8              Conqueror (trap, charge, provocation, aura), ConquerorHunt
- *   2 Pyromancy     Pyromaniac 7                      Conqueror (ravens, dash, fireball), ConquerorPyromancy
- *   3 Conspiracy    Conspirer 6, Reaper 5             Conqueror (flame transformation, misdirection, cull), ConquerorConspiracy
- *   4 Iron & Blood  Iron-blooded Knight 4             Conqueror (galvanization, iron charge), ConquerorHigher (iron blood), ConquerorIron
- *   5 War           War Bishop 3                      Conqueror (fog of war, war banner), ConquerorWar
+ *   1 Hunt          Hunter 9, Provoker 8              Red Priest (trap, charge, provocation, aura), ConquerorHunt
+ *   2 Pyromancy     Pyromaniac 7                      Red Priest (ravens, dash, fireball), ConquerorPyromancy
+ *   3 Conspiracy    Conspirer 6, Reaper 5             Red Priest (flame transformation, misdirection, cull), ConquerorConspiracy
+ *   4 Iron & Blood  Iron-blooded Knight 4             Red Priest (galvanization, iron charge), ConquerorHigher (iron blood), ConquerorIron
+ *   5 War           War Bishop 3                      Red Priest (fog of war, war banner), ConquerorWar
  *   6 Weather       Weather Warlock 2                 ConquerorHigher (storm of war, hailstorm, war cyclone), ConquerorWeather
  *   7 Conquest      Conqueror 1, Red Priest 0         ConquerorHigher (conquest ... endless war), ConquerorConquest
  *
@@ -42,7 +42,7 @@ public final class ConquerorWheels {
         return (player, sl) -> ability.test(player, sl) ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
     }
 
-    // ---- Costs of the higher abilities when a Conqueror Beyonder casts them (the spear lends them for free) ----
+    // ---- Costs of the higher abilities when a Red Priest Beyonder casts them (the spear lends them for free) ----
     static final int IRON_BLOOD_COST = 4000;
     static final int STORM_OF_WAR_COST = 20000, HAILSTORM_COST = 18000, WAR_CYCLONE_COST = 18000;
     static final int CONQUEST_COST = 30000, BANNER_OF_CONQUEST_COST = 25000, SUBJUGATION_COST = 20000;

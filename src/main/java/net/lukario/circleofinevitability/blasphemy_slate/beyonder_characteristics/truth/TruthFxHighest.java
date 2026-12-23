@@ -19,7 +19,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthFx.chest;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthFx.play;
 
-/** The looks and sounds of key 7 of the Truth Pathway: pale fog, black and white, nothing bright. */
+/** The looks and sounds of key 7 of the Chaos Mist Pathway: pale fog, black and white, nothing bright. */
 final class TruthFxHighest {
 
     private static ModelFx ground(String name) { return ModelFx.of("truth/" + name).pivot(8, 0, 8); }

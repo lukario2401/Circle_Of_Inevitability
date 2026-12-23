@@ -1,8 +1,8 @@
-# God of Decay
+# Second Law
 
 Implemented from the ability design: 26 abilities from Patient (Sequence 9) through
 Second Law (Sequence 0), with disease tracking, contagion, passives, doubles,
-mythical forms and the existing visual/audio kit. Select `God Of Decay` through the
+mythical forms and the existing visual/audio kit. Select `Second Law` through the
 pathway command, then set the desired Sequence using the existing sequence command.
 
 ## Controls
@@ -52,7 +52,7 @@ remain protected. Named vanilla bosses are excluded from weak-mob execution.
 
 ## Shared APIs for future pathways
 
-These helpers live in `combat`, independent of God of Decay's rules:
+These helpers live in `combat`, independent of Second Law's rules:
 
 - `HeldActions.addRule(entity -> delayTicks)` registers a delay rule. Key packets,
   wheel casts and normal mob casts call `defer(entity, action)` after validation.

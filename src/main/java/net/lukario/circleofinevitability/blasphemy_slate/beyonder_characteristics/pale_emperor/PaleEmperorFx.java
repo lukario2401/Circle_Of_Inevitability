@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Pale Emperor (Death) pathway looks and sounds: both abilities of key 1 and every entry of the six wheels,
+ * How the Death pathway looks and sounds: both abilities of key 1 and every entry of the six wheels,
  * Pallor, the Legion, the growth at higher Sequences, the marks it leaves on others, the statuses and the passives
  * that show. Visual only: nothing here hurts, holds, pulls, hides, raises or heals anyone. The ability code does that,
  * at the ticks named by the constants below (..._CLOSES, ..._OPEN, ..._ARRIVES...), with Later.run.
@@ -334,7 +334,7 @@ public final class PaleEmperorFx {
     // Sounds and small helpers
     // =====================================================================================
 
-    /** One of the Pale Emperor's sounds (sounds/pale_emperor/, ModSounds.PALE_EMPEROR), heard by everyone near. */
+    /** One of the Death Pathway's sounds (sounds/pale_emperor/, ModSounds.PALE_EMPEROR), heard by everyone near. */
     public static void sound(ServerLevel sl, Vec3 at, String name, float volume, float pitch) {
         Spells.sound(sl, at, ModSounds.paleEmperor(name), volume, pitch);
     }
@@ -461,7 +461,7 @@ public final class PaleEmperorFx {
     // =====================================================================================
 
     public enum Status {
-        // what the Pale Emperor holds
+        // what the Death holds
         SPIRIT_VISION("spirit_vision", "Spirit Vision", 0xC9D8C5),
         EYE_OF_DEATH("eye_of_death", "Eye of Death", 0xB4B4B4),
         ILLUSORY_EYE("illusory_eye", "Illusory Eye", 0xC8ECE2),
@@ -597,7 +597,7 @@ public final class PaleEmperorFx {
     public static final String WHEEL_NATION_OF_THE_DEAD = WHEEL + "nation_of_the_dead";
     public static final String WHEEL_PALE_WHITE_FLAME = WHEEL + "pale_white_flame";
     public static final String WHEEL_KING_OF_THE_DEAD = WHEEL + "king_of_the_dead";
-    // key 7: Pale Emperor
+    // key 7: Death
     public static final String WHEEL_DEATH_DECREE = WHEEL + "death_decree";
     public static final String WHEEL_PALE_WORLD = WHEEL + "pale_world";
     public static final String WHEEL_SOUL_CONTROL = WHEEL + "soul_control";
@@ -676,7 +676,7 @@ public final class PaleEmperorFx {
         statusEnd(victim, Status.PALLOR);
     }
 
-    /** Something withers (Decay's tick from the Pale Emperor's powers): grey ash crumbling off it. */
+    /** Something withers (Decay's tick from the Death Pathway's powers): grey ash crumbling off it. */
     public static void withering(ServerLevel sl, LivingEntity target) {
         ParticleShapes.burst(sl, GREY_ASH, chestOf(target), 6, 0.01, 0.04);
         ParticleShapes.spawn(sl, SNOW.color(0xFFA0A0A0), headOf(target), new Vec3(0, -0.02, 0));
@@ -1122,7 +1122,7 @@ public final class PaleEmperorFx {
         sound(sl, from, "withering_wind", 1.2f, 1.0f);
     }
 
-    /** Something weak crumbles like snow under the wind (or anything else of the Pale Emperor's that ends a body). */
+    /** Something weak crumbles like snow under the wind (or anything else of the Death Pathway's that ends a body). */
     public static void crumble(ServerLevel sl, LivingEntity body) {
         Vec3 chest = chestOf(body);
         for (int i = 0; i < 24; i++) {

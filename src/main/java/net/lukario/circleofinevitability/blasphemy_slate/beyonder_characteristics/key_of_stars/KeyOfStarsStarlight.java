@@ -189,7 +189,7 @@ public final class KeyOfStarsStarlight {
         Zone.close(player, CLOSE_ZONE);
     }
 
-    /** Every tick for a Key Of Stars. */
+    /** Every tick for a Door Beyonder. */
     static void tick(Player player, ServerLevel sl) {
         long until = player.getPersistentData().getLongOr(OMNI_UNTIL, 0L);
         if (until != 0L && until <= sl.getGameTime()) endOmnipresence(player, sl);
@@ -363,7 +363,7 @@ public final class KeyOfStarsStarlight {
     // =========================
     // Alternate World (Door): a kingdom of Doors covers WORLD_RADIUS round you for WORLD_TICKS, in force from
     // KeyOfStarsFx.WORLD_UNFOLDED (combat/Enclosure). No Exits: enemies inside cannot teleport and walking out brings
-    // them back in. Open Doors: you and every Key Of Stars on your side inside use Door Opening, Escape Trick, Blink and
+    // them back in. Open Doors: you and every Door Beyonder on your side inside use Door Opening, Escape Trick, Blink and
     // Traveler's Door for free (KeyOfStars.freeTravel). Sealed: roots and Seals put on enemies inside last
     // WORLD_HOLDS_LONGER times as long. Cast again: it ends, free.
     // =========================
@@ -394,7 +394,7 @@ public final class KeyOfStarsStarlight {
         return AbilityWheel.Result.DONE;
     }
 
-    /** Open Doors: this Key Of Stars stands in an Alternate World of their own or of someone on their side. */
+    /** Open Doors: this Door stands in an Alternate World of their own or of someone on their side. */
     static boolean inFriendlyWorld(Player player) {
         if (!(player.level() instanceof ServerLevel sl)) return false;
         for (Player owner : Enclosure.ownersAround(sl, player.position(), WORLD)) {
@@ -484,7 +484,7 @@ public final class KeyOfStarsStarlight {
     }
 
     // =========================
-    // Close the Door (Door): every Door closes. A great door slams behind you and at KeyOfStarsFx.DOORS_SHUT, for
+    // Close the Door: every Door closes. A great door slams behind you and at KeyOfStarsFx.DOORS_SHUT, for
     // CLOSE_TICKS within CLOSE_RADIUS (combat/Zone): every enemy loses its teleports, Blink and every ability that
     // travels (a Teleport root, kept on while it is inside), and the hidden are forced out (status/Concealment) and
     // kept out. At the shutting, every Seal, root and Starlit mark on enemies inside starts over CLOSE_LONGER as long.

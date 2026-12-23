@@ -224,7 +224,7 @@ public final class AuthorGameTests {
             t.getPersistentData().remove(AuthorMind.RESOLVE);
             h.assertTrue(cast(p, "battle_hypnosis") == AbilityWheel.Result.DONE, "Battle hypnosis holds an eligible target");
             Cleansing.cleanseStatuses(t);
-            h.assertTrue(!Root.has(t, RootRestriction.ATTACK) && Root.has(t, RootRestriction.MOVE), "Cleanse removes only Author's lease");
+            h.assertTrue(!Root.has(t, RootRestriction.ATTACK) && Root.has(t, RootRestriction.MOVE), "Cleanse removes only Visionary's lease");
             h.assertTrue(AuthorMind.duration(p, t, 100, false) == 100, "Ordinary duration=" + AuthorMind.duration(p,t,100,false) + " max=" + t.getMaxHealth());
             t.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
             h.assertTrue(AuthorMind.duration(p, t, 100, false) == 30, "Boss control is capped at 1.5 seconds");

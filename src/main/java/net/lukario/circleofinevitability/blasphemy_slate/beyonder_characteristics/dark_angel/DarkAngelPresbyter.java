@@ -8,8 +8,8 @@ import net.lukario.circleofinevitability.menu.AbilityWheel;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.*;
 
 /**
- * Every Profane Presbyter ability, held by the Dark Angel too (luka asked, 2026-12-07). Profane Presbyter's key N
- * (its normal and its sneak form) sits in Dark Angel's key N wheel, and each combo sits in the wheel of its second key.
+ * Every Profane Presbyter ability, held by the Hanged Man too (luka asked, 2026-12-07). Profane Presbyter's key N
+ * (its normal and its sneak form) sits in Hanged Man's key N wheel, and each combo sits in the wheel of its second key.
  * The casts are Profane Presbyter's own (ProfanePresbyter.castFor / ProfanePresbyterCombos.castFor): they pay their
  * own cost and check their own Sequence, so the entries here only show the price.
  *
@@ -97,7 +97,7 @@ final class DarkAngelPresbyter {
                 .notCopyable();
     }
 
-    /** A Profane Presbyter combo as one entry: the wheel takes its cost (Dark Angel wheels have no cooldowns). */
+    /** A Profane Presbyter combo as one entry: the wheel takes its cost (Hanged Man wheels have no cooldowns). */
     private static void combo(AbilityWheel wheel, String comboKey, String icon, String description) {
         Combo combo = ProfanePresbyterCombos.combo(comboKey);
         wheel.entry(PREFIX + comboKey.replace("profane_presbyter_", ""), ICON + icon, combo.name(), combo.sequence(),

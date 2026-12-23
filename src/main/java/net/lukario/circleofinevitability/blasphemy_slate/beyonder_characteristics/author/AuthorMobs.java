@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Author (mind) abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
+ * Visionary (mind) abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
  *
  *   1  Observation (9: it sees where it is weak)     2  Emotions (8: fear)
  *   3  Therapy (7: heals it and its friends)         4  Hypnosis (6: asleep)
@@ -25,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class AuthorMobs {
 
-    private static final String P = "Author";
+    private static final String P = "Visionary";
     private static final int MIND = 0xB4D4E8, DREAM = 0xA8C0FF;
 
     private AuthorMobs() {}

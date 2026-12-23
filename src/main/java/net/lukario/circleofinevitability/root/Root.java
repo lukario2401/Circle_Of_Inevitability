@@ -57,13 +57,13 @@ import java.util.function.BiPredicate;
  *   Root.addImmunity((entity, restriction) -> ...)   // once, in a static block: while it says true, that
  *                                                    // restriction never takes on it (and one it had ends)
  *
- * A body too dense to hold (Star Dragon's Neutron Star and Weight and Density: MOVE, JUMP and TELEPORT), a mind that
+ * A body too dense to hold (Condenser's Neutron Star and Weight and Density: MOVE, JUMP and TELEPORT), a mind that
  * no word binds (ABILITIES). Freeze has its own Freeze.addImmunity; a frozen player is rooted through here too.
  *
  *   Root.addDurationScale((entity, restriction) -> ...)   // once, in a static block: a root put on that entity lasts
  *                                                         // this many times as long (0.75 = a quarter shorter)
  *
- * Feet that no hold keeps for long (Key Of Stars' Footprints of Freedom, Astral Footing). Every rule that applies is
+ * Feet that no hold keeps for long (Door's Footprints of Freedom, Astral Footing). Every rule that applies is
  * multiplied in; a root never lasts less than one tick.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)

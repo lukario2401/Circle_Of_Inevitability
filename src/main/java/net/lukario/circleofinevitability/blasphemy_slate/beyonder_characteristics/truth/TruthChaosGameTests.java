@@ -41,7 +41,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Key 7 of the Truth Pathway. Run: ./gradlew runGameTestServer -PtruthTests
+ * Key 7 of the Chaos Mist Pathway. Run: ./gradlew runGameTestServer -PtruthTests
  * Its fields reach 48 blocks, into the tests beside it, so every test does all of its work in one tick and clears them.
  */
 public final class TruthChaosGameTests {
@@ -319,7 +319,7 @@ public final class TruthChaosGameTests {
             sl.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(6)).forEach(ItemEntity::discard);
         }
 
-        LivingEntity hired = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.summon(sl, EntityTypes.WOLF, h.absoluteVec(new Vec3(0.5, 1, 1.5)), "Conqueror", 7);
+        LivingEntity hired = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.summon(sl, EntityTypes.WOLF, h.absoluteVec(new Vec3(0.5, 1, 1.5)), "Red Priest", 7);
         if (hired instanceof Wolf wolf) {
             wolf.tame(p);
             strike(wolf, husk(h, 1.5, 2.5), 10000);

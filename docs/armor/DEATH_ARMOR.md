@@ -11,7 +11,7 @@ Textured preview of the rig at rest (regenerate it with `python tools/model_gen/
 
 | Piece | Look |
 | --- | --- |
-| **Death Consul's Visage** | A deep reaper's hood whose point droops behind the head. Inside it, a scowling skull mask built bone by bone: real eye sockets with soul-fire eyes, a nose cavity, two rows of teeth on a hinged jaw, and a seam of soul-light splitting the forehead. Above it all the Pale Emperor's crown: a blackened circlet with nine bone spikes and a soul gem. |
+| **Death Consul's Visage** | A deep reaper's hood whose point droops behind the head. Inside it, a scowling skull mask built bone by bone: real eye sockets with soul-fire eyes, a nose cavity, two rows of teeth on a hinged jaw, and a seam of soul-light splitting the forehead. Above it all the Death Pathway's crown: a blackened circlet with nine bone spikes and a soul gem. |
 | **Pale Emperor's Mantle** | A black robe under an open ribcage, with the soul heart burning in an iron setting where the sternum would be. A chain droops between two soul clasps. Layered iron pauldrons with a fan of bone claws on the right shoulder and a small skull on the left. Tattered sleeves over iron bracers and finger bones, a soul lantern hanging at the left hip, and a cape torn into five strips. |
 | **Ferryman's Shroud** | An iron belt with a skull buckle and the Ferryman's obol on a chain. Grave-green panels hang in front and behind, the front one marked with the death rune (Yr). The legs are bound in old bandages under bone kneecaps and iron tassets. |
 | **Gravedigger's Treads** | Iron boots caked with grave dirt, with tattered cuffs, bone shin guards, three clawed toes and a heel spur. |

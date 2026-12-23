@@ -44,7 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 7 of the Truth Pathway, the blasphemies (Sequence 2): Deconstruct (a pair of opposites stops being different for
+ * Key 7 of the Chaos Mist Pathway, the blasphemies (Sequence 2): Deconstruct (a pair of opposites stops being different for
  * everyone in the area, the caster too) and Profane the Sacred (one creature loses what holds it above you).
  *
  *   TruthOpposites.dissolved(entity, Pair.FRIEND_FOE)    that pair is no pair where it stands
@@ -60,7 +60,7 @@ final class TruthOpposites {
     static final double PROFANE_RANGE = 32;
 
     /** The Pathways whose spells are light or darkness. */
-    static final Set<String> LIGHT_AND_DARK = Set.of("White Angel", "Hand Of God", "Knight Of Misfortune", "Dark Angel", "Beauty Goddess");
+    static final Set<String> LIGHT_AND_DARK = Set.of("Sun", "Twilight Giant", "Darkness", "Hanged Man", "Moon");
 
     enum Pair {
         LIGHT_SHADOW("Light and Shadow", "Nobody can be hidden or revealed, and spells of the Pathways of light and darkness do half their damage."),

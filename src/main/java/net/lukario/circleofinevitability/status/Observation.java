@@ -25,7 +25,7 @@ import java.util.UUID;
 /**
  * Observation: "I have studied you". One watcher's levels on one enemy (status/Marks with an owner, so two watchers
  * keep their own levels on the same enemy), built by keeping it in sight and worn off one level at a time once the
- * watching stops. The Observer Pathway's rule (docs/pathways/observer/OBSERVER.md, "Observation"):
+ * watching stops. The Sublunary Eye Pathway's rule (docs/pathways/observer/OBSERVER.md, "Observation"):
  *
  *   Observation.watch(viewer, target, 5);        // every check (here every 5 ticks) while 'target' is in its sight:
  *                                                // a level every BUILD_TICKS, and the levels it has stop wearing off
@@ -40,7 +40,7 @@ import java.util.UUID;
  *   3 Seen through  ability hits do SEEN_THROUGH_BONUS more, and it cannot teleport while within HOLD_RANGE of the watcher
  *
  * The look is the caller's: addListener((viewer, target, level) -> ...) is told every time a level changes (up or
- * down; 0 when the last one wore off). addSpeed((viewer) -> 2.0) makes a watcher build it faster (the Observer's
+ * down; 0 when the last one wore off). addSpeed((viewer) -> 2.0) makes a watcher build it faster (the Sublunary Eye Pathway's
  * Eyes Everywhere). Saved with the entity (Marks); the "who is watching what" for the effects is rebuilt as watchers
  * watch again after a restart.
  *

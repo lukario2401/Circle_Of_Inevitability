@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Order: everything a Prince Of Abolition leaves standing in the world (docs/pathways/PRINCE_OF_ABOLITION.md, "Order").
+ * Order: everything a Black Emperor leaves standing in the world (docs/pathways/PRINCE_OF_ABOLITION.md, "Order").
  * A Compromised mark, a Bribe, a Connection, a Seal, a mausoleum: each one is one standing order while it lasts.
  * Nine count at most (ORDER_CAP). Shown beside the hotbar as "[sigil] Order 4/9" (PrinceOfAbolitionFx.order).
  *
@@ -73,7 +73,7 @@ public final class PrinceOfAbolitionOrders {
         return Math.min(PrinceOfAbolitionFx.ORDER_CAP, live);
     }
 
-    /** Once a second for a Prince Of Abolition: the ones that ran out go, and the counter shows the count. */
+    /** Once a second for a Black Emperor: the ones that ran out go, and the counter shows the count. */
     static void tick(LivingEntity player) {
         Map<String, Order> orders = ORDERS.get(player.getUUID());
         if (orders != null) {

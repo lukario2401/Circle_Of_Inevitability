@@ -33,9 +33,9 @@ final class KeyOfStarsReplicationTest {
         var memory = KeyOfStarsReplication.MEMORY;
         String id = "wheel/key_of_stars_starlight/toy_box";
 
-        var toyBox = MobAbilities.byId("Key Of Stars/6/toy_box");
+        var toyBox = MobAbilities.byId("Door/6/toy_box");
         test.assertTrue(MobCasting.forceCast(mob, toyBox, player, level) == MobCasting.Refusal.NONE, "Mob cast Toy Box");
-        test.assertTrue(toyBox == MobAbilities.byId("Key Of Stars/7/toy_box"), "Old Starlight pages still resolve");
+        test.assertTrue(toyBox == MobAbilities.byId("Door/7/toy_box"), "Old Starlight pages still resolve");
         var cast = Casts.last(mob);
         test.assertTrue(AbilityCatalog.id(cast).equals(id), "Witnesses see the exact wheel entry");
         double first = memory.progress(player, id);
@@ -54,7 +54,7 @@ final class KeyOfStarsReplicationTest {
         for (int i = 2; i < Math.ceil(100 / first); i++) Casts.mobCast(mob, level, cast);
         test.assertTrue(memory.complete(observerMob, toyBox.storageId()), "A mob also memorizes witnessed casts");
         mob.discard();
-        test.assertTrue(MobCasting.forceCast(observerMob, MobAbilities.byId("Key Of Stars/7"), player, level)
+        test.assertTrue(MobCasting.forceCast(observerMob, MobAbilities.byId("Door/7"), player, level)
                 == MobCasting.Refusal.NONE, "A mob replicates a mastered power after the source leaves");
         player.setShiftKeyDown(true);
         AbilityComboGameTest.tap(player, 7);

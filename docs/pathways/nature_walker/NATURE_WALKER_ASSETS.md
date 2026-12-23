@@ -1,7 +1,7 @@
-# Nature Walker assets and FX
+# Mother assets and FX
 
 This collection supplies presentation resources for all **39 abilities** in the supplied
-[Nature Walker design](NATURE_WALKER.md). The uploaded design is preserved verbatim for reference.
+[Mother design](NATURE_WALKER.md). The uploaded design is preserved verbatim for reference.
 The collection adds icons, models, particles, sound registrations, reusable `NatureWalkerFx` helpers
 and an operator-only `/naturefx` preview command. [Gameplay integration](NATURE_WALKER_GAMEPLAY.md)
 now makes all 39 ability entries playable; the preview command itself only displays FX.
@@ -161,7 +161,7 @@ python3 tools/model_gen/nature_walker/package.py --output /tmp/nature_walker_ass
 ```
 
 `generate.py --assets PATH` produces an isolated asset tree. `--skip-audio` requires an existing audio
-collection and is useful for visual iteration. Generation merges only Nature Walker entries into
+collection and is useful for visual iteration. Generation merges only Mother entries into
 shared `sounds.json` and `lang/en_us.json`. It preserves other pathways. The manifest hashes owned
 resources, not shared files, because other pathways can update those independently. Ogg container
 serials may vary on re-encoding; the synthesized source waveform is deterministic.

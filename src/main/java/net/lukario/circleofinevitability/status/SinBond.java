@@ -12,7 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * SinBond: one creature bears the sins of another. For a while, the hits meant for the 'victim' land on the 'bearer'
  * (as plain magic damage, so it works between players with PvP off too), and everything the bearer suffers meanwhile is counted as borne sin, which an ability
- * may later pay back (the Dark Angel's Sin Returned). Usable by any protector ability:
+ * may later pay back (the Hanged Man's Sin Returned). Usable by any protector ability:
  *
  *   SinBond.bear(ally, player, 1f, 400)      // 20 s: every hit on the ally lands on the player instead
  *   SinBond.isBearing(player)                // while any bond of theirs holds

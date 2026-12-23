@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Forgotten: a mob forgets ONE entity for a while. It drops it as its target at once and cannot pick it again until
- * the time is up; everyone else it may still hunt. A word that makes a hunter lose you (Hand Of Order's Halt), a
+ * the time is up; everyone else it may still hunt. A word that makes a hunter lose you (Justiciar's Halt), a
  * mind told to reveal nothing (Maintain Secrecy). Works from any class/ability:
  *
  *   Forgotten.apply(mob, player, 80);          // for 4 seconds this mob cannot go after this player

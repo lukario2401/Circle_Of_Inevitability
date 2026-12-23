@@ -1,6 +1,6 @@
-# Omniscient Eye assets
+# White Tower assets
 
-Resource implementation of the visuals in the supplied **Omniscient Eye: ability design** plan,
+Resource implementation of the visuals in the supplied **White Tower: ability design** plan,
 especially its “Looks and pictures” list. The palette is brass `#D1A94B`, aged cream `#F4EBD0`,
 ink `#221B14` and deep violet `#733D9D`. Artwork and synthesized audio are original; no external
 art, recordings or wiki imagery are bundled.

@@ -250,7 +250,7 @@ public final class PrinceOfAbolitionMausoleums {
         return owned == null ? 0 : owned.size();
     }
 
-    /** The extra attack and defense they give (0.05 for each, twice that while crowned). Only for a Prince Of Abolition. */
+    /** The extra attack and defense they give (0.05 for each, twice that while crowned). Only for a Black Emperor. */
     static float might(LivingEntity player) {
         if (!Beyonders.pathwayOf(player).equals(PrinceOfAbolition.PATHWAY) && !PrinceOfAbolition.lent(player)) return 0f;
         float each = PrinceOfAbolition.MIGHT_PER_MAUSOLEUM * (PrinceOfAbolitionSovereign.isCrowned(player) ? PrinceOfAbolitionSovereign.CORONATION_MIGHT : 1f);

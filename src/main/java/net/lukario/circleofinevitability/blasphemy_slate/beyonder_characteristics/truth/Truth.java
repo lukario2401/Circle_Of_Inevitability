@@ -50,7 +50,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Truth: the Broker Pathway of the Uncertain Mist (Lord of the Mysteries), Sequence 9 to 0, named after its Sequence 1.
+ * Chaos Mist: the Broker Pathway of the Uncertain Mist (Lord of the Mysteries), Sequence 9 to 0, named after its Sequence 0.
  * It wins by dealing: it learns what a creature wants and what it has done, then buys it, charges it with its own
  * crimes, or rewires who pays for what. Every key is a wheel: sneak + key chooses, the key alone fires the last pick.
  * No entry has a cooldown: spirituality, prices and "no double jeopardy" are the limits.
@@ -88,7 +88,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 public final class Truth {
 
-    public static final String PATHWAY = "Truth";
+    public static final String PATHWAY = "Chaos Mist";
 
     // =========================
     // The Sequences
@@ -330,7 +330,7 @@ public final class Truth {
     }
 
     // =========================
-    // Deals of the Mist Sphere made by a Truth Beyonder
+    // Deals of the Mist Sphere made by a Chaos Mist Beyonder
     // =========================
 
     /** What a creature wants most is worth this many times as much to it. */

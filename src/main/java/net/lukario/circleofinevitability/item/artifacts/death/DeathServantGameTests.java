@@ -110,7 +110,7 @@ public final class DeathServantGameTests {
         h.assertTrue(ServantFavourites.pick(random, true, 0f, java.util.List.of()) == null, "No ready favourite: it picks for itself");
         h.assertTrue(ServantAbilities.all().stream().anyMatch(x -> x.id().startsWith("ferry_man_")), "It knows the Ferry Man's abilities");
         h.assertTrue(ServantFavourites.icon("spirit_vision").equals("ability_menus/pale_emperor/spirit_vision"),
-                "Pale Emperor abilities show the Pale Emperor wheel's icon");
+                "Death abilities show the Death wheel's icon");
         h.assertTrue(ServantFavourites.name("ferry_man_bone_spikes").equals("Bone Spikes"), "Ferry Man names come from its mob kit");
         h.assertTrue(!ServantFavourites.name("spirit_vision").isEmpty(), "Names come from the English file");
         h.succeed();

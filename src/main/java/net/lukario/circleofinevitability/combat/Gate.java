@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 
 /**
  * Gate: a door on the ground that pulls enemies in, takes whoever reaches it behind it for a while (status/Exile) and
- * spits them back out with a toll paid, or keeps the weak for good. The Pale Emperor's Door to the Underworld; a boat
+ * spits them back out with a toll paid, or keeps the weak for good. The Death Pathway's Door to the Underworld; a boat
  * that arrives, a door that carries someone back.
  *
  *   Gate.at(ground, 10)

@@ -23,10 +23,10 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Filthy Monarch: all 35 casts, with shared kit primitives and owned lifecycles. */
+/** Abyss: all 35 casts, with shared kit primitives and owned lifecycles. */
 @Mod.EventBusSubscriber(modid="circle_of_inevitability")
 public final class FilthyMonarch {
-    public static final String PATHWAY="Filthy Monarch", DEVIL="filthy_monarch_devil", LIQUID="filthy_monarch_liquid",
+    public static final String PATHWAY="Abyss", DEVIL="filthy_monarch_devil", LIQUID="filthy_monarch_liquid",
             SUMMONS="filthy_monarch_projections", OFFERINGS="filthy_monarch_offerings", ABYSS="filthy_monarch_abyss", SEA="filthy_monarch_sea";
     public static final AbilityWheel BASIC=wheel("basic","Criminal, Unwinged Angel and Serial Killer").noCooldownsWhen(p->true);
     public static final AbilityWheel DEVIL_ARTS=wheel("devil_arts","Devil Arts");

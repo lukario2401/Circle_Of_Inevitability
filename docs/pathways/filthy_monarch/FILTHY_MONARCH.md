@@ -1,12 +1,12 @@
-# Filthy Monarch: ability design
+# Abyss: ability design
 
 Design only · for the Circle Of Inevitability repo · drafted by Claude, November 13, 2026 · no code written yet
 
-The Filthy Monarch is the Abyss Pathway of Lord of the Mysteries (the Devil pathway, tarot card XV, "Criminal Pathway" and "Pathway of Devils" in the wiki): Criminal (9), Unwinged Angel (8), Serial Killer (7), Devil (6), Desire Apostle (5), Demon (4), Blatherer (3), Bloody Archduke (2), Filthy Monarch (1), Abyss (0). Above the Sequence: Father of Devils. Sefirah: Tenebrous World. Source: the Abyss Pathway and Abyss Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki gives the Criminal (9) only a strong body and weapon skill, and the Blatherer (3) only an authority (the voice), so those are designed from the Pathway's themes. Sequences 2, 1 and 0 are written out in full.
+The Abyss Pathway is one of the Pathways of Lord of the Mysteries (the Devil pathway, tarot card XV, "Criminal Pathway" and "Pathway of Devils" in the wiki): Criminal (9), Unwinged Angel (8), Serial Killer (7), Devil (6), Desire Apostle (5), Demon (4), Blatherer (3), Bloody Archduke (2), Filthy Monarch (1), Abyss (0). Above the Sequence: Father of Devils. Sefirah: Tenebrous World. Source: the Abyss Pathway and Abyss Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki gives the Criminal (9) only a strong body and weapon skill, and the Blatherer (3) only an authority (the voice), so those are designed from the Pathway's themes. Sequences 2, 1 and 0 are written out in full.
 
 **Which names are the wiki's and which are mine.** Most entry names come from the wiki (Sulfur-style fire as "poisonous flames", Flame Cage, Hellfire, Acid Swamp, Corrosive Fog, Filthy Illusion, Desire Control, Desire Incarnation, Desire Symbiosis, Shadow-Shift, Mental Shock, Seed of Malice, Devil Worship, Killing Spree, the Language of Foulness words, Blather, Flames of the Abyss, The Corroder, the Abyssal Sea). **Made up because the wiki has no named ability:** Lawless Lunge, Dirty Trick, Sulfur Flame, Blood Ignition, Blood Burst, Tide of Filth, the Offerings counter and the four wheel titles. The wiki gives the Filthy Monarch (1) only its authorities (Filth, Corruption, Corrosion, Flames), the King of Filth and a form, so Tide of Filth is built from those.
 
-Pathway name in code: `"Filthy Monarch"` (named after Sequence 1, like `"Prince Of Abolition"` and `"Thunder God"`).
+Pathway name in code: `"Abyss"` (named after Sequence 0, like `"Black Emperor"` and `"Tyrant"`).
 
 **Status: design.** This file is the plan the code will follow. Nothing here is built, and every number is a starting value.
 
@@ -16,24 +16,24 @@ Devils: malice, desire, blood and filth. The wiki calls it the Pathway of the cr
 
 It is a **combat Pathway**: most abilities are one press, one clearly named attack with damage, and the few that are not (forms, shields) make the next attacks hit harder. Say what it does in its name: a Fireball is a fireball, Die is a word that kills.
 
-Colors: venetian red for the Pathway (`0xC80815`, the wiki's symbol color), pale sulfur blue for the Abyss flame (`0x7FD8FF`, core `0xE6FAFF`), abyss black (`0x120A0E`), congealed blood (`0x8A0F1A`) and a sickly filth green-brown (`0x5C5A1E`). The Abyss fire is **pale blue and black, never red-orange**, so it does not look like Conqueror's fire. Soul color (Grazing, Beyonder mobs): sulfur blue `0xB07FD8FF`, not red, because Profane Presbyter's is already crimson.
+Colors: venetian red for the Pathway (`0xC80815`, the wiki's symbol color), pale sulfur blue for the Abyss flame (`0x7FD8FF`, core `0xE6FAFF`), abyss black (`0x120A0E`), congealed blood (`0x8A0F1A`) and a sickly filth green-brown (`0x5C5A1E`). The Abyss fire is **pale blue and black, never red-orange**, so it does not look like Red Priest's fire. Soul color (Grazing, Beyonder mobs): sulfur blue `0xB07FD8FF`, not red, because Profane Presbyter's is already crimson.
 
-**World rule (same as Prince Of Abolition and Thunder God): nothing here breaks or places real blocks.** Lava, swamps, sludge, fog and kingdoms are statuses with visuals. Fire is a look and a burning status on entities, not real fire on blocks.
+**World rule (same as Black Emperor and Tyrant): nothing here breaks or places real blocks.** Lava, swamps, sludge, fog and kingdoms are statuses with visuals. Fire is a look and a burning status on entities, not real fire on blocks.
 
 ## Depravity (this Pathway's own mechanic)
 
-Attendant Of Mysteries has stacks, Prince Of Abolition has Order, Thunder God has Rage; the Filthy Monarch has **Depravity**, the wiki's Seed of Depravity.
+Fool has stacks, Black Emperor has Order, Tyrant has Rage; the Abyss Pathway has **Depravity**, the wiki's Seed of Depravity.
 
-- **A Seed** is a mark on an enemy, put there by your abilities (each entry below says "+N Seeds"). Up to **5 Seeds** per enemy, yours only (another Filthy Monarch's Seeds do not count for you). One wears off every 6 seconds once you stop planting. Stored with `Marks.add(target, player, "filthy_monarch_depravity", 5, 120)`.
+- **A Seed** is a mark on an enemy, put there by your abilities (each entry below says "+N Seeds"). Up to **5 Seeds** per enemy, yours only (another Abyss Beyonder's Seeds do not count for you). One wears off every 6 seconds once you stop planting. Stored with `Marks.add(target, player, "filthy_monarch_depravity", 5, 120)`.
 - **What a Seed does by itself:** the enemy takes **+4% damage from you** for every Seed (+20% at 5). Shown as small black seed sigils over its head (`SpellFx.overHead` with the count).
 - **What spends them:** a few finishers read the count and clear it (`Marks.take`): **Die**, **Blasphemy**, **Blood Ignition** and **Blather**. They are stronger the more Seeds there are. Nothing else needs them, so the Pathway plays fine with no Seeds and plays better with them.
 - **How they are planted:** Sulfur Flame, Sulfur Fireball, Hellfire, Flames of the Abyss, Corruption, Desire Control, Mental Shock, Shadow-Shift, Filthy Illusion, Seed of Malice, Desire Incarnation, the Abyssal Sea, and, from Desire Apostle (5), every third melee hit on the same enemy.
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 to 3 are single abilities with a normal and a sneak form. Keys 4 to 7 are wheels (`AbilityWheel`) where every entry has its own Sequence, cost and cooldown.
+It follows the Fool pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 to 3 are single abilities with a normal and a sneak form. Keys 4 to 7 are wheels (`AbilityWheel`) where every entry has its own Sequence, cost and cooldown.
 
-**Wheels work the Prince Of Abolition way: sneak opens the wheel, a normal press casts the last pick again.** With no pick yet, the normal press opens the wheel. That means in a fight you pick once and then just press the key to keep dealing damage (question 1 if you want the other convention).
+**Wheels work the Black Emperor way: sneak opens the wheel, a normal press casts the last pick again.** With no pick yet, the normal press opens the wheel. That means in a fight you pick once and then just press the key to keep dealing damage (question 1 if you want the other convention).
 
 **Cooldowns, as you asked:**
 
@@ -212,7 +212,7 @@ What a Beyonder of the Pathway always has from a Sequence on, with no key press 
 | Cunning: mind effects (fear, confusion, nausea, charm) last half as long on you; Danger Premonition reaches 48 blocks and warns two seconds earlier. Saturation I (every Pathway, from 4) | Demon (4) |
 | Corrupting Voice: every Seed on an enemy rots it for 2 damage a second, credited to you | Blatherer (3) |
 | Single Drop: a killing blow turns you into blood and you re-form 3 seconds later on 30% health, once every 5 minutes. Blood Sovereign: Bleeding and Corrosion do not take on you; below half health you mend 1 a second | Bloody Archduke (2) |
-| King of Filth: enemies within 12 blocks cannot heal naturally and lose 1 a second. A purifying power (the Sun's) is exempt: leave a hook for White Angel | Filthy Monarch (1) |
+| King of Filth: enemies within 12 blocks cannot heal naturally and lose 1 a second. A purifying power (the Sun's) is exempt: leave a hook for Sun | Filthy Monarch (1) |
 | Malice Never Dies: every enemy that dies within 24 blocks heals you 5% of your maximum health. The first blow on you every 10 seconds makes whoever struck you afraid for 2 seconds | Abyss (0) |
 
 ## How the parts work together
@@ -232,7 +232,7 @@ The registered `MeleeCombo` could have six hits: Rusty Cut, Gut Slash, Backhand,
 
 ## Starting numbers
 
-Costs follow the Attendant Of Mysteries curve (Sequence 6 about 1500, 5 about 3000, 4 about 6000, 3 about 12000). Sequences 2, 1 and 0 continue it by guess; the pool from Sequence 2 is 78400 and refills at once. **The three first keys are set to costs that can be paid at their own unlock Sequence** (Sequence 9 holds a bar of 20, Sequence 8 holds 400, Sequence 7 holds 1980), as Thunder God had to do after its first draft: 10, 200, and 700 and 900.
+Costs follow the Fool curve (Sequence 6 about 1500, 5 about 3000, 4 about 6000, 3 about 12000). Sequences 2, 1 and 0 continue it by guess; the pool from Sequence 2 is 78400 and refills at once. **The three first keys are set to costs that can be paid at their own unlock Sequence** (Sequence 9 holds a bar of 20, Sequence 8 holds 400, Sequence 7 holds 1980), as Tyrant had to do after its first draft: 10, 200, and 700 and 900.
 
 ## Built from the spell kit
 
@@ -271,7 +271,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 
 | Part | What it is | Unlocks |
 |---|---|---|
-| `Depravity` (status/) | A thin wrapper over the owner kind of `Marks`: `plant(caster, target, n)`, `count`, `spend` (returns the number and clears), and `bonus(caster, target)` read by one line in the hurt event. Shows the sigils overhead, saved with the entity. Same shape as Prince's `Orders` and Thunder God's `Rage`. | Every Seed, Die, Blasphemy, Blast, Blather, Corrupting Voice |
+| `Depravity` (status/) | A thin wrapper over the owner kind of `Marks`: `plant(caster, target, n)`, `count`, `spend` (returns the number and clears), and `bonus(caster, target)` read by one line in the hurt event. Shows the sigils overhead, saved with the entity. Same shape as Prince's `Orders` and Tyrant's `Rage`. | Every Seed, Die, Blasphemy, Blast, Blather, Corrupting Voice |
 | `AbyssFire` (combat/) | The one place that knows what the Abyss flame does, as `Shock` does for lightning: `AbyssFire.strike(caster, target, damage, burnTicks)` puts burn, poison and (from Sequence 1) Corrosion on it; fire-only defenses (Fire Resistance, water) stop only the burn share; damage credited with `DamageFx.credit`. | Sulfur Flame, Fireball, Sword of Lava, Hellfire, Flames of the Abyss, Cage, Eruption |
 | `FoulTongue` (this Pathway) | "Say a word": picks the target (looked at; from Blatherer the marked one at twice the range through walls), refuses while Silenced, plays the sound. | The whole Foul Tongue wheel |
 | `Offerings` (this Pathway) | Counter of kills in the last 60 seconds, 5 at most, with its `HudCounter`. | Killing Spree, Devil Worship |
@@ -284,7 +284,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 
 ## Registration (when the code is written)
 
-For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Filthy Monarch"`, `PathwayAbilities.ALL` (seven lines; keys 1 to 3 are stealable with a sneak form, the four wheels are `OWN_PATHWAY_ONLY`), `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, `ProfanePresbyter.pathwayColor` (one case for the soul color) and a row for Filthy Monarch in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 6, 7: 4. Suggested classes, like Thunder God's: `FilthyMonarch` (keys 1 to 3, events, shared), `FilthyMonarchDevil`, `FilthyMonarchDesire`, `FilthyMonarchTongue`, `FilthyMonarchBlood` (one per wheel), `FilthyMonarchFx` (only looks and sounds), `status/Depravity`.
+For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `SevenUsed` branching on `"Abyss"`, `PathwayAbilities.ALL` (seven lines; keys 1 to 3 are stealable with a sneak form, the four wheels are `OWN_PATHWAY_ONLY`), `SequenceCommands.PATHWAYS`, `SequencePassives`, `PathwayHudIcon`, `MeleeCombos`, `ProfanePresbyter.pathwayColor` (one case for the soul color) and a row for Abyss in `docs/SEQUENCES.md` in the "Required Sequence of every ability key" table: 1: 9, 2: 8, 3: 7, 4: 6, 5: 5, 6: 6, 7: 4. Suggested classes, like Tyrant's: `FilthyMonarch` (keys 1 to 3, events, shared), `FilthyMonarchDevil`, `FilthyMonarchDesire`, `FilthyMonarchTongue`, `FilthyMonarchBlood` (one per wheel), `FilthyMonarchFx` (only looks and sounds), `status/Depravity`.
 
 ## What needs looks, sounds and pictures
 
@@ -292,7 +292,7 @@ Modelled on `PrinceOfAbolitionFx`: one `FilthyMonarchFx` that only shows things.
 
 ## Left out on purpose
 
-- **Full Mythical Creature Forms** (Bloody Archduke: a body of congealed blood that liquefies and coalesces; Filthy Monarch: a nightmare of filth in a black abyss): they need models. Devil Form and Demon Form carry the idea until then. A `Form` with `GiantForm` fits them later.
+- **Full Mythical Creature Forms** (Bloody Archduke: a body of congealed blood that liquefies and coalesces; Abyss: a nightmare of filth in a black abyss): they need models. Devil Form and Demon Form carry the idea until then. A `Form` with `GiantForm` fits them later.
 - **Respond to prayers** (Blatherer) and **Danger Premonition one to two days early** (Demon): no gameplay; Danger Premonition is the passive.
 - **Projection that does not rely on the Abyss** (Demon spell): folded into Filthy Illusion.
 - **Summoning filth to help** (King of Filth): simplified to the hands of filth of the Tide.
@@ -301,17 +301,17 @@ Modelled on `PrinceOfAbolitionFx`: one `FilthyMonarchFx` that only shows things.
 
 ## Open balance notes
 
-- **Recasts have no cooldown, and from Sequence 2 spirituality refills at once** (`SEQUENCES.md`), so at Sequence 2, 1 and 0 only the animation limits how fast you can repeat an entry. The big ones keep a wind-up (warning rings, 1 to 4 second channels) for that reason. If it plays too fast, the fix is a recast price (`quickCastCost`, as Beauty Goddess does) rather than a cooldown.
+- **Recasts have no cooldown, and from Sequence 2 spirituality refills at once** (`SEQUENCES.md`), so at Sequence 2, 1 and 0 only the animation limits how fast you can repeat an entry. The big ones keep a wind-up (warning rings, 1 to 4 second channels) for that reason. If it plays too fast, the fix is a recast price (`quickCastCost`, as Moon does) rather than a cooldown.
 - **Seeds add +4% each and many entries plant them.** If everything is at 5 Seeds all the time, lower the bonus to +3% or the wear-off to 4 seconds.
 - **Devil Form plus the barrage** is 12 balls at 16 damage from Sequence 6 for 60 seconds. If that outdamages everything of its Sequence, drop the barrage to 8 balls.
 - **Seed of Malice** is a revive that also hurts. It needs a living, hunted target, lasts 90 seconds and is one at a time. Say if it is too strong.
-- **Pale blue fire next to Conqueror's red fire** is a visual split only; Sulfur Fireball and Conqueror's fireball do similar things.
+- **Pale blue fire next to Red Priest's red fire** is a visual split only; Sulfur Fireball and Red Priest's fireball do similar things.
 - **Sequence 3 is thin** (Blather and a passive). Add an entry if it feels empty.
 
 ## Questions for Luka
 
-1. **Wheel convention.** I used Prince's (sneak opens, normal recasts the last pick). Want Apocalypse's (normal opens, sneak recasts) instead?
-2. **Cooldowns on wheel picks.** I read "no cooldown when recasting the same ability" as: picking from the open wheel has a short cooldown, repeating the same entry has none. Do you want that, or none at all? ("None at all" is one line in code: `.noCooldownsWhen(p -> true)`, as Thunder God and Author do.)
+1. **Wheel convention.** I used Prince's (sneak opens, normal recasts the last pick). Want Demoness's (normal opens, sneak recasts) instead?
+2. **Cooldowns on wheel picks.** I read "no cooldown when recasting the same ability" as: picking from the open wheel has a short cooldown, repeating the same entry has none. Do you want that, or none at all? ("None at all" is one line in code: `.noCooldownsWhen(p -> true)`, as Tyrant and Visionary do.)
 3. **Recast price.** A recast costs the same as the first cast. At Sequence 2 and above that makes spamming limited only by animation. Keep, or make a recast cost more (for example double)?
 4. **Offerings.** Devil Worship is full strength only after recent kills (otherwise half, 10 seconds). Keep, or always full strength?
 5. **Seed of Malice.** The revive that takes half the enemy's health with it: keep, tone down, or drop?

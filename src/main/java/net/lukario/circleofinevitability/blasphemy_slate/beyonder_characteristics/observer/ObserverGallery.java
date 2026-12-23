@@ -30,7 +30,7 @@ import java.util.List;
  * Fist) while aiming at one of your own hung canvases within FOLD_RANGE folds that canvas into your Gallery: free and
  * instant, and it keeps the power and time it had left (a folded Painting does not fade). With a folded Painting of
  * that kind in your Gallery, casting the entry unfolds it where you aim: free and instant. The Gallery holds
- * GALLERY_SIZE, is kept through relogging and is burnt on death. Before Dimensional Shadow (2) another Observer's canvas
+ * GALLERY_SIZE, is kept through relogging and is burnt on death. Before Dimensional Shadow (2) another Sublunary Eye Beyonder's canvas
  * can be folded away too: into your Gallery if there is room and you could paint it yourself, otherwise it is just gone.
  *
  * The folded Paintings are status/Scrolls kinds (FOLDED + the entry's key) kept in a pouch of their own (POUCH), each

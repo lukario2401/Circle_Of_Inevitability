@@ -162,8 +162,8 @@ public final class MobAbility {
     public Cast cast() { return cast; }
 
     /**
-     * One name per Pathway, key and form: "Hand Of Order/1", "Hand Of Order/1/sneak", and a wheel's entries
-     * "Hand Of Order/3/whip_of_pain". Its cooldown is kept under it.
+     * One name per Pathway, key and form: "Justiciar/1", "Justiciar/1/sneak", and a wheel's entries
+     * "Justiciar/3/whip_of_pain". Its cooldown is kept under it.
      */
     public String id() {
         return pathway + "/" + key + (entry.isEmpty() ? (sneak ? "/sneak" : "") : "/" + entry);

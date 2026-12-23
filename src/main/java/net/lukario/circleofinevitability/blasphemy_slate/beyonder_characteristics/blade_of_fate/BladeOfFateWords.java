@@ -35,7 +35,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Key 4 of the Blade Of Fate Pathway, Words of Fate (Mute, Sequence 6): one sentence that settles what happens to
+ * Key 4 of the Eternal Edict Pathway, Words of Fate (Mute, Sequence 6): one sentence that settles what happens to
  * someone, and the Vow of Silence that follows each. While the vow holds none of the speaker's threads fray, and
  * another Word breaks it: that costs twice as much, and blood. The vow is shorter from Sequence 4 and gone at 1; at
  * Sequence 0 a Word against an enemy reaches every enemy near.

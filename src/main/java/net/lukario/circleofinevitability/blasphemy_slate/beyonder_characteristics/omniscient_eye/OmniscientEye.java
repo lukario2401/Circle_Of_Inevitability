@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid="circle_of_inevitability")
 public final class OmniscientEye {
-    public static final String PATHWAY="Omniscient Eye";
+    public static final String PATHWAY="White Tower";
     private static final String RITE="omniscient_rite";
     private static final WeaknessTable WEAKNESS=WeaknessTable.otherwise("pierce")
             .rule("frost",e->e.fireImmune())

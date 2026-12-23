@@ -62,7 +62,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Two of the cuts of key 7 of the Blade Of Fate Pathway (Blade of Fate, Sequence 1): the silver-black blade itself, a
+ * Two of the cuts of key 7 of the Eternal Edict Pathway (Blade of Fate, Sequence 1): the silver-black blade itself, a
  * weapon that is no item (status/ConjuredWeapon), each blow of which cuts one branch from the target's fate; and Sever,
  * which cuts one whole thing out of a creature with every thread held of it.
  */

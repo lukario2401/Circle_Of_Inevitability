@@ -1,12 +1,12 @@
-# Knowledge Emperor: ability design
+# Hermit: ability design
 
 Circle Of Inevitability · Pathway plan
 
-The Knowledge Emperor Pathway is the Hermit Pathway (also called the Mystery Pryer Pathway) of Lord of the Mysteries, the Hermit tarot card: Mystery Pryer (9), Melee Scholar (8), Warlock (7), Scrolls Professor (6), Constellations Master (5), Mysticologist (4), Clairvoyant (3), Sage (2), Knowledge Emperor (1), Hermit (0). Source: the Hermit Pathway page of the Lord of the Mysteries wiki. The Hermit Pathway/Abilities page could not be opened while this was written, so the lower Sequences follow summaries of it and the series itself. Check names against the wiki before coding.
+The Hermit Pathway is the Hermit Pathway (also called the Mystery Pryer Pathway) of Lord of the Mysteries, the Hermit tarot card: Mystery Pryer (9), Melee Scholar (8), Warlock (7), Scrolls Professor (6), Constellations Master (5), Mysticologist (4), Clairvoyant (3), Sage (2), Knowledge Emperor (1), Hermit (0). Source: the Hermit Pathway page of the Lord of the Mysteries wiki. The Hermit Pathway/Abilities page could not be opened while this was written, so the lower Sequences follow summaries of it and the series itself. Check names against the wiki before coding.
 
 Every key, every wheel entry, every growth and every passive is written (see "What is built"), with six new reusable parts of the kit (`status/Study`, `status/Scrolls`, `combat/Orbit`, `combat/Tellings`, `status/Dispel`, `status/Invulnerable`). The rest of this file is the design they were built from; the code's constants are the truth now. Its looks, sounds and pictures are at the end ("Looks, sounds and pictures").
 
-Pathway name in code: "Knowledge Emperor".
+Pathway name in code: "Hermit".
 
 ## Theme
 
@@ -20,7 +20,7 @@ Nothing here breaks blocks or lights real fire. Stars, scrolls and knowledge onl
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries and Hand Of God pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Keys 5, 6 and 7 are wheels where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`). Keys 1 to 6 unlock at Sequences 9 to 4 and key 7 at Sage (2); Clairvoyant (3) adds entries to key 6 instead of getting a key.
+It follows the Fool and Twilight Giant pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Keys 5, 6 and 7 are wheels where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`). Keys 1 to 6 unlock at Sequences 9 to 4 and key 7 at Sage (2); Clairvoyant (3) adds entries to key 6 instead of getting a key.
 
 The abilities do not each get a Sequence of their own. Sequences 9, 8, 7, 6 and 2 have two abilities, Sequences 4, 3, 1 and 0 have three, Constellations Master (5) has four. Sequences 2, 1 and 0 are not left without abilities, and they also strengthen what is already there (see "Grows with the Sequence").
 
@@ -98,7 +98,7 @@ The Mysticologist's Mystical Re-enactment is a menu of legends, so the wheel is 
 
 ## Melee combo
 
-Hitting mobs as a Knowledge Emperor (registered in `combat/MeleeCombos` like the other Pathways). Three hits that repeat, each adding 5% Study:
+Hitting mobs as a Hermit (registered in `combat/MeleeCombos` like the other Pathways). Three hits that repeat, each adding 5% Study:
 
 1. A ring of drifting glyphs sweeping around you.
 2. A tilted ring of star points, mirrored left or right each time.
@@ -174,7 +174,7 @@ Written with the second half:
 | `Tellings` | `combat/` | "Less each time": `tell(player, key)`, `count(player, key, window)`, `strength(player, key, window, step, floor)`, `sinceLast`, `forget`. Kept on the player, so it survives a relog. | Obscurity (the four Retellings) |
 | `Dispel` | `status/` | `boons(entity)` (every beneficial effect off), `statuses(entity)` (Substitute, DeathWard, DamageLink, Concealment, Unnoticed, Invulnerable, a marionette's strings), `isConjured` / `unmake` for summons; `addRule` and `addConjuredCheck` for a Pathway's own. | Erase |
 | `Invulnerable` | `status/` | No damage, no target, no root for a while, and what would have hurt is added up: `grant`, `isGranted`, `absorbed`, `end` (returns the sum). Unlike `Concealment` the body is still seen. | Informatization |
-| `AbilityWheel.cooldownBy` | `menu/` | Every entry's cooldown worked out when it starts (never longer than its own), shown under the icons too. | Indoctrination's shorter cooldowns, on all three Knowledge Emperor wheels |
+| `AbilityWheel.cooldownBy` | `menu/` | Every entry's cooldown worked out when it starts (never longer than its own), shown under the icons too. | Indoctrination's shorter cooldowns, on all three Hermit wheels |
 
 The planned `Spells.strikeStudied` became `Study.strike`. `combat/Zone`, `status/Marks`, `status/Slumber`, `combat/Countdown` and `Spells.alliesAround` already existed and build Avalon, the Divine Kingdom, Sleeping Beauty and the Prophecy.
 
@@ -183,11 +183,11 @@ The planned `Spells.strikeStudied` became `Study.strike`. `combat/Zone`, `status
 - Decided while writing it: Hex and Study work on players too (as every other curse in the kit does). Their pictures show on a hexed or caged player's screen.
 - Costs for Sequences 2, 1 and 0 extend the Attendant's scale (250 to 12000); from Sequence 2 the bar refills at once, so only the size of the bar (78400) limits them.
 - Cooldowns are only given for wheel entries; keys 1 to 4 have none.
-- Three wheels plus four single keys mirrors Hand Of God. Say if you want more or fewer wheels.
+- Three wheels plus four single keys mirrors Twilight Giant. Say if you want more or fewer wheels.
 
 ## What is built
 
-Every key, every wheel entry, every growth and every passive, and the melee combo. Keys 1 to 4 and the passives are in `blasphemy_slate/beyonder_characteristics/knowledge_emperor/KnowledgeEmperor.java`; the wheels each in a class beside it: `KnowledgeEmperorStars` (key 5), `KnowledgeEmperorRetellings` (key 6), `KnowledgeEmperorKnowledge` (key 7). `KnowledgeEmperor` registers their scrolls, ticks them, cleans them after a relog or death and tells them of hits, damage and deaths. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Read Scroll is not stealable: it reads the Professor's own pouch), a row in [SEQUENCES.md](../SEQUENCES.md), the passives in `SequencePassives` and `KnowledgeEmperor`, the combo in `MeleeCombos`, the color in `ProfanePresbyter.pathwayColor`. Set the Pathway with `/sequence pathway <player> "Knowledge Emperor"`.
+Every key, every wheel entry, every growth and every passive, and the melee combo. Keys 1 to 4 and the passives are in `blasphemy_slate/beyonder_characteristics/knowledge_emperor/KnowledgeEmperor.java`; the wheels each in a class beside it: `KnowledgeEmperorStars` (key 5), `KnowledgeEmperorRetellings` (key 6), `KnowledgeEmperorKnowledge` (key 7). `KnowledgeEmperor` registers their scrolls, ticks them, cleans them after a relog or death and tells them of hits, damage and deaths. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Read Scroll is not stealable: it reads the Professor's own pouch), a row in [SEQUENCES.md](../SEQUENCES.md), the passives in `SequencePassives` and `KnowledgeEmperor`, the combo in `MeleeCombos`, the color in `ProfanePresbyter.pathwayColor`. Set the Pathway with `/sequence pathway <player> "Hermit"`.
 
 How it works where the tables above do not say:
 - **Study** is `status/Study`. Gains: a Pry 25, a Hex 20, a Weak-Point Strike 10, the first bolt or orb of a cast on each enemy 10, a Scroll of Freezing or Paralysis 10, the Starlight Cage 15, the first Star Fall burst on each enemy 10, a Star Guard strike 5, a melee hit 5 (a full swing at any Sequence, every swing from Melee Scholar). The bonus (5% for every 10%) is on every hit the caster lands, abilities and melee alike. The eye over each studied enemy is sent to the Hermit alone and shown again every 5 seconds; a player who is Understood sees the Understood picture. Study is forgotten when the Hermit logs out or dies and when the studied one dies.
@@ -253,14 +253,14 @@ Everything the abilities need to look and sound right is in `KnowledgeEmperorFx.
 
 **The scroll pouch** is shown in the row beside the hotbar, where the Attendant's stacks are: `KnowledgeEmperorFx.pouch(player, scrolls)` whenever it changes (oldest first: the one Read Scroll burns next is on the left), `pouchHide(player)`. `scrollReady(sl, player, Scroll.X)` shows a free scroll arriving. The three pictures are `scroll_freezing`, `scroll_paralysis` and `scroll_inscribed`.
 
-Every timed cast can show its picture and clock above the hotbar: `KnowledgeEmperorFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 13 for what the Hermit holds, 11 for what is done to others when they are players). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Knowledge Emperor"`.
+Every timed cast can show its picture and clock above the hotbar: `KnowledgeEmperorFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 13 for what the Hermit holds, 11 for what is done to others when they are players). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Hermit"`.
 
 Things to know when the abilities are written:
 - Star Guard's four stars do not follow the caster by themselves: a model's own keys cannot orbit a moving entity, so `starGuardTick` moves them with `ParticleShapes.moveModel` every tick. `combat/Orbit` calls it from its `onTick` and catches the projectiles at the same spots.
 - The Study eye is sent to one player only (`ParticleShapes.spawnFor`), so other players never see your Study. It lasts the ticks you give it: show it again every few seconds while the Study is above 0.
 - The melee combo's step 1 alternates its lean on every call, shared by everyone; give it per-player state if two Emperors fighting side by side ever look odd.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/knowledge_emperor/` (see "Knowledge Emperor: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/knowledge_emperor/` (see "Hermit: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |

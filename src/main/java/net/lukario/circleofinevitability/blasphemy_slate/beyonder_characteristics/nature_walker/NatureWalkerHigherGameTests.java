@@ -201,7 +201,7 @@ public final class NatureWalkerHigherGameTests {
             h.runAfterDelay(45,()->{
                 h.assertTrue(t.getHealth()<before&&Root.has(t,RootRestriction.MOVE),"Eruption waits then bursts and roots");
                 Root.remove(t);Decay.cure(t);t.setHealth(t.getMaxHealth());t.invulnerableTime=0;
-                RETURN.resetCooldown(p,"root_eruption");done(h,p,"root_eruption");SoulCore.setPathway(p,"Author");float health=t.getHealth();
+                RETURN.resetCooldown(p,"root_eruption");done(h,p,"root_eruption");SoulCore.setPathway(p,"Visionary");float health=t.getHealth();
                 h.runAfterDelay(45,()->{h.assertTrue(t.getHealth()==health&&!STATES.containsKey(p.getUUID()),"Pathway change cancels delayed eruption");h.succeed();});
             });
         });

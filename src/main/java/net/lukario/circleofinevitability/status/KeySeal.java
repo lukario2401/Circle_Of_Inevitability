@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * KeySeal: ONE ability key of a player is dead for a while; the others still work. Not taken away (StolenAbilities
- * does that), only made unusable. The Hand Of Order's Deprivation strips the power used last; anything that should
+ * does that), only made unusable. The Justiciar's Deprivation strips the power used last; anything that should
  * shut one power and not all of them (Silence and AbilityLock shut every key) can use it:
  *
  *   int key = KeySeal.lastUsed(target);             // the ability key (1..7) it pressed last, 0 = none yet

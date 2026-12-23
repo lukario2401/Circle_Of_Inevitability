@@ -71,7 +71,7 @@ public final class Unreadable {
     /**
      * Once, in a static block: told every time an ability's aiming (Spells.canBeChosen with a known chooser) passes
      * over an Unreadable entity because the chooser is too far. Aiming asks often, so a listener that acts should act
-     * once (Key Of Stars' Interference turns the first search back and is done).
+     * once (Door's Interference turns the first search back and is done).
      */
     public static void addTurnedAwayListener(TurnedAway listener) {
         TURNED_AWAY.add(listener);

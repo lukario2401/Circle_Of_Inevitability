@@ -75,7 +75,7 @@ public final class ChaosMistWiring {
 
         // ---- round 2 part B: Chaos and Uncertainty, Accusation (the rest listen for their own events or are boons)
         Indictment.connect();                                // full guilt indicts (a Guilt.onChange listener)
-        // a mind in the Mist's Disorder bends the order of things: +1 to combat/Disorder (what the Hand Of Order's
+        // a mind in the Mist's Disorder bends the order of things: +1 to combat/Disorder (what the Justiciar's
         // Sword of Judgment strikes hardest, and what Disorder Sense shows)
         net.lukario.circleofinevitability.combat.Disorder.addSource(e -> net.lukario.circleofinevitability.status.Disordered.isDisordered(e) ? 1 : 0);
         // (end of round 2 part B)

@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Hand Of God, key 4: the Dawn wheel (Dawn Paladin, Sequence 6). docs/pathways/HAND_OF_GOD.md, "Key 4 wheel".
+ * Twilight Giant, key 4: the Dawn wheel (Dawn Paladin, Sequence 6). docs/pathways/HAND_OF_GOD.md, "Key 4 wheel".
  *
  *   Light of Dawn       dawn floods the ground round you: hidden enemies are forced out, evil burns, allies are
  *                       cleansed and healed
@@ -42,7 +42,7 @@ import java.util.UUID;
  *   Hurricane of Light  the sword gathers the dawn into a hurricane that rolls 20 blocks; allies in its way take a
  *                       quarter. From Glory (2) twice as long and wide, and it decays
  *
- * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Beauty Goddess.
+ * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Moon.
  * The looks are HandOfGodFx's; every number is right below.
  */
 public final class HandOfGodDawn {

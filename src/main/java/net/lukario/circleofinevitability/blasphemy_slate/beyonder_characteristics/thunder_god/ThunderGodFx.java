@@ -223,7 +223,7 @@ public final class ThunderGodFx {
                         String name = names.get(i);
                         Later.run(level, i * 40, () -> {
                             if (player.isRemoved() || player.level() != level) return;
-                            player.sendSystemMessage(Component.literal("Thunder God assets: " + name));
+                            player.sendSystemMessage(Component.literal("Tyrant assets: " + name));
                             preview(level, player, name);
                         });
                     }
@@ -235,7 +235,7 @@ public final class ThunderGodFx {
                         .executes(ctx -> {
                             String name = StringArgumentType.getString(ctx, "ability");
                             if (!name.equals("bolt") && !ABILITY_MODELS.containsKey(name)) {
-                                ctx.getSource().sendFailure(Component.literal("Unknown Thunder God asset: " + name));
+                                ctx.getSource().sendFailure(Component.literal("Unknown Tyrant asset: " + name));
                                 return 0;
                             }
                             preview(ctx.getSource().getLevel(), ctx.getSource().getPlayerOrException(), name);

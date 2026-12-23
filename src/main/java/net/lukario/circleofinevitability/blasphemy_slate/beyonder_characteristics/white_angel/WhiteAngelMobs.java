@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * White Angel (Sun) abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobKit). Its
+ * Sun abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobKit). Its
  * light burns the evil (Spells.isEvil: undead, the corrupted) twice as hard, as the player's does.
  *
  *   1  Hymn (9: heals it and its friends)       2  Holy Light (8: blinds), Courage (8, sneak)
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class WhiteAngelMobs {
 
-    private static final String P = "White Angel";
+    private static final String P = "Sun";
     private static final int GOLD = 0xFFD85B;
 
     private WhiteAngelMobs() {}

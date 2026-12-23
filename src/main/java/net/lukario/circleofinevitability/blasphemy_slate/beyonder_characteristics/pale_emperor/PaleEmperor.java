@@ -48,8 +48,8 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Pale Emperor: the Death Pathway of Lord of the Mysteries (docs/pathways/pale_emperor/PALE_EMPEROR.md). Key 1 is one
- * ability with a normal and a sneak cast; keys 2 to 7 are wheels in the Star Dragon pattern: sneak + key opens the
+ * The Death Pathway of Lord of the Mysteries (docs/pathways/pale_emperor/PALE_EMPEROR.md). Key 1 is one
+ * ability with a normal and a sneak cast; keys 2 to 7 are wheels in the Condenser pattern: sneak + key opens the
  * wheel to choose an entry, the key alone fires the last pick. No ability has a cooldown; spirituality, the Legion
  * cap, upkeep, a blood price and the Light are the bounds.
  *
@@ -70,7 +70,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 public class PaleEmperor {
 
-    public static final String PATHWAY = "Pale Emperor";
+    public static final String PATHWAY = "Death";
 
     // =========================
     // The Sequences
@@ -387,7 +387,7 @@ public class PaleEmperor {
         if (ready(player, bypassClassCheck, FERRYMAN)) DEATH_WHEEL.press(player);
     }
 
-    /** Key 7: the Pale Emperor wheel. */
+    /** Key 7: the Death wheel. */
     public static void paleEmperorSovereign(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, PALE_EMPEROR)) SOVEREIGN.press(player);
     }
@@ -492,7 +492,7 @@ public class PaleEmperor {
     // Passives
     // =========================
 
-    /** Knowledge (Undead) (9): the undead and spirits take 20% more from a Pale Emperor. */
+    /** Knowledge (Undead) (9): the undead and spirits take 20% more from a Death Beyonder. */
     private static void knowledge(LivingHurtEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player) || !isPaleEmperor(player, CORPSE_COLLECTOR)) return;
         if (isDead(event.getEntity())) event.setAmount(event.getAmount() * UNDEAD_KNOWLEDGE);
@@ -674,7 +674,7 @@ public class PaleEmperor {
         return grown(caster, UNDYING) ? SERVANT_TICKS_UNDYING : SERVANT_TICKS;
     }
 
-    /** An ability hit of the Pale Emperor (Eye of Death's mark counts). */
+    /** An ability hit of the Death (Eye of Death's mark counts). */
     static void hit(LivingEntity caster, LivingEntity target, float damage) {
         Appraisal.strike(caster, target, damage, HIT_KIND);
     }

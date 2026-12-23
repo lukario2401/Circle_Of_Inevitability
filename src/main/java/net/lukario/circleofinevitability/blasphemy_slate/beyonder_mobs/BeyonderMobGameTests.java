@@ -1,10 +1,12 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGrazing;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.Vec3;
@@ -25,9 +27,51 @@ public final class BeyonderMobGameTests {
         FUNCTIONS.register("beyonder_mob_dummy_tools", () -> BeyonderMobGameTests::dummyTools);
         FUNCTIONS.register("beyonder_mob_friend_tools", () -> BeyonderMobGameTests::friendTools);
         FUNCTIONS.register("beyonder_mob_friend_support", () -> BeyonderMobGameTests::friendSupport);
+        FUNCTIONS.register("beyonder_mob_old_pathway_names", () -> BeyonderMobGameTests::oldPathwayNames);
     }
 
     private BeyonderMobGameTests() {}
+
+    /** What was saved while the Pathways had their Sequence 1 names follows to the Sequence 0 names (PathwayNames). */
+    private static void oldPathwayNames(GameTestHelper h) {
+        for (String pathway : SequenceCommands.PATHWAYS) {
+            h.assertTrue(PathwayNames.current(pathway).equals(pathway), pathway + " is a current name");
+        }
+        h.assertTrue(PathwayNames.slug("Fool").equals("attendant_of_mysteries") && PathwayNames.slug("Ferry Man").equals("ferry_man"), "Slugs");
+        h.assertTrue(PathwayNames.migrateId("key/Key Of Stars/1/false").equals("key/Door/1/false")
+                && PathwayNames.migrateId("Observer|5\nTruth|3").equals("Sublunary Eye|5\nChaos Mist|3")
+                && PathwayNames.migrateId("wheel/truth_ambition/x").equals("wheel/truth_ambition/x"), "Ids");
+        h.assertTrue(MobAbilities.byId("Hand Of Order/1") == MobAbilities.byId("Justiciar/1") && MobAbilities.byId("Justiciar/1") != null, "Old mob ability ids");
+
+        CompoundTag saved = new CompoundTag();
+        CompoundTag inner = new CompoundTag();
+        inner.putString("pathway", "Attendant Of Mysteries");
+        inner.putInt("key/Thunder God/2/true", 40);
+        saved.put("inner", inner);
+        h.assertTrue(PathwayNames.migrate(saved) && !PathwayNames.migrate(saved), "Changed once, then never again");
+        CompoundTag now = saved.getCompoundOrEmpty("inner");
+        h.assertTrue(now.getStringOr("pathway", "").equals("Fool") && now.getIntOr("key/Tyrant/2/true", 0) == 40, "Texts and keys: " + saved);
+
+        // a mob of an old world: made, given back its old name, then it enters the world
+        Husk mob = EntityTypes.HUSK.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        h.assertTrue(BeyonderMobs.make(mob, "Justiciar", 7), "A Husk");
+        CompoundTag data = mob.getPersistentData();
+        for (String key : java.util.List.copyOf(data.keySet())) {
+            if (data.get(key) instanceof CompoundTag tag && tag.contains("pathway")) tag.putString("pathway", "Hand Of Order");
+        }
+        h.assertTrue("Hand Of Order".equals(BeyonderMobs.pathway(mob)), "It has its old name");
+        mob.setCustomName(net.minecraft.network.chat.Component.literal("Husk (Hand Of Order, Sequence 7)"));
+        mob.snapTo(h.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        h.getLevel().addFreshEntity(mob);
+        h.assertTrue("Justiciar".equals(BeyonderMobs.pathway(mob)) && BeyonderMobs.sequence(mob) == 7
+                && mob.getCustomName().toString().contains("Justiciar"), "The mob follows: " + mob.getCustomName());
+        mob.discard();
+
+        var stack = net.lukario.circleofinevitability.item.BeyonderCharacteristic.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
+                net.minecraft.util.Util.make(new CompoundTag(), tag -> { tag.putString("pathway", "Pale Emperor"); tag.putInt("sequence", 3); }));
+        h.assertTrue(stack.getOrThrow().pathway().equals("Death"), "A characteristic follows");
+        h.succeed();
+    }
 
     /** Every Pathway can be rolled for hostile mobs and bosses, and a mob of one with stealable powers has a soul worth grazing. */
     private static void everyPathway(GameTestHelper h) {
@@ -94,7 +138,7 @@ public final class BeyonderMobGameTests {
         Husk mob = h.spawn(EntityTypes.HUSK, new Vec3(0.5, 1, 0.5));
         Husk other = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 0.5));
         h.addCleanup(ok -> { mob.discard(); other.discard(); });
-        BeyonderMobs.make(mob, "Hand Of Order", 5);
+        BeyonderMobs.make(mob, "Justiciar", 5);
         h.assertTrue(MobFriends.befriend(mob, p), "It befriends the player");
         h.assertTrue(MobFriends.isFriendOf(mob, p) && net.lukario.circleofinevitability.combat.Friends.contains(p, mob), "Saved both ways");
         mob.setTarget(p);
@@ -117,7 +161,7 @@ public final class BeyonderMobGameTests {
         var p = player(h);
         Husk mob = h.spawn(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
         h.addCleanup(ok -> mob.discard());
-        BeyonderMobs.make(mob, "Hand Of Order", 0);
+        BeyonderMobs.make(mob, "Justiciar", 0);
         for (MobCommand.Lock lock : MobCommand.Lock.values()) MobCommand.lock(mob, lock, true, null);
         MobCommand.setFreeCasts(mob, true);
         Vec3 start = mob.position();
@@ -135,7 +179,7 @@ public final class BeyonderMobGameTests {
             h.assertTrue(cast, "It casts on order");
             Husk shown = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 0.5));
             h.addCleanup(ok -> shown.discard());
-            BeyonderMobs.make(shown, "Hand Of Order", 7);
+            BeyonderMobs.make(shown, "Justiciar", 7);
             MobCommand.lock(shown, MobCommand.Lock.MOVEMENT, true, null);
             MobStats.show(shown, true);
             shown.invulnerableTime = 0;
@@ -154,7 +198,7 @@ public final class BeyonderMobGameTests {
         var sl = h.getLevel();
         Husk mob = h.spawn(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
         h.addCleanup(ok -> mob.discard());
-        BeyonderMobs.make(mob, "Thunder God", 7);                       // (plain bolts: nothing that reaches the tests next to it)
+        BeyonderMobs.make(mob, "Tyrant", 7);                       // (plain bolts: nothing that reaches the tests next to it)
         for (MobCommand.Lock lock : MobCommand.Lock.values()) if (lock.dummy) MobCommand.lock(mob, lock, true, null);
         MobStats.show(mob, true);
         float max = mob.getMaxHealth();
@@ -166,7 +210,7 @@ public final class BeyonderMobGameTests {
         h.assertTrue(stats.contains("By source:") && stats.contains("melee") && stats.contains("magic"), "Damage log: " + stats.replace("\n", " / "));
         h.assertTrue(stats.contains("unkillable") && stats.contains("auto refill"), "Its settings show: " + stats.replace("\n", " / "));
 
-        MobAbility repeated = MobAbilities.byId("Thunder God/3");
+        MobAbility repeated = MobAbilities.byId("Tyrant/3");
         h.assertTrue(repeated != null && MobAbilities.knownBy(mob).contains(repeated), "It knows Water Lash");
         Husk aim = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 6.5));
         BeyonderMobs.clear(aim);
@@ -190,7 +234,7 @@ public final class BeyonderMobGameTests {
         Husk enemy = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4.5, 1, 0.5));
         BeyonderMobs.clear(enemy);                                      // (a rolled Pathway may keep mobs off it)
         h.addCleanup(ok -> { mob.discard(); enemy.discard(); });
-        BeyonderMobs.make(mob, "Thunder God", 9);
+        BeyonderMobs.make(mob, "Tyrant", 9);
         h.assertTrue(MobFriends.befriend(mob, p), "It befriends the player");
         MobFriends.setOrder(mob, MobFriends.Order.GUARD);               // (it leaves the tests next to it alone)
 
@@ -243,28 +287,28 @@ public final class BeyonderMobGameTests {
         });
     }
 
-    /** A Snake Of Mercury friend's helping abilities go on its player: Bestow Luck and Words of Fortune. */
+    /** A Wheel Of Fortune friend's helping abilities go on its player: Bestow Luck and Words of Fortune. */
     private static void friendSupport(GameTestHelper h) {
         var p = player(h);
         p.setXRot(-90f);                                                // looking up: at nothing
         Husk mob = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 2.5));
         h.addCleanup(ok -> mob.discard());
-        BeyonderMobs.make(mob, "Snake Of Mercury", 2);
+        BeyonderMobs.make(mob, "Wheel Of Fortune", 2);
         h.assertTrue(MobFriends.befriend(mob, p), "It befriends the player");
         MobCommand.setFreeCasts(mob, true);
         net.lukario.circleofinevitability.status.Luck.set(p, 0);
-        MobAbility bestow = MobAbilities.byId("Snake Of Mercury/3/bestow_luck");
+        MobAbility bestow = MobAbilities.byId("Wheel Of Fortune/3/bestow_luck");
         h.assertTrue(bestow != null && bestow.isSupport() && MobAbilities.knownBy(mob).contains(bestow), "It knows Bestow Luck");
         h.assertTrue(MobCommand.targetFor(p, mob, bestow) == p, "A helping ability goes on its player");
         h.assertTrue(MobCasting.supportTarget(mob, bestow) == p, "On its own too");
         String said = MobCommand.order(p, mob, bestow).getString();
         double luck = net.lukario.circleofinevitability.status.Luck.balance(p);
         h.assertTrue(luck > 0, "Its player's luck went up: " + luck + " (" + said + ")");
-        MobAbility words = MobAbilities.byId("Snake Of Mercury/6/words_bless");
+        MobAbility words = MobAbilities.byId("Wheel Of Fortune/6/words_bless");
         said = MobCommand.order(p, mob, words).getString();
         h.assertTrue(net.lukario.circleofinevitability.status.Luck.balance(p) > luck, "Words of Fortune: " + said);
         h.assertTrue(p.getPersistentData().getLongOr("snake_power_blessing", 0L) > h.getLevel().getGameTime(), "Blessed");
-        long wheels = MobAbilities.of("Snake Of Mercury").stream().filter(a -> !a.entry().isEmpty()).count();
+        long wheels = MobAbilities.of("Wheel Of Fortune").stream().filter(a -> !a.entry().isEmpty()).count();
         h.assertTrue(wheels >= 15, "Its wheel abilities: " + wheels);
         MobFriends.unfriend(mob);
         h.succeed();

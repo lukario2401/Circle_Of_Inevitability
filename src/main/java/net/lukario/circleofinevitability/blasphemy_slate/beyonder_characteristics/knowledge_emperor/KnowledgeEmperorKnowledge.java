@@ -39,7 +39,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Knowledge Emperor, key 7: the Knowledge wheel (Sage, Sequence 2; Knowledge Emperor, 1; Hermit, 0).
+ * Hermit, key 7: the Knowledge wheel (Sage, Sequence 2; Knowledge Emperor, 1; Hermit, 0).
  * docs/pathways/KNOWLEDGE_EMPEROR.md, "Key 7 wheel".
  *
  *   Informatization          you become a stream of information: unhurt, unchosen, unheld and fast, while a false copy
@@ -85,7 +85,7 @@ public final class KnowledgeEmperorKnowledge {
     static final float DECOY_DAMAGE = 40f;
     static final float INFO_RELEASED = 0.3f;              // of what hit you, let out round you at the end...
     static final double INFO_RELEASE_RADIUS = 4.0;        // ...this far
-    static final int EMPEROR_INFO_SEQUENCE = 1;           // Knowledge Emperor: longer, and cast again to flow
+    static final int EMPEROR_INFO_SEQUENCE = 1;           // Hermit: longer, and cast again to flow
     static final int EMPEROR_INFO_TICKS = 200;
     static final double INFO_FLOW_RANGE = 16.0;
 
@@ -274,7 +274,7 @@ public final class KnowledgeEmperorKnowledge {
         return AbilityWheel.Result.DONE;
     }
 
-    /** Knowledge Emperor: the stream flows to where you aim, through every gap starlight would pass. */
+    /** Hermit: the stream flows to where you aim, through every gap starlight would pass. */
     private static AbilityWheel.Result flow(LivingEntity player, ServerLevel sl) {
         Vec3 to = KnowledgeEmperorStars.stellarSpot(player, sl, INFO_FLOW_RANGE);
         if (to == null || to.distanceToSqr(player.position()) < 1.0) {

@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Abomination, key 7: the Curses wheel (Disciple of Silence, Sequence 3; Ancient Bane, 2; Abomination, 1).
+ * Chained, key 7: the Curses wheel (Disciple of Silence, Sequence 3; Ancient Bane, 2; Abomination, 1).
  * docs/pathways/ABOMINATION.md, "Key 7 wheel".
  *
  *   Curse by Connection (Disciple)  an enemy you are connected to (status/Connection: hit, chained, cursed lately)
@@ -361,7 +361,7 @@ public final class AbominationCurses {
     // FORM_AURA_EVERY, and whoever hurts you is cursed (Abomination.onAbominationHurt). When the form ends by time or by
     // your own hand, every curse you laid comes due: each enemy within FORM_CALAMITY_RADIUS that carries your
     // Misfortune suffers a calamity. Chained (0): no timer, it stays until you pick it again (free). Only for an
-    // Abomination's own body.
+    // Chained's own body.
     // =========================
     static AbilityWheel.Result abominationForm(LivingEntity player, ServerLevel sl) {
         if (inForm(player)) {                                               // the pick again: the vessel opens
@@ -369,7 +369,7 @@ public final class AbominationCurses {
             return AbilityWheel.Result.FREE;
         }
         if (!Abomination.PATHWAY.equals(Beyonders.pathwayOf(player))) {
-            Spells.tell(player, Component.literal("Only an Abomination's own body can become the vessel."));
+            Spells.tell(player, Component.literal("Only a Chained Beyonder's own body can become the vessel."));
             return AbilityWheel.Result.REFUSED;
         }
         boolean forever = Beyonder.hasSequence(player, FORM_CHAINED_SEQUENCE);

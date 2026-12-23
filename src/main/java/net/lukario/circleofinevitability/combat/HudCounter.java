@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * A small counter next to the hotbar: a picture, a word and a number out of a cap ("[sigil] Order 4/9"). For anything
- * a Pathway counts and the player should keep an eye on: the Prince Of Abolition's standing orders, charges, stacks
+ * a Pathway counts and the player should keep an eye on: the Black Emperor's standing orders, charges, stacks
  * that are better read as a number than as a row of pictures.
  *
  *   HudCounter.show(player, "abolition_order", "prince_of_abolition/order", "Order", 4, 9, 0xE0B04A);

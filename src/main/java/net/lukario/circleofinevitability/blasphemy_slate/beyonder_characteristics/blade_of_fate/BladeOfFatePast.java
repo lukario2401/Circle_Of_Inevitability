@@ -57,7 +57,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Woven Past and A New Fate of the Blade Of Fate Pathway (key 7, Web Weaver, Sequence 2).
+ * Woven Past and A New Fate of the Eternal Edict Pathway (key 7, Web Weaver, Sequence 2).
  *
  * Woven Past: something that never happened is sewn into a creature's past, and it lives with it as if it had. One such
  * memory per creature at a time. A New Fate: three of twelve futures are drawn, and one is taken: a gift and a price.

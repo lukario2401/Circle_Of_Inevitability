@@ -16,7 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pale Emperor (Death) abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Its blows
+ * Death abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Its blows
  * leave Pallor (status/Pallor), as the player's do.
  *
  *   1  Eye of Death (9: pallor)                   2  Grasping Spirits (8: hands hold it)
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PaleEmperorMobs {
 
-    private static final String P = "Pale Emperor";
+    private static final String P = "Death";
     private static final int PALE = 0xC9D8C5;
 
     private PaleEmperorMobs() {}

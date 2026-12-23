@@ -29,7 +29,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class WhiteAngel {
-  public static final String PATHWAY = "White Angel";
+  public static final String PATHWAY = "Sun";
   public static final MeleeCombo COMBO =
       MeleeCombo.forPathway(PATHWAY)
           .step((p, t, sl) -> WhiteAngelFx.slash(p, t, sl, 0))

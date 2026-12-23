@@ -23,7 +23,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 
 /**
  * How the Black Emperor's crown looks and sounds, all in one place (BlackEmperor holds the numbers, the uniqueness
- * framework the mechanics). Built on the Prince Of Abolition's own models, particles and sounds (PrinceOfAbolitionFx),
+ * framework the mechanics). Built on the Black Emperor's own models, particles and sounds (PrinceOfAbolitionFx),
  * plus its own pictures from tools/model_gen/black_emperor/laws.py:
  *
  *   rule(rule)          black_emperor/rule_<id>     a rule of the world cracked in two (Abolish a Rule)

@@ -55,8 +55,8 @@ import java.util.List;
 
 
 /**
- * Key Of Stars: the Door Pathway of Lord of the Mysteries, the Magician card (docs/pathways/KEY_OF_STARS.md). Seven keys in
- * the Attendant Of Mysteries pattern, from Apprentice (Sequence 9) up to Door (Sequence 0):
+ * The Door Pathway of Lord of the Mysteries, the Magician card (docs/pathways/KEY_OF_STARS.md). Seven keys in
+ * the Fool pattern, from Apprentice (Sequence 9) up to Door (Sequence 0):
  *
  *   1 Door Opening   (Apprentice)        step through a wall by an illusory Door; a real door swings open for free
  *                                                                              | sneak: Slip Free (you or the ally aimed at)
@@ -86,7 +86,7 @@ import java.util.List;
  */
 public class KeyOfStars {
 
-    public static final String PATHWAY = "Key Of Stars";
+    public static final String PATHWAY = "Door";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -614,7 +614,7 @@ public class KeyOfStars {
         return;
     }
 
-    /** True for a Key Of Stars at that Sequence or stronger. */
+    /** True for a Door at that Sequence or stronger. */
     public static boolean isKeyOfStars(Player player, int sequence) {
         return SoulCore.getPathway(player).equals(PATHWAY) && Beyonder.hasSequence(player, sequence);
     }

@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Hand Of Order, key 3: the Interrogation wheel (Interrogator, Sequence 7). docs/pathways/HAND_OF_ORDER.md, "Key 3 wheel".
+ * Justiciar, key 3: the Interrogation wheel (Interrogator, Sequence 7). docs/pathways/HAND_OF_ORDER.md, "Key 3 wheel".
  *
  *   Psychic Lashing    the weapon in hand (or the fist) is an Illusory Torture Device for a while: every hit adds
  *                      lightning that no armor stops, and staggers (status/WeaponCoat)
@@ -32,7 +32,7 @@ import java.util.List;
  *   Whip of Pain       a barbed whip of lightning lashes the mind of the enemy you look at: it trembles, cannot hide,
  *                      and every effect on it is told to you
  *
- * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Hand Of God. Every entry's
+ * Sneak casts the last pick again without the wheel (no cooldown, double the cost), as for Twilight Giant. Every entry's
  * cost goes through HandOfOrder.costFor, every cooldown through cooldownFor. The looks are HandOfOrderFx's; every
  * number is right below.
  */
@@ -139,7 +139,7 @@ public final class HandOfOrderInterrogation {
         return "ho_lashing_" + player.getId();
     }
 
-    /** Every tick for a Hand Of Order: sparks while the iron is on the hand, and its look taken off when it is spent. */
+    /** Every tick for a Justiciar: sparks while the iron is on the hand, and its look taken off when it is spent. */
     static void tick(Player player, ServerLevel sl) {
         boolean armed = WeaponCoat.isArmed(player, LASHING);
         if (armed) {

@@ -29,7 +29,7 @@ public final class ConquerorGuide {
         wheelKey(cards, "Iron and Blood", ConquerorWheels.IRON, 4, GALV_SEQUENCE, "The Iron-blooded Knight: iron skin, a charge and iron blood.");
         wheelKey(cards, "War", ConquerorWheels.WAR, 5, FOG_SEQUENCE, "The War Bishop's fog and banner.");
         wheelKey(cards, "Weather", ConquerorWheels.WEATHER, 6, 2, "The Weather Warlock's storms.");
-        wheelKey(cards, "Conquest", ConquerorWheels.CONQUEST, 7, 1, "The Conqueror's and the Red Priest's authority.");
+        wheelKey(cards, "Conquest", ConquerorWheels.CONQUEST, 7, 1, "The Red Priest's and the Red Priest's authority.");
         String[] sections = {"Hunt", "Pyromancy", "Conspiracy", "Iron", "War", "Weather", "Conquest"};
         for (int i = 0; i < ConquerorWheels.KEYS.length; i++) {
             for (var entry : ConquerorWheels.KEYS[i].entries()) {

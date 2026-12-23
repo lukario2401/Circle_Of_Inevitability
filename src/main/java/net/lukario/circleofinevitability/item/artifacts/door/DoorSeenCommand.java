@@ -18,7 +18,7 @@ import java.util.List;
  * /doorseen (operators): look at and change what the Door remembers for you, to try it without waiting for casts.
  *
  *   /doorseen                         what you have seen (and what the Door would not open)
- *   /doorseen learn <ability id>      as if you had seen it (TAB lists the ids: "key/Key Of Stars/1/false", "wheel/...")
+ *   /doorseen learn <ability id>      as if you had seen it (TAB lists the ids: "key/Door/1/false", "wheel/...")
  *   /doorseen learnall                every ability of every Pathway
  *   /doorseen cast <ability id>       a deliberate cast (R)
  *   /doorseen wild <strength> <id>    a wild cast at this strength (0.05 .. 1)

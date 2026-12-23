@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Key 5, Depraved Dependents: the Dark Angel's own Grazing. Every creature it kills (from Shepherd, 5) leaves its soul,
+ * Key 5, Depraved Dependents: the Hanged Man's own Grazing. Every creature it kills (from Shepherd, 5) leaves its soul,
  * kept by kind (status/KeptSouls) up to SOUL_CAP; the wheel calls them back as Depraved Dependents: dark copies that
  * keep their powers and obey (status/Marionette summons). A Dependent that dies loses its soul; one recalled keeps it.
  */
@@ -67,7 +67,7 @@ final class DarkAngelDependents {
         return SOUL_CAP[Math.max(0, Math.min(9, SoulCore.getSequence(player)))];
     }
 
-    /** A Dark Angel from Shepherd keeps the soul of every creature it kills. */
+    /** A Hanged Man from Shepherd keeps the soul of every creature it kills. */
     static void died(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(event.getSource().getEntity() instanceof ServerPlayer killer) || killer == victim) return;

@@ -29,7 +29,7 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.observer.ObserverFx.*;
 
 /**
- * /observerfx: every Observer look and sound played in front of you, so they can be checked before (and after) the
+ * /observerfx: every Sublunary Eye look and sound played in front of you, so they can be checked before (and after) the
  * ability code exists. Game masters only.
  *
  *   /observerfx all            every display one after another (/observerfx all 2 = twice over)

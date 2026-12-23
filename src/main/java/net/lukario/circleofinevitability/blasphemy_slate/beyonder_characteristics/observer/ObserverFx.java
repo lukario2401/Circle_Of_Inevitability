@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Observer (Sublunary Eye) pathway looks and sounds: every wheel entry on the seven keys, the two rules that
+ * How the Sublunary Eye pathway looks and sounds: every wheel entry on the seven keys, the two rules that
  * carry it (Observation and Paintings), the growth at higher Sequences, the marks it leaves on others, the statuses,
  * the two Mythical Creature Forms and the passives that show. Visual only: nothing here hurts, holds, hides, moves or
  * heals anyone. The ability code does that, at the ticks named by the constants below (..._READY, ..._LANDS...), with
@@ -266,7 +266,7 @@ public final class ObserverFx {
     // Sounds and small helpers
     // =====================================================================================
 
-    /** One of the Observer's sounds (sounds/observer/, ModSounds.OBSERVER), heard by everyone near. */
+    /** One of the Sublunary Eye Pathway's sounds (sounds/observer/, ModSounds.OBSERVER), heard by everyone near. */
     public static void sound(ServerLevel sl, Vec3 at, String name, float volume, float pitch) {
         Spells.sound(sl, at, ModSounds.observer(name), volume, pitch);
     }
@@ -386,7 +386,7 @@ public final class ObserverFx {
     // =====================================================================================
 
     public enum Status {
-        // what the Observer holds
+        // what the Sublunary Eye holds
         TERRITORY("territory", "Territory", 0x6A9A3A),
         TRUE_SIGHT("true_sight", "True Sight", 0xBEB4FF),
         MANY_ANGLES("many_angles", "Many Angles", 0x8CD8D0),
@@ -1460,7 +1460,7 @@ public final class ObserverFx {
         sound(sl, chestOf(construct), "manifest_fade", 0.9f, 1.0f);
     }
 
-    /** Fantasy Double: a double of ink and light forms where the Observer stood; a thread ties it to them. */
+    /** Fantasy Double: a double of ink and light forms where the Sublunary Eye stood; a thread ties it to them. */
     public static void fantasyDouble(ServerLevel sl, LivingEntity player, LivingEntity dbl, int ticks, String tag) {
         ParticleShapes.spiral(sl, VIOLET_MOTE, dbl.position().add(0, 0.2, 0), 2, 20, 0.2, 1.2, 1.0, 0.05);
         SpellFx.circleUnder(sl, dbl, 0.8, 0x60BEB4FF, ticks, tag);

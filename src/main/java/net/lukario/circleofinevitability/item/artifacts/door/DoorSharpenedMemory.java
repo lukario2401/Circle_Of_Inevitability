@@ -34,7 +34,7 @@ import java.util.UUID;
  * 1); this class's hurt handler is what lands a strength over 1 harder, and only for a bearer in the key form.
  *
  * So the 40% is on what the ability does with its strength: its damage, and the few powers that also scale their
- * marks or lengths by Echo's strength (God of Decay's marks, Snake of Mercury's readings) grow the same 40%. DoorSeen
+ * marks or lengths by Echo's strength (Second Law's marks, Snake of Mercury's readings) grow the same 40%. DoorSeen
  * caps a strength at 2, so a cast already at 2 cannot grow. Wild casts (strength under 1) are sharpened too: a wild
  * cast at 0.5 becomes 0.7.
  *

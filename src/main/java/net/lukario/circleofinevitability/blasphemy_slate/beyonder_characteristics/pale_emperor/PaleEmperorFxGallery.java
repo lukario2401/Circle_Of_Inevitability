@@ -28,7 +28,7 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pale_emperor.PaleEmperorFx.*;
 
 /**
- * /paleemperorfx: every Pale Emperor (Death pathway) look and sound played in front of you, so they can be checked
+ * /paleemperorfx: every Death pathway look and sound played in front of you, so they can be checked
  * before (and after) the ability code exists. Game masters only.
  *
  *   /paleemperorfx all                    every display one after another (/paleemperorfx all 2 = twice over)
@@ -337,7 +337,7 @@ public final class PaleEmperorFxGallery {
                     }
                 }),
 
-                // ---------- Key 7: the Pale Emperor
+                // ---------- Key 7: the Death Pathway
                 new Case("death_decree", 40, false, (sl, v, t, spot) -> {
                     Vec3 from = v.getEyePosition();
                     Vec3 to = t != v ? t.getEyePosition() : from.add(v.getLookAngle().scale(24));

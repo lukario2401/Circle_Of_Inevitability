@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Hanged Man: the Uniqueness of the Dark Angel (Hanged Man) Pathway, a pale leather glove that takes the souls of the
+ * The Hanged Man: the Uniqueness of the Hanged Man Pathway, a pale leather glove that takes the souls of the
  * Beyonders its bearer kills (luka, 2026-12-18). docs/SEALED_ARTIFACTS.md describes it for players.
  *
  *  - Kill a Beyonder mob while the glove is awake and its soul goes into the glove (HangedManCapture), 33 at most.
@@ -38,7 +38,7 @@ public final class HangedMan {
     public static final String ID = "hanged_man";
     public static final String NAME = "The Hanged Man";
     /** As the tooltip names it ("the Uniqueness of ..."). */
-    public static final String PATHWAY = "the Dark Angel (Hanged Man) Pathway";
+    public static final String PATHWAY = "the Hanged Man Pathway";
 
     public static final float AWAKE_POWER = 1f, ASLEEP_POWER = .5f;
 

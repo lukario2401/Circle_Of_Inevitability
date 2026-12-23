@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Residue: where Beyonder abilities were cast lately, by whom, of which Pathway and Sequence. What a cast leaves in the
- * world for an environment reader to find (the Illuminator's Survey from Arcane Scholar), a trail for a hunter.
+ * world for an environment reader to find (the Paragon's Survey from Arcane Scholar), a trail for a hunter.
  *
  *   for (Residue.Cast cast : Residue.near(sl, center, 64, 1200)) {
  *       cast.at();  cast.pathway();  cast.sequence();  cast.caster();  cast.age(sl);

@@ -36,7 +36,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key 7 of the Truth Pathway: This Is the Truth (Sequence 1). A sentence, "A counts as B", true for everyone round the
+ * Key 7 of the Chaos Mist Pathway: This Is the Truth (Sequence 1). A sentence, "A counts as B", true for everyone round the
  * place it was written, its writer too (luka, 2026-12-22). A happens, and B happens instead.
  *
  * A new thing to write with: one line in Subject (and where it is noticed) or in Predicate (and what it does in become).

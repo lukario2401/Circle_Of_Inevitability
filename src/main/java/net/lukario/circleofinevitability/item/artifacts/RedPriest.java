@@ -22,10 +22,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Red Priest: the Uniqueness of the Conqueror Pathway, a war spear. Every number lives here; the mechanics are the
+ * The Red Priest: the Uniqueness of the Red Priest Pathway, a war spear. Every number lives here; the mechanics are the
  * reusable Uniqueness framework (item/artifacts/uniqueness). docs/SEALED_ARTIFACTS.md describes it for players.
  *
- * Carried, it lends every Conqueror ability plus Iron Blood (4); Storm of War, Hailstorm, War Cyclone (2); Conquest,
+ * Carried, it lends every Red Priest ability plus Iron Blood (4); Storm of War, Hailstorm, War Cyclone (2); Conquest,
  * Banner of Conquest, Subjugation (1); Crimson Dominion, Spear of Judgement and Endless War (0),
  * cast every 0.2 s for no spirituality; the wielder takes 90% less damage, deals double, and each kill heals them by the
  * victim's maximum health. Its corruption grows 1 point every 8 s carried (and a little per cast):
@@ -50,7 +50,7 @@ public final class RedPriest {
     public static final FinalConquestDrawback FINAL_CONQUEST = new FinalConquestDrawback(180, 10, 20 * 60 * 10);
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Red Priest")
-            .pathway("Conqueror")
+            .pathway("Red Priest")
             .power(UniquePower.of("red_priest/iron_blood", "Iron Blood", "red_priest/iron_blood", 4, 20 * 8,
                     "Heal a third of your health and put out your fire. Works even when nothing else heals you.",
                     ConquerorHigher::ironBlood))
@@ -117,7 +117,7 @@ public final class RedPriest {
             });
 
     static {
-        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Conqueror Pathway"));
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Red Priest Pathway"));
     }
 
     private RedPriest() {}

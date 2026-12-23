@@ -5,7 +5,7 @@ that replace vanilla's up-and-down arm swing, in first person and in third perso
 only: damage, cooldowns, attack speed and hit detection are untouched. All code is client-only and
 lives in `src/main/java/net/lukario/circleofinevitability/client/animation/`.
 
-**Worm Of Time** cycles through the eight shared presets and **Prince Of Abolition** has twelve dedicated
+**Error** cycles through the eight shared presets and **Black Emperor** has twelve dedicated
 swings; both require a sword (`minecraft:swords` item tag). See [CUSTOM_SWING_IMPLEMENTATION.md](CUSTOM_SWING_IMPLEMENTATION.md)
 for the Prince choreography.
 
@@ -99,7 +99,7 @@ players see everything mirrored); "model" is third person.
 | `diagonal_up` | 14 | lower right -> upper left | pointing up-left | arm low and out, then high and across |
 | `spin_slash` | 16 | low right -> over the top of the middle -> low left, nearly the full width, with the wrist rolling (roll -22 -> +21), then a follow-through | pointing down-left, turning back past the left side | arm far out, then far across with the body twisted |
 
-The Worm Of Time rule plays them in that order (the table's order), so each swing travels a
+The Error rule plays them in that order (the table's order), so each swing travels a
 different way from the one before and no swing follows itself, also when the cycle wraps around. After
 1.5 seconds (30 ticks) without a swing it starts again at `horizontal`.
 
@@ -214,9 +214,9 @@ Rules:
 One constant in `SwingRules`, one `register(...)` line in its `static` block:
 
 ```java
-/** Hand Of Order with an axe: two heavy overhead chops, then a horizontal cut. */
+/** Justiciar with an axe: two heavy overhead chops, then a horizontal cut. */
 public static final SwingRule HAND_OF_ORDER_AXE = SwingRule.of(
-        (player, held) -> hasPathway(player, "Hand Of Order") && held.is(ItemTags.AXES),
+        (player, held) -> hasPathway(player, "Justiciar") && held.is(ItemTags.AXES),
         DEFAULT_RESET_TICKS,                                   // 1.5 s pause -> back to the first
         SwingAnimations.VERTICAL_DOWN, SwingAnimations.HORIZONTAL, SwingAnimations.VERTICAL_DOWN,
         SwingAnimations.HORIZONTAL_REVERSE);
@@ -235,7 +235,7 @@ public static final SwingRule HAND_OF_ORDER_AXE = SwingRule.of(
 
 ## Link a rule to a MeleeCombos step
 
-The selection layer does not depend on `MeleeCombos`. Worm Of Time and Prince Of Abolition
+The selection layer does not depend on `MeleeCombos`. Error and Black Emperor
 have both a client sword-swing rule and a separate server hit combo.
 Two ways to line the animations up with a combo's steps:
 
@@ -380,9 +380,9 @@ one-line change in `ThirdPersonSwing` (the `current != ITEM && current != EMPTY`
 - Server hit slashes and client sword animations advance independently. Misses, weak attacks and
   different viewer histories can make their sequences differ; trails are not attached to the blade.
 
-## Prince Of Abolition variants
+## Black Emperor variants
 
 `PrinceSwordSwings.java` contains twelve dedicated animations registered by `SwingAnimations`.
 See [the implementation guide](CUSTOM_SWING_IMPLEMENTATION.md#prince-choreography-and-previews)
 for their order and preview IDs. These use a softer `OUT` cut easing, smaller hand paths and
-restrained body yaw; the shared presets above remain the Worm Of Time animations.
+restrained body yaw; the shared presets above remain the Error animations.

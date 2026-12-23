@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Star Dragon, the two Mythical Creature Forms of the Cosmos wheel (docs/pathways/star_dragon/STAR_DRAGON.md): the Radiant Angel (Sequence
+ * Condenser, the two Mythical Creature Forms of the Cosmos wheel (docs/pathways/star_dragon/STAR_DRAGON.md): the Radiant Angel (Sequence
  * 2) and the Star Dragon (Sequence 1). Both are a status/Form like the Scaled Form in StarDragonTides: flying, a body
  * kept up while it lasts, an aftermath of weakness, and everything ended cleanly on death, logout or a lost Pathway.
  * The Dragon's small asteroid is a combat/Orbit of one body that is launched (Orbit.release) on the Dragon's blows.
@@ -43,7 +43,7 @@ public final class StarDragonForms {
     static final float ANGEL_BURN = 20f;                // ...this much every half second...
     static final float ANGEL_UNDEAD = 2f;               // ...twice for the undead
 
-    // Star Dragon Form (Star Dragon)
+    // Star Dragon Form (Condenser)
     static final int DRAGON_SEQUENCE = 1;
     static final int DRAGON_COST = 40000;
     static final int DRAGON_COOLDOWN = 2400;
@@ -167,7 +167,7 @@ public final class StarDragonForms {
     }
 
     /**
-     * A swing of the Star Dragon at 'struck' (AttackEntityEvent: a real blow, not an ability's hit): the asteroid, if
+     * A swing of the Condenser at 'struck' (AttackEntityEvent: a real blow, not an ability's hit): the asteroid, if
      * it is there, is launched.
      */
     static void swing(LivingEntity dragon, LivingEntity struck) {
@@ -203,7 +203,7 @@ public final class StarDragonForms {
         StarDragonFx.status(player, Status.FORM_WEAKNESS, aftermath);
     }
 
-    /** A form stays while you are a Star Dragon, or while it was taken through a stolen cast. */
+    /** A form stays while you are a Condenser, or while it was taken through a stolen cast. */
     private static boolean keeps(Player player) {
         return SoulCore.getPathway(player).equals(StarDragon.PATHWAY) || player.getPersistentData().getBooleanOr(STOLEN, false);
     }

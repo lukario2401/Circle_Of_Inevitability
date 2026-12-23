@@ -20,7 +20,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * Starlit: a mark of starlight one player puts on a few creatures. It says "this one is caught": the Key Of Stars'
+ * Starlit: a mark of starlight one player puts on a few creatures. It says "this one is caught": the Door's
  * Exile and Starlight Seal need it, and its caster and their allies see it through walls. Each player has their own
  * marks, at most MAX_PER_CASTER at once; a new one past that replaces their oldest. Works from any class/ability:
  *

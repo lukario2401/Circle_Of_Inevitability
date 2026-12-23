@@ -34,7 +34,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * Key 3 of the Truth Pathway, Prosecution (Prosecutor, Sequence 7): seeing what a creature has done (status/Crimes) and
+ * Key 3 of the Chaos Mist Pathway, Prosecution (Prosecutor, Sequence 7): seeing what a creature has done (status/Crimes) and
  * charging it with that. The punishments, and the sentences of an Overseer, are TruthPunishments.
  *
  * The Case Book: every punishment a prosecutor has seen fall for a crime is written down (kept with the player) and

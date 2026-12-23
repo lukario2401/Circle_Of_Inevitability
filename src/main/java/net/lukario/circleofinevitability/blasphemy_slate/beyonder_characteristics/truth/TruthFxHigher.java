@@ -24,7 +24,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthFx.play;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthFx.shade;
 
-/** The looks and sounds of keys 4 to 6 of the Truth Pathway: Ambition, the Mythical Form, Under the Table, Overseer, Vortex. */
+/** The looks and sounds of keys 4 to 6 of the Chaos Mist Pathway: Ambition, the Mythical Form, Under the Table, Overseer, Vortex. */
 final class TruthFxHigher {
 
     private static ModelFx ground(String name) { return ModelFx.of("truth/" + name).pivot(8, 0, 8); }

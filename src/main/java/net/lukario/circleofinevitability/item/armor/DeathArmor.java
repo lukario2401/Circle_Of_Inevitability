@@ -47,7 +47,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Vestments of Death (Death pathway). Power with a price on every side.
+ * Vestments of Death pathway. Power with a price on every side.
  * <ul>
  *   <li>Reaping (every piece): every pulse, hostiles nearby are struck for the same damage and marked; the closer they
  *       stand, the more marks a pulse gives. Each piece worn reaches further, hits harder and pulses sooner

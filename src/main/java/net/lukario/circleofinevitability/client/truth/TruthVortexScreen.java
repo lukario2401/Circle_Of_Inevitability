@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Vortex screen of the Truth Pathway: the parties stand in a ring, you among them. Pick a flow at the bottom (or 1
+ * The Vortex screen of the Chaos Mist Pathway: the parties stand in a ring, you among them. Pick a flow at the bottom (or 1
  * to 6), then drag from the one who gives to the one who gets. Right-click a line to take it away. The buttons on the
  * right draw a whole pattern at once. Enter or "Weave" sends the lines; the server checks them (TruthVortex.drawn).
  */

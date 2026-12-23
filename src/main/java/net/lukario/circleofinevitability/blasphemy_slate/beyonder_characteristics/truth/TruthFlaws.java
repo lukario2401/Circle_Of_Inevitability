@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key 7 of the Truth Pathway, what is true of everyone (Sequence 1): The Flaw in Everyone (each enemy is ruled by the one
+ * Key 7 of the Chaos Mist Pathway, what is true of everyone (Sequence 1): The Flaw in Everyone (each enemy is ruled by the one
  * flaw it was born with) and Gray Verdict (every enemy is guilty of the last thing it did).
  *
  * A creature keeps its flaw for life; Size Up shows it. A new flaw: one line in Flaw and what it does in rule(...).

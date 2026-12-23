@@ -1,7 +1,7 @@
-# White Angel — Sun Pathway
+# Sun — Sun Pathway
 
 All 29 abilities are implemented, with seven keys and no ability cooldowns. Select the pathway with
-`/sequence pathway <player> "White Angel"`, then choose an unlocked Sequence using the standard commands.
+`/sequence pathway <player> "Sun"`, then choose an unlocked Sequence using the standard commands.
 
 | Key | Unlock | Normal press | Sneak press |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ the real 78400 pool; its implemented price is 50000. Upkeep begins after opening
 charge. The mod currently refills Sequence 2–0 spirituality every tick; upkeep uses that existing economy.
 
 Radius and buff duration grow 5% per Sequence gained. Natural daylight and light fields grant +15% to
-White Angel purification strikes. Undead take ×2.5, other evil ×1.5, with another ×1.5 for Corrosion,
+Sun purification strikes. Undead take ×2.5, other evil ×1.5, with another ×1.5 for Corrosion,
 Decay or Madness. Evil follows `Spells.isEvil`, including vanilla hostile monsters.
 
 Radiance supplies a warned Flaring Sun with burning afterglow, a travelling spear (piercing and teleport

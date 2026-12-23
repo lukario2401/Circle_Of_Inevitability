@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  * Construct: what is made rather than born. Golems of iron and snow, and whatever an ability builds (a doll, a golem of
  * brass, a clockwork soldier). Two halves:
  *
- * ASKING. Abilities that take things apart ask it (the Illuminator's Exploit Flaw and Dissociation):
+ * ASKING. Abilities that take things apart ask it (the Paragon's Exploit Flaw and Dissociation):
  *
  *   if (Construct.isConstruct(target)) ...          // iron and snow golems, anything built or marked, anything a rule names
  *   Construct.mark(mob);                            // a creation of your own counts from now on (saved with it)

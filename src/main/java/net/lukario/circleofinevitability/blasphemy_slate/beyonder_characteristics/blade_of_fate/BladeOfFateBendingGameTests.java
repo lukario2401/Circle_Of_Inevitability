@@ -36,7 +36,7 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
-/** Key 6 of the Blade Of Fate Pathway, BentFate and the Destiny Thread. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
+/** Key 6 of the Eternal Edict Pathway, BentFate and the Destiny Thread. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
 public final class BladeOfFateBendingGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

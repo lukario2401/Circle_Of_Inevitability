@@ -8,7 +8,7 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import java.util.List;
 
 /**
- * Server -> Client: open the Vortex screen of the Truth Pathway: who can be tied in, how many lines may be drawn, and the
+ * Server -> Client: open the Vortex screen of the Chaos Mist Pathway: who can be tied in, how many lines may be drawn, and the
  * last pattern as far as its parties are still here.
  */
 public record TruthVortexPacket(List<Party> parties, int lines, List<TruthVortexActionPacket.Line> last) {

@@ -11,7 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The look and sound of the Conqueror's wheel abilities (ConquerorHunt ... ConquerorConquest): the particles, models
+ * The look and sound of the Red Priest's wheel abilities (ConquerorHunt ... ConquerorConquest): the particles, models
  * and helpers they share. The older abilities keep theirs in pathway_fx/ConquerorFx.
  *
  * Sounds: say(sl, at, "heavy_blast", ...) plays ModSounds.conqueror("heavy_blast"), made by
@@ -131,12 +131,12 @@ final class ConquerorLooks {
 
     /** A funnel of wind, 2 blocks tall and wide at the top (shared with the Demoness). Tint it. */
     static final ModelFx TORNADO = WeatherFx.TORNADO;
-    /** A rolling crest of water, 1 block at scale 1, its curl rolling forward (shared with the Star Dragon). */
+    /** A rolling crest of water, 1 block at scale 1, its curl rolling forward (shared with the Condenser). */
     static final ModelFx WAVE = WeatherFx.WAVE;
 
     // ---------------- helpers ----------------
 
-    /** A Conqueror sound (tools/model_gen/conqueror/sounds.py). */
+    /** A Red Priest sound (tools/model_gen/conqueror/sounds.py). */
     static void say(ServerLevel sl, Vec3 at, String name, float volume, float pitch) {
         Spells.sound(sl, at, ModSounds.conqueror(name), volume, pitch);
     }

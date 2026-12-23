@@ -11,7 +11,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.function.Consumer;
 
 /**
- * Smaller pieces of the Observer that came later: the complete Painting World's faster spirituality (ObserverTerritory).
+ * Smaller pieces of the Sublunary Eye that came later: the complete Painting World's faster spirituality (ObserverTerritory).
  * Registered through ObserverGameTests.FUNCTIONS. Run: ./gradlew runGameTestServer -PobserverTests
  * Each test also needs its JSON in data/circle_of_inevitability/test_instance/ (copy observer_phase.json).
  */

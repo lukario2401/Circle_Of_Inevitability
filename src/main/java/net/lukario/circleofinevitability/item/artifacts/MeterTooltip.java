@@ -16,7 +16,7 @@ import java.util.List;
  * Alt (each line scrambled until paid), the details behind Ctrl. Everything is read from the Uniqueness, so a new
  * power or price shows up by itself.
  *
- *   UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Conqueror Pathway"));
+ *   UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Red Priest Pathway"));
  */
 public final class MeterTooltip {
     private MeterTooltip() {}

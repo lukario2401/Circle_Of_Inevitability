@@ -23,7 +23,7 @@ import java.util.UUID;
 /**
  * Invulnerable: for a while nothing can hurt, choose or hold an entity, and what would have hurt it is written down.
  * Unlike Concealment it is still seen (its models are drawn) and can act. For a body turned into information, a
- * form of light, a moment out of reach. Knowledge Emperor's Informatization is built on it.
+ * form of light, a moment out of reach. Hermit's Informatization is built on it.
  *
  *   Invulnerable.grant(player, 120);                 // 6 seconds; granting again makes it last the longer of the two
  *   Invulnerable.isGranted(entity)   Invulnerable.ticksLeft(entity)   Invulnerable.absorbed(entity)

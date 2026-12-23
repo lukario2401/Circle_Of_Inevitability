@@ -363,7 +363,7 @@ public final class GrayLedgerScreen extends Screen {
         };
     }
 
-    /** A Truth Beyonder reads this ledger without the Mist Sphere too: then its keys and its call do nothing. */
+    /** A Chaos Mist Beyonder reads this ledger without the Mist Sphere too: then its keys and its call do nothing. */
     private boolean hasSphere() {
         return this.minecraft.player != null && ChaosMist.onPlayer(this.minecraft.player);
     }

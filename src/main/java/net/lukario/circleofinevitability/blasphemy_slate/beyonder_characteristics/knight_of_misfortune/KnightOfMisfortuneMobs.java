@@ -18,7 +18,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Knight Of Misfortune abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Darkness abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
  * The Knight's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing), so a mob
  * casts the code a player does: every wheel entry through MobSpells.aimedEntry, Nightmare Limbs, the Requiem and the
@@ -162,7 +162,7 @@ public final class KnightOfMisfortuneMobs {
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class Events {
 
-        /** A Knight Of Misfortune mob: what a player's tick does for its casts (the limbs, spirits, wolf, darkness). */
+        /** A Darkness mob: what a player's tick does for its casts (the limbs, spirits, wolf, darkness). */
         @SubscribeEvent
         public static void onKnightOfMisfortuneMobTick(LivingEvent.LivingTickEvent event) {
             if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel sl)) return;

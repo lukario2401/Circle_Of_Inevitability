@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Toy: a creature becomes a little wind-up toy for a while. Key Of Stars' Toy Box; a doll curse, a shrinking hex.
+ * Toy: a creature becomes a little wind-up toy for a while. Door's Toy Box; a doll curse, a shrinking hex.
  * Works from any class/ability:
  *
  *   Toy.make(target, 160);         // 8 seconds: SIZE of its size, much slower (Slowness SLOW_LEVEL + 1), and its hits

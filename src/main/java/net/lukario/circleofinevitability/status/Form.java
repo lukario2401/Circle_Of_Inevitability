@@ -50,8 +50,8 @@ import java.util.function.Predicate;
  * One form at a time: taking another ends the one there (REPLACED). It ends, and every change is taken off, when its
  * time is up (TIME), when Form.end is called (ENDED), when keepWhile says no (LOST: the Pathway changed), on death
  * (DIED) and on logout (LEFT). Not saved: after a server restart nobody is left transformed. The aftermath runs for
- * TIME and ENDED only (a death or a lost Pathway leaves nothing to recover from). Star Dragon's Scaled Form, Radiant
- * Angel Form and Star Dragon Form are built on it, and Hand Of God's Giant Form could move onto it
+ * TIME and ENDED only (a death or a lost Pathway leaves nothing to recover from). Condenser's Scaled Form, Radiant
+ * Angel Form and Star Dragon Form are built on it, and Twilight Giant's Giant Form could move onto it
  * (docs/pathways/star_dragon/STAR_DRAGON.md). The look is the ability's own: a worn model (ParticleShapes.modelOnTurning), cleared in
  * onEnd.
  *

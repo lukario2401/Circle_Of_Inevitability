@@ -27,7 +27,7 @@ import net.minecraftforge.fml.common.Mod;
 /** Material Wheel display, signed luck readouts and both Premonition casts. */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class SnakeOfMercury {
-    public static final String PATHWAY = "Snake Of Mercury";
+    public static final String PATHWAY = "Wheel Of Fortune";
     private static final String VISION_RANGE = "snake_vision_range";
     private static final String VISION = "snake_of_mercury_vision", PREMONITION = "snake_of_mercury_premonition";
     static { Cooldowns.addFree(Cooldowns.keysStartingWith("snake_of_mercury_", "snake_of_mercury_spin")); }
@@ -37,7 +37,7 @@ public final class SnakeOfMercury {
     public static void premonition(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!bypassClassCheck && !PATHWAY.equals(SoulCore.getPathway(player))) return;
         if (!Beyonder.hasSequence(player, 9)) return;
-        // Like Worm Of Time: no fixed cooldown; spirituality limits repeated activation.
+        // Like Error: no fixed cooldown; spirituality limits repeated activation.
         if (!player.isShiftKeyDown() && net.lukario.circleofinevitability.status.Decree.violate(player, net.lukario.circleofinevitability.status.Decree.Rule.STAND_INS)) return;
         if (!Spells.paySpirituality(player, 10)) return;
         boolean own = PATHWAY.equals(SoulCore.getPathway(player)) && !Casts.isCopying(player);

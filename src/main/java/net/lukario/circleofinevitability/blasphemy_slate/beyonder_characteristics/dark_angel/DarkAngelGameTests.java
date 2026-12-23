@@ -30,7 +30,7 @@ import java.util.List;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGrazing;
 import java.util.function.Consumer;
 
-/** The Dark Angel's wheels (docs/pathways/dark_angel/DARK_ANGEL.md). Run: ./gradlew runGameTestServer -PdarkAngelTests */
+/** The Hanged Man's wheels (docs/pathways/dark_angel/DARK_ANGEL.md). Run: ./gradlew runGameTestServer -PdarkAngelTests */
 public final class DarkAngelGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -206,11 +206,11 @@ public final class DarkAngelGameTests {
         h.succeed();
     }
 
-    /** Profane Presbyter's abilities cast from the Dark Angel's wheels: each pays its own cost once, sneak forms included. */
+    /** Profane Presbyter's abilities cast from the Hanged Man's wheels: each pays its own cost once, sneak forms included. */
     private static void presbyter(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
         h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter.holdsPowers(p),
-                "A Dark Angel holds the Profane Presbyter's powers (Soul Harvest)");
+                "A Hanged Man holds the Profane Presbyter's powers (Soul Harvest)");
         paysOnce(h, p, DarkAngel.LANGUAGE, "presbyter_divination", ProfanePresbyterCosts.DIVINATION);
         paysOnce(h, p, DarkAngel.SIN, "presbyter_flesh_cloak", ProfanePresbyterCosts.CLOAK);
         h.assertTrue(!p.isShiftKeyDown(), "The sneak form leaves the player standing as they were");
@@ -240,7 +240,7 @@ public final class DarkAngelGameTests {
     private static void grazing(GameTestHelper h) {
         ServerPlayer p = player(h, 5);
         Husk mob = husk(h, 1.5, 2.5);
-        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(mob, "Pale Emperor", 5), "A Beyonder mob");
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(mob, "Death", 5), "A Beyonder mob");
         ProfanePresbyterGrazing.Soul soul = ProfanePresbyterGrazing.soulOf(mob);
         h.assertTrue(soul.abilities().stream().filter(id -> !id.startsWith("passive/")).count() > 1, "The soul holds all its abilities: " + soul.abilities());
         String passive = soul.abilities().stream().filter(id -> id.startsWith("passive/")).findFirst().orElse(null);
@@ -364,11 +364,11 @@ public final class DarkAngelGameTests {
         int monsters = h.getLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(8),
                 m -> m.getPersistentData().contains(DarkAngelFallen.MONSTER_OF)).size();
         h.assertTrue(monsters == DarkAngelFallen.MONSTERS_COUNT, "Four monsters, not " + monsters);
-        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(one, "Pale Emperor", 7);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.make(one, "Death", 7);
         face(p, one.getEyePosition());
         h.assertTrue(cast(p, DarkAngel.FALLEN, "grazed_power") == AbilityWheel.Result.REFUSED, "Nothing grazed yet");
         h.assertTrue(cast(p, DarkAngel.FALLEN, "divine_grazing") == AbilityWheel.Result.DONE && DarkAngelFallen.grazed(p) != null
-                && DarkAngelFallen.grazed(p).pathway().equals("Pale Emperor"), "Divine Grazing takes one of its abilities");
+                && DarkAngelFallen.grazed(p).pathway().equals("Death"), "Divine Grazing takes one of its abilities");
         h.succeed();
     }
 }

@@ -1,12 +1,12 @@
-# Prince Of Abolition: ability design
+# Black Emperor: ability design
 
 Built · design and code for the Circle Of Inevitability repo · drafted by Claude, October 18, 2026 · revised twice, first half of the code October 18, 2026, second half the same day
 
-The Prince Of Abolition Pathway is the Black Emperor Pathway of Lord of the Mysteries, the Emperor tarot card: Lawyer (9), Barbarian (8), Briber (7), Baron of Corruption (6), Mentor of Disorder (5), Earl of the Fallen (4), Frenzied Mage (3), Duke of Entropy (2), Prince of Abolition (1), Black Emperor (0). Source: the Black Emperor Pathway and Black Emperor Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no abilities for the Frenzied Mage (3) and only one or two for Sequences 2, 1 and 0, so those are designed from the Pathway's themes.
+The Black Emperor Pathway is one of the Pathways of Lord of the Mysteries, the Emperor tarot card: Lawyer (9), Barbarian (8), Briber (7), Baron of Corruption (6), Mentor of Disorder (5), Earl of the Fallen (4), Frenzied Mage (3), Duke of Entropy (2), Prince of Abolition (1), Black Emperor (0). Source: the Black Emperor Pathway and Black Emperor Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no abilities for the Frenzied Mage (3) and only one or two for Sequences 2, 1 and 0, so those are designed from the Pathway's themes.
 
 **Status: built.** Every Sequence from Lawyer (9) to Black Emperor (0) is written, with its looks, sounds and pictures (see "What is built"). The rest of this file is the design the code follows; "Where the code differs from the design" lists the few places it does not, yet.
 
-Pathway name in code: `"Prince Of Abolition"`.
+Pathway name in code: `"Black Emperor"`.
 
 ## What changed in this revision
 
@@ -38,7 +38,7 @@ These are stat multipliers read by the spell kit, not status effects: they show 
 
 ## Order (this Pathway's own mechanic)
 
-Attendant Of Mysteries has stacks; this Pathway has Order. Everything you leave standing in the world is one of your standing orders: a Compromised mark, a Bribe, a Connection, a Seal, an Entropy field, an Abolition pocket, a mausoleum. Nine at most, like the Black Emperor's nine mausoleums.
+Fool has stacks; this Pathway has Order. Everything you leave standing in the world is one of your standing orders: a Compromised mark, a Bribe, a Connection, a Seal, an Entropy field, an Abolition pocket, a mausoleum. Nine at most, like the Black Emperor's nine mausoleums.
 
 It is shown next to the hotbar as one small black-and-gold sigil, then the word **Order**, then the count and the cap: `[sigil] Order 4/9` (drawn with ScreenImages like the other status pictures). It does three things: each standing order cuts the damage you take by 2%, Majesty lasts a second longer for every 2 orders, and Last Rebirth only works while enough orders stand. A mausoleum is also one order, so it counts here too, on top of its own bonus below.
 
@@ -58,7 +58,7 @@ The Black Emperor's nine mausoleums are the heart of the Pathway. A mausoleum is
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Three keys (3, 6, 7) are wheels like Apocalypse's, where every entry has its own Sequence, cost and cooldown.
+It follows the Fool pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Three keys (3, 6, 7) are wheels like Demoness's, where every entry has its own Sequence, cost and cooldown.
 
 **Wheels work this way: sneak opens the wheel, a normal cast recasts the last pick** (AbilityWheel.quickCast, flipped).
 
@@ -186,11 +186,11 @@ The registered `MeleeCombo` now has twelve hits: Imperial Draw, Silk Return, Roy
 
 Each cut layers a translucent black silhouette, violet-to-gold streaks with a bright core, and a delayed thin gold aftertrail. Thrusts draw crystal lines toward the target and a small impact ring. Hits 6 and 12 randomly choose an expanding rune spiral, a staggered crystal fan, or crossed crescents with seal fragments. Small orientation jitter varies cuts between chains; particle counts and delayed layers are bounded. These changes are visual and do not add damage or change attack speed.
 
-Sword swings use the same first- and third-person animation implementation as Worm Of Time, with twelve dedicated Prince poses, a twelve-swing rule and a 40-tick reset. Swing and hit counters are independent: misses and weak attacks can make the visual sequences differ. See [Custom swing implementation](../CUSTOM_SWING_IMPLEMENTATION.md) and [Animation authoring](../ANIMATIONS.md). Preview the complete particle chain with `/abolitionfx combo`.
+Sword swings use the same first- and third-person animation implementation as Error, with twelve dedicated Prince poses, a twelve-swing rule and a 40-tick reset. Swing and hit counters are independent: misses and weak attacks can make the visual sequences differ. See [Custom swing implementation](../CUSTOM_SWING_IMPLEMENTATION.md) and [Animation authoring](../ANIMATIONS.md). Preview the complete particle chain with `/abolitionfx combo`.
 
 ## Starting numbers
 
-Costs follow the Attendant Of Mysteries curve (250 at Sequence 9 up to 12000 at Sequence 3). Sequences 2, 1 and 0 continue it by guess, so tune them against the spirituality pool there. Single keys have a cost only; wheel entries also have a cooldown in seconds, which stops applying at Sequence 4 (so entries from Sequence 3 on show a dash). Everything else is in the descriptions above.
+Costs follow the Fool curve (250 at Sequence 9 up to 12000 at Sequence 3). Sequences 2, 1 and 0 continue it by guess, so tune them against the spirituality pool there. Single keys have a cost only; wheel entries also have a cooldown in seconds, which stops applying at Sequence 4 (so entries from Sequence 3 on show a dash). Everything else is in the descriptions above.
 
 | Ability | Cost | Cooldown |
 |---|---|---|
@@ -209,7 +209,7 @@ Recast cost: 3x (Sequence 9 to 7), 2x (Sequence 6), 1x (Sequence 5 and up), alwa
 
 ## Built from the spell kit
 
-What exists today, taken from Attendant Of Mysteries:
+What exists today, taken from Fool:
 
 - Spells (aimEnemy, aimGround, enemiesAround, strike, push, pull, cleanse, fits, freeSpotNear): Verdict, Brute Force, Brainwash, Iron Will, the Bribes, Coin Shot, Ruin, Paces, Majesty, Corrosion, Frenzy, Exile, Decree.
 - ModelFx, ParticleShapes, SlashFx: the gavel, the door, the fake self (like the paper figurine decoy), the thrown flower, the black bolts, the mausoleum, the crown, the melee combo.
@@ -229,7 +229,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 | Mark (status/) | One small status on an entity: kind, who put it there, when it ends. Compromised, the four Bribes, Connection, Corroded and Bestowment's five feelings are all kinds of it. | Verdict, Bribes, Corrosion, Ruin, Bestowment |
 | Mind (status/) | One check for every mind effect: Mind.resists(entity, kind) covers Iron Will, Mental Resistance, bosses (150 maximum health) and the short immunities, so each ability asks once. | Brainwash, Charm, Arrogance, Corrosion, Bestowment, Majesty, Iron Will |
 | Mausoleum (status/) | A standing stele: owner, position, health, end time. Raise, Step, Salvo, Sanctuary, Rebirth and Coronation all read this one registry, and it is the part that expires after 2 minutes. | Raise Mausoleum, Step, Salvo, Coronation, Sanctuary, Rebirth |
-| Field (status/) | A region (sphere or wall) with a caster, an end time, optional shell rules (who passes, what stops, which way round) and an optional effect every tick that fades in. Same part as Hand Of God's Protection and Divine Kingdom domes if those are built first. | Seal, Entropy, Abolition, Inversion |
+| Field (status/) | A region (sphere or wall) with a caster, an end time, optional shell rules (who passes, what stops, which way round) and an optional effect every tick that fades in. Same part as Twilight Giant's Protection and Divine Kingdom domes if those are built first. | Seal, Entropy, Abolition, Inversion |
 | Two hooks in Spells (combat/) | aimEnemy, enemiesAround and strike ask Field.separated(a, b), so any ability of any Pathway respects Seal and Abolition with no code of its own. strike is also the one place that reads Might, Compromised, Magnify, Entropy's swing, Inversion and Law & Order. | Seal, Abolition, Exile, Verdict, Magnify, Entropy, Inversion |
 | Shot additions (combat/) | redirect(shot, direction, newOwner), curve(toward) for homing arcs, and scatter(degrees). | Distort, Frenzy, Entropy, the magnified Bribe |
 | Beam (combat/) | A hitscan line: origin, direction, length, width, damage, who it hits and what it pierces. | Coin Shot, Ruin, Salvo, Decree |
@@ -270,9 +270,9 @@ Everything the abilities need to look and sound right is in `PrinceOfAbolitionFx
 
 **Order** is shown as `[sigil] Order 4/9` to the left of the hotbar: `PrinceOfAbolitionFx.order(player, count)` whenever the count changes, `orderRaised(sl, player)` for a new standing order (a small crown and a chime only the Beyonder hears), `orderEnd(player)` to hide it. It is drawn by the new, reusable `combat/HudCounter` (see [SPELL_KIT.md](../SPELL_KIT.md)).
 
-Every timed cast can show its picture and clock above the hotbar: `PrinceOfAbolitionFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (28 statuses: 14 for what the Beyonder holds, 14 for what is done to others when they are players; `statusOf(Feeling)` and `statusOf(Bribe)` pick the right one). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Prince Of Abolition"`.
+Every timed cast can show its picture and clock above the hotbar: `PrinceOfAbolitionFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (28 statuses: 14 for what the Beyonder holds, 14 for what is done to others when they are players; `statusOf(Feeling)` and `statusOf(Bribe)` pick the right one). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Black Emperor"`.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/prince_of_abolition/` (see "Prince Of Abolition: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/prince_of_abolition/` (see "Black Emperor: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |
@@ -309,7 +309,7 @@ New parts of the spell kit this Pathway brought, each usable by any other Pathwa
 | `Spells.strikeTrue` | A hit no raised shield, armor, Protection or Resistance softens | Decree |
 | `AbilityWheel.quickCastCostBy`, `noCooldownsWhen`, `costBy` | The first half's wheel options (recast price by Sequence, no cooldowns, a cost worked out at the cast) | all three wheels |
 
-Also changed in the first half: the seven key packets, `PathwayAbilities`, `SequenceCommands`, `SequencePassives` (Silver Tongue, Strength I, Presence), `MeleeCombos` and Profane Presbyter's soul colors know the Pathway, and `FrenziedMage.java` checks "Frenzied Mage" (it still checked the old name "Prince Of Abolition", so the two Pathways shared their keys).
+Also changed in the first half: the seven key packets, `PathwayAbilities`, `SequenceCommands`, `SequencePassives` (Silver Tongue, Strength I, Presence), `MeleeCombos` and Profane Presbyter's soul colors know the Pathway, and `FrenziedMage.java` checks "Frenzied Mage" (it still checked the old name "Black Emperor", so the two Pathways shared their keys).
 
 ### Where the code differs from the design above
 
@@ -335,4 +335,4 @@ Each of these is the nearest thing the spell kit can do today without breaking b
 - **Coronation:** you cannot be knocked back; pulls by other abilities are not stopped.
 - **The gate** is 10 by 5 blocks whatever the Sequence, the size its lattice is drawn at.
 
-Before playing, run `./gradlew build`: this code was compiled only against stand-ins of the Minecraft and Forge classes it uses, since the build server could not be reached from where it was written. Then try each key in game with `/sequence pathway "Prince Of Abolition"` and `/abolitionfx` for the looks.
+Before playing, run `./gradlew build`: this code was compiled only against stand-ins of the Minecraft and Forge classes it uses, since the build server could not be reached from where it was written. Then try each key in game with `/sequence pathway "Black Emperor"` and `/abolitionfx` for the looks.

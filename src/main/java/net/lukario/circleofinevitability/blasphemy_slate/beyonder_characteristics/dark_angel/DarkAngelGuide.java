@@ -10,7 +10,7 @@ import java.util.List;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Dark Angel's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
+ * The Hanged Man's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
  * details come from details(key), built from the classes' constants. A new entry with no line there still gets a card.
  */
 public final class DarkAngelGuide {
@@ -43,7 +43,7 @@ public final class DarkAngelGuide {
                         + "it had and its passives. You hold 7 souls at Sequence 5, 9 at 4, 13 at 3, 18 at 2, 22 at 1 and 30 at 0, kept "
                         + "through death; when full, a new soul replaces one you pick.",
                 DarkAngel.SHEPHERD, 0, 0, PASSIVE, 0, 0));
-        return new AbilityGuide("Dark Angel", cards);
+        return new AbilityGuide("Hanged Man", cards);
     }
 
     private static String details(String key) {

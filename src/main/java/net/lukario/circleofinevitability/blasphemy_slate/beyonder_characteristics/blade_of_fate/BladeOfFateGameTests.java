@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Keys 1 and 3 of the Blade Of Fate Pathway, status/FateThreads and the passives.
+ * Keys 1 and 3 of the Eternal Edict Pathway, status/FateThreads and the passives.
  * Run: ./gradlew runGameTestServer -PbladeOfFateTests
  */
 public final class BladeOfFateGameTests {

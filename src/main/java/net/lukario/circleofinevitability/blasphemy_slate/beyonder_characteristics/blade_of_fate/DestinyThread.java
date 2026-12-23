@@ -52,9 +52,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Destiny Thread: one creature's destiny, held in the hand (Blade Of Fate, Sequence 3). Whoever holds it, in either
+ * The Destiny Thread: one creature's destiny, held in the hand (Eternal Edict, Sequence 3). Whoever holds it, in either
  * hand, reads once a second where that creature is, how it fares and what it does. Use it: it shows through walls for
- * 10 seconds, and a Blade Of Fate Beyonder is led to it. While the one who spun it, or a friend of theirs, holds it, a
+ * 10 seconds, and an Eternal Edict Beyonder is led to it. While the one who spun it, or a friend of theirs, holds it, a
  * thread of that creature's fate comes to the spinner every 10 seconds. It snaps when the creature dies, also while it
  * lies in a chest or its holder is away: the world remembers which bound creatures ended (Ends).
  */

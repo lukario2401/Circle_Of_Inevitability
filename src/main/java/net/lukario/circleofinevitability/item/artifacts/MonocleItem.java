@@ -326,7 +326,7 @@ public final class MonocleItem extends SealedArtifactItem {
         if (seen != null) player.sendOverlayMessage(read(player, seen));
     }
 
-    /** "Zombie · 14/20 hp · hostile · Hand Of Order, Sequence 7". */
+    /** "Zombie · 14/20 hp · hostile · Justiciar, Sequence 7". */
     public static Component read(ServerPlayer player, LivingEntity seen) {
         boolean hostile = seen instanceof Mob mob && mob.getTarget() == player;
         boolean friend = Spells.isFriend(player, seen);

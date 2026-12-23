@@ -73,7 +73,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 
 /**
- * Illuminator: the Paragon Pathway of Lord of the Mysteries (docs/pathways/ILLUMINATOR.md). Seven keys in the Attendant Of
+ * The Paragon Pathway of Lord of the Mysteries (docs/pathways/ILLUMINATOR.md). Seven keys in the Attendant Of
  * Mysteries pattern, from Savant (Sequence 9) up to Paragon (Sequence 0); every key has a normal and a sneak cast:
  *
  *   1 Compound Flask  (Savant)            a flask of nitroglycerin in aqua regia: bursts, Corrodes   | sneak: Recall
@@ -90,7 +90,7 @@ import java.util.function.BiConsumer;
  *                                         Mechanical Heaven (0) (IlluminatorCivilization)
  *
  * The Pathway's own mechanic is the mark of status/Appraisal (who appraised what, its weakness, the bonus on every
- * ability hit) with the weakness table WEAKNESS below. Every Illuminator hit goes through hit(...), which says what
+ * ability hit) with the weakness table WEAKNESS below. Every Paragon hit goes through hit(...), which says what
  * kind it is, so the match bonus lands by itself. Every cast's cost goes through costFor / pay / afterCast (Quick
  * Study and the Rite live there; addCostRule / addAfterCast take more). What changes every Pathway's costs and cooldowns
  * (Eroded, Enlightenment, the Aura, the Kingdom) is registered in IlluminatorEvents with Spells.addCostScale and
@@ -101,7 +101,7 @@ import java.util.function.BiConsumer;
  */
 public class Illuminator {
 
-    public static final String PATHWAY = "Illuminator";
+    public static final String PATHWAY = "Paragon";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -181,7 +181,7 @@ public class Illuminator {
     static final int CONSTRUCT_STUN = 60;               // a construct is held this long...
     static final float CONSTRUCT_FRAGILE = 150f;        // ...or taken apart if its maximum health is under this
     static final int EXPLOIT_STRIP_SEQUENCE = 3;        // Arcane Scholar: its Substitute goes too
-    static final int EXPLOIT_ALL_SEQUENCE = 1;          // Illuminator: every Appraised enemy within...
+    static final int EXPLOIT_ALL_SEQUENCE = 1;          // Paragon: every Appraised enemy within...
     static final double EXPLOIT_ALL_RANGE = 24.0;
     static final float EXPLOIT_ALL_SHARE = 0.6f;        // ...for this share (the one you look at takes it all)
 
@@ -317,7 +317,7 @@ public class Illuminator {
     /**
      * What a cast of 'cost' really costs this player now. Quick Study (9): the same ability again within 20 seconds,
      * 10% less. The Rite: a Workshop cast (from Alchemist also Alchemy and Arcana) from inside your Ritual Circle, 20%
-     * less. Then every addCostRule. The one place for every rule that changes an Illuminator's costs.
+     * less. Then every addCostRule. The one place for every rule that changes a Paragon's costs.
      */
     public static int costFor(Player player, int cost, String ability, Group group) {
         if (cost <= 0 || Beyonder.isCastingUnbound(player) || !SoulCore.getPathway(player).equals(PATHWAY)) return cost;
@@ -374,7 +374,7 @@ public class Illuminator {
     /** Players whose own shortened effect is being put back on (the Enlightenment Aura must let that one through). */
     static final Set<UUID> SHORTENING = new HashSet<>();
 
-    /** Which (caster, target) pairs carry an Illuminator's lens, so the end of another Pathway's mark shows nothing. */
+    /** Which (caster, target) pairs carry a Paragon's lens, so the end of another Pathway's mark shows nothing. */
     static final Set<String> LENSES = new HashSet<>();
     /** Who sees the Appraiser's Eye counter right now, and what it says (it is only sent again when that changes). */
     static final Map<UUID, String> EYE_SHOWN = new HashMap<>();
@@ -438,7 +438,7 @@ public class Illuminator {
         }
 
         /**
-         * Enlightenment Aura (1): confusion and blindness put on an ally near an Illuminator last half as long. The effect
+         * Enlightenment Aura (1): confusion and blindness put on an ally near a Paragon last half as long. The effect
          * is turned away and put on again a tick later, shorter (SHORTENING lets that one through).
          */
         @SubscribeEvent
@@ -447,7 +447,7 @@ public class Illuminator {
             MobEffectInstance effect = event.getEffectInstance();
             if (effect.getEffect() != MobEffects.NAUSEA && effect.getEffect() != MobEffects.BLINDNESS) return;
             if (effect.isInfiniteDuration() || effect.getDuration() < 20 || SHORTENING.contains(player.getUUID())) return;
-            if (auraCost(player) >= 1f) return;                                   // no Illuminator's aura on them
+            if (auraCost(player) >= 1f) return;                                   // no Paragon's aura on them
             event.setResult(Result.DENY);
             Holder<MobEffect> kind = effect.getEffect();
             int ticks = Math.max(1, Math.round(effect.getDuration() * AURA_SHORTER));
@@ -675,7 +675,7 @@ public class Illuminator {
         });
     }
 
-    /** Hostile to the Illuminator: a monster, an enemy player, or a mob that is hunting them. */
+    /** Hostile to the Paragon: a monster, an enemy player, or a mob that is hunting them. */
     private static boolean isHostile(LivingEntity player, LivingEntity one) {
         return one instanceof Player || one instanceof Enemy || (one instanceof Mob mob && mob.getTarget() == player);
     }
@@ -947,8 +947,8 @@ public class Illuminator {
     }
 
     /**
-     * The Enlightenment Aura's cost for any player (Spells.addCostScale): AURA_COST when an Illuminator of Sequence 1 or
-     * stronger is within AURA_RADIUS and counts them as an ally (the Illuminator too), else 1.
+     * The Enlightenment Aura's cost for any player (Spells.addCostScale): AURA_COST when a Paragon of Sequence 1 or
+     * stronger is within AURA_RADIUS and counts them as an ally (the Paragon too), else 1.
      */
     static float auraCost(LivingEntity player) {
         if (!(player.level() instanceof ServerLevel sl)) return 1f;
@@ -989,7 +989,7 @@ public class Illuminator {
     // =========================
 
     /**
-     * An Illuminator ability hit of one kind: Spells.strike, with the Appraised bonus and, when 'kind' is what the
+     * A Paragon ability hit of one kind: Spells.strike, with the Appraised bonus and, when 'kind' is what the
      * target is weak to, the match (status/Appraisal). kind null: an ability hit of no kind.
      */
     static void hit(LivingEntity player, LivingEntity target, float damage, Weakness kind) {

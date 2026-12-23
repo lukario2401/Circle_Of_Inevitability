@@ -1,8 +1,8 @@
-# Dark Angel
+# Hanged Man
 
 The Hanged Man pathway seen from its angel (Lord of the Mysteries, Sequence 1), from Secrets Suppliant (9) to the
 Hanged Man (0). The older Hanged Man pathway with the classic Sequence 9 to 3 abilities is the **Profane Presbyter**
-(`profane_presbyter/`). Approved by luka on 2026-12-07 (proposal: "New Dark Angel pathway: ability proposal").
+(`profane_presbyter/`). Approved by luka on 2026-12-07 (proposal: "New Hanged Man pathway: ability proposal").
 
 Lore used (fan pathway guides; the Fandom wiki blocks automated reading): the Shadow of the Sun and the Shadow World,
 Degeneration (bodies, weapons, powers and servants turn on their owners), Profane Language, the ocean of darkness,

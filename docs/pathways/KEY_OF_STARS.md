@@ -1,10 +1,10 @@
-# Key Of Stars: ability design
+# Door: ability design
 
-The Key Of Stars Pathway is the Door Pathway of Lord of the Mysteries, the Magician tarot card: Apprentice (9), Trickmaster (8), Astrologer (7), Scribe (6), Traveler (5), Secrets Sorcerer (4), Wanderer (3), Planeswalker (2), Key of Stars (1), Door (0). Source: the Door Pathway and Door Pathway/Abilities pages of the Lord of the Mysteries wiki.
+The Door Pathway is one of the Pathways of Lord of the Mysteries, the Magician tarot card: Apprentice (9), Trickmaster (8), Astrologer (7), Scribe (6), Traveler (5), Secrets Sorcerer (4), Wanderer (3), Planeswalker (2), Key of Stars (1), Door (0). Source: the Door Pathway and Door Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 Every key is written, with what grows on it and every passive ("What is built" at the end says how, and what was left out). This file was the plan: what every ability does, the numbers to start from, which existing parts of the spell kit build it, and which new reusable parts are worth writing first. Every look, sound and picture is already made ("Looks, sounds and pictures" at the end).
 
-Pathway name in code: `"Key Of Stars"`. The first `KeyOfStars` class (Star Burst, Dash, Buff, Seal, Transport, Orbital, Cosmic Plague) is now the `Wanderer` Pathway (`Wanderer.java`, `"Wanderer"`); it is not part of this design.
+Pathway name in code: `"Door"`. The first `KeyOfStars` class (Star Burst, Dash, Buff, Seal, Transport, Orbital, Cosmic Plague) is now the `Wanderer` Pathway (`Wanderer.java`, `"Wanderer"`); it is not part of this design.
 
 ## Theme
 
@@ -25,7 +25,7 @@ The Door Pathway uses marks, anchors, recorded pages and a Planeswalker's perman
 | Starlit | A starlight mark on a creature. It lasts 12 seconds, glows through walls for you and your allies, and counts as "initial control" in the book's sense. At most 3 marks at once; a new one replaces the oldest. | Put on by Star Divination, Invisible Hand, Space Concealment (everything caught). Needed by Exile and Starlight Seal. |
 | Star Anchors | Places you saved: a faint star-door on the spot, kept for 10 minutes, at most 3 (5 from Wanderer). Saved with the player, with the dimension. | Star Anchor makes them, Traveler's Door goes to them, Wandering and Alternate World can use them later. |
 | Recorded Powers | Up to 5 abilities of other Beyonders, copied and kept for one use each. They sit in the picture row right of the hotbar (the place Attendant's stacks use). | Record fills the slots and Replay spends them. |
-| Replication | From Sequence 2, watching another player or Beyonder mob cast a copyable ability within 32 blocks builds study. Face the caster with a clear line of sight. Powers at your Sequence or weaker earn the same progress per sighting as in the Omniscient Eye Codex. | Sneak + M shows progress, favorites and your selected power. At 100% study you can select it and cast it repeatedly with M. The library survives death, relogging and server restarts. |
+| Replication | From Sequence 2, watching another player or Beyonder mob cast a copyable ability within 32 blocks builds study. Face the caster with a clear line of sight. Powers at your Sequence or weaker earn the same progress per sighting as in the White Tower Codex. | Sneak + M shows progress, favorites and your selected power. At 100% study you can select it and cast it repeatedly with M. The library survives death, relogging and server restarts. |
 
 Chances and strength of a record (the book: weaker powers copy almost perfectly, stronger ones badly or not at all). `gap` = the ability's Sequence minus yours (a Sequence 9 ability seen by a Sequence 6 Beyonder is gap 3):
 
@@ -212,9 +212,9 @@ In the order they are needed. Each one is small and also helps other pathways.
 | `Spells.spotBeyondWall(player, sl, maxThickness)` | Finds where Door Opening comes out: the first spot you can stand on past the wall, up to a thickness. | Door Opening |
 | `Root.clear(entity)` or `Spells.breakControl(entity)` | Ends roots, holds, threads and other control on an entity. | Slip Free, Blink from Sequence 4, Starlight Seal |
 | `RootRestriction.ABILITIES` | A root that only blocks casting (a silence), next to `TELEPORT` and `EVERYTHING`. | Starlight Seal, Close the Door |
-| `Zone` | A timed sphere with an edge rule (`BLOCK`, `LOOP`, or `NONE`), an optional gap, and callbacks for creatures inside each tick. | Space Concealment (`BLOCK` with a gap), Labyrinth and Alternate World (`LOOP`), Close the Door (`NONE`), Black Screen. Hand Of God's Protection dome and Divine Kingdom can use the same one if they do not already |
+| `Zone` | A timed sphere with an edge rule (`BLOCK`, `LOOP`, or `NONE`), an optional gap, and callbacks for creatures inside each tick. | Space Concealment (`BLOCK` with a gap), Labyrinth and Alternate World (`LOOP`), Close the Door (`NONE`), Black Screen. Twilight Giant's Protection dome and Divine Kingdom can use the same one if they do not already |
 | `Starlit` status | The mark: `Starlit.mark(target, caster, ticks)`, `Starlit.has(target, caster)`, shows through walls, limit of 3 per caster. | Divination, Invisible Hand, Exile, Seal, Space Concealment, passives |
-| `Unreadable` status and `Targeting.canPick(caster, target)` | Abilities that look, read, lock on or find ask the gate first. Mind Concealment (Hand Of God) is the same thing without the reflection. | Interference, Hand Of God's Mind Concealment, Lost Position, every future "gaze" or "lock-on" |
+| `Unreadable` status and `Targeting.canPick(caster, target)` | Abilities that look, read, lock on or find ask the gate first. Mind Concealment (Twilight Giant) is the same thing without the reflection. | Interference, Twilight Giant's Mind Concealment, Lost Position, every future "gaze" or "lock-on" |
 | `AbilityRegistry` | Every ability registers `(id, pathway, sequence, cast(caster, sl, power, free))`, and every successful cast fires an event with the id and caster. Each Attendant ability already has an internal version with a `power` parameter and a start position; this makes them public. | Record, Replay, Replication, Interference's reflection, Quick Study. It is the one big piece, and no Door ability but these three needs it. |
 | `SlotBar` | Pictures right of the hotbar by id prefix and count, taken from `showStackImage` and `refreshStackImages` in Attendant, with relog redraw. | Recorded Powers, Attendant's stacks, status pictures everywhere |
 | `Banish` status | A creature leaves the world for N ticks (invisible, no hitbox, no AI, cannot be hurt), then comes back on the same spot with damage. | Exile, Conceptualization, any future time-stop |
@@ -284,7 +284,7 @@ New reusable parts (see SPELL_KIT.md): `combat/Teleport` (`throughWall`, `standN
 `status/Anchors`, `status/Seal`, `status/Toy`, `Root.addDurationScale`, `Unreadable.addTurnedAwayListener`,
 `AbilityWheel.notCopyable`.
 
-To try it: `/sequence pathway @s "Key Of Stars"`, `/sequence set @s 0`, `/sequence spirituality @s 100000`. Watch another player or Beyonder mob cast a power, then check its progress with sneak + M. Run the Replication regression with `./gradlew runGameTestServer -PkeyOfStarsTests`.
+To try it: `/sequence pathway @s "Door"`, `/sequence set @s 0`, `/sequence spirituality @s 100000`. Watch another player or Beyonder mob cast a power, then check its progress with sneak + M. Run the Replication regression with `./gradlew runGameTestServer -PkeyOfStarsTests`.
 
 ## Looks, sounds and pictures
 
@@ -303,14 +303,14 @@ Everything the abilities need to look and sound right is in `KeyOfStarsFx.java` 
 | Starlit | `starlit(sl, caster, target, ticks, tag)`, `starlitSeen(viewer, who)` each second for the caster and each ally (only they see it through walls), `dimensionSight(owner, who)` (Planeswalker), `starlitEnd` | |
 | Passives | `wormAura(sl, player, ticks, tag)` (Secrets Sorcerer), `intuition(owner, from)`, `divinationFelt(owner)`, `quickStudy(owner, caster)` (show the chance in the action bar), `safeLanding(sl, player)`, `illusionBroken(sl, player)`, `afterimageMiss(sl, player)`, `doorOfDoors(sl, player)` (only the owner sees or hears the ones that take `owner`) | |
 
-Every timed cast can show its picture and clock above the hotbar: `KeyOfStarsFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 12 for what the Beyonder holds, 12 for what is done to others when they are players; most displays above already show theirs). `layersLeft(player, layers, ticks)` shows Transfiguration with the layers left. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Key Of Stars"`, its soul color in `ProfanePresbyter.pathwayColor`.
+Every timed cast can show its picture and clock above the hotbar: `KeyOfStarsFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (24 statuses: 12 for what the Beyonder holds, 12 for what is done to others when they are players; most displays above already show theirs). `layersLeft(player, layers, ticks)` shows Transfiguration with the layers left. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Door"`, its soul color in `ProfanePresbyter.pathwayColor`.
 
 Things to know when the abilities are written:
 - Models stuck to an entity (the Seal, the Starlit mark, the toy's key, the veil) are taken off with `ParticleShapes.clearModels(sl, entity, tag)`; the ones on the ground (the shell, the maze, the Alternate World) with the same tag from any spot, so give every cast its own tag. Omnipresence tags each afterimage `tag + "_" + index`.
 - The Alternate World stands up to 36 doors (two models each) and a ring of up to 40 wall panels; at radius 40 that is the most models any display here makes at once.
 - The planets and worms orbit by a far pivot and `spin`, so they need no server ticks; Space Fragmentation's pull only needs `fragmentationTick`.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/key_of_stars/` (see "Key Of Stars: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/key_of_stars/` (see "Door: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |

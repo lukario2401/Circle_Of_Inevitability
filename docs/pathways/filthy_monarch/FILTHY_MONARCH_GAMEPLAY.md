@@ -1,4 +1,4 @@
-# Filthy Monarch gameplay
+# Abyss gameplay
 
 All **35 abilities** in the [supplied design](FILTHY_MONARCH.md) are playable: six direct casts and four wheels, with passive progression and a visual melee combo. Their icons, models, particles and original sounds are connected to server combat. Lower Sequence numbers unlock stronger abilities.
 
@@ -7,7 +7,7 @@ All **35 abilities** in the [supplied design](FILTHY_MONARCH.md) are playable: s
 Operators can select the pathway and a testing Sequence with:
 
 ```text
-/sequence pathway @s "Filthy Monarch"
+/sequence pathway @s "Abyss"
 /sequence set @s 5
 /sequence spirituality @s 100000
 ```
@@ -93,7 +93,7 @@ The first three direct keys are registered for existing stolen/borrowed ability 
 | 4 | Attack-failure mind effects halve in duration. Danger detection extends to 48 blocks and also detects approaching hostile mobs; the common Sequence saturation passive applies. |
 | 3 | Each owned Seed rots its target for two base damage per second. |
 | 2 | Bleeding/corrosion immunity and one health per second below half health. Single Drop prevents death once per five minutes, grants three seconds of invulnerable reformation, then restores 30% health. |
-| 1 | King of Filth suppresses nearby enemies' unattributed healing and drains one base health per second. Attributed `Healing.apply` spells still work; White Angel targets are exempt, and other purification effects can register an exemption. |
+| 1 | King of Filth suppresses nearby enemies' unattributed healing and drains one base health per second. Attributed `Healing.apply` spells still work; Sun targets are exempt, and other purification effects can register an exemption. |
 | 0 | Nearby enemy deaths heal 5% maximum health; the first incoming hostile blow per ten seconds fears its source. Seeds decay every twelve seconds. |
 
 Desire Symbiosis resolves before Seed of Malice, then Single Drop. An existing ward from another pathway is preserved. Links validate their target immediately when damage/death occurs. Malice needs a safe landing beside its living anchor in the same dimension. Wards respect the spell kit's resurrection prohibitions and do not defeat void or `/kill`. Single Drop's cooldown survives logout and player cloning.
@@ -104,7 +104,7 @@ Danger prediction uses current mob targeting and approach rather than attempting
 
 ## Extending the implementation
 
-See [reusable combat helpers](../../SPELL_KIT_LIFECYCLES.md) for channel, blood-price, ward/link ownership, attack-tempo, boss-cap, armor-wear and barrier examples. The earlier flame channel and fog now use those helpers, as do Profane Presbyter's ritual blood cost and Thunder God's armor-wearing rain and storms. The original APIs remain compatible with older pathways.
+See [reusable combat helpers](../../SPELL_KIT_LIFECYCLES.md) for channel, blood-price, ward/link ownership, attack-tempo, boss-cap, armor-wear and barrier examples. The earlier flame channel and fog now use those helpers, as do Profane Presbyter's ritual blood cost and Tyrant's armor-wearing rain and storms. The original APIs remain compatible with older pathways.
 
 ## Validation
 

@@ -58,7 +58,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Apocalypse: the Demoness pathway of Lord of the Mysteries, played as an assassin. Seven keys in the Attendant
+ * Demoness: the Demoness pathway of Lord of the Mysteries, played as an assassin. Seven keys in the Attendant
  * Of Mysteries pattern, and every ability has a normal cast and a sneak cast:
  *
  *   1 Fatal Step       (Assassin)    behind the target you look at; your next hit is a backstab | sneak: leave a mirror shard
@@ -90,7 +90,7 @@ import java.util.function.Supplier;
  */
 public class Apocalypse {
 
-    static final String PATHWAY = "Apocalypse";
+    static final String PATHWAY = "Demoness";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)

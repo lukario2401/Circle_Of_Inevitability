@@ -52,7 +52,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Star Dragon: the Condenser Pathway of Lord of the Mysteries (docs/pathways/star_dragon/STAR_DRAGON.md). Seven keys in the Attendant Of
+ * The Condenser Pathway of Lord of the Mysteries (docs/pathways/star_dragon/STAR_DRAGON.md). Seven keys in the Attendant Of
  * Mysteries pattern, from Astronomy Aficionado (Sequence 9) up to Condenser (Sequence 0); every key has a normal and a
  * sneak cast:
  *
@@ -70,7 +70,7 @@ import java.util.function.BiConsumer;
  *                                          Quantum Uncertainty (0)
  *
  * Two rules carry it: Heaviness slows (status/Weight, combat/GravityField) and Starlight disorders (rays, voids, Fate:
- * StarDragonMarks). Every Star Dragon hit goes through hit(...) or rayHit(...), which add the Star Chart's calculated
+ * StarDragonMarks). Every Condenser hit goes through hit(...) or rayHit(...), which add the Star Chart's calculated
  * shot and the void's manifestation by themselves. Every cast's cost goes through costFor / pay / afterCast (addCostRule
  * and addAfterCast take more: the Condenser's cheaper Fusion Cluster is one, a Starlight meter would be another). The
  * abilities live in StarDragonGravity, StarDragonRays, StarDragonVoid, StarDragonTides, StarDragonSky and
@@ -79,7 +79,7 @@ import java.util.function.BiConsumer;
  */
 public class StarDragon {
 
-    public static final String PATHWAY = "Star Dragon";
+    public static final String PATHWAY = "Condenser";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -183,12 +183,12 @@ public class StarDragon {
     private static final List<CostRule> COST_RULES = new ArrayList<>();
     private static final List<BiConsumer<Player, String>> AFTER_CAST = new ArrayList<>();
 
-    /** One more rule for what a Star Dragon cast costs (the planned Starlight meter, a form that makes rays cheaper). */
+    /** One more rule for what a Condenser cast costs (the planned Starlight meter, a form that makes rays cheaper). */
     public static void addCostRule(CostRule rule) {
         COST_RULES.add(rule);
     }
 
-    /** Runs after every Star Dragon cast that went off, with the ability's key. Once, in a static block. */
+    /** Runs after every Condenser cast that went off, with the ability's key. Once, in a static block. */
     public static void addAfterCast(BiConsumer<Player, String> action) {
         AFTER_CAST.add(action);
     }
@@ -365,7 +365,7 @@ public class StarDragon {
             if (player.tickCount % 4 == 0 && isStarDragon(player, CONDENSER_SEQUENCE)) condenserSteps(player, sl);
         }
 
-        /** A real blow (not an ability's hit): remembered for Fission Touch, and the Star Dragon's asteroid. */
+        /** A real blow (not an ability's hit): remembered for Fission Touch, and the Condenser's asteroid. */
         @SubscribeEvent(priority = Priority.LOW)
         public static void onStarDragonSwing(AttackEntityEvent event) {
             Player player = event.getEntity();
@@ -382,7 +382,7 @@ public class StarDragon {
         }
 
         /**
-         * Before a blow lands on a Star Dragon: Fate Glimpse dodges it, Tidal Surge's crest parries it. A cancelled
+         * Before a blow lands on a Condenser: Fate Glimpse dodges it, Tidal Surge's crest parries it. A cancelled
          * attack does nothing at all.
          */
         @SubscribeEvent
@@ -701,7 +701,7 @@ public class StarDragon {
     // =========================
 
     /**
-     * A Star Dragon ability hit: Spells.strike, with the Star Chart's calculated shot (the first hit on what you
+     * A Condenser ability hit: Spells.strike, with the Star Chart's calculated shot (the first hit on what you
      * Charted, 20% more) and, from the Heavybringer, the true pocket's fragility (in status/Vulnerable already).
      */
     static void hit(LivingEntity player, LivingEntity target, float damage) {
@@ -743,7 +743,7 @@ public class StarDragon {
         return PATHWAY.equals(Beyonders.pathwayOf(entity)) && Beyonder.hasSequence(entity, sequence);
     }
 
-    /** True while casting as a Star Dragon at that Sequence: their own Pathway, or a stolen cast (no Pathway check). */
+    /** True while casting as a Condenser at that Sequence: their own Pathway, or a stolen cast (no Pathway check). */
     static boolean grown(LivingEntity player, int sequence) {
         return Beyonder.hasSequence(player, sequence);
     }

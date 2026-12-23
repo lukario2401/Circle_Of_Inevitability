@@ -47,7 +47,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Key 5 of the Truth Pathway, Under the Table (Sequence 5): a deal in the middle of a fight. The item in the other hand
+ * Key 5 of the Chaos Mist Pathway, Under the Table (Sequence 5): a deal in the middle of a fight. The item in the other hand
  * is offered to one enemy for a Demand; what accepts must comply. A mob weighs the price (the Mist Sphere's Contracts,
  * with this Pathway's Shade and Wants on top); a player is always asked (combat/SidePrompt). The Third Chair pays one
  * and has another comply; Skim takes a share of what others give each other. The Sealed Table is TruthSealedTable.

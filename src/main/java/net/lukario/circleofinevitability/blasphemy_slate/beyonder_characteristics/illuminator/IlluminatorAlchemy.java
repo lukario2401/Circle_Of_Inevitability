@@ -54,7 +54,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Illuminator, key 6: the Alchemy and Arcana wheel (Alchemist, Sequence 4; Arcane Scholar, 3). docs/pathways/ILLUMINATOR.md,
+ * Paragon, key 6: the Alchemy and Arcana wheel (Alchemist, Sequence 4; Arcane Scholar, 3). docs/pathways/ILLUMINATOR.md,
  * "Key 6 wheel".
  *
  *   Living Doll       a doll rises out of what you stand on and fights for you; what it is made of decides what it is.
@@ -125,7 +125,7 @@ public final class IlluminatorAlchemy {
     static final int STEAM_SEQUENCE = 2;                // Knowledge Magister: a sneak recast turns you to steam...
     static final int STEAM_TICKS = 80;
     static final double STEAM_RANGE = 24.0;             // ...and you re-form where you aim, this far at most
-    static final int ENDLESS_MECH_SEQUENCE = 1;         // Illuminator: no timer
+    static final int ENDLESS_MECH_SEQUENCE = 1;         // Paragon: no timer
 
     // Dissociation
     static final int DISSOCIATION_SEQUENCE = 3;
