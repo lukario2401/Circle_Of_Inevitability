@@ -44,7 +44,7 @@ import net.minecraftforge.fml.common.Mod;
  * Beyonder mobs (docs/BEYONDER_MOBS.md): a mob that carries a Beyonder Characteristic of one Pathway and Sequence.
  * When it dies, the characteristic drops (item/BeyonderCharacteristicItem); killed by a player at Sequence 1 or 0, its
  * Pathway's Uniqueness may drop too (BeyonderMobRules.UNIQUENESSES). Abilities that steal or copy powers from
- * a mob (Worm Of Time's Theft, Profane Presbyter's Grazing, Key Of Stars' Record) only find something in
+ * a mob (Error's Theft, Profane Presbyter's Grazing, Door's Record) only find something in
  * these, and only from their Pathway, up to their Sequence: ask Beyonders (blasphemy_slate/beyonder) for that.
  *
  * Which mobs, how often, which Pathway and Sequence, and how much stronger they get: BeyonderMobRules. Here is the
@@ -52,8 +52,8 @@ import net.minecraftforge.fml.common.Mod;
  *
  *   BeyonderMobs.isBeyonder(mob)                       // true for a Beyonder mob (never for a player)
  *   BeyonderMobs.pathway(mob) / sequence(mob)          // null / -1 when it is none
- *   BeyonderMobs.make(mob, "Hand Of Order", 7)         // makes it one, whatever its Rule says (commands, abilities)
- *   BeyonderMobs.summon(sl, type, at, "Star Dragon", 3) // spawns a new mob that already is one
+ *   BeyonderMobs.make(mob, "Justiciar", 7)         // makes it one, whatever its Rule says (commands, abilities)
+ *   BeyonderMobs.summon(sl, type, at, "Condenser", 3) // spawns a new mob that already is one
  *   BeyonderMobs.clear(mob)                            // a mob again
  *   BeyonderMobs.roll(mob)                             // rolls for it by its Rule (each mob is rolled once by itself)
  *
@@ -226,7 +226,13 @@ public final class BeyonderMobs {
         return tier;
     }
 
-    /** "Zombie (Hand Of Order, Sequence 7)", in its Pathway's color. */
+    /** Writes the name above its head again (its Pathway was renamed: PathwayNameUpdates). A name of its own stays. */
+    public static void rename(LivingEntity entity) {
+        String pathway = pathway(entity);
+        if (pathway != null && data(entity).getBooleanOr(NAMED, false)) entity.setCustomName(nameFor(entity, pathway, sequence(entity)));
+    }
+
+    /** "Zombie (Justiciar, Sequence 7)", in its Pathway's color. */
     private static Component nameFor(LivingEntity entity, String pathway, int sequence) {
         int rgb = ProfanePresbyter.pathwayColor(pathway) & 0xFFFFFF;
         return Component.translatable("entity.circle_of_inevitability.beyonder_mob",

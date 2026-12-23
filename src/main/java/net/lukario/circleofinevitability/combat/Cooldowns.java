@@ -29,7 +29,7 @@ import java.util.List;
  *   Cooldowns.addFree((player, key) -> ...);                                       // any rule of your own
  *
  * A free key is always ready, start() does nothing for it, and left() is 0. The wheels (AbilityWheel) keep their own
- * cooldowns either way. Illuminator, Key Of Stars, Star Dragon and Hand Of Order use this (their KEY_COOLDOWNS switch).
+ * cooldowns either way. Illuminator, Door, Condenser and Justiciar use this (their KEY_COOLDOWNS switch).
  */
 public final class Cooldowns {
 

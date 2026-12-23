@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Abomination, key 6: the Chains wheel (Puppet, Sequence 4; and Chained, Sequence 0). docs/pathways/ABOMINATION.md, "Key 6 wheel".
+ * Chained, key 6: the Chains wheel (Puppet, Sequence 4; and Chained, Sequence 0). docs/pathways/ABOMINATION.md, "Key 6 wheel".
  *
  *   Animate Objects     (Puppet)  every loose thing near you (dropped items, arrows, armor stands, boats; never
  *                                 blocks) rises on strings and is thrown at the enemies in sight (combat/Hurled).
@@ -65,7 +65,7 @@ public final class AbominationChains {
     static final int ANIMATE_COOLDOWN = 200;
     static final double ANIMATE_RADIUS = 16.0;           // things this close to you rise...
     static final int ANIMATE_MOST = 12;                  // ...this many at most
-    static final int ANIMATE_GREAT_SEQUENCE = 1;         // Abomination: further and more
+    static final int ANIMATE_GREAT_SEQUENCE = 1;         // Chained: further and more
     static final double ANIMATE_GREAT_RADIUS = 32.0;
     static final int ANIMATE_GREAT_MOST = 30;
     static final double ANIMATE_SIGHT = 60.0;            // enemies within this many degrees of the crosshair...

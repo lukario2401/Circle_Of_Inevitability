@@ -61,8 +61,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Hand Of Order: the Justiciar Pathway of Lord of the Mysteries, the Judgment card (docs/pathways/HAND_OF_ORDER.md). Seven keys
- * in the Attendant Of Mysteries pattern, from Arbiter (Sequence 9) up to Justiciar (Sequence 0); every ability has a
+ * The Justiciar Pathway of Lord of the Mysteries, the Judgment card (docs/pathways/HAND_OF_ORDER.md). Seven keys
+ * in the Fool pattern, from Arbiter (Sequence 9) up to Justiciar (Sequence 0); every ability has a
  * normal and a sneak cast:
  *
  *   1 Authority       (Arbiter)              Halt: one word, the enemy you look at is held and hunters forget you
@@ -92,7 +92,7 @@ import java.util.UUID;
  */
 public class HandOfOrder {
 
-    public static final String PATHWAY = "Hand Of Order";
+    public static final String PATHWAY = "Justiciar";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -319,7 +319,7 @@ public class HandOfOrder {
             if (event.getTarget() instanceof LivingEntity target && Chosen.is(target, player, CONVICT)) target.stopUsingItem();
         }
 
-        /** What really got through to a Hand Of Order: a blow breaks an Execution being wound up. */
+        /** What really got through to a Justiciar: a blow breaks an Execution being wound up. */
         @SubscribeEvent
         public static void onHandOfOrderDamage(LivingDamageEvent event) {
             if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel sl)) return;
@@ -736,7 +736,7 @@ public class HandOfOrder {
 
     /**
      * What a cast of 'cost' really costs this player now: JURISDICTION_DISCOUNT while they stand in their own
-     * Jurisdiction. The one place for the rules that change only a Hand Of Order's own costs (Order Proxy's "costs
+     * Jurisdiction. The one place for the rules that change only a Justiciar's own costs (Order Proxy's "costs
      * nothing" is a Spells.addCostScale in HandOfOrderEvents, so it reaches everything). Wheel entries call it
      * through .costBy(...).
      */

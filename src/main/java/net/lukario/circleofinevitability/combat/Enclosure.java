@@ -22,7 +22,7 @@ import java.util.function.Predicate;
 
 /**
  * An enclosure: a round place that the ones it keeps cannot walk out of. Whoever steps out of its edge comes back in
- * at the opposite side, as if space folded round. Key Of Stars' Space-Time Labyrinth and Alternate World; a maze, a
+ * at the opposite side, as if space folded round. Door's Space-Time Labyrinth and Alternate World; a maze, a
  * looping road, a pocket world. Not a wall (combat/Dome stops people at a shell): here they walk on and are simply
  * somewhere else. Works from any class/ability:
  *

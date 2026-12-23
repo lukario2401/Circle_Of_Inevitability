@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * Teleport: the one place for an ability to move someone from here to there at once. It asks whether they may go
  * (a Teleport root, or a hold such as a Decree against passage), puts them there, takes the fall off and, if asked,
- * shakes off what controls them. Every Key Of Stars door, hop and blink goes through it; any Pathway's can.
+ * shakes off what controls them. Every Door door, hop and blink goes through it; any Pathway's can.
  *
  *   boolean went = Teleport.of(player).go(sl, there);                     // false (nothing happens) when rooted
  *   Teleport.of(player).fallGuard(40).go(sl, there);                       // no fall damage for 2 s after

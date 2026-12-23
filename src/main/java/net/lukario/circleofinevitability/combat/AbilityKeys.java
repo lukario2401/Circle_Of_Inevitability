@@ -22,17 +22,17 @@ public final class AbilityKeys {
     for (var ability : PathwayAbilities.of(pathway))
       if (Beyonder.hasSequence(p, ability.sequence()))
         candidates.add(new Candidate(ability.key(), ability.sequence()));
-    if (pathway.equals("Worm Of Time"))
+    if (pathway.equals("Error"))
       for (var held : StolenAbilities.held(p))
         candidates.add(new Candidate(2, held.ability().sequence()));
-    if (pathway.equals("Key Of Stars"))
+    if (pathway.equals("Door"))
       for (var page : KeyOfStarsRecord.recorded(p))
         candidates.add(new Candidate(4, page.cast().sequence()));
     if (KeyOfStarsReplication.enabled(p))
       for (var row : KeyOfStarsReplication.MEMORY.rows(p, AbilityCatalog.all().values()))
         if (row.study() >= 100 && row.sequence() >= SoulCore.getSequence(p))
           candidates.add(new Candidate(7, row.sequence()));
-    if (pathway.equals("Omniscient Eye"))
+    if (pathway.equals("White Tower"))
       for (var row : Codex.rows(p))
         if (row.study() >= 100 && row.sequence() >= SoulCore.getSequence(p))
           candidates.add(new Candidate(4, row.sequence()));

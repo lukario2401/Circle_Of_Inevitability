@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * The Death Lantern: the Uniqueness of the Death Pathway (the Pale Emperor class in code), a soul lantern whose pale
+ * The Death Lantern: the Uniqueness of the Death Pathway (the Death class in code), a soul lantern whose pale
  * flame is a sliver of Death's authority. Every number lives here; the boons are in DeathLanternBoons, the prices in
  * DeathLanternDrawbacks. docs/SEALED_ARTIFACTS.md describes it for players.
  *

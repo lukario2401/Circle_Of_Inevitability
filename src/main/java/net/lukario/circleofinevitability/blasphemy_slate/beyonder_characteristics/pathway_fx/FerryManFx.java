@@ -209,7 +209,7 @@ public final class FerryManFx {
         wings(sl, wearer, ticks, tag, 0);
     }
 
-    /** The same wings tinted 'color' (0xAARRGGBB): the Dark Angel's are near-black. 0 = pale white. */
+    /** The same wings tinted 'color' (0xAARRGGBB): the Hanged Man's are near-black. 0 = pale white. */
     public static void wings(ServerLevel sl, Entity wearer, int ticks, String tag, int color) {
         ParticleShapes.clearModels(sl, wearer, tag);
         if (ticks < WINGS_SHORTEST) return;
@@ -549,7 +549,7 @@ public final class FerryManFx {
             .during(36, 42, pose().frame(4), Ease.IN)                    // closes
             .during(76, 94, pose().up(-6.2f), Ease.IN);                  // and takes what it holds down with it
 
-    /** The hand of the Pale Emperor rises out of the ground, opens, closes and sinks. */
+    /** The hand of the Death rises out of the ground, opens, closes and sinks. */
     public static void emperorHand(ServerLevel sl, Vec3 ground, float yaw) {
         ParticleShapes.model(sl, EMPEROR_HAND, ground, yaw, 0f, 0f);
     }

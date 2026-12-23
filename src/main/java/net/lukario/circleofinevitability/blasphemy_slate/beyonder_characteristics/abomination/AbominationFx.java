@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Abomination (Chained) pathway looks and sounds: every key, both casts, every wheel entry, and the passives
+ * How the Chained pathway looks and sounds: every key, both casts, every wheel entry, and the passives
  * that show. Visual only: nothing here hurts, binds, curses, hides or moves anyone. The ability code does that, at
  * the ticks named by the constants below (..._REACHES, ..._LOCKED, ..._RISEN, ..._SHUT...), with Later.run.
  * See docs/pathways/ABOMINATION.md for which call goes with which ability.
@@ -469,7 +469,7 @@ public final class AbominationFx {
     public static final ModelFx ROSE_MODEL = ModelFx.of("abomination/rose").glow();
     /** A see-through ghost, 2 blocks, two steps (0 = arms hanging, 1 = reaching); its pivot is the end of its tail. */
     public static final ModelFx GHOST_MODEL = ModelFx.of("abomination/ghost").frames(2).smooth().glow().seeThrough();
-    /** The two halves of the Abomination seal, 1 block wide, white: tint them and turn them against each other. */
+    /** The two halves of the Chained seal, 1 block wide, white: tint them and turn them against each other. */
     public static final ModelFx SEAL_RING = ModelFx.of("abomination/seal_ring").glow().unshaded().seeThrough();
     public static final ModelFx SEAL_CORE = ModelFx.of("abomination/seal_core").glow().unshaded().seeThrough();
     /** Sewn lips in a ring, 1 block, flat, white. */
@@ -491,7 +491,7 @@ public final class AbominationFx {
     /** One tile of thorns over bandages, 1 block, standing, its own colors; its pivot is the middle of its bottom edge. */
     public static final ModelFx THORN_WALL = ModelFx.of("abomination/thorn_wall").seeThrough();
 
-    /** A seal on the ground: the two halves of the Abomination seal turning against each other, 'radius' wide. */
+    /** A seal on the ground: the two halves of the Chained seal turning against each other, 'radius' wide. */
     public static void seal(ServerLevel sl, Vec3 ground, double radius, int color, int ticks, String tag) {
         float width = (float) (radius * 2.0);
         ModelFx ring = SEAL_RING.color(color).scale(width).lifetime(ticks).fade(0, 12).spin(0.6f)
@@ -1593,7 +1593,7 @@ public final class AbominationFx {
         ParticleShapes.spawnFor(viewer, GHOST_WISP, headOf(spirit).add(0, 0.4, 0), new Vec3(0, 0.02, 0));
     }
 
-    /** Disciple of Silence's Whispering Curse (and the Abomination's): a melee attacker is cursed. */
+    /** Disciple of Silence's Whispering Curse (and the Chained Pathway's): a melee attacker is cursed. */
     public static void whisperingCurse(ServerLevel sl, LivingEntity attacker) {
         ParticleShapes.burst(sl, curse(), headOf(attacker), 3, 0.02, 0.06);
         sound(sl, attacker.position(), ModSounds.ABOMINATION_CURSE, 0.35f, wobble(1.4f));

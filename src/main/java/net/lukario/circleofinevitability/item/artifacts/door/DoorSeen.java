@@ -47,7 +47,7 @@ import java.util.UUID;
  *
  * How something is seen: combat/Casts tells every cast that went off, a player's or a Beyonder mob's, of any Pathway,
  * single key or wheel entry. A bearer who carries the Door (DoorUniqueness.carried) and witnesses it the way the
- * Omniscient Eye's Codex does (StudyRules.witnesses: within 32 blocks, in line of sight, facing the caster) learns it,
+ * White Tower's Codex does (StudyRules.witnesses: within 32 blocks, in line of sight, facing the caster) learns it,
  * unless they are blinded or the caster is invisible to them. Their own casts and copies (Replay, echoes, the Door's own
  * casts) are never told, so they teach nothing. Learning happens while hidden in the spirit world too: the hidden see.
  *
@@ -107,7 +107,7 @@ public final class DoorSeen {
             return sequence <= ANGEL_LEVEL;
         }
 
-        /** "Blink · Key Of Stars, Sequence 7". */
+        /** "Blink · Door, Sequence 7". */
         public String label() {
             return name.getString() + " · " + pathwayLabel(pathwayId) + ", Sequence " + sequence;
         }
@@ -313,7 +313,7 @@ public final class DoorSeen {
         return UniquenessItem.icon(power == null ? UniquenessItem.DEFAULT_ICON : power.icon());
     }
 
-    /** The second line of its picker row: "Key Of Stars · Sequence 7 · seen 3 times · ready". */
+    /** The second line of its picker row: "Door · Sequence 7 · seen 3 times · ready". */
     public static String detail(ServerPlayer player, Seen s) {
         int times = timesSeen(player, s.abilityId());
         int left = recoveryLeft(player, s);
@@ -519,7 +519,7 @@ public final class DoorSeen {
             .thenComparing(Comparator.comparingInt(Seen::sequence).reversed())
             .thenComparing(s -> s.name().getString(), String.CASE_INSENSITIVE_ORDER);
 
-    /** "Key Of Stars"; wheels that belong to no Pathway read as "shared". */
+    /** "Door"; wheels that belong to no Pathway read as "shared". */
     static String pathwayLabel(String pathway) {
         if (pathway == null || pathway.isEmpty() || pathway.toLowerCase(Locale.ROOT).equals(Beyonders.NO_PATHWAY)) return "shared";
         return pathway;

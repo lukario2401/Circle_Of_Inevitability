@@ -28,8 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Conqueror's looks: war, blood, iron and fire. Each display is one call, with its size, timing and animation
- * already chosen, used by the Conqueror abilities (see Conqueror) and free for anything else.
+ * The Red Priest's looks: war, blood, iron and fire. Each display is one call, with its size, timing and animation
+ * already chosen, used by the Red Priest abilities (see Conqueror) and free for anything else.
  * The models are in models/model_fx/conqueror/ and are made by tools/model_gen/conqueror_models.py.
  *
  * ---------- See them in game ----------

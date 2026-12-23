@@ -18,7 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** The Conqueror's wheels (ConquerorWheels). Run: ./gradlew runGameTestServer -PconquerorTests */
+/** The Red Priest's wheels (ConquerorWheels). Run: ./gradlew runGameTestServer -PconquerorTests */
 public final class ConquerorGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -78,7 +78,7 @@ public final class ConquerorGameTests {
         Set<String> keys = new HashSet<>();
         for (AbilityWheel wheel : ConquerorWheels.KEYS) {
             h.assertTrue(AbilityWheel.find(wheel.id()) == wheel, wheel.id() + " is registered");
-            h.assertTrue(wheel.pathway().equals(Conqueror.PATHWAY), wheel.id() + " belongs to the Conqueror");
+            h.assertTrue(wheel.pathway().equals(Conqueror.PATHWAY), wheel.id() + " belongs to the Red Priest");
             for (var entry : wheel.entries()) {
                 h.assertTrue(keys.add(entry.key()), "Entry key " + entry.key() + " is used once");
                 h.assertTrue(entry.described(), entry.key() + " has hover text");
@@ -233,7 +233,7 @@ public final class ConquerorGameTests {
         h.succeed();
     }
 
-    /** The shared helpers built from the Conqueror's abilities (combat/FireRing, SkyStrike, FlameRings...) hurt enemies. */
+    /** The shared helpers built from the Red Priest's abilities (combat/FireRing, SkyStrike, FlameRings...) hurt enemies. */
     private static void helpers(GameTestHelper h) {
         ServerPlayer p = player(h, 2);
         var sl = h.getLevel();

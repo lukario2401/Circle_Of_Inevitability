@@ -1,6 +1,6 @@
-# Blade Of Fate
+# Eternal Edict
 
-The Eternal Edict pathway of the Goddess of Fate (Lord of the Mysteries), named after its Sequence 1: Dreamless 9,
+The Eternal Edict pathway of the Goddess of Fate (Lord of the Mysteries), named after its Sequence 0: Dreamless 9,
 Musician 8, Fate Pryer 7, Mute 6, Deceased 5, Fatebender 4, Fate's Attendant 3, Web Weaver 2, Blade of Fate 1, Eternal
 Edict 0. It fights in three steps: **gather** threads of a creature's fate, **weave** with them, **judge** by cutting them.
 

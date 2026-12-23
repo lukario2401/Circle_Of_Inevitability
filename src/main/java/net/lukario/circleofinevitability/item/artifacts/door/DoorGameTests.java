@@ -167,7 +167,7 @@ public final class DoorGameTests {
 
     /** A seen ability's row: its own id, Sequence and name, and only one wait: DoorSeen's recovery, none of the row's own. */
     private static void seenRows(GameTestHelper h) {
-        DoorSeen.Seen seen = new DoorSeen.Seen("test:ability", "Key Of Stars", 7, Component.literal("Test Step"));
+        DoorSeen.Seen seen = new DoorSeen.Seen("test:ability", "Door", 7, Component.literal("Test Step"));
         UniquePower row = DoorUniqueness.seenPower(seen, DoorUniqueness.SEEN_PREFIX + seen.abilityId());
         h.assertTrue(row.id().equals("door/seen/test:ability") && row.sequence() == 7 && row.name().equals("Test Step"),
                 "The row keeps the ability's id, Sequence and name");

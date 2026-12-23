@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key 6 of the Blade Of Fate Pathway, Fatebending (Fatebender, Sequence 4): bending someone's fate until everything goes
+ * Key 6 of the Eternal Edict Pathway, Fatebending (Fatebender, Sequence 4): bending someone's fate until everything goes
  * wrong or right for them (status/BentFate), tying fates together so that one suffers what another does
  * (status/DamageLink), and making two paths cross. The Mythical Form is in BladeOfFateForm, the Destiny Thread in
  * DestinyThread.

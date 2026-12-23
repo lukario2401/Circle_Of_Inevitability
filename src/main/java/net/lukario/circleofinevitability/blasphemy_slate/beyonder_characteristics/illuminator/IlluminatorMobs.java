@@ -27,13 +27,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Illuminator abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Paragon abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * The Illuminator's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing), so
+ * The Paragon's abilities are written for any caster (its caster a LivingEntity, its aim the caster's facing), so
  * a mob casts the code a player does: the wheel entries through MobSpells.aimedEntry, the keys' parts (throwFlask,
  * survey, ritualCircle, appraise, flawGives) once the mob has paid. Its Appraisal marks are its own (status/Appraisal
  * takes any caster), its dolls and golems are status/Construct's for it, and Recall steps back through combat/History,
- * which keeps a record for an Illuminator mob (IlluminatorMobs.Events). A mob pays what the ability costs: Quick
+ * which keeps a record for a Paragon mob (IlluminatorMobs.Events). A mob pays what the ability costs: Quick
  * Study and the Rite are a player's discounts. Casting anything ends its Masterwork, as for a player.
  *
  *   1  Compound Flask (9; a second flask from 6), Recall (9, sneak: itself, when hurt)
@@ -270,7 +270,7 @@ public final class IlluminatorMobs {
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class Events {
 
-        /** An Illuminator mob: its record for Recall, and what a player's tick does for its casts (body, colossus...). */
+        /** A Paragon mob: its record for Recall, and what a player's tick does for its casts (body, colossus...). */
         @SubscribeEvent
         public static void onIlluminatorMobTick(LivingEvent.LivingTickEvent event) {
             if (!(event.getEntity() instanceof Mob mob) || !(mob.level() instanceof ServerLevel sl)) return;

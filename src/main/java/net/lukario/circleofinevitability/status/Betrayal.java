@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Betrayal: what someone owns turns against them (the Dark Angel's Degeneration, usable by any Pathway).
+ * Betrayal: what someone owns turns against them (the Hanged Man's Degeneration, usable by any Pathway).
  *
  *   Betrayal.ownerOf(mob)                       // who a creature serves: a tamer, a Marionette master, a Legion owner (or null)
  *   Betrayal.turnOnOwner(mob, 300)              // it attacks that owner for 15 s; false if it has none or cannot

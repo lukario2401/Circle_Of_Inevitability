@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Key Of Stars, key 2: the Tricks wheel (Trickmaster, Sequence 8). docs/pathways/KEY_OF_STARS.md, "Key 2 wheel: Tricks".
+ * Door, key 2: the Tricks wheel (Trickmaster, Sequence 8). docs/pathways/KEY_OF_STARS.md, "Key 2 wheel: Tricks".
  * Strange but relatively weak: cheap and fast, and the real use is in what they set up.
  *
  *   Flash          a blinding flash in a cone: Blindness, and mobs lose you for a moment
@@ -307,7 +307,7 @@ public final class KeyOfStarsTricks {
     // =========================
     // Tumble: a greased circle TUMBLE_RADIUS wide where you aim (no further than TUMBLE_RANGE) for TUMBLE_TICKS
     // (combat/Zone). Enemies in it: Slowness II, a sideways shove every half second, and a stagger (TUMBLE_STAGGER)
-    // every TUMBLE_STAGGER_EVERY. You, your allies and an enemy Key Of Stars from the Trickmaster (Nimble) do not slip.
+    // every TUMBLE_STAGGER_EVERY. You, your allies and an enemy Door from the Trickmaster (Nimble) do not slip.
     // =========================
     private static AbilityWheel.Result tumble(ServerPlayer player, ServerLevel sl) {
         Vec3 center = Spells.aimGround(player, sl, TUMBLE_RANGE);

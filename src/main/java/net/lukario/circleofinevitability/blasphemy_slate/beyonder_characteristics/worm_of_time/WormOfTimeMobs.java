@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * host camera control, avatar management and rewind remain player-only. */
 public final class WormOfTimeMobs {
 
-    private static final String P = "Worm Of Time";
+    private static final String P = "Error";
 
     private WormOfTimeMobs() {}
 

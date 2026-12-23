@@ -6,7 +6,7 @@ The progression system, Lord of the Mysteries style. Acting, potions, ingredient
 
 | Word | Meaning | Where |
 | --- | --- | --- |
-| Pathway | The class a player follows, by its exact name: Wanderer, Worm Of Time, Hand Of Order, Attendant Of Mysteries, Frenzied Mage, Ferry Man, Conqueror, Apocalypse, Profane Presbyter, Beauty Goddess, Hand Of God, Knight Of Misfortune, Abomination, Prince Of Abolition, Knowledge Emperor, Illuminator, Star Dragon, Key Of Stars, Observer, Pale Emperor, Dark Angel, Angel Of Redemption, Truth, Blade Of Fate (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
+| Pathway | The class a player follows, by its exact name: Wanderer, Error, Justiciar, Fool, Frenzied Mage, Ferry Man, Red Priest, Demoness, Profane Presbyter, Beauty Goddess, Twilight Giant, Darkness, Abomination, Black Emperor, Hermit, Paragon, Star Dragon, Door, Observer, Death, Dark Angel, Eternal Aeon, Truth, Eternal Edict (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
 | Sequence | 9 (weakest) down to 0 (strongest), stored directly. Everyone starts at 9. | `SoulCore.getSequence / setSequence` |
 | Digestion | 0 to 100 percent of the current Sequence. At 100 the player may run `/sequence advance`. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
 | Spirituality | The resource abilities spend (was "soul essence"; same numbers, same costs). | `SoulCore.getSpirituality / setSpirituality`, `Spells.paySpirituality` |
@@ -19,7 +19,7 @@ Ability gates read naturally: `if (!Beyonder.hasSequence(player, 6)) return;` me
 
 ## The numbers of every Sequence
 
-The [Omniscient Eye implementation](pathways/omniscient_eye/OMNISCIENT_EYE.md) provides Reading/Ritual Circle (9),
+The [White Tower implementation](pathways/omniscient_eye/OMNISCIENT_EYE.md) provides Reading/Ritual Circle (9),
 Deduction/Keen Eye (8), Reconstruction/Deductive Strike (7), stored Replication and Analyze (6),
 Mirror Curse/Vile Thoughts/Improvise/Living Tome (5), and Golden Armor Art (4). Replication learns
 only fully studied powers at the observer's Sequence or weaker. Fate and Cognizing (key 6, from 4)
@@ -40,7 +40,7 @@ One table in `Beyonder` (`SEQUENCES`, one row per Sequence) holds them. To rebal
 | 1 | 8 | 7 | 78400 | refills at once |
 | 0 | 8 | 7 | 78400 | refills at once |
 
-Sequences 1 and 0 have no numbers of their own yet and repeat Sequence 2; Thunder God has new wheel entries at both Sequences; other pathways may share earlier unlocks. "Refills at once" is a full bar every tick.
+Sequences 1 and 0 have no numbers of their own yet and repeat Sequence 2; Tyrant has new wheel entries at both Sequences; other pathways may share earlier unlocks. "Refills at once" is a full bar every tick.
 
 Where the numbers come from: the old ascension stage ran 1..8. Sequence 9 has the numbers of old stage 1, Sequence 8 of stage 2, down to Sequence 2 with stage 8 (changed on 2026-10-11; before that Sequence 9 and 8 shared the stage 1 numbers). The ability gates did not move with them: a gate `stage >= N` is still `Beyonder.hasSequence(player, 9 - N)`.
 
@@ -52,40 +52,40 @@ Keys: G = ability 1, H = 2, J = 3, K = 4, L = 5, N = 6, M = 7 (default bindings)
 
 | Pathway | G (1) | H (2) | J (3) | K (4) | L (5) | N (6) | M (7) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Filthy Monarch | Criminal’s Kit 9 (sneak: Dirty Trick) | Demonic Attribute 8 (sneak: Sink) | Serial Killer 7 (sneak: Devil Worship) | Devil Arts 6 (Hellfire 4, Flames of the Abyss 1) | Desire and Malice 5 (Illusion 4, Malice 2) | Foul Tongue 6 (advanced words 4, Blather 3) | Blood and Filth 4 (blood 2, filth 1, Abyss 0) |
-| Thunder God | Harpoon 9 (sneak: Illusory Scales) | Raging Blow 8 (sneak: Wrath; Source of Wrath at 2 with full Rage) | Tides 7 (entries through 3) | Sky 6 (entries through 0) | Thunder 5 (entries through 0) | Voice 5 (entries through 0) | Storm 4 (entries through 0) |
+| Abyss | Criminal’s Kit 9 (sneak: Dirty Trick) | Demonic Attribute 8 (sneak: Sink) | Serial Killer 7 (sneak: Devil Worship) | Devil Arts 6 (Hellfire 4, Flames of the Abyss 1) | Desire and Malice 5 (Illusion 4, Malice 2) | Foul Tongue 6 (advanced words 4, Blather 3) | Blood and Filth 4 (blood 2, filth 1, Abyss 0) |
+| Tyrant | Harpoon 9 (sneak: Illusory Scales) | Raging Blow 8 (sneak: Wrath; Source of Wrath at 2 with full Rage) | Tides 7 (entries through 3) | Sky 6 (entries through 0) | Thunder 5 (entries through 0) | Voice 5 (entries through 0) | Storm 4 (entries through 0) |
 | Wanderer | Star Burst 9 | Dash 8 | Buff 7 | Seal 7 | Transport 7 | Orbital 5 | Cosmic Plague 3 |
-| Key Of Stars | Door Opening 9 (sneak: Slip Free) | Tricks 8 (wheel: Flash, Black Screen, Loud Noise, Frost Ray, Gale, Tumble, Escape Trick, all at 8) | Star Divination 7 (sneak: Interference) | Record 6 (sneak: Replay) | Travel 5 (wheel: Traveler's Door, Blink, Invisible Hand, Star Anchor at 5, Wandering 3) | Secrets and Space 4 (wheel: Space Concealment, Transfiguration, Exile, Pocket Space at 4, Space Tearing 3) | Starlight 2 (wheel: Toy Box, Replication at 2, Space Fragmentation, Starlight Seal, Space-Time Labyrinth at 1, Alternate World, Omnipresence, Close the Door at 0) |
-| Worm Of Time | Marauder Theft 9 (Life/Distance Theft 4) | Power Theft 6 | Parasite 4 | Observation 9 / Decryption 7 | Thought and Deceit 8 | Parasite and Destiny 4 | Time and Error 2 |
-| Hand Of Order | Halt 9 (sneak: Presence) | Jurisdiction 8 (sneak: Recognition) | Interrogation 7 (wheel: Psychic Lashing, Psychic Piercing, Whip of Pain, all at 7) | Verdict 6 (wheel: Imprison, Exile, Death, Maintain Secrecy at 6, Deprivation, Execution at 4) | Decree 6 (wheel: Prohibition: Passage, Prohibition: Concealment at 6, Imperative: Reality, Contract at 4) | Punishment 5 (sneak: Sword of Judgment at 3) | Order 2 (wheel: Balance, Divide the Battlefield, Law: No Return at 2, Order Proxy, Quell Disorder at 1, Court of Judgment at 0) |
-| Attendant Of Mysteries | Paper Dagger 9 | Flaming Jump 8 | Damage Transfer 7 | Air Cannon 6 | Countdown (Spirit Body Threads) 5 | Historical Void 4 | Grafting 3 |
+| Door | Door Opening 9 (sneak: Slip Free) | Tricks 8 (wheel: Flash, Black Screen, Loud Noise, Frost Ray, Gale, Tumble, Escape Trick, all at 8) | Star Divination 7 (sneak: Interference) | Record 6 (sneak: Replay) | Travel 5 (wheel: Traveler's Door, Blink, Invisible Hand, Star Anchor at 5, Wandering 3) | Secrets and Space 4 (wheel: Space Concealment, Transfiguration, Exile, Pocket Space at 4, Space Tearing 3) | Starlight 2 (wheel: Toy Box, Replication at 2, Space Fragmentation, Starlight Seal, Space-Time Labyrinth at 1, Alternate World, Omnipresence, Close the Door at 0) |
+| Error | Marauder Theft 9 (Life/Distance Theft 4) | Power Theft 6 | Parasite 4 | Observation 9 / Decryption 7 | Thought and Deceit 8 | Parasite and Destiny 4 | Time and Error 2 |
+| Justiciar | Halt 9 (sneak: Presence) | Jurisdiction 8 (sneak: Recognition) | Interrogation 7 (wheel: Psychic Lashing, Psychic Piercing, Whip of Pain, all at 7) | Verdict 6 (wheel: Imprison, Exile, Death, Maintain Secrecy at 6, Deprivation, Execution at 4) | Decree 6 (wheel: Prohibition: Passage, Prohibition: Concealment at 6, Imperative: Reality, Contract at 4) | Punishment 5 (sneak: Sword of Judgment at 3) | Order 2 (wheel: Balance, Divide the Battlefield, Law: No Return at 2, Order Proxy, Quell Disorder at 1, Court of Judgment at 0) |
+| Fool | Paper Dagger 9 | Flaming Jump 8 | Damage Transfer 7 | Air Cannon 6 | Countdown (Spirit Body Threads) 5 | Historical Void 4 | Grafting 3 |
 | Frenzied Mage | Spear 9 | Flame 8 | Frost 7 | Hammer 6 | Meteor 5 | Entropy 4 | Abolition 3 |
 | Ferry Man | Root 9 | Door 8 | Serpent 7 | Spear Skull 7 | Spikes 6 | Wings 5 | Wraiths 4 |
-| Pale Emperor | Sight 9 (Spirit Vision 9; sneak: Eye of Death 8) | Spirit Channeling 8 (wheel: Grasping Spirits 8, Illusory Eye, Frost Shadow, Earth Spirit 7, Goddess of the Lake 6, Pale Girl 5) | The Dead 6 (wheel: Resurrection, Language of the Dead, Spirit Swap 6, Withering Wind 4) | Underworld 5 (wheel: Door to the Underworld, Internal Underworld, Death Envoy 5, Sealing, Spirit Step 4) | Body of the Dead 7 (wheel: Zombie Disguise 7, Spirit Body, Reincarnation, Feathered Serpent 4) | Death 3 (wheel: Ferryman's Gaze, Hands of the Ferryman, Ferry Across the Styx 3, Absolute Death, Nation of the Dead, Pale-White Flame, King of the Dead 2) | Pale Emperor 1 (wheel: Death Decree, Pale World, Soul Control, Feather Seal, Pale Death 1, Eternal Sleep, Endpoint, Cycle of Reincarnation 0) |
-| Conqueror | Hunt 9 (wheel: Hunter's Trap, Explosive Charge, Poisoned Edge, Field Dressing 9, Provocation, Repugnant Aura 8) | Pyromancy 7 (wheel: Fire Ravens, Dash, Fireball, Compressed Fireball, Fire Infusion, Wall of Fire, Blazing Spear, Giant Fireball, Fire Enchant, Flame Bomb, all at 7) | Conspiracy 6 (wheel: Flame Transformation, Misdirection, Flame Parry, Weakness Investigation 6, Cull, Splitting Fireball 5) | Iron and Blood 4 (wheel: Galvanization, Iron Charge, Iron Blood, Remote Bombardment, Flame Sword in the Ground 4) | War 3 (wheel: Fog of War, War Banner, Sacrifice to the Essence of War 3) | Weather 2 (wheel: Storm of War, Hailstorm, War Cyclone, Lightning Tree, Meteor Shower, Tidal Hurricane 2) | Conquest 1 (wheel: Conquest, Banner of Conquest, Subjugation, Puppets into Soldiers, Spear of Destruction, Heaven-piercing Sword, Self-Sacrifice 1, Crimson Dominion, Spear of Judgement, Endless War, Conquer the Sealed 0) |
-| Apocalypse | Fatal Step 9 | Black Flame 8 | Mirror World 7 | Silk Weaver 6 (wheel: silks at 6, 5, 4, 3) | Plague 5 | Unaging 4 | Catastrophe 3 (wheel: disasters at 3, 2, 1) |
+| Death | Sight 9 (Spirit Vision 9; sneak: Eye of Death 8) | Spirit Channeling 8 (wheel: Grasping Spirits 8, Illusory Eye, Frost Shadow, Earth Spirit 7, Goddess of the Lake 6, Pale Girl 5) | The Dead 6 (wheel: Resurrection, Language of the Dead, Spirit Swap 6, Withering Wind 4) | Underworld 5 (wheel: Door to the Underworld, Internal Underworld, Death Envoy 5, Sealing, Spirit Step 4) | Body of the Dead 7 (wheel: Zombie Disguise 7, Spirit Body, Reincarnation, Feathered Serpent 4) | Death 3 (wheel: Ferryman's Gaze, Hands of the Ferryman, Ferry Across the Styx 3, Absolute Death, Nation of the Dead, Pale-White Flame, King of the Dead 2) | Pale Emperor 1 (wheel: Death Decree, Pale World, Soul Control, Feather Seal, Pale Death 1, Eternal Sleep, Endpoint, Cycle of Reincarnation 0) |
+| Red Priest | Hunt 9 (wheel: Hunter's Trap, Explosive Charge, Poisoned Edge, Field Dressing 9, Provocation, Repugnant Aura 8) | Pyromancy 7 (wheel: Fire Ravens, Dash, Fireball, Compressed Fireball, Fire Infusion, Wall of Fire, Blazing Spear, Giant Fireball, Fire Enchant, Flame Bomb, all at 7) | Conspiracy 6 (wheel: Flame Transformation, Misdirection, Flame Parry, Weakness Investigation 6, Cull, Splitting Fireball 5) | Iron and Blood 4 (wheel: Galvanization, Iron Charge, Iron Blood, Remote Bombardment, Flame Sword in the Ground 4) | War 3 (wheel: Fog of War, War Banner, Sacrifice to the Essence of War 3) | Weather 2 (wheel: Storm of War, Hailstorm, War Cyclone, Lightning Tree, Meteor Shower, Tidal Hurricane 2) | Conquest 1 (wheel: Conquest, Banner of Conquest, Subjugation, Puppets into Soldiers, Spear of Destruction, Heaven-piercing Sword, Self-Sacrifice 1, Crimson Dominion, Spear of Judgement, Endless War, Conquer the Sealed 0) |
+| Demoness | Fatal Step 9 | Black Flame 8 | Mirror World 7 | Silk Weaver 6 (wheel: silks at 6, 5, 4, 3) | Plague 5 | Unaging 4 | Catastrophe 3 (wheel: disasters at 3, 2, 1) |
 | Profane Presbyter | Divination 9 | Whispers 8 | Shadow Binding 7 | Flesh Bomb 6 | Grazing 5 (7 slots of stolen abilities) | Cull of Spiritual Flesh 4 | Degeneration 3 |
-| Dark Angel | Profane Language 9 (wheel: Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4, Profane Sermon, Speak My Name 2) | Shadow 8 (wheel: Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Shadow World 3, Shadow of the Sun 1) | Degeneration 7 (wheel: Rebellious Flesh 7, Turncoat Servants 5, Traitor Weapon 4, Backlash 3, Mass Degeneration 1) | Sin and Sacrifice 6 (wheel: Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2, Sacrifice for Hope 0) | Depraved Dependents 5 (wheel: Release Dependent 5, Command 5, Devour Dependent 4, Recall 4, Release All 1) | Ocean of Darkness 4 (wheel: Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1) | Fallen Angel 3 (wheel: Dark Angel Form 1, Awaken Depravity 0, Dark Monsters 0, Divine Grazing 0, Grazed Power 0); every wheel also holds the Profane Presbyter's same-numbered key and combos, see [DARK_ANGEL.md](pathways/dark_angel/DARK_ANGEL.md) |
-| Angel Of Redemption | Dance 9 (wheel: Summoning Dance 9, Enigmatic Dance 9, Spirit Wall 9, Memory Dance 9, Rhythm Step 9) | Ritual Spells 8 (wheel: Read Luck, Prophecy, Misfortune Gift, Animal Hide, Substitution, Exorcism) | Contract Book 7 (list of signed Contracts; sneak opens the book) | Endurance 6 (wheel: Endure, Mental Compression, Strength Compression, Erupt) | River of Fate 5 (wheel: Fate Observation, Fate Appropriation, Fate Exchange, Magnified Fate, Fate Ritual) | The Circle 4 (wheel: Circle of Self, Circle of Another, Circle of Place, Close the Circle 4, Present State 3) | Past, Present, Future 3 (list: Reenactment 3, Return to the Past 2, Sins Come Due 2, False Cause 2, Fixed Fate 1, A New Possibility 1, Through the River 1, It Is Inevitable 0, The Great Cycle 0, Every Suffering 0); key 4 also holds the Mythical Form from 4; see [ETERNAL_AEON.md](pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md) |
-| Truth | Brokering 9 (wheel: Size Up, Introduce, Silver Word, Contacts 9, Call In a Favour 8) | Shadows 8 (wheel: Shadow Form, Fake Shadow, Concealment, Shadow Contract, Night Market 8) | Prosecution 7 (wheel: Discern Crimes, Accuse, Caught in the Act 7, Turn the Charge, Let the Victims Speak 4) | Ambition 6 (wheel: Name Your Ambition, Refuse to Rest, Reach for More 6, Mythical Form 4) | Under the Table 5 (wheel: Make an Offer, The Sealed Table, Third Chair 5, Skim 2) | Overseer and Vortex 4 (wheel: Oversee, All Secrets, Words of Order, Look Through 4, Weave the Vortex, Close the Vortex 3) | Truth and Chaos 2 (list: Deconstruct, Profane the Sacred 2, This Is the Truth, The Flaw in Everyone, Gray Verdict 1, Nothing Is Certain, Chaos Mist, Settle the Mist 0); see [TRUTH.md](pathways/truth/TRUTH.md) |
-| Blade Of Fate | Fate Sensation 9 (wheel: Feel the Flow, Pluck a Thread, Follow the Thread, Feel the Change 9) | Fate Symphony 8 (wheel: Fate Symphony, A Phrase for One, Gentle Movement, Prepare a Score, Close Your Eyes 8) | Fate Prying 7 (wheel: Pry Into Fate, Read One Thread, Read Ahead, Foretell 7) | Words of Fate 6 (wheel: It Cannot Be Avoided, You Will Fall Here, You Will Not Reach Me, You Will Live 6) | False Death 5 (wheel: False Death, Prepared Death, Rise Again, Declared Dead 5) | Fatebending 4 (wheel: Bend Fate, Tie Fates, Fated Meeting, Mythical Form 4, Destiny Thread 3) | Weave, Judge, Gather 3 (list: The Loom, The Web 3, Woven Past, A New Fate 2, The Blade of Fate, Sever 1, Final Judgement, The River of Fate, The Eternal Edict 0); see [BLADE_OF_FATE.md](pathways/blade_of_fate/BLADE_OF_FATE.md) |
-| Beauty Goddess | Medicine Concoction 9 | Taming 8 | Wings of Darkness 7 | Potions 6 (wheel: potions at 6, 6, 5, 4) | Lunar Battlefield 5 | Gaze of Darkness 4 | Moon 3 (wheel: Door of Summoning 3, Creation 2, Beauty 1, Blood Moon 0) |
-| Hand Of God | Warrior's Charge 9 | Gladiator's Flurry 8 | Grandmaster's Edge 7 | Dawn 6 (wheel: Light of Dawn, Dawn Armor, Sword of Dawn, Hurricane of Light, all at 6) | Protection 5 | Demon Hunting 4 (wheel: Eye, Alchemy, Mind Concealment, Giant Form, all at 4) | Silver and Twilight 3 (wheel: Mercury 3, Silver Rapier 3, Light Concealment 3, Twilight Sword 2, Divine Right Hand 1, Passage of Time 0, Decay 0, Divine Kingdom 0) |
-| Abomination | Blood Chain 9 | Moonstruck 8 | Rending Pounce 7 | Zombie 6 (wheel: Raise the Dead, Grave Chill, Undying Flesh, Death Sentence, all at 6) | Wraith 5 (wheel: Mirror Step, Possession, Ghost Host, all at 5) | Chains 4 (wheel: Animate Objects 4, Grave Shackles 4, Thorned Mausoleum 0, Coffin of Ages 0, Thorn Garden 0) | Curses 3 (wheel: Curse by Connection 3, Cursed Artifact 3, Rite of Silence 3, Bane Mist 2, Ancient Blight 2, Abomination Form 1) |
-| Knight Of Misfortune | Night Sight 9 | Midnight Poem 8 (wheel: Tranquilize, Lullaby, Pacify, Fear at 8, Agitating 6) | Nightmare 7 | Requiem 6 | Spirit Commanding 5 (wheel: Terror Banshee, Earthen Spirit, Gale Spirit at 5, Command Spirits 1) | Nightwatcher 4 (wheel: Night Domain, Hair Entanglement, Curse of Misfortune, Demonic Wolf Form at 4) | Darkness and Concealment 3 (wheel: Sword of Darkness, Nightmare World at 3, Concealed State, Secret Concealment, Concealed World at 2, Mantle of Darkness 1, Eternal Rest, Destination of All Things 0) |
-| Knowledge Emperor | Mystery Prying 9 (sneak: Dowsing) | Weak-Point Strike 8 (sneak: Sidestep) | Hex 7 (sneak: Spellbolts; Knowledge Orbs from 2) | Read Scroll 6 (sneak: Inscribe Scroll) | Stars 5 (wheel: Starlight Cage, Stellar Self, Star Fall, Star Guard, all at 5) | Retellings and Prophecy 4 (wheel: Sleeping Beauty, Avalon, Achilles' Heel at 4, Pandora's Box, Foresight, Prophecy of Ruin at 3) | Knowledge 2 (wheel: Informatization, Erase at 2, Knowledge Overload, Lance of Knowledge, Condense Knowledge at 1, Embodiment of Knowledge, Indoctrination, Divine Kingdom at 0) |
-| Illuminator | Compound Flask 9 (sneak: Recall) | Survey 8 (sneak: Ritual Circle) | Appraise 7 (sneak: Exploit Flaw) | Workshop 6 (wheel: Clockwork Rifle, Spirit Cannon, Mystic Brooch, all at 6) | Astronomy 5 (wheel: Star of Curses, Blessing of Stars, False Constellations, Meteor Shower, all at 5) | Alchemy and Arcana 4 (wheel: Living Doll, Golem, Mechanical Body at 4, Dissociation, Knowledge Spirit at 3) | Civilization 2 (wheel: Rewrite Principles, Colossus at 2, Scrolls of Civilization, Mathematical Maze, Masterwork at 1, Reality Knowledge, Illusory Book, Mechanical Heaven at 0) |
-| Star Dragon | Star Chart 9 (sneak: Fate Glimpse 8) | Star Sacrifice 7 (wheel: Gravity Abnormality, Electromagnetic Attraction, Cosmic Void, Weakening Ray at 7, Sunlight Ray at 5) | Void Passage 6 (sneak: Piercing Ray) | Tidal Surge 5 (sneak: Scaled Form; the Heavy Body from 4) | Heavybringing 4 (wheel: Heavybringing, Fate Convergence, Heavy Sphere, Series of Rays, Remote Sight, all at 4) | Star Grazing 3 (sneak: Fission Pulse) | Cosmos 2 (wheel: Fusion Cluster, Radiant Angel Form at 2, Gravitational Time Dilation, Planetfall, Star Dragon Form at 1, Neutron Star, Singularity, Quantum Uncertainty at 0) |
-| Observer | Territory 9 (wheel: Totem Territory, Borrowed Power at 9, Ink Servants, Painting World at 5) | Sight 8 (wheel: True Sight, Many Angles at 8, Read Intent 7) | Canvas 7 (wheel: Riot of Colours, Itching House, Golden Sun at 7, Boat in a Storm, Self Portrait, Giant's Fist at 6) | Fiction 7 (wheel: Painted Mark, Hide in Painting at 7, Painted Face, Manifest Knight, Manifest Archer at 6, Fantasy Double 1) | Dimension 5 (wheel: Phase, Pixie Wings, Painted Lightning at 5, Dimensional Passage, Hostel, Shadow Form at 4) | Strings 3 (wheel: Taut Chord, Resonance, Harmony, Dissonance at 3, Shadow From Above, Fold Space at 2) | Sublunary 1 (wheel: Foregone Loss, Foregone Survival, Higher Revival at 1, Bloom, Fall Silent, Erase at 0) |
-| Prince Of Abolition | Verdict 9 (sneak: Brainwash) | Brute Force 8 (sneak: Iron Will) | Bribe 7 (wheel: Weaken, Charm, Arrogance, Connect, Coin Shot, all at 7) | Distort 6 (sneak: Seal; a gate where you look from 4; flips an enemy's shell from 2) | Paces 5 (sneak: Disorder) | The Fallen 8 (wheel: Raise Mausoleum 8, Corrosion 6, Step 6, Majesty 5, Bestowment 4, Exploit 4, Magnify 4, Mausoleum Salvo 4, Mausoleum Blast 4) | Sovereign 6 (wheel: Ruin 6, Frenzy 3, Entropy 2, Abolition 1, Exile 1, Inversion 0, Coronation 0, Decree 0) |
+| Hanged Man | Profane Language 9 (wheel: Word of Binding 9, Word of Rot 8, Word of Silence 6, Word of Forgetting 4, Profane Sermon, Speak My Name 2) | Shadow 8 (wheel: Shadow Step 8, Shadow Servant 7, Shadow Theft 5, Shadow World 3, Shadow of the Sun 1) | Degeneration 7 (wheel: Rebellious Flesh 7, Turncoat Servants 5, Traitor Weapon 4, Backlash 3, Mass Degeneration 1) | Sin and Sacrifice 6 (wheel: Bear the Sin 6, Blood Sacrifice 5, Scapegoat 3, Sin Returned 2, Sacrifice for Hope 0) | Depraved Dependents 5 (wheel: Release Dependent 5, Command 5, Devour Dependent 4, Recall 4, Release All 1) | Ocean of Darkness 4 (wheel: Sea of Darkness 2, Drowning Dark 1, Return the Swallowed 1) | Fallen Angel 3 (wheel: Dark Angel Form 1, Awaken Depravity 0, Dark Monsters 0, Divine Grazing 0, Grazed Power 0); every wheel also holds the Profane Presbyter's same-numbered key and combos, see [DARK_ANGEL.md](pathways/dark_angel/DARK_ANGEL.md) |
+| Eternal Aeon | Dance 9 (wheel: Summoning Dance 9, Enigmatic Dance 9, Spirit Wall 9, Memory Dance 9, Rhythm Step 9) | Ritual Spells 8 (wheel: Read Luck, Prophecy, Misfortune Gift, Animal Hide, Substitution, Exorcism) | Contract Book 7 (list of signed Contracts; sneak opens the book) | Endurance 6 (wheel: Endure, Mental Compression, Strength Compression, Erupt) | River of Fate 5 (wheel: Fate Observation, Fate Appropriation, Fate Exchange, Magnified Fate, Fate Ritual) | The Circle 4 (wheel: Circle of Self, Circle of Another, Circle of Place, Close the Circle 4, Present State 3) | Past, Present, Future 3 (list: Reenactment 3, Return to the Past 2, Sins Come Due 2, False Cause 2, Fixed Fate 1, A New Possibility 1, Through the River 1, It Is Inevitable 0, The Great Cycle 0, Every Suffering 0); key 4 also holds the Mythical Form from 4; see [ETERNAL_AEON.md](pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md) |
+| Chaos Mist | Brokering 9 (wheel: Size Up, Introduce, Silver Word, Contacts 9, Call In a Favour 8) | Shadows 8 (wheel: Shadow Form, Fake Shadow, Concealment, Shadow Contract, Night Market 8) | Prosecution 7 (wheel: Discern Crimes, Accuse, Caught in the Act 7, Turn the Charge, Let the Victims Speak 4) | Ambition 6 (wheel: Name Your Ambition, Refuse to Rest, Reach for More 6, Mythical Form 4) | Under the Table 5 (wheel: Make an Offer, The Sealed Table, Third Chair 5, Skim 2) | Overseer and Vortex 4 (wheel: Oversee, All Secrets, Words of Order, Look Through 4, Weave the Vortex, Close the Vortex 3) | Truth and Chaos 2 (list: Deconstruct, Profane the Sacred 2, This Is the Chaos Mist Pathway, The Flaw in Everyone, Gray Verdict 1, Nothing Is Certain, Chaos Mist, Settle the Mist 0); see [TRUTH.md](pathways/truth/TRUTH.md) |
+| Eternal Edict | Fate Sensation 9 (wheel: Feel the Flow, Pluck a Thread, Follow the Thread, Feel the Change 9) | Fate Symphony 8 (wheel: Fate Symphony, A Phrase for One, Gentle Movement, Prepare a Score, Close Your Eyes 8) | Fate Prying 7 (wheel: Pry Into Fate, Read One Thread, Read Ahead, Foretell 7) | Words of Fate 6 (wheel: It Cannot Be Avoided, You Will Fall Here, You Will Not Reach Me, You Will Live 6) | False Death 5 (wheel: False Death, Prepared Death, Rise Again, Declared Dead 5) | Fatebending 4 (wheel: Bend Fate, Tie Fates, Fated Meeting, Mythical Form 4, Destiny Thread 3) | Weave, Judge, Gather 3 (list: The Loom, The Web 3, Woven Past, A New Fate 2, The Blade of Fate, Sever 1, Final Judgement, The River of Fate, The Eternal Edict 0); see [BLADE_OF_FATE.md](pathways/blade_of_fate/BLADE_OF_FATE.md) |
+| Moon | Medicine Concoction 9 | Taming 8 | Wings of Darkness 7 | Potions 6 (wheel: potions at 6, 6, 5, 4) | Lunar Battlefield 5 | Gaze of Darkness 4 | Moon 3 (wheel: Door of Summoning 3, Creation 2, Beauty 1, Blood Moon 0) |
+| Twilight Giant | Warrior's Charge 9 | Gladiator's Flurry 8 | Grandmaster's Edge 7 | Dawn 6 (wheel: Light of Dawn, Dawn Armor, Sword of Dawn, Hurricane of Light, all at 6) | Protection 5 | Demon Hunting 4 (wheel: Eye, Alchemy, Mind Concealment, Giant Form, all at 4) | Silver and Twilight 3 (wheel: Mercury 3, Silver Rapier 3, Light Concealment 3, Twilight Sword 2, Divine Right Hand 1, Passage of Time 0, Decay 0, Divine Kingdom 0) |
+| Chained | Blood Chain 9 | Moonstruck 8 | Rending Pounce 7 | Zombie 6 (wheel: Raise the Dead, Grave Chill, Undying Flesh, Death Sentence, all at 6) | Wraith 5 (wheel: Mirror Step, Possession, Ghost Host, all at 5) | Chains 4 (wheel: Animate Objects 4, Grave Shackles 4, Thorned Mausoleum 0, Coffin of Ages 0, Thorn Garden 0) | Curses 3 (wheel: Curse by Connection 3, Cursed Artifact 3, Rite of Silence 3, Bane Mist 2, Ancient Blight 2, Abomination Form 1) |
+| Darkness | Night Sight 9 | Midnight Poem 8 (wheel: Tranquilize, Lullaby, Pacify, Fear at 8, Agitating 6) | Nightmare 7 | Requiem 6 | Spirit Commanding 5 (wheel: Terror Banshee, Earthen Spirit, Gale Spirit at 5, Command Spirits 1) | Nightwatcher 4 (wheel: Night Domain, Hair Entanglement, Curse of Misfortune, Demonic Wolf Form at 4) | Darkness and Concealment 3 (wheel: Sword of Darkness, Nightmare World at 3, Concealed State, Secret Concealment, Concealed World at 2, Mantle of Darkness 1, Eternal Rest, Destination of All Things 0) |
+| Hermit | Mystery Prying 9 (sneak: Dowsing) | Weak-Point Strike 8 (sneak: Sidestep) | Hex 7 (sneak: Spellbolts; Knowledge Orbs from 2) | Read Scroll 6 (sneak: Inscribe Scroll) | Stars 5 (wheel: Starlight Cage, Stellar Self, Star Fall, Star Guard, all at 5) | Retellings and Prophecy 4 (wheel: Sleeping Beauty, Avalon, Achilles' Heel at 4, Pandora's Box, Foresight, Prophecy of Ruin at 3) | Knowledge 2 (wheel: Informatization, Erase at 2, Knowledge Overload, Lance of Knowledge, Condense Knowledge at 1, Embodiment of Knowledge, Indoctrination, Divine Kingdom at 0) |
+| Paragon | Compound Flask 9 (sneak: Recall) | Survey 8 (sneak: Ritual Circle) | Appraise 7 (sneak: Exploit Flaw) | Workshop 6 (wheel: Clockwork Rifle, Spirit Cannon, Mystic Brooch, all at 6) | Astronomy 5 (wheel: Star of Curses, Blessing of Stars, False Constellations, Meteor Shower, all at 5) | Alchemy and Arcana 4 (wheel: Living Doll, Golem, Mechanical Body at 4, Dissociation, Knowledge Spirit at 3) | Civilization 2 (wheel: Rewrite Principles, Colossus at 2, Scrolls of Civilization, Mathematical Maze, Masterwork at 1, Reality Knowledge, Illusory Book, Mechanical Heaven at 0) |
+| Condenser | Star Chart 9 (sneak: Fate Glimpse 8) | Star Sacrifice 7 (wheel: Gravity Abnormality, Electromagnetic Attraction, Cosmic Void, Weakening Ray at 7, Sunlight Ray at 5) | Void Passage 6 (sneak: Piercing Ray) | Tidal Surge 5 (sneak: Scaled Form; the Heavy Body from 4) | Heavybringing 4 (wheel: Heavybringing, Fate Convergence, Heavy Sphere, Series of Rays, Remote Sight, all at 4) | Star Grazing 3 (sneak: Fission Pulse) | Cosmos 2 (wheel: Fusion Cluster, Radiant Angel Form at 2, Gravitational Time Dilation, Planetfall, Star Dragon Form at 1, Neutron Star, Singularity, Quantum Uncertainty at 0) |
+| Sublunary Eye | Territory 9 (wheel: Totem Territory, Borrowed Power at 9, Ink Servants, Painting World at 5) | Sight 8 (wheel: True Sight, Many Angles at 8, Read Intent 7) | Canvas 7 (wheel: Riot of Colours, Itching House, Golden Sun at 7, Boat in a Storm, Self Portrait, Giant's Fist at 6) | Fiction 7 (wheel: Painted Mark, Hide in Painting at 7, Painted Face, Manifest Knight, Manifest Archer at 6, Fantasy Double 1) | Dimension 5 (wheel: Phase, Pixie Wings, Painted Lightning at 5, Dimensional Passage, Hostel, Shadow Form at 4) | Strings 3 (wheel: Taut Chord, Resonance, Harmony, Dissonance at 3, Shadow From Above, Fold Space at 2) | Sublunary 1 (wheel: Foregone Loss, Foregone Survival, Higher Revival at 1, Bloom, Fall Silent, Erase at 0) |
+| Black Emperor | Verdict 9 (sneak: Brainwash) | Brute Force 8 (sneak: Iron Will) | Bribe 7 (wheel: Weaken, Charm, Arrogance, Connect, Coin Shot, all at 7) | Distort 6 (sneak: Seal; a gate where you look from 4; flips an enemy's shell from 2) | Paces 5 (sneak: Disorder) | The Fallen 8 (wheel: Raise Mausoleum 8, Corrosion 6, Step 6, Majesty 5, Bestowment 4, Exploit 4, Magnify 4, Mausoleum Salvo 4, Mausoleum Blast 4) | Sovereign 6 (wheel: Ruin 6, Frenzy 3, Entropy 2, Abolition 1, Exile 1, Inversion 0, Coronation 0, Decree 0) |
 
-The number is the weakest Sequence that can use it (that Sequence and every stronger one). Beauty Goddess's two wheels (K, M): sneak recasts the last pick with no cooldown, for twice its cost; see [BEAUTY_GODDESS.md](pathways/BEAUTY_GODDESS.md). Hand Of God's three wheels (K, N, M) work the same way; its Protection (L) becomes a Cage at Sequence 2 and gains more at Sequence 1; see [HAND_OF_GOD.md](pathways/HAND_OF_GOD.md). So do Knight Of Misfortune's four wheels (H, L, N, M); its Nightmare (J) becomes Dream Invasion while the soul is out of the body; see [KNIGHT_OF_MISFORTUNE.md](pathways/KNIGHT_OF_MISFORTUNE.md). Abomination's four wheels (K, L, N, M) work the same way; a Possession is left with the Wraith key (L) again, and Abomination Form is ended by picking it again (free); see [ABOMINATION.md](pathways/ABOMINATION.md). The Prince Of Abolition's three wheels (J, N, M) are the other way round: sneak opens the wheel and a plain press recasts the last pick with no cooldown, for 3 times its cost at Sequences 9 to 7, twice at 6 and once from 5; from Sequence 4 no entry has a cooldown at all; see [PRINCE_OF_ABOLITION.md](pathways/PRINCE_OF_ABOLITION.md). Knowledge Emperor's three wheels (L, N, M) work like Hand Of God's; every cast of them and of its keys can be made free by the Whisper of the Hidden Sage or the Law of Three, costs half in its Divine Kingdom, and an Indoctrination shortens the wheels' cooldowns; see [KNOWLEDGE_EMPEROR.md](pathways/KNOWLEDGE_EMPEROR.md). The Hand Of Order's four wheels (J, K, L, M) work like Hand Of God's (picking the Court of Judgment again while it sits adjourns it, free); its single keys (G, H, N) have no cooldown and its wheels' sneak recast costs 3 times as much, and every cast costs 20% less while it stands in its own Jurisdiction; see [HAND_OF_ORDER.md](pathways/HAND_OF_ORDER.md). The Illuminator's four wheels (K, L, N, M) work like Hand Of God's too (picking the Mechanical Body, the Colossus or Mechanical Heaven again while it lasts is free: off, the Fusion Beam, or the end of the Kingdom); its single keys (G, H, J) have no cooldown and its wheels' sneak recast costs 3 times as much (the Fusion Beam keeps its own), every cast costs 10% less when the same ability was cast within the last 20 seconds (Quick Study), and Workshop casts from inside its own Ritual Circle cost 20% less and last 50% longer; see [ILLUMINATOR.md](pathways/ILLUMINATOR.md). The Star Dragon's three wheels (H, L, M) work like Hand Of God's too; its single keys (G, J, K, N) have no cooldown and its wheels' sneak recast costs 3 times as much, Scaled Form and the two Mythical Creature Forms are ended by casting them again (free), the Sunlight Ray costs half in daylight under the open sky, and the Condenser's Fusion Cluster costs half; see [STAR_DRAGON.md](pathways/star_dragon/STAR_DRAGON.md). The Observer's keys are all wheels (sneak + key chooses, the key alone fires the last pick, no cooldowns); True Sight, Hide in Painting, Self Portrait's look, Painting World, Phase, Pixie Wings and Shadow Form are free to end while they are up, Painted Mark's drive costs 600 and a Hostel release 1500, Foregone Loss and Erase need Observation 3 on the target (nothing is spent without it), Higher Revival is paid when its ritual ends, and casts in your own Territory cost 15% less (30% at 0); see [OBSERVER.md](pathways/observer/OBSERVER.md).
+The number is the weakest Sequence that can use it (that Sequence and every stronger one). Moon's two wheels (K, M): sneak recasts the last pick with no cooldown, for twice its cost; see [BEAUTY_GODDESS.md](pathways/BEAUTY_GODDESS.md). Twilight Giant's three wheels (K, N, M) work the same way; its Protection (L) becomes a Cage at Sequence 2 and gains more at Sequence 1; see [HAND_OF_GOD.md](pathways/HAND_OF_GOD.md). So do Darkness's four wheels (H, L, N, M); its Nightmare (J) becomes Dream Invasion while the soul is out of the body; see [KNIGHT_OF_MISFORTUNE.md](pathways/KNIGHT_OF_MISFORTUNE.md). Chained's four wheels (K, L, N, M) work the same way; a Possession is left with the Wraith key (L) again, and Abomination Form is ended by picking it again (free); see [ABOMINATION.md](pathways/ABOMINATION.md). The Black Emperor's three wheels (J, N, M) are the other way round: sneak opens the wheel and a plain press recasts the last pick with no cooldown, for 3 times its cost at Sequences 9 to 7, twice at 6 and once from 5; from Sequence 4 no entry has a cooldown at all; see [PRINCE_OF_ABOLITION.md](pathways/PRINCE_OF_ABOLITION.md). Hermit's three wheels (L, N, M) work like Twilight Giant's; every cast of them and of its keys can be made free by the Whisper of the Hidden Sage or the Law of Three, costs half in its Divine Kingdom, and an Indoctrination shortens the wheels' cooldowns; see [KNOWLEDGE_EMPEROR.md](pathways/KNOWLEDGE_EMPEROR.md). The Justiciar's four wheels (J, K, L, M) work like Twilight Giant's (picking the Court of Judgment again while it sits adjourns it, free); its single keys (G, H, N) have no cooldown and its wheels' sneak recast costs 3 times as much, and every cast costs 20% less while it stands in its own Jurisdiction; see [HAND_OF_ORDER.md](pathways/HAND_OF_ORDER.md). The Paragon's four wheels (K, L, N, M) work like Twilight Giant's too (picking the Mechanical Body, the Colossus or Mechanical Heaven again while it lasts is free: off, the Fusion Beam, or the end of the Kingdom); its single keys (G, H, J) have no cooldown and its wheels' sneak recast costs 3 times as much (the Fusion Beam keeps its own), every cast costs 10% less when the same ability was cast within the last 20 seconds (Quick Study), and Workshop casts from inside its own Ritual Circle cost 20% less and last 50% longer; see [ILLUMINATOR.md](pathways/ILLUMINATOR.md). The Condenser's three wheels (H, L, M) work like Twilight Giant's too; its single keys (G, J, K, N) have no cooldown and its wheels' sneak recast costs 3 times as much, Scaled Form and the two Mythical Creature Forms are ended by casting them again (free), the Sunlight Ray costs half in daylight under the open sky, and the Condenser's Fusion Cluster costs half; see [STAR_DRAGON.md](pathways/star_dragon/STAR_DRAGON.md). The Sublunary Eye Pathway's keys are all wheels (sneak + key chooses, the key alone fires the last pick, no cooldowns); True Sight, Hide in Painting, Self Portrait's look, Painting World, Phase, Pixie Wings and Shadow Form are free to end while they are up, Painted Mark's drive costs 600 and a Hostel release 1500, Foregone Loss and Erase need Observation 3 on the target (nothing is spent without it), Higher Revival is paid when its ritual ends, and casts in your own Territory cost 15% less (30% at 0); see [OBSERVER.md](pathways/observer/OBSERVER.md).
 
-Filthy Monarch implements all 35 designed abilities and passive progression. Sneak + K/L/N/M opens a wheel; a normal press repeats the last choice at full cost with no cooldown. Wheel selections retain their listed cooldowns. See [FILTHY_MONARCH_GAMEPLAY.md](pathways/filthy_monarch/FILTHY_MONARCH_GAMEPLAY.md) for controls, costs and gameplay adaptations.
+Abyss implements all 35 designed abilities and passive progression. Sneak + K/L/N/M opens a wheel; a normal press repeats the last choice at full cost with no cooldown. Wheel selections retain their listed cooldowns. See [FILTHY_MONARCH_GAMEPLAY.md](pathways/filthy_monarch/FILTHY_MONARCH_GAMEPLAY.md) for controls, costs and gameplay adaptations.
 
-The Conqueror's keys are all wheels, like the Pale Emperor's: sneak + key chooses, the key alone fires the last pick, no cooldowns. Compressed Fireball and Fire Infusion are two presses: the first pays, the second (free) throws the fireball or sets the flames off. Cull from the wheel has no charge-up and hits for 1.5 times its base. Sacrifice to the Essence of War opens the Weather wheel (key 6) to a War Bishop for a minute. The design and what is built are in [CONQUEROR.md](pathways/conqueror/CONQUEROR.md).
+The Red Priest's keys are all wheels, like the Death Pathway's: sneak + key chooses, the key alone fires the last pick, no cooldowns. Compressed Fireball and Fire Infusion are two presses: the first pays, the second (free) throws the fireball or sets the flames off. Cull from the wheel has no charge-up and hits for 1.5 times its base. Sacrifice to the Essence of War opens the Weather wheel (key 6) to a War Bishop for a minute. The design and what is built are in [CONQUEROR.md](pathways/conqueror/CONQUEROR.md).
 
-### Conqueror ability combos
+### Red Priest ability combos
 
 Use the normal ability keys. For **+**, press both keys together in either order. For **→**, tap and release the first key, then press the second quickly. The input windows are 3 and 8 server ticks respectively. A completed combo uses both inputs and its own spirituality cost and cooldown.
 
@@ -98,15 +98,15 @@ Use the normal ability keys. For **+**, press both keys together in either order
 
 The displayed keys are defaults. Rebinding an ability also rebinds its combo slot. Rebind Quick Actions or Advancements if you want separate shortcuts for those menus.
 
-Thunder God implements Sequences 9–0. Its five wheels use **sneak to open and normal to repeat**, paying the full cost on every cast except the explicit kingdom discounts, with no cooldowns. Source of Wrath temporarily improves casting Sequence. See [THUNDER_GOD_IMPLEMENTATION.md](pathways/thunder_god/THUNDER_GOD_IMPLEMENTATION.md).
+Tyrant implements Sequences 9–0. Its five wheels use **sneak to open and normal to repeat**, paying the full cost on every cast except the explicit kingdom discounts, with no cooldowns. Source of Wrath temporarily improves casting Sequence. See [THUNDER_GOD_IMPLEMENTATION.md](pathways/thunder_god/THUNDER_GOD_IMPLEMENTATION.md).
 
-A stolen ability is the exception: Worm Of Time's Theft (H) casts what it stole whatever its Sequence, at no cost (`Beyonder.castUnbound`; see "Another Pathway's abilities" in [SPELL_KIT.md](SPELL_KIT.md)). The same table is in code as `PathwayAbilities.ALL`; a new ability gets a line in both.
+A stolen ability is the exception: Error's Theft (H) casts what it stole whatever its Sequence, at no cost (`Beyonder.castUnbound`; see "Another Pathway's abilities" in [SPELL_KIT.md](SPELL_KIT.md)). The same table is in code as `PathwayAbilities.ALL`; a new ability gets a line in both.
 
-Worm Of Time's Parasite (J) is the only key that works while its player is inside a host: J again puts them back out (`status/Parasite`; see "Parasite" in [SPELL_KIT.md](SPELL_KIT.md)). Inside a mob in deep parasitism, the walk keys, jump, sprint, mouse and both clicks steer it instead (`status/ParasiteControl`).
+Error's Parasite (J) is the only key that works while its player is inside a host: J again puts them back out (`status/Parasite`; see "Parasite" in [SPELL_KIT.md](SPELL_KIT.md)). Inside a mob in deep parasitism, the walk keys, jump, sprint, mouse and both clicks steer it instead (`status/ParasiteControl`).
 
-Worm Of Time's Theft (H) holds `THEFT_MAX_HELD` (5) stolen abilities at once and releases the newest first (sneak + H). From Sequence 6 it steals from players with a Pathway and from Beyonder mobs only: one of their Pathway's abilities, up to their Sequence (up to three distinct powers per attempt from Sequence 3) ([BEYONDER_MOBS.md](BEYONDER_MOBS.md)).
+Error's Theft (H) holds `THEFT_MAX_HELD` (5) stolen abilities at once and releases the newest first (sneak + H). From Sequence 6 it steals from players with a Pathway and from Beyonder mobs only: one of their Pathway's abilities, up to their Sequence (up to three distinct powers per attempt from Sequence 3) ([BEYONDER_MOBS.md](BEYONDER_MOBS.md)).
 
-Worm Of Time's complete key map, wheels, passive progression, costs and gameplay adaptations are in
+Error's complete key map, wheels, passive progression, costs and gameplay adaptations are in
 [WORM_OF_TIME.md](pathways/WORM_OF_TIME.md). Sneak + J enters initial parasitism (hiding and healing);
 normal J enters deep parasitism (drain and mob steering). Both leave with J again.
 
@@ -135,111 +135,111 @@ What a Beyonder always has from a Sequence on (that Sequence and every stronger 
 | Passive | Who | From Sequence |
 | --- | --- | --- |
 | Saturation I (never hungry; vanilla also heals quickly while saturated) | every Pathway | 4 |
-| Poison does not take (removed at every check) | Beauty Goddess | 9 |
-| Strength I | Beauty Goddess | 8 |
-| Night Vision, and half a heart back every second while hurt | Beauty Goddess | 7 |
-| Its own potions and medicine last 1.5 times as long (in `BeautyGoddess`, `POTION_MASTERY`) | Beauty Goddess | 6 |
-| Speed II while it is dark outside (the last one given runs out up to 30 s into the day); afterimages of moonlight while sprinting (in `BeautyGoddess`) | Beauty Goddess | 5 |
-| Regeneration I | Beauty Goddess | 4 |
-| A mob hunting you loses you now and then (30% each second) | Beauty Goddess | 1 |
-| Strength I | Hand Of God | 9 |
-| Supernatural damage (magic, wither, explosions, lightning, freezing) 25% less; blindness and nausea do not take (`status/SupernaturalResistance`) | Hand Of God | 8 |
-| Weapon Mastery: attacks 10% faster, half a block more reach (in `HandOfGod`, `beyonder/Physique`) | Hand Of God | 7 |
-| Giant's Physique: 15% taller, two more hearts (in `HandOfGod`) | Hand Of God | 6 |
-| Resistance I; half knockback (in `HandOfGod`) | Hand Of God | 5 |
-| Tracking: enemies you hit leave footprints only you see for 20 s; Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight (in `HandOfGod`) | Hand Of God | 4 |
-| Dawn Aura: evil and undead within 6 blocks take 1.5 damage each second | Hand Of God | 3 |
-| Twilight Resistance: wither does not take, nothing stops your healing, you cannot rot (`status/Decay`) | Hand Of God | 2 |
-| Divine Touch: bare-handed blows do 6 more and the target cannot heal for 3 s (in `HandOfGod`) | Hand Of God | 1 |
-| Twilight Aura: enemies within 16 blocks are slowed and weakened and cannot heal | Hand Of God | 0 |
-| Night Vision; Nocturnality: in full dark (night, caves) Strength I, Speed I and half a heart back each second (in `KnightOfMisfortune`, `nocturnality`) | Knight Of Misfortune | 9 |
-| A chime only you hear when a mob starts hunting you unseen or in the dark (in `KnightOfMisfortune`) | Knight Of Misfortune | 9 |
-| Steady Hand: falls shorter than 6 blocks do not hurt; bows and crossbows draw 25% faster (in `KnightOfMisfortune`) | Knight Of Misfortune | 8 |
-| Resonance: poems give back a quarter of their price and can be cast while silenced; spirituality comes back 25% faster (in `KnightOfMisfortune` and `KnightOfMisfortunePoems`) | Knight Of Misfortune | 7 |
-| Spirit Sight: spirits, summons, the undead and sleepers within 16 blocks are marked for you alone | Knight Of Misfortune | 6 |
-| Spirit Teeth: four spirits out at once (eight from Sequence 4) (in `KnightOfMisfortuneSpirits`) | Knight Of Misfortune | 5 |
-| Deep Night: Strength II and Regeneration I in full dark, Weakness I in bright day sun; Veil: still in the dark for 3 s, you are `Unnoticed` | Knight Of Misfortune | 4 |
-| Horror Aura: weaker enemies within 8 blocks (4 sneaking) tremble: weak mobs flee, weaker players are slowed, sick when they look at you | Knight Of Misfortune | 3 |
-| Presence of Concealment: no ability can pick you in the dark or while you sneak; enemies within 10 blocks are always slowed and cannot sprint (in `KnightOfMisfortune`) | Knight Of Misfortune | 2 |
-| Archangel Body: six more hearts, Strength I, Speed I; Ill Omen: whoever hurts you has a 25% chance to carry a level of Misfortune; Misfortune does not take on you (in `KnightOfMisfortune`) | Knight Of Misfortune | 1 |
-| Eternal Slumber: sleep, fear and taunts do not take, supernatural damage halved; Horror: every 6 s whoever looks at you within 24 blocks flinches; Ill Omen always, as Catastrophe | Knight Of Misfortune | 0 |
-| Strength I | Abomination | 9 |
-| Lunatic Mind: fear and nausea do not take; Full Moon: on a full-moon night under the open sky Strength II and Speed I, Werewolf Form's madness fills twice as fast, Restraint cuts only 35% and Lunar Frenzy's crash lasts twice as long (in `Abomination`) | Abomination | 8 |
-| Keen Senses: Speed I, Night Vision, and a sound only you hear when a mob starts hunting you out of sight (in `Abomination`) | Abomination | 7 |
-| Unliving Body: Regeneration I; poison, hunger and freezing do not take; projectiles do 25% less (in `Abomination`) | Abomination | 6 |
-| Weightless: no fall damage; spirits, ghosts and summons within 16 blocks are marked for you alone (in `Abomination`) | Abomination | 5 |
-| Puppeteer: what you summon or take over lasts 1.5 times as long (in `Abomination`, `servantTicks`) | Abomination | 4 |
-| Whispering Curse: whoever hits you in melee has a 15% chance to be cursed (Misfortune I); a hush does not stop your abilities (in `Abomination`) | Abomination | 3 |
-| Bane Aura: enemies within 10 blocks carry Misfortune I; Misfortune, fear and decay do not take on you (`Abomination.baneAura`) | Abomination | 2 |
-| Collection of Curses: the curses you lay last 1.5 times as long; a melee attacker is cursed 25% of the time (in `Abomination`) | Abomination | 1 |
-| Chained Aura: enemies within 16 blocks are slowed and cannot teleport; a melee attacker takes 4 thorn damage (`Abomination.chainedAura`) | Abomination | 0 |
-| Sequence Might: 5% more attack, defense, range, area and duration for every Sequence reached (5% at 9, 50% at 0), and 5% more attack and defense for every standing mausoleum; Law & Order: 2% less damage taken for every standing order (in `PrinceOfAbolition`) | Prince Of Abolition | 9 |
-| Silver Tongue: Hero of the Village (better prices) | Prince Of Abolition | 9 |
-| Physical Enhancement: Strength I and two more hearts; Mental Resistance: mind effects of this Pathway last half as long on you (hearts in `PrinceOfAbolition`, the rest in `PrinceOfAbolitionMarks`) | Prince Of Abolition | 8 |
-| Everyone Has A Price: piglins never turn on you; Sanctuary round your mausoleums (in `PrinceOfAbolition`, `PrinceOfAbolitionMausoleums`) | Prince Of Abolition | 7 |
-| Weakness Detection: a gold keyhole over the enemy you look at, for you alone; the first hit on a mob that was not after you is a crit (in `PrinceOfAbolition`) | Prince Of Abolition | 6 |
-| Presence: weak hostile mobs (30 health or less) within 6 blocks are slowed and half as likely to pick you (`PrinceOfAbolition.presence`) | Prince Of Abolition | 5 |
-| Favorable Ground: hidden or invisible enemies within 16 blocks cannot stay hidden near you, and the invisible ones glow (in `PrinceOfAbolition`) | Prince Of Abolition | 4 |
-| Loose Order: projectiles coming at you drift up to 10 degrees off (in `PrinceOfAbolition`) | Prince Of Abolition | 2 |
-| Beyond the World: damage with no attacker (lightning, explosions, magic, fire) is half lost (in `PrinceOfAbolition`) | Prince Of Abolition | 1 |
-| Their Order: everything you leave standing lasts 25% longer, mausoleums too (`PrinceOfAbolition.duration`); Last Rebirth: with no mausoleum left but 3 orders standing, a killing blow puts you out of the world for 10 seconds and you rise where you fell, once every 10 minutes (`PrinceOfAbolitionMausoleums`) | Prince Of Abolition | 0 |
-| Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight, and hidden things within 6 blocks show faintly to you; Whisper of the Hidden Sage: every 4 to 6 minutes your next ability costs nothing (`KnowledgeEmperor.mysteryPryerSenses`, the chime in `KnowledgeEmperor`) | Knowledge Emperor | 9 |
-| Fighting Knowledge: attacks 10% faster, half a block more reach, every melee hit adds 5% Study (in `KnowledgeEmperor`, `beyonder/Physique`, `status/Study`) | Knowledge Emperor | 8 |
-| Warlock's Mind: harmful effects put on you last a quarter less (in `KnowledgeEmperor`) | Knowledge Emperor | 7 |
-| Starlight: at night under open sky, spirituality comes back 25% faster (`KnowledgeEmperor.starlight`) | Knowledge Emperor | 5 |
-| Information Skin: damage with no attacker 25% less, knockback 25% less (`KnowledgeEmperor.informationSkin`, `status/SupernaturalResistance`, `beyonder/Physique`) | Knowledge Emperor | 4 |
-| Clairaudience: a concealed enemy within 32 blocks that moves or strikes chimes from where it is, for you alone (`KnowledgeEmperor.clairaudience`) | Knowledge Emperor | 3 |
-| Sage's Mind: nausea, blindness and darkness do not take; nobody can build Study on you (in `KnowledgeEmperor`) | Knowledge Emperor | 2 |
-| Law of Three: the third cast in a row, each within 20 s of the last, is free and your hits do half again as much for 3 s (`KnowledgeEmperor.costFor`, `afterCast`) | Knowledge Emperor | 1 |
-| Embodiment: enemies within 24 blocks gain 2% Study a second; your Study fades half as fast (`KnowledgeEmperor.hermitPresence`) | Knowledge Emperor | 0 |
-| Quick Study: an ability cast again within 20 s of the last time costs 10% less (`Illuminator.costFor`) | Illuminator | 9 |
-| Field Physique: two more hearts; falls, drowning, cacti and walls hurt a quarter less (in `Illuminator`) | Illuminator | 8 |
-| Appraiser's Eye: the name and health of the enemy you look at (24 blocks) by the hotbar, in its weakness's color once Appraised (in `Illuminator`, `combat/HudCounter`) | Illuminator | 7 |
-| Craftsman's Hands: the Workshop wheel's cooldowns 15% shorter, what it makes lasts 25% longer (`IlluminatorWorkshop`, `Illuminator.lasting`) | Illuminator | 6 |
-| Starlight: at night under open sky, spirituality comes back 20% faster and you see in the dark (`Illuminator.starlight`) | Illuminator | 5 |
-| Constructor's Bond: your constructs within 16 blocks heal 1% a second and are traced for you (`Illuminator.constructorsBond`) | Illuminator | 4 |
-| Absorption: every enemy within 6 blocks loses 1 a second and you heal half of it, 2 a second at most (`Illuminator.absorption`) | Illuminator | 3 |
-| Analysis: the concealed, unnoticed and invisible within 16 blocks are dragged into the open (`status/Exposed`) and marked for you, as are those with a Substitute ready (`Illuminator.analysis`) | Illuminator | 2 |
-| Enlightenment Aura: allies within 16 blocks (you too) spend 10% less on every ability, and nausea and blindness on them last half as long (`Illuminator.auraCost`, `enlightenmentAura`, the effect event in `Illuminator`) | Illuminator | 1 |
-| Reality Knowledge: your Appraised marks last twice as long; nobody can Appraise you, lock your abilities or build Study on you (in `Illuminator`) | Illuminator | 0 |
-| Physical Enhancement: Strength I | Star Dragon | 9 |
-| Stargazing: standing still for 3 s under the open sky brings spirituality back 30% faster, twice that at night (`StarDragon.stargazing`) | Star Dragon | 9 |
-| Spiritual Intuition: a chime and a ring on the ground, for you alone, when a mob starts hunting you from out of sight (in `StarDragon`) | Star Dragon | 8 |
-| Star's Embrace: two more hearts and half fall damage (in `StarDragon`) | Star Dragon | 7 |
-| Sense of Passages: the concealed, unnoticed and invisible within 12 blocks are outlined for you and cannot stay unnoticed (`StarDragon.senseOfPassages`) | Star Dragon | 6 |
-| Starlight Scales: Resistance I, half knockback, fast swimming in water (`StarDragon.starlightScales`, its footing in `StarDragon`) | Star Dragon | 5 |
-| Dense Body: nothing pulls, pushes or lifts you (`Spells.addMoveImmunity`), no knockback, no fall damage (in `StarDragon`) | Star Dragon | 4 |
-| Fission Touch: a blow you strike arcs on to the nearest other enemy within 4 blocks for a quarter of it (in `StarDragon`) | Star Dragon | 3 |
-| Radiance: enemies within 8 blocks are burned 4 a second, twice the undead; only a glow is drawn (`StarDragon.radiance`) | Star Dragon | 2 |
-| Gravity Authority: no Heaviness takes on you (`Weight.addImmunity`), and projectiles of the other side within 6 blocks fly at half speed (in `StarDragon`) | Star Dragon | 1 |
-| Weight and Density: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`), and your steps shake the ground (in `StarDragon`) | Star Dragon | 0 |
-| Spirit Sense: night vision wherever it is dark (`Observer.spiritSense`), and a chime when a mob starts hunting you from out of sight (in `Observer`) | Observer | 9 |
-| Reporter's Hands: Speed I, and 20% faster attacks (in `Observer`) | Observer | 8 |
-| Painter's Eye: others' hung Paintings and hidden Traps within 16 blocks show for you, and a Painting new to you says who made it and what it does (`Observer.paintersEye`) | Observer | 7 |
-| Fiction and Reality: Blindness, Nausea and Darkness on you last 40% shorter (an `EffectDuration` rule in `Observer`) | Observer | 6 |
-| Featherfall: no fall damage, and sneaking in the air you drift down slowly (in `Observer`) | Observer | 5 |
-| Demigod Body: two more hearts (`Physique.keep`), and Teleport roots on you last half as long (`Root.addDurationScale`, in `Observer`) | Observer | 4 |
-| Prayers Heard: an ally within 48 blocks under 30% health prays: a chime, and you see them through walls for 5 seconds (`Observer.prayersHeard`) | Observer | 3 |
-| Shadow Body: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`, in `Observer`) | Observer | 2 |
-| Eyes Everywhere: Observation builds twice as fast (`Observation.addSpeed`), and every living thing in your Territory shows through walls (in `Observer`) | Observer | 1 |
-| Sublunary Sight: every living thing within 64 blocks shows, nothing hidden stays hidden within 32, True Sight is always open, and attacks on you do 20% less (in `Observer`) | Observer | 0 |
-| Dreamless: no power of sleep or dreams takes you, no phantoms, Luck I; the threads you hold of whoever you look at show (`BladeOfFatePassives`) | Blade Of Fate | 9 |
-| Hears what hides: hidden and invisible creatures within 12 blocks are outlined (`BladeOfFatePassives.hearHidden`) | Blade Of Fate | 8 |
-| Danger Premonition: a thread twitches about a second before a blow, shot or blast lands; Speed I (`BladeOfFatePassives.premonition`) | Blade Of Fate | 7 |
-| Mute: sculk sensors and wardens do not hear your steps, swings and shots (`BladeOfFatePassives.isMuted`) | Blade Of Fate | 6 |
-| Deceased: the undead leave you alone until you strike one, no need for air, poison, wither and hunger do not take, a search from beyond 32 blocks finds a dead man (`BladeOfFatePassives.deceased`) | Blade Of Fate | 5 |
-| Partial Godhood: four more hearts and two for each Sequence past 4, Resistance I, half of any Misfortune; holds, fear and faltering last half as long (`BladeOfFatePassives.partialGodhood`) | Blade Of Fate | 4 |
-| Prayers: you hear prayers to the Goddess of Fate at Ritual Tables within 256 blocks, and can answer; Regeneration I (`BladeOfFatePassives.prayed`) | Blade Of Fate | 3 |
-| Eyeless: nothing blinds you, Night Vision, and everything alive within 48 blocks that your eyes would miss shows through walls (`BladeOfFatePassives.eyeless`) | Blade Of Fate | 2 |
-| Severing Blows: a fifth of a plain blow goes past armour, what is left below 5% of its health ends, a thread once a second; Strength II (in `BladeOfFatePassives`) | Blade Of Fate | 1 |
-| Eternal Life: killed, you come back out of the river of fate if 4 others live within 64 blocks (8, 16, then 32 for each time again within ten minutes); Resistance II (`BladeOfFateJudgement.diedNot`) | Blade Of Fate | 0 |
+| Poison does not take (removed at every check) | Moon | 9 |
+| Strength I | Moon | 8 |
+| Night Vision, and half a heart back every second while hurt | Moon | 7 |
+| Its own potions and medicine last 1.5 times as long (in `BeautyGoddess`, `POTION_MASTERY`) | Moon | 6 |
+| Speed II while it is dark outside (the last one given runs out up to 30 s into the day); afterimages of moonlight while sprinting (in `BeautyGoddess`) | Moon | 5 |
+| Regeneration I | Moon | 4 |
+| A mob hunting you loses you now and then (30% each second) | Moon | 1 |
+| Strength I | Twilight Giant | 9 |
+| Supernatural damage (magic, wither, explosions, lightning, freezing) 25% less; blindness and nausea do not take (`status/SupernaturalResistance`) | Twilight Giant | 8 |
+| Weapon Mastery: attacks 10% faster, half a block more reach (in `HandOfGod`, `beyonder/Physique`) | Twilight Giant | 7 |
+| Giant's Physique: 15% taller, two more hearts (in `HandOfGod`) | Twilight Giant | 6 |
+| Resistance I; half knockback (in `HandOfGod`) | Twilight Giant | 5 |
+| Tracking: enemies you hit leave footprints only you see for 20 s; Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight (in `HandOfGod`) | Twilight Giant | 4 |
+| Dawn Aura: evil and undead within 6 blocks take 1.5 damage each second | Twilight Giant | 3 |
+| Twilight Resistance: wither does not take, nothing stops your healing, you cannot rot (`status/Decay`) | Twilight Giant | 2 |
+| Divine Touch: bare-handed blows do 6 more and the target cannot heal for 3 s (in `HandOfGod`) | Twilight Giant | 1 |
+| Twilight Aura: enemies within 16 blocks are slowed and weakened and cannot heal | Twilight Giant | 0 |
+| Night Vision; Nocturnality: in full dark (night, caves) Strength I, Speed I and half a heart back each second (in `KnightOfMisfortune`, `nocturnality`) | Darkness | 9 |
+| A chime only you hear when a mob starts hunting you unseen or in the dark (in `KnightOfMisfortune`) | Darkness | 9 |
+| Steady Hand: falls shorter than 6 blocks do not hurt; bows and crossbows draw 25% faster (in `KnightOfMisfortune`) | Darkness | 8 |
+| Resonance: poems give back a quarter of their price and can be cast while silenced; spirituality comes back 25% faster (in `KnightOfMisfortune` and `KnightOfMisfortunePoems`) | Darkness | 7 |
+| Spirit Sight: spirits, summons, the undead and sleepers within 16 blocks are marked for you alone | Darkness | 6 |
+| Spirit Teeth: four spirits out at once (eight from Sequence 4) (in `KnightOfMisfortuneSpirits`) | Darkness | 5 |
+| Deep Night: Strength II and Regeneration I in full dark, Weakness I in bright day sun; Veil: still in the dark for 3 s, you are `Unnoticed` | Darkness | 4 |
+| Horror Aura: weaker enemies within 8 blocks (4 sneaking) tremble: weak mobs flee, weaker players are slowed, sick when they look at you | Darkness | 3 |
+| Presence of Concealment: no ability can pick you in the dark or while you sneak; enemies within 10 blocks are always slowed and cannot sprint (in `KnightOfMisfortune`) | Darkness | 2 |
+| Archangel Body: six more hearts, Strength I, Speed I; Ill Omen: whoever hurts you has a 25% chance to carry a level of Misfortune; Misfortune does not take on you (in `KnightOfMisfortune`) | Darkness | 1 |
+| Eternal Slumber: sleep, fear and taunts do not take, supernatural damage halved; Horror: every 6 s whoever looks at you within 24 blocks flinches; Ill Omen always, as Catastrophe | Darkness | 0 |
+| Strength I | Chained | 9 |
+| Lunatic Mind: fear and nausea do not take; Full Moon: on a full-moon night under the open sky Strength II and Speed I, Werewolf Form's madness fills twice as fast, Restraint cuts only 35% and Lunar Frenzy's crash lasts twice as long (in `Abomination`) | Chained | 8 |
+| Keen Senses: Speed I, Night Vision, and a sound only you hear when a mob starts hunting you out of sight (in `Abomination`) | Chained | 7 |
+| Unliving Body: Regeneration I; poison, hunger and freezing do not take; projectiles do 25% less (in `Abomination`) | Chained | 6 |
+| Weightless: no fall damage; spirits, ghosts and summons within 16 blocks are marked for you alone (in `Abomination`) | Chained | 5 |
+| Puppeteer: what you summon or take over lasts 1.5 times as long (in `Abomination`, `servantTicks`) | Chained | 4 |
+| Whispering Curse: whoever hits you in melee has a 15% chance to be cursed (Misfortune I); a hush does not stop your abilities (in `Abomination`) | Chained | 3 |
+| Bane Aura: enemies within 10 blocks carry Misfortune I; Misfortune, fear and decay do not take on you (`Abomination.baneAura`) | Chained | 2 |
+| Collection of Curses: the curses you lay last 1.5 times as long; a melee attacker is cursed 25% of the time (in `Abomination`) | Chained | 1 |
+| Chained Aura: enemies within 16 blocks are slowed and cannot teleport; a melee attacker takes 4 thorn damage (`Abomination.chainedAura`) | Chained | 0 |
+| Sequence Might: 5% more attack, defense, range, area and duration for every Sequence reached (5% at 9, 50% at 0), and 5% more attack and defense for every standing mausoleum; Law & Order: 2% less damage taken for every standing order (in `PrinceOfAbolition`) | Black Emperor | 9 |
+| Silver Tongue: Hero of the Village (better prices) | Black Emperor | 9 |
+| Physical Enhancement: Strength I and two more hearts; Mental Resistance: mind effects of this Pathway last half as long on you (hearts in `PrinceOfAbolition`, the rest in `PrinceOfAbolitionMarks`) | Black Emperor | 8 |
+| Everyone Has A Price: piglins never turn on you; Sanctuary round your mausoleums (in `PrinceOfAbolition`, `PrinceOfAbolitionMausoleums`) | Black Emperor | 7 |
+| Weakness Detection: a gold keyhole over the enemy you look at, for you alone; the first hit on a mob that was not after you is a crit (in `PrinceOfAbolition`) | Black Emperor | 6 |
+| Presence: weak hostile mobs (30 health or less) within 6 blocks are slowed and half as likely to pick you (`PrinceOfAbolition.presence`) | Black Emperor | 5 |
+| Favorable Ground: hidden or invisible enemies within 16 blocks cannot stay hidden near you, and the invisible ones glow (in `PrinceOfAbolition`) | Black Emperor | 4 |
+| Loose Order: projectiles coming at you drift up to 10 degrees off (in `PrinceOfAbolition`) | Black Emperor | 2 |
+| Beyond the World: damage with no attacker (lightning, explosions, magic, fire) is half lost (in `PrinceOfAbolition`) | Black Emperor | 1 |
+| Their Order: everything you leave standing lasts 25% longer, mausoleums too (`PrinceOfAbolition.duration`); Last Rebirth: with no mausoleum left but 3 orders standing, a killing blow puts you out of the world for 10 seconds and you rise where you fell, once every 10 minutes (`PrinceOfAbolitionMausoleums`) | Black Emperor | 0 |
+| Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight, and hidden things within 6 blocks show faintly to you; Whisper of the Hidden Sage: every 4 to 6 minutes your next ability costs nothing (`KnowledgeEmperor.mysteryPryerSenses`, the chime in `KnowledgeEmperor`) | Hermit | 9 |
+| Fighting Knowledge: attacks 10% faster, half a block more reach, every melee hit adds 5% Study (in `KnowledgeEmperor`, `beyonder/Physique`, `status/Study`) | Hermit | 8 |
+| Warlock's Mind: harmful effects put on you last a quarter less (in `KnowledgeEmperor`) | Hermit | 7 |
+| Starlight: at night under open sky, spirituality comes back 25% faster (`KnowledgeEmperor.starlight`) | Hermit | 5 |
+| Information Skin: damage with no attacker 25% less, knockback 25% less (`KnowledgeEmperor.informationSkin`, `status/SupernaturalResistance`, `beyonder/Physique`) | Hermit | 4 |
+| Clairaudience: a concealed enemy within 32 blocks that moves or strikes chimes from where it is, for you alone (`KnowledgeEmperor.clairaudience`) | Hermit | 3 |
+| Sage's Mind: nausea, blindness and darkness do not take; nobody can build Study on you (in `KnowledgeEmperor`) | Hermit | 2 |
+| Law of Three: the third cast in a row, each within 20 s of the last, is free and your hits do half again as much for 3 s (`KnowledgeEmperor.costFor`, `afterCast`) | Hermit | 1 |
+| Embodiment: enemies within 24 blocks gain 2% Study a second; your Study fades half as fast (`KnowledgeEmperor.hermitPresence`) | Hermit | 0 |
+| Quick Study: an ability cast again within 20 s of the last time costs 10% less (`Illuminator.costFor`) | Paragon | 9 |
+| Field Physique: two more hearts; falls, drowning, cacti and walls hurt a quarter less (in `Illuminator`) | Paragon | 8 |
+| Appraiser's Eye: the name and health of the enemy you look at (24 blocks) by the hotbar, in its weakness's color once Appraised (in `Illuminator`, `combat/HudCounter`) | Paragon | 7 |
+| Craftsman's Hands: the Workshop wheel's cooldowns 15% shorter, what it makes lasts 25% longer (`IlluminatorWorkshop`, `Illuminator.lasting`) | Paragon | 6 |
+| Starlight: at night under open sky, spirituality comes back 20% faster and you see in the dark (`Illuminator.starlight`) | Paragon | 5 |
+| Constructor's Bond: your constructs within 16 blocks heal 1% a second and are traced for you (`Illuminator.constructorsBond`) | Paragon | 4 |
+| Absorption: every enemy within 6 blocks loses 1 a second and you heal half of it, 2 a second at most (`Illuminator.absorption`) | Paragon | 3 |
+| Analysis: the concealed, unnoticed and invisible within 16 blocks are dragged into the open (`status/Exposed`) and marked for you, as are those with a Substitute ready (`Illuminator.analysis`) | Paragon | 2 |
+| Enlightenment Aura: allies within 16 blocks (you too) spend 10% less on every ability, and nausea and blindness on them last half as long (`Illuminator.auraCost`, `enlightenmentAura`, the effect event in `Illuminator`) | Paragon | 1 |
+| Reality Knowledge: your Appraised marks last twice as long; nobody can Appraise you, lock your abilities or build Study on you (in `Illuminator`) | Paragon | 0 |
+| Physical Enhancement: Strength I | Condenser | 9 |
+| Stargazing: standing still for 3 s under the open sky brings spirituality back 30% faster, twice that at night (`StarDragon.stargazing`) | Condenser | 9 |
+| Spiritual Intuition: a chime and a ring on the ground, for you alone, when a mob starts hunting you from out of sight (in `StarDragon`) | Condenser | 8 |
+| Star's Embrace: two more hearts and half fall damage (in `StarDragon`) | Condenser | 7 |
+| Sense of Passages: the concealed, unnoticed and invisible within 12 blocks are outlined for you and cannot stay unnoticed (`StarDragon.senseOfPassages`) | Condenser | 6 |
+| Starlight Scales: Resistance I, half knockback, fast swimming in water (`StarDragon.starlightScales`, its footing in `StarDragon`) | Condenser | 5 |
+| Dense Body: nothing pulls, pushes or lifts you (`Spells.addMoveImmunity`), no knockback, no fall damage (in `StarDragon`) | Condenser | 4 |
+| Fission Touch: a blow you strike arcs on to the nearest other enemy within 4 blocks for a quarter of it (in `StarDragon`) | Condenser | 3 |
+| Radiance: enemies within 8 blocks are burned 4 a second, twice the undead; only a glow is drawn (`StarDragon.radiance`) | Condenser | 2 |
+| Gravity Authority: no Heaviness takes on you (`Weight.addImmunity`), and projectiles of the other side within 6 blocks fly at half speed (in `StarDragon`) | Condenser | 1 |
+| Weight and Density: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`), and your steps shake the ground (in `StarDragon`) | Condenser | 0 |
+| Spirit Sense: night vision wherever it is dark (`Observer.spiritSense`), and a chime when a mob starts hunting you from out of sight (in `Observer`) | Sublunary Eye | 9 |
+| Reporter's Hands: Speed I, and 20% faster attacks (in `Observer`) | Sublunary Eye | 8 |
+| Painter's Eye: others' hung Paintings and hidden Traps within 16 blocks show for you, and a Painting new to you says who made it and what it does (`Observer.paintersEye`) | Sublunary Eye | 7 |
+| Fiction and Reality: Blindness, Nausea and Darkness on you last 40% shorter (an `EffectDuration` rule in `Observer`) | Sublunary Eye | 6 |
+| Featherfall: no fall damage, and sneaking in the air you drift down slowly (in `Observer`) | Sublunary Eye | 5 |
+| Demigod Body: two more hearts (`Physique.keep`), and Teleport roots on you last half as long (`Root.addDurationScale`, in `Observer`) | Sublunary Eye | 4 |
+| Prayers Heard: an ally within 48 blocks under 30% health prays: a chime, and you see them through walls for 5 seconds (`Observer.prayersHeard`) | Sublunary Eye | 3 |
+| Shadow Body: nothing roots you in place or freezes you (`Root.addImmunity`, `Freeze.addImmunity`, in `Observer`) | Sublunary Eye | 2 |
+| Eyes Everywhere: Observation builds twice as fast (`Observation.addSpeed`), and every living thing in your Territory shows through walls (in `Observer`) | Sublunary Eye | 1 |
+| Sublunary Sight: every living thing within 64 blocks shows, nothing hidden stays hidden within 32, True Sight is always open, and attacks on you do 20% less (in `Observer`) | Sublunary Eye | 0 |
+| Dreamless: no power of sleep or dreams takes you, no phantoms, Luck I; the threads you hold of whoever you look at show (`BladeOfFatePassives`) | Eternal Edict | 9 |
+| Hears what hides: hidden and invisible creatures within 12 blocks are outlined (`BladeOfFatePassives.hearHidden`) | Eternal Edict | 8 |
+| Danger Premonition: a thread twitches about a second before a blow, shot or blast lands; Speed I (`BladeOfFatePassives.premonition`) | Eternal Edict | 7 |
+| Mute: sculk sensors and wardens do not hear your steps, swings and shots (`BladeOfFatePassives.isMuted`) | Eternal Edict | 6 |
+| Deceased: the undead leave you alone until you strike one, no need for air, poison, wither and hunger do not take, a search from beyond 32 blocks finds a dead man (`BladeOfFatePassives.deceased`) | Eternal Edict | 5 |
+| Partial Godhood: four more hearts and two for each Sequence past 4, Resistance I, half of any Misfortune; holds, fear and faltering last half as long (`BladeOfFatePassives.partialGodhood`) | Eternal Edict | 4 |
+| Prayers: you hear prayers to the Goddess of Fate at Ritual Tables within 256 blocks, and can answer; Regeneration I (`BladeOfFatePassives.prayed`) | Eternal Edict | 3 |
+| Eyeless: nothing blinds you, Night Vision, and everything alive within 48 blocks that your eyes would miss shows through walls (`BladeOfFatePassives.eyeless`) | Eternal Edict | 2 |
+| Severing Blows: a fifth of a plain blow goes past armour, what is left below 5% of its health ends, a thread once a second; Strength II (in `BladeOfFatePassives`) | Eternal Edict | 1 |
+| Eternal Life: killed, you come back out of the river of fate if 4 others live within 64 blocks (8, 16, then 32 for each time again within ten minutes); Resistance II (`BladeOfFateJudgement.diedNot`) | Eternal Edict | 0 |
 
 To add one, add a line to that list (and a row here):
 
 ```java
 effect(4, MobEffects.SATURATION);                           // every Pathway, from Sequence 4, level I
 effect(6, MobEffects.NIGHT_VISION, 1);                      // the last number is the level: 0 = I, 1 = II
-effect("Pale Emperor", 5, MobEffects.FIRE_RESISTANCE, 0);   // one Pathway only (the exact Pathway name)
+effect("Death", 5, MobEffects.FIRE_RESISTANCE, 0);   // one Pathway only (the exact Pathway name)
 custom(3, player -> player.clearFire());                    // anything that is not a potion effect
 custom("Wanderer", 2, player -> { ... });               // the same for one Pathway
 ```
@@ -251,20 +251,20 @@ How they behave:
 - When the player no longer has the Sequence or the Pathway (only commands can do that), the effect runs out on its own within `EFFECT_TICKS`. A `custom` action just stops, so use it for things that need no undoing.
 - A misspelt Pathway name stops the game with a message that lists the valid names, instead of a passive that silently never works.
 
-Thunder God passives:
+Tyrant passives:
 
 | Passive | Pathway | From Sequence |
 | --- | --- | --- |
-| Strength I, Water Breathing, water movement efficiency, half-duration fear | Thunder God | 9 |
-| Physical Enhancement: two extra hearts | Thunder God | 8 |
-| Sea’s Favor: wet damage/defense and regeneration; Navigation | Thunder God | 7 |
-| Night Vision and half fall damage | Thunder God | 6 |
-| Aquatic followers and hostile aquatic hesitation | Thunder God | 5 |
-| Spiritual Intuition warning and additional 10% damage reduction | Thunder God | 4 |
-| Home Turf: wet damage/defense bonuses improve to 25% | Thunder God | 3 |
-| Storm-born: damage with no attacker falls to 40% | Thunder God | 2 |
-| Authority of Thunder: lightning immunity and Rage near landed bolts | Thunder God | 1 |
-| Tyrant: fear immunity and threatening aura | Thunder God | 0 |
+| Strength I, Water Breathing, water movement efficiency, half-duration fear | Tyrant | 9 |
+| Physical Enhancement: two extra hearts | Tyrant | 8 |
+| Sea’s Favor: wet damage/defense and regeneration; Navigation | Tyrant | 7 |
+| Night Vision and half fall damage | Tyrant | 6 |
+| Aquatic followers and hostile aquatic hesitation | Tyrant | 5 |
+| Spiritual Intuition warning and additional 10% damage reduction | Tyrant | 4 |
+| Home Turf: wet damage/defense bonuses improve to 25% | Tyrant | 3 |
+| Storm-born: damage with no attacker falls to 40% | Tyrant | 2 |
+| Authority of Thunder: lightning immunity and Rage near landed bolts | Tyrant | 1 |
+| Tyrant: fear immunity and threatening aura | Tyrant | 0 |
 
 ## Digestion
 
@@ -328,7 +328,7 @@ Digestion.requirement = AdvancementRequirement.DIGESTED.and(new DrankPotionRequi
 
 Acting would add a fourth digestion source: call `Digestion.add(player, percent)` from wherever an acting rule is followed, with its rate in `DigestionRates`.
 
-## Snake Of Mercury
+## Wheel Of Fortune
 
 All seven player keys are implemented; native geometry/duration uses the material
 Wheel, which obeys and spends a signed luck reserve.
@@ -348,11 +348,11 @@ adds prophecy entries; Wheel of Fortune (0) adds the capstone and Fate Authority
 Full controls, costs, signed transfers, passives, limitations and checks:
 [SNAKE_OF_MERCURY.md](pathways/SNAKE_OF_MERCURY.md).
 
-## White Angel
+## Sun
 
-[White Angel](pathways/white_angel/WHITE_ANGEL.md) implements all 29 abilities on keys 1–7, from Bard (9) through Sun (0). See the linked tables for unlocks, costs, Justice principles, pact consent and passives.
+[Sun](pathways/white_angel/WHITE_ANGEL.md) implements all 29 abilities on keys 1–7, from Bard (9) through Sun (0). See the linked tables for unlocks, costs, Justice principles, pact consent and passives.
 
-## Nature Walker
+## Mother
 
 The [playable catalog](pathways/nature_walker/NATURE_WALKER_GAMEPLAY.md) contains all 39 active entries and
 higher-sequence upgrades, with combat passives through Mother. Existing spirituality

@@ -46,7 +46,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Vortex (key 6 of the Truth Pathway, Sequence 3): creatures are tied into a web and the weaver draws what flows
+ * The Vortex (key 6 of the Chaos Mist Pathway, Sequence 3): creatures are tied into a web and the weaver draws what flows
  * between them. Weave the Vortex opens a screen (client/truth/TruthVortexScreen): the parties stand in a ring, a line
  * is dragged from one to another, and every line is one trade (Flow). The server remembers the parties it sent and
  * checks everything that comes back (weave).

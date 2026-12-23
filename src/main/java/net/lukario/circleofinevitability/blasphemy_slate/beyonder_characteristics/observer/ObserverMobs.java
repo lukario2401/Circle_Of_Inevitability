@@ -13,7 +13,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Observer abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit), with the looks of the
+ * Sublunary Eye abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit), with the looks of the
  * player's (ObserverFx).
  *
  *   1  Territory (9: a pulse round it)            2  Held in Sight (8: it cannot move while seen)

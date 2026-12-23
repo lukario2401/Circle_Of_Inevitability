@@ -32,7 +32,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import java.util.UUID;
 
 /**
- * Key 4 of the Truth Pathway, Ambition (Ambitionist, Sequence 6): wanting something above you makes you stronger, and
+ * Key 4 of the Chaos Mist Pathway, Ambition (Ambitionist, Sequence 6): wanting something above you makes you stronger, and
  * nothing holds you while you want it. The Mythical Form is on the same wheel (TruthForm).
  */
 public final class TruthAmbition {

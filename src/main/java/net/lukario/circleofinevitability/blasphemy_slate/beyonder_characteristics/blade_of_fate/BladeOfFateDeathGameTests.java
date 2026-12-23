@@ -47,7 +47,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Key 5 and the passives of Sequence 5 and 4 of the Blade Of Fate Pathway, FalseBody and DeclaredDead. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
+/** Key 5 and the passives of Sequence 5 and 4 of the Eternal Edict Pathway, FalseBody and DeclaredDead. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
 public final class BladeOfFateDeathGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

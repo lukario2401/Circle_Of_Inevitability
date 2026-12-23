@@ -53,7 +53,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What the world does to the guilty (key 3 of the Truth Pathway, Accuse). Each crime has a pool of three punishments and
+ * What the world does to the guilty (key 3 of the Chaos Mist Pathway, Accuse). Each crime has a pool of three punishments and
  * the accuser does not choose. From Overseer (Sequence 4) a verdict is a sentence: the punishment comes back at half
  * strength every SENTENCE_EVERY until the guilty one is dead or an hour has passed (cleansing by a higher Sequence than
  * the accuser's lifts it). A player's sentence waits while they are offline; a mob's sentence ends with the mob.

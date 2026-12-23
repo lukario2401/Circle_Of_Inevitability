@@ -23,7 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiPredicate;
 
 /**
- * The Wheel of Fortune: the Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway, a 3D die of old bone with
+ * The Wheel of Fortune: the Uniqueness of the Wheel Of Fortune (Wheel of Fortune) Pathway, a 3D die of old bone with
  * glowing pips (luka, 2026-12-19). docs/SEALED_ARTIFACTS.md describes it for players; the shared plan is
  * /mnt/project-files/wheel-of-fortune/CONTRACT.md.
  *
@@ -42,7 +42,7 @@ public final class WheelOfFortune {
     public static final String ID = "wheel_of_fortune";
     public static final String NAME = "The Wheel of Fortune";
     /** As the tooltip names it ("the Uniqueness of ..."). */
-    public static final String PATHWAY = "the Snake Of Mercury (Wheel of Fortune) Pathway";
+    public static final String PATHWAY = "the Wheel Of Fortune Pathway";
 
     /** How strong its effects are: held, elsewhere on you. */
     public static final float AWAKE_POWER = (float) WheelOfFortuneTuning.AWAKE_POWER, DORMANT_POWER = (float) WheelOfFortuneTuning.CARRIED_POWER;

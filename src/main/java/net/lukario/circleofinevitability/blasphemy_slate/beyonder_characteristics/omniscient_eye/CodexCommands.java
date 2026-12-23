@@ -25,7 +25,7 @@ public final class CodexCommands {
                         var p=EntityArgument.getPlayer(ctx,"player");
                         var power=Codex.catalog().get(StringArgumentType.getString(ctx,"ability"));
                         if(!Codex.learn(p,power,100)) {
-                            ctx.getSource().sendFailure(Component.literal("Choose a copyable ability at the target's Sequence or weaker; target must be an Omniscient Eye at Sequence 6 or stronger."));return 0;
+                            ctx.getSource().sendFailure(Component.literal("Choose a copyable ability at the target's Sequence or weaker; target must be a White Tower at Sequence 6 or stronger."));return 0;
                         }
                         ctx.getSource().sendSuccess(()->Component.literal("Fully studied "+power.name()+" for "+p.getName().getString()),true);return 1;
                     }))))
@@ -33,7 +33,7 @@ public final class CodexCommands {
                 .executes(ctx->{
                     var p=EntityArgument.getPlayer(ctx,"player");
                     if(!Codex.enabled(p)) {
-                        ctx.getSource().sendFailure(Component.literal("Target must be an Omniscient Eye at Sequence 6 or stronger."));return 0;
+                        ctx.getSource().sendFailure(Component.literal("Target must be a White Tower at Sequence 6 or stronger."));return 0;
                     }
                     int count=Codex.learnAll(p);
                     ctx.getSource().sendSuccess(()->Component.literal("Fully studied "+count+" eligible abilities for "+p.getName().getString()),true);

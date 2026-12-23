@@ -21,7 +21,7 @@ import java.util.function.ToIntFunction;
 
 /**
  * Shade: how gray a creature is, 0 to 100. 0 stands fully in the light or fully in the dark; 100 lives in the gray,
- * where everything has a price. The grayer, the cheaper and surer a deal with it (the Truth pathway).
+ * where everything has a price. The grayer, the cheaper and surer a deal with it (the Chaos Mist pathway).
  *
  *   int shade = Shade.of(entity);                 // what it is by nature, plus what deals did to it
  *   Shade.raise(entity, Shade.PER_DEAL);          // it took a deal: grayer, and it stays so (saved, kept through death)
@@ -41,9 +41,9 @@ public final class Shade {
 
     /** Pathways that stand further to one side than most (every other Beyonder is MIDDLE). */
     private static final Map<String, Integer> PATHWAYS = Map.of(
-            "White Angel", DEVOUT, "Hand Of God", DEVOUT, "Hand Of Order", 30,
-            "Dark Angel", CORRUPTED, "Profane Presbyter", CORRUPTED, "Abomination", CORRUPTED, "Filthy Monarch", CORRUPTED,
-            "Attendant Of Mysteries", 60, "Truth", 90);
+            "Sun", DEVOUT, "Twilight Giant", DEVOUT, "Justiciar", 30,
+            "Hanged Man", CORRUPTED, "Profane Presbyter", CORRUPTED, "Chained", CORRUPTED, "Abyss", CORRUPTED,
+            "Fool", 60, "Chaos Mist", 90);
 
     private static final String KEY = "circle_of_inevitability_shade";
     private static final List<ToIntFunction<LivingEntity>> RULES = new ArrayList<>();

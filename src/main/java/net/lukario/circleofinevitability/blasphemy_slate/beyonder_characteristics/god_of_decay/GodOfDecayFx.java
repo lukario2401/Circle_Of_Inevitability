@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/** God of Decay presentation only. No damage, status application, terrain edits or forced movement.
+/** Second Law presentation only. No damage, status application, terrain edits or forced movement.
  * Timed models expire on their own; end(...) cancels a cast's tagged models early. The ability owns
  * periodic calls and therefore stops them when dispelled. See docs/pathways/god_of_decay/GOD_OF_DECAY_FX.md for the contract.
  */
@@ -428,7 +428,7 @@ public final class GodOfDecayFx {
                     for (String name : names()) {
                         Later.run(sl, delay, () -> {
                             if (!viewer.isAlive() || viewer.level() != sl || viewer.hasDisconnected()) return;
-                            viewer.sendOverlayMessage(Component.literal("God of Decay FX: " + name));
+                            viewer.sendOverlayMessage(Component.literal("Second Law FX: " + name));
                             show(sl, viewer, name);
                         });
                         delay += 100;
@@ -440,7 +440,7 @@ public final class GodOfDecayFx {
                         .executes(ctx -> {
                             String name = StringArgumentType.getString(ctx, "name");
                             if (show(ctx.getSource().getLevel(), ctx.getSource().getPlayerOrException(), name)) return 1;
-                            ctx.getSource().sendFailure(Component.literal("Unknown God of Decay FX: " + name));
+                            ctx.getSource().sendFailure(Component.literal("Unknown Second Law FX: " + name));
                             return 0;
                         })));
     }

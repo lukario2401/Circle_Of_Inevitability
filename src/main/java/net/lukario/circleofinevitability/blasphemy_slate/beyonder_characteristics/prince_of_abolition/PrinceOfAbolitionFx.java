@@ -40,7 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Prince Of Abolition (the Black Emperor pathway) looks and sounds: every key, both casts, every wheel entry,
+ * How the Black Emperor (the Black Emperor pathway) looks and sounds: every key, both casts, every wheel entry,
  * the mausoleums, the Order counter, what grows at higher Sequences and the passives that show. Visual only: nothing
  * here hurts, holds, seals, hides, revives or moves anyone. The ability code does that, at the ticks named by the
  * constants below (..._LANDS, ..._SLAMS, ..._RISEN...), with Later.run. See docs/pathways/PRINCE_OF_ABOLITION.md.

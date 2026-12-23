@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Every look and sound of the Dark Angel (DarkAngel.java). The abilities only call these; colors and particles are
+ * Every look and sound of the Hanged Man (DarkAngel.java). The abilities only call these; colors and particles are
  * at the top. Shadows are near-black violet, profane words crimson, sin and blood dark red, the Angel's light a cold
  * grey-violet. Some models are borrowed from the Profane Presbyter (HangedManFx): the two are the same Pathway family.
  */

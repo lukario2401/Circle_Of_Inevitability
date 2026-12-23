@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Angel Of Redemption's Bestiary (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "The Bestiary"): one declaration per
+ * The Eternal Aeon Pathway's Bestiary (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md, "The Bestiary"): one declaration per
  * creature feeds both the Summoning Dance (a 25-second loan of its power) and Contracts (its power for good).
  *
  * To add a creature: one more Bestiary.creature(...) chain in the static block below, with its power written in

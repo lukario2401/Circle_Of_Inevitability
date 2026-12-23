@@ -38,7 +38,7 @@ import java.util.UUID;
  * stays until it dies or is sent away, and is saved with the mob. It is made one by command only:
  *
  *   /beyondermob friend <mobs> [player]       /beyondermob unfriend <mobs>
- *   /beyondermob summon zombie "Hand Of Order" 7 ~ ~ ~ 1 friend
+ *   /beyondermob summon zombie "Justiciar" 7 ~ ~ ~ 1 friend
  *
  * From code:
  *   MobFriends.befriend(mob, player)     // false if it is another player's friend, or the player has MAX_FRIENDS around

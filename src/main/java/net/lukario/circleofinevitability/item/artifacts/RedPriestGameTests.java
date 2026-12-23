@@ -81,7 +81,7 @@ public final class RedPriestGameTests {
         h.assertTrue(U.requiredLevel(9) == RedPriest.LOW && U.requiredLevel(3) == RedPriest.LOW, "Sequence 3-9 from the start");
         h.assertTrue(U.requiredLevel(2) == RedPriest.HIGH && U.requiredLevel(1) == RedPriest.HIGH, "Sequence 1-2 need High");
         h.assertTrue(U.requiredLevel(0) == RedPriest.EXTREME, "Sequence 0 needs Extreme");
-        h.assertTrue(U.powers().stream().anyMatch(power -> power.name().contains("Hunter's Trap")), "It lends the Conqueror's keys");
+        h.assertTrue(U.powers().stream().anyMatch(power -> power.name().contains("Hunter's Trap")), "It lends the Red Priest's keys");
         h.assertTrue(U.power("red_priest/iron_blood") != null && U.power("red_priest/crimson_dominion") != null,
                 "And its own abilities");
         h.assertTrue(U.powers().getFirst().sequence() == 0 && U.powers().getFirst().id().startsWith("red_priest/"),

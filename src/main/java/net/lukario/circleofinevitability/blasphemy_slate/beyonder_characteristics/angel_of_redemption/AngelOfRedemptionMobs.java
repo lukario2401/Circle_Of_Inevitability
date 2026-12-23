@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Angel Of Redemption abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
+ * Eternal Aeon abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit).
  *
  *   1  Rhythm Step (9)        2  Misfortune Gift (8)      3  Contracted Spirit (7: a bat spirit fights for it)
  *   4  Erupt (6)              5  Magnified Fate (5)       6  Circle (4: you are snapped back to where you stood)
@@ -99,7 +99,7 @@ public final class AngelOfRedemptionMobs {
                 }));
     }
 
-    /** Remembers the deepest hit an Angel Of Redemption mob took (for its Reenactment). */
+    /** Remembers the deepest hit an Eternal Aeon mob took (for its Reenactment). */
     static void hurt(net.minecraft.world.entity.LivingEntity mob, float amount) {
         if (mob instanceof net.minecraft.world.entity.Mob && AngelOfRedemption.PATHWAY.equals(net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders.pathwayOf(mob)))
             mob.getPersistentData().putFloat(LAST_HIT, Math.max(mob.getPersistentData().getFloatOr(LAST_HIT, 0f), amount));

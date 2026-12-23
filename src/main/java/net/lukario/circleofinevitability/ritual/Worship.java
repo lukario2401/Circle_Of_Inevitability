@@ -181,7 +181,7 @@ public final class Worship {
     }
 
     // =========================
-    // For abilities (the Angel Of Redemption's Enigmatic Dance and Contracts)
+    // For abilities (the Eternal Aeon Pathway's Enigmatic Dance and Contracts)
     // =========================
 
     private static final List<java.util.function.BiConsumer<ServerPlayer, String>> PRAYERS = new java.util.ArrayList<>();

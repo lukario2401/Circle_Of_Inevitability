@@ -38,7 +38,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
- * The Death Uniqueness's servant (item/artifacts/death/DeathServant) casting the Pale Emperor's Sequence 9 to 5
+ * The Death Uniqueness's servant (item/artifacts/death/DeathServant) casting the Death Pathway's Sequence 9 to 5
  * abilities on its own, through this public door into the pathway's package-private numbers, helpers and looks.
  * Used only by item/artifacts/death/ServantAbilitiesLower: the player's own wheels are untouched.
  *

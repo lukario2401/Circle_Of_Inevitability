@@ -16,7 +16,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Death servant's Sequence 9 to 5 abilities: everything the Pale Emperor (the Death Pathway) has from Corpse
+ * The Death servant's Sequence 9 to 5 abilities: everything the Death (the Death Pathway) has from Corpse
  * Collector to Gatekeeper, cast by the servant on its own in a fight, plus three the novel gives those Sequences that
  * the class leaves out (Collector's Hook, Grave Shot, Gatekeeper's Ward). The casts themselves live in the pathway's
  * package (pale_emperor/LowerServantLent), so they keep the class's numbers, helpers and looks.

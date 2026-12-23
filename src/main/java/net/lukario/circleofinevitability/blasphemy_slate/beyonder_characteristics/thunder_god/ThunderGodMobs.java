@@ -15,7 +15,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Thunder God abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobKit). The player
+ * Tyrant abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobKit). The player
  * abilities are written for players, so these are short mob versions of them.
  *
  *   1  Heavy Blow (9: in melee)                 2  Rage (8: when hurt, stronger and faster)
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class ThunderGodMobs {
 
-    private static final String P = "Thunder God";
+    private static final String P = "Tyrant";
     private static final int STORM = 0x8FB8FF, WATER = 0x2A6BD8, WIND = 0xCFE8F0;
 
     private ThunderGodMobs() {}

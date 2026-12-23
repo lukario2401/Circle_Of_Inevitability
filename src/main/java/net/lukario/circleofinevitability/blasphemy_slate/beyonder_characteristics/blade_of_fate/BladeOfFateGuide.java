@@ -11,7 +11,7 @@ import java.util.List;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Blade Of Fate Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover
+ * The Eternal Edict Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover
  * text; its details come from details(key), built from the classes' constants. A new entry with no line there still gets a
  * card.
  */
@@ -62,7 +62,7 @@ public final class BladeOfFateGuide {
                 + pct(BladeOfFatePassives.SEVERING_ENDS) + " of its health ends (bosses " + pct(BladeOfFatePassives.SEVERING_ENDS_BOSS) + "). Once a second a blow gathers a thread. You also have Strength II.");
         passive(cards, "Eternal Life", "eternal_life", BladeOfFate.ETERNAL_EDICT, "Killed, you come back out of the river of fate.", "It needs " + BladeOfFateJudgement.LIVES[0] + " other lives within " + b(BladeOfFateJudgement.LIVES_RADIUS) + " blocks, and keeps you " + s(BladeOfFateJudgement.RETURN_TICKS[0])
                         + "s. Again within ten minutes: " + BladeOfFateJudgement.LIVES[1] + ", then " + BladeOfFateJudgement.LIVES[2] + ", then " + BladeOfFateJudgement.LIVES[3] + " lives. You also have Resistance II.");
-        return new AbilityGuide("Blade Of Fate", cards);
+        return new AbilityGuide("Eternal Edict", cards);
     }
 
     /** The numbers of an entry; "" when its hover text already says all. */

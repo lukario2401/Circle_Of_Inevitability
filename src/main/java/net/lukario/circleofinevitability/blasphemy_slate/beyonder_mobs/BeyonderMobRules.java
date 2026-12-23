@@ -37,7 +37,7 @@ import java.util.function.Supplier;
  *   - a hostile one (its class implements Enemy) is a HOSTILE Beyonder by itself, nothing to do;
  *   - to make it a boss, or give it its own odds, add a line to the static block at the bottom:
  *         register(ModEntities.MY_BOSS.get(), BOSS);
- *         register(ModEntities.MY_GHOUL.get(), Rule.chance(0.20).pathways("Hand Of Order")
+ *         register(ModEntities.MY_GHOUL.get(), Rule.chance(0.20).pathways("Justiciar")
  *                 .sequence(8, 70, 0.5, 0.3).sequence(7, 30, 1.0, 0.5));
  *   - to keep a hostile mob from ever being one: register(EntityTypes.SILVERFISH, Rule.NEVER);
  *   (register can also be called from anywhere else, any time before the mob spawns, e.g. in common setup.)
@@ -86,7 +86,7 @@ public final class BeyonderMobRules {
     // Looks (BeyonderMobs)
     // =========================
 
-    /** The name above its head ("Zombie (Hand Of Order, Sequence 7)"). False: no name is given at all. */
+    /** The name above its head ("Zombie (Justiciar, Sequence 7)"). False: no name is given at all. */
     public static boolean SHOW_NAME = true;
     /** True: the name shows always, like a player's. False: only when you look straight at the mob. */
     public static boolean NAME_ALWAYS_VISIBLE = true;
@@ -106,7 +106,7 @@ public final class BeyonderMobRules {
 
     /** Each Pathway's Uniqueness (the Pathway's name, as in SequenceCommands.PATHWAYS). Map.ofEntries: no limit. */
     public static final Map<String, Supplier<? extends Item>> UNIQUENESSES = Map.ofEntries(
-            Map.entry("Conqueror", ModItems.RED_PRIEST),                     // the Red Priest, a war spear
+            Map.entry("Red Priest", ModItems.RED_PRIEST),                     // the Red Priest, a war spear
             Map.entry(PrinceOfAbolition.PATHWAY, ModItems.BLACK_EMPEROR),    // the Black Emperor, a crown
             Map.entry(KnightOfMisfortune.PATHWAY, ModItems.UNLIT_ROAD),      // the Unlit Road (Darkness), boots
             Map.entry(AngelOfRedemption.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
@@ -114,7 +114,7 @@ public final class BeyonderMobRules {
             Map.entry(PaleEmperor.PATHWAY, ModItems.DEATH_LANTERN),          // the Death Lantern, a soul lantern
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.PATHWAY,
                     ModItems.DOOR),                                          // the Key With No Door, a starlight key
-            Map.entry("Attendant Of Mysteries", ModItems.FOOL),              // the Fool's Mask, a blank clown mask
+            Map.entry("Fool", ModItems.FOOL),              // the Fool's Mask, a blank clown mask
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.dark_angel.DarkAngel.PATHWAY,
                     ModItems.HANGED_MAN),                                    // the Hanged Man, a soul glove
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury.PATHWAY,
@@ -124,8 +124,8 @@ public final class BeyonderMobRules {
 
     /**
      * Uniquenesses of another Pathway, dropped by the bosses of Pathways near it, beside (not instead of) their own: the
-     * Mist Sphere (the Truth Pathway's own, a Son of Chaos Pathway) also comes from Prince Of
-     * Abolition and Hand Of Order Sequence 0 and 1 bosses (luka 2026-12-21). Each one rolls by itself, at
+     * Mist Sphere (the Chaos Mist Pathway's own, a Son of Chaos Pathway) also comes from Prince Of
+     * Abolition and Justiciar Sequence 0 and 1 bosses (luka 2026-12-21). Each one rolls by itself, at
      * BORROWED_DROP_CHANCE. A new one: one entry here per Pathway that may drop it.
      */
     public static final Map<String, List<Supplier<? extends Item>>> BORROWED_UNIQUENESSES = Map.ofEntries(

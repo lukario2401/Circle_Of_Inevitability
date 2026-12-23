@@ -34,17 +34,17 @@ public final class HangedManPowerGameTests {
 
     private HangedManPowerGameTests() {}
 
-    /** A Key Of Stars soul lends its whole soul (every key form and wheel entry it reaches); a stronger one more; R takes its best. */
+    /** A Door soul lends its whole soul (every key form and wheel entry it reaches); a stronger one more; R takes its best. */
     private static void abilities(GameTestHelper h) {
         TestKit.room(h);
-        Soul weak = Soul.of(EntityTypes.HUSK, 25f, "Key Of Stars", 9, 0);
-        Soul strong = Soul.of(EntityTypes.HUSK, 60f, "Key Of Stars", 4, 0);
+        Soul weak = Soul.of(EntityTypes.HUSK, 25f, "Door", 9, 0);
+        Soul strong = Soul.of(EntityTypes.HUSK, 60f, "Door", 4, 0);
         List<AbilityCatalog.Power> few = HangedManPowers.abilitiesOf(weak);
         List<AbilityCatalog.Power> many = HangedManPowers.abilitiesOf(strong);
-        h.assertTrue(!few.isEmpty(), "A Sequence 9 Key Of Stars soul lends at least Door Opening");
-        h.assertTrue(many.equals(AbilityCatalog.soulPowers("Key Of Stars", 4)), "The same powers Grazing takes from such a soul");
+        h.assertTrue(!few.isEmpty(), "A Sequence 9 Door soul lends at least Door Opening");
+        h.assertTrue(many.equals(AbilityCatalog.soulPowers("Door", 4)), "The same powers Grazing takes from such a soul");
         for (AbilityCatalog.Power a : many) {
-            h.assertTrue("Key Of Stars".equals(a.cast().pathway()), "Only its own Pathway: " + a.name());
+            h.assertTrue("Door".equals(a.cast().pathway()), "Only its own Pathway: " + a.name());
             h.assertTrue(a.sequence() >= 4, "Only what Sequence 4 reaches: " + a.name());
         }
         h.assertTrue(many.size() >= few.size() && many.containsAll(few), "A stronger soul lends everything a weaker one does");
@@ -77,8 +77,8 @@ public final class HangedManPowerGameTests {
     private static void cooldown(GameTestHelper h) {
         TestKit.room(h);
         ServerPlayer p = TestKit.player(h, "hm-cooldown");
-        Soul nine = Soul.of(EntityTypes.HUSK, 25f, "Hand Of Order", 9, 1);
-        Soul zero = Soul.of(EntityTypes.WITHER, 600f, "Hand Of Order", 0, 1);
+        Soul nine = Soul.of(EntityTypes.HUSK, 25f, "Justiciar", 9, 1);
+        Soul zero = Soul.of(EntityTypes.WITHER, 600f, "Justiciar", 0, 1);
         h.assertTrue(HangedManPowers.cooldownOf(nine) == HangedManPowers.COOLDOWN_BASE, "Sequence 9 waits the base time");
         h.assertTrue(HangedManPowers.cooldownOf(zero) == HangedManPowers.COOLDOWN_BASE + 9 * HangedManPowers.COOLDOWN_PER_SEQUENCE,
                 "Sequence 0 waits the longest");
@@ -97,12 +97,12 @@ public final class HangedManPowerGameTests {
         h.succeed();
     }
 
-    /** A slotted Hand Of God soul gives its Strength I (its Sequence 9 passive) to a player of no Pathway. */
+    /** A slotted Twilight Giant soul gives its Strength I (its Sequence 9 passive) to a player of no Pathway. */
     private static void passives(GameTestHelper h) {
         TestKit.room(h);
         ServerPlayer p = TestKit.player(h, "hm-passives");
-        Soul soul = Soul.of(EntityTypes.HUSK, 25f, "Hand Of God", 9, 0);
-        h.assertTrue(HangedManPowers.of(soul).hasPassives(), "A Hand Of God soul gives passives");
+        Soul soul = Soul.of(EntityTypes.HUSK, 25f, "Twilight Giant", 9, 0);
+        h.assertTrue(HangedManPowers.of(soul).hasPassives(), "A Twilight Giant soul gives passives");
         Function<ServerPlayer, List<Soul>> real = HangedManPowers.slottedSource();
         HangedManPowers.setSlotted(who -> who == p ? List.of(soul) : real.apply(who));
         h.addCleanup(ok -> HangedManPowers.setSlotted(real));
@@ -119,25 +119,25 @@ public final class HangedManPowerGameTests {
         BeyonderMobs.clear(plain);
         h.assertFalse(Soul.of(plain, 0).isBeyonder(), "A plain husk's soul has no Pathway");
         Mob beyonder = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 2));
-        BeyonderMobs.make(beyonder, "Star Dragon", 7);
+        BeyonderMobs.make(beyonder, "Condenser", 7);
         Soul soul = Soul.of(beyonder, 2);
-        h.assertTrue(soul.isBeyonder() && "Star Dragon".equals(soul.pathway()) && soul.sequence() == 7, "It keeps Star Dragon 7");
+        h.assertTrue(soul.isBeyonder() && "Condenser".equals(soul.pathway()) && soul.sequence() == 7, "It keeps Condenser 7");
         h.assertTrue(soul.slot() == 2 && soul.type() == EntityTypes.HUSK, "And its slot and kind");
         h.succeed();
     }
 
-    /** The glove's R goes through the powers: a Key Of Stars soul is an active, a soul with no Pathway is not. */
+    /** The glove's R goes through the powers: a Door soul is an active, a soul with no Pathway is not. */
     private static void coreHooks(GameTestHelper h) {
         TestKit.room(h);
         HangedManPowers.hookIntoCore();
         HangedManSoul stars = new HangedManSoul(java.util.UUID.randomUUID(), "minecraft:husk", "Husk", 25f, false,
-                "Key Of Stars", 9, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
+                "Door", 9, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
         HangedManSoul plain = new HangedManSoul(java.util.UUID.randomUUID(), "minecraft:husk", "Husk", 20f, false,
                 "", -1, HangedManSoul.State.IN, null, false, 0L, new net.minecraft.nbt.CompoundTag());
-        h.assertTrue(HangedManSouls.Hooks.isActive.test(stars), "A Key Of Stars soul's power goes on R");
+        h.assertTrue(HangedManSouls.Hooks.isActive.test(stars), "A Door soul's power goes on R");
         h.assertFalse(HangedManSouls.Hooks.isActive.test(plain), "A soul with no Pathway has nothing for R");
         Soul as = HangedManPowers.toSoul(stars, 1);
-        h.assertTrue("Key Of Stars".equals(as.pathway()) && as.sequence() == 9 && as.slot() == 1
+        h.assertTrue("Door".equals(as.pathway()) && as.sequence() == 9 && as.slot() == 1
                 && as.type() == EntityTypes.HUSK, "The core's soul keeps its Pathway, Sequence, kind and slot");
         h.succeed();
     }

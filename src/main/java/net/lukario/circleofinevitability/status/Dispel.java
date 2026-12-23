@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 
 /**
  * Dispel: everything that keeps someone safe, taken off at once. For a deletion, a word of unmaking, a light that
- * breaks every ward. Knowledge Emperor's Erase is built on it.
+ * breaks every ward. Hermit's Erase is built on it.
  *
  *   int boons = Dispel.boons(target);           // every beneficial potion effect off; returns how many
  *   int wards = Dispel.statuses(target);        // every kit status that protects or hides it off; returns how many

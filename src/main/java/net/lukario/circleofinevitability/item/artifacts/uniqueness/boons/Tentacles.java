@@ -20,7 +20,7 @@ import java.util.function.BiConsumer;
 /**
  * Shadow tentacles for uniquenesses (The Unlit Road): how they look (out of a back, out of the ground, wrapped round a
  * body), a lash that lands as its owner's blow, and listeners told of every lash a wielder's tentacles make (a price
- * that feeds on them: FedTentaclesDrawback). Every look is the Knight Of Misfortune's Nightmare Limb, tinted to night.
+ * that feeds on them: FedTentaclesDrawback). Every look is the Darkness Pathway's Nightmare Limb, tinted to night.
  *
  *   Tentacles.grow(sl, body, 4, 20 * 60, tag, .5f);   // four out of the back, writhing for a minute
  *   Tentacles.retract(sl, body, tag);

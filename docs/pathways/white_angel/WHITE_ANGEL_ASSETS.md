@@ -1,4 +1,4 @@
-# White Angel assets
+# Sun assets
 
 This collection covers all 29 abilities in the supplied `WHITE_ANGEL.md` design draft: the four plain-key
 casts and five wheels containing 5, 4, 6, 4 and 6 entries. Gold, pure white, solar fire and feather motifs
@@ -37,7 +37,7 @@ hashes are in [the asset manifest](../../../src/main/resources/assets/circle_of_
 | Materials | `textures/model_fx/white_angel/divine_atlas.png` and animated `sunfire_atlas.png` plus `.mcmeta` |
 | 13 particle sprites | `textures/particle/fx/white_angel/`, 16 x 16 grayscale with transparent backgrounds for runtime tint |
 | 39 sounds | `sounds/white_angel/`, original synthesized mono 44.1 kHz Vorbis |
-| Localizations | White Angel ability/key names, HUD format strings and 39 subtitles in `lang/en_us.json` |
+| Localizations | Sun ability/key names, HUD format strings and 39 subtitles in `lang/en_us.json` |
 
 No external art, recordings, fonts or sample libraries are bundled in gameplay resources.
 Pillow draws native pixel art and materials, cube geometry is authored in Python, and NumPy synthesizes
@@ -150,7 +150,7 @@ sound-event registration and subtitles. It fully decodes all 39 cues and checks 
 sample rate, duration, non-silence and headroom.
 
 The optional handoff ZIP includes owned resources, previews, generator sources, the shared ModelFx helper
-and a sound registration snippet. Shared sound/translation files are filtered to White Angel entries.
+and a sound registration snippet. Shared sound/translation files are filtered to Sun entries.
 Merge those entries when importing into a source checkout. The archive also works as a resource overlay
 with this updated mod; it does not provide abilities on its own. Packaging verifies every resource hash
 and the filtered shared JSON contents after writing the ZIP.

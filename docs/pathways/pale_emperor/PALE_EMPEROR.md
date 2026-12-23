@@ -1,12 +1,12 @@
-# Pale Emperor: ability design
+# Death: ability design
 
 *Circle Of Inevitability, docs/pathways/pale\_emperor/PALE\_EMPEROR.md. All seven keys (Sequences 9 to 0) are built: see "What is built" below. Every look, sound and picture is built: see "Looks, sounds and pictures" at the end.*
 
-The Pale Emperor Pathway is the Death Pathway of Lord of the Mysteries (the Death tarot card, also called the Corpse Collector Pathway): Corpse Collector (9), Gravedigger (8), Spirit Medium (7), Spirit Guide (6), Gatekeeper (5), Undying (4), Ferryman (3), Death Consul (2), Pale Emperor (1), Death (0, the Eternal Sleeper). Source: the Death Pathway and Death Pathway/Abilities pages of the Lord of the Mysteries wiki.
+The Death Pathway is one of the Pathways of Lord of the Mysteries (the Death tarot card, also called the Corpse Collector Pathway): Corpse Collector (9), Gravedigger (8), Spirit Medium (7), Spirit Guide (6), Gatekeeper (5), Undying (4), Ferryman (3), Death Consul (2), Pale Emperor (1), Death (0, the Eternal Sleeper). Source: the Death Pathway and Death Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 This file is the plan: what every ability does, the numbers to start from, which existing parts of the spell kit build it, and which new reusable parts are worth writing first. When the code is written, move Planned to What is built (see BEAUTY\_GODDESS.md).
 
-Pathway name in code: `Pale Emperor`. Prefix for keys, marks, tags and HUD ids: `pale_emperor_`.
+Pathway name in code: `Death`. Prefix for keys, marks, tags and HUD ids: `pale_emperor_`.
 
 The old Pathway that used to share this name is now `"Ferry Man"` in code (`Ferry_Man`, keys `ferry_man_`), so the two no longer share keys or passives. The new looks use the tags `pe_fx_`, the screen and status ids `pe_screen_` and `pe_status_`, and the HUD counters `pale_emperor_legion` and `pale_emperor_internal`.
 
@@ -46,7 +46,7 @@ Nothing here breaks blocks or lights real fire. The pale flame, Pallor, the Door
 
 ## How it is laid out
 
-It follows the Star Dragon pattern: seven keys (G H J K L N M). Key 1 is one ability with a normal and a sneak cast. Keys 2 to 7 are wheels.
+It follows the Condenser pattern: seven keys (G H J K L N M). Key 1 is one ability with a normal and a sneak cast. Keys 2 to 7 are wheels.
 
 - **Sneak + key opens the wheel** to choose an entry (`AbilityWheel.create(...).selectThenFire().noCooldowns()`). **The plain key fires the last pick** at its normal cost. No pick yet: the plain key opens the wheel. Every entry has its own Sequence and cost; entries above the player's Sequence are greyed.
 - **No cooldowns.** `KEY_COOLDOWNS = false` with `Cooldowns.addFree(Cooldowns.keysStartingWith(pale_emperor_))`, and every wheel `.noCooldowns()`. Spirituality is the main limit. The others: the Legion cap, upkeep on forms, one blood price, and the Light aversion (see Passives).
@@ -68,7 +68,7 @@ Abilities do not map one to one to Sequences. Sequences 7 to 4 hold most, becaus
 | Pale Emperor (1) | Death Decree, Pale World, Soul Control, Feather Seal, Pale Death |
 | Death (0) | Eternal Sleep, Endpoint, Cycle of Reincarnation |
 
-Costs are spirituality. Sequence 9 and 8 follow the Star Dragon numbers, Sequence 7 to 3 follow the Attendant Of Mysteries ladder, Sequence 2 to 0 are an extrapolation. Check all of them against SEQUENCES.md before coding.
+Costs are spirituality. Sequence 9 and 8 follow the Condenser numbers, Sequence 7 to 3 follow the Fool ladder, Sequence 2 to 0 are an extrapolation. Check all of them against SEQUENCES.md before coding.
 
 ## Keys
 
@@ -80,7 +80,7 @@ Costs are spirituality. Sequence 9 and 8 follow the Star Dragon numbers, Sequenc
 | 4 | Underworld | Gatekeeper (5) to Undying (4) | The last pick, no wheel | Opens the Underworld wheel |
 | 5 | Body of the Dead | Spirit Medium (7) to Undying (4) | The last pick, no wheel | Opens the Body wheel |
 | 6 | Death | Ferryman (3) to Death Consul (2) | The last pick, no wheel | Opens the Death wheel |
-| 7 | Pale Emperor | Pale Emperor (1) to Death (0) | The last pick, no wheel | Opens the Pale Emperor wheel |
+| 7 | Death | Pale Emperor (1) to Death (0) | The last pick, no wheel | Opens the Death wheel |
 
 ## Key 2 wheel: Spirit Channeling (`pale_emperor_spirits`)
 
@@ -144,7 +144,7 @@ The Ferryman's and the Death Consul's authority over Death.
 | Pale-White Flame | Death Consul (2) | 20000 | You spit pale-white flame in a cone 20 blocks long (40 degrees each side): 120 damage (`Spells.strikeThrough`), `Decay` 8 s, Pallor level 2. It leaves a pale fire on the ground at the end of the cone for 6 s (`Zone`: 15 damage a second and Pallor). In the Feathered Serpent form it is 40 blocks long, 60 degrees each side and 200 damage: enough to cover a whole mausoleum. No real fire. |
 | King of the Dead | Death Consul (2) | 18000 | Every fresh dead mob within 30 blocks (fallen in the last 60 s) rises at once, and two Death Knights climb out of the Underworld. For 30 s the Legion cap is doubled, your Legion hits 1.5 times as hard, regenerates 5% a second and cannot be turned or rebel, and the Internal Underworld takes any number. |
 
-## Key 7 wheel: Pale Emperor (`pale_emperor_sovereign`)
+## Key 7 wheel: Death (`pale_emperor_sovereign`)
 
 Pallor, the Death Decree, Enslavement, and the Eternal Sleeper's authority.
 
@@ -186,7 +186,7 @@ These do not get their own key or entry. The same ability is stronger from the S
 | Gloom: Wither and freezing cannot hurt you, and undead mobs and spirits do not target you unless you hit them (`LivingChangeTargetEvent` rule). Knowledge (Undead): undead and spirits take 20% more from you. | Corpse Collector (9) |
 | Aversion to Light: you count as undead for `Spells.isEvil`, so Dawn Aura, Light of Dawn, Sunlight Ray and every burns-evil-and-undead power hurts you too, and abilities cost 25% more under open daylight (`Spells.addCostScale`). It eases at Ferryman: only true Purification (Sun and Tyrant powers) still counts. | Corpse Collector (9), Ferryman (3) |
 | Strong Body: Strength I and Speed I | Gravedigger (8) |
-| Spirit Affinity: natural spirits and the dead treat you as one of them (`Spells.addAllyCheck` for spirit mobs). Spirit Perception: hidden enemies within 12 blocks cannot stay hidden (as the Star Dragon's Sense of Passages) | Spirit Medium (7) |
+| Spirit Affinity: natural spirits and the dead treat you as one of them (`Spells.addAllyCheck` for spirit mobs). Spirit Perception: hidden enemies within 12 blocks cannot stay hidden (as the Condenser's Sense of Passages) | Spirit Medium (7) |
 | Spirit Guide: you can hold a Legion (see The Legion) | Spirit Guide (6) |
 | Gatekeeper's Senses: a soft chime when something starts hunting you from out of sight; Resistance I and half knockback (`bodyTick`) | Gatekeeper (5) |
 | Undying: a blow from melee, arrows or a fall that would kill you leaves you on one heart instead and costs 25% of your max spirituality (once every 3 s). If you cannot pay, you die. The void, magic, Purification and `/kill` are not softened. | Undying (4) |
@@ -225,11 +225,11 @@ Parts that already exist and need no new code: the Light aversion (`Spells.addEv
 
 - Add every ability to the table in SEQUENCES.md with the Sequence its method checks.
 - One line per key in `PathwayAbilities.ALL` with the same name and Sequence. Wheel entries are individually copyable. Mark `OWN_PATHWAY_ONLY` and `.notCopyable()` for what needs the Pathway's own state: Unleash the Dead, every form, Reincarnation, the Cycle.
-- Give each wheel `.pathway(Pale Emperor)` so the `AbilityCatalog` lists its entries, and add `Pale Emperor` to `SequenceCommands.PATHWAYS`.
+- Give each wheel `.pathway(Death)` so the `AbilityCatalog` lists its entries, and add `Death` to `SequenceCommands.PATHWAYS`.
 - Add the Pathway to `AbilityGuide.PATHWAYS` with a card for each key and wheel entry.
 - The seven key handlers (`SKeyPressAbilityOneUsed` through `SevenUsed`) each get one call next to the other Pathways.
 - Passives run from `SequencePassives`; the once-a-second body changes go in one `bodyTick`.
-- Split the code like the Star Dragon: `PaleEmperor` (keys, wheels, passives), `PaleEmperorSpirits`, `PaleEmperorDead`, `PaleEmperorUnderworld`, `PaleEmperorBody`, `PaleEmperorDeath`, `PaleEmperorSovereign`, and `PaleEmperorFx` for every look and sound.
+- Split the code like the Condenser: `PaleEmperor` (keys, wheels, passives), `PaleEmperorSpirits`, `PaleEmperorDead`, `PaleEmperorUnderworld`, `PaleEmperorBody`, `PaleEmperorDeath`, `PaleEmperorSovereign`, and `PaleEmperorFx` for every look and sound.
 
 ## New looks and models needed
 
@@ -258,10 +258,10 @@ Every timed look takes a `tag` (one per cast: `PaleEmperorFx.tagFor("name")`) an
 | 4 Underworld | `doorMark(sl, caster)` then `doorToTheUnderworld(sl, ground, yaw, ticks, battlefield, tag)` at `DOOR_MARK_SLAMS` (open at `DOOR_OPEN`; battlefield = Undying's bigger Door), `doorPull(sl, ground, radius)` every 10 ticks, `pulledIn(sl, victim, door, ticks)`, `spatOut(sl, victim)`, `doorEnd` to shut it early; `internalStow(sl, caster, servant)`, `internalUnleash(sl, caster, spot)`, `internalUnderworld(caster, held, capacity)` (status and counter, 0 hides them); `deathEnvoy(sl, caster, target)` then `envoyExtract(sl, caster, target, squashed)` at `ENVOY_REACHES`; `sealing(sl, target, ticks, tag)` / `sealingEnd`; `spiritStep(sl, walker, from, to)` |
 | 5 Body of the Dead | `zombieDisguise` / `zombieDisguiseEnd`; `spiritBody` / `spiritBodyEnd`; `reincarnation(sl, undying, ticks)`, `dieAndRise(sl, undying, imprints)`; `featheredSerpent(sl, beyonder, SerpentStage.X, ticks, tag)` (`HALF` from 4, `GROWN` from 3, `COMPLETE` at 2, `CROWNED` from 1 with wings and crown; formed at `SERPENT_FORMED`), `serpentHiss`, `serpentGaze(sl, looker)`, `featheredSerpentEnd(sl, beyonder, aftermath, weakTicks, tag)` |
 | 6 Death | `ferrymansGaze(sl, ferryman, ticks, tag)`, `gazeWithers(sl, ferryman, target)` each second, `gazeMet(sl, ferryman, victim)`, `ferrymansGazeEnd`; `handLeft(sl, ferryman, target, touches, ticks)`, `claimed(sl, target)` on the third touch, `handRight(sl, healed)`, `servantRestored(sl, servant)`; `ferryAcrossTheStyx(sl, from, to, passengers, poolTicks, tag)` (leaves at `FERRY_LEAVES`, arrives at `FERRY_ARRIVES`), `styxPool` / `styxPoolEnd`; `absoluteDeath(sl, center, ground, radius, ticks, tag)`, `absoluteDeathPulse`, `absoluteDeathEnd`; `nationOfTheDead(sl, center, radius, ticks, tag)`, `nationRise`, `nationEnd`; `paleWhiteFlame(sl, consul, length, halfAngle, serpent)` (reaches the end at `FLAME_REACHES`), `flameStruck`, `paleFire(sl, ground, radius, ticks, tag)` / `paleFireEnd`; `kingOfTheDead(sl, king, ticks, tag)`, `kingMark(sl, servant, ticks, tag)`, `deathKnightRises(sl, ground, yaw)` (stands at `KNIGHT_RISES`), `deathKnight(sl, construct, ticks, tag)`, `deathKnightStrike`, `styxServantRises`, `styxServant`, `styxServantGaze` |
-| 7 Pale Emperor | `decreeWarn(sl, from, to)` then `decree(sl, from, to)` at `DECREE_WARN`, `decreeStruck(sl, target)`; `paleWorld(sl, center, radius, ticks, tag)` / `paleWorldEnd`; `soulControl(sl, emperor, target, taken)` (in the hand at `SOUL_TAKEN`); `featherSeal(sl, emperor, targets, bird)` (fuses at `FEATHER_SEAL_FUSES`), `featherSealed(sl, target, bird, ticks, tag)`, `featherSealEnd`; `paleDeath(sl, target)`, `unmade(sl, thing)`; `eternalSleep(sl, sleeper, ticks, tag)` / `eternalSleepEnd`; `endpoint(sl, center, radius, ticks, tag)`, `endpointPulse` every 20 ticks, `endpointRise`, `endpointEnd`; `cycleOfReincarnation(sl, death, allies, ticks, tag)`, `cycleMark`, `cycleReturn(sl, ally, door, yaw)`, `cycleRise` at `CYCLE_RISES` |
+| 7 Death | `decreeWarn(sl, from, to)` then `decree(sl, from, to)` at `DECREE_WARN`, `decreeStruck(sl, target)`; `paleWorld(sl, center, radius, ticks, tag)` / `paleWorldEnd`; `soulControl(sl, emperor, target, taken)` (in the hand at `SOUL_TAKEN`); `featherSeal(sl, emperor, targets, bird)` (fuses at `FEATHER_SEAL_FUSES`), `featherSealed(sl, target, bird, ticks, tag)`, `featherSealEnd`; `paleDeath(sl, target)`, `unmade(sl, thing)`; `eternalSleep(sl, sleeper, ticks, tag)` / `eternalSleepEnd`; `endpoint(sl, center, radius, ticks, tag)`, `endpointPulse` every 20 ticks, `endpointRise`, `endpointEnd`; `cycleOfReincarnation(sl, death, allies, ticks, tag)`, `cycleMark`, `cycleReturn(sl, ally, door, yaw)`, `cycleRise` at `CYCLE_RISES` |
 | Passives | `huntedChime(gatekeeper, hunterAt)` (Gatekeeper's Senses), `undying(sl, e)`, `freshDead(sl, at)` (Source of the Undead) |
 
-Statuses above the hotbar: `PaleEmperorFx.status(player, Status.X, ticks)`, `statusForever` for toggles, `statusEnd` to take one away. There are 34: 18 for what the Pale Emperor holds (`SPIRIT_VISION`, `EYE_OF_DEATH`, `ILLUSORY_EYE`, `FROST_SHADOW`, `PALE_GIRL`, `SPIRIT_SWAP`, `INTERNAL_UNDERWORLD`, `ZOMBIE_DISGUISE`, `SPIRIT_BODY`, `REINCARNATION`, `FEATHERED_SERPENT`, `SERPENT_AFTERMATH`, `FERRYMANS_GAZE`, `NATION_OF_THE_DEAD`, `KING_OF_THE_DEAD`, `PALE_WORLD`, `ENDPOINT`, `CYCLE`) and 16 for what is done to others when they are players (`PALLOR`, `GRASPED`, `MIRED`, `DRAWN`, `SEEN_BY_DEATH`, `SPIRIT_DRAWN`, `BEHIND_THE_DOOR`, `SEALED`, `WITHERING`, `DEATH_NEAR`, `STYX_WATER`, `ABSOLUTE_DEATH`, `FEATHER_SEALED`, `ETERNAL_SLEEP`, `MET_THE_GAZE`, `PALE_FIRE`). The 36 wheel pictures are `PaleEmperorFx.WHEEL_SPIRIT_VISION` ... `WHEEL_CYCLE_OF_REINCARNATION`, for `.entry(...)`. The Pathway's icon beside the hotbar is in `PathwayHudIcon` under `"Pale Emperor"`.
+Statuses above the hotbar: `PaleEmperorFx.status(player, Status.X, ticks)`, `statusForever` for toggles, `statusEnd` to take one away. There are 34: 18 for what the Death holds (`SPIRIT_VISION`, `EYE_OF_DEATH`, `ILLUSORY_EYE`, `FROST_SHADOW`, `PALE_GIRL`, `SPIRIT_SWAP`, `INTERNAL_UNDERWORLD`, `ZOMBIE_DISGUISE`, `SPIRIT_BODY`, `REINCARNATION`, `FEATHERED_SERPENT`, `SERPENT_AFTERMATH`, `FERRYMANS_GAZE`, `NATION_OF_THE_DEAD`, `KING_OF_THE_DEAD`, `PALE_WORLD`, `ENDPOINT`, `CYCLE`) and 16 for what is done to others when they are players (`PALLOR`, `GRASPED`, `MIRED`, `DRAWN`, `SEEN_BY_DEATH`, `SPIRIT_DRAWN`, `BEHIND_THE_DOOR`, `SEALED`, `WITHERING`, `DEATH_NEAR`, `STYX_WATER`, `ABSOLUTE_DEATH`, `FEATHER_SEALED`, `ETERNAL_SLEEP`, `MET_THE_GAZE`, `PALE_FIRE`). The 36 wheel pictures are `PaleEmperorFx.WHEEL_SPIRIT_VISION` ... `WHEEL_CYCLE_OF_REINCARNATION`, for `.entry(...)`. The Pathway's icon beside the hotbar is in `PathwayHudIcon` under `"Death"`.
 
 The sounds are in `ModSounds.PALE_EMPEROR`, by name: `ModSounds.paleEmperor("door_slam")`, or `PaleEmperorFx.sound(sl, at, "door_slam", volume, pitch)`. The wings, crown and underworld arms come from the old Pathway's `FerryManFx` (`wings`, `crown`, `underworldArm`) and are used as they are.
 

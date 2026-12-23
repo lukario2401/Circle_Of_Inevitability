@@ -57,7 +57,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 6 of the Truth Pathway, first half (Overseer, Sequence 4): claiming an area, knowing everything in it, speaking
+ * Key 6 of the Chaos Mist Pathway, first half (Overseer, Sequence 4): claiming an area, knowing everything in it, speaking
  * words of order in it, and the Protection that comes with the duty. The Vortex is TruthVortex.
  *
  *   TruthOverseer.oversees(player)              it has an area now

@@ -28,7 +28,7 @@ public final class OmniscientEyeGameTests {
         ServerPlayer p=h.makeMockServerPlayerInLevel();p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         p.connection.handleAcceptPlayerLoad(new net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket());
         var at=h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5,1,1.5));p.setPos(at.x,at.y,at.z);
-        SoulCore.setPathway(p,"Omniscient Eye");SoulCore.setSequence(p,seq);SoulCore.setSpiritualityQuietly(p,Float.MAX_VALUE);
+        SoulCore.setPathway(p,"White Tower");SoulCore.setSequence(p,seq);SoulCore.setSpiritualityQuietly(p,Float.MAX_VALUE);
         h.addCleanup(ok->{net.lukario.circleofinevitability.status.Form.end(p);Zone.close(p,OmniscientEyeHigher.KINGDOM);Zone.close(p,"omniscient_counsel");NextCast.used(p);net.lukario.circleofinevitability.status.DamageWard.clear(p);AbilityGrants.clear(p);p.discard();});return p;
     }
     private static void commands(GameTestHelper h) {
@@ -61,7 +61,7 @@ public final class OmniscientEyeGameTests {
             h.assertTrue(dispatcher.execute("codex studyall @s",source)==0,"Study-all refuses another pathway");
             h.assertTrue(dispatcher.execute("codex forgetall @s",source)==1,"Dormant Codex can be cleared on another pathway");
             h.assertTrue(Codex.data(p).isEmpty()&&separate.progress(p,"other")==42&&SoulCore.getPathway(p).equals("Wanderer"),"Forget-all preserves other libraries and soul data");
-            SoulCore.setPathway(p,"Omniscient Eye");SoulCore.setSequence(p,0);
+            SoulCore.setPathway(p,"White Tower");SoulCore.setSequence(p,0);
             h.assertTrue(dispatcher.execute("codex studyall @s",source)==Codex.catalog().size(),"Sequence zero can study the complete copyable catalog");
             h.assertTrue(dispatcher.execute("codex forget @s all",source)==1&&Codex.data(p).isEmpty(),"Forget all alias clears the complete library");
             Codex.LIBRARY.add(p,"removed/power",100);Codex.LIBRARY.select(p,"removed/power");Codex.LIBRARY.toggleFavorite(p,"removed/power");

@@ -38,8 +38,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The Conqueror Pathway's abilities above Sequence 3, and its one heal. For now they are lent only by the Red Priest
- * uniqueness (item/artifacts/RedPriest): the Pathway's seven keys are full, so giving them to Conqueror Beyonders
+ * The Red Priest Pathway's abilities above Sequence 3, and its one heal. For now they are lent only by the Red Priest
+ * uniqueness (item/artifacts/RedPriest): the Pathway's seven keys are full, so giving them to Red Priest Beyonders
  * means a wheel on a key, like the other Pathways' Sequence 2..0 wheels. Each returns whether it went off.
  *
  *   Iron Blood (Sequence 4, Iron-blooded Knight): heal a third of your health and put out the fire in you.

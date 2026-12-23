@@ -27,7 +27,7 @@ import static net.lukario.circleofinevitability.combat.SpellFx.wobble;
  * It is the Door of the Door Pathway, so it is the Traveler's Door grown up: a tall Door of gold-edged starlight swings
  * open before the bearer with a Key turning in it, layers of fainter Doors open behind it into the Spirit World, the
  * floor becomes a turning star gate, and the stars are drawn in through it. Where they come out, a Door stands behind
- * them, a ring of starlight breaks outward and rings of light rise. Built from Key Of Stars' own models and sounds
+ * them, a ring of starlight breaks outward and rings of light rise. Built from Door's own models and sounds
  * (KeyOfStarsFx.DOOR_FRAME, DOOR_LEAF, STAR_GATE, ANCHOR_SEAL, DOOR_SIGIL, STAR_KEY; ModSounds.STARS_...).
  *
  * Every display takes 'seen': false while the bearer walks the Spirit World (DoorHidden), when only they get the

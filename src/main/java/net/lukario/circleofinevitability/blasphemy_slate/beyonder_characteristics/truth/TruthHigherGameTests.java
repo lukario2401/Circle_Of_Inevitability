@@ -42,7 +42,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Keys 4 to 6 of the Truth Pathway. Run: ./gradlew runGameTestServer -PtruthTests */
+/** Keys 4 to 6 of the Chaos Mist Pathway. Run: ./gradlew runGameTestServer -PtruthTests */
 public final class TruthHigherGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

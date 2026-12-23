@@ -52,7 +52,7 @@ public final class HangedManGameTests {
         return p;
     }
 
-    /** A Dark Angel Beyonder zombie (no AI) at Sequence 'sequence'. */
+    /** A Hanged Man Beyonder zombie (no AI) at Sequence 'sequence'. */
     private static Zombie beyonder(GameTestHelper h, int sequence) {
         Zombie mob = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
         BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);

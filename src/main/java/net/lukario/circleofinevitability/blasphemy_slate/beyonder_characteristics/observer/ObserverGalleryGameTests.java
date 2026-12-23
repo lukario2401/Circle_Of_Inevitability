@@ -36,7 +36,7 @@ final class ObserverGalleryGameTests {
     /** How far in front the test canvases hang: inside the 3x3x3 test space (the walls around it would block the aim). */
     private static final double AHEAD = 1.2;
 
-    /** An Observer facing +z, its Gallery emptied when the test ends. */
+    /** A Sublunary Eye facing +z, its Gallery emptied when the test ends. */
     private static ServerPlayer painter(GameTestHelper h, int sequence) {
         ServerPlayer p = ObserverGameTests.player(h, sequence);
         p.setYRot(0f);
@@ -122,7 +122,7 @@ final class ObserverGalleryGameTests {
     }
 
     /**
-     * Another Observer's canvas folds too: kept if you could paint it, otherwise only folded away. One painted from
+     * Another Sublunary Eye Beyonder's canvas folds too: kept if you could paint it, otherwise only folded away. One painted from
      * Dimensional Shadow (2) or higher only its painter can fold.
      */
     private static void others(GameTestHelper h) {

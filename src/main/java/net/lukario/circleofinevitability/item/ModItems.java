@@ -47,36 +47,36 @@ public final class ModItems {
     public static final List<RegistryObject<Item>> CREEPING_HUNGER = CreepingHunger.ARTIFACT.register(ITEMS,
             name -> properties(name).rarity(Rarity.EPIC));
 
-    /** The Red Priest, the Uniqueness of the Conqueror Pathway: a war spear (item/artifacts/RedPriest). */
+    /** The Red Priest, the Uniqueness of the Red Priest Pathway: a war spear (item/artifacts/RedPriest). */
     public static final RegistryObject<Item> RED_PRIEST = net.lukario.circleofinevitability.item.artifacts.RedPriest.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.RedPriest.ID).rarity(Rarity.EPIC));
-    /** The Black Emperor, the Uniqueness of the Prince Of Abolition Pathway: a crown (item/artifacts/BlackEmperor). */
+    /** The Black Emperor, the Uniqueness of the Black Emperor Pathway: a crown (item/artifacts/BlackEmperor). */
     public static final RegistryObject<Item> BLACK_EMPEROR = net.lukario.circleofinevitability.item.artifacts.BlackEmperor.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID).rarity(Rarity.EPIC));
     public static final RegistryObject<Item> UNLIT_ROAD = net.lukario.circleofinevitability.item.artifacts.UnlitRoad.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnlitRoad.ID).rarity(Rarity.EPIC));
     public static final RegistryObject<Item> UNBROKEN_CIRCLE = net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.UnbrokenCircle.ID).rarity(Rarity.EPIC));
-    /** The Justiciar, the Uniqueness of the Hand Of Order Pathway: a brass longsword (item/artifacts/Justiciar). */
+    /** The Justiciar, the Uniqueness of the Justiciar Pathway: a brass longsword (item/artifacts/Justiciar). */
     public static final RegistryObject<Item> JUSTICIAR = net.lukario.circleofinevitability.item.artifacts.Justiciar.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.Justiciar.ID).rarity(Rarity.EPIC));
-    /** The Death Lantern, the Uniqueness of the Death (Pale Emperor) Pathway: a soul lantern, awake in the off hand
+    /** The Death Lantern, the Uniqueness of the Death Pathway: a soul lantern, awake in the off hand
      *  (item/artifacts/death/DeathLantern). */
     public static final RegistryObject<Item> DEATH_LANTERN = net.lukario.circleofinevitability.item.artifacts.death.DeathLantern.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.death.DeathLantern.ID).rarity(Rarity.EPIC));
-    /** The Key With No Door, the Uniqueness of the Door (Key Of Stars) Pathway: a starlight key that answers R from
+    /** The Key With No Door, the Uniqueness of the Door Pathway: a starlight key that answers R from
      *  anywhere on you (item/artifacts/door/DoorUniqueness). */
     public static final RegistryObject<Item> DOOR = net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.door.DoorUniqueness.ID).rarity(Rarity.EPIC));
-    /** The Fool's Mask, the Uniqueness of the Fool (Attendant Of Mysteries) Pathway: a blank white clown mask worn on the
+    /** The Fool's Mask, the Uniqueness of the Fool Pathway: a blank white clown mask worn on the
      *  head, nothing to cast (item/artifacts/fool/Fool). */
     public static final RegistryObject<Item> FOOL = net.lukario.circleofinevitability.item.artifacts.fool.Fool.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.fool.Fool.ID).rarity(Rarity.EPIC));
-    /** The Hanged Man, the Uniqueness of the Dark Angel (Hanged Man) Pathway: a pale leather glove that keeps the souls of the
+    /** The Hanged Man, the Uniqueness of the Hanged Man Pathway: a pale leather glove that keeps the souls of the
      *  Beyonders you kill (item/artifacts/uniqueness/hanged_man/HangedMan). */
     public static final RegistryObject<Item> HANGED_MAN = net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedMan.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man.HangedMan.ID).rarity(Rarity.EPIC));
-    /** The Wheel of Fortune, the Uniqueness of the Snake Of Mercury (Wheel of Fortune) Pathway: a bone die with Luck, Hex,
+    /** The Wheel of Fortune, the Uniqueness of the Wheel Of Fortune (Wheel of Fortune) Pathway: a bone die with Luck, Hex,
      *  Fortune and Misfortune bars, awake in either hand (item/artifacts/uniqueness/wheel_of_fortune/WheelOfFortune). */
     public static final RegistryObject<Item> WHEEL_OF_FORTUNE = net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortune.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune.WheelOfFortune.ID).rarity(Rarity.EPIC));
@@ -163,7 +163,7 @@ public final class ModItems {
                         Component.translatable("tooltip.circle_of_inevitability." + name))));
     }
 
-    // What a Broker's contacts sell, and the copy of a Shadow Contract (the Truth Pathway: truth/TruthContacts)
+    // What a Broker's contacts sell, and the copy of a Shadow Contract (the Chaos Mist Pathway: truth/TruthContacts)
     public static final RegistryObject<Item> LIFE_DRINKING_BULLET = ITEMS.register("life_drinking_bullet", () ->
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.TruthGoods.LifeDrinkingBullet(good("life_drinking_bullet").stacksTo(16)));
     public static final RegistryObject<Item> IMPLOSION_BULLET = ITEMS.register("implosion_bullet", () ->
@@ -175,7 +175,7 @@ public final class ModItems {
     public static final RegistryObject<Item> SOUL_CONTRACT = ITEMS.register("soul_contract", () ->
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.truth.SoulContractItem(good("soul_contract").stacksTo(1)));
 
-    // One creature's destiny, drawn out by a Blade Of Fate (blade_of_fate/DestinyThread)
+    // One creature's destiny, drawn out by an Eternal Edict (blade_of_fate/DestinyThread)
     public static final RegistryObject<Item> DESTINY_THREAD = ITEMS.register("destiny_thread", () ->
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.DestinyThread(properties("destiny_thread")
                     .stacksTo(1).rarity(Rarity.RARE).component(DataComponents.LORE, new ItemLore(List.of(

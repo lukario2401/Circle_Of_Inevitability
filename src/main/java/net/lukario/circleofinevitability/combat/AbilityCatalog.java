@@ -22,7 +22,7 @@ public final class AbilityCatalog {
             for (boolean sneak:new boolean[]{false,true}) {
                 if (sneak && !a.sneakForm()) continue;
                 var cast=new Casts.Cast(nobody,"",a.pathway(),a.key(),sneak,null,null,a,"",Vec3.ZERO,0);
-                String slug=a.pathway().toLowerCase(Locale.ROOT).replace(' ','_');
+                String slug=net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.slug(a.pathway());
                 String icon="ability_menus/"+slug+"/"+cast.name().replace(" (sneak)","").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+","_");
                 result.put(id(cast),new Power(id(cast),a.pathway()+": "+cast.name(),icon,a.sequence(),cast));
             }
@@ -67,7 +67,7 @@ public final class AbilityCatalog {
                 .toList();
     }
 
-    /** "Door Opening" for "Key Of Stars: Door Opening": a Power's name without its Pathway. */
+    /** "Door Opening" for "Door: Door Opening": a Power's name without its Pathway. */
     public static String shortName(Power power) {
         String name = power.name();
         int colon = name.indexOf(": ");

@@ -5,7 +5,7 @@ import net.lukario.circleofinevitability.combat.Timers;
 
 /**
  * A player's sealed artifacts are Conquered: for a while their downsides are cancelled, the way a Red Priest makes a
- * Sealed Artifact enter a Conquered state (Conqueror: Conquer the Sealed). The powers still work.
+ * Sealed Artifact enter a Conquered state (Red Priest: Conquer the Sealed). The powers still work.
  *
  * Every downside already asks one question before it bites (Bearer.exempt for storing artifacts, Wielder.exempt for
  * Uniquenesses, MonocleItem.carriedTick); each of those also asks isConquered. A NEW SEALED ARTIFACT with downsides of

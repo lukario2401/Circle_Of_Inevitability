@@ -77,7 +77,7 @@ public final class ChaosMistDealGapGameTests {
         ServerPlayer p = bearer(h, "cmg-helper");
         Zombie plain = zombie(h, new BlockPos(1, 1, 1)), beyonder = zombie(h, new BlockPos(1, 1, 2));
         h.assertTrue(SequenceGap.of(p, plain) == 0, "A player with no Pathway stands level with a plain zombie (both 10)");
-        h.assertTrue(BeyonderMobs.make(beyonder, "Hand Of Order", 5), "The zombie can be made a Beyonder");
+        h.assertTrue(BeyonderMobs.make(beyonder, "Justiciar", 5), "The zombie can be made a Beyonder");
         h.assertTrue(SequenceGap.of(p, beyonder) == -5 && SequenceGap.stronger(beyonder, p), "A Sequence 5 mob stands 5 above them");
         h.assertTrue(Math.abs(SequenceGap.scale(0) - 1) < EPS && SequenceGap.scale(3) > 1 && SequenceGap.scale(-3) < 1, "Scale: 1 level, more ahead, less behind");
         h.assertTrue(SequenceGap.odds(.2, 5) < .2 && SequenceGap.odds(.2, -2) > .2, "Their odds shrink as you stand higher");
@@ -149,7 +149,7 @@ public final class ChaosMistDealGapGameTests {
         ServerPlayer p = bearer(h, "cmg-price");
         Zombie z = zombie(h, new BlockPos(1, 1, 2));
         h.assertTrue(Math.abs(Contracts.price(z, p) - Contracts.basePrice(z, p)) < EPS, "Level: the price as before");
-        BeyonderMobs.make(z, "Hand Of Order", 5);
+        BeyonderMobs.make(z, "Justiciar", 5);
         h.assertTrue(Contracts.gap(p, z) == -5 && Contracts.price(z, p) > Contracts.basePrice(z, p) + EPS,
                 "A Beyonder above you asks more than its price");
         h.succeed();

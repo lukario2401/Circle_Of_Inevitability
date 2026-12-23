@@ -69,7 +69,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What a Blade Of Fate Beyonder is without casting anything.
+ * What an Eternal Edict Beyonder is without casting anything.
  *
  *   9 Dreamless            no power of sleep and dreams takes them (status/Slumber), phantoms leave them alone, and the
  *                          threads they hold of whoever they look at show

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Server -> Client: open the Loom of the Blade Of Fate Pathway, or show it anew: whose fates can be woven, what is woven
+ * Server -> Client: open the Loom of the Eternal Edict Pathway, or show it anew: whose fates can be woven, what is woven
  * already, and what this weaver can do. The words, icons and prices of the halves are combat/FateWeave's own lists.
  *
  * times: how often a weave comes true (0: as often as it happens); seconds: how long it waits without threads;

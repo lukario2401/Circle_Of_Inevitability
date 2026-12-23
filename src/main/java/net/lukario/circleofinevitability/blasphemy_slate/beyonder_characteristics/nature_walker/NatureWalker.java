@@ -24,10 +24,10 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Nature Walker abilities, shared by players and Beyonder mobs. */
+/** Mother abilities, shared by players and Beyonder mobs. */
 @Mod.EventBusSubscriber(modid="circle_of_inevitability")
 public final class NatureWalker {
-    public static final String PATHWAY="Nature Walker", PREFIX="nature_walker_";
+    public static final String PATHWAY="Mother", PREFIX="nature_walker_";
     public record Spell(String id, int key, int sequence, int cost, int cooldown) {}
     public static final List<Spell> SPELLS=List.of(
         new Spell("thorn_seed",1,9,5,40), new Spell("heartfruit_seed",1,9,5,40),

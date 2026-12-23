@@ -96,7 +96,7 @@ final class PaleEmperorSight {
         PaleEmperorFx.spiritVisionEnd(sl, player, tag);
     }
 
-    /** Every 10 ticks for a Pale Emperor: what Spirit Vision shows, and its end. */
+    /** Every 10 ticks for a Death Beyonder: what Spirit Vision shows, and its end. */
     static void tick(ServerPlayer player, ServerLevel sl) {
         if (hasVision(player)) {
             visionSees(player, sl);

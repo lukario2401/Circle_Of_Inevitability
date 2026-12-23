@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Contacts (key 1 of the Truth Pathway): order goods through people who know people. The price is paid up front in
+ * Contacts (key 1 of the Chaos Mist Pathway): order goods through people who know people. The price is paid up front in
  * coins (chaos_mist's Valuables: an emerald or a gold ingot is 1, a diamond 3), and a courier brings the goods after a
  * wait, wherever the buyer is by then. Orders are kept with the player through death, relogs and restarts.
  *

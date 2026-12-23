@@ -1,10 +1,10 @@
-# Hand Of God: ability design
+# Twilight Giant: ability design
 
-The Hand Of God Pathway is the Twilight Giant Pathway of Lord of the Mysteries, the Strength tarot card: Warrior (9), Pugilist (8), Weapon Master (7), Dawn Paladin (6), Guardian (5), Demon Hunter (4), Silver Knight (3), Glory (2), Hand of God (1), Twilight Giant (0). Source: the Twilight Giant Pathway and Twilight Giant Pathway/Abilities pages of the Lord of the Mysteries wiki.
+The Twilight Giant Pathway is one of the Pathways of Lord of the Mysteries, the Strength tarot card: Warrior (9), Pugilist (8), Weapon Master (7), Dawn Paladin (6), Guardian (5), Demon Hunter (4), Silver Knight (3), Glory (2), Hand of God (1), Twilight Giant (0). Source: the Twilight Giant Pathway and Twilight Giant Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 Every key, every wheel entry and every passive is written (see "What is built"). The rest of this file is the design they were built from: what every ability does, the numbers they started from (the code's constants are the truth now), which parts of the [spell kit](../SPELL_KIT.md) build each one, and the new reusable parts that came out of it.
 
-Pathway name in code: `"Hand Of God"`.
+Pathway name in code: `"Twilight Giant"`.
 
 ## Theme
 
@@ -16,7 +16,7 @@ Pathway name in code: `"Hand Of God"`.
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Three keys (4, 6, 7) are wheels like Apocalypse's, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`).
+It follows the Fool pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Three keys (4, 6, 7) are wheels like Demoness's, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`).
 
 The abilities do not each get a Sequence of their own. Sequences 9, 8, 7 and 5 have two abilities, Sequences 6 and 4 have four, and Sequences 3 and 0 have three; Sequences 2 and 1 have one each but also strengthen what is already there (see "Grows with the Sequence"). Sequences 2, 1 and 0 are not left without abilities.
 
@@ -198,26 +198,26 @@ Two ideas are cheap and give the most: `Decay` and `Dome`. Four of the abilities
 2. **The Giant is 1.2 / 1.5 / 1.75 times your size** at Sequences 4 / 3 / 2 and up (`GIANT_SCALE`, `GIANT_KNIGHT_SCALE`, `GIANT_GLORY_SCALE`), and its model is as tall as you really are.
 3. **The Hurricane of Light hurts allies in its path for a quarter** (`HURRICANE_ALLY_SHARE`; 0 turns friendly fire off).
 4. **Alchemy picks the coating from the target** (`coatFor`), not from a sub-wheel.
-5. **Stealing.** Everything is stealable (a stolen wheel casts its last or a random entry), except Protection and Damage Transference (key 5 is `OWN_PATHWAY_ONLY`) and Giant Form, which refuses anyone whose own Pathway is not Hand Of God.
+5. **Stealing.** Everything is stealable (a stolen wheel casts its last or a random entry), except Protection and Damage Transference (key 5 is `OWN_PATHWAY_ONLY`) and Giant Form, which refuses anyone whose own Pathway is not Twilight Giant.
 
 ## Checklist for the code
 
-Follow the same steps as Beauty Goddess ([SPELL_KIT.md](../SPELL_KIT.md), "The shape of an ability"):
+Follow the same steps as Moon ([SPELL_KIT.md](../SPELL_KIT.md), "The shape of an ability"):
 
-1. Done: `blasphemy_slate/beyonder_characteristics/HandOfGod.java`, `PATHWAY = "Hand Of God"`, with `handOfGodWarriorsCharge`, `handOfGodGladiatorsFlurry`, `handOfGodGrandmastersEdge` and `handOfGodProtection`; the wheels each in a class of their own beside it: `HandOfGodDawn.handOfGodDawn`, `HandOfGodDemonHunting.handOfGodDemonHunting`, `HandOfGodTwilight.handOfGodTwilight`. Every number is a constant at the top of its class.
-2. Done: wheels `"hand_of_god_dawn"` (key 4), `"hand_of_god_demon_hunting"` (key 6) and `"hand_of_god_twilight"` (key 7, radius 92 for its eight entries), each with `.quickCastCooldown(false).quickCastCost(2f)` like Beauty Goddess.
+1. Done: `blasphemy_slate/beyonder_characteristics/HandOfGod.java`, `PATHWAY = "Twilight Giant"`, with `handOfGodWarriorsCharge`, `handOfGodGladiatorsFlurry`, `handOfGodGrandmastersEdge` and `handOfGodProtection`; the wheels each in a class of their own beside it: `HandOfGodDawn.handOfGodDawn`, `HandOfGodDemonHunting.handOfGodDemonHunting`, `HandOfGodTwilight.handOfGodTwilight`. Every number is a constant at the top of its class.
+2. Done: wheels `"hand_of_god_dawn"` (key 4), `"hand_of_god_demon_hunting"` (key 6) and `"hand_of_god_twilight"` (key 7, radius 92 for its eight entries), each with `.quickCastCooldown(false).quickCastCost(2f)` like Moon.
 3. Done: one `import static` and one line in each `network/SKeyPressAbilityOneUsed` to `SevenUsed`.
 4. Done: seven lines in `PathwayAbilities.ALL`: key 1 at Sequence 9, key 2 at 8, key 3 at 7, key 4 at 6, key 5 at 5, key 6 at 4, key 7 at 3.
-5. Done: `"Hand Of God"` in `SequenceCommands.PATHWAYS`.
+5. Done: `"Twilight Giant"` in `SequenceCommands.PATHWAYS`.
 6. Done: the passives as lines in `SequencePassives`; a misspelt Pathway name stops the game on purpose.
 7. Done: a row for it in the tables of [SEQUENCES.md](../SEQUENCES.md) and in the Pathway list at its top, and the list in the README.
-8. Done already: `HandOfGodFx.java` and the icon in `PathwayHudIcon` under `"Hand Of God"`. Done too: the Pathway color in `ProfanePresbyter.pathwayColor`.
+8. Done already: `HandOfGodFx.java` and the icon in `PathwayHudIcon` under `"Twilight Giant"`. Done too: the Pathway color in `ProfanePresbyter.pathwayColor`.
 9. Done already: models, wheel pictures (32 px), status pictures (16 px), particles and sounds, generated by the scripts in `tools/model_gen/hand_of_god/`, and `/handfx all` to play every display.
-10. Set it with `/sequence pathway <player> "Hand Of God"`.
+10. Set it with `/sequence pathway <player> "Twilight Giant"`.
 
 ## What is built
 
-Every key and every passive. Keys 1, 2, 3 and 5 and the passives are in `blasphemy_slate/beyonder_characteristics/HandOfGod.java`; the wheels are in `HandOfGodDawn.java` (key 4), `HandOfGodDemonHunting.java` (key 6) and `HandOfGodTwilight.java` (key 7) beside it, which `HandOfGod` ticks and clears after a relog or a death. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Protection is not stealable: it is the Guardian's own sword), a row in [SEQUENCES.md](../SEQUENCES.md), and the passives in `SequencePassives` and `HandOfGod`. Set the Pathway with `/sequence pathway <player> "Hand Of God"`.
+Every key and every passive. Keys 1, 2, 3 and 5 and the passives are in `blasphemy_slate/beyonder_characteristics/HandOfGod.java`; the wheels are in `HandOfGodDawn.java` (key 4), `HandOfGodDemonHunting.java` (key 6) and `HandOfGodTwilight.java` (key 7) beside it, which `HandOfGod` ticks and clears after a relog or a death. Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Protection is not stealable: it is the Guardian's own sword), a row in [SEQUENCES.md](../SEQUENCES.md), and the passives in `SequencePassives` and `HandOfGod`. Set the Pathway with `/sequence pathway <player> "Twilight Giant"`.
 
 How it works where the tables above do not say:
 - Warrior's Charge rushes at the enemy you look at if one is within 9 blocks, else 8 blocks straight ahead (`combat/Reel`). The first enemy in front of you is hit and thrown, and the rush stops there; enemies beside your path are shoved aside. It cannot be started while you are held in place.
@@ -265,7 +265,7 @@ Everything an ability needs to look and sound right is in `HandOfGodFx.java` (ne
 | 7 Silver and Twilight (wheel) | Mercury: `mercury(sl, player, ticks, tag)`, `mercuryTick`, `mercuryWrap(sl, enemy, ticks)`, `mercuryReform`, `mercuryArmor(sl, ally, ticks, tag)`. Silver Rapier: `silverRapiers(sl, target, count)` (they strike at `RAPIER_STRIKES`). Light Concealment: `lightEnter(sl, player, light)`, `lightExit(sl, player, at)`, Glory's `withering(sl, player)`. Twilight Sword: `twilightSword(sl, ground, radius)` (lands at `TWILIGHT_SWORD_HITS`). Divine Right Hand: `divineHand(sl, player, target, ticks, tag)` (grips at `HAND_GRIPS`), `divineHandFling`, `divineHandSlam(sl, player, ground, radius)` (lands at `HAND_SLAMS`). Passage of Time: `passageOfTime(sl, center, radius, ticks, tag)` (still at `TIME_FROZEN`), `timeFrozen`, `timeResume`. Decay: `decay(sl, center, radius, ticks, tag)`, `decayTick`, `decayOn`, `decayEnd`. Divine Kingdom: `divineKingdom(sl, player, radius, ticks, tag)` (down at `KINGDOM_RISEN`), `kingdomTick`, `kingdomAcknowledged`, `kingdomEnd`. Icons `WHEEL_MERCURY`, `WHEEL_RAPIER`, `WHEEL_LIGHT_CONCEALMENT`, `WHEEL_TWILIGHT_SWORD`, `WHEEL_DIVINE_HAND`, `WHEEL_PASSAGE_OF_TIME`, `WHEEL_DECAY`, `WHEEL_DIVINE_KINGDOM` | the same, without the wheel |
 | Passives | `dawnAura(sl, player, radius)` once a second (Silver Knight), `footprint(sl, at, yaw)` (Tracking), `divineTouch(sl, target)` (Hand of God) | |
 
-Every timed cast can show its picture and clock above the hotbar: `HandOfGodFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Hand Of God"`.
+Every timed cast can show its picture and clock above the hotbar: `HandOfGodFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away. The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Twilight Giant"`.
 
 Reusable for any Pathway: `HandOfGodFx.dome(...)` and `sphere(...)` (a shell of light tiles in any color, the look for the planned `Dome`), and `HandOfGodFx.seal(...)`.
 
@@ -273,7 +273,7 @@ Two things to know when the abilities are written:
 - The Sword of Dawn is shown held at the ready beside the body and turning with it; a model cannot follow the arm. Each swing is shown with `dawnSlash`.
 - Giant Form shows the Giant's body round the caster, turning with them; the caster's real size (the scale attribute of the planned `GiantForm`) is the ability's job. Its limbs do not move with the caster's.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/hand_of_god/` (see "Hand Of God: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/hand_of_god/` (see "Twilight Giant: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |

@@ -101,7 +101,7 @@ final class UpperDeathCast {
     // Aim
     // =========================
 
-    /** Turns the servant's head and body to look at 'point' (the Pale Emperor's looks follow the caster's look). */
+    /** Turns the servant's head and body to look at 'point' (the Death Pathway's looks follow the caster's look). */
     static void face(LivingEntity servant, Vec3 point) {
         Spells.faceNow(servant, point);
     }

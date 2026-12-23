@@ -9,7 +9,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fort
  *
  * Every chance grows in a straight line from 0 at an empty bar to its number at a full one (Luck and Hex are 0..200),
  * times 'strength': 1 for a die holder with the die in hand, 0.5 while it is only carried, NON_HOLDER_POWER for anyone
- * else with bars (an enemy you gave Hex, an ally you gave Luck, a Snake Of Mercury).
+ * else with bars (an enemy you gave Hex, an ally you gave Luck, a Wheel Of Fortune Beyonder).
  *
  * Luck and Hex are separate bars: both can be high at once, and then both sides roll (a lucky strike can also glance).
  *

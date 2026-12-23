@@ -45,8 +45,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Observer: the Sublunary Eye Pathway of Lord of the Mysteries (docs/pathways/observer/OBSERVER.md). Every key is a
- * wheel in the Star Dragon pattern: sneak + key opens the wheel to choose an entry, the key alone fires the last pick.
+ * The Sublunary Eye Pathway of Lord of the Mysteries (docs/pathways/observer/OBSERVER.md). Every key is a
+ * wheel in the Condenser pattern: sneak + key opens the wheel to choose an entry, the key alone fires the last pick.
  * No entry has a cooldown; spirituality and the limits in the plan are the only bounds.
  *
  *   1 Territory  Totem Territory, Borrowed Power (Shaman 9),                        ObserverTerritory
@@ -71,7 +71,7 @@ import java.util.function.BiConsumer;
  */
 public class Observer {
 
-    public static final String PATHWAY = "Observer";
+    public static final String PATHWAY = "Sublunary Eye";
 
     // =========================
     // The Sequences
@@ -146,7 +146,7 @@ public class Observer {
         COST_RULES.add(rule);
     }
 
-    /** Runs after every Observer cast that went off, with the entry's key. Once, in a static block. */
+    /** Runs after every Sublunary Eye Beyonder cast that went off, with the entry's key. Once, in a static block. */
     public static void addAfterCast(BiConsumer<Player, String> action) {
         AFTER_CAST.add(action);
     }
@@ -395,7 +395,7 @@ public class Observer {
         Territory.addCostScale(player -> !isObserver(player, SHAMAN) ? 1.0
                 : isObserver(player, SUBLUNARY_EYE) ? TERRITORY_COST_EYE : TERRITORY_COST);
         Territory.addRegen(player -> isObserver(player, SHAMAN) ? TERRITORY_REGEN : 0.0);
-        // Observation shortens the stare at an Observer's Painting
+        // Observation shortens the stare at a Sublunary Eye Beyonder's Painting
         Painting.addStareRule((viewer, hung, ticks) -> hung.kind().startsWith("observer_")
                 ? Math.max(0, ticks - OBSERVATION_STARE_CUT * Observation.level(hung.owner(), viewer)) : ticks);
         // Fiction and Reality (6): illusions on you are short

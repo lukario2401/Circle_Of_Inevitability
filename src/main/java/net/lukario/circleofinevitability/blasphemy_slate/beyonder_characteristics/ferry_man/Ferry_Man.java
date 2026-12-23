@@ -76,7 +76,7 @@ public class Ferry_Man {
     public static final int CHAIN_TICKS = 120;
 
     /**
-     * Chain used by the Pale Emperor root ability.
+     * Chain used by the Death root ability.
      *
      * 0-5    : appears
      * 5-108  : stays fully extended
@@ -146,7 +146,7 @@ public class Ferry_Man {
             .spin(-2.4f);
 
     /**
-     * Places the Pale Emperor seal on the ground.
+     * Places the Death seal on the ground.
      */
     public static void seal(
             ServerLevel sl,
@@ -1152,7 +1152,7 @@ public class Ferry_Man {
     }
 
     // =====================================================================================
-    // MELEE COMBO "TOLL OF THE PALE EMPEROR" (hitting mobs as the Pale Emperor)
+    // MELEE COMBO "TOLL OF THE PALE EMPEROR" (hitting mobs as the Death Pathway)
     // =====================================================================================
     //
     // Registered in combat/MeleeCombos. Only how a hit looks and sounds: the damage is the weapon's own.

@@ -1,18 +1,18 @@
-# Hand Of Order: ability design
+# Justiciar: ability design
 
 Circle Of Inevitability · Pathway plan
 
-The Hand Of Order Pathway is the Justiciar Pathway of Lord of the Mysteries, the Judgment tarot card: Arbiter (9), Sheriff (8), Interrogator (7), Judge (6), Disciplinary Paladin (5), Imperative Mage (4), Chaos Hunter (3), Balancer (2), Hand of Order (1), Justiciar (0). Source: the Justiciar Pathway and Justiciar Pathway/Abilities pages of the Lord of the Mysteries wiki.
+The Justiciar Pathway is one of the Pathways of Lord of the Mysteries, the Judgment tarot card: Arbiter (9), Sheriff (8), Interrogator (7), Judge (6), Disciplinary Paladin (5), Imperative Mage (4), Chaos Hunter (3), Balancer (2), Hand of Order (1), Justiciar (0). Source: the Justiciar Pathway and Justiciar Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 All of it is written: the seven keys with every growth that belongs to them, the passives of Sequences 9 to 0, the melee combo, and the parts of the kit they need (see "What is built" at the end, and "Limits" for the few places the game falls short of the book). The first `HandOfOrder` class is gone; its keys are this design's now. Every look, sound and picture is ready ("Looks, sounds and pictures").
 
-Pathway name in code: `"Hand Of Order"`.
+Pathway name in code: `"Justiciar"`.
 
 ## Theme
 
 A pathway of Order: the rule, the verdict and the punishment. It watches (Jurisdiction, Recognition), interrogates (illusory lightning that hits the Spirit Body), judges (Verdicts spoken as one word), and writes Rules for a whole area that enemies break at their peril (Prohibition, Imperatives, Laws). Its answer to every "trick" in the game is a Rule that forbids the trick: teleporting, flying, hiding, stand-ins, resurrection, marionettes.
 
-Its signature mechanic is not a stack counter like Attendant Of Mysteries. It is the **Convict** (Punishment marks one enemy) and the **Decree** (a zone with Rules; breaking a Rule is a Violation and every Violation is punished harder than the last).
+Its signature mechanic is not a stack counter like Fool. It is the **Convict** (Punishment marks one enemy) and the **Decree** (a zone with Rules; breaking a Rule is a Violation and every Violation is punished harder than the last).
 
 Allies are never bound by your Decrees and Verdicts (the book's "Immunity"): everything here only affects enemies (`Spells.isEnemy`).
 
@@ -24,7 +24,7 @@ Nothing here breaks blocks or lights real fire. Rules, Verdicts and Judgment onl
 
 ## How it is laid out
 
-It follows the Attendant Of Mysteries pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Four keys (3, 4, 5, 7) are wheels like Apocalypse's, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`). Keys 1, 2 and 6 are plain keys with a normal and a sneak ability.
+It follows the Fool pattern: seven keys (G H J K L N M), every ability has a normal cast and a sneak cast. Four keys (3, 4, 5, 7) are wheels like Demoness's, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`). Keys 1, 2 and 6 are plain keys with a normal and a sneak ability.
 
 **Cooldowns.** The single keys have no cooldown: spirituality is their only limit (`HandOfOrder.KEY_COOLDOWNS = false`, through `Cooldowns.addFree`; set it to true to bring back the numbers below). The wheels keep their cooldowns when you pick from the wheel; a sneak recast of the last pick has no cooldown and costs 3 times as much (`HandOfOrder.QUICK_CAST_COST`).
 
@@ -43,7 +43,7 @@ The abilities do not each get a Sequence of their own. Sequence 6 has six abilit
 | Hand of Order (1) | Order Proxy, Quell Disorder |
 | Justiciar (0) | Court of Judgment |
 
-Costs are spirituality, in the same scale as Attendant Of Mysteries (250 at the bottom, 12000 at Sequence 3). Costs for Sequences 2, 1 and 0 are placeholders (roughly 1.7x per Sequence): set them once the real spirituality pool at those Sequences is known. Cooldowns are in seconds and are a starting guess.
+Costs are spirituality, in the same scale as Fool (250 at the bottom, 12000 at Sequence 3). Costs for Sequences 2, 1 and 0 are placeholders (roughly 1.7x per Sequence): set them once the real spirituality pool at those Sequences is known. Cooldowns are in seconds and are a starting guess.
 
 ## Keys
 
@@ -96,7 +96,7 @@ A Decree is a zone fixed where you stand (aimed up to 64 blocks away from Hand o
 | Balance | Balancer (2) | 20000 | 40 | A one-on-one scale. The enemy you look at (24 blocks) is pulled down to your level for up to 20 seconds: its damage, armor, speed and max health are lowered to match yours. The stronger it is compared to you, the shorter it lasts (20 seconds x your max health / its max health, never under 3; a boss: 3). It ends if either of you dies. (The book also raises the weaker side; here weaker enemies are simply left alone.) |
 | Divide the Battlefield | Balancer (2) | 20000 | 60 | A ring of Order, 20 blocks wide, closes around you for 25 seconds. Nothing from outside gets in (enemy projectiles and teleports are stopped, enemies are pushed back) and no enemy inside can teleport out. Any enemy whose max health is more than 3 times yours is thrown out at once and cannot return while the ring lasts; bosses never fit. Allies cross freely. |
 | Law: No Return | Balancer (2) | 20000 | 60 | "Resurrection of the dead is prohibited here!" 20 blocks radius, 45 seconds. Death wards, miracles, totems and every revival on enemies inside are void (armed ones do not fire), and marionettes of enemies inside stop moving. The dead stay dead. |
-| Order Proxy | Hand of Order (1) | 30000 | 120 | You act as the Nation of Disorder's proxy. For 6 seconds: Strength IV, Resistance III, Speed II, immune to Rules, roots and Silence, and every Hand Of Order ability costs nothing and has no cooldown. When it ends you are left in Weakness III and Slowness II for 30 seconds and half your spirituality is gone. |
+| Order Proxy | Hand of Order (1) | 30000 | 120 | You act as the Nation of Disorder's proxy. For 6 seconds: Strength IV, Resistance III, Speed II, immune to Rules, roots and Silence, and every Justiciar ability costs nothing and has no cooldown. When it ends you are left in Weakness III and Slowness II for 30 seconds and half your spirituality is gone. |
 | Quell Disorder | Hand of Order (1) | 30000 | 45 | Order restores itself everywhere within 24 blocks. Everything enemies made with abilities is quelled: Concealment ends, marionettes are freed, substitutes and death wards drop, damage links are cut, enemy Decrees and zones end. Allies are untouched and are cleansed of harmful effects. |
 | Court of Judgment | Justiciar (0) | 60000 | 180 | The Ancient Court of Judgment. A dome of brass and white light, 40 blocks radius, with a Brass Pillar behind you, for 60 seconds. Rules are written clause by clause: one at once, a new one every 10 seconds: 1 No Passage, 2 No Concealment, 3 No Resurrection, 4 No Stand-ins, 5 No Healing, 6 No Projectiles, 7 No Abilities. An enemy that breaks a Rule is Judged, and the sentence grows with each breach: 1st a warning (staggered, marked), 2nd 60 damage and held 2 seconds, 3rd 150 damage and held 4 seconds, 4th Death (200 damage at once, no healing). You and your allies are immune. Cast it again to adjourn early. |
 
@@ -146,7 +146,7 @@ These do not get their own key or entry. The same ability is stronger, or a diff
 
 ## What each ability is built from
 
-Existing parts are the ones in the Attendant Of Mysteries class and [SPELL_KIT.md](../SPELL_KIT.md). "New" points to the reusable parts in the next section. Every look and sound is a call on `HandOfOrderFx` (see the last section).
+Existing parts are the ones in the Fool class and [SPELL_KIT.md](../SPELL_KIT.md). "New" points to the reusable parts in the next section. Every look and sound is a call on `HandOfOrderFx` (see the last section).
 
 Key 1 and 2
 - **Halt**: `Spells.aimEnemy`, `Root.apply(.., RootRestriction.EVERYTHING)` for 2 seconds, mob forgetting like Presence below. Word above you: `HandOfOrderFx.speak` (the planned `SpellFx.speak`).
@@ -218,15 +218,15 @@ Written as parts of the spell kit, not of this pathway, so other pathways can us
 | REALITY | a hurt event and a `Spells.addCostScale` in `status/Decree` |
 | SEALED | not a Decree Rule: Divide the Battlefield is a `combat/Dome` (`keepsEnemiesIn`, `stopsProjectiles`) |
 
-Allies are never bound (`Spells.isFriend`), and neither is anyone an `addImmunity` rule names: an Order Proxy, and from Hand of Order (1) a Hand Of Order bound by a Rule of a lower Sequence (Sense of Order).
+Allies are never bound (`Spells.isFriend`), and neither is anyone an `addImmunity` rule names: an Order Proxy, and from Hand of Order (1) a Justiciar bound by a Rule of a lower Sequence (Sense of Order).
 
 ## Settings and names for the code
 
-Keep every number in the tables above as a `private static final` at the top of the class under "Ability settings", named `ABILITY_THING` with a comment for units, like Attendant Of Mysteries (`HALT_COST`, `HALT_RANGE`, `HALT_TICKS`, `PRESENCE_RADIUS`, ...). Saved-on-player keys start with `hand_of_order_`. Status icons next to the hotbar are `HandOfOrderFx.Status` (`JURISDICTION`, `CONVICT`, `DECREE`, `SILENCED`, `CONTRACT`, `PROXY`, `COURT`, and the rest). Each ability checks `ready(player, bypassClassCheck, sequence)` first, then `paySpirituality` last, like the other pathways; the wheel entries carry their own Sequence for the same check.
+Keep every number in the tables above as a `private static final` at the top of the class under "Ability settings", named `ABILITY_THING` with a comment for units, like Fool (`HALT_COST`, `HALT_RANGE`, `HALT_TICKS`, `PRESENCE_RADIUS`, ...). Saved-on-player keys start with `hand_of_order_`. Status icons next to the hotbar are `HandOfOrderFx.Status` (`JURISDICTION`, `CONVICT`, `DECREE`, `SILENCED`, `CONTRACT`, `PROXY`, `COURT`, and the rest). Each ability checks `ready(player, bypassClassCheck, sequence)` first, then `paySpirituality` last, like the other pathways; the wheel entries carry their own Sequence for the same check.
 
 ## Melee combo
 
-`MeleeCombo.forPathway("Hand Of Order")`: 1 = a brass ring sweeping around you with branding-iron sparks, 2 = a crossed pair of lightning slashes on the target, 3 = random between a ring of Rule glyphs spreading on the ground and a straight slash slamming down on the target like a gavel. The look is `HandOfOrderFx.combo(sl, player, target, step)`; the steps are `HandOfOrder.MELEE_COMBO`, registered in `combat/MeleeCombos`.
+`MeleeCombo.forPathway("Justiciar")`: 1 = a brass ring sweeping around you with branding-iron sparks, 2 = a crossed pair of lightning slashes on the target, 3 = random between a ring of Rule glyphs spreading on the ground and a straight slash slamming down on the target like a gavel. The look is `HandOfOrderFx.combo(sl, player, target, step)`; the steps are `HandOfOrder.MELEE_COMBO`, registered in `combat/MeleeCombos`.
 
 ## Left out on purpose
 
@@ -241,10 +241,10 @@ Keep every number in the tables above as a `private static final` at the top of 
 
 ## What is built
 
-All seven keys, the growths that belong to them, the passives from Sequence 9 to 0 and the melee combo. Keys 1, 2 and 6 and the passives are in `beyonder_characteristics/hand_of_order/HandOfOrder.java`; the wheels each in a class beside it: `HandOfOrderInterrogation` (key 3), `HandOfOrderVerdicts` (key 4), `HandOfOrderDecrees` (key 5) and `HandOfOrderOrder` (key 7). Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Order cannot be stolen), a row in [SEQUENCES.md](../SEQUENCES.md), the passives in `SequencePassives` and `HandOfOrder`, the combo in `MeleeCombos`, the color in `ProfanePresbyter.pathwayColor`, the icon in `PathwayHudIcon`. Set the Pathway with `/sequence pathway <player> "Hand Of Order"`.
+All seven keys, the growths that belong to them, the passives from Sequence 9 to 0 and the melee combo. Keys 1, 2 and 6 and the passives are in `beyonder_characteristics/hand_of_order/HandOfOrder.java`; the wheels each in a class beside it: `HandOfOrderInterrogation` (key 3), `HandOfOrderVerdicts` (key 4), `HandOfOrderDecrees` (key 5) and `HandOfOrderOrder` (key 7). Every number is a constant at the top of its class. One line each in `PathwayAbilities.ALL` (Order cannot be stolen), a row in [SEQUENCES.md](../SEQUENCES.md), the passives in `SequencePassives` and `HandOfOrder`, the combo in `MeleeCombos`, the color in `ProfanePresbyter.pathwayColor`, the icon in `PathwayHudIcon`. Set the Pathway with `/sequence pathway <player> "Justiciar"`.
 
 How it works where the tables above do not say:
-- **Costs and cooldowns.** Keys 1, 2 and 6 have their cooldowns per cast (`combat/Cooldowns`, the Illuminator's way); the wheels keep theirs. Every cost goes through `HandOfOrder.costFor` (20% less while you stand in your own Jurisdiction), a Decree's through `decreeCostFor` (Law of Order, 0: 25% less), and every wheel cooldown through `cooldownFor`. `decreeTicksFor` makes a Decree last 25% longer in your Jurisdiction, twice as long from Hand of Order (1) and 25% longer again from Justiciar (0). Order Proxy's "free, no cooldown" is a `Spells.addCostScale` and a `Cooldowns.addScale` (in `HandOfOrderEvents`), so it reaches every key and wheel.
+- **Costs and cooldowns.** Keys 1, 2 and 6 have their cooldowns per cast (`combat/Cooldowns`, the Paragon's way); the wheels keep theirs. Every cost goes through `HandOfOrder.costFor` (20% less while you stand in your own Jurisdiction), a Decree's through `decreeCostFor` (Law of Order, 0: 25% less), and every wheel cooldown through `cooldownFor`. `decreeTicksFor` makes a Decree last 25% longer in your Jurisdiction, twice as long from Hand of Order (1) and 25% longer again from Justiciar (0). Order Proxy's "free, no cooldown" is a `Spells.addCostScale` and a `Cooldowns.addScale` (in `HandOfOrderEvents`), so it reaches every key and wheel.
 - **Halt** holds with `Root` EVERYTHING at `HALT_LANDS`; the mobs hunting you within 32 forget you for 5 seconds (`status/Forgotten`). **Presence**: players are only slowed; mobs under 60 max health cannot attack (`Root` ATTACK). Intimidation (4) roots everyone in the wave (`Root` MOVEMENT).
 - **Jurisdiction** is a `Zone` named `hand_of_order_jurisdiction` (`_2` for the second at Sequence 1; a third cast moves the one ending sooner). Each enemy that steps in chimes for you alone, and each second while inside it is seen through walls by you (`HandOfOrderFx.seenThroughWalls`, a model only you are sent). `HandOfOrder.inJurisdiction(player)` asks if you stand in one.
 - **Recognition** is `status/Chosen` (`hand_of_order_recognized`): its distance by the hotbar (`HudCounter`) and its footprints and frame through walls for you alone, each second while within 64. Its glow is yours alone, not the vanilla glowing everyone would see. What it tells is said in chat when you cast it.
@@ -285,13 +285,13 @@ Everything the abilities need to look and sound right is in `HandOfOrderFx.java`
 | Passives | `orderPresence(sl, player)` now and then, `intuition(owner)`, `senseOrder(owner, at)`, `disorderSense(owner, who)`, `beyonderSense(owner, who)` (only the owner sees or hears these), `selfRestraint(sl, player)` | |
 | Melee | `combo(sl, player, target, step)` for hits 0, 1 and 2 | |
 
-Every timed cast can show its picture and clock above the hotbar: `HandOfOrderFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (25 statuses: 10 for what the Justiciar holds, 15 for what is done to others when they are players; most displays above already show theirs). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Hand Of Order"`.
+Every timed cast can show its picture and clock above the hotbar: `HandOfOrderFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (25 statuses: 10 for what the Justiciar holds, 15 for what is done to others when they are players; most displays above already show theirs). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Justiciar"`.
 
 Things to know when the abilities are written:
 - Models stuck to an entity (Imprison's walls, the Convict's brand, the halo) are taken off with `ParticleShapes.clearModels(sl, entity, tag)`; the ones on the ground (Decrees, the Court, the void) with the same tag from any spot, so give every cast its own tag.
 - The Court's dome is three rings of `order_wall` panels, up to 40 per ring; at radius 40 that is the most models any display here makes at once.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/hand_of_order/` (see "Hand Of Order: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/hand_of_order/` (see "Justiciar: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |

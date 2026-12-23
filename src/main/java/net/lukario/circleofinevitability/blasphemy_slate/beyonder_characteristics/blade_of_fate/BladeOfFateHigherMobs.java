@@ -34,7 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Keys 5 to 7 of the Blade Of Fate Pathway as a Beyonder mob casts them (MobKit). BladeOfFateMobs calls register() once,
+ * Keys 5 to 7 of the Eternal Edict Pathway as a Beyonder mob casts them (MobKit). BladeOfFateMobs calls register() once,
  * after its own keys 1 to 4. Each says or shows what it is about to do, and each has an answer:
  *
  *   5  Declared Dead (5: 8 seconds, no healing), False Death (5, sneak: it drops dead; hit the body and it is caught out)

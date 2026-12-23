@@ -12,7 +12,7 @@ import java.util.List;
  * A melee combo for one pathway: hit 1 does this, hit 2 does that, hit 3 does one of these...
  * then it starts over. Stop hitting for a moment and it also starts over.
  *
- *   public static final MeleeCombo COMBO = MeleeCombo.forPathway("Hand Of Order")
+ *   public static final MeleeCombo COMBO = MeleeCombo.forPathway("Justiciar")
  *           .step(MyClass::firstHit)                                   // hit 1
  *           .step(MyClass::secondHit)                                  // hit 2
  *           .randomStep(MyClass::finisherA, MyClass::finisherB);       // hit 3 = one of these at random

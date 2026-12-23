@@ -34,7 +34,7 @@ public final class FilthyMonarchPassives {
         Falter.addDurationScale(e->innate(e,4)?.5:1);
         EffectDuration.addRule((e,effect)->innate(e,8)&&effect.getEffect().equals(MobEffects.NAUSEA)?.5:1);
         Bleeding.addImmunity(e->innate(e,2));Corrosion.addImmunity(e->innate(e,2));
-        addPurificationExemption(e->e instanceof Player p&&"White Angel".equals(SoulCore.getPathway(p)));
+        addPurificationExemption(e->e instanceof Player p&&"Sun".equals(SoulCore.getPathway(p)));
     }
     static boolean purified(LivingEntity e){return PURIFIED.stream().anyMatch(rule->rule.test(e));}
     static boolean dropReady(State s){return own(s.player)&&s.sequence<=2&&s.player.getPersistentData().getLongOr(DROP,0L)<=s.now();}

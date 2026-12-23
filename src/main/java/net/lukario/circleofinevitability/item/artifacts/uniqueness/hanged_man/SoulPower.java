@@ -14,7 +14,7 @@ import java.util.List;
  * The Hanged Man glove: what one captured Beyonder soul lets its wielder do while it sits in one of the three slots.
  * HangedManPowers.of(soul) builds it from the soul's Pathway and Sequence:
  *
- *   name, description: what the soul screen and the HUD show ("Door Opening", "Key Of Stars, Sequence 8: ...").
+ *   name, description: what the soul screen and the HUD show ("Door Opening", "Door, Sequence 8: ...").
  *   ability:           the Pathway ability R casts (null when the Pathway has none a soul can lend at that Sequence).
  *   passives:          the names of the Pathway's passives the slotted soul gives, up to its Sequence.
  *   cooldown:          ticks before R can cast this soul again.

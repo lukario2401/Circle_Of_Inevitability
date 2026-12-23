@@ -787,7 +787,7 @@ public final class MobCommand {
             if (entry != null) icon = entry.icon();
         }
         if (icon == null) {
-            String slug = ability.pathway().toLowerCase(Locale.ROOT).replace(' ', '_');
+            String slug = net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.slug(ability.pathway());
             icon = "ability_menus/" + slug + "/" + ability.name().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
         }
         String path = "/assets/" + CircleOfInevitability.MOD_ID + "/textures/gui/" + icon + ".png";

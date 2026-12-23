@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * God Of Decay abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobKit).
+ * Second Law abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobKit).
  *
  *   1  Ulcerous Burst (9: round it, poisons)      2  Red Tape (8: bound in place)
  *   3  Corruption (7: its flesh corrodes)         4  Disease (6: sick, weak and hungry)
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class GodOfDecayMobs {
 
-    private static final String P = "God Of Decay";
+    private static final String P = "Second Law";
     private static final int PUS = 0xB8C25A, ROT = 0x6B7A2A, ASH = 0x8A8478;
 
     private GodOfDecayMobs() {}

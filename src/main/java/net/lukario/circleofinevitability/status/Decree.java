@@ -46,7 +46,7 @@ import java.util.function.Predicate;
 /**
  * A Decree: a round piece of ground where Rules are in force. Whoever the Rules bind (the owner's enemies, never the
  * owner or their allies) cannot do what is forbidden there, and every try is a Violation the owner hears of, counted
- * one by one, so each can be punished harder than the last. The Hand Of Order's Prohibitions, Laws and Court:
+ * one by one, so each can be punished harder than the last. The Justiciar's Prohibitions, Laws and Court:
  *
  *   Decree.at(ground, 14)                               // its middle on the ground, and how far it reaches (blocks)
  *           .forbid(Decree.Rule.PASSAGE, Decree.Rule.CONCEALMENT)

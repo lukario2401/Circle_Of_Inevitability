@@ -57,7 +57,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What only the Goddess of Fate does (key 7 of the Blade Of Fate Pathway, Sequence 0): Final Judgement, a blade that
+ * What only the Goddess of Fate does (key 7 of the Eternal Edict Pathway, Sequence 0): Final Judgement, a blade that
  * falls on everyone she holds threads of; the River of Fate, in which her side cannot die and the others are carried
  * away; the Eternal Edict, the named end of one creature; and the passive Eternal Life: killed, she comes back out of
  * the river as long as enough others live near.

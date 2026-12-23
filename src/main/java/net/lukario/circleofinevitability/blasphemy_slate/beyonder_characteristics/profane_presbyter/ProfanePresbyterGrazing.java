@@ -30,12 +30,12 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Grazing (Profane Presbyter key 5, also in the Dark Angel's Depraved Dependents wheel), as luka asked on 2026-12-08:
+ * Grazing (Profane Presbyter key 5, also in the Hanged Man's Depraved Dependents wheel), as luka asked on 2026-12-08:
  *
  * - Kill a Beyonder (a player with a Pathway or a Beyonder mob): its whole soul is grazed. A soul holds every ability
  *   that Beyonder had and its Pathway's passives at its Sequence.
  * - You hold as many souls as the Sequence allows (SOULS_AT, wiki numbers: Shepherd 7, Black Knight 9,
- *   Trinity Templar 13, Profane Presbyter 18, Dark Angel 22; Sequence 0 has none, so 30 is ours). When full, a new
+ *   Trinity Templar 13, Profane Presbyter 18, Hanged Man 22; Sequence 0 has none, so 30 is ours). When full, a new
  *   soul asks which one it replaces (Esc lets it go).
  * - Sneak + key: one list of every soul, and beside it your favorite abilities. Pick a soul: a second list with its
  *   abilities, where you ready up to readyMost (1, or 3 from Trinity Templar) and right-click to favorite. Click a
@@ -275,7 +275,7 @@ public final class ProfanePresbyterGrazing {
             for (SequencePassives.Passive passive : SequencePassives.of(pathway, sequence)) ids.add(passive.id());
         }
         String name = victim instanceof Player ? victim.getName().getString()
-                : victim.getType().getDescription().getString();               // "Husk", not "Husk (Pale Emperor, Sequence 5)"
+                : victim.getType().getDescription().getString();               // "Husk", not "Husk (Death, Sequence 5)"
         return new Soul(newUid(), name, pathway, sequence, List.copyOf(ids));
     }
 
@@ -380,7 +380,7 @@ public final class ProfanePresbyterGrazing {
         return true;
     }
 
-    /** "Pale Emperor: Grasping Spirits" fits the side panel better as "Grasping Spirits". */
+    /** "Death: Grasping Spirits" fits the side panel better as "Grasping Spirits". */
     private static String shortName(String name) {
         int colon = name.indexOf(": ");
         return colon < 0 ? name : name.substring(colon + 2);

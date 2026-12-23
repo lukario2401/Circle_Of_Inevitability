@@ -45,7 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Key 2 of the Truth Pathway, Shadows (Shadow Merchant, Sequence 8): becoming a shadow, leaving a false one, hiding in
+ * Key 2 of the Chaos Mist Pathway, Shadows (Shadow Merchant, Sequence 8): becoming a shadow, leaving a false one, hiding in
  * the dark, and contracts between souls (status/SoulPact). The Night Market is TruthNightMarket.
  */
 public final class TruthShadows {
@@ -414,7 +414,7 @@ public final class TruthShadows {
     /** Who reads the small print without trying: the law, and those who write it themselves. */
     static boolean readsTwists(LivingEntity reader) {
         String pathway = Beyonders.pathwayOf(reader);
-        return pathway.equals("Hand Of Order") || pathway.equals(Truth.PATHWAY);
+        return pathway.equals("Justiciar") || pathway.equals(Truth.PATHWAY);
     }
 
     private static List<GrayLedger.Line> ledgerLines(ServerPlayer player) {

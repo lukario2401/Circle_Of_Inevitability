@@ -49,7 +49,7 @@ public final class HangedManServantGameTests {
         return p;
     }
 
-    /** One Dark Angel zombie soul at Sequence 'sequence' in the glove (its body is discarded). */
+    /** One Hanged Man zombie soul at Sequence 'sequence' in the glove (its body is discarded). */
     private static HangedManSoul soul(GameTestHelper h, ServerPlayer p, int sequence) {
         Zombie mob = TestKit.dummy(h, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
         BeyonderMobs.make(mob, DarkAngel.PATHWAY, sequence);

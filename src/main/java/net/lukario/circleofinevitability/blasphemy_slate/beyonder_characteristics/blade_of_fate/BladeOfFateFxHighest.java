@@ -25,7 +25,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateFxHigher.*;
 
 /**
- * Looks and sounds of key 7 of the Blade Of Fate Pathway (Weave, Judge, Gather) and of Eternal Life. The abilities only call
+ * Looks and sounds of key 7 of the Eternal Edict Pathway (Weave, Judge, Gather) and of Eternal Life. The abilities only call
  * these. Colours, particles, lines and the older models are BladeOfFateFx's and BladeOfFateFxHigher's; the new models are
  * drawn by tools/model_gen/blade_of_fate/models3.py, which also says where each one's pivot is.
  */

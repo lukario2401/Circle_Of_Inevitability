@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Truth abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Keys 1 to 3 here, the higher
+ * Chaos Mist abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Keys 1 to 3 here, the higher
  * ones in TruthHigherMobs.
  *
  *   1  Silver Word (9: your blows go soft), Introduce (9, sneak: what stands near turns on you)

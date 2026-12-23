@@ -22,9 +22,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Star Dragon abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Condenser abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  *
- * Most Star Dragon abilities are written for any caster (their caster is a LivingEntity, their aim the caster's
+ * Most Condenser abilities are written for any caster (their caster is a LivingEntity, their aim the caster's
  * facing), so a mob casts the very same code a player does: MobSpells.aimedEntry turns it to its target and runs the
  * wheel entry, MobSpells.aimedCore runs a key's ability once it is paid for (StarDragon.starChart, StarDragonVoid.
  * passThroughVoid, StarDragonRays.firePiercingRay, StarDragonTides.surge, StarDragonSky.grazeStar and loosenNuclei).

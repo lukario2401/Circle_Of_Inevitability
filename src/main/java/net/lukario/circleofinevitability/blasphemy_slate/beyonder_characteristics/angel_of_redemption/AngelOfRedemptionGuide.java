@@ -10,7 +10,7 @@ import java.util.List;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Angel Of Redemption's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
+ * The Eternal Aeon Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
  * details come from details(key), built from the classes' constants. A new entry with no line there still gets a card.
  */
 public final class AngelOfRedemptionGuide {
@@ -53,12 +53,12 @@ public final class AngelOfRedemptionGuide {
                 "From Sequence 3 every hit that takes 10% of your health or more and that you survive is kept as a Suffering (the 9 deepest).",
                 AngelOfRedemption.SUFFERER);
         passive(cards, "Depraved Nature", "sins_come_due", "Sins Come Due and Reenactment hit 20% harder.",
-                "White Angel and Hand Of God hits you 50% harder. Gone at Sequence 1, back while you wear a past self.", AngelOfRedemption.SINNER);
+                "Sun and Twilight Giant hit you 50% harder. Gone at Sequence 1, back while you wear a past self.", AngelOfRedemption.SINNER);
         passive(cards, "Redemption Instinct", "a_new_possibility", "Once every 5 minutes an ally who would die is redeemed.",
                 "Within " + AngelOfRedemptionTrinity.REDEEM_RANGE + " blocks; back at 30% health.", AngelOfRedemption.ANGEL_OF_REDEMPTION);
         passive(cards, "Inevitability", "it_is_inevitable", "Once every 10 minutes, death turns you back 10 seconds.",
                 "Your Circles have no cooldown.", AngelOfRedemption.ETERNAL_AEON);
-        return new AbilityGuide("Angel Of Redemption", cards);
+        return new AbilityGuide("Eternal Aeon", cards);
     }
 
     private static String details(String key) {

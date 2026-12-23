@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
  *   FogVeil.lift(player);                             // before its time
  *
  * For a fog that lies somewhere, show it once a second to whoever stands in it, for a little longer than that. One veil
- * at a time: the newest. Used by the Truth Pathway's Chaos Mist.
+ * at a time: the newest. Used by the Chaos Mist Pathway's Chaos Mist.
  */
 public final class FogVeil {
 

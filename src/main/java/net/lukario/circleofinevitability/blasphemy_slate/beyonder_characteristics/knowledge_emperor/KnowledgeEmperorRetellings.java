@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Knowledge Emperor, key 6: Retellings and Prophecy (Mysticologist, Sequence 4; the last three from Clairvoyant, 3).
+ * Hermit, key 6: Retellings and Prophecy (Mysticologist, Sequence 4; the last three from Clairvoyant, 3).
  * docs/pathways/KNOWLEDGE_EMPEROR.md, "Key 6 wheel".
  *
  *   Sleeping Beauty   a golden spindle turns: enemies near fall asleep; the blow that wakes one does half again as
@@ -113,7 +113,7 @@ public final class KnowledgeEmperorRetellings {
     static final int FORESIGHT_DODGES = 3;
     static final double FORESIGHT_SLIDE = 2.0;
     static final double FORESIGHT_SEES = 16.0;          // the ghosts of blows from mobs this close
-    static final int EMPEROR_FORESIGHT_SEQUENCE = 1;     // Knowledge Emperor:
+    static final int EMPEROR_FORESIGHT_SEQUENCE = 1;     // Hermit:
     static final int EMPEROR_FORESIGHT_TICKS = 400;
     static final int EMPEROR_FORESIGHT_DODGES = 6;
 

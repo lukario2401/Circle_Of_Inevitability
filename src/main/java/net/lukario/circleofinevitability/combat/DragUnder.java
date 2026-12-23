@@ -37,7 +37,7 @@ import java.util.UUID;
  * With escalates(tally), every target remembers how often this tally has dragged it (kept on the target, saved
  * with it): its n-th drag deals n times the damage. {@link #timesDragged} reads the count.
  * Something too big to bury (Burial.MAX_HEIGHT/MAX_WIDTH) is still seized and crushed where it stands, and not
- * thrown. Uses the Pale Emperor's underworld arms (FerryManFx.UNDERWORLD_ARM).
+ * thrown. Uses the Death Pathway's underworld arms (FerryManFx.UNDERWORLD_ARM).
  */
 public record DragUnder(float damage, int sinkTicks, int holdTicks, double throwSpeed, int arms, int crushes,
                         String tally) {

@@ -22,7 +22,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 /**
  * Key 1, Profane Language: words that bind, rot, silence and make forget, the Profane Sermon, and Speak My Name
- * (words that name the Dark Angel make it stronger). Every number is right here.
+ * (words that name the Hanged Man make it stronger). Every number is right here.
  */
 final class DarkAngelLanguage {
 
@@ -146,7 +146,7 @@ final class DarkAngelLanguage {
         return AbilityWheel.Result.DONE;
     }
 
-    /** After every Dark Angel wheel cast: one more stack while the name is spoken. */
+    /** After every Hanged Man wheel cast: one more stack while the name is spoken. */
     static void named(ServerPlayer player, ServerLevel sl, AbilityWheel.Entry entry) {
         if (!DarkAngel.isActive(player, NAME_UNTIL) || entry.key().equals("speak_my_name")) return;
         int stacks = Math.min(NAME_MOST, player.getPersistentData().getIntOr(NAME_STACKS, 0) + 1);

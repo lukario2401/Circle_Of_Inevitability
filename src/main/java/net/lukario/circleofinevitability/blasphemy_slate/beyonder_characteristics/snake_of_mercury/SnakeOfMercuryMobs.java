@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Snake Of Mercury (fate) abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Every key
+ * Wheel Of Fortune (fate) abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit). Every key
  * and every wheel entry a player has, except Fate Authority (a player's own Wheel material).
  *
  *   1  Premonition (9)                 2  Calculation (8)
@@ -46,7 +46,7 @@ import java.util.UUID;
  */
 public final class SnakeOfMercuryMobs {
 
-    private static final String P = "Snake Of Mercury";
+    private static final String P = "Wheel Of Fortune";
     private static final int SILVER = 0xC9D3E0, RED = 0xC02838, GOLD = 0xD9B44A;
 
     /** Luck one Bestow Luck gives (Words of Fortune gives WORDS_LUCK and a blessing). */

@@ -68,7 +68,7 @@ public final class ThunderGodHigherGameTests {
     }
     private static void sourcePrice(GameTestHelper h){
         ServerPlayer p=player(h,1);Rage.add(p,10);cast(p,h,Spell.SOURCE_OF_WRATH);
-        h.assertTrue(THUNDER.unlocked(p,THUNDER.entry("lightning_forest")),"Thunder God can reach Tyrant entries");
+        h.assertTrue(THUNDER.unlocked(p,THUNDER.entry("lightning_forest")),"Tyrant can reach Tyrant entries");
         h.runAfterDelay(405,()->{
             same(h,sequence(p),1,"Boost expires");same(h,Rage.count(p),0,"Aftermath empties Rage");
             h.assertTrue(p.hasEffect(MobEffects.WEAKNESS)&&p.getEffect(MobEffects.WEAKNESS).getAmplifier()==1,"Spent applies Weakness II; form="+Form.current(p)+", tickCount="+p.tickCount+", remaining="+Form.ticksLeft(p)+", spent="+Marks.count(p,PREFIX+"spent"));

@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Tellings: "less each time". A player's use history of something, kept for a while, turned into a multiplier.
- * The Knowledge Emperor's Obscurity is built on it (a story told often loses its power), and it fits any effect that
+ * The Hermit's Obscurity is built on it (a story told often loses its power), and it fits any effect that
  * should weaken when it is repeated: a trick that works once, a charm people get used to.
  *
  *   float strength = Tellings.strength(player, "my_pathway_tale", 6000, 0.2f, 0.4f);   // 1 untold, 0.2 less for each

@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * An orbit: a few small bodies circling a player for a while, each of which can stop one projectile (and comes back
  * some time later) and strike enemies that come too close. For guarding stars, orbiting blades, motes of light,
- * a ring of shields. Knowledge Emperor's Star Guard is built on it:
+ * a ring of shields. Hermit's Star Guard is built on it:
  *
  *   Orbit.around(player, 4)                         // four bodies
  *           .radius(1.2).height(1.1).speed(6f)      // how far out, how high (from the feet), degrees a tick
@@ -53,7 +53,7 @@ import java.util.List;
  *
  * SENDING ONE AWAY. Orbit.release(player, name, index, awayTicks) launches body 'index' yourself (a cluster flung at
  * an enemy, an asteroid thrown on a blow): it returns where the body was, so a Shot can leave from there, and the
- * body is back 'awayTicks' later (onBack), or never (0). Star Dragon's Fusion Cluster and the Dragon's asteroid:
+ * body is back 'awayTicks' later (onBack), or never (0). Condenser's Fusion Cluster and the Dragon's asteroid:
  *
  *   int i = Orbit.firstReady(player, "my_pathway_rock");
  *   Vec3 from = i < 0 ? null : Orbit.release(player, "my_pathway_rock", i, 60);   // back in 3 seconds

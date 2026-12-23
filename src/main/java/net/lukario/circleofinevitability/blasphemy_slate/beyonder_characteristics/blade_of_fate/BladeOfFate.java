@@ -25,8 +25,8 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.List;
 
 /**
- * Blade Of Fate: the Eternal Edict Pathway of the Goddess of Fate (Lord of the Mysteries), Sequence 9 to 0, named after
- * its Sequence 1. It gathers threads of a creature's fate, weaves with them, and judges by cutting them. Every key is a
+ * The Eternal Edict Pathway of the Goddess of Fate (Lord of the Mysteries), Sequence 9 to 0, named after
+ * its Sequence 0. It gathers threads of a creature's fate, weaves with them, and judges by cutting them. Every key is a
  * wheel: sneak + key chooses, the key alone fires the last pick. No entry has a cooldown: spirituality, the threads you
  * hold and the Vow of Silence are the limits.
  *
@@ -55,7 +55,7 @@ import java.util.List;
  */
 public final class BladeOfFate {
 
-    public static final String PATHWAY = "Blade Of Fate";
+    public static final String PATHWAY = "Eternal Edict";
 
     // =========================
     // The Sequences

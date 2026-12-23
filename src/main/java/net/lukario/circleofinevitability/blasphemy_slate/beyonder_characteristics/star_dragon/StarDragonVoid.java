@@ -41,7 +41,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Star Dragon, the void and Fate (docs/pathways/star_dragon/STAR_DRAGON.md): Cosmic Void (Star Sacrifice, key 2), Void Passage (key 3),
+ * Condenser, the void and Fate (docs/pathways/star_dragon/STAR_DRAGON.md): Cosmic Void (Star Sacrifice, key 2), Void Passage (key 3),
  * Fate Convergence and Remote Sight (Heavybringer, key 5), Quantum Uncertainty (the Cosmos wheel, key 7). Every number
  * is right below; the looks are StarDragonFx's.
  */
@@ -67,7 +67,7 @@ public final class StarDragonVoid {
     static final double POCKET_RADIUS = 3.0;            // ...6 across...
     static final int POCKET_TICKS = 160;                // ...for 8 seconds...
     static final float POCKET_FRAGILE = 0.3f;           // ...abnormally fragile, teleports sealed
-    static final int ZERO_SEQUENCE = 1;                 // Star Dragon: near absolute zero...
+    static final int ZERO_SEQUENCE = 1;                 // Condenser: near absolute zero...
     static final double ZERO_RADIUS = 5.0;              // ...10 across...
     static final int ZERO_FREEZE_EVERY = 40;            // ...frozen 2 seconds every 2 seconds, and irradiated
     static final int ZERO_FREEZE = 40;
@@ -125,7 +125,7 @@ public final class StarDragonVoid {
     // on a boss): blind, slowed, and it cannot find the way out (a Dome it alone cannot cross). Its body stays in the
     // world and can be hurt; the void ends early once it took VOID_BREAKS of its health. Tidal Scholar: your rays on it
     // manifest inside (StarDragon.rayHit). Heavybringer: a true pocket, POCKET_RADIUS, abnormally fragile, teleports
-    // sealed, POCKET_TICKS. Star Dragon: near absolute zero, ZERO_RADIUS, frozen and irradiated every 2 seconds.
+    // sealed, POCKET_TICKS. Condenser: near absolute zero, ZERO_RADIUS, frozen and irradiated every 2 seconds.
     // =========================
     static AbilityWheel.Result cosmicVoid(LivingEntity player, ServerLevel sl) {
         LivingEntity target = Spells.aimEnemy(player, sl, VOID_RANGE);

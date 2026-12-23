@@ -171,7 +171,7 @@ public final class Spells {
     /**
      * On the caster's side: the caster themself (also their new body after respawning), what they ride or own, their
      * marionettes, team mates, personal friends and every addAllyCheck rule. Unlike !isEnemy, a concealed body is
-     * judged as if it were seen: for a wall that must keep hidden enemies out too (Hand Of God's Protection from Sequence 1).
+     * judged as if it were seen: for a wall that must keep hidden enemies out too (Twilight Giant's Protection from Sequence 1).
      */
     public static boolean isFriend(LivingEntity caster, LivingEntity other) {
         // the UUID check also covers the caster's new body after dying and respawning while a spell is still running
@@ -258,7 +258,7 @@ public final class Spells {
     /**
      * Projectiles in flight within 'radius' of a point that are not the caster's side's: arrows, fireballs, tridents,
      * pearls (one with no owner counts too), but not one lying still or stuck in a wall. For fields that slow, stop,
-     * hang or bend what is shot through them (Star Dragon's Time Dilation, the storm, Gravity Authority, the black hole).
+     * hang or bend what is shot through them (Condenser's Time Dilation, the storm, Gravity Authority, the black hole).
      */
     public static List<Projectile> hostileShotsAround(LivingEntity caster, ServerLevel sl, Vec3 center, double radius) {
         AABB area = new AABB(center, center).inflate(radius);
@@ -931,7 +931,7 @@ public final class Spells {
 
     /**
      * Once, in a static block: while it says true for an entity, push and pull leave it where it is (and so does every
-     * field, wave and shove built on them). A body too dense to move, an anchor, a giant's footing. Star Dragon's Dense
+     * field, wave and shove built on them). A body too dense to move, an anchor, a giant's footing. Condenser's Dense
      * Body and Heavybringing.
      */
     public static void addMoveImmunity(Predicate<LivingEntity> unmovable) {

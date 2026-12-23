@@ -1,4 +1,4 @@
-# Thunder God: playable pathway
+# Tyrant: playable pathway
 
 **Sailor (9) through Tyrant (0)** are implemented: all 48 planned abilities across five
 wheels and two normal/sneak keys, plus Source of Wrath. See the preserved
@@ -148,7 +148,7 @@ recovery, plus Navigation coordinates and nearby weather. Wind-blessed gains Nig
 and half fall damage. Ocean Songster draws aquatic animals and discourages hostile aquatic
 targeting. Cataclysmic Interrer adds 10% damage reduction. Sea King adds 25% wet damage
 and defense bonuses, stacking with Sea’s Favor. Calamity cuts damage with no attacker to 40%.
-Thunder God is immune to lightning and gains Rage near landed bolts. Tyrant gains fear immunity and a threatening aura. Source does not grant these higher passive unlocks.
+Tyrant is immune to lightning and gains Rage near landed bolts. Tyrant gains fear immunity and a threatening aura. Source does not grant these higher passive unlocks.
 
 Timed world effects, summons, delayed hits, temporary Sequence boosts and viewer-only
 outlines stop when their caster dies, logs out, changes dimension or loses the pathway.
@@ -161,7 +161,7 @@ excluded Mythical Creature Form, Earthquake and Snow Storm remain excluded.
 ## Try it and verify
 
 ```mcfunction
-/sequence pathway @s "Thunder God"
+/sequence pathway @s "Tyrant"
 /sequence set @s 0
 /sequence spirituality @s 100000
 ```

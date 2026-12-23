@@ -222,7 +222,7 @@ public final class NatureWalkerGameTests {
         var p=player(h,5,1.5);floor(h,p);p.setXRot(10);var old=state(p);
         h.assertTrue(cast(p,"thorn_seed")==AbilityWheel.Result.DONE,"Seed is in flight");ready(p);
         h.assertTrue(cast(p,"quicken_life")==AbilityWheel.Result.DONE,"Channel is active");
-        SoulCore.setPathway(p,"Author");
+        SoulCore.setPathway(p,"Visionary");
         h.runAfterDelay(30,()->{
             h.assertTrue(!STATES.containsKey(p.getUUID())&&old.plants.isEmpty(),"Pathway change clears state and cancels delayed planting");
             h.assertTrue(!Root.has(p,RootRestriction.MOVE),"Pathway change releases only the channel root");h.succeed();

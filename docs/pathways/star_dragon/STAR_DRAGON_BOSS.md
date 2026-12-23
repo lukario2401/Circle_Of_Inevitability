@@ -1,6 +1,6 @@
 # Star Dragon bosses: Sequence 2 and Sequence 0
 
-Animated **Radiant Angel (Sequence 2)** and **Condenser (Sequence 0)** encounters in the Star Dragon pathway. Summon either with:
+Animated **Radiant Angel (Sequence 2)** and **Condenser (Sequence 0)** encounters in the Condenser pathway. Summon either with:
 
 ```mcfunction
 /stardragon summon ~ ~ ~8
@@ -36,12 +36,12 @@ Pressure comes from short pauses and attack chains:
 
 | Additional ability ID | Power |
 | --- | --- |
-| `Star Dragon/7/time_dilation` | Gravitational Time Dilation: slow enemies and projectiles in a field |
-| `Star Dragon/7/planetfall` | Planetfall: falling planetary bombardment |
-| `Star Dragon/7/star_dragon_form` | Enlarged Star Dragon Form with damage reduction, glow and flight |
-| `Star Dragon/7/neutron_star` | Neutron Star: temporary damage reduction and nearby crushing field |
-| `Star Dragon/7/singularity` | Singularity: projectile-swallowing black hole with bounded core damage |
-| `Star Dragon/7/quantum_uncertainty` | Quantum Uncertainty: enemy misses and displaced teleports |
+| `Condenser/7/time_dilation` | Gravitational Time Dilation: slow enemies and projectiles in a field |
+| `Condenser/7/planetfall` | Planetfall: falling planetary bombardment |
+| `Condenser/7/star_dragon_form` | Enlarged Star Dragon Form with damage reduction, glow and flight |
+| `Condenser/7/neutron_star` | Neutron Star: temporary damage reduction and nearby crushing field |
+| `Condenser/7/singularity` | Singularity: projectile-swallowing black hole with bounded core damage |
+| `Condenser/7/quantum_uncertainty` | Quantum Uncertainty: enemy misses and displaced teleports |
 
 The boss's Singularity replaces the player's self-sacrifice price: its animated windup is the gather phase,
 then it pays 15000 spirituality and 6% of maximum health (never below 1 health), with only a 6-tick ability lock.
@@ -64,7 +64,7 @@ when directing Sequence 0. Tag a boss once to keep subsequent selectors short:
 /tag @e[type=circle_of_inevitability:star_dragon_boss,sort=nearest,limit=1] add my_dragon
 /stardragon mode @e[tag=my_dragon] manual
 /stardragon target @e[tag=my_dragon,limit=1] @p
-/stardragon cast @e[tag=my_dragon,limit=1] "Star Dragon/3/sneak" @p
+/stardragon cast @e[tag=my_dragon,limit=1] "Condenser/3/sneak" @p
 ```
 
 A creative or spectator player is not a combat target. Use Survival to test damage.
@@ -132,7 +132,7 @@ Global settings (defaults below are for Sequence 2; the Sequence 0 profile sets 
 Each entry under `attacks` has:
 
 ```json
-"Star Dragon/3/sneak": {
+"Condenser/3/sneak": {
   "enabled": true,
   "weight": 14,
   "windup_ticks": 24,
@@ -143,7 +143,7 @@ Each entry under `attacks` has:
   "min_health": 0,
   "max_health": 1,
   "animation": "ray",
-  "followups": ["Star Dragon/7/fusion_cluster", "Star Dragon/6/sneak"]
+  "followups": ["Condenser/7/fusion_cluster", "Condenser/6/sneak"]
 }
 ```
 
@@ -181,26 +181,26 @@ block changes remain in effect. Block-changing abilities respect the existing mo
 
 | ID | Power |
 | --- | --- |
-| `Star Dragon/1` | Star Chart |
-| `Star Dragon/1/sneak` | Fate Glimpse |
-| `Star Dragon/2/gravity_abnormality` | Gravity Abnormality |
-| `Star Dragon/2/electromagnetic_attraction` | Electromagnetic Attraction |
-| `Star Dragon/2/cosmic_void` | Cosmic Void |
-| `Star Dragon/2/weakening_ray` | Weakening Ray |
-| `Star Dragon/2/sunlight_ray` | Sunlight Ray |
-| `Star Dragon/3` | Void Passage |
-| `Star Dragon/3/sneak` | Piercing Ray |
-| `Star Dragon/4` | Tidal Surge and its melee parry |
-| `Star Dragon/4/sneak` | Scaled Form / Heavy Body |
-| `Star Dragon/5/heavybringing` | Heavybringing |
-| `Star Dragon/5/fate_convergence` | Fate Convergence |
-| `Star Dragon/5/heavy_sphere` | Heavy Sphere |
-| `Star Dragon/5/series_of_rays` | Series of Rays |
-| `Star Dragon/5/remote_sight` | Remote Sight: extended sensing through walls |
-| `Star Dragon/6` | Star Grazing |
-| `Star Dragon/6/sneak` | Fission Pulse |
-| `Star Dragon/7/fusion_cluster` | Fusion Cluster |
-| `Star Dragon/7/radiant_angel_form` | Radiant Angel Form, including burning glow, damage boosts and hovering |
+| `Condenser/1` | Star Chart |
+| `Condenser/1/sneak` | Fate Glimpse |
+| `Condenser/2/gravity_abnormality` | Gravity Abnormality |
+| `Condenser/2/electromagnetic_attraction` | Electromagnetic Attraction |
+| `Condenser/2/cosmic_void` | Cosmic Void |
+| `Condenser/2/weakening_ray` | Weakening Ray |
+| `Condenser/2/sunlight_ray` | Sunlight Ray |
+| `Condenser/3` | Void Passage |
+| `Condenser/3/sneak` | Piercing Ray |
+| `Condenser/4` | Tidal Surge and its melee parry |
+| `Condenser/4/sneak` | Scaled Form / Heavy Body |
+| `Condenser/5/heavybringing` | Heavybringing |
+| `Condenser/5/fate_convergence` | Fate Convergence |
+| `Condenser/5/heavy_sphere` | Heavy Sphere |
+| `Condenser/5/series_of_rays` | Series of Rays |
+| `Condenser/5/remote_sight` | Remote Sight: extended sensing through walls |
+| `Condenser/6` | Star Grazing |
+| `Condenser/6/sneak` | Fission Pulse |
+| `Condenser/7/fusion_cluster` | Fusion Cluster |
+| `Condenser/7/radiant_angel_form` | Radiant Angel Form, including burning glow, damage boosts and hovering |
 
 Inherited periodic traits include Stargazing, nearby hidden-target sensing (the mob equivalent of
 Spiritual Intuition and Sense of Passages), Star's Embrace, Starlight Scales, Dense Body, Fission Touch,

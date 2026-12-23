@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import java.util.UUID;
 
 /**
- * The small statuses the Prince Of Abolition puts on others: Compromised, Brainwashed, the Bribes, Distorted,
+ * The small statuses the Black Emperor puts on others: Compromised, Brainwashed, the Bribes, Distorted,
  * Disordered, Corrupted (Corrosion's greed), Kneeling and Bestowment's five feelings. One kind, who put it there,
  * when it ends; saved with the entity. What each one DOES is read by the events in PrinceOfAbolition (less damage,
  * a mob that will not pick its briber); this class only keeps them, and hands the misses to status/Falter (a kind
@@ -77,7 +77,7 @@ public final class PrinceOfAbolitionMarks {
 
     /** A Bribe or Disorder lasts this much longer on someone its owner has Compromised (Verdict). */
     static final float COMPROMISED_LONGER = 1.5f;
-    /** Mental Resistance (Barbarian): mind marks last this share as long on a Prince Of Abolition. */
+    /** Mental Resistance (Barbarian): mind marks last this share as long on a Black Emperor. */
     static final float MENTAL_RESISTANCE = 0.5f;
 
     /**

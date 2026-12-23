@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Keys 4 to 6 of the Truth Pathway as a Beyonder mob casts them (MobKit). TruthMobs calls register() once, after its
+ * Keys 4 to 6 of the Chaos Mist Pathway as a Beyonder mob casts them (MobKit). TruthMobs calls register() once, after its
  * own keys 1 to 3.
  */
 public final class TruthHigherMobs {

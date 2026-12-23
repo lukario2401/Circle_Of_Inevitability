@@ -46,7 +46,7 @@ import java.util.UUID;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.key_of_stars.KeyOfStars.*;
 
 /**
- * Key Of Stars abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
+ * Door abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobAbility, MobCasting).
  * The costs and effects are the player abilities' own (KeyOfStars and its wheel classes); only the cooldowns and when
  * a mob uses them are a mob's. A mob has no wheels: every wheel entry is an ability of its own. To port another
  * ability: one more MobAbilities.register(...) in register(), and its cast method below.

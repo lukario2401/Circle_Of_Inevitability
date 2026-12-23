@@ -24,7 +24,7 @@ import java.util.UUID;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.blade_of_fate.BladeOfFateFx.*;
 
 /**
- * Looks and sounds of keys 5 and 6 of the Blade Of Fate Pathway (False Death, Fatebending, the Mythical Form). The abilities
+ * Looks and sounds of keys 5 and 6 of the Eternal Edict Pathway (False Death, Fatebending, the Mythical Form). The abilities
  * only call these. Colours, particles, lines and the older models are BladeOfFateFx's; the new models are drawn by
  * tools/model_gen/blade_of_fate/models2.py.
  */

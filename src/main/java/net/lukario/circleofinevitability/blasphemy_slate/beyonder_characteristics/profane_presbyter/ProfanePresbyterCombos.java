@@ -60,7 +60,7 @@ public final class ProfanePresbyterCombos {
     }
 
     /**
-     * Casts a combo straight away, for someone who holds it on a wheel (Dark Angel): true if it went off. The caller
+     * Casts a combo straight away, for someone who holds it on a wheel (Hanged Man): true if it went off. The caller
      * pays its cost and starts its cooldown (combo.cost(), combo.cooldown()).
      */
     public static boolean castFor(ServerPlayer player, ServerLevel level, String key) {

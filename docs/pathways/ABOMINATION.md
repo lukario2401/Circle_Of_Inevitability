@@ -1,10 +1,10 @@
-# Abomination: ability design
+# Chained: ability design
 
-The Abomination Pathway is the Chained Pathway of Lord of the Mysteries, the Temperance tarot card: Prisoner (9), Lunatic (8), Werewolf (7), Zombie (6), Wraith (5), Puppet (4), Disciple of Silence (3), Ancient Bane (2), Abomination (1), Chained (0). Source: the Chained Pathway and Chained Pathway/Advancement pages of the Lord of the Mysteries wiki. The Chained Pathway/Abilities page could not be fetched when this was written, so every ability below is designed from the theme and from the general abilities the Pathway page lists, not copied from a per-Sequence list. See "Open questions".
+The Chained Pathway is one of the Pathways of Lord of the Mysteries, the Temperance tarot card: Prisoner (9), Lunatic (8), Werewolf (7), Zombie (6), Wraith (5), Puppet (4), Disciple of Silence (3), Ancient Bane (2), Abomination (1), Chained (0). Source: the Chained Pathway and Chained Pathway/Advancement pages of the Lord of the Mysteries wiki. The Chained Pathway/Abilities page could not be fetched when this was written, so every ability below is designed from the theme and from the general abilities the Pathway page lists, not copied from a per-Sequence list. See "Open questions".
 
 All of it is written as code: the seven keys (24 abilities), the passives of every Sequence, and the new parts they needed (see "What is built"), with their looks and sounds (see "Looks and sounds"). It has not been compiled or played yet. This file says what every ability does, the numbers it starts from, which parts of the [spell kit](../SPELL_KIT.md) build it, and which new reusable parts were worth writing.
 
-Pathway name in code: `"Abomination"`.
+Pathway name in code: `"Chained"`.
 
 ## Theme
 
@@ -14,12 +14,12 @@ Pathway name in code: `"Abomination"`.
 - **Curses.** From the high Sequences: binding foes, controlling inanimate objects in a radius, dreadful curses, cursing through a connection, and the Abomination form.
 - **The Mythical Creature Form** is an invisible, intangible collection of curses, bound together by a visible vessel. The wiki's own example of a vessel is a doll bound by thorny vines.
 - **Sequence 0** is made of black thorns, yellow oily bandages and bright sharp roses; its ritual is to mummify yourself and lie sealed in a coffin and a mausoleum.
-- Colors: eminence purple for the Pathway, grey-white and icy blue for the Lunatic and the Zombie, dark green for the Werewolf, crimson and black for the Prisoner's blood and the Abomination's slime, bandage yellow and rose red for Chained. Pathway color: `0x6C3082`.
+- Colors: eminence purple for the Pathway, grey-white and icy blue for the Lunatic and the Zombie, dark green for the Werewolf, crimson and black for the Prisoner's blood and the Chained Pathway's slime, bandage yellow and rose red for Chained. Pathway color: `0x6C3082`.
 - Nothing here breaks blocks. Chains, thorns, coffins and mist are looks and holds; the ground is never changed. Animate Objects moves only loose things (dropped items, projectiles, armor stands, boats, minecarts), never blocks.
 
 ## How it is laid out
 
-It follows the Hand Of God pattern: seven keys (G H J K L N M), every plain key has a normal cast and a sneak cast. Four keys (4, 5, 6, 7) are wheels, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`).
+It follows the Twilight Giant pattern: seven keys (G H J K L N M), every plain key has a normal cast and a sneak cast. Four keys (4, 5, 6, 7) are wheels, where every entry has its own Sequence, cost and cooldown; on a wheel key, sneak casts the last pick again (`AbilityWheel.quickCast`).
 
 The abilities do not each get a Sequence of their own. Sequences 9, 8, 7, 4 and 2 have two abilities, Sequences 5 and 3 have three, Sequence 6 has four, Sequence 0 has three, and Sequence 1 has one but strengthens much of what is already there (see "Grows with the Sequence"). Sequences 2, 1 and 0 are not left without abilities. In all, 24.
 
@@ -153,7 +153,7 @@ Spirituality is what each Sequence can pay: 9 holds 20, 8 holds 400, 7 holds 198
 
 ## What is built
 
-`blasphemy_slate/beyonder_characteristics/abomination/`: `Abomination.java` (keys 1 to 3, the events, the passives that react to things, and the helpers every wheel shares), `AbominationZombie.java` (key 4), `AbominationWraith.java` (key 5), `AbominationChains.java` (key 6), `AbominationCurses.java` (key 7). Every number is a constant at the top of its class. Set a player up with `/sequence pathway <player> "Abomination"`.
+`blasphemy_slate/beyonder_characteristics/abomination/`: `Abomination.java` (keys 1 to 3, the events, the passives that react to things, and the helpers every wheel shares), `AbominationZombie.java` (key 4), `AbominationWraith.java` (key 5), `AbominationChains.java` (key 6), `AbominationCurses.java` (key 7). Every number is a constant at the top of its class. Set a player up with `/sequence pathway <player> "Chained"`.
 
 | Ability | Method | Built from |
 | --- | --- | --- |
@@ -208,7 +208,7 @@ Each is one small class in `status/` or `combat/` (or a method on one that was t
 | --- | --- | --- | --- |
 | `Bleeding` | `status/` | `Bleeding.apply(target, owner, ticks, perSecond)`: damage once a second, credited to the owner. Applying again keeps the longer time and the bigger number. `isBleeding`, `ticksLeft`, `perSecond`, `remove`, `addImmunity`, `addListener` (the look of each drip). Saved with the entity | Blood Chain, Rending Pounce, Werewolf Form, Thorned Mausoleum, Thorn Garden |
 | `Fallen` | `combat/` | `Fallen.near(sl, center, radius, maxAgeTicks)`, `take(body)`, `rise(body, master, sl, ticks)`: who died where lately, raised as what they were. Forgets after 20 seconds; bosses and players left out | Raise the Dead, Death Sentence; `riseAsServant` in `Apocalypse.java` could use it |
-| `Spells.reflectionNear`, `reflectionAimed`, `isReflective` | `combat/` | The reflective blocks near a point and the one nearest the crosshair, as `lightNear` and `lightAimed` are for light | Mirror Step; the Apocalypse's Mirror World could use them |
+| `Spells.reflectionNear`, `reflectionAimed`, `isReflective` | `combat/` | The reflective blocks near a point and the one nearest the crosshair, as `lightNear` and `lightAimed` are for light | Mirror Step; the Demoness's Mirror World could use them |
 | `ConjuredArmor.projectileCut(f)` | `status/` | Projectiles are cut by this when it is bigger than `.cut(...)` | Undying Flesh |
 | `Spells.isFullMoonNight(sl)` | `combat/` | `true` at night when the moon is full | The Full Moon, Lunar Frenzy, Werewolf Form, Restraint |
 | `Connection` | `status/` | Who a player is connected to: `touch(player, target)`, `has(player, target, withinTicks)`, `ticksSince`, `all`, `latest(player, withinTicks)` (alive anywhere on the server), `find(server, id)`, `clear`, `addListener`. Every hit a player lands touches one by itself. Not saved | Curse by Connection, Cursed Artifact, every curse (`Abomination.curse`), Death Sentence |
@@ -220,7 +220,7 @@ Each is one small class in `status/` or `combat/` (or a method on one that was t
 
 ## Looks and sounds
 
-These are already in the repository, ahead of the abilities: `AbominationFx.java` plays them, and everything it uses is generated by the scripts in `tools/model_gen/abomination/` (see "Abomination: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)). `/abominationfx all` plays every display in game. Each call below only shows; the ability does the work at the tick its constant names, with `Later.run`.
+These are already in the repository, ahead of the abilities: `AbominationFx.java` plays them, and everything it uses is generated by the scripts in `tools/model_gen/abomination/` (see "Chained: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)). `/abominationfx all` plays every display in game. Each call below only shows; the ability does the work at the tick its constant names, with `Later.run`.
 
 | Ability | Calls | Do the work at |
 | --- | --- | --- |
@@ -256,7 +256,7 @@ What is there:
 | What | Where | Made by |
 | --- | --- | --- |
 | 29 model files (each step of a moving model is a file): the chain of blood, the iron chain, Restraint's chains, the shackle, the Werewolf, the grave hand (3 steps), the coffin (4 steps), the bandage wrap, the doll vessel, thorns, a rose, the ghost (2 steps), and 11 pictures: the seal (two halves), the silence sigil, the sentence mark, the curse mark, the frost ring, a blood pool, claw marks, the mad moon, the mirror ripple, the thorn wall | `models/model_fx/abomination/`, `textures/model_fx/abomination/` | `models.py` (+ `textures.py`) |
-| 18 wheel pictures (32 px), 27 status pictures (16 px), the Pathway icon | `textures/gui/ability_menus/abomination/`, `textures/gui/abomination/`, `textures/gui/pathway_icons/abomination.png` (already in `PathwayHudIcon` under `"Abomination"`) | `icons.py` |
+| 18 wheel pictures (32 px), 27 status pictures (16 px), the Pathway icon | `textures/gui/ability_menus/abomination/`, `textures/gui/abomination/`, `textures/gui/pathway_icons/abomination.png` (already in `PathwayHudIcon` under `"Chained"`) | `icons.py` |
 | 8 particle pictures: `fx/chain_link`, `fx/thorn`, `fx/bandage`, `fx/curse_0`, `fx/curse_1`, `fx/claw`, `fx/padlock`, `fx/stitch` | `textures/particle/fx/` | `particles.py` |
 | 46 sounds (48 files): chain whip, chain bind, bleed, restraint, unchain, moonstruck, madness, frenzy, frenzy crash, pounce, claw, werewolf form, howl, raise dead, groan, grave chill, freeze, undying, sentence, sentence tick, sentence fall, mirror enter, mirror exit, possession, possession exit, ghost host, ghost wail, animate, hurl, shackles, pain link, curse, relic set, relic trigger, silence, bane mist, blight jump, abomination form, calamity, thorn burst, thorn hit, mausoleum, coffin close, coffin open, thorn garden, rose heal | `sounds/abomination/`, `sounds.json`, subtitles in `lang/en_us.json`, registered in `sounds/ModSounds.java` (`ABOMINATION_...`) | `sounds.py` |
 
@@ -268,16 +268,16 @@ Settled: the full moon stays mixed (bonuses, but madness fills faster and Restra
 
 ## Checklist for the code
 
-Following the same steps as Hand Of God ([SPELL_KIT.md](../SPELL_KIT.md), "The shape of an ability"):
+Following the same steps as Twilight Giant ([SPELL_KIT.md](../SPELL_KIT.md), "The shape of an ability"):
 
-1. Done: `Abomination.java` (`PATHWAY = "Abomination"`, `abominationBloodChain`, `abominationMoonstruck`, `abominationRendingPounce`), `AbominationZombie.abominationZombie`, `AbominationWraith.abominationWraith`, `AbominationChains.abominationChains`, `AbominationCurses.abominationCurses`.
-2. Done: wheels `"abomination_zombie"` (key 4), `"abomination_wraith"` (key 5), `"abomination_chains"` (key 6, radius 80) and `"abomination_curses"` (key 7, radius 88), each with `.quickCastCooldown(false).quickCastCost(2f)` and `.castsWhileSilenced(Abomination::castsThroughHush)`.
+1. Done: `Abomination.java` (`PATHWAY = "Chained"`, `abominationBloodChain`, `abominationMoonstruck`, `abominationRendingPounce`), `AbominationZombie.abominationZombie`, `AbominationWraith.abominationWraith`, `AbominationChains.abominationChains`, `AbominationCurses.abominationCurses`.
+2. Done: wheels `"abomination_zombie"` (key 4), `"abomination_wraith"` (key 5), `"abomination_chains"` (key 6, radius 80) and `"abomination_curses"` (key 7, radius 88), each with `.quickCastCooldown(false).quickCastCost(2f)` and `.castsWhileSilenced(Chained::castsThroughHush)`.
 3. Done: `SKeyPressAbilityOneUsed` to `SevenUsed`.
 4. Done: all seven keys in `PathwayAbilities.ALL` (key 5 is not stealable; Werewolf Form and Abomination Form refuse a thief in their own code).
-5. Done: `"Abomination"` in `SequenceCommands.PATHWAYS`.
+5. Done: `"Chained"` in `SequenceCommands.PATHWAYS`.
 6. Done: the passives of every Sequence (lines in `SequencePassives`, the rest in `Abomination`).
 7. Done: [SEQUENCES.md](../SEQUENCES.md) (the Pathway list, the key table, the passives) and the README.
-8. Done: `AbominationFx.java`, its icon in `PathwayHudIcon` under `"Abomination"`, and the Pathway color in `ProfanePresbyter.pathwayColor`.
+8. Done: `AbominationFx.java`, its icon in `PathwayHudIcon` under `"Chained"`, and the Pathway color in `ProfanePresbyter.pathwayColor`.
 9. Done: models, wheel pictures (32 px), status pictures (16 px), particles and sounds, generated by the scripts in `tools/model_gen/abomination/`, and `/abominationfx all` to play every display (see "Looks and sounds").
-10. Set it with `/sequence pathway <player> "Abomination"`.
+10. Set it with `/sequence pathway <player> "Chained"`.
 11. Not done: it has not been compiled or played. Run `./gradlew build`, then try each key at its Sequence (`/sequence` down to 0 for the Chained entries).

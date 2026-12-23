@@ -63,7 +63,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Abomination: the Chained Pathway of Lord of the Mysteries (docs/pathways/ABOMINATION.md). Seven keys in the Hand Of God
+ * The Chained Pathway of Lord of the Mysteries (docs/pathways/ABOMINATION.md). Seven keys in the Twilight Giant
  * pattern, from Prisoner (Sequence 9) up to Chained (Sequence 0); every plain key has a normal and a sneak cast:
  *
  *   1 Blood Chain     (Prisoner)  a chain of blood drags the enemy you look at to you and holds it; the wound bleeds
@@ -96,7 +96,7 @@ import java.util.UUID;
  */
 public class Abomination {
 
-    public static final String PATHWAY = "Abomination";
+    public static final String PATHWAY = "Chained";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -115,7 +115,7 @@ public class Abomination {
     static final int CHAIN_HOLD = 30;                    // then held this long
     static final int CHAIN_TWO_SEQUENCE = 4;             // Puppet: a second chain...
     static final double CHAIN_SPREAD = 8.0;              // ...to the nearest other enemy this close to the first
-    static final int CHAIN_FOUR_SEQUENCE = 1;            // Abomination: four chains...
+    static final int CHAIN_FOUR_SEQUENCE = 1;            // Chained: four chains...
     static final int CHAIN_FOUR_HOLD = 60;               // ...each holding this long
     static final float CHAIN_NO_DRAG_HEALTH = 150f;      // this much health or more: held where it stands, not dragged
     // sneak: Restraint
@@ -233,7 +233,7 @@ public class Abomination {
     public static class AbominationEvents {
 
         static {
-            // every drip of a wound an Abomination opened shows
+            // every drip of a wound a Chained opened shows
             Bleeding.addListener((victim, amount, source) -> {
                 if (source != null && SoulCore.getPathway(source).equals(PATHWAY) && victim.level() instanceof ServerLevel sl) {
                     AbominationFx.bleed(sl, victim);
@@ -603,7 +603,7 @@ public class Abomination {
     //         Puppet), Strength II, Speed II, Night Vision, and claws: every swing does WOLF_CLAW_DAMAGE more, bleeds
     //         and stops the target healing. Madness rises each second (slower from Puppet, twice as fast under the
     //         full moon); at full the form breaks and you are left weak. Ancient Bane (2): no madness, and it stays
-    //         until you cast it again. Cast again to end it (free). Only for an Abomination's own body.
+    //         until you cast it again. Cast again to end it (free). Only for a Chained Beyonder's own body.
     // =========================
     public static void abominationRendingPounce(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, POUNCE_SEQUENCE)) return;
@@ -800,7 +800,7 @@ public class Abomination {
                 || entity.getType() == EntityTypes.ALLAY || Marionette.isSummoned(entity);
     }
 
-    /** Puppeteer: what an Abomination of Puppet (4) or stronger summons or takes over lasts PUPPETEER_LONGER as long. */
+    /** Puppeteer: what a Chained of Puppet (4) or stronger summons or takes over lasts PUPPETEER_LONGER as long. */
     static int servantTicks(LivingEntity player, int ticks) {
         return isAbomination(player, PUPPETEER_SEQUENCE) ? Math.round(ticks * PUPPETEER_LONGER) : ticks;
     }

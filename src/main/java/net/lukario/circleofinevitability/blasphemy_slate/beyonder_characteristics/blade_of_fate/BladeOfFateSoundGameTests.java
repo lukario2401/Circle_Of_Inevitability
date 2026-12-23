@@ -42,7 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Keys 2 and 4 of the Blade Of Fate Pathway, LatentFates and Performance. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
+/** Keys 2 and 4 of the Eternal Edict Pathway, LatentFates and Performance. Run: ./gradlew runGameTestServer -PonlyTests=blade_of_fate_* */
 public final class BladeOfFateSoundGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

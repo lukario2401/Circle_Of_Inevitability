@@ -1,4 +1,4 @@
-# Snake Of Mercury
+# Wheel Of Fortune
 
 Current implementation and design reference for the Fate / Wheel of Fortune pathway.
 Authority order: the player's latest requests, current code, then the older

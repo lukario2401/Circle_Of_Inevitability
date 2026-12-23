@@ -297,7 +297,7 @@ public final class WhiteAngelGameTests {
 
   private static void copiedKeys(GameTestHelper h) {
     var p = player(h, 2, 1.5, 1.5);
-    SoulCore.setPathway(p, "Worm Of Time");
+    SoulCore.setPathway(p, "Error");
     var power =
         new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics
             .PathwayAbilities.Ability("test", 7, "Authority", 0, false, true, (a, b, c) -> {});
@@ -332,7 +332,7 @@ public final class WhiteAngelGameTests {
         new net.minecraft.world.phys.Vec3(1.5, 1, 1.5),
         net.minecraft.world.level.GameType.SURVIVAL,
         true);
-    SoulCore.setPathway(p, "White Angel");
+    SoulCore.setPathway(p, "Sun");
     SoulCore.setSequence(p, 4);
     SoulCore.setSpiritualityQuietly(p, 20000);
     h.addCleanup(

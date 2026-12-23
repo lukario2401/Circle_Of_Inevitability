@@ -27,7 +27,7 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * Looks and sounds of keys 1 to 4 of the Blade Of Fate Pathway (BladeOfFate.java), and the pieces every key shares. The
+ * Looks and sounds of keys 1 to 4 of the Eternal Edict Pathway (BladeOfFate.java), and the pieces every key shares. The
  * abilities only call these. Its colours are moonlit silver, river blue and white linen; muted red is only ever a cut.
  * The models are drawn by tools/model_gen/blade_of_fate (docs/pathways/blade_of_fate/BLADE_OF_FATE.md).
  */

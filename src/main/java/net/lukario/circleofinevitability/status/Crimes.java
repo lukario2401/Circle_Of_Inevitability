@@ -115,7 +115,7 @@ public final class Crimes {
                 .anyMatch(servant -> servant.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD)));
         addInnate(Crime.ARSON, e -> e instanceof Blaze || e instanceof Ghast);
         addInnate(Crime.THEFT, e -> e instanceof EnderMan || e instanceof Fox fox && !fox.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty());
-        addInnate(Crime.BLASPHEMY, e -> Beyonders.pathwayOf(e).equals("Angel Of Redemption")
+        addInnate(Crime.BLASPHEMY, e -> Beyonders.pathwayOf(e).equals("Eternal Aeon")
                 || e instanceof ServerPlayer player && OUTER_DEITIES.contains(Worship.deityOf(player)));
         Casts.addAnyCasterListener((caster, sl, cast) -> {
             String name = cast.name().toLowerCase(Locale.ROOT);

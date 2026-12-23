@@ -62,7 +62,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Key 5 of the Blade Of Fate Pathway, False Death (Deceased, Sequence 5): a body of theirs (combat/FalseBody) that is
+ * Key 5 of the Eternal Edict Pathway, False Death (Deceased, Sequence 5): a body of theirs (combat/FalseBody) that is
  * hunted, cursed and killed instead of them, a killing blow arranged in advance, the way back into the body, and an
  * enemy the world takes for dead (status/DeclaredDead).
  */

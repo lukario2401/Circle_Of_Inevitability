@@ -1,16 +1,16 @@
-# Nature Walker
+# Mother
 
 The Mother Pathway of Lord of the Mysteries, Planter (Sequence 9) up to Mother (Sequence 0). This is a design only, with no code. It has the same shape as HAND_OF_GOD.md: seven keys, every Sequence written, numbers named so they can become constants, and the spell-kit parts each ability is built from (docs/SPELL_KIT.md).
 
 Sources: the Mother Pathway and Mother Pathway/Abilities pages of the Lord of the Mysteries wiki, plus AttendantOfMysteries, HandOfGod and PrinceOfAbolition for structure. SEQUENCES.md was not readable while writing this, so every cost is a placeholder on the Attendant's ladder (250 at Sequence 9, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3) and needs one balance pass against the real spirituality pools.
 
-Pathway name: `Nature Walker` (the exact string for `PATHWAY`, `SequenceCommands.PATHWAYS` and `AbilityWheel.pathway(...)`).
+Pathway name: `Mother` (the exact string for `PATHWAY`, `SequenceCommands.PATHWAYS` and `AbilityWheel.pathway(...)`).
 
 ---
 
 ## 1. The idea: the Cycle
 
-The Mother Pathway is the cycle of reality: coming from the earth and returning to the earth. Nature Walker plays it as two hands that feed each other.
+The Mother Pathway is the cycle of reality: coming from the earth and returning to the earth. Mother plays it as two hands that feed each other.
 
 - **Life**: plants, healing, creation, mutation.
 - **Return**: death, desolation, taking life back into the earth.
@@ -25,13 +25,13 @@ The player builds a small board and plays on it: **Growths** (things planted in 
 | Return | Take life from enemies and give it to the earth, which blooms | Descent of Death, Return to Earth, Desolation |
 | Rebirth | What dies comes back | Evil Spirits, Seed of Rebirth, Bountiful Earth |
 
-How it plays next to the other pathways: Hand Of God is a fighter and Prince Of Abolition is a rule-bender. Nature Walker is a support, summoner and zone-control pathway that is slow to set up and very hard to dislodge once the board is built. Its burst damage is lower than most, and its healing is the best in the mod.
+How it plays next to the other pathways: Twilight Giant is a fighter and Black Emperor is a rule-bender. Mother is a support, summoner and zone-control pathway that is slow to set up and very hard to dislodge once the board is built. Its burst damage is lower than most, and its healing is the best in the mod.
 
 ---
 
 ## 2. Key map
 
-Seven keys. Key N is gated at Sequence 10 − N like every other Pathway; Sequences 2, 1 and 0 live inside the wheels and as higher forms of earlier abilities (the Hand Of God pattern).
+Seven keys. Key N is gated at Sequence 10 − N like every other Pathway; Sequences 2, 1 and 0 live inside the wheels and as higher forms of earlier abilities (the Twilight Giant pattern).
 
 | Key | Name | Gate | Normal | Sneak |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ Seven keys. Key N is gated at Sequence 10 − N like every other Pathway; Sequen
 | 6 | Alchemy wheel | 4 Ancient Alchemist | opens the wheel | the last pick again |
 | 7 | Return wheel | 3 Pallbearer | opens the wheel | the last pick again |
 
-Wheel convention: normal opens the wheel; sneak casts the last pick again with no cooldown at double cost (`.quickCastCooldown(false).quickCastCost(2f)`, as in Beauty Goddess). The Prince Of Abolition does it the other way round, so this is a one-line switch (question 6).
+Wheel convention: normal opens the wheel; sneak casts the last pick again with no cooldown at double cost (`.quickCastCooldown(false).quickCastCost(2f)`, as in Moon). The Black Emperor does it the other way round, so this is a one-line switch (question 6).
 
 Wheel contents (each entry's Sequence, cost and numbers are in section 4):
 
@@ -52,7 +52,7 @@ Wheel contents (each entry's Sequence, cost and numbers are in section 4):
 - **Alchemy wheel (key 6), 8 entries**: Stone Bird 4, Mud Golem 4, Steel Golem 4, Life Aura 4, Mutate 4, Brood Form 4 (partial form, complete from Sequence 2 in the same entry), Seed of Rebirth 2, Awaken 0.
 - **Return wheel (key 7), 8 entries**: Evil Spirits 3, Descent of Death 3, Return to Earth 3, Maternal Embrace 3, Desolation 2, Root Eruption 2, Embrace of the Earth 0, Bountiful Earth 0.
 
-That is 39 abilities. Entries that change at a higher Sequence do it inside one entry (the cast branches), the way Hand Of God's Protection becomes a Cage from Glory.
+That is 39 abilities. Entries that change at a higher Sequence do it inside one entry (the cast branches), the way Twilight Giant's Protection becomes a Cage from Glory.
 
 ---
 
@@ -60,7 +60,7 @@ That is 39 abilities. Entries that change at a higher Sequence do it inside one 
 
 ### 3.1 Growths
 
-A Growth is something you plant that grows through stages on its own and can be harvested. It is the Nature Walker's board, like the mausoleums are the Prince Of Abolition's.
+A Growth is something you plant that grows through stages on its own and can be harvested. It is the Mother's board, like the mausoleums are the Black Emperor's.
 
 - **Stages**: seed, sprout, bloom, then withered when its time is up. Some kinds have a ripe stage after bloom (Heartfruit).
 - **Kinds** (each defined once, with a stage length, a model per stage, a beat and what it does when harvested):
@@ -199,7 +199,7 @@ The creature's class only changes numbers: melee fighters keep their damage, sho
 
 **Abilities (Earth wheel, key 5)**, one for one with the Druid's wiki list:
 
-- **Underground Travel** (3000, 10 s). You sink into the ground in 20 ticks, hidden and unhurt, and travel along your look for up to 24 blocks in short hops (2.4 blocks every 2 ticks, hidden throughout, as the Pale Emperor's Underworld does). You come out where the travel ends: enemies within 3 blocks take 15 damage and are rooted for 30, and you have 60 ticks without fall damage. Pressing the key again surfaces you early. Nothing breaks blocks; a spot with no room to come out ends the travel at the last free spot. At Sequence 1 this same entry becomes Nature Walk. *Built from*: `Concealment`, `Teleport`, `Spells.freeSpotNear`, `FallGuard`.
+- **Underground Travel** (3000, 10 s). You sink into the ground in 20 ticks, hidden and unhurt, and travel along your look for up to 24 blocks in short hops (2.4 blocks every 2 ticks, hidden throughout, as the Death Pathway's Underworld does). You come out where the travel ends: enemies within 3 blocks take 15 damage and are rooted for 30, and you have 60 ticks without fall damage. Pressing the key again surfaces you early. Nothing breaks blocks; a spot with no room to come out ends the travel at the last free spot. At Sequence 1 this same entry becomes Nature Walk. *Built from*: `Concealment`, `Teleport`, `Spells.freeSpotNear`, `FallGuard`.
 - **Swamp** (3000, 20 s). The ground at the spot you aim at (range 24, radius 10) turns to mire for 200 ticks. Enemies in it: Slowness I that deepens to III with time in it (`1 + ticksInside / 40`), no jumping after 40 ticks, and at 80 ticks each is buried once (`Burial.bury(e, 20, 40)`). A mud disc is drawn, no blocks change. *Built from*: `Zone`, `Burial`.
 - **Wrath of Nature** (3000, 30 s). Name enemies as adversaries: the ones in sight (`Spells.enemiesInSight`, range 24, 45 degrees), nearest first, 5 at Sequence 5, 8 at 4, 12 at 3, 20 at 2, 50 at 1. For 300 ticks each adversary suffers one hazard a second, chosen by the ground around them, so only dangers that fit the place happen:
 
@@ -246,7 +246,7 @@ The creature's class only changes numbers: melee fighters keep their damage, sho
 
 **Abilities (Return wheel, key 7)**
 
-- **Evil Spirits** (8000, 30 s). The recently dead within 30 blocks (up to 6 bodies from the last 400 ticks) rise as Evil Spirits: vex-bodied marionettes for 900 ticks with 40% of what the body had (at most 120 health) and 10 damage. Different from the Abomination's Raise The Dead, which raises the body itself. *Built from*: `Fallen.near` and `take`, `Marionette.spawnSummon`, Brood cap.
+- **Evil Spirits** (8000, 30 s). The recently dead within 30 blocks (up to 6 bodies from the last 400 ticks) rise as Evil Spirits: vex-bodied marionettes for 900 ticks with 40% of what the body had (at most 120 health) and 10 damage. Different from the Chained Pathway's Raise The Dead, which raises the body itself. *Built from*: `Fallen.near` and `take`, `Marionette.spawnSummon`, Brood cap.
 - **Descent of Death** (10000, 45 s). Death descends over the spot you aim at (range 24, radius 10, 160 ticks): enemies rot (`Decay` with `0.1 + ticksInside / 400`), cannot heal, and take `Corrosion` damage counted as yours; you heal 25% of every bite. Every Growth inside advances a stage a second, because the life goes to the earth. *Built from*: `Zone`, `Decay`, `NoHeal`, `Corrosion` listener, Growth.
 - **Return to Earth** (6000, 30 s). Everything evil or undead within 24 blocks (`Spells.isEvil`) takes 60 damage and is buried for 20 ticks; undead bosses take 10% of their maximum health instead. Others within range are only made Heavy I for 40. *Built from*: `Spells.isEvil`, `Burial`, `Weight`.
 - **Maternal Embrace** (9000, 40 s). An earthen coffin closes on the enemy you aim at (range 20): held with everything rooted for 160 ticks (half on a boss, double on undead), sealed (no abilities, no teleports), cannot heal and takes 25% more damage. It is let out with Weakness I for 100. *Built from*: `Root`, `Seal`, `NoHeal`, `Vulnerable`, `Spells.holdLength`.
@@ -325,11 +325,11 @@ Each is written once in the shared code, not in `NatureWalker`, so other pathway
 
 | Part | What it does | Used here | Could be used by |
 |---|---|---|---|
-| `Growth` (+ kinds) | A planted thing with stages, a cap, a speed rule, harvest and wither hooks, a Zone when it blooms | Almost every Life ability | Beauty Goddess (a garden), any trap-like pathway |
-| `Mutation` | A 1 to 3 level status with kinds, on top of `Madness` | Alchemist onwards | Abomination, any curse pathway |
+| `Growth` (+ kinds) | A planted thing with stages, a cap, a speed rule, harvest and wither hooks, a Zone when it blooms | Almost every Life ability | Moon (a garden), any trap-like pathway |
+| `Mutation` | A 1 to 3 level status with kinds, on top of `Madness` | Alchemist onwards | Chained, any curse pathway |
 | `Brood` | A count and cap for constructs, hybrids and spirits across all three | Golems, birds, hybrids, spirits | Any summoner |
-| `Healing` | One call for every heal: respects NoHeal, Decrees and Inversion, shows a number, and has `addScale(...)` rules like `Spells.addCostScale` | Treatment, Heartfruit, auras | White Angel, Hand Of God's Divine Blood |
-| `Terrain` | Classifies the ground an entity stands on or looks at | Child of the Oak, Wrath of Nature, Nature Walk, Nourished by Earth | Thunder God, Abomination |
+| `Healing` | One call for every heal: respects NoHeal, Decrees and Inversion, shows a number, and has `addScale(...)` rules like `Spells.addCostScale` | Treatment, Heartfruit, auras | White Angel, Twilight Giant's Divine Blood |
+| `Terrain` | Classifies the ground an entity stands on or looks at | Child of the Oak, Wrath of Nature, Nature Walk, Nourished by Earth | Tyrant, Chained |
 | Trait table | Growth kind by creature class gives traits, data-driven like `WeaknessTable` | Cross-breed | Any "combine two things" ability |
 | `verdancy(player)` | One multiplier for life abilities | Everything | (pathway-specific, like the Prince's Might) |
 | HudCounter `Growths` | Shows the Growth count against the cap | Section 3.1 | - |
@@ -339,7 +339,7 @@ Each is written once in the shared code, not in `NatureWalker`, so other pathway
 ## 7. Files and registration
 
 - Classes in `blasphemy_slate/beyonder_characteristics/nature_walker/`: `NatureWalker` (keys 1, 2 and 4, passives, events), `NatureWalkerHarvest`, `NatureWalkerEarth`, `NatureWalkerAlchemy`, `NatureWalkerReturn` (one per wheel), `NatureWalkerGrowths` (the kinds), `NatureWalkerMutations`, `NatureWalkerFx` (every look and sound, previewed with a `/naturefx` command).
-- The four new wheels call `.pathway("Nature Walker")` so the catalog owns them, and their classes are initialized at mod setup.
+- The four new wheels call `.pathway("Mother")` so the catalog owns them, and their classes are initialized at mod setup.
 - Key packets `SKeyPressAbilityOneUsed` to `SevenUsed` get one import and one line each.
 - `PathwayAbilities.ALL` gets a line per ability. Mark as own-pathway-only (not stealable): Reap, Great Harvest, Awaken, Cross-breed (they read Growth state). Mark `.notCopyable()`: Quicken Life, Bear Form, Brood Form and World of Nature (they control an ongoing effect).
 - `SequenceCommands.PATHWAYS`, `SequencePassives`, SEQUENCES.md (add this pathway to the table), and a melee combo registered in `combat/MeleeCombos` (petals and thorn lashes, about 8 steps, as the Prince has 12).
@@ -365,13 +365,13 @@ All under `models/model_fx/nature_walker/` unless stated. The ability icons for 
 ## 9. Open questions
 
 1. **Weather Ritual**: real weather in the whole dimension, or a local zone only (the current plan)? A real change affects everyone on the server.
-2. **Pathway name**: `Nature Walker` is used throughout. The wiki calls the pathway Mother and Naturewalker is its Sequence 1 name; say if you want it changed.
+2. **Pathway name**: `Mother` is used throughout. The wiki calls the pathway Mother, and every pathway is named after its Sequence 0.
 3. **Can enemies destroy Growths?** The plan says no (they only run out of time). Letting them trample or hit Growths would add counterplay.
 4. **Spirituality refund on harvest**: 100 per Growth, 500 at most per cast. Keep it, or remove it?
 5. **Trial of Death on players**: executes only mobs. Should a player under 20% health be able to die to it too?
-6. **Wheel convention**: normal opens, sneak recasts (as here and in Hand Of God), or reversed (the Prince)?
+6. **Wheel convention**: normal opens, sneak recasts (as here and in Twilight Giant), or reversed (the Prince)?
 7. **"Answers prayers" at Sequence 3** is left out. Do you want anything for it?
 8. **Gender change at Sequence 2**: skip it, or do something (skin, model, a flag)?
-9. **Cooldowns**: the plan gives each ability a cooldown. Use none at all (as White Angel does) with spirituality as the only limit?
+9. **Cooldowns**: the plan gives each ability a cooldown. Use none at all (as Sun does) with spirituality as the only limit?
 10. **Underground Travel** moves you in hidden hops through blocks. Is that acceptable, or should it stay on open ground only?
 11. **Costs**: all are placeholders until SEQUENCES.md is checked.

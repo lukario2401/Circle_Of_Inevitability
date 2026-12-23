@@ -190,7 +190,7 @@ public final class NatureWalkerFx {
     /** Model space: 16 pixels/block, ground pivot. Animated props have a 360-tick lease; refresh before it expires. */
     public static ModelFx model(String name, int ticks, String tag) {
         requireTag(tag);
-        if (!MODELS.contains(name)) throw new IllegalArgumentException("Unknown Nature Walker model: " + name);
+        if (!MODELS.contains(name)) throw new IllegalArgumentException("Unknown Mother model: " + name);
         int life = Math.max(1, Math.min(ANIMATED.contains(name) ? 360 : 6000, ticks));
         ModelFx fx = ModelFx.of("nature_walker/" + name).pivot(8, 0, 8).lifetime(life)
                 .fade(Math.min(5, life / 4), Math.min(10, life / 4)).tag(tag);
@@ -214,7 +214,7 @@ public final class NatureWalkerFx {
 
     public static void sound(ServerLevel sl, Vec3 at, String name) {
         var event = ModSounds.NATURE_WALKER.get(name);
-        if (event == null) throw new IllegalArgumentException("Unknown Nature Walker sound: " + name);
+        if (event == null) throw new IllegalArgumentException("Unknown Mother sound: " + name);
         Spells.sound(sl, at, event.get(), .7f, 1f);
     }
 

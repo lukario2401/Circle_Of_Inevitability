@@ -19,7 +19,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The Justiciar's own three powers, beyond the Hand Of Order abilities it lends.
+ * The Justiciar's own three powers, beyond the Justiciar abilities it lends.
  *
  *  Summons            (Sequence 5)  the one you look at is pulled before you, held still and Charged.
  *  Balance the Scales (Sequence 2)  if they are healthier than you (as a share of their health), you trade.

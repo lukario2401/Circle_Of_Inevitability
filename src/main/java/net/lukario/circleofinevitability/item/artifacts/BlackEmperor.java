@@ -30,10 +30,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The Black Emperor: the Uniqueness of the Prince Of Abolition Pathway, a crown. Every number lives here; the mechanics
+ * The Black Emperor: the Uniqueness of the Black Emperor Pathway, a crown. Every number lives here; the mechanics
  * are the reusable Uniqueness framework (item/artifacts/uniqueness). docs/SEALED_ARTIFACTS.md describes it for players.
  *
- * Worn (or carried), it lends every Prince Of Abolition ability, cast every 0.2 s for no spirituality, with the
+ * Worn (or carried), it lends every Black Emperor ability, cast every 0.2 s for no spirituality, with the
  * Uniqueness key (R) or right-click in hand. Its powers beyond that: Disordered Scales (your blows x0.5 to x3, about
  * x2.1 on average; hits on you cut to 5-40%, about 17%), Everyone Has A Price (buy mobs with money), The Loophole
  * (cheat death every 2 minutes), Distorted Contracts (projectiles turn back, pets and vexes defect), Hierarchy
@@ -162,7 +162,7 @@ public final class BlackEmperor {
             });
 
     static {
-        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Prince Of Abolition Pathway"));
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Black Emperor Pathway"));
     }
 
     private BlackEmperor() {}

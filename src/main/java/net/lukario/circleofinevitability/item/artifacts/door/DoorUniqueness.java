@@ -24,7 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The Key With No Door: the Uniqueness of the Door Pathway (the Key Of Stars class in code). A key of black iron and
+ * The Key With No Door: the Uniqueness of the Door Pathway (the Door class in code). A key of black iron and
  * starlight whose bow is an eight-pointed star round an open keyhole full of night sky, and whose bit is a tiny door
  * frame. It fits no lock, because every place is a door to it. docs/SEALED_ARTIFACTS.md describes it for players.
  *
@@ -43,7 +43,7 @@ import java.util.List;
  * Every price asks exempt() first, so the Unshadowed helmet, creative and the Conquered are spared.
  *
  * It has no meter at all (Uniqueness.noMeter): nothing grows, nothing binds it, there is no "held too long". Its
- * stats are neutral: what it gives is the doors. In survival it drops from a Key Of Stars Beyonder mob of Sequence 1
+ * stats are neutral: what it gives is the doors. In survival it drops from a Door Beyonder mob of Sequence 1
  * or 0 killed by a player (BeyonderMobRules.UNIQUENESSES). Its look: tools/model_gen/door/models.py.
  */
 public final class DoorUniqueness {

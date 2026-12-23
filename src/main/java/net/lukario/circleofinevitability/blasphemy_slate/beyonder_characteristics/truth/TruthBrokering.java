@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Key 1 of the Truth Pathway, Brokering (Broker, Sequence 9): reading what a creature wants, setting two on each other
+ * Key 1 of the Chaos Mist Pathway, Brokering (Broker, Sequence 9): reading what a creature wants, setting two on each other
  * or making peace, talking one down, and calling in what is owed. Contacts, the fifth entry, is TruthContacts.
  *
  * Favours are the Mist Sphere's (chaos_mist/Favours): a debt made with either shows in the same Gray Ledger. Besides

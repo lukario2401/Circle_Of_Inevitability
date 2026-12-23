@@ -83,7 +83,7 @@ public final class AbilityWheel {
     public String pathway() {
         if(pathway!=null)return pathway;
         for(var a:net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities.ALL) {
-            String slug=a.pathway().toLowerCase(java.util.Locale.ROOT).replace(' ','_');
+            String slug=net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.slug(a.pathway());
             if(id.startsWith(slug+"_") || entries.stream().anyMatch(e->e.icon.contains("/"+slug+"/")))return a.pathway();
         }
         return "none";
@@ -280,7 +280,7 @@ public final class AbilityWheel {
 
     /**
      * The price of a recast read from the player, instead of one fixed quickCastCost: player -> 3.0 at Sequence 9,
-     * 1.0 from Sequence 5 (the Prince Of Abolition's wheels).
+     * 1.0 from Sequence 5 (the Black Emperor's wheels).
      */
     public AbilityWheel quickCastCostBy(ToDoubleFunction<Player> multiplier) {
         this.quickCastCostBy = multiplier;

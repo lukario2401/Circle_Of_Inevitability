@@ -14,7 +14,7 @@ import java.util.Locale;
 
 /**
  * The places a Door bearer has marked, to open a Door to later from anywhere, and "Back": where they last stepped
- * through a Door from. Unlike Key Of Stars' Star Anchors these never fade and have names; they are kept with the
+ * through a Door from. Unlike Door's Star Anchors these never fade and have names; they are kept with the
  * player through death and relog (ServerPlayer.PERSISTED_NBT_TAG), in every dimension.
  *
  *   DoorTeleportPlaces.mark(player, "Home", sl, spot, yaw)      // false when full (MAX) ; the same name replaces

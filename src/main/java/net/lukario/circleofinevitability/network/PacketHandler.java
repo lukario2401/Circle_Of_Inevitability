@@ -81,7 +81,7 @@ public class PacketHandler {
                 .consumerMainThread(CFogVeilPacket::handle)
                 .add();
 
-        // The Truth Pathway's Vortex: who can be tied in, and the lines that were drawn (TruthVortex, client/truth/TruthVortexScreen)
+        // The Chaos Mist Pathway's Vortex: who can be tied in, and the lines that were drawn (TruthVortex, client/truth/TruthVortexScreen)
         INSTANCE.messageBuilder(TruthVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TruthVortexPacket::encode)
                 .decoder(TruthVortexPacket::new)
@@ -93,7 +93,7 @@ public class PacketHandler {
                 .consumerMainThread(TruthVortexActionPacket::handle)
                 .add();
 
-        // The Blade Of Fate Pathway's Loom: whose fates can be woven, and the sentence that was (BladeOfFateLoom, client/blade_of_fate/LoomScreen)
+        // The Eternal Edict Pathway's Loom: whose fates can be woven, and the sentence that was (BladeOfFateLoom, client/blade_of_fate/LoomScreen)
         INSTANCE.messageBuilder(LoomPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(LoomPacket::encode)
                 .decoder(LoomPacket::new)

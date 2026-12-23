@@ -10,8 +10,8 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * An Angel Of Redemption's Misfortune Gift (angel_of_redemption/AngelOfRedemptionRituals) looks like any other item, except to another
- * Alms Monk (Angel Of Redemption, Sequence 8 or stronger): its tooltip shows the misfortune inside.
+ * An Eternal Aeon Beyonder's Misfortune Gift (angel_of_redemption/AngelOfRedemptionRituals) looks like any other item, except to another
+ * Alms Monk (Eternal Aeon, Sequence 8 or stronger): its tooltip shows the misfortune inside.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class AngelOfRedemptionGiftTooltip {
@@ -20,7 +20,7 @@ public final class AngelOfRedemptionGiftTooltip {
 
     @SubscribeEvent
     public static void onGiftTooltip(ItemTooltipEvent event) {
-        if (!ClientPathwayData.is("Angel Of Redemption") || ClientPathwayData.getSequence() > 8) return;
+        if (!ClientPathwayData.is("Eternal Aeon") || ClientPathwayData.getSequence() > 8) return;
         CustomData data = event.getItemStack().get(DataComponents.CUSTOM_DATA);
         if (data == null) return;
         var tag = data.copyTag().getCompoundOrEmpty("eternal_aeon_gift");

@@ -379,7 +379,7 @@ final class ObserverStrings {
     }
 
     // =========================
-    // Once a second, for any Observer (and the shared state)
+    // Once a second, for any Sublunary Eye (and the shared state)
     // =========================
 
     static void tick(ServerLevel sl) {

@@ -58,7 +58,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
 /**
- * Key 7 of the Truth Pathway, the Chaos Mist (Sequence 0): Nothing Is Certain (what has just happened, or must happen,
+ * Key 7 of the Chaos Mist Pathway, the Chaos Mist (Sequence 0): Nothing Is Certain (what has just happened, or must happen,
  * is a question again), Chaos Mist (a fog in which nothing an enemy does is sure to happen) and Settle the Mist (end it,
  * and one outcome is certain). Also the passive Uncertain Existence.
  *

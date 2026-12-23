@@ -34,7 +34,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 /**
- * The marks the Star Dragon leaves on others (docs/pathways/star_dragon/STAR_DRAGON.md, "New reusable parts", 4), in the style of
+ * The marks the Condenser leaves on others (docs/pathways/star_dragon/STAR_DRAGON.md, "New reusable parts", 4), in the style of
  * PrinceOfAbolitionMarks: put, has, from, ticksLeft, end. Each one knows who laid it, and does what it does by itself
  * (its effects, its once-a-second part, its look and, on a player, its picture above the hotbar):
  *
@@ -104,7 +104,7 @@ public final class StarDragonMarks {
 
     /**
      * Lays 'mark' on 'target', by 'caster', for 'ticks' (never shorter than what is there). The caster can be any
-     * creature (a Beyonder mob casting a Star Dragon ability, blasphemy_slate/beyonder_mobs); a harm over time that
+     * creature (a Beyonder mob casting a Condenser ability, blasphemy_slate/beyonder_mobs); a harm over time that
      * names its source (Weakened, Irradiated) names a player only.
      */
     public static void put(LivingEntity target, Mark mark, LivingEntity caster, int ticks) {

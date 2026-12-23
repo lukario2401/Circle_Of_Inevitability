@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Seal: a lock that keeps closing itself. Key Of Stars' Starlight Seal; a binding rune, a sealed door, a curse that
+ * Seal: a lock that keeps closing itself. Door's Starlight Seal; a binding rune, a sealed door, a curse that
  * mends. Two kinds, both on players and mobs, from any class/ability:
  *
  *   Seal.apply(target, 160);          // Sealed for 8 seconds: no abilities and no teleports

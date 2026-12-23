@@ -65,7 +65,7 @@ public record StarDragonBossSettings(double health, double meleeDamage, double a
     }
     private static void validateAbility(String id, int sequence) {
         var ability = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbilities.byId(id);
-        if (ability == null || !ability.pathway().equals("Star Dragon") || ability.sequence() < sequence)
+        if (ability == null || !ability.pathway().equals("Condenser") || ability.sequence() < sequence)
             throw new IllegalArgumentException("Unknown or above-Sequence-" + sequence + " attack: " + id);
     }
     public Attack attack(MobAbility a) {
@@ -84,15 +84,16 @@ public record StarDragonBossSettings(double health, double meleeDamage, double a
         double boost = number(j, "enraged_weight_multiplier", 1.5, 1, 20);
         Map<String, Attack> entries = new LinkedHashMap<>();
         if (j.has("attacks")) for (var e : j.getAsJsonObject("attacks").entrySet()) {
-            if (!e.getKey().startsWith("Star Dragon/")) throw new IllegalArgumentException("Attack must use a Star Dragon ability id: " + e.getKey());
+            String attackId = net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.migrateId(e.getKey());
+            if (!attackId.startsWith("Condenser/")) throw new IllegalArgumentException("Attack must use a Condenser ability id: " + e.getKey());
             JsonObject a = e.getValue().getAsJsonObject();
             double min = number(a, "min_health", 0, 0, 1), max = number(a, "max_health", 1, min, 1);
             String animation = a.has("animation") ? a.get("animation").getAsString() : "cast";
             if (!Set.of("cast", "ray", "surge", "ward", "transform", "bite").contains(animation))
                 throw new IllegalArgumentException("Unknown attack animation: " + animation);
             List<String> followups = new ArrayList<>();
-            if (a.has("followups")) for (var id : a.getAsJsonArray("followups")) followups.add(id.getAsString());
-            entries.put(e.getKey(), new Attack(bool(a, "enabled", true), integer(a, "weight", 10, 0, 10000),
+            if (a.has("followups")) for (var id : a.getAsJsonArray("followups")) followups.add(net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.migrateId(id.getAsString()));
+            entries.put(attackId, new Attack(bool(a, "enabled", true), integer(a, "weight", 10, 0, 10000),
                     integer(a, "windup_ticks", 24, 1, 1200), integer(a, "recovery_ticks", recovery, 0, 12000),
                     integer(a, "cooldown_ticks", 200, 0, 72000), (float)number(a, "cost", 0, 0, 100000000),
                     number(a, "range", 24, 0, 128), min, max, animation, List.copyOf(followups)));

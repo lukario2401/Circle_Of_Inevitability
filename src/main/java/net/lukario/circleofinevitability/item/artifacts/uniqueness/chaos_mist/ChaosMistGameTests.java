@@ -110,18 +110,18 @@ public final class ChaosMistGameTests {
         h.succeed();
     }
 
-    /** Prince Of Abolition and Hand Of Order bosses drop it beside their own Uniqueness; the own list keeps all ten. */
+    /** Black Emperor and Justiciar bosses drop it beside their own Uniqueness; the own list keeps all ten. */
     private static void drops(GameTestHelper h) {
         h.assertTrue(BeyonderMobRules.UNIQUENESSES.size() >= 10, "The own list still has every Pathway's Uniqueness");
         var black = BeyonderMobRules.UNIQUENESSES.get(PrinceOfAbolition.PATHWAY);
-        h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "Prince Of Abolition still drops the Black Emperor");
+        h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "Black Emperor still drops the Black Emperor");
         var justiciar = BeyonderMobRules.UNIQUENESSES.get(HandOfOrder.PATHWAY);
-        h.assertTrue(justiciar != null && justiciar.get() == ModItems.JUSTICIAR.get(), "Hand Of Order still drops the Justiciar");
+        h.assertTrue(justiciar != null && justiciar.get() == ModItems.JUSTICIAR.get(), "Justiciar still drops the Justiciar");
         h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(PrinceOfAbolition.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
-                "Prince Of Abolition bosses may drop the Mist Sphere too");
+                "Black Emperor bosses may drop the Mist Sphere too");
         h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(HandOfOrder.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
-                "Hand Of Order bosses may drop the Mist Sphere too");
-        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf("Conqueror").isEmpty(), "Other Pathways do not");
+                "Justiciar bosses may drop the Mist Sphere too");
+        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf("Red Priest").isEmpty(), "Other Pathways do not");
         h.assertTrue(BeyonderMobRules.borrowedDropChance(0) > 0 && BeyonderMobRules.borrowedDropChance(1) > 0,
                 "Sequence 0 and 1 bosses roll for it");
         h.assertTrue(BeyonderMobRules.borrowedDropChance(2) == 0 && BeyonderMobRules.borrowedDropChance(-1) == 0,

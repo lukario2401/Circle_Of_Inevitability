@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 
 /**
  * Casts: what every Beyonder cast, where and when, for the abilities that watch, copy or answer other abilities
- * (Key Of Stars' Record, Replication, Omnipresence, Quick Study; the last power Star Divination reads). Every ability
+ * (Door's Record, Replication, Omnipresence, Quick Study; the last power Star Divination reads). Every ability
  * key press that went off and every wheel pick that went off is told here, by any Pathway, without that Pathway
  * knowing about it:
  *
@@ -85,7 +85,7 @@ public final class Casts {
             if (combo != null) return combo.name();
             if (entry != null) return entry.name();
             if (ability == null) return "an unknown power";
-            if (pathway.equals("Omniscient Eye")) return switch(key) {
+            if (pathway.equals("White Tower")) return switch(key) {
                 case 1 -> sneak ? "Ritual Circle" : "Reading";
                 case 2 -> sneak ? "Keen Eye" : "Deduction";
                 case 3 -> sneak ? "Deductive Strike" : "Reconstruction";
@@ -125,7 +125,7 @@ public final class Casts {
 
     /**
      * Told after every cast that went off, a player's or a Beyonder mob's (beyonder_mobs/MobCasting); never for a
-     * copy. For powers that watch any caster (the Key Of Stars' Record). Told before the player-only Listeners.
+     * copy. For powers that watch any caster (the Door's Record). Told before the player-only Listeners.
      */
     @FunctionalInterface
     public interface AnyCasterListener {

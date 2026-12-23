@@ -55,7 +55,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Attendant Of Mysteries: the Seer pathway of Lord of the Mysteries. Each key is one step up the pathway,
+ * Fool: the Seer pathway of Lord of the Mysteries. Each key is one step up the pathway,
  * and every ability has a normal cast and a sneak cast:
  *
  *   1 Paper Daggers        (Clown)            a fan of paper daggers; keep throwing and more follow        | sneak: a wide fan at close range
@@ -77,7 +77,7 @@ import java.util.UUID;
  */
 public class AttendantOfMysteries {
 
-    static final String PATHWAY = "Attendant Of Mysteries";
+    static final String PATHWAY = "Fool";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -305,7 +305,7 @@ public class AttendantOfMysteries {
     static final List<SpiritFlame> FLAMES = new ArrayList<>();
 
     // =========================
-    // Melee combo (hitting mobs as Attendant Of Mysteries), registered in combat/MeleeCombos:
+    // Melee combo (hitting mobs as Fool), registered in combat/MeleeCombos:
     // 1 = ring sweeping around you, 2 = tilted ring around you, 3 = ground spiral around you OR crystal X on the target
     // =========================
     static final int COMBO_HEAD = 0xF2F4F2C9;   // cream front

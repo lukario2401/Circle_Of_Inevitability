@@ -1,9 +1,9 @@
-# Omniscient Eye
+# White Tower
 
 All 26 active abilities in the supplied White Tower design are implemented. The player's latest replication
 requirements take precedence: a stored power requires **100% study**, uses key 4, and has no replication cooldown.
 
-Set up with `/sequence pathway @s "Omniscient Eye"` and `/sequence set @s <0-9>` (operators only).
+Set up with `/sequence pathway @s "White Tower"` and `/sequence set @s <0-9>` (operators only).
 The seven keys are G, H, J, K, L, N, M unless rebound.
 
 | Key | Unlock | Normal | Sneak |

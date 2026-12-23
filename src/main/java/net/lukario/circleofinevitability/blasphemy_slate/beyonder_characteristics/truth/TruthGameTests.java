@@ -31,7 +31,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** Keys 1 to 3 of the Truth Pathway, Shade, Crimes and soul contracts. Run: ./gradlew runGameTestServer -PtruthTests */
+/** Keys 1 to 3 of the Chaos Mist Pathway, Shade, Crimes and soul contracts. Run: ./gradlew runGameTestServer -PtruthTests */
 public final class TruthGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -326,8 +326,8 @@ public final class TruthGameTests {
         p.setShiftKeyDown(false);
         h.assertTrue(exit.use(p, h.getLevel(), door), "Then the door opens");
         p.getInventory().setItem(20, new ItemStack(ModItems.CHAOS_MIST.get()));
-        h.assertTrue(ChaosMist.awake(p) && ChaosMist.power(p) == 1f, "Awake in the bag of a Truth Beyonder");
-        SoulCore.setPathway(p, "Dark Angel");
+        h.assertTrue(ChaosMist.awake(p) && ChaosMist.power(p) == 1f, "Awake in the bag of a Chaos Mist Beyonder");
+        SoulCore.setPathway(p, "Hanged Man");
         h.assertTrue(!ChaosMist.awake(p) && ChaosMist.onPlayer(p), "Asleep on anyone else");
         h.succeed();
     }

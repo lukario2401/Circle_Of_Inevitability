@@ -1,10 +1,10 @@
-# Observer: ability design
+# Sublunary Eye: ability design
 
-The Observer Pathway is the Sublunary Eye Pathway of Lord of the Mysteries (the High-Dimensional Overseer's Pathway, also called the Painter or Pixie Pathway): Shaman (9), Reporter (8), Painter (7), Literature Enthusiast (6), Pixie (5), Visitor (4), String Player (3), Dimensional Shadow (2), Observer (1), Sublunary Eye (0). Source: the Sublunary Eye Pathway and Sublunary Eye Pathway/Abilities pages of the Lord of the Mysteries wiki.
+The Sublunary Eye Pathway is one of the Pathways of Lord of the Mysteries (the High-Dimensional Overseer's Pathway, also called the Painter or Pixie Pathway): Shaman (9), Reporter (8), Painter (7), Literature Enthusiast (6), Pixie (5), Visitor (4), String Player (3), Dimensional Shadow (2), Observer (1), Sublunary Eye (0). Source: the Sublunary Eye Pathway and Sublunary Eye Pathway/Abilities pages of the Lord of the Mysteries wiki.
 
 Every Sequence is built: all seven keys, the two rules (Observation, Paintings), the Territory and every passive. See "What is built" right below for where each part is and where the build differs from the plan. The Gallery (folding Paintings), walking through walls in the complete Shadow Form and the faster spirituality inside a complete Painting World are built too, and Beyonder mobs of this Pathway spawn with their own kit (`ObserverMobs`). Every look, sound and picture is made (see "Looks, sounds and pictures" at the end). The rest of this file is the plan: what every ability does, the numbers to start from, which parts of the spell kit build it.
 
-Pathway name in code: `"Observer"` (the Sequence 1 name, as Hand Of God is for the Twilight Giant Pathway).
+Pathway name in code: `"Sublunary Eye"` (the Sequence 0 name, like every pathway).
 
 ## What is built
 
@@ -13,8 +13,8 @@ Pathway name in code: `"Observer"` (the Sequence 1 name, as Hand Of God is for t
 | Keys 1 to 7 | `Observer.observerTerritory / observerSight / observerCanvas / observerFiction / observerDimension / observerStrings / observerSublunary` | Wheels `observer_territory`, `observer_sight`, `observer_canvas`, `observer_fiction`, `observer_dimension`, `observer_strings`, `observer_sublunary`, all `selectThenFire().noCooldowns()`. Every entry has a hover text (`.description`). |
 | Totem Territory, Borrowed Power (9) | `ObserverTerritory` | The ritual is a 3 second `Countdown`; it is paid when the totem rises, so a broken ritual costs nothing. Radius 16, 20 at 7, 28 at 4, 40 at 2 (enemies inside cannot hide), 64 at 0. A `Dome` shell from 6. Borrowed Power picks the craft by the block or creature in view (12 blocks): water, ice and snow lash; leaves, wood, grass and crops snare; any other block raises spikes; open sky (or nothing in view outdoors) is a gale; indoors with nothing in view, spikes. |
 | True Sight, Many Angles (8), Read Intent (7) | `ObserverSight` | Read Intent also reads hung Paintings (anyone's), hidden Traps and Domes. Dossier depth 1 at 7 and 6, 2 at 5 and 4, 3 from 3. |
-| Riot of Colours, Itching House, Golden Sun (7), Boat in a Storm, Self Portrait, Giant's Fist (6) | `ObserverCanvas` | Riot of Colours is not spent when it takes someone: it keeps hanging, takes each enemy once, and every second a struck enemy keeps looking adds a Madness (the "prolonged exposure"). The field Paintings' canvas hangs as long as the field lasts (12, 10 and 90 seconds). The Self Portrait echoes casts that are not the Observer's own sight, fiction or Paintings (those would replace your own canvases), within 64 blocks; recasting it while it hangs looks through it (camera preset `observer_self_portrait`, 10 s, free). |
-| Gallery (folding Paintings) | `ObserverGallery` | Any Canvas entry aimed at one of your own hung canvases within 4 blocks folds it (free and at once; it keeps the life it had left and does not fade while folded). With one of that kind folded, casting the entry unfolds it where you aim (free, at once); Self Portrait folds first, then looks through, then paints. 3 at most (`GALLERY_SIZE`), pictures beside the hotbar, kept through relogging, burnt on death. Another Observer's canvas can be folded too while its painter is below Dimensional Shadow (2): into your Gallery if you could paint it yourself and there is room, otherwise it is just gone (its painter is told). Each entry's hover text says what it would fold or unfold. A new Canvas kind added to `ObserverCanvas.KINDS` folds by itself. |
+| Riot of Colours, Itching House, Golden Sun (7), Boat in a Storm, Self Portrait, Giant's Fist (6) | `ObserverCanvas` | Riot of Colours is not spent when it takes someone: it keeps hanging, takes each enemy once, and every second a struck enemy keeps looking adds a Madness (the "prolonged exposure"). The field Paintings' canvas hangs as long as the field lasts (12, 10 and 90 seconds). The Self Portrait echoes casts that are not the Sublunary Eye Pathway's own sight, fiction or Paintings (those would replace your own canvases), within 64 blocks; recasting it while it hangs looks through it (camera preset `observer_self_portrait`, 10 s, free). |
+| Gallery (folding Paintings) | `ObserverGallery` | Any Canvas entry aimed at one of your own hung canvases within 4 blocks folds it (free and at once; it keeps the life it had left and does not fade while folded). With one of that kind folded, casting the entry unfolds it where you aim (free, at once); Self Portrait folds first, then looks through, then paints. 3 at most (`GALLERY_SIZE`), pictures beside the hotbar, kept through relogging, burnt on death. Another Sublunary Eye Beyonder's canvas can be folded too while its painter is below Dimensional Shadow (2): into your Gallery if you could paint it yourself and there is room, otherwise it is just gone (its painter is told). Each entry's hover text says what it would fold or unfold. A new Canvas kind added to `ObserverCanvas.KINDS` folds by itself. |
 | Painted Mark, Hide in Painting (7), Painted Face, Manifest Knight, Manifest Archer (6) | `ObserverFiction` | A driven mob is walked to the spot for 5 seconds (its own will keeps pulling it back). The figures are `Construct`s on a husk body, hidden under the Knight or Archer model; the Archer's arrows are ability hits from you (10 at Sequence 6, so 5 at 50%), every 1.5 seconds, and it steps back behind the Knight from an enemy within 6 blocks. Painted Face does not hide the name tag yet. |
 | Ink Servants, Painting World (5) | `ObserverTerritory` | The servants are three `FollowerSummon`s; their reach (6, 12 in your Territory or Painting World) is checked at each strike. The Painting World is an `Enclosure` (enemies inside also get a 0.75 s Teleport root, renewed); from 2 a `Decree` against PASSAGE and CONCEALMENT binds the enemy too. In a complete world the owner and their allies inside recover spirituality 50% faster (`ObserverTerritory.WORLD_REGEN`, once a second); from Sequence 2 a bar already refills in a tick, so it mostly helps allies of lower Sequences. |
 | Fantasy Double (1) | `ObserverFiction` | A husk body `Construct` that is `.shown()`, wears copies of your gear and your name; enemies within 24 blocks are taunted to it every second; `DamageLink.redirect` sends 20% of what it takes to you. |
@@ -33,11 +33,11 @@ Not built yet: a separate `Manifest` part (the share by Sequence is `ObserverFic
 
 ## Theme
 
-A Pathway that looks at the world from one dimension higher. At the bottom it is a Shaman's totem and a Reporter's true sight. In the middle it is Paintings, Imagination and the line between fiction and reality. From Sequence 4 it is Dimensions, then Strings. At the top the Observer decides how what it watches ends, and the Sublunary Eye makes what it sees bloom and what it does not see fall silent.
+A Pathway that looks at the world from one dimension higher. At the bottom it is a Shaman's totem and a Reporter's true sight. In the middle it is Paintings, Imagination and the line between fiction and reality. From Sequence 4 it is Dimensions, then Strings. At the top the Sublunary Eye decides how what it watches ends, and the Sublunary Eye makes what it sees bloom and what it does not see fall silent.
 
 The wiki ties the Pathway to Wang Yangming's idea that knowledge and action are one. In the kit that becomes one rule: what you keep looking at, you change (see Observation below).
 
-It resembles the Door Pathway (alternate dimensions, space-time) and the Visionary Pathway (alternate worlds and beings) but is not either of them: its power comes from higher Dimensions, so a Painting is a flat world a higher being can edit. Keep it away from Key Of Stars' doors and Knowledge Emperor's study: the Observer's tools are Paintings, Gaze, Phase and Strings.
+It resembles the Door Pathway (alternate dimensions, space-time) and the Visionary Pathway (alternate worlds and beings) but is not either of them: its power comes from higher Dimensions, so a Painting is a flat world a higher being can edit. Keep it away from Door's doors and Hermit's study: the Sublunary Eye Pathway's tools are Paintings, Gaze, Phase and Strings.
 
 Colors: ink black and parchment cream for Paintings, earth brown and moss green for Totems, pale teal for the Pixie's wings, black-violet for the Dimensional Shadow, white-gold for the Sublunary Eye. Pathway color: `0x6C5CE7`.
 
@@ -45,13 +45,13 @@ Nothing here breaks blocks or lights real fire. Paintings, the Painting World an
 
 ## How it is laid out
 
-It follows Star Dragon's wheel pattern, on all seven keys (G H J K L N M):
+It follows Condenser's wheel pattern, on all seven keys (G H J K L N M):
 
 - Every key is a wheel (`AbilityWheel.create(...).selectThenFire().noCooldowns()`). **Sneak + key opens the wheel** to choose an entry. **The key alone fires the last pick** at its normal cost. The first press with nothing picked opens the wheel.
 - **No ability has a cooldown.** Spirituality is the only limit, plus the caps in "Limits instead of cooldowns".
 - Because sneak belongs to the wheel, no entry has a sneak form. A toggle (Phase, Wings, Hide in Painting, Shadow Form) is ended by pressing the key again, which is free (`.free(...)`).
 - The abilities do not each get a Sequence of their own. Sequences 9 and 8 have two abilities, 7 and 6 have six, 5 has five, 4 has three, 3 has four, 2 has two and also strengthens what is already there (see "Grows with the Sequence"), 1 has four and 0 has three. Sequences 2, 1 and 0 are not left without abilities.
-- Costs below are starting values on the scale of Attendant Of Mysteries (250 at Sequence 9, about 350 at 8, 1250 at 7, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3), extended upward. Check them against SEQUENCES.md before writing the code.
+- Costs below are starting values on the scale of Fool (250 at Sequence 9, about 350 at 8, 1250 at 7, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3), extended upward. Check them against SEQUENCES.md before writing the code.
 
 | Sequence | Abilities |
 |---|---|
@@ -92,7 +92,7 @@ Keeping an enemy in your crosshair (`Spells.aimEnemy`, 32 blocks) for 2 seconds 
 | 2 | Studied | Your Shots and Rays lead it (`Prediction.grant`), and your ability hits on it do 10% more. |
 | 3 | Seen through | Ability hits do 20% more, and it cannot slip away: teleports and passage are held while it is within 24 blocks of you (`Root.addHold`). Foregone Loss and Erase need this level. |
 
-Many Angles, Read Intent and the Observer's passive (Sequence 1) build it faster.
+Many Angles, Read Intent and the Sublunary Eye Pathway's passive (Sequence 1) build it faster.
 
 ### Paintings
 
@@ -144,7 +144,7 @@ All entries are Paintings (see "Paintings"). The damage below is a fresh canvas,
 | Itching House | Painter (7) | 1250 | Seen: a triangular house, grey-blue, with trees and rain like mud. Irresistible itching for 8 seconds: Enfeebled 40%, Falter 25%, Slowness I, and it cannot sprint. *Built from: `Enfeebled`, `Falter`.* |
 | Golden Sun | Painter (7) | 1250 | A field Painting: a golden-red sun in a ring of colours. A 7 block circle for 12 seconds: allies are warmed (Regeneration I, a cleanse every second); evil and undead are burned for 5 a second and cannot heal; summoned things and marionettes of enemies inside are unmade once (the simple exorcism). *Built from: `Zone`, `Spells.cleanse`, `Spells.isEvil`, `NoHeal`, `Dispel.unmake`.* |
 | Boat in a Storm | Literature Enthusiast (6) | 2450 | A field Painting: illusory waves roll out of the canvas. A 9 block circle for 10 seconds: fire goes out on everyone and allies are fire resistant; enemies are slowed (Slowness II) and shoved back by a wave every second. *Built from: `Zone`, `Spells.push`.* |
-| Self Portrait | Literature Enthusiast (6) | 2450 | A field Painting of you, 90 seconds, one at a time. Cast again while it hangs to look through it for 10 seconds (the view moves to the canvas, as Star Dragon's Remote Sight does). While it hangs, every ability you cast is repeated from it at 50% (the portrait is moved by your image). *Built from: `Echo.repeat`, `Casts.addListener`, Remote Sight's view.* |
+| Self Portrait | Literature Enthusiast (6) | 2450 | A field Painting of you, 90 seconds, one at a time. Cast again while it hangs to look through it for 10 seconds (the view moves to the canvas, as Condenser's Remote Sight does). While it hangs, every ability you cast is repeated from it at 50% (the portrait is moved by your image). *Built from: `Echo.repeat`, `Casts.addListener`, Remote Sight's view.* |
 | Giant's Fist | Literature Enthusiast (6) | 3000 | Seen: the painted giant becomes real. A fist 8 blocks wide smashes down on the enemy: 90 damage in 5 blocks, Heavy II for 4 seconds (`Weight`), rooted for 1.5 seconds. Only possible once Paintings are fully real (Sequence 6). *Built from: `Spells.strike`, `Weight.put`, `Root`, `SpellFx.shockRing`.* |
 
 ### Key 4: Fiction
@@ -271,11 +271,11 @@ These are worth writing first, because several entries share them and other Path
 | `DeathWard` sealed option | `status/` | `DeathWard.arm(...).sealed()`: `Dispel` and `Decree` RESURRECTION skip it. | Higher Revival | Any revival that is meant to be hard to disrupt |
 | `SpellFx.markFor` | `combat/` | An outline or marker only one viewer sees (`ParticleShapes.spawnFor` underneath): `SpellFx.markFor(viewer, entity, color, ticks)`. | True Sight, Many Angles, Hostel, Prayers Heard | Every "only you see it" sight ability |
 
-Models and textures to make (under `models/model_fx/observer/`, textures in `textures/model_fx/observer/`): the Totem; the framed canvas (one model, each Painting is a texture); the Giant's Fist; the Pixie's wings; an Ink Servant; the Knight and the Archer; the faint Observer figure; the eye for Observation; a taut string; the void sky and barrier ring for the Painting World; the flower for Bloom.
+Models and textures to make (under `models/model_fx/observer/`, textures in `textures/model_fx/observer/`): the Totem; the framed canvas (one model, each Painting is a texture); the Giant's Fist; the Pixie's wings; an Ink Servant; the Knight and the Archer; the faint Sublunary Eye figure; the eye for Observation; a taut string; the void sky and barrier ring for the Painting World; the flower for Bloom.
 
 ## File plan and wiring
 
-Split the way Star Dragon is, so no class gets huge:
+Split the way Condenser is, so no class gets huge:
 
 - `Observer.java`: the keys, the seven wheels, the passives, what they share (`ready`, `pay`, cost rules).
 - `ObserverTerritory`, `ObserverSight`, `ObserverCanvas`, `ObserverFiction`, `ObserverDimension`, `ObserverStrings`, `ObserverSublunary`: one per wheel.
@@ -285,15 +285,15 @@ Wiring, following SPELL_KIT.md:
 
 1. Seven ability methods named `observerTerritory`, `observerSight`, `observerCanvas`, `observerFiction`, `observerDimension`, `observerStrings`, `observerSublunary`, each starting with the usual Pathway and Sequence check and then `WHEEL.press(player)`.
 2. One call per key in the handlers `SKeyPressAbilityOneUsed` through `SevenUsed`, and seven lines in `PathwayAbilities.ALL`.
-3. `"Observer"` into `SequenceCommands.PATHWAYS`, an `ObserverGuide` into `AbilityGuide.PATHWAYS`, and the Sequence table into SEQUENCES.md.
-4. Every wheel as `AbilityWheel.create(...).pathway("Observer").selectThenFire().noCooldowns()`, so the catalog sees each entry.
+3. `"Sublunary Eye"` into `SequenceCommands.PATHWAYS`, an `ObserverGuide` into `AbilityGuide.PATHWAYS`, and the Sequence table into SEQUENCES.md.
+4. Every wheel as `AbilityWheel.create(...).pathway("Sublunary Eye").selectThenFire().noCooldowns()`, so the catalog sees each entry.
 5. Entries that need their own state are `.notCopyable()`: Totem Territory, Phase, Hide in Painting, Shadow Form, Hostel, Painted Mark, Self Portrait, Higher Revival. Everything else may be copied by Record and Replication.
 6. Passives through `SequencePassives`, and the body changes (hearts, attack speed) through `Physique.keep`, called once a second for everyone.
 
 ## Assumptions to confirm
 
-- All seven keys are wheels, with no single-ability keys. I read "sneak + key opens the wheel, the key alone fires the last pick" as the rule for every key. If you want some keys to keep a normal and sneak cast as Attendant Of Mysteries does, Key 2 (Sight) is the best one to turn back into single casts.
-- Costs are guesses on the Attendant Of Mysteries scale; I could not read SEQUENCES.md or the repo.
+- All seven keys are wheels, with no single-ability keys. I read "sneak + key opens the wheel, the key alone fires the last pick" as the rule for every key. If you want some keys to keep a normal and sneak cast as Fool does, Key 2 (Sight) is the best one to turn back into single casts.
+- Costs are guesses on the Fool scale; I could not read SEQUENCES.md or the repo.
 - Walking through blocks in complete Shadow Form was planned on the spectator-mode trick Parasite uses. It was built without spectator mode instead (`status/WallWalk`), so the hotbar, items and abilities keep working while you pass through.
 - The Painting stare (3 seconds in a 55 degree cone) is wide on purpose, because a mob rarely looks at a canvas. Tune `Gaze`'s angle and the stare time in one place.
 - Foregone Loss and Erase need Observation 3, so every kill-like ability is gated by about 4 seconds of looking at the enemy.
@@ -323,7 +323,7 @@ Every timed look takes a `tag` (one per cast: `ObserverFx.tagFor("name")`) and h
 | 7 Sublunary | `foregoneLoss` / `foregoneFall` / `foregoneSpared`; `foregoneSurvival` / `wardSpent`; `revivalRitual` / `revivalArmed` / `higherRevival`; `bloom(sl, player, radius, ticks, tag)` (the Sublunary Eye opens at `EYE_OPEN`) / `bloomOn` / `bloomEnd`; `fallSilent` / `silenced` / `woken` / `fallSilentEnd`; `erase` (gone at `ERASE_GONE`) / `erasedReturn`; `eraseArea` / `unmade` |
 | Passives | `spiritChime(viewer, from)`, `featherfall`, `painterEye(viewer, at)`, `prayer(viewer, ally)`, `eyesEverywhere(viewer, seen)`, `sublunarySight(viewer, seen)`, `foreseen(sl, player, from)` |
 
-Statuses above the hotbar: `ObserverFx.status(player, Status.X, ticks)`, `statusForever` for toggles, `statusEnd` to take one away. There are 29: 17 for what the Observer holds (`TERRITORY`, `TRUE_SIGHT`, `MANY_ANGLES`, `HIDDEN`, `PAINTED_FACE`, `SELF_PORTRAIT`, `INK_SERVANTS`, `PHASE`, `PIXIE_WINGS`, `SHADOW_FORM`, `SHADOW_WEAKNESS`, `HARMONY`, `FOREGONE_SURVIVAL`, `HIGHER_REVIVAL`, `BLOOM`, `FALL_SILENT`, `FANTASY_DOUBLE`) and 12 for what is done to others when they are players (`WATCHED`, `STUDIED`, `SEEN_THROUGH`, `MARKED`, `RIOT`, `ITCHING`, `TRAPPED`, `FOREGONE_LOSS`, `RESONATING`, `DISSONANT`, `SILENT`, `ERASED`). The 37 wheel pictures are `ObserverFx.WHEEL_TOTEM_TERRITORY` ... `WHEEL_ERASE`, for `.entry(...)`. The Pathway's icon beside the hotbar is in `PathwayHudIcon` under `"Observer"`.
+Statuses above the hotbar: `ObserverFx.status(player, Status.X, ticks)`, `statusForever` for toggles, `statusEnd` to take one away. There are 29: 17 for what the Sublunary Eye holds (`TERRITORY`, `TRUE_SIGHT`, `MANY_ANGLES`, `HIDDEN`, `PAINTED_FACE`, `SELF_PORTRAIT`, `INK_SERVANTS`, `PHASE`, `PIXIE_WINGS`, `SHADOW_FORM`, `SHADOW_WEAKNESS`, `HARMONY`, `FOREGONE_SURVIVAL`, `HIGHER_REVIVAL`, `BLOOM`, `FALL_SILENT`, `FANTASY_DOUBLE`) and 12 for what is done to others when they are players (`WATCHED`, `STUDIED`, `SEEN_THROUGH`, `MARKED`, `RIOT`, `ITCHING`, `TRAPPED`, `FOREGONE_LOSS`, `RESONATING`, `DISSONANT`, `SILENT`, `ERASED`). The 37 wheel pictures are `ObserverFx.WHEEL_TOTEM_TERRITORY` ... `WHEEL_ERASE`, for `.entry(...)`. The Pathway's icon beside the hotbar is in `PathwayHudIcon` under `"Sublunary Eye"`.
 
 Two of the reusable parts above are written already, because the looks needed them: `SpellFx.markFor(viewer, entity, color, ticks)` (an outline only one player sees, redrawn every 5 ticks) and `ParticleShapes.modelFor` / `modelOnFor` (a model only one player sees). The sounds are in `ModSounds.OBSERVER`, by name: `ModSounds.observer("giants_fist")`, or `ObserverFx.sound(sl, at, "giants_fist", volume, pitch)`.
 
@@ -331,17 +331,17 @@ What is in the repository, all of it made by the scripts in `tools/model_gen/obs
 
 | What | Where | Made by |
 | --- | --- | --- |
-| 16 box-model files (a model with steps is one file per step): the totem, the Giant's Fist, Pixie wings (3 steps), the Ink Servant, the Manifest Knight (2 steps) and Archer (2 steps), the faint Observer figure, the Shadow Form, the Bloom flower (3 steps: bud, half open, open), the shadow blade | `models/model_fx/observer/`, `textures/model_fx/observer/` | `models.py` (+ `textures.py`) |
+| 16 box-model files (a model with steps is one file per step): the totem, the Giant's Fist, Pixie wings (3 steps), the Ink Servant, the Manifest Knight (2 steps) and Archer (2 steps), the faint Sublunary Eye figure, the Shadow Form, the Bloom flower (3 steps: bud, half open, open), the shadow blade | `models/model_fx/observer/`, `textures/model_fx/observer/` | `models.py` (+ `textures.py`) |
 | 11 framed canvases, one per Painting, sharing one frame (`canvas_frame.png`) with the Painting as a second texture; Riot of Colours, Boat in a Storm and the Painting World are animated | `models/model_fx/observer/canvas_*.json`, `textures/model_fx/observer/paintings/` | `paintings.py` |
 | 27 picture-model files (25 pictures, the Sublunary Eye in 3 steps): the Observation eye, the dossier page, the sight ring, the territory circle, the painted mark, the Golden Sun's field, the shadow circle, the taut string, the painted bolt, the Painting World's barrier ring and void sky, the dimensional rift, the fold crease, the Hostel door, the Phase veil, the resonance, chord and dissonance rings, the foregone script, the revival ward, the Sublunary Eye (3 steps), the eraser smear, the riot swirl, the ink wave, the painted face. Many are animated | the same folders | `pictures.py` |
 | 37 wheel pictures (32 px), 29 status pictures (16 px), the Pathway icon | `textures/gui/ability_menus/observer/`, `textures/gui/observer/`, `textures/gui/pathway_icons/observer.png` | `icons.py` |
 | 15 particle pictures, white so any colour tints them: three brush strokes, a paint splat, an ink blot, an eye shut and open, a totem glyph, a higher-dimension shard, a fold, an eraser crumb, notes, a broken note, a wing glint, a bud | `textures/particle/fx/observer/` | `particles.py` |
-| 86 sounds: the totem ritual, drums and rising, the Territory's pulse and shell, every Borrowed Power craft, the Ink Servants, the Painting World opening, holding and closing, brush strokes and painting, a canvas hanging, taking hold and fading, every Painting's own sound, Observation's eyes opening, True Sight, Many Angles, Read Intent, the Painted Mark, Hide in Painting, the Painted Face, the Knight and Archer, the Fantasy Double, Phase, Pixie wings, Painted Lightning, Dimensional Passage, the Hostel, the Shadow Form and its ascension, the Observer's form, the taut string, Resonance, Harmony, Dissonance, Shadow From Above, Fold Space, Foregone Loss and Survival, the revival, the Sublunary Eye opening, Bloom, Fall Silent, Erase and the passives | `sounds/observer/`, `sounds.json` (`observer.*`), subtitles in `lang/en_us.json`, registered in `ModSounds.OBSERVER` | `sounds.py` (it borrows the building blocks of `../beauty_goddess/`, `../knowledge_emperor/`, `../illuminator/` and `../star_dragon/sounds.py`) |
+| 86 sounds: the totem ritual, drums and rising, the Territory's pulse and shell, every Borrowed Power craft, the Ink Servants, the Painting World opening, holding and closing, brush strokes and painting, a canvas hanging, taking hold and fading, every Painting's own sound, Observation's eyes opening, True Sight, Many Angles, Read Intent, the Painted Mark, Hide in Painting, the Painted Face, the Knight and Archer, the Fantasy Double, Phase, Pixie wings, Painted Lightning, Dimensional Passage, the Hostel, the Shadow Form and its ascension, the Sublunary Eye Pathway's form, the taut string, Resonance, Harmony, Dissonance, Shadow From Above, Fold Space, Foregone Loss and Survival, the revival, the Sublunary Eye opening, Bloom, Fall Silent, Erase and the passives | `sounds/observer/`, `sounds.json` (`observer.*`), subtitles in `lang/en_us.json`, registered in `ModSounds.OBSERVER` | `sounds.py` (it borrows the building blocks of `../beauty_goddess/`, `../knowledge_emperor/`, `../illuminator/` and `../star_dragon/sounds.py`) |
 
 `tools/model_gen/hanged_man/render.py` draws any of the models without the game (it now reads every texture of a model, so the canvases render with their Painting, and the first frame of an animated one).
 
 Things to know when the abilities are written:
 - The canvases' fronts face north; `hang` turns them with `facing` (the wall's outward side, or straight up for one on the ground). Wide ones are 3 x 2 blocks at `CANVAS_SCALE`, tall ones (Self Portrait, Hide in Painting, Fantasy) 2 x 3.
-- Pixie wings, the Knight, the Archer, the Shadow Form and the Observer figure are worn with `modelOnTurning`; the player's own body is not hidden under them. A body-worn model is drawn for its wearer in first person too (only head-worn ones are hidden), so a Shadow Form shard can cross your own view while you look around.
+- Pixie wings, the Knight, the Archer, the Shadow Form and the Sublunary Eye figure are worn with `modelOnTurning`; the player's own body is not hidden under them. A body-worn model is drawn for its wearer in first person too (only head-worn ones are hidden), so a Shadow Form shard can cross your own view while you look around.
 - `.seeThrough()` washes out a dark texture (an ink-black body came out pale grey-blue in game), so the Ink Servant is solid; keep it for pale, glassy or glowing things.
 - The Territory, the Golden Sun, the storm, the Painting World and the silent and blooming fields are not stuck to anyone: end them at the spot they were shown, with the same tag.

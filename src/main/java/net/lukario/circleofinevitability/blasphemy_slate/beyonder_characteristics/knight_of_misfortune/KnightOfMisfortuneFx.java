@@ -42,7 +42,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Knight Of Misfortune (Darkness) pathway looks and sounds: every key, both casts, every wheel entry, what
+ * How the Darkness pathway looks and sounds: every key, both casts, every wheel entry, what
  * grows at higher Sequences (the complete Demonic Wolf, Misfortune and Catastrophe, the Sword's edicts) and the
  * passives that show. Visual only: nothing here hurts, holds, hides, puts to sleep or moves anyone. The ability code
  * does that, at the ticks named by the constants below (..._GROWN, ..._RISEN, ..._OPENS...), with Later.run.

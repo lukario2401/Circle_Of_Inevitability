@@ -15,7 +15,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 
 /** Seven keys, 26 abilities. Wheel accounting is exclusively AbilityWheel's responsibility. */
 public final class GodOfDecay {
-    public static final String PATHWAY = "God Of Decay";
+    public static final String PATHWAY = "Second Law";
     static final String PREFIX = "god_of_decay_";
     public static final float RECAST_COST = 3f;
     public record Spec(int sequence, int cost, int cooldown) {}

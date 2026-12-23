@@ -40,7 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Key Of Stars (Door) pathway looks and sounds: every key, both casts, every wheel entry, the growth at higher
+ * How the Door pathway looks and sounds: every key, both casts, every wheel entry, the growth at higher
  * Sequences (people coming through Door Opening, the Spatial Cage, Symbolization and Conceptualization, Dimension
  * Sight, Blink's lingering afterimages), the Starlit mark, the Recorded Powers' pages, the passives that show. Visual
  * only: nothing here hurts, holds, hides, heals or moves anyone. The ability code does that, at the ticks named by the
@@ -328,7 +328,7 @@ public final class KeyOfStarsFx {
     // =====================================================================================
 
     public enum Status {
-        // what the Key Of Stars Beyonder holds
+        // what the Door Beyonder holds
         INTERFERENCE("interference", "Interference", 0x9DB4FF),
         RECORD("record", "Record", 0xE8ECFC),
         WANDERING("wandering", "Wandering", 0xC8D4FF),

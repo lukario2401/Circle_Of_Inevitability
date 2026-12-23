@@ -53,7 +53,7 @@ public final class WheelOfFortuneGameTests {
         h.assertTrue(U.ownPowers().size() == 1 && U.ownPowers().getFirst() == WheelOfFortune.WHEEL, "One power on R: Turn the Wheel");
         h.assertTrue(!U.boons().isEmpty() && U.boons().getFirst() == WheelOfFortune.CORE, "WheelOfFortuneCore is its first boon");
         var drop = BeyonderMobRules.UNIQUENESSES.get(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.snake_of_mercury.SnakeOfMercury.PATHWAY);
-        h.assertTrue(drop != null && drop.get() == ModItems.WHEEL_OF_FORTUNE.get(), "Snake Of Mercury bosses drop it");
+        h.assertTrue(drop != null && drop.get() == ModItems.WHEEL_OF_FORTUNE.get(), "Wheel Of Fortune bosses drop it");
         h.assertTrue(U.tooltip() != null, "It has its tooltip");
         h.succeed();
     }

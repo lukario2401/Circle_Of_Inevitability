@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key Of Stars, key 4: Record (Scribe, Sequence 6). docs/pathways/KEY_OF_STARS.md, "Keys" and "Pathway systems".
+ * Door, key 4: Record (Scribe, Sequence 6). docs/pathways/KEY_OF_STARS.md, "Keys" and "Pathway systems".
  *
  *   Record   for a while you watch: the first Beyonder ability another caster uses near you and in your sight is
  *            copied into a free Recorded slot, if the roll succeeds ("I came, I saw, I recorded."). A Beyonder mob
@@ -217,7 +217,7 @@ public final class KeyOfStarsRecord {
         KeyOfStarsFx.recordEnd(sl, player, recordTag(player));
     }
 
-    /** Once a second for a Key Of Stars: a watch that saw nothing ends. */
+    /** Once a second for a Door Beyonder: a watch that saw nothing ends. */
     static void tick(Player player, ServerLevel sl) {
         long until = player.getPersistentData().getLongOr(WATCH_UNTIL, 0L);
         if (until == 0L || until > sl.getGameTime()) return;

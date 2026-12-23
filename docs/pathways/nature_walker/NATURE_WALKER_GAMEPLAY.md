@@ -1,4 +1,4 @@
-# Nature Walker gameplay
+# Mother gameplay
 
 All 39 active ability entries are playable, from Planter through Mother, including
 the higher-sequence upgrades and combat passives. The original uploaded
@@ -7,7 +7,7 @@ its proposals for later work. [Presentation assets](NATURE_WALKER_ASSETS.md) cov
 
 ## Controls and costs
 
-Set the pathway to `Nature Walker` through the existing sequence command/menu.
+Set the pathway to `Mother` through the existing sequence command/menu.
 The existing ability key bindings unlock as the sequence number decreases.
 Normal presses open Harvest, Earth and Alchemy; sneaking repeats the last wheel
 selection without its cooldown, at double cost. The direct casts keep their normal

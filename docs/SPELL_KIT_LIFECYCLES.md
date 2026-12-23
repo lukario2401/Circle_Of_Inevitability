@@ -17,7 +17,7 @@ channel.close();
 
 Duration, pulse period and first delay are ticks. Pulses are zero-indexed; a 60-tick channel with first delay zero pulses at 0, 20 and 40. Use duration 81 and first delay 20 for four pulses at 20, 40, 60 and 80. `true` adds an owned MOVE/JUMP root. Death, removal, dimension change, Silence, an ATTACK restriction, or a false condition interrupts it. Close is idempotent and releases only this instance's root. The helper does not register its own tick loop: the ability owns scheduling and cleanup.
 
-Filthy Monarch's earlier Flames of the Abyss and new Corroder share this implementation. Damage, aiming, visuals and resource costs remain the caller's responsibility.
+Abyss's earlier Flames of the Abyss and new Corroder share this implementation. Damage, aiming, visuals and resource costs remain the caller's responsibility.
 
 ## Conditional wards and links
 
@@ -51,7 +51,7 @@ DamageLimit.run(target, target.getMaxHealth() * .03f,
 
 Blood payment directly reduces health, cannot leave less than one health, rejects non-finite values, and makes no change on refusal. Check all other cast prerequisites first. Health payment is not incoming damage: it does not trigger armor, links or hit effects. Profane Presbyter's existing ritual now uses the same absolute-price helper.
 
-`wearArmor` affects the four armor slots through normal durability/Unbreaking/break handling. It is shared by Acid Swamp, the earlier Corrosive Fog, Thunder God's corrosive rain and its higher storm powers. It does not affect held equipment or terrain.
+`wearArmor` affects the four armor slots through normal durability/Unbreaking/break handling. It is shared by Acid Swamp, the earlier Corrosive Fog, Tyrant's corrosive rain and its higher storm powers. It does not affect held equipment or terrain.
 
 `DamageLimit` applies a scoped ceiling at the final damage event, after armor and ordinary damage modifiers. Nested scopes keep the stricter cap and restore the previous scope on return or exception. Use it for boss percent-health limits; it does not bypass immunity or protection. Listeners that change damage after this LOWEST-priority event can still alter the outcome.
 
@@ -77,10 +77,10 @@ Healing.apply(caster, target, 12);
 
 Attack tempo changes players' real attack-speed attribute; mobs receive a minimum interval between melee attempts. The strongest active named slowdown wins, and removing one source preserves the rest. Expiry, death, removal and logout clean up the attribute. Unlike `Falter`, attacks do not randomly miss. `Falter.addDurationScale` lets innate mind resistance reduce future application durations without replacing other rules.
 
-Use `Healing.apply` for attributable healing abilities. It still posts Forge's heal event, honors NoHeal and other vetoes, and exposes `Healing.isSpellHealing()` during the call. The King of Filth aura blocks unattributed recovery but permits these healing spells. White Angel is exempt from the aura; new purification effects can register `FilthyMonarchPassives.addPurificationExemption` once at setup. Vanilla events lack a universal heal-source field, so direct `entity.heal(...)` calls are treated as unattributed.
+Use `Healing.apply` for attributable healing abilities. It still posts Forge's heal event, honors NoHeal and other vetoes, and exposes `Healing.isSpellHealing()` during the call. The King of Filth aura blocks unattributed recovery but permits these healing spells. Sun is exempt from the aura; new purification effects can register `FilthyMonarchPassives.addPurificationExemption` once at setup. Vanilla events lack a universal heal-source field, so direct `entity.heal(...)` calls are treated as unattributed.
 
 ## Ownership and verification
 
 Keep a unique cast tag, snapshot or token whenever cleanup could overlap another cast. Validate identity before delayed work. Clear per-caster collections on death, logout, dimension change and pathway/Sequence loss. Give every visual a bounded lease as a fallback. Avoid storing entity references after their effect expires.
 
-The 22 Filthy Monarch GameTests cover casts and these contracts, including foreign-root preservation, same-tick ward replacement, dead anchors, boss ceilings and barrier erosion. Existing Thunder God and Author tests provide regressions for the shared armor and ward changes. Run the relevant pathway suites and `./gradlew build` after extending the helpers.
+The 22 Abyss GameTests cover casts and these contracts, including foreign-root preservation, same-tick ward replacement, dead anchors, boss ceilings and barrier erosion. Existing Tyrant and Visionary tests provide regressions for the shared armor and ward changes. Run the relevant pathway suites and `./gradlew build` after extending the helpers.

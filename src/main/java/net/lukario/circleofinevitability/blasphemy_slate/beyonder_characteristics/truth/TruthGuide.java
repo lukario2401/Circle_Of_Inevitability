@@ -10,7 +10,7 @@ import java.util.List;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Truth Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
+ * The Chaos Mist Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
  * details come from details(key), built from the classes' constants. A new entry with no line there still gets a card.
  */
 public final class TruthGuide {
@@ -57,7 +57,7 @@ public final class TruthGuide {
         passive(cards, "The Gray Is the Truth", "this_is_the_truth", Truth.TRUTH, "You are neither good nor evil, light nor dark.", "Bonuses against evil, undead or corrupted things never count against you.");
         passive(cards, "Uncertain Existence", "nothing_is_certain", Truth.CHAOS_MIST, "One hit in five on you never happened.",
                 "When you die there is an even chance that you did not, once every " + TruthUncertain.NOT_DEAD_AGAIN / 1200 + " minutes.");
-        return new AbilityGuide("Truth", cards);
+        return new AbilityGuide("Chaos Mist", cards);
     }
 
     private static String details(String key) {

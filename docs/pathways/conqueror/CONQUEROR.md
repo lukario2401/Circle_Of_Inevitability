@@ -1,12 +1,12 @@
-# Conqueror (Red Priest pathway)
+# Red Priest pathway
 
-The Hunter pathway of Lord of the Mysteries, called Red Priest on the wiki and Conqueror in code
-(`SoulCore` pathway name `"Conqueror"`). Every ability here comes from a line of the wiki's
+The Hunter pathway of Lord of the Mysteries, called Red Priest on the wiki and Red Priest in code
+(`SoulCore` pathway name `"Red Priest"`). Every ability here comes from a line of the wiki's
 [Red Priest Pathway / Abilities](https://lordofthemysteries.fandom.com/wiki/Red_Priest_Pathway/Abilities) page.
 
 ## Keys
 
-All seven keys are wheels in the Pale Emperor pattern (`ConquerorWheels`): sneak + key opens the wheel and a pick only
+All seven keys are wheels in the Death pattern (`ConquerorWheels`): sneak + key opens the wheel and a pick only
 selects it; the key alone fires the selected entry. No cooldowns: spirituality is the only bound.
 
 | Key | Wheel | Opens at | Entries |
@@ -50,7 +50,7 @@ through the ability catalog: a Pathway whose keys open wheels lends its wheel en
 | Puppets into Soldiers | 1 | Conquer inanimate objects into soldiers | Items within 12 blocks become loyal shadow soldiers for 60 s (up to 8, metal ones stronger); earth puppets make up 3 |
 | Spear of Destruction | 1 | Cull's qualitative transformation (a thrown spear, as luka asked) | 220 to the target and a 6-block blast of 90; kills outright on a found weak point |
 | Heaven-piercing Sword | 1 | Flames in a vortex fall like a colossal sword that pierces heaven | 1.9 s vortex, then 260 within 5 blocks and 90 out to 10 |
-| Self-Sacrifice | 1 | A Conqueror who sacrifices themselves gets a power burst | Half your health: 30 s of +50% damage, Strength IV, Resistance II, Speed II; then burned out 30 s; every 10 minutes |
+| Self-Sacrifice | 1 | A Red Priest who sacrifices themselves gets a power burst | Half your health: 30 s of +50% damage, Strength IV, Resistance II, Speed II; then burned out 30 s; every 10 minutes |
 | Conquer the Sealed | 0 | Make a Sealed Artifact enter a Conquered state, cancelling its negative effects | 2 minutes without artifact downsides, for you and allies near who carry one (`item/artifacts/Conquered`) |
 
 The exact numbers are constants at the top of `ConquerorHunt`, `ConquerorPyromancy`, `ConquerorConspiracy`, `ConquerorIron`, `ConquerorWar`, `ConquerorWeather` and `ConquerorConquest`; the /sequence guide reads them
@@ -64,14 +64,14 @@ line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGame
 ## Look and sound
 
 `ConquerorLooks` holds the particles, models and helpers the wheel abilities share; `ConquerorLooks.say(sl, at, "name",
-volume, pitch)` plays a Conqueror sound. The fire has three colours by rank: orange, pale blue (the Knight's sword,
+volume, pitch)` plays a Red Priest sound. The fire has three colours by rank: orange, pale blue (the Knight's sword,
 lightning) and violet (Sequence 1 and 0).
 
 - Sounds: `tools/model_gen/conqueror/sounds.py` synthesizes all 41 (`sounds/conqueror/*.ogg`, `sounds.json`, the
   subtitles). A new one: a `s_name()` function there, run it, add the name to `ModSounds.CONQUEROR`.
 - Models: `tools/model_gen/conqueror_models.py` (fire serpent, flame sword, meteor, destruction spear, war cloud,
   war bolt, and the older ones). The weather is drawn with models, not particles: `ConquerorLooks.boltDown`, `boltBetween`, `whirlwind`, `gale` and `hailstone` (the tornado and hailstone are the Demoness's, the
-  wave the Star Dragon's). The Weather wheel draws no storm cloud (luka removed it 2026-12-07); the war cloud model
+  wave the Condenser's). The Weather wheel draws no storm cloud (luka removed it 2026-12-07); the war cloud model
   is still there through `WeatherFx.cloud` if a later ability wants one. Wall of Fire's wall is `ConquerorLooks.risenFlame`, the Attendant of Mysteries' flame model
   rising out of the ground.
 

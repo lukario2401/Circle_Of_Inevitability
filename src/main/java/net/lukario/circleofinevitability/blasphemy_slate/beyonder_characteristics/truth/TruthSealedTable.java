@@ -52,7 +52,7 @@ import java.util.Set;
 import java.util.function.IntConsumer;
 
 /**
- * The Sealed Table (key 5 of the Truth Pathway): in a closed room something is laid on a table, a request is made, and
+ * The Sealed Table (key 5 of the Chaos Mist Pathway): in a closed room something is laid on a table, a request is made, and
  * after 10 seconds an unknown hand pushes the answer across. From Overseer no room is needed: what lies in a bundle in
  * the other hand, or in the closed chest you look at, is taken at once.
  *

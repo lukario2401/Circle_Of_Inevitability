@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Star Dragon, the sky (docs/pathways/star_dragon/STAR_DRAGON.md): Star Grazing and Fission Pulse (Star Shepherd, key 6), Fusion Cluster
+ * Condenser, the sky (docs/pathways/star_dragon/STAR_DRAGON.md): Star Grazing and Fission Pulse (Star Shepherd, key 6), Fusion Cluster
  * and Planetfall (the Cosmos wheel, key 7). Every sky ability shows where it lands before it does (the warning circles
  * are in StarDragonFx). The grazed star, the radiation, the storm and the cracks of light are combat/Zone on the spot
  * they were shown; the circling fusion clusters are a combat/Orbit. Every number is right below.
@@ -48,7 +48,7 @@ public final class StarDragonSky {
     static final float GRAZE_DAMAGE = 80f;
     static final float GRAZE_RADIANT = 1.6f;            // Radiant Angel: 60% more
     static final double GRAZE_SHOVE = 0.9;
-    static final int GRAZE_DRAGON_COUNT = 3;            // Star Dragon: three asteroids...
+    static final int GRAZE_DRAGON_COUNT = 3;            // Condenser: three asteroids...
     static final int GRAZE_DRAGON_STEP = 10;            // ...this far apart (and each 40% further out)
     static final double STAR_HANGS = 6.0;               // the grazed star hangs this high...
     static final double STAR_RADIUS = 10.0;             // ...feeds allies this close...
@@ -65,7 +65,7 @@ public final class StarDragonSky {
     static final float FISSION_DAMAGE = 80f;
     static final int IRRADIATED_TICKS = 160;
     static final int RADIATION_TICKS = 160;             // the zone it leaves
-    static final int STORM_SEQUENCE = 1;               // Star Dragon: an electromagnetic storm instead...
+    static final int STORM_SEQUENCE = 1;               // Condenser: an electromagnetic storm instead...
     static final int STORM_TICKS = 200;
     static final double STORM_RADIUS = 5.0;
     static final float STORM_ARC = 10f;                 // ...an arc every half second...
@@ -84,12 +84,12 @@ public final class StarDragonSky {
     static final double FUSION_SPEED = 1.4;
     static final double FUSION_BURST = 5.0;
     static final float FUSION_DAMAGE = 80f;
-    static final int CONFINEMENT_SEQUENCE = 1;          // Star Dragon: Inertial Confinement...
+    static final int CONFINEMENT_SEQUENCE = 1;          // Condenser: Inertial Confinement...
     static final double CONFINED_BURST = 8.0;
     static final float CONFINED_DAMAGE = 1.5f;          // ...50% more, and no circling first
     static final float RADIANT_BOOST = 1.25f;                   // Fusion Cluster and Star Grazing in the Radiant Angel Form
 
-    // Planetfall (Star Dragon, the Cosmos wheel)
+    // Planetfall (Condenser, the Cosmos wheel)
     static final int PLANET_SEQUENCE = 1;
     static final int PLANET_COST = 40000;
     static final int PLANET_COOLDOWN = 2400;
@@ -118,7 +118,7 @@ public final class StarDragonSky {
     // you aim (GRAZE_RANGE); StarDragonFx.GRAZE_LANDS later the rock in fire strikes it: GRAZE_DAMAGE and a shove to
     // every enemy in it (nothing on the ground changes). The grazed star then hangs over the spot for STAR_TICKS:
     // every STAR_EVERY the players on your side under it (you too) get STAR_FEEDS of their spirituality bar back.
-    // Radiant Angel: GRAZE_WIDE, GRAZE_RADIANT more, STAR_LONGER. Star Dragon: GRAZE_DRAGON_COUNT asteroids, one after
+    // Radiant Angel: GRAZE_WIDE, GRAZE_RADIANT more, STAR_LONGER. Condenser: GRAZE_DRAGON_COUNT asteroids, one after
     // another over the same zone. In the Radiant Angel Form it hits RADIANT_BOOST harder.
     // =========================
     static void starGrazing(Player player, ServerLevel sl) {
@@ -184,7 +184,7 @@ public final class StarDragonSky {
     // Fission Pulse (key 6, sneak): the nuclei loosen in the enemy you look at (FISSION_RANGE). It glows for
     // StarDragonFx.FISSION_SPLITS, then splits: FISSION_DAMAGE to every enemy within FISSION_RADIUS and Irradiated for
     // IRRADIATED_TICKS (StarDragonMarks: bleeding nothing heals, Weakness). A radiation zone stays RADIATION_TICKS and
-    // irradiates whoever stands in it. Star Dragon: an electromagnetic storm instead, STORM_TICKS: an arc on an enemy
+    // irradiates whoever stands in it. Condenser: an electromagnetic storm instead, STORM_TICKS: an arc on an enemy
     // in it every half second (STORM_METAL times on metal armor), and the projectiles of the other side stop in it.
     // No enemy in sight: nothing spent.
     // =========================
@@ -275,7 +275,7 @@ public final class StarDragonSky {
     // =========================
     // Fusion Cluster (the Cosmos wheel, Radiant Angel): FUSION_COUNT magnetically confined clusters condense round you
     // (StarDragonFx.FUSION_READY, a combat/Orbit), then fly in a fan at the enemy you look at (or where you aim). Each
-    // bursts FUSION_BURST wide for FUSION_DAMAGE. Star Dragon: Inertial Confinement, no circling, they implode on hit
+    // bursts FUSION_BURST wide for FUSION_DAMAGE. Condenser: Inertial Confinement, no circling, they implode on hit
     // (CONFINED_BURST, CONFINED_DAMAGE more). Condenser: FUSION_MORE of them at once, for half the cost
     // (StarDragon.costFor, a cost rule). In the Radiant Angel Form, RADIANT_BOOST harder.
     // =========================
@@ -327,7 +327,7 @@ public final class StarDragonSky {
     }
 
     // =========================
-    // Planetfall (the Cosmos wheel, Star Dragon): a circle PLANET_RADIUS wide opens where you aim (PLANET_RANGE), and a
+    // Planetfall (the Cosmos wheel, Condenser): a circle PLANET_RADIUS wide opens where you aim (PLANET_RANGE), and a
     // huge asteroid lowers through the sky until StarDragonFx.PLANET_LANDS, its warning growing. Then: players take
     // PLANET_PLAYER of their maximum health, bosses PLANET_BOSS, everything else PLANET_HUGE; allies in the circle a
     // quarter of that; everything is thrown outward. The cracks of light burn CRACKS_DAMAGE a second for CRACKS_TICKS.

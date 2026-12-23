@@ -25,7 +25,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The Angel Of Redemption's seven keys (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md). Run: ./gradlew runGameTestServer -PangelOfRedemptionTests */
+/** The Eternal Aeon Pathway's seven keys (docs/pathways/angel_of_redemption/ANGEL_OF_REDEMPTION.md). Run: ./gradlew runGameTestServer -PangelOfRedemptionTests */
 public final class AngelOfRedemptionGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -312,8 +312,8 @@ public final class AngelOfRedemptionGameTests {
         net.lukario.circleofinevitability.status.Seal.apply(p, 200);
         h.assertTrue(AngelOfRedemptionTrinity.possibility(p, sl, p) >= 1 && !net.lukario.circleofinevitability.status.Seal.isSealed(p), "A way out");
         net.lukario.circleofinevitability.blasphemy_slate.beyonder.PastSelves.record(p);
-        AngelOfRedemptionTrinity.wearPastSelf(p, sl, new net.lukario.circleofinevitability.blasphemy_slate.beyonder.PastSelves.Self("Dark Angel", 5));
-        h.assertTrue(SoulCore.getPathway(p).equals("Dark Angel") && AngelOfRedemptionTrinity.depraved(p), "A past self, depraved");
+        AngelOfRedemptionTrinity.wearPastSelf(p, sl, new net.lukario.circleofinevitability.blasphemy_slate.beyonder.PastSelves.Self("Hanged Man", 5));
+        h.assertTrue(SoulCore.getPathway(p).equals("Hanged Man") && AngelOfRedemptionTrinity.depraved(p), "A past self, depraved");
         AngelOfRedemptionTrinity.endPastSelf(p);
         h.assertTrue(SoulCore.getPathway(p).equals(AngelOfRedemption.PATHWAY) && SoulCore.getSequence(p) == 0, "Back to the present");
         h.assertTrue(AngelOfRedemptionTrinity.inevitability(p, sl) && !AngelOfRedemptionTrinity.inevitability(p, sl), "Inevitability, once in 10 minutes");

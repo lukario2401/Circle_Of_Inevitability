@@ -316,7 +316,7 @@ public final class AbilityComboGameTest {
         Vec3 fixture = test.absoluteVec(new Vec3(1.5, 70, 1.5));
         Vec3 origin = new Vec3(fixture.x, fixture.y, (BlockPos.containing(fixture).getZ() & ~15) + 2.5);
         ServerPlayer player = player(test, origin);
-        SoulCore.setPathway(player, "Apocalypse");
+        SoulCore.setPathway(player, "Demoness");
         SoulCore.setSequence(player, 7);
         Mob[] targets = new Mob[4];
         for (int i = 0; i < targets.length; i++) targets[i] = target(test, origin.add(0, 0, 3 + i * 2));
@@ -406,7 +406,7 @@ public final class AbilityComboGameTest {
         player.setPos(origin.x, origin.y, origin.z);
         player.setNoGravity(true);
         player.setYRot(0);
-        SoulCore.setPathway(player, "Conqueror");
+        SoulCore.setPathway(player, "Red Priest");
         SoulCore.setSequence(player, 4);
         SoulCore.setSpiritualityQuietly(player, Beyonder.maxSpirituality(player));
         test.onEachTick(player::doTick);

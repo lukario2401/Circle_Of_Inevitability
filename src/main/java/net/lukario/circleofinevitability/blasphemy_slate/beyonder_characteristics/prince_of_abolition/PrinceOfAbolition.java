@@ -59,7 +59,7 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.List;
 
 /**
- * Prince Of Abolition: the Black Emperor Pathway of Lord of the Mysteries (docs/pathways/PRINCE_OF_ABOLITION.md). Seven keys,
+ * The Black Emperor Pathway of Lord of the Mysteries (docs/pathways/PRINCE_OF_ABOLITION.md). Seven keys,
  * from Lawyer (Sequence 9) up to Black Emperor (0); every plain key has a normal and a sneak cast, and the three
  * wheels are the other way round (sneak opens the wheel, a normal press recasts the last pick):
  *
@@ -88,7 +88,7 @@ import java.util.List;
  */
 public class PrinceOfAbolition {
 
-    public static final String PATHWAY = "Prince Of Abolition";
+    public static final String PATHWAY = "Black Emperor";
 
     // =========================
     // Sequence Might, mausoleums and Order (docs/pathways/PRINCE_OF_ABOLITION.md)
@@ -326,7 +326,7 @@ public class PrinceOfAbolition {
                 if (attacker instanceof Player && PrinceOfAbolitionMarks.has(attacker, Kind.AVARICIOUS)) amount *= 1f - PrinceOfAbolitionFallen.AVARICE_CUT;
                 if (victim.level() instanceof ServerLevel sl) amount *= PrinceOfAbolitionSovereign.entropySwing(sl, attacker);
             }
-            // the Prince Of Abolition strikes: Sequence Might, the mausoleums, and what it has put on the victim
+            // the Black Emperor strikes: Sequence Might, the mausoleums, and what it has put on the victim
             if (attacker != null && isPrince(attacker, ANY_SEQUENCE)) {                 // a player, or a Beyonder mob of it
                 LivingEntity prince = attacker;
                 amount *= attack(prince);
@@ -340,7 +340,7 @@ public class PrinceOfAbolition {
                 if (isPrince(prince, WEAKNESS_SEQUENCE)) victim.getPersistentData().putString(NOTICED_BY, prince.getUUID().toString());
                 amount = PrinceOfAbolitionFallen.magnifyHit(prince, victim, amount);
             }
-            // the Prince Of Abolition is struck: Sequence Might, the mausoleums, Law & Order
+            // the Black Emperor is struck: Sequence Might, the mausoleums, Law & Order
             if (isPrince(victim, ANY_SEQUENCE) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 LivingEntity prince = victim;
                 amount /= defense(prince);
@@ -727,7 +727,7 @@ public class PrinceOfAbolition {
     }
 
     /**
-     * The attacker's nearest "ally": for a blow meant for a Prince Of Abolition (or their side), the nearest other one
+     * The attacker's nearest "ally": for a blow meant for a Black Emperor (or their side), the nearest other one
      * who is also that Prince's enemy; otherwise the nearest other living thing that is not the victim.
      */
     private static LivingEntity nearestAllyOf(ServerLevel sl, LivingEntity attacker, LivingEntity victim) {

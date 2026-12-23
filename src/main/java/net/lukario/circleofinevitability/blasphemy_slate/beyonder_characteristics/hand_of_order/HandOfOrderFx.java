@@ -39,7 +39,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Hand Of Order (Justiciar) pathway looks and sounds: every key, both casts, every wheel entry, the growth at
+ * How the Justiciar pathway looks and sounds: every key, both casts, every wheel entry, the growth at
  * higher Sequences (Intimidation, Confinement, the void Exile and its hurricane, Prohibition layers, the Brass Pillar),
  * the spoken words of the Verdicts and Decrees, the Convict, the Decree zones and their Violations, the Court of
  * Judgment and its clauses, the passives that show and the melee combo. Visual only: nothing here hurts, holds, hides,

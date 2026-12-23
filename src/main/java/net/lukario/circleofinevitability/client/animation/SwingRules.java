@@ -19,12 +19,12 @@ public final class SwingRules {
     public static final int DEFAULT_RESET_TICKS = 30;
 
     /**
-     * Worm Of Time with any sword (the minecraft:swords item tag): all eight swings, ordered so each one travels a
+     * Error with any sword (the minecraft:swords item tag): all eight swings, ordered so each one travels a
      * different way from the one before (right-to-left, forward, down-left, up-right, left-to-right, down, up-left,
      * the wide sweep) and no swing follows itself, also when the cycle wraps around. Starts over after the pause.
      */
     public static final SwingRule WORM_OF_TIME_SWORD = SwingRule.of(
-            (player, held) -> hasPathway(player, "Worm Of Time") && held.is(ItemTags.SWORDS),
+            (player, held) -> hasPathway(player, "Error") && held.is(ItemTags.SWORDS),
             DEFAULT_RESET_TICKS,
             SwingAnimations.HORIZONTAL, SwingAnimations.STAB, SwingAnimations.DIAGONAL_DOWN, SwingAnimations.UPPERCUT,
             SwingAnimations.HORIZONTAL_REVERSE, SwingAnimations.VERTICAL_DOWN, SwingAnimations.DIAGONAL_UP,
@@ -32,7 +32,7 @@ public final class SwingRules {
 
     /** A twelve-swing imperial sword chain; resets after two seconds. */
     public static final SwingRule PRINCE_OF_ABOLITION_SWORD = SwingRule.of(
-            (player, held) -> hasPathway(player, "Prince Of Abolition") && held.is(ItemTags.SWORDS),
+            (player, held) -> hasPathway(player, "Black Emperor") && held.is(ItemTags.SWORDS),
             40,
             PrinceSwordSwings.IMPERIAL_DRAW, PrinceSwordSwings.SILK_RETURN, PrinceSwordSwings.ROYAL_LUNGE,
             PrinceSwordSwings.GUILLOTINE, PrinceSwordSwings.CROWN_LIFT, PrinceSwordSwings.ECLIPSE_SWEEP,

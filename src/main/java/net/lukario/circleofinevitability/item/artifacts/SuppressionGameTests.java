@@ -51,7 +51,7 @@ public final class SuppressionGameTests {
         h.assertTrue(near(Suppression.fromPathway(p), .55), "Darkness Sequence 0: 55%");
         beyonder(p, PaleEmperor.PATHWAY, 4);
         h.assertTrue(near(Suppression.fromPathway(p), .35), "Death Sequence 4: 35%");
-        beyonder(p, "Conqueror", 0);
+        beyonder(p, "Red Priest", 0);
         h.assertTrue(Suppression.fromPathway(p) == 0, "Other Pathways suppress nothing");
 
         Uniqueness road = UnlitRoad.UNIQUENESS;

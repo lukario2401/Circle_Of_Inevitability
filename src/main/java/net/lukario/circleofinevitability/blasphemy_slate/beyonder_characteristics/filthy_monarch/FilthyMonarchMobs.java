@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Filthy Monarch abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit), with the looks of
+ * Abyss abilities as a Beyonder mob casts them (blasphemy_slate/beyonder_mobs: MobKit), with the looks of
  * the player's (FilthyMonarchFx.cast).
  *
  *   1  Lawless Lunge (9), Dirty Trick (9, sneak: in melee, blinds)   2  Sulfur Flame (8)
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class FilthyMonarchMobs {
 
-    private static final String P = "Filthy Monarch";
+    private static final String P = "Abyss";
     private static final int SULFUR = 0xE0A030, FILTH = 0x7FD8FF, BLOOD = 0xA01818;
 
     private FilthyMonarchMobs() {}

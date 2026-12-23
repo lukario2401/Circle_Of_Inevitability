@@ -18,7 +18,7 @@ import java.util.UUID;
  *  name       what to call it: its custom name if it had one, else the type's name ("Zombie")
  *  maxHealth  its maximum health when it died (powers built from stats read it)
  *  baby       it was a baby
- *  pathway    the Beyonder Pathway it carried ("Dark Angel"; BeyonderMobs.pathway): souls come only from Beyonder
+ *  pathway    the Beyonder Pathway it carried ("Hanged Man"; BeyonderMobs.pathway): souls come only from Beyonder
  *             mobs (luka 2026-12-18), and its powers come from this Pathway
  *  sequence   its Sequence (9 weakest .. 0)
  *  state      IN (inside the glove) or OUT (a servant in the world; it still powers its slot). LOST is only ever

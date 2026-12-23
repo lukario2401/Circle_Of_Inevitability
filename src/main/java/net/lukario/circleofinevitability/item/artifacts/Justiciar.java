@@ -29,11 +29,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Justiciar: the Uniqueness of the Hand Of Order Pathway, a brass longsword whose crossguard is a pair of scales.
+ * The Justiciar: the Uniqueness of the Justiciar Pathway, a brass longsword whose crossguard is a pair of scales.
  * Every number lives here; the mechanics are the reusable Uniqueness framework (item/artifacts/uniqueness), the court
  * it keeps (JusticiarCourt) and its own powers (JusticiarPowers). docs/SEALED_ARTIFACTS.md describes it for players.
  *
- * Held or carried, it lends every Hand Of Order ability, cast every 0.2 s for no spirituality. Held in either hand it
+ * Held or carried, it lends every Justiciar ability, cast every 0.2 s for no spirituality. Held in either hand it
  * gives armour 28 and toughness 20. You take 85% less damage, deal x1.75, and each kill heals you by 40% of the
  * victim's maximum health. Its own powers: Summons (Sequence 5), Balance the Scales (Sequence 2), Final Judgment
  * (Sequence 0). Its boons: Charged (whoever hurts you glows and takes x1.5 from you), The Scales Tip (bigger foes take
@@ -170,7 +170,7 @@ public final class Justiciar {
             });
 
     static {
-        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Hand Of Order Pathway"));
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Justiciar Pathway"));
     }
 
     private Justiciar() {}

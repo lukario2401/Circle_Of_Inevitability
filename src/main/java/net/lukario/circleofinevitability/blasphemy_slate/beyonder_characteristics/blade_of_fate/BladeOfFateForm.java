@@ -32,7 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The Mythical Form of the Blade Of Fate Pathway (status/Form): three women in plain white, side by side. Sequence 4:
+ * The Mythical Form of the Eternal Edict Pathway (status/Form): three women in plain white, side by side. Sequence 4:
  * the eyeless weaver, blurred: she draws threads out of every enemy near, and whoever looks at her loses their mind.
  * Sequence 3: the armless gatherer beside her: what flows out of others near heals them. Sequence 2: the headless judge
  * as well: their blows cut deeper and end the nearly dead, and they fly. Sequence 1: all of her is clear, and it has no

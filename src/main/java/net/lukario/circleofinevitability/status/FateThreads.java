@@ -29,7 +29,7 @@ import java.util.function.ToIntFunction;
 /**
  * Threads of fate: how much of one creature's fate another holds in its hand. A holder gathers threads on a target by
  * watching, plucking or striking it, abilities grow with how many it holds, and the great ones use them all up. Built
- * for the Blade Of Fate Pathway, and open to any ability, artifact or mob that wants "the longer I work on you, the
+ * for the Eternal Edict Pathway, and open to any ability, artifact or mob that wants "the longer I work on you, the
  * worse it gets":
  *
  *   int now = FateThreads.gather(caster, target, 1);   // how many are held after it (0: this one has no threads for you)

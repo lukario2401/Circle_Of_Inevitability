@@ -23,7 +23,7 @@ import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 
 /**
- * Echo: a cast repeated from somewhere else, weaker. Afterimages that cast what their Beyonder casts (Key Of Stars'
+ * Echo: a cast repeated from somewhere else, weaker. Afterimages that cast what their Beyonder casts (Door'
  * Omnipresence, the Planeswalker's Blink), a projection, a mirror self. Works for any ability of any Pathway, because
  * it repeats what combat/Casts saw go off:
  *

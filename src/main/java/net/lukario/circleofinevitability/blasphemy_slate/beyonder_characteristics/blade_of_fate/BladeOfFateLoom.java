@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Loom and the Web of the Blade Of Fate Pathway (key 7, Fate's Attendant, Sequence 3): a sentence is woven into
+ * The Loom and the Web of the Eternal Edict Pathway (key 7, Fate's Attendant, Sequence 3): a sentence is woven into
  * someone's fate, "when the Husk strikes me, the sky falls on it", and comes true by itself. What it can say, and what
  * then happens, is combat/FateWeave; a new half is one line there and shows on the loom at once. Here is whom it can be
  * laid on, what it costs, how many one weaver can hold, and what a weave that is too great does to them.

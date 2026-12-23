@@ -121,7 +121,7 @@ public final class AngelOfRedemptionTrinity {
     static final float PRESENT_CUT = 0.8f;                      // The Present: 20% less damage
     static final float DEPRAVED = 1.2f;                         // Sins Come Due and Reenactment, while depraved
     static final float PURIFIED = 1.5f;                         // what purification does to a depraved Sinner
-    static final Set<String> PURIFIERS = Set.of("White Angel", "Hand Of God");
+    static final Set<String> PURIFIERS = Set.of("Sun", "Twilight Giant");
     static final int REDEEM_EVERY = 6000, REDEEM_RANGE = 24;
     static final String REDEEM_READY = "eternal_aeon_redeem_ready";
     static final int INEVITABILITY_EVERY = 12000, INEVITABILITY_BACK = 10;
@@ -652,7 +652,7 @@ public final class AngelOfRedemptionTrinity {
         return target.getPersistentData().getStringOr(NAMED, "");
     }
 
-    /** The named end does not come after all (the Truth Pathway's Nothing Is Certain). */
+    /** The named end does not come after all (the Chaos Mist Pathway's Nothing Is Certain). */
     public static void unname(LivingEntity target) {
         target.getPersistentData().remove(NAMED);
         if (target.level() instanceof ServerLevel sl) net.lukario.circleofinevitability.particles.fx.ParticleShapes.clearModels(sl, target, AngelOfRedemptionFx.tagFor("inevitable"));

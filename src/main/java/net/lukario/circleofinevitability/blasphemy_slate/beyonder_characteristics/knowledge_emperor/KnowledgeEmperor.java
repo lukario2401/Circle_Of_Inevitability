@@ -69,8 +69,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Knowledge Emperor: the Hermit Pathway of Lord of the Mysteries (docs/pathways/KNOWLEDGE_EMPEROR.md). Seven keys in the
- * Attendant Of Mysteries pattern, from Mystery Pryer (Sequence 9) up to Hermit (Sequence 0); every ability has a
+ * The Hermit Pathway of Lord of the Mysteries (docs/pathways/KNOWLEDGE_EMPEROR.md). Seven keys in the
+ * Fool pattern, from Mystery Pryer (Sequence 9) up to Hermit (Sequence 0); every ability has a
  * normal and a sneak cast:
  *
  *   1 Mystery Prying   (Mystery Pryer)       10 s: hidden things near glow, each enemy you look at is read (health,
@@ -101,7 +101,7 @@ import java.util.UUID;
  */
 public class KnowledgeEmperor {
 
-    public static final String PATHWAY = "Knowledge Emperor";
+    public static final String PATHWAY = "Hermit";
 
     // =========================
     // Ability settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks)
@@ -1078,7 +1078,7 @@ public class KnowledgeEmperor {
     /**
      * What a cast of 'cost' really costs this player now: nothing while a Whisper of the Hidden Sage is waiting or when
      * it is the third of a Law of Three, half while they stand in their own Divine Kingdom. The one place for every rule
-     * that changes a Knowledge Emperor's costs. Wheel entries call it through .costBy(...).
+     * that changes a Hermit's costs. Wheel entries call it through .costBy(...).
      */
     public static int costFor(Player player, int cost) {
         if (cost <= 0 || Beyonder.isCastingUnbound(player) || !SoulCore.getPathway(player).equals(PATHWAY)) return cost;

@@ -61,7 +61,7 @@ public final class FoolGameTests {
         h.assertTrue(U.ownPowers().isEmpty() && U.pathways().isEmpty(), "It lends nothing to cast");
         h.assertTrue(U.hasNoMeter() && U.hasModes() && U.levels().size() == 2, "No meter (the Bizarreness meter is gone), two modes: sealed and unsealed");
         h.assertTrue(!U.boons().isEmpty() && U.boons().getFirst() == Fool.CORE, "FoolCore is its first boon");
-        var drop = BeyonderMobRules.UNIQUENESSES.get("Attendant Of Mysteries");
+        var drop = BeyonderMobRules.UNIQUENESSES.get("Fool");
         h.assertTrue(drop != null && drop.get() == ModItems.FOOL.get(), "Fool Pathway bosses drop it");
         h.assertTrue(U.tooltip() != null, "It has its tooltip");
         h.succeed();

@@ -1,6 +1,6 @@
 # Truth
 
-The Chaos Mist pathway (Lord of the Mysteries), named after its Sequence 1: Broker 9, Shadow Merchant 8, Prosecutor 7,
+The Chaos Mist pathway (Lord of the Mysteries), named after its Sequence 0: Broker 9, Shadow Merchant 8, Prosecutor 7,
 Ambitionist 6, Under the Table 5, Overseer 4, Vortex Weaver 3, Blasphemer 2, Truth 1, Chaos Mist 0. It wins by dealing:
 find out what a creature wants and what it has done, then buy it, charge it, or decide what is true. Designed with luka
 and approved on 2026-12-22, built in thirds.
@@ -63,7 +63,7 @@ When someone offers a player a deal, a small prompt opens at the side: **Y** acc
 | Truth | This Is the Truth ("A counts as B"), The Flaw in Everyone, Gray Verdict | 1 |
 | Chaos | Nothing Is Certain, Chaos Mist, Settle the Mist | 0 |
 
-Deconstruct, This Is the Truth and the Chaos Mist change the rules of a place, so they hold for the caster too.
+Deconstruct, This Is the Chaos Mist Pathway and the Chaos Mist change the rules of a place, so they hold for the caster too.
 
 - **Nothing Is Certain** asks about each thing once, whatever the coin says, and a question that comes too late costs nothing.
   A body that stands up again takes back what it dropped; if some of that is gone, it stands up without any of it. Your own
@@ -87,9 +87,9 @@ The third person camera moves back so that it stays outside the fog.
 - **The Gray Is the Truth (1):** neither good nor evil, so no bonus against evil counts (`Spells.addNeitherCheck`).
 - **Uncertain Existence (0):** one hit in five never happened, and a death may not have happened (`TruthUncertain`).
 
-## Trading with Truth mobs
+## Trading with Chaos Mist mobs
 
-Right-click a calm Truth Beyonder mob: it offers three trades of the Night Market (`TruthTrader`). They change every day, and
+Right-click a calm Chaos Mist Beyonder mob: it offers three trades of the Night Market (`TruthTrader`). They change every day, and
 each is sold out for 10 minutes after it is bought.
 
 ## Adding things later

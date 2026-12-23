@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * The Night Market (key 2 of the Truth Pathway, Shadow Merchant): in the dark something answers and lays out three
+ * The Night Market (key 2 of the Chaos Mist Pathway, Shadow Merchant): in the dark something answers and lays out three
  * trades. It is never named. Its rules: do not attack, do not look straight at it for more than 3 seconds, and do not
  * let a fight come near. Breaking the first two costs corruption, and it leaves.
  *

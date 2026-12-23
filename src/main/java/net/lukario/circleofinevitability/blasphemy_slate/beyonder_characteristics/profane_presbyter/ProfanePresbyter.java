@@ -60,7 +60,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hanged Man: the Hanged Man pathway of Lord of the Mysteries. Seven keys in the Attendant Of Mysteries pattern,
+ * Profane Presbyter: the older Hanged Man pathway of Lord of the Mysteries. Seven keys in the Fool pattern,
  * from Secrets Suppliant (Sequence 9) to Trinity Templar (Sequence 3); every ability has a normal and a sneak cast:
  *
  *   1 Divination         (Secrets Suppliant)  the pendulum: everything within 24 blocks glows, the strongest is marked
@@ -688,34 +688,34 @@ public class ProfanePresbyter {
         ProfanePresbyterGrazing.unleash(player, sl);
     }
 
-    /** The color of a player's soul: the color of their Pathway (0xAARRGGBB). Also the Illuminator's residues. */
+    /** The color of a player's soul: the color of their Pathway (0xAARRGGBB). Also the Paragon's residues. */
     public static int pathwayColor(String pathway) {
         return switch (pathway) {
-            case "Filthy Monarch" -> 0xB07FD8FF;
-            case "Thunder God" -> 0xB010294A;
-            case "Omniscient Eye" -> 0xB0D1A94B;
-            case "God Of Decay" -> 0xB09AB82E;
+            case "Abyss" -> 0xB07FD8FF;
+            case "Tyrant" -> 0xB010294A;
+            case "White Tower" -> 0xB0D1A94B;
+            case "Second Law" -> 0xB09AB82E;
             case "Wanderer" -> 0xB0A0B4FF;
-            case "Key Of Stars" -> 0xB09DB4FF;                        // starlight (docs/pathways/KEY_OF_STARS.md)
-            case "Worm Of Time" -> 0xB052E3C4;
-            case "Hand Of Order" -> 0xB0C9A24B;                       // brass (docs/pathways/HAND_OF_ORDER.md)
-            case "Attendant Of Mysteries" -> 0xB09CFFE6;
+            case "Door" -> 0xB09DB4FF;                        // starlight (docs/pathways/KEY_OF_STARS.md)
+            case "Error" -> 0xB052E3C4;
+            case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/HAND_OF_ORDER.md)
+            case "Fool" -> 0xB09CFFE6;
             case "Frenzied Mage" -> 0xB0FF7A3A;
             case PrinceOfAbolition.PATHWAY -> 0xB0E0B04A;
             case "Ferry Man" -> 0xB0E8E4D0;
-            case "Pale Emperor" -> 0xB0C9D8C5;
-            case "Truth" -> 0xB0A6A6A6;                              // gray (truth/TruthFx)
-            case "Blade Of Fate" -> 0xB0C9D6E8;                      // moonlit silver (blade_of_fate/BladeOfFateFx)
-            case "Dark Angel" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
-            case "Angel Of Redemption" -> 0xB08C93A8;                       // slate ash (eternal_aeon/AngelOfRedemptionFx)
-            case "Conqueror" -> 0xB0FF4A1A;
-            case "Nature Walker" -> 0xB0A3CA6F;                      // life green (nature_walker)
-            case "Author" -> 0xB0B4D4E8;                             // spirit blue (author)
-            case "White Angel" -> 0xB0FFF1B0;                        // holy light
-            case "Snake Of Mercury" -> 0xB0C9D3E0;                   // mercury silver (snake_of_mercury)
-            case "Knight Of Misfortune" -> 0xB05A2E8C;               // darkness (knight_of_misfortune)
-            case "Apocalypse" -> 0xB0B050FF;
-            case "Beauty Goddess" -> 0xB0DCE8FF;
+            case "Death" -> 0xB0C9D8C5;
+            case "Chaos Mist" -> 0xB0A6A6A6;                              // gray (truth/TruthFx)
+            case "Eternal Edict" -> 0xB0C9D6E8;                      // moonlit silver (blade_of_fate/BladeOfFateFx)
+            case "Hanged Man" -> 0xB05A2A7A;                         // shadow violet (dark_angel/DarkAngelFx)
+            case "Eternal Aeon" -> 0xB08C93A8;                       // slate ash (eternal_aeon/AngelOfRedemptionFx)
+            case "Red Priest" -> 0xB0FF4A1A;
+            case "Mother" -> 0xB0A3CA6F;                      // life green (nature_walker)
+            case "Visionary" -> 0xB0B4D4E8;                             // spirit blue (author)
+            case "Sun" -> 0xB0FFF1B0;                        // holy light
+            case "Wheel Of Fortune" -> 0xB0C9D3E0;                   // mercury silver (snake_of_mercury)
+            case "Darkness" -> 0xB05A2E8C;               // darkness (knight_of_misfortune)
+            case "Demoness" -> 0xB0B050FF;
+            case "Moon" -> 0xB0DCE8FF;
             case HandOfGod.PATHWAY -> 0xB0FF7A1A;
             case Abomination.PATHWAY -> 0xB06C3082;
             case KnowledgeEmperor.PATHWAY -> 0xB0C070E8;
@@ -933,10 +933,10 @@ public class ProfanePresbyter {
 
     /**
      * Pathways whose players hold these abilities too, cast from their own keys through castFor(...)
-     * (Dark Angel lists them in its wheels). Their kills feed Grazing's soul slots as well.
+     * (Hanged Man lists them in its wheels). Their kills feed Grazing's soul slots as well.
      * To give them to another pathway: add its name here and call castFor from its keys.
      */
-    public static final java.util.Set<String> ALSO_HELD_BY = java.util.Set.of("Dark Angel");
+    public static final java.util.Set<String> ALSO_HELD_BY = java.util.Set.of("Hanged Man");
 
     /** This pathway's player, or one of a pathway in ALSO_HELD_BY. */
     public static boolean holdsPowers(Player player) {

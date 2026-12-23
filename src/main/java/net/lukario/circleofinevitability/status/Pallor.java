@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  * Each level slows SLOW_PER_LEVEL, makes it deal CUT_PER_LEVEL less (status/Enfeebled) and makes a player's casts cost
  * COST_PER_LEVEL more (Spells.addCostScale). At MAX_LEVEL it is dead color: held completely for DEAD_TICKS, then it
  * falls back to AFTER_DEAD. Putting it on again keeps the higher level and the later end. Saved with the entity.
- * The Pale Emperor's Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
+ * The Death Pathway's Pale-White Flame, Nation of the Dead, Pale World, Feather Seal and Sovereign of Spirits.
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */

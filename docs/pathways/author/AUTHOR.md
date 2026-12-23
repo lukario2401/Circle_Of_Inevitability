@@ -1,7 +1,7 @@
-# Author — the Spectator pathway
+# Visionary — the Spectator pathway
 
 **Status: all 26 abilities implemented, with server gameplay, progression, HUD and generated assets.**
-The registered gameplay pathway identifier is `"Author"`, resource prefix `author`.
+The registered gameplay pathway identifier is `"Visionary"`, resource prefix `author`.
 Sequence titles: Spectator (9), Telepathist (8), Psychiatrist (7), Hypnotist (6), Dreamwalker (5),
 Manipulator (4), Dream Weaver (3), Discerner (2), Author (1), Visionary (0).
 These titles and the mind, dream, dragon and envisioning themes follow Lord of the Mysteries;
@@ -9,12 +9,12 @@ the numbers, Insight resource, keys, restrictions and individual combat translat
 
 ## Reference classes and identity
 
-This follows the inspected implementations of Attendant Of Mysteries, Prince Of Abolition and Hand Of God:
+This follows the inspected implementations of Fool, Black Emperor and Twilight Giant:
 seven keys, paired basic casts, sequence-gated wheels, shared spell/status helpers, a dedicated FX class,
 and explicit cleanup. Attendant supplies the readable setup/payoff rhythm; Prince supplies enemy marks
-and conditional delayed effects; Hand Of God supplies support powers, separate wheel modules and a
-mythical form. Author's distinguishing loop is **observe → understand → influence → write an outcome**.
-It does not copy Attendant's global five-cast burst or Knowledge Emperor's passive Study damage bonus.
+and conditional delayed effects; Twilight Giant supplies support powers, separate wheel modules and a
+mythical form. Visionary's distinguishing loop is **observe → understand → influence → write an outcome**.
+It does not copy Attendant's global five-cast burst or Hermit's passive Study damage bonus.
 
 Visual language: jade scales, pale gold irises, ivory masks/pages and deep violet dreams. Early powers are
 small eyes, ripples and pendulums; higher sequences add a horned Mind Dragon, thought structures, floating
@@ -23,7 +23,7 @@ quills and a sea of minds. No terrain destruction or real block placement is req
 ## Inputs and progression
 
 Normal G/H/J casts the first entry; sneak casts the second. K/L/N/M opens its wheel; sneak repeats its
-last successful selection, matching Hand Of God. Opening/canceling a wheel is free. Locked entries show
+last successful selection, matching Twilight Giant. Opening/canceling a wheel is free. Locked entries show
 their required sequence and never charge. Last selections are independent for each wheel.
 
 | Key | Group | Unlock | Normal / sneak or wheel entries |
@@ -52,7 +52,7 @@ At three pips the target is Exposed to this caster. Selected powers require and 
 Insight grants no universal damage multiplier. Twelve seconds without a gain starts decay of one pip
 every four seconds. Maximum eight target records per caster; evict the least recently observed. Acquisition
 checks `Spells` targetability and friendship. Higher sequence does not bypass concealment. Insight cannot
-be transferred, farmed from allies, or shared by another Author.
+be transferred, farmed from allies, or shared by another Visionary.
 
 **Resistance:** ordinary hostile mobs receive the listed control duration. Bosses (vanilla dragon, wither, warden, elder guardian,
 or maximum health above 150) and players never become puppets. Their sleep/hold is at most 1.5 s,
@@ -60,10 +60,10 @@ fear at most 2 s, and control-based attack reduction at most 20%. A stronger Bey
 again. Existing immunity hooks always win. Mental damage still uses normal damage/resistance handling.
 Do not use true damage merely because an attack is mental.
 
-After an Author hard control ends, the target has 6 s of Resolve against **all Authors**: sleep, forced movement,
+After a Visionary hard control ends, the target has 6 s of Resolve against **all Authors**: sleep, forced movement,
 target redirection and roots cannot reapply; the attempted cast fails before paying. Sleep wakes on the first
 positive damage, and grants Resolve then. Cleanse/milk wakes, removes suggestions and scripts, and grants
-Resolve. Existing unrelated roots must not be cleared by Author cleanup: source-owned restrictions are needed.
+Resolve. Existing unrelated roots must not be cleared by Visionary cleanup: source-owned restrictions are needed.
 
 Single-target hostile powers require line of sight on cast and on delayed resolution. Fields require sight
 from their center to each affected target. Cap AoE selection at 12 nearest eligible enemies, with UUID as a
@@ -74,7 +74,7 @@ an effect cleansed or interrupted afterwards is not refunded. Damage has the cas
 ## Basic casts
 
 Numbers are initial tuning values, in health points (2 = one heart), blocks and seconds.
-Author abilities have no cast cooldown on keys, wheel selections or sneak recasts.
+Visionary abilities have no cast cooldown on keys, wheel selections or sneak recasts.
 
 | ID / name | Seq | Spirituality cost | Effect and payoff |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Author abilities have no cast cooldown on keys, wheel selections or sneak recast
 | `awe` Awe | 8 | 80 | Fear aimed enemy within 18 blocks for 3 s. Optional automatic spend of 2 Insight adds 12 mental damage; without pips it only fears. Tell: expanding gold eye for 0.3 s. |
 | `frenzy` Frenzy | 8 | 100 | Requires/spends 2 Insight. Aimed target within 18 blocks has 25% attack falter for 6 s; a mob loses its present target once. Never forces it to attack allies. Players retain movement/camera. |
 | `psychoanalysis` Psychoanalysis | 7 | 350 | Spend 3 Insight on an enemy within 24 blocks: 36 mental damage and Weakness I for 5 s. Cracked mask signals the opening. Does not amplify other pathways' damage. |
-| `placate` Placate | 7 | 400 | Self and up to 7 allies within 8 blocks: remove fear, sleep and frenzy, restore 8 health, grant 4 s of Author Resolve. Cannot cure soul corruption or reset mythical-form Strain. |
+| `placate` Placate | 7 | 400 | Self and up to 7 allies within 8 blocks: remove fear, sleep and frenzy, restore 8 health, grant 4 s of Visionary Resolve. Cannot cure soul corruption or reset mythical-form Strain. |
 
 ## Hypnosis wheel — K
 
@@ -110,9 +110,9 @@ Author abilities have no cast cooldown on keys, wheel selections or sneak recast
 | `dragon_form` Mind Dragon | 4 | 6,000 | 20 s incomplete mythical form: 25% damage reduction, +1.5 melee reach, safe controlled flight, claw hits +12 damage (once/0.5 s). 6-block fear pulse on entry, subject to Resolve. Gain 5 Strain/s; at 100 form ends and Weakness II lasts 8 s. At 3 use the complete dragon, duration 30 s, Strain 3/s. Strain decays 2/s only outside form; no recast reset. |
 | `mind_storm` Mind Storm | 4 | 5,000 | 1 s warning, then a visible 10-block forward cone, 3 pulses one second apart, 22 mental damage each. First pulse adds 1 Insight per affected target; no control lock. Moving out of the cone or breaking sight escapes later pulses. |
 | `manipulate` Manipulate | 4 | 6,500 | Spend 5 Insight on an ordinary hostile mob within 24 blocks: 12 s allied puppet, max one; attacking it ends control. Cannot control pets, existing summons or marionettes. Player/boss fallback: 20% reduced damage against caster for 6 s, no commands/forced actions. |
-| `virtual_persona` Virtual Persona | 4 | 4,500 | 15 s mental double orbiting the caster. It intercepts one Author mental control (fear, sleep, hypnosis, manipulation or script), then shatters and grants Resolve. Does not intercept damage, arbitrary spells, or resource costs. One slot; no nested personas. |
+| `virtual_persona` Virtual Persona | 4 | 4,500 | 15 s mental double orbiting the caster. It intercepts one Visionary mental control (fear, sleep, hypnosis, manipulation or script), then shatters and grants Resolve. Does not intercept damage, arbitrary spells, or resource costs. One slot; no nested personas. |
 | `mind_walk` Mind Walk | 3 | 8,000 | Spend 3 Insight on a visible target within 32 blocks; after 0.6 s move to a collision-safe grounded point within 3 blocks of it, grant 2 s fall protection. Requires valid destination and teleport permissions; never passes sealed domes or unloaded chunks. Link is a route, not an attack. |
-| `discern` Discerner's Gaze | 2 | 10,000 | For 10 s, Observe grants one additional pip and owned hostile delayed effects warn you with an eye 0.5 s before they resolve, if their owner is visible within 24 blocks. Exposed targets cannot apply Author mental control to you. No prediction of arbitrary AI/player actions. |
+| `discern` Discerner's Gaze | 2 | 10,000 | For 10 s, Observe grants one additional pip and owned hostile delayed effects warn you with an eye 0.5 s before they resolve, if their owner is visible within 24 blocks. Exposed targets cannot apply Visionary mental control to you. No prediction of arbitrary AI/player actions. |
 
 ## Authorship wheel — M
 
@@ -137,8 +137,8 @@ from reflected, scripted, environmental or self damage.
 | --- | --- |
 | 9 | Composure: Observe keeps its current pip on interruption; only the unfinished second is lost. |
 | 8 | Emotional Awareness: once/5 s, a visible hostile mob beginning to target you within 16 blocks gives a quiet warning. |
-| 7 | Self-therapy: Author fear/frenzy durations on you are halved, before Resolve. Does not grant general damage resistance. |
-| 6 | Lucid Mind: Author sleep durations on you are halved; Psychoanalysis consumes 2 instead of 3 Insight. |
+| 7 | Self-therapy: Visionary fear/frenzy durations on you are halved, before Resolve. Does not grant general damage resistance. |
+| 6 | Lucid Mind: Visionary sleep durations on you are halved; Psychoanalysis consumes 2 instead of 3 Insight. |
 | 5 | Dream Recall: your Dream Link persists for 2 s of broken sight instead of 1 s, still bounded by dimension and distance. |
 | 4 | Mental Fortress: 15% less damage from Author mental attacks; unrelated magic is unaffected. |
 | 3 | Dream Weaver: complete dragon form; Dream Maze radius 8 and Anchor duration 12 s. |
@@ -155,7 +155,7 @@ Implemented classes: `author/Author` (basic abilities, wheels, dispatch and life
 (Insight, Resolve and owned marks), `AuthorAdvanced` (dragon, scripts, fields and summons), and
 `AuthorFx` (models, particles, sounds and HUD). Registration connects characteristic items, sequence commands,
 all seven key handlers, ability menus, the catalog and the pathway HUD icon. State-dependent entries are
-not copyable: they require the caster's Author Insight store and lifecycle.
+not copyable: they require the caster's Visionary Insight store and lifecycle.
 
 Shared `Root` now supports source-owned restriction leases; `Slumber` uses its own lease so waking does
 not erase unrelated roots. Wake-on-damage runs after damage defenses. Existing `Fear`, `Slumber`, `Falter`,
