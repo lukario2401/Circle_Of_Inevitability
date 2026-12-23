@@ -212,6 +212,7 @@ public final class TwilightGiantDawn {
         if (Blind.isBlind(one)) Blind.remove(one);
         if (Taunt.isTaunted(one)) Taunt.remove(one);
         Spells.cleanse(one);
+        net.lukario.circleofinevitability.status.Rot.purify(one, player);
         if (one.getHealth() < one.getMaxHealth()) net.lukario.circleofinevitability.combat.Support.heal(player, one, LIGHT_HEAL);
         TwilightGiantFx.lightOfDawnHeal(sl, one);
     }

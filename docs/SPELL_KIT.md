@@ -14,6 +14,12 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A ward or damage link valid only while its anchor lives | [`DeathWard.armWhen`, `DamageLink.redirectWhen`](SPELL_KIT_LIFECYCLES.md#conditional-wards-and-links) | `status/` |
 | A beam that weakens and breaks hostile barriers | [`BarrierErosion`](SPELL_KIT_LIFECYCLES.md#barriers) | `combat/` |
 | A named reduction in attack speed for players and mobs | [`AttackTempo`](SPELL_KIT_LIFECYCLES.md#attack-tempo-and-healing) | `status/` |
+| Wear someone down for good: a number from 0 to 100 that time never lowers, with worse and worse effects (decay, age, entropy) | [`Rot`](#rot) | `status/` |
+| Is it alive, dead, made or a spirit? (who can fall ill, rot, bleed, drown) | [`BodyKind`](#bodykind) | `status/` |
+| Take someone's hearing (mobs too): a player hears no sound at all, a mob notices only what is near | [`Deafened`](#deafened) | `status/` |
+| Who belongs together: a village, a pack, a raid, a master's court, a player's team | [`Organisations`](#organisations-who-belongs-together) | `combat/` |
+| Hold every blow of one attacker back whole and let it land later, unless something denies it by then | [`FiledDamage`](#fileddamage-a-blow-that-comes-due-later) | `combat/` |
+| Slip out of a domain, a Decree or an abolished rule at the moment it catches you | [`Zone.addEscape`](#slipping-out-of-what-binds) | `combat/` |
 | Store study/favorites/selection for key variants and individual wheel spells | [`AbilityCatalog`, `AbilityStudy`](#study-prediction-and-borrowed-powers) | `combat/` |
 | Predict moving targets, inspect an entity or lend a concrete spell | [`Prediction`, `Dossier`, `AbilityGrants`](#study-prediction-and-borrowed-powers) | `combat/` |
 | Modify the next successful cast's cost and damage, with the current spell ID available | [`NextCast`, `CastContext`](#study-prediction-and-borrowed-powers) | `combat/` |
@@ -4597,3 +4603,197 @@ DeclaredDead.addImmunity(entity -> isEternal(entity));
 ```
 
 Nothing heals it, `Support` helps are blocked, its beneficial effects end and new ones do not take, and its blows are 30% weaker (`Enfeebled`). Its servants (tamed, marionettes and summons, a Legion, mob friends, helping hands) stop fighting and following and walk off; they stay its own and come back afterwards. Wild mobs of its side let go of its enemies until those strike them, and wild mobs that hunt it lose it; someone else's servants still attack it. Works on mobs and players. Logging out does not end it.
+
+## Rot, bodies and hearing (made for the Second Law Pathway)
+
+### Rot
+
+What a creature has lost for good, from 0 to 100. Time never lowers it: only purity, a new life or, for a player, three quiet minutes do. For decay, age, entropy, a curse that wears someone down over a whole fight.
+
+```java
+Rot.add(target, caster, 10);            // 10 Rot, less for the strong and for bosses. Returns what it really gained
+Rot.addExactly(target, caster, 10);     // the same with nothing taken off
+Rot.of(entity);   Rot.stage(entity);   Rot.atLeast(entity, Rot.Stage.FAILING);   Rot.sourceOf(entity);
+Rot.lower(target, 5);                   // takes some away quietly, whatever the rules say
+Rot.purify(target, purifier);           // what a purifying ability calls: 25 less, if nothing forbids it. Safe on anyone
+Rot.clear(target);                      // a new life: all of it gone
+```
+
+| Rot | Stage | What it does (each keeps what the ones before it did) |
+|---|---|---|
+| 25 | `SPOILED` | Heals 25% less, and good effects put on it run out sooner |
+| 50 | `DECLINING` | 20% less damage, 10% slower, its armor and what it holds wear thin (they never break by it) |
+| 75 | `FAILING` | One in four of its attacks fails (`Falter`), heals 75% less |
+| 100 | `ENDED` | Cannot heal and loses 3% of its max health a second until it dies. Bosses, Beyonders and players lose 1%. An ordinary creature dies at once if a Sequence 4 or stronger ended it |
+
+- **Who gains how much.** `add` takes 15% off for each Sequence the target stands above the caster, down to a quarter; bosses gain half; the undead twice as much and spirits half (`BodyKind`). `Rot.scaled(target, source, amount)` tells you beforehand. The source may be `null`.
+- **Rules of your own**, once, in a static block:
+
+```java
+Rot.addGainRule((target, source, amount) -> isEternal(target) ? 0 : amount);
+Rot.addPurifyRule((target, purifier) -> !sworn(target));       // false: this one may not lower it. 'purifier' may be null
+Rot.addListener(new Rot.Listener() {                           // its look; every method is optional
+    @Override public void stage(LivingEntity target, Rot.Stage before, Rot.Stage now) { ... }
+});
+```
+
+- A listener hears `gained`, `stage`, `purified` (also when a rule forbade it: 0 taken) and `rotting`, once a second while there is any.
+- An enchanted golden apple purifies. Death clears it. Creative players and spectators do not rot. Saved with the entity. Unlike `Decay`, it has no timer and does not lower max health.
+- **Death handlers:** it is cleared at the lowest priority of `LivingDeathEvent`, so read it earlier than that (`Samples` does).
+
+Used by the Second Law Pathway for its disease and everything after it.
+
+### BodyKind
+
+What a creature is made of, for powers that ask "can this fall ill, rot, bleed, drown?".
+
+```java
+switch (BodyKind.of(target)) {
+    case LIVING    -> ...      // flesh and blood: animals, players, villagers, most monsters
+    case UNDEAD    -> ...      // dead flesh that walks: the game's own undead tag (phantoms too)
+    case CONSTRUCT -> ...      // made, not born: status/Construct (golems, dolls, clockwork)
+    case SPIRIT    -> ...      // no flesh: vexes, allays, blazes, breezes, and whatever a rule names
+}
+BodyKind.isLiving(entity);
+BodyKind.addRule(entity -> entity instanceof MyGhost ? BodyKind.SPIRIT : null);    // once, in a static block
+```
+
+Rules are asked first, the newest before the others, and `null` leaves the question to the next one. So a Pathway can also say that one of its forms is a spirit for as long as it lasts. Used by `Rot` and by the Second Law Pathway's disease, which the living catch, the dead only carry and the rest cannot have.
+
+### Deafened
+
+Deafness that works on mobs too: a disease of the ears, a blast, a silence laid on one mind.
+
+```java
+Deafened.apply(target, 80);              // 4 seconds. false if it cannot be deafened
+Deafened.apply(target, 80, 5.0);         // ...and a mob still notices what is within 5 blocks
+Deafened.isDeaf(entity);   Deafened.ticksLeft(entity);   Deafened.remove(target);
+Deafened.addImmunity(entity -> ...);     // some cannot be deafened
+```
+
+- **A player hears nothing at all.** What was playing stops, and no new sound starts, music and their own steps included, until it ends. Only that player's game goes quiet; everyone else hears as before.
+- **A mob** loses what it was hunting beyond `Deafened.MOB_NOTICES` (8 blocks, or the distance you give) and cannot pick a target further away until it hears again. Mobs that keep their target in a brain, like wardens and piglins, are covered.
+- Applying it again never makes it shorter; the newest distance counts. To keep it up, apply it once a second for a little longer than that. Death ends it. Saved with the entity.
+- The packet is `CDeafenedPacket` and the client side `client/ClientDeafened`; you need neither.
+
+Used by the Second Law Pathway's rare symptom Deafness.
+
+## Organisations and filed damage (made for the Second Law Pathway)
+
+### Organisations: who belongs together
+
+For powers that work on a group as a whole: speak for it, share a wound among it, corrupt it, make it fall apart.
+
+```java
+Organisations.Organisation its = Organisations.of(entity);   // null: it belongs to nobody
+its.kind()   its.name()   its.id()                           // Organisations.VILLAGE, "Village", the same id for every member
+its.members()   its.leader()                                 // everyone of it that is loaded and near; the leader may be null
+Organisations.together(a, b)   Organisations.isIn(entity, its)
+Organisations.masterOf(entity)                               // whom it serves, or null
+Organisations.villageAt(sl, pos, null)                       // the village at a place, asked without a villager
+```
+
+Everyone belongs to one at most. They are asked in this order:
+
+| Kind | Members |
+| --- | --- |
+| `COURT` | a mob and everything that serves it: marionettes, summons, constructs |
+| `TEAM` | a player, their friends nearby and what serves them: pets, summons, companions, befriended Beyonder mobs |
+| `RAID` | the raiders of one raid |
+| `VILLAGE` | villagers, iron golems nobody built and stray cats in a village; its bell makes it one village |
+| `PACK` | three or more hostile mobs of one kind, each within 24 blocks of another; piglins of every sort are one kind |
+
+It is worked out anew each time, so ask once for a cast or once a second, never for every entity every tick. A pack is named after its strongest member, so its id changes when that one dies: to find the same pack again, keep the UUIDs of its members and ask one of them.
+
+A new kind, once, in a static block. It is asked before the built-in ones; null means "not mine":
+
+```java
+Organisations.add((entity, sl) -> isCultist(entity)
+        ? new Organisations.Organisation("cult", "cult:" + cultOf(entity), "Cult", membersOf(entity), leaderOf(entity)) : null);
+```
+
+A companion whose kind called `Companion.countAsAllies` is of its owner's team by itself (`Companion.ownerOf(entity)` says whose it is).
+
+### FiledDamage: a blow that comes due later
+
+For a while every blow one attacker lands on certain victims is held back whole. Each lands a little later, unless something denies it by then.
+
+```java
+FiledDamage filing = FiledDamage.on(attacker)
+        .against(victim -> victim == player || mine.contains(victim))   // default: everyone it hits
+        .lasts(160)                                 // it files for 8 seconds
+        .due(60)                                    // each blow lands 3 seconds late
+        .deniedIf(blow -> blow.moved() >= 6 || !blow.attacker().isAlive())   // asked once, when it comes due
+        .onFiled(blow -> MyFx.sheet(blow.victim(), 60))
+        .onDenied(blow -> MyFx.torn(blow.victim()))
+        .onDue(blow -> MyFx.stamp(blow.victim()))   // right before it lands
+        .onEnd(() -> ...)                           // it files no more; what it has filed is still to come
+        .start();
+filing.isOpen()   filing.ticksLeft()   filing.stop()   filing.drop()     // drop: forgets what it holds too
+FiledDamage.waiting(victim)                         // the blows still to come, the soonest first
+```
+
+A `Blow` has `attacker()`, `victim()`, `source()`, `amount()`, `at()` (where the victim stood), `moved()` and `ticksLeft()`.
+
+- The blow is stopped before dodges, wards and armour. They have their say once, when it lands, with the same source and amount. An ability's strike lands as an ability's strike (`strikeThrough` and `strikeTrue` too).
+- The victim gets the usual moment of safety when a blow is filed. A heavier blow in that moment is filed for what it is more, as in the game.
+- A blow that comes due is never filed again, and nothing it causes is.
+- Without a rule about it, a dead attacker's last blows still land.
+- It files no more when the attacker dies or leaves. Blows are forgotten when their victim dies or leaves, when their attacker logs out, and when the server stops. The void and `/kill` are never held.
+- Several may file the same attacker: each blow goes to the first filing it fits.
+
+Neighbours: `StoredDamage` (the sum of what was already taken comes due at once), `DamageWeb` (one blow over many). To hold a blow back yourself: `Spells.strikeOn(victim)` while it lands says what kind of strike it is, `Spells.landLater(kind, victim, source, amount)` lets it land later.
+
+### Slipping out of what binds
+
+`Zone.addShelter` and the immunities keep someone out for good. An escape is asked last, only once something has really caught them, so a rule may use itself up when it says true (a loophole, a key that breaks):
+
+```java
+Zone.addEscape((owner, entity) -> Spells.isEnemy(owner, entity) && spendMyKey(entity));   // Zones from 6 blocks (Zone.DOMAIN),
+                                                                      // Decrees, Enclosures and abolished rules, a mob's too
+SoulPact.addEscape(who -> spendMyKey(who));                           // no contract is enforced on them; it stays signed
+if (Zone.escapes(owner, entity)) continue;                            // for ground of your own that is no Zone: ask it last
+```
+
+`Root.addImmunity` is asked all the time, also when nothing holds the entity. A rule that uses itself up there must look first whether a root is there: `Root.ticksLeft(entity, restriction) > 0`.
+
+### What a mob is about to cast
+
+`MobCasting.likelyNext(mob, sl)` is the ability a boss winds up (`DirectedCaster.preparing()`), else the likeliest of what the mob could cast at its target now. Null when it is not fighting. A mob chooses by chance, so it is a good guess and no promise.
+
+`Support.heal(provider, receiver, amount)` now goes through `Healing.apply`, so the rules of `Healing.addScale` count for it too.
+
+#### Notes: what a guide says to one player only
+
+A guide's cards are the same for everyone. `AbilityGuide.addNotes` writes over them what is true for the player who opens it: a line under a card's name, a picture shown dim until something is found, a headline over a section. The server works them out each time `/sequence` is typed, and `COpenGuidePacket` carries them.
+
+```java
+AbilityGuide.addNotes("My Pathway", player -> {              // once, as the mod starts (a static block, setUp)
+    Notes notes = new Notes();
+    notes.card("Deafness", "Found");                         // the card's name, what is said on it
+    notes.missing("Weightlessness", "Not found yet");        // the same, with its picture dimmed
+    notes.headline("Samples", "1 of 2 found");               // the section's name (Card.section)
+    return notes;
+});
+```
+
+- A `PASSIVE` card shows its note in place of the word "Passive". Every other card shows it after its key.
+- A Pathway may add several. A later one's words replace an earlier one's for the same card.
+- `AbilityGuide.notes(pathway, player)` reads them (tests). A guide without notes looks as it always did.
+- The model is the book of samples in `SecondLawGuide`: one card per entry of a registry (`Samples.all()`), one note per card, one headline.
+
+## BodyPose: lying, crawling, crouching
+
+`combat/BodyPose` holds a body in one of the game's poses until you let it go. Works on players and mobs, and everybody sees it, the player's own camera and third person view too (the game works a player's pose out anew every tick on both sides, so `setPose` alone does nothing to a player).
+
+```java
+BodyPose.hold(caster, Pose.SWIMMING);        // a player lies flat on the ground
+BodyPose.hold(caster, Pose.SLEEPING);        // on its back, a mob too
+BodyPose.release(caster);                    // gets up again. Always call it when your ability ends
+BodyPose.isHeld(caster, Pose.SLEEPING)
+```
+
+- It is only the shape of the body: it can still walk, fight and cast. Use `Root` to stop that.
+- `Pose.SLEEPING` makes the body very small (0.2 blocks), so a player can hardly hit it. `Pose.SWIMMING` keeps 0.6 blocks, but only players lie down in it: a mob stays upright.
+- Not saved: a relog, a respawn or a restart stands a player up. Let go of it in `leaves` and `clearState` as well.
+- The model is Sickbed in `SecondLawPatient` (`lieDown`, `getUp`): moving away, a hard blow or the clock ends it.

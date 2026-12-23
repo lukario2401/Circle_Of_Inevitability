@@ -97,6 +97,7 @@ public class StarDragonBoss extends Monster implements DirectedCaster {
     public int attackWeight(MobAbility base) { return weights.getOrDefault(base.id(), settings().attack(base).weight()); }
     public void weight(String id, int weight) { weights.put(id, weight); }
     public void resetAttacks() { disabled.clear(); weights.clear(); lastAttack = ""; cancelWindup(); MobCasting.clearCooldowns(this); }
+    @Override public MobAbility preparing() { return pending; }
     public void cancelWindup() { pending = null; pendingTarget = null; pendingSettings = null; animate("idle", 1); }
     public void applySettings() {
         lastAttack = "";

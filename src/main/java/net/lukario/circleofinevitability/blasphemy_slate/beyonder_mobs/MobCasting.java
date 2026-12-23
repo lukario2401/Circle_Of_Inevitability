@@ -306,6 +306,26 @@ public final class MobCasting {
         if (pick >= 0) tryCast(mob, choices.get(pick), aims.get(pick), sl);
     }
 
+    /**
+     * What it is about to cast: what a directed encounter winds up, else the likeliest of what it could cast at its target
+     * right now (or once its pause is over). Null: it is not fighting, or has nothing it could cast. It decides by chance,
+     * so this is a good guess and no promise.
+     */
+    public static MobAbility likelyNext(Mob mob, ServerLevel sl) {
+        if (mob instanceof DirectedCaster directed) return directed.preparing();
+        LivingEntity target = MobSpells.fightTarget(mob);
+        if (target == null || !BeyonderMobs.isBeyonder(mob) || MobCommand.attacksLocked(mob)) return null;
+        MobAbility best = null;
+        for (MobAbility ability : MobAbilities.knownBy(mob)) {
+            LivingEntity aim = ability.isSupport() ? supportTarget(mob, ability) : target;
+            if (ability.weight() <= 0 || best != null && ability.weight() <= best.weight() || !MobCommand.castsOnItsOwn(mob, ability)) continue;
+            Refusal why = whyNot(mob, ability);
+            if (why != Refusal.NONE && !(why == Refusal.COOLING_DOWN && cooldownLeft(mob, ability) <= pauseLeft(mob))) continue;
+            if (inReach(mob, ability, aim) && (ability.when() == null || ability.when().test(mob, aim, sl))) best = ability;
+        }
+        return best;
+    }
+
     /** Who a helping ability (MobAbility.support) goes on when it casts by itself: a friend's player, else itself. */
     public static LivingEntity supportTarget(Mob mob, MobAbility ability) {
         LivingEntity owner = MobFriends.isFriendMob(mob) ? MobFriends.owner(mob) : null;

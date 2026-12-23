@@ -1,0 +1,496 @@
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
+
+import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules;
+import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.status.BodyKind;
+import net.lukario.circleofinevitability.status.Cleansing;
+import net.lukario.circleofinevitability.status.Rot;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
+
+/**
+ * Everyone who is ill with somebody's Strain, and the course of it: Incubation, Symptoms, Crisis, over.
+ *
+ *   Cases.infect(victim, owner, true)       // on purpose: a spell, a spit. false if it cannot catch it
+ *   Cases.infect(victim, owner, false)      // by itself: a touch, the air. Harmless creatures are left alone if the owner says so
+ *   Cases.of(victim, owner)                 // its case of this owner's Strain, or null
+ *   Cases.near(owner, sl, at, 48)           // the cases of this owner's Strain round a point
+ *   Cases.all(owner)                        // every one, in every dimension
+ *   Cases.isIll(entity)                     // with anyone's
+ *   Cases.toCrisis(c)  Cases.sleep(c, ticks)  Cases.makePatientZero(c, ticks)  Cases.remake(owner)  Cases.finish(c)
+ *   Cases.cure(victim)                      // what a cleanse does   Cases.end(c, why)
+ *   Cases.addPace(c -> 3)                   // a rule: how fast the disease runs its course in this one
+ *   Cases.addListener(...)                  // caught, stage, ended, victimDied
+ *
+ * One creature can have one case of each owner's Strain. Not saved: a restart cures everyone.
+ */
+@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class Cases {
+
+    /** How long each stage lasts (ticks of the disease). */
+    static final int INCUBATION = 160, SYMPTOMS = 320, CRISIS = 200;
+    /** Rot each second: half a point while the symptoms show, one in Crisis. */
+    static final float SYMPTOMS_ROT = 0.5f, CRISIS_ROT = 1f;
+    /** In Crisis everything this near catches it. */
+    static final double CRISIS_REACH = 4;
+    /** How long whoever had it is safe from the same Strain, and from any once the Strain changes by itself (ticks). */
+    static final int IMMUNE = 1200, IMMUNE_SHORT = 60;
+    /** From this Sequence nobody is ever immune. */
+    static final int NEVER_IMMUNE = 5;
+    /** Burning this long ends it during Incubation (ticks). */
+    static final int BURNS_OUT = 60;
+    /** How near two bodies must be to touch, and how often it is looked at (ticks). */
+    private static final double TOUCH = 0.35;
+    private static final int TOUCH_EVERY = 10;
+    /** At most so many ill with one owner's Strain at once. */
+    static final int MOST = 80;
+
+    public enum End { OVER, CURED, BURNED, DIED, GONE, RELEASED }
+
+    /** Every method is optional. */
+    public interface Listener {
+        default void caught(Case c) {}
+        default void stage(Case c, Case.Stage now) {}
+        /** Right before the traits stop and the case is forgotten. */
+        default void ended(Case c, End why) {}
+        /** The victim died of anything while it was ill. */
+        default void victimDied(Case c, DamageSource source) {}
+    }
+
+    /** By victim, then by owner. */
+    private static final Map<UUID, Map<UUID, Case>> CASES = new LinkedHashMap<>();
+    private record Immunity(int generation, long until) {}
+    private static final Map<UUID, Map<UUID, Immunity>> IMMUNITY = new HashMap<>();
+    private static final List<ToDoubleFunction<Case>> PACES = new ArrayList<>();
+    private static final List<Predicate<LivingEntity>> SAFE = new ArrayList<>();
+    private static final List<Listener> LISTENERS = new ArrayList<>();
+    private static @Nullable MinecraftServer server;
+
+    static {
+        Cleansing.addListener(Cases::cure);
+        Rot.addListener(new Rot.Listener() {
+            @Override public void purified(LivingEntity target, @Nullable LivingEntity purifier, float taken) {
+                for (Case c : List.copyOf(of(target))) end(c, End.CURED);                // purity cures Patient Zero too
+            }
+        });
+    }
+
+    private Cases() {}
+
+    // =========================
+    // Who can catch it
+    // =========================
+
+    /** The living fall ill. The undead only carry it; what was made and what has no flesh does not catch it at all. */
+    public static boolean canCarry(LivingEntity victim) {
+        BodyKind kind = BodyKind.of(victim);
+        return kind == BodyKind.LIVING || kind == BodyKind.UNDEAD;
+    }
+
+    static boolean showsIn(LivingEntity victim) {
+        return BodyKind.of(victim) == BodyKind.LIVING;
+    }
+
+    /** Someone no Strain can take (Disease Constitution): once, in a static block. */
+    public static void addSafe(Predicate<LivingEntity> safe) {
+        SAFE.add(safe);
+    }
+
+    /** Whether this Strain could take this one now. */
+    public static boolean canCatch(LivingEntity victim, LivingEntity owner) {
+        if (!victim.isAlive() || victim == owner || victim instanceof ArmorStand || victim.isSpectator() || !canCarry(victim)) return false;
+        if (victim instanceof Player player && player.getAbilities().instabuild) return false;
+        // a player's Strain takes everyone who is not on their side; a mob's only whom it really fights
+        if (!Spells.isEnemy(owner, victim)) return false;
+        for (Predicate<LivingEntity> safe : SAFE) if (safe.test(victim)) return false;
+        return of(victim, owner) == null && !isImmune(victim, owner);
+    }
+
+    static boolean isImmune(LivingEntity victim, LivingEntity owner) {
+        Immunity immunity = IMMUNITY.getOrDefault(victim.getUUID(), Map.of()).get(owner.getUUID());
+        if (immunity == null || immunity.until < victim.level().getGameTime()) return false;
+        return immunity.generation == Strain.of(owner).generation();
+    }
+
+    /** Animals, villagers and the like, as long as they do not fight the owner. */
+    static boolean isHarmless(LivingEntity victim, LivingEntity owner) {
+        if (victim instanceof Player || victim instanceof Enemy || Beyonders.isBeyonder(victim)) return false;
+        return !(victim instanceof Mob mob) || mob.getTarget() != owner;
+    }
+
+    // =========================
+    // Falling ill
+    // =========================
+
+    /** 'deliberate': put on it on purpose, so a harmless creature catches it too. False if it did not catch it. */
+    public static boolean infect(LivingEntity victim, @Nullable LivingEntity owner, boolean deliberate) {
+        if (owner == null || !(victim.level() instanceof ServerLevel sl) || !canCatch(victim, owner)) return false;
+        Strain strain = Strain.of(owner);
+        if (!deliberate && strain.sparesHarmless && isHarmless(victim, owner)) return false;
+        if (all(owner).size() >= MOST) return false;
+        server = sl.getServer();
+        Case c = new Case(victim, owner.getUUID());
+        fill(c, strain);
+        CASES.computeIfAbsent(victim.getUUID(), id -> new LinkedHashMap<>()).put(owner.getUUID(), c);
+        for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);
+        tell(listener -> listener.caught(c));
+        if (strain.sudden && SecondLaw.sequenceOf(owner) <= SecondLaw.LEFT_HAND) enter(c, Case.Stage.SYMPTOMS);
+        return true;
+    }
+
+    private static void fill(Case c, Strain strain) {
+        c.name = strain.name;
+        c.generation = strain.generation();
+        c.traits.clear();
+        for (String id : strain.symptoms()) c.traits.add(Trait.byId(id));
+        for (String id : strain.carriers()) c.traits.add(Trait.byId(id));
+    }
+
+    /** Everything within reach of a point catches it, seen or not. Returns how many did. */
+    public static int infectAround(LivingEntity owner, ServerLevel sl, Vec3 at, double radius, boolean deliberate) {
+        int caught = 0;
+        for (LivingEntity one : Spells.livingAround(owner, sl, at, radius)) if (infect(one, owner, deliberate)) caught++;
+        return caught;
+    }
+
+    // =========================
+    // Asking
+    // =========================
+
+    public static @Nullable Case of(LivingEntity victim, LivingEntity owner) {
+        return CASES.getOrDefault(victim.getUUID(), Map.of()).get(owner.getUUID());
+    }
+
+    /** Every Strain this one is ill with. */
+    public static Collection<Case> of(LivingEntity victim) {
+        return CASES.getOrDefault(victim.getUUID(), Map.of()).values();
+    }
+
+    public static boolean isIll(LivingEntity entity) {
+        return CASES.containsKey(entity.getUUID());
+    }
+
+    public static List<Case> all(LivingEntity owner) {
+        List<Case> found = new ArrayList<>();
+        for (Map<UUID, Case> cases : CASES.values()) {
+            Case c = cases.get(owner.getUUID());
+            if (c != null) found.add(c);
+        }
+        return found;
+    }
+
+    public static List<Case> near(LivingEntity owner, ServerLevel sl, Vec3 at, double radius) {
+        List<Case> found = all(owner);
+        found.removeIf(c -> c.victim.level() != sl || Spells.distanceToBody(c.victim, at) > radius);
+        return found;
+    }
+
+    static @Nullable LivingEntity ownerOf(Case c) {
+        if (server == null) return null;
+        ServerPlayer player = server.getPlayerList().getPlayer(c.owner);
+        if (player != null) return player;
+        return c.level().getEntity(c.owner) instanceof LivingEntity living && living.isAlive() ? living : null;
+    }
+
+    // =========================
+    // Its course
+    // =========================
+
+    private static void enter(Case c, Case.Stage stage) {
+        c.stage = stage;
+        c.inStage = 0;
+        if (stage != Case.Stage.INCUBATION) show(c);
+        tell(listener -> listener.stage(c, stage));
+        LivingEntity owner = c.owner();
+        if (stage == Case.Stage.CRISIS && owner != null) infectAround(owner, c.level(), c.victim.position(), CRISIS_REACH, false);
+    }
+
+    private static void show(Case c) {
+        if (c.showing || c.silent) return;
+        c.showing = true;
+        for (Trait trait : c.traits()) if (!trait.isCarrier()) trait.start(c);
+    }
+
+    private static void hide(Case c) {
+        if (!c.showing) return;
+        c.showing = false;
+        for (Trait trait : c.traits()) if (!trait.isCarrier()) trait.end(c);
+    }
+
+    /** Straight to Crisis, awake or asleep. */
+    public static void toCrisis(Case c) {
+        c.asleep = 0;
+        if (c.stage != Case.Stage.CRISIS) enter(c, Case.Stage.CRISIS);
+        else c.inStage = 0;
+    }
+
+    /** It stays in Incubation this long. Only for one that has not broken out yet. */
+    public static void sleep(Case c, int ticks) {
+        if (c.stage == Case.Stage.INCUBATION) c.asleep = Math.max(c.asleep, ticks);
+    }
+
+    /** It stays in Crisis this long, and only purity cures it. */
+    public static void makePatientZero(Case c, int ticks) {
+        toCrisis(c);
+        c.zero = Math.max(c.zero, ticks);
+    }
+
+    /** The owner's Strain has changed: every case of it is of the new one from now on. */
+    public static void remake(LivingEntity owner) {
+        Strain strain = Strain.of(owner);
+        for (Case c : all(owner)) {
+            boolean showing = c.showing;
+            hide(c);
+            for (Trait trait : c.traits()) if (trait.isCarrier()) trait.end(c);
+            fill(c, strain);
+            for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);
+            if (showing) show(c);
+        }
+    }
+
+    /** What is left of its course all happens now (Cut the Moment: No process). */
+    public static void finish(Case c) {
+        c.asleep = 0;
+        if (c.stage == Case.Stage.INCUBATION) enter(c, Case.Stage.SYMPTOMS);
+        for (int i = 0; i < 60 && c.victim.isAlive() && isRunning(c) && c.zero <= 20; i++) step(c, 20);
+        for (int i = 0; i < 60 && c.victim.isAlive() && isRunning(c) && c.zero > 0; i++) step(c, 20);
+    }
+
+    private static boolean isRunning(Case c) {
+        return CASES.getOrDefault(c.victim.getUUID(), Map.of()).get(c.owner) == c;
+    }
+
+    /** What a cleanse does: every Strain is gone, except a Patient Zero's. The Rot stays. */
+    public static void cure(LivingEntity victim) {
+        for (Case c : List.copyOf(of(victim))) if (!c.isPatientZero()) end(c, End.CURED);
+    }
+
+    public static void end(Case c, End why) {
+        if (!isRunning(c)) return;
+        tell(listener -> listener.ended(c, why));
+        hide(c);
+        for (Trait trait : c.traits()) if (trait.isCarrier()) trait.end(c);
+        Map<UUID, Case> cases = CASES.get(c.victim.getUUID());
+        if (cases == null) return;
+        cases.remove(c.owner);
+        if (cases.isEmpty()) CASES.remove(c.victim.getUUID());
+        if (why == End.DIED || why == End.GONE || why == End.RELEASED) return;
+        LivingEntity owner = c.owner();
+        boolean never = owner != null && SecondLaw.sequenceOf(owner) <= NEVER_IMMUNE;
+        IMMUNITY.computeIfAbsent(c.victim.getUUID(), id -> new HashMap<>())
+                .put(c.owner, new Immunity(c.generation, c.victim.level().getGameTime() + (never ? IMMUNE_SHORT : IMMUNE)));
+    }
+
+    /** Nobody is immune to this owner's Strain any more. */
+    public static void forgetImmunity(LivingEntity owner) {
+        IMMUNITY.values().forEach(map -> map.remove(owner.getUUID()));
+    }
+
+    /** This one is not immune to this owner's Strain any more (Relapse). */
+    static void forgetImmunity(LivingEntity owner, LivingEntity victim) {
+        Map<UUID, Immunity> its = IMMUNITY.get(victim.getUUID());
+        if (its != null) its.remove(owner.getUUID());
+    }
+
+    /** How fast the disease runs its course in this one: every rule multiplies. */
+    public static void addPace(ToDoubleFunction<Case> pace) {
+        PACES.add(pace);
+    }
+
+    public static void addListener(Listener listener) {
+        LISTENERS.add(listener);
+    }
+
+    private static void tell(Consumer<Listener> what) {
+        for (Listener listener : List.copyOf(LISTENERS)) {
+            try {
+                what.accept(listener);
+            } catch (Exception e) {
+                CircleOfInevitability.LOGGER.error("A Strain listener failed", e);
+            }
+        }
+    }
+
+    // =========================
+    // Its damage
+    // =========================
+
+    /** Magic of the disease's owner, whose message says what the victim died of. */
+    private static final class StrainDamage extends DamageSource {
+        private final String strain;
+
+        StrainDamage(DamageSource like, @Nullable LivingEntity owner, String strain) {
+            super(like.typeHolder(), null, owner);
+            this.strain = strain;
+        }
+
+        @Override public Component getLocalizedDeathMessage(LivingEntity victim) {
+            return Component.empty().append(victim.getDisplayName()).append(" died of " + strain);
+        }
+    }
+
+    public static boolean isStrainDamage(DamageSource source) {
+        return source instanceof StrainDamage;
+    }
+
+    static void hurt(Case c, float amount) {
+        if (!c.victim.isAlive() || amount <= 0f) return;
+        LivingEntity owner = c.owner();
+        if (c.victim instanceof Player && !(owner instanceof Player)) amount *= BeyonderMobRules.DAMAGE_TO_PLAYERS;
+        // the disease neither waits for the moment of grace after a blow nor gives one: a sword right after it still bites
+        int grace = c.victim.invulnerableTime;
+        c.victim.invulnerableTime = 0;
+        c.victim.hurt(new StrainDamage(c.level().damageSources().indirectMagic(c.victim, owner), owner, c.name), amount);
+        c.victim.invulnerableTime = grace;
+    }
+
+    /** Health that is simply gone: nothing softens it, and it can kill. */
+    static void drain(Case c, float amount) {
+        if (!c.victim.isAlive() || amount <= 0f) return;
+        if (c.victim.getHealth() > amount + 1f) c.victim.setHealth(c.victim.getHealth() - amount);
+        else hurt(c, amount + 1000f);
+    }
+
+    // =========================
+    // Events
+    // =========================
+
+    @SubscribeEvent
+    public static void onCasesTick(TickEvent.ServerTickEvent.Post event) {
+        if (CASES.isEmpty()) return;
+        server = event.server();
+        for (Map<UUID, Case> cases : List.copyOf(CASES.values())) {
+            for (Case c : List.copyOf(cases.values())) {
+                if (!isRunning(c)) continue;
+                if (c.victim.isRemoved() || !c.victim.isAlive()) end(c, c.victim.isRemoved() ? End.GONE : End.DIED);
+                else step(c, 1);
+            }
+        }
+    }
+
+    /** For the tests: so many ticks of its course pass now, one by one. */
+    static void pass(Case c, int ticks) {
+        for (int i = 0; i < ticks && c.victim.isAlive() && isRunning(c); i++) step(c, 1);
+    }
+
+    /** 'ticks' of world time pass for one case. */
+    private static void step(Case c, int ticks) {
+        LivingEntity victim = c.victim;
+        double pace = ticks;
+        for (ToDoubleFunction<Case> rule : PACES) pace *= rule.applyAsDouble(c);
+        if (c.stage == Case.Stage.INCUBATION && !c.has("burning_blood")) {
+            c.burning = victim.isOnFire() ? c.burning + ticks : 0;
+            if (c.burning >= BURNS_OUT) {
+                end(c, End.BURNED);
+                return;
+            }
+        }
+        for (Trait trait : c.traits()) if (trait.isCarrier() || c.showing) trait.ticked(c);
+        if (ticks == 1 && victim.tickCount % TOUCH_EVERY == 0) touch(c);
+        c.clock += pace;
+        while (c.clock >= 20 && victim.isAlive() && isRunning(c)) {
+            c.clock -= 20;
+            second(c);
+        }
+        if (!victim.isAlive() || !isRunning(c)) return;
+        if (c.asleep > 0) {
+            c.asleep -= ticks;
+            return;
+        }
+        if (c.zero > 0) {
+            c.zero -= (int) Math.max(1, Math.round(pace));
+            if (c.zero <= 0) end(c, End.OVER);
+            return;
+        }
+        c.inStage += pace;
+        switch (c.stage) {
+            case INCUBATION -> { if (c.inStage >= INCUBATION) enter(c, Case.Stage.SYMPTOMS); }
+            case SYMPTOMS -> { if (c.inStage >= SYMPTOMS) enter(c, Case.Stage.CRISIS); }
+            case CRISIS -> { if (c.inStage >= CRISIS) end(c, End.OVER); }
+        }
+    }
+
+    private static void second(Case c) {
+        LivingEntity owner = c.owner();
+        for (Trait trait : c.traits()) if ((trait.isCarrier() || c.showing) && c.victim.isAlive()) trait.secondPassed(c);
+        if (!c.victim.isAlive() || !isRunning(c) || c.stage == Case.Stage.INCUBATION) return;
+        Rot.add(c.victim, owner, c.stage == Case.Stage.CRISIS ? CRISIS_ROT : SYMPTOMS_ROT);
+        if (c.stage == Case.Stage.CRISIS && owner != null && c.victim.isAlive()) {
+            infectAround(owner, c.level(), c.victim.position(), CRISIS_REACH, false);
+        }
+    }
+
+    /** Contact: bodies that touch pass it on, from the first moment. */
+    private static void touch(Case c) {
+        LivingEntity owner = c.owner();
+        if (owner == null) return;
+        for (LivingEntity near : c.level().getEntitiesOfClass(LivingEntity.class, c.victim.getBoundingBox().inflate(TOUCH))) {
+            if (near != c.victim) infect(near, owner, false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onCasesHurt(LivingHurtEvent event) {
+        if (CASES.isEmpty() || event.getEntity().level().isClientSide() || isStrainDamage(event.getSource())) return;
+        for (Case c : List.copyOf(of(event.getEntity()))) {
+            for (Trait trait : c.traits()) if (trait.isCarrier() || c.showing) trait.wasStruck(c, event);
+        }
+        if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != event.getEntity()) {
+            for (Case c : List.copyOf(of(attacker))) {
+                for (Trait trait : c.traits()) if (trait.isCarrier() || c.showing) trait.struckOther(c, event);
+                // contact: the sick pass it on with their blows
+                if (Spells.isMelee(event.getSource(), event.getEntity())) infect(event.getEntity(), c.owner(), false);
+            }
+        }
+    }
+
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onCasesDeath(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (dead.level().isClientSide()) return;
+        for (Case c : List.copyOf(of(dead))) {
+            for (Trait trait : c.traits()) if (trait.isCarrier() || c.showing) trait.victimDied(c);
+            tell(listener -> listener.victimDied(c, event.getSource()));
+            end(c, End.DIED);
+        }
+        IMMUNITY.remove(dead.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onCasesServerStops(ServerStoppingEvent event) {
+        for (Map<UUID, Case> cases : List.copyOf(CASES.values())) for (Case c : List.copyOf(cases.values())) end(c, End.GONE);
+        CASES.clear();
+        IMMUNITY.clear();
+        server = null;
+    }
+}

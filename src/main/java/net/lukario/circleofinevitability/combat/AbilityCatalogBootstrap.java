@@ -49,6 +49,7 @@ final class AbilityCatalogBootstrap {
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man.HangedManPathway",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict",
+"net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayWheels",
 "net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayAuthority",

@@ -607,6 +607,7 @@ public final class Sun {
 
   static void clean(LivingEntity e) {
     Spells.cleanse(e);
+    net.lukario.circleofinevitability.status.Rot.purify(e, null);
     Decay.cure(e);
     Corrosion.remove(e);
     Madness.clear(e);

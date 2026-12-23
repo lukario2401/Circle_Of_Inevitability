@@ -1052,6 +1052,20 @@ public final class ModSounds {
             "shuttle", "weave", "backlash", "sky_falls", "heart_stops", "web", "past", "new_fate", "blade_drawn", "blade_cut", "sever",
             "judgement_begins", "judgement_falls", "river", "edict", "edict_comes", "into_river", "out_of_river", "prayer");
 
+    /** The Second Law Pathway's (tools/model_gen/second_law/sounds.py): secondLaw("cough"). "flies" loops without a seam (3 seconds). */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> SECOND_LAW = group("second_law",
+            "cough", "sneeze_spit", "ulcer_burst", "flies", "bed_creak", "stamp", "paper", "denied", "hollow", "collapse",
+            "sick", "crisis", "cured", "sample", "rot", "dissolve", "divide", "light_burst", "decline", "certain_death",
+            "sure_hit", "heartbeat", "hand_opens", "wither", "grave_dirt", "water_drop", "time_shift", "time_cut",
+            "old_age", "obsolete", "arrow", "equilibrium", "one_virus", "horn", "ragnarok_end", "giant_step");
+
+    /** One of the Second Law Pathway's sounds (see SECOND_LAW). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent secondLaw(String name) {
+        RegistryObject<SoundEvent> sound = SECOND_LAW.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Second Law sound called " + name);
+        return sound.get();
+    }
+
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {
         java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();

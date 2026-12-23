@@ -9305,5 +9305,314 @@
         "name": "circle_of_inevitability:blade_of_fate/prayer"
       }
     ]
+  },
+  "second_law.cough": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.cough",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/cough_1"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/cough_2"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/cough_3"
+      }
+    ]
+  },
+  "second_law.sneeze_spit": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.sneeze_spit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/sneeze_spit"
+      }
+    ]
+  },
+  "second_law.ulcer_burst": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.ulcer_burst",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/ulcer_burst"
+      }
+    ]
+  },
+  "second_law.flies": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.flies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/flies"
+      }
+    ]
+  },
+  "second_law.bed_creak": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.bed_creak",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/bed_creak"
+      }
+    ]
+  },
+  "second_law.stamp": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.stamp",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/stamp_1"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/stamp_2"
+      }
+    ]
+  },
+  "second_law.paper": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.paper",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/paper_1"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/paper_2"
+      }
+    ]
+  },
+  "second_law.denied": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.denied",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/denied"
+      }
+    ]
+  },
+  "second_law.hollow": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.hollow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/hollow"
+      }
+    ]
+  },
+  "second_law.collapse": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.collapse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/collapse"
+      }
+    ]
+  },
+  "second_law.sick": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.sick",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/sick"
+      }
+    ]
+  },
+  "second_law.crisis": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.crisis",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/crisis"
+      }
+    ]
+  },
+  "second_law.cured": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.cured",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/cured"
+      }
+    ]
+  },
+  "second_law.sample": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.sample",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/sample"
+      }
+    ]
+  },
+  "second_law.rot": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.rot",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/rot_1"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/rot_2"
+      }
+    ]
+  },
+  "second_law.dissolve": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.dissolve",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/dissolve"
+      }
+    ]
+  },
+  "second_law.divide": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.divide",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/divide"
+      }
+    ]
+  },
+  "second_law.light_burst": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.light_burst",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/light_burst"
+      }
+    ]
+  },
+  "second_law.decline": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.decline",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/decline"
+      }
+    ]
+  },
+  "second_law.certain_death": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.certain_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/certain_death"
+      }
+    ]
+  },
+  "second_law.sure_hit": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.sure_hit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/sure_hit"
+      }
+    ]
+  },
+  "second_law.heartbeat": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.heartbeat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/heartbeat"
+      }
+    ]
+  },
+  "second_law.hand_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.hand_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/hand_opens"
+      }
+    ]
+  },
+  "second_law.wither": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.wither",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/wither"
+      }
+    ]
+  },
+  "second_law.grave_dirt": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.grave_dirt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/grave_dirt"
+      }
+    ]
+  },
+  "second_law.water_drop": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.water_drop",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/water_drop_1"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/water_drop_2"
+      },
+      {
+        "name": "circle_of_inevitability:second_law/water_drop_3"
+      }
+    ]
+  },
+  "second_law.time_shift": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.time_shift",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/time_shift"
+      }
+    ]
+  },
+  "second_law.time_cut": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.time_cut",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/time_cut"
+      }
+    ]
+  },
+  "second_law.old_age": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.old_age",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/old_age"
+      }
+    ]
+  },
+  "second_law.obsolete": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.obsolete",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/obsolete"
+      }
+    ]
+  },
+  "second_law.arrow": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.arrow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/arrow"
+      }
+    ]
+  },
+  "second_law.equilibrium": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.equilibrium",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/equilibrium"
+      }
+    ]
+  },
+  "second_law.one_virus": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.one_virus",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/one_virus"
+      }
+    ]
+  },
+  "second_law.horn": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.horn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/horn"
+      }
+    ]
+  },
+  "second_law.ragnarok_end": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.ragnarok_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/ragnarok_end"
+      }
+    ]
+  },
+  "second_law.giant_step": {
+    "subtitle": "subtitles.circle_of_inevitability.second_law.giant_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:second_law/giant_step"
+      }
+    ]
   }
 }

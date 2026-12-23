@@ -184,6 +184,7 @@ public final class Enclosure {
         Set<UUID> seen = new HashSet<>();
         for (LivingEntity one : level.getEntitiesOfClass(LivingEntity.class, box, this::isKept)) {
             UUID id = one.getUUID();
+            if ((inside.contains(id) || covers(one.position())) && Zone.escapes(owner, one)) continue;    // it walks out
             if (covers(one.position())) {
                 inside.add(id);
                 seen.add(id);

@@ -62,6 +62,7 @@ import java.util.function.Predicate;
  * Zone.extend(player, name, 100) makes it last 100 ticks more; Zone.closeNear(sl, spot, 24, owner -> ...) ends every
  * zone near a spot whose owner the test names (combat/Decree is a zone too, so it ends with them).
  * Zone.addShelter((zoneOwner, entity) -> ...) keeps some entities out of other players' zones altogether.
+ * Zone.addEscape((owner, entity) -> ...) lets some slip a domain that has just caught them (see addEscape).
  *
  * The name tells one player's zones apart: opening one with a name that player already has open closes the old
  * one first. Start the name with your class.
@@ -278,6 +279,30 @@ public final class Zone {
         SHELTERS.add(shelter);
     }
 
+    /** A zone smaller than this (blocks) is a puddle, not a domain: nobody needs to escape it. */
+    public static double DOMAIN = 6;
+
+    private static final List<java.util.function.BiPredicate<LivingEntity, LivingEntity>> ESCAPES = new ArrayList<>();
+
+    /**
+     * Some slip out of a domain that has caught them (a loophole, a key to every cage): while this says true, no zone of
+     * DOMAIN blocks or more, no Decree, no Enclosure and no abolished rule of that owner holds the entity. The owner may be a
+     * mob. Unlike addShelter it is asked last, only for someone who stands inside and would really be held now, so a
+     * rule may use itself up when it says true:
+     *   Zone.addEscape((owner, entity) -> Spells.isEnemy(owner, entity) && spendMyKey(entity));
+     * Call it once (a static block).
+     */
+    public static void addEscape(java.util.function.BiPredicate<LivingEntity, LivingEntity> escape) {
+        ESCAPES.add(escape);
+    }
+
+    /** For whatever else holds a piece of ground: does this one slip out of what 'owner' does to it here. Ask it last. */
+    public static boolean escapes(LivingEntity owner, LivingEntity entity) {
+        if (owner == null || owner == entity) return false;
+        for (var escape : ESCAPES) if (escape.test(owner, entity)) return true;
+        return false;
+    }
+
     /** The zone lasts 'ticks' longer. False if there is none. */
     public static boolean extend(LivingEntity owner, String name, int ticks) {
         Zone zone = find(owner, name);
@@ -381,6 +406,7 @@ public final class Zone {
             double dz = entity.getZ() - center.z;
             double reach = radius + entity.getBbWidth() * 0.5;          // the edge of its body counts
             if (dx * dx + dz * dz > reach * reach) continue;
+            if (radius >= DOMAIN && escapes(owner, entity)) continue;
 
             UUID id = entity.getUUID();
             here.add(id);

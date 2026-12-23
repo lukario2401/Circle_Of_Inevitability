@@ -892,6 +892,36 @@ public final class Spells {
         }
     }
 
+    /** What kind of an ability's strike is landing on someone (see strikeOn). */
+    public record StrikeKind(boolean spell, boolean piercing, boolean truly) {}
+
+    /** What is landing on this entity right now, for a power that holds the blow back and lets it land later. */
+    public static StrikeKind strikeOn(LivingEntity target) {
+        return new StrikeKind(isSpellHit(target), isPiercing(target), TRUE_DAMAGE.containsKey(target.getUUID()));
+    }
+
+    /**
+     * Lets a blow that was held back land now, with its own source and amount and as the kind of strike it was. Nothing is
+     * scaled again: 'damage' is what it was when it was stopped. True if it got through. combat/FiledDamage uses it.
+     */
+    public static boolean landLater(StrikeKind kind, LivingEntity target, net.minecraft.world.damagesource.DamageSource source, float damage) {
+        if (!(target.level() instanceof ServerLevel sl) || !target.isAlive() || damage <= 0f) return false;
+        target.invulnerableTime = 0;
+        if (kind.spell) SPELL_HITS.add(target.getUUID());
+        if (kind.piercing) PIERCING.add(target.getUUID());
+        if (kind.truly) {
+            target.stopUsingItem();
+            TRUE_DAMAGE.put(target.getUUID(), -1f);
+        }
+        try {
+            return target.hurtServer(sl, source, damage);
+        } finally {
+            SPELL_HITS.remove(target.getUUID());
+            PIERCING.remove(target.getUUID());
+            TRUE_DAMAGE.remove(target.getUUID());
+        }
+    }
+
     /** True while a strikeThrough is landing on this entity: shields and wards must let it through. */
     public static boolean isPiercing(LivingEntity entity) {
         return !PIERCING.isEmpty() && PIERCING.contains(entity.getUUID());

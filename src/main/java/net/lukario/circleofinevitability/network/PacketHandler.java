@@ -81,6 +81,13 @@ public class PacketHandler {
                 .consumerMainThread(CFogVeilPacket::handle)
                 .add();
 
+        // One player hears nothing (status/Deafened, client/ClientDeafened)
+        INSTANCE.messageBuilder(CDeafenedPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CDeafenedPacket::encode)
+                .decoder(CDeafenedPacket::new)
+                .consumerMainThread(CDeafenedPacket::handle)
+                .add();
+
         // The Chaos Mist Pathway's Vortex: who can be tied in, and the lines that were drawn (ChaosMistPathwayVortex, client/chaos_mist/ChaosMistPathwayVortexScreen)
         INSTANCE.messageBuilder(ChaosMistPathwayVortexPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ChaosMistPathwayVortexPacket::encode)
@@ -103,6 +110,24 @@ public class PacketHandler {
                 .encoder(LoomActionPacket::encode)
                 .decoder(LoomActionPacket::new)
                 .consumerMainThread(LoomActionPacket::handle)
+                .add();
+
+        // The Second Law Pathway's My Strain: what the disease can be made of, and what it was made of (SecondLawStrainMenu, client/second_law/StrainScreen)
+        INSTANCE.messageBuilder(StrainPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(StrainPacket::encode)
+                .decoder(StrainPacket::new)
+                .consumerMainThread(StrainPacket::handle)
+                .add();
+        INSTANCE.messageBuilder(StrainActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(StrainActionPacket::encode)
+                .decoder(StrainActionPacket::new)
+                .consumerMainThread(StrainActionPacket::handle)
+                .add();
+        // A player's own body held in a pose (combat/BodyPose)
+        INSTANCE.messageBuilder(BodyPosePacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BodyPosePacket::encode)
+                .decoder(BodyPosePacket::new)
+                .consumerMainThread(BodyPosePacket::handle)
                 .add();
 
         // A question at the side of the screen and its answer (see combat/SidePrompt)

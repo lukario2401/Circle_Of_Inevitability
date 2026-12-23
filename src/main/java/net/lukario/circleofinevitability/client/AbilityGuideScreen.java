@@ -29,7 +29,9 @@ public final class AbilityGuideScreen extends Screen {
     private static final int MUTED = 0xFFB9AEC6;
     private static final int CARD_HEIGHT = 59;
     private static final int SUMMARY_Y = 34;          // where a card's summary begins, under its name and key
+    private static final int DIMMED = 0xFF4A4652;     // laid over the picture of what is still missing
     private final AbilityGuide guide;
+    private final AbilityGuide.Notes notes;
     private final int sequence;
     private final List<String> sections;
     private int section;
@@ -39,16 +41,17 @@ public final class AbilityGuideScreen extends Screen {
     private int span;
     private int top;                                 // where the cards begin, under the tabs
 
-    private AbilityGuideScreen(AbilityGuide guide, int sequence) {
+    private AbilityGuideScreen(AbilityGuide guide, int sequence, AbilityGuide.Notes notes) {
         super(Component.literal(guide.title()));
         this.guide = guide;
         this.sequence = sequence;
+        this.notes = notes;
         this.sections = guide.cards().stream().map(Card::section).distinct().toList();
     }
 
-    public static void open(String pathway, int sequence) {
+    public static void open(String pathway, int sequence, AbilityGuide.Notes notes) {
         var factory = AbilityGuide.PATHWAYS.get(pathway);
-        if (factory != null) Minecraft.getInstance().gui.setScreen(new AbilityGuideScreen(factory.get(), sequence));
+        if (factory != null) Minecraft.getInstance().gui.setScreen(new AbilityGuideScreen(factory.get(), sequence, notes));
     }
 
     @Override public boolean isPauseScreen() { return false; }
@@ -75,7 +78,7 @@ public final class AbilityGuideScreen extends Screen {
             }));
             tabX += wide;
         }
-        top = tabY + 24;
+        top = tabY + (headline().isEmpty() ? 24 : 36);
 
         List<Card> cards = guide.cards().stream().filter(c -> c.section().equals(sections.get(section))).toList();
         int columns = Math.min(3, Math.max(1, span / 202));
@@ -95,6 +98,11 @@ public final class AbilityGuideScreen extends Screen {
             next.active = page + 1 < pageCount;
         }
         addRenderableWidget(new Tab(left + span - 49, height - 21, 49, "Close", false, this::onClose));
+    }
+
+    /** What stands over the open section for this player ("4 of 15 found"), or "". */
+    private String headline() {
+        return notes.headlines().getOrDefault(sections.get(section), "");
     }
 
     private void changePage(int delta) {
@@ -128,6 +136,7 @@ public final class AbilityGuideScreen extends Screen {
         String rank = "Sequence " + sequence;
         g.text(font, rank, left + span - font.width(rank), 15, GOLD, false);
         if (pageCount > 1) g.centeredText(font, (page + 1) + " / " + pageCount, left + 49, height - 15, MUTED);
+        if (!headline().isEmpty()) g.text(font, headline(), left + 2, top - 12, GOLD, false);
         g.centeredText(font, "Hover for details", width / 2, height - 15, MUTED);
         super.extractRenderState(g, mouseX, mouseY, tick);
     }
@@ -156,6 +165,7 @@ public final class AbilityGuideScreen extends Screen {
         private final String binding;
         private final Identifier icon;
         private final boolean locked;
+        private final boolean missing;
         private final List<FormattedCharSequence> detailLines;
         private final List<FormattedCharSequence> summaryLines;
 
@@ -163,7 +173,9 @@ public final class AbilityGuideScreen extends Screen {
             super(x, y, w, CARD_HEIGHT, Component.literal(card.name()));
             this.card = card;
             icon = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "textures/gui/" + card.icon() + ".png");
-            binding = binding(card);
+            AbilityGuide.Note note = notes.cards().get(card.name());
+            missing = note != null && note.missing();
+            binding = note == null ? binding(card) : card.gesture() == AbilityGuide.Gesture.PASSIVE ? note.text() : binding(card) + "  ·  " + note.text();
             locked = sequence > card.sequence();
             String rank = (locked ? "Unlocks at sequence " : "Sequence ") + card.sequence();
             String cost = card.baseCost() == Card.VARIABLE_COST ? "varies by pick" : Integer.toString((int) card.baseCost());
@@ -203,11 +215,11 @@ public final class AbilityGuideScreen extends Screen {
         protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float tick) {
             int x = getX(), y = getY();
             g.fill(x, y, getRight(), getBottom(), isHoveredOrFocused() ? 0xFA373343 : 0xDC241F2F);
-            g.fill(x, y, x + 2, getBottom(), isHoveredOrFocused() ? GOLD : locked ? 0xFFA095AB : MINT);
+            g.fill(x, y, x + 2, getBottom(), isHoveredOrFocused() ? GOLD : locked || missing ? 0xFFA095AB : MINT);
             g.fill(x + 7, y + 7, x + 35, y + 35, 0xFF16131D);
-            g.blit(RenderPipelines.GUI_TEXTURED, icon, x + 8, y + 8, 0, 0, 26, 26, 26, 26);
+            g.blit(RenderPipelines.GUI_TEXTURED, icon, x + 8, y + 8, 0, 0, 26, 26, 26, 26, missing ? DIMMED : 0xFFFFFFFF);
             int textX = x + 41;
-            g.text(font, card.name(), textX, y + 7, locked ? MUTED : MINT, false);
+            g.text(font, card.name(), textX, y + 7, locked || missing ? MUTED : MINT, false);
             String unlock = locked ? "  ·  Locked " + card.sequence() : "";
             g.text(font, font.plainSubstrByWidth(binding + unlock, width - 47), textX, y + 20, GOLD, false);
             int lineY = y + SUMMARY_Y;

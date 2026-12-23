@@ -201,6 +201,10 @@ public final class SequencePassives {
         effect("Eternal Edict", 1, MobEffects.STRENGTH, 1);                                     // Blade of Fate: Strength II
         effect("Eternal Edict", 0, MobEffects.RESISTANCE, 1);                                   // Eternal Edict: Resistance II
 
+        // ---- Second Law (docs/pathways/second_law/SECOND_LAW.md). Everything that is not a plain effect is in SecondLawPassives.
+        effect("Second Law", 8, MobEffects.HERO_OF_THE_VILLAGE, 0);                              // Secretary: Eloquence, cheaper trades
+        effect("Second Law", 4, MobEffects.RESISTANCE, 0);                                       // Doomed One: Partial Godhood
+
         // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Passives by Sequence"). Also in EternalAeon itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
         // Contractee's speed (7); in EternalAeonDance: seeing the living through walls while you dance (9).

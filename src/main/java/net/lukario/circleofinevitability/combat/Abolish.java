@@ -179,7 +179,7 @@ public final class Abolish {
         if (closed || entity.level() != level || !entity.isAlive() || entity.isSpectator()) return false;
         if (entity.position().distanceToSqr(center()) > radius * radius) return false;
         boolean ours = entity.getUUID().equals(owner.getUUID()) || Spells.isFriend(owner, entity);
-        return side == Side.OURS ? ours : !ours && Spells.isEnemy(owner, entity);
+        return side == Side.OURS ? ours : !ours && Spells.isEnemy(owner, entity) && !Zone.escapes(owner, entity);
     }
 
     private void tick() {

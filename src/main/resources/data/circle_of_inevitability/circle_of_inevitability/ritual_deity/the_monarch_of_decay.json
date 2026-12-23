@@ -1,0 +1,157 @@
+{
+  "name": "The Monarch of Decay",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/second_law/the_left_hand.png",
+  "domain": "The Left Hand that Withers All Things; The Mother of Every Sickness; The End that Waits in the Beginning. A Left Hand of Decay of the Second Law Pathway near you hears your prayers, and may answer.",
+  "offering": "minecraft:rotten_flesh",
+  "task": {
+    "kind": "delivery",
+    "description": "Bring 16 rotten flesh to this altar and hand it in, to be returned.",
+    "count": 16,
+    "reward": 12,
+    "cooldown_seconds": 180,
+    "item": "minecraft:rotten_flesh"
+  },
+  "blessing": {
+    "name": "The Patient Path",
+    "per_rank": "What has been sick for long is hard to kill.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "A body used to sickness: half a point of armour toughness.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:armor_toughness",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "What is dying clings on: 1 max health.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "What comes near you falls ill: a hostile near you is weakened for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:weakness",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "Old roots hold: 5% knockback resistance, and 4 seconds of resistance when wounded.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:knockback_resistance",
+            "amount": 0.05,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "wounded",
+            "effect": "minecraft:resistance",
+            "ticks": 80
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "Dust falls softly: 3 seconds of slow falling.",
+        "pulses": [
+          {
+            "when": "falling",
+            "effect": "minecraft:slow_falling",
+            "ticks": 60
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "The hand that withers: 0.5 attack damage.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:attack_damage",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "Everything else ends first: another 1 max health, and a hostile near you slows for 4 seconds.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:slowness",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 8,
+      "points": 8
+    },
+    {
+      "item": "minecraft:fermented_spider_eye",
+      "count": 1,
+      "points": 12
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "procession",
+      "description": "Lure husk, zombie, zombie villager into the eight-block ring. Approach them outside the ring first, then kill them at the table yourself.",
+      "count": 3,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [
+        "minecraft:husk",
+        "minecraft:zombie",
+        "minecraft:zombie_villager"
+      ]
+    },
+    {
+      "kind": "assembly",
+      "description": "Gather six living pigs within eight blocks of this altar at the same time.",
+      "count": 6,
+      "reward": 16,
+      "cooldown_seconds": 480,
+      "targets": [
+        "minecraft:pig"
+      ]
+    },
+    {
+      "kind": "statistic",
+      "description": "Let the thread run out: fish three times successfully.",
+      "count": 3,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "statistic": "minecraft.custom:minecraft.fish_caught"
+    }
+  ]
+}

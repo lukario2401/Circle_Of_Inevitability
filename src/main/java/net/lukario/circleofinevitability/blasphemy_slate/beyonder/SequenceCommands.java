@@ -30,7 +30,7 @@ public class SequenceCommands {
     public static final List<String> PATHWAYS = List.of(
             "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
             "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay","Darkness",
-            "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict");
+            "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law");
 
     @SubscribeEvent
     public static void onRegisterSequenceCommands(RegisterCommandsEvent event) {
@@ -43,7 +43,7 @@ public class SequenceCommands {
                     var player = ctx.getSource().getPlayerOrException();
                     String pathway = SoulCore.getPathway(player);
                     if (AbilityGuide.PATHWAYS.containsKey(pathway)) {
-                        PacketHandler.sendToPlayer(new COpenGuidePacket(pathway, SoulCore.getSequence(player)), player);
+                        PacketHandler.sendToPlayer(COpenGuidePacket.of(player, pathway), player);
                     } else {
                         ctx.getSource().sendSuccess(() -> info(player), false);
                     }

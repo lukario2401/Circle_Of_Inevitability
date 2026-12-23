@@ -16,7 +16,7 @@ public final class Support {
         for(var rule:BLOCKERS)if(rule.test(provider,receiver))return true;
         return false;
     }
-    public static void heal(LivingEntity provider,LivingEntity receiver,float amount){if(!blocked(provider,receiver))receiver.heal(amount);}
+    public static void heal(LivingEntity provider,LivingEntity receiver,float amount){if(!blocked(provider,receiver))Healing.apply(provider,receiver,amount);}
     public static boolean effect(LivingEntity provider,LivingEntity receiver,MobEffectInstance effect){
         return !blocked(provider,receiver)&&receiver.addEffect(effect,provider);
     }

@@ -706,6 +706,7 @@ public class ProfanePresbyter {
             case "Death" -> 0xB0C9D8C5;
             case "Chaos Mist" -> 0xB0A6A6A6;                              // gray (chaos_mist/ChaosMistPathwayFx)
             case "Eternal Edict" -> 0xB0C9D6E8;                      // moonlit silver (eternal_edict/EternalEdictFx)
+            case "Second Law" -> 0xB0B7C23A;                         // sickly yellow-green (second_law/SecondLawFx)
             case "Hanged Man" -> 0xB05A2A7A;                         // shadow violet (hanged_man/HangedManPathwayFx)
             case "Eternal Aeon" -> 0xB08C93A8;                       // slate ash (eternal_aeon/EternalAeonFx)
             case "Red Priest" -> 0xB0FF4A1A;

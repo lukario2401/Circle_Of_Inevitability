@@ -42,6 +42,7 @@ import java.util.UUID;
  *   SoulPact.Pact pact = SoulPact.make(player, creature, Term.NO_HARM, Twist.LONGER, null);
  *   SoulPact.of(entity)   between(a, b)   end(sl, pact)   breach(sl, pact, breaker)
  *   SoulPact.onMade(...)   onBroken(...)
+ *   SoulPact.addEscape(who -> ...)      // while it says true, no contract is enforced on this one (it stays signed)
  *
  * The terms: NO_HARM neither hurts the other; SHARE_DAMAGE half of what one suffers lands on the other; PAYMENT the
  * signer pays every 2 minutes and the maker leaves it alone for it; SECRET the signer may not use one chosen ability and
@@ -169,7 +170,7 @@ public final class SoulPact {
     static {
         Casts.addAnyCasterListener((caster, sl, cast) -> {
             for (Pact pact : of(caster)) {
-                if (pact.term == Term.SECRET && pact.signer.equals(caster.getUUID()) && pact.secret.equals(cast.name()))
+                if (pact.term == Term.SECRET && pact.signer.equals(caster.getUUID()) && pact.secret.equals(cast.name()) && !escapes(caster))
                     breach(sl, pact, caster);
             }
         });
@@ -182,6 +183,19 @@ public final class SoulPact {
     public static void onMade(Made listener) { MADE.add(listener); }
 
     public static void onBroken(Broken listener) { BROKEN.add(listener); }
+
+    private static final List<java.util.function.Predicate<LivingEntity>> ESCAPES = new ArrayList<>();
+
+    /**
+     * Once, in a static block: while it says true, no contract is enforced on this one (it may do harm, keeps its healing,
+     * shares no wound, pays nothing). Asked only at the moment a contract would act, so a rule may use itself up.
+     */
+    public static void addEscape(java.util.function.Predicate<LivingEntity> escape) { ESCAPES.add(escape); }
+
+    private static boolean escapes(LivingEntity who) {
+        for (var escape : ESCAPES) if (escape.test(who)) return true;
+        return false;
+    }
 
     // =========================
     // Reading and writing
@@ -299,7 +313,7 @@ public final class SoulPact {
         if (passing || !(victim.level() instanceof ServerLevel sl) || event.getAmount() <= 0
                 || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return;
         Pact pact = between(attacker, victim);
-        if (pact != null && pact.forbidsHarmBy(attacker)) breach(sl, pact, attacker);
+        if (pact != null && pact.forbidsHarmBy(attacker) && !escapes(attacker)) breach(sl, pact, attacker);
     }
 
     @SubscribeEvent(priority = Priority.LOW)
@@ -308,7 +322,7 @@ public final class SoulPact {
         if (passing || !(victim.level() instanceof ServerLevel sl) || event.getAmount() <= 0) return;
         for (Pact pact : of(victim)) {
             if (pact.term != Term.SHARE_DAMAGE || pact.twist == Twist.ONE_SIDED && pact.signer.equals(victim.getUUID())) continue;
-            if (!(sl.getEntity(pact.other(victim)) instanceof LivingEntity other) || !other.isAlive()) continue;
+            if (!(sl.getEntity(pact.other(victim)) instanceof LivingEntity other) || !other.isAlive() || escapes(other)) continue;
             float half = event.getAmount() / 2f;
             event.setAmount(half);
             passing = true;
@@ -327,7 +341,7 @@ public final class SoulPact {
         LivingEntity healed = event.getEntity();
         if (passing || !(healed.level() instanceof ServerLevel sl) || event.getAmount() <= 0) return;
         for (Pact pact : of(healed)) {
-            if (pact.twist != Twist.TITHE || !pact.signer.equals(healed.getUUID())) continue;
+            if (pact.twist != Twist.TITHE || !pact.signer.equals(healed.getUUID()) || escapes(healed)) continue;
             float tenth = event.getAmount() * TITHE_SHARE;
             event.setAmount(event.getAmount() - tenth);
             LivingEntity maker = find(sl, pact.maker);
@@ -358,7 +372,7 @@ public final class SoulPact {
                 continue;
             }
             if (pact.term == Term.PAYMENT && pact.signer.equals(signer.getUUID()) && other != null
-                    && (pact.until - sl.getGameTime()) % PAY_EVERY < 20) pay(sl, pact, signer, other);
+                    && (pact.until - sl.getGameTime()) % PAY_EVERY < 20 && !escapes(signer)) pay(sl, pact, signer, other);
         }
     }
 

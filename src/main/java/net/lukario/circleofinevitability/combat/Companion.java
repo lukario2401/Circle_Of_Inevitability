@@ -110,8 +110,20 @@ public final class Companion {
                 .stream().min(Comparator.comparingDouble(self::distanceToSqr)).orElse(null);
     }
 
+    private static final java.util.List<Function<Entity, @Nullable UUID>> OWNERS = new java.util.ArrayList<>();
+
+    /** Whose companion it is, if its kind was told to countAsAllies and it serves its owner now. Null: nobody's. */
+    public static @Nullable UUID ownerOf(Entity entity) {
+        for (Function<Entity, @Nullable UUID> rule : OWNERS) {
+            UUID owner = rule.apply(entity);
+            if (owner != null) return owner;
+        }
+        return null;
+    }
+
     /** Each companion of this kind that 'serving' accepts counts as an ally of its owner: their spells pass it by. */
     public static <T extends Entity> void countAsAllies(Class<T> type, Predicate<T> serving, Function<T, @Nullable UUID> owner) {
+        OWNERS.add(one -> type.isInstance(one) && serving.test(type.cast(one)) ? owner.apply(type.cast(one)) : null);
         Spells.addAllyCheck((caster, other) -> {
             if (!type.isInstance(other)) return false;
             T companion = type.cast(other);

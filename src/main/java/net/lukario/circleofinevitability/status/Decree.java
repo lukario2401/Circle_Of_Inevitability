@@ -92,6 +92,7 @@ import java.util.function.Predicate;
  *   Decree.violations(entity)               // its Violations in every Decree it is in now (combat/Disorder counts them)
  *   Decree.inReality(entity)                // inside an Imperative: Reality
  *   Decree.addImmunity((owner, entity, rule) -> ...)      // some cannot be bound (a higher Sequence, an Order Proxy)
+ *   Zone.addEscape((owner, entity) -> ...)                // some slip it once it has caught them (a loophole)
  *
  * Kit statuses ask it themselves (Concealment.hide, Substitute, DeathWard, Marionette.control), the ability keys ask
  * Decree.blocksKey (network/SKeyPressAbility...Used). Not saved: a server restart lifts every Decree.
@@ -403,7 +404,7 @@ public final class Decree {
     private boolean bound(LivingEntity entity, Rule rule) {
         if (closed || rule == Rule.REALITY || !rules.contains(rule)) return false;
         if (!binds(entity, rule)) return false;
-        return covers(entity);
+        return covers(entity) && !Zone.escapes(owner, entity);
     }
 
     /** Would this one be held to 'rule' by this Decree if it stood in it (who it is, not where). */
@@ -442,6 +443,7 @@ public final class Decree {
 
     /** One beat for one inside: what the Rules keep from it. */
     private void enforce(LivingEntity entity) {
+        if (bindsAny(entity) && Zone.escapes(owner, entity)) return;            // a small Decree's zone does not ask
         if (rules.contains(Rule.PASSAGE) && binds(entity, Rule.PASSAGE)) {
             boolean flew = false;
             if (entity instanceof Player player && !player.isCreative()) {
@@ -507,7 +509,7 @@ public final class Decree {
             if (covers(entity)) continue;
             Vec3 away = entity.position().subtract(center);
             double flat = Math.sqrt(away.x * away.x + away.z * away.z);
-            if (flat > radius + 24 || !binds(entity, Rule.FLEEING)) {
+            if (flat > radius + 24 || !binds(entity, Rule.FLEEING) || Zone.escapes(owner, entity)) {
                 it.remove();
                 continue;
             }
@@ -543,6 +545,7 @@ public final class Decree {
             if (!decree.rules.contains(Rule.REALITY) || !decree.covers(entity)) continue;
             if (entity.getUUID().equals(decree.owner.getUUID())) continue;               // its owner's casts are Order
             if (spared != null && spared.getUUID().equals(decree.owner.getUUID())) continue;
+            if (Zone.escapes(decree.owner, entity)) continue;
             return decree;
         }
         return null;
