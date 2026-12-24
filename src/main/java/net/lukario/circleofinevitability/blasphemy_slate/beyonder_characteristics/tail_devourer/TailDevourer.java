@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
+import net.lukario.circleofinevitability.combat.Devoured;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,7 @@ import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -96,7 +98,7 @@ public final class TailDevourer {
             .entry("bite", icon("bite"), "Bite", GLUTTON, TailDevourerGlutton.BITE_COST, 0, TailDevourerGlutton::bite)
             .description("Lunge at the enemy you look at and bite. Half the damage heals you, it fills your food bar, and you borrow the creature's taste for 30 seconds. Bite whoever you have Deprived to keep an ability.")
             .entry("crunch", icon("crunch"), "Crunch", GLUTTON, TailDevourerGlutton.CRUNCH_COST, 0, TailDevourerGlutton::crunch)
-            .description("Bite what your enemy holds: it lets go, and its armour counts for a third less for 8 seconds. Aimed at a block, you bite the block out, up to obsidian.")
+            .description("Bite what your enemy holds: it lets go for 4 seconds, and its armour counts for a third less for 8. Aimed at a block, you bite the block out, up to obsidian.")
             .entry("finish_the_plate", icon("finish_the_plate"), "Finish the Plate", GLUTTON, TailDevourerGlutton.PLATE_COST, 0, TailDevourerGlutton::finishThePlate)
             .description("An enemy under a quarter of its health is eaten: dead, and your food bar is full. Players under 15%, bosses under 4%, and nobody stronger than you.")
             .entry("binge", icon("binge"), "Binge", GLUTTON, TailDevourerGlutton.BINGE_COST, 0, TailDevourerGlutton::binge)
@@ -106,7 +108,7 @@ public final class TailDevourer {
 
     static final AbilityWheel GOURMET_KEY = wheel("tail_devourer_gourmet", "Gourmet")
             .entry("read_the_menu", icon("read_the_menu"), "Read the Menu", GOURMET, TailDevourerGourmet.MENU_COST, 0, TailDevourerGourmet::readTheMenu)
-            .description("For 20 seconds every creature you look at shows its card: health, what hurts it most, its taste and which dishes need it. You do 15% more to whatever you have read.")
+            .description("For 20 seconds every creature you look at shows its card: health, what hurts it most, its taste, whether it is safe to eat and which dishes need it. You do 15% more to whatever you have read.")
             .entry("taste_of_memory", icon("taste_of_memory"), "Taste of Memory", GOURMET, TailDevourerGourmet.MEMORY_COST, 0, TailDevourerGourmet::tasteOfMemory)
             .description("Shortly after a bite or a kill, see what it remembers: a Beyonder's Pathway, Sequence and abilities, or the way to a place an ordinary creature knows.")
             .entry("season", icon("season"), "Season", GOURMET, TailDevourerGourmet.SEASON_COST, 0, TailDevourerGourmet::season)
@@ -124,9 +126,9 @@ public final class TailDevourer {
             .entry("flambe", icon("flambe"), "Flamb\u00e9", CHEF, TailDevourerChef.FLAMBE_COST, 0, TailDevourerChef::flambe)
             .description("Fire leaps out of the pan at everyone in front of you. Double on anyone you have Seasoned.")
             .entry("serve", icon("serve"), "Serve", CHEF, TailDevourerChef.SERVE_COST, 0, TailDevourerChef::serve)
-            .description("The first dish in your bag is eaten on the spot, by the friend you look at or by you.")
+            .description("The first dish in your bag that wears off again is eaten on the spot, by the friend you look at or by you. Dishes that last for good are only eaten by hand.")
             .entry("cocktail", icon("cocktail"), "Cocktail", CHEF, TailDevourerChef.COCKTAIL_COST, 0, TailDevourerChef::cocktail)
-            .description("Throw the first dish in your bag as a drink. Where it breaks, friends get what is good in it and enemies its aftertaste, three times as strong.")
+            .description("Throw the first dish in your bag that wears off again as a drink. Where it breaks, friends get what is good in it and enemies its aftertaste, three times as strong.")
             .entry("bait", icon("bait"), "Bait", CHEF, TailDevourerChef.BAIT_COST, 0, TailDevourerChef::bait)
             .description("Set down a plate that smells like real steak. For 10 seconds mobs near it want nothing else, and the first to eat it is poisoned.");
 
@@ -161,9 +163,9 @@ public final class TailDevourer {
     static final AbilityWheel DEVOURING_KEY = wheel("tail_devourer_devouring", "Devouring")
             .group("Devouring")
             .entry("eat_a_rule", icon("eat_a_rule"), "Eat a Rule", ANGEL, TailDevourerRules.RULE_COST, 0, TailDevourerRules::eatARule)
-            .description("Look at the ground and choose a rule of the world: it is gone within 48 blocks for everyone but you and your friends. Look at someone and only they lose it, twice as long. Spit serves it back, once. Concepts from Sequence 1.")
+            .description("Look at the ground and choose a rule of the world: it is gone within 48 blocks for everyone but you and your friends. Look at someone and only they lose it, twice as long. Spit serves it back, once, as long as it is in your Stomach. Digested, it stays away twice as long. Concepts from Sequence 1.")
             .entry("the_vortex", icon("the_vortex"), "The Vortex", ANGEL, TailDevourerDevouring.VORTEX_COST, 0, TailDevourerDevouring::theVortex)
-            .description("For up to 6 seconds your mouth is a vortex. Every enemy and every shot in front of you slides into it, up to 40 blocks away.")
+            .description("For up to 6 seconds your mouth is a vortex. Every enemy and every shot in front of you slides into it, up to 40 blocks away. A peaceful creature only if you look at it as you open your mouth. Pick it again to shut it.")
             .group("Erasure")
             .entry("devour_the_place", icon("devour_the_place"), "Devour the Place", JUICES, TailDevourerDevouring.PLACE_COST, 0, TailDevourerDevouring::devourThePlace)
             .description("Teeth close around the place you look at. Two seconds later it is gone, with everything inside. The blocks come back after 5 minutes.")
@@ -184,6 +186,9 @@ public final class TailDevourer {
     /** Every wheel, key 1 first. */
     static final List<AbilityWheel> WHEELS = List.of(TRAMP_KEY, GLUTTON_KEY, GOURMET_KEY, CHEF_KEY, DEPRIVER_KEY, HYDRA_KEY, DEVOURING_KEY);
 
+    private static final AbilityWheel.Entry DARK_BOLT = AbilityWheel.guest("dark_bolt", TailDevourerFx.SMALL + "dish_moonlit_steak", "Dark Bolt", TRAMP, Signatures.BOLT_COST,
+            "A bolt of the dark strikes the enemy you look at. You have it from a Moonlit Steak.", "Moonlit Steak", Signatures::darkBolt);
+
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).selectThenFire().noCooldowns()
                 .onCast((player, sl, entry) -> TailDevourerHunger.pay(player, FOOD.getOrDefault(entry.key(), 0)));
@@ -194,7 +199,12 @@ public final class TailDevourer {
     }
 
     static {
+        for (int i = 0; i < WHEELS.size(); i++) {
+            int key = i + 1;
+            WHEELS.get(i).guests(player -> guests(player, key));
+        }
         PARTS.forEach(TailDevourerPart::setUp);
+        net.lukario.circleofinevitability.menu.AbilityGuide.addNotes(PATHWAY, TailDevourerGuide::notes);
     }
 
     private TailDevourer() {}
@@ -205,37 +215,37 @@ public final class TailDevourer {
 
     /** Key 1: the Tramp wheel. */
     public static void tailDevourerTramp(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, TRAMP)) TRAMP_KEY.press(player);
+        if (opens(player, bypassClassCheck, TRAMP, TRAMP_KEY)) TRAMP_KEY.press(player);
     }
 
     /** Key 2: the Glutton wheel. */
     public static void tailDevourerGlutton(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, GLUTTON)) GLUTTON_KEY.press(player);
+        if (opens(player, bypassClassCheck, GLUTTON, GLUTTON_KEY)) GLUTTON_KEY.press(player);
     }
 
     /** Key 3: the Gourmet wheel. */
     public static void tailDevourerGourmet(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, GOURMET)) GOURMET_KEY.press(player);
+        if (opens(player, bypassClassCheck, GOURMET, GOURMET_KEY)) GOURMET_KEY.press(player);
     }
 
     /** Key 4: the Chef wheel. */
     public static void tailDevourerChef(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, CHEF)) CHEF_KEY.press(player);
+        if (opens(player, bypassClassCheck, CHEF, CHEF_KEY)) CHEF_KEY.press(player);
     }
 
     /** Key 5: the Depriver wheel. */
     public static void tailDevourerDepriver(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, DEPRIVER)) DEPRIVER_KEY.press(player);
+        if (opens(player, bypassClassCheck, DEPRIVER, DEPRIVER_KEY)) DEPRIVER_KEY.press(player);
     }
 
     /** Key 6: the Sea Monster and Hydra wheel. */
     public static void tailDevourerHydra(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, SEA_MONSTER)) HYDRA_KEY.press(player);
+        if (opens(player, bypassClassCheck, SEA_MONSTER, HYDRA_KEY)) HYDRA_KEY.press(player);
     }
 
     /** Key 7: the Devouring wheel. */
     public static void tailDevourerDevouring(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (ready(player, bypassClassCheck, ANGEL)) DEVOURING_KEY.press(player);
+        if (opens(player, bypassClassCheck, ANGEL, DEVOURING_KEY)) DEVOURING_KEY.press(player);
     }
 
     // =========================
@@ -338,6 +348,18 @@ public final class TailDevourer {
     static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
         if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY)) return false;
         return Beyonder.hasSequence(player, sequence);
+    }
+
+    /** A key opens at its Sequence, and before that for whoever has eaten something that belongs on it. */
+    private static boolean opens(Player player, boolean bypassClassCheck, int sequence, AbilityWheel wheel) {
+        return ready(player, bypassClassCheck, sequence) || ready(player, bypassClassCheck, TRAMP) && !wheel.guestsOf(player).isEmpty();
+    }
+
+    /** What stands on this player's key (1 to 7) besides the Pathway's own: abilities eaten from others, and a Moonlit Steak's bolt. */
+    private static List<AbilityWheel.Entry> guests(Player player, int key) {
+        List<AbilityWheel.Entry> guests = new ArrayList<>(Devoured.guestsFor(player, key));
+        if (key == 4 && Signatures.hasDarkBolt(player)) guests.addFirst(DARK_BOLT);
+        return guests;
     }
 
     /** How much stronger an ability unlocked at 'sequence' is for this caster (1 at that Sequence). */

@@ -156,6 +156,13 @@ public final class Abolish {
         if (found != null) found.end();
     }
 
+    /** Every abolition of this owner ends now. How many there were. */
+    public static int closeAll(LivingEntity owner) {
+        List<Abolish> its = OPEN.stream().filter(a -> a.owner.getUUID().equals(owner.getUUID())).toList();
+        its.forEach(Abolish::end);
+        return its.size();
+    }
+
     /** Is this entity under an abolition of 'rule' for 'side' where it stands now. */
     public static boolean holds(LivingEntity entity, Rule rule, Side side) {
         if (entity == null || OPEN.isEmpty()) return false;

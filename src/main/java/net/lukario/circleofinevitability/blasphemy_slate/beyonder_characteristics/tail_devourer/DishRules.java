@@ -1,5 +1,8 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer;
 
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.ModDataComponents;
@@ -157,10 +160,15 @@ public final class DishRules {
     @SubscribeEvent
     public static void onDishDrops(LivingDropsEvent event) {
         if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !Traits.has(player, BeyonderDishes.LIGHT_FINGERS)) return;
-        if (event.getEntity() instanceof Player || player.getRandom().nextInt(ONE_MORE_IN) != 0) return;
+        if (event.getEntity() instanceof Player || mayCarry(event.getEntity()) || player.getRandom().nextInt(ONE_MORE_IN) != 0) return;
         List<ItemEntity> worth = event.getDrops().stream().filter(drop -> drop.getItem().getMaxStackSize() > 1 && !drop.getItem().has(ModDataComponents.CHARACTERISTIC.get())).toList();
         if (worth.isEmpty()) return;
         ItemEntity one = worth.get(player.getRandom().nextInt(worth.size()));
         event.getDrops().add(new ItemEntity(one.level(), one.getX(), one.getY(), one.getZ(), one.getItem().copyWithCount(1)));
+    }
+
+    /** It can have things on it that somebody gave it: those would double. */
+    private static boolean mayCarry(LivingEntity one) {
+        return one instanceof InventoryCarrier || one instanceof AbstractHorse || one instanceof Mob mob && mob.canPickUpLoot();
     }
 }

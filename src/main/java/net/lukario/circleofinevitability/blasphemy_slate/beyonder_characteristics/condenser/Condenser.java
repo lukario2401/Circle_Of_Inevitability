@@ -589,7 +589,7 @@ public class Condenser {
         }
         if (now - player.getPersistentData().getLongOr(STILL_SINCE, now) < STARGAZING_STILL) return;
         if (!sl.canSeeSky(player.blockPosition().above())) return;
-        float share = STARGAZING_REGEN * (sl.isDarkOutside() ? STARGAZING_NIGHT : 1f);
+        float share = STARGAZING_REGEN * (net.lukario.circleofinevitability.status.Nocturnality.isNight(player) ? STARGAZING_NIGHT : 1f);
         float extra = Beyonder.spiritualityRegenPerTick(player) * 20f * share;
         SoulCore.setSpiritualityQuietly(player, Math.min(Beyonder.maxSpirituality(player), SoulCore.getSpirituality(player) + extra));
         CondenserFx.stargazing(sl, player);

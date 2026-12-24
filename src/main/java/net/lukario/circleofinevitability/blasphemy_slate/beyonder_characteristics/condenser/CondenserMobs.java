@@ -211,7 +211,7 @@ public final class CondenserMobs {
             mob.getPersistentData().putLong(Condenser.STILL_SINCE, sl.getGameTime());
         } else if (sl.getGameTime() - mob.getPersistentData().getLongOr(Condenser.STILL_SINCE, sl.getGameTime()) >= Condenser.STARGAZING_STILL
                 && sl.canSeeSky(mob.blockPosition().above())) {
-            float share = Condenser.STARGAZING_REGEN * (sl.isDarkOutside() ? Condenser.STARGAZING_NIGHT : 1f);
+            float share = Condenser.STARGAZING_REGEN * (net.lukario.circleofinevitability.status.Nocturnality.isNight(mob) ? Condenser.STARGAZING_NIGHT : 1f);
             net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpirituality.add(mob,
                     net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpirituality.regenPerTick(mob) * 20 * share);
             CondenserFx.stargazing(sl, mob);

@@ -139,6 +139,13 @@ public final class PlainField {
         if (field != null) field.end();
     }
 
+    /** Every plain field of this owner ends now. How many there were. */
+    public static int closeAll(LivingEntity owner) {
+        List<PlainField> its = OPEN.stream().filter(field -> field.owner.getUUID().equals(owner.getUUID())).toList();
+        its.forEach(PlainField::end);
+        return its.size();
+    }
+
     // =========================
     // Internals
     // =========================

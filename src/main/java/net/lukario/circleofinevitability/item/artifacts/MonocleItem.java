@@ -409,6 +409,14 @@ public final class MonocleItem extends SealedArtifactItem {
         if (!player.isCreative() && !Suppression.complete(player)) setLost(player, lost + Suppression.scale(player, ID, GAZE_COST));
     }
 
+    /** The gaze of stage III without wearing it, and without losing anything (a Tail Devourer who has eaten the Monocle). False: nobody there. */
+    public static boolean look(ServerLevel level, ServerPlayer player) {
+        LivingEntity target = Spells.aimLiving(player, level, GAZE_RANGE, true, e -> !(e instanceof ArmorStand) && !Concealment.isHidden(e));
+        if (target == null) return false;
+        if (player.isShiftKeyDown() || !(target instanceof Mob mob) || Spells.isFriend(player, mob) || !pullThreads(level, player, mob)) inspect(level, player, target);
+        return true;
+    }
+
     static boolean pullThreads(ServerLevel level, ServerPlayer player, Mob mob) {
         if (mob.getMaxHealth() > THREADS_MAX_HEALTH || Marionette.isMarionette(mob)) {
             player.sendOverlayMessage(Component.literal(mob.getName().getString() + "'s threads are too thick to pull.")

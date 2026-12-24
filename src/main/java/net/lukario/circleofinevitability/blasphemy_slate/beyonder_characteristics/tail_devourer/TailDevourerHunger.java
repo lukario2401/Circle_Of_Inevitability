@@ -302,7 +302,7 @@ final class TailDevourerHunger implements TailDevourerPart {
     }
 
     private static void fights(LivingEntity one, LivingEntity other) {
-        if (one instanceof ServerPlayer player && TailDevourer.isTailDevourer(player, TailDevourer.TRAMP) && Spells.isFoe(player, other))
+        if (one instanceof ServerPlayer player && TailDevourer.isTailDevourer(player, TailDevourer.TRAMP) && Spells.isFoe(player, other) && !Spells.isFriend(player, other))
             belly(player).fight = player.level().getGameTime();
     }
 
@@ -390,7 +390,7 @@ final class TailDevourerHunger implements TailDevourerPart {
         if (belly.stomachShown.equals(shows)) return;
         belly.stomachShown = shows;
         if (shows.isEmpty()) HudCounter.hide(player, HUD_STOMACH);
-        else HudCounter.show(player, HUD_STOMACH, TailDevourerFx.SMALL + "morsel_" + newest.kind.id, newest.name, inside.size(), room, newest.rgb & 0xFFFFFF);
+        else HudCounter.show(player, HUD_STOMACH, Morsels.icon(newest), newest.name, inside.size(), room, newest.rgb & 0xFFFFFF);
     }
 
     /** Whoever has left the Pathway: the counters go with it. */

@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.EntitySight;
 import net.lukario.circleofinevitability.combat.Information;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.SidePrompt;
@@ -330,7 +331,7 @@ final class EverlastingPassives implements EverlastingPart {
         LivingEntity victim = event.getEntity();
         DamageSource source = event.getSource();
         if (needsBody(source)) return isPureMind(victim);
-        if (!isPlain(source, victim) || !Everlasting.isEverlasting(victim, Everlasting.VOICE) || victim.getRandom().nextFloat() >= PASSES_THROUGH) return false;
+        if (!isPlain(source, victim) || !Everlasting.isEverlasting(victim, Everlasting.VOICE) || !Leaning.comes(victim.getRandom(), PASSES_THROUGH, victim, source.getEntity())) return false;
         if (victim.level() instanceof ServerLevel sl) EverlastingFxHigher.formWhispers(sl, victim);
         return true;
     }

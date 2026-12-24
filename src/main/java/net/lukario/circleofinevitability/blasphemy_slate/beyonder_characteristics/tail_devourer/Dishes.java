@@ -80,7 +80,7 @@ final class Dishes {
             new Spice("golden_carrot", "Golden Carrot", Items.GOLDEN_CARROT, "minecraft:textures/item/golden_carrot.png", "Four portions instead of one."),
             new Spice("fermented_spider_eye", "Fermented Spider Eye", Items.FERMENTED_SPIDER_EYE, "minecraft:textures/item/fermented_spider_eye.png", "Only the aftertaste is left. Made for Cocktail."),
             new Spice("fire", "A morsel of fire", null, TailDevourerFx.SMALL + "morsel_energy", "Your blows also burn."),
-            new Spice("lightning", "A morsel of lightning", null, TailDevourerFx.SMALL + "morsel_energy", "Your blows also jump to a second enemy."),
+            new Spice("lightning", "A morsel of lightning", null, TailDevourerFx.SMALL + "morsel_lightning", "Your blows also jump to a second enemy."),
             new Spice("corruption", "A morsel of corruption", null, TailDevourerFx.SMALL + "morsel_corruption", "The dish never wears off. Neither does its aftertaste."));
 
     static final Traits.Trait BURNING = Traits.trait("dish_burning_blows", "Your blows set enemies alight.").good()

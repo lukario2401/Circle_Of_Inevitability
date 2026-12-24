@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobSpirit
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.SidePrompt;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -434,7 +435,7 @@ public final class ChaosMistPathwayVortex {
     static boolean attacked(LivingAttackEvent event) {
         if (passing || !(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == player) return false;
         Vortex vortex = OPEN.get(player);
-        if (vortex == null || !vortex.parties.contains(attacker.getUUID()) || player.getRandom().nextFloat() >= MISS) return false;
+        if (vortex == null || !vortex.parties.contains(attacker.getUUID()) || !Leaning.comes(player.getRandom(), MISS, player, attacker)) return false;
         ChaosMistPathwayFxHigher.passedThrough((ServerLevel) player.level(), player);
         return true;
     }

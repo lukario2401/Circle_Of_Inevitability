@@ -144,6 +144,16 @@ public final class Shot {
     SlashFx streak() { return trail; }
     Hit hitAction() { return onHit; }
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> SURE = new java.util.ArrayList<>();
+
+    /** Once: while it says true for a caster, their shots fly at whoever they look at and nobody gets out of the way in time. */
+    public static void addSure(java.util.function.Predicate<LivingEntity> rule) { SURE.add(rule); }
+
+    private static boolean isSure(LivingEntity owner) {
+        for (var rule : SURE) if (rule.test(owner)) return true;
+        return false;
+    }
+
     // ---------- firing ----------
 
     /**
@@ -155,6 +165,9 @@ public final class Shot {
             LivingEntity target=Spells.aimEnemy(owner,sl,range);
             if(target!=null)direction=Prediction.aim(owner,target,from,speed);
         }
+        boolean sure = isSure(owner);
+        LivingEntity sureOf = sure ? Spells.aimEnemy(owner, sl, range) : null;
+        if (sureOf != null) direction = sureOf.getBoundingBox().getCenter().subtract(from);
         Vec3 dir = direction.normalize();
         Vec3 far = from.add(dir.scale(range));
         BlockHitResult wall = sl.clip(new ClipContext(from, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, owner));
@@ -203,7 +216,7 @@ public final class Shot {
                 int when = windup + (int) Math.round(flight * along / distance);
                 Later.run(sl, when, () -> {
                     if (!target.isAlive() || target.level() != sl) return;
-                    if (Spells.distanceToBody(target, at) > width + DODGE_ROOM) return;    // it got out of the way
+                    if (!sure && Spells.distanceToBody(target, at) > width + DODGE_ROOM) return;    // it got out of the way
                     hit.hit(target, at);
                 });
             }

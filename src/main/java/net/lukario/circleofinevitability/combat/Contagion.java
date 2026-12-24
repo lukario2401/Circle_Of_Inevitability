@@ -175,12 +175,26 @@ public final class Contagion {
     // =========================
 
     private void infect(Outbreak outbreak, LivingEntity victim, int stage) {
+        if (isImmune(victim)) return;
         if (onCatch != null) onCatch.run(victim, stage);
         carry(outbreak, victim, stage, 0);
     }
 
+    private static final List<java.util.function.Predicate<LivingEntity>> IMMUNITIES = new ArrayList<>();
+
+    /** Once: nobody this says true for catches any outbreak, and one they carry is gone at its next beat. */
+    public static void addImmunity(java.util.function.Predicate<LivingEntity> rule) {
+        IMMUNITIES.add(rule);
+    }
+
+    private static boolean isImmune(LivingEntity victim) {
+        for (var rule : IMMUNITIES) if (rule.test(victim)) return true;
+        return false;
+    }
+
     private void carry(Outbreak outbreak, LivingEntity victim, int stage, int carried) {
         ServerLevel sl = outbreak.sl;
+        if (isImmune(victim)) return;
         if (!Spells.casterStillHere(outbreak.owner, sl)) return;
         if (victim.level() != sl) return;                                    // gone to another dimension
         if (!victim.isAlive()) {

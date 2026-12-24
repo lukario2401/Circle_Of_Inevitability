@@ -66,6 +66,10 @@ import java.util.function.ToDoubleFunction;
  * - A wheel with more than LIST_ABOVE (6) entries opens as a scrollable list (menu/AbilityList: icon, name, cost and
  *   cooldown on each row, the last pick highlighted) instead of a ring. .asList(true / false) forces either look.
  *
+ * - .guests(player -> List.of(AbilityWheel.guest(...))): more entries for this player alone, after the wheel's own (an ability they
+ *   took from somebody). While there are any, the wheel opens as a list for them. A guest can be the last pick, be selected and
+ *   sealed like any other entry, but it is never copied and is in no catalog. For everyone else the wheel is as it was.
+ *
  * Cast through Beyonder.castUnbound (a stolen ability) there is no screen: the last pick is cast at once,
  * or a random entry if there is none.
  * Saved on the player: the last pick and the cooldowns (in game time), so both survive a relog.
@@ -204,6 +208,48 @@ public final class AbilityWheel {
         AbilityWheel wheel = new AbilityWheel(id, title);
         REGISTRY.put(id, wheel);
         return wheel;
+    }
+
+    private java.util.function.Function<Player, List<Entry>> guests = player -> List.of();
+
+    /** More entries for one player, worked out each time they are needed (see guest). Keep it cheap: it runs on every press. */
+    public AbilityWheel guests(java.util.function.Function<Player, List<Entry>> rule) {
+        this.guests = rule;
+        return this;
+    }
+
+    /**
+     * An entry that belongs to a player and not to a wheel. key: unlike any of the wheel's own, and the same each time (the last pick is
+     * saved by it). cost: checked before the cast and taken when it is DONE; a cast that pays for itself answers FREE.
+     * group: what stands beside its cost in the list.
+     */
+    public static Entry guest(String key, String icon, String name, int sequence, int cost, String description, String group, Cast cast) {
+        Entry entry = new Entry(key, icon, name, sequence, cost, 0, cast);
+        entry.copyable = false;
+        entry.description = player -> description;
+        entry.described = true;
+        entry.group = group;
+        return entry;
+    }
+
+    /** The same as another wheel's entry: its icon, its name, its price for this player. Only the cast is another. */
+    public static Entry guest(String key, Entry like, String description, String group, Cast cast) {
+        Entry entry = guest(key, like.icon, like.name, 9, like.cost, description, group, cast);
+        entry.costBy = like.costBy;
+        entry.free = like.free;
+        return entry;
+    }
+
+    /** What stands on this wheel for this player besides its own entries. */
+    public List<Entry> guestsOf(Player player) {
+        return guests.apply(player);
+    }
+
+    /** Everything this player sees on it: its own entries, then the guests. */
+    public List<Entry> entriesFor(Player player) {
+        List<Entry> all = new ArrayList<>(entries);
+        all.addAll(guestsOf(player));
+        return all;
     }
 
     /** How far from the middle of the screen the icons sit, in GUI pixels (default 72). */
@@ -427,7 +473,7 @@ public final class AbilityWheel {
             cast(serverPlayer, entry);
             return;
         }
-        if (showsAsList()) list(serverPlayer).open(serverPlayer);
+        if (showsAsList() || !guestsOf(player).isEmpty()) list(serverPlayer).open(serverPlayer);
         else menu().open(serverPlayer);
     }
 
@@ -524,7 +570,15 @@ public final class AbilityWheel {
 
     /** The entry the player last cast from this wheel, or null. */
     public Entry lastPick(Player player) {
-        return entry(player.getPersistentData().getStringOr(id + "_last", ""));
+        return entryFor(player, player.getPersistentData().getStringOr(id + "_last", ""));
+    }
+
+    /** The entry with this key that this player has, a guest too, or null. */
+    public Entry entryFor(Player player, String key) {
+        Entry own = entry(key);
+        if (own != null || key.isEmpty()) return own;
+        for (Entry guest : guestsOf(player)) if (guest.key.equals(key)) return guest;
+        return null;
     }
 
     /** The entry with this key, or null. */
@@ -603,14 +657,16 @@ public final class AbilityWheel {
         Entry last = lastPick(player);
         AbilityList list = AbilityList.create(id).title(title);
         if (castsWhileSilenced != null) list.castsWhileSilenced(castsWhileSilenced);
-        for (Entry entry : entries) {
+        List<Entry> shown = entriesFor(player);
+        for (Entry entry : shown) {
             list.row(entry.icon, entry.name, (entry.group.isEmpty() ? "" : entry.group + " \u00b7 ") + details(player, entry))
                     .description(entry.description(player))
                     .locked(!unlocked(player, entry) || !entry.missing(player).isEmpty())
                     .marked(last != null && last.key.equals(entry.key));
         }
         return list.onPick((picker, picks) -> {
-            Entry entry = entries.get(picks.getFirst());
+            Entry entry = shown.get(picks.getFirst());
+            if (entryFor(picker, entry.key) == null) return;                     // a guest that has left meanwhile
             if (selectThenFire) select(picker, entry);
             else cast(picker, entry);
         });

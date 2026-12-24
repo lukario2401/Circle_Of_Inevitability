@@ -10953,5 +10953,1436 @@
         "name": "circle_of_inevitability:everlasting/returns"
       }
     ]
+  },
+  "tail_devourer.hunger_state_sated": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.hunger_state_sated",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_sated_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_sated_2"
+      }
+    ]
+  },
+  "tail_devourer.hunger_state_hungry": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.hunger_state_hungry",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_hungry_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_hungry_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_hungry_3"
+      }
+    ]
+  },
+  "tail_devourer.hunger_state_ravenous": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.hunger_state_ravenous",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_ravenous_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_ravenous_2"
+      }
+    ]
+  },
+  "tail_devourer.hunger_state_starving": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.hunger_state_starving",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_state_starving"
+      }
+    ]
+  },
+  "tail_devourer.starving_bite": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.starving_bite",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/starving_bite_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/starving_bite_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/starving_bite_3"
+      }
+    ]
+  },
+  "tail_devourer.loses_itself": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.loses_itself",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/loses_itself"
+      }
+    ]
+  },
+  "tail_devourer.taste": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.taste",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/taste_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/taste_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/taste_3"
+      }
+    ]
+  },
+  "tail_devourer.dirty_blow_0": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dirty_blow_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_0_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_0_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_0_3"
+      }
+    ]
+  },
+  "tail_devourer.dirty_blow_1": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dirty_blow_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_1_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_1_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_1_3"
+      }
+    ]
+  },
+  "tail_devourer.dirty_blow_2": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dirty_blow_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_2_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_2_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dirty_blow_2_3"
+      }
+    ]
+  },
+  "tail_devourer.hungry_look": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.hungry_look",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/hungry_look"
+      }
+    ]
+  },
+  "tail_devourer.adapt": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.adapt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/adapt"
+      }
+    ]
+  },
+  "tail_devourer.adapted": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.adapted",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/adapted"
+      }
+    ]
+  },
+  "tail_devourer.scrounge": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.scrounge",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/scrounge_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/scrounge_2"
+      }
+    ]
+  },
+  "tail_devourer.scrounge_ingredient": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.scrounge_ingredient",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/scrounge_ingredient"
+      }
+    ]
+  },
+  "tail_devourer.gnaw": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.gnaw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/gnaw_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/gnaw_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/gnaw_3"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/gnaw_4"
+      }
+    ]
+  },
+  "tail_devourer.bite": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.bite",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/bite_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/bite_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/bite_3"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/bite_4"
+      }
+    ]
+  },
+  "tail_devourer.crunch": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.crunch",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/crunch_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/crunch_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/crunch_3"
+      }
+    ]
+  },
+  "tail_devourer.crunch_block": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.crunch_block",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/crunch_block_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/crunch_block_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/crunch_block_3"
+      }
+    ]
+  },
+  "tail_devourer.finish_the_plate": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.finish_the_plate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/finish_the_plate"
+      }
+    ]
+  },
+  "tail_devourer.clean_plate": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.clean_plate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/clean_plate_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/clean_plate_2"
+      }
+    ]
+  },
+  "tail_devourer.binge": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.binge",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/binge_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/binge_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/binge_3"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/binge_4"
+      }
+    ]
+  },
+  "tail_devourer.belch": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.belch",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/belch_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/belch_2"
+      }
+    ]
+  },
+  "tail_devourer.belch_foul": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.belch_foul",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/belch_foul_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/belch_foul_2"
+      }
+    ]
+  },
+  "tail_devourer.read_the_menu": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.read_the_menu",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/read_the_menu"
+      }
+    ]
+  },
+  "tail_devourer.memory": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.memory",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/memory"
+      }
+    ]
+  },
+  "tail_devourer.season_salt": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.season_salt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/season_salt"
+      }
+    ]
+  },
+  "tail_devourer.season_pepper": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.season_pepper",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/season_pepper"
+      }
+    ]
+  },
+  "tail_devourer.season_ice": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.season_ice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/season_ice"
+      }
+    ]
+  },
+  "tail_devourer.season_chili": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.season_chili",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/season_chili"
+      }
+    ]
+  },
+  "tail_devourer.season_vinegar": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.season_vinegar",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/season_vinegar"
+      }
+    ]
+  },
+  "tail_devourer.seasoned_pepper": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.seasoned_pepper",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/seasoned_pepper_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/seasoned_pepper_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/seasoned_pepper_3"
+      }
+    ]
+  },
+  "tail_devourer.pairing_steam": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_steam",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_steam"
+      }
+    ]
+  },
+  "tail_devourer.pairing_fumes": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_fumes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_fumes"
+      }
+    ]
+  },
+  "tail_devourer.pairing_bleed": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_bleed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_bleed"
+      }
+    ]
+  },
+  "tail_devourer.pairing_sleep": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_sleep",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_sleep"
+      }
+    ]
+  },
+  "tail_devourer.pairing_turn": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_turn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_turn"
+      }
+    ]
+  },
+  "tail_devourer.pairing_plain": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_plain",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_plain"
+      }
+    ]
+  },
+  "tail_devourer.pairing_friend": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.pairing_friend",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/pairing_friend"
+      }
+    ]
+  },
+  "tail_devourer.send_it_back": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.send_it_back",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/send_it_back"
+      }
+    ]
+  },
+  "tail_devourer.send_it_back_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.send_it_back_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/send_it_back_opens"
+      }
+    ]
+  },
+  "tail_devourer.stove_begins": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.stove_begins",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/stove_begins"
+      }
+    ]
+  },
+  "tail_devourer.stove_works": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.stove_works",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/stove_works_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/stove_works_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/stove_works_3"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/stove_works_4"
+      }
+    ]
+  },
+  "tail_devourer.stove_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.stove_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/stove_ends"
+      }
+    ]
+  },
+  "tail_devourer.cooked": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.cooked",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/cooked"
+      }
+    ]
+  },
+  "tail_devourer.cooked_for_good": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.cooked_for_good",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/cooked_for_good"
+      }
+    ]
+  },
+  "tail_devourer.carve": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.carve",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/carve_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/carve_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/carve_3"
+      }
+    ]
+  },
+  "tail_devourer.carve_last": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.carve_last",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/carve_last"
+      }
+    ]
+  },
+  "tail_devourer.carve_shot": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.carve_shot",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/carve_shot_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/carve_shot_2"
+      }
+    ]
+  },
+  "tail_devourer.flambe": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.flambe",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/flambe_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/flambe_2"
+      }
+    ]
+  },
+  "tail_devourer.dish_eaten": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dish_eaten",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dish_eaten_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dish_eaten_2"
+      }
+    ]
+  },
+  "tail_devourer.dish_eaten_for_good": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dish_eaten_for_good",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dish_eaten_for_good"
+      }
+    ]
+  },
+  "tail_devourer.serve": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.serve",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/serve"
+      }
+    ]
+  },
+  "tail_devourer.cocktail_flies": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.cocktail_flies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/cocktail_flies"
+      }
+    ]
+  },
+  "tail_devourer.cocktail_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.cocktail_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/cocktail_breaks_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/cocktail_breaks_2"
+      }
+    ]
+  },
+  "tail_devourer.bait": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.bait",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/bait"
+      }
+    ]
+  },
+  "tail_devourer.bait_gone": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.bait_gone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/bait_gone"
+      }
+    ]
+  },
+  "tail_devourer.dark_bolt": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dark_bolt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dark_bolt_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dark_bolt_2"
+      }
+    ]
+  },
+  "tail_devourer.maw": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.maw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/maw"
+      }
+    ]
+  },
+  "tail_devourer.maw_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.maw_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/maw_shuts"
+      }
+    ]
+  },
+  "tail_devourer.swallowed": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.swallowed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/swallowed_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/swallowed_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/swallowed_3"
+      }
+    ]
+  },
+  "tail_devourer.spit": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.spit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/spit_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/spit_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/spit_3"
+      }
+    ]
+  },
+  "tail_devourer.digested": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.digested",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/digested_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/digested_2"
+      }
+    ]
+  },
+  "tail_devourer.overeats": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.overeats",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/overeats"
+      }
+    ]
+  },
+  "tail_devourer.creeper_burst": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.creeper_burst",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/creeper_burst"
+      }
+    ]
+  },
+  "tail_devourer.ender_blink": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.ender_blink",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/ender_blink_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/ender_blink_2"
+      }
+    ]
+  },
+  "tail_devourer.deprive": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.deprive",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/deprive"
+      }
+    ]
+  },
+  "tail_devourer.deprived": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.deprived",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/deprived_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/deprived_2"
+      }
+    ]
+  },
+  "tail_devourer.ability_eaten": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.ability_eaten",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/ability_eaten"
+      }
+    ]
+  },
+  "tail_devourer.ability_returns": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.ability_returns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/ability_returns"
+      }
+    ]
+  },
+  "tail_devourer.eat_corruption": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.eat_corruption",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/eat_corruption"
+      }
+    ]
+  },
+  "tail_devourer.maelstrom": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.maelstrom",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/maelstrom",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "tail_devourer.maelstrom_eats": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.maelstrom_eats",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/maelstrom_eats_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/maelstrom_eats_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/maelstrom_eats_3"
+      }
+    ]
+  },
+  "tail_devourer.maelstrom_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.maelstrom_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/maelstrom_ends"
+      }
+    ]
+  },
+  "tail_devourer.swallow_whole": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.swallow_whole",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/swallow_whole"
+      }
+    ]
+  },
+  "tail_devourer.spat_out": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.spat_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/spat_out"
+      }
+    ]
+  },
+  "tail_devourer.breach_dives": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.breach_dives",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/breach_dives"
+      }
+    ]
+  },
+  "tail_devourer.breach_swims": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.breach_swims",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/breach_swims_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/breach_swims_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/breach_swims_3"
+      }
+    ]
+  },
+  "tail_devourer.breach_up": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.breach_up",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/breach_up",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.seal_eaten": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.seal_eaten",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/seal_eaten"
+      }
+    ]
+  },
+  "tail_devourer.eats_characteristic": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.eats_characteristic",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/eats_characteristic"
+      }
+    ]
+  },
+  "tail_devourer.head_grows": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.head_grows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_grows"
+      }
+    ]
+  },
+  "tail_devourer.head_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.head_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_falls"
+      }
+    ]
+  },
+  "tail_devourer.heads": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.heads",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/heads_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/heads_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/heads_3"
+      }
+    ]
+  },
+  "tail_devourer.nine_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.nine_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/nine_strikes",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.head_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.head_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_strikes_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_strikes_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_strikes_3"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_strikes_4"
+      }
+    ]
+  },
+  "tail_devourer.head_strikes_own": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.head_strikes_own",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_strikes_own_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/head_strikes_own_2"
+      }
+    ]
+  },
+  "tail_devourer.form_4": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.form_3": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.form_2": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.form_1": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.form_0": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_0",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "tail_devourer.form_beats_4": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_beats_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_beats_4"
+      }
+    ]
+  },
+  "tail_devourer.form_beats_3": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_beats_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_beats_3"
+      }
+    ]
+  },
+  "tail_devourer.form_beats_2": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_beats_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_beats_2"
+      }
+    ]
+  },
+  "tail_devourer.form_beats_1": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_beats_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_beats_1"
+      }
+    ]
+  },
+  "tail_devourer.form_beats_0": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_beats_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_beats_0"
+      }
+    ]
+  },
+  "tail_devourer.form_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.form_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/form_ends"
+      }
+    ]
+  },
+  "tail_devourer.ring_closes": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.ring_closes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/ring_closes",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.rule_eaten": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_eaten",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_eaten",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_taken": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_taken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_taken"
+      }
+    ]
+  },
+  "tail_devourer.rule_missing": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_missing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_missing_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_missing_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_missing_3"
+      }
+    ]
+  },
+  "tail_devourer.rule_returns": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_returns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_returns",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_served": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_served",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_served",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_light": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_light",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_light",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_fire": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_fire",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_fire",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_gravity": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_gravity",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_gravity",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_healing": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_healing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_healing",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_edges": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_edges",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_edges",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_armour": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_armour",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_armour",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_shots": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_shots",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_shots",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_passage": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_passage",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_passage",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_emotions": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_emotions",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_emotions",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_memories": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_memories",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_memories",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_spirit",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_consciousness": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_consciousness",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_consciousness",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_day_night": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_day_night",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_day_night",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_good_evil": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_good_evil",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_good_evil",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_order": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_order",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_order",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.rule_disaster": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.rule_disaster",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/rule_disaster",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.vortex_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.vortex_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/vortex_opens",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.vortex": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.vortex",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/vortex_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/vortex_2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/vortex_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.vortex_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.vortex_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/vortex_shuts",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "tail_devourer.teeth_close": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.teeth_close",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/teeth_close",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "tail_devourer.place_gone": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.place_gone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/place_gone",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "tail_devourer.juices_pour": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.juices_pour",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/juices_pour",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "tail_devourer.juices": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.juices",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/juices_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/juices_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/juices_3"
+      }
+    ]
+  },
+  "tail_devourer.dissolved": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.dissolved",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/dissolved_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dissolved_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/dissolved_3"
+      }
+    ]
+  },
+  "tail_devourer.own_mind": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.own_mind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/own_mind"
+      }
+    ]
+  },
+  "tail_devourer.convergence": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.convergence",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/convergence",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "tail_devourer.drawn": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.drawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/drawn_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/drawn_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/drawn_3"
+      }
+    ]
+  },
+  "tail_devourer.hunger_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.hunger_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/hunger_falls",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "tail_devourer.starves": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.starves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/starves_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/starves_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/starves_3"
+      }
+    ]
+  },
+  "tail_devourer.own_tail": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.own_tail",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/own_tail",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.own_tail_bursts": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.own_tail_bursts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/own_tail_bursts_1"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/own_tail_bursts_2"
+      },
+      {
+        "name": "circle_of_inevitability:tail_devourer/own_tail_bursts_3"
+      }
+    ]
+  },
+  "tail_devourer.anew": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.anew",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/anew",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "tail_devourer.layer_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.layer_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/layer_opens",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_next": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_next",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_next",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_1": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_1",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_2": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_2",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_3": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_3",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_4": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_4",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_5": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_5",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.course_6": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.course_6",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/course_6",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "tail_devourer.layer_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.tail_devourer.layer_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:tail_devourer/layer_shuts",
+        "attenuation_distance": 128
+      }
+    ]
   }
 }

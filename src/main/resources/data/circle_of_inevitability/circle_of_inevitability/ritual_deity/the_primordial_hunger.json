@@ -1,0 +1,165 @@
+{
+  "name": "The Primordial Hunger",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/tail_devourer/swallow_your_own_tail.png",
+  "domain": "The Mouth that Was There Before the First Meal; The Maw at the End of Every Road; The One Who Bites Its Own Tail. A Hydra of the Tail Devourer Pathway near you hears your prayers, and may answer.",
+  "offering": "minecraft:cooked_beef",
+  "task": {
+    "kind": "delivery",
+    "description": "Bring 16 steaks to this altar and hand them in. You will not see them again.",
+    "count": 16,
+    "reward": 12,
+    "cooldown_seconds": 180,
+    "item": "minecraft:cooked_beef"
+  },
+  "blessing": {
+    "name": "The Empty Path",
+    "per_rank": "There is always room for one more.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "You eat well: 1 max health.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "Teeth: 0.5 attack damage.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:attack_damage",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "What bleeds has to eat: 4 seconds of regeneration when wounded.",
+        "pulses": [
+          {
+            "when": "wounded",
+            "effect": "minecraft:regeneration",
+            "ticks": 80
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "You reach for the last piece first: 0.25 blocks more reach.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:entity_interaction_range",
+            "amount": 0.25,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "They see how you look at them: a hostile near you is weakened for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:weakness",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "Heavy with everything you ate: 5% knockback resistance and half a point of armour toughness.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:knockback_resistance",
+            "amount": 0.05,
+            "operation": "add_value"
+          },
+          {
+            "attribute": "minecraft:armor_toughness",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "Still hungry: another 1 max health and 0.5 attack damage.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          },
+          {
+            "attribute": "minecraft:attack_damage",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:cooked_beef",
+      "count": 8,
+      "points": 8
+    },
+    {
+      "item": "minecraft:cake",
+      "count": 1,
+      "points": 12
+    },
+    {
+      "item": "minecraft:rotten_flesh",
+      "count": 16,
+      "points": 6
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "statistic",
+      "description": "Share a table with the Hunger: eat seven slices of cake.",
+      "count": 7,
+      "reward": 12,
+      "cooldown_seconds": 240,
+      "statistic": "minecraft.custom:minecraft.eat_cake_slice"
+    },
+    {
+      "kind": "assembly",
+      "description": "Set the table: gather six living cows within eight blocks of this altar at the same time.",
+      "count": 6,
+      "reward": 16,
+      "cooldown_seconds": 480,
+      "targets": [
+        "minecraft:cow"
+      ]
+    },
+    {
+      "kind": "procession",
+      "description": "Lure slime, spider, hoglin into the eight-block ring: all that is mostly mouth. Approach them outside the ring first, then kill them at the table yourself.",
+      "count": 2,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [
+        "minecraft:slime",
+        "minecraft:spider",
+        "minecraft:hoglin"
+      ]
+    },
+    {
+      "kind": "delivery",
+      "description": "Bring 8 baked potatoes to this altar and hand them in, as a side dish.",
+      "count": 8,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "item": "minecraft:baked_potato"
+    }
+  ]
+}

@@ -29,6 +29,8 @@ import java.util.List;
  * The darkness is the light where it stands (block light, and sky light, which counts for a quarter by night),
  * or 1 inside forced night. Spells.inDaylight is the other half of this.
  *
+ * A place without any light, or without day and night at all: addSkyRule(...), which everything here obeys, and isNight(entity) for powers
+ * that only want to know the hour.
  * Forced night on a place is not saved (it ends with a restart); on an entity it is saved with it. It changes only
  * what darkness() says: the sky players see is not touched.
  *
@@ -49,6 +51,38 @@ public final class Nocturnality {
     public static void forceDay(ServerLevel sl, Vec3 at, double radius, int ticks) { DAYS.add(new Night(sl,at,radius,sl.getGameTime()+ticks)); }
     public static boolean isForcedDay(ServerLevel sl, Vec3 at) { DAYS.removeIf(d->d.until()<=d.level().getGameTime()); return DAYS.stream().anyMatch(d->d.level()==sl && d.center().distanceToSqr(at)<=d.radius()*d.radius()); }
 
+
+    /** DARK: no light at all, whatever shines. NEITHER: it is no day and no night, and nothing that feeds on either gets anything. */
+    public enum Sky { DARK, NEITHER }
+
+    /** Null: this rule says nothing there. entity: may be null, then it is only about the place. */
+    @FunctionalInterface
+    public interface SkyRule { Sky at(Level level, Vec3 spot, Entity entity); }
+
+    private static final List<SkyRule> SKY_RULES = new ArrayList<>();
+
+    /** Once: somewhere, or for someone, the light or the hour of the day no longer counts. It wins over forceDay and forceNight. */
+    public static void addSkyRule(SkyRule rule) { SKY_RULES.add(rule); }
+
+    /** Null almost always. DARK when two rules disagree. */
+    public static Sky skyAt(Level level, Vec3 spot, Entity entity) {
+        Sky found = null;
+        for (SkyRule rule : SKY_RULES) {
+            Sky sky = rule.at(level, spot, entity);
+            if (sky == Sky.DARK) return sky;
+            if (sky != null) found = sky;
+        }
+        return found;
+    }
+
+    private static Sky skyOf(Entity entity) { return SKY_RULES.isEmpty() ? null : skyAt(entity.level(), entity.position(), entity); }
+
+    /** It is night for this one: outside, or because no light is left where it stands. (isForcedNight is not asked.) */
+    public static boolean isNight(Entity entity) {
+        Sky sky = skyOf(entity);
+        return sky == null ? entity.level().isDarkOutside() : sky == Sky.DARK;
+    }
+
     private Nocturnality() {}
 
     // =========================
@@ -57,6 +91,8 @@ public final class Nocturnality {
 
     /** 0 (full light) to 1 (pitch black), where the entity stands; 1 inside forced night. */
     public static float darkness(Entity entity) {
+        Sky ruled = skyOf(entity);
+        if (ruled != null) return ruled == Sky.DARK ? 1f : 0f;
         if (entity.level() instanceof ServerLevel sl && isForcedDay(sl,entity.position())) return 0f;
         if (isForcedNight(entity)) return 1f;
         Level level = entity.level();
@@ -91,6 +127,8 @@ public final class Nocturnality {
     }
 
     public static boolean isForcedNight(Entity entity) {
+        Sky sky = skyOf(entity);
+        if (sky != null) return sky == Sky.DARK;
         long now = entity.level().getGameTime();
         if (entity.getPersistentData().getLongOr(TAG, 0L) > now) return true;
         if (NIGHTS.isEmpty()) return false;
@@ -104,6 +142,7 @@ public final class Nocturnality {
 
     /** The bright sun of day on it under the open sky, and no forced night. */
     public static boolean inDaySun(Entity entity) {
+        if (skyOf(entity) != null) return false;
         if (entity.level() instanceof ServerLevel sl && isForcedDay(sl,entity.position())) return true;
         Level level = entity.level();
         BlockPos above = entity.blockPosition().above();

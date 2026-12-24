@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonFx.Form;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Prediction;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -198,7 +199,7 @@ final class EternalAeonForm {
             if (victim.level().isClientSide()) return false;
             Form form = wearing(victim);
             if (form == null || form.ordinal() < Form.REDEMPTION.ordinal()) return false;
-            if (victim.getRandom().nextFloat() < FUTURE_MISS) return true;
+            if (Leaning.comes(victim.getRandom(), FUTURE_MISS, victim, event.getSource().getEntity())) return true;
             if (form == Form.AEON) {
                 int hits = victim.getPersistentData().getIntOr(HITS_TAKEN, 0) + 1;
                 victim.getPersistentData().putInt(HITS_TAKEN, hits);

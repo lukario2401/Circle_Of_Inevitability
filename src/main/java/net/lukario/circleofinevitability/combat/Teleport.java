@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Teleport: the one place for an ability to move someone from here to there at once. It asks whether they may go
@@ -54,6 +55,7 @@ public final class Teleport {
     public record WallPass(Vec3 face, Vec3 exit) {}
 
     private static final List<Listener> LISTENERS = new ArrayList<>();
+    private static final List<Predicate<LivingEntity>> STOPS = new ArrayList<>();
 
     private final LivingEntity who;
     private boolean ignoreRoots;
@@ -89,7 +91,7 @@ public final class Teleport {
     /** Puts it at 'feet'. False, and nothing happens, when it may not go. */
     public boolean go(ServerLevel sl, Vec3 feet) {
         if (feet == null || !who.isAlive() || who.level() != sl) return false;
-        if (!ignoreRoots && !canGo(who)) return false;
+        if (isStopped(who) || !ignoreRoots && !canGo(who)) return false;
         Vec3 from = who.position();
         who.teleportTo(feet.x, feet.y, feet.z);
         who.fallDistance = 0;
@@ -113,7 +115,7 @@ public final class Teleport {
     public boolean goTo(ServerLevel to, Vec3 feet) {
         if (to == null || feet == null || !who.isAlive()) return false;
         if (who.level() == to) return go(to, feet);
-        if (!ignoreRoots && !canGo(who)) return false;
+        if (isStopped(who) || !ignoreRoots && !canGo(who)) return false;
         Vec3 from = who.position();
         Entity arrived = who.teleport(new TeleportTransition(to, feet, Vec3.ZERO, who.getYRot(), who.getXRot(),
                 TeleportTransition.DO_NOTHING));
@@ -147,6 +149,16 @@ public final class Teleport {
     /** False while a Teleport root (or a hold that acts as one, such as a Decree against passage) is on it. */
     public static boolean canGo(Entity entity) {
         return !Root.has(entity, RootRestriction.TELEPORT);
+    }
+
+    /** Once: while it says true nothing carries this one anywhere, not even what ignores roots. A combat/Gate of theirs shuts. */
+    public static void addStop(Predicate<LivingEntity> rule) {
+        STOPS.add(rule);
+    }
+
+    public static boolean isStopped(LivingEntity entity) {
+        for (Predicate<LivingEntity> rule : STOPS) if (rule.test(entity)) return true;
+        return false;
     }
 
     public static void addListener(Listener listener) {

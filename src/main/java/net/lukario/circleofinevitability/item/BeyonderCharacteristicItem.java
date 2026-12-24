@@ -81,6 +81,9 @@ public class BeyonderCharacteristicItem extends Item {
             player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.characteristic.empty"));
             return InteractionResult.FAIL;
         }
+        // a Tail Devourer eats what others gamble with
+        if (net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.Eating.eats(serverPlayer, sl, stack, characteristic))
+            return InteractionResult.SUCCESS;
         // the stack shrinks inside consume, before a failed consumption kills the player
         return CharacteristicConsumption.consume(serverPlayer, sl, stack, characteristic)
                 ? InteractionResult.SUCCESS

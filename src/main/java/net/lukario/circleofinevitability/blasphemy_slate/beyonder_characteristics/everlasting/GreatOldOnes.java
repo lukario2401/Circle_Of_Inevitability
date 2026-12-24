@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.OneWay;
 import net.lukario.circleofinevitability.combat.Projection;
 import net.lukario.circleofinevitability.combat.Rewind;
@@ -515,7 +516,7 @@ final class GreatOldOnes {
         DamageSource source = event.getSource();
         if (straying || !(source.getEntity() instanceof LivingEntity one) || one == victim || LivingSecrets.isBiting(victim) || again == victim) return false;
         if (holds(LONGING, one) && LONGING.get(one.getUUID()).by == victim && !Spells.isSpellHit(victim)) return true;
-        if (!holds(ASTRAY, one) || !(one.level() instanceof ServerLevel sl) || one.getRandom().nextFloat() >= STRAYS_CHANCE) return false;
+        if (!holds(ASTRAY, one) || !(one.level() instanceof ServerLevel sl) || !Leaning.comes(one.getRandom(), STRAYS_CHANCE, victim, one)) return false;
         goesAstray(one, event, sl);
         return true;
     }

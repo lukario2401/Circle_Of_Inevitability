@@ -677,6 +677,7 @@ public final class Spells {
 
     /** True by day for a spot under the open sky (sunlight counts as a light source). */
     public static boolean inDaylight(ServerLevel sl, BlockPos pos) {
+        if (net.lukario.circleofinevitability.status.Nocturnality.skyAt(sl, Vec3.atCenterOf(pos), null) != null) return false;      // no light, or no day
         return net.lukario.circleofinevitability.status.Nocturnality.isForcedDay(sl,Vec3.atCenterOf(pos)) || (!sl.isDarkOutside() && sl.canSeeSky(pos));
     }
 

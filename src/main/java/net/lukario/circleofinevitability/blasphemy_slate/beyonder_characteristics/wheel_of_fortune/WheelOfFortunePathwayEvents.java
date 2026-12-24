@@ -121,7 +121,7 @@ public final class WheelOfFortunePathwayEvents {
         // The Luck bar alone (Hex has its own glancing hits): 0.2% a point up to 20% at 100, 30% at 200.
         double luck = net.lukario.circleofinevitability.fate.LuckUse.luck(victim);
         double dodge = active(victim, "blessing") ? 1d / 3 : net.lukario.circleofinevitability.fate.LuckMath.ramp(luck, .002, .2, .3);
-        if (luck > 0 && victim.getRandom().nextDouble() < dodge) {
+        if (luck > 0 && Leaning.comes(victim.getRandom(), dodge, victim, attacker)) {
             net.lukario.circleofinevitability.fate.LuckUse.spendSmall(victim, 1);           // free at Luck 100+
             sl.sendParticles(ParticleTypes.ENCHANT, victim.getX(), victim.getY() + 1, victim.getZ(), 8, .3, .4, .3, .1);
             return true;
@@ -143,7 +143,7 @@ public final class WheelOfFortunePathwayEvents {
             double luck = net.lukario.circleofinevitability.fate.LuckUse.luck(dealer);
             double crit = active(dealer, "blessing") ? .2 : dealer instanceof Player p && Fate.applies(p) && sequence(p) <= 5 ? .1 : .05;
             crit *= net.lukario.circleofinevitability.fate.LuckUse.goodOdds(dealer);              // Luck up to x1.5, Hex down to x0.5
-            if (luck > 0 && dealer.getRandom().nextDouble() < crit) { net.lukario.circleofinevitability.fate.LuckUse.spendSmall(dealer, 1); event.setAmount(event.getAmount() * 1.5f); }
+            if (luck > 0 && Leaning.comes(dealer.getRandom(), crit, dealer, victim)) { net.lukario.circleofinevitability.fate.LuckUse.spendSmall(dealer, 1); event.setAmount(event.getAmount() * 1.5f); }
             if (dealer instanceof Player p && active(p, "serpent") && !Spells.isSpellHit(victim)
                     && !event.getSource().is(DamageTypeTags.IS_PROJECTILE)
                     && victim.getPersistentData().getLongOr(PREFIX + "coil_ready", 0L) <= sl.getGameTime()) {

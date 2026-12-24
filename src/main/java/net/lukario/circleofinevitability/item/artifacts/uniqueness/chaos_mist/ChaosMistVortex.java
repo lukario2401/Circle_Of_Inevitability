@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.network.PacketHandler;
@@ -264,7 +265,7 @@ public final class ChaosMistVortex {
     public static boolean onVortexAttacked(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer owner) || !VortexWeb.inside(owner)) return false;
         if (!fromTheWeb(owner, event.getSource())) return false;
-        if (owner.getRandom().nextFloat() >= ChaosMistTuning.VORTEX_MIST_DODGE) return false;
+        if (!Leaning.comes(owner.getRandom(), ChaosMistTuning.VORTEX_MIST_DODGE, owner, event.getSource().getEntity())) return false;
         if (owner.level() instanceof ServerLevel sl) {
             Vec3 at = owner.position();
             ParticleShapes.burst(sl, ChaosMistFx.WISP, at.add(0, 1, 0), 6, .02, .05);   // the blow passes through mist

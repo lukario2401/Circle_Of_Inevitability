@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.combat.Dome;
 import net.lukario.circleofinevitability.combat.EntitySight;
 import net.lukario.circleofinevitability.combat.HudCounter;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Provoked;
 import net.lukario.circleofinevitability.combat.SequenceGap;
@@ -399,7 +400,7 @@ public final class ChaosMistPathwayOverseer {
             return true;
         }
         int gap = SequenceGap.of(player, target);
-        Command.Heard heard = Command.give(gap, SequenceGap.scale(gap), ODDS, player.getRandom());
+        Command.Heard heard = Command.give(gap, SequenceGap.scale(gap), ODDS, Leaning.roll(player.getRandom(), player, target));
         if (heard.defied()) {
             ChaosMistPathwayFxHigher.defied(sl, target);
             Spells.tell(player, Component.literal(ChaosMistPathwayTable.name(target) + " defies you."));

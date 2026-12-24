@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.GreatOldOne.Thought;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.SpokenWords;
@@ -375,7 +376,7 @@ final class EverlastingLetters implements EverlastingPart {
         if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             if (isMail(victim)) return true;                                        // also where hiding is forbidden: nothing stops a letter
             Thought thought = thoughtOf(victim);
-            if (thought != null && thought.of().evades > 0 && event.getSource().getEntity() != victim && victim.getRandom().nextFloat() < thought.of().evades) {
+            if (thought != null && thought.of().evades > 0 && event.getSource().getEntity() != victim && Leaning.comes(victim.getRandom(), thought.of().evades, victim, event.getSource().getEntity())) {
                 thought.shows(null);
                 return true;
             }

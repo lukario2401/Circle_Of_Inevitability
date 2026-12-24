@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_for
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.DamageFx;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.fate.FortuneBars;
 import net.lukario.circleofinevitability.fate.LuckOdds;
@@ -149,11 +150,11 @@ public final class WheelOfFortuneLuck {
         LivingEntity dealer = dealer(victim, event.getSource(), sl);
         if (dealer != null && dealer != victim && hasBars(dealer)) {
             double luck = luck(dealer), hex = hex(dealer), s = strength(dealer);
-            if (roll(random, LuckOdds.luckyStrikeChance(luck, s))) {
+            if (Leaning.comes(random, LuckOdds.luckyStrikeChance(luck, s), dealer, victim)) {
                 amount *= (float) LuckOdds.luckyStrikeMultiplier();
                 puff(sl, victim, ParticleTypes.WAX_ON, 8);
             }
-            if (roll(random, LuckOdds.glanceChance(hex, s))) {
+            if (Leaning.comes(random, LuckOdds.glanceChance(hex, s), victim, dealer)) {
                 amount *= (float) LuckOdds.glanceMultiplier();
                 puff(sl, victim, ParticleTypes.SMOKE, 5);
             }
@@ -176,11 +177,11 @@ public final class WheelOfFortuneLuck {
 
         if (hasBars(victim)) {
             double luck = luck(victim), hex = hex(victim), s = strength(victim);
-            if (roll(random, LuckOdds.shrugChance(luck, s))) {
+            if (Leaning.comes(random, LuckOdds.shrugChance(luck, s), victim, dealer)) {
                 amount *= (float) LuckOdds.shrugMultiplier();
                 puff(sl, victim, ParticleTypes.ENCHANTED_HIT, 6);
             }
-            if (roll(random, LuckOdds.harderChance(hex, s))) {
+            if (Leaning.comes(random, LuckOdds.harderChance(hex, s), dealer, victim)) {
                 amount *= (float) LuckOdds.harderMultiplier();
                 puff(sl, victim, ParticleTypes.SMOKE, 6);
             }

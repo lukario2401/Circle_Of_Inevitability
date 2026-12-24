@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.DeathSaves;
 import net.lukario.circleofinevitability.combat.HudTimer;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
@@ -560,7 +561,7 @@ public final class ChaosMistPathwayUncertain {
             for (Fog fog : FOGS.values()) {
                 if (!fog.covers(victim) || !Spells.isEnemy(fog.owner, attacker)) continue;
                 if (victim == fog.owner) {
-                    if (victim.getRandom().nextFloat() < FOG_FINDS_YOU) return false;
+                    if (Leaning.comes(victim.getRandom(), FOG_FINDS_YOU, attacker, victim)) return false;
                     ChaosMistPathwayFxHigher.passedThrough(fog.level, victim);
                     victim.invulnerableTime = Math.max(victim.invulnerableTime, 10);
                     return true;
@@ -572,7 +573,7 @@ public final class ChaosMistPathwayUncertain {
                 return true;
             }
         }
-        if (ChaosMistPathway.isChaosMistPathway(victim, ChaosMistPathway.CHAOS_MIST) && victim.getRandom().nextFloat() < NEVER_HIT) {
+        if (ChaosMistPathway.isChaosMistPathway(victim, ChaosMistPathway.CHAOS_MIST) && Leaning.comes(victim.getRandom(), NEVER_HIT, victim, event.getSource().getEntity())) {
             ChaosMistPathwayFxHighest.neverWas((ServerLevel) victim.level(), victim);
             return true;
         }

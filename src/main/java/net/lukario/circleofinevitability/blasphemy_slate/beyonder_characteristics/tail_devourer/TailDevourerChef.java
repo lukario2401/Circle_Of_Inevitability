@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer;
 
+import java.util.Set;
+import net.lukario.circleofinevitability.combat.Maw;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Lure;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -57,6 +59,9 @@ final class TailDevourerChef implements TailDevourerPart {
     private static final double CARVE_SLACK = 2;
     /** From Sequence 5: how near a shot is split, and from how far off one is worth raising the knife for. */
     static final double SPLITS_WITHIN = 4, SHOT_SEEN = 32;
+    /** Where the knife meets what is no entity, in blocks before the eyes, and what no knife cuts. */
+    private static final double SPLIT_AT = 1.6;
+    private static final Set<String> NO_KNIFE = Set.of("lightning", "blast", "breath");
 
     // Flambé
     static final double FLAMBE_RANGE = 8, FLAMBE_ANGLE = 35;
@@ -158,7 +163,12 @@ final class TailDevourerChef implements TailDevourerPart {
 
     private static void split(LivingEntity caster, ServerLevel sl, Projectile shot) {
         TailDevourerFx.carveShot(caster, sl, shot.position());
-        shot.discard();
+        Maw.takeOut(shot);
+    }
+
+    /** What the knife goes through: anything that was cast from afar, but not lightning, a blast, breath or a beam. */
+    private static boolean canSplit(Maw.Taken taken) {
+        return taken != null && (taken.shot() != null || !NO_KNIFE.contains(taken.element()) && !(taken.element().equals("light") && taken.cast() == null));
     }
 
     /** A shot too fast to be seen within reach still meets the knife. And nobody breaks a plate: whoever strikes it eats. */
@@ -169,8 +179,15 @@ final class TailDevourerChef implements TailDevourerPart {
             if (event.getSource().getDirectEntity() instanceof Mob mob && one.level() instanceof ServerLevel sl) eatsFrom(one, mob, sl);
             return true;
         }
-        if (!(event.getSource().getDirectEntity() instanceof Projectile shot) || !isCarving(one) || !splits(one) || !(one.level() instanceof ServerLevel sl)) return false;
-        split(one, sl, shot);
+        if (CARVING.isEmpty() || !(one.level() instanceof ServerLevel sl) || !isCarving(one) || !splits(one)) return false;
+        if (event.getSource().getDirectEntity() instanceof Projectile shot) {
+            split(one, sl, shot);
+            return true;
+        }
+        Maw.Taken taken = Maw.recognise(one, event.getSource(), event.getAmount());          // a bolt or an orb of some Pathway is no entity
+        if (!canSplit(taken)) return false;
+        Vec3 eyes = one.getEyePosition(), way = taken.from().subtract(eyes);
+        TailDevourerFx.carveShot(one, sl, eyes.add(way.normalize().scale(Math.min(way.length(), SPLIT_AT))));
         return true;
     }
 

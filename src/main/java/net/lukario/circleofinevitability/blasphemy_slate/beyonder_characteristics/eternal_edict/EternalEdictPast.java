@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.combat.EntitySight;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -517,7 +518,7 @@ public final class EternalEdictPast {
         }
         Living living = LIVING.isEmpty() ? null : LIVING.get(victim.getUUID());
         return living != null && living.fate.misses > 0 && Dodge.catchable(event.getSource()) && !Spells.isPiercing(victim)
-                && victim.getRandom().nextFloat() < living.fate.misses;
+                && Leaning.comes(victim.getRandom(), living.fate.misses, victim, event.getSource().getEntity());
     }
 
     static void hurt(LivingHurtEvent event) {

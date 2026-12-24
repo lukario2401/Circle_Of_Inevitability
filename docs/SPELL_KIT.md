@@ -253,6 +253,22 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Turn a creature into a small wind-up toy for a while: a quarter of its size, slow, a fifth of its damage | [`Toy`](#toy) | `status/` |
 | Nothing can Starlit these | [`Starlit.addImmunity`](#starlit) | `status/` |
 | A wheel entry that Record, Replication and the echoes never copy | `AbilityWheel.notCopyable()` ([Casts](#casts-who-cast-what)) | `menu/` |
+| Take one ability out of somebody and give it to a player for good or for a while: a Beyonder mob loses it for good, a player gets it back | [`Devoured`](#devoured-abilities-eaten-from-others) | `combat/` |
+| Take away the one trick of an ordinary creature (a creeper cannot burst, an enderman cannot teleport), and let a player use it | [`MobTricks`](#mobtricks-what-an-ordinary-creature-can-do) | `combat/` |
+| Entries on a wheel that only one player has | [`AbilityWheel.guests`](#guests-entries-for-one-player) | `menu/` |
+| Real blocks gone for a while and then back, thousands at once without a stutter, and never lost, not even in a crash (a place that is eaten, a crater, a door that is not there) | [`EatenBlocks`](#eatenblocks-blocks-that-are-gone-for-a-while) | `combat/` |
+| Somebody whom chance favours: every roll between them and an enemy is made twice and the better one counts | [`Leaning`](#leaning-chance-is-on-their-side) | `combat/` |
+| Take everything that flies at somebody (arrows, fireballs, blasts, lightning, breath, beams, abilities of any Pathway) for a while, and know what it was, how strong, and whose | [`Maw`](#maw-an-open-mouth) | `combat/` |
+| Ask whether a blow was something thrown from afar or a sword, and which ability it came from | [`Maw.recognise`, `Maw.castOf`](#maw-an-open-mouth) | `combat/` |
+| Find out which sounds of a Pathway were forgotten: a name the code plays that does not exist, a missing file or subtitle, one that is not sent as far as it could be heard | [`PathwaySounds`](#pathwaysounds-what-was-forgotten) | `sounds/` |
+| Keep what somebody swallowed as morsels, each of a kind, with room for so many: spit them out, digest them, or let too many go off inside (a Pathway that eats, an artifact that drinks fire, a bag of storms) | [`Stomach`](#stomach-swallow-spit-digest) | `combat/` |
+| The way to the nearest village, fortress, stronghold... for a memory, a compass, a prophecy, without the server standing still | [`StructureFinder`](#structurefinder-the-way-to-a-structure) | `combat/` |
+| Small lasting changes to a body, good or bad, lent for a while or given for good: climbs walls, burns in the sun, is knocked back twice as far (a dish, a mutation, a curse, a blessing) | [`Traits`](#traits-small-changes-to-a-body) | `status/` |
+| A rule of the world is missing in a place, or for one being: fire does not burn, wounds do not close, shots never arrive | [`Absence`](#absence-a-rule-is-missing) | `combat/` |
+| It is night (or neither day nor night) for someone or in a place, for everything in the mod that asks | [`Nocturnality.addSkyRule`, `Nocturnality.isNight`](#small-additions-around-absence) | `status/` |
+| Nobody of a kind can teleport, not even what ignores roots | [`Teleport.addStop`](#small-additions-around-absence) | `combat/` |
+| Someone's shots cannot miss for a while | [`Shot.addSure`](#small-additions-around-absence) | `combat/` |
+| End every Abolish or plain field that someone keeps up | [`Abolish.closeAll`, `PlainField.closeAll`](#small-additions-around-absence) | `combat/` |
 
 All of it runs on the server. `sl` is the `ServerLevel` your ability method gets.
 
@@ -1143,6 +1159,52 @@ static AbilityWheel.Result keepYourDistance(ServerPlayer player, ServerLevel sl)
 
 Used by Zeno's Paradox of the Everlasting Pathway (`EverlastingPhilosophy.halfWay`).
 
+## Maw: an open mouth
+
+Whatever flies at its owner goes in and does nothing to them. The caller decides what becomes of it: keep it (`Stomach`), count it, throw it back.
+
+```java
+static AbilityWheel.Result drinkFire(ServerPlayer player, ServerLevel sl) {
+    Maw.of(player).ticks(50)                                   // how long
+            .allSides()                                        // default: only from the front (75 degrees to each side of the look)
+            .takes(taken -> taken.element().equals("fire"))    // optional: the rest hits as ever
+            .onTaken(taken -> player.heal(taken.power() / 4))  // once for each attack
+            .onMore(taken -> {})                               // the same attack goes on (a beam): taken.power() has grown
+            .onClose(() -> Spells.sound(sl, player.position(), SoundEvents.FIRE_EXTINGUISH, 1f, 1f))
+            .open();
+    return AbilityWheel.Result.DONE;
+}
+```
+
+| `Taken` | What it says |
+|---|---|
+| `kind()` | `SHOT` (a projectile that is a thing: arrow, trident, potion, snowball), `ENERGY` (fire, lightning, a blast, breath, a beam, magic nobody can name) or `ABILITY` (from an ability that can be cast again) |
+| `element()` | `fire lightning light blast breath cold wind water dark`, or `""`. Read from the names (`Maw.elementOf`); `Maw.rgbOf(element, otherwise)` is its colour |
+| `power()` | What it would have done to anyone, before armour. A mob's ability counts whole, not the share that players take. For a projectile it is a guess |
+| `by()` | Who sent it, or null |
+| `cast()` | For an `ABILITY`: the `Casts.Cast`. `Casts.recast(player, taken.cast())` casts it again |
+| `shot()` | For a projectile: itself, already out of the world. `Graft.copy(sl, taken.shot())` makes a new one of it |
+| `from()`, `name()` | Where it came from, and what to call it |
+
+**How it knows.** Every Pathway strikes through `combat/Spells`, and a hit of `Spells.strike` is known as one, so `Shot`, `AnimatedShot`, `Ray`, `SkyStrike` and a strike with no look at all are the same to it. Whose ability it was is what is being cast at that moment, else what they cast last within 10 seconds.
+
+**What it never takes:** a hand or a weapon, an ability from closer than 4 blocks (`NEAR`: that is a blow), falls, standing in fire, poison, thorns, a sonic boom, and abilities that are curses or voices. Those are told by a word in their name (`curse`, `song`, `decree`...) and by their Pathway (Everlasting). One of yours crosses no space between either? Say so once: `Maw.addUnseen(cast -> cast.name().equals("Judgement"))`.
+
+An ability without damage (a hold, a mark, a charm) is not seen. But harmful effects and pushes that come within the same moment as a swallowed hit go down with it.
+
+**Without a mouth**, for anything that splits, weakens or counts what is thrown:
+
+```java
+Maw.Taken what = Maw.recognise(event.getEntity(), event.getSource(), event.getAmount());   // in LivingAttackEvent; null: a sword, a fall...
+Maw.Taken what = Maw.recognise(projectile);                                                 // one in the air
+Casts.Cast cast = Maw.castOf(attacker, sl);                                                 // what they are casting now or cast last
+Maw.takeOut(projectile);                                                                    // out of the world; a thrown trident falls down here for its owner
+```
+
+Use `Maw.takeOut(shot)` and not `shot.discard()` whenever you make somebody's shot vanish: a trident is an item, and discarding it takes it from its owner for good.
+
+Players and mobs. One at a time for each owner: a new one takes the place of the old. It ends when its owner dies or changes world. Not saved. Used by Swallow (`TailDevourerDepriver`) and Crumbs (`TailDevourerPassives`).
+
 ## PlainField: ground where only matter counts
 
 A piece of the world in which powers fail. It holds for **everyone** inside, whoever made it as well. (A `Decree` of Reality is a judge's version: it spares its writer and makes abilities dear.)
@@ -1282,6 +1344,97 @@ Abolish.around(player, 12)                     // follows them; Abolish.at(spot,
 | `EFFECTS` | Harmful effects fall away, none take | Helpful effects fall away, none take |
 
 `Abolish.holds(entity, rule, side)`, `isOpen(owner, name)`, `close(owner, name)`. Each Rule has `title()` and `meaning(side)` for a list. One per name and owner; it ends with its owner. Not saved.
+
+### Absence: a rule is missing
+
+For a mouth that eats laws, a grey field, a curse that makes one man forget how to fall. The rule is gone for everyone but whoever took it and their side. The caster may be a player or a mob.
+
+First say what it means that the rule is missing, once, in a constant. Then take it away:
+
+```java
+private static final Absence.Law EDGES = Absence.law("my_class_edges")           // the id starts with your class
+        .weighs((gone, blow) -> gone.holds(blow.by()) && blow.melee() ? 0.25f : 1)
+        .onPulse(gone -> MyFx.dull(gone.sl(), gone.centre(), gone.radius()));    // it has no look of its own
+
+Absence gone = Absence.at(EDGES, caster, sl, spot, 48, 1200);     // within 48 blocks of a spot, for a minute
+Absence gone = Absence.of(EDGES, caster, target, 2400);           // for this one alone, wherever it goes
+```
+
+**What a Law can say.** Every line is optional, and every line gets the running Absence first.
+
+| Line | What it does |
+|---|---|
+| `.weighs((gone, blow) -> 0.25f)` | multiplies the damage of every blow that has to do with it. 0: it does not land at all, and uses up no ward |
+| `.bares((gone, blow) -> true)` | armour, shields, wards and stand-ins do nothing against this blow |
+| `.noHealing()` | nothing heals whoever is held, not even an ability that sets their health |
+| `.denies((gone, one, effect) -> true)` | this potion effect does not take. Asked for the taker's friends too |
+| `.forgets((gone, mob, target) -> true)` | this mob may not pick this target |
+| `.binds(RootRestriction.TELEPORT)` | works like a root for as long as it lasts |
+| `.onShot((gone, shot) -> ...)` | every tick, for each flying shot of somebody held |
+| `.stopsBlast((gone, explosion) -> true)` | an explosion that begins inside does not happen |
+| `.onBlock((gone, pos, state) -> ...)` | a block was placed inside |
+| `.onEnter`, `.onLeave` | somebody is held from now on, or no longer: once each. Give back in `onLeave` what you took |
+| `.onTick`, `.onBeat` | every tick, every second, for each one held. The first beat runs at once |
+| `.onOurs((gone, one) -> ...)` | every second, for the taker and their friends inside |
+| `.onPulse(gone -> ...)` | every second, once. The place for its look |
+| `.onEnd((gone, why) -> ...)` | once. `OVER`, `ENDED`, `REPLACED` or `OWNER_GONE` |
+
+A `Blow` is `by` (null for a fire nobody owns), `to`, `source`, `amount`, `melee` (by hand, claw or weapon) and `spell` (the strike of an ability).
+
+**While it runs, and asking from anywhere:**
+
+```java
+gone.holds(entity)   gone.isOurs(entity)   gone.isFoe(entity)     // held; the taker's side; an enemy, not just a cow
+gone.held()   gone.centre()   gone.ticksLeft()   gone.lengthen(1200)   gone.end()   gone.isOver()
+gone.memo("seen", HashSet::new)                                   // something this one Absence remembers
+
+Absence.isMissing(EDGES, entity)                                  // for this one, where it stands
+Absence.isMissing(EDGES, sl, spot)                                // at a place, for anyone not on the taker's side
+Absence.find(EDGES, caster)   Absence.takenBy(caster)             // what this one has taken away
+```
+
+**A whole ability.** Nobody hostile near the spot you look at can heal or teleport for 20 seconds:
+
+```java
+private static final Absence.Law MERCY = Absence.law("my_class_mercy").noHealing().binds(RootRestriction.TELEPORT)
+        .onEnter((gone, one) -> Spells.tell(one, Component.literal("Your wounds have forgotten how to close.")))
+        .onEnd((gone, why) -> MyFx.mercyReturns(gone.sl(), gone.centre()));
+
+static AbilityWheel.Result noMercy(ServerPlayer player, ServerLevel sl) {
+    Absence.at(MERCY, player, sl, Spells.aimGround(player, sl, 32), 16, 400);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+- **Who is held.** In a place: everyone not on the taker's side, animals too. Ask `gone.isFoe(one)` for what should not fall on a cow. Creative players and spectators never.
+- **One of each Law for each taker.** Taking it again ends the first (`REPLACED`).
+- It ends when its time is up, when its taker dies or leaves, and when the one being that lost it dies. A player who logs out finds it still missing if they are back in time.
+- `/kill` and the void are never touched.
+- An error in a line of yours is written to the log and ends that Absence, not the server.
+- Not saved.
+
+**Which one do I want?** `Abolish` turns six fixed rules against one side or frees a side of them. `Creed` changes what is true for everybody in an area. `Decree` forbids something and punishes whoever does it. `Absence` is for a rule that is not there any more, and you say what that means.
+
+Used by the Tail Devourer's Eat a Rule and Eat a Concept (`tail_devourer/EatenRules`, `EatenConcepts`: sixteen Laws to copy from).
+
+### Small additions around Absence
+
+**The sky for one being or one place.** Everything in the mod that asks for day, night, sunlight or darkness through `Nocturnality`, `Darkness` or `Spells.inDaylight` follows it.
+
+```java
+Nocturnality.addSkyRule((level, spot, entity) -> ...);   // once. Sky.DARK: night. Sky.NEITHER: no day and no night. null: as it is
+Nocturnality.isNight(entity);                            // use this, not level.isDarkOutside(), when something feeds on the night
+```
+
+`entity` is null when somebody asks about a place.
+
+```java
+Teleport.addStop(one -> isNailedToTheWorld(one));        // once: no combat/Teleport and no kit Gate, not even .ignoringTeleportRoots()
+Shot.addSure(shooter -> shooterCannotMiss(shooter));     // once: their Shots seek whom they look at, and nobody dodges them
+Contagion.addImmunity(one -> isClean(one));              // once: catches nothing
+SpellSeal.unseal(target, cast);                          // this one ability works again (unsealAll: all of them)
+Abolish.closeAll(owner);   PlainField.closeAll(owner);   // whatever this one keeps up ends now
+```
 
 ## Residue: where abilities were cast
 
@@ -1486,6 +1639,46 @@ ServerLevel there = Teleport.levelNamed(server, anchor.dimension());   // a dime
 ```
 
 `Spells.blinkSpot` (toward the crosshair) and `Spells.freeSpotNear` (to the side) find where to go.
+
+### StructureFinder: the way to a structure
+
+The game's own search (`/locate`, explorer maps) loads chunks on the server thread and can hold everyone up for seconds. This one works the answer out from the world's seed on a worker thread and loads nothing. Use it wherever a power knows where something is.
+
+```java
+StructureFinder.nearest(sl, player.position(), List.of("fortress"), found -> {      // on the server thread, some ticks later
+    if (found == null) return;                                                      // none within RANGE
+    found.at();  found.distance();  found.id();                                     // "minecraft:fortress"
+});
+StructureFinder.exists(sl, List.of("#village"));                                    // can one stand in this dimension at all
+StructureFinder.direction(from, to);                                                // "north-east"
+```
+
+Names are structure ids, or tags with a `#`; `minecraft:` may be left out. Several names: the nearest of any of them.
+
+**A whole ability.** A homesick creature tells the way:
+
+```java
+static AbilityWheel.Result askTheWay(ServerPlayer player, ServerLevel sl) {
+    List<String> places = List.of("#village");
+    if (!StructureFinder.exists(sl, places)) {
+        Spells.tell(player, Component.literal("There are no villages in this world."));
+        return AbilityWheel.Result.REFUSED;
+    }
+    StructureFinder.nearest(sl, player.position(), places, found -> {
+        if (player.isRemoved() || player.level() != sl) return;                     // whoever asked may be gone by now
+        Spells.tell(player, Component.literal(found == null ? "None that I know of."
+                : "A village: " + StructureFinder.direction(player.position(), found.center()) + ", " + Math.round(found.distance()) + " blocks."));
+    });
+    return AbilityWheel.Result.DONE;
+}
+```
+
+Good to know:
+- The answer never comes in the middle of a cast that found something to look for, so check in it that the player is still there. When nothing can stand in the dimension it is told `null` at once.
+- It knows where a structure is planned, not whether it still stands. One placed by command, or grown under an older version of the game, it does not see.
+- `at()` is the middle of its chunk at height 0: only x and z mean something.
+- It looks `RANGE` (12000) blocks far and gives up after 6 seconds with the best it has.
+- First user: Taste of Memory of the Tail Devourer Pathway (`Memories`), which also has a list of which creature knows which place.
 
 ## DeathSaves: the rules every save from death shares
 
@@ -2509,6 +2702,26 @@ Tips: `.translucent()` on the line makes dark colors possible (the default adds 
 
 ---
 
+### PathwaySounds: what was forgotten
+
+A Pathway plays its sounds by name (`TailDevourerFx.play(sl, at, "bite", 1f, 1f)`), and a name that does not exist is simply not heard. Nobody notices that while playing. One game test for each Pathway finds it:
+
+```java
+List<String> wrong = PathwaySounds.files("tail_devourer", ModSounds.TAIL_DEVOURER);                    // everything registered is really there
+wrong.addAll(PathwaySounds.unheard(ModSounds.TAIL_DEVOURER.keySet(), TailDevourerFx.class));           // everything played is registered
+h.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+```
+
+| Call | What it finds |
+|---|---|
+| `files(prefix, group)` | Each registered sound: its entry in `sounds.json`, its subtitle, every `.ogg`, and that it is sent (its range in `ModSounds`) at least as far as `attenuation_distance` lets it be heard. Also entries nobody registered |
+| `unheard(names, player, more...)` | Every name the code hands to `play` or `playFor` of the class `player` and that is not among `names`, with the method that plays it. It reads the compiled classes: `player`, `more`, and every class of that package they lead to |
+| `played(player, more...)` | Those names themselves (a piece known only at run time is `.+`). Assert that there are many, or a mistake in the reading would look like success |
+
+**What it does not see.** A name that is put into a variable first, or handed on by another method. A name put together at run time (`"season_" + spice`) counts as found when any registered one fits, so list all it can be in your test (see `TailDevourerSoundGameTests.putTogether`). And it does not listen: loudness, clipping and whether a hit comes at its tick are measured by `tools/model_gen/tail_devourer_sounds/sound_check.py`.
+
+**Its own instruments.** The sounds are synthesised by `tools/model_gen/tail_devourer_sounds/sounds.py`. Need a stomach, teeth, a kitchen, the sea under the floor or an old gong for another Pathway? `belly.py` beside it has them as functions (`growl`, `swallow`, `snap`, `sizzle`, `china`, `sea`, `bronze` ...), on top of `everlasting/sound_kit.py` (voices, strings, bells, rooms).
+
 ## 5. Statuses
 
 Each of these is one class in `status/` that looks after itself: it counts its own time, reacts to the right events and cleans up when the entity dies or leaves. You only call it.
@@ -3023,6 +3236,29 @@ LuckMath.skew(roll, net, true);     // past 100 net luck, a material roll leans 
 
 Tests: `wheel_of_fortune_luck_verbs`, `_old_luck_api`, `_fate_wheel_bars`, `_mishap_odds`, `_magnified_fate`, `_purify`, and the pure `tools/tests/WheelOfFortuneOddsTest.java` and `FateOddsTest.java`.
 
+### Leaning: chance is on their side
+
+For whoever everything comes to: a god of luck, a hungry god at the end of all roads. A roll between two creatures (a dodge, a crit, a spell that goes astray, a doubt) asks Leaning instead of the random source. If one of the two is favoured, the dice fall twice and the one that is better for them counts. If both are, or neither, they fall once, as ever.
+
+```java
+Leaning.addRule(one -> MyPathway.isMyPathway(one, 0));                    // once, in a setUp: who is favoured
+
+if (Leaning.comes(victim.getRandom(), 0.25, victim, attacker)) dodge();   // 25%, good for the victim and bad for the attacker
+double roll = Leaning.roll(random, caster, target);                       // 0 to 1, the higher the better for the caster
+```
+
+| Call | What it does |
+| --- | --- |
+| `addRule(one -> ...)` | Whoever this holds for is favoured. Asked at every roll: keep it cheap |
+| `comes(random, chance, good, bad)` | True with this chance. `good` is who profits from a yes, `bad` who suffers from it; either may be null |
+| `roll(random, good, bad)` | The number itself, 0 to 1 |
+| `odds(chance, good, bad)` | What the chance comes to: 50% is 75% for a favoured `good`, 25% for a favoured `bad` |
+| `leansTo(one)` | Is this one favoured |
+
+**What it does not do.** It changes no roll that does not ask it: vanilla's own rolls, loot and random targets fall once. A sure thing (chance 0 or 1) stays sure. New ability with a chance in it? Ask Leaning, and it works against these gods too.
+
+Already asked by: Falter, BentFate, MagnifiedFates, the dodges and crits of the Wheel of Fortune, and the chances of the Everlasting, Door, Eternal Aeon, Chaos Mist, Eternal Edict and Darkness Pathways.
+
 ### Misfortune disasters (Wheel of Fortune)
 
 What happens when a creature's `MISFORTUNE` bar fills (`item/artifacts/uniqueness/wheel_of_fortune/FortuneDisasters`). It works for every living thing with bars, not only whoever holds the die.
@@ -3137,6 +3373,48 @@ FOLDER.addListener((player, keys) -> MyFx.showFolder(player, keys));
 ```
 
 Also `takeOldest`, `entries`, `keys`, `count(player, key)`, `size`, `isFull`, `clear`, `show`. Every pouch is kept through relogging, burnt on death, and shown to its listeners again on login and respawn. The Sublunary Eye Pathway's Gallery is one (`SublunaryEyeGallery`: folded Paintings with their age as the note).
+
+### Stomach: swallow, spit, digest
+
+First say what kinds there are and who has room, once:
+
+```java
+static final Stomach.Kind FLAME = Stomach.kind("my_flame", "Flame", 0xFFFF8030)
+        .spit((owner, sl, morsel, target, at, strength) -> {             // target may be null: then toward 'at'
+            if (target == null) return false;                             // false: it stays inside
+            Spells.strike(owner, target, morsel.power * strength);
+            return true;
+        })
+        .digest((owner, sl, morsel) -> owner.heal(2))
+        .lasts(1200);                                                     // digests by itself after a minute (0: never)
+
+Stomach.rooms(one -> wearsMyArtifact(one) ? 3 : 0);                       // the largest answer of all rules counts
+```
+
+Then use it:
+
+```java
+Stomach.swallow(owner, Stomach.morsel(FLAME).named("Fireball").power(12));     // false: no Stomach, or only stubborn morsels in it
+Stomach.spit(owner, sl, Stomach.newest(owner), Spells.aimEnemy(owner, sl, 24), Spells.aimPoint(owner, sl, 24), 1.5f);
+Stomach.digest(owner, sl, morsel);     Stomach.digestAll(owner, sl);           // all but the stubborn ones; how many
+Stomach.remove(owner, morsel);                                                  // used up in some other way (cooked)
+Stomach.of(owner)   Stomach.newest(owner)   Stomach.room(owner)   Stomach.empty(owner)
+```
+
+A morsel carries `name`, `rgb`, `power`, a `tag` and a `thing` (anything that cannot be written down, such as a creature or a cast), `age` and `ticksLeft()`.
+
+| Say of a kind | What it does |
+|---|---|
+| `inside((owner, sl, morsel, strength) -> ...)` | what happens when it goes off inside. Without it, it is spat at its own owner (`target == owner`) at half strength |
+| `stubborn()` | `digestAll` leaves it alone and it never goes off inside. It does take room |
+| `second(...)` | runs every second that it is in there (a living creature that is being digested) |
+| `released(...)` | its owner died, left the game or was emptied. Let out here what must not be lost |
+
+**Full?** The oldest morsel that is not stubborn goes off inside first (`OVEREATEN`, 0.5), so an enemy can overfeed somebody on purpose.
+
+**Rules of your own**, once: `Stomach.paces(one -> isResting(one) ? 2 : 1)` makes morsels digest faster by themselves; `Stomach.addListener((owner, sl, morsel, what) -> ...)` hears every change (`SWALLOWED, SPAT, DIGESTED, OVEREATEN, USED, RELEASED`), for a counter on the screen or a look.
+
+What it does not do: it catches nothing (find the shots with `Spells.hostileShotsAround`), it shows nothing, and it is not saved: a player who leaves the game comes back with an empty Stomach.
 
 ### Dispel
 
@@ -4425,6 +4703,24 @@ Used for keys 4 and 7 in `Demoness.java` (`SILKS`, `CATASTROPHES`). A new disast
 
 ---
 
+### Guests: entries for one player
+
+(In the section `AbilityWheel`, after its table.)
+
+A wheel can show one player more than its own entries: something they stole, ate or were lent.
+
+```java
+WHEEL.guests(player -> hasDarkBolt(player) ? List.of(DARK_BOLT) : List.of());
+
+static final AbilityWheel.Entry DARK_BOLT = AbilityWheel.guest("dark_bolt", "my_pathway/dark_bolt", "Dark Bolt", 6, 900,
+        "A bolt of the dark strikes the enemy you look at.", "Moonlit Steak", MyPathway::darkBolt);     // text, group, cast
+AbilityWheel.guest("copy/fire", otherWheel.entry("fire"), "...", "Copied", cast);                       // another entry's icon, name and price
+```
+
+While there is at least one guest, the wheel opens as a list for that player: its own entries first, then the guests, with the group beside their cost. A guest can be selected, is remembered as the last pick, and can be sealed. It is never copied, and it is in no catalog. When it is gone, a press opens the wheel to choose again. For everyone else the wheel stays as it was.
+
+The rule runs on every press, so keep it cheap. A cast that pays for itself answers `FREE`; the price shown is still asked for before the cast. `guestsOf(player)`, `entriesFor(player)` and `entryFor(player, key)` ask about them.
+
 ## Another Pathway's abilities: listing, casting and stealing them
 
 Three small parts. Error's Theft (`errorPathwayAbility2` in `ErrorPathway.java`) uses all three.
@@ -4500,6 +4796,72 @@ try {
 ```
 
 ---
+
+### Devoured: abilities eaten from others
+
+One key form or one wheel entry of any Pathway, or the trick of a creature, by its `AbilityCatalog` id. Saved, and kept through death.
+
+```java
+AbilityCatalog.Power power = AbilityCatalog.soulPowers("Sun", 5).getFirst();
+
+Devoured.eat(eater, victim, power, 12000);                       // the whole of it: from a mob for good, from a player for 10 minutes
+Devoured.keep(player, power, "characteristic", "Sun", Devoured.FOREVER);   // only the keeping. False: they have it, or it cannot be eaten
+Devoured.takeFrom(victim, power, 900, eater);                    // only the taking, for 45 seconds
+Devoured.giveBack(victim, power);
+Devoured.isGone(victim, power);                                  // can they not use it now
+
+for (Devoured.Kept kept : Devoured.of(player)) ...               // kept.power(), kept.from(), kept.isBorrowed(), kept.ticksLeft()
+Devoured.cast(player, id, 1f, 1f);                               // times its own price, times their own strength (0 = free)
+Devoured.forget(player, id);
+Devoured.addListener(change -> ...);                             // once: change.kept() true = theirs now, false = gone again
+Devoured.addReturnListener(owner -> ...);                        // once: this one has an ability back that was taken from them, for a look or a word
+Devoured.standsOn(MY_WHEEL, 6);                                  // once: a wheel that has no key of its Pathway (an artifact's): its abilities stand on key 6
+```
+
+| Taken from | What happens |
+|---|---|
+| A Beyonder mob, `FOREVER` | It never casts that ability again. Saved with the mob |
+| A player | They cannot use it until the time is up. They have it back at once when whoever ate it dies, when they advance or change their Pathway, and when the eater forgets it. The eater loses it in the same moment. If one of the two is offline it is settled when they join |
+| An ordinary creature | Its trick is gone (`MobTricks`) |
+
+It is cast with the caster's own Sequence (never as less than it asks for) and at the price it always had. What only works inside its own Pathway cannot be eaten (`Devoured.canBeEaten`). An ability with a key of its own is taken from a player together with that key's other form.
+
+**On the wheels of your Pathway**, each on the key that has the same number:
+
+```java
+WHEEL_OF_KEY_4.guests(player -> Devoured.guestsFor(player, 4));
+```
+
+`Devoured.keyOf(power)` says which key that is; a creature's trick has none and stands on 5. `Devoured.resolve(id)` finds the `Power` of a saved id quickly (`AbilityCatalog.all()` builds the whole catalog each time: never call it for every row or every tick). `Devoured.original(cast)` says what was really cast when somebody used an eaten ability.
+
+Used by the Tail Devourer: Bite after Deprive (`TailDevourerDepriver`), eaten characteristics and the heads that cast them.
+
+### MobTricks: what an ordinary creature can do
+
+The 14 creatures of the Eternal Aeon's `Bestiary`. A creature that is added there needs a line here too, for what it can no longer do.
+
+```java
+AbilityCatalog.Power trick = MobTricks.of(mob);       // "Creeper: Self-Detonation"; null: it has none, or it is a Beyonder
+MobTricks.take(mob, 900);                             // for 45 seconds; MobTricks.FOREVER: saved with it
+MobTricks.giveBack(mob);     MobTricks.isTaken(mob);  MobTricks.left(mob);     // left: its trick, null when it is taken
+MobTricks.use(player, trick.id(), 1f, 1f);            // the player does it, at its price
+```
+
+| Creature | Without its trick |
+|---|---|
+| Creeper | does not swell, and cannot be made to burst |
+| Enderman | does not teleport |
+| Blaze, ghast, witch, breeze | throw nothing |
+| Evoker | no fangs |
+| Spider | climbs no walls |
+| Slime | hardly gets off the ground |
+| Phantom | sinks |
+| Wither skeleton | its blows do not wither |
+| Elder guardian | its beam does nothing |
+| Warden | no sonic boom |
+| Bat | nothing that shows |
+
+The `Power` is no ability of a Pathway: `Casts.recast` cannot cast it. Use `use(...)`, or `Devoured.cast`, which knows both.
 
 ## 6. Several models on one entity: tags
 
@@ -5562,6 +5924,43 @@ Rot.addListener(new Rot.Listener() {                           // its look; ever
 
 Used by the Second Law Pathway for its disease and everything after it.
 
+### Traits: small changes to a body
+
+Write once what a body can do or suffers from, then lend it or give it from anywhere, to players and mobs. The Tail Devourer's tastes and dishes are built on it (`tail_devourer/TasteTraits` has 29 to copy from).
+
+```java
+static final Traits.Trait STONE_SKIN = Traits.trait("my_stone_skin", "Blows hurt you a fifth less, and you are slow.").good()
+        .hurt((one, event, strength) -> event.setAmount(event.getAmount() * (1 - 0.2f * strength)))
+        .attribute(Attributes.MOVEMENT_SPEED, -0.1, Operation.ADD_MULTIPLIED_TOTAL);
+
+Traits.give(target, STONE_SKIN, "my_potion", 600, 1f);                 // 30 seconds
+Traits.give(player, STONE_SKIN, "my_ritual", Traits.FOREVER, 0.5f);    // for good, at half strength
+Traits.take(player, STONE_SKIN, "my_ritual");
+Traits.takeAll(player, "my_ritual");                                   // everything from this source
+Traits.takeIf(player, held -> !held.trait().isGood());                 // every bad one
+Traits.has(one, STONE_SKIN)   Traits.strength(one, STONE_SKIN)   Traits.of(one)   Traits.byId("my_stone_skin")
+```
+
+| Say | When it runs |
+|---|---|
+| `attribute(attribute, amount, operation)` | on while it lasts, `amount` times the strength. Put on and taken off by itself |
+| `attributeWhile(..., one -> isInTheSun(one))` | the same, but only while that is true (asked every 5 ticks) |
+| `tick`, `second` | every tick (only cheap things), every second |
+| `attacked` | a blow is about to land on it. `true`: it does not |
+| `hurt`, `damaged` | it is struck: before armour, after armour |
+| `strikes` | it strikes somebody, by hand, by shot or by ability (`Spells.isMelee(event.getSource(), event.getEntity())` tells) |
+| `heals`, `knocked`, `lands` | it is healed, knocked back, falls on something: change the event |
+| `given` | each time it is given, also when it had it already (something that happens at once) |
+| `begins`, `ends` | with the first source and after the last one |
+
+**Sources.** The same trait from two sources counts once, at the greater strength, and when one ends the other goes on. The same source again never makes it shorter; its strength is the new one. So start the source with the name of your ability.
+
+**What stays.** For good: saved with a player and kept through death. For a time: kept through a logout, lost on death. A mob loses all of its traits when it dies or its chunk unloads. When a player comes back with a trait, `begins` runs again, because their body is a new one; `ends` does not run when a player only leaves.
+
+**Somebody it must not touch.** `Traits.addImmunity((one, trait) -> !trait.isGood() && isPure(one))`, once, in a static block: they never get it, and one they had ends within a second.
+
+What it does not do: it tells and shows nothing (use `trait.text` with `Spells.tell`, or a `HudTimer`), and a cleanse does not take it off. A trait's id is what is saved: never change it once players have it. Its class must be loaded before players log in, so touch it from a `setUp`.
+
 ### BodyKind
 
 What a creature is made of, for powers that ask "can this fall ill, rot, bleed, drown?".
@@ -5768,6 +6167,42 @@ BlockAging.chain("smooth_stone", "stone", "cobblestone", "gravel");
 - **Who may.** Nothing ages while the mobGriefing rule is off. Mobs also need `BeyonderMobRules.MOBS_CHANGE_BLOCKS`; players only age what they may build on. Pass `null` as the cause for the world itself, which asks nobody.
 
 Used by the Second Law Pathway's Decline.
+
+## EatenBlocks: blocks that are gone for a while
+
+Blocks vanish and come back as they were. For a few blocks or for a whole hill.
+
+```java
+EatenBlocks.sphere(player, sl, center, 12, 6000);         // everything within 12 blocks, back after 5 minutes. Returns how many
+EatenBlocks.bowl(player, sl, ground, 24, 6, 8, 6000);     // a hollow: 6 deep in the middle, 2 at the rim, and what stands up to 8 above it
+EatenBlocks.eat(player, sl, pos, 200);                    // one block, now. False: it stays
+
+EatenBlocks.isEaten(sl, pos);     EatenBlocks.original(sl, pos);     // is it gone, and what stood there
+EatenBlocks.restore(sl, pos);     EatenBlocks.restoreAll(sl);        // back before its time
+```
+
+`sphere` and `bowl` do not finish at once. They write down what stands there first, and then up to 1200 blocks go in a tick (`EATS_PER_TICK`), from the middle outward. 800 a tick come back, the lowest first (`RETURNS_PER_TICK`). A sphere of 12 is gone in 6 ticks.
+
+| What | What happens to it |
+|---|---|
+| Chests, furnaces, signs, every block that holds something | Stays |
+| Bedrock, barriers, portals: what cannot be broken | Stays |
+| What a painting, an item frame or a leash hangs on | Stays, so that nothing of it drops and is lost |
+| Water and lava | Gone, and back |
+| What leans on the hole or lies above it | Stays as it is. Nothing drops, falls or flows until somebody changes a block next to it |
+| Water that ran into the hole | Is replaced when the block returns |
+| Sand that fell into the hole | Drops as an item |
+| A returned block that somebody mines | Is settled: no restart brings it a second time |
+| What a player built in the hole | Theirs. The block that stood there does not come back |
+| A place where somebody stands | That block waits until they have left |
+
+**Who may.** The mobGriefing rule, for mobs also `BeyonderMobRules.MOBS_CHANGE_BLOCKS`, for players spawn protection and adventure mode (the same as `BlockAging`). `null` as the first argument is the world itself. When nothing may change, `sphere` and `bowl` return 0: do your damage anyway.
+
+**Nothing is lost.** The blocks are saved with the dimension (`eaten_blocks`), and on the disk before the first one goes. A server that stops or crashes brings them back when their time is up. If nobody is near then, they return as soon as the place is loaded. At most 60000 are gone at once in a dimension (`MOST`).
+
+It has no look of its own, and it does not hurt or move anyone. Give friends a `FallGuard` when the ground goes from under them. `BlockAging` is the one for blocks that turn into others.
+
+Used by Devour the Place (`TailDevourerDevouring`) and The Third Layer (`TailDevourerThirdLayer`).
 
 ## Weathering.wear: powers wear away
 

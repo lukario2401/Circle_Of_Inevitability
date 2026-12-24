@@ -79,6 +79,9 @@ public abstract class SealedArtifactItem extends Item {
         if (ignoresRightClick(player, player.getItemInHand(hand), player.isShiftKeyDown())) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer user)) return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
+        // a Tail Devourer may eat it instead
+        if (player.isShiftKeyDown() && net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.Eating.offers(user, server, stack))
+            return InteractionResult.SUCCESS;
         if (player.isShiftKeyDown() && !user.isSpectator() && user.isAlive() && sneakRightClick(server, user, stack))
             return InteractionResult.SUCCESS;
         return useFrom(server, user, stack, player.isShiftKeyDown());

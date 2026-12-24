@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Gaze;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.KeyTaps;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -231,7 +232,7 @@ public final class ChaosMistPathwayForm {
         if (!(event.getEntity() instanceof ServerPlayer player) || !isFog(player) || !isPhysical(player, event.getSource())) return false;
         if (event.getSource().getEntity() instanceof LivingEntity attacker && isBody(player)
                 && event.getSource().getDirectEntity() == attacker) touch(attacker);
-        if (player.getRandom().nextFloat() >= PASS_THROUGH) return false;
+        if (!Leaning.comes(player.getRandom(), PASS_THROUGH, player, event.getSource().getEntity())) return false;
         ChaosMistPathwayFxHigher.passedThrough((ServerLevel) player.level(), player);
         return true;
     }

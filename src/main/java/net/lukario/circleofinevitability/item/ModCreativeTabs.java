@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -38,6 +39,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SUBSTITUTE_FIGURINE.get());
                         output.accept(ModItems.COUNTERFEIT_EXIT.get());
                         output.accept(ModItems.DESTINY_THREAD.get());
+                        TailDevourerGuide.samples().forEach(output::accept);        // the cuts and dishes of a Chef
                     })
                     .build());
 

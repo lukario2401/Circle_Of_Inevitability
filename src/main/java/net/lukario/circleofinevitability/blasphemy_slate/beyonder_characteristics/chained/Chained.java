@@ -762,7 +762,7 @@ public class Chained {
 
     /** True for a Lunatic (or stronger) out under the full moon at night. */
     static boolean underFullMoon(LivingEntity player, ServerLevel sl) {
-        return isChained(player, LUNATIC_SEQUENCE) && Spells.isFullMoonNight(sl)
+        return isChained(player, LUNATIC_SEQUENCE) && Spells.isFullMoonNight(sl) && net.lukario.circleofinevitability.status.Nocturnality.isNight(player)
                 && sl.canSeeSky(BlockPos.containing(player.getEyePosition()));
     }
 

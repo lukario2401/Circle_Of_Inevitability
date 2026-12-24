@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
 from kit import FOLDER, borrow  # noqa: E402
@@ -33,6 +34,16 @@ def _texture(ref, still=look.texture):
 
 
 look.texture = _texture
+
+
+def _faces(self, faces=look.Item.faces):
+    """A .mirrored() model shows its faces from outside too, as ModelFxRenderer draws it."""
+    turned = np.linalg.det(self.m[:3, :3]) < 0
+    for c, uv, tex, tint, lit in faces(self):
+        yield (np.array([c[1], c[0], c[1] + c[2] - c[0]]), uv[[2, 1, 0, 3]], tex, tint, lit) if turned else (c, uv, tex, tint, lit)
+
+
+look.Item.faces = _faces
 
 
 def Item(name, *a, **kw):

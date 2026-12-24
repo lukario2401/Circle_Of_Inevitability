@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.status;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
@@ -135,7 +136,7 @@ public final class Falter {
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return false;
         if (!attacker.getPersistentData().contains(TAG)) return false;
         Reason reason = strongest(attacker);
-        if (reason.chance <= 0f || attacker.getRandom().nextFloat() >= reason.chance) return false;
+        if (!Leaning.comes(attacker.getRandom(), reason.chance, victim, attacker)) return false;
         for (Listener listener : LISTENERS) {
             try {
                 listener.missed(attacker, victim, reason.name);

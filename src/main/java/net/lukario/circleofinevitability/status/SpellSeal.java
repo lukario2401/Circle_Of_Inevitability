@@ -86,6 +86,12 @@ public final class SpellSeal {
         return 0;
     }
 
+    /** This one works again. */
+    public static void unseal(LivingEntity target, Casts.Cast cast) {
+        if (target instanceof Player player && cast.entry() == null) KeySeal.unseal(player, cast.key());
+        else if (SEALED.containsKey(target.getUUID())) SEALED.get(target.getUUID()).removeIf(old -> nameOf(old.cast).equals(nameOf(cast)));
+    }
+
     /** Every ability it has works again (sealed keys are KeySeal's). */
     public static void unsealAll(LivingEntity entity) {
         SEALED.remove(entity.getUUID());

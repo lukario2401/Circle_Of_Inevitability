@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.CertainDamage;
 import net.lukario.circleofinevitability.combat.Crits;
 import net.lukario.circleofinevitability.combat.Dodge;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Support;
 import net.lukario.circleofinevitability.fate.FortuneBars;
@@ -360,7 +361,7 @@ public final class BentFate {
         if (!Dodge.catchable(source) || source.getEntity() == victim || Spells.isPiercing(victim) || source.is(CertainDamage.TYPE)) return false;
         Projectile shot = source.getDirectEntity() instanceof Projectile one ? one : null;
         if (shot != null && Dodge.dodged(victim, shot)) return true;
-        if (victim.getRandom().nextFloat() >= RIGHT_MISS) return false;
+        if (!Leaning.comes(victim.getRandom(), RIGHT_MISS, victim, source.getEntity())) return false;
         if (shot != null) Dodge.remember(victim, shot);
         tell(victim, Moment.MISSED, false, middle(victim));
         return true;
@@ -383,7 +384,7 @@ public final class BentFate {
         Bent bent = of(attacker);
         if (bent == null) return;
         if (!bent.wrong) {
-            if (attacker.getRandom().nextFloat() >= HARD_CHANCE) return;
+            if (!Leaning.comes(attacker.getRandom(), HARD_CHANCE, attacker, victim)) return;
             event.setAmount(event.getAmount() * (1 + HARD_EXTRA));
             tell(attacker, Moment.HARD_BLOW, false, middle(victim));
             return;

@@ -31,11 +31,19 @@ public final class SunBroochItem extends SealedArtifactItem {
 
     @Override
     protected boolean activate(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        purify(level, player, 1);
+        if (!player.isCreative() && !Suppression.complete(player)) setHeat(player, heat(player) + Suppression.scale(player, artifactId(), CAST_HEAT));
+        player.sendOverlayMessage(Component.translatable("message.circle_of_inevitability.sun_brooch.purify", heat(player), MAX_HEAT));
+        return true;
+    }
+
+    /** The light alone, without the heat (a Tail Devourer who has eaten the Brooch keeps this much of it). */
+    public static void purify(ServerLevel level, ServerPlayer player, float strength) {
         Vec3 center = player.position().add(0, .8, 0);
         for (var target : Spells.enemiesAround(player, level, player.position(), RADIUS)) {
             // Purification attacks monsters and undead, rather than neutral animals or other players.
             if (!Spells.isEvil(target) || !player.hasLineOfSight(target)) continue;
-            Spells.strike(player, target, target.is(EntityTypeTags.UNDEAD) ? UNDEAD_DAMAGE : DAMAGE);
+            Spells.strike(player, target, target.is(EntityTypeTags.UNDEAD) ? UNDEAD_DAMAGE * strength : DAMAGE * strength);
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
             level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + target.getBbHeight() / 2,
                     target.getZ(), 10, .25, .4, .25, .02);
@@ -44,15 +52,12 @@ public final class SunBroochItem extends SealedArtifactItem {
         player.removeEffect(MobEffects.POISON);
         player.removeEffect(MobEffects.WITHER);
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 200, 0));
-        if (!player.isCreative() && !Suppression.complete(player)) setHeat(player, heat(player) + Suppression.scale(player, artifactId(), CAST_HEAT));
         for (int i = 0; i < 40; i++) {
             double angle = i * Math.PI * 2 / 40;
             level.sendParticles(ParticleTypes.END_ROD, center.x + Math.cos(angle) * RADIUS, center.y,
                     center.z + Math.sin(angle) * RADIUS, 1, .02, .08, .02, .01);
         }
         Spells.sound(level, player.position(), SoundEvents.BEACON_ACTIVATE, .8f, 1.6f);
-        player.sendOverlayMessage(Component.translatable("message.circle_of_inevitability.sun_brooch.purify", heat(player), MAX_HEAT));
-        return true;
     }
 
     public int heat(ServerPlayer player) {

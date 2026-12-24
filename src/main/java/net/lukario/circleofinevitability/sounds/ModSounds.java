@@ -1125,6 +1125,72 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /**
+     * How far the loudest of the Tail Devourer Pathway are sent, in blocks; 0: 16 for every point of volume, like any other sound. How
+     * they fade on the way is attenuation_distance in sounds.json (FAR in tools/model_gen/tail_devourer_sounds/*.py), which must not be more.
+     */
+    private static float tailDevourerCarries(String name) {
+        return switch (name) {
+            case "maelstrom", "juices_pour" -> 48;
+            case "breach_up", "nine_strikes", "form_4", "form_1", "ring_closes", "vortex_opens", "vortex",
+                    "vortex_shuts" -> 60;
+            case "form_3", "form_2", "rule_eaten", "rule_served", "rule_returns", "own_tail", "anew" -> 72;
+            case "form_0", "teeth_close" -> 96;
+            case "place_gone", "convergence", "hunger_falls" -> 144;
+            case "layer_opens", "course_next", "layer_shuts", "course_1", "course_2", "course_3", "course_4",
+                    "course_5", "course_6" -> 192;
+            default -> name.startsWith("rule_") && !name.equals("rule_taken") && !name.equals("rule_missing") ? 72 : 0;       // rule_ID
+        };
+    }
+
+    /**
+     * The Tail Devourer Pathway's (tools/model_gen/tail_devourer_sounds/sounds.py). TailDevourerFx.play(sl, at, "bite", 1f, 1f) plays them by
+     * name; TailDevourerSoundGameTests finds a name that is missing here. stove_works, form_beats_0 to 4, vortex and juices run on without
+     * a seam when played every 40 ticks, breach_swims every 10.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> TAIL_DEVOURER = group("tail_devourer", ModSounds::tailDevourerCarries,
+            // hunger, key 1
+            "hunger_state_sated", "hunger_state_hungry", "hunger_state_ravenous", "hunger_state_starving",
+            "starving_bite", "loses_itself", "taste", "dirty_blow_0", "dirty_blow_1", "dirty_blow_2", "hungry_look",
+            "adapt", "adapted", "scrounge", "scrounge_ingredient", "gnaw",
+            // key 2
+            "bite", "crunch", "crunch_block", "finish_the_plate", "clean_plate", "binge", "belch", "belch_foul",
+            // key 3
+            "read_the_menu", "memory", "season_salt", "season_pepper", "season_ice", "season_chili", "season_vinegar",
+            "seasoned_pepper", "pairing_steam", "pairing_fumes", "pairing_bleed", "pairing_sleep", "pairing_turn",
+            "pairing_plain", "pairing_friend", "send_it_back", "send_it_back_opens",
+            // key 4
+            "stove_begins", "stove_works", "stove_ends", "cooked", "cooked_for_good", "carve", "carve_last",
+            "carve_shot", "flambe", "dish_eaten", "dish_eaten_for_good", "serve", "cocktail_flies", "cocktail_breaks",
+            "bait", "bait_gone", "dark_bolt",
+            // key 5
+            "maw", "maw_shuts", "swallowed", "spit", "digested", "overeats", "creeper_burst", "ender_blink",
+            "deprive", "deprived", "ability_eaten", "ability_returns", "eat_corruption",
+            // key 6, characteristics and heads
+            "maelstrom", "maelstrom_eats", "maelstrom_ends", "swallow_whole", "spat_out", "breach_dives",
+            "breach_swims", "breach_up", "seal_eaten", "eats_characteristic", "head_grows", "head_falls", "heads",
+            "nine_strikes", "head_strikes", "head_strikes_own",
+            // the Mythical Forms
+            "form_4", "form_3", "form_2", "form_1", "form_0", "form_beats_4", "form_beats_3", "form_beats_2",
+            "form_beats_1", "form_beats_0", "form_ends", "ring_closes",
+            // key 7: rules and concepts (rule_ID: what each of them sounds like)
+            "rule_eaten", "rule_taken", "rule_missing", "rule_returns", "rule_served", "rule_light", "rule_fire",
+            "rule_gravity", "rule_healing", "rule_edges", "rule_armour", "rule_shots", "rule_passage",
+            "rule_emotions", "rule_memories", "rule_spirit", "rule_consciousness", "rule_day_night", "rule_good_evil",
+            "rule_order", "rule_disaster",
+            // key 7: the rest of it, Sequence 0
+            "vortex_opens", "vortex", "vortex_shuts", "teeth_close", "place_gone", "juices_pour", "juices",
+            "dissolved", "own_mind", "convergence", "drawn", "hunger_falls", "starves", "own_tail", "own_tail_bursts",
+            "anew", "layer_opens", "course_next", "course_1", "course_2", "course_3", "course_4", "course_5",
+            "course_6", "layer_shuts");
+
+    /** One of the Tail Devourer Pathway's sounds (see TAIL_DEVOURER). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent tailDevourer(String name) {
+        RegistryObject<SoundEvent> sound = TAIL_DEVOURER.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Tail Devourer sound called " + name);
+        return sound.get();
+    }
+
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {
         java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();

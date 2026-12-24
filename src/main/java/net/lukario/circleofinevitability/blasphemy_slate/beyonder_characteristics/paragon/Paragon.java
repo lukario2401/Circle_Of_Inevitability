@@ -896,7 +896,7 @@ public class Paragon {
     /** Astronomer (5), once a second: Starlight. At night under open sky, spirituality back faster and night vision. */
     public static void starlight(Player player) {
         if (!(player.level() instanceof ServerLevel sl)) return;
-        if (!sl.isDarkOutside() || !sl.canSeeSky(player.blockPosition())) return;
+        if (!net.lukario.circleofinevitability.status.Nocturnality.isNight(player) || !sl.canSeeSky(player.blockPosition())) return;
         float extra = Beyonder.spiritualityRegenPerTick(player) * 20f * STARLIGHT_REGEN;
         SoulCore.setSpiritualityQuietly(player, SoulCore.getSpirituality(player) + extra);
         Spells.keepEffect(player, MobEffects.NIGHT_VISION, 0, 600);

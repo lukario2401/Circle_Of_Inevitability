@@ -301,7 +301,7 @@ final class Signatures {
     }
 
     static boolean isNight(LivingEntity one) {
-        return one.level().isDarkOutside();
+        return net.lukario.circleofinevitability.status.Nocturnality.isNight(one);
     }
 
     static boolean inTheSun(LivingEntity one) {
@@ -371,7 +371,7 @@ final class Signatures {
     }
 
     static void darkBolt(LivingEntity caster, LivingEntity target, ServerLevel sl) {
-        TailDevourerFx.carveShot(caster, sl, target.getBoundingBox().getCenter());
+        TailDevourerFxHigher.darkBolt(caster, target, sl);
         Spells.strike(caster, target, BOLT_DAMAGE);
     }
 }

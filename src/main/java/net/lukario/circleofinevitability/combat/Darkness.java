@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.combat;
 
+import net.lukario.circleofinevitability.status.Nocturnality;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,6 +41,8 @@ public final class Darkness {
     /** 0 in full light (15) .. 1 in pitch black (0 to 3 counts as pitch black). */
     public static float of(LivingEntity entity) {
         for (Predicate<LivingEntity> always : ALWAYS_DARK) if (always.test(entity)) return 1f;
+        Nocturnality.Sky sky = Nocturnality.skyAt(entity.level(), entity.position(), entity);
+        if (sky != null) return sky == Nocturnality.Sky.DARK ? 1f : 0f;
         return darknessOf(lightAt(entity));
     }
 
@@ -55,6 +58,7 @@ public final class Darkness {
 
     /** True when the sun shines on them: daytime, clear sky straight above, no rain. */
     public static boolean inSunlight(LivingEntity entity) {
+        if (Nocturnality.skyAt(entity.level(), entity.position(), entity) != null) return false;
         Level level = entity.level();
         BlockPos eyes = BlockPos.containing(entity.getEyePosition());
         return level.isBrightOutside() && !level.isRainingAt(eyes) && level.canSeeSky(eyes);

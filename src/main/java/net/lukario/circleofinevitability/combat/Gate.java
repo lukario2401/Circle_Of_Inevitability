@@ -88,7 +88,7 @@ public final class Gate {
 
     /** One beat of the open gate, every 2 ticks; false once the owner is gone. */
     private boolean beat(LivingEntity owner, ServerLevel sl, Set<UUID> taken, int tick) {
-        if (!Spells.casterStillHere(owner, sl)) return false;
+        if (!Spells.casterStillHere(owner, sl) || Teleport.isStopped(owner)) return false;
         for (LivingEntity enemy : Spells.enemiesAround(owner, sl, ground, radius)) {
             if (taken.contains(enemy.getUUID()) || Exile.isExiled(enemy)) continue;
             if (enemy.position().distanceToSqr(ground) <= takesWithin * takesWithin) {

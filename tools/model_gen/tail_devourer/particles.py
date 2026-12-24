@@ -7,7 +7,7 @@ own colours). They need no registering: ParticleFx.of("fx/tail_devourer/crumb_0"
     rag_0, 1            scraps of cloth                                             herb_0, 1         leaves of herbs
     bubble              a foul bubble, with a shine (white)                         ember             a spark of the stove
     glint               a four-pointed flash (white)                                flame_0 .. 3      a tongue of fire, standing, burning down
-    zzz, note           sleep; a merry note (white)
+    zzz, note           sleep; a merry note (white)                                 feather_0, 1      a feather, a petal (white)
     line_streak         what is swallowed: a comet, its head at the right (white)   line_cut          a cut of the cleaver (white, hard edge)
     line_steam          a ragged band of steam (white)                              line_oil          a film of oil on water (own colours)
     line_teeth          a row of teeth, their roots outside (below), 8 to a length  line_belch        a front of wind and stink (white)
@@ -270,6 +270,25 @@ def line_drip():
     m = ink.mask
     gy, gx = np.gradient(blur(m, 1.6))
     return picture(ramp(.6 + (gx + gy) * 1.6, '9A9AA2', 'DEDEE2', 'FFFFFF'), m)
+
+
+@several(2)
+def feather(i):
+    n = 32
+    u, v = grid(n)
+    x, y = (u - .5) * 2, (v - .5) * 2
+    q = x + .16 * np.cos(y * 2.2)                                      # it is bent a little
+    if i:                                                              # a petal: a drop with a notch at its broad end
+        wide = .52 * np.clip(np.sin(np.clip((y + .86) / 1.72, 0, 1) ** .7 * math.pi), 0, 1) ** .8
+        mask = np.clip((wide - np.abs(q)) * 9, 0, 1) * (1 - smooth(.3, 0, np.hypot(q, y - .84)))
+        t = .72 + .28 * smooth(.5, 0, np.abs(q)) - .2 * smooth(0, 1, y)
+    else:                                                              # a feather: a quill, barbs, two gaps in its vane
+        wide = .4 * np.clip(np.sin(np.clip((.95 - y) / 1.55, 0, 1) * math.pi), 0, 1) ** .6
+        barbs = np.sin((y + np.abs(q) * 1.3) * 26)
+        mask = np.clip((wide - np.abs(q) + barbs * .03) * 10, 0, 1) * (1 - ((np.abs(y + .1 + np.abs(q)) < .06) & (q > .1)) - ((np.abs(y - .3 + np.abs(q)) < .05) & (q < -.08)))
+        mask = np.maximum(mask, np.clip((.055 - np.abs(q)) * 20, 0, 1) * (np.abs(y) < .92))
+        t = .78 + barbs * .1 + .3 * smooth(.09, 0, np.abs(q))
+    return picture(white(n, n) * np.clip(t, 0, 1)[..., None], np.clip(mask, 0, 1))
 
 
 def main(assets):

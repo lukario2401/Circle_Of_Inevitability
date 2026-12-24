@@ -110,10 +110,10 @@ public final class MagnifiedFates {
      */
     public static String befall(LivingEntity caster, LivingEntity target, ServerLevel sl) {
         double luck = LuckUse.luck(target), hex = LuckUse.hex(target);
-        if (target.getRandom().nextDouble() < LuckMath.ramp(luck, .001, .1, .2)) return SHRUGGED;
+        if (Leaning.comes(target.getRandom(), LuckMath.ramp(luck, .001, .1, .2), target, caster)) return SHRUGGED;
         Rule rule = pick(target, sl);
         rule.outcome().happen(target, sl, caster);
-        if (target.isAlive() && target.getRandom().nextDouble() < LuckMath.ramp(hex, .0025, .25, .5)) {
+        if (target.isAlive() && Leaning.comes(target.getRandom(), LuckMath.ramp(hex, .0025, .25, .5), caster, target)) {
             for (Rule other : RULES) {
                 if (other == rule || other == RULES.getLast() || !other.fits().test(target, sl)) continue;
                 other.outcome().happen(target, sl, caster);

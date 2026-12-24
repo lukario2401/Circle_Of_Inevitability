@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Dream;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayFx.Status;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Trap;
 import net.lukario.circleofinevitability.combat.Zone;
@@ -298,7 +299,7 @@ public class DarknessPathway {
             if (!isKnight(knight, ARCHANGEL_SEQUENCE) || Spells.isFriend(knight, attacker)) return;
             boolean darkness = isKnight(knight, SLUMBER_SEQUENCE);
             // the attacker's own fate bars lean the omen: Hex makes it likelier (x2 at 200), Luck rarer (x0.5 at 200)
-            if (!darkness && knight.getRandom().nextFloat() >= ILL_OMEN_CHANCE * net.lukario.circleofinevitability.fate.LuckUse.mishapOdds(attacker)) return;
+            if (!darkness && !Leaning.comes(knight.getRandom(), ILL_OMEN_CHANCE * net.lukario.circleofinevitability.fate.LuckUse.mishapOdds(attacker), knight, attacker)) return;
             if (curse(knight, sl, attacker, 1, Misfortune.MAX_LEVEL, ILL_OMEN_TICKS, darkness) > 0) {
                 DarknessPathwayFx.illOmen(sl, attacker);
             }

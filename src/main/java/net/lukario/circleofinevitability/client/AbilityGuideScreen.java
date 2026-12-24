@@ -172,7 +172,8 @@ public final class AbilityGuideScreen extends Screen {
         AbilityCard(int x, int y, int w, Card card) {
             super(x, y, w, CARD_HEIGHT, Component.literal(card.name()));
             this.card = card;
-            icon = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "textures/gui/" + card.icon() + ".png");
+            icon = card.icon().contains(":") ? Identifier.parse(card.icon())                    // "minecraft:textures/item/sugar.png": a whole path
+                    : Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "textures/gui/" + card.icon() + ".png");
             AbilityGuide.Note note = notes.cards().get(card.name());
             missing = note != null && note.missing();
             binding = note == null ? binding(card) : card.gesture() == AbilityGuide.Gesture.PASSIVE ? note.text() : binding(card) + "  ·  " + note.text();

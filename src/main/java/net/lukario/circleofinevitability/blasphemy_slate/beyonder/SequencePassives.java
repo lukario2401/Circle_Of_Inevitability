@@ -69,7 +69,7 @@ public final class SequencePassives {
             if (player.getHealth() < player.getMaxHealth()) player.heal(0.5f);
         });
         custom("Moon", 5, player -> {                                                 // Scarlet Scholar: Speed II at night
-            if (player.level().isDarkOutside()) keepEffect(player, MobEffects.SPEED, 1);
+            if (net.lukario.circleofinevitability.status.Nocturnality.isNight(player)) keepEffect(player, MobEffects.SPEED, 1);
         });
         effect("Moon", 4, MobEffects.REGENERATION, 0);                                // Shaman King: strong regeneration
         custom("Moon", 1, Moon::hesitate);                                   // Beauty Goddess: mobs hesitate to hunt you

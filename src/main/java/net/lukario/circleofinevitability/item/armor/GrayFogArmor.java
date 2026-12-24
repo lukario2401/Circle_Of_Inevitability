@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.armor;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.status.Concealment;
@@ -198,7 +199,7 @@ public final class GrayFogArmor {
         DamageSource source = event.getSource();
         if (!dodgeable(wearer, source, event.getAmount())) return false;
         float chance = fullSet(wearer) ? DODGE_CHANCE_FULL_SET : DODGE_CHANCE;
-        if (wearer.getRandom().nextFloat() >= chance) return false;
+        if (!Leaning.comes(wearer.getRandom(), chance, wearer, source.getEntity())) return false;
         wearer.addEffect(new MobEffectInstance(MobEffects.SPEED, 30, 1, false, false));
         level.sendParticles(ParticleTypes.POOF, wearer.getX(), wearer.getY() + .4, wearer.getZ(), 8, .3, .2, .3, .02);
         level.playSound(null, wearer.blockPosition(), SoundEvents.WIND_CHARGE_THROW, SoundSource.PLAYERS, .6f, 1.6f);

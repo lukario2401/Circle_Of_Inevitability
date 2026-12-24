@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.combat.Dodge;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.PlayerSet;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -247,7 +248,7 @@ final class TasteTraits {
         if (event.getAmount() < one.getMaxHealth() * BURST_AT || !(one.level() instanceof ServerLevel sl) || !BURSTING.add(one.getUUID())) return;
         try {
             Vec3 middle = one.getBoundingBox().getCenter();
-            TailDevourerFx.taste(one, sl, Tastes.CREEPER_RGB);
+            TailDevourerFxHigher.creeperBurst(one, sl);
             for (LivingEntity near : Spells.enemiesAround(one, sl, middle, BURST_RADIUS)) {
                 Spells.strike(one, near, BURST_DAMAGE * strength);
                 Spells.push(near, middle, 0.6, 0.25);
@@ -271,13 +272,14 @@ final class TasteTraits {
     }
 
     private static boolean blinks(LivingEntity one, LivingAttackEvent event, float strength) {
-        if (!Dodge.catchable(event.getSource()) || !(one.level() instanceof ServerLevel sl) || one.getRandom().nextFloat() >= BLINK_CHANCE * strength) return false;
+        if (!Dodge.catchable(event.getSource()) || !(one.level() instanceof ServerLevel sl) || !Leaning.comes(one.getRandom(), BLINK_CHANCE * strength, one, event.getSource().getEntity())) return false;
         Vec3 from = event.getSource().getEntity() == null ? one.position().subtract(Spells.flatLook(one)) : event.getSource().getEntity().position();
         Vec3 away = one.position().subtract(from).multiply(1, 0, 1);
         if (away.lengthSqr() < 1.0E-4) away = Spells.flatLook(one).scale(-1);
         Vec3 spot = Spells.freeSpotNear(one, sl, one.position(), away.normalize(), BLINK_BLOCKS);
+        Vec3 stood = one.position();
         if (spot == null || !Teleport.of(one).fallGuard(40).go(sl, spot)) return false;
-        TailDevourerFx.taste(one, sl, Tastes.ENDERMAN_RGB);
+        TailDevourerFxHigher.enderBlink(sl, stood, one.position());
         return true;
     }
 

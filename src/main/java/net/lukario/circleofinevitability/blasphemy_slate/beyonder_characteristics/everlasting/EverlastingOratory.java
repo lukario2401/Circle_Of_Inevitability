@@ -12,6 +12,7 @@ import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Information;
 import net.lukario.circleofinevitability.combat.Intentions;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.Performance;
 import net.lukario.circleofinevitability.combat.PlayerMap;
@@ -484,7 +485,7 @@ final class EverlastingOratory implements EverlastingPart {
     private static Command.Heard hears(LivingEntity speaker, LivingEntity target) {
         int gap = SequenceGap.of(speaker, target);
         boolean mayDefy = Spells.isGreat(target) && !Resonance.atLeast(speaker, target, Resonance.Stage.ENTHRALLED) && !EverlastingRavings.irresistible(speaker);
-        return mayDefy ? Command.give(gap, 1, DEFIANCE, speaker.getRandom()) : new Command.Heard(Command.Answer.OBEYS, gap, 1);
+        return mayDefy ? Command.give(gap, 1, DEFIANCE, Leaning.roll(speaker.getRandom(), speaker, target)) : new Command.Heard(Command.Answer.OBEYS, gap, 1);
     }
 
     private static void grant(LivingEntity speaker, LivingEntity target, ServerLevel sl, Plea plea, Command.Heard heard) {
@@ -718,7 +719,7 @@ final class EverlastingOratory implements EverlastingPart {
     public boolean attacked(LivingAttackEvent event) {
         LivingEntity victim = event.getEntity();
         if (DOUBTING.isEmpty() || !(event.getSource().getEntity() instanceof LivingEntity one) || one == victim) return false;
-        if (Spells.isSpellHit(victim) || one.getRandom().nextFloat() >= doubtChance(one)) return false;          // a power was held back, or not, as it was cast
+        if (Spells.isSpellHit(victim) || !Leaning.comes(one.getRandom(), doubtChance(one), victim, one)) return false;          // a power was held back, or not, as it was cast
         hesitate(one);
         return true;
     }

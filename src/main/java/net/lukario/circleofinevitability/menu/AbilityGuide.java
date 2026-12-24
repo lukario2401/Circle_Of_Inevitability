@@ -48,7 +48,7 @@ public record AbilityGuide(String title, List<Card> cards) {
             Map.entry("Black Emperor", BlackEmperorPathwayGuide::guide),
             Map.entry("Second Law", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGuide::guide),
             Map.entry("Everlasting", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.EverlastingGuide::guide),
-            Map.entry("Tail Devourer", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.Cookbook::guide));
+            Map.entry("Tail Devourer", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide::guide));
 
     private static final Map<String, List<Function<ServerPlayer, Notes>>> NOTES = new HashMap<>();
 

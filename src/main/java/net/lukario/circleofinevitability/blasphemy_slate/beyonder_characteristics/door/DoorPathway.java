@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Cooldowns;
 import net.lukario.circleofinevitability.combat.Echo;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.root.Root;
@@ -267,7 +268,7 @@ public class DoorPathway {
             if (source.is(DamageTypes.FREEZE) && player.level().getBlockState(player.blockPosition()).is(Blocks.POWDER_SNOW)) return true;
             if (source.getEntity() != null && source.getEntity() != player && DoorPathwayStarlight.afterimageTakes(player, sl)) return true;
             if (isDoorPathway(player, AFTERIMAGES_SEQUENCE) && source.getEntity() != null && source.getEntity() != player
-                    && player.getRandom().nextFloat() < AFTERIMAGES_MISS) {
+                    && Leaning.comes(player.getRandom(), AFTERIMAGES_MISS, player, source.getEntity())) {
                 DoorPathwayFx.afterimageMiss(sl, player);
                 return true;
             }
