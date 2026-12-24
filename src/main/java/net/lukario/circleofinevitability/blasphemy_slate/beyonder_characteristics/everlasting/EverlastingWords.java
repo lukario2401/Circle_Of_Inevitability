@@ -31,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The Words of the gates (key 1): one short word from behind an open gate, said aloud, and it is so. It is said from whichever of the
@@ -67,6 +68,8 @@ final class EverlastingWords implements EverlastingPart {
     static final int CUTTING_TICKS = 80;
     static final float HUSHED_DAMAGE = 2;
     static final int HUSHED_SILENCE = 30, HUSHED_PER_SEQUENCE = 5, HUSHED_BLIND = 40;
+    /** A player or a boss has this long to answer before the Hushed Word takes its voice and eyes again. */
+    static final int HUSHED_BREATH = 40;
     static final float RADIANT_DAMAGE = 3, RADIANT_UNDEAD = 2;
     static final double RADIANT_RADIUS = 4;
     static final int RADIANT_BLIND = 30;
@@ -74,6 +77,9 @@ final class EverlastingWords implements EverlastingPart {
     static final double UNSPOKEN_REACH = 32, UNSPOKEN_RADIUS = 6;
     /** For a moment there is no sound at all; then they hear it. */
     static final int UNSPOKEN_SILENCE = 12;
+
+    /** Until when (game time) the Hushed Word only hurts a player or a boss, because it has just hushed it. */
+    private static final Map<UUID, Long> BREATHERS = new HashMap<>();
 
     private static final String QUICKSILVER = "everlasting_quicksilver", SWEET = "everlasting_sweet";
 
@@ -102,7 +108,7 @@ final class EverlastingWords implements EverlastingPart {
         WORDS.put(Heaven.MIXED, new Word(WORD_COST, List.of("Cut.", "Open.", "Bleed."),
                 "It cuts the enemy you look at: 5 damage, and it bleeds for 4 seconds.", EverlastingWords::cutting));
         WORDS.put(Heaven.SILVER, new Word(WORD_COST, List.of("Shh.", "Quiet.", "Lights out."),
-                "The enemy you look at takes 2 damage, sees nothing for 2 seconds and has no voice for 1.5, longer with every Sequence.", EverlastingWords::hushed));
+                "The enemy you look at takes 2 damage, sees nothing for 2 seconds and has no voice for 1.5, longer with every Sequence. A player or a boss gets 2 seconds to answer before it works on them again.", EverlastingWords::hushed));
         WORDS.put(Heaven.GOLD, new Word(WORD_COST, List.of("Light.", "Look.", "Morning."),
                 "A small sun opens where you look: 3 damage within 4 blocks, twice as much to the undead, and nobody there sees anything for 1.5 seconds.", EverlastingWords::radiant));
         WORDS.put(Heaven.FORMLESS, new Word(UNSPOKEN_COST, List.of("..."),
@@ -223,7 +229,7 @@ final class EverlastingWords implements EverlastingPart {
         aloud(mouth, heaven);
         EverlastingFx.sweetWord(sl, mouth, enemy, false);
         if (enemy instanceof Mob mob) {
-            Forgotten.apply(mob, caster, SWEET_TICKS);
+            Forgotten.apply(mob, caster, Everlasting.hold(caster, mob, SWEET_TICKS));
             Provoked.forgive(mob, caster);
             if (mob.getLastHurtByMob() == caster) mob.setLastHurtByMob(null);
             if (mob instanceof NeutralMob neutral && neutral.getTarget() == null) neutral.stopBeingAngry();
@@ -307,12 +313,17 @@ final class EverlastingWords implements EverlastingPart {
         String why = unheard(caster, target);
         if (why != null) return why;
         LivingEntity mouth = Voice.nearestMouth(caster, target);
-        int silent = Everlasting.hold(caster, target, HUSHED_SILENCE + HUSHED_PER_SEQUENCE * past(caster));
+        boolean takes = sl.getGameTime() >= BREATHERS.getOrDefault(target.getUUID(), 0L);
+        int silent = takes ? Everlasting.hold(caster, target, HUSHED_SILENCE + HUSHED_PER_SEQUENCE * past(caster)) : 0;
+        int blind = takes ? Everlasting.hold(caster, target, HUSHED_BLIND) : 0;
         aloud(mouth, heaven);
         EverlastingFx.hushedWord(sl, mouth, target, silent);
         Spells.strike(caster, target, damage(caster, target, HUSHED_DAMAGE));
-        Silence.apply(target, silent);
-        Blind.apply(target, Everlasting.hold(caster, target, HUSHED_BLIND));
+        if (takes) {
+            Silence.apply(target, silent);
+            Blind.apply(target, blind);
+            if (Spells.isGreat(target)) BREATHERS.put(target.getUUID(), sl.getGameTime() + Math.max(silent, blind) + HUSHED_BREATH);
+        }
         heard(caster, target, heaven, RESONANCE);
         return null;
     }
@@ -361,5 +372,15 @@ final class EverlastingWords implements EverlastingPart {
     private static LivingEntity nearestMouth(LivingEntity caster, ServerLevel sl, Vec3 at) {
         LivingEntity nearest = Spells.nearest(Voice.mouths(caster, sl), at);
         return nearest == null ? caster : nearest;
+    }
+
+    @Override
+    public void serverTick(long time) {
+        if (time % 200 == 0) BREATHERS.values().removeIf(until -> until <= time);
+    }
+
+    @Override
+    public void stops() {
+        BREATHERS.clear();
     }
 }

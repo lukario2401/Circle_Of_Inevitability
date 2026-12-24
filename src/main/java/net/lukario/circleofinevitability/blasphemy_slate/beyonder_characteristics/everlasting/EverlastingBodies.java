@@ -45,7 +45,7 @@ import java.util.UUID;
  *
  *   a creature   it is steered for a minute (status/Parasite, status/ParasiteControl) and hits twice as hard. Whoever was lived in is
  *                Enthralled afterwards
- *   a player     held for 3 seconds, and once a second strikes the nearest friend of theirs
+ *   a player     held for 3 seconds, and once a second strikes the nearest friend of theirs. Then nobody takes them for 10 seconds
  *   a block      unseen and untouched inside it for 20 seconds, and harmless: a voice from the wall still speaks (keys 2 and 3)
  *
  * The same pick on something else moves on, for nothing; but the whole journey lasts no longer than JOURNEY, and moving on does not make it
@@ -62,6 +62,8 @@ final class EverlastingBodies implements EverlastingPart {
     private static final double ANGLE = 4;
     /** The longest stay in each, and in all of them together. */
     static final int CREATURE_TICKS = 1200, PLAYER_TICKS = 60, BLOCK_TICKS = 400, JOURNEY = 1200;
+    /** Nobody takes a player's body again before they have had it back for this long. */
+    static final int PLAYER_BREATH = 200;
     static final float HITS = 2;
     /** Whoever steers a player looks this far for a friend of theirs to strike, once every so many ticks. */
     static final double FRIEND_REACH = 6;
@@ -76,7 +78,7 @@ final class EverlastingBodies implements EverlastingPart {
     private static final Set<Integer> KEYS = Set.of(2, 3, 7);
     private static final int ALL_KEYS = 7;
 
-    private static final String IN_BLOCK = "everlasting_in_block", TIMER = "everlasting_take_a_body";
+    private static final String IN_BLOCK = "everlasting_in_block", TIMER = "everlasting_take_a_body", LIVED_IN = "everlasting_lived_in";
     /** Saved while they are inside a block: whatever ended the server, they can fly and move again. */
     private static final String PINNED = "everlasting_pinned";
     private static final Set<RootRestriction> NO_HANDS = EnumSet.of(RootRestriction.ATTACK, RootRestriction.USE_ITEMS, RootRestriction.BLOCKS, RootRestriction.JUMP);
@@ -111,12 +113,14 @@ final class EverlastingBodies implements EverlastingPart {
     private static final Map<UUID, Integer> SNEAKED = new HashMap<>();
     /** When the whole journey is over (game time). */
     private static final Map<UUID, Long> JOURNEYS = new HashMap<>();
+    /** Players who have just got their body back, and until when it is safe (game time). */
+    private static final Map<UUID, Long> RELEASED = new HashMap<>();
 
     static final Parasite.Hooks HOOKS = new Parasite.Hooks() {
         @Override public void entered(ServerPlayer mind, LivingEntity host, ServerLevel sl) {
             HOSTS.put(host.getUUID(), mind.getUUID());
             EverlastingFxHighest.bodyTaken(sl, mind, host);
-            if (host instanceof Player) Root.apply(host, PLAYER_TICKS, EnumSet.of(RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT, RootRestriction.USE_ITEMS, RootRestriction.BLOCKS, RootRestriction.ABILITIES));
+            if (host instanceof Player) Root.applyOwned(host, LIVED_IN, PLAYER_TICKS, EnumSet.of(RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.TELEPORT, RootRestriction.USE_ITEMS, RootRestriction.BLOCKS, RootRestriction.ABILITIES));
         }
 
         @Override public void tick(ServerPlayer mind, LivingEntity host, ServerLevel sl, int ticks) {
@@ -132,6 +136,10 @@ final class EverlastingBodies implements EverlastingPart {
             SNEAKED.remove(mind.getUUID());
             HudTimer.hide(mind, TIMER);
             EverlastingFxHighest.bodyLeft(sl, host == null ? mind.position() : host.getBoundingBox().getCenter());
+            if (host instanceof Player) {
+                Root.removeOwned(host, LIVED_IN);
+                RELEASED.put(host.getUUID(), sl.getGameTime() + PLAYER_BREATH);
+            }
             if (host != null && host.isAlive()) Resonance.set(mind, host, Resonance.MAX);
         }
 
@@ -201,6 +209,7 @@ final class EverlastingBodies implements EverlastingPart {
         if (SequenceGap.stronger(creature, player)) return "It is stronger than you. There is no room beside it.";
         if (EverlastingPassives.isCollected(creature)) return "Its mind is shut.";
         if (Parasite.isHost(creature)) return "Somebody lives in it already.";
+        if (creature.level().getGameTime() < RELEASED.getOrDefault(creature.getUUID(), 0L)) return "They have only just got their body back.";
         return creature instanceof Player other && (other.isCreative() || other.isSpectator()) ? "There is no way in." : "";
     }
 
@@ -313,7 +322,9 @@ final class EverlastingBodies implements EverlastingPart {
 
     @Override public void serverTick(long time) {
         if (!STAYS.isEmpty()) for (Stay stay : List.copyOf(STAYS.values())) stays(stay);
-        if (time % 100 == 0 && !JOURNEYS.isEmpty()) JOURNEYS.values().removeIf(end -> end + JOURNEY < time);
+        if (time % 100 != 0) return;
+        JOURNEYS.values().removeIf(end -> end + JOURNEY < time);
+        RELEASED.values().removeIf(until -> until <= time);
     }
 
     /** One tick in a block. */
@@ -369,5 +380,6 @@ final class EverlastingBodies implements EverlastingPart {
         HOSTS.clear();
         SNEAKED.clear();
         JOURNEYS.clear();
+        RELEASED.clear();
     }
 }

@@ -74,10 +74,10 @@ final class EverlastingForms implements EverlastingPart {
      * One shape. ticks 0: until it is ended. cut: the share of all damage that is taken off. range, resonance: who hears the voice that leaks out,
      * and how deep it sinks each second. fly: how fast it flies (0.05 is the game's own; 0: not at all). hides: the player's body is not drawn.
      */
-    private record Shape(String name, int ticks, float cut, double range, float resonance, float fly, double size, boolean hides) {}
+    record Shape(String name, int ticks, float cut, double range, float resonance, float fly, double size, boolean hides) {}
 
     /** By Sequence, 0 first. */
-    private static final Shape[] SHAPES = {
+    static final Shape[] SHAPES = {
             new Shape("Everlasting", 0, 0.40f, 32, 10, 0.05f, 1.6, true),
             new Shape("the Voice of the Heart", 0, 0.40f, 12, 5, 0.05f, 1, false),
             new Shape("the Attendant", 1200, 0.35f, 12, 5, 0.04f, 1, true),

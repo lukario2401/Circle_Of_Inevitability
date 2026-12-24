@@ -27,7 +27,7 @@ final class EverlastingGaze implements EverlastingPart {
     static final double CARRIES = 4;
     static final double PERFECT_PITCH_FADE = 0.5;
 
-    private static final double RANGE = 48, ANGLE = 6;
+    static final double RANGE = 48, ANGLE = 6;
     private static final int EVERY = 10;
     private static final String HUD = "everlasting_resonance";
 

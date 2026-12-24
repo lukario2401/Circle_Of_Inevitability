@@ -113,7 +113,7 @@ final class EverlastingOratory implements EverlastingPart {
     static final int LIE_TICKS = 160;
     static final int STAND_TICKS = 500, STAND_MORE = 100, STAND_CALM = 300;
     /** How often a player or a boss says no: 30% at an even gap, 10% less for each Sequence the speaker is ahead. */
-    private static final Command.Odds DEFIANCE = Command.Odds.of(0.3, 0.1, 0.05, 0.8);
+    static final Command.Odds DEFIANCE = Command.Odds.of(0.3, 0.1, 0.05, 0.8);
 
     // Mouthpiece
     static final double MOUTHPIECE_RANGE = 20, MOUTHPIECE_ANGLE = 12;
@@ -158,7 +158,7 @@ final class EverlastingOratory implements EverlastingPart {
     /** A favour asked of one listener: its key, what the menu calls it, how it is asked, how it is answered. */
     enum Plea {
         AWAY("away", "Go away", "Go home.", "...Fine.", "It walks away and forgets you for 30 seconds. A player is afraid of you for 5."),
-        DROP("drop", "Drop that", "Put that down.", "It was heavy anyway.", "It lets go of what it holds, for good. A player cannot pick it up for 3 seconds."),
+        DROP("drop", "Drop that", "Put that down.", "It was heavy anyway.", "It lets go of what it holds, for good. A player or a boss can take it up again after 3 seconds."),
         LIE_DOWN("lie_down", "Lie down", "Have a rest.", "Just for a moment.", "It has no wish to fight for 8 seconds: no blows, no abilities, hardly a step."),
         WITH_ME("with_me", "Stand with me", "Stand with me.", "...All right.", "It fights for you for a while and then goes its way. It must be Convinced (75 Resonance). No bosses or players."),
         TELL_ME("tell_me", "Tell me", "Tell me about yourself.", "", "It tells you who it is, how it is, what it wants, whom it hunts and what it is about to do.");

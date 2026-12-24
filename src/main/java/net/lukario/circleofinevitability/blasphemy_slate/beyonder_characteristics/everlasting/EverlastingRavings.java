@@ -44,9 +44,9 @@ final class EverlastingRavings implements EverlastingPart {
 
     static final int MOST = 100;
     /** Cast nothing for this long and it falls by 1 every FALL ticks. */
-    private static final int CALM = 100, FALL = 40;
+    static final int CALM = 100, FALL = 40;
     /** From here whispers, from there red script (EverlastingFx.ravingsLoud every WHISPER ticks). */
-    private static final int LOUD = 60, RED = 85, WHISPER = 40;
+    static final int LOUD = 60, RED = 85, WHISPER = 40;
 
     /** What He does when He speaks through them, and what is left of it after that. */
     static final double BURST_RANGE = 16;

@@ -12,6 +12,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Moon | [Design / gameplay](MOON.md) |
 | Eternal Edict | [Design / gameplay](eternal_edict/ETERNAL_EDICT.md) |
 | Second Law | [Design / gameplay](second_law/SECOND_LAW.md) |
+| Everlasting | [Design / gameplay](everlasting/EVERLASTING.md) |
 | Left Hand Of Decay | [Design / gameplay](left_hand_of_decay/LEFT_HAND_OF_DECAY.md), [Fx](left_hand_of_decay/LEFT_HAND_OF_DECAY_FX.md). The first version of the Second Law pathway, kept as its own pathway and named after its Sequence 3 |
 | Eternal Aeon | [Design](eternal_aeon/ETERNAL_AEON.md) (built) |
 | Twilight Giant | [Design / gameplay](TWILIGHT_GIANT.md) |

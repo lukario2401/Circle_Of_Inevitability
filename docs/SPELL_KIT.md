@@ -42,10 +42,12 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | A hidden spot that springs once when an enemy steps on it (a snare, a mine, a rune) | [`Trap`](#trap-a-hidden-spot-that-springs-once) | `combat/` |
 | A shell round a spot that enemies and their projectiles cannot cross, and that shelters allies inside (a dome of light, a barrier, a cage) | [`Dome`](#dome-a-shell-that-holds-a-line) | `combat/` |
+| Whatever comes at someone never arrives: shots hang in the air before them, enemies crawl, blows do not land, until they strike back (a paradox, infinite distance) | [`HalfWay`](#halfway-what-comes-never-arrives) | `combat/` |
 | A flat wall in the air that enemies and their projectiles cannot cross, either way (a gate slammed shut, a curtain of fire) | [`Wall`](#wall-a-flat-barrier-in-the-air) | `combat/` |
 | Is this spot inside my zone? Keep some entities out of other players' zones | [`Zone.covers`, `Zone.addShelter`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | Anyone's domes at a spot or on a line, and turning one inside out against its owner | [`Dome.raisedAt`, `crossedBy`, `flip`](#dome-a-shell-that-holds-a-line) | `combat/` |
 | Something one enemy carries for a while and then passes on to the nearest ones, stronger each time (a plague, a spreading curse) | [`Contagion`](#contagion-it-passes-from-one-enemy-to-the-next) | `combat/` |
+| Something alive planted in a creature: it grows, acts on its host by itself, can be woken to do its worst, and leaps to somebody else when the host dies (secrets, parasites, seeds, living curses) | [`Implanted`](#implanted-something-alive-inside) | `status/` |
 | A potion effect kept up for as long as something lasts | [`Spells.keepEffect`](#1-spells-aiming-and-enemies) | `combat/` |
 | A line that keeps joining two moving things (thread, chain, beam) | [`SpellFx.tether`](#4-spellfx-looks-that-many-abilities-share) | `combat/` |
 | Rings, warning circles, a burst of fire or of any color | [`SpellFx`](#4-spellfx-looks-that-many-abilities-share) | `combat/` |
@@ -56,6 +58,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Travel inside something you throw and step out where it lands (merge with a flame, ride a bolt), straight or steered with your look | [`Transit`](#transit-travel-inside-a-shot) | `combat/` |
 | A model that flies into an enemy and cannot miss | [`SpellFx.homing`](#models-on-an-entity) | `combat/` |
 | Count hits, stacks or charges on an entity, and show them | [`Marks`](#marks) + [`SpellFx.overHead`](#models-on-an-entity) | `status/` |
+| How deep one speaker's voice (or charm, or gaze) sits in a creature, 0 to 100, counted for each speaker, with stages, fading and "who has ever heard me" | [`Resonance`](#resonance) | `status/` |
 | Mark who wronged you: guilt in stacks per accuser (3 at most, one wears off every 20 s), the most guilty in reach, and hear every change (accusations, a backfire, blame moved) | [`Guilt`](#guilt) | `item/artifacts/uniqueness/chaos_mist/` |
 | Mark a mind (or power) as in disorder for a while, with who sowed it and what kind; hear every disorder laid (chaos that turns foes on each other, scrambles powers, bursts when they die) | [`Disordered`](#disordered) | `status/` |
 | What an item is worth to someone who takes payment (rarity, money, Beyonder ingredients, enchantments, food, wear, prized things, rules of your own), and how many of a stack make a price | [`ItemWorth`](#itemworth) | `item/artifacts/uniqueness/chaos_mist/` |
@@ -65,17 +68,22 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Would this melee swing be a vanilla critical hit (asked before it lands), and the crit multiplier, to make crits fizzle, heal or count | [`Crits`](#crits-was-that-swing-a-critical-hit) | `combat/` |
 | A shot about to hit someone takes a new path instead (at another foe, or anywhere but back), out past their body at its old speed, never hitting them after | [`ShotTurn`](#shotturn-a-shot-that-takes-a-new-path) | `combat/` |
 | A spoken order its target obeys, strains against (weaker, shorter) or defies, by the Sequence gap between speaker and hearer (Halt!, Silence!, an Edict that binds only those who heed it) | [`Command`](#command-a-spoken-order-obeyed-or-defied-by-sequence) | `combat/` |
+| A question that fills a player's screen, with two to six answers and something for each (a sphinx, a bargain, a trial) | [`Riddle`](#riddle-a-question-that-wants-an-answer) | `combat/` |
 | A mob comes to a player's side for a while and then walks off as itself, unharmed, and leaves them alone for a bit (a favour repaid, a hand for one fight) | [`HelpingHand`](#helpinghand-a-mob-at-your-side-for-a-while) | `combat/` |
 | Act on every mob cast as it goes off (before and after the ability runs) | [`MobCasting.addWatcher`](BEYONDER_MOBS.md#for-code) | `blasphemy_slate/beyonder_mobs/` |
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make what already waits in a creature happen now (an old wound opens, ill luck strikes, its mind slips, sickness spreads), with new fates in one line | [`LatentFates`](#latentfates-what-already-waits-in-a-creature) | `combat/` |
 | Something played, danced or written in stages up to a finale, that a heavy blow or a silence breaks off | [`Performance`](#performance-played-in-stages-up-to-a-finale) | `combat/` |
+| Who hears what someone says or sings: walls, water and deafness take from it, and it can sound from other mouths too (speeches, songs, orders, roars) | [`Voice`](#voice-who-hears-it) | `combat/` |
+| Words over a speaker's mouth in the world, letter by letter, that everyone near reads | [`SpokenWords`](#spokenwords-words-over-a-mouth) | `combat/` |
+| Something sung for as long as the singer likes: bars, a climax every round, stronger each time, two melodies at once | [`Song`](#song-bars-that-go-round) | `combat/` |
 | "The longer I work on you, the worse it gets": threads one creature gathers of another's fate, that fray with time and can be used up | [`FateThreads`](#fatethreads-threads-of-a-creatures-fate) | `status/` |
 | A condition laid on someone: "when it strikes me, the sky falls on it", with new halves in one line | [`FateWeave`](#fateweave-when-this-happens-then-that) | `combat/` |
 | A dead body of the player left lying there, in their skin and armour, that mobs hunt instead of them and that can be destroyed | [`FalseBody`](#falsebody-a-dead-body-of-a-player) | `combat/` |
 | "The world takes you for dead": no healing, no help, no blessings, its servants stand down, wild mobs lose it, weaker blows | [`DeclaredDead`](#declareddead-dead-to-the-world) | `status/` |
 | Blind something (mobs too) | [`Blind`](#blind) | `status/` |
+| An enemy that one player sees and that is not there (dreams, delirium, a mind being played with) | [`Phantoms`](#phantoms-enemies-that-are-not-there) | `combat/` |
 | Make something take more damage for a while (a curse) | [`Vulnerable`](#vulnerable) | `status/` |
 | Make a mob go after one chosen entity ("come at me"), or set mobs on each other | [`Taunt`](#taunt) | `status/` |
 | Set two mobs on each other for a while and hear how it ended (one died, time ran out, they drifted apart); mobs that cannot fight walk over and hit | [`Feud`](#feud) | `status/` |
@@ -94,6 +102,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | "The next hit does not land, this happens instead" | [`Substitute`](#substitute) | `status/` |
 | "My next normal hit is special" (a backstab, a charged blow) | [`EmpoweredHit`](#empoweredhit) | `status/` |
 | Write down everything someone takes for a while, then hit them with all of it at once (a curse that comes due) | [`StoredDamage`](#storeddamage) | `status/` |
+| No blow is felt for a while, a part of it comes due afterwards and never kills (a calm with a price, a borrowed minute) | [`Owed`](#owed-a-calm-that-has-its-price) | `status/` |
 | Nothing heals them for a while (frostbite, a festering wound) | [`NoHeal`](#noheal) | `status/` |
 | An open wound: damage once a second for a while, counted as the caster's (a chain of blood, claws, thorns) | [`Bleeding`](#bleeding) | `status/` |
 | A rot that eats deeper every second until it is cleansed, and stops all healing after a while (corrosion, a curse that festers) | [`Corrosion`](#corrosion) | `status/` |
@@ -110,6 +119,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Throw someone (or yourself) out of the world for a while: unseen, unhurt, unable to act, back where they left or where you say | [`Exile`](#exile) | `status/` |
 | Leave your body and live inside a mob or a player, which carries you | [`Parasite`](#parasite) | `status/` |
 | Cheat death once | [`DeathWard`](#deathward) | `status/` |
+| Someone is killed and stays as a spirit for a while, then stands up again beside whoever, or wherever, I say; longer each time (a ghost, a soul kept in a lamp, a name still spoken) | [`Lingering`](#lingering-a-death-that-takes-a-while) | `status/` |
 | Throw someone into the air without fall damage | [`FallGuard`](#fallguard) | `status/` |
 | Hold in place, freeze | `Root`, `Freeze` (already there) | `root/` |
 | Nothing roots or freezes someone while something is true (a body too dense to hold, a mind no word binds) | [`Root.addImmunity`, `Freeze.addImmunity`](#root-and-freeze-immunities) | `root/` |
@@ -117,6 +127,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A Beyonder's body: taller, more hearts, longer reach, faster swings, on while something is true | [`Physique`](#physique-a-beyonders-body) | `blasphemy_slate/beyonder/` |
 | Rot: no healing, wither, weakness, armor and weapons wearing out, less maximum health (Twilight, a curse of age) | [`Decay`](#decay) | `status/` |
 | Put something to sleep (wakes when hit, or deeply, or for good), or leave it limp and unwilling to fight | [`Slumber`](#slumber) | `status/` |
+| Someone stands exactly as they stood, like a figure of stone, for as long as you say; a blow can shorten it (petrified, lost in thought) | [`Statue`](#statue-standing-as-it-stood) | `status/` |
 | Make something afraid of one entity: a mob runs from it, a player is slowed and cannot sprint at it | [`Fear`](#fear) | `status/` |
 | Hush an entity's power: no abilities for a player, no attacks at all for a mob | [`Silence`](#silence) | `status/` |
 | Take an entity's luck: levels of Misfortune, and every second a mishap may befall it (a stumble, a fumble, a shot gone wide, a falling stone, a calamity) | [`Misfortune`](#misfortune) | `status/` |
@@ -172,6 +183,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | What something is weak to, as data: rules read from the top, the first that fits wins | [`WeaknessTable`](#appraisal) | `status/` |
 | Someone cannot hide for a while: concealment, unnoticed and invisibility end and cannot take hold | [`Exposed`](#exposed) | `status/` |
 | Someone deals less damage for a while, with everything (the other half of `Vulnerable`) | [`Enfeebled`](#enfeebled) | `status/` |
+| A creature doubts that it exists: see-through, weaker, fading, and in the end it was never there. Friends who believe in it slow that down | [`Disbelief`](#disbelief-it-was-never-there) | `status/` |
 | Someone is heavier or lighter for a while: pressed down, floating, lifted off the ground | [`Gravity`](#gravity) | `status/` |
 | Someone is Heavy for a while: slowed, no jumping or flying, falling like a stone and hurt more by falls, its shots slowed | [`Weight`](#weight) | `status/` |
 | Someone cannot be picked out from further than a few blocks: far mobs forget them, far abilities cannot choose them | [`Unreadable`](#unreadable) | `status/` |
@@ -193,6 +205,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | How much an entity is bending the order of things right now, as a score (hiding, wards, links, roots, puppets, recent casts) | [`Disorder`](#disorder-how-much-order-is-bent) | `combat/` |
 | A rule of the world (gravity, knockback, fire, healing, projectiles, effects) stops holding round you, for your side or against your enemies | [`Abolish`](#abolish-a-rule-of-the-world-stops-holding) | `combat/` |
 | Ground where Rules are in force for your enemies (no teleporting, hiding, stand-ins, revival, puppets, healing, shots, abilities, or a Reality that weakens magic), each broken Rule a counted Violation you punish | [`Decree`](#decree-ground-where-rules-are-in-force) | `status/` |
+| Ground where only matter counts, for everyone: abilities are weak, steel is strong, no teleports, conjured things wither (an anti-magic field) | [`PlainField`](#plainfield-ground-where-only-matter-counts) | `combat/` |
 | Hold an entity as a root would, without a root's timer or ring, while something says so (every `Root.has` check obeys) | [`Root.addHold`](#root-and-freeze) | `root/` |
 | Tell an ability's hit (`Spells.strike...`) from a plain swing in a hurt event | [`Spells.isSpellHit`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make a zone last longer, or end every enemy zone near a spot (a Quell) | [`Zone.extend`, `Zone.closeNear`](#zone-ground-that-keeps-doing-something) | `combat/` |
@@ -209,6 +222,10 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
+| What is this creature about to do? (strike, shoot, cast, burst, flee, heal, hide, guard), at whom, how soon, and what is the best answer to it | [`Intentions`](#intentions) | `combat/` |
+| Whatever it has begun must come to nothing: a drawn bow, a spell half cast, a performance, a burning fuse | [`Intentions.breakOff`](#breaking-it-off) | `combat/` |
+| Say the one thing that fits a creature best right now, and have it hit home (a taunt that does something); the same for praising a friend | [`Remarks`](#remarks) | `combat/` |
+| Did it strike, shoot, miss or dig in the last few seconds? | [`Remarks.lately`](#what-it-did-lately) | `combat/` |
 | Leap clear of a blow or a shot to a landing spot they fit in (never off a cliff or into a wall); a shot dodged once is not rolled again | [`Dodge`](#dodge-leap-clear-of-a-blow) | `combat/` |
 | Is this a big hit (a floor and a share of max health); dust from the block underfoot ("the blow passes into the ground") | [`BigHits`](#bighits-is-this-a-big-hit) | `combat/` |
 | Make a mob that chases someone give up and forget them, and not pick them again for a while (unless it recognizes them up close or they hit it); count how long each chasing mob has not seen them | [`LoseTrack`](#losetrack-a-mob-loses-track-of-its-target) | `combat/` |
@@ -1077,6 +1094,94 @@ Decree.addImmunity((owner, entity, rule) -> ...)            // once, in a static
 - It is a `Zone` underneath: writing one with a name the owner has closes the old one first, it ends with its owner, and `Zone.closeNear` ends it. Not saved.
 - Every Rule has `title()` ("No Running") and `text()` (one line on what it stops), for a list to pick laws from (the Black Emperor's Write the Law).
 
+## HalfWay: what comes never arrives
+
+Whatever comes at someone must first cover half the way, then half of the rest, and so on. It works for a player and for a mob.
+
+```java
+HalfWay.around(player, 8)                            // blocks: here it begins to slow down
+        .lasts(200)                                  // ticks (default 200)
+        .except(entity -> entity == duelPartner)     // these come as they please
+        .onHeld(thing -> MyFx.ghostImage(sl, thing)) // a shot or a body is caught, and again every second for a body that still is
+        .onArrived(enemy -> MyFx.steps(sl, enemy))   // the owner struck it: it is there now
+        .onEnd(() -> HudTimer.hide(player, "my_class_far"))      // once, however it ended
+        .start();                                    // a new one takes the place of the owner's old one. False: dead
+
+HalfWay.of(player);   HalfWay.stop(player);   HalfWay.isHeld(entity);   field.ticksLeft();
+field.arrive(enemy);   field.hasArrived(enemy);      // nothing here holds it any more
+```
+
+| What comes | What happens to it |
+|---|---|
+| A shot on its way to the owner | It loses speed with every block, hangs in the air an arm's length away and falls down when it is over. One that flies past or away is left alone |
+| An enemy on foot or in the air | It lives slower the closer it is (`Tempo`: at 2 of 8 blocks a quarter as fast) and never gets closer than about a block |
+| Its blow by hand or weapon | Does not land |
+| Whoever the owner hurts | HAS arrived: nothing holds that one any more. So the owner chooses whom to fight |
+| An ability (`Spells.strike`), a blast, fire, a fall, magic | Lands: it needs no way |
+
+**A whole ability.** Six seconds in which nobody reaches you, and whoever you let in is frightened of what they find:
+
+```java
+static AbilityWheel.Result keepYourDistance(ServerPlayer player, ServerLevel sl) {
+    if (HalfWay.of(player) != null) {
+        Spells.tell(player, Component.literal("They are far enough away already."));
+        return AbilityWheel.Result.REFUSED;
+    }
+    HalfWay.around(player, 6).lasts(120)
+            .onArrived(enemy -> Fear.apply(enemy, player, 40))
+            .onEnd(() -> HudTimer.hide(player, "my_class_far"))
+            .start();
+    HudTimer.show(player, "my_class_far", "Out of reach", 120, 0xCDBBFF);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+- It protects its owner alone, not who stands beside them. For a wall round everyone see `Dome`.
+- The owner's friends and their shots are never held.
+- It ends when its owner dies, leaves or changes world. Not saved.
+
+Used by Zeno's Paradox of the Everlasting Pathway (`EverlastingPhilosophy.halfWay`).
+
+## PlainField: ground where only matter counts
+
+A piece of the world in which powers fail. It holds for **everyone** inside, whoever made it as well. (A `Decree` of Reality is a judge's version: it spares its writer and makes abilities dear.)
+
+```java
+PlainField.at(ground, 12)                        // its middle on the ground, and how far it reaches (blocks)
+        .lasts(240).height(8)                    // ticks (default 200), blocks up (default 8)
+        .abilities(0.3f)                         // what is left of an ability's damage and healing (default 0.3)
+        .blows(1.25f)                            // plain blows, shots and falls, times this (default 1.25)
+        .noTeleports()                           // nobody inside goes anywhere but on foot
+        .withers(0.1f)                           // every second conjured things lose a tenth of their time
+        .spares(entity -> isMadeOfSteel(entity)) // whose abilities and conjured things it leaves alone
+        .onFizzle(at -> MyFx.dust(sl, at))       // an ability came to little here (3 times a second at most)
+        .onPulse(ticksLeft -> MyFx.ring(sl, ground, 12))         // every second, at once for the first time
+        .onEnd(() -> MyFx.over(sl, ground))      // once
+        .open(player, sl, "my_class_field");     // one with this name that the owner has already ends first
+
+PlainField.isIn(entity);   PlainField.covers(sl, spot);   PlainField.isOpen(player, "my_class_field");
+PlainField.ticksLeft(player, "my_class_field");   PlainField.close(player, "my_class_field");
+```
+
+**A whole ability.** A duelling ring: hardly any ability, and much heavier blows.
+
+```java
+static AbilityWheel.Result duellingRing(ServerPlayer player, ServerLevel sl) {
+    Vec3 ground = Spells.groundUnder(player, sl, player);
+    PlainField.at(ground, 8).lasts(300).abilities(0.1f).blows(1.5f).noTeleports()
+            .onPulse(left -> MyFx.ring(sl, ground, 8))
+            .open(player, sl, "my_class_duel");
+    return AbilityWheel.Result.DONE;
+}
+```
+
+- A blow counts as in the field when **either** of the two stands in it, the one who strikes or the one who is struck. Where fields overlap the strongest holds.
+- What `.withers` wears down: every `Zone`, `Dome`, `Wall` and `Enclosure` whose middle is near, conjured weapons and armour (`Weathering`), and creatures that were summoned or built.
+- It is no `Zone` itself: nothing that ends Zones ends it, and it goes on when its owner walks away. It ends when its owner dies, leaves or changes world. Not saved.
+- Blink away **before** you open it if your ability does both: `.noTeleports()` holds you too.
+
+Used by Materialism of the Everlasting Pathway (`EverlastingPhilosophy.onlyMatter`).
+
 ## Abolish: a rule of the world stops holding
 
 For a while, round its owner (or a spot), one rule of the world stops holding for one side: the owner and their side are freed of it (`Side.OURS`), or the owner's enemies lose it (`Side.THEIRS`). The Black Emperor's Abolish a Rule.
@@ -1421,6 +1526,181 @@ worst.source()   worst.from()   worst.ticks()                   // what, from wh
 Component where = Threats.side(player, worst.from());           // "behind you", "to your left", "above you"...
 Threats.inView(player, point)   Threats.aimsAt(looker, body)   Threats.drawing(entity)
 ```
+
+## Intentions
+
+What a creature is inclined to do next, read from whom it hunts, what it holds, what it winds up and how it is doing. For whatever reads minds: a sight that shows it, a warning, a mob that answers it. Works on mobs and players, for any class.
+
+```java
+Intentions.Intent now = Intentions.of(creature, sl);      // never null: WANDER when it wants nothing
+now.kind();                  // what (the table below)
+now.at();                    // whom it means, or null
+now.means(player);           // is it them?
+now.soon();                  // ticks until it happens, as far as one can tell; -1: no telling
+now.what();                  // a word for it: "Fire Charge", "bow", "fuse", or ""
+now.underWay();              // it has begun already: a drawn bow, a spell half cast, a burning fuse
+now.threatens(player, 20);   // would hurt them within a second
+now.kind().isHarm();         // STRIKE, SHOOT, CAST and BURST
+
+Intentions.preparing(creature, sl);           // only a power or a fuse on its way out right now (CAST or BURST), or null
+Intentions.advice(viewer, creature, sl);      // the best answer in one short sentence: "It prepares Fire Charge. Interrupt it."
+```
+
+| Kind | When |
+|---|---|
+| `STRIKE` | It hunts somebody and has nothing better than its hands. `soon` comes from the distance and how fast it walks |
+| `SHOOT` | It draws a bow, a crossbow or a trident, a ghast opens its mouth (`soon` is set). Or it hunts somebody with such a weapon in hand (`soon` is -1) |
+| `CAST` | It is casting, playing a `Performance`, or a guardian's beam charges (`soon` is set). Or it is a Beyonder mob and that power is what it would most likely use next (`soon` is -1) |
+| `BURST` | A creeper whose fuse burns |
+| `FLEE` | It is afraid, panics or avoids somebody |
+| `HEAL` | It eats or drinks |
+| `HIDE` | It looks for shade, or is hidden or invisible |
+| `GUARD` | It holds up a shield |
+| `WANDER` | Nothing. `what()` is "asleep" when it sleeps |
+
+A player's intention is a guess: from what they hold, whom they look at, whether they run from a fight, and what they cast in the last 5 seconds.
+
+**Example: a sight that marks everyone who is after you.** Call it every half second.
+
+```java
+static void readMinds(ServerPlayer player, ServerLevel sl) {
+    for (LivingEntity one : Spells.livingAround(player, sl, player.position(), 24)) {
+        if (Information.blocked(player, one)) continue;              // some minds cannot be read: this is yours to ask
+        if (Intentions.of(one, sl).means(player)) EntitySight.show(player, one, 15);
+    }
+}
+```
+
+**Example: a mob that answers what its enemy does.**
+
+```java
+switch (Intentions.of(enemy, sl).kind()) {
+    case SHOOT      -> takeCover(mob);
+    case HEAL       -> chargeAt(mob, enemy);
+    case CAST       -> silence(mob, enemy);
+    default         -> strike(mob, enemy);
+}
+```
+
+**An intention of your own.** One line, once, in a static block. Return `null` when it is not your case. The newest rule is asked first, and all of them before the built-in ones.
+
+```java
+static {
+    Intentions.add((creature, sl) -> isAboutToFlood(creature)
+            ? new Intentions.Intent(Intentions.Kind.CAST, null, 40, "Flood") : null);      // kind, at whom, ticks, a word for it
+
+    Intentions.addAdvice((viewer, creature, intent, sl) ->
+            intent.what().equals("Flood") ? "Get to high ground." : null);
+}
+```
+
+You need no rule for a `Performance` or for an ability of a `DirectedCaster`: those are read by themselves.
+
+### Breaking it off
+
+```java
+Intentions.breakOff(creature, sl, 40);      // whatever it had begun comes to nothing, and it cannot cast for 2 seconds
+Intentions.breakOff(creature, sl, 0);       // only that: it may start again at once
+```
+
+Stops what it does with its hands, its performance, its running goals, a creeper's fuse, and through `Silence` whatever it channels or winds up. The ticks are taken as they are: use `Spells.holdLength(creature, 40)` to make them shorter for bosses and players.
+
+Different from its neighbours: `Threats` answers "what will hit *me* within the next moments" and knows projectiles. `Intentions` answers "what does *this one* want", also when it is no danger at all. Used by the Everlasting Pathway for Read the Heart, Running Commentary and Oratory.
+
+## Remarks
+
+A list of things somebody can say about a creature. Each knows when it fits and what it does. The list picks the one that matters most right now, says it aloud over the speaker's head (`SpokenWords`) and does it. The same creature never hears one of the last two things again while something else fits.
+
+```java
+Remarks.Remark said = Remarks.TAUNTS.make(speaker, target, sl, 1f);   // picks, says and does it. 1: as strong as it is meant
+said.id();                                                            // "burns", for your own look. 'said' is null when nothing fits
+Remarks.TAUNTS.best(speaker, target, sl);                             // only which one it would be
+Remarks.PRAISE.make(speaker, friend, sl, 2f);                         // 2: level II
+```
+
+### Adding your own remark
+
+Copy this into a static block of your class. From then on everybody who makes a Remark can say it.
+
+```java
+static {
+    Remarks.TAUNTS.add("soaked",                                                   // its name
+            (speaker, target, sl) -> target.isInWaterOrRain(),                       // when it fits
+            (speaker, target, sl, strength) -> Weight.put(target, 1, 100),           // what it does
+            "You are dripping.", "Did it rain?");                                    // what is said: one of these
+}
+```
+
+If several fit, the weightiest is said. Yours weighs 100 unless you say otherwise, and of two that weigh the same the older one wins:
+
+```java
+Remarks.TAUNTS.add("crowned", 125, (speaker, target, sl) -> isKing(target), (speaker, target, sl, strength) -> dethrone(target), "Nice hat.");
+Remarks.TAUNTS.addFirst("traitor", ...);         // before everything that is there so far
+```
+
+Use `strength` for whatever grows with the speaker (`Spells.strike(speaker, target, 2 * strength)`). Keep the words short, dry and human.
+
+| `TAUNTS` | Weight | When | What it does |
+|---|---|---|---|
+| `casts` | 140 | It casts something, or its fuse burns | Broken off, no powers for 2 s |
+| `runs` | 130 | It flees | Rooted for 1.5 s |
+| `burns` | 120 | It is on fire | Burns 5 s longer, 1 more damage a second |
+| `wounded` | 110 | Under 40% health | 2 damage, bleeds for 5 s |
+| `airborne` | 100 | 2 blocks of air under it | Dragged down, 3 damage when it lands |
+| `wades` | 90 | In water | Heavy for 5 s |
+| `missed` | 80 | Missed or was blocked in the last 5 s | Misses 40% of its blows for 5 s |
+| `armed` | 70 | Holds something | Lets go of it for 2 s. A mob takes it back by itself |
+| `great` | 60 | A boss | 15% less damage for 6 s |
+| `alone` | 50 | None of its own within 12 blocks | Afraid for 4 s |
+| `crowd` | 40 | 3 or more of its own within 8 blocks | The nearest attacks it for 5 s |
+| `hunts` | 30 | It hunts the speaker | Forgets them for 3 s |
+| `still` | 20 | It stands still | Takes 15% more damage for 6 s |
+| `dull` | 0 | Always | Weakness for 4 s |
+
+| `PRAISE` (30 s) | Weight | When | What it gives |
+|---|---|---|---|
+| `shoots` | 140 | Draws a bow, or shot in the last 4 s | Shots do 20% more for each level |
+| `hurt` | 130 | Under 60% health | Regeneration |
+| `strikes` | 120 | Struck something in the last 4 s | Strength |
+| `digs` | 110 | Dug in the last 4 s | Haste |
+| `runs` | 100 | Sprints | Speed |
+| `idles` | 0 | Always | Luck |
+
+### A list of your own
+
+For a prophet's warnings, a jester's jokes, a judge's verdicts:
+
+```java
+static final Remarks VERDICTS = Remarks.create()
+        .add("thief", 120, (judge, one, sl) -> stole(one), (judge, one, sl, strength) -> Disarm.apply(one, 60), "Put it back.")
+        .add("innocent", 0, (judge, one, sl) -> true, (judge, one, sl, strength) -> {}, "Go home.");      // one that always fits
+
+VERDICTS.make(judge, accused, sl, 1f);
+```
+
+`.repeats()` after `create()` lets the same thing be said again at once (`PRAISE` does that).
+
+### How long a remark holds
+
+`Remarks.hold(speaker, target, 40)` is 40 ticks, shorter for bosses and players (`Spells.holdLength`). Use it inside a remark that roots, silences or frightens. A Pathway whose voice holds some of them longer says so once, and the longest answer counts:
+
+```java
+Remarks.addHold((speaker, target, ticks) -> isMyListener(speaker, target) ? ticks : 0);      // 0: nothing to say about this one
+```
+
+### What it did lately
+
+```java
+Remarks.lately(entity, Remarks.Deed.MISSED, 100);      // in the last 5 seconds? STRUCK (by hand), SHOT, MISSED, DUG
+Remarks.note(entity, Remarks.Deed.MISSED);             // tell it of a miss of your own making (a dodge, an illusion)
+```
+
+Noted by itself: blows, shots, shots that hit a block, blows a shield took, blows that fail through `Falter`, digging. Remembered for 30 seconds.
+
+Good to know:
+- `make` does not ask whether the target can hear. Ask first: `Voice.hears(target, speaker, 20)`.
+- `make` costs nothing and adds no damage of its own. The Everlasting Pathway's Remark puts 4 damage and 15 `Resonance` on top.
+- Speakers may be mobs. A mob made to praise its friends needs nothing but `Remarks.PRAISE.make(mob, friend, sl, 1f)`.
 
 ## Dodge: leap clear of a blow
 
@@ -2269,6 +2549,46 @@ StoredDamage.start(target, player, 200,
 - The part that comes due can wait for a look of its own: `Later.run(level, 4, () -> StoredDamage.deal(...))` (`curse` in `Demoness.java`).
 - One per entity: starting another replaces it. It ends with nothing due when the entity dies. Not saved.
 
+### Owed: a calm that has its price
+
+For a while no blow is felt, only noted down. Afterwards a part of it comes due bit by bit, and that never kills.
+
+```java
+Owed.keep(target, "my_class_calm", 240)              // 12 seconds in which nothing hurts
+        .share(0.5f)                                 // this much of it comes due (default a half)
+        .over(120)                                   // in how many ticks, a part each second (default 6 seconds; 0: all at once)
+        .unshaken()                                  // blows do not throw it back either
+        .onNoted(amount -> MyFx.tally(sl, target))   // a blow was noted: what it would have done, after armour
+        .onDue(sum -> MyFx.bill(sl, target))         // the time is up: this is to be paid now (0 is told too)
+        .onPaid(() -> MyFx.relief(sl, target))       // all of it is paid, or forgiven
+        .start();                                    // false: it has something to pay already, or is kept by somebody else
+
+Owed.isKept(entity);   Owed.isKept(entity, "my_class_calm");   Owed.isPaying(entity);   Owed.of(entity);      // what is noted, or still to pay
+Owed.callIn(entity);      // the calm ends now, and the payment begins
+Owed.forgive(entity);      // nothing is owed any more
+```
+
+**A whole ability.** Drunken courage: 6 seconds without pain, all of it later, but half of what was noted heals a friend at once.
+
+```java
+static AbilityWheel.Result drunkenCourage(ServerPlayer player, ServerLevel sl) {
+    LivingEntity friend = Spells.aimAlly(player, sl, 16);
+    boolean calm = Owed.keep(player, "my_class_drunk", 120).share(1).over(200)
+            .onDue(sum -> { if (friend != null && friend.isAlive()) Healing.apply(player, friend, sum / 2); })
+            .start();
+    if (!calm) Spells.tell(player, Component.literal("You still have the last one to pay for."));
+    return calm ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
+}
+```
+
+- What is noted is what a blow comes to after armour and wards, so those keep their worth. The void and `/kill` go through.
+- It is a loan, not a wall: while someone pays they are hurt as usual, and no new calm can begin.
+- The payment stops at the last half heart. Leaving the game pays all at once, and whatever takes wards off (`Dispel`) calls it in. Not saved; a death ends it.
+- Fear, madness and stuns are not blows. Keep them off with a rule of your own, once, in a static block: `Fear.addImmunity(one -> Owed.isKept(one, "my_class_calm"))`, the same for `Madness` and `Root`.
+- Its neighbours: `FiledDamage` (the blows of one attacker land later), `StoredDamage` (a sum of what was really taken).
+
+Used by Stoicism of the Everlasting Pathway (`EverlastingPhilosophy.bear`).
+
 ### NoHeal
 
 Nothing heals the entity for a while: food, regeneration, potions, a mob's own healing.
@@ -2420,6 +2740,38 @@ Slumber.addWakeListener((entity, kind) -> ...);     // it woke (hurt, time up or
 - Asleep (SLEEP, DEEP, ETERNAL) it is held completely (`Root` EVERYTHING); a player's screen goes dark (`Blind`), a mob forgets what it hunted and picks no one. `put` returns `false` for a creative player, the dead and the immune.
 - Putting it to sleep again never makes it shorter; a new kind replaces the old one. `wake` removes only Slumber's owned root lease; unrelated restrictions remain. Only positive damage after defenses counts as a waking blow. `putOwned(..., owner)` and `owner(entity)` let a pathway identify its own sleep.
 - The look is yours (`DarknessPathwayFx.slumber` and `wake`). Saved with the entity. Used by the Darkness Pathway's poems, Dream Invasion, Requiem and Command Spirits.
+
+### Statue: standing as it stood
+
+A creature stands exactly as it stood, does nothing at all and is not pushed. A mob keeps its pose; a player can still look around.
+
+```java
+Statue.hold(target, "my_class_stone", 240, 0.25f);   // 12 seconds, and stone takes a quarter less damage (0: like flesh). False: it cannot be held
+Statue.isHeld(target);   Statue.isHeld(target, "my_class_stone");   Statue.ticksLeft(target, "my_class_stone");
+Statue.shorten(target, "my_class_stone", 10);        // half a second less: a blow shakes it
+Statue.release(target, "my_class_stone");            // this reason ends, the others go on
+Statue.addListener((one, name) -> { if (name.equals("my_class_stone")) MyFx.crumbles(one); });      // once, in a static block: a reason ended
+```
+
+**A whole ability.** A gaze that petrifies, shorter for bosses and players:
+
+```java
+static AbilityWheel.Result petrify(ServerPlayer player, ServerLevel sl) {
+    LivingEntity target = Spells.aimEnemy(player, sl, 16);
+    if (target == null) return AbilityWheel.Result.REFUSED;
+    int ticks = Spells.holdLength(target, 120);              // 6 seconds; half of it on a boss, 70% on a player
+    if (!Statue.hold(target, "my_class_stone", ticks, 0.5f)) return AbilityWheel.Result.REFUSED;
+    MyFx.stone(sl, target, ticks);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+- Every name is a reason of its own, so two abilities never cut each other short. The hardest stone counts. Holding it again under the same name only makes it last longer.
+- The listener is told of every end: time, `release`, a cleanse, death. To know whether the time ran out, keep the end time yourself (`EverlastingQuestion` does).
+- It is a root on everything: what cannot be rooted cannot be held. A creeper's fuse stops, a bow is lowered, and someone in the air falls.
+- Milk and every cleanse end it, so do death, a logout and another world. No look of its own. Not saved. `Freeze` is the neighbour made of ice.
+
+Used by The Question of the Everlasting Pathway (lost in thought, and turned to stone).
 
 ### Fear
 
@@ -2788,6 +3140,47 @@ Enfeebled.cut(entity)   Enfeebled.ticksLeft(entity, name)   Enfeebled.remove(tar
 ```
 
 Every reason has a name; the biggest running cut counts, and applying a name again never makes it shorter or smaller. Made before the target's armor. Saved with the entity. The Paragon's Mutation (`ParagonAstronomy`); the planned Eroded uses it too.
+
+### Disbelief: it was never there
+
+A creature doubts that it exists. It is seen through, hits weaker, and its health drains away without a blow. Whoever of its own side stands by and believes in it slows that down. When little is left of it, it was never there.
+
+```java
+Disbelief.of(target, player)                     // who, and whose doing it is
+        .lasts(200)                              // ticks (default 200)
+        .weaker(0.6f)                            // it does 60% less meanwhile (default 0.5)
+        .drain(0.03f)                            // this share of its max health every second (default 0.03)
+        .vanishes(0.15f)                         // under this share of its health it is gone (default 0.15; 0: never)
+        .believers(8, 0.5f)                      // each friend of it within 8 blocks halves the drain (the default)
+        .onBeat(believers -> MyFx.lines(sl, target, believers))      // every second
+        .onVanish(() -> MyFx.rubbedOut(sl, target))      // right before it is gone
+        .onEnd(() -> MyFx.solid(sl, target))     // once, however it ended
+        .start();                                // false: dead, or it doubts already
+
+Disbelief.isDoubting(entity);   Disbelief.ticksLeft(entity);   Disbelief.end(entity);   Disbelief.believersIn(entity, 8);
+```
+
+**A whole ability.** It only works on the lonely, and it does not kill:
+
+```java
+static AbilityWheel.Result nobodyKnowsYou(ServerPlayer player, ServerLevel sl) {
+    LivingEntity target = Spells.aimEnemy(player, sl, 20);
+    if (target == null || !Disbelief.believersIn(target, 12).isEmpty()) {
+        Spells.tell(player, Component.literal("Somebody still knows it."));
+        return AbilityWheel.Result.REFUSED;
+    }
+    boolean boss = Spells.isBoss(target);
+    boolean fades = Disbelief.of(target, player).lasts(160).drain(boss ? 0.005f : 0.04f).vanishes(0).start();
+    return fades ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
+}
+```
+
+- **Choose the numbers for bosses yourself**, as above. `vanishes` is a death like any other, with drops.
+- Who believes: whoever is on its side (for a monster every monster that does not fight it), is awake, can think and is not in doubt itself.
+- The drain is no blow: no armour, no knockback, it wakes nobody and never kills by itself. What is hidden or out of reach loses nothing.
+- Milk and every cleanse end it. Not saved.
+
+Used by You Are Only a Thought of the Everlasting Pathway (`EverlastingPhilosophy.doubt`).
 
 ### Gravity
 
@@ -3179,6 +3572,85 @@ DeathWard.arm(player, 1200, 0.5f, (saved, source, level) -> {
 - Arming again replaces the old ward. Gone on logout and after a restart.
 - To let the player see how long it still waits: `HudTimer.show(player, "my_pathway_ward", "Ward", 1200, 0x9CFFD2)` when you arm it, and `HudTimer.hide(...)` in the part that runs when it saves them.
 
+### Lingering: a death that takes a while
+
+Whoever is killed does not go. For some seconds they are a spirit, unseen and untouched, then they stand up again where your rule says. Dying again soon makes it take longer, so it is no free life. For players and mobs.
+
+```java
+private static final Lingering GHOST = Lingering.of("my_pathway_ghost")    // once, in a static field. The name is saved, so do not change it
+        .lasts(200)                                                        // 10 seconds
+        .register();
+
+@SubscribeEvent
+public static boolean onMyDeath(LivingDeathEvent event) {
+    return isMine(event.getEntity()) && GHOST.begin(event.getEntity(), event.getSource());      // true cancels the death
+}
+```
+
+`begin` answers whether they stay. `false` means that nothing happened and they really die.
+
+**A whole ability.** A soul kept in a lamp: its owner comes back at the lamp they placed, and twice as slowly if they die again within ten minutes.
+
+```java
+@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class SoulLamp {
+
+    private static final Lingering KEPT = Lingering.of("soul_lamp")
+            .lasts(240)                                          // 12 seconds
+            .longer(2, 12000, 1920)                              // twice as long each time within 10 minutes, 96 seconds at most
+            .returnsWith(0.5f)                                   // half their health
+            .only(dead -> lampOf(dead) != null)                  // no lamp in this world: they die
+            .at(spirit -> lampOf(spirit))                        // where they stand up
+            .keys(2)                                             // key 2 still works meanwhile
+            .shows("The lamp burns", 0xFFC36B)
+            .onBegin((spirit, ticks) -> MyFx.soulRises(spirit))
+            .everySecond(spirit -> MyFx.soulFlickers(spirit))
+            .onReturn((back, beside) -> MyFx.stepsOut(back))
+            .register();
+
+    private static @Nullable Vec3 lampOf(LivingEntity owner) { ... }      // the middle of the lamp's block, or null
+
+    @SubscribeEvent(priority = Priority.LOW)                     // after the wards that save at once
+    public static boolean onSoulLampDeath(LivingDeathEvent event) {
+        return KEPT.begin(event.getEntity(), event.getSource());          // true cancels the death
+    }
+}
+```
+
+| Option | What it does | If left out |
+|---|---|---|
+| `lasts(ticks)` | how long they are a spirit | 10 seconds |
+| `longer(times, within, most)` | each time within `within` ticks of the last return it takes `times` as long as before, `most` ticks at most | always the same |
+| `returnsWith(share)` | share of maximum health on return | half |
+| `only(who -> ...)` | asked at the moment of death. `false`: they really die | always |
+| `beside(spirit -> entity)` | they come back beside this one, in another world as well. Asked when the time is over. `null`: `at` decides | |
+| `at(spirit -> spot)` | they come back here, in the world they are in. `null`: where they fell | where they fell |
+| `keys(2, 3)` | ability keys a player keeps as a spirit | none |
+| `throughWalls()` | a player flies through blocks too | only through air |
+| `shows(words, rgb)` | a clock by the hotbar | none |
+| `onBegin`, `everySecond`, `onReturn` | your looks. `beside` in `onReturn` may be `null` | |
+
+```java
+Lingering.isLingering(entity);   Lingering.ticksLeft(entity);
+GHOST.holds(entity);             // a spirit of this kind
+Lingering.comeBack(entity);      // now and not later: a friend's rite, a lamp that is broken open
+GHOST.nextLasts(entity);         // how long it would take if they died now
+GHOST.times(entity);   GHOST.forgive(entity);      // how often it happened lately; forget it
+```
+
+**What a spirit can do.** Blows, falls, fire and poison do not reach it, mobs forget it and spells pass over it. A player flies, but cannot strike, use items or blocks, pick anything up or leave the world they are in. What they cast with the keys you leave them works and does not give them away. A mob only walks about. Whoever stands up again is free of harmful effects, and nothing hurts them for 2 seconds.
+
+- **It is not a shield against everything.** `/kill`, the void, `Spells.strikeThrough` and a Decree against `RESURRECTION` kill all the same. `/kill` and the void also end someone who is a spirit already.
+- A spot that is not safe is moved to the nearest safe one within 6 blocks.
+- Flight is lent and taken back. Someone who could fly for longer anyway keeps their own.
+- A look or a power of yours that must not go on through death (a form, a song) is ended by you, in `onBegin`.
+- It is saved with the entity: whoever logs out as a spirit comes back as one. How often a player died is kept through a real death too.
+- It draws nothing but the fog of `Concealment`.
+- In game tests, where players do not tick, call `Lingering.tick(player)` or `Lingering.comeBack(player)` yourself.
+- For a save that happens at once use [`DeathWard`](#deathward), for somebody taken out of the world who can do nothing [`Exile`](#exile).
+
+Used by the Everlasting Pathway at Sequence 0 (`EverlastingPassives.GHOST`: a voice that remains as long as somebody remembers it).
+
 ### FallGuard
 
 The next landing does no fall damage. For abilities that throw their own caster, or a friend, into the air.
@@ -3225,6 +3697,144 @@ switch (Marks.take(target, player, "conqueror_cull")) {    // a finisher that do
 
 Also `add(target, player, name, amount, max, dropEvery)`, `clear(target, player, name)`, `ticksLeft(target, player, name)` (until all are gone) and `ticksToNextDrop(target, player, name)`. Every `add` starts the wear-off clock again, so marks only drop while you stop marking it. They are not shown: use `SpellFx.overHead` with `count(...)` if you want them seen.
 - Saved with the entity. To show them, see `SpellFx.overHead` above.
+
+### Resonance
+
+How deep one speaker's voice sits in a creature, from 0 to 100. Two speakers have two numbers in the same head. For whatever wins by being heard: the longer someone listens to you, the more they are yours.
+
+```java
+float now = Resonance.add(speaker, listener, 15);      // less for the strong, bosses, players and the undead. What it is after it
+Resonance.addAll(speaker, listeners, 15);              // the same words to all of them: 5% more for each other mind, 50% at most
+Resonance.set(speaker, listener, 100);                 // exactly this much
+float used = Resonance.spend(speaker, listener, 50);   // uses up to 50, returns how much it took
+Resonance.of(speaker, listener);   Resonance.stage(speaker, listener);
+Resonance.atLeast(speaker, listener, Resonance.Stage.MOVED);
+Resonance.forget(speaker, listener);   Resonance.forgetAll(speaker);
+```
+
+| From | Stage | What it does by itself |
+|---|---|---|
+| 0 | `SILENT` | |
+| 25 | `LISTENING` | |
+| 50 | `MOVED` | 15% less damage to that speaker |
+| 75 | `CONVINCED` | (keeps it) |
+| 100 | `ENTHRALLED` | (keeps it) |
+
+Everything else a stage means is up to your ability. A pull that only works on those who listen, and uses it up:
+
+```java
+LivingEntity target = Spells.aimEnemy(player, sl, 24);
+if (target == null || !Resonance.atLeast(player, target, Resonance.Stage.LISTENING)) return refuse("It does not listen to you yet.");
+float used = Resonance.spend(player, target, 40);
+Spells.pull(target, player.position(), 0.5 + used / 40, 0.2);
+```
+
+- **Who gains how much** (`Resonance.scale(speaker, listener)` tells you beforehand). 20% off for each Sequence the listener stands above the speaker, down to a quarter. Bosses half, players and the undead 60%. What has no mind gains nothing: constructs (`BodyKind`) and whatever `addMindless` names. `hasMind` asks.
+- **It fades** by 4 a second once the listener has heard nothing of that speaker for 6 seconds. Every `add` that gets through counts as hearing them.
+- **Who has heard me.** `listeners(speaker, sl)` are the creatures of this world who are there now, deepest first. `heard(speaker)` is everyone in every world, also in chunks that are not loaded: id, name, world, where it was last seen, and the value. For a list to choose from:
+
+```java
+for (Resonance.Heard one : Resonance.heard(player)) menu.entry(one.name() + ", " + (int) one.value());
+LivingEntity body = Resonance.find(sl, picked.id());           // null while its chunk is not loaded: use picked.level(), picked.lastSeen()
+```
+
+- **Rules of your own**, once, in a static block:
+
+```java
+Resonance.addFade((speakerId, listener) -> isUnforgettable(speakerId) ? 0 : 1);         // multiplied. 0: never fades. By id: they may not be there
+Resonance.addGain((speaker, listener) -> isDrunk(listener) ? 1.5 : 1);
+Resonance.addMindless((speaker, listener) -> isADream(listener));
+Resonance.addListener((speaker, listener, before, now) -> ...);                          // another stage, up or down: its look
+```
+
+- The listener's death ends it, at the end of that tick, so a death handler still reads how deep it was. The speaker's death does not. A speaker keeps the 256 deepest; one who has left the game fades slowly even with a fade of 0. Kept in memory only.
+
+Used by the Everlasting Pathway: `Everlasting.might` makes everything it does up to 50% stronger by it, and `EverlastingGaze` shows it for whoever you look at.
+
+### Implanted: something alive inside
+
+One creature plants something in another. It lies still as a seed, then lives, then is ripe; it acts on its host by itself, can be woken to do its worst, and leaps to somebody else when the host dies.
+
+**A new living curse**, whole. Copy it, give it an id of its own and change what it does:
+
+```java
+/** A leech: drinks 2 a second for its owner, 4 when ripe. Woken it bursts. */
+private static final Implanted.Kind LEECH = Implanted.kind("my_class_leech")
+        .grows(80, 240)                                    // living after 4 seconds, ripe 12 seconds after that (the default)
+        .lasts(800)                                        // 40 seconds in all, then it withers (the default)
+        .every(20, (one, sl) -> {                          // every second from living on
+            float drink = one.isRipe() ? 4 : 2;
+            Spells.strike(one.owner(), one.host(), drink);
+            one.owner().heal(drink / 2);
+        })
+        .onStage((one, sl) -> MyFx.leechGrows(sl, one.host(), one.isRipe()))           // it has become living, or ripe
+        .onWake((one, sl, strength) -> Spells.strike(one.owner(), one.host(), 25 * strength))
+        .onEnd((one, end) -> MyFx.leechGone(one.host(), end))                          // once, however it ended
+        .leaps(10, (one, from, sl) -> MyFx.leechLeaps(sl, from, one.host()))           // optional: without it, it dies with its host
+        .register();
+
+static AbilityWheel.Result plantLeech(ServerPlayer player, ServerLevel sl) {
+    LivingEntity target = Spells.aimEnemy(player, sl, 24);
+    if (target == null || !Implanted.canPlant(player, target, LEECH)) {                // immune, full, or it has yours already
+        Spells.tell(player, Component.literal(target == null ? "No enemy there." : "It does not take root in it."));
+        return AbilityWheel.Result.REFUSED;
+    }
+    Implanted.plant(player, target, LEECH);
+    return AbilityWheel.Result.DONE;
+}
+
+/** The other half: every leech of theirs within 48 blocks bursts now. */
+static AbilityWheel.Result burst(ServerPlayer player, ServerLevel sl) {
+    for (Implanted one : Implanted.of(player))
+        if (one.kind() == LEECH && one.isLiving() && one.host().distanceTo(player) <= 48) one.wake(1f);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+Keep the kind in a static field and touch the class once at the start (its key does), and nothing else needs registering.
+
+```java
+Implanted.in(host);   Implanted.of(owner);   Implanted.find(host, owner, LEECH);       // owner null: anyone's
+one.stage();   one.isLiving();   one.isRipe();   one.age();   one.ticksLeft();   one.isOver();
+one.ripen();                                 // ripe from now on
+one.wake(0.5f);                              // its worst, at half strength, and it is gone. A seed can be woken too: ask isLiving() first
+one.remove();
+```
+
+**Passive ones.** Not everything acts by the clock. For "its blows hurt itself", ask in your own damage event:
+
+```java
+@SubscribeEvent
+public static void onMyClassHurt(LivingHurtEvent event) {
+    if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+    Implanted judge = Implanted.find(attacker, null, JUDGE);
+    if (judge != null && judge.isLiving()) Spells.strike(judge.owner(), attacker, event.getAmount() * 0.4f);
+}
+```
+
+**Rules**, once, in a static block:
+
+```java
+Implanted.room(owner -> isMaster(owner) ? 3 : 1);                                      // how many one owner can have in one heart. The highest rule counts, 1 without any
+Implanted.pace(one -> Resonance.atLeast(one.owner(), one.host(), Resonance.Stage.MOVED) ? 2 : 1);       // how fast it grows, multiplied
+Implanted.addImmunity((owner, host) -> isPure(host));
+```
+
+| It ends with | when |
+|---|---|
+| `WITHERED` | its time is up |
+| `WOKEN` | `wake(...)`, right after `onWake` |
+| `CLEANSED` | `Spells.cleanse`, `Cleansing` or a milk bucket: each takes the youngest one out |
+| `HOST_DIED` | the host died and nobody near could take it (or it does not leap) |
+| `LEFT` | `remove()`, its owner has left the game or is gone, or its host was taken out of the world |
+
+- **One of each kind** and owner in a heart. Two owners do not take room from each other.
+- **A leap** goes into the nearest enemy of its owner that can take it. It is still the same one: `onEnd` does not run, `one.host()` is the new host, it is living at once, has what was left of its time (10 seconds at least) and ripens again.
+- **A wake is final.** Whoever dies of it passes that one on to nobody; their others may leap.
+- It rests while its owner is dead and goes on when they are back. Its host may change world or be unloaded meanwhile. Creative players and spectators cannot be hosts.
+- An error in one of your actions is written to the log and does not stop the others. Kept in memory only.
+
+Used by the Everlasting Pathway's living Secrets (`EverlastingSecrets`), which a song or a Word of the same gate wakes.
 
 ### Guilt
 
@@ -3709,6 +4319,7 @@ private static AbilityWheel.Result fireball(ServerPlayer player, ServerLevel sl)
 |---|---|
 | `.entry(key, icon, name, sequence, cost, cooldownTicks, cast)` | One spell. `key` names it in the save data: keep it once players have used it. `icon` as for `AbilityMenu` (a PNG under `textures/gui/`, no `.png`) |
 | `.free(player -> ...)` | After an entry: while this says true, that entry skips the cost and cooldown checks (the second press of a two-part spell) |
+| `.needs(player -> gateIsOpen(player) ? "" : "The Gate of Lead is closed to you.")` | After an entry: what it asks for besides the Sequence and the cost. While it answers with a reason, the entry is dimmed, shows the reason in place of its cost and cannot be cast; trying it says the reason and takes nothing. `""` or `null`: nothing is missing |
 | `.onCast((player, sl, entry) -> ...)` | Runs after every cast that returned `DONE` |
 | `.castsWhileSilenced(player -> ...)` | While this says true, a pick from the wheel is not stopped by a root with ABILITIES (pair it with `Silence.addCastsThrough` for the key) |
 | `.radius(pixels)` | How far from the middle of the screen the icons sit (default 72) |
@@ -3728,7 +4339,7 @@ What the cast returns:
 - `FREE`: it went off but costs nothing and starts no cooldown (Trip-web's second end, Web of Fate's recast).
 - `REFUSED`: it could not (no target, no room). Nothing is taken; say why in the cast.
 
-The wheel checks the Sequence, the cooldown and that the spirituality is there **before** the cast and takes it **after**, so a cast only checks what is its own. Cast through `Beyonder.castUnbound` (a stolen ability) there is no screen: the thief's last pick, or a random entry, goes off at once. The last pick and the cooldowns are saved on the player.
+The wheel checks the Sequence, what `.needs` asks for, the cooldown and that the spirituality is there **before** the cast and takes it **after**, so a cast only checks what is its own. Cast through `Beyonder.castUnbound` (a stolen ability) there is no screen: the thief's last pick, or a random entry, goes off at once. The last pick and the cooldowns are saved on the player.
 
 It is built on `AbilityMenu` (`menu/`), which any menu can use for the same look: `.ring(radius)` lays its icons round a circle, and `.details(player -> ...)` and `.lockedWhen(player -> ...)` after an option give it a second line and grey it out.
 
@@ -4428,6 +5039,72 @@ Tests: `-PonlyTests=wheel_of_fortune_luck`.
 
 Tests: `-PtruthTests`.
 
+## Riddle: a question that wants an answer
+
+A question that fills a player's screen, with two to six answers to click (or keys 1 to 6). `SidePrompt` is the polite one: yes or no, at the side.
+
+```java
+Riddle.ask(player, "What are you waiting for?", List.of(
+        new Riddle.Answer("icons/clock", "The end", "It has a patient sound."),      // picture (textures/gui, no .png), answer, hover text ("" for none)
+        new Riddle.Answer("icons/door", "You", "")),
+        160,                                                 // ticks they have
+        chosen -> { if (chosen == 1) letIn(player); });      // 0, 1, 2... or Riddle.NONE
+Riddle.isAsked(player);   Riddle.withdraw(player);      // taken back: NONE, and the screen closes
+Riddle.answer(player, 1);      // answers for them (a test)
+```
+
+`ask` is false, and nothing is asked, while another riddle waits for them.
+
+**A whole ability.** A bargain with another player: they pay or they bleed.
+
+```java
+static AbilityWheel.Result bargain(ServerPlayer player, ServerLevel sl) {
+    if (!(Spells.aimEnemy(player, sl, 12) instanceof ServerPlayer other)) return AbilityWheel.Result.REFUSED;
+    boolean asked = Riddle.ask(other, "Your strength or your blood?", List.of(
+            new Riddle.Answer("icons/fist", "My strength", "You are weaker for 10 seconds."),
+            new Riddle.Answer("icons/drop", "My blood", "You lose 6 health.")), 100, chosen -> {
+        if (!Spells.casterStillHere(player, sl) || !Spells.casterStillHere(other, sl)) return;       // always ask: time has passed
+        if (chosen == 0) Enfeebled.apply(other, "my_class_bargain", 0.4f, 200);
+        else Spells.strike(player, other, chosen == 1 ? 6 : 12);                                      // NONE: who says nothing pays double
+    });
+    return asked ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
+}
+```
+
+- `chosen` runs once, on the server. `NONE` means they let it pass, left, died, or it was withdrawn. Decide what silence costs.
+- Whoever only closes the screen is asked again within 2 seconds. They can answer while silenced or rooted. It does not hold them still: `Statue` does.
+- Keep the question under 65 letters and an answer under 25.
+- A mob cannot read. Choose for it (`EverlastingQuestion.wakes` picks an answer at random and lets the mob say it).
+
+Used by The Question of the Everlasting Pathway. Its questions are a list, one line each: `Questions.ALL`.
+
+## Phantoms: enemies that are not there
+
+An enemy that one player sees and nobody else. It stands up near them, walks at them and is gone when it arrives.
+
+```java
+Phantoms.send(player);                                              // a zombie, skeleton, spider or creeper, 6 to 12 blocks off, 3.5 seconds
+Phantoms.send(player, EntityTypes.VINDICATOR, 8, 16, 0.2, 100);     // which kind, how near and far, blocks a tick, how long (ticks)
+```
+
+It is never in the world: it cannot hurt, be hurt or be found, and a sword goes through it. False when there is no room near them. Steps behind them, whispers and flickering lights are `Illusions`.
+
+**A curse of bad dreams**, ten seconds of it. Every two seconds something comes:
+
+```java
+static void badDreams(ServerPlayer victim, ServerLevel sl) {
+    Later.repeat(sl, 40, 200, tick -> {
+        if (!Spells.casterStillHere(victim, sl)) return false;       // false: stop
+        Phantoms.send(victim);
+        return true;
+    });
+}
+```
+
+For a mob there is nothing to see: turn it on its neighbours with `Taunt.apply(mob, neighbour, 60)` instead.
+
+Used by The Question (madness) and The Dreamer of the Everlasting Pathway.
+
 ## Threads of fate and music (made for the Eternal Edict Pathway, 2026-12-22)
 
 | Class | What it does |
@@ -4491,6 +5168,163 @@ Performance.of(player)                       // the one it is giving, or null: s
 ```
 
 It runs by itself, for mobs too. Death, leaving, another dimension, a silence, a stun or a heavy blow breaks it off. `.still(1)` also breaks it when the performer walks more than a block away, for something written or drawn. Undo looks in `onEnd`. For a steady beat you tick yourself, use `Channel`.
+
+### Voice: who hears it
+
+For every ability that is heard and not seen. Use it where you would have used `Spells.enemiesAround`: it finds the same enemies and friends, but only those the sound reaches.
+
+```java
+for (LivingEntity one : Voice.enemiesHearing(player, sl, 20)) ...      // nearest to a mouth first
+for (LivingEntity one : Voice.alliesHearing(player, sl, 20)) ...       // friends, without the speaker
+Voice.hears(listener, speaker, 20);                                    // is this one reached
+Voice.loudness(listener, spot, 20);                                    // 0 (nothing) to 1 (at the mouth), for one sound at one spot
+```
+
+| What is between | What it does to the range |
+|---|---|
+| A solid block | 4 blocks less for each, three are counted (`WALL`, `WALLS_COUNTED`). Leaves, doors, slabs and fences let a voice through, and it goes over a wall two blocks high |
+| The listener's head is under water | half |
+| The listener is deaf (`Deafened`), in a `DEEP` or `ETERNAL` `Slumber`, or an `addDeafRule` says so | nothing is heard. A light sleeper hears |
+
+**A whole ability.** A roar that frightens whoever hears it, less the further away they are:
+
+```java
+private static final double RANGE = 16;
+
+static AbilityWheel.Result roar(ServerPlayer player, ServerLevel sl) {
+    List<LivingEntity> hearing = Voice.enemiesHearing(player, sl, RANGE);
+    if (hearing.isEmpty()) {
+        Spells.tell(player, Component.literal("Nobody hears you."));
+        return AbilityWheel.Result.REFUSED;
+    }
+    SpokenWords.say(player, "RUN.", 0xB4483C, 30, 1.6f);
+    for (LivingEntity one : hearing) {
+        double loud = Voice.loudness(one, Voice.nearestMouth(player, one).getEyePosition(), Voice.reach(player, RANGE));
+        Fear.apply(one, player, (int) (40 + 60 * loud));               // 2 to 5 seconds
+    }
+    return AbilityWheel.Result.DONE;
+}
+```
+
+**Mouthpieces.** A creature from whose mouth everything the speaker says and sings sounds as well, wherever it goes. Every call above asks all the mouths by itself, so an ability written with `Voice` works from them without another line.
+
+```java
+Voice.lend(speaker, creature, 3600, 2);      // for 3 minutes, two at a time: the oldest falls silent for a new one
+Voice.mouthpieces(speaker);                  // the oldest first
+Voice.mouths(speaker, sl);                   // the speaker and their mouthpieces in this world: play your sound at each
+Voice.nearestMouth(speaker, listener);       // whom this one hears: let it look there
+Voice.isMouthpiece(creature, speaker);   Voice.speakerThrough(creature);   Voice.mouthTicksLeft(creature);
+Voice.silence(creature);                     // its mouth is its own again
+```
+
+A creature lends its mouth to one speaker at a time; lending it to the same one again only makes it last longer. It falls silent when it or its speaker dies, leaves or changes world.
+
+**Rules of your own**, once, in a static block:
+
+```java
+Voice.addReach(speaker -> hasACarryingVoice(speaker) ? 4 : 0);         // blocks added to every range of this speaker
+Voice.addInner(speaker -> isAWhisperInTheHeart(speaker));              // walls, water, deafness and sleep do not matter
+Voice.addDeafRule(listener -> wearsWax(listener));                     // nothing said aloud reaches this one
+Voice.addMouthListener((speaker, creature, on) -> ...);                // the look of a mouthpiece: it begins, it stops
+```
+
+- **A voice in the heart** needs no rule if only one ability has it: `Voice.enemiesHearingWithin(player, sl, 48)` and `Voice.hearsWithin(listener, player, 48)` ask for the distance alone. Some minds think nothing, though: `Voice.thinksNothing(listener)` is true for sleepers and for what was made and not born. Leave those out yourself.
+- `loudness` is about one sound at one spot, so it knows neither the speaker's `addReach` nor their mouthpieces. For the circle you draw, use `Voice.reach(player, 20)`.
+- Enemies and friends are those of `Spells`, so all of it works for a Beyonder mob as the speaker.
+- Kept in memory only.
+
+Used by every voice of the Everlasting Pathway (`EverlastingOratory` for mouthpieces, `EverlastingGaze` for the rules).
+
+### SpokenWords: words over a mouth
+
+What someone says, written in the air above them. It appears letter by letter, hangs there, drifts up and fades. For orders, taunts, songs, prayers, and a mob that announces what is coming.
+
+```java
+SpokenWords.say(speaker, "Leaving already?", 0xFFF1C9);                // for as long as it takes to read (1.5 to 5 seconds)
+SpokenWords.say(speaker, "KNEEL.", 0xB4483C, 30, 1.6f);                // 1.5 seconds, 1.6 times as large
+SpokenWords.whisper(player, speaker, "...who are you?", 0xCDBBFF);     // only this one player sees it
+SpokenWords.at(sl, spot, "Nothing.", 0xFFFFFF, 40, 2f);                // over a place, with nobody there
+```
+
+- **Size is loudness.** A line of the usual size is read from 24 blocks, one twice as large from 48, a small one (`0.5f`) from 12. The speaker always reads their own: over their head when they see themselves, small at the lower edge of the screen when they look out of their own eyes.
+- A new line pushes the ones before it up, and three at most hang over one mouth. A wall hides them. Lines are cut at 160 letters; keep them short, a long one is broken into rows.
+- For a mob's warning, say it when the cast begins and let the time of the words be the time there is to react:
+
+```java
+SpokenWords.say(mob, "I will count to three.", 0xE0484F, 60, 1.2f);
+Later.run(sl, 60, () -> { if (mob.isAlive()) itHappens(mob, sl); });
+```
+
+- **It is only a look.** Nobody is hurt by it, nothing goes to the chat, and it does not ask who hears: that is `Voice`. From a mouthpiece, say it with the creature as the speaker.
+- It is safe with a speaker who dies or vanishes in the middle of a word: the words stay where the mouth was. The packet is `CSpokenWordsPacket` and the client side `client/ClientSpokenWords`; you need neither.
+
+Used by the Everlasting Pathway for everything it says aloud.
+
+### Song: bars that go round
+
+Something sung for as long as the singer likes. Every bar does its part, the last bar of each round is the climax, and with every round the song swells. (`Performance` is the other one: played once, up to a finale.)
+
+**A new song**, whole. Copy it, give it a name of its own and change what a bar and the climax do:
+
+```java
+private static final String LULLABY = "my_class_lullaby";              // starts with your class
+private static final int START_COST = 800, SECOND_COST = 150;
+private static final double RANGE = 20;
+
+static AbilityWheel.Result lullaby(ServerPlayer player, ServerLevel sl) {
+    if (Song.isSinging(player, LULLABY)) {                             // picked again: it ends
+        Song.of(player).stop();
+        return AbilityWheel.Result.FREE;
+    }
+    boolean begun = Song.of(player, LULLABY)
+            .bars(40, 5)                                               // a bar is 2 seconds, 5 make a round (the default)
+            .swell(3, 0.15f)                                           // each round 15% stronger, 3 times at most (the default)
+            .slow(0.15f)                                               // walks 15% slower meanwhile (default: not slowed)
+            .heavyBlow(0.25f)                                          // one blow for a quarter of max health breaks it off (default: none does)
+            .pay(20, () -> Spells.paySpirituality(player, SECOND_COST))      // every second. false: out of breath, it fades
+            .onBar((song, bar) -> {                                    // bar 0 to 3
+                for (LivingEntity one : Voice.enemiesHearing(player, sl, RANGE)) Spells.keepEffect(one, MobEffects.SLOWNESS, bar, 60);
+            })
+            .onClimax(song -> {                                        // the fifth
+                for (LivingEntity one : Voice.enemiesHearing(player, sl, RANGE))
+                    Slumber.put(one, Spells.holdLength(one, Math.round(60 * song.strength())), Slumber.Kind.SLEEP);
+            })
+            .onEnd((song, end) -> MyFx.moonSets(sl, player, end == Song.End.BROKEN))       // once, however it ended
+            .start();
+    return begun ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;             // false: silenced or dead
+}
+```
+
+`START_COST` is the cost of the wheel's entry; `.pay` is asked for the first time after its first interval. Give the entry `.free(player -> Song.isSinging(player, LULLABY))`, so that ending it needs no spirituality.
+
+| In `onBar`, `onClimax` | |
+|---|---|
+| `song.strength()` | 1 in the first round, then 1.15, 1.3, 1.45. Half of that as the second voice. Multiply damage and healing by it |
+| `song.swell()` | 0 to 3: for a look that grows |
+| `song.isSecond()` | it is sung beneath another melody now |
+| `song.singer()`, `song.level()`, `song.ticksSung()` | |
+
+**Changing the melody.** Just start another one. The swell is kept, the bars begin anew, and the old song ends with `End.CHANGED`. With `.second(true)` on the new one the old melody goes on beneath it at half strength, until the song ends or the melody changes again: two songs at once.
+
+```java
+Song now = Song.of(player);                  // the first voice, or null
+Song beneath = Song.secondOf(player);        // the second, or null
+now.stop();   now.breakOff();                // both voices end with the first
+```
+
+| It ends with | when |
+|---|---|
+| `STOPPED` | `stop()` |
+| `CHANGED` | another melody took its place |
+| `FADED` | `pay` said false. A second voice costs nothing |
+| `BROKEN` | the singer died, left, changed world, was silenced or stunned (a root on `ABILITIES`), or took a heavy blow. What counts is what the blow really took |
+
+- `onEnd` runs once for each song and is the place to put looks away. A bar that throws an error ends its song and is written to the log.
+- Everything works for a mob: `Song.of(mob, "my_class_dirge")`. Let it end by itself after a few rounds with `if (song.ticksSung() > 400) song.stop();` in `onClimax`.
+- Without `onClimax`, the last bar goes to `onBar` like the others. `.bars(20, 4)` is a quick tune, `.bars(60, 2)` a heavy one.
+- It runs by itself once started. Not saved.
+
+Used by the Everlasting Pathway's Song key (`EverlastingSongs`, with a table of melodies in `EverlastingMelodies`).
 
 ### FateWeave: when this happens, then that
 

@@ -31,6 +31,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -224,7 +225,7 @@ final class EverlastingCommentary implements EverlastingPart {
     }
 
     private static final Map<UUID, Taken> LAST_TAKEN = PlayerMap.clearedOn(Clear.LOGOUT, Clear.DEATH);
-    private static final Map<UUID, Critic> CRITICS = PlayerMap.clearedOn(Clear.LOGOUT, Clear.DEATH, Clear.DIMENSION);
+    private static final Map<UUID, Critic> CRITICS = PlayerMap.clearedOn(Clear.LOGOUT, Clear.DEATH);
 
     static AbilityWheel.Result critique(ServerPlayer player, ServerLevel sl) {
         return result(player, takeApart(player, sl));
@@ -298,7 +299,7 @@ final class EverlastingCommentary implements EverlastingPart {
     record Danger(Entity source, Vec3 from, int ticks, String what) {}
 
     /** Whose blows each speaker was told of, and until when that counts. */
-    private static final Map<UUID, Map<UUID, Long>> TOLD = PlayerMap.clearedOn(Clear.LOGOUT, Clear.DEATH, Clear.DIMENSION);
+    private static final Map<UUID, Map<UUID, Long>> TOLD = PlayerMap.clearedOn(Clear.LOGOUT, Clear.DEATH);
 
     private static final List<String> TALK = List.of("A bold choice.", "And there it goes again.", "Nobody taught it that, I hope.", "Watch the feet. No, the other feet.",
             "This is where it usually goes wrong.", "One has to admire the persistence.", "And now, a pause.", "I would not have done that.");
@@ -436,6 +437,11 @@ final class EverlastingCommentary implements EverlastingPart {
     @Override
     public void serverTick(long time) {
         if (time % 200 != 0) return;
+        // whoever has left the Pathway does not tick here any more
+        for (UUID id : List.copyOf(TOLD.keySet())) {
+            ServerPlayer player = ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(id);
+            if (player != null && !Everlasting.isEverlasting(player, Everlasting.COMMENTATOR)) endCommentary(player);
+        }
         LAST_TAKEN.values().removeIf(taken -> time - taken.at > CRITIQUE_REMEMBERS);
         CRITICS.values().removeIf(critic -> critic.who.isRemoved() && !(critic.who instanceof Player) || critic.until.values().stream().allMatch(until -> until <= time));
     }
@@ -456,14 +462,15 @@ final class EverlastingCommentary implements EverlastingPart {
         if (!TOLD.isEmpty() && !Spells.isPiercing(victim) && wasTold(victim, event.getSource())) event.setAmount(event.getAmount() * (1 - RUNNING_CUT));
     }
 
+    /** The maps have forgotten a dead player before this runs, so what stands on the screen is taken off whatever they say. */
     @Override
     public void clearState(Player player) {
-        if (TOLD.remove(player.getUUID()) != null) HudCounter.hide(player, COMMENTS);
+        TOLD.remove(player.getUUID());
         LAST_TAKEN.remove(player.getUUID());
-        Critic critic = CRITICS.remove(player.getUUID());
-        if (critic != null) for (Blow blow : critic.until.keySet()) HudTimer.hide(player, hud(blow));
-        if (!Timers.active(player, READING)) return;
+        CRITICS.remove(player.getUUID());
         Timers.clear(player, READING);
+        HudCounter.hide(player, COMMENTS);
+        for (Blow blow : Blow.values()) HudTimer.hide(player, hud(blow));
         HudTimer.hide(player, READING);
     }
 

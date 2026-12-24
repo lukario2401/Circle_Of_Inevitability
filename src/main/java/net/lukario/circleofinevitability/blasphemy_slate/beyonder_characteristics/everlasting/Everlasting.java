@@ -137,6 +137,7 @@ public final class Everlasting {
             .description("Draw an enemy and whoever listens beside it into a question without an answer. They stand like statues while they think. Whoever is Convinced (75 Resonance) never finds the way out: it turns to stone, goes mad or loses control. 10 Ravings.")
             .group("Doctrine")
             .entry("i_think", icon("i_think"), "I Think, Therefore I Am There", PHILOSOPHER, EverlastingPhilosophy.THERE_COST, 0, EverlastingPhilosophy::iThink)
+            .costBy((player, cost) -> EverlastingPhilosophy.lookedAt(player, player.level()) != null ? EverlastingPhilosophy.TRADE_COST : cost)
             .description("Idealism: put a body of thought where you look, up to 64 blocks away, for a minute. It is hunted like you, speaks with your voice, and your Words can start from it. Look at it and pick this again to trade places (2000). From Sequence 3 it dies in your place.")
             .notCopyable()
             .entry("only_a_thought", icon("only_a_thought"), "You Are Only a Thought", PHILOSOPHER, EverlastingPhilosophy.THOUGHT_COST, 0, EverlastingPhilosophy::onlyAThought)

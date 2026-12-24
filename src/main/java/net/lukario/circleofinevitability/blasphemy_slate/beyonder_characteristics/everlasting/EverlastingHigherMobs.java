@@ -25,6 +25,9 @@ import net.minecraft.world.entity.Mob;
  *      Zeno's Paradox (4, sneak, 6 seconds): nothing that has a way to go arrives. An ability needs no way, and it is soon over
  *      Mythical Form (4, sneak, 20 seconds), once it is badly hurt: keep away, its voice sinks into whoever is near
  *   7  The True Name (3): three seconds of gathering breath. Get out of earshot, silence it, or give it one good blow
+ *      Sealed Letter (3, sneak): two seconds' warning. Nothing stops a letter, but whoever brings it stands right behind you: turn round
+ *      The Inextinguishable Ravings (0, sneak): three seconds' warning, three sentences, 32 blocks. No wall helps. Run, silence it before
+ *      it begins, or hit it hard: every tenth of its health strikes out a sentence, and with none left the last word is not said
  */
 final class EverlastingHigherMobs {
 
@@ -48,6 +51,18 @@ final class EverlastingHigherMobs {
     /** It begins from no further than this, and one blow for this share of its health makes it lose the name. */
     private static final double NAMES_AT = 24;
     static final float NAME_LOST = 0.05f;
+    static final int POSTS = 40, CALLS = 60;
+    private static final int LETTER_COOLDOWN = 800, RAVINGS_COOLDOWN = 2400;
+    private static final double LETTER_AT = 48, LETTER_FROM = 5;
+    /** Who writes for a mob: letters somebody can still do something about once they are open. */
+    static final String[] SENDERS = {"circle", "mist", "hunger"};
+    private static final String[] ADVICE = {"For 5 seconds after that, all you suffer comes back to you twice: let nothing touch you.",
+            "For 12 seconds after that half of all you do goes astray.", "It takes a bite out of you, past all armour, and heals by it."};
+    /** Its Ravings: fewer sentences, not so far, once it is hurt, and each such share of its health it loses takes one of them away. */
+    static final int RAVES = 3;
+    static final double RAVES_WITHIN = 32;
+    static final float RAVES_LOST = 0.10f;
+    private static final float RAVES_UNDER = 0.7f;
 
     private EverlastingHigherMobs() {}
 
@@ -58,7 +73,7 @@ final class EverlastingHigherMobs {
     }
 
     private static boolean isBusy(Mob mob) {
-        return Performance.of(mob) != null || EverlastingSongs.isSinging(mob) || EverlastingOratory.hasTheFloor(mob);
+        return Performance.of(mob) != null || EverlastingSongs.isSinging(mob) || EverlastingOratory.hasTheFloor(mob) || EverlastingLetters.isMail(mob) || EverlastingRaving.isSpeaking(mob);
     }
 
     // =========================
@@ -127,5 +142,19 @@ final class EverlastingHigherMobs {
                     Spells.tell(target, Component.literal("It is about to say a name nobody should hear. Three seconds: get out of earshot, silence it, or hit it hard."));
                     return true;
                 }));
+        MobAbilities.register(MobKit.ability(P, 7, MobAbility.SNEAK, "Sealed Letter", Everlasting.MESSENGER, LETTER_COOLDOWN, LETTER_AT).entry("sealed_letter").weight(14)
+                .when((mob, target, sl) -> !isBusy(mob) && mob.distanceTo(target) >= LETTER_FROM)
+                .cast((mob, target, sl) -> {
+                    int which = mob.getRandom().nextInt(SENDERS.length);
+                    GreatOldOne sender = GreatOldOnes.byId(SENDERS[which]);
+                    return EverlastingMobs.warn(mob, target, sl, POSTS, "There is a letter for you.",
+                            "It becomes a letter and nothing stops it. When it is opened it stands right behind you: turn round and strike. " + ADVICE[which],
+                            () -> EverlastingLetters.send(mob, sl, target, sender));
+                }));
+        MobAbilities.register(MobKit.ability(P, 7, MobAbility.SNEAK, "The Inextinguishable Ravings", Everlasting.EVERLASTING, RAVINGS_COOLDOWN, RAVES_WITHIN).entry("the_inextinguishable_ravings").weight(24)
+                .when((mob, target, sl) -> !isBusy(mob) && MobSpells.hurt(mob, RAVES_UNDER))
+                .cast((mob, target, sl) -> EverlastingMobs.warn(mob, target, sl, CALLS, "Can you hear the door?",
+                        "The sky is about to speak: three sentences, and no wall keeps them out. Get " + (int) RAVES_WITHIN + " blocks away, or hit it hard: every tenth of its health takes one sentence from it.",
+                        () -> EverlastingRaving.speak(mob, sl, RAVES, RAVES_WITHIN, RAVES_LOST))));
     }
 }

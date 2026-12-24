@@ -297,6 +297,7 @@ final class EverlastingVoice implements EverlastingPart {
             return true;
         }, () -> {
             long now = sl.getGameTime();
+            if (HEARTS.remove(caster.getUUID(), until) && caster instanceof ServerPlayer player) HudTimer.hide(player, HEART_TIMER);     // or they went to another world
             HEARTS.values().removeIf(over -> over <= now);
             HEARS.values().removeIf(over -> over <= now);
         });

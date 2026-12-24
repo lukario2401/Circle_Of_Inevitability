@@ -76,7 +76,7 @@ final class EverlastingSecrets implements EverlastingPart {
     /** It grows this much faster in whoever is Moved (50 Resonance). */
     static final double MOVED_PACE = 2;
     /** How many of one owner's a heart holds, by Sequence (0 to 9). */
-    private static final int[] ROOM = {8, 5, 5, 3, 3, 2, 2, 2, 2, 2};
+    static final int[] ROOM = {8, 5, 5, 3, 3, 2, 2, 2, 2, 2};
     /** How far away they can look at whoever a Mouthpiece stands beside, and how far off the crosshair one behind a wall may be (degrees). */
     private static final double LOOK = 64, LOOK_OFF = 5;
 
@@ -539,7 +539,8 @@ final class EverlastingSecrets implements EverlastingPart {
     @Override
     public void damaged(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (!(event.getSource().getEntity() instanceof LivingEntity host) || host == victim || LivingSecrets.isBiting(victim) || !(host.level() instanceof ServerLevel sl)) return;
+        if (!(event.getSource().getEntity() instanceof LivingEntity host) || host == victim || !(host.level() instanceof ServerLevel sl)) return;
+        if (LivingSecrets.isBiting(victim) || LivingSecrets.isBiting(host)) return;         // nor is what its thorns give back for a bite its deed
         float harm = Math.min(event.getAmount(), victim.getHealth() + victim.getAbsorptionAmount());
         if (harm <= 0) return;
         HARM.computeIfAbsent(host.getUUID(), id -> new ArrayDeque<>()).addLast(new Harm(sl.getGameTime(), harm));
