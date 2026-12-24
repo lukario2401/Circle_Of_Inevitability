@@ -262,6 +262,7 @@ public final class LadderScreen extends Screen {
         g.fillGradient(x, y, x + w, y + h, NIGHT, INDIGO);
         Identifier picture = texture("everlasting/ladder");
         if (there(picture)) g.blit(RenderPipelines.GUI_TEXTURED, picture, x, y, 0f, 0f, w, h, 256, 256, 256, 256, 0xFFFFFFFF);
+        g.fill(x + ladderW() + 1, y, x + w, y + h, alpha(NIGHT, 0.5f));     // darker where the text stands
         long seed = 91;
         for (int i = 0; i < STARS; i++) {
             seed = seed * 6364136223846793005L + 1442695040888963407L;

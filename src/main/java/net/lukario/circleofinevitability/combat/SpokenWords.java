@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
  *   SpokenWords.say(speaker, "KNEEL.", 0xB4483C, 30, 1.6f);                  // 1.5 seconds, 1.6 times as large
  *   SpokenWords.whisper(player, speaker, "...who are you?", 0xCDBBFF);       // only this one player sees it
  *   SpokenWords.at(sl, spot, "Nothing.", 0xFFFFFF, 40, 2f);                  // over a place
+ *   SpokenWords.at(player, spot, "Nothing.", 0xFFFFFF, 40, 2f);              // over a place, for this one player, from any distance
  *
  * A new line pushes the ones before it up; no more than three hang over one mouth. How large it is, is how loud it is: a line of
  * the usual size is read from READ_RANGE blocks, one twice as large from twice as far, a small one (0.5) only close by. The speaker
@@ -55,6 +56,11 @@ public final class SpokenWords {
     /** Over a place, with nobody there to say it. */
     public static void at(ServerLevel sl, Vec3 spot, String words, int rgb, int ticks, float size) {
         if (!words.isBlank()) send(sl, null, spot, words, rgb, ticks, size);
+    }
+
+    /** The same for one player only, however far away it is: for what everybody sees at a place of their own. */
+    public static void at(ServerPlayer viewer, Vec3 spot, String words, int rgb, int ticks, float size) {
+        if (!words.isBlank()) PacketHandler.sendToPlayer(new CSpokenWordsPacket(CSpokenWordsPacket.NOBODY, spot, cut(words), rgb, Math.max(1, ticks), Math.clamp(size, SMALLEST, LARGEST)), viewer);
     }
 
     /** 1.5 to 5 seconds, by how long it is. */

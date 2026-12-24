@@ -5,7 +5,7 @@ python3 tools/model_gen/everlasting/generate.py <assets> --only models,particles
 python3 tools/model_gen/everlasting/generate.py <assets> --preview /tmp/everlasting  also contact sheets of the models and of every effect
 
 Parts: models (models.py and gates.py, with what they are painted with: textures.py, plates.py, kit.py), particles (particles.py: sparks and
-the lines of writing), higher and particles_higher (keys 5 and 6 and the Mythical Forms, in a folder of their own), overlay (the red writing at the edge of the screen), pictures and icons (the pictures of the screens, the wheels and the
+the lines of writing), higher and particles_higher (keys 5 and 6 and the Mythical Forms, in a folder of their own), highest (key 7), overlay (the red writing at the edge of the screen), pictures and icons (the pictures of the screens, the wheels and the
 HUD). The emblems, the letters and the colours everything shares: emblems.py. Pillow and numpy. A new script needs its name in PARTS and a
 main(assets) that returns what it wrote. To see how the effects look in the game without the game: scenes.py.
 """
@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-PARTS = ('models', 'higher', 'particles', 'particles_higher', 'overlay', 'pictures', 'icons')
+PARTS = ('models', 'higher', 'highest', 'particles', 'particles_higher', 'overlay', 'pictures', 'icons')
 
 
 def models(assets):

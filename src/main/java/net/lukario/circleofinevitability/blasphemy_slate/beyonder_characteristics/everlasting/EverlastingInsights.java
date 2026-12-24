@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.NeutralMob;
@@ -87,13 +88,20 @@ final class EverlastingInsights implements EverlastingPart {
         Physique.keep(player, Attributes.KNOCKBACK_RESISTANCE, STANDS, LEAD_STANDS, AttributeModifier.Operation.ADD_VALUE, lead);
         Physique.keep(player, Attributes.ARMOR_TOUGHNESS, TOUGH, LEAD_TOUGHNESS, AttributeModifier.Operation.ADD_VALUE, lead);
         Physique.keep(player, Attributes.MOVEMENT_SPEED, FAST, IRON_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, Gates.hasInsight(player, Heaven.IRON));
-        if (Gates.hasInsight(player, Heaven.SILVER)) Spells.keepEffect(player, MobEffects.NIGHT_VISION, 0, SILVER_SIGHT);
+        if (Gates.hasInsight(player, Heaven.SILVER)) seesInTheDark(player);
         if (Gates.hasInsight(player, Heaven.GOLD)) {
             player.removeEffect(MobEffects.BLINDNESS);
             player.removeEffect(MobEffects.DARKNESS);
             if (Beyonders.isBeyonder(player) && Spells.inDaylight(sl, player.blockPosition().above())) returns(player, GOLD_REGEN);
         }
         if (Gates.hasInsight(player, Heaven.FORMLESS)) for (LivingEntity one : hiding(player, sl)) EntitySight.show(player, one, FORMLESS_SHOWN);
+    }
+
+    /** Always there, so without the specks a potion makes: they would drift before their eyes for good. */
+    private static void seesInTheDark(ServerPlayer player) {
+        MobEffectInstance has = player.getEffect(MobEffects.NIGHT_VISION);
+        if (has != null && (has.isInfiniteDuration() || has.getDuration() > SILVER_SIGHT / 2)) return;
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, SILVER_SIGHT, 0, true, false, true));
     }
 
     /** One second of spirituality coming back faster by this share. */

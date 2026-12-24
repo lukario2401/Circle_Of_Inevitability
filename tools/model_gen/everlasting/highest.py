@@ -5,7 +5,7 @@ in a folder of their own: models/model_fx/everlasting/highest and textures/model
     python3 tools/model_gen/everlasting/highest.py --look out.png name ...                                         each from two sides
 
 letters.py: envelopes, seals, what each of the ten Great Old Ones sends and the halo of a borrowed thought; doors.py: the Formless Door;
-hearts.py: the True Name, the ear, hearts, bodies and what remains; creeds.py: tablets and signs. textures_highest.py: what they are painted with.
+bodies.py: a taken body, and what remains of Sequence 0; hearts.py: the True Name, the ear, hearts; creeds.py: tablets and signs. textures_highest.py: what they are painted with.
 A plate that .moves (moving) is a strip of pictures: the game shows them one after another.
 """
 import json
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 
 FOLDER, OWN = 'everlasting/highest', 'written_highest.txt'
-SCRIPTS = ('letters', 'doors', 'hearts', 'creeds')
+SCRIPTS = ('letters', 'bodies', 'doors', 'hearts', 'creeds')
 MINE, MOVES = {}, {}
 
 

@@ -640,9 +640,10 @@ public final class EverlastingFx {
         Vec3 foot = at.add(ahead.scale(1.75));                                               // far enough not to stand before their eyes
         ParticleShapes.model(sl, LADDER.tag(tag).scale(1f).lifetime(stays - 6).delay(6).fade(8, 14)
                 .key(0, ModelFx.pose().up(-2.4f)).key(22, ModelFx.pose().up(0), ModelFx.Ease.OUT), foot, yaw, 0, 0);
+        // the way the ladder stands, not the way the body turns: it would climb beside it
         ModelFx soul = SOUL.tag(tag).lifetime(stays - 14).delay(14).fade(8, 16);
-        ParticleShapes.modelOnTurning(sl, climbs(soul.unseenByWearer(), stays - 14, 0, 1.38f), player, Vec3.ZERO, 0, 0, 0);
-        ParticleShapes.modelOnTurning(sl, climbs(soul.firstPersonOnly(), stays - 14, 0.95f, 1.38f), player, Vec3.ZERO, 0, 0, 0);    // they see it leave, from a step ahead
+        ParticleShapes.modelOn(sl, climbs(soul.unseenByWearer(), stays - 14, 0, 1.38f), player, Vec3.ZERO, yaw, 0, 0);
+        ParticleShapes.modelOn(sl, climbs(soul.firstPersonOnly(), stays - 14, 0.95f, 1.38f), player, Vec3.ZERO, yaw, 0, 0);    // they see it leave, from a step ahead
         scriptRing(sl, at, 2.3, 0.34f, tint(170, PATHWAY), ticks, 10);
         Later.times(sl, 10, 8, Math.max(1, ticks / 8), i -> {
             Heaven heaven = Heaven.all().get(i % 7);

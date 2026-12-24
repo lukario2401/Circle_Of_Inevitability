@@ -66,7 +66,8 @@ public class HudCounterOverlay {
             int numberWidth = font.width(counter.number());
             int labelWidth = font.width(counter.label());
             int textY = y + (ICON - 9) / 2 + 1;
-            int numberX = right - numberWidth;
+            int wide = numberWidth + 4 + labelWidth + (counter.image() == null ? 0 : 3 + ICON);
+            int numberX = Math.max(right, wide + 2) - numberWidth;           // on a narrow screen a long one moves right instead of leaving it
             int labelX = numberX - 4 - labelWidth;
             guiGraphics.text(font, counter.number(), numberX, textY, 0xFF000000 | (counter.color() & 0xFFFFFF), true);
             guiGraphics.text(font, counter.label(), labelX, textY, 0xFF000000 | LABEL_COLOR, true);

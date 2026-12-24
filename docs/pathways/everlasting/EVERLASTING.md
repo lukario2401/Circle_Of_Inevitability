@@ -41,11 +41,12 @@ last pick), nothing has a cooldown. The wheels, their entries and their hover te
   [`Riddle`](../../SPELL_KIT.md#riddle-a-question-that-wants-an-answer), [`Phantoms`](../../SPELL_KIT.md#phantoms-enemies-that-are-not-there),
   [`Disbelief`](../../SPELL_KIT.md#disbelief-it-was-never-there), [`Owed`](../../SPELL_KIT.md#owed-a-calm-that-has-its-price),
   [`Statue`](../../SPELL_KIT.md#statue-standing-as-it-stood), [`Lingering`](../../SPELL_KIT.md#lingering-a-death-that-takes-a-while),
-  [`Creed`](../../SPELL_KIT.md#CREEDANCHOR)
+  [`Creed`](../../SPELL_KIT.md#creed-what-everybody-takes-for-true)
   and the wheel's `.needs(...)` ([AbilityWheel](../../SPELL_KIT.md#abilitywheel-many-spells-on-one-key)).
 - **The guide** `/sequence` shows: `EverlastingGuide`. Hover texts, numbers and icons come from the wheels and the constants, so most of it changes by itself.
 - **Tests:** `./gradlew runGameTestServer -PeverlastingTests` runs all of them, `-PonlyTests=everlasting_sounds` only those whose name fits.
-  They are in `Everlasting*GameTests`.
+  They are in `Everlasting*GameTests`. To look at an effect without casting it: `/everlastingfx`, `/everlastingfxhigher` and `/everlastingfxhighest`
+  ([Look and sound](#look-and-sound)).
 
 ## Adding to it
 
@@ -227,7 +228,7 @@ faith("silence", "Silence", "Nobody says a word",                               
 | `.onBeat(...)`, `.onLeave(...)` | every second for each one inside; it is out again, so take back what you gave |
 
 `onBegin`, `onEnter`, `onPulse` and `onEnd` are taken: they show the creed. The engine is `combat/Creed`, for any pathway
-([SPELL_KIT.md](../../SPELL_KIT.md#CREEDANCHOR)).
+([SPELL_KIT.md](../../SPELL_KIT.md#creed-what-everybody-takes-for-true)).
 
 ### A new speech
 
@@ -622,7 +623,12 @@ time: a new one replaces the old one, and choosing the one that is held ends it 
 
 - **Whom it means:** monsters, other players, whatever hunts you or serves one of those, and whoever your voice sits in. A cow in the same valley believes nothing.
   Constructs have no mind, so only Peace and Asceticism hold for them.
-- **It stays where it was preached** and ends when you die, leave or change world.
+- **It stays where it was preached** and ends when you die, leave or change world. What it gave or took is undone then, except boons that Asceticism
+  stripped. Only the last second of standing still and the slowness of Despair run out by themselves.
+- **What comes back in Peace** is the whole blow, softened only by the armour of whoever struck. Falls, fire and hunger are nobody's blow.
+- **Devotion** needs somebody else to step in front: against a single enemy it does nothing. The one who steps in may stand anywhere inside.
+- **After Martyrdom** nothing touches whoever rose for 2 seconds. A Decree against resurrection forbids it. Whoever rose cannot rise again for 60 seconds, also when it is preached anew.
+- **A blow is turned back or passed on once.** Two creeds, or a creed and The Judge, never send the same blow round in circles.
 
 **The Inextinguishable Ravings.** The Formless Door stands open in the sky over the spot where you called it. It needs 2 seconds to open, then it speaks
 five sentences, one every 4 seconds. No wall, no water and no deafness keeps them out.
@@ -632,6 +638,11 @@ five sentences, one every 4 seconds. No wall, no water and no deafness keeps the
 2. Two seconds after the last sentence comes the last word. Whoever is Enthralled and under 40% of its health ends. A boss loses 10% of its health instead.
    All the others take 150.
 3. You may walk about and fight meanwhile. Nothing breaks it off but your death, or that you leave the world.
+
+- **Numbers grow** with Resonance and with your Ravings, which stand at 100: a first sentence does 60 to somebody who has never heard you.
+- **Prepare it.** A sentence gives a boss half the Resonance and a player 60%, so five of them alone rarely Enthrall those (a crowd helps). Sing or speak to them first.
+- **One door at a time.** What is planted follows the rules of every Secret: one of each kind, 8 in a heart, and milk takes the youngest out.
+- **A mob's** is smaller and can be beaten: see [below](#beyonder-mobs-of-this-pathway).
 
 ## Passives
 

@@ -95,12 +95,15 @@ public final class Film {
     }
     static void n(String kind) { count.computeIfAbsent(kind, k -> new int[1])[0]++; }
     public static void sound(String name) { if (out != null) out.println("{\"t\":" + now + ",\"kind\":\"sound\",\"name\":\"" + name + "\"}"); }
+    /** Their own body is not drawn for so long. */
+    public static void hides(Entity who, int ticks) { if (out != null) out.println("{\"t\":" + now + ",\"kind\":\"hide\",\"who\":" + who.getId() + ",\"life\":" + ticks + "}"); }
     static String v(Vec3 a) { return "[" + (float) a.x + "," + (float) a.y + "," + (float) a.z + "]"; }
 
     static void write(ParticleOptions p, ServerPlayer viewer, double x, double y, double z, double vx, double vy, double vz, int number, double speed) {
         StringBuilder s = new StringBuilder("{\"t\":" + now + ",\"viewer\":" + (viewer == null ? "null" : "\"" + viewer + "\"") + ",\"at\":[" + (float) x + "," + (float) y + "," + (float) z + "]");
         if (p instanceof ModelFx m) {
             if (m.isClear()) { n("clear"); s.append(",\"kind\":\"clear\",\"follow\":" + m.followId() + ",\"tag\":\"" + m.tagName() + "\""); }
+            else if (m.isMove()) { n("move"); s.append(",\"kind\":\"move\",\"tag\":\"" + m.tagName() + "\",\"turn\":[" + m.yaw() + "," + m.pitch() + "," + m.roll() + "]"); }
             else {
                 n("model");
                 s.append(",\"kind\":\"model\",\"model\":\"" + m.model().getPath() + "\",\"color\":" + (m.tintColor() & 0xFFFFFFFFL) + ",\"unshaded\":" + m.isUnshaded() + ",\"see\":" + m.isSeeThrough() + ",\"aura\":" + (m.auraColor() & 0xFFFFFFFFL) + ",\"auraBlocks\":" + m.auraBlocks()
@@ -118,7 +121,7 @@ public final class Film {
         } else if (p instanceof SlashFx a) {
             n("slash");
             s.append(",\"kind\":\"slash\",\"pic\":\"" + a.texture().getPath() + "\",\"color\":" + (a.glowColor() & 0xFFFFFFFFL) + ",\"core\":" + (a.coreColor() & 0xFFFFFFFFL) + ",\"add\":" + a.isAdditive() + ",\"flat\":" + a.isFlat() + ",\"width\":" + a.widthBlocks() + ",\"life\":" + a.lifetimeTicks()
-                    + ",\"sweep\":" + a.sweepTicks() + ",\"delay\":" + a.delayTicks() + ",\"taper\":\"" + a.taperStyle() + "\",\"up\":" + v(a.axes()[2]) + ",\"points\":[");
+                    + ",\"sweep\":" + a.sweepTicks() + ",\"delay\":" + a.delayTicks() + ",\"taper\":\"" + a.taperStyle() + "\",\"spin\":" + (a.shape() == SlashFx.Shape.ARC ? a.spinDegrees() : 0) + ",\"up\":" + v(a.axes()[2]) + ",\"points\":[");
             int steps = a.shape() == SlashFx.Shape.LINE ? 12 : 48;
             for (int i = 0; i <= steps; i++) s.append((i > 0 ? "," : "") + v(a.pointAt(i / (float) steps, 0)));
             s.append("]");

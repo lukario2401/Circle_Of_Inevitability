@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.menu.AbilityGuide;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.Resonance;
 import net.minecraft.network.chat.Component;
@@ -255,6 +256,7 @@ public final class Everlasting {
 
     static {
         PARTS.forEach(EverlastingPart::setUp);
+        AbilityGuide.addNotes(PATHWAY, EverlastingGuide::notes);
     }
 
     private Everlasting() {}

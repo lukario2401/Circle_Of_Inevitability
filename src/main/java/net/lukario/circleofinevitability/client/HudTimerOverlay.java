@@ -102,8 +102,9 @@ public class HudTimerOverlay {
                 columnWidth = 0;
             }
             int color = timer.ticksLeft <= LAST_TICKS ? LAST_COLOR : timer.color;
-            guiGraphics.text(font, timer.label, x, y, 0xFF000000 | LABEL_COLOR, true);
-            guiGraphics.text(font, time(timer.ticksLeft), x, y + LINE_HEIGHT, 0xFF000000 | (color & 0xFFFFFF), true);
+            int at = Math.min(x, guiGraphics.guiWidth() - font.width(timer.label) - 2);      // on a narrow screen a long one moves left instead of leaving it
+            guiGraphics.text(font, timer.label, at, y, 0xFF000000 | LABEL_COLOR, true);
+            guiGraphics.text(font, time(timer.ticksLeft), at, y + LINE_HEIGHT, 0xFF000000 | (color & 0xFFFFFF), true);
             columnWidth = Math.max(columnWidth, Math.max(font.width(timer.label), font.width(time(timer.ticksLeft))));
             y -= TIMER_HEIGHT + 2;                           // the next one above it
         }

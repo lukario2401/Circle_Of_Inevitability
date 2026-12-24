@@ -174,7 +174,7 @@ final class EverlastingWords implements EverlastingPart {
     /** The words themselves, over the mouth they come from. */
     private static void aloud(LivingEntity mouth, Heaven heaven) {
         List<String> words = WORDS.get(heaven).aloud;
-        SpokenWords.say(mouth, words.get(mouth.getRandom().nextInt(words.size())), heaven.rgb);
+        SpokenWords.say(mouth, words.get(mouth.getRandom().nextInt(words.size())), EverlastingFx.glowOf(heaven));
     }
 
     /** The damage of a Word everybody has from the first Sequence on. */

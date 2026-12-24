@@ -206,6 +206,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A rule of the world (gravity, knockback, fire, healing, projectiles, effects) stops holding round you, for your side or against your enemies | [`Abolish`](#abolish-a-rule-of-the-world-stops-holding) | `combat/` |
 | Ground where Rules are in force for your enemies (no teleporting, hiding, stand-ins, revival, puppets, healing, shots, abilities, or a Reality that weakens magic), each broken Rule a counted Violation you punish | [`Decree`](#decree-ground-where-rules-are-in-force) | `status/` |
 | Ground where only matter counts, for everyone: abilities are weak, steel is strong, no teleports, conjured things wither (an anti-magic field) | [`PlainField`](#plainfield-ground-where-only-matter-counts) | `combat/` |
+| What everybody in a wide area takes for true for a while: whoever strikes is struck, nobody has allies, armour counts for nothing, nobody dies twice (a creed, an edict of peace, a blessed field) | [`Creed`](#creed-what-everybody-takes-for-true) | `combat/` |
 | Hold an entity as a root would, without a root's timer or ring, while something says so (every `Root.has` check obeys) | [`Root.addHold`](#root-and-freeze) | `root/` |
 | Tell an ability's hit (`Spells.strike...`) from a plain swing in a hurt event | [`Spells.isSpellHit`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make a zone last longer, or end every enemy zone near a spot (a Quell) | [`Zone.extend`, `Zone.closeNear`](#zone-ground-that-keeps-doing-something) | `combat/` |
@@ -1181,6 +1182,81 @@ static AbilityWheel.Result duellingRing(ServerPlayer player, ServerLevel sl) {
 - Blink away **before** you open it if your ability does both: `.noTeleports()` holds you too.
 
 Used by Materialism of the Everlasting Pathway (`EverlastingPhilosophy.onlyMatter`).
+
+## Creed: what everybody takes for true
+
+For a while one belief holds for everyone in a wide area, and so it is true there. It does no harm by itself (that is a `Zone`) and nobody breaks it and is punished (that is a `Decree`): it changes how blows, sides, armour and deaths work. For players and mobs.
+
+Say once what is believed, in a constant. Every line is optional, and each gets the running `belief` as its first argument:
+
+```java
+private static final Creed MERCY = Creed.create("my_class_mercy")
+        .weighs((belief, by, to) -> belief.isFoe(by) ? 0.5f : 1)                 // foes do half the damage
+        .onDeath((belief, one, source) -> belief.isFriend(one) && belief.first(one) ? 0.25f : 0)    // each friend is saved once
+        .onBegin(belief -> MyFx.banner(belief.sl(), belief.centre(), belief.radius()))
+        .onEnd((belief, why) -> MyFx.over(belief.sl(), belief.centre()));
+
+Creed.Belief now = MERCY.proclaim(player, sl, player.position(), 48, 600);       // 48 blocks round here, 30 seconds
+now.ticksLeft();   now.inside();   now.holds(entity);   now.end();
+Creed.of(player);                      // the belief they preach now, or null
+Creed.holding(entity);                 // every belief that holds where it stands, the oldest first
+```
+
+| Line | What it changes |
+|---|---|
+| `.weighs((belief, by, to) -> 0.5f)` | All damage `by` does to `to` is multiplied by this |
+| `.onBlow((belief, blow) -> ...)` | A blow is about to land. `blow.by()`, `blow.to()`, `blow.amount()`; then `blow.stop()`, `blow.turnBack()` (whoever strikes takes it) or `blow.passTo(another)` |
+| `.onDeath((belief, one, source) -> 0.25f)` | Somebody would die. The share of its health it stands up again with; 0: it dies |
+| `.sideless((belief, one) -> ...)` | Two for whom this holds are never friends: they can hurt each other and cannot heal or strengthen each other |
+| `.bare((belief, one) -> ...)` | Armour, toughness and enchantments do nothing. Beneficial effects, absorption and wards are taken for good |
+| `.onEnter(...)`, `.onLeave(...)` | It is inside, or no longer. `onLeave` comes once for each `onEnter`, however it ends: take back there what you gave |
+| `.onBeat((belief, one) -> ...)` | Every second, for each one inside |
+| `.onBegin(...)`, `.onPulse(40, ...)`, `.onEnd((belief, why) -> ...)` | Its look. `why` is `OVER`, `ENDED`, `REPLACED` or `OWNER_GONE` |
+
+**Whom it means is up to you.** Everyone inside is asked about, the owner and the cows too. `belief.isFoe(one)` is an enemy worth the name (monsters, players of another side, whatever hunts the owner or a friend, and what serves one of those), `belief.isFriend(one)` is the owner's side with the owner in it, and `belief.first(one)` is true only the first time you ask about that one.
+
+**A whole ability.** For 20 seconds nobody strikes the wounded: a blow at anyone under a third of their health comes back.
+
+```java
+private static final Creed SPARE_THE_WOUNDED = Creed.create("my_class_spare_the_wounded")
+        .onBlow((belief, blow) -> {
+            if (blow.to().getHealth() < blow.to().getMaxHealth() / 3) blow.turnBack();
+        })
+        .onEnter((belief, one) -> {
+            if (one instanceof ServerPlayer player) Spells.tell(player, Component.literal("Nobody here strikes the wounded."));
+        })
+        .onEnd((belief, why) -> {
+            if (belief.owner() instanceof ServerPlayer player) HudTimer.hide(player, "my_class_creed");
+        });
+
+static AbilityWheel.Result spareTheWounded(ServerPlayer player, ServerLevel sl) {
+    if (Creed.of(player) != null) {
+        Spells.tell(player, Component.literal("They believe something already."));
+        return AbilityWheel.Result.REFUSED;
+    }
+    SPARE_THE_WOUNDED.proclaim(player, sl, player.position(), 32, 400);
+    HudTimer.show(player, "my_class_creed", "Spare the wounded", 400, 0xFFF1C9);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+**Something given for as long as it holds.** Friends are light on their feet, and the moment they step out they are not:
+
+```java
+.onEnter((belief, one) -> Physique.keep(one, Attributes.MOVEMENT_SPEED, SWIFT, 0.2, ADD_MULTIPLIED_BASE, belief.isFriend(one)))
+.onLeave((belief, one) -> Physique.keep(one, Attributes.MOVEMENT_SPEED, SWIFT, 0.2, ADD_MULTIPLIED_BASE, false))
+```
+
+- **One at a time** for each owner: a new one ends the old one (`REPLACED`). Creeds of different owners hold side by side, the oldest is asked first.
+- **A blow** is one living creature about to hurt another by hand, shot or ability, with at least one of the two inside. What misses or is dodged is no blow, and falls, fire and hunger are nobody's. `blow.amount()` is the raw blow: whoever takes it in the end has their own armour.
+- **No loops:** what was turned back or passed on is never turned or passed again, by no creed.
+- **Left alone everywhere:** `/kill`, the void and `CertainDamage`. A `Decree` against resurrection also keeps `onDeath` from saving anybody. Whoever is saved is safe for `Creed.SAVED_GRACE` (2 seconds).
+- **It stays where it was proclaimed.** Who is inside is counted once a second (`Creed.BEAT`), so somebody who comes running may be under it up to a second late. Blows, damage and deaths ask where they stand at that moment.
+- **Keep `onBeat` cheap** in a wide area: it runs for everything alive in there. `sideless` must not ask `Spells.isFriend` about anyone but the owner and `one`.
+- **It ends** when its time is up, when you end it, and when its owner dies, leaves or changes world. A creed whose code fails is written to the log and ends. Not saved.
+- `Creed.isSideless(entity)` and `Creed.isBare(entity)` ask from anywhere.
+
+Used by Creed of the Everlasting Pathway: six of them in one table (`EverlastingCreeds`). Tests: `-PonlyTests=everlasting_creed*`.
 
 ## Abolish: a rule of the world stops holding
 
@@ -5244,6 +5320,7 @@ SpokenWords.say(speaker, "Leaving already?", 0xFFF1C9);                // for as
 SpokenWords.say(speaker, "KNEEL.", 0xB4483C, 30, 1.6f);                // 1.5 seconds, 1.6 times as large
 SpokenWords.whisper(player, speaker, "...who are you?", 0xCDBBFF);     // only this one player sees it
 SpokenWords.at(sl, spot, "Nothing.", 0xFFFFFF, 40, 2f);                // over a place, with nobody there
+SpokenWords.at(player, spot, "Nothing.", 0xFFFFFF, 40, 2f);            // over a place, for this one player, from any distance
 ```
 
 - **Size is loudness.** A line of the usual size is read from 24 blocks, one twice as large from 48, a small one (`0.5f`) from 12. The speaker always reads their own: over their head when they see themselves, small at the lower edge of the screen when they look out of their own eyes.

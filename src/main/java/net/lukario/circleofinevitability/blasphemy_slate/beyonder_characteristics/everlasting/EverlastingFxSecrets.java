@@ -150,7 +150,7 @@ final class EverlastingFxSecrets {
 
     /** The five frames of a stroke (4 = 0), again and again. */
     private static ModelFx strokes(ModelFx model, int ticks, int round) {
-        for (int t = 0; t < ticks; t += round) model = model.key(t, ModelFx.pose().frame(0)).key(t + round, ModelFx.pose().frame(4));
+        for (int t = 0; t < ticks; t += round) model = model.during(t, t, ModelFx.pose().frame(0)).during(t, t + round, ModelFx.pose().frame(4));
         return model;
     }
 

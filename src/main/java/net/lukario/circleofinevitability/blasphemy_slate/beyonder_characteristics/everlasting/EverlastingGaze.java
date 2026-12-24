@@ -17,7 +17,7 @@ import java.util.UUID;
  * The voice itself, and how deep it sits: what this Pathway adds to the shared rules of combat/Voice and status/Resonance, and what a
  * Commentator sees of it.
  *
- *   8  Commentator's Ear   looking at a creature shows how deep their voice sits in it: "Resonance 63 (Moved)" and rings round its head
+ *   8  Commentator's Ear   looking at a creature shows how deep their voice sits in it: "Moved 63" and rings round its head
  *   7  Carrying Voice      everything they say or sing carries CARRIES blocks further
  *   6  Perfect Pitch       they fade from a head half as fast
  *   1  Voice of the Heart  their voice sounds in the heart (no wall, water, deafness or sleep keeps it out), and never fades
@@ -58,7 +58,11 @@ final class EverlastingGaze implements EverlastingPart {
             return;
         }
         Resonance.Stage stage = Resonance.stage(player, target);
-        say(player, "Resonance " + depth + (stage == Resonance.Stage.SILENT ? "" : " (" + stage.title + ")"), rgb(stage));
+        say(player, switch (stage) {                                      // short: there is little room beside the hotbar
+            case SILENT -> "Resonance " + depth;
+            case ENTHRALLED -> stage.title;
+            default -> stage.title + " " + depth;
+        }, rgb(stage));
         EverlastingFx.resonance(player, target, stage);
     }
 

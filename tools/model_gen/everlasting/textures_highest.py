@@ -510,6 +510,13 @@ def door_night():
     return Image.fromarray(np.vstack(out), 'RGBA')
 
 
-@material
-def lips_light(seed):
-    return solid(.45 + (noise(9, seed) - .5) * .4 + (.5 - V) * .3, 'A78BFA', 'E0D2FF', 'FFF6DC', 'FFFFFF')
+@plate
+def lips_sky():
+    """The lips of the mouth in the door: down = from their outer edge over the crest to the inside; lit by what they say."""
+    w, h = 96, 24
+    u, v = grid(w, h)
+    crease = .5 + .5 * np.cos(TAU * (u * 23 + .35 * np.sin(u * 40)))
+    crown = np.exp(-((v - .42) / .2) ** 2) * (.62 + .38 * (1 - np.abs(u - .5) * 2))
+    c = ramp(.16 + crown * .74 - crease * .16 * np.clip(1.2 - np.abs(v - .45) * 2, 0, 1) + (soft_noise(w, h, 9, 71) - .5) * .16, '2B1C66', '6D55C4', 'A78BFA', 'D9C8FF', 'FFF4DC')
+    c = on(c, 'FFF1C9', np.exp(-((v - .73) / .07) ** 2) * .9)
+    return picture(on(c, '1A1240', np.clip((v - .82) * 8, 0, 1) * .9), np.ones((h, w)))

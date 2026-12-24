@@ -145,9 +145,12 @@ public final class Threats {
     public static Component side(LivingEntity who, Vec3 from) {
         Vec3 to = from.subtract(who.getEyePosition());
         double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-        if (to.y > flat * 1.5) return Component.literal("above you");
-        if (-to.y > flat * 1.5) return Component.literal("below you");
-        double off = angleOff(who, from);
+        // whoever stands beside them is neither above nor below, however close: only what is over the head or under the feet
+        double up = Math.max(0, to.y), down = Math.max(0, who.getY() - from.y);
+        if (up > flat * 1.5) return Component.literal("above you");
+        if (down > flat * 1.5) return Component.literal("below you");
+        Vec3 look = Spells.flatLook(who);
+        double off = flat < 1.0E-3 ? 0 : Math.toDegrees(Math.acos(Math.clamp((look.x * to.x + look.z * to.z) / flat, -1, 1)));
         if (off <= 45) return Component.literal("in front of you");
         if (off >= 135) return Component.literal("behind you");
         Vec3 right = Spells.rightOf(who);

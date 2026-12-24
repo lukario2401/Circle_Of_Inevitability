@@ -7,6 +7,8 @@
     door_lips       the mouth that speaks in it, 4 frames: shut to wide
     door_bolt       a bar across it
     door_shards     stones that never found their place, on two rings: .spin(...)
+    door_ring       a broken ring of written stone, 128 units wide, that turns behind it
+    door_stars      the sky it hangs in: stars and the lines somebody drew between them, 3 frames that twinkle
 """
 import math
 
@@ -125,8 +127,8 @@ def door_lips():
     def build(m, f):
         o = (.02, 2.0, 4.4, 7.0)[f]
         with m.turned(place((0, 25, .4))):
-            _lips(m, 13.4 - o * .35, o, 0, 1.75, 'lips_light')
-            m.stand('night', '@mouth_dark', (0, 0, 1.1), 23 - o * .8, max(.3, o * 2.5), both=False)
+            _lips(m, 13.4 - o * .35, o, 0, 1.75, '@lips_sky')
+            m.stand('night', '@mouth_dark', (0, 0, 1.1), 24.6 - o * .8, max(.3, o * 2.62), both=False)
             n = 9
             for k in range(n):                                                              # and teeth, very even ones
                 x = (k - (n - 1) / 2) * 2.2
@@ -165,6 +167,80 @@ def door_shards():
                 with m.turned(place((r * math.sin(a), r * math.cos(a), (rnd.rand() - .5) * 7), z=-math.degrees(a) + (rnd.rand() - .5) * 50, y=rnd.rand() * 60)):
                     m.brick(f's{ring}{k}', (-w, -h / 2, -d), (w, h / 2, d), 'door_stone' if rnd.rand() < .75 else 'door_stone_dark')
     return m
+
+
+@model
+def door_ring():
+    m = Thing('a ring of written stone, 128 units wide, broken in four places, that turns behind the Formless Door. Standing, its front to the front. Pivot 8,8,8 = the middle')
+    n, r = 44, 60.0
+    gone = {4, 5, 17, 27, 28, 29, 38}
+    rnd = np.random.RandomState(12)
+    with m.turned(place((0, 8, 0))):
+        for i in range(n):
+            a = TAU * (i + .5) / n
+            c, s = math.cos(a), math.sin(a)
+            loose = 2.5 if (i + 1) % n in gone or (i - 1) % n in gone else 0                       # beside a gap the stones hang loosely
+            with m.turned(place(((r + loose) * s, (r + loose) * c, loose * (rnd.rand() - .5) * 2), z=-math.degrees(a) + loose * 6 * (rnd.rand() - .5))):
+                if i in gone:
+                    if i % 2:
+                        m.brick(f'crumb{i}', (-1.4, -1.2, -.8), (1.2, 1.4, .8), 'door_stone_dark')
+                    continue
+                w = 2 * r * math.tan(math.pi / n) * .5 * .985
+                k = (i * 3 / n) % 1
+                v0, v1 = k, min(1, k + 3 / n)
+                m.brick(f'stone{i}', (-w, -2.6, -1.3), (w, 2.6, 1.3), 'door_stone')
+                m.panel(f'text{i}', (0, 0, -1.36), (1, 0, 0), (0, 0, -1), 4.6, w * 2, ('@jamb_script', 0, v0, 1, v1))
+                m.panel(f'back{i}', (0, 0, 1.36), (1, 0, 0), (0, 0, 1), 4.6, w * 2, ('@jamb_script', 0, v0, 1, v1))
+                if i % 4 == 0:
+                    m.blade(f'ray{i}', (0, 2.4, 0), (0, 15 if i % 8 == 0 else 9, 0), 2.0, (0, 0, -1), 'door_stone', parts=2, thick=1.2, edge='door_stone_dark')
+                    m.blade(f'root{i}', (0, -2.4, 0), (0, -5.4, 0), 1.6, (0, 0, -1), 'door_stone', parts=1, thick=1.0, edge='door_stone_dark')
+    return m
+
+
+@model
+def door_stars():
+    """Three times the same sky: each star is large in one of them. Their lines draw a ladder, a mouth, a key and an ear."""
+    signs = [([(-122, -20), (-112, 4), (-104, 24), (-94, 46)], [(-106, -25), (-96, -2), (-88, 18), (-79, 39)]),              # the ladder
+             ([(74, 56), (87, 69), (101, 65), (116, 53), (101, 42), (87, 44), (74, 56)],),                           # the mouth
+             ([(82, -34), (94, -22), (108, -8)], [(108, -8), (120, -11), (123, 2), (112, 6), (108, -8)], [(88, -28), (96, -36)]),  # the key
+             ([(-74, 74), (-62, 94), (-38, 104), (-14, 98), (-20, 84), (-36, 82)], [(-42, 94), (-54, 84), (-50, 72)])]              # the ear
+    rnd = np.random.RandomState(21)
+    free = []
+    while len(free) < 54:
+        x, y = rnd.rand() * 340 - 170, rnd.rand() * 170 - 52
+        if (math.hypot(x / 66, (y - 4) / 66) > 1 or rnd.rand() < .08) and all(math.hypot(x - a, y - b) > 14 for a, b, _ in free):
+            free.append((x, y, .3 + rnd.rand() ** 3 * 1.2))
+
+    def build(m, f):
+        def star(name, x, y, size, k):
+            s = size * (1.25 if k % 3 == f else .72)
+            with m.turned(place((x, y, 8 + (k * 7) % 20))):
+                look = ('light_voice', 'pale', 'light_lilac')[k % 3]
+                m.brick(name + 'up', (-.34 * s, -4.4 * s, -.1), (.34 * s, 4.4 * s, .1), look)
+                m.brick(name + 'across', (-3.0 * s, -.34 * s, -.1), (3.0 * s, .34 * s, .1), look)
+                with m.turned(place(z=45)):
+                    m.brick(name + 'heart', (-.95 * s, -.95 * s, -.2), (.95 * s, .95 * s, .2), look)
+        with m.turned(place((0, 8, 0))):
+            for k, (x, y, size) in enumerate(free):
+                star(f'star{k}', x, y, size, k)
+            k = 0
+            for g, parts in enumerate(signs):
+                for h, pts in enumerate(parts):
+                    for i, (x, y) in enumerate(pts):
+                        z = 8 + (k * 7) % 20
+                        if i < len(pts) - 1:
+                            p, q = V((x, y, z), float), V((*pts[i + 1], 8 + ((k + 1) * 7) % 20), float)
+                            w = unit(q - p)
+                            m.slab(f'line{g}{h}{i}', q - w * 3.4, p + w * 3.4, .3, .1, (0, 0, -1), 'soul')
+                        if i < len(pts) - 1 or pts[-1] != pts[0]:
+                            star(f'sign{g}{h}{i}', x, y, .62, k)
+                        k += 1
+                if g == 0:                                                                                          # its rungs
+                    for i, (p, q) in enumerate(zip(*parts)):
+                        a, b = V((*p, 14.0)), V((*q, 14.0))
+                        w = unit(b - a)
+                        m.slab(f'rung{i}', b - w * 3.2, a + w * 3.2, .3, .1, (0, 0, -1), 'soul')
+    return frames('the sky round the Formless Door, 340 x 170 units: stars, and four signs made of them. Unshaded. Pivot 8,8,8. .frames(3).smooth(): it twinkles', 3, build)
 
 
 facing, lid, oval, art, tube  # noqa: B018

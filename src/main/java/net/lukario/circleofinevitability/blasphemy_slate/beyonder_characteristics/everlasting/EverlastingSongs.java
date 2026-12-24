@@ -130,7 +130,7 @@ final class EverlastingSongs implements EverlastingPart {
 
     private static void show(LivingEntity singer, Heaven heaven, Song song) {
         if (singer instanceof ServerPlayer player)
-            HudCounter.show(player, HUD, EverlastingFx.SMALL + "sigil_" + heaven.id, heaven.melody(), song == null ? 0 : song.swell(), SWELL, heaven.rgb);
+            HudCounter.show(player, HUD, EverlastingFx.SMALL + "sigil_" + heaven.id, heaven.melody(), song == null ? 0 : song.swell(), SWELL, EverlastingFx.glowOf(heaven));
     }
 
     // =========================
@@ -180,7 +180,7 @@ final class EverlastingSongs implements EverlastingPart {
         String line = melody.line(round(song), sung.bar);
         if (line.isEmpty()) return;
         if (!melody.silent) {
-            SpokenWords.say(mouths.getFirst(), line, sung.heaven.rgb);
+            SpokenWords.say(mouths.getFirst(), line, EverlastingFx.glowOf(sung.heaven));
             return;
         }
         // nobody hears a song: one of those who do says something instead

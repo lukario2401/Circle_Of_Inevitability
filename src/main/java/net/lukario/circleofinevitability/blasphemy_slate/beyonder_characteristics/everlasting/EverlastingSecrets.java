@@ -210,8 +210,8 @@ final class EverlastingSecrets implements EverlastingPart {
         List<String> thoughts = one.isRipe() ? secret.ripe : secret.living;
         if (thoughts.isEmpty()) return;
         String thought = thoughts.get(one.host().getRandom().nextInt(thoughts.size()));
-        if (one.host() instanceof ServerPlayer player) SpokenWords.whisper(player, player, thought, secret.heaven.rgb);
-        else SpokenWords.say(one.host(), thought, secret.heaven.rgb, SpokenWords.timeToRead(thought), 0.6f);
+        if (one.host() instanceof ServerPlayer player) SpokenWords.whisper(player, player, thought, EverlastingFx.glowOf(secret.heaven));
+        else SpokenWords.say(one.host(), thought, EverlastingFx.glowOf(secret.heaven), SpokenWords.timeToRead(thought), 0.6f);
     }
 
     /** A blow from a Secret within, not from anybody's hand. */
@@ -256,8 +256,8 @@ final class EverlastingSecrets implements EverlastingPart {
         Implanted one = implant(caster, host, heaven);
         if (one == null) return;
         String told = LivingSecrets.of(heaven).told;
-        SpokenWords.say(Voice.nearestMouth(caster, host), told, heaven.rgb, SpokenWords.timeToRead(told), 0.6f);
-        if (host instanceof ServerPlayer player) SpokenWords.whisper(player, player, told, heaven.rgb);
+        SpokenWords.say(Voice.nearestMouth(caster, host), told, EverlastingFx.glowOf(heaven), SpokenWords.timeToRead(told), 0.6f);
+        if (host instanceof ServerPlayer player) SpokenWords.whisper(player, player, told, EverlastingFx.glowOf(heaven));
         Everlasting.resound(caster, host, PLANT_RESONANCE);
         EverlastingRavings.add(caster, PLANT_RAVINGS);
         if (READ.remove(caster.getUUID())) one.ripen();
@@ -463,7 +463,7 @@ final class EverlastingSecrets implements EverlastingPart {
             int left = more ? 0 : (one.ticksLeft() + 19) / 20;
             now.add(words + left);
             if (i < before.size() && before.get(i).equals(now.get(i))) continue;
-            HudCounter.show(player, HUD + i, EverlastingFx.SMALL + "sigil_" + heaven.id, words, left, more ? HudCounter.COLOUR_ONLY : 0, heaven.rgb);
+            HudCounter.show(player, HUD + i, EverlastingFx.SMALL + "sigil_" + heaven.id, words, left, more ? HudCounter.COLOUR_ONLY : 0, EverlastingFx.glowOf(heaven));
         }
         for (int i = now.size(); i < before.size(); i++) HudCounter.hide(player, HUD + i);
         if (now.isEmpty()) SHOWN.remove(player.getUUID());

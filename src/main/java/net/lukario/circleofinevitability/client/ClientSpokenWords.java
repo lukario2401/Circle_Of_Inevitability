@@ -51,9 +51,9 @@ public final class ClientSpokenWords {
     /** Below this the font draws a text in full instead of nearly unseen. */
     private static final int LEAST_ALPHA = 5;
 
-    /** On the screen: how small, and how far over the hotbar's messages. */
+    /** On the screen: how small, how far from the lower edge (over the hotbar's messages, also with three rows of hearts), and how many rows fit under the crosshair. */
     private static final float OWN_SIZE = 0.8f;
-    private static final int OWN_ABOVE = 88, OWN_ROW = 10;
+    private static final int OWN_ABOVE = 104, OWN_ROW = 10, OWN_ROWS = 2;
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "own_words");
 
     /** By entity id; NOBODY's lines each hang at their own place. The newest line is the last. */
@@ -243,13 +243,15 @@ public final class ClientSpokenWords {
         Entity eyes = minecraft.getCameraEntity();
         List<Line> lines = eyes == null || !isOwn(minecraft, eyes) ? null : SAID.get(eyes.getId());
         if (lines == null) return;
-        int y = 0;
+        int y = 0, shown = 0;
         graphics.pose().pushMatrix();
         graphics.pose().translate(graphics.guiWidth() / 2f, graphics.guiHeight() - OWN_ABOVE);
         graphics.pose().scale(OWN_SIZE);
         for (int i = lines.size() - 1; i >= 0; i--) {
             Line line = lines.get(i);
             List<String> rows = line.written(minecraft.font);
+            if (shown > 0 && shown + rows.size() > OWN_ROWS) break;
+            shown += rows.size();
             for (int row = rows.size() - 1; row >= 0; row--) {
                 String now = rows.get(row);
                 graphics.text(minecraft.font, now, -minecraft.font.width(now) / 2, y, line.alpha() << 24 | line.rgb, true);

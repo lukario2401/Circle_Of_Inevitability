@@ -36,6 +36,8 @@ final class EverlastingFxSongs {
     /** The emblem over the singer is sent anew every round; this is longer than a round, so it never goes out between two. */
     private static final int EMBLEM_STAYS = BAR * (BARS + 1) + 60;
     private static final float EMBLEM_TURNS = 2.5f;
+    /** How far over the head of whoever sings its sign turns: over the words they sing, not in them. */
+    private static final double EMBLEM_OVER = 1.8;
     private static final String EMBLEM_TAG = "ev_emblem_", SONG_TAG = "ev_song_";
 
     private static final ModelFx BELL_LEAD = solid("bell_lead").pivot(8, 24, 8), STANDARD = solid("standard_bronze").frames(4).smooth().seeThrough(), DRUM = solid("drum"), STICK = solid("drumstick");
@@ -62,7 +64,7 @@ final class EverlastingFxSongs {
         ParticleShapes.clearModels(sl, singer, tag);
         ModelFx sign = emblem(heaven).tag(tag).aura(tint(70, glowOf(heaven)), 0.05f, 3).scale(0.85f * signSize(singer)).lifetime(EMBLEM_STAYS).fade(first ? 4 : 0, 12).spin(EMBLEM_TURNS);
         if (first) sign = sign.key(0, ModelFx.pose().up(-1f).scale(0.15f)).key(12, ModelFx.pose().up(0).scale(1f), ModelFx.Ease.OUT_BACK);
-        ParticleShapes.modelOn(sl, sign, singer, over(singer, 0.85), sl.getGameTime() * EMBLEM_TURNS % 360, 0, 0);
+        ParticleShapes.modelOn(sl, sign, singer, over(singer, EMBLEM_OVER), sl.getGameTime() * EMBLEM_TURNS % 360, 0, 0);
     }
 
     /** One bar at exactly its own pitch: the next one takes over where it ends (never EverlastingFx.play, which varies the pitch a little). */
@@ -115,7 +117,7 @@ final class EverlastingFxSongs {
         ParticleShapes.clearModels(sl, singer, EMBLEM_TAG + heaven.id);
         ParticleShapes.clearModels(sl, singer, SONG_TAG + heaven.id);
         if (heaven == Heaven.MIXED) ParticleShapes.clearModels(sl, singer.position(), inTheGround(singer));
-        Vec3 at = singer.position().add(over(singer, 0.85));
+        Vec3 at = singer.position().add(over(singer, EMBLEM_OVER));
         ModelFx sign = emblem(heaven).scale(0.85f * signSize(singer));
         float yaw = sl.getGameTime() * EMBLEM_TURNS % 360;
         if (broken) {                                                                         // it tips over, falls and bursts

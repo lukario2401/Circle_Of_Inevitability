@@ -134,6 +134,13 @@ def _seals():
             return frames(f'the seal of {id_}, 7 units wide, its face to the front. 0 whole, 1 cracked, 2 in pieces. .frames(3).smooth(). Pivot 8,0,8 = its middle', 3, lambda m, f: wax_disc(m, id_, (0, .07, 1)[f]))
         named('seal_' + id_, whole)
 
+        def on_letter(id_=id_):
+            m = Thing(f'the seal of {id_} where it sits on letter_winged: put it in the same place, turned the same way. Pivot 8,0,8')
+            with m.turned(place(x=62)), m.turned(place(y=180)), m.turned(place((0, -.4, -1.0))):
+                wax_disc(m, id_, r=3.7)
+            return m
+        named('letter_seal_' + id_, on_letter)
+
         def halo(id_=id_):
             m = Thing(f'the sigil of {id_}, burning: 26 units wide, open round a head, its face to the front and the back. Pivot 8,8,8 = its middle')
             with m.turned(place((0, 8, 0))):
@@ -168,15 +175,17 @@ def halo_fire():
 def letter_opens():
     """0 shut; 1 to 3 the flap swings up; 4 the page climbs out; 5 all of it is out."""
     def build(m, f):
-        turn_ = (0, 60, 120, 172, 176, 176)[f]
+        turn_ = (0, 60, 120, 176, 184, 184)[f]
+        hinge = (-.7, -.7, -.3, .5, .6, .6)[f]                                              # open, it lies behind the page, not before it
         up = (0, 0, 0, .06, .62, 1)[f]
         shut = f == 0
-        m.panel('page', (0, 1.0 + 11.5 * up, .25), (0, 1, 0), (0, 0, -1), 13, 3 + 14 * max(.45, up), ('@letter_page', 0, 0, 1, max(.45, up)), ('@letter_page', 1, 0, 0, max(.45, up)), .15, 'paper_edge')
+        m.panel('page', (0, 1.0 + 11.5 * up, .25), (0, 1, 0), (0, 0, -1), 15.2, 3 + 14 * max(.45, up), ('@letter_page', 0, 0, 1, max(.45, up)), ('@letter_page', 1, 0, 0, max(.45, up)), .15, 'paper_edge')
+        m.panel('more', (0, .6, .4), (0, 1, 0), (0, 0, -1), 15.4, 9.4, 'paper', None)                  # another page under it: it is never empty
         m.panel('front', (0, 0, .75), (0, 1, 0), (0, 0, 1), 16, 11, '@envelope_front', '@envelope_open', .2, 'paper_edge')
         for s in (-1, 1):                                                                   # the pocket: two folds from the sides, one from below
             m.blade(f'fold{s}', (s * 8, 0, -.3), (0, -.6, -.55), 11, (0, 0, -1), ('@envelope_flap', 0, 0, 1, .97), parts=1)
         m.panel('pocket', (0, -2.6, -.55), (0, 1, 0), (0, 0, -1), 16, 5.8, ('@envelope_back', 0, .48, 1, 1), 'paper')
-        with m.turned(place((0, 5.5, -.7), x=turn_)):
+        with m.turned(place((0, 5.5, hinge), x=turn_)):
             m.panel('flap', (0, -3.4, 0), (0, 1, 0), (0, 0, -1), 16, 6.9, '@envelope_flap', ('@envelope_flap', 1, 0, 0, 1))
         del shut
     return frames('an envelope that opens, 16 x 11 units, its back to the front; the page in it climbs out. 0 shut to 5 all out. .frames(6).smooth(). Pivot 8,0,8 = its middle', 6, build)
@@ -436,13 +445,13 @@ def star_spikes():
 
 @model
 def star_shards():
-    m = Thing('what is left of its shell: 16 violet and gold pieces on a ring 40 units wide, a little out of the plane. Pivot 8,8,8')
+    m = Thing('what is left of its shell: 28 violet and gold pieces on a ring 40 units wide, a little out of the plane. Pivot 8,8,8')
     rnd = np.random.RandomState(9)
     with m.turned(place((0, 8, 0))):
-        for k in range(16):
-            a = TAU * k / 16
-            with m.turned(place((20 * math.sin(a), (rnd.rand() - .5) * 7, 20 * math.cos(a)), x=rnd.rand() * 90, y=math.degrees(a), z=rnd.rand() * 90)):
-                s = 1.2 + rnd.rand() * 1.6
+        for k in range(28):
+            a, r = TAU * k / 28, 15 + 5 * rnd.rand()
+            with m.turned(place((r * math.sin(a), (rnd.rand() - .5) * 7, r * math.cos(a)), x=rnd.rand() * 90, y=math.degrees(a), z=rnd.rand() * 90)):
+                s = .5 + rnd.rand() * .7
                 m.brick(f'piece{k}', (-s, -s * .5, -s * .8), (s, s * .5, s * .8), 'hot_violet' if k % 2 else 'larva_skin')
     return m
 

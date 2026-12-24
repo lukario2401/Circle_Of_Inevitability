@@ -69,6 +69,9 @@ final class EverlastingCreeds implements EverlastingPart {
     private static final int SLOWED = 1;
     // Martyrdom (shares of maximum health)
     static final float RISES = 0.25f, HEALS = 0.40f;
+    /** Whoever rose does not rise again this soon, by whichever creed: preaching it anew does not make anybody immortal (ticks). */
+    static final int RISES_AGAIN = 1200;
+    private static final Map<UUID, Long> RISEN = new HashMap<>();
 
     private static final String HUD = "everlasting_creed";
     private static final int SAID = EverlastingFx.VOICE & 0xFFFFFF;
@@ -224,6 +227,7 @@ final class EverlastingCreeds implements EverlastingPart {
         if (!STEERED.remove(one.getUUID()) || !(one instanceof Mob mob)) return;
         Taunt.remove(mob);
         Forgotten.remember(mob, belief.owner());
+        if (mob.getTarget() != null && Spells.isFriend(mob, mob.getTarget())) Forgotten.apply(mob, mob.getTarget(), 1);   // its own again: no more of that
     }
 
     // =========================
@@ -318,7 +322,10 @@ final class EverlastingCreeds implements EverlastingPart {
     // =========================
 
     private static float falls(Belief belief, LivingEntity one, DamageSource source) {
-        if (!belief.isFriend(one) || !belief.first(one)) return 0;
+        long now = belief.sl().getGameTime();
+        RISEN.values().removeIf(at -> now - at >= RISES_AGAIN || at > now);
+        if (!belief.isFriend(one) || RISEN.containsKey(one.getUUID()) || !belief.first(one)) return 0;
+        RISEN.put(one.getUUID(), now);
         sign(belief, one, "martyrdom");
         if (one instanceof ServerPlayer player) EverlastingOratory.over(player, "You have fallen. Once.");
         for (LivingEntity other : belief.inside()) {
@@ -343,5 +350,6 @@ final class EverlastingCreeds implements EverlastingPart {
     @Override public void stops() {
         STEERED.clear();
         SIGNED.clear();
+        RISEN.clear();
     }
 }

@@ -81,6 +81,8 @@ final class EverlastingFxForms {
     /** Nobody asked for it for so long: it is gone. */
     private static final int FORGOTTEN = 40, HIDES = 30;
     private static final float GATES_TURN = 0.6f, GATES_TILT = 14, HALO_TURNS = 1.2f;
+    /** Out of their own eyes the gates are smaller and lie flat: low enough that nobody they look at hides behind one. */
+    private static final float OWN_GATES = 0.65f;
     private static final String TAG = "ev_form_", STEADY_TAG = "ev_form_still_";
 
     /** One who wears a shape now, and the piece of its movement that is being shown. */
@@ -333,9 +335,10 @@ final class EverlastingFxForms {
                 onHead(worn, EVER_HOOD, tag, first, 0);
                 onHead(worn, EVER_FACE, tag, first, 0);
                 float k = worn.size(), turned = now % 600 * GATES_TURN;                           // 600 ticks are one round: they go on where the ones before them are
-                ModelFx gates = (first ? comes(EVER_GATES, worn.shape, k) : EVER_GATES).scale(k).spin(GATES_TURN).during(0, 0, ModelFx.pose().spin(turned));
+                ModelFx gates = (first ? comes(EVER_GATES, worn.shape, k) : EVER_GATES).spin(GATES_TURN).during(0, 0, ModelFx.pose().spin(turned)).tag(tag).shownWhileHidden().lifetime(STEADY + OVERLAP).fade(0, 0);
                 ModelFx pool = (first ? VOID_POOL.key(0, ModelFx.pose().scale(0.1f)).key(COMES[worn.shape], ModelFx.pose().scale(1f), ModelFx.Ease.OUT) : VOID_POOL).scale(1.6f * k).spin(-0.4f).fade(first ? 2 : OVERLAP, OVERLAP);
-                ParticleShapes.modelOn(worn.sl, gates.tag(tag).shownWhileHidden().lifetime(STEADY + OVERLAP).fade(0, 0), worn.who, new Vec3(0, 0.62 * k, 0), 0, GATES_TILT, 0);
+                ParticleShapes.modelOn(worn.sl, gates.scale(k).unseenByWearer(), worn.who, new Vec3(0, 0.62 * k, 0), 0, GATES_TILT, 0);
+                ParticleShapes.modelOn(worn.sl, gates.scale(OWN_GATES * k).firstPersonOnly(), worn.who, new Vec3(0, 0.62 * OWN_GATES * k, 0), 0, 0, 0);
                 ParticleShapes.modelOn(worn.sl, pool.tag(tag).shownWhileHidden().lifetime(STEADY + OVERLAP), worn.who, new Vec3(0, 0.03 + 0.01 * (worn.stills % 2), 0), (float) (-(now % 900) * 0.4), 0, 0);
             }
             default -> {}

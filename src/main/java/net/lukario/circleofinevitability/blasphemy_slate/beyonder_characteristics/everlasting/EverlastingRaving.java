@@ -45,7 +45,7 @@ final class EverlastingRaving implements EverlastingPart {
     /** The end: under this share of health the Enthralled end, a boss loses this share, and the others take this much. */
     static final float ENDS_UNDER = 0.40f, BOSS_LOSES = 0.10f, REST = 150;
 
-    /** How high over the ground it speaks (blocks), and how large what it says is written: larger with each sentence. */
+    /** How far from whoever reads it what it says is written (blocks, under the mouth in their door), and how large: larger with each sentence. */
     private static final double SKY = 24;
     private static final float SIZE = 2.6f, LOUDER = 0.3f;
     private static final int READ = 76;
@@ -131,9 +131,11 @@ final class EverlastingRaving implements EverlastingPart {
     private static void sentence(Speech speech) {
         int number = speech.said++, line = Math.min(number, SAID.length - 1);
         String words = EverlastingOratory.pick(speech.caster, SAID[line]);
-        SpokenWords.at(speech.sl, speech.centre.add(0, SKY, 0), words, VOICE, READ, SIZE + LOUDER * line);
-        for (ServerPlayer player : speech.sl.players())                               // under a roof as well: it speaks in their heads
-            if (player.position().distanceToSqr(speech.centre) <= speech.radius * speech.radius) SpokenWords.whisper(player, player, words, LILAC);
+        for (ServerPlayer player : speech.sl.players()) {
+            Vec3 under = EverlastingFxSky.underTheMouth(speech.centre, player, SKY);     // everybody has a door of their own
+            if (under != null) SpokenWords.at(player, under, words, VOICE, READ, SIZE + LOUDER * line);
+            if (player.position().distanceToSqr(speech.centre) <= speech.radius * speech.radius) SpokenWords.whisper(player, player, words, LILAC);     // under a roof as well: it speaks in their heads
+        }
         EverlastingFxHighest.ravingSentence(speech.sl, speech.centre, line, speech.radius);
         List<LivingEntity> hearing = reached(speech);
         for (LivingEntity one : hearing) Spells.strike(speech.caster, one, SENTENCE * Everlasting.might(speech.caster, one, Everlasting.EVERLASTING));

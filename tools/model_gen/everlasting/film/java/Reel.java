@@ -3,14 +3,25 @@ import film.Film;
 import java.io.File;
 import java.util.*;
 
-/** Every display of /everlastingfx and /everlastingfxhigher (SHOWS of their Preview classes), each from where it is seen best. A new display needs a Shot only if no prefix here fits it. PIG=1 in the environment: the target is a pig everywhere. */
+/** Every display of /everlastingfx and /everlastingfxhigher (SHOWS of their Preview classes), each from where it is seen best. A new display needs a Shot only if no prefix here fits it. PIG=1 in the environment: the target is a pig everywhere; SELF=1: it is you. */
 public class Reel {
     static final double[] BEHIND = {3.4, 2.7, 6.6, -.5, 2, -1.5, 54}, SIDE = {7.2, 3.2, 2.6, 0, 1.1, 2.4, 52}, YOU = {0, 1.62, 0, 0, 1.55, 5, 70}, FRONT = {1.9, 2.3, 4.6, 0, 1.2, 0, 48}, BACK = {-2.4, 2.6, -4.6, 0, 1.3, .5, 50}, TARGET = {-2.6, 2.5, 1.2, 0, 1.45, 5, 48}, WIDE = {9, 6.5, 13, 0, 1.6, 0, 54}, LADDER = {-4.6, 2.9, -2.6, .3, 1.9, 1.2, 56}, GATE = {1.5, 1.9, -1.6, 0, 2, 6, 54}, FAR = {15, 10, 20, 0, 1.5, 0, 56};
     /** shots: the ticks a picture is taken at. bodies: both, you, none. */
     record Shot(String prefix, double[] camera, String who, String bodies, String shots, boolean pig) {}
     static final double[] CLOSE = {-2.0, 1.9, 2.3, 0, 1.15, 5, 46}, WAKES = {-5.2, 3.0, -1.6, 0, 1.5, 5, 50}, DOWN = {7, 6.5, -4, 0, 1.0, 5, 52};
     static final double[] FORM = {2.3, 2.1, 4.3, 0, 1.05, .3, 48}, FLIES = {4.4, 1.9, 2.4, 0, 1.05, 0, 46}, WORLD = {-6.6, 3.6, -1.4, 0, 2.2, 5, 56}, RINGS = {8, 6.5, 9, 0, .6, .6, 56};
+    static final double[] SKY = {5, 2.2, -13, 0, 15.5, 14, 84}, DOWN_IT = {4.6, 3.4, .6, 0, 1.4, 5, 56};
+    static final double[] OPENED = {-4.6, 3.0, -1.0, 0, 1.45, 5, 50}, THINKS = {-4.7, 2.6, 5.4, 0, 1.2, 2.1, 56}, CROSS = {-5.5, 5.4, -5.0, 1.5, 1.3, 2.4, 62}, HOST = {-3.2, 2.5, .8, 0, 1.2, 4.4, 50};
     static final List<Shot> SHOTS = List.of(
+        new Shot("letter_flies", CROSS, "camera", "both", "5,10,16,21", false), new Shot("letter_again", OPENED, "camera", "both", "4,9,24,30", false), new Shot("letter_circle", OPENED, "camera", "both", "3,12,24,70", false), new Shot("letter_depravity", OPENED, "camera", "both", "5,16,26,42", false),
+        new Shot("letter_desire", OPENED, "camera", "both", "5,14,34,72", false), new Shot("letter_mist", OPENED, "camera", "both", "8,26,50,90", false), new Shot("letter_hunger", OPENED, "camera", "both", "5,11,20,36", false), new Shot("letter_supernova", new double[]{-7.4, 4.6, -4.2, 0, 1.5, 5, 56}, "camera", "both", "10,22,34,40", false),
+        new Shot("letter_decay", OPENED, "camera", "both", "6,12,20,34", false), new Shot("letter_overseer", OPENED, "camera", "both", "5,10,34,60", false), new Shot("letter_fate", OPENED, "camera", "both", "10,27,38,90", false), new Shot("letter_ravings", OPENED, "camera", "both", "10,24,36,46", false),
+        new Shot("aspect_", THINKS, "camera", "both", "12,45,88,156", false), new Shot("body_block", new double[]{-1.8, 2.2, 3.4, 0, 1.55, 0, 46}, "camera", "none", "7,14,24,60", false), new Shot("body_taken", HOST, "camera", "both", "8,15,40,100", false),
+        new Shot("remains", new double[]{2.6, 2.6, 5.0, 0, .95, .2, 50}, "camera", "you", "6,15,40,130,210,222,236,246", false),
+        new Shot("name_echo", CLOSE, "camera", "both", "4,6,8,14", false), new Shot("name_", new double[]{5.4, 2.6, 1.0, 0, 1.45, 3.2, 62}, "camera", "both", "8,20,29,34,38,44,49,56", false), new Shot("listens", new double[]{3.6, 1.7, 7.4, 0, 3.0, 0, 58}, "camera", "you", "10,24,60,128", false),
+        new Shot("heart_voice", new double[]{4.6, 2.6, 7.2, 0, 1.5, 1.6, 60}, "camera", "both", "4,9,24,50", false), new Shot("heart_steps", new double[]{4.2, 2.4, -1.2, 0, 1.2, 3.0, 56}, "camera", "both", "5,13,18,30", false), new Shot("heart_inside", CLOSE, "camera", "both", "2,4,8,12", false),
+        new Shot("creed_", new double[]{8, 4.2, -14.5, 0, 4.6, 2, 66}, "camera", "both", "10,34,70,186", false),
+        new Shot("ravings", SKY, "camera", "both", "6,18,34,62,96,232,374,420,440", false), new Shot("raving_breaks", SKY, "camera", "both", "48,60,74,90", false), new Shot("raving_", DOWN_IT, "camera", "both", "4,8,12,20,28", false),
         new Shot("form_0_", new double[]{6.2, 2.6, 3.4, 0, 1.2, 0, 50}, "camera", "worn", "48,62,76", false), new Shot("form_4_", FLIES, "camera", "worn", "50,54,58,62", false), new Shot("form_3_", new double[]{5.2, 2.4, 3.0, 0, 1.1, 0, 50}, "camera", "worn", "46,50,54,58", false), new Shot("form_2_", FLIES, "camera", "worn", "46,62,78", false),
         new Shot("form_0", new double[]{3.6, 2.7, 7, 0, 1.3, .3, 50}, "camera", "worn", "4,12,24,38,120,302,316", false), new Shot("form_1", FORM, "camera", "none", "6,14,24,60,100", false), new Shot("form_3", new double[]{3, 2.5, 5.6, 0, 1.2, .3, 48}, "camera", "worn", "6,14,22,30,110,306", false),
         new Shot("form_2", new double[]{-4.4, 2.6, 1.0, 0, .9, 2.6, 58}, "camera", "form", "5,11,18,64,72,78,310", false), new Shot("form_", FORM, "camera", "worn", "4,9,14,40,90,306", false),
@@ -47,11 +58,12 @@ public class Reel {
         File f = new File(a[0]); f.mkdirs();
         List<EverlastingFxPreview.Show> all = new ArrayList<>(EverlastingFxPreview.SHOWS);
         all.addAll(EverlastingFxHigherPreview.SHOWS);
+        all.addAll(EverlastingFxHighestPreview.SHOWS);
         for (int shape : new int[]{4, 3, 2, 0}) all.add(new EverlastingFxPreview.Show("form_" + shape + (shape == 4 ? "_walks" : "_flies"), 110, (sl, you, t) -> goes(sl, (Film.Who) you, shape)));
         for (EverlastingFxPreview.Show show : all) {
             if (a.length > 1 && Arrays.stream(a, 1, a.length).noneMatch(show.name()::startsWith)) continue;
             Shot shot = SHOTS.stream().filter(s -> show.name().startsWith(s.prefix)).findFirst().orElseThrow(() -> new RuntimeException(show.name()));
-            Film.film(f, show.name(), show.ticks(), shot.bodies, shot.pig || System.getenv("PIG") != null, 5, shot.who, shot.camera, shot.shots, (sl, you, t) -> show.play().play(sl, you, t));
+            Film.film(f, show.name(), show.ticks(), shot.bodies, shot.pig || System.getenv("PIG") != null, 5, shot.who, shot.camera, shot.shots, (sl, you, t) -> show.play().play(sl, you, System.getenv("SELF") != null ? you : t));
         }
     }
 }

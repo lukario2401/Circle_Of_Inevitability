@@ -1,6 +1,5 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting;
 
-import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Creed;
 import net.lukario.circleofinevitability.combat.Remarks;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -11,9 +10,6 @@ import net.lukario.circleofinevitability.menu.AbilityGuide.Notes;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.Resonance;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,6 +42,8 @@ public final class EverlastingGuide {
             new Key("The Voice", 7, Everlasting.MESSENGER, Everlasting.THE_VOICE, "Carry the letters of the Great Old Ones, and in the end be the one who speaks."));
 
     static final String RULES = "How it works", GATES = "The gates", OLD_ONES = "Great Old Ones", PASSIVES = "Passives";
+    /** So many questions stand on one card. */
+    private static final int ON_A_CARD = 7;
     private static final String RECAST = "Fire your last pick from this wheel without opening it. With no pick yet, the wheel opens.";
 
     private EverlastingGuide() {}
@@ -61,6 +59,7 @@ public final class EverlastingGuide {
         remarks(cards);
         favours(cards);
         fates(cards);
+        questions(cards);
         forms(cards);
         for (EverlastingCreeds.Faith faith : EverlastingCreeds.all()) cards.add(creed(faith));
         for (GreatOldOne one : GreatOldOnes.all()) cards.add(oldOne(one));
@@ -241,6 +240,15 @@ public final class EverlastingGuide {
                 Everlasting.PHILOSOPHER, EverlastingQuestion.QUESTION_COST, 0, SNEAK_WHEEL, 6, 0));
     }
 
+    /** What can be asked, a few on each card. */
+    private static void questions(List<Card> cards) {
+        for (int from = 0, page = 1; from < Questions.ALL.size(); from += ON_A_CARD, page++) {
+            cards.add(new Card("Philosophy", "What is asked, page " + page, EverlastingFx.SMALL + "sigil_formless", "Some of the questions. Each has one answer that leads to stone, one to madness and one to a loss of control.",
+                    Questions.ALL.stream().skip(from).limit(ON_A_CARD).map(Questions.Question::text).collect(Collectors.joining("\n")),
+                    Everlasting.PHILOSOPHER, EverlastingQuestion.QUESTION_COST, 0, SNEAK_WHEEL, 6, 0));
+        }
+    }
+
     private static void forms(List<Card> cards) {
         for (int sequence = Everlasting.PHILOSOPHER; sequence >= Everlasting.EVERLASTING; sequence--) {
             EverlastingForms.Shape form = EverlastingForms.SHAPES[sequence];
@@ -284,7 +292,7 @@ public final class EverlastingGuide {
             case "devotion" -> "It works however far away they stand, as long as they are inside, and their armour counts, not yours. With nobody else there the blow hits you. Blows from your friends are not passed on. Best in a crowd you have already sung to.";
             case "asceticism" -> "Potions, absorption and wards are taken for good, and new ones last a second at most. Their armour works again as soon as they are outside. What their enchanted weapons add is gone too. Best against players and well armed mobs.";
             case "despair" -> "They have Slowness II, and while they stop they cannot strike or cast. What has no mind does not care. Best when you must hold out.";
-            case "martyrdom" -> "Whoever rises is safe for " + s(Creed.SAVED_GRACE) + "s. It saves you as well, and the creed goes on. Proclaimed anew, everyone may fall once more. Best before a boss, with many friends around.";
+            case "martyrdom" -> "Whoever rises is safe for " + s(Creed.SAVED_GRACE) + "s. It saves you as well, and the creed goes on. Whoever rose cannot rise again for " + s(EverlastingCreeds.RISES_AGAIN) + "s, also when you proclaim it anew. Best before a boss, with many friends around.";
             default -> "It holds for " + s(EverlastingCreeds.TICKS) + "s.";
         };
     }
@@ -422,7 +430,8 @@ public final class EverlastingGuide {
             case "bronze" -> "It comes from your nearest mouth, " + n(EverlastingWords.THUNDER_ANGLE) + " degrees to each side, and stuns for " + s(EverlastingWords.THUNDER_HUSH) + "s. It breaks casts, drawn bows, speeches and songs. ";
             case "iron" -> "A wall stops you, but not a gap. No fall hurts you for " + s(EverlastingWords.QUICKSILVER_FALL) + "s after it. The stronger blow is one by hand. Not while something holds you. ";
             case "mixed" -> reach + "The wound costs it " + n(EverlastingWords.CUTTING_BLEEDS) + " a second, past armour. ";
-            case "silver" -> reach + "The silence is " + s(EverlastingWords.HUSHED_PER_SEQUENCE) + "s longer for each Sequence past " + Everlasting.INITIATOR + ". A caster without a voice is only a body. ";
+            case "silver" -> reach + "The silence is " + s(EverlastingWords.HUSHED_PER_SEQUENCE) + "s longer for each Sequence past " + Everlasting.INITIATOR + ". A player or a boss then has " + s(EverlastingWords.HUSHED_BREATH)
+                    + "s of breath before it works on them again. ";
             case "gold" -> reach + "You need no enemy for it: it opens on the spot you look at. The deaf are burned as well. ";
             default -> reach + "It is good against whatever flies or runs. ";
         } + n(EverlastingWords.RESONANCE) + " Resonance. " + wakes(heaven);
@@ -519,22 +528,4 @@ public final class EverlastingGuide {
 
     /** "half" reads better than 50%. */
     private static String word(float share) { return share == 0.5f ? "half" : pct(share); }
-
-    // =========================
-    // Notes
-    // =========================
-
-    @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public static final class GuideEvents {
-        private static boolean added;
-
-        private GuideEvents() {}
-
-        /** Once: a world that is opened again finds them there. */
-        @SubscribeEvent
-        public static void onEverlastingGuideServerStarts(ServerStartingEvent event) {
-            if (!added) AbilityGuide.addNotes(Everlasting.PATHWAY, EverlastingGuide::notes);
-            added = true;
-        }
-    }
 }

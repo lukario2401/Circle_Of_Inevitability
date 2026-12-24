@@ -31,7 +31,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 JAVA = os.path.join(HERE, '../../../src/main/java/net/lukario/circleofinevitability')
 EVERLASTING = 'blasphemy_slate/beyonder_characteristics/everlasting/'
 SOURCES = ['combat/SpellFx', EVERLASTING + 'Heaven', EVERLASTING + 'EverlastingFx', EVERLASTING + 'EverlastingFxSongs', EVERLASTING + 'EverlastingFxPreview',
-           EVERLASTING + 'EverlastingFxHigher', EVERLASTING + 'EverlastingFxSecrets', EVERLASTING + 'EverlastingFxForms', EVERLASTING + 'EverlastingFxDoctrines', EVERLASTING + 'EverlastingFxHigherPreview']
+           EVERLASTING + 'EverlastingFxHigher', EVERLASTING + 'EverlastingFxSecrets', EVERLASTING + 'EverlastingFxForms', EVERLASTING + 'EverlastingFxDoctrines', EVERLASTING + 'EverlastingFxHigherPreview',
+           EVERLASTING + 'EverlastingFxHighest', EVERLASTING + 'EverlastingFxLetters', EVERLASTING + 'EverlastingFxBodies', EVERLASTING + 'EverlastingFxSky', EVERLASTING + 'EverlastingFxHearts', EVERLASTING + 'EverlastingFxCreeds', EVERLASTING + 'EverlastingFxHighestPreview']
 REEL = 'net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Reel'
 SIZE = (360, 300)
 BACK = (40, 44, 56)
@@ -58,6 +59,13 @@ SHEETS = {                                                             # scenes_
     'higher_forms': ['form_'],
     'higher_first_person': ['wakes_lead:4@you', 'wakes_silver:8@you', 'dangerous_knowledge:20,40@you', 'open_secret:14@you', 'share_knowledge:14@you', 'question:40@you', 'materialism:60@you', 'zeno:60@you', 'nihilism:14@you', 'there_trades:4@you',
                             'form_4:12,60@you', 'form_3:16,60@you', 'form_2:12,60@you', 'form_1:14@you', 'form_0:24,80@you'],
+    'highest_letters': ['letter_'],
+    'highest_aspects': ['aspect_'],
+    'highest_bodies': ['body_', 'remains'],
+    'highest_letters_first_person': [f'letter_{n}@you' for n in ('circle:24', 'desire:30', 'mist:50', 'fate:32')],
+    'highest_creeds': ['creed_peace', 'creed_each:70', 'creed_devotion:70', 'creed_asceticism:70', 'creed_despair:70', 'creed_martyrdom:70', 'creed_despair:130@you'],
+    'highest_hearts': ['name_', 'listens', 'heart_', 'name_ends:22,38@you', 'heart_voice:44@you'],
+    'highest_sky': ['ravings:6,18,34,62,96,232,374,420,440:560x420', 'raving_takes', 'raving_ends_it'],
 }
 _pictures = {}
 
@@ -112,7 +120,11 @@ class Slash:
             return
         x = max(0, (self.age / life - FADE_START) / (1 - FADE_START))
         fade = 1 - x * x * (3 - 2 * x)
-        pts, up = np.array(e['points'], float) + np.array(e['at'], float), np.array(e['up'], float)
+        pts, up = np.array(e['points'], float), np.array(e['up'], float)
+        if e.get('spin'):                                              # an arc turns round its middle, from its front to its right
+            a = -math.radians(e['spin'] * self.age)
+            pts = pts * math.cos(a) + np.cross(up, pts) * math.sin(a) + np.outer(pts @ up, up) * (1 - math.cos(a))
+        pts = pts + np.array(e['at'], float)
         n, along = len(pts) - 1, np.transpose(_picture(e['pic']), (1, 0, 2))
         for color, part in ((e['color'], 1), (e['core'], .3)):
             tint = _rgba(color)
@@ -189,6 +201,10 @@ def frame(sent, now, eye, target, size, fov, who, bodies):
     """The picture 'who' has at a tick: only what was sent to them, without what they do not see on their own body."""
     own, items = who == 'you', []
     cleared = [(i, e) for i, e in enumerate(sent) if e['kind'] == 'clear' and e['t'] <= now and e['viewer'] in (None, who)]
+    moved = {}                                                         # where the server has taken what does not hang on a body (ParticleShapes.moveModel)
+    for i, e in enumerate(sent):
+        if e['kind'] == 'move' and e['t'] <= now:
+            moved.setdefault(e['tag'], []).append((i, e))
     for i, e in enumerate(sent):
         if e['kind'] not in ('model', 'slash', 'particle') or e['t'] > now or e['viewer'] not in (None, who):
             continue
@@ -205,9 +221,10 @@ def frame(sent, now, eye, target, size, fov, who, bodies):
                 continue
             if mine and e['misses'] and not e['only'] or e['only'] and not mine or any(k > i and c['tag'] == e['tag'] and c['follow'] == e['follow'] for k, c in cleared):
                 continue
-            items.append(Model(e, age, bodies))
+            ways = [m for k, m in moved.get(e['tag'], ()) if k > i] if e['follow'] < 0 else []
+            items.append(Model({**e, 'at': ways[-1]['at'], 'turn': ways[-1]['turn']} if ways else e, age, bodies))
     for i, b in bodies.items():
-        if b.get('hidden'):
+        if b.get('hidden') or any(e['kind'] == 'hide' and e['who'] == i and e['t'] <= now < e['t'] + e['life'] for e in sent):
             continue
         if b['kind'] == 'pig':
             items.append(Pig(b['at'], b['yaw']))
@@ -234,16 +251,20 @@ def strip(folder, name, ticks=None, size=SIZE, first_person=False):
 
 
 def sheet(folder, path, wanted, columns=4):
-    """wanted: 'name', 'beginning_' or 'name:ticks[@you]'."""
+    """wanted: 'name', 'beginning_' or 'name:ticks[:WIDTHxHEIGHT][@you]' (one size for a whole sheet: the first that is named)."""
+    sizes = [tuple(int(v) for v in one.partition('@')[0].split(':')[2].split('x')) for one in wanted if one.count(':') > 1]
+    size = sizes[0] if sizes else SIZE
+    columns = 3 if size[0] > 500 else columns
     pics, labels = [], []
     every = sorted(glob.glob(os.path.join(folder, '*.jsonl')), key=os.path.getmtime)
     for one in wanted:
         one, _, who = one.partition('@')
         name, _, ticks = one.partition(':')
+        ticks = ticks.partition(':')[0]
         for file in every:
             found = os.path.basename(file)[:-6]
             if found == name if ticks else found.startswith(name):
-                a, b = strip(folder, found, [float(t) for t in ticks.split(',')] if ticks else None, first_person=who == 'you')
+                a, b = strip(folder, found, [float(t) for t in ticks.split(',')] if ticks else None, size, who == 'you')
                 pics += a
                 labels += b
     if pics:

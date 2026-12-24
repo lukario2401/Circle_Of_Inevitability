@@ -134,7 +134,10 @@ public final class WallWalk {
             takeBackFlight(player);
         }
         player.noPhysics = inside || abilities.flying;
-        if (player.noPhysics) keepInWorld(player);
+        if (player.noPhysics) {
+            player.setOnGround(false);              // like a spectator: else they walk on, as fast as on the floor they last stood on
+            keepInWorld(player);
+        }
     }
 
     // =========================
