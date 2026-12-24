@@ -178,7 +178,8 @@ final class GreatOldOnes {
                 })
                 .thought("Do not touch", "Whoever strikes you gains 8 Rot.")
                 .suffers((thought, event) -> {
-                    if (!(event.getSource().getEntity() instanceof LivingEntity hand) || hand == thought.who() || Spells.isFriend(thought.who(), hand)) return;
+                    if (!(event.getSource().getEntity() instanceof LivingEntity hand) || hand == thought.who()) return;
+                    if (thought.who() instanceof ServerPlayer && Spells.isFriend(thought.who(), hand)) return;      // monsters are all "friends", until one strikes
                     Rot.add(hand, thought.who(), ROTS_BACK);
                     thought.shows(hand);
                 });

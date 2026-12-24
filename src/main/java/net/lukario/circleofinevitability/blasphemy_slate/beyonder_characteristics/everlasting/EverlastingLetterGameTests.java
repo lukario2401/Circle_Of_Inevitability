@@ -235,9 +235,8 @@ public final class EverlastingLetterGameTests {
         Spells.strike(who, other, 20);
         h.assertTrue(TestKit.near(who.getHealth(), 55, 0.5), "It feeds on it: " + who.getHealth());
         EverlastingLetters.think(who, GreatOldOnes.byId("decay"), 200);
-        Mob spider = EverlastingOratoryGameTests.mob(h, EntityTypes.SPIDER, 0.5, 2.5, 100);        // two vindicators are friends
-        hit(spider, who, 1);
-        h.assertTrue(Rot.of(spider) > 5 && Rot.of(other) == 0, "Whoever strikes it rots: " + Rot.of(spider));
+        hit(other, who, 1);
+        h.assertTrue(Rot.of(other) > 5, "Whoever strikes it rots: " + Rot.of(other));
         EverlastingLetters.wakes(who);
         h.assertTrue(EverlastingLetters.thoughtOf(who) == null, "Its own mind again");
         h.succeed();
