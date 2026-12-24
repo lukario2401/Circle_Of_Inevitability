@@ -47,7 +47,7 @@ import java.util.UUID;
 /**
  * What a Second Law Beyonder is without casting anything.
  *
- *   9 Disease Constitution   poison, hunger and every Strain do not take, two more hearts, rotten food feeds the Colonies
+ *   9 Disease Constitution   poison and hunger do not take, nor any Strain in a player, two more hearts, rotten food feeds the Colonies
  *   9 Contagious             whoever hits them by hand may catch the Strain (SecondLawCore)
  *   8 Eloquence              cheaper trades (SequencePassives); healing given to others is weaker (SecondLawOffice)
  *   7 Corruption Aura        SecondLawCorruption

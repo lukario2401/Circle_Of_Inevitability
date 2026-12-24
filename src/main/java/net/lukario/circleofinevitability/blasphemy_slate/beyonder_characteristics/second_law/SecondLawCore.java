@@ -30,7 +30,7 @@ final class SecondLawCore implements SecondLawPart {
     private static final int RGB = 0xB7C23A;
 
     @Override public void setUp() {
-        Cases.addSafe(entity -> SecondLaw.isSecondLaw(entity, SecondLaw.PATIENT));                   // Disease Constitution
+        Cases.addSafe(entity -> entity instanceof Player && SecondLaw.isSecondLaw(entity, SecondLaw.PATIENT));                   // Disease Constitution
         Cases.addPace(c -> c.showing && c.has("short_course") ? Symptoms.SHORT_COURSE_PACE : 1);
         Cases.addListener(new Cases.Listener() {
             @Override public void caught(Case c) {

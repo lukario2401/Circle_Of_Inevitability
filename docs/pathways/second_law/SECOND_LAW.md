@@ -53,6 +53,8 @@ last pick), nothing has a cooldown, damage grows 15% for each Sequence past the 
 - Certain Death pierces: no ward, Embodiment or Reservoir answers it. A stand-in or an Avatar dies in place of the real one.
 - Whatever has more than 150 max health counts as a boss.
 - Rare symptoms, slots, strength and the regrowth of Colonies were raised after the design (luka, 2026-12-23). Colonies no longer starve.
+- Everything can catch the Strain (luka, 2026-12-24) except its owner, their friends and players of this Pathway. `Cases.TAKES_ALL` is the Sequence
+  from which symptoms show in the undead, golems and spirits.
 - Equilibrium moves a boss by 8% of its health at most.
 - Sure Hit needs an enemy you look at or saw in the last 5 seconds. Its three whip blows do your weapon's damage.
 - Old Age gives 80 Rot in all, so it kills whoever had about 20 before.
@@ -166,7 +168,7 @@ Each symptom and each way to travel is one entry in a list, so adding another la
 
 Fifteen rare symptoms cannot be learned by advancing. You take them as samples from 6 mobs and from Beyonders of 9 pathways.
 
-- **How to take one.** Infect the creature with your Strain and stay within 32 blocks until its case reaches Crisis or it dies sick. A creature that cannot fall ill gives its sample if you kill it at 50 Rot or more.
+- **How to take one.** Infect the creature with your Strain and stay within 32 blocks until its case reaches Crisis or it dies sick. The undead and golems also give theirs if you kill it at 50 Rot or more.
 - **Beyonders** can be mobs or players, of any Sequence. A player loses nothing by it.
 - **You keep it for good,** through death too. Each sample is found once.
 - **Using it.** A rare symptom takes one of your normal symptom slots. How many fit is in the table under Your Strain.
@@ -225,14 +227,14 @@ Every creature has Rot from 0 to 100, and time never lowers it. That one rule is
 - **Death resets it.** So does an ability that starts a life over, such as Reincarnation.
 - **Players get a way out.** A player who has gained no Rot for 3 minutes loses 1 a second.
 
-### What cannot fall ill still falls apart
+### What is not alive
 
 | Kind of body | Disease | Rot |
 | --- | --- | --- |
 | Living things | Yes | Normal |
-| The undead | They carry it and pass it on, but show no symptoms | Twice as fast |
-| Golems, machines, constructs | No | Normal. They rust |
-| Spirits and elementals | No | Half |
+| The undead | They carry it and pass it on. Symptoms from Sequence 4 | Twice as fast |
+| Golems, machines, constructs | The same as the undead | Normal. They rust |
+| Spirits and elementals | The same as the undead | Half |
 
 This way no fight leaves you empty-handed. The Strain is the fast weapon against the living, and Rot works on everything.
 

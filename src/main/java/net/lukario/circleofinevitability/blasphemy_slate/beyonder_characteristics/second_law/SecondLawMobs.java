@@ -278,7 +278,7 @@ public final class SecondLawMobs {
     static List<LivingEntity> bystanders(Mob mob, ServerLevel sl) {
         if (Cases.near(mob, sl, mob.position(), RETURN_REACH).stream().filter(c -> isHost(mob, c.victim)).count() >= HOSTS) return List.of();
         return Spells.livingAround(mob, sl, mob.position(), HOST_REACH).stream()
-                .filter(one -> isHost(mob, one) && Cases.canCarry(one) && Cases.of(one, mob) == null && !Beyonders.isBeyonder(one))
+                .filter(one -> isHost(mob, one) && Cases.isLiving(one) && Cases.of(one, mob) == null && !Beyonders.isBeyonder(one))
                 .sorted(Comparator.comparingDouble(mob::distanceToSqr)).toList();
     }
 

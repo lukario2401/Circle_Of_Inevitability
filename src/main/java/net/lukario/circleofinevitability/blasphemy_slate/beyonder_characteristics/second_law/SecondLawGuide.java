@@ -35,7 +35,7 @@ public final class SecondLawGuide {
     private static final String RECAST = "Fire your last pick from this wheel without opening it. With no pick yet, the wheel opens.";
     /** How a sample is taken. */
     private static final String TAKE = "How: infect it with your Strain and stay within " + n(Samples.RANGE) + " blocks until its case reaches Crisis or it dies ill. "
-            + "What cannot fall ill gives its sample if you kill it at " + n(Samples.ROT) + " Rot or more.";
+            + "The undead and golems also give it if you kill them at " + n(Samples.ROT) + " Rot or more.";
 
     private SecondLawGuide() {}
 
@@ -106,7 +106,7 @@ public final class SecondLawGuide {
                         + ". Rare symptoms among them: " + row(Strain::sampleSlots) + ".");
         card(cards, "Disease", "Strength of the Plague", SecondLawFx.WHEEL + "outbreak", SecondLaw.PATIENT, "The higher you stand, the harder your Strain bites.",
                 "Its damage and its Rot at Sequence 9 to 0: times " + strengths() + ". Holds, slowness and chances grow too, but more gently. Whoever stands above you feels less of it, and a boss a third of what is added. "
-                        + "Before Sequence " + Cases.KILLS_ANYONE + " your symptoms alone cannot kill a boss or anyone of your Sequence or stronger: they keep " + pct(Cases.SPARED) + " of their health.");
+                        + "From Sequence " + Cases.TAKES_ALL + " the symptoms work on the undead, golems and spirits too; before that these only carry it and rot. Before Sequence " + Cases.KILLS_ANYONE + " your symptoms alone cannot kill a boss or anyone of your Sequence or stronger: they keep " + pct(Cases.SPARED) + " of their health.");
         card(cards, "Disease", "A Case", SecondLawFx.WHEEL + "open_an_ulcer", SecondLaw.PATIENT, "Incubation, Symptoms, Crisis. The Rot it leaves stays.",
                 "Incubation " + s(Cases.INCUBATION) + "s: nothing shows, but it can pass on. Symptoms " + s(Cases.SYMPTOMS) + "s: " + n(Cases.SYMPTOMS_ROT) + " Rot a second at Sequence 9. Crisis "
                         + s(Cases.CRISIS) + "s: symptoms twice as strong, everything within " + n(Cases.CRISIS_REACH) + " blocks catches it, " + n(Cases.CRISIS_ROT) + " Rot a second. "
@@ -117,7 +117,7 @@ public final class SecondLawGuide {
                         + " for rotten food. One grows back by itself every " + row(Colonies::growsEvery) + " seconds at Sequence 9 to 0. Fire kills one for each point of damage.");
         card(cards, "Disease", "Rot", SecondLawFx.WHEEL + "collapse", SecondLaw.PATIENT, "What your victims have lost for good, from 0 to 100. Time does not lower it.",
                 "25: it heals less, and good effects run out sooner. 50: weaker blows and slower steps, and its gear wears out. 75: one blow or ability in four fails. 100: it cannot heal and dies of it. "
-                        + "Only purifying powers and an enchanted golden apple lower it. A player who gains none for 3 minutes recovers. Golems and other made things do not fall ill, but they rust.");
+                        + "Only purifying powers and an enchanted golden apple lower it. A player who gains none for 3 minutes recovers. Golems and other made things rust.");
     }
 
     private static void passives(List<Card> cards) {

@@ -161,13 +161,25 @@ public final class SecondLawStrainGameTests {
         ServerPlayer p = owner(h, 9, "fever");
         Mob husk = mob(h, EntityTypes.HUSK, 1.5, 2.5), other = mob(h, EntityTypes.HUSK, 0.5, 2.5);
         Mob golem = mob(h, EntityTypes.IRON_GOLEM, 1.5, 1.5);
-        h.assertTrue(!Cases.infect(golem, p, true), "A golem cannot fall ill");
+        h.assertTrue(!Cases.infect(golem, p, false) && Cases.infect(golem, p, true) && Cases.of(golem, p).silent, "A golem is harmless, but can carry it");
+        Cases.end(Cases.of(golem, p), Cases.End.RELEASED);
         golem.discard();
         Case c = infect(h, husk, p);
         Cases.pass(c, Cases.INCUBATION + Cases.SYMPTOMS);
         h.assertTrue(c.silent && c.stage() == Case.Stage.CRISIS && husk.getHealth() == 100, "The dead show nothing");
         h.assertTrue(about(Rot.of(husk), 16, 1.1), "They rot twice as fast: " + Rot.of(husk));
         h.assertTrue(Cases.of(other, p) != null, "They pass it on");
+
+        SoulCore.setSequence(p, Cases.TAKES_ALL);
+        Mob iron = mob(h, EntityTypes.IRON_GOLEM, 1.5, 1.5);
+        Cases.end(c, Cases.End.RELEASED);
+        for (Mob one : List.of(husk, iron)) {
+            float before = one.getHealth();
+            Case its = infect(h, one, p);
+            Cases.pass(its, Cases.INCUBATION + 100);
+            h.assertTrue(!its.silent && one.getHealth() < before, "A half god's plague takes the dead and the made too: " + one.getHealth());
+        }
+        iron.discard();
         h.succeed();
     }
 

@@ -79,6 +79,8 @@ public final class Cases {
      */
     static final int KILLS_ANYONE = 4;
     static final float SPARED = 0.3f;
+    /** From this Sequence the symptoms show in the undead, in golems and in spirits too. */
+    static final int TAKES_ALL = 4;
     /** At most so many ill with one owner's Strain at once. */
     static final int MOST = 80;
 
@@ -118,13 +120,15 @@ public final class Cases {
     // Who can catch it
     // =========================
 
-    /** The living fall ill. The undead only carry it; what was made and what has no flesh does not catch it at all. */
-    public static boolean canCarry(LivingEntity victim) {
-        BodyKind kind = BodyKind.of(victim);
-        return kind == BodyKind.LIVING || kind == BodyKind.UNDEAD;
+    /**
+     * Everything can catch it. In the living the symptoms always show. The undead, golems and spirits only carry it and pass
+     * it on, until its owner is of Sequence TAKES_ALL or stronger: then it shows in them like in anyone.
+     */
+    static boolean showsIn(LivingEntity victim, @Nullable LivingEntity owner) {
+        return isLiving(victim) || owner != null && SecondLaw.sequenceOf(owner) <= TAKES_ALL;
     }
 
-    static boolean showsIn(LivingEntity victim) {
+    static boolean isLiving(LivingEntity victim) {
         return BodyKind.of(victim) == BodyKind.LIVING;
     }
 
@@ -136,7 +140,7 @@ public final class Cases {
     /** Whether this Strain could take this one now. */
     public static boolean canCatch(LivingEntity victim, LivingEntity owner) {
         owner = SecondLawBodies.mindOf(owner);
-        if (!victim.isAlive() || victim == owner || victim instanceof ArmorStand || victim.isSpectator() || !canCarry(victim)) return false;
+        if (!victim.isAlive() || victim == owner || victim instanceof ArmorStand || victim.isSpectator()) return false;
         if (victim instanceof Player player && player.getAbilities().instabuild) return false;
         // a player's Strain takes everyone who is not on their side; a mob's only whom it really fights
         if (!Spells.isEnemy(owner, victim)) return false;
@@ -169,7 +173,7 @@ public final class Cases {
         if (!deliberate && strain.sparesHarmless && isHarmless(victim, owner)) return false;
         if (all(owner).size() >= MOST) return false;
         server = sl.getServer();
-        Case c = new Case(victim, owner.getUUID());
+        Case c = new Case(victim, owner);
         fill(c, strain);
         CASES.computeIfAbsent(victim.getUUID(), id -> new LinkedHashMap<>()).put(owner.getUUID(), c);
         for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);

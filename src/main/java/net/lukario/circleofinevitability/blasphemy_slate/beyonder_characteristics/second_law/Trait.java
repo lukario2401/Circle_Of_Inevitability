@@ -18,7 +18,7 @@ import java.util.function.Consumer;
  *   Trait.sample("deafness", "Deafness", "...")...            Trait.carrier("air", "Air", 8, "...")...
  *
  * When its parts run (Cases calls them): a symptom only while the case shows (Symptoms and Crisis, never in Incubation
- * and never in the undead), a way to travel during the whole case, Incubation too.
+ * and in the undead and in golems only from Sequence 4), a way to travel during the whole case, Incubation too.
  *   .starts(c)        the symptom begins to show / the case begins (a way to travel). Also right after a Mutate
  *   .tick(c)          every tick
  *   .second(c)        every second of the DISEASE: a faster course (Short Course, a hurried River) has more of them, so

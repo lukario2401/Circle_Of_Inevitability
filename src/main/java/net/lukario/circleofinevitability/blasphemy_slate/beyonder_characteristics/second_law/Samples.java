@@ -25,7 +25,7 @@ import java.util.function.Predicate;
 
 /**
  * Where the rare symptoms are found: 6 mobs and the Beyonders of 9 Pathways. The owner of a Strain takes a sample by staying
- * within RANGE of the creature until its case reaches Crisis, or until it dies sick. What cannot fall ill gives its sample
+ * within RANGE of the creature until its case reaches Crisis, or until it dies sick. What is not alive also gives its sample
  * when they kill it at ROT or more. Each is found once and kept through death (Strain).
  *
  *   Samples.all()     Samples.found(player)     Samples.giveFrom(player, victim)
@@ -34,7 +34,7 @@ import java.util.function.Predicate;
  */
 public final class Samples {
 
-    /** How near its owner must be (blocks), and how rotten what cannot fall ill must be when they kill it. */
+    /** How near its owner must be (blocks), and how rotten what is not alive must be when they kill it. */
     static final double RANGE = 32;
     static final float ROT = 50f;
 
@@ -135,9 +135,9 @@ public final class Samples {
         return owner.level() == victim.level() && owner.distanceToSqr(victim) <= RANGE * RANGE;
     }
 
-    /** What cannot fall ill, killed by the owner while it is rotten enough. */
+    /** What is not alive, killed by the owner while it is rotten enough. */
     static void killed(LivingEntity victim, LivingEntity killer, float rot) {
-        if (rot >= ROT && !Cases.showsIn(victim) && near(killer, victim)) giveFrom(killer, victim);
+        if (rot >= ROT && !Cases.isLiving(victim) && near(killer, victim)) giveFrom(killer, victim);
     }
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)

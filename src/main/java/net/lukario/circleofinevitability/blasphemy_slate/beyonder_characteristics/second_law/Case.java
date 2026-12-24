@@ -25,7 +25,7 @@ public final class Case {
 
     public final LivingEntity victim;
     public final UUID owner;
-    /** The dead and what has no flesh carry it and pass it on, but nothing shows. */
+    /** The undead and what has no flesh carry a weak owner's Strain and pass it on, but nothing shows (Cases.showsIn). */
     public final boolean silent;
     String name;
     int generation;
@@ -44,10 +44,10 @@ public final class Case {
     boolean showing;
     private final Map<String, Float> numbers = new HashMap<>();
 
-    Case(LivingEntity victim, UUID owner) {
+    Case(LivingEntity victim, LivingEntity owner) {
         this.victim = victim;
-        this.owner = owner;
-        this.silent = !Cases.showsIn(victim);
+        this.owner = owner.getUUID();
+        this.silent = !Cases.showsIn(victim, owner);
     }
 
     /** The one whose Strain it is, or null: gone, dead for good or offline. */
