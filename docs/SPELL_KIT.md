@@ -6194,7 +6194,7 @@ EatenBlocks.restore(sl, pos);     EatenBlocks.restoreAll(sl);        // back bef
 | Sand that fell into the hole | Drops as an item |
 | A returned block that somebody mines | Is settled: no restart brings it a second time |
 | What a player built in the hole | Theirs. The block that stood there does not come back |
-| A place where somebody stands | That block waits until they have left |
+| A place where somebody stands | They are lifted up with the ground as it returns, so nobody is walled in down there. With no room above them, the block waits until they have left |
 
 **Who may.** The mobGriefing rule, for mobs also `BeyonderMobRules.MOBS_CHANGE_BLOCKS`, for players spawn protection and adventure mode (the same as `BlockAging`). `null` as the first argument is the world itself. When nothing may change, `sphere` and `bowl` return 0: do your damage anyway.
 

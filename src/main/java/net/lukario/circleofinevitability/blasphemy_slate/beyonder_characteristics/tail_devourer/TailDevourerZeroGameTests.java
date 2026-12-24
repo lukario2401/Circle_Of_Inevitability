@@ -47,6 +47,7 @@ public final class TailDevourerZeroGameTests {
     static {
         FUNCTIONS.register("tail_devourer_eaten_blocks", () -> TailDevourerZeroGameTests::eatenBlocks);
         FUNCTIONS.register("tail_devourer_eaten_blocks_saved", () -> TailDevourerZeroGameTests::eatenBlocksSaved);
+        FUNCTIONS.register("tail_devourer_eaten_blocks_lift", () -> TailDevourerZeroGameTests::eatenBlocksLift);
         FUNCTIONS.register("tail_devourer_eaten_blocks_once", () -> TailDevourerZeroGameTests::eatenBlocksOnce);
         FUNCTIONS.register("tail_devourer_fifth_course", () -> TailDevourerZeroGameTests::fifthCourse);
         FUNCTIONS.register("tail_devourer_vortex_spares", () -> TailDevourerZeroGameTests::vortexSpares);
@@ -140,6 +141,22 @@ public final class TailDevourerZeroGameTests {
         h.assertTrue(EatenBlocks.restore(sl, at), "Back");
         h.assertBlockPresent(Blocks.OAK_STAIRS, pos);
         h.succeed();
+    }
+
+    /** Whoever stands in the hole comes up with the ground instead of being walled in. */
+    private static void eatenBlocksLift(GameTestHelper h) {
+        ServerLevel sl = h.getLevel();
+        BlockPos low = new BlockPos(1, 0, 1), high = low.above();
+        h.setBlock(low, Blocks.STONE);
+        h.setBlock(high, Blocks.STONE);
+        h.assertTrue(EatenBlocks.eat(null, sl, h.absolutePos(low), 40) && EatenBlocks.eat(null, sl, h.absolutePos(high), 40), "Eaten");
+        var pig = h.spawnWithNoFreeWill(EntityTypes.PIG, low);
+        h.runAfterDelay(110, () -> {
+            h.assertBlockPresent(Blocks.STONE, low);
+            h.assertBlockPresent(Blocks.STONE, high);
+            h.assertTrue(pig.isAlive() && pig.getY() >= h.absolutePos(high).getY() + 0.99, "On top of it: " + (pig.getY() - h.absolutePos(high).getY()));
+            h.succeed();
+        });
     }
 
     /** Mined after it came back, a restart does not bring it again. And a wall with a frame on it stays. */

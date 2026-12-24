@@ -559,8 +559,8 @@ final class TailDevourerFx {
             ringFacing(sl, ROUND_WAVE.color(tint(190, BONE)).width(0.4f).lifetime(7), brow, flat, 0.75 * size);
         });
         for (int i = 0; i < 3; i++) {                                                          // and then it sees stars
-            ModelFx star = BURST.color(tint(240, 0xFFE08A)).scale(0.3f * size).delay(5).lifetime(34).fade(2, 8).spin(14f);
-            showOn(sl, target, star.key(0, ModelFx.pose()), over(target, 0.05).add(Vec3.directionFromRotation(0, i * 120).scale(0.42 * wide(target))));
+            ModelFx star = BURST.color(tint(240, 0xFFE08A)).scale(0.3f * size).delay(5).lifetime(34).fade(2, 8);
+            showOn(sl, target, star.key(0, ModelFx.pose().roll(0)).key(34, ModelFx.pose().roll(476)), over(target, 0.05).add(Vec3.directionFromRotation(0, i * 120).scale(0.42 * wide(target))));
         }
     }
 
@@ -949,7 +949,7 @@ final class TailDevourerFx {
                 ParticleShapes.burst(sl, tinted(PUFF, 170, 0xB8A8E8), brow(target), 9, 0.02, 0.08);
             }
             case "turn" -> {
-                showOn(sl, target, popping(SPIRAL.color(tint(240, 0xE8DCFF)), 0.9f * signSize(target), 44).spin(-11f), over(target, 0.6));
+                showOn(sl, target, popping(SPIRAL.color(tint(240, 0xE8DCFF)), 0.9f * signSize(target), 44).during(0, 44, ModelFx.pose().roll(-484)), over(target, 0.6));
                 ParticleShapes.burst(sl, WISP, brow(target), 8, 0.03, 0.09);
             }
             case "friend" -> {

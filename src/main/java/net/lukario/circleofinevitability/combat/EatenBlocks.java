@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.combat;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -58,7 +59,8 @@ import java.util.concurrent.CompletableFuture;
  *
  * NOTHING IS LOST. What stood there is saved with the world, and written to the disk before the first block goes. A server that stops
  * or crashes meanwhile brings the blocks back when their time is up, or as soon as somebody is near again. What a player builds in the
- * hole stays theirs. Sand that fell in is dropped as an item. Where somebody stands, a block waits until they have left.
+ * hole stays theirs. Sand that fell in is dropped as an item. Whoever stands in the hole is lifted up with the ground as it returns; with no
+ * room above them, the block waits until they have left.
  *
  * It has no look of its own. The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -236,8 +238,23 @@ public final class EatenBlocks {
 
     /** Someone would be stuck in it. */
     private static boolean isInTheWay(ServerLevel sl, BlockPos pos, Hole hole) {
-        return !hole.original.getCollisionShape(sl, pos).isEmpty()
-                && !sl.getEntitiesOfClass(LivingEntity.class, new AABB(pos), one -> one.isAlive() && !one.isSpectator()).isEmpty();
+        return !hole.original.getCollisionShape(sl, pos).isEmpty() && !standing(sl, pos).isEmpty();
+    }
+
+    private static List<LivingEntity> standing(ServerLevel sl, BlockPos pos) {
+        return sl.getEntitiesOfClass(LivingEntity.class, new AABB(pos), one -> one.isAlive() && !one.isSpectator());
+    }
+
+    /** The lowest blocks come first, so whoever is in the hole rides up on them and is not walled in down there. False: there is no room above. */
+    private static boolean lifted(ServerLevel sl, BlockPos pos, Hole hole) {
+        double top = pos.getY() + hole.original.getCollisionShape(sl, pos).max(Direction.Axis.Y);
+        for (LivingEntity one : standing(sl, pos)) {
+            if (one.isPassenger()) continue;                                    // goes up with what carries it
+            if (!sl.noCollision(one, one.getBoundingBox().move(0, top - one.getY(), 0))) return false;
+            one.teleportTo(one.getX(), top, one.getZ());
+            one.resetFallDistance();
+        }
+        return standing(sl, pos).isEmpty();
     }
 
     // =========================
@@ -286,7 +303,7 @@ public final class EatenBlocks {
             BlockPos pos = returning.poll();
             Hole hole = holes.at(pos);
             if (hole == null || hole.back || !sl.isLoaded(pos)) continue;
-            if (isInTheWay(sl, pos, hole)) hole.until = sl.getGameTime() + LATER;
+            if (isInTheWay(sl, pos, hole) && !lifted(sl, pos, hole)) hole.until = sl.getGameTime() + LATER;
             else comesBack(sl, holes, pos, hole);
         }
         if (returning.isEmpty()) RETURNING.remove(sl);

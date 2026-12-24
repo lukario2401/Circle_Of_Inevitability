@@ -80,8 +80,8 @@ final class TailDevourerRules implements TailDevourerPart {
     private static void openMenu(ServerPlayer player, ServerLevel sl, Vec3 at, @Nullable LivingEntity only, boolean free) {
         boolean concepts = TailDevourer.sequenceOf(player) <= TailDevourer.JUICES;
         AbilityList list = AbilityList.create(MENU).title(only == null ? "Which rule of the world do you eat?" : "What do you eat out of " + only.getName().getString() + "?")
-                .hint(only == null ? "Gone within 48 blocks for " + minutes(length(player, false)) + ", for everyone but you and your friends."
-                        : "Only they lose it, for " + minutes(length(player, true)) + ". Look at the ground to take it from everyone.");
+                .hint(only == null ? "Within 48 blocks, for " + minutes(length(player, false)) + ". Friends are spared."
+                        : "Only they lose it, for " + minutes(length(player, true)) + ".");
         for (EatenRule rule : ALL) {
             Absence gone = Absence.find(rule.law, player);
             boolean locked = rule.concept && !concepts;

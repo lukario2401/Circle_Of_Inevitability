@@ -185,7 +185,7 @@ final class Kitchen {
             Dishes.Dish dish = Dishes.signatureDish(signature);
             boolean ready = signature.canCook(cook), eaten = Dishes.hasEaten(cook, dish.key());
             (ready ? choices : notYet).add(new Choice(TailDevourerFx.SMALL + "dish_" + signature.id, signature.name, eaten ? "for good, eaten already" : "for good",
-                    "Made of: " + signature.madeOf() + ".\n" + about(dish), ready ? "" : "missing: " + signature.missing(cook), eaten, () -> cookSignature(cook, stove, signature)));
+                    "Made of: " + signature.madeOf() + (ready ? "" : ".\nStill missing: " + signature.missing(cook)) + ".\n" + about(dish), ready ? "" : "missing: " + signature.missingCount(cook) + " of " + signature.needs().size(), eaten, () -> cookSignature(cook, stove, signature)));
         }
         choices.addAll(notYet);
         return choices;

@@ -62,10 +62,11 @@ final class TailDevourerThirdLayer implements TailDevourerPart {
     static final double GROUND_RADIUS = 24;
     static final int GROUND_DEEP = 6, GROUND_HIGH = 8;
 
-    private record Course(String name, int rgb) {}
+    /** onClock: short enough to stand beside the hotbar. */
+    private record Course(String name, String onClock, int rgb) {}
 
-    static final List<Course> COURSES = List.of(new Course("Emotions and memories", 0xF29AC0), new Course("Spirit and consciousness", 0x9AC8F2), new Course("Flesh and blood", 0xE05A6A),
-            new Course("Night and day", 0xF2D27A), new Course("Good and evil, order and disaster", 0xC0A0F0), new Course("The rules of the world", 0xF2EAD8));
+    static final List<Course> COURSES = List.of(new Course("Emotions and memories", "Emotions", 0xF29AC0), new Course("Spirit and consciousness", "Spirit", 0x9AC8F2), new Course("Flesh and blood", "Flesh and blood", 0xE05A6A),
+            new Course("Night and day", "Night and day", 0xF2D27A), new Course("Good and evil, order and disaster", "Good and evil", 0xC0A0F0), new Course("The rules of the world", "The rules", 0xF2EAD8));
 
     private static final String TIMER = "tail_devourer_course";
     /** The Black Emperor's Abolish a Rule goes where its owner goes: no field of its own to close. */
@@ -113,7 +114,7 @@ final class TailDevourerThirdLayer implements TailDevourerPart {
         Course next = COURSES.get(course - 1);
         for (ServerPlayer player : sl.players()) {
             boolean inside = player.position().distanceToSqr(at) <= RADIUS * RADIUS;
-            if (inside && readers.add(player.getUUID())) HudTimer.show(player, TIMER, course + ". " + next.name, ticks, next.rgb);
+            if (inside && readers.add(player.getUUID())) HudTimer.show(player, TIMER, course + ". " + next.onClock, ticks, next.rgb);
             else if (!inside && readers.remove(player.getUUID())) HudTimer.hide(player, TIMER);
         }
     }

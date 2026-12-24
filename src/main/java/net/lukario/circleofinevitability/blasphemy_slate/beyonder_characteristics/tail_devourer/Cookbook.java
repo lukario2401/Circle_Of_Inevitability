@@ -48,7 +48,7 @@ public final class Cookbook {
                 spice.item() == null ? "From your Stomach (Sequence 5). Swallow it, then cook with it." : "A seasoning for a field dish.", TailDevourer.CHEF, 0, 0, PASSIVE, 0, 0));
         for (BeyonderDishes.Course course : BeyonderDishes.all()) {
             Dishes.Dish dish = Dishes.beyonderDish(course.pathway());
-            cards.add(card(dish.name(), "dish_beyonder", "Made of: a " + course.pathway() + " characteristic, of any Sequence.", Kitchen.about(dish) + FOR_GOOD));
+            cards.add(card(dish.name(), "dish_beyonder", "Made of: " + Signatures.oneOf(course.pathway()) + ", of any Sequence.", Kitchen.about(dish) + FOR_GOOD));
         }
     }
 

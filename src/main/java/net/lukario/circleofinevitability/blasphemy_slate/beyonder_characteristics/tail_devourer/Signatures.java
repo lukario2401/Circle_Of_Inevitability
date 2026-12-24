@@ -135,7 +135,12 @@ final class Signatures {
     }
 
     static Need characteristic(String pathway) {
-        return new Need("a " + pathway + " characteristic", 1, stack -> isCharacteristicOf(stack, pathway));
+        return new Need(oneOf(pathway), 1, stack -> isCharacteristicOf(stack, pathway));
+    }
+
+    /** "an Error characteristic", "a Sun characteristic". */
+    static String oneOf(String pathway) {
+        return ("AEIOU".indexOf(pathway.charAt(0)) >= 0 ? "an " : "a ") + pathway + " characteristic";
     }
 
     static boolean isCharacteristicOf(ItemStack stack, String pathway) {
@@ -171,6 +176,10 @@ final class Signatures {
 
         boolean canCook(Player player) {
             return needs.stream().allMatch(need -> need.enough(player));
+        }
+
+        int missingCount(Player player) {
+            return (int) needs.stream().filter(need -> !need.enough(player)).count();
         }
 
         String missing(Player player) {

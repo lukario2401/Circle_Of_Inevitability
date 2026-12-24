@@ -497,8 +497,8 @@ final class TailDevourerFxHighest {
         for (ModelFx part : List.of(RING_BODY, RING_GLOW.color(tint(255, GOLD)), RING_HEAD, RING_EYES.color(0xFFFFD050))) {
             ModelFx eats = eatsItself(part, ticks);
             for (ServerPlayer viewer : watching(sl, caster.position(), 192)) {
-                if (viewer == caster) continue;
-                ParticleShapes.modelOnFor(viewer, eats.scale(RING * tall(caster)).unseenByWearer().shownWhileHidden(), caster, up, yawToward(viewer, caster.position()), 66, 0);
+                float yaw = viewer == caster ? caster.getYRot() : yawToward(viewer, caster.position());                                     // they see it from behind themselves (F5)
+                ParticleShapes.modelOnFor(viewer, eats.scale(RING * tall(caster)).unseenByWearer().shownWhileHidden(), caster, up, yaw, 66, 0);
             }
             if (caster instanceof ServerPlayer player) ParticleShapes.modelOnFor(player, eats.scale(OWN_RING).seenByWearer().firstPersonOnly().shownWhileHidden(), caster, new Vec3(0, 0.05, 0), 0, 0, 0);
         }

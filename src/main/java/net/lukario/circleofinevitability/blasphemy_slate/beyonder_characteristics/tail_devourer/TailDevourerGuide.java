@@ -97,7 +97,7 @@ public final class TailDevourerGuide {
 
         for (TailDevourerTramp.Place place : TailDevourerTramp.Place.values()) {
             if (TailDevourerTramp.isUsedTo(player, place)) notes.card(nameOf(place), "You are used to it");
-            else notes.missing(nameOf(place), "Not used to it");
+            else notes.missing(nameOf(place), "Not yet");
         }
         int room = Stomach.room(player);
         if (room > 0) notes.card(ROOM, Stomach.of(player).size() + " of " + room + " morsels");
@@ -263,8 +263,8 @@ public final class TailDevourerGuide {
 
     private static String does(int sequence) {
         return switch (sequence) {
-            case TailDevourer.TAIL_DEVOURER -> "The black serpent of vortexes, a ring of flesh around you. Again and again it eats you, and gives back more.";
-            case TailDevourer.JUICES -> "Flowing yellow-green liquid with no shape. Blows by hand and shots sink into you.";
+            case TailDevourer.TAIL_DEVOURER -> "The wine-red serpent of vortexes, a ring of flesh around you. Again and again it eats you, and gives back more.";
+            case TailDevourer.JUICES -> "Flowing liquid with no shape, in every colour of oil. Blows by hand and shots sink into you.";
             case TailDevourer.ANGEL -> "A silhouette against the sky, full of vortexes. You fly, and everything falls toward you.";
             case TailDevourer.HYDRA -> "All of your heads, on necks of their own. They strike by themselves.";
             default -> "You swim through the ground like water. Only your fin shows.";
