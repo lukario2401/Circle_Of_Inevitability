@@ -439,6 +439,7 @@ final class EverlastingOratory implements EverlastingPart {
             return false;
         }
         if (!Spells.paySpirituality(player, PERSUADE_COST)) return false;
+        EverlastingVoice.owes(player, PERSUADE_COST);
         EverlastingRavings.casts(player);
         beg(player, target, sl, plea);
         return true;
@@ -590,7 +591,7 @@ final class EverlastingOratory implements EverlastingPart {
 
     /** From now on it says what the speaker says. */
     static boolean lend(LivingEntity speaker, LivingEntity creature) {
-        if (!Voice.lend(speaker, creature, mouthpieceTicks(speaker), mouthpiecesOf(speaker))) return false;
+        if (!Voice.lend(speaker, creature, mouthpieceTicks(speaker), mouthpiecesOf(speaker) + EverlastingPhilosophy.bodies(speaker).size())) return false;
         SpokenWords.say(creature, pick(speaker, LENDS), ANSWERED);
         return true;
     }

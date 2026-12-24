@@ -1,0 +1,161 @@
+{
+  "name": "The Inextinguishable Ravings",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/everlasting/voice_of_the_heart.png",
+  "domain": "The Voice in Every Heart; The Letter that Was Never Sent; The Whisper that Does Not End. A Messenger of the Everlasting Pathway near you hears your prayers, and may answer.",
+  "offering": "minecraft:paper",
+  "task": {
+    "kind": "delivery",
+    "description": "Bring 16 paper to this altar and hand it in. Somebody will write on it.",
+    "count": 16,
+    "reward": 12,
+    "cooldown_seconds": 180,
+    "item": "minecraft:paper"
+  },
+  "blessing": {
+    "name": "The Overheard Path",
+    "per_rank": "Whoever listens long enough is spoken to.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "Light feet, so as not to miss a word: you sneak a little faster.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:sneaking_speed",
+            "amount": 0.05,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "You hear it before you see it: a hostile near you glows for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:glowing",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "News travels fast: 2% movement speed.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:movement_speed",
+            "amount": 0.02,
+            "operation": "add_multiplied_base"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "Someone talks to you until it is better: 4 seconds of regeneration when wounded.",
+        "pulses": [
+          {
+            "when": "wounded",
+            "effect": "minecraft:regeneration",
+            "ticks": 80
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "You are told things: 0.5 luck.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:luck",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "What you say stays with them: a hostile near you is weakened for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:weakness",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "You will not be talked out of it: 1 max health and 5% knockback resistance.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          },
+          {
+            "attribute": "minecraft:knockback_resistance",
+            "amount": 0.05,
+            "operation": "add_value"
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:paper",
+      "count": 16,
+      "points": 8
+    },
+    {
+      "item": "minecraft:ink_sac",
+      "count": 4,
+      "points": 8
+    },
+    {
+      "item": "minecraft:writable_book",
+      "count": 1,
+      "points": 12
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "statistic",
+      "description": "Say it with music: play note blocks sixteen times.",
+      "count": 16,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "statistic": "minecraft.custom:minecraft.play_noteblock"
+    },
+    {
+      "kind": "assembly",
+      "description": "Find an audience: gather six living villagers within eight blocks of this altar at the same time.",
+      "count": 6,
+      "reward": 18,
+      "cooldown_seconds": 480,
+      "targets": [
+        "minecraft:villager"
+      ]
+    },
+    {
+      "kind": "procession",
+      "description": "Lure witch, evoker, vex into the eight-block ring: all who mutter. Approach them outside the ring first, then kill them at the table yourself.",
+      "count": 2,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [
+        "minecraft:witch",
+        "minecraft:evoker",
+        "minecraft:vex"
+      ]
+    },
+    {
+      "kind": "delivery",
+      "description": "Bring 4 feathers to this altar and hand them in, for quills.",
+      "count": 4,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "item": "minecraft:feather"
+    }
+  ]
+}

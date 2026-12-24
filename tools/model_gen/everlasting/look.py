@@ -5,6 +5,7 @@
     python3 tools/model_gen/everlasting/look.py --scenes out_folder [name ...]   the effects as they stand in the game (scenes.py)
 """
 import glob
+import json
 import os
 import sys
 
@@ -18,6 +19,21 @@ from kit import borrow  # noqa: E402
 look = borrow('look')
 Body, scene, rot, move = look.Body, look.scene, look.rot, look.move
 FOLDER = 'everlasting'
+
+
+def _texture(ref, still=look.texture):
+    """Of a picture that moves (a strip with a .mcmeta) the first piece."""
+    if ref not in look._textures:
+        path = os.path.join(look.ASSETS, 'textures', ref.split(':')[1] + '.png.mcmeta')
+        if os.path.exists(path):
+            with open(path) as f:
+                high = json.load(f)['animation'].get('height')
+            if high:
+                look._textures[ref] = still(ref)[:high]
+    return still(ref)
+
+
+look.texture = _texture
 K = .9375                                                              # a player's model is this much smaller than 16 to the block
 
 

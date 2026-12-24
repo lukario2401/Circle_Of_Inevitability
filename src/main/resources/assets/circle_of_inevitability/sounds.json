@@ -9614,5 +9614,1344 @@
         "name": "circle_of_inevitability:second_law/giant_step"
       }
     ]
+  },
+  "everlasting.resonance_stage": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.resonance_stage",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/resonance_stage_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/resonance_stage_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/resonance_stage_3"
+      }
+    ]
+  },
+  "everlasting.mouth_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.mouth_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/mouth_opens"
+      }
+    ]
+  },
+  "everlasting.mouth_shuts": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.mouth_shuts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/mouth_shuts"
+      }
+    ]
+  },
+  "everlasting.whispers": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.whispers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/whispers_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/whispers_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/whispers_3"
+      }
+    ]
+  },
+  "everlasting.ravings_burst": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_burst",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_burst"
+      }
+    ]
+  },
+  "everlasting.worship": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.worship",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/worship"
+      }
+    ]
+  },
+  "everlasting.gate_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.gate_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/gate_opens"
+      }
+    ]
+  },
+  "everlasting.gate_closes": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.gate_closes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/gate_closes"
+      }
+    ]
+  },
+  "everlasting.insight": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.insight",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/insight"
+      }
+    ]
+  },
+  "everlasting.word_lead": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_lead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_lead"
+      }
+    ]
+  },
+  "everlasting.word_tin": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_tin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_tin"
+      }
+    ]
+  },
+  "everlasting.word_bronze": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_bronze",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_bronze"
+      }
+    ]
+  },
+  "everlasting.word_iron": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_iron",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_iron"
+      }
+    ]
+  },
+  "everlasting.word_mixed": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_mixed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_mixed"
+      }
+    ]
+  },
+  "everlasting.word_silver": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_silver",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_silver"
+      }
+    ]
+  },
+  "everlasting.word_gold": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_gold",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_gold"
+      }
+    ]
+  },
+  "everlasting.word_formless": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.word_formless",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/word_formless"
+      }
+    ]
+  },
+  "everlasting.quill": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.quill",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/quill_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/quill_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/quill_3"
+      }
+    ]
+  },
+  "everlasting.praise": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.praise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/praise"
+      }
+    ]
+  },
+  "everlasting.critique": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.critique",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/critique"
+      }
+    ]
+  },
+  "everlasting.review_stamp": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.review_stamp",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/review_stamp"
+      }
+    ]
+  },
+  "everlasting.murmur": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.murmur",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/murmur_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/murmur_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/murmur_3"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/murmur_4"
+      }
+    ]
+  },
+  "everlasting.warned": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.warned",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/warned_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/warned_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/warned_3"
+      }
+    ]
+  },
+  "everlasting.address_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.address_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/address_1"
+      }
+    ]
+  },
+  "everlasting.address_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.address_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/address_2"
+      }
+    ]
+  },
+  "everlasting.address_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.address_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/address_3"
+      }
+    ]
+  },
+  "everlasting.hand_raised": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.hand_raised",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/hand_raised"
+      }
+    ]
+  },
+  "everlasting.cut_off": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.cut_off",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/cut_off_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/cut_off_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/cut_off_3"
+      }
+    ]
+  },
+  "everlasting.eyes_open": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.eyes_open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/eyes_open"
+      }
+    ]
+  },
+  "everlasting.persuade": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.persuade",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/persuade"
+      }
+    ]
+  },
+  "everlasting.doubt": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.doubt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/doubt"
+      }
+    ]
+  },
+  "everlasting.song_starts": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_starts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_starts"
+      }
+    ]
+  },
+  "everlasting.song_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_ends"
+      }
+    ]
+  },
+  "everlasting.song_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_breaks"
+      }
+    ]
+  },
+  "everlasting.song_lead_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_lead_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_lead_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_lead_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_lead_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_lead_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_lead_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_lead_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_lead_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_lead_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_lead_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_lead_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_lead_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_lead_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_lead_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_tin_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_tin_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_tin_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_tin_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_tin_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_tin_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_tin_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_tin_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_tin_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_tin_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_tin_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_tin_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_tin_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_tin_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_tin_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_bronze_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_bronze_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_bronze_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_bronze_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_bronze_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_bronze_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_bronze_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_bronze_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_bronze_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_bronze_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_bronze_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_bronze_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_bronze_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_bronze_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_bronze_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_iron_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_iron_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_iron_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_iron_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_iron_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_iron_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_iron_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_iron_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_iron_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_iron_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_iron_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_iron_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_iron_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_iron_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_iron_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_mixed_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_mixed_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_mixed_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_mixed_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_mixed_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_mixed_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_mixed_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_mixed_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_mixed_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_mixed_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_mixed_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_mixed_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_mixed_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_mixed_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_mixed_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_silver_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_silver_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_silver_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_silver_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_silver_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_silver_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_silver_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_silver_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_silver_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_silver_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_silver_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_silver_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_silver_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_silver_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_silver_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_gold_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_gold_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_gold_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_gold_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_gold_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_gold_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_gold_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_gold_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_gold_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_gold_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_gold_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_gold_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_gold_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_gold_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_gold_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_formless_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_formless_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_formless_1",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_formless_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_formless_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_formless_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_formless_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_formless_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_formless_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_formless_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_formless_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_formless_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.song_formless_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.song_formless_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/song_formless_5",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "everlasting.secret_planted": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.secret_planted",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/secret_planted"
+      }
+    ]
+  },
+  "everlasting.secret_lives": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.secret_lives",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/secret_lives_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/secret_lives_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/secret_lives_3"
+      }
+    ]
+  },
+  "everlasting.secret_ripe": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.secret_ripe",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/secret_ripe"
+      }
+    ]
+  },
+  "everlasting.secret_acts": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.secret_acts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/secret_acts_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/secret_acts_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/secret_acts_3"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/secret_acts_4"
+      }
+    ]
+  },
+  "everlasting.wakes_lead": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_lead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_lead"
+      }
+    ]
+  },
+  "everlasting.wakes_tin": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_tin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_tin"
+      }
+    ]
+  },
+  "everlasting.wakes_bronze": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_bronze",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_bronze"
+      }
+    ]
+  },
+  "everlasting.wakes_iron": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_iron",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_iron"
+      }
+    ]
+  },
+  "everlasting.wakes_mixed": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_mixed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_mixed"
+      }
+    ]
+  },
+  "everlasting.wakes_silver": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_silver",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_silver"
+      }
+    ]
+  },
+  "everlasting.wakes_gold": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_gold",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_gold"
+      }
+    ]
+  },
+  "everlasting.wakes_formless": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.wakes_formless",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/wakes_formless"
+      }
+    ]
+  },
+  "everlasting.secret_leaps": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.secret_leaps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/secret_leaps"
+      }
+    ]
+  },
+  "everlasting.secret_gone": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.secret_gone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/secret_gone"
+      }
+    ]
+  },
+  "everlasting.share": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.share",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/share"
+      }
+    ]
+  },
+  "everlasting.black_book": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.black_book",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/black_book"
+      }
+    ]
+  },
+  "everlasting.open_secret": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.open_secret",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/open_secret"
+      }
+    ]
+  },
+  "everlasting.question": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.question",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/question"
+      }
+    ]
+  },
+  "everlasting.question_moves": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.question_moves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/question_moves_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/question_moves_2"
+      }
+    ]
+  },
+  "everlasting.question_stone": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.question_stone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/question_stone"
+      }
+    ]
+  },
+  "everlasting.question_mad": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.question_mad",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/question_mad"
+      }
+    ]
+  },
+  "everlasting.question_lost": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.question_lost",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/question_lost"
+      }
+    ]
+  },
+  "everlasting.thought_body": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.thought_body",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/thought_body"
+      }
+    ]
+  },
+  "everlasting.trade_places": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.trade_places",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/trade_places"
+      }
+    ]
+  },
+  "everlasting.only_a_thought": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.only_a_thought",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/only_a_thought"
+      }
+    ]
+  },
+  "everlasting.never_there": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.never_there",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/never_there"
+      }
+    ]
+  },
+  "everlasting.materialism": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.materialism",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/materialism"
+      }
+    ]
+  },
+  "everlasting.fizzle": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.fizzle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/fizzle_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/fizzle_2"
+      }
+    ]
+  },
+  "everlasting.expelled": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.expelled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/expelled"
+      }
+    ]
+  },
+  "everlasting.zeno": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.zeno",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/zeno"
+      }
+    ]
+  },
+  "everlasting.zeno_holds": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.zeno_holds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/zeno_holds_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/zeno_holds_2"
+      }
+    ]
+  },
+  "everlasting.stoicism": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.stoicism",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/stoicism"
+      }
+    ]
+  },
+  "everlasting.stoicism_due": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.stoicism_due",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/stoicism_due"
+      }
+    ]
+  },
+  "everlasting.nihilism": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.nihilism",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/nihilism"
+      }
+    ]
+  },
+  "everlasting.form_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_4"
+      }
+    ]
+  },
+  "everlasting.form_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_3"
+      }
+    ]
+  },
+  "everlasting.form_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_2"
+      }
+    ]
+  },
+  "everlasting.form_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_1"
+      }
+    ]
+  },
+  "everlasting.form_0": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_0"
+      }
+    ]
+  },
+  "everlasting.form_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_ends"
+      }
+    ]
+  },
+  "everlasting.form_voice": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.form_voice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/form_voice_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/form_voice_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/form_voice_3"
+      }
+    ]
+  },
+  "everlasting.tentacle": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.tentacle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/tentacle_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/tentacle_2"
+      }
+    ]
+  },
+  "everlasting.letter_folds": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_folds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_folds"
+      }
+    ]
+  },
+  "everlasting.letter_flies": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_flies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_flies_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/letter_flies_2"
+      }
+    ]
+  },
+  "everlasting.letter_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_opens"
+      }
+    ]
+  },
+  "everlasting.letter_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_1"
+      }
+    ]
+  },
+  "everlasting.letter_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_2"
+      }
+    ]
+  },
+  "everlasting.letter_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_3"
+      }
+    ]
+  },
+  "everlasting.letter_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_4"
+      }
+    ]
+  },
+  "everlasting.letter_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_5"
+      }
+    ]
+  },
+  "everlasting.letter_6": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_6",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_6"
+      }
+    ]
+  },
+  "everlasting.letter_7": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_7",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_7"
+      }
+    ]
+  },
+  "everlasting.letter_8": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_8",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_8"
+      }
+    ]
+  },
+  "everlasting.letter_9": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_9",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_9"
+      }
+    ]
+  },
+  "everlasting.letter_10": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.letter_10",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/letter_10"
+      }
+    ]
+  },
+  "everlasting.aspect": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.aspect",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/aspect"
+      }
+    ]
+  },
+  "everlasting.name_gathers": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.name_gathers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/name_gathers"
+      }
+    ]
+  },
+  "everlasting.name": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.name",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/name",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "everlasting.name_echo": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.name_echo",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/name_echo"
+      }
+    ]
+  },
+  "everlasting.listens": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.listens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/listens"
+      }
+    ]
+  },
+  "everlasting.heart": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.heart",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/heart",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "everlasting.heart_mouth": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.heart_mouth",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/heart_mouth_1"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/heart_mouth_2"
+      },
+      {
+        "name": "circle_of_inevitability:everlasting/heart_mouth_3"
+      }
+    ]
+  },
+  "everlasting.out_of_heart": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.out_of_heart",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/out_of_heart"
+      }
+    ]
+  },
+  "everlasting.body_taken": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.body_taken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/body_taken"
+      }
+    ]
+  },
+  "everlasting.body_left": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.body_left",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/body_left"
+      }
+    ]
+  },
+  "everlasting.creed": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.creed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/creed",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "everlasting.creed_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.creed_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/creed_ends"
+      }
+    ]
+  },
+  "everlasting.sky_door": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.sky_door",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/sky_door",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.ravings_1": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_1",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.ravings_2": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_2",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.ravings_3": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_3",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.ravings_4": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_4",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.ravings_5": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_5",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_5",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.ravings_takes": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_takes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_takes"
+      }
+    ]
+  },
+  "everlasting.ravings_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.ravings_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/ravings_ends",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "everlasting.remains": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.remains",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/remains"
+      }
+    ]
+  },
+  "everlasting.returns": {
+    "subtitle": "subtitles.circle_of_inevitability.everlasting.returns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:everlasting/returns"
+      }
+    ]
   }
 }

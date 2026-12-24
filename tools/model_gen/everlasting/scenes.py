@@ -30,14 +30,15 @@ from look import Body, grid, look, rot, scene  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 JAVA = os.path.join(HERE, '../../../src/main/java/net/lukario/circleofinevitability')
 EVERLASTING = 'blasphemy_slate/beyonder_characteristics/everlasting/'
-SOURCES = ['combat/SpellFx', EVERLASTING + 'Heaven', EVERLASTING + 'EverlastingFx', EVERLASTING + 'EverlastingFxSongs', EVERLASTING + 'EverlastingFxPreview']
+SOURCES = ['combat/SpellFx', EVERLASTING + 'Heaven', EVERLASTING + 'EverlastingFx', EVERLASTING + 'EverlastingFxSongs', EVERLASTING + 'EverlastingFxPreview',
+           EVERLASTING + 'EverlastingFxHigher', EVERLASTING + 'EverlastingFxSecrets', EVERLASTING + 'EverlastingFxForms', EVERLASTING + 'EverlastingFxDoctrines', EVERLASTING + 'EverlastingFxHigherPreview']
 REEL = 'net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Reel'
 SIZE = (360, 300)
 BACK = (40, 44, 56)
 HIGH = {'player': 1.8, 'pig': 1.4}                                     # where the top of a head is
 FADE_START = .45                                                       # SlashParticle: when a slash begins to fade
 FIRST_PERSON = dict(eye=(0, 1.62, 0), target=(0, 1.45, 5), who='you', fov=70)
-SHEETS = {                                                             # scenes_NAME.png: what begins with these, or name:ticks[@you]
+SHEETS = {                                                             # scenes_NAME.png (higher_NAME.png): what begins with these, or name:ticks[@you]
     'resonance': ['voice_rings', 'ripple', 'reaches', 'resonance', 'mouthpiece'],
     'ravings': ['ravings_burst', 'irresistible'],
     'gates': ['gate_'],
@@ -50,6 +51,13 @@ SHEETS = {                                                             # scenes_
     'songs_2': ['song_mixed', 'song_silver', 'song_gold', 'song_formless', 'song_broken'],
     'first_person': ['voice_rings:4@you', 'critique_melee:8,18@you', 'address:15,95@you', 'let_me_finish:14@you', 'worship:12,24,45@you', 'gate_opens:45@you', 'ravings_burst:14@you', 'word_mixed:4@you', 'word_lead:8@you',
                      'word_bronze:5@you', 'remark_runs:8@you', 'song_lead:52,172@you', 'song_tin:176@you', 'song_bronze:165@you', 'song_iron:12@you', 'song_mixed:176@you', 'song_silver:176@you', 'song_gold:52@you', 'song_formless:180@you'],
+    'higher_secrets': ['secret_'],
+    'higher_wakes': ['wakes_'],
+    'higher_question': ['question', 'there_', 'only_', 'never_'],
+    'higher_doctrines': ['materialism', 'expelled', 'zeno', 'stoicism', 'nihilism', 'share', 'dangerous', 'open_secret'],
+    'higher_forms': ['form_'],
+    'higher_first_person': ['wakes_lead:4@you', 'wakes_silver:8@you', 'dangerous_knowledge:20,40@you', 'open_secret:14@you', 'share_knowledge:14@you', 'question:40@you', 'materialism:60@you', 'zeno:60@you', 'nihilism:14@you', 'there_trades:4@you',
+                            'form_4:12,60@you', 'form_3:16,60@you', 'form_2:12,60@you', 'form_1:14@you', 'form_0:24,80@you'],
 }
 _pictures = {}
 
@@ -199,6 +207,8 @@ def frame(sent, now, eye, target, size, fov, who, bodies):
                 continue
             items.append(Model(e, age, bodies))
     for i, b in bodies.items():
+        if b.get('hidden'):
+            continue
         if b['kind'] == 'pig':
             items.append(Pig(b['at'], b['yaw']))
         elif not (own and i == 1):
@@ -213,10 +223,12 @@ def strip(folder, name, ticks=None, size=SIZE, first_person=False):
     who, eye, target, fov = head['camera']
     view = FIRST_PERSON if first_person else dict(eye=eye, target=target, who=who, fov=fov)
     bodies = {1: dict(at=(0, 0, 0), yaw=0, kind='player'), 2: dict(at=(0, 0, head['far']), yaw=180, kind='pig' if head['pig'] else 'player')}
-    if head['bodies'] != 'both':
+    if head['bodies'] not in ('both', 'form'):
         del bodies[2]
     if head['bodies'] == 'none':
         del bodies[1]
+    if head['bodies'] in ('form', 'worn'):                             # their own body is not drawn, only what is worn on it
+        bodies[1]['hidden'] = True
     ticks = ticks or head['shots']
     return [frame(sent, head['start'] + t, size=size, bodies=bodies, **view) for t in ticks], [f'{name}  {t / 20:.2f} s' + ('  first person' if first_person else '') for t in ticks]
 
@@ -247,7 +259,7 @@ def main(out, *names):
             sheet(folder, os.path.join(out, 'scenes_some.png'), names)
             return
         for name, wanted in SHEETS.items():
-            sheet(folder, os.path.join(out, f'scenes_{name}.png'), wanted)
+            sheet(folder, os.path.join(out, name + '.png' if name.startswith('higher') else f'scenes_{name}.png'), wanted)
 
 
 if __name__ == '__main__':

@@ -37,6 +37,10 @@ public final class Film {
     static World world;
     public static class Who extends ServerPlayer {
         Who() { super(null, null, null, null); }
+        /** It goes on the spot: its place changes for whoever asks, not in the picture. */
+        public void goes(Vec3 way) { at = at.add(way); }
+        public boolean ground = true;
+        @Override public boolean onGround() { return ground; }
         public String name; Vec3 at; float yaw, pitch; UUID id; int num;
         @Override public Vec3 position() { return at; }
         @Override public float getYRot() { return yaw; }
@@ -79,13 +83,13 @@ public final class Film {
     }
     static Who who(String name, int num, Vec3 at, float yaw, float pitch) throws Exception {
         Who w = (Who) U.allocateInstance(Who.class);
-        w.name = name; w.num = num; w.at = at; w.yaw = yaw; w.pitch = pitch; w.id = new UUID(5, num);
+        w.name = name; w.num = num; w.at = at; w.yaw = yaw; w.pitch = pitch; w.id = new UUID(5, num); w.yBodyRot = yaw;
         set(w, Entity.class, "dimensions", EntityDimensions.scalable(0.6f, 1.8f)); set(w, Entity.class, "eyeHeight", 1.62f); set(w, Entity.class, "position", at);
         return w;
     }
     static Beast beast(int num, Vec3 at, float yaw) throws Exception {
         Beast w = (Beast) U.allocateInstance(Beast.class);
-        w.num = num; w.at = at; w.yaw = yaw; w.id = new UUID(6, num);
+        w.num = num; w.at = at; w.yaw = yaw; w.id = new UUID(6, num); w.yBodyRot = yaw;
         set(w, Entity.class, "dimensions", EntityDimensions.scalable(0.9f, 1.4f)); set(w, Entity.class, "eyeHeight", 1.3f); set(w, Entity.class, "position", at);
         return w;
     }
@@ -130,7 +134,7 @@ public final class Film {
     /** What to play. */
     public interface Scene { void play(ServerLevel sl, Who you, LivingEntity target); }
 
-    /** One scene into folder/name.jsonl. bodies: both, you, none. who: camera or you (whose eyes). camera: eye x y z, target x y z, field of view. */
+    /** One scene into folder/name.jsonl. bodies: both, you, none, worn (you, but only what is worn on you is drawn), form (the same, and the other one). who: camera or you (whose eyes). camera: eye x y z, target x y z, field of view. */
     public static void film(File folder, String name, int ticks, String bodies, boolean pig, double far, String who, double[] camera, String shots, Scene scene) throws Exception {
         Later.clear(now); count.clear(); random = RandomSource.create(name.hashCode()); set(world, net.minecraft.world.level.Level.class, "random", random);
         Who you = who("you", 1, Vec3.ZERO, 0, 0);

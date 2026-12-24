@@ -1066,8 +1066,33 @@ public final class ModSounds {
         return sound.get();
     }
 
-    /** The Everlasting Pathway's (tools/model_gen/everlasting/sounds.py): everlasting("gate_opens"). Songs: song_GATE_1 to 5, one for each bar. */
-    public static final java.util.Map<String, RegistryObject<SoundEvent>> EVERLASTING = group("everlasting",
+    /**
+     * How far the loudest of the Everlasting Pathway are sent, in blocks; 0: 16 for every point of volume, like any other sound. How
+     * they fade on the way is attenuation_distance in sounds.json (FAR in tools/model_gen/everlasting/sounds.py).
+     */
+    private static float everlastingCarries(String name) {
+        return switch (name) {
+            case "name" -> 64;
+            case "creed" -> 96;
+            case "heart" -> 128;
+            case "sky_door", "ravings_1", "ravings_2", "ravings_3", "ravings_4", "ravings_5", "ravings_ends" -> 192;
+            default -> name.matches("song_[a-z]+_[1-5]") ? 112 : 0;                             // a bar is played at up to 2.6 times 40 blocks
+        };
+    }
+
+    /**
+     * The Everlasting Pathway's (tools/model_gen/everlasting/sounds.py): everlasting("gate_opens"). Songs: song_GATE_1 to 5, one bar of
+     * 40 ticks each, the fifth is the climax; play them one after another at pitch 1, never at a random one (they would drift apart).
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> EVERLASTING = group("everlasting", ModSounds::everlastingCarries,
+            // passives, keys 1 to 3
+            "resonance_stage", "mouth_opens", "mouth_shuts", "whispers", "ravings_burst", "worship", "gate_opens",
+            "gate_closes", "insight", "word_lead", "word_tin", "word_bronze", "word_iron", "word_mixed",
+            "word_silver", "word_gold", "word_formless", "quill", "praise", "critique", "review_stamp", "murmur",
+            "warned", "address_1", "address_2", "address_3", "hand_raised", "cut_off", "eyes_open", "persuade",
+            "doubt",
+            // key 4: the songs
+            "song_starts", "song_ends", "song_breaks",
             "song_lead_1", "song_lead_2", "song_lead_3", "song_lead_4", "song_lead_5",
             "song_tin_1", "song_tin_2", "song_tin_3", "song_tin_4", "song_tin_5",
             "song_bronze_1", "song_bronze_2", "song_bronze_3", "song_bronze_4", "song_bronze_5",
@@ -1075,7 +1100,23 @@ public final class ModSounds {
             "song_mixed_1", "song_mixed_2", "song_mixed_3", "song_mixed_4", "song_mixed_5",
             "song_silver_1", "song_silver_2", "song_silver_3", "song_silver_4", "song_silver_5",
             "song_gold_1", "song_gold_2", "song_gold_3", "song_gold_4", "song_gold_5",
-            "song_formless_1", "song_formless_2", "song_formless_3", "song_formless_4", "song_formless_5");
+            "song_formless_1", "song_formless_2", "song_formless_3", "song_formless_4", "song_formless_5",
+            // key 5: living Secrets
+            "secret_planted", "secret_lives", "secret_ripe", "secret_acts", "wakes_lead", "wakes_tin", "wakes_bronze",
+            "wakes_iron", "wakes_mixed", "wakes_silver", "wakes_gold", "wakes_formless", "secret_leaps",
+            "secret_gone", "share", "black_book", "open_secret",
+            // key 6: Philosophy and the Mythical Forms
+            "question", "question_moves", "question_stone", "question_mad", "question_lost", "thought_body",
+            "trade_places", "only_a_thought", "never_there", "materialism", "fizzle", "expelled", "zeno",
+            "zeno_holds", "stoicism", "stoicism_due", "nihilism",
+            "form_4", "form_3", "form_2", "form_1", "form_0", "form_ends", "form_voice", "tentacle",
+            // key 7: letters, the Voice, bodies, creeds, the Ravings
+            "letter_folds", "letter_flies", "letter_opens", "letter_1", "letter_2", "letter_3", "letter_4",
+            "letter_5", "letter_6", "letter_7", "letter_8", "letter_9", "letter_10", "aspect",
+            "name_gathers", "name", "name_echo", "listens", "heart", "heart_mouth", "out_of_heart", "body_taken",
+            "body_left",
+            "creed", "creed_ends", "sky_door", "ravings_1", "ravings_2", "ravings_3", "ravings_4", "ravings_5",
+            "ravings_takes", "ravings_ends", "remains", "returns");
 
     /** One of the Everlasting Pathway's sounds (see EVERLASTING). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent everlasting(String name) {
@@ -1088,6 +1129,17 @@ public final class ModSounds {
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {
         java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();
         for (String name : names) map.put(name, sound(prefix + "." + name));
+        return java.util.Collections.unmodifiableMap(map);
+    }
+
+    /** The same, but 'carries' says of each how many blocks far it is sent however loud it is played (0: as far as its volume says). */
+    private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, java.util.function.Function<String, Float> carries, String... names) {
+        java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();
+        for (String name : names) {
+            float far = carries.apply(name);
+            Identifier id = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, prefix + "." + name);
+            map.put(name, far <= 0 ? sound(prefix + "." + name) : SOUNDS.register(prefix + "." + name, () -> SoundEvent.createFixedRangeEvent(id, far)));
+        }
         return java.util.Collections.unmodifiableMap(map);
     }
 

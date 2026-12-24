@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.particles.fx.SlashFx;
+import net.lukario.circleofinevitability.sounds.ModSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -64,8 +65,13 @@ final class EverlastingFxSongs {
         ParticleShapes.modelOn(sl, sign, singer, over(singer, 0.85), sl.getGameTime() * EMBLEM_TURNS % 360, 0, 0);
     }
 
+    /** One bar at exactly its own pitch: the next one takes over where it ends (never EverlastingFx.play, which varies the pitch a little). */
+    private static void bar(ServerLevel sl, Vec3 at, String name, float volume, float pitch) {
+        Spells.sound(sl, at, ModSounds.everlasting(name), volume, pitch);
+    }
+
     static void bar(ServerLevel sl, LivingEntity mouth, Heaven heaven, int bar, int swell, double radius, boolean second) {
-        play(sl, mouth.position(), "song_" + heaven.id + "_" + (bar + 1), (second ? 0.8f : 1.6f) + 0.15f * swell, 1f);
+        bar(sl, mouth.position(), "song_" + heaven.id + "_" + (bar + 1), (second ? 0.8f : 1.6f) + 0.15f * swell, 1f);
         if (bar == 0) emblemOver(sl, mouth, heaven, false);
         if (heaven != Heaven.FORMLESS) {
             int glow = glowOf(heaven);
@@ -86,7 +92,7 @@ final class EverlastingFxSongs {
     }
 
     static void climax(ServerLevel sl, LivingEntity mouth, Heaven heaven, int swell, double radius, boolean second) {
-        play(sl, mouth.position(), "song_" + heaven.id + "_5", (second ? 1f : 2.2f) + 0.2f * swell, 1f);
+        bar(sl, mouth.position(), "song_" + heaven.id + "_5", (second ? 1f : 2.2f) + 0.2f * swell, 1f);
         float grown = (second ? 0.75f : 1f) + 0.1f * swell;
         if (heaven != Heaven.FORMLESS) {
             voiceRings(sl, mouth, heaven == Heaven.LEAD ? 0x9FB0C6 : heaven.rgb, true);

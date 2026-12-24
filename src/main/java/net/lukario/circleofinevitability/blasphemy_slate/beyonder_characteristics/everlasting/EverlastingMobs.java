@@ -71,6 +71,7 @@ public final class EverlastingMobs {
         commentary();
         oratory();
         songs();
+        EverlastingHigherMobs.register();
     }
 
     // =========================
