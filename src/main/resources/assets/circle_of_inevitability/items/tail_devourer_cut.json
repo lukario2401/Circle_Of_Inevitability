@@ -1,0 +1,132 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "circle_of_inevitability:tail_devourer_cut",
+    "cases": [
+      {
+        "when": "spider",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_spider"
+        }
+      },
+      {
+        "when": "skeleton",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_skeleton"
+        }
+      },
+      {
+        "when": "zombie",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_zombie"
+        }
+      },
+      {
+        "when": "creeper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_creeper"
+        }
+      },
+      {
+        "when": "slime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_slime"
+        }
+      },
+      {
+        "when": "enderman",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_enderman"
+        }
+      },
+      {
+        "when": "blaze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_blaze"
+        }
+      },
+      {
+        "when": "witch",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_witch"
+        }
+      },
+      {
+        "when": "guardian",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_guardian"
+        }
+      },
+      {
+        "when": "shulker",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_shulker"
+        }
+      },
+      {
+        "when": "phantom",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_phantom"
+        }
+      },
+      {
+        "when": "breeze",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_breeze"
+        }
+      },
+      {
+        "when": "wither_skeleton",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_wither_skeleton"
+        }
+      },
+      {
+        "when": "warden",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_warden"
+        }
+      },
+      {
+        "when": "livestock",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_livestock"
+        }
+      },
+      {
+        "when": "silverfish",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_silverfish"
+        }
+      },
+      {
+        "when": "evoker",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_cut_evoker"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "circle_of_inevitability:item/tail_devourer_cut_livestock"
+    }
+  }
+}

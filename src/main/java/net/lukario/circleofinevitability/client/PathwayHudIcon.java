@@ -48,6 +48,7 @@ public class PathwayHudIcon {
         ICONS.put("Eternal Edict", icon("blade_of_fate"));              // docs/pathways/eternal_edict/ETERNAL_EDICT.md
         ICONS.put("Second Law", icon("second_law"));                    // docs/pathways/second_law/SECOND_LAW.md
         ICONS.put("Everlasting", icon("everlasting"));                  // docs/pathways/everlasting/EVERLASTING.md
+        ICONS.put("Tail Devourer", icon("tail_devourer"));              // docs/pathways/tail_devourer/TAIL_DEVOURER.md
         ICONS.put("Hanged Man", icon("dark_angel"));                    // docs/pathways/hanged_man/HANGED_MAN.md
         ICONS.put("Death", icon("pale_emperor"));                // the Death pathway (docs/pathways/death/DEATH.md)
         ICONS.put("Eternal Aeon", icon("eternal_aeon"));                // shows once the Pathway exists (docs/pathways/eternal_aeon/ETERNAL_AEON.md)

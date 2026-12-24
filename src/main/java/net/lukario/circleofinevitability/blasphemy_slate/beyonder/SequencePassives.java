@@ -209,6 +209,10 @@ public final class SequencePassives {
         effect("Everlasting", 7, MobEffects.HERO_OF_THE_VILLAGE, 0);                             // Orator: Carrying Voice, cheaper trades
         effect("Everlasting", 4, MobEffects.RESISTANCE, 0);                                      // Philosopher: Partial Godhood
 
+        // ---- Tail Devourer (docs/pathways/tail_devourer/TAIL_DEVOURER.md). Everything that is not a plain effect is in TailDevourerPassives.
+        without("Tail Devourer", MobEffects.SATURATION);                                         // the one Pathway that never stops being hungry
+        effect("Tail Devourer", 4, MobEffects.RESISTANCE, 0);                                    // Sea Monster: Partial Godhood
+
         // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md, "Passives by Sequence"). Also in EternalAeon itself:
         // Beginning, Process, End (every Sequence), Rhythm Master's speed and soft landings (9), Humility (8), the
         // Contractee's speed (7); in EternalAeonDance: seeing the living through walls while you dance (9).
@@ -250,7 +254,24 @@ public final class SequencePassives {
 
     /** A potion effect for one Pathway (its exact name, as in SequenceCommands.PATHWAYS), from this Sequence on. */
     public static void effect(String pathway, int sequence, Holder<MobEffect> effect, int amplifier) {
-        add(pathway, sequence, player -> keepEffect(player, effect, amplifier), effectName(effect, amplifier));
+        add(pathway, sequence, player -> {
+            if (pathway != null || !goesWithout(player, effect)) keepEffect(player, effect, amplifier);
+        }, effectName(effect, amplifier));
+    }
+
+    /** This Pathway does not get an effect that every Pathway gets (one given by effect(sequence, ...)). */
+    public static void without(String pathway, Holder<MobEffect> effect) {
+        Without.MAP.computeIfAbsent(effect.unwrapKey().orElseThrow().identifier().toString(), id -> new java.util.HashSet<>()).add(pathway);
+    }
+
+    /** Effect id -> the Pathways that go without it. In a class of its own, so that it is there when the static block above fills it. */
+    private static final class Without {
+        static final java.util.Map<String, java.util.Set<String>> MAP = new java.util.HashMap<>();
+    }
+
+    private static boolean goesWithout(Player player, Holder<MobEffect> effect) {
+        java.util.Set<String> pathways = Without.MAP.get(effect.unwrapKey().orElseThrow().identifier().toString());
+        return pathways != null && pathways.contains(SoulCore.getPathway(player));
     }
 
     /** Anything else, for every Pathway: the action runs every CHECK_EVERY_TICKS while the player has the Sequence. */

@@ -183,6 +183,13 @@ public final class ModItems {
                             Component.translatable("tooltip.circle_of_inevitability.destiny_thread.use"),
                             Component.translatable("tooltip.circle_of_inevitability.destiny_thread.snaps"))))));
 
+    // What a Tail Devourer cuts out of creatures and cooks: one item each that remembers what it is (tail_devourer/Cuts, Dishes)
+    public static final RegistryObject<Item> TAIL_DEVOURER_CUT = ITEMS.register("tail_devourer_cut", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerCutItem(properties("tail_devourer_cut")));
+    public static final RegistryObject<Item> TAIL_DEVOURER_DISH = ITEMS.register("tail_devourer_dish", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerDishItem(properties("tail_devourer_dish")
+                    .stacksTo(16).rarity(Rarity.UNCOMMON).component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumable.builder().build())));
+
     private static Item.Properties good(String name) {
         return properties(name).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable("tooltip.circle_of_inevitability." + name))));

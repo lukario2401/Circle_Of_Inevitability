@@ -1,0 +1,97 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "circle_of_inevitability:tail_devourer_dish",
+    "cases": [
+      {
+        "when": "ice_lemon_fish",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_ice_lemon_fish"
+        }
+      },
+      {
+        "when": "vampires_consomme",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_vampires_consomme"
+        }
+      },
+      {
+        "when": "moonlit_steak",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_moonlit_steak"
+        }
+      },
+      {
+        "when": "black_insect_cordial",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_black_insect_cordial"
+        }
+      },
+      {
+        "when": "clear_broth",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_clear_broth"
+        }
+      },
+      {
+        "when": "the_judges_roast",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_the_judges_roast"
+        }
+      },
+      {
+        "when": "twins_stew",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_twins_stew"
+        }
+      },
+      {
+        "when": "heart_of_the_deep",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_heart_of_the_deep"
+        }
+      },
+      {
+        "when": "dragon_ragout",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_dragon_ragout"
+        }
+      },
+      {
+        "when": "teachers_pot_roast",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_teachers_pot_roast"
+        }
+      },
+      {
+        "when": "field",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_field"
+        }
+      },
+      {
+        "when": "beyonder",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/tail_devourer_dish_beyonder"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "circle_of_inevitability:item/tail_devourer_dish_field"
+    }
+  }
+}

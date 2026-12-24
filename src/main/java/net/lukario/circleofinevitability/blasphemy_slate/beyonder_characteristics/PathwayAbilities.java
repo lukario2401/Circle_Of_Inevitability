@@ -589,6 +589,22 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingPhilosophy(player, level, sl, true)),
             new Ability("Everlasting", 7, "The Voice", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingTheVoice(player, level, sl, true)),
+
+            // Tail Devourer (docs/pathways/tail_devourer/TAIL_DEVOURER.md)
+            new Ability("Tail Devourer", 1, "Tramp", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerTramp(player, level, sl, true)),
+            new Ability("Tail Devourer", 2, "Glutton", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerGlutton(player, level, sl, true)),
+            new Ability("Tail Devourer", 3, "Gourmet", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerGourmet(player, level, sl, true)),
+            new Ability("Tail Devourer", 4, "Chef", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerChef(player, level, sl, true)),
+            new Ability("Tail Devourer", 5, "Depriver", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerDepriver(player, level, sl, true)),
+            new Ability("Tail Devourer", 6, "Sea Monster and Hydra", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerHydra(player, level, sl, true)),
+            new Ability("Tail Devourer", 7, "Devouring", 2, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerDevouring(player, level, sl, true)),
             // end of Everlasting
             // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
             new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,

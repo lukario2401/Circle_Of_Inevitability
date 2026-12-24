@@ -1,11 +1,15 @@
 package net.lukario.circleofinevitability.item;
 
+import com.mojang.serialization.Codec;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.List;
 
 /** The mod's own item data components (the data a stack carries; the old "metadata"). */
 public final class ModDataComponents {
@@ -19,6 +23,21 @@ public final class ModDataComponents {
                     .persistent(BeyonderCharacteristic.CODEC)
                     .networkSynchronized(BeyonderCharacteristic.STREAM_CODEC)
                     .build());
+
+    /** What a cut was cut from: the id of its taste (tail_devourer/Tastes, Cuts). Its picture goes by it. */
+    public static final RegistryObject<DataComponentType<String>> TAIL_DEVOURER_CUT =
+            DATA_COMPONENTS.register("tail_devourer_cut", () -> DataComponentType.<String>builder()
+                    .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+    /** Which dish it is: "field", "beyonder", or the id of a signature dish (tail_devourer/Dishes). Its picture goes by it. */
+    public static final RegistryObject<DataComponentType<String>> TAIL_DEVOURER_DISH =
+            DATA_COMPONENTS.register("tail_devourer_dish", () -> DataComponentType.<String>builder()
+                    .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+    /** What a dish was made of: a field dish's taste and its seasonings, a Beyonder dish's Pathway. */
+    public static final RegistryObject<DataComponentType<List<String>>> TAIL_DEVOURER_DISH_MADE_OF =
+            DATA_COMPONENTS.register("tail_devourer_dish_made_of", () -> DataComponentType.<List<String>>builder()
+                    .persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
 
     private ModDataComponents() {}
 
