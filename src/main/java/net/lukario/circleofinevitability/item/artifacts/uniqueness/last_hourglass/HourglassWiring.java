@@ -76,7 +76,8 @@ public final class HourglassWiring {
         // ---- part 9: looks and sounds (server-side listeners, if any)
         // (end of part 9)
 
-        // ---- part 10: downsides and unsealed prices
+        // ---- part 10: downsides and unsealed prices (their hooks and listeners: HourglassPrices)
+        HourglassPrices.connect(glass);
         // (end of part 10)
     }
 
