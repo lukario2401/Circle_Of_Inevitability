@@ -70,11 +70,11 @@ final class SecondLawDecline implements SecondLawPart {
     private static final List<String> LIGHTS = List.of("white_angel_halo", "white_angel_daytime", "white_angel_domain", "white_angel_justice",
             "white_angel_fire", "white_angel_afterglow", "white_angel_envoy", "white_angel_kingdom", "white_angel_sun", "hand_of_god_light_of_dawn");
     /** Widest light there is: how far off its middle may be. */
-    private static final double LIGHT_REACH = 128;
+    static final double LIGHT_REACH = 128;
     /** Until when the Demoness's black flame burns on someone, and the tag of its look (Demoness.BURN_TAG). */
     private static final String BLACK_FLAME = "apocalypse_black_flame";
 
-    private static final class Field {
+    static final class Field {
         final LivingEntity caster;
         final ServerLevel sl;
         final long opened, until;                               // until 0: as long as it is paid for
@@ -85,6 +85,8 @@ final class SecondLawDecline implements SecondLawPart {
         /** What each had when it came: ticks of a summon, absorption hearts. */
         final Map<UUID, Integer> time = new HashMap<>();
         final Map<UUID, Float> shield = new HashMap<>();
+        /** What wearing down and going out look like. */
+        Declining.Look look = SecondLawFxHighest::declineWears;
 
         Field(LivingEntity caster, ServerLevel sl, int ticks, double fixed) {
             this.fixed = fixed;
@@ -168,7 +170,7 @@ final class SecondLawDecline implements SecondLawPart {
             Rot.add(one, caster, (one.distanceToSqr(caster) <= NEAR * NEAR ? ROT_NEAR : ROT_FAR) * strength);
             if (one.isAlive()) wear(field, one, strength);
         }
-        wearFields(caster, sl, radius, lights);
+        wearFields(field, radius, lights, 1f);
         flamesGoOut(field, radius);
         SecondLawFxHighest.declineBreathes(sl, caster, radius);
     }
@@ -188,7 +190,7 @@ final class SecondLawDecline implements SecondLawPart {
     }
 
     /** Summons run out sooner; what has no time left to lose falls to pieces; absorption hearts flake off. */
-    private static void wear(Field field, LivingEntity one, float strength) {
+    static void wear(Field field, LivingEntity one, float strength) {
         boolean worn = false;
         float had = Math.max(field.shield.getOrDefault(one.getUUID(), 0f), one.getAbsorptionAmount());
         if (one.getAbsorptionAmount() > 0f) {
@@ -204,24 +206,26 @@ final class SecondLawDecline implements SecondLawPart {
             Marionette.ageSummon(one, Math.max(1, Math.round(all * WEAR * strength)));
             worn = true;
         }
-        if (worn) SecondLawFxHighest.declineWears(field.sl, one.getBoundingBox().getCenter());
+        if (worn) field.look.wears(field.sl, one.getBoundingBox().getCenter());
     }
 
     /** Every enemy field, dome and wall in it grows older than it is; one that is light itself only half as fast. */
-    private static void wearFields(LivingEntity caster, ServerLevel sl, double radius, Set<LivingEntity> lights) {
+    static void wearFields(Field field, double radius, Set<LivingEntity> lights, float strength) {
+        LivingEntity caster = field.caster;
+        ServerLevel sl = field.sl;
         Vec3 at = caster.position();
         Predicate<LivingEntity> enemy = owner -> owner != caster && Spells.isEnemy(caster, owner);
-        for (Zone zone : Zone.near(sl, at, radius, enemy)) SecondLawFxHighest.declineWears(sl, zone.center().add(0, 1, 0));
+        for (Zone zone : Zone.near(sl, at, radius, enemy)) field.look.wears(sl, zone.center().add(0, 1, 0));
         Predicate<LivingEntity> dark = enemy.and(owner -> !lights.contains(owner)), light = enemy.and(lights::contains);
-        Weathering.wear(sl, at, radius, dark, WEAR);
-        Weathering.wear(sl, at, radius, light, WEAR * IN_LIGHT);
+        Weathering.wear(sl, at, radius, dark, WEAR * strength);
+        Weathering.wear(sl, at, radius, light, WEAR * IN_LIGHT * strength);
     }
 
     // =========================
     // Flames
     // =========================
 
-    private static void flamesGoOut(Field field, double radius) {
+    static void flamesGoOut(Field field, double radius) {
         ServerLevel sl = field.sl;
         LivingEntity caster = field.caster;
         boolean blackLasts = isDemonessStronger(caster, sl, radius);
@@ -239,7 +243,7 @@ final class SecondLawDecline implements SecondLawPart {
                 one.getPersistentData().remove(BLACK_FLAME);
                 ParticleShapes.clearModels(sl, one, BLACK_FLAME);
             }
-            SecondLawFxHighest.declineWears(sl, one.getBoundingBox().getCenter());
+            field.look.flameDies(sl, one.getBoundingBox().getCenter());
         }
         field.burning = burning;
         if (BlockAging.mayAge(caster, sl)) firesGoOut(field);
@@ -259,7 +263,7 @@ final class SecondLawDecline implements SecondLawPart {
             if (!field.sl.getBlockState(pos).is(Blocks.FIRE) || field.sl.getBlockState(pos.below()).is(BlockTags.INFINIBURN_NETHER)) continue;
             int seconds = field.flames.getOrDefault(pos, 0) + 1;
             if (seconds < FLAMES_LAST) flames.put(pos, seconds);
-            else field.sl.removeBlock(pos, false);
+            else if (field.sl.removeBlock(pos, false)) field.look.fireDies(field.sl, spot);
         }
         field.flames = flames;
     }
@@ -269,7 +273,7 @@ final class SecondLawDecline implements SecondLawPart {
     // =========================
 
     /** Whose light shines somewhere near. */
-    private static Set<LivingEntity> lightsNear(ServerLevel sl, Vec3 at, double reach) {
+    static Set<LivingEntity> lightsNear(ServerLevel sl, Vec3 at, double reach) {
         Set<LivingEntity> owners = new HashSet<>();
         for (Zone zone : Zone.near(sl, at, reach, owner -> {
             String pathway = Beyonders.pathwayOf(owner);
@@ -278,7 +282,7 @@ final class SecondLawDecline implements SecondLawPart {
         return owners;
     }
 
-    private static boolean isLit(Set<LivingEntity> lights, Vec3 at) {
+    static boolean isLit(Set<LivingEntity> lights, Vec3 at) {
         for (LivingEntity owner : lights) for (String name : LIGHTS) if (Zone.covers(owner, name, at)) return true;
         return false;
     }

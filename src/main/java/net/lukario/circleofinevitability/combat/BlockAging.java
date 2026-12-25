@@ -55,10 +55,13 @@ import java.util.function.Consumer;
  *   BlockAging.next(state)                    // what it becomes, or null
  *   BlockAging.isAged(sl, pos)   BlockAging.original(sl, pos)   BlockAging.restore(sl, pos)   BlockAging.restoreAll(sl)
  *   BlockAging.becomes("stone", "cobblestone")     // one more line of the table, once, in a static block
+ *   BlockAging.turn(caster, sl, pos, ash, 500)     // into a block of your own instead of the table's, with the same way back
+ *   BlockAging.keep(sl, pos, 500)                  // it stays as it is for at least so long from now (a field that holds it)
  *
  * A block can age again and again; its time starts over and it still goes back to what it was first. It goes back when its
  * time is up, when its chunk is unloaded and when the server stops. What somebody has changed meanwhile stays as they left
- * it, and what a player has just placed (TOUCHED ticks) does not age.
+ * it, and what a player has just placed (TOUCHED ticks) does not age. A plant that cannot live on what the ground has become
+ * brings that ground back first, so it is never lost.
  *
  * It never touches block entities, blocks that cannot be broken, or what would drop or let something fall. The mobGriefing
  * rule decides whether anything ages at all (for a mob also BeyonderMobRules.MOBS_CHANGE_BLOCKS); a player ages only what
@@ -194,9 +197,38 @@ public final class BlockAging {
     }
 
     private static boolean ageOne(@Nullable LivingEntity cause, ServerLevel sl, BlockPos pos, int ticks) {
-        if (!sl.isLoaded(pos) || cause instanceof Player player && !sl.mayInteract(player, pos)) return false;
+        if (!sl.isLoaded(pos)) return false;
         BlockState state = sl.getBlockState(pos), next = next(state);
-        if (next == null || state.hasBlockEntity() || next.hasBlockEntity() || state.getDestroySpeed(sl, pos) < 0) return false;
+        return next != null && change(cause, sl, pos, state, next, ticks);
+    }
+
+    /**
+     * This block turns into 'into' for so many ticks, whatever the table says (ground that turns to ash, a plant to nothing).
+     * All the rules of ageing hold, and the way back is the same. False: it may not be changed, it is 'into' already, there is
+     * water in it, or it could not come back: sand or gravel with nothing under it, a plant that should not be there.
+     *
+     * Take care of what stands on it: nothing pops off by itself, but 'into' has to carry it. Turn a plant to air first and
+     * the ground after it; they come back together. Pick an 'into' that neither falls nor changes by itself.
+     */
+    public static boolean turn(@Nullable LivingEntity cause, ServerLevel sl, BlockPos pos, BlockState into, int ticks) {
+        if (!sl.isLoaded(pos) || !mayAge(cause, sl)) return false;
+        BlockState state = sl.getBlockState(pos);
+        if (state == into || !state.getFluidState().isEmpty() || !state.canSurvive(sl, pos)) return false;
+        if (state.getBlock() instanceof FallingBlock && FallingBlock.isFree(sl.getBlockState(pos.below()))) return false;
+        return change(cause, sl, pos, state, into, ticks);
+    }
+
+    /** What has aged here stays as it is for at least so many ticks from now. False: nothing has, or it is something else by now. */
+    public static boolean keep(ServerLevel sl, BlockPos pos, int ticks) {
+        if (!isAged(sl, pos)) return false;
+        Aged aged = find(sl, pos);
+        aged.until = Math.max(aged.until, sl.getGameTime() + ticks);
+        return true;
+    }
+
+    private static boolean change(@Nullable LivingEntity cause, ServerLevel sl, BlockPos pos, BlockState state, BlockState next, int ticks) {
+        if (cause instanceof Player player && !sl.mayInteract(player, pos)) return false;
+        if (state.hasBlockEntity() || next.hasBlockEntity() || state.getDestroySpeed(sl, pos) < 0) return false;
         Long placed = PLACED.get(GlobalPos.of(sl.dimension(), pos));
         if (placed != null && placed + TOUCHED > sl.getGameTime()) return false;
         if (!holds(sl, pos, state, next)) return false;
@@ -285,6 +317,7 @@ public final class BlockAging {
 
     /** Still what the ageing made of it (a crop may have grown and grass may have caught snow, a second slab is somebody's work). */
     private static boolean isStill(BlockState state, BlockState aged) {
+        if (aged.isAir() && state.is(Blocks.SNOW)) return true;                  // it has only snowed in where something withered
         return state == aged || state.is(aged.getBlock()) && !(state.getBlock() instanceof SlabBlock);
     }
 
@@ -302,7 +335,10 @@ public final class BlockAging {
     public static boolean restore(ServerLevel sl, BlockPos pos) {
         boolean still = isAged(sl, pos);
         Aged aged = forget(sl, pos);
-        if (!still || !aged.original.canSurvive(sl, pos)) return false;
+        if (!still) return false;
+        // a plant whose ground has aged under it needs that ground first
+        if (!aged.original.canSurvive(sl, pos) && isAged(sl, pos.below())) restore(sl, pos.below());
+        if (!aged.original.canSurvive(sl, pos)) return false;
         return sl.setBlock(pos, aged.original, QUIETLY);
     }
 

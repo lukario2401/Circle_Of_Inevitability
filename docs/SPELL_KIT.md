@@ -23,7 +23,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Slip out of a domain, a Decree or an abolished rule at the moment it catches you | [`Zone.addEscape`](#slipping-out-of-what-binds) | `combat/` |
 | A mob that everyone sees as a player, with their skin, armor, hands and name (a double, an avatar, a clone, a stolen face) | [`Likeness`](#likeness-a-mob-with-a-players-face) | `combat/` |
 | Real blocks that age for a while and then are what they were (wood sags, stone crumbles, iron rusts, crops wither), a few at a time however wide the field is | [`BlockAging`](#blockaging-blocks-that-age-and-grow-back) | `combat/` |
+| Real blocks that turn into others of your choice for a while (ground to ash, a plant to nothing) and always come back | [`BlockAging.turn`](#turning-blocks-into-something-of-your-own) | `combat/` |
 | Wear down whatever an enemy holds up by power (fields, walls, domes, enclosures, conjured weapons and armor) by a share of its time | [`Weathering.wear`](#weatheringwear-powers-wear-away) | `combat/` |
+| A field of decay of your own: enemies' summons, constructs, absorption hearts and fields crumble in it, and flames go out | [`Declining`](#declining-what-enemies-made-crumbles) | `second_law/` |
 | Make time run slower or faster for one body: walking, flying, striking, jumping and falling together | [`Tempo`](#tempo) | `status/` |
 | Let the next things someone does begin, happen, and lead to nothing | [`InVain`](#invain) | `status/` |
 | Take away ONE ability of someone for a while, not a key and not all of them | [`SpellSeal`](#spellseal) | `status/` |
@@ -6221,6 +6223,22 @@ BlockAging.chain("smooth_stone", "stone", "cobblestone", "gravel");
 
 Used by the Second Law Pathway's Decline.
 
+### Turning blocks into something of your own
+
+`turn` is for ground that becomes what the table does not know. It has all the rules above and the same way back.
+
+```java
+BlockAging.turn(player, sl, pos, ash, 500);     // this block is 'ash' for 25 s. false: it may not be changed, or it is ash already
+BlockAging.keep(sl, pos, 500);                  // it stays as it is for at least 25 s from now: call it while your field holds it
+```
+
+- **Pick a block that stays put.** Nothing that falls, and nothing that changes by itself: concrete powder turns hard in water and would then be somebody else's block. Dead coral blocks and tuff are safe.
+- **What stands on it is your business.** Nothing pops off at once, but the next change beside it would do it. Turn a plant to air first and the ground after it, for the same time. They come back together: a plant whose ground is still something else brings that ground back first.
+- **It refuses** water, sand or gravel with nothing under it, and a plant that should not be where it is, because none of them would come back.
+- **Snow that fell** where a plant had gone is cleared away when the plant returns.
+
+Used by the Ash Desert of The Last Hourglass (`AshDesert`).
+
 ## EatenBlocks: blocks that are gone for a while
 
 Blocks vanish and come back as they were. For a few blocks or for a whole hill.
@@ -6264,6 +6282,21 @@ Weathering.wear(sl, center, radius, owner -> Spells.isEnemy(caster, owner), 0.05
 ```
 
 It reaches every `Zone`, `Dome`, `Wall` and `Enclosure` whose owner passes the test, and every `ConjuredWeapon` and `ConjuredArmor` on such a one; what has no time limit does not wear. Call it once a second for a field. One kind alone: `Zone.wearNear(...)`, `ConjuredWeapon.wear(entity, share)` and so on. `ageNear(..., ticks)` takes a fixed number of ticks instead.
+
+### Declining: what enemies made crumbles
+
+The half of the Second Law Pathway's Decline that is about powers and fire, for a field of decay of your own. It gives no Rot and ages no blocks.
+
+```java
+Declining field = new Declining(caster, sl, (level, at) -> MyFx.crumbles(level, at));   // one for as long as the field lasts
+field.second(24, 1f);                                                                   // once a second, within 24 blocks, at full strength
+```
+
+- Each second at strength 1, enemies' fields, domes, walls, enclosures, conjured gear, summons and absorption hearts lose a twentieth of all they had, and constructs a twentieth of their health. Half of that in purifying light.
+- Whoever has burned for three seconds stops burning, enemy or not. So do burning blocks within 16 blocks, except on netherrack and where blocks may not change.
+- While the same caster has Decline itself open it does nothing, so nothing wears twice. `Declining.Look` has a method for each look.
+
+Used by the Ash Desert of The Last Hourglass.
 
 ### Tempo
 
