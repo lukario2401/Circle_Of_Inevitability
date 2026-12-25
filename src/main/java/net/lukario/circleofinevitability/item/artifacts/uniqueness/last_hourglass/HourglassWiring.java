@@ -29,6 +29,8 @@ public final class HourglassWiring {
         // ---- part 2: Living Sand, Changing Sand
         glass.boon(new LivingSand.Boon());
         LivingSand.connect();
+        glass.boon(new ChangingSand.Boon());
+        ChangingSand.connect();
         // (end of part 2)
 
         // ---- part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete

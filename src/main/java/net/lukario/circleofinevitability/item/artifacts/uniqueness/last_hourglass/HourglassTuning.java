@@ -35,13 +35,21 @@ public final class HourglassTuning {
      * SAND_SYMPTOMS of them while it is sealed. Fever is the toll. Sores make every blow hurt more and spread it to whoever
      * stands beside the victim. Cough stops them, for sand in the lungs. Delirium turns a pack's blows on each other, and a
      * sick one's blow infects too.
+     * Unsealed it has the first SAND_SYMPTOMS_UNSEALED: Fatigue, Laziness and Obesity slow blows and feet, Necrosis turns half
+     * of any healing that One Way did not stop into harm. Then one with each Hour, worse each time: Brittle Blood at Noon
+     * (falls and critical hits tear 8% of max health), Degeneracy at Dusk (it forgets whom it hunts and leaves its pack),
+     * Failing Mind at Midnight (one ability is gone).
+     * Left out on purpose: Senescence (max health gone for good, longer than the glass is there), Short Course (three times the
+     * pace would end each illness early), Tumours (they burst after the glass is gone) and everything that needs a sample.
      */
     public static List<String> SAND_ORDER = List.of("fever", "sores", "cough", "delirium",
-            "fatigue", "necrosis", "laziness", "brittle_blood", "obesity", "degeneracy", "failing_mind");
+            "fatigue", "necrosis", "laziness", "obesity", "brittle_blood", "degeneracy", "failing_mind");
     /** The bearer can be without the glass this long before its own disease leaves everyone (ticks). */
     public static int SAND_GRACE_TICKS = 40;
-    /** Changing Sand: a sick enemy infects within this many blocks. */
-    public static double WIND_REACH = 4;
+    /** Changing Sand: a sick enemy infects within this many blocks, once a second (half as far dormant), up to WIND_RANGE from the bearer. */
+    public static double WIND_REACH = 4, WIND_RANGE = 24;
+    /** The wind looks along at most so many lines of sight a second. */
+    public static int WIND_LOOKS = 64;
     // (end of part 2)
 
     // =========================

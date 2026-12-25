@@ -17,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -256,6 +257,12 @@ public final class LivingSand {
     @SubscribeEvent
     public static void onLastHourglassSandTick(TickEvent.PlayerTickEvent.Post event) {
         if (event.player() instanceof ServerPlayer player && player.tickCount % LOOK_EVERY == 0 && LENT.has(player)) look(player, player.level().getGameTime());
+    }
+
+    /** Who leaves right after the glass left them (LastHourglass.onEnd was PUT_AWAY, look still waits). */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onLastHourglassSandLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && LENT.has(player)) release(player);
     }
 
     @SubscribeEvent
