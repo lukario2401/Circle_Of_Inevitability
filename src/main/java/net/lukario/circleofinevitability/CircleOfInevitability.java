@@ -200,6 +200,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistDealGapGameTests.FUNCTIONS.register(modEventBus);
         // ---- The Last Hourglass: one line for each part's tests
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassHusksGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HoursGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LivingSandGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassRagnarokGameTests.FUNCTIONS.register(modEventBus);
