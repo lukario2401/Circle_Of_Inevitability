@@ -64,7 +64,7 @@ public final class FateSpindleHunterGameTests {
 
     /** A bearer who owes this much, on a floor of stone, with no fight behind them. */
     private static ServerPlayer debtor(GameTestHelper h, Hold hold, int mode, double debt) {
-        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 2, 0, 2))
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 0, 0), new BlockPos(2, 0, 2)))
             if (!h.getBlockState(pos).is(Blocks.STONE)) TestKit.setBlock(h, pos.immutable(), Blocks.STONE.defaultBlockState());
         ServerPlayer p = UniquenessTestKit.bearer(h, U, hold, mode, "spindle-hunted");
         h.addCleanup(ok -> FatedHunter.leaves(p));

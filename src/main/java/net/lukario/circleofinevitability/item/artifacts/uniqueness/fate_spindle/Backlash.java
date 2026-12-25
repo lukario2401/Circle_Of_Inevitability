@@ -55,7 +55,7 @@ public final class Backlash implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("Fate's Backlash: weaving, swapping fates and the Web cost you health, more for a boss or from far off, and leave Wither for "
+        return Component.literal("Fate's Backlash: a weave, a swap of fates, a Web, a Tangle and a Scar cost you health, more for a boss or from far off, and leave Wither for "
                 + SpindleTuning.BACKLASH_WITHER_SECONDS + " s. It never kills you, but with too little health left they fail.");
     }
 
@@ -67,7 +67,7 @@ public final class Backlash implements UniquenessDrawback {
 
         @Override
         public Component describe() {
-            return Component.literal("Torn threads: each weave, swap and Web takes half a heart of max health until you put the spindle away and sleep a full night. "
+            return Component.literal("Torn threads: each time the Backlash is paid for a power, half a heart of max health goes with it, until you put the spindle away and sleep a full night. "
                     + Math.round(SpindleTuning.TORN_LEAVES / 2) + " hearts are always left.");
         }
     }
