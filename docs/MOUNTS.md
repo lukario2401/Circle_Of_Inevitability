@@ -48,3 +48,28 @@ if (RidingMount.summon(player, Mounts.WYVERN)) {
 3. Copy a whistle's `items/`, `models/item/` and `textures/item/` files using the new `basilisk_whistle` name. Add the entity and item names to `lang/en_us.json`. To make it craftable, copy the recipe and recipe-book advancement under `data/circle_of_inevitability/` and update the ingredients, item and recipe IDs.
 
 Run `./gradlew -PmountTests build runGameTestServer` to check the whistle lifecycle, raptor movement and wyvern flight.
+
+## Vehicles with seats
+
+`mount/Coach.java` is a vehicle that an ability calls: whoever called it drives, others get in with a right-click, it climbs what is in the way, floats over water and runs over whoever stands there. The Chaos Primogenitor's Carriage is one (`Mounts.DEMON_CARRIAGE`: four seats, 100 health).
+
+It has no whistle and no body. The ability puts a model on it, so it needs no texture, rig or item.
+
+1. Add a make in `mount/Mounts.java`. Registration creates the entity type, its attributes and an empty client renderer. The arguments are how it drives (movement speed, step height, blocks a tick up a wall, degrees a tick it turns), hitbox width and height, health, and one position for each seat, in blocks from the middle of its floor.
+
+   ```java
+   public static final Coach.Make SLED = coach("bone_sled", new Coach.Drive(0.45, 1.2, 0, 10), 1.6F, 1.8F, 60,
+           new Vec3(0, 0.8, 0.5), new Vec3(0, 0.8, -0.5));
+   ```
+
+2. Call it from the ability, on the server. `null` means that there is no room, or that the caller is riding something already.
+
+   ```java
+   Coach sled = Coach.call(player, sl, Mounts.SLED);
+   if (sled != null) sled.guests(one -> Spells.isFriend(player, one))
+           .looks(10, (coach, speed) -> MyFx.sled(coach, sl, 20, speed));
+   ```
+
+3. Add its name to `lang/en_us.json` as `entity.circle_of_inevitability.bone_sled`.
+
+A coach disappears when it has stood empty for its waiting time, when it is destroyed, and when its owner dies, logs out or changes world. It is never saved. `PrimogenitorCarriage` is a whole example, with what it does to those it runs over.

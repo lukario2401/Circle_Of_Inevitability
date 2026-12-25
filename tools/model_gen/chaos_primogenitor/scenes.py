@@ -13,6 +13,7 @@ Needs what ../everlasting/scenes.py needs: COI_CLASSES, COI_CLASSPATH, JAVA_HOME
 add them (and their Preview) to SOURCES, play their SHOWS in Reel.java, name their sheets in SHEETS. No blocks are drawn, but the trunk that
 the ears, the door and the eye in the bark need (TRUNK).
 """
+import math
 import os
 import re
 import subprocess
@@ -32,6 +33,8 @@ film, THEIRS = theirs.film, theirs.THEIRS
 
 PATHWAY = 'blasphemy_slate/beyonder_characteristics/chaos_primogenitor/'
 SOURCES = ['combat/SpellFx', PATHWAY + 'PrimogenitorFx', PATHWAY + 'PrimogenitorFxPreview']
+SOURCES += [PATHWAY + 'PrimogenitorFxForms', PATHWAY + 'PrimogenitorFxFormsPreview']
+SOURCES += [PATHWAY + 'PrimogenitorFxHigher', PATHWAY + 'PrimogenitorFxHigherPreview']
 REEL = 'net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.Reel'
 SHEETS = {                                                             # scenes_NAME.png: what begins with these, or name:ticks[@you]
     'life': ['life_drawn', 'blood_pays', 'open_wound'],
@@ -53,6 +56,23 @@ SHEETS = {                                                             # scenes_
     'first_person_4': ['seed_flies:4:480x270@you', 'carries_you:12@you', 'heart_takes_you:8,28@you', 'nest:120@you', 'harvest:10,24@you', 'bestow_yourself:12,30@you', 'blooms:30@you', 'surgery_friend:14,30@you', 'surgery_foe:42,54@you', 'stands_on_you:30@you',
                        'merge:8,40,86@you', 'teem:30,60@you'],
 }
+SHEETS.update({f'higher_{k}': v for k, v in {                          # keys 5 and 6 (B7)
+    'shriek': ['shriek', 'everywhere_shriek', 'deadly_shriek', 'cracks_of'], 'curse_wings': ['curse', 'wings', 'feathers'], 'summons_1': ['summon_devil', 'summon_evil_spirit', 'summon_wraith'],
+    'summons_2': ['summon_star_spawn', 'summon_demons', 'possessed', 'star_lifts'], 'egg': ['egg_'], 'paramita_1': ['paramita_wilderness', 'paramita_orchard', 'paramita_underworld'], 'paramita_2': ['paramita_black_lake', 'paramita_eyrie'],
+    'paramita_3': ['pulled_in', 'dead_rise', 'death_knight', 'orchard_egg', 'underworld_takes', 'dragged', 'eyrie_feather'], 'madame': ['carriage', 'pomelo', 'graves_open', 'revenant', 'friend_rises'],
+    'mother': ['conceives', 'goes_out', 'god_'], 'cries_1': ['cry_sun', 'cry_storm', 'cry_winter', 'cry_night', 'cry_grave'], 'cries_2': ['cry_war', 'cry_stars', 'cry_fate', 'cry_mind'], 'passives': ['shed', 'carried_on'],
+    'first_person_1': ['shriek:12,32,36,42:480x270@you', 'everywhere_shriek:4@you', 'curse:12@you', 'wings:6,10,30@you', 'feathers:4,10@you', 'summon_devil:30@you', 'possessed_you:12@you', 'egg_hatches:246@you'],
+    'first_person_2': ['paramita_wilderness:8,18,30,44,110,254:480x270@you', 'paramita_orchard:110@you', 'paramita_underworld:110@you', 'paramita_black_lake:110@you', 'paramita_eyrie:110@you', 'carriage:14@you', 'pomelo:10,16,60@you'],
+    'first_person_3': ['conceives:30,54:480x270@you', 'god_sun:30@you', 'god_mind:30@you', 'cry_sun:22,48@you', 'cry_storm:48@you', 'cry_winter:48@you', 'cry_night:48@you', 'cry_grave:48@you', 'cry_war:48@you', 'cry_stars:62@you', 'cry_fate:48@you', 'cry_mind:62@you', 'shed:14@you', 'carried_on:14@you']}.items()})
+# the Mythical Forms (NAME_flies, NAME_walks: they go, on the spot, from tick 90 on)
+SHEETS.update({f'forms_{k}': v for k, v in {
+    '4': ['form_4:8,20,32,44,120,206,214,224:640x640', 'form_4_flies:80,98,104,109,114'], '3': ['form_3:8,20,32,44,120,206,214,224:640x640', 'form_3_flies:80,98,104,109,114'],
+    '2': ['form_2:6,20,32,46,58,120:640x640', 'form_2_walks:104,112,120', 'form_2:206,216,226'], '1': ['form_1:8,28,42,56,72,130,208,220,240:640x640'],
+    '0': ['form_0:6,18,28,46,110,150,216,228,238,256,308,318:640x640'], 'seed_falls': ['seed_falls:65,68,72,76,79,84:640x420'],
+    'first_person': ['form_4:30,120:640x360@you', 'form_4_flies:104,109@you', 'form_3:120@you', 'form_2:30,120@you', 'form_1:60,120@you', 'form_0:20,120,230@you', 'seed_falls:66,72@you']}.items()})
+# whoever wears one is as large as it is (SHAPES in PrimogenitorForms.java)
+TALL = {'form_4': 8, 'form_3': 8, 'form_2': 12, 'form_1': 9, 'form_0': 12, 'seed_falls': 8}
+theirs.EYES.update({name: high * .9 for name, high in TALL.items()})
 # creatures that have a step walk on the spot
 _STEPS = ' @Override public Vec3 getDeltaMovement() { return System.getenv("STAND") != null ? Vec3.ZERO : new Vec3(0, 0, .1); }'
 TRUNK = ('merge', 'tree_')                                             # these play on a trunk: a post of bark, 3 blocks high, 2 blocks ahead
@@ -80,7 +100,7 @@ def play(folder, *names):
         f.write(world)
     stub, tails = 'net/lukario/circleofinevitability/combat/', os.path.join(HERE, '../tail_devourer/film/stubs')
     files = [os.path.join(pretend, 'Film.java'), os.path.join(THEIRS, 'film/stubs', stub + 'Later.java'), *[os.path.join(tails, stub + n + '.java') for n in ('Spells', 'FogVeil')],
-             os.path.join(THEIRS, 'film/stubs', stub.replace('combat', 'status') + 'HiddenBody.java'), os.path.join(HERE, 'film/java/Reel.java'), *[os.path.join(film.JAVA, s + '.java') for s in SOURCES]]
+             os.path.join(THEIRS, 'film/stubs', stub.replace('combat', 'status') + 'HiddenBody.java'), os.path.join(tails, stub.replace('combat', 'status') + 'GiantForm.java'), os.path.join(HERE, 'film/java/Reel.java'), *[os.path.join(film.JAVA, s + '.java') for s in SOURCES]]
     for command in ([tool + 'javac', '-nowarn', '-proc:none', '-encoding', 'UTF-8', '-cp', path, '-d', out, *files],
                     [tool + 'java', '--enable-native-access=ALL-UNNAMED', '-cp', out + os.pathsep + path, REEL, folder, *names]):
         done = subprocess.run(command, env=env, cwd=folder, capture_output=True, text=True)
@@ -106,12 +126,17 @@ film.HIGH['pig'] = .9                                                  # a pig a
 
 def strip(folder, name, *more, **even):
     def scene(items, *a, **k):
+        if 'LOOK' in os.environ and a[0][0] == a[0][2] == 0:           # LOOK=60: one's own eyes look up by so many degrees
+            a = (a[0], (0, a[0][1] + 5 * math.tan(math.radians(float(os.environ['LOOK']))), 5), *a[2:])
         return _scene([Trunk(), *items] if name.startswith(TRUNK) else items, *a, **k)
     film.scene = scene
+    high = film.HIGH['player']
+    film.HIGH['player'] = next((t for n, t in TALL.items() if name.startswith(n)), high)
     try:
         return _strip(folder, name, *more, **even)
     finally:
         film.scene = _scene
+        film.HIGH['player'] = high
 
 
 film.play, film.SHEETS, film.strip = play, SHEETS, strip

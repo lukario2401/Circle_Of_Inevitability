@@ -49,6 +49,11 @@ public final class ModDataComponents {
             DATA_COMPONENTS.register("primogenitor_bottle", () -> DataComponentType.<String>builder()
                     .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 
+    /** What was in it before it was unborn: the whole creature as it is saved, with its type as "id" (chaos_primogenitor/PrimogenitorEggItem). */
+    public static final RegistryObject<DataComponentType<net.minecraft.world.item.component.CustomData>> PRIMOGENITOR_EGG =
+            DATA_COMPONENTS.register("primogenitor_egg", () -> DataComponentType.<net.minecraft.world.item.component.CustomData>builder()
+                    .persistent(net.minecraft.world.item.component.CustomData.CODEC).networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC).build());
+
     private ModDataComponents() {}
 
     public static void register(BusGroup eventBus) {

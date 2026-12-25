@@ -210,7 +210,7 @@ public final class ModItems {
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorNestItem(good("primogenitor_nest").stacksTo(16)
                     .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6f).alwaysEdible().build())));
     public static final RegistryObject<Item> PRIMOGENITOR_EGG = ITEMS.register("primogenitor_egg", () ->
-            new Item(good("primogenitor_egg").stacksTo(1)));
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorEggItem(good("primogenitor_egg").stacksTo(1)));
 
     private static Item.Properties good(String name) {
         return properties(name).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, new ItemLore(List.of(

@@ -292,6 +292,13 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Find out which sounds of a Pathway were forgotten: a name the code plays that does not exist, a missing file or subtitle, one that is not sent as far as it could be heard | [`PathwaySounds`](#pathwaysounds-what-was-forgotten) | `sounds/` |
 | Keep what somebody swallowed as morsels, each of a kind, with room for so many: spit them out, digest them, or let too many go off inside (a Pathway that eats, an artifact that drinks fire, a bag of storms) | [`Stomach`](#stomach-swallow-spit-digest) | `combat/` |
 | The way to the nearest village, fortress, stronghold... for a memory, a compass, a prophecy, without the server standing still | [`StructureFinder`](#structurefinder-the-way-to-a-structure) | `combat/` |
+| Somebody grows younger step by step: smaller, weaker, a Beyonder loses a Sequence each time, and all of it comes back exactly | [`Unborn`](#unborn-younger-step-by-step) | `status/` |
+| An attack comes to life and changes sides: an arrow turns round and hunts its archer, a flame becomes a small creature that fights for you, a sword bites the hand that holds it | [`BornAttack`](#bornattack-an-attack-comes-to-life) | `combat/` |
+| A vehicle with seats: whoever calls it drives, friends get in, it climbs and runs over enemies (a carriage, a sled, a beast with a howdah) | [`Coach`](#coach-a-vehicle-with-seats) | `mount/` |
+| A place that looks different to everybody in it: other ground, trees, plants, sky and water, and no block is touched | [`Scenery`](#scenery-a-place-that-looks-different) | `combat/` |
+| Can this block be shown in place of that one without anybody falling through or getting stuck | `Scenery.sameToTheTouch(real, seen)` | `combat/` |
+| A place that is a world of its own: who is inside and who is outside do not see, find, strike or hunt each other | [`Seclusion`](#seclusion-a-world-of-its-own) | `combat/` |
+| An egg somebody lays somewhere and comes back out of when they are killed: a phoenix nest, a spare body, a phylactery. It has health, and enemies can break it | [`Hatchery`](#hatchery-an-egg-to-come-back-from) | `combat/` |
 | Whoever should be dead stays on their feet for a few more seconds, and lives if somebody heals them in that time (a last stand, a surgeon's work, a rage that does not notice) | [`StandsOn`](#standson-dead-but-still-on-their-feet) | `status/` |
 | A second pool next to spirituality for a Pathway (life, blood, faith, heat): a cap by Sequence, a counter by the hotbar, what fills it, how it leaks, what pays when it is empty | [`Reserve`](#reserve-a-second-pool) | `combat/` |
 | A creature that takes after another one, serves its parent and grows up: a child, a homunculus, a brood. Of a player it has the face, of a Beyonder the Pathway. Some can be kept for good | [`Offspring`](#offspring-it-takes-after-another-and-grows-up) | `combat/` |
@@ -7314,3 +7321,236 @@ In the bearer's own view `HandGear.bareArm(pose, right, slim, equip, swing)` goe
 - A look that throws is switched off for the session and says so once in the log.
 
 Used by The Fate Spindle: the three women, the small river, the laws in the air and the Judge's blade (`client/fate_spindle/SpindleBearers`, `BladeLook`).
+
+### Hatchery: an egg to come back from
+
+`DeathWard` saves somebody on the spot, `Lingering` lets them come back after a while. `Hatchery` ties the way back to a thing in the world that can be found and broken.
+
+```java
+static final Hatchery EGG = Hatchery.of("my_pathway_egg")          // once, in a static field
+        .health(40)                                                // what it takes to break it
+        .lasts(12000)                                              // it waits ten minutes
+        .hatchesIn(100).returnsWith(0.5f)                          // five seconds after the death, with half their health
+        .waits("Hatching", 0xD9EE7A)                               // the clock by the hotbar meanwhile
+        .onShown(egg -> MyFx.egg(egg.level(), egg.position(), egg.cracked(), egg.id()))    // every 5 seconds, and when it was struck
+        .onStirs((egg, who) -> ...)                                // its owner has died
+        .onHatched((egg, who) -> ...)                              // and stands beside it
+        .onGone(egg -> ...)                                        // broken, too old, or replaced
+        .register();
+
+EGG.lay(player, friend, sl, feet);                                 // for a friend, or (player, player, ...) for oneself. Null: it cannot lie there
+
+@SubscribeEvent(priority = Priority.LOW)                           // after the saves that should go first
+public static boolean onMyDeath(LivingDeathEvent event) {
+    return !event.getEntity().level().isClientSide() && EGG.takes(event.getEntity(), event.getSource());
+}
+```
+
+| Question | Answer |
+|---|---|
+| How many | One of a kind for each person. A new one replaces the old one, wherever it lay |
+| From how far | Any distance, and out of another dimension. Its place is loaded for the hatching |
+| Between death and hatching | Its owner is a spirit nobody sees or touches (`Lingering`) |
+| Broken in that time | They are really dead |
+| Who can break it | Everybody but the one who laid it, its owner and their friends |
+| What it does not save from | What `DeathSaves` refuses: /kill, the void, a strike that no ward stops, a Decree against resurrection |
+
+**Asking.** `EGG.of(friend)`, `EGG.laidBy(player)`, `EGG.remove(egg)`, `Hatchery.isEgg(entity)`; of an egg `health()`, `cracked()` (0 to 1), `ticksLeft()`, `isStirring()`, `whoseName()`, `level()`, `position()`, `body()`.
+
+**Good to know.** It has no look of its own: what takes the blows is a hidden body about as big as a barrel. For `BodyKind` it is a `CONSTRUCT`, so nothing takes root in it or feeds on it. Mobs can lay and hatch as players do. It is not saved: a restart forgets every egg, and whoever was on the way then comes back where they fell.
+
+### Scenery: a place that looks different
+
+For a wilderness somebody unfolds, a dream, a town as it was the night it burned. The world stays as it is: only what the players' games are told changes. So nothing can be lost or duplicated, nothing drops, and mobs and redstone know nothing of it. (Real blocks that change and come back: `BlockAging`, `EatenBlocks`. For one player's eyes only: `Illusions`.)
+
+First the look, in a constant:
+
+```java
+private static final Scenery.Look ASH = Scenery.look()
+        .ground(Blocks.CALCITE, Blocks.DIORITE)                  // earth, grass, sand, gravel, snow. Several blocks: they lie in patches
+        .stone(Blocks.TUFF)                                      // natural stone of all three worlds, and the ore in it
+        .wood(Blocks.BONE_BLOCK).leaves(Blocks.PALE_OAK_LEAVES)
+        .plants(Blocks.DEAD_BUSH, Blocks.AIR)                    // what small grows there. AIR: gone
+        .grows(0.02f, Blocks.DEAD_BUSH)                          // new ones on bare ground, two in a hundred blocks
+        .turns(state -> state.is(Blocks.BRICKS), Blocks.CRACKED_STONE_BRICKS)      // anything else. The first line that fits a block counts
+        .biome("circle_of_inevitability:paramita_wilderness")    // the sky, the water and the tint of grass and leaves
+        .fog(0xC9C5BC, 18, 60);                                  // clear for 18 blocks, nothing left at 60: the world outside is lost in it
+```
+
+Then the place:
+
+```java
+Scenery.at(ASH, caster.position(), 32).lasts(800).open(caster, sl, "my_pathway_ash");
+Scenery.close(caster, "my_pathway_ash");       // before its time
+```
+
+| Call | What it does |
+|---|---|
+| `.height(20)`, `.depth(8)` | How far up and down it reaches. By default as far as to the sides |
+| `.seenBy(player -> ...)` | Who sees it. By default everybody inside |
+| `place.seen(pos)` | What stands there for those who see it (for a test, or an effect that should match) |
+| `place.isSeenBy(player)`, `covers(at)`, `ticksLeft()`, `end()`, `Scenery.isOpen`, `find` | As the names say |
+
+**What may turn into what.** Only blocks that are the same to the touch: the same collision shape, the same water in them, as fast to walk on, and both or neither to climb. A slab does not become a full block, grass does not become ice, and water stays water (its colour is the biome's). A line of the recipe that would break this is passed over for that block, so a recipe cannot go wrong. Chests, signs and everything else that holds something stay as they are. Ask yourself with `Scenery.sameToTheTouch(real, seen)`.
+
+**The sky.** The biome is an ordinary one, sent to the players' games only. For a new one copy a file in `data/circle_of_inevitability/worldgen/biome/paramita_*.json` and change its colours: no world is ever made with it. An id that nobody has written changes nothing.
+
+**What it costs.** It spreads from the middle outward, a chunk each tick: about 1 second for a radius of 32, 3 seconds for 48. Each player is sent two chunks a tick and gets three back a tick when it ends (`PAINTS_PER_TICK`, `SENDS_PER_TICK`, `RETURNS_PER_TICK`). 64 blocks is the most.
+
+**It holds.** A block that really changes, a block somebody clicks, a chunk that is sent again, a player who walks in, dies or joins: all of them see the picture again a few ticks later.
+
+Not in it: digging takes as long as the real block does, a plant that is only a picture still catches the crosshair (so let few grow), and it neither holds nor hides anybody.
+
+### Seclusion: a world of its own
+
+```java
+Seclusion.at(center, 32).lasts(800).open(caster, sl, "my_pathway_place");
+Seclusion.isApart(one, other);                       // does the edge of any such place lie between them
+Seclusion.covers(caster, "my_pathway_place", at);    Seclusion.isOpen(caster, name);    Seclusion.close(caster, name);
+```
+
+Anybody can walk over the edge, both ways, and belongs to the side they are on. Across it:
+
+| | |
+|---|---|
+| Blows, shots, spells | do nothing (only the void and /kill) |
+| Aiming, `Spells.isEnemy`, `Zone` | find nobody on the other side |
+| Mobs | forget whoever they were hunting |
+| Shots in the air | end at the edge |
+| Bodies, armour, names, worn models | are not drawn for the other side |
+
+It holds for friends as well. It has no look: put a `Scenery` with the same size under it. Particles and sounds do go across it, and blocks can be changed from both sides. If somebody should not be able to leave: `Enclosure` or `Dome`.
+
+**A whole ability.** A dream that takes whoever stands near into itself for 20 seconds:
+
+```java
+static AbilityWheel.Result dream(ServerPlayer player, ServerLevel sl) {
+    Scenery.at(DREAM, player.position(), 24).lasts(400).open(player, sl, "my_pathway_dream");
+    Seclusion.at(player.position(), 24).lasts(400).open(player, sl, "my_pathway_dream");
+    return AbilityWheel.Result.DONE;
+}
+```
+
+Both end by themselves when their owner dies, leaves or changes world. Neither is saved. Used by the Chaos Primogenitor's Paramita (`PrimogenitorParamita`).
+
+### Coach: a vehicle with seats
+
+`RidingMount` is a beast with a body for one rider. `Coach` is a vehicle for several, without a body: the ability draws a model on it.
+
+A new make is one line in `mount/Mounts.java`, because its box and its seats belong to the entity type:
+
+```java
+//                                              speed  step climbs turns   width height health   the seats: x to its left, y up, z to the front
+public static final Coach.Make SLED = coach("bone_sled", new Coach.Drive(0.45, 1.2, 0, 10), 1.6F, 1.8F, 60,
+        new Vec3(0, 0.8, 0.5), new Vec3(0, 0.8, -0.5));
+```
+
+`speed` is the movement speed attribute (the fastest horse has 0.34, the carriage 0.5), `climbs` how many blocks a tick it goes up a wall (0: not at all), `turns` how many degrees a tick it follows the driver's view.
+
+```java
+Coach sled = Coach.call(player, sl, Mounts.SLED);                          // it stands there and they sit in it. null: no room
+if (sled == null) return AbilityWheel.Result.REFUSED;
+sled.guests(one -> Spells.isFriend(player, one))                           // who may get in with a right-click
+    .runsOver(0.2, one -> Spells.isEnemy(player, one), one -> Spells.strike(player, one, 14))      // from that speed on, each once a second
+    .looks(10, (coach, speed) -> MyFx.sled(coach, sl, 20, speed))          // now, and every 10 ticks
+    .waits(400)                                                            // stands empty for 20 seconds, then it is gone
+    .onEnd(coach -> MyFx.gone(sl, coach.position()));
+```
+
+- Whoever sits in the first seat drives. When they get out, the next one has the reins.
+- A mob can call one as well: it is driven at whoever that mob is fighting.
+- It has health and can be destroyed, but not by those who may ride it. Nobody in it takes a fall. It floats over water.
+- `sled.drivesOff()` ends it. It also ends when its owner dies, logs out or changes world. It is never saved.
+
+Used by the Chaos Primogenitor's Carriage (`PrimogenitorCarriage`).
+
+## BornAttack: an attack comes to life
+
+What an attack becomes goes by what it was.
+
+| The attack | What is born |
+|---|---|
+| A shot (arrow, trident, potion) | It stops in the air for half a second, turns round and follows whoever sent it for 5 seconds |
+| An ability whose name says no element | The same, as a model of yours (`thrown`). Without a model it is a creature of force |
+| A flame, bolt, beam, blast or other magic | A small creature of that element. Its health is the damage the attack would have done, its blow a quarter of that (2 to 12) |
+| A blow with a weapon, a claw, a fist | It does not land, and the attacker takes it |
+
+```java
+private static final BornAttack BORN = BornAttack.named("my_class_born")
+        .lives(200)                                          // ticks a creature stays (default 200)
+        .most(8)                                             // creatures one owner has at once, the oldest goes (default 8)
+        .thrown(MY_MODEL)                                    // the look of an ability that hunts its caster (optional)
+        .strikes((owner, target, damage) -> ...)             // how a bite and a thrown ability hurt (default Spells.strike)
+        .onBorn((owner, by, sl, at, rgb) -> MyFx.eye(sl, at, rgb))       // once for each attack; 'by' may be null
+        .onCreature((creature, sl, element, ticks) -> MyFx.body(...))    // its look: the body under it cannot be seen
+        .onBite((attacker, sl) -> MyFx.bites(attacker));
+```
+
+| Call | When |
+|---|---|
+| `BORN.bear(victim, event.getSource(), event.getAmount())` | in `LivingAttackEvent`. True: cancel it |
+| `BORN.whenever(one -> isAwake(one))` | once, in a static block: shots are born as they arrive, also those that only splash |
+| `BornAttack.elementOf(creature)` | `fire lightning frost dark light force`, or `""` |
+
+- **What still lands:** falls, standing in fire, poison and hunger, `/kill`, thorns, a strike that pierces every ward, a friend's blow, a shot that was sent back once already, and harm that is an echo (`PassedOn`).
+- **No loops:** what it does is an echo itself. Two who both have it never throw one attack back and forth.
+- **A beam is one attack:** ten hits of one cast make one creature that grows with each of them (`WhatHit`).
+- What comes along with the attack in that tick (a harmful effect, a push) does not come through.
+- An element is one line in `BornAttack.ELEMENTS`: its id, colour, which of `Maw`'s elements it takes in, and what its touch does.
+
+**Example: a mirror that wakes for five seconds:**
+
+```java
+private static final PlayerSet AWAKE = PlayerSet.untilLogout();
+private static final BornAttack MIRROR = BornAttack.named("mirror").most(4);
+static { MIRROR.whenever(AWAKE::has); }
+
+@SubscribeEvent
+public static boolean onMirrorStruck(LivingAttackEvent event) {
+    return AWAKE.has(event.getEntity()) && MIRROR.bear(event.getEntity(), event.getSource(), event.getAmount());
+}
+```
+
+Different from its neighbours: `Maw` swallows what flies and tells you what it was, `Graft` sends a shot straight back once, `UseWard` makes one use come to nothing.
+
+Used by the Chaos Primogenitor Pathway for The Attack Lives and the form of Sequence 0 (`PrimogenitorSin`).
+
+## Unborn: younger, step by step
+
+Every step makes a creature smaller and its blows weaker, and a Beyonder loses the abilities of its highest Sequence, then of the next. What stands at the end is yours to say.
+
+```java
+boolean began = Unborn.steps(5, 40)                 // five steps, one every 2 seconds
+        .smaller(1 / 6f)                            // each takes this share of its size (default a sixth)
+        .weaker(0.15f)                              // and of its damage (default 0.15)
+        .keepsAbilities()                           // a Beyonder loses none (default: a Sequence each step)
+        .bossesToo()                                // a boss goes all the way (default: it stops halfway)
+        .asLong(one -> caster.isAlive())            // asked every tick: false breaks it off
+        .comesBack(60, 20)                          // after the last step: 3 seconds later one step back every second (default: all at once)
+        .onStep((one, step) -> ...)                 // 1 to 5
+        .onUnborn(one -> ...)                       // the last step is done
+        .onHalfway(one -> ...)                      // a boss is itself again
+        .onBroken(one -> ...)                       // it was broken off
+        .begin(target);                             // false: it is growing younger already
+```
+
+| Ask | |
+|---|---|
+| `Unborn.isGoing(one)` | is it growing younger, or coming back |
+| `Unborn.step(one)` | how many steps younger it is now, 0 for everybody else |
+| `Unborn.end(one)` | it is itself again, at once and without a word |
+
+- **It all comes back exactly.** The size is an attribute that is never saved. Weakness and seals are laid for two seconds and laid again while it lasts, so a death, a logout or a crash leaves nothing behind.
+- **What is sealed:** keys (`KeySeal`) and single wheel entries (`SpellSeal`) of its Pathway, by the Sequence each one needs. Seals of somebody else that last longer are left alone. Passives stay.
+- **Bosses** (`Spells.isBoss`) are themselves again after half of the time; what that costs them is for `onHalfway`.
+- It has no look, does no damage, and does not take anybody out of the world.
+
+**Example: a potion of youth,** a third smaller for ten seconds, and nothing else:
+
+```java
+Unborn.steps(1, 1).smaller(1 / 3f).weaker(0).keepsAbilities().bossesToo().comesBack(200, 1).begin(drinker);
+```
+
+Different from its neighbours: `Toy` makes something small at once and for a set time, `GiantForm` makes a form with reach and madness, `Devoured` takes one ability for good.
+
+Used by the Chaos Primogenitor Pathway for Unborn (`PrimogenitorUnborn`), which makes an egg of what is left.

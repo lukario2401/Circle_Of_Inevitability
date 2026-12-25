@@ -49,6 +49,63 @@ public class Reel {
                 show.play().play(sl, you, System.getenv("SELF") != null ? you : t);
             });
         }
+        forms(f, Arrays.copyOfRange(a, 1, a.length));
+        higher(f, Arrays.copyOfRange(a, 1, a.length));
+    }
+
+    /** Keys 5 and 6 (PrimogenitorFxHigherPreview): the first Shot whose prefix fits counts. */
+    static final double[] SKY = {15, 5, -20, 0, 7, 2, 62}, LAND = {17, 15, -20, 0, 1, 3, 62};
+    static final List<Shot> HIGHER_SHOTS = List.of(
+        new Shot("shriek", 7, "both", "8,18,26,32,35,38,44,52", -9, 4.4, -1, 0, 1.6, 6, 62), new Shot("everywhere_shriek", 7, "both", "3,7,12,18", LAND), new Shot("deadly_shriek", 3.2, "both", "3,7,14,24", CLOSE), new Shot("cracks_of", 5, "you", "3,8,16", BOTH),
+        new Shot("curse", 3.4, "both", "4,8,12,28,56,70,102,116", 2.6, 2.3, 6.6, 0, 1.2, 3.2, 48), new Shot("wings", 5, "you", "3,8,12,22,26,30,34,38,95,110,132,204,210", -2.2, 3.4, -5.4, 0, 1.5, 0, 58), new Shot("feathers", 7, "both", "2,5,9,14,20", -7, 3, -1, 0, 1.4, 3, 58),
+        new Shot("summon_demons", 5, "figure", "10,18,26,40,60,84,126", -5.4, 2.8, -.6, 0, 1.6, 5.4, 58), new Shot("summon_star_spawn", 4.4, "figure", "8,14,20,28,46,84,130", -4.2, 3.0, -1.6, 0, 2.6, 4.4, 66), new Shot("summon_", 4.4, "figure", "8,14,22,34,60,84,130", -3.4, 2.5, .2, 0, 1.4, 4.4, 56),
+        new Shot("possessed_you", 5, "you", "6,20", FRONT), new Shot("possessed", 3.4, "both", "4,12,30", CLOSE), new Shot("star_lifts", 3.8, "both", "5,12,22,30", -3.2, 2.6, .4, 0, 1.4, 3.8, 56),
+        new Shot("egg_hatches", 5, "you", "8,20,58,63,104,150,200,226,246,262", -2.6, 2.1, .4, 0, .8, 2.8, 48), new Shot("egg_breaks", 5, "you", "30,42,46,60", -2.6, 2.1, .4, 0, .8, 2.8, 48),
+        new Shot("paramita_", 5, "both", "8,14,20,26,32,44,110,200,246,254,266,276", LAND), new Shot("pulled_in", 3.6, "both", "4,8,14,20", CLOSE), new Shot("dead_rise", 5, "you", "6,16,30", -3, 2.6, .8, 0, 1.0, 4, 54), new Shot("death_knight", 4.4, "figure", "6,14,24,60", -3.2, 2.6, .2, 0, 1.5, 4.4, 56),
+        new Shot("orchard_egg", 5, "you", "4,12,16,24", -4.4, 3.4, -.6, 0, 2.2, 4, 66), new Shot("underworld_takes", 3.6, "both", "6,14,26,38", CLOSE), new Shot("dragged", 3.6, "both", "5,10,20,30", CLOSE), new Shot("eyrie_feather", 4, "both", "1,2,4,10", -3.6, 3, .4, 0, 2.6, 4, 70),
+        new Shot("carriage_runs", 3.4, "both", "3,8", CLOSE), new Shot("carriage", 5, "figure", "3,7,14,40,70,100,116,120", -7, 4.4, 9.6, 0, 1.9, 6, 60), new Shot("pomelo", 3.4, "both", "8,14,18,26,60,110", 5.4, 3.4, 6.4, 0, 1.5, 1.4, 60),
+        new Shot("graves_open", 5, "you", "8,18,34,56,74", -3.4, 3.2, .8, 0, .7, 4, 54), new Shot("revenant", 3.2, "both", "6,30", CLOSE), new Shot("friend_rises", 3.6, "both", "8,18,26,44", CLOSE),
+        new Shot("conceives", 7, "you", "6,14,30,47,54,84,150", 2.0, 2.3, 3.2, 0, 1.2, .3, 50), new Shot("goes_out", 7, "you", "36,44,54", 2.0, 2.3, 3.2, 0, 1.2, .3, 50), new Shot("god_", 3.6, "both", "8,24,46,56", 2.1, 2.1, 2.9, 0, 1.2, 1.0, 58),
+        new Shot("cry_sun", 6, "both", "24,34,48,80", 17, 2.4, -18, 0, 9, 2, 76), new Shot("cry_", 6, "both", "24,34,48,62,90", SKY), new Shot("shed", 5, "you", "4,14,26,40", 3.0, 2.2, -2.6, 0, .9, -.2, 48), new Shot("carried_on", 5, "you", "8,20,32,46", -5, 3, .4, 0, .8, 2.4, 56));
+
+    private static void higher(File f, String... names) throws Exception {
+        for (PrimogenitorFxPreview.Show show : PrimogenitorFxHigherPreview.SHOWS) {
+            if (names.length > 0 && Arrays.stream(names).noneMatch(show.name()::startsWith)) continue;
+            Shot shot = HIGHER_SHOTS.stream().filter(s -> show.name().startsWith(s.prefix)).findFirst().orElseThrow(() -> new RuntimeException("no Shot for " + show.name()));
+            boolean figure = shot.bodies.equals("figure");
+            Film.film(f, show.name(), show.ticks(), figure ? "both" : shot.bodies, System.getenv("PIG") != null, shot.far, "camera", camera(shot), shot.shots, (sl, you, t) -> {
+                if (figure) HiddenBody.hide(t, show.ticks());
+                show.play().play(sl, you, System.getenv("SELF") != null ? you : t);
+            });
+        }
+    }
+
+    /** The Mythical Forms (PrimogenitorFxFormsPreview): how tall they are, and from where. */
+    record FormShot(String name, float tall, String shots, double... camera) {}
+    static final List<FormShot> FORM_SHOTS = List.of(
+        new FormShot("form_4", 8, "8,20,32,44,110,150,206,214,224", 7, 5, 12, 0, 4.4, 0, 48), new FormShot("form_3", 8, "8,20,32,44,110,150,206,214,224", 7, 5, 12, 0, 4.4, 0, 48), new FormShot("form_2", 12, "6,20,32,46,58,110,206,216,226", 13, 7, 24, 0, 8, 0, 46),
+        new FormShot("form_1", 9, "8,28,42,56,72,130,208,220,240", 30, 15, 50, 0, 18, 0, 52), new FormShot("form_0", 12, "6,18,28,46,110,216,228,238,256,308,318", 8, 7, 17, 0, 6, 0, 52), new FormShot("seed_falls", 8, "65,68,72,76,79,84", -11, 5, 5, 0, 4, 3, 52));
+
+    /** NAME as it stands on the ground, NAME_flies in the air on the spot (from tick 90 on it goes forward), NAME_walks on the ground. */
+    private static void forms(File f, String... names) throws Exception {
+        for (PrimogenitorFxPreview.Show show : PrimogenitorFxFormsPreview.SHOWS) for (String how : List.of("", "_flies", "_walks")) {
+            if (names.length > 0 ? Arrays.stream(names).noneMatch(n -> (show.name() + how).startsWith(n)) : !how.isEmpty()) continue;
+            FormShot shot = FORM_SHOTS.stream().filter(s -> s.name.equals(show.name())).findFirst().orElseThrow(() -> new RuntimeException("no FormShot for " + show.name()));
+            String other = System.getenv("CAM");
+            Film.film(f, show.name() + how, show.ticks(), show.name().equals("seed_falls") ? "form" : "worn", true, 7, "camera", other == null ? shot.camera : Arrays.stream(other.split(",")).mapToDouble(Double::parseDouble).toArray(), shot.shots, (sl, you, t) -> {
+                try {
+                    var size = net.minecraft.world.entity.Entity.class.getDeclaredField("dimensions");
+                    var eyes = net.minecraft.world.entity.Entity.class.getDeclaredField("eyeHeight");
+                    size.setAccessible(true);
+                    eyes.setAccessible(true);
+                    size.set(you, net.minecraft.world.entity.EntityDimensions.scalable(shot.tall / 3, shot.tall));
+                    eyes.setFloat(you, shot.tall * 0.9f);
+                } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+                you.ground = !how.equals("_flies");
+                if (!how.isEmpty()) net.lukario.circleofinevitability.combat.Later.times(sl, 90, 1, show.ticks() - 90, i -> you.goes(new net.minecraft.world.phys.Vec3(0, 0, i % 2 == 0 ? 0.2 : -0.2)));
+                show.play().play(sl, you, t);
+            });
+        }
     }
 
     /** From another side: CAM="x,y,z,at x,at y,at z,fov" (the one who casts stands at 0,0,0 and looks along +z). */

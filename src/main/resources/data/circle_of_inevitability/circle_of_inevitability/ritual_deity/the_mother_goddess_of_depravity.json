@@ -1,0 +1,167 @@
+{
+  "name": "The Mother Goddess of Depravity",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/chaos_primogenitor/new_life_ritual.png",
+  "domain": "The Mother of All Things that Should Not Have Been; The Garden Beneath the Roots; The One Who Hums Beside Every Cradle. A Divine Mother of the Chaos Primogenitor Pathway near you hears your prayers, and may answer.",
+  "offering": "minecraft:egg",
+  "task": {
+    "kind": "delivery",
+    "description": "Bring 16 eggs to this altar and hand them in. She will look after them.",
+    "count": 16,
+    "reward": 12,
+    "cooldown_seconds": 180,
+    "item": "minecraft:egg"
+  },
+  "blessing": {
+    "name": "The Fruitful Path",
+    "per_rank": "Whatever lives has a mother.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "You were given more than you need: 1 max health.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "Wounds close like bark: 4 seconds of regeneration when wounded.",
+        "pulses": [
+          {
+            "when": "wounded",
+            "effect": "minecraft:regeneration",
+            "ticks": 80
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "You stand as if you had roots: 5% knockback resistance.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:knockback_resistance",
+            "amount": 0.05,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "Something stirs in whoever means you harm: a hostile near you is weakened for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:weakness",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "A thicker skin: half a point of armour.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:armor",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "Leaves fall slowly: 3 seconds of slow falling, and one block further unhurt.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:safe_fall_distance",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "falling",
+            "effect": "minecraft:slow_falling",
+            "ticks": 60
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "A second, smaller heartbeat: another 1 max health and 0.5 attack damage.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          },
+          {
+            "attribute": "minecraft:attack_damage",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:egg",
+      "count": 16,
+      "points": 8
+    },
+    {
+      "item": "minecraft:hay_block",
+      "count": 4,
+      "points": 8
+    },
+    {
+      "item": "minecraft:golden_carrot",
+      "count": 4,
+      "points": 12
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "statistic",
+      "description": "Let there be more of them: breed animals four times.",
+      "count": 4,
+      "reward": 12,
+      "cooldown_seconds": 240,
+      "statistic": "minecraft.custom:minecraft.animals_bred"
+    },
+    {
+      "kind": "assembly",
+      "description": "Fill the nest: gather six living chickens within eight blocks of this altar at the same time.",
+      "count": 6,
+      "reward": 16,
+      "cooldown_seconds": 480,
+      "targets": [
+        "minecraft:chicken"
+      ]
+    },
+    {
+      "kind": "procession",
+      "description": "Lure cave spider, silverfish, zombie villager into the eight-block ring: all that came into the world wrong. Approach them outside the ring first, then kill them at the table yourself.",
+      "count": 2,
+      "reward": 14,
+      "cooldown_seconds": 240,
+      "targets": [
+        "minecraft:cave_spider",
+        "minecraft:silverfish",
+        "minecraft:zombie_villager"
+      ]
+    },
+    {
+      "kind": "delivery",
+      "description": "Bring 16 bone meal to this altar and hand it in, for the garden.",
+      "count": 16,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "item": "minecraft:bone_meal"
+    }
+  ]
+}

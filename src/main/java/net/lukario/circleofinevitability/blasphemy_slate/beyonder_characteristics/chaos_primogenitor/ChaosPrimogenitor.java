@@ -165,6 +165,7 @@ public final class ChaosPrimogenitor {
                 "The enemy you look at and those beside it do less damage and have less armour for 20 seconds. It goes on top of itself three times.");
         entry(BANSHEE_KEY, "wings", "Wings", BANSHEE, 2500, 0, PrimogenitorBanshee::wings,
                 "Unfold your chestnut wings, or fold them. You fly for as long as you like. In a fight they cost Life after the first 20 seconds. Unfolding them throws back whoever stands close.");
+        BANSHEE_KEY.free(PrimogenitorBanshee::hasWings);          // folding them
         entry(BANSHEE_KEY, "feathers", "Feathers", BANSHEE, 1200, 4, PrimogenitorBanshee::feathers,
                 "Seven feathers with edges at the enemy you look at. The cursed they do not miss.");
         entry(BANSHEE_KEY, "evil_summoning", "Evil Summoning", BANSHEE, 4500, 40, PrimogenitorSummons::evilSummoning,
@@ -175,14 +176,17 @@ public final class ChaosPrimogenitor {
         MADAME_KEY.group("Madame");
         entry(MADAME_KEY, "paramita", "Paramita", MADAME, 12000, 60, PrimogenitorParamita::paramita,
                 "Unfold your wilderness, and pull in every enemy near who carries a seed or a curse of yours. What it is like depends on where you unfold it. It counts as your ground. Again to fold it.");
+        MADAME_KEY.free(PrimogenitorParamita::isUnfolded);        // folding it
         entry(MADAME_KEY, "carriage", "Carriage", MADAME, 9000, 30, PrimogenitorMadame::carriage,
                 "A black carriage drawn by two demons, for you and three friends. It climbs what is in the way and runs over enemies.");
+        MADAME_KEY.free(PrimogenitorCarriage::isInside);          // driving off
         entry(MADAME_KEY, "pomelo_sago", "Pomelo Sago", MADAME, 10000, 40, PrimogenitorMadame::pomeloSago,
                 "An oak branch wreathed in mistletoe, shaken once: for 8 seconds dew falls around you. It heals friends, takes what is foul off them and gives spirituality back.");
         entry(MADAME_KEY, "resurrection", "Resurrection", MADAME, 15000, 80, PrimogenitorMadame::resurrection,
                 "Something that died near where you look gets up for seven days, part corpse, part monster, and serves you. A friend who died in the last minute stands again where they fell.");
         entry(MADAME_KEY, "mythical_form", "Mythical Form", MADAME, 12000, 60, PrimogenitorForms::mythicalForm,
                 PrimogenitorForms::description);
+        MADAME_KEY.free(PrimogenitorForms::isIn);                 // ending it
         MADAME_KEY.group("Divine Mother");
         entry(MADAME_KEY, "divine_conception", "Divine Conception", MOTHER, 20000, 60, PrimogenitorConception::divineConception,
                 "For up to 40 seconds what strikes you is food for the light in your arms: abilities, shots, flames, bolts, but no sword. What fed it most decides which god it becomes, and you have its nature for 2 minutes.");
@@ -211,7 +215,8 @@ public final class ChaosPrimogenitor {
         entry(ORIGIN_KEY, "unborn", "Unborn", PRIMOGENITOR, 58000, 120, PrimogenitorSin::unborn,
                 "The enemy you look at grows younger for 10 seconds, smaller and weaker, until it has not been born yet. An ordinary creature ends as an egg that you can keep.");
         entry(ORIGIN_KEY, "the_next_universe", "The Next Universe", PRIMOGENITOR, 78400, 200, PrimogenitorUniverse::theNextUniverse,
-                "A seed of light over your head: the universe after this one. Feed it with what dies, with your children and your Life. When it is born every enemy in reach burns and you and your friends are newborn. It can be broken before.");
+                "A seed of light over your head: the universe after this one. Feed it with what dies, with your children and your Life. When it is born every enemy in reach burns and you and your friends are newborn. It can be broken before. Hold sneak to send it your children and your Life.");
+        ORIGIN_KEY.free(PrimogenitorUniverse::isUp);              // letting it be born
         PARTS.forEach(PrimogenitorPart::setUp);
     }
 
@@ -225,11 +230,18 @@ public final class ChaosPrimogenitor {
         LIFE.put(key, life);
         wheel.entry(key, PrimogenitorFx.WHEEL + key, name, sequence, cost, 0, cast)
                 .description(player -> text.apply(player) + (life > 0 ? " Costs " + PrimogenitorLife.price(player, key) + " Life." : ""));
-        if (life > 0) wheel.needs(player -> PrimogenitorLife.lacks(player, PrimogenitorLife.price(player, key)));
+        if (life > 0) wheel.needs(player -> lacks(player, key));
     }
 
     private static void entry(AbilityWheel wheel, String key, String name, int sequence, int cost, int life, AbilityWheel.Cast cast, String text) {
         entry(wheel, key, name, sequence, cost, life, cast, player -> text);
+    }
+
+    /** Why they cannot pay an entry's Life now, or "". For True Resurrection only the pool counts: a life for a life. */
+    private static String lacks(ServerPlayer player, String key) {
+        int price = PrimogenitorLife.price(player, key);
+        if (key.equals("true_resurrection") && PrimogenitorLife.amount(player) < price) return "This asks for " + price + " Life, and your blood does not count here.";
+        return PrimogenitorLife.lacks(player, price);
     }
 
     private ChaosPrimogenitor() {}

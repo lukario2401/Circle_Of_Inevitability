@@ -16,8 +16,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 PARTS = ('models', 'particles')
-SCRIPTS = ('villainy', 'garden', 'spells', 'seeds', 'giving')
-SHELVES = ('', 'higher', 'highest')
+SCRIPTS = ('villainy', 'garden', 'spells', 'seeds', 'giving', 'banshee', 'summons', 'wilderness', 'mother', 'forms')
+SHELVES = ('', 'higher', 'highest', 'forms')
 
 
 def models(assets, only=()):

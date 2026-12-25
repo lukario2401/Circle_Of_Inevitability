@@ -401,6 +401,7 @@ def line_leaves():
 
 
 def main(assets):
+    import higher_particles  # noqa: F401  those of keys 5 and 6
     folder, out = os.path.join(assets, FOLDER), []
     os.makedirs(folder, exist_ok=True)
     for old in os.listdir(folder):

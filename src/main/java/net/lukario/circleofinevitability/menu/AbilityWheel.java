@@ -164,7 +164,7 @@ public final class AbilityWheel {
         public boolean described() { return described; }
         /** What this player still lacks for it besides the Sequence (see needs), or "". */
         public String missing(Player player) {
-            if (needs == null || !(player instanceof ServerPlayer one)) return "";
+            if (needs == null || !(player instanceof ServerPlayer one) || free != null && free.test(one)) return "";
             String why = needs.apply(one);
             return why == null ? "" : why;
         }
