@@ -6094,6 +6094,7 @@ Cases.infect(victim, owner, false);      // by itself: whom the disease spares d
 | `showsInAll(owner)` | Its symptoms show in the undead, golems and spirits too. Asked when they catch it |
 | `sparesNobody(owner)` | It spreads to animals and villagers too |
 | `spares(owner, victim)` | It does not spread to this one, `sparesNobody` or not. On purpose it can still be given |
+| `leavesOut(owner, victim, symptom)` | This symptom does not show in this victim (a boss, say). Asked only about symptoms that rules have brought (`instead`, `more`), never about what an owner raised themself |
 
 - **The ids** are those of `Trait` (`Symptoms`, `RareSymptoms`, `Carriers`): `fever`, `sores`, `cough`, `fatigue`, `delirium`, `laziness`, `obesity`, `degeneracy`, `necrosis`, `tumours`, `brittle_blood`, `failing_mind`, `short_course`, `senescence`...
 - **When an answer changes**, say so: `Cases.reshape(owner)` gives everyone ill the new form (what stays goes on undisturbed, only what is gone ends and only what is new begins), and `Cases.forgetImmunity(owner)` lets those who had it catch it again. `Cases.remake(owner)` begins all of it again; a Failing Mind then forgets another ability.

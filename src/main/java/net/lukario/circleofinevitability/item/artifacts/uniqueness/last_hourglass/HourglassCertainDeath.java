@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -29,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * without landing a blow the next one cannot miss: a hit by hand lands whatever would have turned it aside, and a swing
  * at the air finds the nearest foe before them. Then the Second Law Pathway's own table says what becomes of it
  * (SecondLawDoom.touchedByDeath): the ordinary die, the strong lose health and are Dying, a boss loses 8% and is Dying,
- * and is never killed by either. Then the time starts again.
+ * and is never killed by either, once every CERTAIN_DEATH_BOSS_EVERY_SECONDS. Then the time starts again.
  *
  *   HourglassCertainDeath.isReady(player)
  *
@@ -39,6 +40,9 @@ import org.jspecify.annotations.Nullable;
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class HourglassCertainDeath {
+
+    /** On a boss: the touch it has had, by anyone's hourglass. */
+    private static final String TOUCHED = "circle_of_inevitability_last_hourglass_touched";
 
     private static final class Clock {
         /** When they last landed a blow, or when it began to count (game time). */
@@ -91,7 +95,17 @@ public final class HourglassCertainDeath {
             return;
         }
         if (struck == null && swings) struck = before(player, sl);
-        if (struck != null && struck.level() == sl) lands(player, clock, struck, landed, now);
+        if (struck == null || struck.level() != sl) return;
+        if (!rests(struck)) lands(player, clock, struck, landed, now);
+        else if (landed) {                                      // a plain blow, and the time starts again as after any
+            clock.ready = false;
+            clock.since = now;
+        }
+    }
+
+    /** A boss that was touched not long ago (CERTAIN_DEATH_BOSS_EVERY_SECONDS). */
+    static boolean rests(LivingEntity target) {
+        return HourglassFoes.isBoss(target) && Timers.active(target, TOUCHED);
     }
 
     /** For the tests: so many ticks go by without a blow. */
@@ -103,7 +117,7 @@ public final class HourglassCertainDeath {
     /** The nearest foe before them that they can see, for a swing at the air. */
     private static @Nullable LivingEntity before(ServerPlayer player, ServerLevel sl) {
         for (LivingEntity one : Spells.enemiesInSight(player, sl, HourglassTuning.CERTAIN_DEATH_REACH, HourglassTuning.CERTAIN_DEATH_ANGLE))
-            if (HourglassRagnarok.links(player).isFoe(player, one)) return one;
+            if (HourglassRagnarok.links(player).isFoe(player, one) && !rests(one)) return one;
         return null;
     }
 
@@ -112,6 +126,7 @@ public final class HourglassCertainDeath {
         clock.ready = false;
         clock.since = now;
         if (!landed) SecondLawDoom.struckForSure(player, target, (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (HourglassFoes.isBoss(target)) Timers.start(target, TOUCHED, HourglassTuning.CERTAIN_DEATH_BOSS_EVERY_SECONDS * 20);
         HourglassFx.certainDeath(player, target);
         SecondLawDoom.touchedByDeath(player, target, true);
     }
@@ -172,7 +187,8 @@ public final class HourglassCertainDeath {
         @Override
         public Component describe() {
             return Component.literal("Certain Death (Midnight): " + HourglassTuning.CERTAIN_DEATH_AFTER_SECONDS + " s without landing a blow, and your next one can't miss. "
-                    + "A swing at the air finds a foe up to " + Math.round(HourglassTuning.CERTAIN_DEATH_REACH) + " blocks before you. The weak die, the strong are Dying, a boss loses 8% and never dies of it.");
+                    + "A swing at the air finds a foe up to " + Math.round(HourglassTuning.CERTAIN_DEATH_REACH) + " blocks before you. The weak die, the strong are Dying, a boss loses 8%, once in "
+                    + HourglassTuning.CERTAIN_DEATH_BOSS_EVERY_SECONDS + " s, and never dies of it.");
         }
     }
 }

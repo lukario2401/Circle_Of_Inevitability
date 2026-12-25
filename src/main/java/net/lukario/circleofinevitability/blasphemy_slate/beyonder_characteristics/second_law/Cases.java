@@ -295,9 +295,8 @@ public final class Cases {
         List<Case> cases = all(owner);
         if (cases.isEmpty()) return;                                        // nobody to change, and no Strain rolled for the asking
         Strain strain = Strain.of(owner);
-        List<Trait> now = Case.traitsOf(strain);
         for (Case c : cases) {
-            List<Trait> before = c.traits();
+            List<Trait> before = c.traits(), now = c.traitsOf(strain);
             for (Trait trait : before) if (!now.contains(trait) && (trait.isCarrier() || c.showing)) trait.end(c);
             c.fill(strain);
             for (Trait trait : now) if (!before.contains(trait) && (trait.isCarrier() || c.showing)) trait.start(c);

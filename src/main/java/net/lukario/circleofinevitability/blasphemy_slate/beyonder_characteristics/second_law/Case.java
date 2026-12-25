@@ -74,10 +74,11 @@ public final class Case {
         return false;
     }
 
-    /** What a case of this Strain is made of: its symptoms, then its ways to travel. */
-    static List<Trait> traitsOf(Strain strain) {
+    /** What this case is made of if it is of this Strain: its symptoms that show in this victim, then its ways to travel. */
+    List<Trait> traitsOf(Strain strain) {
         List<Trait> traits = new ArrayList<>();
-        for (String id : strain.symptoms()) traits.add(Trait.byId(id));
+        LivingEntity owner = owner();
+        for (String id : strain.symptoms()) if (owner == null || !strain.leavesOut(owner, victim, id)) traits.add(Trait.byId(id));
         for (String id : strain.carriers()) traits.add(Trait.byId(id));
         return traits;
     }

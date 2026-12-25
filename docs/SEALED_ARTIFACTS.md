@@ -1334,7 +1334,7 @@ count begins anew. The sand, the sky and one line of text say which Hour it is.
 | Passed Down | half of every filed hit lands on the sickest enemy near instead of you |
 | Great Equilibrium | good effects even out too: yours are never fewer than theirs |
 | Sand Selves | every 10 new infections shape a second you out of sand (3 at most); a killing blow takes one of them before One Virus is spent |
-| Certain Death | after 10 s without landing a blow, your next one can't miss, and a swing at the air finds a foe up to 6 blocks before you. The weak die, the strong are Dying, a boss loses 8% and never dies of it |
+| Certain Death | after 10 s without landing a blow, your next one can't miss, and a swing at the air finds a foe up to 6 blocks before you. The weak die, the strong are Dying, a boss loses 8% (the same one once in 60 s) and never dies of it |
 | Great Ragnarök | at Midnight, Small Ragnarök's trigger brings the great one: 30 s, 48 blocks, a horn at its beginning, middle and end. Die in it and it ends for nothing |
 
 ### Living Sand and Changing Sand
@@ -1367,6 +1367,8 @@ These are the numbers of the weakest Sequence; all of it is twice as bad in Cris
 
 - The disease has 8 symptoms and one more each Hour. A Second Law player's own symptoms are never cut: they come first, the list
   above fills them up to 8, and each Hour adds one while the list has any left.
+- **In a boss** the last three of the list (Brittle Blood, Degeneracy, Failing Mind) never show, unless they are a Second Law player's own:
+  they tore a share of its health with every critical hit, made it forget you, and stopped every shot of the Wither.
 - When the glass breaks and at each Hour, everyone already ill has the new form at once, and nobody is immune any more.
 - **The wind** carries it once a second from every sick enemy within 24 blocks of you to whoever stands within 4 blocks of it in
   its sight (2 blocks while dormant). It goes through no wall.

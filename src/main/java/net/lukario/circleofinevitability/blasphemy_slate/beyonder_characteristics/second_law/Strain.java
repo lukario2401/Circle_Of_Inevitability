@@ -87,6 +87,8 @@ public final class Strain {
         default boolean sparesNobody(LivingEntity owner) { return false; }
         /** It does leave this one alone, sparesNobody or not, unless it is put on it on purpose. Asked only of whom it could take. */
         default boolean spares(LivingEntity owner, LivingEntity victim) { return false; }
+        /** This symptom, brought by a Rule (instead or more), does not show in this one. What an owner raised themself is never asked about. */
+        default boolean leavesOut(LivingEntity owner, LivingEntity victim, String symptom) { return false; }
     }
 
     private Strain() {}
@@ -127,6 +129,13 @@ public final class Strain {
     /** Whether a Rule keeps this owner's disease from spreading to this one by itself. */
     static boolean spares(LivingEntity owner, LivingEntity victim) {
         for (Rule rule : RULES) if (rule.spares(owner, victim)) return true;
+        return false;
+    }
+
+    /** Whether a Rule keeps this symptom out of this victim: only one that Rules have brought, never the owner's own. */
+    boolean leavesOut(LivingEntity owner, LivingEntity victim, String symptom) {
+        if (!lent && !more.contains(symptom)) return false;
+        for (Rule rule : RULES) if (rule.leavesOut(owner, victim, symptom)) return true;
         return false;
     }
 

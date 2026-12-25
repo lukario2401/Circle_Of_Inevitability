@@ -44,6 +44,12 @@ public final class HourglassTuning {
      */
     public static List<String> SAND_ORDER = List.of("fever", "sores", "cough", "delirium",
             "fatigue", "necrosis", "laziness", "obesity", "brittle_blood", "degeneracy", "failing_mind");
+    /**
+     * What of the above never shows in a boss: the three that the Hours add. (Balance pass: a boss had them too. From Noon each
+     * critical hit tore 8% of its max health, 16% in Crisis, every 2 s, so any boss was down to 30% within 20 s; Degeneracy made it forget
+     * its enemy half the time; Failing Mind stopped every skull of the Wither.) A Second Law player's own symptoms always show.
+     */
+    public static List<String> SAND_NOT_IN_BOSSES = List.of("brittle_blood", "degeneracy", "failing_mind");
     /** The bearer can be without the glass this long before its own disease leaves everyone (ticks). */
     public static int SAND_GRACE_TICKS = 40;
     /** Changing Sand: a sick enemy infects within this many blocks, once a second (half as far dormant), up to WIND_RANGE from the bearer. */
@@ -212,6 +218,11 @@ public final class HourglassTuning {
     public static double CERTAIN_DEATH_REACH = 6, CERTAIN_DEATH_ANGLE = 30;
     /** What an ability of yours does counts as a blow landed for so long after the cast (ticks); what wears on by itself never does. */
     public static int CERTAIN_DEATH_CAST_TICKS = 40;
+    /**
+     * Certain Death touches the same boss once in so long; until then a blow at it is a plain one. (Balance pass: every 10 s, as
+     * for anyone. 8% and Dying's 15% of its max health each time left a boss of any size its last point after 45 s of standing back.)
+     */
+    public static int CERTAIN_DEATH_BOSS_EVERY_SECONDS = 60;
     // (end of part 8)
 
     // =========================

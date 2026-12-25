@@ -24,6 +24,7 @@ import java.util.List;
  *
  *  - SYMPTOMS. It has SAND_SYMPTOMS_UNSEALED of them, and one more with each Hour. What it has already comes first (a Second
  *    Law player's own Strain is never cut), then HourglassTuning.SAND_ORDER fills it up, as long as that has any left.
+ *    A boss has no more than those SAND_SYMPTOMS_UNSEALED: what the Hours add never shows in one (SAND_NOT_IN_BOSSES).
  *  - NOBODY IS IMMUNE. The moment it breaks out and at each Hour, everyone ill has the new form at once and every immunity
  *    to it is forgotten. The course of their illness goes on where it was.
  *  - WIND. Once a second every sick enemy within WIND_RANGE of the bearer passes it to whoever stands within WIND_REACH of it and
@@ -56,6 +57,10 @@ public final class ChangingSand {
 
             @Override public boolean sparesNobody(LivingEntity owner) {
                 return owner instanceof ServerPlayer player && isLoose(player);
+            }
+
+            @Override public boolean leavesOut(LivingEntity owner, LivingEntity victim, String symptom) {
+                return HourglassTuning.SAND_NOT_IN_BOSSES.contains(symptom) && owner instanceof ServerPlayer && HourglassFoes.isBoss(victim);
             }
 
             @Override public boolean spares(LivingEntity owner, LivingEntity victim) {
@@ -174,7 +179,7 @@ public final class ChangingSand {
 
         @Override public Component describe() {
             return Component.literal("Changing Sand: the disease has " + HourglassTuning.SAND_SYMPTOMS_UNSEALED + " symptoms and grows one more each"
-                    + " Hour. Nobody is immune to what it becomes, and the wind carries it from the sick to whoever is within "
+                    + " Hour (not in a boss). Nobody is immune to what it becomes, and the wind carries it from the sick to whoever is within "
                     + Math.round(HourglassTuning.WIND_REACH) + " blocks of them.");
         }
 
