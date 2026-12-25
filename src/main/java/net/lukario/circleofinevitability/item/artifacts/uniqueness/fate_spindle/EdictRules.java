@@ -85,15 +85,21 @@ final class EdictRules {
     /** In the spindle's saved state on the player: the game time from which they can write again. */
     private static final String READY = "fate_spindle/edict_ready";
     /** On a boss: the Judge came for it because of a law, whoever's. */
-    private static final String JUDGED = "circle_of_inevitability_fate_spindle_edict_judged";
+    static final String JUDGED = "circle_of_inevitability_fate_spindle_edict_judged";
+    /** What began no later than this after a deed that was counted is that same deed: how long a shield is up is counted a little unevenly. */
+    private static final int SAME = 2;
     /** A player who comes into range of several laws at once reads them one after another, so many ticks apart. */
     private static final int READS = 40;
     /** No more often than this (ticks) the writer is told of somebody's third breach. */
     private static final int TOLD_EVERY = 20;
 
+    /** Long before any game time, and far from where a long ends. */
+    private static final long NEVER = Long.MIN_VALUE / 2;
+
     /** What one law remembers of one who has heard it. Times are game times. */
     private static final class Ear {
-        long since, next = Long.MIN_VALUE, counted = Long.MIN_VALUE;
+        /** Since when it has heard the law, from when on it can break it again, and when the last deed that counted began. */
+        long since, next = NEVER, counted = NEVER;
         int times;
 
         Ear(long since) { this.since = since; }
@@ -141,7 +147,7 @@ final class EdictRules {
         final Deque<Broken> waiting = new ArrayDeque<>();
         final long opened;
         /** When the writer was last told of somebody's third breach. */
-        long told = -TOLD_EVERY;
+        long told = NEVER;
         /** Ticks its zone was worn by, already taken from its laws; and whose turn it is to be looked for. */
         int worn, turn;
 
@@ -444,7 +450,7 @@ final class EdictRules {
     private static boolean counts(Book book, Law law, LivingEntity who, @Nullable LivingEntity other, long began, Edicts.@Nullable Counts also) {
         Ear ear = law.heard.get(who.getUUID());
         long now = book.now();
-        if (ear == null || now < ear.next || began < ear.since || began <= ear.counted
+        if (ear == null || now < ear.next || began < ear.since || began <= ear.counted + SAME
                 || who.distanceToSqr(book.writer) > book.range * book.range || book.waiting.size() >= SpindleTuning.EDICT_WAITING) return false;
         if (!binds(law, sideOf(book.writer, who)) || who == book.writer && !suffers(book, law) || Zone.isSheltered(book.writer, who)) return false;
         if (also != null && !also.counts(book.writer, who, other)) return false;
@@ -578,10 +584,15 @@ final class EdictRules {
             law.until -= ticks;
             for (Ear ear : law.heard.values()) {
                 ear.since -= ticks;
-                if (ear.next != Long.MIN_VALUE) ear.next -= ticks;
-                if (ear.counted != Long.MIN_VALUE) ear.counted -= ticks;
+                ear.next -= ticks;
+                ear.counted -= ticks;
             }
         }
+    }
+
+    /** They may write again now. For the game tests. */
+    static void forgetWait(ServerPlayer player) {
+        FateSpindle.UNIQUENESS.state(player).remove(READY);
     }
 
     /** Somebody has heard this law. For the game tests. */
