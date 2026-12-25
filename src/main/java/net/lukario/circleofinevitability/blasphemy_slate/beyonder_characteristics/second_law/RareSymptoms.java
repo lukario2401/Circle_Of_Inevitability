@@ -322,7 +322,7 @@ final class RareSymptoms {
         for (LivingEntity one : near.subList(0, Math.min(STORM_TARGETS, near.size()))) {
             SecondLawFx.leap(c.level(), c.victim, one, true);
             Cases.infect(one, owner, false);
-            Spells.strike(owner, one, Cases.bearable(owner, one, STORM_DAMAGE * c.strength()));
+            Cases.strike(owner, one, STORM_DAMAGE * c.strength());
         }
         if (!near.isEmpty()) SecondLawFx.symptom(c, "storm_in_the_lungs");
     }

@@ -123,7 +123,7 @@ public final class Trait {
 
     /** Whether this one is strong enough for it and, for a sample, has found it. */
     public boolean openTo(LivingEntity owner) {
-        Strain strain = Strain.of(owner);
+        Strain strain = Strain.own(owner);
         return strain.reaches(this) && (kind != Kind.SAMPLE || strain.hasSample(id));
     }
 }

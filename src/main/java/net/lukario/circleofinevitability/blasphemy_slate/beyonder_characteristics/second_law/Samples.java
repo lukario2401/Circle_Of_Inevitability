@@ -100,7 +100,7 @@ public final class Samples {
         boolean any = false;
         for (Sample sample : ALL) {
             if (!sample.from().test(victim)) continue;
-            Strain strain = Strain.of(player);
+            Strain strain = Strain.own(player);
             if (!strain.addSample(sample.id())) continue;
             strain.save(player);
             any = true;

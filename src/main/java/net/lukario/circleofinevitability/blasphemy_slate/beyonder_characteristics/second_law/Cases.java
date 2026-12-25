@@ -122,10 +122,10 @@ public final class Cases {
 
     /**
      * Everything can catch it. In the living the symptoms always show. The undead, golems and spirits only carry it and pass
-     * it on, until its owner is of Sequence TAKES_ALL or stronger: then it shows in them like in anyone.
+     * it on, until its owner is of Sequence TAKES_ALL or stronger, or a Strain.Rule says so: then it shows in them like in anyone.
      */
     static boolean showsIn(LivingEntity victim, @Nullable LivingEntity owner) {
-        return isLiving(victim) || owner != null && SecondLaw.sequenceOf(owner) <= TAKES_ALL;
+        return isLiving(victim) || owner != null && (SecondLaw.sequenceOf(owner) <= TAKES_ALL || Strain.showsInAll(owner));
     }
 
     static boolean isLiving(LivingEntity victim) {
@@ -174,20 +174,12 @@ public final class Cases {
         if (all(owner).size() >= MOST) return false;
         server = sl.getServer();
         Case c = new Case(victim, owner);
-        fill(c, strain);
+        c.fill(strain);
         CASES.computeIfAbsent(victim.getUUID(), id -> new LinkedHashMap<>()).put(owner.getUUID(), c);
         for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);
         tell(listener -> listener.caught(c));
         if (strain.sudden && !c.isAsleep() && SecondLaw.sequenceOf(owner) <= SecondLaw.LEFT_HAND) enter(c, Case.Stage.SYMPTOMS);
         return true;
-    }
-
-    private static void fill(Case c, Strain strain) {
-        c.name = strain.name;
-        c.generation = strain.generation();
-        c.traits.clear();
-        for (String id : strain.symptoms()) c.traits.add(Trait.byId(id));
-        for (String id : strain.carriers()) c.traits.add(Trait.byId(id));
     }
 
     /** Everything within reach of a point catches it, seen or not. Returns how many did. */
@@ -288,7 +280,7 @@ public final class Cases {
             boolean showing = c.showing;
             hide(c);
             for (Trait trait : c.traits()) if (trait.isCarrier()) trait.end(c);
-            fill(c, strain);
+            c.fill(strain);
             for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);
             if (showing) show(c);
         }
@@ -379,6 +371,24 @@ public final class Cases {
 
     public static boolean isStrainDamage(DamageSource source) {
         return source instanceof StrainDamage;
+    }
+
+    private static boolean lashing;                                     // true while strike runs
+
+    /** Whether this damage is a disease's work: its own (isStrainDamage), or a blow it deals in its owner's name (a growth that bursts). */
+    public static boolean isOfADisease(DamageSource source) {
+        return lashing || isStrainDamage(source);
+    }
+
+    /** A blow a disease deals to others in its owner's name. It is not the owner's own hit: isOfADisease tells. */
+    static void strike(LivingEntity owner, LivingEntity foe, float amount) {
+        boolean before = lashing;
+        lashing = true;
+        try {
+            Spells.strike(owner, foe, bearable(owner, foe, amount));
+        } finally {
+            lashing = before;
+        }
     }
 
     static void hurt(Case c, float amount) {
@@ -485,7 +495,8 @@ public final class Cases {
 
     /** The Rot grows with the owner's Sequence too. The strong and bosses are Rot's own business (Rot.scaled). */
     private static float rotOf(Case c, @Nullable LivingEntity owner) {
-        return owner == null || c.victim instanceof Player && !(owner instanceof Player) ? 1f : Strain.strength(SecondLaw.sequenceOf(owner));
+        if (owner == null) return 1f;
+        return (c.victim instanceof Player && !(owner instanceof Player) ? 1f : Strain.strength(SecondLaw.sequenceOf(owner))) * Strain.boost(owner);
     }
 
     /** Contact: bodies that touch pass it on, from the first moment. */

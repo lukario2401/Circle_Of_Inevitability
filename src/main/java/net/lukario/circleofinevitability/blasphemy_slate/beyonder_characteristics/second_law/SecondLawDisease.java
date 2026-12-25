@@ -188,7 +188,7 @@ final class SecondLawDisease implements SecondLawPart {
 
     static AbilityWheel.Result mutate(ServerPlayer player, ServerLevel sl) {
         if (!Colonies.has(player, MUTATE_COLONIES)) return SecondLaw.refuse(player, Colonies.tooFew(MUTATE_COLONIES));
-        List<String> before = Strain.of(player).symptoms();
+        List<String> before = Strain.own(player).symptoms();
         SecondLawStrainMenu.openMutate(player, strain -> mutated(player, strain, before));
         return AbilityWheel.Result.FREE;                            // paid when the symptom is swapped
     }
@@ -217,7 +217,7 @@ final class SecondLawDisease implements SecondLawPart {
 
     /** For a caster without a window (a Beyonder mob): one symptom gives way to another it could have. False if there is none. */
     static boolean mutateAtRandom(LivingEntity caster) {
-        Strain strain = Strain.of(caster);
+        Strain strain = Strain.own(caster);
         List<String> symptoms = new ArrayList<>(strain.symptoms()), others = new ArrayList<>();
         for (Trait trait : Trait.all(Trait.Kind.SYMPTOM)) if (trait.openTo(caster) && !symptoms.contains(trait.id)) others.add(trait.id);
         if (symptoms.isEmpty() || others.isEmpty() || !Colonies.spend(caster, MUTATE_COLONIES)) return false;

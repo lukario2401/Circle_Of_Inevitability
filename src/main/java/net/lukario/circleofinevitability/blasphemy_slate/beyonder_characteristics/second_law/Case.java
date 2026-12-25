@@ -29,6 +29,8 @@ public final class Case {
     public final boolean silent;
     String name;
     int generation;
+    /** The Strain is not its owner's own but lent by a Strain.Rule: its owner need not be of this Pathway. */
+    private boolean lent;
     final List<Trait> traits = new ArrayList<>();
     Stage stage = Stage.INCUBATION;
     /** Disease time in this stage, and what is left of the running second (ticks). */
@@ -63,11 +65,23 @@ public final class Case {
     public Stage stage() { return stage; }
     public boolean isPatientZero() { return zero > 0; }
     public boolean isAsleep() { return asleep > 0; }
+    /** Not of the owner's own Strain but of one that something else lends it (Strain.Rule): it feeds no Colonies. */
+    public boolean isLent() { return lent; }
     public List<Trait> traits() { return List.copyOf(traits); }
 
     public boolean has(String traitId) {
         for (Trait trait : traits) if (trait.id.equals(traitId)) return true;
         return false;
+    }
+
+    /** It is of this Strain from now on. */
+    void fill(Strain strain) {
+        name = strain.name;
+        generation = strain.generation();
+        lent = strain.isLent();
+        traits.clear();
+        for (String id : strain.symptoms()) traits.add(Trait.byId(id));
+        for (String id : strain.carriers()) traits.add(Trait.byId(id));
     }
 
     /** 1 while the symptoms show, 2 in Crisis, 0 before that. */
@@ -91,13 +105,14 @@ public final class Case {
 
     /**
      * What the owner's Sequence makes of the disease (Strain.strength). Whoever stands above the owner feels less of it, a
-     * boss only a part of what the Sequence adds, and a mob's disease in a player none of it.
+     * boss only a part of what the Sequence adds, and a mob's disease in a player none of it. What Strain.Rules add counts in full.
      */
     public float scale() {
         LivingEntity owner = owner();
         if (owner == null) return 1f;
         float scale = owner instanceof Player || !(victim instanceof Player) ? Strain.strength(SecondLaw.sequenceOf(owner)) : 1f;
         if (Spells.isBoss(victim)) scale = 1f + (scale - 1f) * BOSS_SHARE;
+        scale *= Strain.boost(owner);
         int gap = SequenceGap.of(owner, victim);
         return gap < 0 ? scale * (float) SequenceGap.scale(gap) : scale;
     }

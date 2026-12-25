@@ -35,7 +35,7 @@ final class SecondLawCore implements SecondLawPart {
         Cases.addListener(new Cases.Listener() {
             @Override public void caught(Case c) {
                 LivingEntity owner = c.owner();
-                if (owner != null) Colonies.add(owner, Colonies.PER_CASE);
+                if (owner != null && !c.isLent()) Colonies.add(owner, Colonies.PER_CASE);
                 SecondLawFx.caught(c.level(), owner, c.victim);
             }
 
@@ -56,7 +56,7 @@ final class SecondLawCore implements SecondLawPart {
 
             @Override public void victimDied(Case c, DamageSource source) {
                 LivingEntity owner = c.owner();
-                if (owner != null) Colonies.add(owner, Colonies.PER_DEATH);
+                if (owner != null && !c.isLent()) Colonies.add(owner, Colonies.PER_DEATH);
                 SecondLawFx.sickDeath(c.level(), c.victim);
             }
         });

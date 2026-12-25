@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import java.util.List;
+
 /**
  * Every number of The Last Hourglass in one place, one section for each part (docs/LAST_HOURGLASS_TUNING.md, part 10,
  * lists them for players). Plain statics, not final, so a game test or a quick balance experiment can change one and
@@ -28,6 +30,16 @@ public final class HourglassTuning {
     public static int SAND_SYMPTOMS = 4, SAND_SYMPTOMS_UNSEALED = 8;
     /** A Second Law player spreads their own Strain, this much stronger. */
     public static float OWN_STRAIN = 1.5f;
+    /**
+     * The glass's own disease, for a bearer of any other Pathway or none: these symptoms (second_law/Trait ids), the first
+     * SAND_SYMPTOMS of them while it is sealed. Fever is the toll. Sores make every blow hurt more and spread it to whoever
+     * stands beside the victim. Cough stops them, for sand in the lungs. Delirium turns a pack's blows on each other, and a
+     * sick one's blow infects too.
+     */
+    public static List<String> SAND_ORDER = List.of("fever", "sores", "cough", "delirium",
+            "fatigue", "necrosis", "laziness", "brittle_blood", "obesity", "degeneracy", "failing_mind");
+    /** The bearer can be without the glass this long before its own disease leaves everyone (ticks). */
+    public static int SAND_GRACE_TICKS = 40;
     /** Changing Sand: a sick enemy infects within this many blocks. */
     public static double WIND_REACH = 4;
     // (end of part 2)

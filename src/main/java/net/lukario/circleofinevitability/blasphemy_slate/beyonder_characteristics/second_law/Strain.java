@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,11 +17,20 @@ import java.util.List;
  * The one disease a Second Law Beyonder has raised: its name, its symptoms, how it travels and the samples found. Saved
  * with its owner, through death too. A Beyonder mob's is rolled once, with a name of its own.
  *
- *   Strain strain = Strain.of(owner);       // read it (a copy: change it, then strain.save(owner))
+ *   Strain strain = Strain.of(owner);       // read it: what works now, with every Rule (below)
+ *   Strain strain = Strain.own(owner);      // the one it raised itself, to change: strain.setSymptoms(...); strain.save(owner)
  *   strain.symptoms()   strain.carriers()   // the ids of what works at the owner's Sequence now (Trait.byId)
  *   Strain.slots(sequence)   Strain.carrierSlots(sequence)   Strain.sampleSlots(sequence)
  *   Strain.strength(sequence)               // how hard it bites (Case.strength uses it)
  *   strain.change()                         // it is a new Strain: nobody is immune to it any more
+ *
+ * Something from outside the Pathway that makes diseases (The Last Hourglass: LivingSand) adds a Rule, once, in a static block:
+ *   Strain.addRule(new Strain.Rule() {
+ *       public Strain instead(LivingEntity owner) { return holds(owner) ? Strain.lent("Living Sand", List.of("fever")) : null; }
+ *       public float strength(LivingEntity owner) { return holds(owner) ? 1.5f : 1f; }
+ *   });
+ * A lent Strain is never saved and feeds no Colonies (Case.isLent). After an answer of a rule has changed: Cases.remake(owner)
+ * for who is ill now, and Cases.forgetImmunity(owner) for who has had it.
  */
 public final class Strain {
 
@@ -34,6 +44,8 @@ public final class Strain {
     private static final int MOB_SYMPTOMS = 5, MOB_CARRIERS = 3;
 
     public static final int NAME_LENGTH = 24;
+    /** No Strain of someone's own has this one, so who was immune to a lent one is not immune to it. */
+    private static final int LENT_GENERATION = -1;
     private static final String TAG = "coi_second_law_strain";
     private static final String[] FIRST = {"Grey", "Weeping", "Pale", "Hollow", "Sallow", "Creeping", "Red", "Winter", "Silent", "Bitter", "Marsh", "Widow's", "Yellow", "Tallow"};
     private static final String[] LAST = {"Cough", "Fever", "Rot", "Shivers", "Pox", "Sweat", "Ague", "Wasting", "Blight", "Bloom", "Itch", "Lung", "Sleep", "Canker"};
@@ -49,8 +61,66 @@ public final class Strain {
     /** /secondlaw symptoms unlock: everything can be chosen, whatever the Sequence. */
     private boolean unlocked;
     private int sequence;
+    /** Not its owner's own but a Rule's: no slots, no samples needed, never saved. */
+    private boolean lent;
+    /** What Rules add on top of the slots. */
+    private final List<String> more = new ArrayList<>();
+    /** A Rule has had its say: this one is for reading only (own() is the one to change). */
+    private boolean ruled;
+
+    private static final List<Rule> RULES = new ArrayList<>();
+
+    /**
+     * What something from outside the Pathway makes of someone's disease. Every method is optional, and is asked with the
+     * mind behind the body (an Avatar's owner), on the server, each time the disease does something: keep it cheap.
+     */
+    public interface Rule {
+        /** This owner's Strain is this one instead of its own (Strain.lent), or null. The first rule with an answer decides. */
+        default @Nullable Strain instead(LivingEntity owner) { return null; }
+        /** Symptoms it has besides, over and above its slots. Those it has already are left out. */
+        default List<String> more(LivingEntity owner) { return List.of(); }
+        /** It bites this many times as hard: damage and Rot in full, holds and the like by the root of it. Rules multiply. */
+        default float strength(LivingEntity owner) { return 1f; }
+        /** It shows in the undead, golems and spirits too, whatever the owner's Sequence. Asked when they catch it. */
+        default boolean showsInAll(LivingEntity owner) { return false; }
+        /** It does not leave the harmless alone, whatever My Strain says. */
+        default boolean sparesNobody(LivingEntity owner) { return false; }
+    }
 
     private Strain() {}
+
+    /** Once, in a static block. */
+    public static void addRule(Rule rule) {
+        RULES.add(rule);
+    }
+
+    /** A Strain that is nobody's own, for Rule.instead: this name and exactly these symptoms and ways to travel, at any Sequence. */
+    public static Strain lent(String name, List<String> symptoms, List<String> carriers) {
+        Strain strain = new Strain();
+        strain.name = name;
+        strain.symptoms.addAll(symptoms);
+        strain.carriers.addAll(carriers);
+        strain.generation = LENT_GENERATION;
+        strain.unlocked = strain.lent = strain.ruled = true;
+        return strain;
+    }
+
+    public static Strain lent(String name, List<String> symptoms) {
+        return lent(name, symptoms, List.of());
+    }
+
+    /** How many times as hard the Rules make this owner's disease bite (1 with none). */
+    public static float boost(LivingEntity owner) {
+        float boost = 1f;
+        for (Rule rule : RULES) boost *= rule.strength(owner);
+        return boost;
+    }
+
+    /** Whether a Rule lets this owner's disease show in what has no living flesh. */
+    static boolean showsInAll(LivingEntity owner) {
+        for (Rule rule : RULES) if (rule.showsInAll(owner)) return true;
+        return false;
+    }
 
     public static int slots(int sequence) { return SYMPTOMS[Math.clamp(sequence, 0, 9)]; }
     public static int carrierSlots(int sequence) { return CARRIERS[Math.clamp(sequence, 0, 9)]; }
@@ -61,7 +131,29 @@ public final class Strain {
     // Reading and saving
     // =========================
 
+    /** This owner's disease as it works now: its own, or the one a Rule lends it, with what Rules add. */
     public static Strain of(LivingEntity owner) {
+        owner = SecondLawBodies.mindOf(owner);
+        Strain strain = null;
+        for (Rule rule : RULES) if (strain == null) strain = rule.instead(owner);
+        if (strain == null) strain = own(owner);
+        for (Rule rule : RULES) {
+            List<String> has = strain.symptoms();
+            for (String id : rule.more(owner)) {
+                if (Trait.byId(id) == null || has.contains(id) || strain.more.contains(id)) continue;
+                strain.more.add(id);
+                strain.ruled = true;
+            }
+            if (strain.sparesHarmless && rule.sparesNobody(owner)) {
+                strain.sparesHarmless = false;
+                strain.ruled = true;
+            }
+        }
+        return strain;
+    }
+
+    /** The one it raised itself, whatever the Rules say: a copy, to be changed and saved. The first time a player gets a Fever. */
+    public static Strain own(LivingEntity owner) {
         owner = SecondLawBodies.mindOf(owner);
         CompoundTag tag = root(owner).getCompoundOrEmpty(TAG);
         Strain strain = new Strain();
@@ -83,7 +175,9 @@ public final class Strain {
         return strain;
     }
 
+    /** Does nothing to one that a Rule has changed: what is lent must not become its own. */
     public void save(LivingEntity owner) {
+        if (ruled) return;
         CompoundTag tag = new CompoundTag();
         tag.putString("name", name);
         write(tag, "symptoms", symptoms);
@@ -141,9 +235,19 @@ public final class Strain {
     // What it is made of
     // =========================
 
+    /** Whether it is nobody's own (Rule.instead). */
+    public boolean isLent() {
+        return lent;
+    }
+
     /** The symptoms that work now: what the owner has grown too weak for, or has no room for, is left out. */
     public List<String> symptoms() {
         List<String> now = new ArrayList<>();
+        if (lent) {
+            for (String id : symptoms) if (Trait.byId(id) != null) now.add(id);
+            now.addAll(more);
+            return now;
+        }
         int rare = 0;
         for (String id : symptoms) {
             Trait trait = Trait.byId(id);
@@ -151,6 +255,7 @@ public final class Strain {
             if (trait.kind == Trait.Kind.SAMPLE && (!hasSample(id) || ++rare > sampleSlots(sequence))) continue;
             now.add(id);
         }
+        now.addAll(more);
         return now;
     }
 
@@ -158,7 +263,7 @@ public final class Strain {
         List<String> now = new ArrayList<>();
         for (String id : carriers) {
             Trait trait = Trait.byId(id);
-            if (trait != null && reaches(trait) && now.size() < carrierSlots(sequence)) now.add(id);
+            if (trait != null && reaches(trait) && (lent || now.size() < carrierSlots(sequence))) now.add(id);
         }
         return now;
     }

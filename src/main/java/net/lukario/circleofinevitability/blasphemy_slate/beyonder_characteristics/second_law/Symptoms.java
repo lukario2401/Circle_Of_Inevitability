@@ -355,7 +355,7 @@ final class Symptoms {
         Vec3 at = c.victim.position().add(0, c.victim.getBbHeight() / 2, 0);
         Later.run(sl, 1, () -> {
             SecondLawFx.burst(sl, at, TUMOUR_REACH);
-            for (LivingEntity foe : foesAround(owner, sl, at, TUMOUR_REACH)) Spells.strike(owner, foe, Cases.bearable(owner, foe, ate));
+            for (LivingEntity foe : foesAround(owner, sl, at, TUMOUR_REACH)) Cases.strike(owner, foe, ate);
         });
     }
 

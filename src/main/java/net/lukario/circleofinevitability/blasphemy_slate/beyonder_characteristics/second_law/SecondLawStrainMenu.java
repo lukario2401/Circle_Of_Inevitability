@@ -61,7 +61,7 @@ public final class SecondLawStrainMenu implements SecondLawPart {
     }
 
     static StrainPacket shown(ServerPlayer player, boolean mutate) {
-        Strain strain = Strain.of(player);
+        Strain strain = Strain.own(player);
         int sequence = SecondLaw.sequenceOf(player);
         List<StrainPacket.Row> rows = new ArrayList<>();
         for (Trait trait : Trait.all()) {
@@ -74,7 +74,7 @@ public final class SecondLawStrainMenu implements SecondLawPart {
         }
         return new StrainPacket(mutate, !mutate && inFight(player) ? IN_FIGHT : "", strain.name, sequence, Strain.slots(sequence), Strain.sampleSlots(sequence),
                 Strain.carrierSlots(sequence), strain.symptoms(), strain.carriers(), strain.sudden, canBeSudden(player), strain.sparesHarmless,
-                SecondLawGuide.times(Strain.strength(sequence)), Colonies.of(player), Colonies.cap(player), rows);
+                SecondLawGuide.times(Strain.strength(sequence) * Strain.boost(player)), Colonies.of(player), Colonies.cap(player), rows);
     }
 
     /** Why this one cannot be chosen, or "". */
@@ -118,7 +118,7 @@ public final class SecondLawStrainMenu implements SecondLawPart {
         String problem = problem(player, wanted.symptoms(), wanted.carriers());
         if (problem != null) return problem;
         if (wanted.sudden() && !canBeSudden(player)) return "Sudden Onset comes with Sequence " + SecondLaw.LEFT_HAND + ".";
-        Strain strain = Strain.of(player);
+        Strain strain = Strain.own(player);
         strain.name = named(wanted.name(), strain.name);
         // the same ones in another order are not a new Strain
         if (!sameOnes(strain.symptoms(), wanted.symptoms())) strain.setSymptoms(wanted.symptoms());
@@ -133,7 +133,7 @@ public final class SecondLawStrainMenu implements SecondLawPart {
     /** One symptom in the place of another. Returns why it was refused (nothing is changed then), or null. */
     static @Nullable String mutate(ServerPlayer player, List<String> symptoms, Consumer<Strain> changed) {
         if (!SecondLaw.isSecondLaw(player, SecondLaw.PATIENT)) return "You carry no Strain.";
-        Strain strain = Strain.of(player);
+        Strain strain = Strain.own(player);
         String problem = problem(player, symptoms, strain.carriers());
         if (problem != null) return problem;
         if (!isOneSwap(strain.symptoms(), symptoms)) return "Swap exactly one symptom.";

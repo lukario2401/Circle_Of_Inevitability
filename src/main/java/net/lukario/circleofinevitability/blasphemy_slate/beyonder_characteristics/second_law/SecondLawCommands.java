@@ -40,7 +40,7 @@ public final class SecondLawCommands {
     }
 
     private static int set(CommandSourceStack source, ServerPlayer player, boolean unlock) {
-        Strain strain = Strain.of(player);
+        Strain strain = Strain.own(player);
         if (unlock) strain.unlockAll();
         else strain.lockAll();
         strain.save(player);

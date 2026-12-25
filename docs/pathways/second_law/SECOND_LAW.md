@@ -43,6 +43,7 @@ last pick), nothing has a cooldown, damage grows 15% for each Sequence past the 
 | An ability | Its cast in the key's class, an `.entry(...)` with a `.description(...)` in `SecondLaw`, an icon, its numbers in `SecondLawGuide.details` |
 | Something an Avatar can cast | One line in `SecondLawAvatars.MOVES` |
 | A block that ages | `BlockAging.becomes(...)` |
+| Something outside the Pathway that lends, strengthens or widens a disease (The Last Hourglass) | A `Strain.Rule` (`Strain.addRule`): a lent Strain, symptoms over the slots, strength, showing in the undead, sparing nobody. Read with `Strain.of`, change with `Strain.own` |
 
 ### Where the build differs from the design below
 
