@@ -227,7 +227,7 @@ public final class EdictScreen extends Screen {
         String why = Edicts.whyNot(picked);
         if (why != null) return why;
         if (isFull()) return (desk.most() == 1 ? "A law stands" : desk.most() + " laws stand") + " already. Take one back, or wait until one ends.";
-        int wait = still(desk.wait());
+        int wait = still(desk.cooldown());
         return wait > 0 ? "You can speak the next law in " + seconds(wait) + " s." : null;
     }
 
@@ -638,7 +638,7 @@ public final class EdictScreen extends Screen {
         if (why != null && all.isEmpty()) all.add(new Notice(why, CUT));
         else if (why != null) return all;
         else if (isFull()) all.add(new Notice(missing(), CUT));
-        else if (standsAlready()) all.add(new Notice("It stands already: spoken again, it takes its own place.", GOLD));
+        else if (standsAlready()) all.add(new Notice("It stands already. Spoken again, its time starts anew.", GOLD));
         Edicts.Then then = Edicts.then(picked.then());
         if (picked.who() == Edict.Who.EVERYONE) all.add(new Notice("Binds you too, and a third stronger.", GOLD));
         if (then != null && why == null) all.add(new Notice(then.harm() ? "Broken three times: the Judge's blade." : "A blessing. Nobody can break it.", DIM));
@@ -657,12 +657,12 @@ public final class EdictScreen extends Screen {
     }
 
     private void button(GuiGraphicsExtractor g, int mx, int my) {
-        int x = buttonX(), y = footY(), wait = still(desk.wait());
+        int x = buttonX(), y = footY(), wait = still(desk.cooldown());
         boolean ready = missing() == null, over = onButton(mx, my);
         g.fill(x, y, x + BUTTON_W, y + BUTTON_H, ready ? SILVER : EDGE);
         g.fill(x + 1, y + 1, x + BUTTON_W - 1, y + BUTTON_H - 1, over && ready ? BUTTON_HOVER : BUTTON);
         if (wait > 0) {                                             // it fills up again
-            int full = BUTTON_W - 2, done = Math.clamp(full - (long) full * wait / Math.max(wait, Math.max(1, desk.waits())), 0, full);
+            int full = BUTTON_W - 2, done = Math.clamp(full - (long) full * wait / Math.max(wait, Math.max(1, desk.every())), 0, full);
             g.fill(x + 1, y + 1, x + 1 + done, y + BUTTON_H - 1, 0xFF343E54);
         }
         Identifier quill = texture(FateSpindle.ID + "/edict_quill");

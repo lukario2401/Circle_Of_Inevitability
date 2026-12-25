@@ -13,10 +13,10 @@ import java.util.List;
  * is Edicts' own lists; what stands, and what the bearer may do, is this.
  *
  * how: OPENS; CHANGED (only a page that is still open takes it); SPOKEN, as CHANGED, and what they wrote is law now; SHUT: the page is gone.
- * laws: theirs that stand, oldest first; most: how many can stand at once; wait of waits: ticks until they can write again, and how long that
- * is from the start; radius (blocks) and seconds: how far and how long a law holds; said: why the last click did nothing ("": it did).
+ * laws: theirs that stand, oldest first; most: how many can stand at once; cooldown of every: ticks until they can write again, of so many
+ * between two laws; radius (blocks) and seconds: how far and how long a law holds; said: why the last click did nothing ("": it did).
  */
-public record EdictDeskPacket(int how, List<Law> laws, int most, int wait, int waits, int radius, int seconds, String said) {
+public record EdictDeskPacket(int how, List<Law> laws, int most, int cooldown, int every, int radius, int seconds, String said) {
     public static final int OPENS = 0, CHANGED = 1, SPOKEN = 2, SHUT = 3;
     /** No more than this is sent or read. */
     public static final int MOST_LAWS = 16, LONGEST = 256;
@@ -57,8 +57,8 @@ public record EdictDeskPacket(int how, List<Law> laws, int most, int wait, int w
         buffer.writeVarInt(count);
         for (int i = 0; i < count; i++) laws.get(i).encode(buffer);
         buffer.writeVarInt(most);
-        buffer.writeVarInt(wait);
-        buffer.writeVarInt(waits);
+        buffer.writeVarInt(cooldown);
+        buffer.writeVarInt(every);
         buffer.writeVarInt(radius);
         buffer.writeVarInt(seconds);
         buffer.writeUtf(cut(said, LONGEST), LONGEST);
