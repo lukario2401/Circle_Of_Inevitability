@@ -27,6 +27,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.HashSet;
@@ -54,6 +55,7 @@ public final class FiledHitsGameTests {
         FUNCTIONS.register("last_hourglass_filed_several", () -> FiledHitsGameTests::several);
         FUNCTIONS.register("last_hourglass_filed_put_away", () -> FiledHitsGameTests::putAway);
         FUNCTIONS.register("last_hourglass_filed_can_kill", () -> FiledHitsGameTests::canKill);
+        FUNCTIONS.register("last_hourglass_filed_one_virus", () -> FiledHitsGameTests::oneVirus);
         FUNCTIONS.register("last_hourglass_filed_cast_first", () -> FiledHitsGameTests::castFirst);
         FUNCTIONS.register("last_hourglass_filed_passed_down_share", () -> FiledHitsGameTests::passedDownShare);
         FUNCTIONS.register("last_hourglass_filed_passed_down", () -> FiledHitsGameTests::passedDown);
@@ -256,6 +258,22 @@ public final class FiledHitsGameTests {
         h.runAfterDelay(DUE + 5, () -> {
             h.assertTrue(!dies.isAlive(), "A killing blow kills when it comes due");
             h.assertTrue(saved.isAlive() && saved.getOffhandItem().isEmpty(), "A totem answers it then");
+            h.succeed();
+        });
+    }
+
+    /** The hourglass's own save answers a killing blow when it comes due, and not when it is struck. */
+    private static void oneVirus(GameTestHelper h) {
+        for (int x = 0; x < 3; x++)
+            for (int z = 0; z < 3; z++) TestKit.setBlock(h, new BlockPos(x, 0, z), Blocks.STONE.defaultBlockState());
+        ServerPlayer p = bearer(h, Hold.HAND, LastHourglass.SEALED), foe = foe(h);
+        Mob host = mob(h, 40, 40);
+        h.assertTrue(LivingSand.infect(p, host), "It is sick");
+        blow(foe, p, 50);
+        h.assertTrue(p.getHealth() == 20 && host.isAlive() && OneVirus.ready(p), "Nothing yet");
+        h.runAfterDelay(DUE + 5, () -> {
+            h.assertTrue(p.isAlive() && !OneVirus.ready(p) && !host.isAlive(), "They stand up out of the sick one: " + p.getHealth());
+            h.assertTrue(FiledHits.pending(p) == 0, "And the blow is spent");
             h.succeed();
         });
     }
