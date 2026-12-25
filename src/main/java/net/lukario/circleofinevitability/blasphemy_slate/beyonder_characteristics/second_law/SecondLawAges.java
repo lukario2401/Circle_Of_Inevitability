@@ -171,6 +171,12 @@ final class SecondLawAges implements SecondLawPart {
         return AGING.containsKey(entity.getUUID());
     }
 
+    /** The Old Age that this one laid on it is over: its years are back. Nothing if it is another's, or none. */
+    static void endOldAge(LivingEntity target, LivingEntity by) {
+        Aging aging = AGING.get(target.getUUID());
+        if (aging != null && aging.by == by) youngAgain(aging.who);
+    }
+
     private static void tick(Aging aging) {
         LivingEntity who = aging.who;
         // out of the world, or whoever did it is dead or gone: it gets its years back

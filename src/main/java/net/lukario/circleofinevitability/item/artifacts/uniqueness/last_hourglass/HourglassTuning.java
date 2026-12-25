@@ -64,11 +64,30 @@ public final class HourglassTuning {
     public static double HOURS_REACH = 48, HOURS_HUNT_RANGE = 24, HOURS_HUNT_CLOSE = 5;
     /** Long Fight: seconds fought before a foe slows, its gear rusts, Old Age starts. */
     public static int LONG_SLOWS_AT = 20, LONG_RUSTS_AT = 40, LONG_OLD_AGE_AT = 60;
+    /** The slowed foe keeps this share of its speed (a boss loses half as much). */
+    public static double LONG_SLOW = .7;
+    /** Rust takes this share of a foe's armour and of the damage it deals, all of it after so many seconds of rust (a boss half as much). */
+    public static float RUST_ARMOR = .4f, RUST_BLOWS = .25f;
+    public static int RUST_FULL_SECONDS = 20;
+    /** Each second a piece of a mob's gear loses this share of its whole durability (it never breaks, and comes back)... */
+    public static float RUST_GEAR = .02f;
+    /** ...and one of a player's this share, up to so much of it in one fight (it never breaks, and does not come back). */
+    public static float RUST_PLAYER_GEAR = .005f, RUST_PLAYER_MOST = .1f;
+    /** Seconds before Long Fight can bring Old Age on the same foe again. */
+    public static int LONG_OLD_AGE_AGAIN = 180;
+    /** One roll for each cast; half of it asleep, less against a higher Sequence (SequenceGap). */
     public static float NO_OUTCOME_CHANCE = .15f;
+    /** River's Pace: how far it reaches, and the chance each second that an enemy stumbles (a boss and a higher Sequence half). */
+    public static double RIVER_RADIUS = 20;
+    public static float RIVER_STUMBLES = .3f;
     /** River's Pace: shots at you keep this share of their speed. */
     public static float RIVER_SHOT_SPEED = 1 / 3f;
+    /** ...if they fly at you at least this straight (1: at your middle; .8: 37 degrees off). */
+    public static double RIVER_SHOT_AIM = .8;
     /** Obsolete: used this many times, it stops working on you for this long. */
     public static int OBSOLETE_AFTER = 3, OBSOLETE_SECONDS = 60;
+    /** ...but this much of it still gets through from a boss, or this much for each Sequence it stands above you, up to the last. */
+    public static float OBSOLETE_BOSS = .3f, OBSOLETE_GAP = .15f, OBSOLETE_GAP_MOST = .75f;
     // (end of part 3)
 
     // =========================
