@@ -12,7 +12,6 @@ import net.lukario.circleofinevitability.combat.PlayerSet;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.combat.WhatHit;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.status.BentFate;
 import net.lukario.circleofinevitability.status.Dispel;
 import net.lukario.circleofinevitability.status.NoHeal;
@@ -209,7 +208,7 @@ public final class SpindleBlade {
         SpindleFoes.fought(player);                             // held back or shrugged off, it was an attack
         Executions.stroke(player, foe, SpindleTuning.BLADE_DAMAGE * power * grip, SpindleTuning.BLADE_BOSS_SHARE);
         if (!foe.isAlive()) return;
-        int cut = strip(foe);
+        int cut = Executions.justSaved(foe) ? Dispel.boons(foe) : strip(foe);               // what saved them may still be holding them up
         if (cut > 0) FateSpindleFx.blessingsCut(foe, cut);
         int ticks = Math.max(20, Math.round(SpindleTuning.BLADE_NO_HEAL_SECONDS * 20 * power * Executions.resisted(player, foe)));
         NoHeal.apply(foe, ticks);
@@ -226,24 +225,7 @@ public final class SpindleBlade {
         return cut + 1;
     }
 
-    // =========================
-    // Its line
-    // =========================
-
     static String percent(float share) {
         return Math.round(share * 100) + "%";
-    }
-
-    /** The Judge's gift, in the tooltip (JudgesHand and this class do the work). */
-    public static final class JudgesBlade implements UniquenessBoon {
-        @Override
-        public int minLevel() { return FateSpindle.UNSEALED; }
-
-        @Override
-        public Component describe() {
-            return Component.literal("The Judge's blade (while she leads and you hold the spindle): each of your blows by hand goes " + percent(SpindleTuning.HAND_PAST_ARMOUR)
-                    + " past armour, cuts one blessing or ward, and ends what is left below " + percent(SpindleTuning.ENDS_BELOW) + " of its health (bosses "
-                    + percent(SpindleTuning.ENDS_BOSS_BELOW) + "). A player can still be saved by what saves from death.");
-        }
     }
 }

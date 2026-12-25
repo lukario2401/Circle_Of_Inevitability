@@ -22,6 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   MINE.open(player, level);                  // the list: whose end? Or, while one is on its way, their word taken back
  *   MINE.speak(player, target, End.SLEEP);     // named at once, without the lists and the price. False: it is already named
  *   MINE.takeBack(player, "why");              // undone (null: without a word). False: there was none
+ *   MINE.hasten(player)                        // it comes now
  *   MINE.isSpoken(player)   MINE.spokenFor(player)
  *
  * A player can have one end on its way for each voice. What is named stands in one record for all of them: nobody is held by the words
@@ -70,6 +71,11 @@ public class EternalEdictVoice {
     /** The end they named is undone. False: there was none. */
     public final boolean takeBack(ServerPlayer player, @Nullable String words) {
         return EternalEdictJudgement.takeBack(this, player, words);
+    }
+
+    /** What they named comes now, without the rest of the wait. False: there is none, or whoever it is for can't be found. */
+    public final boolean hasten(ServerPlayer player) {
+        return EternalEdictJudgement.hasten(this, player);
     }
 
     /** One of theirs is on its way. */

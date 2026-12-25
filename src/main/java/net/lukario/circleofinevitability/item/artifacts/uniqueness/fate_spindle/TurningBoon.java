@@ -49,7 +49,9 @@ public final class TurningBoon implements UniquenessBoon {
                         + SpindleTuning.GATHERER_WORK + " threads gathered.";
                 case WEAVER -> ": your blows and shots sew. Each has a " + percent(SpindleTuning.SEW_CHANCE)
                         + "% chance to lay a random weave on its target. Her work: " + SpindleTuning.WEAVER_WORK + " weaves come true on foes.";
-                case JUDGE -> ": her blade is in your hand for free. Your blows cut blessings, go past armour and end the nearly dead. Her work: "
+                case JUDGE -> ": while you hold the spindle her blade is in your hand for free. Each blow goes " + percent(SpindleTuning.HAND_PAST_ARMOUR)
+                        + "% past armour, cuts one blessing or ward, and ends what is left below " + percent(SpindleTuning.ENDS_BELOW) + "% of its health (bosses "
+                        + percent(SpindleTuning.ENDS_BOSS_BELOW) + "%). Her work: "
                         + SpindleTuning.JUDGE_WORK + " judged (a kill, or " + percent(SpindleTuning.JUDGE_BOSS_SHARE) + "% of a boss's health).";
             });
         }

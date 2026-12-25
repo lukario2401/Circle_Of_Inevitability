@@ -1,8 +1,14 @@
 package net.lukario.circleofinevitability.combat;
 
+import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,7 +30,9 @@ import org.jspecify.annotations.Nullable;
  *    however little it had. Only finish ends one, and only when it is already worn down below the boss's own line: ask it
  *    before your stroke if the stroke itself must not bring it there.
  *  - A player can always still be saved. What kills them is an ordinary killing blow that nothing softens (Spells.strikeWhole),
- *    so a totem, a DeathWard, a Substitute and every other save is asked. A player is never a boss here, however much health they have.
+ *    so a totem, a DeathWard, a Substitute and every other save is asked. And a save is worth something: whoever one has just kept
+ *    alive (justSaved, a second) is not below any line, though a totem leaves them half a heart. A player is never a boss here,
+ *    however much health they have.
  *  - The strong resist (SequenceGap): for each Sequence it stands above the judge a stroke does 15% less, the boss's share and
  *    the line below which it ends are 15% smaller, down to 40%; and end is no death for them: they lose that much of their
  *    full health instead. Standing below the judge changes nothing.
@@ -35,6 +43,7 @@ import org.jspecify.annotations.Nullable;
  *
  * Made for The Fate Spindle (the Judge's blade, Blade of Fate, The Last Edict). The guide: docs/SPELL_KIT.md
  */
+@Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class Executions {
 
     /** What became of the one who was judged. */
@@ -48,6 +57,11 @@ public final class Executions {
 
     /** What a stroke always leaves a boss (health points). */
     public static final float SLIVER = 1f;
+
+    /** After a save, finish leaves a player alone for so long (ticks). */
+    public static final int SAVED_TICKS = 20;
+    /** When something last kept a player from dying (game time). */
+    private static final PlayerMap<Long> SAVED = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
 
     private Executions() {}
 
@@ -71,9 +85,15 @@ public final class Executions {
         return (float) Math.min(1, SequenceGap.scale(SequenceGap.of(judge, one)));
     }
 
-    /** It has less than this share of its full health left (a boss: less than bossLine), the line being lower for the strong. */
+    /** Something kept this player from dying within the last second. */
+    public static boolean justSaved(LivingEntity one) {
+        Long at = SAVED.isEmpty() ? null : SAVED.get(one);
+        return at != null && Math.abs(one.level().getGameTime() - at) < SAVED_TICKS;
+    }
+
+    /** It has less than this share of its full health left (a boss: less than bossLine), the line being lower for the strong. Never one who was just saved. */
     public static boolean isBelow(LivingEntity judge, LivingEntity one, float line, float bossLine) {
-        return one.getHealth() < one.getMaxHealth() * (isBoss(one) ? bossLine : line) * resisted(judge, one);
+        return !justSaved(one) && one.getHealth() < one.getMaxHealth() * (isBoss(one) ? bossLine : line) * resisted(judge, one);
     }
 
     /** What a stroke with this share can take from a boss now: never more than the share, and never its last SLIVER. */
@@ -125,5 +145,23 @@ public final class Executions {
 
     private static Outcome outcome(LivingEntity one) {
         return one.isAlive() ? Outcome.STRUCK : Outcome.ENDED;
+    }
+
+    // =========================
+    // Who was saved
+    // =========================
+
+    @SubscribeEvent(priority = Priority.MONITOR)
+    public static void onExecutionsSaved(LivingDeathEvent event, boolean wasCancelled) {
+        if (wasCancelled) saved(event.getEntity());
+    }
+
+    @SubscribeEvent(priority = Priority.MONITOR)
+    public static void onExecutionsTotem(LivingUseTotemEvent event, boolean wasCancelled) {
+        if (!wasCancelled) saved(event.getEntity());
+    }
+
+    private static void saved(LivingEntity one) {
+        if (one instanceof Player && !one.level().isClientSide()) SAVED.put(one, one.level().getGameTime());
     }
 }

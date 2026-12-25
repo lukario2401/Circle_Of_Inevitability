@@ -321,7 +321,7 @@ public final class EternalEdictJudgement {
     }
 
     /** The Pathway's own word. What each voice has named is kept with it (EternalEdictVoice.spoken); all of them together are one record. */
-    static final EternalEdictVoice OWN = new EternalEdictVoice(EDICT);
+    public static final EternalEdictVoice OWN = new EternalEdictVoice(EDICT);
 
     private record Service(UUID master, long until) {}
 
@@ -472,16 +472,29 @@ public final class EternalEdictJudgement {
         long late = sl.getGameTime() - edict.due;
         if (late < 0) return;
         if (target != null) {
-            voice.spoken.remove(player);
-            HudTimer.hide(player, voice.id);
-            if (target instanceof ServerPlayer they) HudTimer.hide(they, voice.onYou());
-            comes(voice, player, target, edict.end);
+            arrives(voice, player, target, edict);
         } else if (late > EDICT_WAITS) {
             takeBack(voice, player, edict.name + " was never found again. The end you named fades.");
         } else if (!edict.waits) {
             edict.waits = true;
             Spells.tell(player, Component.literal(edict.name + " is nowhere to be found. Its end comes as soon as it is."));
         }
+    }
+
+    private static void arrives(EternalEdictVoice voice, ServerPlayer player, LivingEntity target, Edict edict) {
+        voice.spoken.remove(player);
+        HudTimer.hide(player, voice.id);
+        if (target instanceof ServerPlayer they) HudTimer.hide(they, voice.onYou());
+        comes(voice, player, target, edict.end);
+    }
+
+    /** What they named comes now, without the rest of the wait. False: there is none, or whoever it is for can't be found. */
+    static boolean hasten(EternalEdictVoice voice, ServerPlayer player) {
+        Edict edict = voice.spoken.get(player);
+        LivingEntity target = edict == null ? null : Connection.find(player.level().getServer(), edict.target);
+        if (target == null) return false;
+        arrives(voice, player, target, edict);
+        return true;
     }
 
     /** One whose end was named died before it came. */
