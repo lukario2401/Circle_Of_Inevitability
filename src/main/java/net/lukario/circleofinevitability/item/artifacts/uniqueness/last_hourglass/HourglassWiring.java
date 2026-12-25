@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.lukario.circleofinevitability.combat.UseWard;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 
 /**
@@ -35,9 +36,11 @@ public final class HourglassWiring {
 
         // ---- part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete
         LastHourglass.onEnd(Hours::ended);                          // the Hours listen for blows themselves; this ends them
-        glass.boon(new LongFight());
+        NoOutcome noOutcome = new NoOutcome();
+        glass.boon(new LongFight()).boon(noOutcome);
         LastHourglass.onEnd(LongFight::ended);
         Hours.onReset(LongFight::reset);
+        UseWard.add(noOutcome);
         // (end of part 3)
 
         // ---- part 4: Entropy, One Way (enemies), HourglassRot, Ash Desert
