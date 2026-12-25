@@ -1,0 +1,1 @@
+{"type":"minecraft:function","environment":"minecraft:default","function":"circle_of_inevitability:last_hourglass_equilibrium_great","max_ticks":100,"required":true,"setup_ticks":1,"structure":"forge:empty3x3x3"}

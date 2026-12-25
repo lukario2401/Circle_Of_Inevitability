@@ -71,7 +71,7 @@ public final class FiledHits {
     static boolean isFiled(ServerPlayer player, DamageSource source, float amount) {
         if (LastHourglass.power(player) <= 0f || !(source.getEntity() instanceof LivingEntity by) || by == player) return false;
         if (!BigHits.is(player, amount, HourglassTuning.FILED_FLOOR, HourglassTuning.FILED_SHARE)) return false;
-        if (Cases.isStrainDamage(source) || source.is(DamageTypes.THORNS) || DeathSaves.inGrace(player)) return false;
+        if (Cases.isOfADisease(source) || source.is(DamageTypes.THORNS) || DeathSaves.inGrace(player)) return false;
         for (Uniqueness uniqueness : Uniqueness.all()) if (source.is(uniqueness.damageType())) return false;
         return true;
     }
