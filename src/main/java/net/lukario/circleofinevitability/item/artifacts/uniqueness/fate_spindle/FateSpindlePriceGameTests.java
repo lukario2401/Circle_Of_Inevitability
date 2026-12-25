@@ -47,6 +47,8 @@ public final class FateSpindlePriceGameTests {
         FUNCTIONS.register("fate_spindle_price_debt_spares", () -> FateSpindlePriceGameTests::debtSpares);
         FUNCTIONS.register("fate_spindle_price_debt_stays", () -> FateSpindlePriceGameTests::debtStays);
         FUNCTIONS.register("fate_spindle_price_debt_clock", () -> FateSpindlePriceGameTests::debtClock);
+        FUNCTIONS.register("fate_spindle_price_debt_hurries", () -> FateSpindlePriceGameTests::debtHurries);
+        FUNCTIONS.register("fate_spindle_price_plain_minute", () -> FateSpindlePriceGameTests::plainMinute);
         FUNCTIONS.register("fate_spindle_price_fate_collects", () -> FateSpindlePriceGameTests::fateCollects);
         FUNCTIONS.register("fate_spindle_price_collects_survived", () -> FateSpindlePriceGameTests::collectsSurvived);
         FUNCTIONS.register("fate_spindle_price_kill_worth", () -> FateSpindlePriceGameTests::killWorth);
@@ -72,8 +74,13 @@ public final class FateSpindlePriceGameTests {
         return UniquenessTestKit.bearer(h, U, hold, mode, "spindle-price");
     }
 
+    /** A plain one: no Beyonder, whatever the dice said. */
     private static Mob husk(GameTestHelper h) {
-        return TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1), 20, 20);
+        Mob husk = TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1));
+        BeyonderMobs.roll(husk);
+        BeyonderMobs.clear(husk);
+        TestKit.health(husk, 20, 20);
+        return husk;
     }
 
     /** So many seconds of the debt alone. */
@@ -177,7 +184,7 @@ public final class FateSpindlePriceGameTests {
         h.succeed();
     }
 
-    /** It counts in the hand only, waits elsewhere, and stops as soon as something is paid. */
+    /** It counts in the hand only, waits elsewhere and while a little is paid, and is gone when enough is. */
     private static void debtClock(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, SEALED);
         int whole = SpindleTuning.COLLECTS_AFTER_SECONDS;
@@ -199,10 +206,51 @@ public final class FateSpindlePriceGameTests {
         seconds(p, 1);
         h.assertTrue(FateDebt.collectsIn(p) == whole - 6, "In the hand again: it goes on");
         FateDebt.pay(p, 1);
-        h.assertTrue(FateDebt.collectsIn(p) == -1, "Less than full: it stops at once");
+        seconds(p, 20);
+        h.assertTrue(FateDebt.collectsIn(p) == -1, "Less than full: it does not count");
         FateDebt.add(p, 1);
         seconds(p, 1);
-        h.assertTrue(FateDebt.collectsIn(p) == whole - 1, "Full again: a whole clock");
+        h.assertTrue(FateDebt.collectsIn(p) == whole - 7, "Full again: it has only waited, " + FateDebt.collectsIn(p) + " left");
+        FateDebt.pay(p, (float) (FULL * (1 - SpindleTuning.COLLECTS_FORGOTTEN)) + 1);
+        FateDebt.add(p, (float) FULL);
+        seconds(p, 1);
+        h.assertTrue(FateDebt.collectsIn(p) == whole - 1, "Enough paid, and full once more: a whole clock");
+        h.succeed();
+    }
+
+    /** What is asked of a full debt brings Fate nearer, also when the spindle is in hand for the press alone. It never comes inside the press. */
+    private static void debtHurries(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, SEALED);
+        int whole = SpindleTuning.COLLECTS_AFTER_SECONDS;
+        FateDebt.set(p, FULL);
+        FateDebt.add(p, 10);
+        int less = (int) Math.ceil(10 * SpindleTuning.COLLECTS_HURRIED);
+        h.assertTrue(owes(p, FULL) && FateDebt.collectsIn(p) == whole - 1 - less, "Before its first second: " + FateDebt.collectsIn(p) + " left");
+        U.setMode(p.getMainHandItem(), UNSEALED);
+        FateDebt.add(p, 10);
+        less += (int) Math.ceil(10 * SpindleTuning.DEBT_UNSEALED * SpindleTuning.COLLECTS_HURRIED);
+        h.assertTrue(FateDebt.collectsIn(p) == whole - 1 - less, "Twice as much unsealed: " + FateDebt.collectsIn(p) + " left");
+        float health = p.getHealth();
+        FateDebt.add(p, 1000);
+        h.assertTrue(FateDebt.collectsIn(p) == 1 && p.getHealth() == health, "At the most it comes with the next second");
+        seconds(p, 1);
+        h.assertTrue(p.getHealth() < health && owes(p, FULL * SpindleTuning.COLLECTED_DEBT_LEFT), "And then it does");
+        BentFate.end(p);
+        h.succeed();
+    }
+
+    /** Plain enemies pay only so much in a minute, all together; whoever is strong pays in full. */
+    private static void plainMinute(GameTestHelper h) {
+        ServerPlayer p = bearer(h, Hold.HAND, SEALED);
+        float most = SpindleTuning.KILL_PAYS_PLAIN_MINUTE, paid = 0;
+        for (int i = 0; i < 20; i++) paid += FateDebt.ofThisMinute(p, SpindleTuning.KILL_PAYS);
+        h.assertTrue(TestKit.near(paid, most) && FateDebt.ofThisMinute(p, SpindleTuning.KILL_PAYS) == 0, "Twenty of them: " + most + ", got " + paid);
+        FateDebt.set(p, FULL / 2);
+        ServerLevel sl = h.getLevel();
+        husk(h).hurtServer(sl, sl.damageSources().playerAttack(p), 1000f);
+        h.assertTrue(owes(p, FULL / 2), "One more pays nothing, " + FateDebt.debt(p));
+        TestKit.dummy(h, EntityTypes.HUSK, new BlockPos(1, 1, 1), 400, 400).hurtServer(sl, sl.damageSources().playerAttack(p), 10000f);
+        h.assertTrue(owes(p, Math.max(0, FULL / 2 - SpindleTuning.KILL_PAYS_BOSS)), "A boss pays all the same, " + FateDebt.debt(p));
         h.succeed();
     }
 
@@ -274,7 +322,7 @@ public final class FateSpindlePriceGameTests {
         Mob foe = husk(h);
         foe.hurtServer(sl, sl.damageSources().playerAttack(p), 1000f);
         h.assertTrue(!foe.isAlive() && owes(p, FULL - SpindleTuning.KILL_PAYS), "It fell, and paid, got " + FateDebt.debt(p));
-        h.assertTrue(FateDebt.collectsIn(p) == -1, "The clock stopped with it");
+        h.assertTrue(FateDebt.collectsIn(p) == -1, "The clock does not count any more");
         Mob cow = TestKit.dummy(h, EntityTypes.COW, new BlockPos(1, 1, 1));
         cow.hurtServer(sl, sl.damageSources().playerAttack(p), 1000f);
         h.assertTrue(!cow.isAlive() && owes(p, FULL - SpindleTuning.KILL_PAYS), "A cow pays nothing");

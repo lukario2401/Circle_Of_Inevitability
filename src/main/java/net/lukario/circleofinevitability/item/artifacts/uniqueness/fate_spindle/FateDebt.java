@@ -52,8 +52,8 @@ import java.util.UUID;
  * anything could save them from), they wither, their fate runs wrong for a while (BentFate), every thread they hold is cut,
  * and COLLECTED_DEBT_LEFT of the debt is left.
  *
- * Paying it back: enemies they kill with the spindle on them, a strong one the most (worth). Under full the clock stops at
- * once, and the next one is whole. No animal, servant or summon counts; the Fated Hunter that came for them does. Plain
+ * Paying it back: enemies they kill with the spindle on them, a strong one the most (worth). Under full the clock stands
+ * still, and under COLLECTS_FORGOTTEN of it it is gone: the next one is whole. No animal, servant or summon counts; the Fated Hunter that came for them does. Plain
  * enemies pay KILL_PAYS_PLAIN_MINUTE a minute at most, so that no mob farm washes it off. A full night's sleep with the
  * spindle put away forgives NIGHT_PAYS of it (SpindlePrices.rested). It never fades by itself.
  *
@@ -138,10 +138,11 @@ public final class FateDebt implements UniquenessDrawback {
         if (player == null || !(amount > 0)) return;
         double before = debt(player);
         if (before <= 0) return;
-        boolean called = PRICE.clock.running(SpindlePrices.any(player));
+        boolean called = collectsIn(player) >= 0;
         set(player, before - amount);
         FateSpindleFx.debtPaid(player, fraction(player));
-        if (called && debt(player) < FULL) SpindlePrices.tell(player, "Fate stops counting. You owe it less than all you have.");
+        if (called && debt(player) < FULL) SpindlePrices.tell(player, PRICE.clock.running(SpindlePrices.any(player))
+                ? "Fate stops counting, and waits. You still owe it nearly all you have." : "Fate turns away. You owe it less than all you have.");
     }
 
     /** How full it is, 0 to 1. Known on the server only. */
@@ -154,19 +155,27 @@ public final class FateDebt implements UniquenessDrawback {
         return player == null ? 0 : owed(FateSpindle.UNIQUENESS.state(player));
     }
 
-    /** Seconds until Fate collects, or -1 while it is not coming. */
+    /** Seconds until Fate collects, or -1 while it is not coming (nothing owed in full: it is gone, or waits). */
     public static int collectsIn(ServerPlayer player) {
         Wielder w = SpindlePrices.any(player);
-        return PRICE.clock.running(w) ? PRICE.clock.left(w) : -1;
+        return owed(w.state()) >= FULL && PRICE.clock.running(w) ? PRICE.clock.left(w) : -1;
     }
 
-    /** Sets it. Under full there is no clock. For tests. */
+    /** Sets it, and the clock with it (waits). For tests. */
     static void set(ServerPlayer player, double value) {
         Wielder w = SpindlePrices.any(player);
         double now = Math.clamp(value, 0, FULL);
         w.state().putDouble(DEBT, now);
-        if (now < FULL && PRICE.clock.running(w)) PRICE.clock.stop(w);
+        waits(w, now);
         show(w, now);
+    }
+
+    /** Under full the clock does not count: it is hidden and keeps its place, or is gone when enough was paid. */
+    private static void waits(Wielder w, double owed) {
+        DoomClock clock = PRICE.clock;
+        if (owed >= FULL || !clock.running(w)) return;
+        if (owed < FULL * SpindleTuning.COLLECTS_FORGOTTEN) clock.stop(w);
+        else HudTimer.hide(w.player(), clock.timer(w));
     }
 
     private static double owed(CompoundTag state) {
@@ -183,7 +192,7 @@ public final class FateDebt implements UniquenessDrawback {
         double owed = owed(w.state());
         show(w, owed);
         if (owed < FULL) {
-            if (clock.running(w)) clock.stop(w);
+            waits(w, owed);
             return;
         }
         if (w.carried() && !FateSpindle.awake(player)) {                                    // asleep on them: it waits

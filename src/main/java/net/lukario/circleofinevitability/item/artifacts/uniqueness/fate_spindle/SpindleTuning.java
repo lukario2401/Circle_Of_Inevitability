@@ -318,6 +318,8 @@ public final class SpindleTuning {
     public static final int[] COLLECTS_WARNS_AT = {30, 10};
     /** What is still added to a full debt brings Fate this many seconds nearer for each point of it, or a full debt would make everything free. */
     public static float COLLECTS_HURRIED = .5f;
+    /** Paid back under this share of a full debt, Fate goes away. Above it, it only waits, or one zombie a minute would hold it off for ever. */
+    public static float COLLECTS_FORGOTTEN = .75f;
     /** Fate collects: this share of max health, but never the last so many health points... */
     public static float COLLECTED_SHARE = .6f, COLLECTED_LEAVES = 2;
     /** ...Wither (I) and a fate that runs wrong for so long, and this share of the debt is left. */
