@@ -1,9 +1,11 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -38,7 +40,7 @@ import java.util.function.Consumer;
  *
  * What counts as work is seen to by those three classes for everything that goes through FateThreads, FateWeave, or
  * damage and death; only a power that gathers, weaves or judges by other means calls worked(...) itself. What is left over
- * when she is done does not count for the next one.
+ * when she is done does not count for the next one. Only what is done to foes counts (isWork), never to friends or cattle.
  *
  * A ROUND is full when the Judge steps back. Each makes every gift ROUND_STRONGER stronger, ROUNDS_MOST times at most,
  * until the fight ends: ROUNDS_KEPT_SECONDS without a blow to or from a foe, and without work. The end of a fight takes only the
@@ -138,9 +140,9 @@ public final class Turning {
     // Asking
     // =========================
 
-    /** Who leads behind this player. Null while the spindle is sealed or not on them, and on the client. */
+    /** Who leads behind this player. Null while the spindle is sealed or not on them, for the dead and spectators, and on the client. */
     public static @Nullable Lady leads(@Nullable Player player) {
-        if (player == null || player.level().isClientSide() || !player.isAlive() || !FateSpindle.unsealed(player)) return null;
+        if (player == null || player.level().isClientSide() || !player.isAlive() || player.isSpectator() || !FateSpindle.unsealed(player)) return null;
         Dance dance = dance(player);
         return dance == null ? Lady.GATHERER : dance.lady;
     }
@@ -183,15 +185,20 @@ public final class Turning {
     public static boolean worked(ServerPlayer player, Lady lady, float amount) {
         if (amount <= 0 || leads(player) != lady) return false;
         Dance dance = begin(player);
-        if (dance.lady != lady) return false;                   // a listener of begin turned it
+        if (dance(player) != dance || dance.lady != lady) return false;        // a listener of begin ended or turned it
         dance.worked = player.level().getGameTime();
         dance.done += amount;
         if (dance.done < lady.work()) {
-            FateSpindleFx.ladyWorks(player, lady.ordinal(), (int) dance.done, lady.work());
+            safely(() -> FateSpindleFx.ladyWorks(player, lady.ordinal(), (int) dance.done, lady.work()));
             return false;
         }
         turn(dance);
         return true;
+    }
+
+    /** Whose threads, weaves and end count as work: a foe, dead or alive. Never a friend, nor an animal that has done nothing. */
+    static boolean isWork(ServerPlayer player, LivingEntity on) {
+        return Spells.isFoe(player, on) && !Spells.isFriend(player, on);
     }
 
     private static void turn(Dance dance) {

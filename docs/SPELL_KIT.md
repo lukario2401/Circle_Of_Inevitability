@@ -756,7 +756,7 @@ Zone.at(ground, 8)                                       // its middle on the gr
 
 | Call | What you get |
 |---|---|
-| `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between 1.5 blocks under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `BlackEmperorPathwaySovereign.entropySwing`) |
+| `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between its depth (1.5 blocks) under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `BlackEmperorPathwaySovereign.entropySwing`) |
 | `Zone.centerOf(player, name)`, `radiusOf`, `ticksOpen` | Where its middle is now (an aura moves), how far it reaches, how long it has been open (a field that grows stronger the longer it stands) |
 | `Zone.addShelter((zoneOwner, entity) -> ...)` | Once, in a static block: while it says `true`, no zone of `zoneOwner` acts on `entity` (it is skipped as if it stood outside). A pocket out of the world, a sanctuary no field reaches (the Black Emperor's Abolition) |
 | `Zone.extend(player, name, ticks)` | It lasts that much longer (a second layer of a Prohibition). `false` if there is none |

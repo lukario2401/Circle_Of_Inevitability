@@ -4,9 +4,9 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.DamageLimit;
 import net.lukario.circleofinevitability.combat.PassedOn;
 import net.lukario.circleofinevitability.combat.PlayerMap;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.WhatHit;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -15,9 +15,12 @@ import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * The Judge's gift (part 4): while she leads, her blade is in the bearer's hand for free. Every blow struck by hand or weapon
@@ -31,8 +34,10 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class JudgesHand {
 
-    /** What each boss has lost to the bearer since the Judge stepped forward, less what was counted, as a share of its health. */
+    /** What each boss has lost to the bearer since she stepped forward, less what was counted, as a share of its health. */
     private static final PlayerMap<Map<UUID, Float>> BROUGHT_DOWN = PlayerMap.untilLogout();
+    /** Whose death has been counted: for the game one that is ended while a blow lands on it dies twice, of the end and of the blow. */
+    private static final Set<LivingEntity> COUNTED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private JudgesHand() {}
 
@@ -52,11 +57,15 @@ public final class JudgesHand {
     @SubscribeEvent
     public static void onJudgesBlow(LivingHurtEvent event) {
         LivingEntity foe = event.getEntity();
-        if (event.getAmount() <= 0 || PassedOn.now() || !(event.getSource().getEntity() instanceof ServerPlayer player)
-                || !Turning.leads(player, Turning.Lady.JUDGE) || !SpindleFoes.isFoe(player, foe)) return;
-        WhatHit.Use use = WhatHit.by(event.getSource(), foe);
-        if (use == null || use.kind() != WhatHit.Kind.BLOW) return;
+        if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player) || !isBlow(player, foe, event.getSource())) return;
         if (SpindleBlade.blow(player, foe, event.getSource())) FateSpindleFx.bladeSwings(player, foe);
+    }
+
+    /** Whether this harm is a blow of her blade: struck by hand or weapon, at a foe, while she leads. */
+    static boolean isBlow(ServerPlayer player, LivingEntity foe, DamageSource source) {
+        if (PassedOn.now() || !Turning.leads(player, Turning.Lady.JUDGE) || !SpindleFoes.isFoe(player, foe)) return false;
+        WhatHit.Use use = WhatHit.by(source, foe);
+        return use != null && use.kind() == WhatHit.Kind.BLOW;
     }
 
     /** What a boss really loses. */
@@ -85,6 +94,6 @@ public final class JudgesHand {
         if (dead.level().isClientSide()) return;
         LivingEntity killer = event.getSource().getEntity() instanceof LivingEntity one ? one : dead.getKillCredit();
         if (killer instanceof ServerPlayer player && player != dead && Turning.leads(player, Turning.Lady.JUDGE)
-                && Spells.isFoe(player, dead) && !Spells.isFriend(player, dead)) Turning.worked(player, Turning.Lady.JUDGE, 1);
+                && Turning.isWork(player, dead) && COUNTED.add(dead)) Turning.worked(player, Turning.Lady.JUDGE, 1);
     }
 }

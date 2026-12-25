@@ -21,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
  * While the great river of a Goddess runs, hers lies still, so nobody is carried or healed twice. Something that ends the
  * fields of others (a Quell) ends it too; it rises again within a second or two, as long as she leads.
  *
- * Its strength is Turning.gift: threads come sooner, the drift is stronger and more is healed with each round.
+ * Its strength is Turning.gift: threads come sooner, the drift is stronger and more is healed with each round. A whole herd
+ * gives up its threads in the same beat: all of them are taken, only the first few are shown and heard.
  * Her work, threads gathered, is counted here for every thread of a foe, whatever gathered it (a FateThreads listener). From
  * a foe the bearer already holds in full the river can take no more; what runs over counts as work too, or one lone
  * foe would keep her leading forever.
@@ -30,13 +31,15 @@ final class GathererRiver {
 
     static final String RIVER = "fate_spindle_river";
     private static final int BEAT = 5, LASTS = 12000;
+    /** So many threads are seen running to the bearer in one beat, however many are taken. */
+    private static final int SHOWN = 8;
 
     private GathererRiver() {}
 
     /** Once, from SpindleWiring. */
     static void connect() {
         FateThreads.addListener((holder, foe, before, now) -> {
-            if (now > before && holder instanceof ServerPlayer player && !Spells.isFriend(player, foe))
+            if (now > before && holder instanceof ServerPlayer player && Turning.isWork(player, foe))
                 Turning.worked(player, Turning.Lady.GATHERER, now - before);
         });
         Turning.onTurn((player, before, now, round) -> {
@@ -60,11 +63,13 @@ final class GathererRiver {
     private static void rises(ServerPlayer player) {
         if (!(player.level() instanceof ServerLevel sl) || EternalEdictJudgement.greatRiverRuns(player)) return;
         double radius = SpindleTuning.RIVER_RADIUS;
+        int[] shown = {0};                                                  // in this beat
         FateSpindleFx.river(player, radius);
         Zone.around(player, radius).height(SpindleTuning.RIVER_HIGH).depth(SpindleTuning.RIVER_DEEP).lasts(LASTS).every(BEAT)
                 .affects(one -> one.isAlive() && !one.isSpectator() && !(one instanceof ArmorStand))
-                .onInside((one, ticks) -> carries(player, one, ticks))
+                .onInside((one, ticks) -> carries(player, one, ticks, shown))
                 .onPulse(left -> {
+                    shown[0] = 0;
                     FateSpindleFx.riverFlow(player, Spells.flatLook(player));
                     if (left % 20 == 0) heals(player, player);
                 })
@@ -73,15 +78,12 @@ final class GathererRiver {
     }
 
     /** One beat for one in it. */
-    private static void carries(ServerPlayer player, LivingEntity one, int ticks) {
-        if (!Turning.leads(player, Turning.Lady.GATHERER)) return;          // she stepped back in this very beat
-        if (Spells.isFriend(player, one)) {
-            if (ticks % 20 == 0) heals(player, one);
-            return;
-        }
-        if (!SpindleFoes.isFoe(player, one)) return;
-        drifts(player, one);
-        if (ticks > 0 && ticks % gathersEvery(player) == 0) takes(player, one);
+    private static void carries(ServerPlayer player, LivingEntity one, int ticks, int[] shown) {
+        if (!Turning.leads(player, Turning.Lady.GATHERER)) return;          // the spindle left them, and no second has gone by since
+        if (SpindleFoes.isFoe(player, one)) {
+            drifts(player, one);
+            if (ticks > 0 && ticks % gathersEvery(player) == 0) takes(player, one, shown[0]++ < SHOWN);
+        } else if (ticks % 20 == 0 && Spells.isFriend(player, one)) heals(player, one);
     }
 
     /** Every 2 seconds, sooner with each round, never more often than once a second. A whole number of beats. */
@@ -90,13 +92,12 @@ final class GathererRiver {
         return Math.max(SpindleTuning.RIVER_GATHER_LEAST / BEAT, beats) * BEAT;
     }
 
-    private static void takes(ServerPlayer player, LivingEntity foe) {
-        int before = FateThreads.count(player, foe);
-        SpindleThreads.gather(player, foe, 1);
-        int now = FateThreads.count(player, foe);
+    private static void takes(ServerPlayer player, LivingEntity foe, boolean seen) {
+        boolean full = FateThreads.count(player, foe) >= FateThreads.cap(player);
+        int now = seen ? SpindleThreads.gather(player, foe, 1) : FateThreads.gather(player, foe, 1);
         if (now == 0) return;                                               // no fate to take hold of
-        FateSpindleFx.riverTakes(player, foe);
-        if (now <= before) Turning.worked(player, Turning.Lady.GATHERER, 1);            // the hold is full: it runs over
+        if (seen) FateSpindleFx.riverTakes(player, foe);
+        if (full) Turning.worked(player, Turning.Lady.GATHERER, 1);         // nothing more fits into the hold: it runs over
     }
 
     /** Toward where the bearer looks; the strong stand firmer. */

@@ -17,8 +17,12 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 /**
  * The Weaver's gift (part 4): while she leads, the bearer's blows and shots sew. Each has a 35% chance to lay a random weave on
@@ -26,22 +30,21 @@ import java.util.function.Predicate;
  * that waits for a night that never falls does not keep the needle still.
  *
  * One use sews one foe once (WhatHit): nine arrows of a volley are one stitch, a sweep is one for each it hits. Abilities do not
- * sew, and neither does harm that is only passed on (a web, a tangle). The stitch goes in a tick after the blow, so it never answers the blow that laid it, and the dead are left alone.
+ * sew, and neither does harm that is only passed on (a web, a tangle). The stitch goes in a tick after the blow, so it never
+ * answers the blow that laid it, and the dead are left alone.
  * The chance grows with Turning.gift and is smaller on someone of a stronger Sequence.
  *
- * Her work is counted here for every weave of the bearer's that comes true on someone who is no friend, whoever laid
- * it: a stitch, a power of the spindle, or the pathway's own Loom. A blessing on oneself is no work.
+ * Her work is counted here for every weave of the bearer's that comes true on a foe, whoever laid it: a stitch, a power
+ * of the spindle, or the pathway's own Loom. A blessing on oneself is no work.
  * When the women leave, their stitches come out.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class WeaverStitches {
 
     private static final PlayerMap<List<FateWeave.Weave>> SEWN = PlayerMap.untilLogout();
-    /** The last stitch of each bearer that was tried: whom, and with which use. */
-    private static final PlayerMap<Tried> TRIED = PlayerMap.untilLogout();
-
-    /** One use and everybody it has been tried on. */
-    private record Tried(long use, List<LivingEntity> on) {}
+    /** The last uses of each bearer that tried a stitch, oldest first, and whom each has tried: two volleys may land together. */
+    private static final PlayerMap<Map<Long, Set<UUID>>> TRIED = PlayerMap.untilLogout();
+    private static final int USES_KEPT = 8;
 
     private WeaverStitches() {}
 
@@ -49,7 +52,7 @@ public final class WeaverStitches {
     static void connect() {
         FateWeave.addListener((weave, moment, target) -> {
             if (moment == FateWeave.Moment.CAME_TRUE && weave.weaver() instanceof ServerPlayer player
-                    && (target == null || !Spells.isFriend(player, target)))
+                    && target != null && Turning.isWork(player, target))
                 Turning.worked(player, Turning.Lady.WEAVER, 1);
         });
         Turning.onGone(WeaverStitches::comeOut);
@@ -57,14 +60,8 @@ public final class WeaverStitches {
 
     /** The stitches of this bearer that still wait in this foe, oldest first. */
     static List<FateWeave.Weave> in(ServerPlayer player, LivingEntity foe) {
-        return sewn(player, weave -> weave.targetId().equals(foe.getUUID()));
-    }
-
-    private static List<FateWeave.Weave> sewn(ServerPlayer player, Predicate<FateWeave.Weave> which) {
         List<FateWeave.Weave> all = SEWN.get(player);
-        if (all == null) return List.of();
-        all.removeIf(FateWeave.Weave::isOver);
-        return all.stream().filter(which).toList();
+        return all == null ? List.of() : all.stream().filter(weave -> !weave.isOver() && weave.targetId().equals(foe.getUUID())).toList();
     }
 
     private static void comeOut(ServerPlayer player) {
@@ -92,18 +89,18 @@ public final class WeaverStitches {
         }
         FateWeave.Weave weave = SpindleWeaves.random(player, foe);
         if (weave == null) return false;
-        SEWN.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).add(weave);
+        List<FateWeave.Weave> all = SEWN.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+        all.removeIf(FateWeave.Weave::isOver);
+        all.add(weave);
         FateSpindleFx.blowSews(player, foe);
         return true;
     }
 
     /** One use tries one foe once. */
     private static boolean firstOfItsUse(ServerPlayer player, LivingEntity foe, WhatHit.Use use) {
-        Tried tried = TRIED.get(player);
-        if (tried == null || tried.use != use.number()) TRIED.put(player, tried = new Tried(use.number(), new ArrayList<>()));
-        if (tried.on.contains(foe)) return false;
-        tried.on.add(foe);
-        return true;
+        Map<Long, Set<UUID>> uses = TRIED.computeIfAbsent(player.getUUID(), id -> new LinkedHashMap<>());
+        if (!uses.containsKey(use.number()) && uses.size() >= USES_KEPT) uses.remove(uses.keySet().iterator().next());
+        return uses.computeIfAbsent(use.number(), number -> new HashSet<>()).add(foe.getUUID());
     }
 
     /** Last: a blow that something stopped or brought down to nothing sews nothing. */
