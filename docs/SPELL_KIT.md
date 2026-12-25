@@ -1560,6 +1560,19 @@ for (Fallen.Body body : Fallen.near(sl, spot, 10, 200)) {        // fell within 
 - A death that a `DeathWard` cheats is written down all the same, but `rise` sees that it is still up and does nothing.
 - Used by Raise the Dead and Death Sentence (`raiseTheDead`, `sentenceFalls` in `ChainedZombie.java`).
 
+**Sharing the dead.** Several powers want the same corpse, so two rules keep them apart:
+
+```java
+Fallen.addBodiless(entity -> MyThings.isMine(entity));   // once: this kind leaves nothing when it dies. Not written down here, not in
+                                                         // KillMemory, and no soul for The Hanged Man or The Death Lantern
+Fallen.leavesNoBody(entity);                             // ask it before you take something from a dead one yourself
+Fallen.claim(dead);                                      // you took its soul: the body stays on the list for those that raise bodies
+Fallen.isClaimed(dead);                                  // ... but a power that wants only the untouched dead leaves it
+```
+
+A power that should come last (The Last Hourglass's Sand Husks) waits a second or so after the death and then looks whether the
+body is still on the list: whoever raised it meanwhile has taken it.
+
 ---
 
 ## Hurled: loose things thrown
@@ -2117,6 +2130,10 @@ MINE.count(player), MINE.room(player), MINE.full(player)
 MINE.isMember(entity), MINE.isOf(entity, player)
 MINE.releaseAll(player)
 ```
+
+A group whose members are held by something other than threads shows no control bar and makes no chain sounds:
+`MarionetteGroup.of("my_hollowed", 1).withoutStrings()` (The Last Hourglass's Hollow Leader). When a member's time runs out it drops dead like
+any marionette; to let it live, give the strings some slack and `Marionette.release` it before they end.
 
 Used by the Fool's Spirit Body Threads (`FoolMarionettes.of(player)` reads it).
 
@@ -3841,6 +3858,8 @@ Marionette.summon(mob, player, 600);               // a creature an ability just
                                                    // count toward MAX_PER_MASTER, no control bar, vanishes (no drops) when it ends
 Mob hound = Marionette.spawnSummon(EntityTypes.WOLF, player, sl, feet, yaw, 600);   // spawns one there and summons it (null if it could not)
 Marionette.isSummoned(entity);
+Marionette.diedSummoned(entity);                   // of a body: it was a summon when it was killed (a death takes the strings off first,
+                                                   // so a later death handler gets false from isSummoned)
 ```
 
 What a marionette does:
@@ -6010,6 +6029,7 @@ its.members()   its.leader()                                 // everyone of it t
 Organisations.together(a, b)   Organisations.isIn(entity, its)
 Organisations.masterOf(entity)                               // whom it serves, or null
 Organisations.villageAt(sl, pos, null)                       // the village at a place, asked without a villager
+Organisations.leftBy(dead)                                   // in a death handler: what it belonged to, itself still in it (did I just kill the leader?)
 ```
 
 Everyone belongs to one at most. They are asked in this order:

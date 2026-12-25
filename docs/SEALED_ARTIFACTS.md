@@ -1356,6 +1356,7 @@ Rot from the downsides stops at 70, so it never kills by itself. Creative and sp
 
 Numbers: `HourglassTuning`, listed in docs/LAST_HOURGLASS_TUNING.md. Code: `item/artifacts/uniqueness/last_hourglass/`; the parts
 join in `HourglassWiring`. Tests: `-PonlyTests=last_hourglass`.
+Outbreak, Collapse, Hollow Leader and Sand Husks in full: [LAST_HOURGLASS_HUSKS.md](LAST_HOURGLASS_HUSKS.md).
 
 ## Suppressing downsides
 
