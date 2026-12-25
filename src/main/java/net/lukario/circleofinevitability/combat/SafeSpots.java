@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  *
  * and the checks behind them: standSafe (room, sturdy ground if asked, nothing harmful at, on or beside it, no lava
  * beside, head out of water), landingSafe (nothing that hurts at the feet, head or underfoot, and not over the void),
- * harmful / hurts (blocks to keep out of), groundUnder and grounded.
+ * harmful / hurts (blocks to keep out of), groundUnder, overGround (no void under it) and grounded. A place far away or in
+ * another level: load(...) first, or nothing there is seen.
  * (Moved here from the Door's DoorLostCoordinates and DoorTeleport and from ShadowSoldier, which now call these.)
  */
 public final class SafeSpots {
@@ -171,6 +172,14 @@ public final class SafeSpots {
         return true;                                                        // ground somewhere far below: a fall guard
     }
 
+    /**
+     * There is something to land on straight under 'feet', however far down. landingSafe looks 64 blocks down and takes what it
+     * does not see for ground: high over the End's void it says yes, and this says no.
+     */
+    public static boolean overGround(ServerLevel sl, Vec3 feet) {
+        return feet.y >= sl.getMinY() && groundUnder(sl, feet, (int) Math.ceil(feet.y) - sl.getMinY()) != null;
+    }
+
     /** Blocks that hurt to land in or on (landingSafe; a shorter list than harmful). */
     public static boolean hurts(BlockState state) {
         return state.is(BlockTags.FIRE) || state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS)
@@ -181,6 +190,13 @@ public final class SafeSpots {
     /** Loads the chunk at a spot (a far marked place, another dimension), so the checks see its blocks. */
     public static void load(ServerLevel sl, Vec3 at) {
         sl.getChunk(BlockPos.containing(at).getX() >> 4, BlockPos.containing(at).getZ() >> 4);
+    }
+
+    /** Loads every chunk within 'radius' blocks of a spot, for a search round it (nearest(...) passes over what is not loaded). */
+    public static void load(ServerLevel sl, Vec3 at, int radius) {
+        BlockPos middle = BlockPos.containing(at);
+        for (int x = (middle.getX() - radius) >> 4; x <= (middle.getX() + radius) >> 4; x++)
+            for (int z = (middle.getZ() - radius) >> 4; z <= (middle.getZ() + radius) >> 4; z++) sl.getChunk(x, z);
     }
 
     // =========================

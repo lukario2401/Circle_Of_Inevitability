@@ -237,6 +237,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A recharging pool of uses kept in a uniqueness's saved state (3 figurines, one back every 45 s; 4 resurrections, all back after a day) | [`Charges`](#charges-a-recharging-pool-of-uses) | `item/artifacts/uniqueness/` |
 | A boon that opens at a Sequence, without naming its uniqueness | [`SequenceGate`](#sequencegate-a-boon-gated-by-sequence) | `item/artifacts/uniqueness/` |
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
+| Put someone back as they were some seconds ago, or at a moment you marked: health, absorption, effects, fire, air, hunger (never their place or their items) | [`Rewind`](#rewind-a-moment-to-go-back-to) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
 | What is this creature about to do? (strike, shoot, cast, burst, flee, heal, hide, guard), at whom, how soon, and what is the best answer to it | [`Intentions`](#intentions) | `combat/` |
@@ -1809,9 +1810,32 @@ Vec3 back = StandBack.spotNear(player, diedAt);   // a safe place there or withi
                                                   // world it looks above where they fell. Null: none (save in place, or not at all)
 if (back != null) StandBack.place(player, back);  // through Teleport (a root or Decree still holds them: false), fall guarded
 StandBack.safeHere(player)                        // they stand somewhere safe right now
+Vec3 there = StandBack.spotNear(player, nether, anchor);   // the same in any other level (its chunk is loaded); then Teleport.goTo
 ```
 
-Used by the Fool's Miracle and Resurrection.
+`safeHere` and `spotNear` look 64 blocks down: high over the End's void they still say yes. Where somebody has to stand for a
+while, ask `SafeSpots.overGround(level, spot)` as well: there is something to land on straight under it, however far down.
+
+Used by the Fool's Miracle and Resurrection, and by The Fate Spindle's Eternal Life in every dimension.
+
+## Rewind: a moment to go back to
+
+What someone was some seconds ago, or at one moment you keep yourself: health, absorption, effects, fire, air and hunger. Never their
+place (`History`, `Teleport`), their items, experience or any block.
+
+```java
+Rewind.remember(player, 10);              // once a second: keeps the last 10 seconds
+Rewind.restore(player, 5)                 // as they were 5 s ago; false when nothing is remembered, or OneWay holds them
+Rewind.moment(player, 5)   Rewind.forget(player)
+
+Rewind.Moment then = Rewind.now(player);  // one moment, yours to keep: a mark, a save point
+Rewind.put(player, then);                 // back to it, the dying too (at least 1 health). Asks nobody: ask OneWay.stops(player, null) first
+```
+
+A `Moment` is a plain record: to leave something out (The Fork never feeds anybody), put a new one with that part as it is now.
+Absorption hearts come back as they were, not filled up by the effect that returns. Kept in memory only.
+
+Used by the Black Emperor's Annulment, Eternal Aeon's Return to the Past and The Fate Spindle's Fork.
 
 ## Graft: an attack sent back at its sender
 
