@@ -87,7 +87,7 @@ health: 50% at the very most, once in 10 minutes and with five foes near. It nev
 |---|---|
 | Aging, sealed | 1 Rot a minute of fighting: about 7 for a day of the game with a third of it spent fighting. Hardly felt by whoever sleeps every night; 25 (a quarter less healing) after 25 minutes of fighting without sleep, 50 (20% less damage, 10% slower) after 50 |
 | Unsealed to Midnight | 17 Rot a fight: the third without a night's sleep passes 50, the fifth reaches the limit of 70 |
-| Slow start | A foe of 20 health and a blow of 8: four blows, not three. Every fight that begins after 10 s of peace starts slowly, so short fights are always weaker with the glass |
+| Slow start | A foe of 20 health and a blow of 8: four blows, not three. Every fight that begins after 30 s of peace starts slowly (a lull does not bring it back), so short fights are always weaker with the glass |
 | No healing at all | The real price of breaking it. It holds out of a fight too, and the glass closes only after 30 s of peace |
 
 **Is it worth breaking?** For a fight of under 20 s no: you give up all healing for a disease with four more symptoms. From Noon, and against packs, yes. Against a
@@ -134,7 +134,7 @@ Passed Down's half is no longer lessened by the slow start (it is the foe's own 
 |---|---|---|
 | `AWAKE_POWER`, `CARRIED_POWER` | 1, 0.5 | Strength in either hand, and anywhere else on you. |
 | `SEAL_CALM_SECONDS` | 30 | Seconds after the last blow before it can be sealed again. |
-| `FIGHT_MEMORY_SECONDS` | 10 | A fight is over this long after its last blow (slow start, Aging). |
+| `FIGHT_MEMORY_SECONDS` | 10 | A fight is over this long after its last blow (Aging). A disease, wasting at 100 Rot and Dying are no blows. |
 
 ### Part 2: Living Sand, Changing Sand
 
@@ -153,7 +153,7 @@ Passed Down's half is no longer lessened by the slow start (it is the foe's own 
 | Number | Value | What it does |
 |---|---|---|
 | `NOON_AT`, `DUSK_AT`, `MIDNIGHT_AT` | 20, 60, 120 | Seconds of fight at which each Hour begins. |
-| `HOURS_FORGET_SECONDS` | 30 | Out of a fight for this long the count begins anew. |
+| `HOURS_FORGET_SECONDS` | 30 | Out of a fight for this long the count begins anew, and with it the slow start. |
 | `FOE_FORGET_SECONDS` | 15 | One foe's own count (Long Fight) is lost after this long without contact. |
 | `HOURS_REACH` | 48 | A blow counts for the Hours up to this far away. |
 | `HOURS_HUNT_RANGE`, `HOURS_HUNT_CLOSE` | 24, 5 | A mob that hunts you keeps the fight going this far away in sight, this near in any case. |

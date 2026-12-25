@@ -1,5 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.lukario.circleofinevitability.combat.UseWard;
+import net.lukario.circleofinevitability.combat.WhatHit;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Case;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Cases;
@@ -104,7 +106,9 @@ public final class FiledHits {
     private static void filed(FiledDamage.Blow blow) {
         if (!(blow.victim() instanceof ServerPlayer player)) return;
         HourglassFx.filed(player, blow.ticksLeft());
-        if (HourglassFoes.isFoe(player, blow.attacker())) HourglassFoes.fought(player);        // struck, though it has not landed
+        if (!HourglassFoes.isFoe(player, blow.attacker())) return;
+        HourglassFoes.fought(player);                                  // struck, though it has not landed
+        HourglassEntropy.acted(blow.attacker());
     }
 
     /** Six blocks from where it found them, or in another world: nothing else counts. */
@@ -121,7 +125,11 @@ public final class FiledHits {
         float amount = blow.amount();
         if (!(blow.victim() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl) || !LastHourglass.unsealed(player)) return amount;
         LivingEntity heir = sickest(player);
-        return heir == null ? amount : amount - passDown(player, sl, heir, amount);
+        if (heir == null) return amount;
+        // of a blow that only partly gets through to them (Obsolete, a boss's) only that part is there to pass down
+        WhatHit.Use use = WhatHit.by(blow.source(), player);
+        float share = Math.max(.01f, use == null ? 1 : UseWard.through(player, use));
+        return amount - passDown(player, sl, heir, amount * share) / share;
     }
 
     /**

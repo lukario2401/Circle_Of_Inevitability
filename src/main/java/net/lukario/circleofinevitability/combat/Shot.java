@@ -149,6 +149,17 @@ public final class Shot {
     /** Once: while it says true for a caster, their shots fly at whoever they look at and nobody gets out of the way in time. */
     public static void addSure(java.util.function.Predicate<LivingEntity> rule) { SURE.add(rule); }
 
+    private static final java.util.List<java.util.function.ToDoubleFunction<LivingEntity>> PACE = new java.util.ArrayList<>();
+
+    /** Once: the share of its speed at which this one's shots fly (1: as ever). The slowest rule counts. */
+    public static void addPace(java.util.function.ToDoubleFunction<LivingEntity> rule) { PACE.add(rule); }
+
+    private static double pace(LivingEntity owner) {
+        double pace = 1;
+        for (var rule : PACE) pace = Math.min(pace, Math.clamp(rule.applyAsDouble(owner), .05, 1));
+        return pace;
+    }
+
     private static boolean isSure(LivingEntity owner) {
         for (var rule : SURE) if (rule.test(owner)) return true;
         return false;
@@ -183,7 +194,7 @@ public final class Shot {
         }
 
         double distance = Math.max(0.3, from.distanceTo(stop));
-        int flight = Math.max(1, (int) Math.ceil(distance / speed));
+        int flight = Math.max(1, (int) Math.ceil(distance / (speed * pace(owner))));
         int arrive = windup + flight;
 
         // The model: modelAlong points its top along the flight, so up(...) in its keys moves it along that line.

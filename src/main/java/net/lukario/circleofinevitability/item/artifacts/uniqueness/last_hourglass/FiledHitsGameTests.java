@@ -129,6 +129,7 @@ public final class FiledHitsGameTests {
     /** A big hit does nothing yet, a small one right after it lands, and three seconds later the big one does, once. */
     private static void late(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, LastHourglass.SEALED), foe = foe(h);
+        wielder(p).cooldown(Equilibrium.READY, 1200);                 // it has tests of its own: it would raise them here
         blow(foe, p, 10);
         h.assertTrue(p.getHealth() == 20 && FiledDamage.waiting(p).size() == 1, "It is held back: " + p.getHealth());
         h.assertTrue(FiledHits.pending(p) == 10, "Ten are pending");
@@ -225,6 +226,7 @@ public final class FiledHitsGameTests {
     /** Several wait side by side, and each lands in its turn. */
     private static void several(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, LastHourglass.SEALED), foe = foe(h);
+        wielder(p).cooldown(Equilibrium.READY, 1200);                 // it has tests of its own: it would raise them here
         blow(foe, p, 8);
         h.runAfterDelay(20, () -> blow(foe, p, 9));
         h.runAfterDelay(25, () -> h.assertTrue(p.getHealth() == 20 && FiledHits.pending(p) == 17, "Two wait: " + FiledHits.pending(p)));
@@ -341,7 +343,7 @@ public final class FiledHitsGameTests {
         float mean = (0.2f + 1 + 0.05f) / 3;
         h.assertTrue(TestKit.near(p.getHealth(), 20 * mean, .1), "The holder rises to it: " + p.getHealth());
         h.assertTrue(TestKit.near(full.getHealth(), 100 * mean, .5), "The full one comes down to it: " + full.getHealth());
-        h.assertTrue(TestKit.near(low.getHealth(), 5), "One Way: the low one is not healed: " + low.getHealth());
+        h.assertTrue(TestKit.near(low.getHealth(), 5), "Who is below the average is left as they are: " + low.getHealth());
         p.setHealth(1);
         full.setHealth(100);
         h.assertTrue(!even(p) && Equilibrium.waits(p) > 1100, "Not again for a minute: " + Equilibrium.waits(p));

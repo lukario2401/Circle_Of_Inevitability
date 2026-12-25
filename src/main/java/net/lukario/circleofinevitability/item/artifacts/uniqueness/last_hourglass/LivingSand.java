@@ -250,7 +250,7 @@ public final class LivingSand {
     public static void onLastHourglassSandHit(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         DamageSource source = event.getSource();
-        if (event.getAmount() <= 0 || !(source.getEntity() instanceof ServerPlayer player) || player == victim || Cases.isOfADisease(source)) return;
+        if (event.getAmount() <= 0 || !(source.getEntity() instanceof ServerPlayer player) || player == victim || HourglassFoes.isSlowDeath(source, victim)) return;
         if (Spells.isMelee(source, victim) || Spells.isSpellHit(victim) || source.getDirectEntity() instanceof Projectile) infect(player, victim);
     }
 

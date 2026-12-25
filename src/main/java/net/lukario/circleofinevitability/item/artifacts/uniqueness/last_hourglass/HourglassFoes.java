@@ -1,5 +1,10 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Cases;
+import net.lukario.circleofinevitability.status.Rot;
+import net.lukario.circleofinevitability.combat.CertainDamage;
+import net.lukario.circleofinevitability.combat.Organisations;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends;
 import net.lukario.circleofinevitability.combat.PlayerMap;
@@ -28,6 +33,7 @@ import java.util.List;
  *   HourglassFoes.sinceFight(player)     // ticks since the last such blow (Integer.MAX_VALUE: none remembered)
  *   HourglassFoes.isBoss(e)              // never a player
  *
+ * A disease, wasting at 100 Rot and Dying are no blows (isSlowDeath).
  * A fight goes on over a death, a kill or a new target, and is over once FIGHT_MEMORY_SECONDS pass without a blow.
  * It is watched for everyone, hourglass or not, so unsealing it in the middle of a fight knows how long that lasted.
  */
@@ -43,7 +49,12 @@ public final class HourglassFoes {
     /** An enemy of theirs: hostile or hunting them, or a player not on their side. Never a friend, a pet or a servant. */
     public static boolean isFoe(@Nullable Player player, @Nullable LivingEntity e) {
         return player != null && e != null && e != player && e.isAlive() && e.level() == player.level()
-                && Spells.isFoe(player, e) && Spells.isEnemy(player, e) && !MobFriends.isFriendMob(e);
+                && Spells.isFoe(player, e) && Spells.isEnemy(player, e) && !MobFriends.isFriendMob(e) && !servesFriend(player, e);
+    }
+
+    /** A servant (marionette, summon, construct, companion, pet) of theirs or of someone on their side. */
+    private static boolean servesFriend(Player player, LivingEntity e) {
+        return Organisations.masterOf(e) instanceof Player master && (master == player || Spells.isFriend(player, master));
     }
 
     /** Their enemies whose feet are within 'radius' blocks, nearest first. */
@@ -87,6 +98,15 @@ public final class HourglassFoes {
         FIGHTS.put(player, new Fight(goesOn ? FIGHTS.get(player).began : now, now));
     }
 
+    /**
+     * Harm that goes on by itself in someone's name, and no blow struck now: a disease at work, the last wasting of whoever is
+     * at 100 Rot, Dying (Certain Death). It starts no fight and keeps none alive.
+     */
+    static boolean isSlowDeath(DamageSource source, LivingEntity victim) {
+        return Cases.isOfADisease(source) || source.is(CertainDamage.TYPE)
+                || Spells.isPiercing(victim) && Rot.atLeast(victim, Rot.Stage.ENDED);
+    }
+
     /** Forgets the fight (tests, and whatever ends one outright). */
     public static void forget(ServerPlayer player) {
         FIGHTS.remove(player);
@@ -95,7 +115,8 @@ public final class HourglassFoes {
     @SubscribeEvent(priority = Priority.LOWEST)
     public static void onHourglassFoesBlow(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
-        if (victim.level().isClientSide() || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return;
+        if (victim.level().isClientSide() || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim
+                || isSlowDeath(event.getSource(), victim)) return;
         if (victim instanceof ServerPlayer player && isFoe(player, attacker)) fought(player);
         if (attacker instanceof ServerPlayer player && isFoe(player, victim)) fought(player);
     }

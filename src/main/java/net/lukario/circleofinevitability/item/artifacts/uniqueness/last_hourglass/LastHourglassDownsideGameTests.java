@@ -209,13 +209,10 @@ public final class LastHourglassDownsideGameTests {
         h.assertTrue(TestKit.near(blow(p, foe), weak), "So are those after it");
         U.setMode(p.getMainHandItem(), UNSEALED);
         h.assertTrue(TestKit.near(blow(p, foe), weak), "Unsealed too");
-        int seconds = HourglassTuning.SLOW_START_SECONDS;
-        HourglassTuning.SLOW_START_SECONDS = 0;
-        try {
-            h.assertTrue(TestKit.near(blow(p, foe), 10), "Its first seconds over: whole");
-        } finally {
-            HourglassTuning.SLOW_START_SECONDS = seconds;
-        }
+        Hours.skip(p, HourglassTuning.SLOW_START_SECONDS * 20 + 1);
+        h.assertTrue(TestKit.near(blow(p, foe), 10), "Its first seconds over: whole");
+        HourglassFoes.forget(p);
+        h.assertTrue(TestKit.near(blow(p, foe), 10), "A lull does not bring them back");
         ServerPlayer carrier = carrier(h, SEALED);
         float half = 10 * (1 - HourglassTuning.SLOW_START_LESS * HourglassTuning.CARRIED_POWER);
         h.assertTrue(TestKit.near(blow(carrier, foe), half), "Dormant: half of it");

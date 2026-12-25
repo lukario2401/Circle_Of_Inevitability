@@ -177,7 +177,7 @@ final class SecondLawDecline implements SecondLawPart {
 
     /** Animals and villagers are left alone for as long as the Strain spares them. */
     private static boolean isSpared(LivingEntity caster, LivingEntity one) {
-        return Strain.of(caster).sparesHarmless && Cases.isHarmless(one, caster) && !isPower(one);
+        return Strain.own(caster).sparesHarmless && Cases.isHarmless(one, caster) && !isPower(one);
     }
 
     /** Made or called up by somebody's power. */

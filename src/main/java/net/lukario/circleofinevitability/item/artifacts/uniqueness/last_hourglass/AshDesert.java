@@ -37,7 +37,7 @@ import java.util.Set;
  *  - Real blocks, through combat/BlockAging.turn: they always come back, less than ASH_BACK ticks after the holder has gone, sealed the
  *    glass, died, logged out or the fight was over. Ash is grey rock that neither falls nor changes by itself.
  *  - Only open natural ground: earth, sand, gravel and plain rock with nothing on it but air or a small plant, which goes and
- *    comes back with it. Never ores, anything built, what a player has just placed, or ground that carries something else
+ *    comes back with it. Never ores, worked blocks (planks, bricks, cobblestone), what a player has just placed, or ground that carries something else
  *    (a tree, a tall flower, a torch).
  *  - A few blocks a tick, the nearest first, so it spreads from the holder outward and follows them.
  *  - Each second an enemy that stands on ash gains ASH_ROT; fire goes out; and what enemies have conjured or called up within
@@ -59,7 +59,7 @@ public final class AshDesert implements UniquenessBoon {
     /** Blocks walked before the places nearest to the feet (so many) come first again, and ticks from round to round while standing still. */
     private static final int STEP = 3, NEAR = 60, ROUND_EVERY = 100;
 
-    private static final List<Block> ASH = named("tuff", "dead_tube_coral_block", "dead_bubble_coral_block", "dead_brain_coral_block",
+    private static final List<Block> ASH = named("dead_tube_coral_block", "dead_bubble_coral_block", "dead_brain_coral_block",
             "dead_horn_coral_block", "dead_fire_coral_block");
     private static final Set<Block> GROUND = new HashSet<>(named("grass_block", "dirt", "coarse_dirt", "rooted_dirt", "podzol", "mycelium",
             "moss_block", "pale_moss_block", "sand", "red_sand", "gravel", "clay", "snow_block", "stone", "granite", "diorite", "andesite",
@@ -252,7 +252,7 @@ public final class AshDesert implements UniquenessBoon {
         long mix = pos.getX() * 3129871L ^ pos.getZ() * 116129781L ^ pos.getY() * 7919L;
         mix = mix * mix * 42317861L + mix * 11L;
         int pick = (int) Math.floorMod(mix >> 16, (long) ASH.size());
-        if (ground.is(ASH.get(pick))) pick = (pick + 1) % ASH.size();                     // tuff has to turn into something else
+        if (ground.is(ASH.get(pick))) pick = (pick + 1) % ASH.size();                     // dead coral has to turn into something else
         return ASH.get(pick).defaultBlockState();
     }
 

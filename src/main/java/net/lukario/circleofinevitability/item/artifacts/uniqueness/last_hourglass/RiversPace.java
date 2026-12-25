@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.lukario.circleofinevitability.combat.Shot;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGlass;
 import net.lukario.circleofinevitability.combat.HeldActions;
 import net.lukario.circleofinevitability.combat.ProjectileTempo;
@@ -49,6 +50,7 @@ public final class RiversPace implements UniquenessBoon {
     /** Once, in HourglassWiring. */
     static void connect() {
         ProjectileTempo.addRule(shot -> RUNS.isEmpty() || !sinks(shot) ? 1 : HourglassTuning.RIVER_SHOT_SPEED);
+        Shot.addPace(by -> RUNS.isEmpty() || !carries(by) ? 1 : HourglassTuning.RIVER_SHOT_SPEED);      // a Beyonder's bolts
         HeldActions.addRule(one -> RUNS.isEmpty() || !carries(one) ? 0 : SecondLawGlass.castLate(one.getRandom()));
         LastHourglass.onEnd((player, why) -> end(player));
         Hours.onReset(RiversPace::end);

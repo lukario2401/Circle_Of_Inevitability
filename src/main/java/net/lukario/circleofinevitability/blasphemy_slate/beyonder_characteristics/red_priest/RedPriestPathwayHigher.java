@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest;
 
+import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Healing;
@@ -530,7 +531,8 @@ public final class RedPriestPathwayHigher {
             if (!(event.getSource().getEntity() instanceof ServerPlayer killer) || killer == fallen || !endlessWarActive(killer)) return;
             long risen = level.getEntitiesOfClass(ShadowSoldier.class, killer.getBoundingBox().inflate(64),
                     s -> s.loyal() && killer.getUUID().equals(s.owner())).size();
-            if (risen >= ENDLESS_WAR_MOST) return;
+            if (risen >= ENDLESS_WAR_MOST || Fallen.leavesNoBody(fallen)) return;
+            Fallen.claim(fallen);
             Vec3 at = fallen.position();
             Later.run(level, 10, () -> {
                 if (!killer.isAlive()) return;

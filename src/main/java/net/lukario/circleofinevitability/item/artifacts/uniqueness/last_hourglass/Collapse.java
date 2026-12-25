@@ -46,6 +46,10 @@ public final class Collapse implements UniquenessBoon {
     public static int of(ServerPlayer player, LivingEntity dead) {
         if (LastHourglass.power(player) <= 0 || dead.level() != player.level() || HollowLeader.diedHollow(dead)) return 0;
         Organisation its = Organisations.leftBy(dead);
+        if (its != null && its.kind().equals(Organisations.COURT) && its.leader() == dead) {       // its own servants, and the pack it led
+            Organisation pack = Organisations.packLeftBy(dead);
+            if (pack != null) its = pack;
+        }
         if (its == null || !led(dead, its)) return 0;
         List<LivingEntity> left = new ArrayList<>(its.members());
         left.removeIf(one -> one == dead || !HourglassFoes.isFoe(player, one));

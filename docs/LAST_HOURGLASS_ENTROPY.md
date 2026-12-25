@@ -51,7 +51,7 @@ in the inventory there are no Hours.
 - **It always comes back**, plants too, 20 to 28 s after you have left it, sealed the glass, died, logged out, or the fight is over.
 - **Only open natural ground turns:** earth, grass, sand, gravel, snow and plain rock, with nothing on it or only a small plant. Ores,
   planks, bricks, farmland, paths, chests, what you placed in the last minute, and ground under a tree, a tall flower or a torch stay as
-  they are.
+  they are. A floor of plain stone or earth older than that turns like the ground does, and comes back.
 - **Enemies standing on it** gain **1 Rot a second**.
 - **Fire goes out:** whoever burns stops after 3 s, and so do burning blocks within 16 blocks (not on netherrack).
 - **What enemies conjured crumbles:** fields, domes, walls, conjured gear and summons lose 5% of their whole time each second,

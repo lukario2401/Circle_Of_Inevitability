@@ -211,6 +211,7 @@ public final class SandSelves {
         Sand sand = SAND.get(self.owner);
         if (sand != null) sand.standing.remove(self);
         Likeness.takeOff(self);
+        Marionette.forget(self);
         self.discard();
     }
 

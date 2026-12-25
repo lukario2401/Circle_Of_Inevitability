@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
 
+import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.combat.DeathSaves;
 import net.lukario.circleofinevitability.combat.HudTimer;
@@ -616,7 +617,10 @@ final class SecondLawBodies implements SecondLawPart {
 
     private static void perishes(ServerPlayer caster, LivingEntity carrier) {
         if (Spells.isGreat(carrier)) Spells.strikeTrue(caster, carrier, carrier.getMaxHealth() * GREAT_LOSES);
-        else Spells.execute(caster, carrier);
+        else {
+            Fallen.claim(carrier);                              // spent on them: nothing gets up out of it (The Last Hourglass's husks)
+            Spells.execute(caster, carrier);
+        }
     }
 
     /** No hold keeps a mind in a body it has left. */

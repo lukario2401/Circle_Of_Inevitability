@@ -109,7 +109,7 @@ public final class MotherPassives {
     @SubscribeEvent public static void died(LivingDeathEvent event) {
         var dead=event.getEntity();if(dead.level().isClientSide())return;
         for(var s:new ArrayList<>(STATES.values()))if(valid(s)&&!Spells.isBoss(dead)&&!Marionette.isSummoned(dead)
-                &&!(dead instanceof Player)&&MotherAdvanced.inKingdom(s,dead.position())&&!Spells.isFriend(s.owner,dead)&&dead!=s.owner)
-            Later.run(s.level,1,()->{if(valid(s)&&!dead.isAlive())MotherBrood.spirit(s,dead.position(),Math.min(120,dead.getMaxHealth()*.7f));});
+                &&!(dead instanceof Player)&&MotherAdvanced.inKingdom(s,dead.position())&&!Spells.isFriend(s.owner,dead)&&dead!=s.owner&&!Fallen.leavesNoBody(dead))
+            Later.run(s.level,1,()->{if(valid(s)&&!dead.isAlive()&&MotherBrood.spirit(s,dead.position(),Math.min(120,dead.getMaxHealth()*.7f)))Fallen.claim(dead);});
     }
 }

@@ -83,8 +83,8 @@ public final class SandHusks implements UniquenessBoon {
     private static final String TAG = "circle_of_inevitability_sand_husk", OWNER = "Owner";
     /** On a creature that a husk infected (and nobody else since). */
     private static final String BITTEN = "circle_of_inevitability_sand_husk_bitten";
-    /** They leave no husk: slimes split when they die, and a creeper of ash would blow up the land. */
-    private static final Set<EntityType<?>> NEVER = Set.of(EntityTypes.SLIME, EntityTypes.MAGMA_CUBE, EntityTypes.CREEPER);
+    /** They leave no husk: slimes split when they die, and a creeper of ash would blow up the land, and an evoker's vexes serve nobody. */
+    private static final Set<EntityType<?>> NEVER = Set.of(EntityTypes.SLIME, EntityTypes.MAGMA_CUBE, EntityTypes.CREEPER, EntityTypes.EVOKER);
     /** Ticks between checks that it may still stand. */
     private static final int CHECK_EVERY = 10;
     /** How far from where it died its body may lie on Fallen's list (it may have been thrown). */
@@ -214,6 +214,7 @@ public final class SandHusks implements UniquenessBoon {
         if (husk.isRemoved()) return;
         if (husk.level() instanceof ServerLevel sl) ash(sl, husk, 40);
         HourglassFx.huskCrumbles(husk);
+        Marionette.forget(husk);
         husk.discard();
     }
 
@@ -287,7 +288,7 @@ public final class SandHusks implements UniquenessBoon {
         if (event.getEntity() instanceof Mob husk && husk.level() instanceof ServerLevel sl && isHusk(husk)) Later.run(sl, 1, () -> crumble(husk));
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = Priority.LOWEST)                       // after whoever adds to them
     public static void onHuskDrops(LivingDropsEvent event) {
         if (isHusk(event.getEntity())) event.getDrops().clear();
     }

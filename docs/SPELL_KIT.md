@@ -6504,7 +6504,8 @@ if (UseWard.refuses(target)) return;                                           /
 | between | Damage, roots and harmful effects come to that share |
 
 - Wards are asked in the order they were added, and their answers multiply. After a `0` nobody else is asked.
-- **Not held off:** conditions of the mod's own (`Blind`, `Vulnerable`, `Fear`...) that a player's cast, or a mob's cast at several, lays on them. One line with `refuses` in that condition changes it.
+- **Held off too:** `Fear`, `Blind`, `Slumber`, `Disordered`, `AbilityLock`, `Bleeding`, `Weight`, `Decay`, `Corrosion`, `Deafened`, `Pallor`, `Madness` and `Shock`, through their immunity rules.
+- **Not held off:** the mod's other conditions (`Vulnerable`, `Falter`, `Tempo`...) that a player's cast, or a mob's cast at several, lays on them. One line with `refuses` in that condition changes it.
 - Damage that bypasses invulnerability always lands. Who is an enemy is for the ward to say.
 - `InVain` is the other way round: whatever one creature does next fails, for everybody.
 

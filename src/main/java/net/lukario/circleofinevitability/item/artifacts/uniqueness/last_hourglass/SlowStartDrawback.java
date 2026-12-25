@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Downside 2, Slow start: SLOW_START_LESS less damage in the first SLOW_START_SECONDS of a fight, the blow that begins it
- * included (HourglassFoes says when a fight began). HourglassPrices.onHourglassSlowBlow takes it off each blow.
+ * included (the Hours' own fight: a lull does not bring it back, only HOURS_FORGET_SECONDS of peace). HourglassPrices.onHourglassSlowBlow takes it off each blow.
  */
 public final class SlowStartDrawback implements UniquenessDrawback {
     /** Those who were shown that their blows are weak now. */
@@ -24,11 +24,11 @@ public final class SlowStartDrawback implements UniquenessDrawback {
 
     /** Is their fight still in its first seconds? A blow at a foe out of any fight begins one. */
     static boolean isSlow(ServerPlayer player, LivingEntity victim) {
-        return HourglassFoes.inFight(player) ? early(player) : HourglassFoes.isFoe(player, victim);
+        return Hours.inFight(player) ? early(player) : HourglassFoes.isFoe(player, victim);
     }
 
     private static boolean early(ServerPlayer player) {
-        return HourglassFoes.fightTicks(player) <= HourglassTuning.SLOW_START_SECONDS * 20;
+        return Hours.fightTicks(player) <= HourglassTuning.SLOW_START_SECONDS * 20L;
     }
 
     /** What is left of a blow. */
@@ -41,7 +41,7 @@ public final class SlowStartDrawback implements UniquenessDrawback {
     @Override
     public void second(Wielder w) {
         if (!SHOWN.has(w.player())) return;
-        boolean fighting = HourglassFoes.inFight(w.player());
+        boolean fighting = Hours.inFight(w.player());
         if (fighting && early(w.player())) return;
         SHOWN.remove(w.player());
         if (fighting && UniquenessItem.active(this, w)) HourglassFx.slowStartOver(w.player());

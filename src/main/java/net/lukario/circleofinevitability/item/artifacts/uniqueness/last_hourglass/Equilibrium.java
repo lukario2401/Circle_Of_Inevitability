@@ -21,7 +21,7 @@ import java.util.List;
  * it. Once every EQUILIBRIUM_EVERY_SECONDS. It is the Pathway's own Equilibrium (SecondLawEnd.evenOut), one way only:
  *
  *  - It kills nobody, a boss gives 8% of its max health at most, and a higher Sequence than yours gives less.
- *  - Enemies below the average are not healed: One Way holds them. You never lose by it.
+ *  - Enemies below the average stay as they are: evenOut gives only to you, One Way or not. You never lose by it.
  *  - What comes to you is not healing but moved health (Healing.transfer): downside 1, the unsealed ban on healing,
  *    Rot and One Way have no say in it.
  *  - If it would not raise you by EQUILIBRIUM_LEAST, it is not spent: it waits, and looks again each second as long as

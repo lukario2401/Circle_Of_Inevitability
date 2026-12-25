@@ -36,6 +36,7 @@ import java.util.function.Predicate;
  *   Organisations.masterOf(entity)                                 // whom it serves, or null
  *   Organisations.villageAt(sl, pos, null)                         // the village at a place, asked without a villager
  *   Organisations.leftBy(dead)                                     // what it belonged to a moment ago, itself still in it (for a death handler)
+ *   Organisations.packLeftBy(dead)                                 // the same, but its raid or pack, whatever servants it had
  *
  * Everyone belongs to one at most, and these are asked in this order:
  *   Court     a mob and everything that serves it: marionettes, summons, constructs. A servant is always of its master's
@@ -100,6 +101,19 @@ public final class Organisations {
         fallen = dead;
         try {
             return of(dead);
+        } finally {
+            fallen = before;
+        }
+    }
+
+    /** As leftBy, but the raid or pack it was in even if it had a court of its own (a leader with a summon beside it). */
+    public static @Nullable Organisation packLeftBy(LivingEntity dead) {
+        if (!(dead.level() instanceof ServerLevel sl)) return null;
+        LivingEntity before = fallen;
+        fallen = dead;
+        try {
+            Organisation its = raid(dead, sl);
+            return its != null ? its : pack(dead, sl);
         } finally {
             fallen = before;
         }

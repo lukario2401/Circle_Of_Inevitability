@@ -348,6 +348,14 @@ public final class Marionette {
         sl.playSound(null, mob.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.9f, 1.6f);
     }
 
+    /** It is about to be removed by whoever called it up: forgotten, without a look or a sound. */
+    public static void forget(Mob mob) {
+        UUID holder = masterId(mob);
+        mob.getPersistentData().remove(TAG);
+        Set<UUID> ids = holder == null ? null : HELD.get(holder);
+        if (ids != null && ids.remove(mob.getUUID()) && ids.isEmpty()) HELD.remove(holder);
+    }
+
     private static void end(Mob mob, boolean dies) {
         CompoundTag tag = marionetteTag(mob);
         if (tag == null) return;

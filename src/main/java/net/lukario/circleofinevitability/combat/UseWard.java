@@ -1,5 +1,17 @@
 package net.lukario.circleofinevitability.combat;
 
+import net.lukario.circleofinevitability.status.Madness;
+import net.lukario.circleofinevitability.status.Pallor;
+import net.lukario.circleofinevitability.status.Deafened;
+import net.lukario.circleofinevitability.status.Corrosion;
+import net.lukario.circleofinevitability.status.Decay;
+import net.lukario.circleofinevitability.status.Weight;
+import net.lukario.circleofinevitability.status.Bleeding;
+import net.lukario.circleofinevitability.status.AbilityLock;
+import net.lukario.circleofinevitability.status.Disordered;
+import net.lukario.circleofinevitability.status.Slumber;
+import net.lukario.circleofinevitability.status.Blind;
+import net.lukario.circleofinevitability.status.Fear;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbility;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobCasting;
@@ -48,13 +60,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * for each use that did reach them, stopped or not. A blow that FiledDamage holds back is judged when it strikes and keeps
  * that answer when it lands.
  *
- * What is held off:
+ * What is held off (and Fear, Blind, Slumber, Disordered, AbilityLock, Bleeding... through their addImmunity):
  *   0      damage is cancelled before anything is used up (no ward, dodge or shield answers it), a projectile flies through them,
  *          ice, pushes and harmful effects do not take and a root lasts one tick. A mob's cast at them with none of its other enemies within
  *          ALONE blocks of them does not happen at all: it is paid for and cools down, and nothing comes of it
  *   less   damage, roots and harmful effects come to that share; ice, pushes and projectiles as ever
  *
- * Not held off: a condition of the mod's own (Blind, Vulnerable, Fear...) that a cast lays on several at once, unless its
+ * Not held off: a condition of the mod's own (Vulnerable, Falter, Tempo...) that a cast lays on several at once, unless its
  * code asks UseWard.refuses(target). Damage that bypasses invulnerability (the void, /kill) always lands. Who counts as an enemy is the
  * ward's to say. Nothing is saved; the answers are forgotten with the victim's death and logout.
  *
@@ -110,6 +122,19 @@ public final class UseWard {
         });
         Root.addDurationScale((entity, restriction) -> held(entity));
         Freeze.addImmunity(UseWard::refuses);
+        Fear.addImmunity(UseWard::refuses);
+        Blind.addImmunity(UseWard::refuses);
+        Slumber.addImmunity(UseWard::refuses);
+        Disordered.addImmunity(UseWard::refuses);
+        AbilityLock.addImmunity(UseWard::refuses);
+        Bleeding.addImmunity(UseWard::refuses);
+        Weight.addImmunity(UseWard::refuses);
+        Decay.addImmunity(UseWard::refuses);
+        Corrosion.addImmunity(UseWard::refuses);
+        Deafened.addImmunity(UseWard::refuses);
+        Pallor.addImmunity(UseWard::refuses);
+        Madness.addImmunity(UseWard::refuses);
+        Shock.addImmunity(UseWard::refuses);
         Spells.addMoveImmunity(UseWard::refuses);
         EffectDuration.addRule((entity, effect) -> {
             float through = effect.getEffect().value().isBeneficial() ? 1 : heldEffect(entity);
@@ -228,7 +253,13 @@ public final class UseWard {
         LivingEntity victim = event.getEntity();
         if (!isGuarded(victim) || cannotBeHurt(victim, event.getSource())) return false;
         WhatHit.Use use = WhatHit.by(event.getSource(), victim);
-        return use != null && through(victim, use) <= 0;
+        if (use == null) return false;
+        // still safe from the last blow (a slime's touch comes every tick): this one never reached them. If it hurts after all, onUseWardHurt counts it
+        if (!FiledDamage.isLanding() && victim.invulnerableTime > 10 && !event.getSource().is(DamageTypeTags.BYPASSES_COOLDOWN)) {
+            Answer answer = answer(victim, use);
+            return answer != null && answer.through <= 0;
+        }
+        return through(victim, use) <= 0;
     }
 
     @SubscribeEvent(priority = Priority.HIGH)
@@ -253,7 +284,7 @@ public final class UseWard {
             event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = Priority.HIGHEST)                      // before EffectDuration would shorten what is refused
     public static void onUseWardEffect(MobEffectEvent.Applicable event) {
         LivingEntity victim = event.getEntity();
         MobEffectInstance effect = event.getEffectInstance();

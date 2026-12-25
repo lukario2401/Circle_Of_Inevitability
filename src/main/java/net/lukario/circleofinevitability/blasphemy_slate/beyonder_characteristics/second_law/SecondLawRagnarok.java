@@ -196,7 +196,7 @@ public final class SecondLawRagnarok {
     /** Every enemy in it, except animals and villagers whom the caster's Strain spares. */
     private static List<LivingEntity> enemies(Twilight twilight) {
         LivingEntity caster = twilight.caster;
-        boolean spares = Strain.of(caster).sparesHarmless;
+        boolean spares = Strain.own(caster).sparesHarmless;
         List<LivingEntity> all = Spells.enemiesAround(caster, twilight.sl, twilight.center, twilight.radius);
         all.removeIf(one -> Likeness.bodyOf(one) != null || spares && Cases.isHarmless(one, caster) && !SecondLawDecline.isPower(one));
         return all;

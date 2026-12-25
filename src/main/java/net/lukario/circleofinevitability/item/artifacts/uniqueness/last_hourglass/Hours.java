@@ -429,7 +429,7 @@ public final class Hours {
         LivingEntity victim = event.getEntity();
         DamageSource source = event.getSource();
         if (victim.level().isClientSide() || !(source.getEntity() instanceof LivingEntity attacker) || attacker == victim
-                || slowHarm(source, victim)) return;
+                || slowHarm(source, victim) || HourglassFoes.isSlowDeath(source, victim)) return;
         if (attacker instanceof ServerPlayer player && HourglassFoes.isFoe(player, victim)) contact(player, victim);
         if (victim instanceof ServerPlayer player && HourglassFoes.isFoe(player, attacker)) contact(player, attacker);
     }

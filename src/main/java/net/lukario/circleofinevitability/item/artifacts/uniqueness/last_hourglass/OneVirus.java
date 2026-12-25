@@ -46,7 +46,14 @@ public final class OneVirus {
     /** Whom they step out of, and where they will stand (null: where they fell). */
     private record Way(LivingEntity host, @Nullable Vec3 at) {}
 
+    private static boolean steppingOut;
+
     private OneVirus() {}
+
+    /** True while the host pays for it: a share of its health, and no blow of the holder's. */
+    static boolean isSteppingOut() {
+        return steppingOut;
+    }
 
     /** True when it is not waiting. */
     public static boolean ready(ServerPlayer player) {
@@ -77,10 +84,18 @@ public final class OneVirus {
         timer(player).start(READY, HourglassTuning.ONE_VIRUS_EVERY_SECONDS * 20);        // first: its death may hurt them again
         StandBack.up(player, HourglassTuning.ONE_VIRUS_HEALTH * power, StandBack.GRACE);
         HourglassFx.oneVirus(player, fell, host);
-        boolean stands = SecondLaw.standUpOutOf(player, host, way.at)
-                || StandBack.safeHere(player) && SecondLaw.standUpOutOf(player, host, null);
+        DeathSaves.grace(player, DeathSaves.GRACE);                                      // the rest of the volley, true strikes too
+        boolean stands;
+        steppingOut = true;
+        try {
+            stands = SecondLaw.standUpOutOf(player, host, way.at)
+                    || StandBack.safeHere(player) && SecondLaw.standUpOutOf(player, host, null);
+        } finally {
+            steppingOut = false;
+        }
         if (!stands) {                                                                   // (wayOut asked: something new stopped it)
             refresh(player);
+            DeathSaves.endGrace(player);
             player.setHealth(0);
             return false;
         }

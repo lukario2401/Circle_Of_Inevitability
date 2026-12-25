@@ -371,7 +371,7 @@ public final class SecondLawCorruption implements SecondLawPart {
 
     /** A village is left in peace as long as their Strain spares the harmless, unless they hold office for another one. */
     private static boolean isSpared(LivingEntity caster, Organisation its) {
-        return its.kind().equals(Organisations.VILLAGE) && Strain.of(caster).sparesHarmless && !SecondLawOffice.speaksForAnother(caster, its);
+        return its.kind().equals(Organisations.VILLAGE) && Strain.own(caster).sparesHarmless && !SecondLawOffice.speaksForAnother(caster, its);
     }
 
     // =========================

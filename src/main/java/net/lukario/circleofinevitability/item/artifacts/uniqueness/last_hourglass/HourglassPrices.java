@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.lukario.circleofinevitability.combat.CertainDamage;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.NightSlept;
@@ -190,7 +191,8 @@ public final class HourglassPrices {
     @SubscribeEvent
     public static void onHourglassSlowBlow(LivingHurtEvent event) {
         LivingEntity victim = event.getEntity();
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == victim || FiledHits.isPassingDown()) return;      // (that is their foe's own blow)
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == victim || FiledHits.isPassingDown()      // (that is their foe's own blow)
+                || event.getSource().is(CertainDamage.TYPE) || OneVirus.isSteppingOut()) return;                          // (a share of its health, no blow)
         if (!SlowStartDrawback.isSlow(player, victim)) return;
         Wielder w = bitten(player, SLOW_START);
         if (w != null) event.setAmount(event.getAmount() * SLOW_START.share(w));

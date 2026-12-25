@@ -29,7 +29,7 @@ import java.util.UUID;
 
 /**
  * Hollow Leader (part 7, unsealed): now and then in a fight, the leader of an enemy pack near the holder is hollowed out
- * and fights for them for HOLLOW_LEADER_SECONDS (dormant: half), its own pack first. Then it is itself again, unharmed.
+ * and fights for them for HOLLOW_LEADER_SECONDS (dormant: half): whoever they fight, then the nearest monster. Then it is itself again, unharmed.
  * One at a time; never a boss, never a player, and one of a stronger Sequence may resist.
  *
  *   HollowLeader.of(player)                  // the one that serves them now, or null
@@ -86,7 +86,11 @@ public final class HollowLeader implements UniquenessBoon {
     @Override
     public void second(Wielder w) {
         ServerPlayer player = w.player();
-        if (player.isSpectator() || !HourglassFoes.inFight(player) || of(player) != null) return;
+        if (!HourglassFoes.inFight(player)) {
+            NEXT.remove(player);                                        // the next fight waits anew
+            return;
+        }
+        if (player.isSpectator() || of(player) != null) return;
         long now = w.level().getGameTime();
         Long next = NEXT.get(player);
         if (next == null) {

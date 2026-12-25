@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.lukario.circleofinevitability.combat.FiledDamage;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Cases;
 import net.lukario.circleofinevitability.combat.Casts;
@@ -85,7 +86,8 @@ public final class HourglassEntropy implements UniquenessBoon {
 
     /** Something it does now, and not what it did long ago or what somebody else brought on themselves. */
     private static boolean isBlow(LivingEntity victim, DamageSource source) {
-        if (Cases.isStrainDamage(source) || source.getDirectEntity() == victim || source.is(DamageTypes.THORNS)) return false;
+        if (FiledDamage.isLanding()) return false;                                               // judged when it struck (FiledHits.filed)
+        if (Cases.isOfADisease(source) || source.getDirectEntity() == victim || source.is(DamageTypes.THORNS)) return false;
         return !(Spells.isPiercing(victim) && Rot.atLeast(victim, Rot.Stage.ENDED));             // Rot's own, once a second
     }
 }

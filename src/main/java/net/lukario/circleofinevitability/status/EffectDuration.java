@@ -16,6 +16,7 @@ public final class EffectDuration {
     private static final Set<UUID> REPLACING=new HashSet<>();
     public static void addRule(ToDoubleBiFunction<LivingEntity,MobEffectInstance> rule){RULES.add(rule);}
     @SubscribeEvent public static void apply(MobEffectEvent.Applicable event){
+        if(event.getResult()==Result.DENY)return;   // refused whole: nothing to shorten
         var entity=event.getEntity();var effect=event.getEffectInstance();
         if(!(entity.level() instanceof ServerLevel sl)||effect.isInfiniteDuration()||effect.getDuration()<20||REPLACING.contains(entity.getUUID()))return;
         double scale=1;for(var rule:RULES)scale*=Math.clamp(rule.applyAsDouble(entity,effect),0,1);

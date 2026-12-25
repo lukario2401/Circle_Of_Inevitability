@@ -30,7 +30,7 @@ second, and while all of them are in Crisis already it waits instead of being sp
 ### Hollow Leader
 
 In a fight, every **25 to 45 s**, the leader of the nearest enemy pack within 24 blocks is hollowed out and fights for you for **15 s**
-(dormant: 7.5 s), its own pack first. Then it is itself again, alive and unharmed. If there is no leader to take, it looks again after 5 s.
+(dormant: 7.5 s), whatever you fight, then the nearest monster. Then it is itself again, alive and unharmed. If there is no leader to take, it looks again after 5 s.
 
 - One at a time. Never a boss, never a player, nobody another power already holds (a marionette, a taunt, a feud).
 - It is let go at once when the glass is sealed or put away, when you die, log out or change worlds, and when it is loaded out of a saved

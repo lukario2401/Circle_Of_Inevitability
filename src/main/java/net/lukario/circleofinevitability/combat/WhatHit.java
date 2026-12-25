@@ -104,9 +104,12 @@ public final class WhatHit {
         }
 
         private Use current() {
-            if (age() < LASTS) return this;
-            if (after == null) after = new Use(caster, kind, id, name);
-            return after.current();
+            Use last = this;
+            while (last.age() >= LASTS) {
+                if (last.after == null) last.after = new Use(caster, kind, id, name);
+                last = last.after;
+            }
+            return last;
         }
 
         private boolean isBy(@Nullable Entity who) {
@@ -203,7 +206,7 @@ public final class WhatHit {
 
     /** combat/Later wraps every task in this: what a cast scheduled is still its doing when it runs. */
     static Runnable carry(Runnable task) {
-        Use use = now;
+        Use use = now();
         return use == null ? task : () -> during(use, task);
     }
 
@@ -309,6 +312,7 @@ public final class WhatHit {
         HARM.values().removeIf(use -> time - use.seen > LASTS);
         BLOWS.values().removeIf(dealt -> time - dealt.time > LASTS);
         SHOTS.values().removeIf(dealt -> time - dealt.time > LASTS);
+        READ.values().removeIf(use -> time - use.born > LASTS * 4L);
     }
 
     @SubscribeEvent
