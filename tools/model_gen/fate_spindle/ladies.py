@@ -156,12 +156,12 @@ def hair_river(w, h):
     strand = np.repeat(r.rand(w // 2 + 1), 2)[:w][None, :] * .6 + r.rand(w)[None, :] * .4
     lines = noise(h, w, 32, 9, 32)
     rgb = mix((74, 112, 158), (150, 188, 224), strand * .8 + lines * .3)
-    rgb = mix(rgb, (232, 241, 250), np.where(strand > .74, .75, 0) * (.55 + .45 * lines))
+    rgb = mix(rgb, (232, 241, 250), np.where(strand > .74, .75, 0) * (.55 + .45 * lines) * (1 - .45 * smooth(.5, .85, y)))
     rgb = mix(rgb, (240, 246, 252), .55 * np.exp(-((y - .10 - .015 * np.sin(x * 17)) / .03) ** 2))
     # further down it is water: broken light, and gaps one sees through
     wet = smooth(.42, .72, y)
     glints = (noise(h, w, 33, 11, 32) > .76) * wet
-    rgb = mix(rgb, (250, 253, 255), glints * .9)
+    rgb = mix(rgb, (206, 226, 244), glints * .62)
     alpha = 1 - wet * (.22 + .78 * smooth(.50, .62, noise(h, w, 34, 6, 32))) * (strand < .74)
     alpha = np.where(y > .86, alpha * (1 - smooth(.90, 1.02, y) * .8), alpha)
     return plate(rgb, alpha)
