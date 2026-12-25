@@ -123,6 +123,7 @@ public final class UniquenessKey {
                     : "You wear and hold no Uniqueness."));
             return false;
         }
+        if (sneak && KeyHold.repeats(player) && target(player, all).uniqueness().isCastInModes()) return true;   // R is held for it, and they only crouched
         if (sneak && all.size() > 1) {
             openChooser(player, all);
             return true;

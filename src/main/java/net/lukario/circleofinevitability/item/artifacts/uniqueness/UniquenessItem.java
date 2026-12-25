@@ -61,6 +61,14 @@ public class UniquenessItem extends SealedArtifactItem {
 
     // ---------- casting
 
+    /** A lock that this one knows the reason of (Uniqueness.whenLocked) is said over the hotbar, any other as ever. */
+    @Override
+    protected void tellLocked(ServerPlayer player) {
+        Component why = uniqueness.whyLocked(player);
+        if (why == null) super.tellLocked(player);
+        else player.sendOverlayMessage(why);
+    }
+
     @Override
     protected int cooldownFor(ServerPlayer player, ItemStack stack) {
         return Math.round(uniqueness.cooldown() / Math.max(.25f, uniqueness.potency(player)));
@@ -242,7 +250,7 @@ public class UniquenessItem extends SealedArtifactItem {
     @Override
     protected boolean sneakRightClick(ServerLevel level, ServerPlayer player, ItemStack stack) {
         if (uniqueness.isCastInModes()) {                                       // sneak + right-click: the next mode
-            if (isLocked(player)) player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.locked"));
+            if (isLocked(player)) tellLocked(player);
             else switchMode(level, player, stack, 1);
             return true;
         }

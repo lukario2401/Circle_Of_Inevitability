@@ -62,6 +62,7 @@ public final class SpindlePowers {
         // (end of part 6)
 
         // ---- part 7: Fate Symphony, Words of Fate, Fatebender, Grand Symphony, New Fate
+        SpindleMusic.powers();
         // (end of part 7)
 
         // ---- part 8: Blade of Fate, The Last Edict

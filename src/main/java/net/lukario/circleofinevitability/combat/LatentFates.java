@@ -40,6 +40,7 @@ import java.util.function.BiPredicate;
  *   List<String> what = LatentFates.magnify(caster, target, sl, 2, 1f);   // two of them happen at most; their ids
  *   LatentFates.waiting(target, sl)             // what waits in it now (never empty: "silence" when nothing else does)
  *   LatentFates.words("wound")                  // "an old wound opens", to tell the player
+ *   LatentFates.happen("mind", caster, target, sl, 1f)   // this one, whether it waits or not; false: it did not take hold
  *
  * Which of them come is chance; the same one never comes twice in one call, and one that cannot take hold gives its
  * turn to the next. 'strength' scales their numbers: 1 is ordinary, 2 is twice as much.
@@ -166,6 +167,17 @@ public final class LatentFates {
         if (happened.isEmpty() && target.isAlive() && target.level() == sl && !waiting.contains(QUIET)
                 && QUIET.outcome.happen(caster, target, sl, strength)) happened.add(SILENCE);
         return happened;
+    }
+
+    /**
+     * This one fate happens now, whether it waits in the target or not: for an ability that names it. True when it did; false
+     * when it could not take hold, the target is immune, or nobody knows the id.
+     */
+    public static boolean happen(String id, LivingEntity caster, LivingEntity target, ServerLevel sl, float strength) {
+        if (strength <= 0 || isImmune(caster, target, sl)) return false;
+        if (id.equals(SILENCE)) return QUIET.outcome.happen(caster, target, sl, strength);
+        for (Fate fate : List.copyOf(FATES)) if (fate.id.equals(id)) return fate.outcome.happen(caster, target, sl, strength);
+        return false;
     }
 
     /** What is said when this fate happens: "an old wound opens". Empty for an id nobody knows. */

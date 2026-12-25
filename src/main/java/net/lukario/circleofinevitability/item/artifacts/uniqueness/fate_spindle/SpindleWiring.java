@@ -76,6 +76,7 @@ public final class SpindleWiring {
         // (end of part 6)
 
         // ---- part 7: music and bending
+        SpindleMusic.connect(spindle);                              // a held R is one press, the silence after the Words, and every end
         // (end of part 7)
 
         // ---- part 8: judgement

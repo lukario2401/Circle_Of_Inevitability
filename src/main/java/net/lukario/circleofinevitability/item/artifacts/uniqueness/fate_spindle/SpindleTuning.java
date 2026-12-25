@@ -178,6 +178,62 @@ public final class SpindleTuning {
     // =========================
     // Part 7: music and bending
     // =========================
+
+    /** What part 7 does to a foe is this much stronger for each thread held of it (its music; not swaps or words). */
+    public static float MUSIC_PER_THREAD = .1f;
+
+    /** Fate Symphony: how long R is held, and when the two phrases before the end come (ticks). */
+    public static int SYMPHONY_TICKS = 60;
+    public static int[] SYMPHONY_PHRASES = {20, 40};
+    /** How far off the creature can be when it begins, and how far it can get before the music loses it. */
+    public static double SYMPHONY_RANGE = 24, SYMPHONY_LOSES = 32;
+    /** How much slower they walk while they play, and one blow for this share of their health that breaks it off. */
+    public static float SYMPHONY_SLOW = .35f, SYMPHONY_BROKEN_BY = .2f;
+    /** A phrase: its damage, and how strong the one fate it wakes is. Let go after one: this much of the whole. */
+    public static float PHRASE_DAMAGE = 3, PHRASE_STRENGTH = .5f, LAST_CHORD = .5f;
+    /** Fates that wait in it and wake at the end, and the threads it gives up. */
+    public static int SYMPHONY_FATES = 2, SYMPHONY_GATHERS = 1;
+    /** The wounded (below this share of their health): so much damage, and this share of all the health they miss... */
+    public static float SYMPHONY_WOUNDED = .7f, SYMPHONY_DAMAGE = 15, SYMPHONY_MISSING = .5f;
+    /** ...but never more than this share of a boss's full health, or of a player's, for one play. */
+    public static float SYMPHONY_BOSS_SHARE = .08f, SYMPHONY_PLAYER_SHARE = .35f;
+    /** Harmful effects: one level more up to this one (5: V), and this share of their time on top, up to so many ticks in all. */
+    public static int SYMPHONY_LEVEL_MOST = 5, SYMPHONY_LONGEST = 1200;
+    public static float SYMPHONY_LONGER = .5f;
+    /** The others: this much Misfortune, up to so much in all, or their mind slips. */
+    public static int SYMPHONY_BAD_LUCK = 3, SYMPHONY_BAD_LUCK_MOST = 10;
+    public static int SYMPHONY_EVERY_SECONDS = 15;
+
+    /** Words of Fate: how far they carry, how long the creature stands frozen (ticks), and how long the bearer is silent after them. */
+    public static double WORDS_RANGE = 24;
+    public static int WORDS_HOLD = 100, WORDS_SILENCE = 400;
+
+    /** Fatebender: its reach, the share of health a boss or a player can win or lose by it, and what the bearer always keeps (health points). */
+    public static double BENDER_RANGE = 24;
+    public static float BENDER_GREAT_SHARE = .15f, BENDER_KEEPS = 4;
+    /** What it costs after the swap (health points; more for a boss), what it adds to the Fate Debt, and what is owed on top when the health is not there. */
+    public static float BENDER_PRICE = 4, BENDER_PRICE_BOSS = 6, BENDER_DEBT = 20, BENDER_OWED = 10;
+    public static int BENDER_EVERY_SECONDS = 45;
+
+    /** Grand Symphony: when its movements come (the last one is the crescendo, and then it is over), how far it reaches, and whom it plays for at most. */
+    public static int[] GRAND_MOVEMENTS = {40, 100, 160, 240};
+    public static double GRAND_RADIUS = 24;
+    public static int GRAND_FOES_MOST = 32;
+    public static float GRAND_SLOW = .15f, GRAND_BROKEN_BY = .25f;
+    /** For each movement: damage to every foe, and how many of the fates that wait in it wake. */
+    public static float[] GRAND_DAMAGE = {5, 8, 12, 30};
+    public static int[] GRAND_FATES = {1, 1, 2, 4};
+    /** The Gatherer leads: threads from each foe, and what friends and the bearer are healed by. */
+    public static int[] GRAND_THREADS = {1, 1, 1, 2};
+    public static float[] GRAND_HEALS = {3, 3, 3, 8};
+    /** The Weaver leads: on how many foes a random weave is laid. */
+    public static int[] GRAND_WEAVES = {2, 2, 3, 5};
+    /** The Judge leads: this share of the movement's damage goes past armour (one blessing of each foe is cut too), and takes at most this share of a boss's health. */
+    public static float GRAND_PAST_ARMOUR = .5f, GRAND_JUDGE_BOSS_SHARE = .03f;
+    public static int GRAND_EVERY_SECONDS = 60;
+
+    /** New Fate: how long the chosen future is lived (ticks). */
+    public static int NEW_FATE_TICKS = 2400, NEW_FATE_EVERY_SECONDS = 240;
     // (end of part 7)
 
     // =========================
