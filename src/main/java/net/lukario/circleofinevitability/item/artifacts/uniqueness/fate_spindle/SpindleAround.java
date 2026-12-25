@@ -327,15 +327,9 @@ final class SpindleAround {
         STATES.clear();
     }
 
-    /** What stands round them now, in a word for each thing. For tests. */
-    static String shows(Player player) {
+    /** How it stands round them now, as a game that comes to see them is told. Null: nothing does. For tests. */
+    static @Nullable SpindleAroundPacket of(Player player) {
         State state = state(player, false);
-        if (state == null) return "";
-        StringBuilder out = new StringBuilder();
-        if (state.stands) out.append("women ").append(state.lead).append(" round ").append(state.round).append(" done ").append(state.done).append("; ");
-        if (state.river) out.append("river; ");
-        for (int slot = 0; slot < SLOTS; slot++) if (state.laws[slot] != null) out.append("law ").append(slot).append("; ");
-        if (state.blade) out.append("blade; ");
-        return out.toString().strip();
+        return state == null || state.isEmpty() ? null : packet(state);
     }
 }
