@@ -110,7 +110,6 @@ public final class SpindleShape {
         float c = (float) Math.cos(spun), s = (float) Math.sin(spun);
         for (Face face : DISC) pen.turned(lit, face, c, s);
         iron(pen);
-        core(pen);
         SpindleEye.eye(pen);
         SpindleThread.threads(pen);
     }
@@ -120,7 +119,11 @@ public final class SpindleShape {
     /** One face in the spindle's own space, looking toward (fx, fy, fz). */
     record Face(float[] a, float[] b, float[] c, float[] d, QuadMesh.Rect rect, float fx, float fy, float fz) {
         void draw(SpindlePen pen) {
-            pen.quad(pen.lit, rect, a, b, c, d, fx, fy, fz);
+            draw(pen, pen.lit);
+        }
+
+        void draw(SpindlePen pen, QuadMesh mesh) {
+            pen.quad(mesh, rect, a, b, c, d, fx, fy, fz);
         }
     }
 
@@ -297,7 +300,7 @@ public final class SpindleShape {
     private static final float SUNK = .045f;
 
     /** The thread under the thread: the cop's body, painted as many fine strands; the ones you can count lie over it. */
-    private static void core(SpindlePen pen) {
+    static void core(SpindlePen pen) {
         float fat = fat(pen.look), du = COP.width() / CORE_SIDES;
         int rows = COP_AT.length - 1;
         float v = COP.v();

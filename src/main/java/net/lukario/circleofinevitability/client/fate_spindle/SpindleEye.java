@@ -101,7 +101,7 @@ final class SpindleEye {
                 }
             }
         back(faces);
-        SpindlePen pen = SpindlePen.keeping(faces);
+        SpindlePen pen = SpindlePen.keeping(faces, Look.SEALED, true);
         for (int side = -1; side <= 1; side += 2) scroll(pen, side);
         hook(pen);
     }
@@ -245,7 +245,18 @@ final class SpindleEye {
         if (pen.fine) stitches(pen, apart);
     }
 
+    /**
+     * How far over the ball its light, the iris, the iris's light and the wet spot lie (pixels): each under the lids, and further apart
+     * from far off, where the game can no longer tell which of two things so close is in front.
+     */
+    private static final float LIGHT = .015f, IRIS_AT = .03f, IRIS_LIGHT = .045f, WET = .07f, FAR_OFF = 3;
+
+    private static float over(SpindlePen pen, float by) {
+        return pen.fine ? by : by * FAR_OFF;
+    }
+
     private static void ball(SpindlePen pen) {
+        float light = over(pen, LIGHT);
         for (int i = 0; i < BALL_X; i++)
             for (int j = 0; j < BALL_Y; j++) {
                 float x0 = OPEN_W * (2f * i / BALL_X - 1), x1 = OPEN_W * (2f * (i + 1) / BALL_X - 1);
@@ -255,7 +266,7 @@ final class SpindleEye {
                 if (y0 * y1 > 0 && low > almond(OPEN_H, near)) continue;
                 pen.quad(pen.lit, cell(BALL, i, j), onBall(x0, y0, 0), onBall(x1, y0, 0), onBall(x1, y1, 0), onBall(x0, y1, 0), 0, 0, -1);
                 // the moon is in it: it can be seen in the dark
-                pen.quad(pen.glow, cell(BALL_LIGHT, i, j), onBall(x0, y0, .01f), onBall(x1, y0, .01f), onBall(x1, y1, .01f), onBall(x0, y1, .01f), 0, 0, -1);
+                pen.quad(pen.glow, cell(BALL_LIGHT, i, j), onBall(x0, y0, light), onBall(x1, y0, light), onBall(x1, y1, light), onBall(x0, y1, light), 0, 0, -1);
             }
     }
 
@@ -275,17 +286,18 @@ final class SpindleEye {
     private static void iris(SpindlePen pen) {
         QuadMesh.Rect zone = IRIS[iris(pen.look)];
         float cx = pen.look.gazeX() * LOOK_ASIDE, cy = pen.look.gazeY() * LOOK_UP, cell = 2 * IRIS_RADIUS / IRIS_CELLS, spot = zone.width() / IRIS_CELLS;
+        float at = over(pen, IRIS_AT), light = over(pen, IRIS_LIGHT), wet = over(pen, WET);
         for (int i = 0; i < IRIS_CELLS; i++)
             for (int j = 0; j < IRIS_CELLS; j++) {
                 float x0 = cx - IRIS_RADIUS + cell * i, y0 = cy - IRIS_RADIUS + cell * j, x1 = x0 + cell, y1 = y0 + cell;
                 QuadMesh.Rect rect = QuadMesh.rect(zone.u() + spot * i, zone.v() + spot * j, spot, spot);
                 // painted into both: in 'lit' it covers the white, in 'glow' it shines
-                pen.quad(pen.lit, rect, onBall(x0, y0, .02f), onBall(x1, y0, .02f), onBall(x1, y1, .02f), onBall(x0, y1, .02f), 0, 0, -1);
-                pen.quad(pen.glow, rect, onBall(x0, y0, .03f), onBall(x1, y0, .03f), onBall(x1, y1, .03f), onBall(x0, y1, .03f), 0, 0, -1);
+                pen.quad(pen.lit, rect, onBall(x0, y0, at), onBall(x1, y0, at), onBall(x1, y1, at), onBall(x0, y1, at), 0, 0, -1);
+                pen.quad(pen.glow, rect, onBall(x0, y0, light), onBall(x1, y0, light), onBall(x1, y1, light), onBall(x0, y1, light), 0, 0, -1);
             }
         // a wet light on it that stays where it is while the eye moves
         float s = .30f, x = -.42f + cx * .35f, y = -.42f + cy * .35f;
-        pen.quad(pen.glow, GLINT, onBall(x - s, y - s, .06f), onBall(x + s, y - s, .06f), onBall(x + s, y + s, .06f), onBall(x - s, y + s, .06f), 0, 0, -1);
+        pen.quad(pen.glow, GLINT, onBall(x - s, y - s, wet), onBall(x + s, y - s, wet), onBall(x + s, y + s, wet), onBall(x - s, y + s, wet), 0, 0, -1);
     }
 
     private static void lids(SpindlePen pen, float apart) {

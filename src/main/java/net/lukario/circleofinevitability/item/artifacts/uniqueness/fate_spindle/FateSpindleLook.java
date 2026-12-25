@@ -2,7 +2,6 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.PlayerMap;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -34,10 +33,6 @@ import java.util.function.ToIntFunction;
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class FateSpindleLook {
 
-    /** The Uniqueness's id (FateSpindle.ID). */
-    public static final String ID = "fate_spindle";
-    /** Its unsealed mode (FateSpindle.UNSEALED). */
-    private static final int UNSEALED_MODE = 1;
     /** Who leads, as FateSpindleFx and Turning.Lady.ordinal() count them. */
     public static final int NOBODY = -1, GATHERER = 0, WEAVER = 1, JUDGE = 2;
     /** How often the server repaints the spindles a player carries (ticks), besides mark(player). */
@@ -50,16 +45,16 @@ public final class FateSpindleLook {
     // =========================
 
     /**
-     *   FateSpindleLook.Hooks.UNSEALED = player -> FateSpindle.unsealed(player) || (it is just being sealed);
-     *   FateSpindleLook.Hooks.LEADS = player -> Turning.leads(player) == null ? -1 : Turning.leads(player).ordinal();
-     *   FateSpindleLook.Hooks.SEALING = (while the threads wind back on);
-     *   FateSpindleLook.Hooks.PLAYING = (while a Symphony is played);
+     *   FateSpindleLook.Hooks.UNSEALED = player -> FateSpindle.unsealed(player) || FateSpindleFx.isSealing(player);
+     *   FateSpindleLook.Hooks.SEALING = FateSpindleFx::isSealing;       // while the threads wind back on
+     *   FateSpindleLook.Hooks.LEADS = player -> Turning.leads(player) == null ? FateSpindleLook.NOBODY : Turning.leads(player).ordinal();
+     *   FateSpindleLook.Hooks.PLAYING = FateSpindleFx::isPlaying;       // while a Symphony is played
      *
      * A hook that throws counts as "no" (and is logged once), so a broken part never breaks the look.
      */
     public static final class Hooks {
         /** True while the player's spindle is unsealed (its eye open, its threads loose). */
-        public static Predicate<Player> UNSEALED = FateSpindleLook::carriesOpen;
+        public static Predicate<Player> UNSEALED = FateSpindle::unsealed;
         /** Which of the three women leads: 0 the Gatherer, 1 the Weaver, 2 the Judge; anything else: nobody. */
         public static ToIntFunction<Player> LEADS = player -> NOBODY;
         /** True while the player is sealing the spindle again: the threads wind back on, the eye sinks shut. */
@@ -100,8 +95,7 @@ public final class FateSpindleLook {
 
     /** True for The Fate Spindle. */
     public static boolean isSpindle(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.getItem() instanceof UniquenessItem item
-                && item.uniqueness() != null && ID.equals(item.uniqueness().id());
+        return FateSpindle.isSpindle(stack);
     }
 
     /** Who it shows leading: NOBODY, GATHERER, WEAVER or JUDGE (NOBODY when never painted). */
@@ -164,7 +158,7 @@ public final class FateSpindleLook {
     @SubscribeEvent
     public static void onFateSpindleLookDropped(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof ItemEntity item) || !isSpindle(item.getItem())) return;
-        paint(item.getItem(), open(item.getItem()), NOBODY, false, false);
+        paint(item.getItem(), FateSpindle.unsealed(item.getItem()), NOBODY, false, false);
     }
 
     @SubscribeEvent
@@ -177,23 +171,6 @@ public final class FateSpindleLook {
             HELD.remove(player);
         }
         if ((player.level().getGameTime() + player.getId()) % PAINT_EVERY == 0) mark(player);
-    }
-
-    // ---- without the other parts
-
-    /** True if this spindle's own mode is Unsealed. */
-    private static boolean open(ItemStack stack) {
-        return isSpindle(stack) && ((UniquenessItem) stack.getItem()).uniqueness().mode(stack) == UNSEALED_MODE;
-    }
-
-    /** True if the spindle that works for them is open: the one in the main hand, else the off hand, else the first they carry. */
-    private static boolean carriesOpen(Player player) {
-        if (isSpindle(player.getMainHandItem())) return open(player.getMainHandItem());
-        if (isSpindle(player.getOffhandItem())) return open(player.getOffhandItem());
-        var inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++)
-            if (isSpindle(inventory.getItem(i))) return open(inventory.getItem(i));
-        return false;
     }
 
     private static int kept(int leads) {

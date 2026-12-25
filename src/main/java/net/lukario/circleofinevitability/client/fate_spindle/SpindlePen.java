@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.Look;
 import net.lukario.circleofinevitability.client.uniqueness.HandPlace;
 import net.lukario.circleofinevitability.client.uniqueness.QuadMesh;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -51,8 +52,10 @@ final class SpindlePen {
     /** How far a band is turned about its own line at each point (degrees). */
     final float[] twist = new float[POINTS];
 
-    /** Set, everything drawn is kept here as faces instead (for the parts that never change, built once). */
+    /** Set, everything drawn is kept here as faces instead (for what never changes, built once). */
     private List<SpindleShape.Face> keep;
+    /** Of a pen that keeps: the bright spots that run along the threads it drew. */
+    final List<SpindleThread.Glint> glints = new ArrayList<>();
 
     private final float[] a = new float[3], b = new float[3], c = new float[3], d = new float[3], n = new float[3];
     private final float[] fa = new float[3], fb = new float[3], fc = new float[3], fd = new float[3];
@@ -68,11 +71,26 @@ final class SpindlePen {
         this.flip = flip;
     }
 
-    /** A pen that only keeps the faces it draws, in 'faces'. */
-    static SpindlePen keeping(List<SpindleShape.Face> faces) {
-        SpindlePen pen = new SpindlePen(null, null, HandPlace.still(), 0, null, true, false);
+    /** A pen that only keeps the faces it draws, in 'faces', for a spindle that looks like 'look'. */
+    static SpindlePen keeping(List<SpindleShape.Face> faces, Look look, boolean fine) {
+        SpindlePen pen = new SpindlePen(null, null, HandPlace.still(), 0, look, fine, false);
         pen.keep = faces;
         return pen;
+    }
+
+    /** True for a pen that keeps what it draws. */
+    boolean keeps() {
+        return keep != null;
+    }
+
+    /** What 'draw' draws with this pen, kept apart from the rest (only for a pen that keeps). */
+    SpindleShape.Face[] apart(Runnable draw) {
+        List<SpindleShape.Face> rest = keep;
+        keep = new ArrayList<>();
+        draw.run();
+        SpindleShape.Face[] apart = keep.toArray(new SpindleShape.Face[0]);
+        keep = rest;
+        return apart;
     }
 
     /** A face from corners in the spindle's own space, seen from the side (fx, fy, fz) points to. */

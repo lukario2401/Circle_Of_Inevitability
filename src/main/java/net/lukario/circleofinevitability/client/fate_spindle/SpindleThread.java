@@ -1,8 +1,12 @@
 package net.lukario.circleofinevitability.client.fate_spindle;
 
 import net.lukario.circleofinevitability.client.fate_spindle.SpindlePen.Dye;
+import net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.Face;
 import net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.Look;
 import net.lukario.circleofinevitability.client.uniqueness.QuadMesh;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.chance;
 import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.copRadius;
@@ -82,7 +86,14 @@ final class SpindleThread {
 
     static void threads(SpindlePen pen) {
         Look look = pen.look;
-        for (int i = 0; i < WRAPS; i++) wrapped(pen, i);
+        Still still = Still.of(look, pen.fine);
+        if (still != null) {
+            still.draw(pen);
+            if (still.whole) return;
+        } else {
+            SpindleShape.core(pen);
+            for (int i = 0; i < WRAPS; i++) wrapped(pen, i);
+        }
         for (int i = 0; i < STRANDS.length; i++) strand(pen, i);
         leader(pen);
         if (look.weave() > .02f) cloth(pen, smooth(0, 1, look.weave()) * Math.min(1, look.loose() * 1.4f));
@@ -128,7 +139,7 @@ final class SpindleThread {
         tremble(pen, points, n);
         pen.strip(points, DYES, 9 * n);
         // now and then a glint runs along it
-        if (pen.fine && n % 2 == 0) pulse(pen, points, wrap(pen.look.run() * .010f + chance(n + 60), 1.3f) - .15f, 2.4f, pen.look.play() > .3f ? 0 : 1, true);
+        if (pen.fine && n % 2 == 0) pulse(pen, points, new Run(.010f, chance(n + 60), 1.3f, .15f, 2.4f, pen.look.play() > .3f ? 0 : 1), true);
     }
 
     /** While it is played even the wound threads shiver. */
@@ -142,21 +153,109 @@ final class SpindleThread {
         }
     }
 
-    /** A bright spot on the line that lies in the pen, 'at' (0..1) of the way along it and 'half' points long each way. */
-    private static void pulse(SpindlePen pen, int points, float at, float half, int faint, boolean wound) {
-        float middle = at * (points - 1);
-        int from = Math.max(0, (int) Math.ceil(middle - half - 1)), to = Math.min(points - 1, (int) Math.floor(middle + half + 1));
-        if (to - from < 1) return;
-        for (int i = 0; i < points; i++) {
+    /**
+     * How a bright spot runs along a thread: how fast (of the thread, for a pixel of Look.run), where it began, how long it is under
+     * way (1: the thread's length), how far before the thread's beginning it starts, how many points long it is each way, and how faint.
+     */
+    private record Run(float speed, float began, float round, float before, float half, int faint) {
+        /** Which point it has come to. */
+        float at(float run, int points) {
+            return (wrap(run * speed + began, round) - before) * (points - 1);
+        }
+
+        int from(float middle) {
+            return Math.max(0, (int) Math.ceil(middle - half - 1));
+        }
+
+        int to(float middle, int points) {
+            return Math.min(points - 1, (int) Math.floor(middle + half + 1));
+        }
+
+        /** How strong it is on the piece after point 'i' (0 strong .. 2 faint), or -1: not there. */
+        int strength(int i, float middle) {
             float far = Math.abs(i + .5f - middle) / half;
-            pen.dye[i] = i < from || i >= to || far >= 1 ? -1 : PULSE + Math.min(2, (int) (far * 3) + faint);
+            return far >= 1 ? -1 : Math.min(2, (int) (far * 3) + faint);
+        }
+    }
+
+    /** A bright spot on the line that lies in the pen. */
+    private static void pulse(SpindlePen pen, int points, Run run, boolean wound) {
+        float middle = run.at(pen.look.run(), points);
+        int from = run.from(middle), to = run.to(middle, points);
+        if (!pen.keeps() && to - from < 1) return;
+        for (int i = 0; i < points; i++) {
+            int strength = i < from || i >= to ? -1 : run.strength(i, middle);
+            pen.dye[i] = strength < 0 ? -1 : PULSE + strength;
             if (wound) {
                 pen.line[i][0] *= 1.012f;
                 pen.line[i][2] *= 1.012f;
             } else pen.wide[i] = pen.wide[i] * 1.15f + .012f;
         }
-        if (wound) pen.strip(points, DYES, 0);
+        if (pen.keeps()) pen.glints.add(Glint.along(pen, points, run));
+        else if (wound) pen.strip(points, DYES, 0);
         else pen.cord(points, DYES, 0);
+    }
+
+    /** A spot that runs along a thread which lies still: every piece of it in every strength, built once. */
+    record Glint(Run run, Face[][] pieces) {
+        static Glint along(SpindlePen pen, int points, Run run) {
+            Face[][] pieces = new Face[3][];
+            for (int strength = 0; strength < 3; strength++) {
+                for (int i = 0; i < points; i++) pen.dye[i] = PULSE + strength;
+                pieces[strength] = pen.apart(() -> pen.strip(points, DYES, 0));
+            }
+            return new Glint(run, pieces);
+        }
+
+        void draw(SpindlePen pen) {
+            int points = pieces[0].length + 1;
+            float middle = run.at(pen.look.run(), points);
+            for (int i = run.from(middle); i < run.to(middle, points); i++) {
+                int strength = run.strength(i, middle);
+                if (strength >= 0) pieces[strength][i].draw(pen, pen.glow);
+            }
+        }
+    }
+
+    /**
+     * All thread that lies still, built once: most of the time that is most of the spindle, and laying a thread out point by point
+     * is dear. WOUND is every thread of a sealed spindle, LEFT what stays on the cop once the rest is in the air. While thread comes
+     * loose or is wound on, and while it is played, every thread is laid out anew each frame.
+     */
+    private static final class Still {
+        private static final Still[] WOUND = {new Still(Look.SEALED, true, false), new Still(Look.SEALED, true, true)};
+        private static final Still[] LEFT = {new Still(new Look(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), false, false), new Still(new Look(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), false, true)};
+
+        private final Face[] faces;
+        private final Glint[] glints;
+        /** These are all the threads there are. */
+        final boolean whole;
+
+        private Still(Look look, boolean whole, boolean fine) {
+            List<Face> all = new ArrayList<>();
+            SpindlePen pen = SpindlePen.keeping(all, look, fine);
+            SpindleShape.core(pen);
+            for (int i = 0; i < WRAPS; i++) wrapped(pen, i);
+            if (whole) {
+                for (int i = 0; i < STRANDS.length; i++) strand(pen, i);
+                leader(pen);
+            }
+            this.faces = all.toArray(new Face[0]);
+            this.glints = pen.glints.toArray(new Glint[0]);
+            this.whole = whole;
+        }
+
+        /** What lies still in this look, or null when nothing does. */
+        static Still of(Look look, boolean fine) {
+            if (look.play() > 0) return null;
+            if (look.loose() == 0 && look.open() < .10f) return WOUND[fine ? 1 : 0];
+            return look.loose() > .996f && look.loose() < 1.004f ? LEFT[fine ? 1 : 0] : null;
+        }
+
+        void draw(SpindlePen pen) {
+            for (Face face : faces) face.draw(pen);
+            for (Glint glint : glints) glint.draw(pen);
+        }
     }
 
     // ---- loose
@@ -253,7 +352,7 @@ final class SpindleThread {
         if (wet > .05f && off > .3f && !taut && !ribbon) drops(pen, points, n, wet);
         if (play > .05f && pen.fine) blur(pen, points, play);
         if (!pen.fine || judged > .3f || woven > .3f || ribbon && !taut) return;
-        pulse(pen, points, wrap(look.run() * (taut ? .035f : .012f) + chance(n + 90), 1.25f) - .12f, 2.6f, wound ? 1 : 0, wound);
+        pulse(pen, points, new Run(taut ? .035f : .012f, chance(n + 90), 1.25f, .12f, 2.6f, wound ? 1 : 0), wound);
     }
 
     /** What the eye sees of a string that trembles too fast: a thin lens of light either side of it, seen from the front. */

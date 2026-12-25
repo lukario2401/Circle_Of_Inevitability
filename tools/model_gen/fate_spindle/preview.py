@@ -7,10 +7,12 @@ every drawn pixel hides what comes after it behind it, faint texture spots skipp
   J=src/main/java/net/lukario/circleofinevitability/client
   javac -d /tmp/spindle $J/uniqueness/{QuadMesh,HandPlace}.java $J/fate_spindle/Spindle{Shape,Pen,Eye,Thread,Motion}.java \
       tools/model_gen/fate_spindle/SpindleDump.java
-  python3 tools/model_gen/fate_spindle/preview.py /tmp/spindle OUT_FOLDER [sealed unsealed in-hand icon]
+  python3 tools/model_gen/fate_spindle/preview.py /tmp/spindle OUT_FOLDER [sealed unsealed in-hand icon] [check]
 
-Writes fate-spindle-sealed.png, -unsealed.png, -in-hand.png and -icon.png there (all of them, or the ones named). One picture alone, to
-look at closely:
+Writes fate-spindle-sealed.png, -unsealed.png, -in-hand.png and -icon.png there (all of them, or the ones named); the last one shows
+the item's pictures, the 3D item and the pictures of what R casts (spindle.py, icons.py). 'check' instead prints how much of the
+picture the sorting gets wrong from several sides: something faint drawn before what is behind it hides that. One picture alone, to look
+at closely:
 
   python3 tools/model_gen/fate_spindle/preview.py /tmp/spindle OUT.png one still,judge,60 [width height yaw pitch distance backdrop up]
 
@@ -133,7 +135,61 @@ def in_hand(pool, folder):
     kit.sheet(tiles, folder / 'fate-spindle-in-hand.png', 'The Fate Spindle in the hand', 1956)
 
 
-SHEETS = {'sealed': sealed, 'unsealed': unsealed, 'in-hand': in_hand}
+def icon(pool, folder):
+    """The item's pictures, each in a slot at several sizes and as it moves; the 3D item; the sixteen of the list of R."""
+    n, tiles = 32, []
+    kinds = (('', 'sealed'), ('_unsealed', 'unsealed'), ('_gatherer', 'the Gatherer leads'), ('_weaver', 'the Weaver leads'), ('_judge', 'the Judge leads'))
+    grey = (139, 139, 139)
+
+    def shown(im, size, ground=grey):
+        out = Image.new('RGBA', (size, size), ground + (255,))
+        out.alpha_composite(im.resize((size, size), Image.NEAREST))
+        return out.convert('RGB')
+    for i, (suffix, name) in enumerate(kinds):
+        strip = Image.open(kit.ASSETS / 'textures/item' / (NAME + suffix + '.png')).convert('RGBA')
+        frames = [strip.crop((0, n * k, n, n * k + n)) for k in range(strip.height // n)]
+        x = 12 + i * 376
+        tiles.append((x, 42, shown(frames[0], 256), name))
+        for size, y in ((64, 42), (48, 112), (32, 166)):        # a slot on screens of scale 4, 3 and 2
+            tiles.append((x + 264, y, shown(frames[0], size), ''))
+        row = Image.new('RGB', (9 * 40 - 4, 36), grey)
+        for k, at in enumerate((0, 3, 6, 9, 12, 13, 15, 18, 21)):
+            small = frames[at]
+            row.paste(small, (k * 40 + 2, 2), small)
+        tiles.append((x, 306, row, ''))
+    jobs = [(NAME + s, 370, 440, yaw, pitch, 1, kind, 1) for s, yaw, pitch, kind in
+            (('', 196, 10, 'dark'), ('_unsealed', 196, 10, 'dark'), ('', 130, 24, 'day'), ('_unsealed', 118, 18, 'day'), ('_unsealed', 20, -16, 'ash'))]
+    names = ('the 3D item: dropped, in a frame, held by a mob', 'its eye open', '', '', 'from behind and below')
+    for i, (im, name) in enumerate(zip(pool.map(kit.item, jobs), names)):
+        tiles.append((12 + i * 376, 354, im, name))
+    spec = importlib.util.spec_from_file_location('spindle_icons', Path(__file__).with_name('icons.py'))
+    powers = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(powers)
+    sheet = powers.contact(kit.ASSETS / 'textures/gui' / NAME, 8, 7)
+    tiles.append((12, 834, sheet, ''))
+    menu = Image.open(kit.ASSETS / 'textures/gui' / NAME / 'spindle.png').convert('RGBA')
+    for size, y in ((224, 842), (64, 1080), (36, 1160)):
+        tiles.append((sheet.width + 24, y, shown(menu, size, (37, 33, 43)), 'in menus' if size > 200 else ''))
+    kit.sheet(tiles, folder / 'fate-spindle-icon.png', 'The Fate Spindle: its pictures in the inventory (24 frames each), the 3D item, and what R casts', 12 + 5 * 376)
+
+
+def lost(job):
+    """The share (percent) of a picture where the sorting lost something solid behind something faint."""
+    kit.HOLES = []
+    portrait(job)
+    share = float(kit.HOLES[0].mean()) * 100
+    kit.HOLES = None
+    return share
+
+
+def check(pool, folder):
+    jobs = [('still,%s,%d' % (state, age), 400, 500, yaw, pitch, distance, 'day', 1, 0) for state, age in (('sealed', 60), ('unsealed', 73), ('gatherer', 200), ('weaver', 95), ('judge', 310), ('playing', 64))
+            for yaw, pitch in ((0, 5), (40, 20), (100, -10), (200, 35)) for distance in (3.7, 8)]
+    for job, share in zip(jobs, pool.map(lost, jobs)):
+        print('%-22s yaw %4d pitch %4d distance %.1f: %.2f%% lost' % (job[0], job[3], job[4], job[5], share))
+
+
+SHEETS = {'sealed': sealed, 'unsealed': unsealed, 'in-hand': in_hand, 'icon': icon}
 
 
 def main():
@@ -149,7 +205,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     with Pool(4) as pool:
         for name in sys.argv[3:] or list(SHEETS):
-            SHEETS[name](pool, folder)
+            (check if name == 'check' else SHEETS[name])(pool, folder)
 
 
 if __name__ == '__main__':
