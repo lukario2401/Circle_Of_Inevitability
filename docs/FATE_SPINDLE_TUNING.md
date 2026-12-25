@@ -16,7 +16,7 @@ Eternal Edict Pathway's own numbers (`EternalEdictPast`, `LatentFates`, `FateWea
 Numbers marked **(plan)** are those of the sealed proposal and of the unsealed design. All others were chosen by the parts.
 
 Run the tests with `-PonlyTests=fate_spindle_*`. Most read the numbers from the tuning class, so they keep passing after a change.
-`fate_spindle_across_tuning_sane` checks that the numbers still fit each other: if it fails after a change, the change broke the balance below, not the
+`fate_spindle_across_tuning_sane` and `fate_spindle_across_bosses_sane` check that the numbers still fit each other: if one fails after a change, the change broke the balance below, not the
 code.
 
 ## How it adds up

@@ -1574,7 +1574,40 @@ It has no meter. Tooltip: **Shift** for its powers, **Alt** for its price.
 
 <!-- fate spindle: the parts' tables go here (part 1, at the join) -->
 
-Every number: [FATE_SPINDLE_TUNING.md](FATE_SPINDLE_TUNING.md) (`SpindleTuning`). Code: `item/artifacts/uniqueness/fate_spindle/`; the parts
+### Downsides
+
+Dormant, each of these is half as strong (or comes half as often); only Dreamless is whole. For an Eternal Edict player they are no
+heavier than for anyone else. Creative and spectator players are spared them.
+
+1. **Fate Debt** (0 to 100): a fate adds 6 (9 when it is woven into a whole Web), a Web, a Tangle and a Scar 10, Fatebender 12, the Grand Symphony 8. A counter
+   shows what you owe. At 100 Fate collects within 60 s: **60% of your health**, every thread you hold, and 30 s in which nothing
+   goes right. It never kills, half of the debt is left after it, and whatever you still ask of a full debt brings it nearer. The time runs only
+   while the spindle is in your hand.
+   **Kills pay it back:** a boss 60, a Beyonder of about your Sequence or stronger 30 and more, a weaker one 8, plain enemies 1 to 15 each but
+   no more than 20 a minute together. Animals and your own servants pay nothing. A full night's sleep with the spindle put away pays 50, a
+   death leaves half.
+2. **Fate's Backlash:** the same powers cost **health** when you cast them: a fate 3, Fatebender, a Web, a Tangle and a Scar 4. A fate and Fatebender cost
+   twice as much on a boss, and up to half as much again far off. Then you wither for 4 s. Neither can kill you, and with too little health left the power does
+   not go off (Fatebender does, and you owe 6 more).
+3. **Dreamless:** you can't sleep while the spindle is on you.
+4. **Blind Musician:** every 60 to 150 s the world goes dark for 4 s, and you see 3 blocks.
+
+Unsealed as well:
+
+1. **All of the debt twice as fast.** <!-- part 5: a law spoken adds DEBT_LAW (8), and an edict for everyone binds the bearer too -->
+2. **Torn threads:** every time the Backlash is paid for a power, half a heart of max health goes with it. Only a full night's sleep with the spindle put away
+   gives it back, not death and not the seal. Five hearts are always left.
+3. **Eyeless:** while the Weaver leads you see 16 blocks far, and whoever lives beyond is an outline (up to 48).
+4. **Fate notices:** from 50 debt on a **Fated Hunter** comes every 3 to 6 minutes, a Beyonder of the spindle's own Pathway as strong as you are.
+   It leaves after 3 minutes, or when you owe less than 25. Its death pays 35.
+5. **The eye closes only 30 s after a fight.**
+
+Free, whatever you owe: Fate Symphony, the Blade of Fate, Fate Prying, Words of Fate (you pay them with 20 s of silence), False Death, the anchor, The Fork, New
+Fate, The Last Edict (five threads), being saved from death, and everything the three women give.
+
+Code: `FateDebt`, `Backlash`, `Dreamless`, `BlindMusician`, `Eyeless`, `FatedHunter`; a power pays through the first two (`SpindlePrices`).
+
+Every number, how they add up and what the balance pass changed: [FATE_SPINDLE_TUNING.md](FATE_SPINDLE_TUNING.md) (`SpindleTuning`). Code: `item/artifacts/uniqueness/fate_spindle/`; the parts
 join in `SpindleWiring`, the abilities in `SpindlePowers`. Tests: `-PonlyTests=fate_spindle`.
 
 ### The spindle in the hand

@@ -6158,6 +6158,7 @@ FateWeave.Weave weave = FateWeave.on(friend).by(player).when("half").then("heal"
         .lasts(3600)              // ticks it waits
         .every(100)               // ticks at least between two times (default 40)
         .strength(1.5f)           // half again as much of everything
+        .bossShare(.08f)          // one blow of it takes 8% of a boss's full health at most (default 0: no such limit)
         .onTrue(h -> ...)         // h.weaver, h.target, h.other, h.sl, h.blow
         .onEnd(end -> ...)        // FULFILLED, TIME, TARGET_DIED, WEAVER_GONE or UNPICKED; exactly once
         .lay();                   // null: dead or immune
