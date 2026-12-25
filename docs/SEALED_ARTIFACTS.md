@@ -1381,18 +1381,25 @@ Code: `LivingSand`, `ChangingSand`, numbers in `HourglassTuning` part 2, on `Str
 
 ### Downsides
 
-1. **One Way for you too:** no natural healing while enemies are near.
-2. **Slow start:** 30% less damage in the first 10 s of a fight.
-3. **Aging:** 1 Rot for each minute of fighting. Only a full night's sleep clears it.
-4. **Everything decays:** your food rots and your gear wears faster.
+Dormant, each of these is half as strong (or half as often).
+
+1. **One Way for you too:** no natural healing (food, peaceful) while an enemy is within 16 blocks. Potions and spells still work.
+2. **Slow start:** 30% less damage in the first 10 s of a fight, the opening blow included.
+3. **Aging:** 1 Rot for each minute of fighting, counted over fights, up to 70 Rot. Only a full night's sleep clears it: no rest,
+   purifying, golden apple, death or putting the glass away does. A full night means that the world skips to the morning while
+   you lie in bed.
+4. **Everything decays:** every 60 s one piece of plain food on you turns to rotten flesh (never a golden apple, this mod's
+   own food, or food with a name), and what a fight wears off your gear it wears off twice. That extra never breaks an item.
 
 Unsealed as well:
 
 1. **Lost for good:** every time you are saved from death you lose a heart of max health until you sleep a full night
-   (never under 5 hearts).
-2. **No healing at all:** One Way holds you all the time, potions and food too. Golden apples still heal half.
-3. **It spares nobody:** animals and villagers near you catch the disease too; teammates and tamed animals do not.
-4. **Every Hour ages you:** 5 Rot at each new Hour.
+   (never under 5 hearts). Neither death nor sealing the glass gives it back.
+2. **No healing at all:** One Way holds you all the time, foes or not: food, potions and anyone's spells. A golden apple's
+   Regeneration heals half. It replaces the first downside above.
+3. **It spares nobody:** every 4 s an animal or villager within 8 blocks catches the disease. Teammates, and animals that are
+   tamed, named or on a lead, do not. Their sickness shapes no Sand Self.
+4. **Every Hour ages you:** 5 Rot at each new Hour, held like that of Aging.
 
 Rot from the downsides stops at 70, so it never kills by itself. Creative and spectator players are spared the downsides.
 
