@@ -202,6 +202,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassHusksGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HoursGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassTimeGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LivingSandGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassRagnarokGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.FiledHitsGameTests.FUNCTIONS.register(modEventBus);

@@ -1379,6 +1379,36 @@ These are the numbers of the weakest Sequence; all of it is twice as bad in Cris
 Code: `LivingSand`, `ChangingSand`, numbers in `HourglassTuning` part 2, on `Strain.Rule`
 ([SPELL_KIT.md](SPELL_KIT.md#strainrule-a-disease-from-outside-the-pathway)).
 
+### Time: Long Fight, No Outcome, River's Pace, Obsolete
+
+**Long Fight** counts every foe by itself, from the first blow between you. The count is lost 15 s after the last contact.
+
+| Fought for | What happens to it |
+| --- | --- |
+| 20 s | it is 30% slower (a boss 15%) |
+| 40 s | its gear rusts: over the next 20 s it loses up to 40% of its armour and 25% of its damage (a boss half of that), gear or not |
+| 60 s | Old Age starts, as the Second Law Pathway's own: 20 s of losing health, speed and strength, and Rot. Once in a fight, and not again on the same foe within 3 min. A boss loses half as much and never drops dead of it |
+
+- Dormant, each step takes twice as long. It also takes longer the further a foe's Sequence is above yours (2.5 times as long at most).
+- When the fight with it is over, or the glass leaves you, all of it comes back: speed, armour, strength, years, and the rust on a mob's
+  gear. The Rot stays. A player's gear really wears: a tenth of each piece at most, and never through.
+
+**No Outcome** rolls once for each cast, 15% (7.5% dormant, down to 6% against much higher Sequences). What the roll says goes for all
+of that cast: every shot of the volley, every second in its field. Fireballs, beams, booms and thrown potions count as
+abilities; blows and arrows never do. Others in the way are still hit.
+
+**River's Pace** (Dusk) reaches 20 blocks. Each second every enemy's speed is drawn anew, from a third to double, and three times in ten it stumbles:
+a drawn bow, a raised shield or a wind-up breaks off. Its casts come up to a second late. A boss and a higher Sequence are
+jerked and stumble half as much, and nothing slows a God of Decay. Arrows and other shots flying at you go at a third of their speed, so many fall short.
+
+**Obsolete** (Dusk) counts, for each enemy alone, what it uses on you: an ability, or the weapon in its hand (bare hands and arrows
+too). The count starts at Dusk. The third use still works; then that thing does nothing to you for 60 s, and the count begins anew. A line of text says so.
+30% of a boss's obsolete attack still gets through, and 15% for each Sequence a foe stands above you, 75% at most. Everything is
+new again when the fight is over or the glass is sealed.
+
+Code: `LongFight`, `NoOutcome`, `RiversPace`, `Obsolete`, numbers in `HourglassTuning` part 3, on
+[`WhatHit`](SPELL_KIT.md#whathit-what-a-blow-really-was) and [`UseWard`](SPELL_KIT.md#useward-it-does-nothing-to-this-one).
+
 ### Downsides
 
 Dormant, each of these is half as strong (or half as often).
