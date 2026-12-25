@@ -108,7 +108,7 @@ def unsealed(pool, folder):
     names = ('unsealed: the eye is open, the threads drift', 'the Gatherer leads: water runs down them', 'the Weaver leads: a cloth grows',
              'the Judge leads: a black thread, a blade', 'a fate is played: every thread a string', 'being sealed: the thread winds back on', 'from above, by day', 'from behind, dim light')
     tiles = tiles_of(pool, jobs, names, 12, 42, 4)
-    steps = (12, 19, 27, 38, 54, 100)
+    steps = (7, 11, 15, 24, 42, 100)
     jobs = [('still,unsealed,%d,steps=%d' % (60 + n, n), 309, 470, -14, 8, 3.75, 'dark', 1, 0) for n in steps]
     names = ('unsealing: the stitches hold...', '...tear...', '...the lids part...', '...a little too wide...', '...the thread comes off, end first...', '...and floats')
     tiles += tiles_of(pool, jobs, names, 12, 1266, 6)
@@ -168,9 +168,9 @@ def icon(pool, folder):
     sheet = powers.contact(kit.ASSETS / 'textures/gui' / NAME, 8, 7)
     tiles.append((12, 834, sheet, ''))
     menu = Image.open(kit.ASSETS / 'textures/gui' / NAME / 'spindle.png').convert('RGBA')
-    for size, y in ((224, 842), (64, 1080), (36, 1160)):
-        tiles.append((sheet.width + 24, y, shown(menu, size, (37, 33, 43)), 'in menus' if size > 200 else ''))
-    kit.sheet(tiles, folder / 'fate-spindle-icon.png', 'The Fate Spindle: its pictures in the inventory (24 frames each), the 3D item, and what R casts', 12 + 5 * 376)
+    for size, y in ((224, 834), (64, 1068), (36, 1068)):
+        tiles.append((1904 + (0 if size > 200 else 74 if size == 36 else 0), y, shown(menu, size, (37, 33, 43)), 'in menus' if size > 200 else ''))
+    kit.sheet(tiles, folder / 'fate-spindle-icon.png', 'The Fate Spindle: its pictures in the inventory (24 frames each), the 3D item, and what R casts', 2140)
 
 
 def lost(job):

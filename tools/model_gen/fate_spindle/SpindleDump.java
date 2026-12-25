@@ -5,6 +5,8 @@ import net.lukario.circleofinevitability.client.uniqueness.QuadMesh;
 
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
 import java.io.IOException;
 
 /**
@@ -25,7 +27,8 @@ import java.io.IOException;
  */
 public class SpindleDump {
     public static void main(String[] args) throws IOException {
-        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(System.out))) {
+        // (not System.out: that one keeps a failed write to itself)
+        try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.out)))) {
             for (String picture : args) write(out, picture.split(","));
         }
     }

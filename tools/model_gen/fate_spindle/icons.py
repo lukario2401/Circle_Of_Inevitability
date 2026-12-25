@@ -81,8 +81,8 @@ def heart(ink, x, y, k=1.0):
 
 def person(ink, x, y, k=1.0):
     """Someone standing, 8 units high at k 1, the top of the head at (x, y)."""
-    ink.oval(x, y + 1.35 * k, 1.35 * k, 1.4 * k)
-    return ink.blob([(x, y + 2.9 * k), (x + 1.9 * k, y + 3.7 * k), (x + 1.7 * k, y + 8 * k), (x - 1.7 * k, y + 8 * k), (x - 1.9 * k, y + 3.7 * k)])
+    ink.oval(x, y + 1.35 * k, 1.35 * k, 1.35 * k)
+    return ink.poly([(x - 2.2 * k, y + 4.5 * k), (x - 1.2 * k, y + 3.5 * k), (x + 1.2 * k, y + 3.5 * k), (x + 2.2 * k, y + 4.5 * k), (x + 1.7 * k, y + 8 * k), (x - 1.7 * k, y + 8 * k)])
 
 
 # ------------------------------------------------------------------ sealed

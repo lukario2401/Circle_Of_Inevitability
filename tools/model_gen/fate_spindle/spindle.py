@@ -137,7 +137,7 @@ def whorl(w, h):
     out[bead] = (metal * np.where(y == 16, 1.2, .85)[..., None])[bead]
     inlay = (y >= 23) & (y < 26)                                # a silver cord let into the rim: whole turns of 8 spots
     twist = .5 + .5 * np.sin((x + (y - 23) * 1.6) * math.tau / 8)
-    out[inlay] = tint(.30 + .65 * twist, *METAL)[inlay]
+    out[inlay] = tint(.44 + .36 * twist, *METAL)[inlay]
     out[(y == 22) | (y == 26)] *= .5
     return solid(out)
 
@@ -477,8 +477,8 @@ def icon_frame(kind, frame):
         over = (across + down) % 2 == 0
         blue = (down == 18) | (down == 22)
         edge_ = (down == 16) | (down == 24)
-        lay(cloth | fringe, np.where(blue[..., None], np.where(over[..., None], rgb('86ABD2'), rgb('5F84B0')),
-                                     np.where(over[..., None], rgb('F7F6F2'), rgb('D3DCE8')) * np.where(edge_, .86, 1)[..., None]))
+        lay(cloth | fringe, np.where(blue[..., None], np.where(over[..., None], rgb('86ABD2'), rgb('6C93C0')),
+                                     np.where(over[..., None], rgb('F9F8F5'), rgb('E3E8EF')) * np.where(edge_, .84, 1)[..., None]))
 
     # iron, ferrule, shaft, cop, whorl
     if judge:

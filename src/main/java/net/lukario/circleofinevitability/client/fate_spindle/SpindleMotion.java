@@ -34,8 +34,8 @@ public final class SpindleMotion {
     /** How fast each part goes toward its target (share of the way a tick). */
     private static final float LOOSEN = .045f, WIND = .10f, LEAD_SPEED = .10f, PLAY_SPEED = .16f, SPIN_SPEED = .06f, RUN_SPEED = .1f, GAZE_SPEED = .22f,
             SEALING_SPEED = .06f;
-    /** The spring the lids open on: its pull and its drag, a tick; and how much the stitches hold while they last. */
-    private static final float SPRING = .040f, DRAG = .25f, HELD = .15f;
+    /** The spring the lids open on: its pull and its drag, a tick; and how much the stitches hold while they last (they tear at tick 9, with the sound). */
+    private static final float SPRING = .040f, DRAG = .25f, HELD = .20f;
     private static final float TEAR = .17f;
     /** The eye rests on one thing for about so long (ticks), and takes so long to look at the next. */
     private static final float REST = 58, SHIFT = 9;
