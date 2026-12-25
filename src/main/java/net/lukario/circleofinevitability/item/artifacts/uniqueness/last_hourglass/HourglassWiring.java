@@ -39,6 +39,11 @@ public final class HourglassWiring {
         // (end of part 4)
 
         // ---- part 5: Pending Approval, Passed Down, Equilibrium, Great Equilibrium
+        glass.boon(new FiledHits.PendingApprovalBoon());     // (FiledHits hears each blow by itself)
+        glass.boon(new FiledHits.PassedDownBoon());
+        glass.boon(Equilibrium.BOON);
+        glass.boon(new Equilibrium.GreatBoon());
+        Equilibrium.connect();                               // below 40% health (a HealthDrop listener)
         // (end of part 5)
 
         // ---- part 6: Sand Selves, One Virus (the boons are only their tooltip lines: SavedByTheGlass holds the order)

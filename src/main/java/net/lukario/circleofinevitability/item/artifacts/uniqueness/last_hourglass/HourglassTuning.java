@@ -77,12 +77,27 @@ public final class HourglassTuning {
     // Part 5: Pending Approval, Passed Down, Equilibrium, Great Equilibrium
     // =========================
 
+    /** Pending Approval: a big hit lands this much later (times power: dormant, half as long to get away). */
     public static int FILED_TICKS = 60;
     /** A filed hit never lands if you have moved this far. */
     public static double FILED_DODGE_BLOCKS = 6;
+    /** Big: at least this much and at least this share of your max health, as it was struck (before armour). */
+    public static float FILED_FLOOR = 8, FILED_SHARE = .3f;
+    /** Passed Down: this share of a filed hit (times power) lands on the sickest enemy within this many blocks. */
     public static float PASSED_DOWN_SHARE = .5f;
+    public static double PASSED_DOWN_RANGE = 24;
+    /** ... a boss loses at most this share of its max health to one of them, and never its last health point. */
+    public static float PASSED_DOWN_BOSS = .08f;
+
     public static float EQUILIBRIUM_BELOW = .4f;
     public static int EQUILIBRIUM_EVERY_SECONDS = 60;
+    public static double EQUILIBRIUM_RADIUS = 16;
+    /** It takes this long, in ten steps. */
+    public static int EQUILIBRIUM_TICKS = 20;
+    /** It waits rather than be spent on less than this share of your max health (times power). */
+    public static float EQUILIBRIUM_LEAST = .05f;
+    /** Great Equilibrium: what you get of an effect you lacked, at most: its level (1: II) and for how long (times power). */
+    public static int GREAT_EFFECT_AMPLIFIER = 1, GREAT_EFFECT_SECONDS = 30;
     // (end of part 5)
 
     // =========================
