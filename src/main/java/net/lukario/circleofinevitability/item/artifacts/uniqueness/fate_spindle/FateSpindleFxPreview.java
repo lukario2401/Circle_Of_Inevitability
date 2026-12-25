@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictLooks;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.minecraft.commands.Commands;
@@ -240,14 +241,18 @@ public final class FateSpindleFxPreview {
             }),
             new Show("judged", 50, (sl, you, t) -> FateSpindleFx.judged(you, t, false)),
             new Show("judged_end", 70, (sl, you, t) -> FateSpindleFx.judged(you, t, true)),
-            new Show("last_edict_dies", 180, (sl, you, t) -> lastEdict(sl, you, t, "dies")),
-            new Show("last_edict_sleeps", 180, (sl, you, t) -> lastEdict(sl, you, t, "sleeps")),
-            new Show("last_edict_leaves", 180, (sl, you, t) -> lastEdict(sl, you, t, "leaves")),
-            new Show("last_edict_serves", 180, (sl, you, t) -> lastEdict(sl, you, t, "serves")),
-            new Show("last_edict_forgiven", 180, (sl, you, t) -> lastEdict(sl, you, t, "forgiven")),
+            new Show("last_edict_dies", 180, (sl, you, t) -> lastEdict(sl, you, t, "dies", "death")),
+            new Show("last_edict_sleeps", 180, (sl, you, t) -> lastEdict(sl, you, t, "sleeps", "sleep")),
+            new Show("last_edict_leaves", 180, (sl, you, t) -> lastEdict(sl, you, t, "leaves", "exile")),
+            new Show("last_edict_serves", 180, (sl, you, t) -> lastEdict(sl, you, t, "serves", "service")),
+            new Show("last_edict_forgiven", 180, (sl, you, t) -> lastEdict(sl, you, t, "forgiven", "forgiveness")),
             new Show("last_edict_undone", 120, (sl, you, t) -> {
+                EternalEdictLooks.endNamed(sl, you, t, "death", 600);
                 FateSpindleFx.lastEdictNamed(you, t, "dies", 600);
-                Later.run(sl, 80, () -> FateSpindleFx.lastEdictUndone(t));
+                Later.run(sl, 80, () -> {
+                    EternalEdictLooks.endUndone(sl, t);
+                    FateSpindleFx.lastEdictUndone(t);
+                });
             }),
 
             // prices
@@ -292,10 +297,14 @@ public final class FateSpindleFxPreview {
                 FateSpindleFx.ended(you);
             }));
 
-    /** Its end is named, and comes five seconds later. (The hourglass and the sign over it are the pathway's: here they are missing.) */
-    private static void lastEdict(ServerLevel sl, ServerPlayer you, LivingEntity target, String end) {
+    /** Its end is named, and comes five seconds later, with the pathway's hourglass and sign round it as in a fight (those without their own sounds). */
+    private static void lastEdict(ServerLevel sl, ServerPlayer you, LivingEntity target, String end, String what) {
+        EternalEdictLooks.endNamed(sl, you, target, what, 100);
         FateSpindleFx.lastEdictNamed(you, target, end, 100);
-        Later.run(sl, 100, () -> FateSpindleFx.lastEdictComes(you, target, end));
+        Later.run(sl, 100, () -> {
+            EternalEdictLooks.endComes(sl, target, what);
+            FateSpindleFx.lastEdictComes(you, target, end);
+        });
     }
 
     private static Vec3 ahead(ServerPlayer you, double blocks) {
