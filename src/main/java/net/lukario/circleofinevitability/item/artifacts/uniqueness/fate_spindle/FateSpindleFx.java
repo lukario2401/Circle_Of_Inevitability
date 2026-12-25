@@ -82,6 +82,8 @@ public final class FateSpindleFx {
     private static final int MOST_THREADS = 8, MOST_WEAVES = 8, MOST_LINES = 40, MOST_RIVER = 6;
     /** One movement of the Grand Symphony, and all of it with its beginning and its last chord (sounds.py). */
     private static final int MOVEMENT = 100, GRAND = 520;
+    /** The women stand up so many ticks after the eye began to open, and one steps forward as long after that. */
+    private static final int STANDS_UP = 13;
     /** Blade of Fate: so many ticks after it is raised it comes down (sounds.py). */
     private static final int GREAT_BLADE_LANDS = 8;
     /** The hand of Fate: its size, how high it waits, how low it has come when the time is up. */
@@ -130,6 +132,7 @@ public final class FateSpindleFx {
     private static final ModelFx COCOON = shining("cocoon"), CUT_STRAND = shining("cut_strand").frames(5).smooth(), CLEFT = shining("cleft"), SEAL = shining("word_seal_ground");
     private static final ModelFx LETTERS = shining("letter_ring").pivot(8, 8, 8).frames(2).smooth(), RIBBON = shining("stave_ribbon").pivot(8, -16, 8), WOUND = shining("wound_threads").pivot(8, -16, 8);
     private static final ModelFx TIMER = shining("timer").pivot(8, 8, 8).frames(9), WEB = shining("web"), PANE = ModelFx.of("blade_of_fate/past_pane").pivot(8, 8, 8).frames(8).glow().seeThrough();
+    private static final ModelFx OWN_LIPS = ModelFx.of("blade_of_fate/sewn_lips").pivot(8, 8, 8).frames(7).smooth().glow().seeThrough();
     private static final ModelFx GREAT_BLADE = ModelFx.of("blade_of_fate/fate_blade").pivot(8, 3.4f, 8).frames(5).smooth().glow().seeThrough();
 
     private static ParticleFx small(ParticleFx fx) {
@@ -151,7 +154,7 @@ public final class FateSpindleFx {
         return model.glow().unshaded().seeThrough();
     }
 
-    private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", FALLING = "fs_falling", RESTING = "fs_rest_", AIMS = "fs_aims";
+    private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", FALLING = "fs_falling", RESTING = "fs_rest_", AIMS = "fs_aims", LIVED = "fs_lived", RISING = "fs_rising";
     private static final String WEB_TAG = "fs_web", TIE_TAG = "fs_tie", SCAR_TAG = "fs_scar", BROKEN_TAG = "fs_broken", FEAR_TAG = "fs_fear", LIPS_TAG = "fs_lips", CLOTH_TAG = "fs_cloth", UNHEALED_TAG = "fs_unhealed",
             HAND_TAG = "fs_hand", CORD_TAG = "fs_cord", BEAT_TAG = "fs_anchor";
 
@@ -176,12 +179,12 @@ public final class FateSpindleFx {
     private static final Map<UUID, Web> WEBS = new HashMap<>();
     private static final Map<UUID, Tie> TIES = new HashMap<>();
     private static final Map<UUID, Mark> STANDING = new HashMap<>();
-    /** Who leads first (and in which round), told while the eye is still opening. */
+    /** Who leads first (-1: not told yet) and in which round, for those behind whom the women are still to stand up. */
     private static final Map<UUID, int[]> FIRST = new HashMap<>();
     private static final Map<UUID, Clock> CLOCKS = new HashMap<>();
     /** How much of the ledger each bearer saw last (0..1). */
     private static final Map<UUID, Float> OWED = new HashMap<>();
-    private static int runs;
+    private static int websMade;
 
     private FateSpindleFx() {}
 
@@ -209,6 +212,11 @@ public final class FateSpindleFx {
     /** The middle of a body. */
     private static Vec3 chest(Entity entity) {
         return entity.position().add(0, entity.getBbHeight() * 0.58, 0);
+    }
+
+    /** The same, counted from the feet (what is stuck to someone). */
+    private static Vec3 chestHigh(Entity entity) {
+        return new Vec3(0, entity.getBbHeight() * 0.58, 0);
     }
 
     /** How much larger than a player it is: across, and in height. */
@@ -278,15 +286,20 @@ public final class FateSpindleFx {
         return eye.key(lasts - 9, ModelFx.pose().frame(3)).key(lasts - 3, ModelFx.pose().frame(0), ModelFx.Ease.IN);
     }
 
+    /** The spindle's eye before the bearer's own: so far ahead, so high. For the great moments, when what stands over their head is out of their sight. */
+    private static void inOwnSight(@Nullable Player player, ModelFx eye, float ahead, float high) {
+        if (player instanceof ServerPlayer bearer) beforeEyes(bearer, eye.firstPersonOnly().shownWhileHidden().during(0, 0, ModelFx.pose().forward(ahead).up(high).yaw(180)));
+    }
+
     /** One that stands open, shuts at 'at' and is gone 'after' ticks later. */
     private static ModelFx shutting(float scale, int at, int after) {
         return EYE.scale(scale).lifetime(at + after).fade(3, Math.min(8, after)).key(0, ModelFx.pose().frame(3)).key(Math.max(1, at - 5), ModelFx.pose().frame(3)).key(at, ModelFx.pose().frame(0), ModelFx.Ease.IN);
     }
 
-    /** One thread winds round someone's body, from slack to tight. */
+    /** One thread winds round someone's body, from slack to tight. (They themselves do not see it: it would go across their eyes.) */
     private static ModelFx winding(Entity who, int ticks, float spin) {
         float w = wide(who);
-        return SKEIN.scale(w, 1.1f * tall(who), w).lifetime(ticks).fade(3, Math.min(8, ticks / 3)).spin(spin);
+        return SKEIN.unseenByWearer().scale(w, 1.1f * tall(who), w).lifetime(ticks).fade(3, Math.min(8, ticks / 3)).spin(spin);
     }
 
     /** Bits of thread in a body's own size. (Round a player they are finer and stay below the eyes: they have to see.) */
@@ -361,6 +374,7 @@ public final class FateSpindleFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         endSealing(sl, player);
+        nobodyRises(player);
         float k = tall(player);
         Vec3 ground = groundUnder(player, sl);
         everywhere(sl, chest(player), HEARD, "unsealed", 1.2f);                                    // 9: the eye opens, 20: the women's voices
@@ -368,16 +382,19 @@ public final class FateSpindleFx {
         ParticleShapes.modelOnTurning(sl, EYE.scale(1.35f * k).lifetime(74).fade(2, 14).key(0, ModelFx.pose().frame(0).scale(0.2f).up(-0.8f)).key(5, ModelFx.pose().scale(1f).up(0), ModelFx.Ease.OUT_BACK).key(7, ModelFx.pose().frame(0.25f)).key(9, ModelFx.pose().frame(0.05f))
                         .key(13, ModelFx.pose().frame(4).scale(1.12f), ModelFx.Ease.OUT).key(20, ModelFx.pose().frame(3).scale(1f), ModelFx.Ease.IN_OUT).key(42, ModelFx.pose().frame(3)).key(44, ModelFx.pose().frame(0.6f)).key(47, ModelFx.pose().frame(3)).key(74, ModelFx.pose().up(0.5f).scale(0.8f), ModelFx.Ease.IN),
                 player, new Vec3(0, player.getBbHeight() + 1.15 * k, 0), 0, 0, 0);
-        ParticleShapes.model(sl, LOOSENED.scale(0.5f * k).lifetime(52).fade(2, 16).spin(2f).key(0, ModelFx.pose().frame(0)).key(8, ModelFx.pose().frame(0.35f)).key(11, ModelFx.pose().frame(1).scale(2.2f)).key(20, ModelFx.pose().frame(2).scale(3.4f), ModelFx.Ease.OUT)
-                .key(52, ModelFx.pose().frame(3).scale(3.7f).up(-0.6f), ModelFx.Ease.IN), chest(player), player.getYRot(), 0, 0);
+        ParticleShapes.modelOn(sl, LOOSENED.scale(0.5f * k).lifetime(52).fade(2, 16).spin(2f).unseenByWearer().key(0, ModelFx.pose().frame(0)).key(8, ModelFx.pose().frame(0.35f)).key(11, ModelFx.pose().frame(1).scale(2.2f)).key(20, ModelFx.pose().frame(2).scale(3.4f), ModelFx.Ease.OUT)
+                .key(52, ModelFx.pose().frame(3).scale(3.7f).up(-0.6f), ModelFx.Ease.IN), player, chestHigh(player), player.getYRot(), 0, 0);
+        // the bearer sees it before them, small and far, and what flies off it goes past
+        inOwnSight(player, EYE.scale(0.62f).lifetime(46).fade(4, 16).key(0, ModelFx.pose().frame(0).scale(0.7f)).key(7, ModelFx.pose().frame(0.25f).scale(0.9f)).key(9, ModelFx.pose().frame(0.05f))
+                .key(13, ModelFx.pose().frame(4).scale(1.12f), ModelFx.Ease.OUT).key(20, ModelFx.pose().frame(3).scale(1f), ModelFx.Ease.IN_OUT).key(46, ModelFx.pose().up(1.3f).scale(0.9f), ModelFx.Ease.IN), 2.8f, 0.95f);
         ParticleShapes.model(sl, SEAL.scale(5.5f * k).delay(8).lifetime(54).fade(3, 26).spin(1.2f).key(0, ModelFx.pose().scale(0.2f)).key(12, ModelFx.pose().scale(1f), ModelFx.Ease.OUT), ground.add(0, 0.06, 0), player.getYRot(), 0, 0);
         SpellFx.shockRing(sl, ground, 9, SILVER, 14, 9);
         ripple(sl, ground, 7, RIVER, 26, 12);
         Later.run(sl, 9, () -> {
             if (!here(sl, player)) return;
             Vec3 middle = chest(player);
-            ParticleShapes.burst(sl, SNIPPET, middle, 24, 0.08, 0.34);
-            ParticleShapes.burst(sl, GLINT, middle, 22, 0.05, 0.26);
+            ParticleShapes.burst(sl, HAND_SNIPPET, middle, 28, 0.08, 0.34);
+            ParticleShapes.ring(sl, GLINT, middle, 1.1, 22, 0.16);
             ParticleShapes.ring(sl, DROP, middle, 0.7, 14, 0.14);
             if (player instanceof ServerPlayer bearer) screen(bearer, "shiver", 16);
         });
@@ -386,18 +403,24 @@ public final class FateSpindleFx {
             Vec3 foot = ground.add(Spells.flatLook(player).scale(-1.5 * k)).add(Spells.rightOf(player).scale((1 - i) * 0.9 * k));
             ParticleShapes.slashBetween(sl, DRAWN.color(HERS[i] & 0xD0FFFFFF).delay(12 + i * 3).lifetime(24).sweep(6), foot.add(0, 4.2 * k, 0), foot);
         }
-        SHOWN.going(sl, OPENING + player.getUUID(), player, 13, 27, t -> {
-            if (t == 13) SpindleLadies.stand(player);
-            if (t < 26) return;
-            SHOWN.stop(OPENING + player.getUUID());
-            int[] first = FIRST.remove(player.getUUID());
-            if (first != null) ladyLeads(player, first[0], first[1]);
-        }, () -> FIRST.remove(player.getUUID()));
+        SHOWN.going(sl, OPENING + player.getUUID(), player, STANDS_UP, STANDS_UP, t -> {}, () -> {
+            if (here(sl, player) && FIRST.containsKey(player.getUUID())) standUp(sl, player);
+        });
     }
 
-    /** The eye is not opening any more: whoever was to stand up with it does not. */
-    private static void opened(Player player) {
+    /** The three come up behind the bearer; whoever leads steps forward once all of them stand. */
+    private static void standUp(ServerLevel sl, Player player) {
+        SpindleLadies.stand(player);
+        SHOWN.going(sl, RISING + player.getUUID(), player, STANDS_UP, STANDS_UP, t -> {}, () -> {
+            int[] first = FIRST.remove(player.getUUID());
+            if (first != null && first[0] >= GATHERER && here(sl, player)) ladyLeads(player, first[0], first[1]);
+        });
+    }
+
+    /** Nobody stands up any more: they leave, or the eye closes again. */
+    private static void nobodyRises(Player player) {
         SHOWN.stop(OPENING + player.getUUID());
+        SHOWN.stop(RISING + player.getUUID());
         FIRST.remove(player.getUUID());
     }
 
@@ -407,9 +430,10 @@ public final class FateSpindleFx {
         if (sl == null) return;
         int lasts = Math.max(20, ticks), fades = Math.min(16, lasts / 4);
         endSealing(sl, player);
+        nobodyRises(player);
         float k = tall(player);
         ParticleShapes.modelOnTurning(sl, EYE.scale(0.9f * k).lifetime(lasts + 8).fade(fades, 6).tag(SEALING).key(0, ModelFx.pose().frame(3)).key(lasts, ModelFx.pose().frame(0.7f), ModelFx.Ease.IN_OUT), player, new Vec3(0, player.getBbHeight() + 0.95 * k, 0), 0, 0, 0);
-        ParticleShapes.modelOn(sl, LOOSENED.scale(k).lifetime(lasts + 8).fade(fades, 6).spin(-7f).tag(SEALING).key(0, ModelFx.pose().frame(2).scale(1.3f)).key(lasts / 2, ModelFx.pose().frame(1).scale(1f), ModelFx.Ease.IN_OUT).key(lasts, ModelFx.pose().frame(0.4f).scale(0.6f), ModelFx.Ease.IN_OUT),
+        ParticleShapes.modelOn(sl, LOOSENED.scale(k).lifetime(lasts + 8).fade(fades, 6).spin(-7f).tag(SEALING).unseenByWearer().key(0, ModelFx.pose().frame(2).scale(1.3f)).key(lasts / 2, ModelFx.pose().frame(1).scale(1f), ModelFx.Ease.IN_OUT).key(lasts, ModelFx.pose().frame(0.4f).scale(0.6f), ModelFx.Ease.IN_OUT),
                 player, new Vec3(0, player.getBbHeight() * 0.6, 0), 0, 0, 0);
         SHOWN.going(sl, SEALING + player.getUUID(), player, 8, lasts, t -> {                        // thread by thread it comes home
             Vec3 out = chest(player).add(Vec3.directionFromRotation(sl.getRandom().nextFloat() * 50 - 25, anyYaw(sl)).scale(2.6));
@@ -431,7 +455,6 @@ public final class FateSpindleFx {
     }
 
     private static void endSealing(ServerLevel sl, Player player) {
-        opened(player);
         boolean was = SHOWN.stop(SEALING + player.getUUID());
         ParticleShapes.clearModels(sl, player, SEALING);
         if (was) hush(sl, chest(player), "sealing");
@@ -446,7 +469,7 @@ public final class FateSpindleFx {
         float k = tall(player);
         // it springs open again, and what was wound flies off
         ParticleShapes.modelOnTurning(sl, EYE.scale(0.9f * k).lifetime(26).fade(0, 10).key(0, ModelFx.pose().frame(0.9f)).key(4, ModelFx.pose().frame(4).scale(1.15f), ModelFx.Ease.OUT).key(12, ModelFx.pose().frame(3).scale(1f)), player, new Vec3(0, player.getBbHeight() + 0.95 * k, 0), 0, 0, 0);
-        ParticleShapes.model(sl, LOOSENED.scale(k).lifetime(24).fade(0, 11).key(0, ModelFx.pose().frame(0.7f).scale(0.7f)).key(4, ModelFx.pose().frame(0.9f)).key(10, ModelFx.pose().frame(2).scale(1.2f), ModelFx.Ease.OUT).key(24, ModelFx.pose().frame(3).up(-0.4f), ModelFx.Ease.IN), chest(player), player.getYRot(), 0, 0);
+        ParticleShapes.modelOn(sl, LOOSENED.scale(k).lifetime(24).fade(0, 11).unseenByWearer().key(0, ModelFx.pose().frame(0.7f).scale(0.7f)).key(4, ModelFx.pose().frame(0.9f)).key(10, ModelFx.pose().frame(2).scale(1.2f), ModelFx.Ease.OUT).key(24, ModelFx.pose().frame(3).up(-0.4f), ModelFx.Ease.IN), player, chestHigh(player), player.getYRot(), 0, 0);
         ParticleShapes.burst(sl, HAND_SNIPPET, spindle(player), 12, 0.05, 0.2);
         sound(sl, chest(player), "sealing_broken", 1f, 1f);                                        // 4
     }
@@ -456,11 +479,12 @@ public final class FateSpindleFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         endSealing(sl, player);
+        nobodyRises(player);
         SpindleLadies.leave(player);
         float k = tall(player);
         ParticleShapes.modelOnTurning(sl, EYE.scale(0.9f * k).lifetime(28).fade(1, 9).key(0, ModelFx.pose().frame(1.4f)).key(6, ModelFx.pose().frame(0), ModelFx.Ease.IN).key(9, ModelFx.pose().scale(1.08f), ModelFx.Ease.OUT).key(28, ModelFx.pose().scale(0.5f).up(-0.7f * k), ModelFx.Ease.IN),
                 player, new Vec3(0, player.getBbHeight() + 0.95 * k, 0), 0, 0, 0);
-        ParticleShapes.model(sl, LOOSENED.scale(k).lifetime(18).fade(1, 6).spin(-16f).key(0, ModelFx.pose().frame(1)).key(6, ModelFx.pose().frame(0).scale(0.5f), ModelFx.Ease.IN).key(18, ModelFx.pose().scale(0.3f)), chest(player), 0, 0, 0);
+        ParticleShapes.modelOn(sl, LOOSENED.scale(k).lifetime(18).fade(1, 6).spin(-16f).unseenByWearer().key(0, ModelFx.pose().frame(1)).key(6, ModelFx.pose().frame(0).scale(0.5f), ModelFx.Ease.IN).key(18, ModelFx.pose().scale(0.3f)), player, chestHigh(player), 0, 0, 0);
         SpellFx.closingRing(sl, groundUnder(player, sl), 5, SILVER, 8, 0);
         Later.run(sl, 6, () -> {
             if (here(sl, player)) ParticleShapes.burst(sl, HAND_GLINT, spindle(player), 12, 0.01, 0.08);
@@ -685,7 +709,7 @@ public final class FateSpindleFx {
             ParticleShapes.slashBetween(sl, SHINE.color(0xC0E0C070).core(0xF0FFF6DC).width(0.3f).lifetime(8).sweep(4), spindle(player), chest(foe));
         }
         float w = 1.75f * wide(foe), h = foe.getBbHeight() / 1.62f * 1.2f;
-        ModelFx flame = FLAME.scale(w, h, w).delay(3).lifetime(38).fade(2, 12).key(0, ModelFx.pose().scale(0.3f)).key(6, ModelFx.pose().scale(1.1f), ModelFx.Ease.OUT).key(38, ModelFx.pose().scale(0.85f));
+        ModelFx flame = FLAME.scale(w, h, w).unseenByWearer().delay(3).lifetime(38).fade(2, 12).key(0, ModelFx.pose().scale(0.3f)).key(6, ModelFx.pose().scale(1.1f), ModelFx.Ease.OUT).key(38, ModelFx.pose().scale(0.85f));
         for (int t = 0; t < 36; t += 3) flame = flame.during(t, t, ModelFx.pose().frame(t / 3 % 3));           // three pictures, one after the other
         ParticleShapes.modelOn(sl, flame, foe, new Vec3(0, 0.02, 0), anyYaw(sl), 0, 0);
         Later.times(sl, 3, 5, 6, i -> {
@@ -724,7 +748,7 @@ public final class FateSpindleFx {
         for (LivingEntity one : all) sum = sum.add(one.position().scale(1.0 / all.size()));
         Vec3 middle = sum;
         all.sort((a, b) -> Double.compare(Math.atan2(a.getZ() - middle.z, a.getX() - middle.x), Math.atan2(b.getZ() - middle.z, b.getX() - middle.x)));         // round the middle, so that no line crosses another
-        Web made = new Web("fs_web_" + ++runs + "_" + player.getUUID(), all);
+        Web made = new Web("fs_web_" + ++websMade + "_" + player.getUUID(), all);
         // the web lies on the ground for a breath, then each hangs in a small one of its own
         double reach = 1.5;
         for (LivingEntity one : all) reach = Math.max(reach, Math.sqrt(one.distanceToSqr(middle)) + 0.8);
@@ -961,8 +985,12 @@ public final class FateSpindleFx {
     /** The three women stand behind the bearer (call it when the spindle is unsealed in hand; it goes on until ladiesLeave). */
     public static void ladiesStand(Player player) {
         ServerLevel sl = level(player);
-        if (sl == null || SHOWN.isGoing(OPENING + player.getUUID())) return;                       // they come with the eye, and are heard in its sound
-        SpindleLadies.stand(player);
+        if (sl == null) return;
+        if (SHOWN.isGoing(OPENING + player.getUUID())) {                                            // they come up with the eye, and are heard in its sound
+            FIRST.putIfAbsent(player.getUUID(), new int[]{-1, 0});
+            return;
+        }
+        standUp(sl, player);
         if (SHOWN.rarely(sl, "stand" + player.getUUID(), 40)) sound(sl, chest(player), "ladies_stand", 0.8f, 1f);          // 4, 12, 20
     }
 
@@ -970,7 +998,7 @@ public final class FateSpindleFx {
     public static void ladiesLeave(Player player) {
         ServerLevel sl = level(player);
         if (sl == null) return;
-        opened(player);
+        nobodyRises(player);
         SpindleLadies.leave(player);
         if (SHOWN.rarely(sl, "leave" + player.getUUID(), 40)) sound(sl, chest(player), "ladies_leave", 0.7f, 1f);
     }
@@ -979,7 +1007,7 @@ public final class FateSpindleFx {
     public static void ladyLeads(Player player, int lady, int round) {
         ServerLevel sl = level(player);
         if (sl == null || lady < GATHERER || lady > JUDGE) return;
-        if (SHOWN.isGoing(OPENING + player.getUUID())) {                                           // first all three have to stand
+        if (SHOWN.isGoing(OPENING + player.getUUID()) || SHOWN.isGoing(RISING + player.getUUID())) {   // first all three have to stand
             FIRST.put(player.getUUID(), new int[]{lady, round});
             return;
         }
@@ -1113,8 +1141,8 @@ public final class FateSpindleFx {
         if (everyone) SpellFx.closingRing(sl, ground, wide, SILVER, 24, 50);
         Later.run(sl, 24, () -> {
             if (!here(sl, player)) return;
-            ParticleShapes.ring(sl, GLINT, chest(player), 0.7, 18, 0.18);
-            ParticleShapes.burst(sl, SNIPPET, chest(player), 12, 0.05, 0.2);
+            ParticleShapes.ring(sl, GLINT, chest(player), 0.9, 18, 0.18);
+            ParticleShapes.burst(sl, HAND_SNIPPET, chest(player), 16, 0.05, 0.2);
         });
     }
 
@@ -1123,7 +1151,7 @@ public final class FateSpindleFx {
         ServerLevel sl = level(breaker);
         if (sl == null) return;
         // so many knots stand over whoever broke it
-        SpellFx.overHead(sl, breaker, TANGLE.scale(0.32f * sign(breaker)).color(0xFF9AA6BE).lifetime(120).fade(2, 16).spin(3f).key(0, ModelFx.pose().frame(0).scale(1.9f)).key(6, ModelFx.pose().frame(1).scale(1f), ModelFx.Ease.IN), Mth.clamp(times, 0, 5), BROKEN_TAG);
+        SpellFx.overHead(sl, breaker, TANGLE.scale(0.32f * sign(breaker)).color(0xFFB4BFD4).lifetime(120).fade(2, 16).spin(3f).key(0, ModelFx.pose().frame(0).scale(1.9f)).key(6, ModelFx.pose().frame(1).scale(1f), ModelFx.Ease.IN), Mth.clamp(times, 0, 5), BROKEN_TAG);
         if (!SHOWN.rarely(sl, "breaks" + breaker.getUUID(), 4) || !SHOWN.few(sl, "breaks", 6)) return;
         if (player != null && player.level() == sl) SpindleEdictWords.struck(player, breaker);
         Vec3 at = chest(breaker);
@@ -1178,7 +1206,7 @@ public final class FateSpindleFx {
         Later.run(sl, shut, () -> {
             if (!here(sl, player)) return;
             ParticleShapes.slash(sl, CUTTING.radius(1.1f), chest(player), player.getYRot(), 0, -30);
-            ParticleShapes.burst(sl, CUT_SNIPPET, chest(player), 10, 0.04, 0.18);
+            ParticleShapes.burst(sl, HAND_CUT, chest(player), 14, 0.04, 0.18);
             if (player instanceof ServerPlayer bearer) screen(bearer, "backlash", 14);
         });
         sound(sl, chest(player), "edict_binds", 1f, 1f);
@@ -1195,6 +1223,7 @@ public final class FateSpindleFx {
         float k = tall(player);
         EternalEdictLooks.falseDeath(sl, player, body);
         ParticleShapes.model(sl, shutting(0.75f * k, 9, 16).key(25, ModelFx.pose().up(-1.6f * k).scale(0.7f), ModelFx.Ease.IN), body.add(0, 2.7 * k, 0), player.yBodyRot, 0, 0);          // false_death: 4 the knees, 9 the body, and its eye is shut
+        inOwnSight(player, shutting(0.62f, 9, 20), 2.8f, 0.5f);
         Vec3 up = body.add(0, 0.6, 0);
         ParticleShapes.slashBetween(sl, DARK_THREAD.lifetime(16).sweep(2), up.add(0, 5, 0), up);
         sound(sl, body, "false_death", 1f, 1f);
@@ -1344,6 +1373,7 @@ public final class FateSpindleFx {
         intoTheRiver(sl, player, where, ticks);
         ParticleShapes.model(sl, shutting(1.1f * k, 12, 20).key(32, ModelFx.pose().up(-1.6f * k).scale(0.7f), ModelFx.Ease.IN), where.add(0, 2.5 * k, 0), player.yBodyRot, 0, 0);          // eternal_life: 12 the water shuts
         ParticleShapes.model(sl, woman(GATHERER).scale(1.25f * k).color(0xD0FFFFFF).delay(8).lifetime(Mth.clamp(ticks, 40, 90)).fade(10, 26).key(0, ModelFx.pose().up(-0.5f)).key(16, ModelFx.pose().up(0), ModelFx.Ease.OUT).key(60, ModelFx.pose().frame(3)), where.subtract(Vec3.directionFromRotation(0, player.yBodyRot).scale(1.3 * k)), player.yBodyRot, 0, 0);          // she has them now
+        inOwnSight(player, shutting(0.7f, 12, 24), 2.8f, 0.4f);
         sound(sl, where, "eternal_life", 1.1f, 1f);
     }
 
@@ -1358,6 +1388,7 @@ public final class FateSpindleFx {
         for (int i = 0; i < 9; i++) line = line.key(2 + i * 2, ModelFx.pose().frame(i == 8 ? 0 : 1 + i % 2));
         ParticleShapes.model(sl, line.during(0, 0, ModelFx.pose().up(-0.9f)), where, yawAt(where), 0, 0);
         ParticleShapes.modelOnTurning(sl, EYE.scale(1.1f * k).delay(10).lifetime(44).fade(3, 12).key(0, ModelFx.pose().frame(0).scale(0.7f)).key(8, ModelFx.pose().frame(0).scale(1f)).key(12, ModelFx.pose().frame(4), ModelFx.Ease.OUT).key(20, ModelFx.pose().frame(3)).key(44, ModelFx.pose().up(0.4f)), player, new Vec3(0, player.getBbHeight() + 1.05 * k, 0), 0, 0, 0);          // eternal_return: 18 you step out
+        inOwnSight(player, EYE.scale(0.62f).delay(8).lifetime(40).fade(4, 16).key(0, ModelFx.pose().frame(0)).key(8, ModelFx.pose().frame(0)).key(12, ModelFx.pose().frame(3.6f), ModelFx.Ease.OUT).key(40, ModelFx.pose().up(1.2f), ModelFx.Ease.IN), 2.8f, 0.8f);
         sound(sl, where, "eternal_return", 1.2f, 1f);
     }
 
@@ -1442,8 +1473,8 @@ public final class FateSpindleFx {
         stopsPlaying(sl, player);
         hush(sl, chest(player), "symphony_rises");
         fan(sl, player, FAN.lifetime(22).fade(0, 10).key(0, ModelFx.pose().frame(2)).key(2, ModelFx.pose().frame(2)).key(9, ModelFx.pose().frame(3), ModelFx.Ease.OUT).key(22, ModelFx.pose().up(-0.35f), ModelFx.Ease.IN));          // the strings snap
-        ParticleShapes.burst(sl, HAND_SNIPPET, spindle(player).add(0, 0.5, 0), 10, 0.04, 0.18);
-        ParticleShapes.burst(sl, HAND_NOTE.gravity(0.05f).color(0xFF8A92A4), spindle(player).add(0, 0.4, 0), 6, 0.03, 0.1);                                               // they fall, gray
+        ParticleShapes.burst(sl, HAND_SNIPPET, spindle(player).add(Spells.flatLook(player).scale(0.4)), 10, 0.04, 0.16);
+        ParticleShapes.burst(sl, HAND_NOTE.gravity(0.05f).color(0xFF8A92A4), spindle(player).add(Spells.flatLook(player).scale(0.5)), 6, 0.03, 0.1);                                               // they fall, gray
         sound(sl, chest(player), "symphony_broken", 1f, 1f);
     }
 
@@ -1533,7 +1564,7 @@ public final class FateSpindleFx {
             if (!here(sl, player)) return;
             Vec3 now = groundUnder(player, sl);
             for (int i = 0; i < 3; i++) SpellFx.shockRing(sl, now, wide * (1 - 0.22 * i), HERS[i], 20, i * 3);
-            ParticleShapes.model(sl, LOOSENED.scale(2.4f * k).color(colorOf(lady)).lifetime(30).fade(0, 14).key(0, ModelFx.pose().frame(1).scale(0.4f)).key(9, ModelFx.pose().frame(2).scale(1f), ModelFx.Ease.OUT).key(30, ModelFx.pose().frame(3)), chest(player), player.getYRot(), 0, 0);
+            ParticleShapes.modelOn(sl, LOOSENED.scale(2.4f * k).color(colorOf(lady)).lifetime(30).fade(0, 14).unseenByWearer().key(0, ModelFx.pose().frame(1).scale(0.4f)).key(9, ModelFx.pose().frame(2).scale(1f), ModelFx.Ease.OUT).key(30, ModelFx.pose().frame(3)), player, chestHigh(player), player.getYRot(), 0, 0);
             ParticleShapes.burst(sl, NOTES, chest(player), 26, 0.12, 0.5);
         });
         SHOWN.stop(GRANDLY + player.getUUID());
@@ -1590,12 +1621,18 @@ public final class FateSpindleFx {
         sound(sl, chest(player), "word_of_fate", 1.2f, 1f);
     }
 
+    /** What is done to their own mouth the bearer sees low before their eyes. */
+    private static void ownLips(Player player, ModelFx lips) {
+        if (player instanceof ServerPlayer bearer) beforeEyes(bearer, lips.scale(0.42f).firstPersonOnly().during(0, 0, ModelFx.pose().forward(1.5f).up(-0.62f).yaw(180)));
+    }
+
     /** The bearer is silenced for it. */
     public static void silenced(Player player, int ticks) {
         ServerLevel sl = level(player);
         if (sl == null) return;
         ParticleShapes.clearModels(sl, player, LIPS_TAG);
         sewnLips(sl, player, new ModelFx.Pose[]{ModelFx.pose().frame(0), ModelFx.pose().frame(2), ModelFx.pose().frame(4), ModelFx.pose().frame(6)}, new int[]{0, 3, 7, 11}, Math.max(30, ticks), 6, LIPS_TAG);          // silenced: three stitches
+        ownLips(player, OWN_LIPS.lifetime(46).fade(2, 14).key(0, ModelFx.pose().frame(0)).key(3, ModelFx.pose().frame(2)).key(7, ModelFx.pose().frame(4)).key(11, ModelFx.pose().frame(6)));
         sound(sl, player.getEyePosition(), "silenced", 0.8f, 1f);
     }
 
@@ -1606,7 +1643,8 @@ public final class FateSpindleFx {
         ParticleShapes.clearModels(sl, player, LIPS_TAG);
         sewnLips(sl, player, new ModelFx.Pose[]{ModelFx.pose().frame(6), ModelFx.pose().frame(0)}, new int[]{0, 12}, 16, 8, "fs_lips_open");
         Vec3 lips = player.getEyePosition().add(player.getLookAngle().scale(0.35)).add(0, -0.12, 0);
-        ParticleShapes.burst(sl, SNIPPET, lips, 4, 0.02, 0.06);
+        ParticleShapes.burst(sl, HAND_SNIPPET.size(0.03f), lips, 5, 0.02, 0.05);
+        ownLips(player, OWN_LIPS.lifetime(22).fade(3, 9).key(0, ModelFx.pose().frame(6)).key(12, ModelFx.pose().frame(0)));
         sound(sl, lips, "silence_ends", 0.7f, 1f);
     }
 
@@ -1656,9 +1694,11 @@ public final class FateSpindleFx {
     public static void newFate(Player player, String fate, int ticks) {
         ServerLevel sl = level(player);
         if (sl == null) return;
-        fateTaken(sl, player, Math.max(40, ticks));
+        int lasts = Math.max(40, ticks);
+        fateTaken(sl, player, lasts);
+        SHOWN.going(sl, LIVED + player.getUUID(), player, lasts, lasts, t -> {});                  // (the card at the hip is the spindle's, not one they drew themselves)
         float k = tall(player);
-        ParticleShapes.model(sl, LOOSENED.scale(0.9f * k).delay(6).lifetime(26).fade(1, 12).key(0, ModelFx.pose().frame(1).scale(0.4f)).key(8, ModelFx.pose().frame(2).scale(1f), ModelFx.Ease.OUT).key(26, ModelFx.pose().frame(3)), chest(player), player.getYRot(), 0, 0);          // new_fate: 6 it opens
+        ParticleShapes.modelOn(sl, LOOSENED.scale(0.9f * k).delay(6).lifetime(26).fade(1, 12).unseenByWearer().key(0, ModelFx.pose().frame(1).scale(0.4f)).key(8, ModelFx.pose().frame(2).scale(1f), ModelFx.Ease.OUT).key(26, ModelFx.pose().frame(3)), player, chestHigh(player), player.getYRot(), 0, 0);          // new_fate: 6 it opens
         ParticleShapes.modelOn(sl, winding(player, 40, 8f).key(0, ModelFx.pose().frame(0).scale(1.6f)).key(32, ModelFx.pose().frame(1).scale(0.95f), ModelFx.Ease.IN_OUT), player, Vec3.ZERO, 0, 0, 0);
         sound(sl, chest(player), "new_fate", 1f, 1f);
     }
@@ -1667,6 +1707,7 @@ public final class FateSpindleFx {
     public static void newFateEnds(Player player) {
         ServerLevel sl = level(player);
         if (sl == null) return;
+        SHOWN.stop(LIVED + player.getUUID());
         fateLaidDown(sl, player);
         Vec3 hip = player.position().add(0, player.getBbHeight() * 0.42, 0).subtract(Spells.rightOf(player).scale(0.38));
         for (int i = 0; i < 9; i++) ParticleShapes.spawn(sl, i % 3 == 0 ? SCRAP : SNIPPET, hip.add(SpellFx.jitter(0.12)), new Vec3(0, 0.02, 0).add(SpellFx.jitter(0.03)));
@@ -1683,7 +1724,7 @@ public final class FateSpindleFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         int cuts = GREAT_BLADE_LANDS;
-        Vec3 look = Spells.flatLook(player), shoulder = player.position().add(0, player.getBbHeight() * 0.78, 0).add(look.scale(0.25));
+        Vec3 look = Spells.flatLook(player), shoulder = player.position().add(0, player.getBbHeight() * 0.72, 0).add(look.scale(0.35)).add(Spells.rightOf(player).scale(0.55 * spindleSide(player)));       // (beside their own eyes)
         boolean there = foe != null && foe.level() == sl;
         if (there) SHOWN.going(sl, FALLING + foe.getUUID(), foe, cuts, cuts, t -> {});
         Vec3 at = there ? chest(foe) : shoulder.add(look.scale(2.6));
@@ -1762,9 +1803,9 @@ public final class FateSpindleFx {
         if (sl == null) return;
         SpindleBladeLook.inHand(player);
         if (!SHOWN.rarely(sl, "drawn" + player.getUUID(), 20)) return;
-        ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.2f).lifetime(14).sweep(5), spindle(player).add(0, -0.8, 0), spindle(player).add(0, 1.6, 0));                // it is drawn out of the dark
+        ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.12f).lifetime(14).sweep(5), spindle(player).add(0, -0.9, 0), spindle(player).add(0, 0.9, 0).add(Spells.flatLook(player).scale(0.5)));                // it is drawn out of the dark
         Later.run(sl, 11, () -> {                                                                  // blade_drawn
-            if (here(sl, player)) ParticleShapes.burst(sl, HAND_GLINT, spindle(player).add(0, 0.5, 0), 8, 0.03, 0.1);
+            if (here(sl, player)) ParticleShapes.burst(sl, HAND_GLINT, spindle(player).add(Spells.flatLook(player).scale(0.4)), 7, 0.02, 0.08);
         });
         sound(sl, chest(player), "blade_drawn", 1f, 1f);
     }
@@ -2000,7 +2041,7 @@ public final class FateSpindleFx {
                 Vec3 ground = groundUnder(player, sl), over = chest(player).add(0, HAND_WAITS * 0.8 * k, 0);
                 SpellFx.shockRing(sl, ground, 5 + 1.5 * knock, NEARLY_BLACK, 12, 0);
                 SpellFx.shockRing(sl, over, 3 + knock, SILVER, 12, 0);                                // where it was knocked
-                Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + knock * 120).scale(0.5 * k);
+                Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 60 + knock * 120).scale(0.5 * k);       // (never straight before their eyes)
                 ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.14f).lifetime(46 - knock * 12).sweep(4), over.add(side.scale(3)), chest(player).add(side));          // and a thread from there to them
                 ParticleShapes.burst(sl, DARK_SNIPPET, over, 8, 0.05, 0.2);
                 if (player instanceof ServerPlayer bearer) screen(bearer, "debt", 14);
@@ -2035,6 +2076,7 @@ public final class FateSpindleFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         Clock clock = CLOCKS.remove(player.getUUID());
+        OWED.remove(player.getUUID());
         SHOWN.stop(HAND_TAG + player.getUUID());
         ParticleShapes.clearModels(sl, player, HAND_TAG);
         int shuts = 40;                                                                            // debt_collected: 0 the door gives, 40 it shuts
@@ -2211,14 +2253,15 @@ public final class FateSpindleFx {
     public static void ended(Player player) {
         ServerLevel sl = level(player);
         if (sl == null) return;
-        String id = player.getUUID().toString();
-        for (String loop : List.of("sealing", "symphony_rises", "river_flows"))
-            if (SHOWN.isGoing((loop.equals("sealing") ? SEALING : loop.equals("river_flows") ? CARRIED : PLAYING) + id)) hush(sl, chest(player), loop);
+        UUID id = player.getUUID();
+        if (SHOWN.isGoing(SEALING + id)) hush(sl, chest(player), "sealing");
+        if (SHOWN.isGoing(PLAYING + id)) hush(sl, chest(player), "symphony_rises");
+        if (SHOWN.isGoing(CARRIED + id)) hush(sl, chest(player), "river_flows");
         if (isGrand(player)) hushGrand(sl, player);
+        if (SHOWN.isGoing(LIVED + id)) fateLaidDown(sl, player);
         clean(sl, player);
         for (String tag : List.of(SEALING, PLAYING, GRANDLY, PRYING, LIPS_TAG, CLOTH_TAG, CORD_TAG, HAND_TAG)) ParticleShapes.clearModels(sl, player, tag);
         ScreenImages.hide(player, "fs_*");
-        fateLaidDown(sl, player);
         SpindleLadies.clear(player);
         SpindleRiver.end(player);
         for (int slot = 0; slot < 3; slot++) SpindleEdictWords.ends(player, slot);
