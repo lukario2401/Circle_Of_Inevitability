@@ -62,7 +62,7 @@ import java.util.UUID;
  * WHAT IT IS: a real enemy, so its death pays the debt (HUNTER_PAYS, FateDebt.worth) and is work for the Judge. But Fate made it: it
  * leaves no characteristic, no body and no soul (Fallen.addBodiless, a BeyonderMobs death rule), so nobody farms it for them.
  *
- * WHEN IT GOES: after HUNTER_STAYS_SECONDS; when the bearer dies, leaves, changes worlds or seals the spindle (FateSpindle.onEnd);
+ * WHEN IT GOES: after HUNTER_STAYS_SECONDS; when the bearer dies (also when Eternal Life takes them), leaves, changes worlds or seals the spindle (FateSpindle.onEnd);
  * HUNTER_LOSES_SECONDS after they put it away; or as soon as the debt is under a quarter. What it is after is kept in memory only: one that
  * nobody's hunt knows fades within a second, and one from a saved chunk never enters the world again.
  */
@@ -117,6 +117,9 @@ public final class FatedHunter implements UniquenessDrawback {
             if (why != FateSpindle.End.PUT_AWAY) leaves(player);                    // put away: it takes a while to lose them (goesOn)
             SpindlePrices.holdOff(player, LEFT, SpindleTuning.HUNTER_NOT_WITHIN_SECONDS);
             BOSSES.remove(player);
+        });
+        SpindleSaves.onSaved((player, how, from) -> {
+            if (how == SpindleSaves.Save.ETERNAL_LIFE) leaves(player);              // it has seen them die
         });
         Fallen.addBodiless(FatedHunter::isHunter);
         BeyonderMobs.addDeathRule((sl, body, killer) -> isHunter(body) ? BeyonderMobs.Death.TAKEN : BeyonderMobs.Death.PASS);

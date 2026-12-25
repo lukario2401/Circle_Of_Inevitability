@@ -54,14 +54,14 @@ final class GathererRiver {
         return Zone.isOpen(player, RIVER);
     }
 
-    /** It rises again when something ended it, and lies still while the great river runs. */
+    /** It rises again when something ended it, and lies still while the great river runs or the bearer is out of the world (Eternal Life). */
     static void second(ServerPlayer player) {
-        if (!Turning.leads(player, Turning.Lady.GATHERER) || EternalEdictJudgement.greatRiverRuns(player)) Zone.close(player, RIVER);
+        if (!Turning.leads(player, Turning.Lady.GATHERER) || EternalEdictJudgement.greatRiverRuns(player) || EternalLife.isAway(player)) Zone.close(player, RIVER);
         else if (!runs(player)) rises(player);
     }
 
     private static void rises(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel sl) || EternalEdictJudgement.greatRiverRuns(player)) return;
+        if (!(player.level() instanceof ServerLevel sl) || EternalEdictJudgement.greatRiverRuns(player) || EternalLife.isAway(player)) return;
         double radius = SpindleTuning.RIVER_RADIUS;
         int[] shown = {0};                                                  // in this beat
         FateSpindleFx.river(player, radius);
@@ -79,7 +79,7 @@ final class GathererRiver {
 
     /** One beat for one in it. */
     private static void carries(ServerPlayer player, LivingEntity one, int ticks, int[] shown) {
-        if (!Turning.leads(player, Turning.Lady.GATHERER)) return;          // the spindle left them, and no second has gone by since
+        if (!Turning.leads(player, Turning.Lady.GATHERER) || EternalLife.isAway(player)) return;    // the spindle left them, or death did, and no second has gone by since
         if (SpindleFoes.isFoe(player, one)) {
             drifts(player, one);
             if (ticks > 0 && ticks % gathersEvery(player) == 0) takes(player, one, shown[0]++ < SHOWN);

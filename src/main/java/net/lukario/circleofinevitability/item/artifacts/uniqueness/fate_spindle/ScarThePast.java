@@ -116,7 +116,7 @@ public final class ScarThePast {
         if (SCARS.isEmpty() || foe.level().isClientSide() || event.getAmount() <= 0 || PassedOn.now()) return;
         Scar scar = SCARS.get(foe.getUUID());
         if (scar == null || !(event.getSource().getEntity() instanceof LivingEntity by) || !Spells.isFriend(scar.player, by) || !Flank.struckFromBehind(foe, event.getSource())) return;
-        event.setAmount(event.getAmount() * (1 + SpindleTuning.SCAR_BEHIND));
+        event.setAmount(event.getAmount() * (1 + SpindleTuning.SCAR_BEHIND * Math.min(1, FateSpindle.power(scar.player))));     // (half while the spindle sleeps)
         long now = foe.level().getGameTime();
         if (now - scar.struckAt < STRUCK_EVERY) return;
         scar.struckAt = now;

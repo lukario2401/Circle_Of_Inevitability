@@ -316,6 +316,8 @@ public final class SpindleTuning {
     /** Full: so long until Fate collects, and the seconds left at which it warns. It counts only while the spindle is in hand. */
     public static int COLLECTS_AFTER_SECONDS = 60;
     public static final int[] COLLECTS_WARNS_AT = {30, 10};
+    /** What is still added to a full debt brings Fate this many seconds nearer for each point of it, or a full debt would make everything free. */
+    public static float COLLECTS_HURRIED = .5f;
     /** Fate collects: this share of max health, but never the last so many health points... */
     public static float COLLECTED_SHARE = .6f, COLLECTED_LEAVES = 2;
     /** ...Wither (I) and a fate that runs wrong for so long, and this share of the debt is left. */
@@ -323,6 +325,8 @@ public final class SpindleTuning {
     public static float COLLECTED_DEBT_LEFT = .5f;
     /** What a kill pays back: so much for each 20 max health of a plain enemy, at least and at most this. */
     public static float KILL_PAYS = 3, KILL_PAYS_LEAST = 1, KILL_PAYS_MOST = 15;
+    /** Plain enemies pay no more than this in a minute, all together, or a mob farm would pay any debt. */
+    public static float KILL_PAYS_PLAIN_MINUTE = 20;
     /** A Beyonder: weaker than you, near your own Sequence or stronger, and so much more for each Sequence it stood above you. A boss, and the most. */
     public static float KILL_PAYS_WEAKER = 8, KILL_PAYS_EQUAL = 30, KILL_PAYS_ABOVE = 6, KILL_PAYS_BOSS = 60;
     /** "Near": no more than so many Sequences weaker. */

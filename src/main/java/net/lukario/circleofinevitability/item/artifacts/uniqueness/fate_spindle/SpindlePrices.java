@@ -96,7 +96,8 @@ public final class SpindlePrices {
 
     /**
      * One second of the wait under 'key', which lasts 'least' to 'most' seconds with the spindle in hand and twice as long with it asleep on
-     * them (share). The first call only draws it. True once it has run out, and every second from then on until next(...).
+     * them (share). It stands still while the river carries them (EternalLife.isAway). The first call only draws it. True once it has
+     * run out, and every second from then on until next(...).
      */
     static boolean waited(Wielder w, String key, int least, int most, RandomSource random) {
         CompoundTag state = w.state();
@@ -104,6 +105,7 @@ public final class SpindlePrices {
             state.putDouble(key, least + random.nextInt(Math.max(1, most - least + 1)));
             return false;
         }
+        if (EternalLife.isAway(w.player())) return false;
         double left = Math.max(0, state.getDoubleOr(key, 0) - share(w.player()));
         state.putDouble(key, left);
         return left <= 0;

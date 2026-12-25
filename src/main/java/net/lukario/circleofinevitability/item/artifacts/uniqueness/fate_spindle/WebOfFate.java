@@ -19,7 +19,8 @@ import java.util.List;
 /**
  * Web of Fate (part 3), on R, sealed and unsealed: up to WEB_MOST (6) enemies share their pain for WEB_TICKS (20 s). The one the
  * bearer looks at is caught first, then the foes nearest to them within WEB_RANGE (24) blocks. When one of them is hurt, each
- * of the others takes WEB_SHARE of it on top (40%, unsealed 55%), a boss half of that, a stronger Sequence less.
+ * of the others takes WEB_SHARE of it on top (40%, unsealed 55%), a boss half of that, a stronger Sequence less, and all of them
+ * half of it while the spindle is only carried.
  *
  *   WebOfFate.members(player)       // whoever hangs in it now, [] without a web
  *   WebOfFate.isIn(player, foe)
@@ -64,7 +65,8 @@ public final class WebOfFate {
         @Override
         public float part(LivingEntity from, LivingEntity to, DamageSource source, float amount) {
             if (PassedOn.now() || Bleeding.isDripping() || !holds(to)) return 0;
-            return Math.min(amount, from.getHealth()) * share * (SpindleFoes.isBoss(to) ? SpindleTuning.WEB_BOSS : 1) * SpindleWeaves.gap(player, to);
+            return Math.min(amount, from.getHealth()) * share * (SpindleFoes.isBoss(to) ? SpindleTuning.WEB_BOSS : 1) * SpindleWeaves.gap(player, to)
+                    * Math.min(1, FateSpindle.power(player));                       // it hangs slack while the spindle sleeps
         }
 
         @Override

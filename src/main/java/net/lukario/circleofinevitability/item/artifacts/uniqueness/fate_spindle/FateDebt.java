@@ -47,13 +47,15 @@ import java.util.UUID;
  *   FateDebt.fraction(player)                            // 0..1, spindle on them or not (the Fated Hunter asks it)
  *   FateDebt.debt(player)                                // 0..100
  *
- * Full, a clock starts (DoomClock, COLLECTS_AFTER_SECONDS), and when it runs out Fate collects: COLLECTED_SHARE of their
- * max health is gone (never the last heart, and it is no blow that anything could save them from), they wither, their
- * fate runs wrong for a while (BentFate), every thread they hold is cut, and COLLECTED_DEBT_LEFT of the debt is left.
+ * Full, a clock starts (DoomClock, COLLECTS_AFTER_SECONDS); whatever is still added brings its end nearer (COLLECTS_HURRIED).
+ * When it runs out Fate collects: COLLECTED_SHARE of their max health is gone (never the last heart, and it is no blow that
+ * anything could save them from), they wither, their fate runs wrong for a while (BentFate), every thread they hold is cut,
+ * and COLLECTED_DEBT_LEFT of the debt is left.
  *
  * Paying it back: enemies they kill with the spindle on them, a strong one the most (worth). Under full the clock stops at
- * once, and the next one is whole. No animal, servant or summon counts; the Fated Hunter that came for them does. A full
- * night's sleep with the spindle put away forgives NIGHT_PAYS of it (SpindlePrices.rested). It never fades by itself.
+ * once, and the next one is whole. No animal, servant or summon counts; the Fated Hunter that came for them does. Plain
+ * enemies pay KILL_PAYS_PLAIN_MINUTE a minute at most, so that no mob farm washes it off. A full night's sleep with the
+ * spindle put away forgives NIGHT_PAYS of it (SpindlePrices.rested). It never fades by itself.
  *
  * The debt is the player's (the spindle's saved state on them): dropping it, logging out and picking up another change
  * nothing. The clock counts only with the spindle in hand; asleep or put away it hides and keeps its place. A death
@@ -64,6 +66,8 @@ public final class FateDebt implements UniquenessDrawback {
     public static final double FULL = Uniqueness.MAX;
     /** In the spindle's saved state on the player. */
     static final String DEBT = "fate_spindle/debt", CLOCK = "fate_spindle/fate_collects";
+    /** There too: since when plain enemies have paid (game time), and how much in that minute. */
+    private static final String PLAIN_SINCE = "fate_spindle/plain_since", PLAIN_PAID = "fate_spindle/plain_paid";
 
     /** The debt's colour in each quarter: moonlit silver to blood. */
     private static final int[] QUARTERS = {0xC8CCD8, 0xD8B4C8, 0xE07890, 0xD82C44};
@@ -77,6 +81,7 @@ public final class FateDebt implements UniquenessDrawback {
     private final DoomClock clock = DoomClock.of(CLOCK, "fate_collects", "Fate collects", CLOCK_RGB, SpindleTuning.COLLECTS_AFTER_SECONDS)
             .alwaysRuns()                                           // second() says when: put away, it keeps its place
             .secondsFor(w -> SpindleTuning.COLLECTS_AFTER_SECONDS)
+            .pausedWhile(w -> EternalLife.isAway(w.player()))       // the river has them
             .warnAt(SpindleTuning.COLLECTS_WARNS_AT)
             .starts(FateDebt::called)
             .warns(left -> Component.literal("Fate collects in " + left + " seconds. Only strong blood will turn it away.").withStyle(ChatFormatting.RED))
@@ -88,26 +93,44 @@ public final class FateDebt implements UniquenessDrawback {
     public Component describe() {
         return Component.literal("Fate Debt: each weave, swap and law adds to what you owe, twice as much unsealed, until Fate collects "
                 + Math.round(100 * SpindleTuning.COLLECTED_SHARE) + "% of your health, every thread you hold and your luck, unless you pay it back with kills. Full, it leaves you "
-                + SpindleTuning.COLLECTS_AFTER_SECONDS + " s. A strong enemy pays the most; a night's sleep with the spindle put away helps too.");
+                + SpindleTuning.COLLECTS_AFTER_SECONDS + " s, and less the more you still ask of it. A strong enemy pays the most, plain ones "
+                + Math.round(SpindleTuning.KILL_PAYS_PLAIN_MINUTE) + " a minute at most; a night's sleep with the spindle put away helps too.");
     }
 
     // =========================
     // For the other parts
     // =========================
 
-    /** Adds to the debt (0 to 100 in all). Call it with the plain amount: unsealed it doubles here, not at the caller. */
+    /** Adds to the debt (0 to 100 in all); full already, it brings Fate nearer. Call it with the plain amount: unsealed it doubles here, not at the caller. */
     public static void add(ServerPlayer player, float amount) {
         Wielder w = amount > 0 ? SpindlePrices.wielder(player) : null;
         if (w == null || !UniquenessItem.active(PRICE, w)) return;
         double more = Suppression.scale(player, FateSpindle.ID,
                 (double) amount * SpindlePrices.share(player) * (FateSpindle.unsealed(player) ? SpindleTuning.DEBT_UNSEALED : 1));
         double before = owed(w.state()), now = Math.min(FULL, before + more);
+        if (before >= FULL) hurries(w, more);
         if (now <= before) return;                                                          // full already
         w.state().putDouble(DEBT, now);
         w.reveal(PRICE);
         show(w, now);
         FateSpindleFx.debtGrows(player, (float) (now / FULL));
         if (before < FULL / 2 && now >= FULL / 2 && now < FULL) SpindlePrices.tell(player, "Fate has begun to count what you owe.");
+    }
+
+    /**
+     * They owe all they have, and ask for more: Fate comes so much sooner, one second from now at the earliest. It starts to count with
+     * that if it has not yet, so that whoever takes the spindle in hand only to cast is no better off.
+     */
+    private static void hurries(Wielder w, double more) {
+        int seconds = (int) Math.ceil(more * SpindleTuning.COLLECTS_HURRIED);
+        if (seconds <= 0) return;
+        DoomClock clock = PRICE.clock;
+        if (!clock.running(w)) {
+            w.state().putInt(CLOCK, 1);
+            called(w);
+        }
+        clock.setLeft(w, clock.left(w) - seconds);
+        HudTimer.show(w.player(), clock.timer(w), "Fate collects", clock.left(w) * 20, CLOCK_RGB);
     }
 
     /** Pays back this much. */
@@ -245,8 +268,24 @@ public final class FateDebt implements UniquenessDrawback {
                 && Companion.ownerOf(dead) == null && !Projection.is(dead) && !Fallen.leavesNoBody(dead);
     }
 
-    /** A kill weighed as it fell: by whom, and what it is worth. */
-    private record Weighed(UUID killer, float worth) {}
+    /** No boss, no Beyonder, and not the hunter: one of many. */
+    private static boolean isPlain(LivingEntity dead) {
+        return !FatedHunter.isHunter(dead) && !SpindleFoes.isBoss(dead) && SequenceGap.sequenceOf(dead) >= SequenceGap.NO_PATHWAY;
+    }
+
+    /** What of this a plain enemy still pays in this minute. It counts as paid. */
+    static float ofThisMinute(ServerPlayer killer, float worth) {
+        CompoundTag state = FateSpindle.UNIQUENESS.state(killer);
+        long now = killer.level().getGameTime(), since = state.getLongOr(PLAIN_SINCE, 0);
+        boolean anew = now - since >= 1200 || now < since || !state.contains(PLAIN_SINCE);
+        float paid = anew ? 0 : state.getFloatOr(PLAIN_PAID, 0), pays = Math.clamp(SpindleTuning.KILL_PAYS_PLAIN_MINUTE - paid, 0, worth);
+        if (anew) state.putLong(PLAIN_SINCE, now);
+        state.putFloat(PLAIN_PAID, paid + pays);
+        return pays;
+    }
+
+    /** A kill weighed as it fell: by whom, what it is worth, and whether it was one of many. */
+    private record Weighed(UUID killer, float worth, boolean plain) {}
 
     private static final PlayerMap<Weighed> WEIGHED = PlayerMap.clearedOn(PlayerMap.Clear.DEATH);
 
@@ -256,7 +295,7 @@ public final class FateDebt implements UniquenessDrawback {
         LivingEntity dead = event.getEntity();
         if (dead.level().isClientSide() || !(event.getSource().getEntity() instanceof ServerPlayer killer) || debt(killer) <= 0) return;
         float worth = worth(killer, dead);
-        if (worth > 0) WEIGHED.put(dead, new Weighed(killer.getUUID(), worth));
+        if (worth > 0) WEIGHED.put(dead, new Weighed(killer.getUUID(), worth, isPlain(dead)));
         else WEIGHED.remove(dead);
     }
 
@@ -266,7 +305,7 @@ public final class FateDebt implements UniquenessDrawback {
         Weighed weighed = event.getEntity().level().isClientSide() ? null : WEIGHED.remove(event.getEntity());
         if (weighed == null || !(event.getSource().getEntity() instanceof ServerPlayer killer) || !killer.getUUID().equals(weighed.killer)
                 || !killer.isAlive() || !FateSpindle.carries(killer)) return;
-        pay(killer, weighed.worth);
+        pay(killer, weighed.plain ? ofThisMinute(killer, weighed.worth) : weighed.worth);
         if (weighed.worth >= SpindleTuning.KILL_PAYS_EQUAL && debt(killer) > 0) SpindlePrices.tell(killer, "Strong blood. Fate takes it for yours.");
     }
 }
