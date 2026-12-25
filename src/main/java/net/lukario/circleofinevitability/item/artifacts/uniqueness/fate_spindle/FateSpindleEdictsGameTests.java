@@ -41,9 +41,11 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -74,6 +76,8 @@ public final class FateSpindleEdictsGameTests {
         FUNCTIONS.register("fate_spindle_edict_pause", () -> FateSpindleEdictsGameTests::pause);
         FUNCTIONS.register("fate_spindle_edict_heard", () -> FateSpindleEdictsGameTests::heardOnly);
         FUNCTIONS.register("fate_spindle_edict_heard_late", () -> FateSpindleEdictsGameTests::heardLate);
+        FUNCTIONS.register("fate_spindle_edict_seen_in_turn", () -> FateSpindleEdictsGameTests::seenInTurn);
+        FUNCTIONS.register("fate_spindle_edict_slips", () -> FateSpindleEdictsGameTests::slips);
         FUNCTIONS.register("fate_spindle_edict_begun_before", () -> FateSpindleEdictsGameTests::begunBefore);
         FUNCTIONS.register("fate_spindle_edict_told_by_hand", () -> FateSpindleEdictsGameTests::toldByHand);
         FUNCTIONS.register("fate_spindle_edict_third", () -> FateSpindleEdictsGameTests::third);
@@ -577,6 +581,67 @@ public final class FateSpindleEdictsGameTests {
             SpindleTuning.EDICT_HEARD = near;
             SpindleTuning.EDICT_LOOKS = looks;
         }
+        h.succeed();
+    }
+
+    /** One that is never seen does not keep the others from being looked for. */
+    private static void seenInTurn(GameTestHelper h) {
+        ServerPlayer p = bearer(h);
+        for (int x = 0; x < 3; x++) for (int y = 1; y < 3; y++) TestKit.setBlock(h, new BlockPos(x, y, 1), Blocks.STONE.defaultBlockState());
+        List<Mob> all = new ArrayList<>();
+        for (int i = 0; i < 3; i++) all.add(mob(h, EntityTypes.HUSK, new BlockPos(i, 1, 2), 100));
+        Mob seen = mob(h, EntityTypes.HUSK, new BlockPos(0, 1, 0), 100);
+        double near = SpindleTuning.EDICT_HEARD;
+        int looks = SpindleTuning.EDICT_LOOKS;
+        SpindleTuning.EDICT_HEARD = .5;
+        SpindleTuning.EDICT_LOOKS = 1;
+        try {
+            int id = law(h, p, Who.ENEMIES, JUMPS, "slowed");
+            for (int i = 0; i < 3; i++) small(() -> EdictRules.settle(p));
+            h.assertTrue(EdictRules.hasHeard(p, id, seen) && all.stream().noneMatch(one -> EdictRules.hasHeard(p, id, one)), "Four looks, one at each of them");
+        } finally {
+            SpindleTuning.EDICT_HEARD = near;
+            SpindleTuning.EDICT_LOOKS = looks;
+        }
+        h.succeed();
+    }
+
+    private static final Set<UUID> SHELTERED = new HashSet<>();
+    /** "writer/one": how often it can slip what this writer does. */
+    private static final Map<String, Integer> LOOPHOLES = new HashMap<>();
+    private static boolean ruled;
+
+    /** Whoever a shelter keeps out of fields hears nothing and breaks nothing; a loophole is asked last, and only when it is needed. */
+    private static void slips(GameTestHelper h) {
+        if (!ruled) {
+            ruled = true;
+            Zone.addShelter((owner, one) -> SHELTERED.contains(one.getUUID()));
+            Zone.addEscape((owner, one) -> LOOPHOLES.computeIfPresent(owner.getUUID() + "/" + one.getUUID(), (key, left) -> left - 1) instanceof Integer left && left >= 0);
+        }
+        ServerPlayer p = bearer(h);
+        Mob husk = husk(h);
+        UUID it = husk.getUUID();
+        String loophole = p.getUUID() + "/" + it;
+        h.addCleanup(ok -> {
+            SHELTERED.remove(it);
+            LOOPHOLES.remove(loophole);
+        });
+        SHELTERED.add(it);
+        int id = law(h, p, Who.ENEMIES, JUMPS, "slowed");
+        h.assertTrue(!EdictRules.hasHeard(p, id, husk), "Sheltered it hears nothing");
+        SHELTERED.remove(it);
+        LOOPHOLES.put(loophole, 1);
+        small(() -> EdictRules.settle(p));
+        SHELTERED.add(it);
+        does(p, husk, JUMPS);
+        h.assertTrue(EdictRules.hasHeard(p, id, husk) && !isSlow(husk), "Sheltered later on it is not bound either");
+        SHELTERED.remove(it);
+        does(p, husk, Deeds.HEALS);
+        h.assertTrue(LOOPHOLES.get(loophole) == 1, "None of this has used its loophole up");
+        does(p, husk, JUMPS);
+        h.assertTrue(!isSlow(husk) && LOOPHOLES.get(loophole) == 0 && Edicts.standing(p).getFirst().breaches() == 0, "It slips the law, once");
+        does(p, husk, JUMPS);
+        h.assertTrue(isSlow(husk), "And no more");
         h.succeed();
     }
 
