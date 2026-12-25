@@ -93,7 +93,7 @@ public final class FateSpindleEdictDeskGameTests {
         h.assertTrue(EdictDesk.isOpen(p), "R opens the page");
         EdictDeskPacket shown = EdictDesk.shows(p);
         h.assertTrue(shown.laws().isEmpty() && shown.said().isEmpty() && shown.cooldown() == 0, "No law, no word, no wait");
-        h.assertTrue(shown.most() == SpindleTuning.EDICT_MOST && shown.seconds() == SpindleTuning.EDICT_SECONDS && shown.every() == SpindleTuning.EDICT_EVERY_SECONDS * 20, "It knows how many, how long, how often");
+        h.assertTrue(shown.most() == SpindleTuning.EDICT_MOST && shown.seconds() == SpindleTuning.EDICT_LASTS / 20 && shown.every() == SpindleTuning.EDICT_WAIT, "It knows how many, how long, how often");
         close(p);
         h.assertTrue(!EdictDesk.isOpen(p) && EdictDesk.shows(p).how() == EdictDeskPacket.SHUT, "Closed");
         UniquenessItem.castFromKey(p.level(), p, false);

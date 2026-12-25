@@ -44,9 +44,9 @@ public final class SpindlePowers {
         // (end of part 3)
 
         // ---- part 5: Write an Edict
-        unsealedChoice(EdictDesk.POWER, "Write an Edict", 0, 0, "Speak a law of your own: whom it binds, when, and what follows. Within " + Math.round(SpindleTuning.EDICT_RADIUS) + " blocks of you it holds for "
-                + SpindleTuning.EDICT_SECONDS + " s, " + SpindleTuning.EDICT_MOST + " at most at once, a new one every " + SpindleTuning.EDICT_EVERY_SECONDS + " s, and each adds to your Fate Debt. One for everyone binds you too, and is a third stronger. "
-                + "Whoever breaks the same law three times meets the Judge's blade.", EdictDesk::open);          // (free to open; the wait between two laws is Edicts.cooldownLeft's)
+        unsealedChoice(EdictDesk.POWER, "Write an Edict", 0, 0, "Speak a law of your own: whom it binds, when, and what follows. Within " + Math.round(SpindleTuning.EDICT_RANGE) + " blocks of you it holds for "
+                + SpindleTuning.EDICT_LASTS / 20 + " s, " + SpindleTuning.EDICT_MOST + " at most at once, a new one every " + SpindleTuning.EDICT_WAIT / 20 + " s, and each adds to your Fate Debt. One for everyone binds you too, and is a third stronger. "
+                + "A foe that breaks the same law " + SpindleTuning.EDICT_BREACHES + " times meets the Judge's blade.", EdictDesk::open);          // (free to open; the wait between two laws is Edicts.cooldownLeft's)
         // (end of part 5)
 
         // ---- part 6: False Death, Set the Anchor, The Fork

@@ -1,19 +1,15 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.combat.DeedBans;
-import net.lukario.circleofinevitability.combat.Deeds;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.network.EdictActionPacket;
 import net.lukario.circleofinevitability.network.EdictDeskPacket;
 import net.lukario.circleofinevitability.network.PacketHandler;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -73,9 +69,8 @@ public final class EdictDesk {
 
     /** R: the page. It costs nothing and starts no wait: the one between two laws is Edicts' own (cooldownLeft). */
     static void open(ServerPlayer player, ServerLevel level, Runnable done) {
-        String why = unfit(player);
-        if (why != null) {
-            SpindlePowers.say(player, why);
+        if (!isTheirs(player)) {
+            SpindlePowers.say(player, "Only the open eye can write a law.");
             FateSpindleFx.fails(player);
             return;
         }
@@ -117,9 +112,7 @@ public final class EdictDesk {
 
     private static void write(ServerPlayer player, Page page, String key) {
         Edict edict = key.length() > EdictActionPacket.LONGEST ? null : Edict.of(key);
-        String why = Edicts.whyNot(edict);
-        if (why == null) why = unfit(player);
-        if (why == null) why = Edicts.refusal(player, edict);
+        String why = edict == null ? Edicts.whyNot(null) : Edicts.refusal(player, edict);
         if (why == null) {
             page.done.run();                                        // before it is law: to speak it is a power used, and it must not break itself by that
             why = Edicts.write(player, edict);
@@ -133,14 +126,6 @@ public final class EdictDesk {
     /** Alive, with the open spindle on them. */
     private static boolean isTheirs(ServerPlayer player) {
         return player.isAlive() && !player.isRemoved() && FateSpindle.carries(player) && FateSpindle.unsealed(player);
-    }
-
-    /** Why they can speak no law at all now, whatever it says; null when they can. */
-    private static @Nullable String unfit(ServerPlayer player) {
-        if (!isTheirs(player)) return "Only the open eye can write a law.";
-        if (DeedBans.forbids(player, Deeds.ABILITY)) return "You can use no power now.";
-        Component guarded = FateSpindle.UNIQUENESS.refusal(player, FateSpindle.UNIQUENESS.power(SpindlePowers.key(POWER)));      // silenced since they opened it
-        return guarded == null ? null : guarded.getString();
     }
 
     // =========================
@@ -163,8 +148,8 @@ public final class EdictDesk {
         List<EdictDeskPacket.Law> laws = new ArrayList<>();
         for (Edicts.Standing law : Edicts.standing(player))
             laws.add(new EdictDeskPacket.Law(law.id(), law.slot(), law.edict().key(), law.words(), law.ticksLeft(), law.ticks(), law.breaches()));
-        return new EdictDeskPacket(how, laws, SpindleTuning.EDICT_MOST, Edicts.cooldownLeft(player), SpindleTuning.EDICT_EVERY_SECONDS * 20,
-                (int) Math.round(SpindleTuning.EDICT_RADIUS), SpindleTuning.EDICT_SECONDS, said);
+        return new EdictDeskPacket(how, laws, SpindleTuning.EDICT_MOST, Edicts.cooldownLeft(player), SpindleTuning.EDICT_WAIT,
+                (int) Math.round(SpindleTuning.EDICT_RANGE), SpindleTuning.EDICT_LASTS / 20, said);
     }
 
     @SubscribeEvent

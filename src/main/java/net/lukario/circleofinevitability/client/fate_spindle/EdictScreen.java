@@ -641,7 +641,8 @@ public final class EdictScreen extends Screen {
         else if (standsAlready()) all.add(new Notice("It stands already. Spoken again, its time starts anew.", GOLD));
         Edicts.Then then = Edicts.then(picked.then());
         if (picked.who() == Edict.Who.EVERYONE) all.add(new Notice("Binds you too, and a third stronger.", GOLD));
-        if (then != null && why == null) all.add(new Notice(then.harm() ? "Broken three times: the Judge's blade." : "A blessing. Nobody can break it.", DIM));
+        if (then != null && why == null) all.add(new Notice(!then.harm() ? "A blessing. Nobody can break it."
+                : picked.who() == Edict.Who.FRIENDS ? "Broken three times, it strikes harder." : "Broken three times: the Judge's blade.", DIM));
         return all;
     }
 
