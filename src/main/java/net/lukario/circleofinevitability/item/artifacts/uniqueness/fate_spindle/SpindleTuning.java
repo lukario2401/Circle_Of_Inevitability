@@ -24,6 +24,29 @@ public final class SpindleTuning {
     // =========================
     // Part 2: threads and sight
     // =========================
+
+    /** Fate Prying: how far it sees and how long it lasts (times power: 30 s for the Pathway; it never sees further), its own cooldown... */
+    public static double PRYING_RANGE = 32;
+    public static int PRYING_SECONDS = 20, PRYING_EVERY_SECONDS = 40;
+    /** ...and how many of the enemies in view give up a thread as it begins. */
+    public static int PRYING_GATHERS = 5;
+    /** Fate Sensation and Danger Premonition look this far, every so many ticks (dormant: Danger Premonition half as far). */
+    public static double SENSES_RANGE = 24;
+    public static int SENSES_EVERY = 4;
+    /** Fate Sensation speaks of a hit that would take this share of the health they have left... */
+    public static float SENSATION_BIG = .25f;
+    /** ...and lands within so many ticks (times power), but not again of the same one for so long, nor of anyone else for so long (ticks). */
+    public static int SENSATION_AHEAD = 20, SENSATION_SAME = 60, SENSATION_ANY = 15;
+    /** Danger Premonition: a shot shows this long before it lands, and whatever shows glows for so long, again as long as it goes on (ticks). */
+    public static int PREMONITION_AHEAD = 40, PREMONITION_SHOWN = 20;
+    /** Read Ahead: at most one blow in so many ticks (dormant: twice as long), for so many threads of the striker. */
+    public static int READ_AHEAD_EVERY = 60, READ_AHEAD_THREADS = 1;
+    /** Fated Meeting: a foe that was this near in the fight counts as fleeing from the second number on, and is brought back from up to the third. */
+    public static double MEETING_CLOSE = 12, MEETING_FAR = 16, MEETING_REACH = 64;
+    /** Ticks before the same foe, or the same player, can be brought again; and how long it is held where it arrives. */
+    public static int MEETING_EVERY = 200, MEETING_EVERY_PLAYER = 600, MEETING_HELD = 20;
+    /** How likely a player of your own Sequence is brought (more or less with the gap); a mob always is, unless its Sequence is stronger. */
+    public static double MEETING_PLAYER = .5;
     // (end of part 2)
 
     // =========================

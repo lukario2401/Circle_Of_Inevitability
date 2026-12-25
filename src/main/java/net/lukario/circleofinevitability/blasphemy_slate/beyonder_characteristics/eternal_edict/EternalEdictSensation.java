@@ -388,8 +388,13 @@ public final class EternalEdictSensation {
         return true;
     }
 
-    /** A blow or a shot of someone else that is not certain to land: Feel the Change and Read Ahead can turn it. */
-    static boolean avoidable(LivingEntity victim, DamageSource source) {
+    /** Whether Feel the Change is ready to step out of the next blow for them. */
+    public static boolean isFeelingTheChange(LivingEntity one) {
+        return changeLeft(one) > 0;
+    }
+
+    /** A blow or a shot of someone else that is not certain to land: Feel the Change and Read Ahead (the Fate Spindle's too) can turn it. */
+    public static boolean avoidable(LivingEntity victim, DamageSource source) {
         return Dodge.catchable(source) && source.getEntity() != victim && !Spells.isPiercing(victim) && !source.is(CertainDamage.TYPE);
     }
 

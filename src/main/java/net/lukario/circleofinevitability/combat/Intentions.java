@@ -45,6 +45,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   now.what()      a word for it ("Fire Charge", "bow", ""): the power it prepares, what it draws
  *   now.underWay()  it has begun already: a drawn bow, a spell half cast, a burning fuse
  *   Intentions.preparing(creature, sl)                        // the power it is casting at this moment (CAST or BURST), or null
+ *   Intentions.begunBy(creature, sl)                          // only what is under way (also a drawn bow), or null: cheap, for whoever looks at many often
  *   Intentions.advice(viewer, creature, sl)                   // the most fitting answer, in one short sentence
  *   Intentions.breakOff(creature, sl, 40)                     // whatever it had begun comes to nothing, and it cannot cast for 2 s
  *
@@ -124,6 +125,17 @@ public final class Intentions {
     public static @Nullable Intent preparing(LivingEntity creature, ServerLevel sl) {
         Intent intent = of(creature, sl);
         return intent.underWay() && (intent.kind == Kind.CAST || intent.kind == Kind.BURST) ? intent : null;
+    }
+
+    /**
+     * Only what it has begun (a drawn bow, a spell half cast, a beam, a burning fuse), or null. of() also weighs what it would like to do
+     * next, which costs more: this one is for whoever looks at everyone near several times a second (combat/HitForecast).
+     */
+    public static @Nullable Intent begunBy(LivingEntity creature, ServerLevel sl) {
+        Intent intent = null;
+        for (Rule rule : RULES) if (intent == null) intent = rule.read(creature, sl);
+        if (intent == null && !Slumber.isAsleep(creature) && !creature.isSleeping()) intent = begun(creature);
+        return intent != null && intent.underWay() ? intent : null;
     }
 
     /** What has begun already. */
@@ -216,8 +228,8 @@ public final class Intentions {
         return target != null && target.isAlive() && target.level() == mob.level() ? target : null;
     }
 
-    /** From how far it still has to come and how fast it walks. */
-    private static int untilItStrikes(Mob mob, LivingEntity target) {
+    /** Ticks until its hands reach this one, from how far it still has to come and how fast it walks (-1: it cannot walk). */
+    public static int untilItStrikes(Mob mob, LivingEntity target) {
         double gap = Math.max(0, mob.distanceTo(target) - (mob.getBbWidth() + target.getBbWidth()) / 2);
         if (gap <= AT_ARMS_LENGTH) return HALF_A_SECOND;
         double pace = mob.getAttributes().hasAttribute(Attributes.MOVEMENT_SPEED) ? mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.45 : 0.1;

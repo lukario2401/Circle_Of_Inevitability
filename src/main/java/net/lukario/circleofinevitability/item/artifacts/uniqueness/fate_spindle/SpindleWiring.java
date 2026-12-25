@@ -30,6 +30,19 @@ public final class SpindleWiring {
         // (end of part 1)
 
         // ---- part 2: threads, Fate Sensation, Danger Premonition, Read Ahead, Fated Meeting
+        SpindleThreads.connect();                                   // the cap of a bearer outside the Pathway, and onGathered
+        spindle.boon(new SpindleSenses.FateSensation()).boon(new SpindleSenses.DangerPremonition());        // both by their own tick
+        spindle.boon(SpindleReadAhead.BOON).boon(SpindleMeeting.BOON);                                      // unsealed only
+        FateSpindle.onEnd((player, why) -> {
+            SpindleMeeting.ended(player);                           // unsealed only: for every reason
+            if (why == FateSpindle.End.SEALED) {
+                SpindleThreads.fit(player);                         // a closed eye holds fewer threads
+                return;
+            }
+            SpindlePrying.ended(player);
+            SpindleSenses.ended(player);
+            SpindleThreads.gone(player);
+        });
         // (end of part 2)
 
         // ---- part 3: weaves, web, tangle, scars

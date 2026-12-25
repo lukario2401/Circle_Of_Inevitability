@@ -358,12 +358,33 @@ public final class EternalEdictBending {
 
     private static void carry(LivingEntity who, Vec3 spot, ServerLevel sl, @Nullable String words) {
         Vec3 from = who.position();
-        who.stopRiding();
-        if (!Teleport.of(who).fallGuard(MEETING_FALL_GUARD).go(sl, spot)) return;
-        who.setDeltaMovement(Vec3.ZERO);
-        who.hurtMarked = true;
+        if (!stand(who, spot, sl)) return;
         EternalEdictFxHigher.meeting(sl, who, from, spot);
         if (words != null && who instanceof Player) Spells.tell(who, Component.literal(words));
+    }
+
+    /** It stands there at once, and still. False: something holds it. */
+    private static boolean stand(LivingEntity who, Vec3 spot, ServerLevel sl) {
+        who.stopRiding();
+        if (!Teleport.of(who).fallGuard(MEETING_FALL_GUARD).go(sl, spot)) return false;
+        who.setDeltaMovement(Vec3.ZERO);
+        who.hurtMarked = true;
+        return true;
+    }
+
+    /** Whether a meeting can move this one at all: no boss comes to anyone, and nothing may hold it where it is. */
+    public static boolean canBeBrought(LivingEntity one) {
+        return !Spells.isBoss(one) && Teleport.canGo(one) && !Teleport.isStopped(one) && !Spells.cannotBeMoved(one);
+    }
+
+    /**
+     * Someone else's Fated Meeting (The Fate Spindle): 'one' stands before 'other' at once, on a safe spot where they look. Returns where, or
+     * null, and nothing happened, when it cannot be moved, is in another world or there is no room. No looks and no words: those are the caller's.
+     */
+    public static @Nullable Vec3 bring(LivingEntity one, LivingEntity other) {
+        if (!(other.level() instanceof ServerLevel sl) || one.level() != sl || !canBeBrought(one)) return null;
+        Vec3 spot = besideOf(one, other, Spells.flatLook(other), sl);
+        return spot != null && stand(one, spot, sl) ? spot : null;
     }
 
     // =========================

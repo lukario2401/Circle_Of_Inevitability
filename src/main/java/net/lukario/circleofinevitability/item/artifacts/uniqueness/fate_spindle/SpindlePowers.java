@@ -34,6 +34,9 @@ public final class SpindlePowers {
         connected = true;
 
         // ---- part 2: Fate Prying
+        sealed("fate_prying", "Fate Prying", 7, SpindleTuning.PRYING_EVERY_SECONDS, "For " + SpindleTuning.PRYING_SECONDS + " seconds a thread runs from every mob within "
+                + Math.round(SpindleTuning.PRYING_RANGE) + " blocks to what it is going after, red when that is you. Only you see them, and those that hunt you are outlined. You gather a thread of up to "
+                + SpindleTuning.PRYING_GATHERS + " enemies in view.", SpindlePrying::cast);
         // (end of part 2)
 
         // ---- part 3: Fate Weaving, Web of Fate, Scar the Past, Tangle
