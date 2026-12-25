@@ -178,6 +178,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A revival nothing can dispel and no Decree against resurrection stops (a higher arrangement) | `DeathWard.armSealed(entity, ability, ticks, health, grace, onRevive)`, `DeathWard.isSealed` | `status/` |
 | Do something a few ticks from now | `Later.run(sl, ticks, () -> ...)` (already there) | `combat/` |
 | One key, many spells: a round menu where each has its own Sequence, cost and cooldown, and a sneak press casts the last pick again | [`AbilityWheel`](#abilitywheel-many-spells-on-one-key) | `menu/` |
+| A Uniqueness's power that lasts as long as its key (R) is held, or grows with it | [`KeyHold`](#keyhold-the-uniqueness-key-held-down) | `item/artifacts/uniqueness/` |
 | Every ability of every Pathway as a list, to pick one or cast one by its place | [`PathwayAbilities`](#another-pathways-abilities-listing-casting-and-stealing-them) | `blasphemy_slate/beyonder_characteristics/` |
 | Cast an ability without its Sequence and without its cost | [`Beyonder.castUnbound`](#another-pathways-abilities-listing-casting-and-stealing-them) | `blasphemy_slate/beyonder/` |
 | Let a player hold an ability that is not theirs, and take it from its owner meanwhile | [`StolenAbilities`](#another-pathways-abilities-listing-casting-and-stealing-them) | `blasphemy_slate/beyonder_characteristics/` |
@@ -4880,6 +4881,32 @@ KeyTaps.cancel(player);                                  // forget it
 Use `tapNow` when a single tap should never feel late (and a double tap may follow it harmlessly). A third tap starts a
 new pair. Different keys never pair up. The pending tap is dropped on logout, death and dimension change. Used by the
 Hanged Man (R casts the selected slot, double R picks the next slot).
+
+---
+
+## KeyHold: the Uniqueness key held down
+
+For a power of a Uniqueness that lasts as long as R is held: the server hears when the key is let go. A press casts as
+it always did.
+
+```java
+KeyHold.isDown(player)                        // R is down now (true already while its press is being cast)
+KeyHold.ticksHeld(player)                     // for how long, by the server's clock (0: it is not down)
+KeyHold.repeats(player)                       // this press is only the keyboard repeating a key that is held
+KeyHold.onRelease((player, ticks) -> ...);    // once, in a static block: told at each release, with how long it was
+```
+
+- A key held for half a second sends press after press, and always did. Whatever a second press ends or undoes asks
+  `repeats(player)` first, or holding R would switch it on and off again.
+- Let go means: the key came up, a screen opened, the window lost the focus, or the camera left the body. A tap within
+  one tick is a press and then a release.
+- Death, another dimension and logging out forget the hold and tell nobody: what was built on it must end by itself
+  then (a `Performance` does).
+- The client only says "pressed" and "let go"; the time is counted on the server, and a release of a key that is not
+  down is ignored. A client that never lets go holds it for ever, so let nothing grow without end.
+
+The client's half is `pollUniquenessKey` in `handler/ClientForgeHandler`, the packet `SUniquenessKeyPacket`. Used by the
+Fate Spindle (Fate Symphony: hold R for 3 seconds). Tests: `fate_spindle_key_hold_*`.
 
 ---
 

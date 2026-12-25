@@ -1,0 +1,1 @@
+{"type":"minecraft:function","environment":"minecraft:default","function":"circle_of_inevitability:fate_spindle_key_hold_late_packets","max_ticks":60,"required":true,"setup_ticks":1,"structure":"forge:empty3x3x3"}

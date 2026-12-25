@@ -40,6 +40,10 @@ public class ClientForgeHandler {
     private static LocalPlayer lastPlayer;
     private static ClientLevel lastLevel;
     private static boolean lastInputActive;
+    /** The Uniqueness key was sent as pressed and not yet as let go (more than once: the keyboard repeats it), and by which body in which world. */
+    private static boolean uniquenessDown, uniquenessRepeats;
+    private static LocalPlayer uniquenessPlayer;
+    private static ClientLevel uniquenessLevel;
 
     @SubscribeEvent
     public static void clientTick(TickEvent.ClientTickEvent.Pre event) {
@@ -66,12 +70,35 @@ public class ClientForgeHandler {
         if (CameraChordInput.click(MonocleKeybindClient.GAZE_KEY) && gameplay && !detached) {
             PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SMonocleGazePacket());
         }
-        if (CameraChordInput.click(net.lukario.circleofinevitability.client.UniquenessKeybindClient.UNIQUENESS_KEY) && gameplay && !detached) {
-            PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SUniquenessKeyPacket(minecraft.player.isShiftKeyDown()));
-        }
+        pollUniquenessKey(minecraft, gameplay && !detached);
         net.lukario.circleofinevitability.client.SidePromptOverlay.pollKeys(gameplay && !detached);
         pollAbilityKeys(minecraft);
         CameraChordInput.finishTick();
+    }
+
+    /**
+     * The Uniqueness key: every click is a press, as it always was. Once one was sent, the server also hears that the key was
+     * let go (KeyHold): it came up, or a screen, another window, a death or a camera took the keys away.
+     */
+    private static void pollUniquenessKey(Minecraft minecraft, boolean active) {
+        if (minecraft.player != uniquenessPlayer || minecraft.level != uniquenessLevel) {
+            uniquenessPlayer = minecraft.player;                // another body or world: the server forgot the old key by itself
+            uniquenessLevel = minecraft.level;
+            uniquenessDown = false;
+            uniquenessRepeats = false;
+        }
+        KeyMapping key = net.lukario.circleofinevitability.client.UniquenessKeybindClient.UNIQUENESS_KEY;
+        if (CameraChordInput.click(key) && active) {
+            PacketHandler.sendToServer(new net.lukario.circleofinevitability.network.SUniquenessKeyPacket(minecraft.player.isShiftKeyDown()));
+            uniquenessRepeats = uniquenessDown;
+            uniquenessDown = true;
+        }
+        if (uniquenessDown && !(active && CameraChordInput.down(key))) {        // after the press: a tap within one tick is both
+            if (uniquenessRepeats) discardClicks(key);          // the keyboard repeats faster than a tick: what is left over is no new press
+            uniquenessDown = false;
+            uniquenessRepeats = false;
+            PacketHandler.sendToServer(net.lukario.circleofinevitability.network.SUniquenessKeyPacket.letGo());
+        }
     }
 
     private static void pollAbilityKeys(Minecraft minecraft) {
