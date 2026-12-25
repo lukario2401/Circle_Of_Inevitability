@@ -36,6 +36,11 @@ public final class HourglassWiring {
         // (end of part 3)
 
         // ---- part 4: Entropy, One Way (enemies), HourglassRot, Ash Desert
+        glass.boon(HourglassEntropy.BOON).boon(HourglassOneWay.BOON).boon(AshDesert.BOON);
+        HourglassHolders.connect();                          // who has it on them, for the next two
+        HourglassEntropy.connect();                          // every cast near (blows by its own event)
+        HourglassOneWay.connect();                           // a combat/OneWay rule for the enemies near a holder
+        AshDesert.connect();                                 // ends with the unsealed half
         // (end of part 4)
 
         // ---- part 5: Pending Approval, Passed Down, Equilibrium, Great Equilibrium

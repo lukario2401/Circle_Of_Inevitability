@@ -67,10 +67,26 @@ public final class HourglassTuning {
     // Part 4: Entropy, One Way, HourglassRot, Ash Desert
     // =========================
 
+    /** Entropy: Rot for each act of an enemy this near. From the inventory the reach is the same and the Rot half. */
     public static double ENTROPY_RANGE = 24;
     public static float ENTROPY_ROT = 2;
+    /** A cast and its blow, or many hits at once, are one act: at most one in so many ticks for each enemy. */
+    public static int ENTROPY_ONCE_IN = 10;
+    /** One Way: enemies this near are held (half as far from the inventory). */
     public static double ONE_WAY_RANGE = 16;
+    /** Only a power of a stronger Sequence than this, and than the holder's own, turns an enemy back in spite of it. */
+    public static int ONE_WAY_RANK = 1;
+    /** Ash Desert: how far the ground turns, and the Rot each second for an enemy that stands on it. */
     public static double ASH_RADIUS = 24;
+    public static float ASH_ROT = 1;
+    /** How long ground stays ash after it was last held there (ticks; it is held anew at least every 7 s): 20 to 28 s after they are gone. */
+    public static int ASH_BACK = 560;
+    /** Places looked at and blocks turned in one tick, the nearest first. */
+    public static int ASH_LOOKS = 60, ASH_BLOCKS = 12;
+    /** It is looked for this far above and below the holder's feet. */
+    public static int ASH_UP = 6, ASH_DOWN = 8;
+    /** Conjured things and summons wear this many times as fast as in the Second Law Pathway's Decline (5% a second). */
+    public static float ASH_WEAR = 1;
     // (end of part 4)
 
     // =========================
