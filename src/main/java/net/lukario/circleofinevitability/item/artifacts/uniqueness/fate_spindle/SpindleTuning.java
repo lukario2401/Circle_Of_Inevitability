@@ -211,8 +211,8 @@ public final class SpindleTuning {
     /** Fatebender: its reach, the share of health a boss or a player can win or lose by it, and what the bearer always keeps (health points). */
     public static double BENDER_RANGE = 24;
     public static float BENDER_GREAT_SHARE = .15f, BENDER_KEEPS = 4;
-    /** What it costs after the swap (health points; more for a boss), what it adds to the Fate Debt, and what is owed on top when the health is not there. */
-    public static float BENDER_PRICE = 4, BENDER_PRICE_BOSS = 6, BENDER_DEBT = 20, BENDER_OWED = 10;
+    /** Its price is BACKLASH_SWAP and DEBT_SWAP (part 10), taken after the swap. When there is less health than that, so much is owed on top. */
+    public static float BENDER_OWED = 6;
     public static int BENDER_EVERY_SECONDS = 45;
 
     /** Grand Symphony: when its movements come (the last one is the crescendo, and then it is over), how far it reaches, and whom it plays for at most. */

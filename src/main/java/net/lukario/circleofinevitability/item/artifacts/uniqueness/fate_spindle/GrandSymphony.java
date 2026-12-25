@@ -34,7 +34,7 @@ import java.util.List;
  *
  * Pressed again it ends on a last chord, half of a crescendo, if a movement was heard. A blow for a quarter of the bearer's
  * health breaks it off, and so does a silence. It ends with the open eye in the hand: sealed, put away, dead, gone. The wait for the next one
- * begins when it is over, if anything of it was heard.
+ * begins when it is over, if anything of it was heard. Its first movement adds to the Fate Debt (DEBT_SYMPHONY).
  */
 public final class GrandSymphony {
     static final String PLAYING = "fate_spindle_grand_symphony";
@@ -139,6 +139,7 @@ public final class GrandSymphony {
     private static void movement(Piece piece, int movement, float share) {
         ServerPlayer player = piece.player;
         if (!goesOn(player)) return;                            // sealed in this very tick: follow(...) ends it
+        if (!piece.heard) FateDebt.add(player, SpindleTuning.DEBT_SYMPHONY);
         piece.heard = true;
         perform(player, piece.sl, movement, share, Turning.leads(player));
     }

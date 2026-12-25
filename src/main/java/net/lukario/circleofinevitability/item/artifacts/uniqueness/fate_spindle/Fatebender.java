@@ -23,8 +23,8 @@ import java.util.List;
  *  - A creature of a stronger Sequence lets only a part of it through: of the health, and of the effects.
  *  - It may be a bad bargain. The bearer chooses that, and reads afterwards what each of them has now.
  *
- * The price comes after the swap, out of what they have then: Backlash and Fate Debt. Where there is not enough health to
- * pay with, that is owed as well.
+ * The price comes after the swap, out of what they have then: Fate's Backlash (more for a boss and from far off) and Fate Debt. It
+ * never kills; where there is not enough health to pay with, more is owed.
  */
 public final class Fatebender {
     /** Names of effects in one line, on each side. */
@@ -48,8 +48,8 @@ public final class Fatebender {
         FateSpindleFx.fatesSwapped(player, foe);
         SpindleMusic.fights(player, foe);
         if (foe instanceof ServerPlayer they) SpindleMusic.say(they, player.getDisplayName().getString() + " has changed fates with you.");
-        SpindleMusic.say(player, told(foe, swap));
-        pay(player, SpindleFoes.isBoss(foe) ? SpindleTuning.BENDER_PRICE_BOSS : SpindleTuning.BENDER_PRICE);
+        pay(player, foe);
+        SpindleMusic.say(player, told(player, foe, swap));
         return true;
     }
 
@@ -83,20 +83,23 @@ public final class Fatebender {
         else if (goal < now) one.setHealth(goal);
     }
 
-    /** After the swap, out of what they have now. It never kills; what cannot be paid is owed. */
-    static void pay(ServerPlayer player, float health) {
-        float owed = Backlash.pay(player, health) ? 0 : SpindleTuning.BENDER_OWED;
-        FateDebt.add(player, SpindleTuning.BENDER_DEBT + owed);
+    /** After the swap, out of what they have now, down to the last half heart. What cannot be paid is owed. */
+    static void pay(ServerPlayer player, LivingEntity foe) {
+        float cost = Backlash.costFor(player, foe, SpindleTuning.BACKLASH_SWAP);
+        float owed = Backlash.canPay(player, cost) ? 0 : SpindleTuning.BENDER_OWED;
+        Backlash.take(player, cost, Backlash.Kind.WEAVE);
+        FateDebt.add(player, SpindleTuning.DEBT_SWAP + owed);
     }
 
     // =========================
     // What it says
     // =========================
 
-    static String told(LivingEntity foe, Swap swap) {
+    /** What each of them has now, the price already paid. */
+    static String told(ServerPlayer player, LivingEntity foe, Swap swap) {
         String name = SpindleMusic.capital(SpindleMusic.name(foe));
         List<String> parts = new ArrayList<>();
-        parts.add("You " + SpindleMusic.percent(swap.mineBefore) + " to " + SpindleMusic.percent(swap.mineNow));
+        parts.add("You " + SpindleMusic.percent(swap.mineBefore) + " to " + SpindleMusic.percent(share(player)));
         parts.add(name + " " + SpindleMusic.percent(swap.theirsBefore) + " to " + SpindleMusic.percent(swap.theirsNow));
         if (!swap.effects.toFirst().isEmpty()) parts.add("you take " + names(swap.effects.toFirst()));
         if (!swap.effects.toSecond().isEmpty()) parts.add("it takes " + names(swap.effects.toSecond()));
