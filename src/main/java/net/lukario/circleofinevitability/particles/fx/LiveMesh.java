@@ -286,12 +286,29 @@ public final class LiveMesh {
 
     /** The same, wide and high. */
     public void disc(float x, float y, float z, float wide, float high, float u0, float v0, float u1, float v1, int argb) {
+        disc(x, y, z, 0, wide, high, u0, v0, u1, v1, argb);
+    }
+
+    /**
+     * The same, pushed this many blocks away from the viewer and as large to the eye as before: light round something solid. Where the disc stood in the middle
+     * of it, it would be cut off along a hard line; behind it, it is a rim of light from every side.
+     */
+    public void disc(float x, float y, float z, float behind, float wide, float high, float u0, float v0, float u1, float v1, int argb) {
         if (argb >>> 24 == 0) return;
         float k = (float) Math.sqrt(place[0] * place[0] + place[4] * place[4] + place[8] * place[8]) * .5f;
         float cx = place[0] * x + place[1] * y + place[2] * z + place[3], cy = place[4] * x + place[5] * y + place[6] * z + place[7],
                 cz = place[8] * x + place[9] * y + place[10] * z + place[11];
         float d = (float) Math.sqrt(cx * cx + cy * cy + cz * cz), flat = (float) Math.sqrt(cx * cx + cz * cz);
         if (d < 1.0E-4f) return;
+        if (behind != 0) {
+            float further = Math.max(.05f, 1 + behind / d);
+            cx *= further;
+            cy *= further;
+            cz *= further;
+            k *= further;
+            d *= further;
+            flat *= further;
+        }
         // right = ahead x up, up = right x ahead
         float ax = cx / d, ay = cy / d, az = cz / d, rx = flat < 1.0E-4f ? 1 : -cz / flat, rz = flat < 1.0E-4f ? 0 : cx / flat;
         float ux = -rz * ay, uy = rz * ax - rx * az, uz = rx * ay;

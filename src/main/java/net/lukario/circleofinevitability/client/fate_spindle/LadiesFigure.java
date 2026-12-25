@@ -73,7 +73,7 @@ final class LadiesFigure {
     /** Folds round the skirt. ladies.py paints none: the shading comes from the shape. */
     private static final int FOLDS = 9;
 
-    static final float WAIST = 1.55f, SHOULDER_X = .176f, SHOULDER_Y = 2.030f;
+    static final float WAIST = 1.55f, SHOULDER_X = .152f, SHOULDER_Y = 2.012f;
     private static final float CHIN = 2.285f, HEAD = .335f;
 
     /** Her spine at this height: how far it is bent aside and ahead. Fills out[0], out[1]. */
@@ -93,28 +93,51 @@ final class LadiesFigure {
         return (float) Math.pow(wave, .75);
     }
 
+    /** One height of her gown: where its middle is, half its width and depth to the crests of the folds, how deep they are, how far the hem trails. */
+    private static final class Ring {
+        float k, kk, x, z, wide, deep, folds, trails, lift;
+    }
+
+    private static final Ring RING = new Ring();
+
+    /** The gown at this height into RING: the cloth is made from it, and the hair lies on it. */
+    private static Ring ring(int lady, Stance s, float y) {
+        Ring o = RING;
+        float k = clamp((WAIST + .06f - y) / (WAIST + .06f)), kk = k * k;
+        spine(lady, s, y, SPINE);
+        o.k = k;
+        o.kk = kk;
+        // how the hem swings: behind her movement, and by itself
+        o.x = SPINE[0] - s.dragX * kk * .9f + .035f * kk * sin(s.age * .05f + lady * 2 - 2.2f * k);
+        o.z = SPINE[1] - s.dragZ * kk * .9f + .028f * kk * cos(s.age * .044f + lady - 2.0f * k) + ring(AHEAD, y);
+        float breath = .004f * sin(s.age * .07f + lady);
+        o.wide = bodyWide(y) + breath * (y > 1.6f && y < 2 ? 1 : 0);
+        o.deep = bodyDeep(y) + breath;
+        // gathered at the waist, pleated over the breast, deep folds toward the hem
+        o.folds = .075f * smooth(1.86f, 1.60f, y) * smooth(1.1f, 1.5f, y) + .045f * smooth(2.1f, 1.95f, y) * smooth(1.5f, 1.7f, y) + .34f * (float) Math.pow(k, 1.15);
+        o.trails = .16f * kk * k;
+        o.lift = -s.dragY * kk * .4f;
+        return o;
+    }
+
     private static void gown(LiveMesh m, int lady, Stance s) {
-        int rows = HIGH.length;
-        float alpha = s.body(), breath = .004f * sin(s.age * .07f + lady);
-        m.grid(rows, GOWN_COLUMNS + 1);
+        int rows = HIGH.length, columns = s.detail > .55f ? GOWN_COLUMNS : s.detail > .25f ? GOWN_COLUMNS * 2 / 3 : GOWN_COLUMNS / 2;
+        float alpha = s.body();
+        m.grid(rows, columns + 1);
         for (int r = 0; r < rows; r++) {
-            float y = HIGH[r], k = clamp((WAIST + .06f - y) / (WAIST + .06f)), kk = k * k;
-            spine(lady, s, y, SPINE);
-            // how the hem swings: behind her movement, and by itself
-            float swingX = SPINE[0] - s.dragX * kk * .9f + .035f * kk * sin(s.age * .05f + lady * 2 - 2.2f * k);
-            float swingZ = SPINE[1] - s.dragZ * kk * .9f + .028f * kk * cos(s.age * .044f + lady - 2.0f * k);
+            float y = HIGH[r];
+            Ring o = ring(lady, s, y);
+            float k = o.k;
             // it comes apart before the ground; sooner on those who wait
             float gone = smooth(lerp(s.lit, .10f, -.05f), lerp(s.lit, 1.25f, .42f), y);
-            for (int c = 0; c <= GOWN_COLUMNS; c++) {
-                float turn = c / (float) GOWN_COLUMNS, a = tau(turn);
+            for (int c = 0; c <= columns; c++) {
+                float turn = c / (float) columns, a = tau(turn);
                 float fold = fold(turn, k, lady * 1.7f);
-                // gathered at the waist, pleated over the breast, deep folds toward the hem
-                float deep = .075f * smooth(1.86f, 1.60f, y) * smooth(1.1f, 1.5f, y) + .045f * smooth(2.1f, 1.95f, y) * smooth(1.5f, 1.7f, y) + .34f * (float) Math.pow(k, 1.15);
-                float out = 1 + deep * (fold - .55f) + .035f * k * sin(3 * a - s.age * .055f + 5 * k + lady);
+                float out = 1 + o.folds * (fold - .55f) + .035f * k * sin(3 * a - s.age * .055f + 5 * k + lady);
                 float back = Math.max(0, cos(a));                                   // 1 straight behind her
-                float x = -sin(a) * (WIDE[r] + breath * (y > 1.6f && y < 2 ? 1 : 0)) * out + swingX;
-                float z = -cos(a) * (DEEP[r] + breath) * out + AHEAD[r] + swingZ - .16f * kk * k * back;
-                float lift = kk * (.030f * sin(2 * a + s.age * .05f + lady) + .012f * fold) - s.dragY * kk * .4f;
+                float x = -sin(a) * o.wide * out + o.x;
+                float z = -cos(a) * o.deep * out + o.z - o.trails * back;
+                float lift = o.kk * (.030f * sin(2 * a + s.age * .05f + lady) + .012f * fold) + o.lift;
                 float shade = lerp(clamp(k * 3), .74f + .26f * fold, .40f + .60f * fold) * (1 - .22f * bump(y, 1.55f, .05f)) * (1 - .14f * bump(y, 1.70f, .045f));
                 m.point(r, c, x, Math.max(.0f, y + lift), z, GOWN.u(turn), GOWN.v(1 - y / HIGH[0]), tint(s.linen(shade), 1, alpha * gone));
             }
@@ -226,7 +249,7 @@ final class LadiesFigure {
 
     /** Where the hair begins beside the face (degrees from straight ahead) at each of its rows down the head. */
     private static final float[] HAIR_DOWN = {-.005f, .06f, .15f, .27f, .39f, .51f, .63f, .75f};
-    private static final float[] HAIRLINE = {2, 16, 34, 47, 57, 65, 73, 82};
+    private static final float[] HAIRLINE = {0, 5, 27, 45, 56, 65, 73, 82};
     private static final int HAIR_COLUMNS = 14;
 
     private static float along(float[] keys, float[] values, float at) {
@@ -241,6 +264,7 @@ final class LadiesFigure {
     private static float bodyDeep(float y) { return ring(DEEP, y); }
 
     private static float ring(float[] values, float y) {
+        if (y >= HIGH[0]) return values[0];
         for (int i = 1; i < HIGH.length; i++)
             if (y >= HIGH[i]) return lerp((y - HIGH[i]) / (HIGH[i - 1] - HIGH[i]), values[i], values[i - 1]);
         return values[HIGH.length - 1];
@@ -271,7 +295,7 @@ final class LadiesFigure {
                     }
                     float strand = .0035f * sin(c * 2.4f + phase);
                     // parted in the middle: it dips where the two halves meet
-                    onHead(lady, s, sin(a) * (wide + strand), CHIN - 2.2f + (1 - v) * HEAD + (r == 0 ? .012f : .006f) , cos(a) * (reach + strand));
+                    onHead(lady, s, sin(a) * (wide + strand), CHIN - 2.2f + (1 - v) * HEAD + (r == 0 ? .010f - (cos(a) > 0 ? .020f : -.014f) * cos(a) : .006f), cos(a) * (reach + strand));
                     x = SPOT[0];
                     y = SPOT[1];
                     z = SPOT[2];
@@ -279,19 +303,21 @@ final class LadiesFigure {
                     y = lerp(river ? Math.min(1, q * 1.34f) : q, 2.30f, end);
                     float run = river ? clamp((q - .745f) / .255f) : 0;                            // what already lies on the ground
                     float open = lerp(q, 1.62f, river ? 1.35f : 1.05f);
-                    float hug = smooth(2.32f, 2.10f, y);
-                    float wide = lerp(hug, .112f, bodyWide(y) + (river ? .035f + .10f * q * q : .020f - .06f * q)), deep = lerp(hug, .125f, bodyDeep(y) + (river ? .045f + .16f * q : .045f + .02f * q));
+                    float hug = smooth(2.32f, 2.10f, y), angle = side * open, away = Math.max(0, cos(angle));
+                    // it lies on the crests of the folds, wherever the skirt swings: never in the cloth
+                    Ring o = ring(lady, s, y);
+                    float crest = 1 + .45f * o.folds + .035f * o.k, gap = (river ? .030f + .055f * q : .026f + .030f * q) + .010f * sin(c * 2.4f + phase) * q;
+                    float wide = lerp(hug, .112f, o.wide * crest + gap), deep = lerp(hug, .125f, o.deep * crest + gap + .012f);
                     float wave = (float) Math.pow(q, 1.25) * sin(s.age * .055f - q * 5 + side * 1.6f + phase);
-                    spine(lady, s, y, SPINE);
-                    x = -sin(side * open) * wide + SPINE[0] + wave * .045f - s.dragX * q * .75f;
-                    z = -cos(side * open) * deep - .012f + SPINE[1] - .035f * wave - s.dragZ * q * 1.0f - .10f * q * q;
+                    x = -sin(angle) * wide + o.x + wave * .045f - s.dragX * q * .30f;
+                    z = -cos(angle) * deep + lerp(hug, -.012f + SPINE[1], o.z) - o.trails * away - .030f * q * (1 + wave) - s.dragZ * q * .45f;
                     x *= 1 + run * 1.15f;
                     z -= run * (.95f - .25f * side * side);
-                    y += .012f * sin(c * 1.9f) * q + (run > 0 ? .05f * (1 - run) + .022f * sin(s.age * .09f - run * 7 + side * 3) + .015f : 0);
+                    y += .012f * sin(c * 1.9f) * q + o.lift + (run > 0 ? .05f * (1 - run) + .022f * sin(s.age * .09f - run * 7 + side * 3) + .015f : 0);
                     // it stays above a head turned down
                     onHead(lady, s, 0, .02f, -.10f);
                     float near = clamp(1 - q * 4.2f);
-                    x = lerp(near * .8f, x, x + SPOT[0] - SPINE[0] * .5f);
+                    x = lerp(near * .8f, x, x + SPOT[0] - o.x * .5f);
                     z = Math.min(z, lerp(near, z, SPOT[2] - .02f * (1 - Math.abs(side))));
                     gone = river ? 1 - .92f * run * run : 1;
                     gone *= lerp(s.lit, smooth(.05f, .95f, y + (river ? .12f : -.15f)), 1);
@@ -339,19 +365,19 @@ final class LadiesFigure {
         int rows = 9;
         float turn = (i + .5f) / all * 2 - 1, own = i * 2.399f, long_ = river ? 1.35f + .3f * sin(own * 3) : .95f + .35f * sin(own * 3);
         m.grid(rows, 2);
-        onHead(lady, s, -sin(turn * 1.9f) * .118f, .22f + .10f * cos(own), -cos(turn * 1.9f) * .13f);
+        onHead(lady, s, -sin(turn * 1.9f) * .108f, .20f + .10f * cos(own), -cos(turn * 1.9f) * .122f);
         float ox = SPOT[0], oy = SPOT[1], oz = SPOT[2];
         for (int r = 0; r < rows; r++) {
             float q = r / (rows - 1f), wave = sin(s.age * .052f + own - q * 3.6f), out = q * (1.1f - .35f * q);
             float x = ox - sin(turn * 1.35f) * (.24f * out + .05f * q) + wave * .06f * q - s.dragX * q * .95f;
             float z = oz - cos(turn * 1.35f) * (.30f * out + .06f) + cos(s.age * .047f + own - q * 3) * .05f * q - s.dragZ * q * 1.15f;
             float y = oy - long_ * (q * .55f + q * q * .45f) + .03f * wave * q - s.dragY * q * .5f;
-            float wide = .020f * (1 - .65f * q);
+            float wide = .019f * (1 - .65f * q) * lerp(smooth(0, .16f, q), .12f, 1);
             float across = own;
             for (int c = 0; c < 2; c++) {
                 float d = (c - .5f) * 2 * wide;
                 float u = cell.u(.12f + .1f * (i % 7) + c * .09f);
-                m.point(r, c, x + cos(across) * d, y, z + sin(across) * d, u, cell.v(.1f + q * .88f), tint(colour, .9f, alpha * (1 - .5f * q)));
+                m.point(r, c, x + cos(across) * d, y, z + sin(across) * d, u, cell.v(.1f + q * .88f), tint(colour, .9f, alpha * (1 - .5f * q) * smooth(-.02f, .12f, q)));
             }
         }
         m.sheet(false, LiveMesh.FRONT | LiveMesh.BACK);
@@ -387,16 +413,21 @@ final class LadiesFigure {
         ELBOW[2] = sz + dz * a / d + pz / p * h;
     }
 
+    /** The rounding of a shoulder, a quarter of a ball in so many rows, and how wide it is. */
+    private static final int ROUND = 4;
+    private static final float SHOULDER = .069f;
+
     /** A sleeve from the shoulder to the wrist: narrow above, wide at the hand, where its lower side hangs down. */
     private static void sleeve(LiveMesh m, int lady, Stance s, int side, float bell) {
         spine(lady, s, SHOULDER_Y, SPINE);
         float sx = side * SHOULDER_X + SPINE[0], sy = SHOULDER_Y, sz = SPINE[1], alpha = s.body();
-        int rows = 16, cols = 12;
+        int rows = 14 + ROUND, cols = 12, inside = rows - 7;
         for (int pass = 0; pass < 2; pass++) {                                              // outside, then its darker inside from the elbow on
-            int first = pass == 0 ? 0 : 10;
+            int first = pass == 0 ? 0 : inside;
+            float lx = 0, ly = 0, lz = 0;
             m.grid(rows - first, cols + 1);
-            for (int r = first; r < rows; r++) {
-                float q = Math.max(0, r - 2) / (rows - 3f), t = q * 2;
+            for (int r = 0; r < rows; r++) {
+                float q = Math.max(0, r - ROUND) / (rows - 1f - ROUND), t = q * 2;
                 // along the arm, rounded at the elbow
                 float ax, ay, az, bx, by, bz;
                 if (t < 1) {
@@ -412,7 +443,7 @@ final class LadiesFigure {
                 bx = lerp(bend, ELBOW[0] - sx, WRIST[0] - ELBOW[0]);
                 by = lerp(bend, ELBOW[1] - sy, WRIST[1] - ELBOW[1]);
                 bz = lerp(bend, ELBOW[2] - sz, WRIST[2] - ELBOW[2]);
-                float round = (1 - Math.abs(t - 1)) * .06f * (Math.abs(t - 1) < 1 ? 1 : 0);
+                float round = Math.max(0, 1 - Math.abs(t - 1)) * .06f;
                 ax -= (ELBOW[0] - (sx + WRIST[0]) / 2) * round;
                 ay -= (ELBOW[1] - (sy + WRIST[1]) / 2) * round;
                 az -= (ELBOW[2] - (sz + WRIST[2]) / 2) * round;
@@ -420,36 +451,91 @@ final class LadiesFigure {
                 bx /= bl;
                 by /= bl;
                 bz /= bl;
-                // two ways across the arm: level, and up from it
-                float lx = bz, lz = -bx, ll = (float) Math.sqrt(lx * lx + lz * lz);
-                if (ll < .15f) {
-                    lx = 1;
+                // two ways across the arm, carried down it from ring to ring, so that the cloth never winds round it (her arms never point straight ahead at the shoulder)
+                if (r == 0) {
+                    lx = by;
+                    ly = -bx;
                     lz = 0;
-                    ll = 1;
                 }
+                float dot = lx * bx + ly * by + lz * bz;
+                lx -= bx * dot;
+                ly -= by * dot;
+                lz -= bz * dot;
+                float ll = Math.max(1.0E-4f, (float) Math.sqrt(lx * lx + ly * ly + lz * lz));
                 lx /= ll;
+                ly /= ll;
                 lz /= ll;
-                float ux = by * lz, uy = bz * lx - bx * lz, uz = -by * lx;                    // along x level
-                float open = smooth(1.0f, 2.0f, t), wide = lerp(smooth(0, .5f, t), .072f, .050f) + bell * open * open;
-                if (r < 2) {                                                                // round over the shoulder: no hole, no edge
-                    float over = r == 0 ? .056f : .036f;
-                    ax = sx - bx * over;
-                    ay = sy - by * over;
-                    az = sz - bz * over;
-                    wide = r == 0 ? .004f : .050f;
+                if (r < first) continue;
+                float ux = by * lz - bz * ly, uy = bz * lx - bx * lz, uz = bx * ly - by * lx;
+                float open = smooth(1.0f, 2.0f, t), wide = lerp(smooth(0, .6f, t), SHOULDER, .050f) + bell * open * open;
+                if (r < ROUND) {                                                            // a round shoulder that lies in the body's own slope: no hole, no edge
+                    float over = (float) (Math.PI / 2) * (ROUND - r) / ROUND;
+                    ax = sx - bx * SHOULDER * sin(over);
+                    ay = sy - by * SHOULDER * sin(over);
+                    az = sz - bz * SHOULDER * sin(over);
+                    wide = Math.max(.002f, SHOULDER * cos(over));
                 }
+                if (pass > 0 && r == first) wide = .002f;                                    // the inside ends in the dark, not in the sky behind her
                 for (int c = 0; c <= cols; c++) {
                     float a = tau(c / (float) cols), cu = cos(a), sl = sin(a);
-                    float low = Math.max(0, -(ux * 0 + uy * cu)), hang = low * low * open * open * bell * 2.6f;
-                    float crease = 1 + .10f * sin(a * 4 + r * 1.3f + side) * open + .05f * sin(r * 2.1f + a * 2) * (1 - open);
-                    float x = ax + (lx * sl + ux * cu) * wide * crease - s.dragX * hang * 1.4f, y = ay + uy * cu * wide * crease - hang + .010f * sin(s.age * .06f + a) * open,
+                    float low = Math.max(0, -(ly * sl + uy * cu)), hang = low * low * open * open * bell * 2.6f;
+                    float crease = 1 + .10f * sin(a * 4 + r * 1.3f + side) * open + .05f * sin(r * 2.1f + a * 2) * (1 - open) * smooth(.1f, .5f, t);
+                    float x = ax + (lx * sl + ux * cu) * wide * crease - s.dragX * hang * 1.4f, y = ay + (ly * sl + uy * cu) * wide * crease - hang + .010f * sin(s.age * .06f + a) * open,
                             z = az + (lz * sl + uz * cu) * wide * crease - s.dragZ * hang * 1.4f + .02f * hang * sin(s.age * .05f + side);
-                    float shade = pass == 0 ? .80f + .20f * (crease - .85f) / .3f : .52f;
+                    // (under the arm it is darker)
+                    float shade = pass == 0 ? .82f + .18f * (crease - .85f) / .3f - .16f * low * (1 - open) : lerp((r - first) / (rows - 1f - first), .16f, .56f);
                     m.point(r - first, c, x, y, z, SLEEVE.u(c / (float) cols), SLEEVE.v(q), tint(s.linen(clamp(shade)), 1, alpha));
                 }
             }
             m.sheet(true, pass == 0 ? LiveMesh.FRONT : LiveMesh.BACK);
         }
+    }
+
+    /** What her empty sleeves are, along them: how far out (blocks) and how wide. Bound off with a cord, the end stands open like a cut flower. */
+    private static final float[] STUMP = {0, .055f, .090f, .112f, .122f, .134f, .158f}, STUMP_WIDE = {SHOULDER, .064f, .050f, .027f, .021f, .030f, .050f};
+    /** The way they point, out and down (and to which side). */
+    private static final float STUMP_X = .82f, STUMP_Y = -.55f, STUMP_Z = .16f;
+
+    private static void stump(LiveMesh m, Stance s, int side) {
+        spine(GATHERER, s, SHOULDER_Y, SPINE);
+        float sx = side * SHOULDER_X + SPINE[0], sy = SHOULDER_Y, sz = SPINE[1], bx = side * STUMP_X, by = STUMP_Y, bz = STUMP_Z, alpha = s.body();
+        float lx = by, ly = -bx, ll = (float) Math.sqrt(lx * lx + ly * ly);
+        lx /= ll;
+        ly /= ll;
+        float ux = -bz * ly, uy = bz * lx, uz = bx * ly - by * lx;
+        int cols = 14, rows = ROUND + STUMP.length;
+        for (int pass = 0; pass < 2; pass++) {
+            int first = pass == 0 ? 0 : rows - 3;
+            m.grid(rows - first, cols + 1);
+            for (int r = first; r < rows; r++) {
+                float along, wide;
+                if (r < ROUND) {
+                    float over = (float) (Math.PI / 2) * (ROUND - r) / ROUND;
+                    along = -SHOULDER * sin(over);
+                    wide = Math.max(.002f, SHOULDER * cos(over));
+                } else {
+                    along = STUMP[r - ROUND];
+                    wide = STUMP_WIDE[r - ROUND] * (pass == 0 ? 1 : .96f);
+                }
+                float q = Math.max(0, r - ROUND) / (rows - 1f - ROUND), pleats = smooth(.1f, .5f, q);
+                if (pass > 0 && r == first) wide = .002f;
+                for (int c = 0; c <= cols; c++) {
+                    float a = tau(c / (float) cols), cu = cos(a), sl = sin(a), fold = sin(a * 7 + side);
+                    float w = wide * (1 + .13f * pleats * fold), out = along + (r == rows - 1 ? .012f * sin(a * 3 + side + s.age * .04f) : 0);
+                    float shade = pass > 0 ? lerp((r - first) / 2f, .12f, .5f) : (.92f + .08f * fold * pleats) * (1 - .42f * bump(q, .60f, .10f)) - .12f * Math.max(0, -(ly * sl + uy * cu)) * (1 - pleats);
+                    m.point(r - first, c, sx + bx * out + (lx * sl + ux * cu) * w, sy + by * out + (ly * sl + uy * cu) * w, sz + bz * out + uz * cu * w, SLEEVE.u(c / (float) cols), SLEEVE.v(.05f + .55f * q),
+                            tint(s.linen(clamp(shade)), 1, alpha));
+                }
+            }
+            m.sheet(true, pass == 0 ? LiveMesh.FRONT : LiveMesh.BACK);
+        }
+        // the cord it is bound off with
+        m.grid(3, cols + 1);
+        for (int r = 0; r < 3; r++) for (int c = 0; c <= cols; c++) {
+            float a = tau(c / (float) cols), out = STUMP[3] + .010f * (r - .4f), w = .0285f + (r == 1 ? .005f : 0);
+            m.point(r, c, sx + bx * out + (lx * sin(a) + ux * cos(a)) * w, sy + by * out + (ly * sin(a) + uy * cos(a)) * w, sz + bz * out + uz * cos(a) * w, WIRE.u(c * 3 % 14 / 14f), WIRE.v(r / 2f), tint(0xFFFFFF, lerp(s.lit, .7f, 1), alpha));
+        }
+        m.sheet(true, LiveMesh.FRONT);
     }
 
     /** A tapering rod through three to five places with an oval section; wide lies along (sx, sy, sz). */
@@ -598,24 +684,7 @@ final class LadiesFigure {
         gown(solid, GATHERER, s);
         head(solid, GATHERER, s);
         hair(solid, GATHERER, s);
-        float alpha = s.body();
-        for (int side = 1; side >= -1; side -= 2) {                                           // her shoulders end in folded cloth, and that is all
-            spine(GATHERER, s, SHOULDER_Y, SPINE);
-            float x = SPINE[0], z = SPINE[1];
-            int rows = 5, cols = 10;
-            solid.grid(rows, cols + 1);
-            for (int r = 0; r < rows; r++) {
-                float q = r / (rows - 1f), wide = new float[]{.074f, .078f, .068f, .046f, .004f}[r];
-                for (int c = 0; c <= cols; c++) {
-                    float t = tau(c / (float) cols), pleat = 1 + .10f * q * sin(t * 5);
-                    // round an axis that goes out and down from the shoulder
-                    float ax = side * (.142f + .088f * q), ay = 2.035f - .052f * q * q - .01f * q;
-                    solid.point(r, c, x + ax + cos(t) * wide * pleat * .45f * side, ay + cos(t) * wide * pleat * .92f, z + sin(t) * wide * pleat * side, SLEEVE.u(c / (float) cols), SLEEVE.v(.05f + .3f * q),
-                            tint(s.linen(.96f - .34f * q * (.5f + .5f * cos(t * 5))), 1, alpha));
-                }
-            }
-            solid.sheet(true, LiveMesh.FRONT);
-        }
+        for (int side = 1; side >= -1; side -= 2) stump(solid, s, side);                      // her sleeves end at the shoulder, bound off, and that is all
         if (s.lit < .02f) return;
         // where her arms would be the river runs into her: over the ground, up both sides of whoever stands before her, and in
         float a = s.seen * smooth(.25f, 1, s.lit), bright = lerp(s.pulse, .85f, 1);
@@ -654,11 +723,11 @@ final class LadiesFigure {
         float w = wide * smooth(0, .5f, q), ripple = q * (1 - .4f * q);
         // out from the shoulder, round before her, down to the ground
         float a = q * 2.15f;
-        float x = .215f + .66f * (float) Math.sin(Math.min(a, 1.9f)) * (1 - .10f * q) - .10f * q * q, z = 1.12f * (1 - (float) Math.cos(a * .72f)) * .98f;
-        float y = 2.0f - .16f * q - 1.72f * (float) Math.pow(q, 2.1);
+        float x = SHOULDER_X + STUMP_X * .15f + .66f * (float) Math.sin(Math.min(a, 1.9f)) * (1 - .10f * q) - .10f * q * q, z = 1.12f * (1 - (float) Math.cos(a * .72f)) * .98f;
+        float y = SHOULDER_Y + STUMP_Y * .15f - .10f * q - 1.72f * (float) Math.pow(q, 2.1);
         out[0] = SPINE[0] + side * (x + w * .20f) + .045f * ripple * sin(s.age * .06f - q * 7 + own);
         out[1] = Math.max(.05f, y + w * .16f + .050f * ripple * cos(s.age * .055f - q * 6 + own * 1.3f));
-        out[2] = SPINE[1] + z + w * .10f + .03f * ripple * sin(s.age * .05f - q * 5 + own * 2);
+        out[2] = SPINE[1] + STUMP_Z * .15f + z + w * .10f + .03f * ripple * sin(s.age * .05f - q * 5 + own * 2);
     }
 
     // =========================
@@ -809,8 +878,8 @@ final class LadiesFigure {
         float k = 1 + .05f * s.round, high = 2.45f;
         spine(lady, s, high, SPINE);
         float x = SPINE[0], z = SPINE[1] - .26f;
-        LadiesAtlas.disc(glow, x, 1.35f, z - .1f, 3.5f, MOON, tint(0x9FB6D6, 1, day * (.26f + .035f * s.round + .25f * s.pulse)));
-        LadiesAtlas.disc(glow, x, high, z, 1.5f * k, MOON, tint(MOONLIT, 1, day * (.34f + .05f * s.round + .25f * s.pulse)));
+        LadiesAtlas.behind(glow, SPINE[0], 1.35f, SPINE[1] - .06f, .75f, 3.5f, MOON, tint(0x9FB6D6, 1, day * (.26f + .035f * s.round + .25f * s.pulse)));
+        LadiesAtlas.behind(glow, x, high, z + .16f, .45f, 1.5f * k, MOON, tint(MOONLIT, 1, day * (.34f + .05f * s.round + .25f * s.pulse)));
         soft.grid(2, 2);
         glow.grid(2, 2);
         for (int i = 0; i < 4; i++) {                                                         // the pool of light she stands in

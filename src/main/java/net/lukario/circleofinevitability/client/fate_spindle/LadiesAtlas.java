@@ -60,4 +60,9 @@ final class LadiesAtlas {
     static void disc(LiveMesh mesh, float x, float y, float z, float size, Cell cell, int argb) {
         mesh.disc(x, y, z, size, cell.u0, cell.v0, cell.u1, cell.v1, argb);
     }
+
+    /** Light round something solid: this many blocks further from the viewer, as large to the eye. */
+    static void behind(LiveMesh mesh, float x, float y, float z, float behind, float size, Cell cell, int argb) {
+        mesh.disc(x, y, z, behind, size, size, cell.u0, cell.v0, cell.u1, cell.v1, argb);
+    }
 }
