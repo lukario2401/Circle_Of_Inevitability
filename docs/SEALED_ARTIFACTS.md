@@ -1276,6 +1276,87 @@ round 2 part B (`MistOdds`, `DisorderAura`, `ScrambledPowers`, `BothOutcomes`, `
 docs/CHAOS_MIST_LOOKS.md describes the looks and sounds. Tests: `-PonlyTests=chaos_mist` (every part's `chaos_mist_*`
 tests; round 2: `chaos_mist_deal_gap`, `chaos_mist_chaos`, `chaos_mist_words`).
 
+## The Last Hourglass (Uniqueness)
+
+**Item id:** `circle_of_inevitability:last_hourglass`
+
+```text
+/give @s circle_of_inevitability:last_hourglass
+```
+
+The Uniqueness of the **Second Law** Pathway ([SECOND_LAW.md](pathways/second_law/SECOND_LAW.md)): an hourglass of cracked glass
+with grey, living sand that only falls and can't be turned over (luka, 2026-12-25). It drops from Second Law Beyonder
+bosses of Sequence 0 and 1 killed by a player.
+
+It has **nothing to cast**, no meter, no bar and no countdown: R passes it by, and everything it does is always on or goes
+off by itself. Held in **either hand** it acts in full; anywhere else on you it is **dormant**, at **half** strength. It works
+for any Pathway or none; a Second Law player spreads their own Strain through it, 1.5x stronger.
+
+It has two states. **Sneak + right-click** it in your hand: the glass breaks at once. The same again seals it, but only
+**30 s** after the last blow given or taken. Tooltip: **Shift** for its powers, **Alt** for its price.
+
+### Sealed
+
+| Power | What it does |
+| --- | --- |
+| Entropy | every blow or ability an enemy uses within 24 blocks gives it 2 Rot |
+| One Way | enemies within 16 blocks can't heal, cleanse or come back from death |
+| Living Sand | your hits spread a disease with 4 symptoms |
+| Long Fight | a foe you have fought for 20 s slows, at 40 s its gear rusts, at 60 s Old Age starts |
+| No Outcome | an enemy ability aimed at you has a 15% chance to do nothing |
+| Outbreak | with 4 sick enemies near, all of them jump to Crisis (every 30 s) |
+| Collapse | kill the leader of a sick pack and the rest turn on each other |
+| Pending Approval | a big hit lands 3 s late, and never if you have moved 6 blocks |
+| Equilibrium | below 40% health, your health evens out with the enemies around you (every 60 s) |
+| One Virus | a killing blow makes you stand up out of the nearest sick creature at half health (every 5 min) |
+| Small Ragnarök | below 25% health with 5 enemies near, everyone rots faster for 15 s, then all at 75 Rot die; bosses only lose health (every 10 min) |
+
+### Unsealed: the Hours
+
+Everything sealed still works, and a fight passes through four **Hours** that never go back. Out of a fight for 30 s, the
+count begins anew. The sand, the sky and one line of text say which Hour it is.
+
+| Hour | From | What it adds |
+| --- | --- | --- |
+| Morning | 0 s | nothing yet |
+| Noon | 20 s | Ash Desert, Sand Husks |
+| Dusk | 60 s | River's Pace, Obsolete |
+| Midnight | 120 s | Certain Death, and the Great Ragnarök may come |
+
+| Power | What it does |
+| --- | --- |
+| Ash Desert | the ground within 24 blocks turns to ash as you walk (it comes back); enemies on it rot, fire goes out, conjured walls and summons crumble |
+| Changing Sand | 8 symptoms and one more each Hour, so nobody is immune; it rides the wind, 4 blocks from one enemy to the next |
+| Sand Husks | an enemy that dies sick gets up as a husk of ash that fights for you and infects (6 at most, 60 s each) |
+| Hollow Leader | now and then the leader of an enemy pack is hollowed out and fights for you for 15 s (never a boss or a player) |
+| River's Pace | time jumps near you: enemies stumble, their casts come late, shots at you sink to a third of their speed |
+| Obsolete | what an enemy has used on you three times stops working on you for 60 s |
+| Passed Down | half of every filed hit lands on the sickest enemy near instead of you |
+| Great Equilibrium | good effects even out too: yours are never fewer than theirs |
+| Sand Selves | every 10 new infections shape a second you out of sand (3 at most); a killing blow takes one of them before One Virus is spent |
+| Certain Death | after 10 s without landing a blow, your next one can't miss and starts Dying (a boss loses 8%) |
+| Great Ragnarök | at Midnight, Small Ragnarök's trigger brings the great one: 30 s, 48 blocks, a horn at its beginning, middle and end. Die in it and it ends for nothing |
+
+### Downsides
+
+1. **One Way for you too:** no natural healing while enemies are near.
+2. **Slow start:** 30% less damage in the first 10 s of a fight.
+3. **Aging:** 1 Rot for each minute of fighting. Only a full night's sleep clears it.
+4. **Everything decays:** your food rots and your gear wears faster.
+
+Unsealed as well:
+
+1. **Lost for good:** every time you are saved from death you lose a heart of max health until you sleep a full night
+   (never under 5 hearts).
+2. **No healing at all:** One Way holds you all the time, potions and food too. Golden apples still heal half.
+3. **It spares nobody:** animals and villagers near you catch the disease too; teammates and tamed animals do not.
+4. **Every Hour ages you:** 5 Rot at each new Hour.
+
+Rot from the downsides stops at 70, so it never kills by itself. Creative and spectator players are spared the downsides.
+
+Numbers: `HourglassTuning`, listed in docs/LAST_HOURGLASS_TUNING.md. Code: `item/artifacts/uniqueness/last_hourglass/`; the parts
+join in `HourglassWiring`. Tests: `-PonlyTests=last_hourglass`.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Darkness) and **Death** (Death) Pathways hold back what sealed
@@ -1810,6 +1891,14 @@ weaves the Vortex when an enemy is near), so its chooser list is the Gray Ledger
 power. Its R power (`ChaosMist.BROKER`) only hands the key to `ChaosMistKeys`, which uses `KeyTaps` for tap and double
 tap and always reports false to the framework (no cooldown, no cast effects there); each action that goes off calls
 `ChaosMistKeys.done(player)` for the shared puff and chime.
+
+### Hearing when a held Uniqueness stops working (The Last Hourglass)
+
+A Uniqueness built from many parts needs one place that says "it is over, clean up". `LastHourglass.onEnd((player, why) -> ...)`
+is told once each time: `SEALED` (only the unsealed half ends), `PUT_AWAY`, `DEATH` (a saved one is not told), `LOGOUT`,
+`DIMENSION`. Its core boon watches once a second (`second` while carried, `idle` when not) and three events tell the rest.
+`HourglassFoes` is the matching one place for who is a foe, whether there is a fight and how long it has lasted.
+`MeterTooltip` shows the state of any passive Uniqueness with modes ("Now: Sealed") and says "It has no meter" for one without.
 
 ## Validation
 
