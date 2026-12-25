@@ -47,6 +47,8 @@ final class SpindleThread {
     private static final float WRAP_WIDE = .10f;
     /** Where the cop's outermost turns lie. */
     private static final float WOUND_FROM = 1.46f, WOUND_TO = 6.04f;
+    /** The hand that holds it is behind the shaft, down to this height: what floats round there goes under it (else it runs into the arm). */
+    private static final float UNDER_FIST = 1.9f;
     /** The part of a strand (0..1) that never leaves the cop. */
     private static final float BASE = .15f;
 
@@ -59,17 +61,17 @@ final class SpindleThread {
     /**
      * leaves: the angle at which it leaves the cop; way: which way it was wound; turns: how far it still goes round once loose;
      * out and ends: how far from the axis and at what height its end floats. All that streams goes to the outer side, as if there
-     * were a current there.
+     * were a current there. None ends behind the shaft above the cop: the hand is there.
      */
     private static final Strand[] STRANDS = {
-            new Strand(ROUND | RIBBON, 20, 1, 1.15f, 3.5f, -1.7f, .50f, 0),
+            new Strand(ROUND | RIBBON, 20, 1, .92f, 3.5f, -1.7f, .50f, 0),
             new Strand(ROUND | RIBBON, -30, -1, 1.30f, 4.2f, 9.2f, .42f, 2.1f),
             new Strand(STREAM | RIBBON, 110, 1, .24f, 7.0f, -1.0f, .62f, 4.2f),
             new Strand(STREAM, 85, 1, .33f, 8.0f, -3.6f, .062f, 4.6f),
             new Strand(STREAM, -70, -1, .40f, 6.6f, 2.2f, .058f, 3.5f),
             new Strand(OFF, 135, 1, .16f, 13.0f, -2.2f, .070f, 4.0f),
             new Strand(OFF, -95, -1, .26f, 10.5f, 8.6f, .066f, 5.4f),
-            new Strand(ROUND, -120, 1, .58f, 3.5f, -2.6f, .060f, 1.1f),
+            new Strand(ROUND, -120, 1, .36f, 3.6f, -2.6f, .060f, 1.1f),
             new Strand(ROUND, -120, -1, .62f, 3.4f, 10.2f, .066f, .6f),  // the Judge's
     };
     private static final int JUDGES = 8;
@@ -207,6 +209,7 @@ final class SpindleThread {
                     lr = mix(lr, mix(base, 3.2f, smooth(0, .40f, u)), judged);
                     ly = mix(ly, mix(by + 1.2f * u, mix(3.4f, 14.6f, (u - .34f) / .66f), fall), judged);
                 }
+                if (ly < UNDER_FIST) ly = mix(ly, UNDER_FIST + .12f * (ly - UNDER_FIST), smooth(.10f, .60f, (float) Math.sin(Math.toRadians(la))));
                 a = la;
                 r = lr;
                 y = ly;
@@ -270,36 +273,49 @@ final class SpindleThread {
             pen.both(pen.glow, QuadMesh.rect(faint.u(), faint.v() + 8 * (i % 4), 8, 8), left[i], right[i], right[i + 1], left[i + 1]);
     }
 
-    /** The thread that is wound up the shaft and sews the eye shut. Torn, it floats round the head. */
+    /** The part of the leader (0..1) that stays wound up the shaft; it lets go on the outer side, away from the hand. */
+    private static final float LEADER_HOLDS = .50f;
+
+    /** The thread that is wound up the shaft and sews the eye shut. Torn, it lets go of the shaft halfway up and drifts off it. */
     private static void leader(SpindlePen pen) {
         Look look = pen.look;
         int step = pen.fine ? 1 : 2, points = (LONG - 1) / step + 1;
         float free = smooth(.11f, .30f, look.open()), age = pen.age;
+        float a0 = leaderAngle(LEADER_HOLDS), y0 = leaderHeight(LEADER_HOLDS), r0 = SpindleShape.shaftRadius(y0) + .09f;
         for (int i = 0; i < points; i++) {
             float t = i * step / (LONG - 1f);
             // up the shaft in slow turns, once round the waist of the collar, then over the frame's foot into the corner of the eye
-            float climb = Math.min(1, t / .72f), on = smooth(.72f, 1, t);
-            float a = 100 + 360 * 3.25f * climb, y = mix(1.5f, -2.88f, smooth(0, 1, climb) * .35f + climb * .65f);
+            float climb = Math.min(1, t / .72f), on = smooth(.72f, 1, t), a = leaderAngle(t), y = leaderHeight(t);
             float r = mix(SpindleShape.shaftRadius(y) + .09f, .64f, smooth(.86f, 1, climb));
             if (on > 0) {                                       // 100 + 1170 = 1270 = 190 degrees: the outer side
                 a = mix(1270, 1270 - 26, on);
                 r = mix(.64f, 2.62f, (float) Math.pow(on, .8));
                 y = mix(-2.88f, SpindleEye.EYE_Y + .22f, smooth(.1f, 1, on)) + .25f * (float) Math.sin(Math.PI * on);
             }
-            float here = free * smooth(.60f, .74f, t);
-            if (here > 0) {
-                float u = Math.max(0, (t - .60f) / .40f), wave = (float) Math.pow(u, .7);
-                float la = 1090 + 150 * u + wave * 16 * (float) Math.sin(age * .036f - u * 5), lr = .64f + 2.9f * u + .3f * wave * (float) Math.sin(age * .05f - u * 7);
-                float ly = -2.4f + 2.0f * u + .5f * wave * (float) Math.sin(age * .041f - u * 6);
+            float u = Math.max(0, (t - LEADER_HOLDS) / (1 - LEADER_HOLDS)), here = free * smooth(0, .10f, u);
+            if (here > 0) {                                     // from where it still holds on: first the way it was wound, then out
+                float wave = (float) Math.pow(u, .8);
+                float la = a0 + 26 * (float) Math.pow(u, .5f) - 30 * u * u + wave * 12 * (float) Math.sin(age * .036f - u * 5);
+                float lr = r0 + 4.3f * (float) Math.pow(u, 1.12f) + .32f * wave * (float) Math.sin(age * .050f - u * 7);
+                float ly = y0 - 1.0f * smooth(0, .8f, u) + 1.5f * smooth(.45f, 1.1f, u) + .42f * wave * (float) Math.sin(age * .041f - u * 6);
                 a = mix(a, la, here);
                 r = mix(r, lr, here);
                 y = mix(y, ly, here);
             }
             pen.point(i, a, r, y);
-            pen.wide[i] = .07f * (1 - .6f * here * smooth(.7f, 1, t));
+            pen.wide[i] = .07f * (1 - .7f * here * smooth(.55f, 1, t));
             pen.dye[i] = here > .5f ? SHINE : WHITE;
         }
         pen.cord(points, DYES, 0);
+    }
+
+    private static float leaderAngle(float t) {
+        return 100 + 360 * 3.25f * Math.min(1, t / .72f);
+    }
+
+    private static float leaderHeight(float t) {
+        float climb = Math.min(1, t / .72f);
+        return mix(1.5f, -2.88f, smooth(0, 1, climb) * .35f + climb * .65f);
     }
 
     // ---- the Gatherer's water

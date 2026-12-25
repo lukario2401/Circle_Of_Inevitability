@@ -356,7 +356,7 @@ public final class SpindleShape {
      * Where the middle of its grip is in your own view (blocks from your eye: right, up, toward you), its size there and how
      * it stands: turned toward the middle of the screen, its top toward you and a little outward.
      */
-    public static final float VIEW_X = .60f, VIEW_Y = -.445f, VIEW_Z = -1.02f, VIEW_SCALE = .66f, VIEW_YAW = -20, VIEW_TIP = 7, VIEW_ROLL = 7;
+    public static final float VIEW_X = .70f, VIEW_Y = -.41f, VIEW_Z = -1.05f, VIEW_SCALE = .63f, VIEW_YAW = -20, VIEW_TIP = 7, VIEW_ROLL = 7;
 
     /**
      * Where the spindle sits in the pixels of the arm that holds it (HandGear: y down, the hand is the bottom of the arm, front

@@ -315,10 +315,10 @@ final class SpindleEye {
 
     // ---- the stitches
 
-    private static final int STITCHES = 9, STITCH_POINTS = 6;
+    private static final int STITCHES = 7, STITCH_POINTS = 6;
     private static final Dye[] THREAD = {new Dye(24, 192, 8, false)}, TORN = {new Dye(72, 192, 8, true)};
     /** How thick a stitch is, how far over and under the seam it goes, and how far its ends spread, as lashes do. */
-    private static final float STITCH_WIDE = .062f, STITCH_UP = .17f, STITCH_DOWN = .47f, STITCH_SPREAD = .15f;
+    private static final float STITCH_WIDE = .088f, STITCH_UP = .20f, STITCH_DOWN = .46f, STITCH_SPREAD = .30f;
 
     /** How open the eye is when stitch 'i' tears: the middle ones first. */
     static float tears(int i) {
@@ -328,7 +328,7 @@ final class SpindleEye {
     private static void stitches(SpindlePen pen, float apart) {
         float torn = pen.look.open(), gaze = pen.look.gazeY();     // a blink doesn't mend them
         for (int i = 0; i < STITCHES; i++) {
-            float u = -.80f + 1.60f * i / (STITCHES - 1), low = u + STITCH_SPREAD * u;
+            float u = -.74f + 1.48f * i / (STITCHES - 1), low = u + STITCH_SPREAD * u;
             float up = u + .04f * (chance(i + 710) - .5f), at = tears(i), hang = smooth(at, at + .22f, torn);
             float[] from = anchor(up, -1, apart, gaze, STITCH_UP), to = anchor(low, 1, apart, gaze, STITCH_DOWN + .12f * (chance(i + 740) - .5f));
             if (hang <= 0) {
@@ -338,7 +338,7 @@ final class SpindleEye {
                     float t = k / (STITCH_POINTS - 1f), high = (float) Math.sin(Math.PI * t);
                     for (int n = 0; n < 3; n++) pen.line[k][n] = mix(from[n], to[n], t);
                     pen.line[k][2] -= .04f + (.15f - .07f * strain) * high;
-                    pen.wide[k] = STITCH_WIDE * (k == 0 ? .8f : 1.1f - .4f * t) * (1 - .2f * strain * high);
+                    pen.wide[k] = STITCH_WIDE * (k == 0 ? .8f : 1.15f - .75f * t * t) * (1 - .2f * strain * high);
                     pen.dye[k] = 0;
                 }
                 pen.cord(STITCH_POINTS, THREAD, 5 * i);

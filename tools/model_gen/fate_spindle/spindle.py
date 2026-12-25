@@ -189,20 +189,24 @@ def back(w, h):
 
 
 def lid(w, h, upper):
-    """A lid from the frame (v 0) to its edge (v 1): the fold under the brow, the swell over the ball, a black line along the edge."""
+    """A lid from the frame (v 0) to its edge (v 1): the fold under the brow, the swell over the ball, and along the edge a line of
+    silver let into the wood, then black. From far off that line and the stitches are what says: an eye, and shut."""
     u, v = grid(w, h)
     side = np.abs(u * 2 - 1)
-    light = np.interp(v, (0, .05, .13, .21, .27, .34, .55, .80, .90, .93, 1), (.35, .75, 1.35, .85, .42, .95, 1.30, 1.45, 1.35, .8, .5) if upper
-                      else (.35, .65, 1.0, .85, .55, .95, 1.15, 1.25, 1.2, .9, .6))
-    light = light * (1 - .30 * side ** 2)
+    light = np.interp(v, (0, .05, .13, .21, .27, .34, .55, .74, .84, 1), (.40, .80, 1.32, .85, .34, 1.02, 1.52, 1.62, 1.15, .6) if upper
+                      else (.50, .90, 1.45, 1.52, 1.58, 1.66, 1.74, 1.60, 1.40, 1.0))
+    light = light * (1 - .32 * side ** 2)
     out = wood(w, h, 41 if upper else 47, u, light)
     # fine cuts of the knife that follow the lid's round, up in the fold and round the corners
     cuts = (np.sin((u - .5) * (1.15 - .3 * v) * 74) > .86) & (v > .06) & (v < .24)
-    out[cuts] *= .70
-    line = np.clip((v - (.925 if upper else .95)) / .02, 0, 1)
-    out = toward(out, '0D0B12', line * .96)
-    shine = np.clip(1 - np.abs(v - .90) / .022, 0, 1) * (1 - side ** 3) * (.55 if upper else .35)
-    return solid(toward(out, 'F0CDA0', shine))
+    out[cuts] *= .74
+    if upper:                                                   # the silver, thin toward the corners
+        wide = .052 * (1 - .55 * side ** 3)
+        inlay = np.clip(1.6 - np.abs(v - .875) / wide, 0, 1)
+        out = toward(out, '2A1A14', np.clip(1 - np.abs(v - .800) / .03, 0, 1) * .8)
+        out = toward(out, 'C9D6E6', inlay * (.72 + .28 * dot(u, .42, .5)))
+    line = np.clip((v - (.945 if upper else .975)) / .02, 0, 1)
+    return solid(toward(out, '0D0B12', line * .97))
 
 
 def lip(w, h):
@@ -241,7 +245,8 @@ def iris(w, h, face):
     inner = {0: .31, 1: .35, 2: .18, 3: .30}[face]
     t = np.clip((r - inner) / (.86 - inner), 0, 1)              # 0 at the pupil, 1 at the rim
     if face == 0:
-        c = tint(.95 - .85 * t + .38 * (fibre - .5) + .18 * (fine - .5), '3E5F88', '6D97C4', 'A9C8E6', SILVER, 'FBFDFF')
+        # moonlight wound round the pupil, thread over thread, over the deep blue of a river at night
+        c = tint(1.02 - .98 * t ** .85 + .46 * (fibre - .5) + .20 * (fine - .5), '1C2C46', '3D5B82', '7392B6', 'B4C6DB', SILVER, 'F6F9FD')
     elif face == 1:
         c = tint(.80 - .75 * t + .30 * (fibre - .5) + .22 * np.sin(r * 26), '1F4468', '3F74A8', RIVER, 'BFDCF5', 'F2F9FF')
     elif face == 2:                                             # blind: pale, crossed like cloth, hardly a pupil
@@ -268,30 +273,34 @@ def iris(w, h, face):
 
 
 def frame(w, h):
-    """The silver almond, its upper half and its lower half side by side; rows by SpindleEye.ROWS."""
-    u, v = grid(w, h)
+    """The silver almond, its upper half and its lower half side by side; rows by SpindleEye.ROWS. Chased, not cut: a cord of
+    two strands along its crest, leaves laid along its slope, all in one tone's worth of light and shade, so that from a few
+    steps off it is simply silver."""
     y, x = np.mgrid[0:h, 0:w]
-    n, fine = soft_noise(w, h, 8, 71), soft_noise(w, h, 2, 72)
-    light = np.interp(y + .5, (0, 4, 4.5, 8.5, 9.5, 12.5, 13.5, 17, 18), (.22, .40, .92, 1.12, .95, .95, 1.10, .72, .60))
-    out = tint(.52 + .42 * (n - .5) + .22 * (fine - .5), *METAL) * light[..., None]
-    crest = (y >= 9) & (y < 13)                                 # its front is a row of tiny beads
-    beads = np.array([.12, .70, 1, .62])[x % 4] - .16 * (np.abs(y - 10.5) > 1)
-    out[crest] = tint(beads, '2A3146', STEEL, SILVER, BRIGHT)[crest]
-    out[(y == 8) | (y == 13)] = rgb('2A3146')
-    rays = (y >= 14) & (y < 17) & (x % 8 == 4) | (y >= 14) & (y < 16) & (x % 8 == 0)     # and rays cut into its slope, long and short
-    out[rays] = rgb('2A3146')
-    grown = np.clip((soft_noise(w, h, 6, 77) - .62) * 3, 0, .55) * (y >= 4)     # tarnish, where nobody rubs it
-    return solid(toward(out, '39415A', grown))
+    n = soft_noise(w, h, 9, 71)
+    light = np.interp(y + .5, (0, 4, 4.5, 6, 8.5, 9.5, 12.5, 13.5, 17, 18), (.26, .46, .84, 1.02, .90, 1, 1, 1.02, .84, .70))
+    out = tint(.56 + .20 * (n - .5), *METAL) * light[..., None]
+    crest = (y >= 9) & (y < 13)                                 # the cord: ten turns to a half of the almond, a soft hollow between two
+    turn = ((x + .5) - (y - 9) * 1.6) / 6.4 % 1
+    lay = np.array([.62, 1, .94, .60])[np.clip(y - 9, 0, 3)]
+    out[crest] = tint(.16 + .80 * lay * (1 - .80 * dot(turn, .5, .36)), '5B6B89', '8C9FBD', 'C3D0E1', 'F2F6FB')[crest]
+    out[y == 8] = tint(.35 + .1 * n, *METAL)[y == 8]
+    slope = (y >= 13) & (y < 18)                                # leaves, each lying over the foot of the next, a rib along the middle
+    along, up = (x + .5) / 16 % 1, (y + .5 - 15.5) / 2.5
+    wide = np.sin(np.pi * np.clip(along * 1.04, 0, 1) ** .75)
+    leaf = np.clip((wide - np.abs(up)) * 2.2 + .25, 0, 1)
+    rib = np.clip(1 - np.abs(up) * 2.2, 0, 1) * (along < .86)
+    out = np.where(slope[..., None], tint(.40 + .24 * leaf + .10 * rib - .08 * (up > .3), *METAL) * np.interp(y, (13, 17), (1.05, .86))[..., None], out)
+    return solid(out)
 
 
 def side(w, h):
-    """The frame's outside: two threads cut into it that cross and part and cross again, a drop in every gap."""
+    """The frame's outside: plain between two raised edges, with a long thin drop of river blue inlaid every so often."""
     y, x = np.mgrid[0:h, 0:w]
-    out = tint(.62 + .35 * (soft_noise(w, h, 5, 79) - .5), *METAL) * np.array([.7, 1.05, 1, 1, 1, 1, 1.05, .7])[y][..., None]
-    for sign in (-1, 1):
-        far = np.abs(y - 3.5 - sign * 2.1 * np.sin((x + .5) * math.tau / 16))
-        out = toward(out, '232A3E', np.clip(1.25 - far, 0, 1))
-    return solid(toward(out, '4F7FB0', (np.abs(y - 3.5) < 1) & (x % 8 > 2) & (x % 8 < 5)))
+    out = tint(.54 + .14 * (soft_noise(w, h, 9, 79) - .5), *METAL) * np.array([.80, 1.12, .84, .95, .95, .84, 1.08, .74])[y][..., None]
+    along = (x + .5) / 16 % 1
+    drop_ = (np.abs(y - 3.5) < 1) & (along > .22) & (along < .84) | (y > 1) & (y < 6) & (along > .56) & (along < .72)
+    return solid(toward(out, '86A6CB', drop_ * .62))
 
 
 def silver(w, h):
