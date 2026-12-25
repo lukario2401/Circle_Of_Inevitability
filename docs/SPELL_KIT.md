@@ -242,6 +242,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
 | What is this creature about to do? (strike, shoot, cast, burst, flee, heal, hide, guard), at whom, how soon, and what is the best answer to it | [`Intentions`](#intentions) | `combat/` |
 | Whatever it has begun must come to nothing: a drawn bow, a spell half cast, a performance, a burning fuse | [`Intentions.breakOff`](#breaking-it-off) | `combat/` |
+| How hard is the hit that is coming, how soon, and what share of the health left would it take? | [`HitForecast`](#hitforecast-how-hard-is-what-is-coming) | `combat/` |
+| Is this foe getting away from me: running, driven off by fear, or suddenly elsewhere? | [`Escapes`](#escapes-is-it-getting-away-from-me) | `combat/` |
+| Let one creature or one shot glow for one player alone | `EntitySight.show`, `extend`, `left` | `combat/` |
 | Say the one thing that fits a creature best right now, and have it hit home (a taunt that does something); the same for praising a friend | [`Remarks`](#remarks) | `combat/` |
 | Did it strike, shoot, miss or dig in the last few seconds? | [`Remarks.lately`](#what-it-did-lately) | `combat/` |
 | Leap clear of a blow or a shot to a landing spot they fit in (never off a cliff or into a wall); a shot dodged once is not rolled again | [`Dodge`](#dodge-leap-clear-of-a-blow) | `combat/` |
@@ -1877,6 +1880,29 @@ Component where = Threats.side(player, worst.from());           // "behind you",
 Threats.inView(player, point)   Threats.aimsAt(looker, body)   Threats.drawing(entity)
 ```
 
+## HitForecast: how hard is what is coming
+
+`Threats` knows that something comes, `Intentions` what one creature is up to. `HitForecast` puts the two together and a number on it: for a
+warning that speaks only of big hits, a ward that raises itself in time, a mob that saves its dodge for the blow that matters.
+
+```java
+for (HitForecast.Blow blow : HitForecast.coming(player, sl, 24, 20)) {     // within 24 blocks and 20 ticks, the soonest first
+    blow.kind();              // SHOT, AIMED (a bow drawn at them), BURST (a creeper), CAST (a power being prepared), STRIKE (hands)
+    blow.source();            // the shot, or whoever is about to do it          blow.by(): who is behind it, or null
+    blow.damage();            // the health it would take, armour, Resistance and difficulty counted
+    if (blow.share(player) >= .25f) warn(player, blow.from());             // a quarter of what they have left; 1 or more kills
+}
+HitForecast.Blow worst = HitForecast.worst(player, sl, 24, 20);            // the hardest of them, or null
+
+HitForecast.add((kind, source, victim, sl) -> source instanceof MyMeteor ? 40 : -1);   // once, in a static block; -1: not mine to say
+```
+
+It is a guess from what can be seen (an arrow's speed, a mob's attack damage, what a mob ability of that Sequence does, the game's own sum for a
+blast). Enchantments, wards and boons are left out. A player's own swing is never foretold, and friends never count.
+
+Also new for whoever looks at many creatures often: `Intentions.begunBy(creature, sl)` (only what is under way already, cheap) and
+`Intentions.untilItStrikes(mob, target)` (ticks until its hands reach them). Used by The Fate Spindle (Fate Sensation, Danger Premonition).
+
 ## Intentions
 
 What a creature is inclined to do next, read from whom it hunts, what it holds, what it winds up and how it is doing. For whatever reads minds: a sight that shows it, a warning, a mob that answers it. Works on mobs and players, for any class.
@@ -2203,6 +2229,27 @@ A group whose members are held by something other than threads shows no control 
 any marionette; to let it live, give the strings some slack and `Marionette.release` it before they end.
 
 Used by the Fool's Spirit Body Threads (`FoolMarionettes.of(player)` reads it).
+
+## Escapes: is it getting away from me
+
+The other side of `Fleeing`: a foe that was close in a fight and now runs, flees in fear, or is suddenly elsewhere. For whatever answers that: a foe
+that is brought back, a chain that pulls tight, a last shot in the back. Any watcher, any creature.
+
+```java
+private static final Escapes WATCH = new Escapes(12, 16, 64);      // it was within 12, is gone from 16 on, and counts up to 64 blocks
+
+switch (WATCH.see(player, foe, inFight)) {       // about once a second, for each one you keep an eye on
+    case NO -> {}                                 // close, coming back, never been close, thrown by your blow, or out of reach
+    case RUNS -> pull(foe);                       // walking away by itself, and no longer after you
+    case AFRAID -> pull(foe);                     // fear or panic drives it off (from 8 blocks on)
+    case VANISHED -> pull(foe);                   // it was close and is far: a blink, a pearl. Said until it comes back
+}
+WATCH.keepOnly(player, foes);                     // only these are still watched
+WATCH.forget(player, foe);                        // you moved it yourself
+```
+
+Being close is only remembered while the third argument is true (and for 15 s), so a cow that wanders by never "flees". One that still hunts the
+watcher, or fights from afar by nature (a bow in its hand, a witch, a ghast), does not count as running. Used by The Fate Spindle (Fated Meeting).
 
 ## Fleeing: running from a fight
 
@@ -6295,6 +6342,7 @@ FiledDamage filing = FiledDamage.on(attacker)
         .onEnd(() -> ...)                           // it files no more; what it has filed is still to come
         .start();
 filing.isOpen()   filing.ticksLeft()   filing.stop()   filing.drop()     // drop: forgets what it holds too
+FiledDamage.wouldFile(victim, source, amount)   // would such a blow, struck now, be held back? For a rule that listens after HIGH
 FiledDamage.waiting(victim)                         // the blows still to come, the soonest first
 ```
 

@@ -284,6 +284,7 @@ python3 tools/model_gen/blade_of_fate/generate.py <assets> --preview /tmp/bof   
 | A kind of thread Pry Into Fate shows | `EternalEdictPrying.addRelation(...)` |
 | A guess of Foretell | `EternalEdictPrying.addGuess(...)` |
 | How many threads someone can hold, who has none | `FateThreads.addCapRule`, `FateThreads.addImmunity` |
+| A sense, sight or meeting of something else (The Fate Spindle) that must not double the pathway's own | `EternalEdictPassives.hasPremonition`, `hasFelt`, `toldOf`; `EternalEdictPrying.isPrying`, `isReadingAhead`; `EternalEdictSensation.avoidable`; `EternalEdictBending.canBeBrought`, `bring` |
 | A When or a Then on the Loom | one line in `FateWeave` (`addWhen`, `addThen`), and its picture |
 | A false past, a new fate | one `past(...)` or `fate(...)` in `EternalEdictPast`, and its picture |
 | A wound in someone's past from outside the pathway | `EternalEdictPast.scar(weaver, target, share, ticks, onEnd)`, `canScar`, `isScarred`, `unscar` (The Fate Spindle's Scar the Past). It is a false memory like the others, so one at a time, but on no list |
