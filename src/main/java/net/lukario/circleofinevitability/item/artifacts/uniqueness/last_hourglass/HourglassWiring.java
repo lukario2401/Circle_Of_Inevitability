@@ -53,6 +53,10 @@ public final class HourglassWiring {
         // (end of part 6)
 
         // ---- part 7: Outbreak, Collapse, Hollow Leader, Sand Husks
+        glass.boon(Outbreak.BOON).boon(Collapse.BOON);
+        glass.boon(HollowLeader.BOON).boon(SandHusks.BOON);         // unsealed only
+        HollowLeader.connect();
+        SandHusks.connect();
         // (end of part 7)
 
         // ---- part 8: Small and Great Ragnarok, Certain Death

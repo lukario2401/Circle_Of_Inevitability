@@ -124,9 +124,25 @@ public final class HourglassTuning {
     // Part 7: Outbreak, Collapse, Hollow Leader, Sand Husks
     // =========================
 
+    /** Outbreak: this many sick enemies within reach, this often (dormant: half as often). */
     public static int OUTBREAK_SICK = 4, OUTBREAK_EVERY_SECONDS = 30;
+    public static double OUTBREAK_REACH = 16;
+    /** Collapse: a pack is sick when this share of those left is; they turn on each other for so long (dormant: half). */
+    public static float COLLAPSE_SICK_SHARE = .5f;
+    public static int COLLAPSE_SECONDS = 15;
+    /** Hollow Leader: how long it fights for you (dormant: half), and how near it must be. */
     public static int HOLLOW_LEADER_SECONDS = 15;
+    public static double HOLLOW_REACH = 24;
+    /** "Now and then": a random wait between these in a fight, and how soon it looks again when it found nobody. */
+    public static int HOLLOW_EVERY_LEAST = 25, HOLLOW_EVERY_MOST = 45, HOLLOW_RETRY_SECONDS = 5;
+    /** Sand Husks: at most so many, each for so long (dormant: half as many get up, for half as long). */
     public static int HUSKS_MOST = 6, HUSK_SECONDS = 60;
+    /** Ticks after the death it gets up: after everyone else who raises the dead has had their turn. */
+    public static int HUSK_RISES_AFTER = 30;
+    /** Its health: this share of what it had alive, never less than so much. */
+    public static float HUSK_HEALTH = .6f, HUSK_HEALTH_LEAST = 6;
+    /** The chance that a blow of its infects (times the power). */
+    public static float HUSK_INFECTS = 1;
     // (end of part 7)
 
     // =========================
