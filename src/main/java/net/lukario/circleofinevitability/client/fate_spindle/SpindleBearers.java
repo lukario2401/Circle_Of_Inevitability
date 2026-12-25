@@ -374,7 +374,8 @@ public final class SpindleBearers implements LiveLooks.Look {
         }
     }
 
-    private static float detail(double away, double most) { return LiveMesh.smooth((float) most * .8f, (float) FULL, (float) away); }
+    /** How finely it is drawn, 0..1: less far away, and less of each when many bearers stand together. */
+    private static float detail(double away, double most) { return LiveMesh.smooth((float) most * .8f, (float) FULL, (float) away) * Math.min(1, 2.5f / BEARERS.size()); }
 
     private static float fades(double away, double most) { return LiveMesh.smooth((float) most, (float) (most - FADES), (float) away); }
 

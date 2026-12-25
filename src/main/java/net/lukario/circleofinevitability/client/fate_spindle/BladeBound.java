@@ -6,8 +6,10 @@ import static net.lukario.circleofinevitability.client.fate_spindle.LadiesAtlas.
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesFigure.MOONLIT;
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesFigure.SHADE;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.clamp;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.cos;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.lerp;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.mix;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.sin;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.smooth;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
 
@@ -277,10 +279,6 @@ final class BladeBound {
     }
 
     private static final float TAU = (float) (Math.PI * 2);
-
-    private static float sin(float a) { return (float) Math.sin(a); }
-
-    private static float cos(float a) { return (float) Math.cos(a); }
 
     private static float sq(float v) { return v * v; }
 }

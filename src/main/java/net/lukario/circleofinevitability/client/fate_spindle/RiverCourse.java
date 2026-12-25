@@ -10,8 +10,10 @@ import static net.lukario.circleofinevitability.client.fate_spindle.LadiesAtlas.
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesFigure.MOONLIT;
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesFigure.RIVER;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.clamp;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.cos;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.lerp;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.mix;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.sin;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.smooth;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
 
@@ -45,6 +47,8 @@ final class RiverCourse {
     private static final int PAST = 48;
     /** Ticks to run out to its full length, and to run dry. */
     private static final float RISES = 34, DRIES = 26;
+    /** How steeply it goes down over an edge and up a step (blocks for each block of the course). */
+    private static final float FALLS = 1.7f, CLIMBS = 1.3f;
     /** How high it lies over the ground. */
     private static final float LIES = .045f;
     private static final int THREADS = 13, DROPS = 26;
@@ -188,13 +192,25 @@ final class RiverCourse {
             double h = ground.at(baseX + cx, baseZ + cz, level + .6);
             boolean there = !Double.isNaN(h) && Math.abs(h - level) < 5;
             if (there) level = h;
-            float height = (float) ((there ? h : level) - baseY), old = i < before[1].length ? before[1][i] + (float) (baseYo - baseY) : height;
             now[0][i] = cx;
-            now[1][i] = anew ? height : lerp(height > old ? .7f : .4f, old, height);
+            now[1][i] = (float) ((there ? h : level) - baseY);
             now[2][i] = cz;
             now[5][i] = lerp(anew ? 1 : .35f, before[5][i], there ? 1 : 0);
             px = cx;
             pz = cz;
+        }
+        // it falls and climbs no steeper than this: over an edge it bends down, before a step it swells up
+        for (int i = 1; i < points; i++) now[1][i] = Math.max(now[1][i], now[1][i - 1] - FALLS * STEP);
+        for (int i = points - 2; i >= 0; i--) now[1][i] = Math.max(now[1][i], now[1][i + 1] - CLIMBS * STEP);
+        float behind = now[1][0];                                                            // round where it reaches the ground; never into a corner of it
+        for (int i = 1; i < points - 1; i++) {
+            float here = now[1][i];
+            now[1][i] = Math.max(here, (behind + 2 * here + now[1][i + 1]) / 4);
+            behind = here;
+        }
+        if (!anew) for (int i = 0; i < points; i++) {
+            float height = now[1][i], old = before[1][i] + (float) (baseYo - baseY);
+            now[1][i] = lerp(height > old ? .7f : .4f, old, height);
         }
         for (int i = 0; i < points; i++) {                                                   // the way to its right bank, softened over its neighbours
             int a = Math.max(0, i - 1), b = Math.min(points - 1, i + 1);
@@ -393,7 +409,4 @@ final class RiverCourse {
         return (float) Math.exp(-d * d * .5f);
     }
 
-    private static float sin(float a) { return (float) Math.sin(a); }
-
-    private static float cos(float a) { return (float) Math.cos(a); }
 }

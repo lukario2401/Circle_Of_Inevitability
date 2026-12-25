@@ -4,8 +4,10 @@ import net.lukario.circleofinevitability.particles.fx.LiveMesh;
 
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesAtlas.*;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.clamp;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.cos;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.lerp;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.mix;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.sin;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.smooth;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
 
@@ -48,6 +50,9 @@ final class LadiesFigure {
 
         /** How opaque her cloth is, and the grey the two behind stand in. */
         float body() { return seen * lerp(lit, GHOST, SOLID); }
+
+        /** So many of 'full' for her where she stands: fewer far away and on one who waits, in a few steps, so that nothing trembles as one comes near. */
+        int some(int least, int full) { return Math.round(lerp(Math.round(detail * lerp(lit, .67f, 1) * 3) / 3f, least, full)); }
 
         int linen(float shade) { return mix(mix(0x000000, GREY, shade), mix(SHADOWED, LINEN, shade), lit); }
     }
@@ -121,7 +126,7 @@ final class LadiesFigure {
     }
 
     private static void gown(LiveMesh m, int lady, Stance s) {
-        int rows = HIGH.length, columns = s.detail > .55f ? GOWN_COLUMNS : s.detail > .25f ? GOWN_COLUMNS * 2 / 3 : GOWN_COLUMNS / 2;
+        int rows = HIGH.length, columns = s.some(GOWN_COLUMNS / 2, GOWN_COLUMNS);
         float alpha = s.body();
         m.grid(rows, columns + 1);
         for (int r = 0; r < rows; r++) {
@@ -199,13 +204,15 @@ final class LadiesFigure {
         SPOT[2] = zc + SPINE[1] - .004f;
     }
 
+    private static final float[] NECK = {.046f, .044f, .046f, .060f}, FINGERS = {.088f, .098f, .092f, .072f};
+
     private static void head(LiveMesh m, int lady, Stance s) {
         float alpha = s.body();
         int skin = mix(0xA9B2C2, PALE, s.lit);
         // the neck
         m.grid(4, 11);
         for (int r = 0; r < 4; r++) {
-            float y = 2.33f - r * .062f, wide = new float[]{.046f, .044f, .046f, .060f}[r];
+            float y = 2.33f - r * .062f, wide = NECK[r];
             for (int c = 0; c <= 10; c++) {
                 float a = tau(c / 10f);
                 float x = -sin(a) * wide, z = -cos(a) * wide * 1.02f - .012f;
@@ -217,12 +224,12 @@ final class LadiesFigure {
         }
         m.sheet(true, LiveMesh.FRONT);
         Cell face = lady == WEAVER ? FACE_WEAVER : FACE_GATHERER;
-        int rows = DOWN.length;
-        m.grid(rows, FACE_COLUMNS + 1);
+        int rows = DOWN.length, columns = s.some(10, FACE_COLUMNS);
+        m.grid(rows, columns + 1);
         for (int r = 0; r < rows; r++) {
             float v = DOWN[r];
-            for (int c = 0; c <= FACE_COLUMNS; c++) {
-                float a = tau(c / (float) FACE_COLUMNS), ahead = -cos(a), side = -sin(a);
+            for (int c = 0; c <= columns; c++) {
+                float a = tau(c / (float) columns), ahead = -cos(a), side = -sin(a);
                 float reach = ahead > 0 ? HEAD_AHEAD[r] : HEAD_BEHIND[r];
                 // the face is flatter than a ball
                 float x = side * HEAD_WIDE[r] * (ahead > 0 ? 1 - .06f * ahead * ahead : 1), z = (ahead > 0 ? (float) Math.pow(ahead, .82) : ahead) * reach;
@@ -278,12 +285,13 @@ final class LadiesFigure {
         // over the head and down the back as one sheet; hers who gathers goes on along the ground
         int onHead = HAIR_DOWN.length, falls = river ? 14 : 11, rows = onHead + falls;
         float end = river ? .05f : .78f;
-        m.grid(rows, HAIR_COLUMNS + 1);
+        int columns = s.some(7, HAIR_COLUMNS);
+        m.grid(rows, columns + 1);
         for (int r = 0; r < rows; r++) {
             float q = r < onHead ? 0 : (r - onHead + 1) / (float) falls;                           // 0 at the nape, 1 at the ends
             float down = r / (rows - 1f);
-            for (int c = 0; c <= HAIR_COLUMNS; c++) {
-                float t = c / (float) HAIR_COLUMNS, side = t * 2 - 1;
+            for (int c = 0; c <= columns; c++) {
+                float t = c / (float) columns, side = t * 2 - 1;
                 float x, y, z, gone = 1;
                 if (r < onHead) {
                     float v = HAIR_DOWN[r], line = HAIRLINE[r] + 1.5f * sin(c * 3.1f + r);
@@ -422,7 +430,7 @@ final class LadiesFigure {
     private static void sleeve(LiveMesh m, int lady, Stance s, int side, float bell) {
         spine(lady, s, SHOULDER_Y, SPINE);
         float sx = side * SHOULDER_X + SPINE[0], sy = SHOULDER_Y, sz = SPINE[1], alpha = s.body();
-        int rows = 14 + ROUND, cols = 12, inside = rows - 7;
+        int rows = 14 + ROUND, cols = s.some(6, 12), inside = rows - 7;
         for (int pass = 0; pass < 2; pass++) {                                              // outside, then its darker inside from the elbow on
             int first = pass == 0 ? 0 : inside;
             float lx = 0, ly = 0, lz = 0;
@@ -504,7 +512,7 @@ final class LadiesFigure {
         lx /= ll;
         ly /= ll;
         float ux = -bz * ly, uy = bz * lx, uz = bx * ly - by * lx;
-        int cols = 14, rows = ROUND + STUMP.length;
+        int cols = s.some(7, 14), rows = ROUND + STUMP.length;
         for (int pass = 0; pass < 2; pass++) {
             int first = pass == 0 ? 0 : rows - 3;
             m.grid(rows - first, cols + 1);
@@ -592,7 +600,7 @@ final class LadiesFigure {
         for (int f = 0; f < 5; f++) {
             boolean thumb = f == 4;
             float off = thumb ? .022f : (1.5f - f) * .0145f, fan = thumb ? .85f : (1.5f - f) * spread * .16f, start = thumb ? .022f : palm - .006f;
-            float long_ = thumb ? .078f : new float[]{.088f, .098f, .092f, .072f}[f], thick = thumb ? .0088f : .0074f;
+            float long_ = thumb ? .078f : FINGERS[f], thick = thumb ? .0088f : .0074f;
             float dx = ax + ox * fan, dy = ay + oy * fan, dz = az + oz * fan, dl = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
             dx /= dl;
             dy /= dl;
@@ -611,7 +619,7 @@ final class LadiesFigure {
                 z += (dz * cb + pz * sb) * piece;
             }
             System.arraycopy(path, 9, TIPS, (side > 0 ? 0 : 15) + f * 3, 3);
-            rod(m, path, new float[]{thick * 1.1f, thick, thick * .86f, thick * .35f}, new float[]{thick, thick * .95f, thick * .8f, thick * .3f}, ox, oy, oz, 5, SKIN, skin);
+            rod(m, path, new float[]{thick * 1.1f, thick, thick * .86f, thick * .35f}, new float[]{thick, thick * .95f, thick * .8f, thick * .3f}, ox, oy, oz, s.some(3, 5), SKIN, skin);
         }
     }
 
@@ -947,10 +955,6 @@ final class LadiesFigure {
     // =========================
     // Numbers
     // =========================
-
-    private static float sin(float a) { return (float) Math.sin(a); }
-
-    private static float cos(float a) { return (float) Math.cos(a); }
 
     private static float tau(float turns) { return turns * (float) (Math.PI * 2); }
 

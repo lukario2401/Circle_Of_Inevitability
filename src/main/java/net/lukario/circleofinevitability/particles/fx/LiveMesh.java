@@ -351,6 +351,27 @@ public final class LiveMesh {
     }
 
     // =========================
+    // Numbers: a cloth asks for a thousand sines a frame
+    // =========================
+
+    private static final int WAVE = 1 << 14;
+    private static final float[] SINES = new float[WAVE];
+    private static final float TO_WAVE = (float) (WAVE / (Math.PI * 2));
+
+    static {
+        for (int i = 0; i < WAVE; i++) SINES[i] = (float) Math.sin(i * Math.PI * 2 / WAVE);
+    }
+
+    /** Out of a table, right to three digits: many times faster than Math.sin, and enough for whatever sways. */
+    public static float sin(float a) {
+        return SINES[(int) Math.floor(a * TO_WAVE + .5f) & WAVE - 1];
+    }
+
+    public static float cos(float a) {
+        return SINES[(int) Math.floor(a * TO_WAVE + .5f + WAVE / 4f) & WAVE - 1];
+    }
+
+    // =========================
     // Colours
     // =========================
 

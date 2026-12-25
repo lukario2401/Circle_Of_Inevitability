@@ -9,8 +9,10 @@ import static net.lukario.circleofinevitability.client.fate_spindle.LadiesAtlas.
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesFigure.MOONLIT;
 import static net.lukario.circleofinevitability.client.fate_spindle.LadiesFigure.SHADE;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.clamp;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.cos;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.lerp;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.mix;
+import static net.lukario.circleofinevitability.particles.fx.LiveMesh.sin;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.smooth;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
 
@@ -284,7 +286,8 @@ final class EdictWordsLine {
         float t = age + partial, sewn = clamp((t - 2) / sewing()), head = sewn * length;
         float loose = undone < 0 ? 0 : (undone + partial) / UNDONE, red = lerp(partial, jerkO, jerk), k = at.size, turn = at.bent / k;
         // a straight look at it: +x to the viewer's right, +z toward them
-        for (LiveMesh m : new LiveMesh[]{soft, glow}) m.push().move(at.x - cx, at.y - cy, at.z - cz).turnY(180 - at.yaw).turnX(-at.pitch).size(k);
+        soft.push().move(at.x - cx, at.y - cy, at.z - cz).turnY(180 - at.yaw).turnX(-at.pitch).size(k);
+        glow.push().move(at.x - cx, at.y - cy, at.z - cz).turnY(180 - at.yaw).turnX(-at.pitch).size(k);
         int step = detail < .45f ? 2 : 1;
         // never thinner than a pixel or two of the usual screen, or it would flicker
         float thick = Math.max(1, .0021f * (float) Math.sqrt(sq(at.x - cx) + sq(at.y - cy) + sq(at.z - cz)) / k / 1.6f);
@@ -352,7 +355,8 @@ final class EdictWordsLine {
         if (everyone) underline(soft, at, head, loose, red, t, turn, thick, day);
         if (red > .02f || t < sewing() + 14 && heard) shine(glow, at, sewn, red, t, turn);
         if (sewn < 1 && sewn > 0) needle(soft, glow, at, head, t, turn);
-        for (LiveMesh m : new LiveMesh[]{soft, glow}) m.pop();
+        soft.pop();
+        glow.pop();
     }
 
     /** A law that binds its writer too: a second thread winds along under every row of it, and turns up in a loop at either end. */
@@ -449,7 +453,4 @@ final class EdictWordsLine {
 
     private static double sq(double v) { return v * v; }
 
-    private static float sin(float a) { return (float) Math.sin(a); }
-
-    private static float cos(float a) { return (float) Math.cos(a); }
 }
