@@ -1124,13 +1124,13 @@ def eternal_return():
     t = axis(seconds) / seconds
     out = put(silence(4.2), water(seconds, t ** 2.4, .8, 12), 0, .9)
     put(out, sung('D4', seconds, WEAVER, .3, .92) + sung('A3', seconds, GATHERER, .3, .92), 0, .3)
-    put(out, silver(((0, 'A4'), (seconds, 'D5')), seconds, .8, .03), 0, .25)
+    put(out, silver(((0, 'A4'), (seconds, 'D5')), seconds, .8, .03), 0, .2)
     at = seconds
     put(out, noise(.6, 600, 7500) * np.exp(-axis(.6) * 7) * np.minimum(1, axis(.6) / .004), at, .6)
     put(out, hard(struck(48, 1.1, 420), 2.6), at, .95)
-    put(out, bell(hz('D4'), 2.2, .9, True), at, .6)
+    put(out, bell(hz('D4'), 2.2, .9, True), at, .42)
     put(out, breath(.7, 460, 4400, .7), at + .1, .45)
-    for i, (note, loud) in enumerate((('D3', .7), ('A3', .65), ('D4', .65), ('F#4', .55), ('A4', .6))):
+    for i, (note, loud) in enumerate((('D3', .7), ('A3', .6), ('D4', .65), ('F#4', .6), ('D5', .5), ('F#5', .35))):
         put(out, violin(hz(note), 2.3 - .06 * i, loud, attack=.08, release=1.3, press=.8), at + .03 * i)
     heart(out, at + .55, .6)
     heart(out, at + 1.3, .5)
@@ -1576,7 +1576,7 @@ def last_edict_dies():
     put(out, cut(1.3, 1.0), at, 1.3)
     put(out, hard(struck(38, 2.0, 420), 3.3), at, 1.7)
     put(out, bell(hz('D3'), 3.0, .7), at, 1.0)
-    put(out, bell(hz('Ab3'.replace('Ab', 'G#')), 1.9, 1.2), at, .35)
+    put(out, bell(hz('G#3'), 1.9, 1.2), at, .35)
     for note, loud in (('D2', 1.0), ('D3', .9), ('A3', .6), ('F4', .55), ('D5', .4)):
         put(out, violin(hz(note), 2.5, loud, vibrato=.6, attack=.012, release=2.0, press=1.3, end_bend=-2.0), at)
     put(out, voices(('D3', 'F3', 'A3'), 2.2, (600, 1050, 2600), 1.2, .08), at + .05, .4)
