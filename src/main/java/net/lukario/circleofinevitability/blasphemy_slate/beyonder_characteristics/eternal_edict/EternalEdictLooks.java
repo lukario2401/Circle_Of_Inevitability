@@ -67,6 +67,11 @@ public final class EternalEdictLooks {
         ParticleShapes.modelOnHead(sl, EternalEdictFx.cloth(who, ticks).fade(fadeIn, 0).tag(tag), who, 0, 0, 0, 0);
     }
 
+    /** That cloth slips off and falls. (Take away the one that is worn first: clearModels with its tag.) */
+    public static void clothFalls(ServerLevel sl, LivingEntity who) {
+        ParticleShapes.modelOnHead(sl, EternalEdictFx.cloth(who, 14).fade(0, 9).tag("").key(14, ModelFx.pose().frame(1).up(-0.4f).forward(0.25f).pitch(40), ModelFx.Ease.IN), who, 0, 0, 0, 0);
+    }
+
     /** What the viewer wears on the head, for the viewer alone and in first person too: put it ahead with pose().forward(...). */
     public static void beforeEyes(ServerPlayer viewer, ModelFx model) {
         EternalEdictFx.beforeEyes(viewer, model);

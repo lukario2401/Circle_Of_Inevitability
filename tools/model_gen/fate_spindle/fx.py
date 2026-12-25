@@ -22,7 +22,7 @@ What the pathway has already (the women, the river, loom, cards, shroud, hourgla
   gash_0..2           a cut that hangs in the air: thin, open, closing; upright                        pivot 8, 8, 8
   blessing_0..2       a ribbon round a breast: whole, cut, falling                                     pivot 8, 8, 8
   balance_0..2        the spindle as the beam of a balance: level, tipped, its thread cut              pivot 8, 8, 8 (the beam)
-  thread_heart_0..3   a heart of wound thread: whole, one half comes loose, it runs off, half a heart  pivot 8, 8, 8
+  thread_heart_0..3   a heart of wound thread: whole, one half comes loose, it falls, half a heart      pivot 8, 8, 8
   fan_0..3            nine strings that fan out from one hand: still, swinging to either side, snapped
   grand_stave         three staves that wind outward and up from whoever stands in their middle, white: tint it
   page_0..2           a strip of linen on two spindles: rolled up, half open, open, written on         pivot 8, 8, 8
@@ -59,8 +59,21 @@ LIT = '.glow().unshaded().seeThrough()'
 
 @material
 def lid(seed):
-    """An eyelid carved in pale stone."""
+    """Pale skin that a wound has pulled together."""
     return textures.solid(.5 + (textures.noise(8, seed) - .5) * .6 + (1 - textures.V) * .25, '8E97AC', 'C9CFDB', LINEN)
+
+
+@material
+def lid_wood(seed):
+    """An eyelid carved in the spindle's own wood, its grain running with the lid."""
+    grain = .5 + .5 * np.sin((textures.V * 3.2 + textures.noise(5, seed) * 1.5) * tau)
+    return textures.solid(.2 + grain * .4 + textures.noise(9, seed + 1) * .2 + (1 - textures.V) * .12, '32170F', '59301C', '7A4227', 'A0673E')
+
+
+@material
+def rim_silver(seed):
+    """The eye's frame: silver worn by hands, dark where it is deep."""
+    return textures.solid(.35 + (1 - textures.V) * .45 + (textures.noise(7, seed) - .5) * .5, '525C76', '8C99B1', 'BCC7D8', 'EEF3F9')
 
 
 @material
@@ -345,23 +358,27 @@ def eye():
         # its lids: a crease, the lid, and the edge that is seen as a line
         upper = [[at(u, y(u), out) for u in us] for y, out in ((lambda u: high(u) * 1.0, .1), (lambda u: up(u) + (high(u) - up(u)) * .45, 1.0), (up, .95))]
         lower = [[at(u, y(u), out) for u in us] for y, out in ((down, .85), (lambda u: down(u) + (low(u) - down(u)) * .5, .8), (lambda u: low(u) * 1.0, .1))]
-        m.skin('lid', upper, 'lid', closed=False, back='lid_shadow', lap=1.05, lap_h=1.04)
-        m.skin('under', lower, 'lid', closed=False, back='lid_shadow', lap=1.05, lap_h=1.04)
-        m.strand('line', [at(u, up(u) - .1, 1.15) for u in us], .62, 'cord_dark')
-        m.strand('line_low', [at(u, down(u) - .05, 1.0) for u in us], .4, 'lid_shadow')
-        # the socket: a rim of carved wood with a silver thread let into it, and wood behind
+        m.skin('lid', upper, 'lid_wood', closed=False, back='wood_deep', lap=1.05, lap_h=1.04)
+        m.skin('under', lower, 'lid_wood', closed=False, back='wood_deep', lap=1.05, lap_h=1.04)
+        m.strand('line', [at(u, up(u) - .1, 1.15) for u in us], .5, 'light')
+        m.strand('line_low', [at(u, down(u) - .05, 1.0) for u in us], .3, 'lid_shadow')
+        # a crease cut into the upper lid, and a silver thread laid in it
+        m.strand('crease', [at(u, up(u) + (high(u) - up(u)) * .55 + .25, 1.12) for u in us], .3, 'cord_dark')
+        # the socket: a silver frame, dark wood behind
         for name, y, s in (('brow', high, 1), ('cheek', low, -1)):
             for i in range(cols):
                 a, b = us[i], us[i + 1]
                 p, q = np.array(at(a, y(a) + s * .75, .3)), np.array(at(b, y(b) + s * .75, .3))
                 p, q = p + (0, 0, .5), q + (0, 0, .5)
-                m.slab(f'{name}{i}', p, q, 1.9, 2.4, (0, s, -.15), 'wood', 'wood_deep', ext=.25)
-            m.strand(name + '_silver', [np.array(at(u, y(u) + s * 1.05, 1.15)) for u in us], .34, 'light')
+                m.slab(f'{name}{i}', p, q, 1.9, 2.4, (0, s, -.15), 'rim_silver', 'rim_silver', ext=.25)
+            m.strand(name + '_thread', [np.array(at(u, y(u) + s * 1.0, 1.05)) for u in us], .3, 'cord_dark')
         back = [[(-u * EYE * k, 8 + (high(u) if top else low(u)) * k, z) for u in us] for top, k, z in ((1, 1.1, .4), (1, .74, 3.6), (1, .2, 5.2))]
         back_low = [[(-u * EYE * k, 8 + low(u) * k, z) for u in us] for k, z in ((.2, 5.2), (.74, 3.6), (1.12, .4))]
         m.skin('back', back, 'wood_deep', closed=False, flip=True, lap=1.06, lap_h=1.05)
         m.skin('back_low', back_low, 'wood_deep', closed=False, flip=True, lap=1.06, lap_h=1.05)
         m.skin('back_mid', [back[2], back_low[0]], 'wood_deep', closed=False, flip=True, lap=1.1, lap_h=1.1)
+        # the back of it is the back of the spindle's head: the whorl's silver spiral let into the wood
+        m.panel('nape', (0, 8, 5.75), (0, 1, 0), (0, 0, 1), 9.4, 9.4, '@whorl')
         for s in (1, -1):                                                        # a knot of silver in each corner, its thread hanging
             c = np.array(at(-s, .5 * -s, .6))
             m.panel(f'corner{s}', c + (s * .9, 0, .4), (0, 1, 0), (0, 0, -1), 1.9, 1.9, 'silver', 'silver', 1.9, 'silver')
@@ -865,19 +882,20 @@ def thread_heart():
                 goes = s < 0                                                     # which half
                 for side in (-1, 1):                                             # its front and its back
                     base = [np.array([s * (x0 + .1), 8 + y + .22 * sin(j), side * deep]), np.array([s * (x0 + (x1 - x0) * .6), 8 + y - .15, side * deep * .86]), np.array([s * x1, 8 + y - .3, side * .3])]
-                    if goes and f:                                               # row by row, the uppermost first, it is drawn off downward in one long thread
-                        k = min(1.0, max(0.0, (0, .62, 1.35, 9)[f] - j * (.07 if f < 3 else 0)))
-                        a = j * 1.9 + (0 if side > 0 else .9)
-                        run = [np.array([-(5.0 + 2.4 * sin(a + i * .55) + (.0, 0, 1.0, 3.0)[f]), 8 + 3.0 - (j * .55 + i * .9) * (1.0, 1.0, 1.35, 2.0)[f] - (0, 0, 2.5, 9.0)[f], 2.0 * cos(a + i * .55)]) for i in range(3)]
-                        base = [mix(b, o, k) for b, o in zip(base, run)]
-                    m.strand(f'r{j}_{s}_{side}', base, .92 if not goes or f == 0 else (.8, .6, .5)[f - 1], ('light', 'river', 'light')[(j + (side > 0)) % 3], normal=(0, .2, side))
+                    if goes and f:                                               # it comes off whole, turns as it falls, and only then its rows slip apart
+                        off, turn_, open_, k = ((1.1, -.5, 0), 9.0, 1.0, 1.0) if f == 1 else ((4.0, -3.2, -.8), 33.0, 1.06, .94) if f == 2 else ((6.4, -10.5, -1.4), 74.0, 1.55, .72)
+                        c, sn = cos(math.radians(turn_)), sin(math.radians(turn_))
+                        slip = (0, 0, .25, 1.5)[f] * sin(j * 1.9)
+                        base = [np.array([-(4.0 + (-x - 3.0) * k * c + (y_ - 8) * k * open_ * sn + slip * c + off[0]) + 1.0, 8 + (y_ - 8) * k * open_ * c - (-x - 3.0) * k * sn - slip * sn + off[1], z * k + off[2]])
+                                for x, y_, z in base]
+                    m.strand(f'r{j}_{s}_{side}', base, .92 if not goes or f == 0 else (.9, .8, .55)[f - 1], ('light', 'river', 'light')[(j + (side > 0)) % 3], normal=(0, .2, side))
         for j in range(7):                                                       # where it was torn: red
             y = 4.2 - j * 1.6
             k = (.03, .5, 1.0, .9)[f]
             m.panel(f'red{j}', (.12, 8 + y, -.2 if j % 2 else .3), (.3 * (-1) ** j, 1, 0), (0, 0, -1), 1.0 * k, 1.9 * k, 'cut', 'cut', 2.6 * k, 'cut')
         thread = [(2.0, 14.0, -1.5), (3.2, 17, -.6), (1.0, 19.2, 0), (2.2, 22.0, 0)]
         m.strand('hung', thread, .4, 'light_soft')
-    return frames(4, 'a heart of wound thread, 0.85 blocks: whole, one half comes loose, runs off, half a heart (.frames(4).smooth()). Pivot 8,8,8. .glow().seeThrough()', draw)
+    return frames(4, 'a heart of wound thread, 0.85 blocks: whole, one half comes loose, falls, half a heart (.frames(4).smooth()). Pivot 8,8,8. .glow().seeThrough()', draw)
 
 
 # ------------------------------------------------------------------ music
