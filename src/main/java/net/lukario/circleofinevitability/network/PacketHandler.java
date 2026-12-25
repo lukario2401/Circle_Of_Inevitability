@@ -372,6 +372,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(LadderActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(LadderActionPacket::encode).decoder(LadderActionPacket::new)
                 .consumerMainThread(LadderActionPacket::handle).add();
+        // Server -> Client: a body made of sand (combat/SandBody, client/ClientSandBody)
+        INSTANCE.messageBuilder(CSandBodyPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CSandBodyPacket::encode).decoder(CSandBodyPacket::new)
+                .consumerMainThread(CSandBodyPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
