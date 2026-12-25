@@ -6,7 +6,6 @@ import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Support;
 import net.lukario.circleofinevitability.combat.Zone;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassFoes;
 import net.lukario.circleofinevitability.status.FateThreads;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,7 +79,7 @@ final class GathererRiver {
             if (ticks % 20 == 0) heals(player, one);
             return;
         }
-        if (!HourglassFoes.isFoe(player, one)) return;
+        if (!SpindleFoes.isFoe(player, one)) return;
         drifts(player, one);
         if (ticks > 0 && ticks % gathersEvery(player) == 0) takes(player, one);
     }

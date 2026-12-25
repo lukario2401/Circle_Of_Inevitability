@@ -35,6 +35,12 @@ public final class SpindleWiring {
         // (end of part 3)
 
         // ---- part 4: the Turning
+        spindle.boon(TurningBoon.ALL);                              // and its second
+        for (Turning.Lady lady : Turning.Lady.values()) spindle.boon(new TurningBoon.Gift(lady));
+        GathererRiver.connect();                                    // her river, and every thread of a foe as her work
+        WeaverStitches.connect();                                   // every weave that comes true on a foe as her work
+        JudgesHand.connect();
+        FateSpindle.onEnd((player, why) -> Turning.ended(player));  // for every reason: she belongs to the open eye
         // (end of part 4)
 
         // ---- part 5: the Edicts

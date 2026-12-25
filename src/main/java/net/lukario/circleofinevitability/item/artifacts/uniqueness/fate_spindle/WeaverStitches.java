@@ -8,7 +8,6 @@ import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.WhatHit;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassFoes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -112,12 +111,12 @@ public final class WeaverStitches {
     public static void onStitchHurt(LivingHurtEvent event) {
         LivingEntity foe = event.getEntity();
         if (event.getAmount() <= 0 || PassedOn.now() || !(foe.level() instanceof ServerLevel sl) || !(event.getSource().getEntity() instanceof ServerPlayer player)
-                || !Turning.leads(player, Turning.Lady.WEAVER) || !HourglassFoes.isFoe(player, foe)) return;
+                || !Turning.leads(player, Turning.Lady.WEAVER) || !SpindleFoes.isFoe(player, foe)) return;
         WhatHit.Use use = WhatHit.by(event.getSource(), foe);
         if (use == null || use.isAbility() || !firstOfItsUse(player, foe, use) || player.getRandom().nextDouble() >= chance(player, foe)) return;
         Later.run(sl, 1, () -> {
             if (Spells.casterStillHere(player, sl) && foe.isAlive() && foe.level() == sl && Turning.leads(player) != null
-                    && HourglassFoes.isFoe(player, foe)) sew(player, foe);
+                    && SpindleFoes.isFoe(player, foe)) sew(player, foe);
         });
     }
 }

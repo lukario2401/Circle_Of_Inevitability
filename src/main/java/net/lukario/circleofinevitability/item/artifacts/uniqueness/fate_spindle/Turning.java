@@ -1,7 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassFoes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -245,7 +244,7 @@ public final class Turning {
     /** The fight is over: no blow and no work for so long. */
     private static boolean calm(Dance dance) {
         long ticks = SpindleTuning.ROUNDS_KEPT_SECONDS * 20L;
-        return HourglassFoes.sinceFight(dance.player) >= ticks && dance.player.level().getGameTime() - dance.worked >= ticks;
+        return SpindleFoes.sinceFight(dance.player) >= ticks && dance.player.level().getGameTime() - dance.worked >= ticks;
     }
 
     /** Sealed, put away, dead, gone, or in another world (FateSpindle.onEnd): the women leave, and nothing of it is kept. */

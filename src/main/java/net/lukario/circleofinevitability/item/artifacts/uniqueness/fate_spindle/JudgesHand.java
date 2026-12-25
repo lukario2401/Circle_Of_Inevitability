@@ -5,7 +5,6 @@ import net.lukario.circleofinevitability.combat.PassedOn;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.WhatHit;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HourglassFoes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -54,7 +53,7 @@ public final class JudgesHand {
     public static void onJudgesBlow(LivingHurtEvent event) {
         LivingEntity foe = event.getEntity();
         if (event.getAmount() <= 0 || PassedOn.now() || !(event.getSource().getEntity() instanceof ServerPlayer player)
-                || !Turning.leads(player, Turning.Lady.JUDGE) || !HourglassFoes.isFoe(player, foe)) return;
+                || !Turning.leads(player, Turning.Lady.JUDGE) || !SpindleFoes.isFoe(player, foe)) return;
         WhatHit.Use use = WhatHit.by(event.getSource(), foe);
         if (use == null || use.kind() != WhatHit.Kind.BLOW) return;
         FateSpindleFx.bladeSwings(player, foe);
@@ -66,7 +65,7 @@ public final class JudgesHand {
     public static void onJudgesBossHurt(LivingDamageEvent event) {
         LivingEntity boss = event.getEntity();
         if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player)
-                || !Turning.leads(player, Turning.Lady.JUDGE) || !HourglassFoes.isBoss(boss) || !HourglassFoes.isFoe(player, boss)) return;
+                || !Turning.leads(player, Turning.Lady.JUDGE) || !SpindleFoes.isBoss(boss) || !SpindleFoes.isFoe(player, boss)) return;
         lost(player, boss, Math.min(event.getAmount(), boss.getHealth()));
     }
 
