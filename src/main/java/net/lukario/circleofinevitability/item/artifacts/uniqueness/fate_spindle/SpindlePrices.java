@@ -34,9 +34,9 @@ import org.jspecify.annotations.Nullable;
  *   FateDebt.add(player, SpindleTuning.DEBT_WEAVE);
  *
  * Dormant (carried, not in a hand) each is at half strength, or comes half as often; only Dreamless is whole. For a Beyonder of
- * its own Pathway the prices are no heavier (share). Creative players, spectators and whoever Wielder.exempt spares pay nothing. Debt and torn hearts are the
- * player's, not the spindle's: dropping it, putting it away and logging out change neither. A full night's sleep does, but
- * only with the spindle put away (rested).
+ * its own Pathway the prices are no heavier (share). Creative players, spectators and whoever Wielder.exempt spares pay
+ * nothing. Debt and torn hearts are the player's, not the spindle's: dropping it, putting it away and logging out change
+ * neither. A full night's sleep does, but only with the spindle put away (rested).
  */
 public final class SpindlePrices {
 

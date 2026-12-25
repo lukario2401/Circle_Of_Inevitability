@@ -52,8 +52,8 @@ import java.util.UUID;
  * fate runs wrong for a while (BentFate), every thread they hold is cut, and COLLECTED_DEBT_LEFT of the debt is left.
  *
  * Paying it back: enemies they kill with the spindle on them, a strong one the most (worth). Under full the clock stops at
- * once, and the next one is whole. No animal, servant or summon counts, but the Fated Hunter that came for them does. A full night's sleep with the
- * spindle put away forgives NIGHT_PAYS of it (SpindlePrices.rested). It never fades by itself.
+ * once, and the next one is whole. No animal, servant or summon counts; the Fated Hunter that came for them does. A full
+ * night's sleep with the spindle put away forgives NIGHT_PAYS of it (SpindlePrices.rested). It never fades by itself.
  *
  * The debt is the player's (the spindle's saved state on them): dropping it, logging out and picking up another change
  * nothing. The clock counts only with the spindle in hand; asleep or put away it hides and keeps its place. A death
