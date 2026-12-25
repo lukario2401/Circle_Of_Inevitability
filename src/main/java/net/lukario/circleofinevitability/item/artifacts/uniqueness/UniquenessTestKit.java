@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -21,7 +22,7 @@ public final class UniquenessTestKit {
 
     private UniquenessTestKit() {}
 
-    /** Where bearer(...) puts the uniqueness. */
+    /** Where bearer(...) puts the uniqueness. INVENTORY: in the bag, never in a hotbar slot, which could be the hand's own. */
     public enum Hold { NONE, HAND, OFF_HAND, WORN, INVENTORY }
 
     /** The usual test player (TestKit.player) holding a new stack of 'u' as 'hold' says, in mode 'mode'. */
@@ -45,10 +46,16 @@ public final class UniquenessTestKit {
             case HAND -> p.setItemInHand(InteractionHand.MAIN_HAND, stack);
             case OFF_HAND -> p.setItemInHand(InteractionHand.OFF_HAND, stack);
             case WORN -> p.setItemSlot(u.wornSlot(), stack);
-            case INVENTORY -> p.getInventory().add(stack);
+            case INVENTORY -> p.getInventory().setItem(bagSlot(p), stack);
             default -> { }
         }
         return stack;
+    }
+
+    /** The first free slot behind the hotbar (Inventory.add would take the first of all: the main hand of a new player). */
+    private static int bagSlot(ServerPlayer p) {
+        for (int slot = Inventory.getSelectionSize(); slot < Inventory.INVENTORY_SIZE; slot++) if (p.getInventory().getItem(slot).isEmpty()) return slot;
+        return Inventory.INVENTORY_SIZE - 1;
     }
 
     /** The stack of 'u' that p carries now (EMPTY if none). */
