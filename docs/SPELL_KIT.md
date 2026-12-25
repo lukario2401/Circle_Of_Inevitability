@@ -85,6 +85,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make what already waits in a creature happen now (an old wound opens, ill luck strikes, its mind slips, sickness spreads), with new fates in one line | [`LatentFates`](#latentfates-what-already-waits-in-a-creature) | `combat/` |
+| Two creatures change potion effects, all of them or a share, with nothing lost and nothing made longer (a swap of fates, a curse handed back) | [`EffectSwap`](#effectswap-two-creatures-change-effects) | `combat/` |
 | Something played, danced or written in stages up to a finale, that a heavy blow or a silence breaks off | [`Performance`](#performance-played-in-stages-up-to-a-finale) | `combat/` |
 | Who hears what someone says or sings: walls, water and deafness take from it, and it can sound from other mouths too (speeches, songs, orders, roars) | [`Voice`](#voice-who-hears-it) | `combat/` |
 | Words over a speaker's mouth in the world, letter by letter, that everyone near reads | [`SpokenWords`](#spokenwords-words-over-a-mouth) | `combat/` |
@@ -5628,7 +5629,9 @@ Exclude bypass-invulnerability damage in your predicate if the ward should not b
 register a callback once, and filter it to your own effect. Marks are saved with the affected entity; they are not
 part of a player's soul/library death persistence. Form-specific models, aftermath and HUD remain the caller's job.
 `EffectDuration` composes reduction multipliers and re-applies the shorter finite effect one tick later with a
-recursion guard. Rules are registered once, not once per cast.
+recursion guard. Rules are registered once, not once per cast. Code that must know at once whether an effect took uses
+`EffectDuration.add(entity, effect)`: it lands shortened in the same tick and says true or false. `EffectDuration.scale(entity, effect)`
+only asks how much of its time the rules would leave.
 
 ### One-shot modifiers and spell loans
 
@@ -5816,12 +5819,13 @@ Used by The Question (madness) and The Dreamer of the Everlasting Pathway.
 
 | Class | What it does |
 | --- | --- |
-| `combat/LatentFates` | What already waits in a creature, made to happen now: `magnify(caster, target, sl, most, strength)`, `waiting(target, sl)`, `words(id)`. A new fate: `LatentFates.add(...)`, one line. |
+| `combat/LatentFates` | What already waits in a creature, made to happen now: `magnify(caster, target, sl, most, strength)`, `happen(id, caster, target, sl, strength)`, `waiting(target, sl)`, `words(id)`. A new fate: `LatentFates.add(...)`, one line. |
 | `combat/Performance` | A performance in stages up to a finale, for players and mobs: `Performance.of(who, name).stages(...).finale(...).start()`. |
 | `status/FateThreads` | Threads one creature holds of another's fate: `gather`, `count`, `spend`, `takeAll`, `keep`, `cut`. |
 | `combat/FalseBody` | A lifelike dead body of a player, hunted and destroyed instead of them: `FalseBody.leave(player).draws(24).at(sl, feet)`. |
 | `status/DeclaredDead` | The world treats a creature as dead: `apply(caster, target, ticks)`, `isDeclared`, `ticksLeft`, `end`. |
 | `status/BentFate` | For a while everything goes wrong, or right, for someone: `wrong(target, source, ticks)`, `right(...)`, `isWrong`, `isRight`, `end`, `addListener`. |
+| `combat/EffectSwap` | Two creatures change potion effects: `swap(first, second, share)`, `movable(one)`. |
 | `combat/FateWeave` | "When X happens to this one, then Y": `FateWeave.on(target).by(weaver).when("strikes_me").then("sky").lay()`, `of`, `byWeaver`, `count`, `unpick`, `clear`. A new When or Then is one line. |
 
 Tests: `-PonlyTests=blade_of_fate_*`.
@@ -5832,6 +5836,7 @@ Tests: `-PonlyTests=blade_of_fate_*`.
 List<String> what = LatentFates.magnify(caster, target, sl, 2, 1f);   // at most two happen now; returns their ids
 LatentFates.waiting(target, sl)                                       // what waits in it (never empty)
 LatentFates.words("wound")                                            // "an old wound opens"
+LatentFates.happen("mind", caster, target, sl, 1f)                    // this one now, whether it waits or not; false: it did not take hold
 ```
 
 Which of them come is chance, and the same one never comes twice in one call. `strength` scales the numbers (1 is ordinary). Choosing the target is yours (`Spells.aimEnemy`, `enemiesAround`); holds are shorter on bosses and players, and each status keeps its own immunities.
@@ -6088,6 +6093,22 @@ FateWeave.on(foe).by(player).when(SOON).then(BURNS).lasts(200).lay();
 ```
 
 Nothing comes true while the weaver is gone, and after 5 minutes of that the weave ends. The target's death ends it (a When with the id `FateWeave.DIES` hears of it first). A Then never makes its own weave come true again. In memory only. No looks of its own: `addListener((weave, moment, target) -> ...)` and `addLook("sky", (h, at, ticks) -> ...)`. `addImmunity((weaver, target) -> ...)` for those without a fate. Prices and limits are the caller's (`EternalEdictLoom`).
+
+### EffectSwap: two creatures change effects
+
+```java
+EffectSwap.Swapped swapped = EffectSwap.swap(player, foe, 1f);   // everything that can move changes sides
+swapped.toFirst();                                               // what the player has now (copies), toSecond(): the foe
+EffectSwap.swap(player, foe, .5f);                               // half of each side's, which ones is chance
+EffectSwap.movable(foe)                                          // what a swap could move, to ask before it
+```
+
+- Each effect keeps its level and the time it has left. The same kind on both changes places too.
+- Effects without an end and ambient ones (a beacon, a passive) stay where they are: something else keeps them up.
+- What cannot land on the other side (an immunity, poison on the undead) goes back to whom it came from. `EffectDuration`'s rules hold.
+- Absorption brings only the golden hearts that were left, not a fresh set.
+
+Used by the Fate Spindle's Fatebender. Tests: `fate_spindle_music_bender_effects*`.
 
 ### FateThreads: threads of a creature's fate
 

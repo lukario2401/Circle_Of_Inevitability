@@ -194,6 +194,8 @@ Three of twelve are drawn; closing the list costs nothing and does not shuffle t
 | The Mountain | Half damage taken, nothing pushes you | 40% slower, no jumping |
 | The Moon | At night 40% more damage and 3 health a second | In the sun 20% less damage, 25% more taken |
 
+The Fate Spindle's New Fate draws from the same twelve, for 2 minutes (`EternalEdictBorrowed`). Of two new fates the later one counts.
+
 #### Sever
 
 | Cut | What it does |

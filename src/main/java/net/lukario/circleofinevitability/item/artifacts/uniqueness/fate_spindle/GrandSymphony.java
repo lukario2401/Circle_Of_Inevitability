@@ -157,11 +157,11 @@ public final class GrandSymphony {
         for (LivingEntity foe : foes) if (foe.isAlive()) hears(player, foe, sl, movement, share, lady, gift);
         if (lady == Turning.Lady.GATHERER) heal(player, sl, SpindleTuning.GRAND_HEALS[movement] * share * gift);
         if (lady == Turning.Lady.WEAVER) weave(player, foes, Math.round(SpindleTuning.GRAND_WEAVES[movement] * share));
-        SpindleMusic.say(player, (share < 1 ? "Last chord" : switch (movement) {
+        SpindleMusic.say(player, (share < 1 ? "Last chord" : crescendo ? "Crescendo" : switch (movement) {
             case 0 -> "First movement";
             case 1 -> "Second movement";
             case 2 -> "Third movement";
-            default -> "Crescendo";
+            default -> "Movement " + (movement + 1);
         }) + (lady == null ? "" : ", " + SpindleMusic.lower(lady.title()) + " leads") + (foes.isEmpty() ? ": nobody hears it." : "."));
         return foes.size();
     }
