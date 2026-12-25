@@ -874,6 +874,21 @@ public final class Spells {
         }
     }
 
+    /**
+     * A strikeTrue that whatever saves from death may still answer: nothing softens it (no raised shield, armor, Protection,
+     * Resistance or absorption hearts), but a Substitute, a DeathWard, a totem and the like have their say. For a judgement on
+     * a player, who can always still be saved (combat/Executions).
+     */
+    public static void strikeWhole(LivingEntity caster, LivingEntity target, float damage) {
+        target.stopUsingItem();
+        TRUE_DAMAGE.put(target.getUUID(), -1f);
+        try {
+            strike(caster, target, damage);
+        } finally {
+            TRUE_DAMAGE.remove(target.getUUID());
+        }
+    }
+
     /** The two halves of Spells.strikeTrue: what the hit comes to before armor, and that amount landing whole. */
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static final class TrueDamageEvents {

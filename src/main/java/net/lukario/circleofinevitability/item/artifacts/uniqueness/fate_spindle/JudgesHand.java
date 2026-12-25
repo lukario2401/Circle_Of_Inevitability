@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.DamageLimit;
 import net.lukario.circleofinevitability.combat.PassedOn;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -20,7 +21,7 @@ import java.util.UUID;
 
 /**
  * The Judge's gift (part 4): while she leads, her blade is in the bearer's hand for free. Every blow struck by hand or weapon
- * is handed to SpindleBlade.judge (part 8) as it lands: it cuts one blessing, goes half past armour, and ends what
+ * is handed to SpindleBlade.blow (part 8) as it lands: it cuts one blessing, goes half past armour, and ends what
  * is below 10% (bosses 4%). Shots and abilities are no blows of the blade.
  *
  * Her work, 3 judged, is counted here whatever did it: a foe killed by the bearer (or that died of what they had done to it) is
@@ -39,12 +40,11 @@ public final class JudgesHand {
     static void connect() {
         Turning.onTurn((player, before, now, round) -> {
             BROUGHT_DOWN.remove(player);
-            if (now == Turning.Lady.JUDGE) FateSpindleFx.bladeInHand(player);
-            else if (before == Turning.Lady.JUDGE) FateSpindleFx.bladeAway(player);
+            SpindleBlade.show(player);                          // only in a hand that holds the spindle, and not beside the Pathway's own
         });
         Turning.onGone(player -> {
             BROUGHT_DOWN.remove(player);
-            FateSpindleFx.bladeAway(player);
+            SpindleBlade.show(player);
         });
     }
 
@@ -56,8 +56,7 @@ public final class JudgesHand {
                 || !Turning.leads(player, Turning.Lady.JUDGE) || !SpindleFoes.isFoe(player, foe)) return;
         WhatHit.Use use = WhatHit.by(event.getSource(), foe);
         if (use == null || use.kind() != WhatHit.Kind.BLOW) return;
-        FateSpindleFx.bladeSwings(player, foe);
-        SpindleBlade.judge(player, foe);
+        if (SpindleBlade.blow(player, foe, event.getSource())) FateSpindleFx.bladeSwings(player, foe);
     }
 
     /** What a boss really loses. */
@@ -66,7 +65,7 @@ public final class JudgesHand {
         LivingEntity boss = event.getEntity();
         if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player)
                 || !Turning.leads(player, Turning.Lady.JUDGE) || !SpindleFoes.isBoss(boss) || !SpindleFoes.isFoe(player, boss)) return;
-        lost(player, boss, Math.min(event.getAmount(), boss.getHealth()));
+        lost(player, boss, Math.min(Math.min(event.getAmount(), DamageLimit.maximum(boss)), boss.getHealth()));       // a capped stroke counts for what it may take
     }
 
     /** This boss lost so much health to the bearer: for a power that takes it without a blow, too. */

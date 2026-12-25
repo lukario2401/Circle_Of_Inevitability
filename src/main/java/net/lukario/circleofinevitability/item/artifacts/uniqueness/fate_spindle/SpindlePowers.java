@@ -49,6 +49,9 @@ public final class SpindlePowers {
         // (end of part 7)
 
         // ---- part 8: Blade of Fate, The Last Edict
+        sealed("blade_of_fate", "Blade of Fate", 1, SpindleTuning.BLADE_EVERY_SECONDS, "Cut the fate of the enemy you look at (" + Math.round(SpindleTuning.BLADE_RANGE) + " blocks): "
+                + Math.round(SpindleTuning.BLADE_DAMAGE) + " damage that no armour softens, " + SpindleBlade.percent(SpindleTuning.BLADE_PER_THREAD) + " more for each thread you hold of it. Every buff and ward is gone, and nothing heals it for "
+                + SpindleTuning.BLADE_NO_HEAL_SECONDS + " s. A boss loses " + SpindleBlade.percent(SpindleTuning.BLADE_BOSS_SHARE) + " of its health at most.", SpindleBlade::bladeOfFate);
         // (end of part 8)
     }
 

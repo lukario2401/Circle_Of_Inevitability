@@ -53,6 +53,7 @@ public final class SpindleWiring {
         // (end of part 7)
 
         // ---- part 8: judgement
+        spindle.boon(new SpindleBlade.JudgesBlade());               // its blows come from JudgesHand (part 4), the rest from its own events
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server-side listeners)

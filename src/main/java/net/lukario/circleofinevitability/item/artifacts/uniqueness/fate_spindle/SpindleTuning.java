@@ -74,6 +74,20 @@ public final class SpindleTuning {
     // =========================
     // Part 8: judgement
     // =========================
+
+    /** The Judge ends what is below this share of its health, and a boss that was already worn down below that. */
+    public static float ENDS_BELOW = .1f, ENDS_BOSS_BELOW = .04f;
+    /** Her free blade: so much of each blow goes past armour. This and ENDS_BELOW grow with each round of the Turning. */
+    public static float HAND_PAST_ARMOUR = .5f;
+    /** A stroke of its own (an edict broken three times): past armour; a boss loses at most this share of its full health... */
+    public static float STROKE_DAMAGE = 60, STROKE_BOSS_SHARE = .12f;
+    /** ...and that only once in so long, whoever strikes: until then this share (or a law it keeps breaking would end any boss). */
+    public static float STROKE_BOSS_AGAIN = .02f;
+    public static int STROKE_BOSS_EVERY_SECONDS = 20;
+    /** Blade of Fate: past armour, so much more for each thread you hold of it, and what a boss loses at most. */
+    public static float BLADE_DAMAGE = 80, BLADE_PER_THREAD = .1f, BLADE_BOSS_SHARE = .12f;
+    public static double BLADE_RANGE = 24;
+    public static int BLADE_NO_HEAL_SECONDS = 10, BLADE_EVERY_SECONDS = 25;
     // (end of part 8)
 
     // =========================

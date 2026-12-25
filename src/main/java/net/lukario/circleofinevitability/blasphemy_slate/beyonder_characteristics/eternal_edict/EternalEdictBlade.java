@@ -143,7 +143,8 @@ public final class EternalEdictBlade {
         EternalEdictFxHighest.bladeDrawn(sl, who, BLADE_TICKS);
     }
 
-    static boolean isDrawn(LivingEntity who) {
+    /** They have the Pathway's own blade in hand (another blade, The Fate Spindle's, stands aside for it). */
+    public static boolean isDrawn(LivingEntity who) {
         return ConjuredWeapon.isDrawn(who, NAME);
     }
 
@@ -161,7 +162,7 @@ public final class EternalEdictBlade {
     }
 
     /** One ward of the target ends, or else its longest blessing. False: it had none. */
-    static boolean cutBranch(LivingEntity target) {
+    public static boolean cutBranch(LivingEntity target) {
         if (Substitute.isArmed(target)) Substitute.disarm(target);
         else if (DeathWard.isArmed(target) && !DeathWard.isSealed(target)) DeathWard.disarm(target);
         else if (DamageLink.redirectTarget(target) != null) DamageLink.clearRedirect(target);
@@ -193,10 +194,15 @@ public final class EternalEdictBlade {
         return one.getHealth() < one.getMaxHealth() * (Spells.isBoss(one) ? bossShare : share);
     }
 
-    /** Call it while a blow is landing (LivingHurtEvent): this share of it is not softened by armour or Resistance. */
-    static void pastArmour(LivingEntity target, float share) {
+    /**
+     * Call it while a blow is landing (LivingHurtEvent): this share of it is not softened by armour or Resistance. Two who say so
+     * of one blow (a severing blow with The Fate Spindle's blade in hand) do not add up: the greater share counts.
+     */
+    public static void pastArmour(LivingEntity target, float share) {
         long now = target.level().getGameTime();
         PAST.values().removeIf(past -> past.tick != now);       // blows that never landed
+        Past landing = PAST.get(target.getUUID());
+        if (landing != null && landing.whole < 0 && landing.share > share) return;
         PAST.put(target.getUUID(), new Past(now, share, -1));
     }
 
