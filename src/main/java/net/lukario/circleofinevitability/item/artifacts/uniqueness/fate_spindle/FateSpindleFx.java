@@ -90,6 +90,8 @@ public final class FateSpindleFx {
     private static final int[] HERS = {0xFF8FB4D8, 0xFFE9DDBE, 0xFFC9959F, 0xFFE6EEF8};
     /** How the staves of the Grand Symphony grow with each movement (0: the taps before the first). */
     private static final float[] STAVES = {1.1f, 1.35f, 1.6f, 1.9f};
+    /** Its sounds, one after the other: whoever breaks it off silences them. */
+    private static final List<String> GRAND_PARTS = List.of("grand_begins", "grand_movement_1", "grand_movement_2", "grand_movement_3", "grand_crescendo");
 
     // =========================
     // Particles and lines of its own (the rest are the pathway's)
@@ -153,11 +155,19 @@ public final class FateSpindleFx {
     /** Those who hang in one web, and the key its lines go on under. */
     private record Web(String key, List<LivingEntity> caught) {}
 
-    /** Two who are tied, or one alone who waits for a death ('other' is null). */
-    private record Tie(String key, LivingEntity one, @Nullable LivingEntity other) {}
+    /** Two who are tied by this bearer, or one alone who waits for a death ('other' is null). */
+    private record Tie(String key, @Nullable UUID by, LivingEntity one, @Nullable LivingEntity other) {}
+
+    /** Where a fork is marked, and until when. */
+    private record Mark(ServerLevel sl, Vec3 at, long until) {}
+
+    /** Fate counts for this bearer: of so many ticks so many are left, told at this time. */
+    private record Clock(int of, int left, long told) {}
 
     private static final Map<UUID, Web> WEBS = new HashMap<>();
     private static final Map<UUID, Tie> TIES = new HashMap<>();
+    private static final Map<UUID, Mark> STANDING = new HashMap<>();
+    private static final Map<UUID, Clock> CLOCKS = new HashMap<>();
     /** How much of the ledger each bearer saw last (0..1). */
     private static final Map<UUID, Float> OWED = new HashMap<>();
     private static int runs;
@@ -170,6 +180,10 @@ public final class FateSpindleFx {
 
     private static @Nullable ServerLevel level(@Nullable Entity entity) {
         return entity != null && entity.level() instanceof ServerLevel sl ? sl : null;
+    }
+
+    private static @Nullable UUID idOf(@Nullable Entity entity) {
+        return entity == null ? null : entity.getUUID();
     }
 
     private static boolean here(ServerLevel sl, @Nullable Entity one) {
@@ -673,7 +687,7 @@ public final class FateSpindleFx {
         List<LivingEntity> all = shown(sl, caught);
         if (all.isEmpty()) return;
         int lasts = Math.max(20, ticks);
-        for (LivingEntity one : all) leaveWeb(sl, one);                                            // one web for each
+        for (LivingEntity one : all) leaveWeb(one);                                            // one web for each
         Vec3 sum = Vec3.ZERO;
         for (LivingEntity one : all) sum = sum.add(one.position().scale(1.0 / all.size()));
         Vec3 middle = sum;
@@ -701,17 +715,17 @@ public final class FateSpindleFx {
                 if (here(sl, a) && here(sl, b)) ParticleShapes.slashBetween(sl, THREAD.lifetime(7).width(0.06f), chest(a), chest(b));
             }
         }, () -> {
-            for (LivingEntity one : List.copyOf(made.caught)) leaveWeb(sl, one);
+            for (LivingEntity one : List.copyOf(made.caught)) leaveWeb(one);
         });
         sound(sl, middle.add(0, 1, 0), "web", 1.1f, 1f);
     }
 
     /** This one hangs in its web no longer. */
-    private static boolean leaveWeb(ServerLevel sl, LivingEntity one) {
+    private static boolean leaveWeb(LivingEntity one) {
         Web web = WEBS.remove(one.getUUID());
         if (web == null) return false;
         web.caught.remove(one);
-        ParticleShapes.clearModels(sl, one, WEB_TAG);
+        ParticleShapes.clearModels(one.level(), one, WEB_TAG);
         if (web.caught.isEmpty()) SHOWN.stop(web.key);
         return true;
     }
@@ -734,17 +748,17 @@ public final class FateSpindleFx {
     /** This one is no longer in the web. */
     public static void webEnds(LivingEntity one) {
         ServerLevel sl = level(one);
-        if (sl != null && leaveWeb(sl, one)) scatter(sl, SNIPPET, one, 5, 0.04);
+        if (sl != null && leaveWeb(one)) scatter(sl, SNIPPET, one, 5, 0.04);
     }
 
     /** What ties this one to another, or to a death, is taken off both. */
-    private static @Nullable Tie untie(ServerLevel sl, LivingEntity one) {
+    private static @Nullable Tie untie(LivingEntity one) {
         Tie tie = TIES.get(one.getUUID());
         if (tie == null) return null;
         SHOWN.stop(tie.key);
         for (LivingEntity end : tie.other == null ? List.of(tie.one) : List.of(tie.one, tie.other)) {
             TIES.remove(end.getUUID(), tie);
-            ParticleShapes.clearModels(sl, end, TIE_TAG);
+            ParticleShapes.clearModels(end.level(), end, TIE_TAG);
         }
         return tie;
     }
@@ -760,10 +774,10 @@ public final class FateSpindleFx {
     public static void tangled(Player player, LivingEntity one, LivingEntity other, int ticks) {
         ServerLevel sl = level(one);
         if (sl == null || other == null || other.level() != sl || one == other) return;
-        untie(sl, one);
-        untie(sl, other);
+        untie(one);
+        untie(other);
         int lasts = Math.max(24, ticks);
-        Tie tie = new Tie("fs_tie_" + one.getUUID(), one, other);
+        Tie tie = new Tie("fs_tie_" + one.getUUID(), idOf(player), one, other);
         TIES.put(one.getUUID(), tie);
         TIES.put(other.getUUID(), tie);
         if (player != null && player.level() == sl) {
@@ -774,13 +788,13 @@ public final class FateSpindleFx {
         knotOn(sl, other, lasts, 0xFFFFFFFF, 12);
         SHOWN.going(sl, tie.key, one, 3, lasts, t -> {
             if (!here(sl, other)) {
-                untie(sl, one);
+                untie(one);
                 return;
             }
             Vec3 a = chest(one), b = chest(other), sway = new Vec3(0, 0.1 * Math.sin(t * 0.5), 0);
             ParticleShapes.slashBetween(sl, THREAD.lifetime(6).width(0.06f), a.add(sway), b.subtract(sway));             // two threads, his and hers, one round the other
             ParticleShapes.slashBetween(sl, THREAD.color(0xB08FB4D8).lifetime(6).width(0.06f), a.subtract(sway), b.add(sway));
-        }, () -> untie(sl, one));
+        }, () -> untie(one));
         sound(sl, chest(one), "tangled", 1f, 1f);
         if (one.distanceToSqr(other) > 100) sound(sl, chest(other), "tangled", 0.7f, 1f);
     }
@@ -801,9 +815,9 @@ public final class FateSpindleFx {
     public static void tangledToDeath(Player player, LivingEntity foe, int ticks) {
         ServerLevel sl = level(foe);
         if (sl == null) return;
-        untie(sl, foe);
+        untie(foe);
         int lasts = Math.max(24, ticks);
-        Tie tie = new Tie("fs_tie_" + foe.getUUID(), foe, null);
+        Tie tie = new Tie("fs_tie_" + foe.getUUID(), idOf(player), foe, null);
         TIES.put(foe.getUUID(), tie);
         if (player != null && player.level() == sl) runs(sl, player, chest(foe), 6);
         knotOn(sl, foe, lasts, 0xFF77809A, 8);
@@ -812,7 +826,7 @@ public final class FateSpindleFx {
             ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.08f).lifetime(17).sweep(8), chest(foe), foot.add(end.subtract(foot).scale(0.35)));
             ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.08f).delay(4).lifetime(15).sweep(8), foot.add(end.subtract(foot).scale(0.35)), end);
             if (t % 28 == 0) ripple(sl, end, 1.1, 0xFF77809A, 16, 10);
-        }, () -> untie(sl, foe));
+        }, () -> untie(foe));
         sound(sl, chest(foe), "tangled_to_death", 1f, 1f);                                         // 8, 20
     }
 
@@ -820,7 +834,7 @@ public final class FateSpindleFx {
     public static void tangledDeathComes(LivingEntity died, LivingEntity foe) {
         ServerLevel sl = level(foe);
         if (sl == null) return;
-        untie(sl, foe);
+        untie(foe);
         if (inWorld(sl, died) && died != foe) {
             Vec3 a = chest(died), b = chest(foe);
             SpellFx.homing(sl, pale(died, 11).color(0xD0485068).fade(0, 4), died.position(), foe, 6);     // what it was is drawn along the thread, dark
@@ -843,7 +857,7 @@ public final class FateSpindleFx {
     public static void tangleEnds(LivingEntity one) {
         ServerLevel sl = level(one);
         if (sl == null) return;
-        Tie tie = untie(sl, one);
+        Tie tie = untie(one);
         if (tie == null) return;
         scatter(sl, SNIPPET, tie.one, 6, 0.04);
         if (tie.other != null && tie.other.level() == sl) scatter(sl, SNIPPET, tie.other, 6, 0.04);
@@ -1182,18 +1196,18 @@ public final class FateSpindleFx {
         return FORKED + player.getUUID();
     }
 
-    /** The mark is taken down. True if there was one. */
-    private static boolean unmark(ServerLevel sl, Player player) {
-        if (!SHOWN.stop(forkTag(player))) return false;
-        ParticleShapes.clearModels(sl, player.position(), forkTag(player));
-        return true;
+    /** The mark is taken down; one whose time is up anyway fades by itself. */
+    private static void unmark(Player player) {
+        SHOWN.stop(forkTag(player));
+        Mark mark = STANDING.remove(player.getUUID());
+        if (mark != null && mark.until > mark.sl.getGameTime()) ParticleShapes.clearModels(mark.sl, mark.at, forkTag(player));
     }
 
     /** The Fork: this moment is marked for so long. */
     public static void forkMarked(Player player, int ticks) {
         ServerLevel sl = level(player);
         if (sl == null) return;
-        unmark(sl, player);
+        unmark(player);
         int lasts = Math.max(20, ticks);
         String tag = forkTag(player);
         float k = tall(player);
@@ -1205,6 +1219,7 @@ public final class FateSpindleFx {
         ParticleShapes.model(sl, pale(player, lasts + 6).color(0x70FFFFFF).fade(6, 10).tag(tag), here, player.yBodyRot, 0, 0);
         ParticleShapes.model(sl, TIMER.scale(1.5f * k).lifetime(lasts + 4).fade(4, 4).tag(tag).key(0, ModelFx.pose().pitch(90).frame(0)).key(lasts, ModelFx.pose().frame(8)), here.add(0, 0.08, 0), player.yBodyRot, 0, 0);           // it runs out round their feet
         ripple(sl, here, 3, RIVER, 20, 6);
+        STANDING.put(player.getUUID(), new Mark(sl, here, sl.getGameTime() + lasts - 1));
         SHOWN.going(sl, tag, player, 20, lasts, t -> {
             if (t > 0) ParticleShapes.slashBetween(sl, SHINE.lifetime(12).sweep(8), stem.add(0, 0.2, 0), stem.add(Spells.rightOf(player).scale(t % 40 == 0 ? 0.95 : -0.95)).add(0, 2.7 * k, 0));          // now this way, now that
         });
@@ -1215,7 +1230,7 @@ public final class FateSpindleFx {
     public static void forkTaken(Player player, Vec3 from, Vec3 to, boolean byDeath) {
         ServerLevel sl = level(player);
         if (sl == null || from == null || to == null) return;
-        unmark(sl, player);
+        unmark(player);
         float k = tall(player), yaw = player.yBodyRot;
         Vec3 way = to.subtract(from), up = new Vec3(0, player.getBbHeight() * 0.55, 0);
         // everything they did since runs back: shapes of them all along the way, the last one first
@@ -1245,8 +1260,7 @@ public final class FateSpindleFx {
     public static void forkFades(Player player) {
         ServerLevel sl = level(player);
         if (sl == null) return;
-        ParticleShapes.clearModels(sl, player.position(), forkTag(player));
-        SHOWN.stop(forkTag(player));
+        unmark(player);
         for (int i = 0; i < 6; i++) ParticleShapes.spawn(sl, SNIPPET, spindle(player).add(SpellFx.jitter(0.15)), new Vec3(0, -0.02, 0));
         sound(sl, chest(player), "fork_fades", 0.5f, 1f);
     }
@@ -1485,7 +1499,7 @@ public final class FateSpindleFx {
         stopsGrand(sl, player);
         float k = tall(player);
         if (broken) {
-            for (String name : List.of("grand_begins", "grand_movement_1", "grand_movement_2", "grand_movement_3", "grand_crescendo")) hush(sl, chest(player), name);
+            for (String name : GRAND_PARTS) hush(sl, chest(player), name);
             if (was) ParticleShapes.modelOn(sl, STAVE.scale(STAVES[1] * k).color(0xFF8A92A4).lifetime(20).fade(0, 14).spin(-3f).key(20, ModelFx.pose().scale(1.3f).up(-0.8f), ModelFx.Ease.IN), player, new Vec3(0, 0.3, 0), player.getYRot(), 0, 0);        // the staves come down, gray
             ParticleShapes.burst(sl, SNIPPET, chest(player), 14, 0.05, 0.2);
             sound(sl, chest(player), "symphony_broken", 1.2f, 0.92f);
@@ -1869,9 +1883,6 @@ public final class FateSpindleFx {
         soundFor(bearer, bearer.getEyePosition(), "debt_paid", 0.7f, 1f);
     }
 
-    /** Fate counts for this bearer: of so many ticks so many are left, told at this time. */
-    private record Clock(int of, int left, long told) {}
-
     private static float handAt(int left, int of) {
         return HAND_NEAR + (HAND_WAITS - HAND_NEAR) * Mth.clamp(left / (float) Math.max(1, of), 0f, 1f);
     }
@@ -2102,6 +2113,27 @@ public final class FateSpindleFx {
             soundFor(bearer, bearer.getEyePosition().add(chest(hunter).subtract(bearer.getEyePosition()).normalize().scale(10)), "hunter_comes", 0.8f, 1f);
     }
 
+    /** A Fated Hunter's time is up, or it lost its prey: it fades where it stands (it is gone right after). */
+    public static void hunterLeaves(LivingEntity hunter) {
+        ServerLevel sl = level(hunter);
+        if (sl == null) return;
+        // nothing may hang on it: it is taken out of the world in this very tick, so all of it stands where it stood
+        float yaw = hunter.yBodyRot, k = tall(hunter), size = Math.max(0.9f, 1.15f * Math.max(k, 0.6f * wide(hunter)));
+        Vec3 feet = hunter.position(), back = Vec3.directionFromRotation(0, yaw).scale(-1);
+        opens(sl, feet.add(back.scale(1.0 * wide(hunter))), yaw, size, 0, 10);
+        // what is left of it is drawn backwards into the dark it came out of, by the thread it held
+        ParticleShapes.model(sl, pale(hunter, 22).color(0xE0202432).fade(0, 9).key(6, ModelFx.pose().forward(0)).key(20, ModelFx.pose().forward(-1.2f * wide(hunter)).scale(0.8f), ModelFx.Ease.IN), feet, yaw, 0, 0);
+        Vec3 middle = chest(hunter), through = middle.add(back.scale(1.4 * wide(hunter)));
+        for (int i = 0; i < 3; i++)
+            ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.09f).delay(3 + 2 * i).lifetime(13).sweep(5), middle.add(0, (i - 1) * 0.35 * k, 0), through);
+        scatter(sl, DARK_SNIPPET, hunter, 12, 0.03);
+        Later.run(sl, 20, () -> {
+            SpellFx.closingRing(sl, feet, 1.8 * k, 0xE0303648, 8, 0);
+            ParticleShapes.burst(sl, SNIPPET, through, 6, 0.02, 0.08);
+        });
+        sound(sl, middle, "hunter_leaves", 1f, 1f);
+    }
+
     // =========================
     // The end of all of it
     // =========================
@@ -2128,9 +2160,9 @@ public final class FateSpindleFx {
     /** What goes on for this bearer stops: their loops, webs, knots and marks. */
     private static void clean(ServerLevel sl, Player player) {
         UUID id = player.getUUID();
-        unmark(sl, player);
-        for (Web web : List.copyOf(WEBS.values())) if (web.key.endsWith(id.toString())) for (LivingEntity one : List.copyOf(web.caught)) leaveWeb(sl, one);
-        for (Tie tie : List.copyOf(TIES.values())) if (id.equals(tie.by)) untie(sl, tie.one);
+        unmark(player);
+        for (Web web : List.copyOf(WEBS.values())) if (web.key.endsWith(id.toString())) for (LivingEntity one : List.copyOf(web.caught)) leaveWeb(one);
+        for (Tie tie : List.copyOf(TIES.values())) if (id.equals(tie.by)) untie(tie.one);
         STANDING.remove(id);
         CLOCKS.remove(id);
         SHOWN.forget(id);
@@ -2147,8 +2179,8 @@ public final class FateSpindleFx {
         if (sl == null) return;
         LivingEntity one = event.getEntity();
         clean(sl, event.getEntity());
-        leaveWeb(sl, one);                                                                         // and those another bearer has on them
-        untie(sl, one);
+        leaveWeb(one);                                                                         // and those another bearer has on them
+        untie(one);
         OWED.remove(one.getUUID());
     }
 
