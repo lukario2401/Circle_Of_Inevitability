@@ -88,6 +88,9 @@ public final class SpindleTuning {
     public static float BLADE_DAMAGE = 80, BLADE_PER_THREAD = .1f, BLADE_BOSS_SHARE = .12f;
     public static double BLADE_RANGE = 24;
     public static int BLADE_NO_HEAL_SECONDS = 10, BLADE_EVERY_SECONDS = 25;
+    /** The Last Edict: so many threads must be held of whose end is named (and are used up), how often, and what a boss loses instead of dying. */
+    public static int LAST_EDICT_THREADS = 5, LAST_EDICT_EVERY_SECONDS = 600;
+    public static float LAST_EDICT_BOSS_SHARE = .3f;
     // (end of part 8)
 
     // =========================

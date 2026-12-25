@@ -54,6 +54,7 @@ public final class SpindleWiring {
 
         // ---- part 8: judgement
         spindle.boon(new SpindleBlade.JudgesBlade());               // its blows come from JudgesHand (part 4), the rest from its own events
+        SpindleLastEdict.connect();                                 // undone when the spindle stops working, or by Eternal Life
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server-side listeners)

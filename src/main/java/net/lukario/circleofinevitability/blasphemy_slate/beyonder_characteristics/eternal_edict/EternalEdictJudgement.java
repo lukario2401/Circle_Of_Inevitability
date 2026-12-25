@@ -18,7 +18,6 @@ import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.combat.Zone;
 import net.lukario.circleofinevitability.fate.LuckUse;
 import net.lukario.circleofinevitability.menu.AbilityList;
-import net.lukario.circleofinevitability.menu.AbilityMenu;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.Connection;
 import net.lukario.circleofinevitability.status.Construct;
@@ -99,7 +98,7 @@ public final class EternalEdictJudgement {
     static final int RETURN_GRACE = 40;
 
     static final String RIVER = "blade_of_fate_river";
-    private static final String EDICT = "blade_of_fate_edict", EDICT_ON_YOU = "blade_of_fate_edict_on_you", RETURNING_TIMER = "blade_of_fate_returning";
+    private static final String EDICT = "blade_of_fate_edict", RETURNING_TIMER = "blade_of_fate_returning";
     static final String RETURNED = "blade_of_fate_returned", RETURNS = "blade_of_fate_returns";
     private static final int RGB = EternalEdictFx.SILVER & 0xFFFFFF, RED = EternalEdictFx.CUT & 0xFFFFFF, BLUE = EternalEdictFx.RIVER & 0xFFFFFF;
 
@@ -290,20 +289,23 @@ public final class EternalEdictJudgement {
     // The Eternal Edict
     // =========================
 
-    /** The ends that can be named: the id its look knows, and what the timers say. */
-    enum End {
-        DEATH("death", " dies"), SLEEP("sleep", " sleeps"), EXILE("exile", " leaves the world"), SERVICE("service", " serves"), FORGIVEN("forgiveness", " is forgiven");
+    /** The ends that can be named: the id its look knows, what the timers say, its picture and its words in the menu. */
+    public enum End {
+        DEATH("death", " dies", "death", "It dies"), SLEEP("sleep", " sleeps", "sleep", "It sleeps"), EXILE("exile", " leaves the world", "exile", "It leaves"),
+        SERVICE("service", " serves", "service", "It serves"), FORGIVEN("forgiveness", " is forgiven", "forgiven", "It is forgiven");
 
-        final String id, words;
+        final String id, words, icon, label;
 
-        End(String id, String words) {
+        End(String id, String words, String icon, String label) {
             this.id = id;
             this.words = words;
+            this.icon = icon;
+            this.label = label;
         }
     }
 
     /** An end that is on its way. */
-    private static final class Edict {
+    static final class Edict {
         final UUID target;
         final String name;
         final End end;
@@ -318,9 +320,8 @@ public final class EternalEdictJudgement {
         }
     }
 
-    private static final PlayerMap<Edict> EDICTS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
-    private static final PlayerMap<EternalEdictBending.Chosen> CHOSEN =
-            PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH, PlayerMap.Clear.DIMENSION);
+    /** The Pathway's own word. What each voice has named is kept with it (EternalEdictVoice.spoken); all of them together are one record. */
+    static final EternalEdictVoice OWN = new EternalEdictVoice(EDICT);
 
     private record Service(UUID master, long until) {}
 
@@ -330,26 +331,16 @@ public final class EternalEdictJudgement {
     private static final Map<UUID, Service> SERVING = new HashMap<>();
     private static final List<Peace> PEACE = new ArrayList<>();
 
-    private static final AbilityMenu END_MENU = AbilityMenu.create("blade_of_fate_edict_end").title("What becomes of it?").iconSize(40).ring(70)
-            .option(EternalEdictFx.SMALL + "end_death", "It dies", 0, 0, (p, level) -> name((ServerPlayer) p, End.DEATH))
-            .description(p -> "A death nothing softens. A boss loses 35% of its health. A player may still be saved by what saves from death.")
-            .lockedWhen(EternalEdictJudgement::choseFriend)
-            .option(EternalEdictFx.SMALL + "end_sleep", "It sleeps", 0, 0, (p, level) -> name((ServerPlayer) p, End.SLEEP))
-            .description(p -> "It sleeps for a minute, whatever is done to it (a boss 10 seconds). A player wakes at the third blow.")
-            .lockedWhen(EternalEdictJudgement::choseFriend)
-            .option(EternalEdictFx.SMALL + "end_exile", "It leaves", 0, 0, (p, level) -> name((ServerPlayer) p, End.EXILE))
-            .description(p -> "It is out of the world for a minute (bosses and players shorter), and comes back where it stood.")
-            .lockedWhen(EternalEdictJudgement::choseFriend)
-            .option(EternalEdictFx.SMALL + "end_service", "It serves", 0, 0, (p, level) -> name((ServerPlayer) p, End.SERVICE))
-            .description(p -> "It fights at your side for 3 minutes (a boss half as long). A player cannot harm you for a minute.")
-            .lockedWhen(EternalEdictJudgement::choseFriend)
-            .option(EternalEdictFx.SMALL + "end_forgiven", "It is forgiven", 0, 0, (p, level) -> name((ServerPlayer) p, End.FORGIVEN))
-            .description(p -> "Healed and cleansed. There is peace between you for a day, until one of you strikes the other.");
-
     static AbilityWheel.Result eternalEdict(ServerPlayer player, ServerLevel sl) {
-        Edict running = EDICTS.get(player);
+        return open(OWN, player, sl) ? AbilityWheel.Result.FREE : AbilityWheel.Result.REFUSED;          // paid when the end is named
+    }
+
+    static boolean open(EternalEdictVoice voice, ServerPlayer player, ServerLevel sl) {
+        Edict running = voice.spoken.get(player);
+        String refusal = running == null ? voice.refuses(player) : null;
+        if (refusal != null) return refuses(player, refusal);
         List<EternalEdictBending.Chosen> all = new ArrayList<>();
-        AbilityList list = AbilityList.create("blade_of_fate_edict_list").title("Whose end do you name?")
+        AbilityList list = AbilityList.create(voice.id + "_list").title("Whose end do you name?")
                 .hint(running == null ? "One end at a time. It comes after 30 seconds" : "Choose " + running.name + " to take your word back");
         if (running != null) {
             all.add(new EternalEdictBending.Chosen(running.target, running.name));
@@ -358,94 +349,135 @@ public final class EternalEdictJudgement {
         for (FateThreads.Hold hold : FateThreads.of(player)) {
             if (running != null && hold.target().equals(running.target)) continue;
             LivingEntity one = Connection.find(sl.getServer(), hold.target());
-            boolean here = one != null && one.isAlive() && one.level() == sl;
+            boolean here = one != null && one.isAlive() && one.level() == sl, enough = hold.count() >= voice.threads();
             all.add(new EternalEdictBending.Chosen(hold.target(), hold.name()));
-            list.row(EternalEdictFx.SMALL + "lead_creature", hold.name(), hold.count() + (hold.count() == 1 ? " thread" : " threads")
-                    + (here ? ", " + Math.round(one.distanceTo(player)) + " blocks away" : ", too far away or in another world")).locked(running != null || !here);
+            list.row(EternalEdictFx.SMALL + "lead_creature", hold.name(), hold.count() + (hold.count() == 1 ? " thread" : " threads") + (enough ? "" : " of " + voice.threads())
+                    + (!here ? ", too far away or in another world" : isTaken(voice, hold.target()) ? ", its end is already named" : ", " + Math.round(one.distanceTo(player)) + " blocks away"))
+                    .locked(running != null || !here || !enough);
         }
-        if (all.isEmpty()) return EternalEdict.refuse(player, "You hold no thread of anyone whose end you could name.");
+        if (all.isEmpty()) return refuses(player, "You hold no thread of anyone whose end you could name.");
         list.onPick((p, picks) -> {
             if (picks.isEmpty() || !p.isAlive()) return;
             EternalEdictBending.Chosen chosen = all.get(picks.getFirst());
-            Edict now = EDICTS.get(p);
+            Edict now = voice.spoken.get(p);
             if (now != null) {
-                if (now.target.equals(chosen.id())) takeBack(p, "You take your word back. " + now.name + " keeps its fate.");
+                if (now.target.equals(chosen.id())) takeBack(voice, p, "You take your word back. " + now.name + " keeps its fate.");
                 return;
             }
-            if (chosenOne(p, chosen) == null) return;
-            CHOSEN.put(p, chosen);
-            END_MENU.open(p);
+            if (chosenOne(voice, p, chosen) == null) return;
+            voice.chosen.put(p, chosen);
+            voice.menu.open(p);
         }).open(player);
-        return AbilityWheel.Result.FREE;                        // paid when the end is named
+        return true;
+    }
+
+    private static boolean refuses(ServerPlayer player, String why) {
+        EternalEdict.refuse(player, why);
+        return false;
+    }
+
+    /**
+     * Somebody has already named this one's end, and this voice cannot name another: a lent voice never beside any other word, the
+     * Pathway's own never beside a lent one. (Two Goddesses may each name an end for the same creature.)
+     */
+    static boolean isTaken(EternalEdictVoice voice, UUID target) {
+        for (EternalEdictVoice other : EternalEdictVoice.ALL)
+            if (other != OWN || voice != OWN) for (Edict edict : other.spoken.values()) if (edict.target.equals(target)) return true;
+        return false;
+    }
+
+    /** isTaken, and they are told so. */
+    private static boolean refusesTaken(EternalEdictVoice voice, ServerPlayer player, UUID target, String name) {
+        if (!isTaken(voice, target)) return false;
+        EternalEdict.refuse(player, "The end of " + name + " has already been named, and nobody can meet two. Wait until it has come, or is undone.");
+        return true;
     }
 
     /** The one chosen, if its end can still be named; else it says why. */
-    private static @Nullable LivingEntity chosenOne(ServerPlayer player, EternalEdictBending.Chosen chosen) {
+    private static @Nullable LivingEntity chosenOne(EternalEdictVoice voice, ServerPlayer player, EternalEdictBending.Chosen chosen) {
         LivingEntity one = Connection.find(player.level().getServer(), chosen.id());
-        if (one != null && one.isAlive() && one.level() == player.level() && FateThreads.count(player, one) > 0) return one;
-        EternalEdict.refuse(player, "The thread to " + chosen.name() + " has slipped out of your hand.");
+        if (one != null && one.isAlive() && one.level() == player.level() && FateThreads.count(player, one) >= voice.threads())
+            return refusesTaken(voice, player, chosen.id(), chosen.name()) ? null : one;
+        EternalEdict.refuse(player, one != null && FateThreads.count(player, one) > 0 && voice.threads() > 1
+                ? "You hold too few threads of " + chosen.name() + " now. It takes " + voice.threads() + "." : "The thread to " + chosen.name() + " has slipped out of your hand.");
         return null;
     }
 
-    private static boolean choseFriend(Player player) {
-        EternalEdictBending.Chosen chosen = CHOSEN.get(player);
+    static boolean choseFriend(EternalEdictVoice voice, Player player) {
+        EternalEdictBending.Chosen chosen = voice.chosen.get(player);
         LivingEntity one = chosen == null || !(player.level() instanceof ServerLevel sl) ? null : Connection.find(sl.getServer(), chosen.id());
         return one != null && Spells.isFriend(player, one);
     }
 
-    private static void name(ServerPlayer player, End end) {
-        EternalEdictBending.Chosen chosen = CHOSEN.remove(player);
-        LivingEntity one = chosen == null || EDICTS.has(player) ? null : chosenOne(player, chosen);
+    static void name(EternalEdictVoice voice, ServerPlayer player, End end) {
+        EternalEdictBending.Chosen chosen = voice.chosen.remove(player);
+        LivingEntity one = chosen == null || voice.spoken.has(player) ? null : chosenOne(voice, player, chosen);
         if (one == null || end != End.FORGIVEN && Spells.isFriend(player, one)) return;
-        if (Spells.paySpirituality(player, EDICT_COST)) speak(player, one, end);
+        if (voice.pays(player, one, end)) speak(voice, player, one, end);
+    }
+
+    static void speak(ServerPlayer player, LivingEntity target, End end) {
+        speak(OWN, player, target, end);
     }
 
     /** The end is named: both see it coming. */
-    static void speak(ServerPlayer player, LivingEntity target, End end) {
-        if (!(target.level() instanceof ServerLevel sl)) return;
+    static boolean speak(EternalEdictVoice voice, ServerPlayer player, LivingEntity target, End end) {
+        if (!(target.level() instanceof ServerLevel sl) || refusesTaken(voice, player, target.getUUID(), target.getDisplayName().getString())) return false;
         Edict edict = new Edict(target, end, sl.getGameTime() + EDICT_TICKS);
-        EDICTS.put(player, edict);
+        voice.spoken.put(player, edict);
         EternalEdictFxHighest.edictSpoken(sl, player, target, end.id, EDICT_TICKS);
-        HudTimer.show(player, EDICT, edict.name + end.words, EDICT_TICKS, end == End.FORGIVEN ? RGB : RED);
-        if (!(target instanceof ServerPlayer they)) return;
-        HudTimer.show(they, EDICT_ON_YOU, "Your named end", EDICT_TICKS, end == End.FORGIVEN ? RGB : RED);
+        voice.named(player, target, end, EDICT_TICKS);
+        HudTimer.show(player, voice.id, edict.name + end.words, EDICT_TICKS, end == End.FORGIVEN ? RGB : RED);
+        if (!(target instanceof ServerPlayer they)) return true;
+        HudTimer.show(they, voice.onYou(), "Your named end", EDICT_TICKS, end == End.FORGIVEN ? RGB : RED);
         Spells.tell(they, Component.literal(player.getDisplayName().getString() + " has named your end. In 30 seconds " + switch (end) {
             case DEATH -> "you die.";
             case SLEEP -> "you fall asleep.";
             case EXILE -> "you leave this world for a while.";
             case SERVICE -> "you can no longer harm them.";
             case FORGIVEN -> "you are forgiven.";
-        } + (end == End.FORGIVEN ? "" : " Only their death or their word undoes it.")));
+        } + (end == End.FORGIVEN ? "" : " " + voice.undoes())));
+        return true;
+    }
+
+    static boolean takeBack(ServerPlayer player, @Nullable String words) {
+        return takeBack(OWN, player, words);
     }
 
     /** The named end is undone. False: there was none. */
-    static boolean takeBack(ServerPlayer player, @Nullable String words) {
-        Edict edict = EDICTS.remove(player);
+    static boolean takeBack(EternalEdictVoice voice, ServerPlayer player, @Nullable String words) {
+        Edict edict = voice.spoken.remove(player);
         if (edict == null) return false;
-        HudTimer.hide(player, EDICT);
+        HudTimer.hide(player, voice.id);
         if (words != null) Spells.tell(player, Component.literal(words));
         LivingEntity target = Connection.find(player.level().getServer(), edict.target);
         if (target != null && target.level() instanceof ServerLevel sl) EternalEdictFxHighest.edictUndone(sl, target);
+        voice.undone(player, target);
         if (target instanceof ServerPlayer they) {
-            HudTimer.hide(they, EDICT_ON_YOU);
+            HudTimer.hide(they, voice.onYou());
             Spells.tell(they, Component.literal("The end that was named for you is undone."));
         }
         return true;
     }
 
-    private static void edictTick(ServerPlayer player, ServerLevel sl) {
-        Edict edict = EDICTS.get(player);
+    /** Whatever they have named, with any voice, is undone. */
+    static void takeAllBack(ServerPlayer player, @Nullable String words) {
+        for (EternalEdictVoice voice : EternalEdictVoice.ALL) takeBack(voice, player, words);
+    }
+
+    private static void edictTick(EternalEdictVoice voice, ServerPlayer player, ServerLevel sl) {
+        Edict edict = voice.spoken.get(player);
         if (edict == null) return;
         LivingEntity target = Connection.find(sl.getServer(), edict.target);
         long late = sl.getGameTime() - edict.due;
         if (late < 0) return;
         if (target != null) {
-            EDICTS.remove(player);
-            HudTimer.hide(player, EDICT);
-            if (target instanceof ServerPlayer they) HudTimer.hide(they, EDICT_ON_YOU);
-            comes(player, target, edict.end);
+            voice.spoken.remove(player);
+            HudTimer.hide(player, voice.id);
+            if (target instanceof ServerPlayer they) HudTimer.hide(they, voice.onYou());
+            comes(voice, player, target, edict.end);
         } else if (late > EDICT_WAITS) {
-            takeBack(player, edict.name + " was never found again. The end you named fades.");
+            takeBack(voice, player, edict.name + " was never found again. The end you named fades.");
         } else if (!edict.waits) {
             edict.waits = true;
             Spells.tell(player, Component.literal(edict.name + " is nowhere to be found. Its end comes as soon as it is."));
@@ -454,15 +486,22 @@ public final class EternalEdictJudgement {
 
     /** One whose end was named died before it came. */
     private static void metAnotherEnd(LivingEntity dead) {
-        if (EDICTS.isEmpty() || !(dead.level() instanceof ServerLevel sl)) return;
-        for (Map.Entry<UUID, Edict> entry : List.copyOf(EDICTS.entrySet())) {
-            if (entry.getValue().target.equals(dead.getUUID()) && sl.getServer().getPlayerList().getPlayer(entry.getKey()) instanceof ServerPlayer player)
-                takeBack(player, entry.getValue().name + " has met another end.");
+        if (!(dead.level() instanceof ServerLevel sl)) return;
+        for (EternalEdictVoice voice : EternalEdictVoice.ALL) {
+            if (voice.spoken.isEmpty()) continue;
+            for (Map.Entry<UUID, Edict> entry : List.copyOf(voice.spoken.entrySet())) {
+                if (entry.getValue().target.equals(dead.getUUID()) && sl.getServer().getPlayerList().getPlayer(entry.getKey()) instanceof ServerPlayer player)
+                    takeBack(voice, player, entry.getValue().name + " has met another end.");
+            }
         }
     }
 
-    /** The named end comes. */
     static void comes(ServerPlayer player, LivingEntity target, End end) {
+        comes(OWN, player, target, end);
+    }
+
+    /** The named end comes. */
+    static void comes(EternalEdictVoice voice, ServerPlayer player, LivingEntity target, End end) {
         if (!(target.level() instanceof ServerLevel sl)) return;
         String name = target.getDisplayName().getString();
         if (end != End.FORGIVEN && Spells.isFriend(player, target)) {
@@ -470,11 +509,12 @@ public final class EternalEdictJudgement {
             return;
         }
         EternalEdictFxHighest.edictComes(sl, target, end.id);
+        voice.comes(player, target, end);
         boolean came = switch (end) {
-            case DEATH -> dies(player, target);
-            case SLEEP -> sleeps(target);
-            case EXILE -> Exile.banish(target, Spells.holdLength(target, EDICT_EXILE));
-            case SERVICE -> serves(player, target);
+            case DEATH -> voice.kills(player, target);
+            case SLEEP -> sleeps(voice, player, target);
+            case EXILE -> Exile.banish(target, voice.lasts(player, target, Spells.holdLength(target, EDICT_EXILE)));
+            case SERVICE -> serves(voice, player, target);
             case FORGIVEN -> forgiven(player, target);
         };
         Spells.tell(player, Component.literal(!came ? "The end you named finds no hold on " + name + "." : name + switch (end) {
@@ -487,7 +527,7 @@ public final class EternalEdictJudgement {
     }
 
     /** A player's death can still be cheated by whatever cheats death; a mortal creature's cannot. */
-    private static boolean dies(ServerPlayer player, LivingEntity target) {
+    static boolean dies(ServerPlayer player, LivingEntity target) {
         if (target instanceof Player) {
             target.stopUsingItem();                             // no raised shield stops it
             Spells.strike(player, target, Math.max(EDICT_DEATH, target.getMaxHealth() * 5));
@@ -495,21 +535,22 @@ public final class EternalEdictJudgement {
         return true;
     }
 
-    private static boolean sleeps(LivingEntity target) {
-        if (target instanceof Player) return Slumber.put(target, Spells.holdLength(target, EDICT_SLEEP), Slumber.Kind.DEEP);
-        return Slumber.put(target, Spells.isBoss(target) ? EDICT_SLEEP_BOSS : EDICT_SLEEP, Slumber.Kind.ETERNAL);
+    private static boolean sleeps(EternalEdictVoice voice, ServerPlayer player, LivingEntity target) {
+        if (target instanceof Player) return Slumber.put(target, voice.lasts(player, target, Spells.holdLength(target, EDICT_SLEEP)), Slumber.Kind.DEEP);
+        return Slumber.put(target, voice.lasts(player, target, Spells.isBoss(target) ? EDICT_SLEEP_BOSS : EDICT_SLEEP), Slumber.Kind.ETERNAL);
     }
 
-    private static boolean serves(ServerPlayer player, LivingEntity target) {
+    private static boolean serves(EternalEdictVoice voice, ServerPlayer player, LivingEntity target) {
         if (target instanceof ServerPlayer they) {
-            SERVING.put(they.getUUID(), new Service(player.getUUID(), they.level().getGameTime() + EDICT_SERVICE_PLAYER));
-            HudTimer.show(they, EDICT_ON_YOU, "You cannot harm " + player.getDisplayName().getString(), EDICT_SERVICE_PLAYER, RED);
+            int bound = voice.lasts(player, target, EDICT_SERVICE_PLAYER);
+            SERVING.put(they.getUUID(), new Service(player.getUUID(), they.level().getGameTime() + bound));
+            HudTimer.show(they, voice.onYou(), "You cannot harm " + player.getDisplayName().getString(), bound, RED);
             Spells.tell(they, Component.literal("As it was said: you cannot harm " + player.getDisplayName().getString() + "."));
             return true;
         }
         if (!(target instanceof Mob mob)) return false;
         if (Marionette.isMarionette(mob) && !Marionette.isSummoned(mob)) Marionette.release(mob);
-        int ticks = Spells.holdLength(mob, EDICT_SERVICE);
+        int ticks = voice.lasts(player, mob, Spells.holdLength(mob, EDICT_SERVICE));
         if (HelpingHand.send(mob, player, player.getLastHurtByMob(), ticks, EDICT_CALM)) return true;
         LoseTrack.forget(mob, player);                          // it cannot follow them, but it does not raise a hand against them
         Forgotten.apply(mob, player, ticks);
@@ -648,7 +689,7 @@ public final class EternalEdictJudgement {
     static void tick(ServerPlayer player, ServerLevel sl) {
         Returning returning = RETURNING.get(player);
         if (returning != null && returning.due <= sl.getGameTime()) comeBack(player, sl);
-        edictTick(player, sl);
+        for (EternalEdictVoice voice : EternalEdictVoice.ALL) edictTick(voice, player, sl);
     }
 
     /** True stops the blow: one who serves cannot harm the one they serve. */
@@ -671,9 +712,9 @@ public final class EternalEdictJudgement {
 
     static void clearState(Player player) {
         Zone.close(player, RIVER);
-        CHOSEN.remove(player);
+        for (EternalEdictVoice voice : EternalEdictVoice.ALL) voice.chosen.remove(player);
         RETURNING.remove(player);
-        if (player instanceof ServerPlayer one) takeBack(one, null);
+        if (player instanceof ServerPlayer one) takeAllBack(one, null);
         for (String timer : List.of(RIVER, EDICT, RETURNING_TIMER)) HudTimer.hide(player, timer);
     }
 

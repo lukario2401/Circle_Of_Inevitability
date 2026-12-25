@@ -307,7 +307,7 @@ public final class EternalEdictBlade {
         }
         if (target instanceof ServerPlayer player) {
             if (EternalEdictDeath.preparedTicks(player) > 0) EternalEdictDeath.clearState(player);
-            EternalEdictJudgement.takeBack(player, "The end you named is cut away with your future.");
+            EternalEdictJudgement.takeAllBack(player, "The end you named is cut away with your future.");
         }
         AbilityLock.apply(target, ticks);
         return ticks;

@@ -52,6 +52,9 @@ public final class SpindlePowers {
         sealed("blade_of_fate", "Blade of Fate", 1, SpindleTuning.BLADE_EVERY_SECONDS, "Cut the fate of the enemy you look at (" + Math.round(SpindleTuning.BLADE_RANGE) + " blocks): "
                 + Math.round(SpindleTuning.BLADE_DAMAGE) + " damage that no armour softens, " + SpindleBlade.percent(SpindleTuning.BLADE_PER_THREAD) + " more for each thread you hold of it. Every buff and ward is gone, and nothing heals it for "
                 + SpindleTuning.BLADE_NO_HEAL_SECONDS + " s. A boss loses " + SpindleBlade.percent(SpindleTuning.BLADE_BOSS_SHARE) + " of its health at most.", SpindleBlade::bladeOfFate);
+        unsealedChoice("the_last_edict", "The Last Edict", 0, 0, "Name the end of one creature you hold " + SpindleTuning.LAST_EDICT_THREADS + " threads of; they are used up. After 30 s it comes: it dies (a boss loses "
+                + SpindleBlade.percent(SpindleTuning.LAST_EDICT_BOSS_SHARE) + " of its health), sleeps, leaves the world for a minute, serves you for 3 minutes, or is forgiven. Your death undoes it. Cast it again to take your word back. Once every "
+                + SpindleTuning.LAST_EDICT_EVERY_SECONDS / 60 + " minutes.", SpindleLastEdict::open);          // (it keeps its own wait, or the word could not be taken back)
         // (end of part 8)
     }
 
