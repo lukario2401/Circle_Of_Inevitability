@@ -17,7 +17,8 @@ import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
 /**
  * One law in the air: its words sewn letter by letter with a silver thread (EdictWordsLetters), first large before whoever hears them,
  * then hanging over the bearer, bent a little round them, loose ends swinging; at the end of its time every letter comes undone
- * and falls as the thread it was. A dark thread runs through a law that binds everyone. Broken, it is jerked, and red for a moment.
+ * and falls as the thread it was. A law that binds everyone is underlined with a second thread. Broken, it is jerked, and red for a moment.
+ * It is read against any sky: silver thread with a dark rim by night and under a roof, by day dark thread with a pale one.
  *
  * Plain Java, no game classes: EdictWordsLook keeps one for each law and draws it in the game; tools/model_gen/fate_spindle/ladies_preview.py
  * without it.
@@ -33,12 +34,12 @@ final class EdictWordsLine {
     private static final float READ = 26, GLIDES = 22;
     /** Ticks it takes to come undone, and a jerk of it when it is broken. */
     static final float UNDONE = 34, JERKED = 18;
-    private static final int RED = 0xB03A4A, INK = 0x1A1C26;
+    private static final int RED = 0xB03A4A, INK = 0x1A1C26, DAY_INK = 0x1C2236, DAY_RIM = 0xF4F8FF;
 
     /** Before the eyes: blocks away, above the middle of the view, how wide at the most, and how large a letter at the most. */
     private static final float NEAR = 3.0f, NEAR_UP = .86f, NEAR_WIDE = 3.7f, NEAR_SIZE = .0150f;
     /** Over the bearer: blocks above their feet, how large, round what radius (blocks) it is bent, grown so much with the distance. */
-    private static final float OVER = 3.34f, SIZE = .0205f, BENT = 4.0f, GROWS_FROM = 9, GROWS_MOST = 2.2f;
+    private static final float OVER = 3.34f, SIZE = .0220f, BENT = 4.0f, GROWS_FROM = 9, GROWS_MOST = 2.2f;
     /** The bearer, out of their own eyes: hung before them, just over what they see looking straight ahead. */
     private static final float OWN_AHEAD = 3.6f, OWN_UP = 2.52f, OWN_SIZE = .0135f;
 
@@ -52,6 +53,8 @@ final class EdictWordsLine {
     private int[] letterOf;
     private float[] begins, middles, feet;
     private final float length, widest;
+    /** Half as wide as each row is. */
+    private final float[] halves = new float[MOST_ROWS];
     private final int letters;
     private final float seed;
 
@@ -59,6 +62,9 @@ final class EdictWordsLine {
     int age;
     int undone = -1;
     float jerk, jerkO;
+    /** 0: silver thread, 1: dark thread (the bright sky is behind it). Never for long in between: grey on grey can't be read. */
+    float ink, inkO;
+    private static final float DYES = 14;
     /** This viewer hears it spoken (or only sees it stand), and when it leaves them for the bearer. */
     boolean heard;
     float leaves;
@@ -79,6 +85,7 @@ final class EdictWordsLine {
             String row = parts.get(r);
             float x = -width(row) / 2, foot = (rows - 1 - r) * ROW;
             far = Math.max(far, -x * 2);
+            halves[r] = -x;
             for (int i = 0; i < row.length(); i++) {
                 EdictWordsLetters.Letter letter = EdictWordsLetters.sewn(row.charAt(i));
                 for (float[] stroke : letter.strokes()) {
@@ -154,8 +161,11 @@ final class EdictWordsLine {
 
     private float sewing() { return Math.min(MOST_SEWING, BEGINS + letters * EACH); }
 
-    /** False: there is nothing of it left. */
-    boolean tick() {
+    /** bright: daylight is behind it. False: there is nothing of it left. */
+    boolean tick(boolean bright) {
+        inkO = ink;
+        ink = age == 0 ? bright ? 1 : 0 : clamp(ink + (bright ? 1 : -1) / DYES);
+        if (age == 0) inkO = ink;
         age++;
         jerkO = jerk;
         jerk = Math.max(0, jerk - 1 / JERKED);
@@ -258,17 +268,18 @@ final class EdictWordsLine {
         int step = detail < .45f ? 2 : 1;
         // never thinner than a pixel or two of the usual screen, or it would flicker
         float thick = Math.max(1, .0021f * (float) Math.sqrt(sq(at.x - cx) + sq(at.y - cy) + sq(at.z - cz)) / k / 1.6f);
-        int silver = mix(mix(MOONLIT, 0xFFFFFF, .55f), RED, red * .92f), dark = mix(INK, 0x3A1018, red);
+        float day = lerp(partial, inkO, ink);
+        int thread = mix(mix(mix(MOONLIT, 0xFFFFFF, .55f), DAY_INK, day), RED, red * .92f), rim = mix(mix(INK, DAY_RIM, day), mix(0x3A1018, 0xF6DCDC, day), red);
         for (int pass = 0; pass < 2; pass++) {
-            // first the shadow of the thread, a hair behind it, so that the words are read against any sky; then the thread
-            float wide = (pass == 0 ? 5.4f : 1.6f) * thick, back = pass == 0 ? -1.0f : 0;
+            // first the rim of the thread, a hair behind it, so that the words are read against any sky; then the thread
+            float wide = (pass == 0 ? 6.4f : lerp(day, 1.85f, 2.15f)) * thick, back = pass == 0 ? -1.0f : 0;
             for (int i = 0; i < strokes.size(); i++) {
                 float[] p = strokes.get(i);
                 float shown = head - begins[i];
                 if (shown <= 0) break;
                 float own = letterOf[i] / (float) letters, gone = loose <= 0 ? 0 : clamp((loose - (1 - own) * .42f - .06f * sin(i * 5.1f)) / .52f);
                 if (gone >= 1) continue;
-                float a = at.alpha * smooth(1, .55f, gone) * (pass == 0 ? lerp(world, .30f, .80f) : 1);
+                float a = at.alpha * smooth(1, .55f, gone) * (pass == 0 ? lerp(world, .55f, .92f) : 1);
                 int n = p.length / 2, points = (n - 1 + step - 1) / step + 1;
                 LiveMesh m = soft;
                 m.strand(points);
@@ -286,7 +297,7 @@ final class EdictWordsLine {
                     run = Math.min(shown, run + d);
                     where(i, x, y, run, gone, red, t, turn);
                     float thin = .82f + .18f * sin(run * .5f + i);
-                    m.knot(j, SPOT[0], SPOT[1], SPOT[2] + back, wide * thin, tint(pass == 0 ? dark : silver, 1, a));
+                    m.knot(j, SPOT[0], SPOT[1], SPOT[2] + back, wide * thin, tint(pass == 0 ? rim : thread, 1, a));
                 }
                 sew(m, pass == 0 ? SOFT : STRAND);
                 if (pass == 0) continue;
@@ -299,7 +310,7 @@ final class EdictWordsLine {
                     for (int j = 0; j < 5; j++) {
                         float q = j / 4f;
                         where(i, lerp(q, ax, bx), lerp(q, ay, by) - far * .10f * 4 * q * (1 - q), 0, 0, red, t, turn);
-                        m.knot(j, SPOT[0], SPOT[1], SPOT[2] - .6f, .75f, tint(mix(SHADE, silver, .45f), 1, a * .55f));
+                        m.knot(j, SPOT[0], SPOT[1], SPOT[2] - .6f, .75f, tint(mix(SHADE, thread, .45f), 1, a * .55f));
                     }
                     sew(m, SOFT);
                 }
@@ -312,34 +323,33 @@ final class EdictWordsLine {
                     for (int j = 0; j < 7; j++) {
                         float q = j / 6f;
                         where(i, ex + (2.2f * sin(t * .055f + ph - q * 2.2f) + 1.4f * sin(ph * 3)) * q * (1 + long_ * .05f), ey - long_ * q, 0, 0, red, t, turn);
-                        m.knot(j, SPOT[0], SPOT[1], SPOT[2] + 1.3f * q * cos(t * .05f + ph), 1.05f * (1 - .35f * q), tint(silver, .92f, a * (1 - .55f * q)));
+                        m.knot(j, SPOT[0], SPOT[1], SPOT[2] + 1.3f * q * cos(t * .05f + ph), 1.05f * (1 - .35f * q), tint(thread, .92f, a * (1 - .55f * q)));
                     }
                     sew(m, STRAND);
                 }
             }
         }
-        if (everyone) darkThread(soft, at, head, loose, red, t, turn);
+        if (everyone) underline(soft, at, head, loose, red, t, turn, thick, day);
         if (red > .02f || t < sewing() + 14 && heard) shine(glow, at, sewn, red, t, turn);
         if (sewn < 1 && sewn > 0) needle(soft, glow, at, head, t, turn);
         for (LiveMesh m : new LiveMesh[]{soft, glow}) m.pop();
     }
 
-    /** One dark thread through all of a law that binds its writer too, over and under. */
-    private void darkThread(LiveMesh m, Place at, float head, float loose, float red, float t, float turn) {
+    /** A law that binds its writer too: a second thread winds along under every row of it, and turns up in a loop at either end. */
+    private void underline(LiveMesh m, Place at, float head, float loose, float red, float t, float turn, float thick, float day) {
         float a = at.alpha * (1 - smooth(.1f, .8f, loose)) * smooth(0, 1, head / length * 1.4f - .4f);
         if (a <= .01f) return;
         for (int r = 0; r < rows; r++) {
-            float foot = (rows - 1 - r) * ROW, half = 0;
-            for (int i = 0; i < strokes.size(); i++) if (feet[i] == foot) half = Math.max(half, Math.abs(middles[i]));
-            half += 9;
-            int n = Math.clamp((int) (half * 2 / 5), 6, 64);
+            float foot = (rows - 1 - r) * ROW, half = halves[r] + 7;
+            int n = Math.clamp((int) (half * 2 / 5), 12, 72);
             for (int pass = 0; pass < 2; pass++) {
                 m.strand(n);
                 for (int j = 0; j < n; j++) {
-                    float q = j / (n - 1f), x = lerp(q, -half, half), wave = sin(x * .115f + r * 2);
-                    where(0, x, foot + 1.8f + 2.7f * wave, 0, 0, red, t, turn);
-                    float end = smooth(0, .05f, q) * smooth(1, .95f, q), z = SPOT[2] + 1.4f * cos(x * .115f + r * 2) + 1.0f;
-                    m.knot(j, SPOT[0], SPOT[1], z + (pass == 0 ? -.2f : 0), pass == 0 ? 4.8f : 1.75f, tint(pass == 0 ? mix(0x93A3C8, RED, red) : mix(0x14151E, 0x5A1622, red), 1, a * end * (pass == 0 ? .75f : 1)));
+                    float q = j / (n - 1f), x = lerp(q, -half, half), end = Math.abs(q * 2 - 1), loop = smooth(1 - 16 / half, 1, end), wave = sin(x * .16f + r * 2);
+                    // the last bit of it curls up beside the words
+                    where(0, x - Math.signum(x) * 5 * loop * loop, foot - 4.6f + 1.15f * wave + 9 * loop * loop, 0, 0, red, t, turn);
+                    m.knot(j, SPOT[0], SPOT[1], SPOT[2] + .8f * cos(x * .16f + r * 2) + (pass == 0 ? -.6f : .2f), (pass == 0 ? 4.6f : 1.35f) * thick,
+                            tint(pass == 0 ? mix(INK, DAY_RIM, day) : mix(mix(0x9DBBE0, 0x3B5A8C, day), RED, red), 1, a * smooth(1, .985f, end) * (pass == 0 ? .7f : 1)));
                 }
                 sew(m, pass == 0 ? SOFT : STRAND);
             }
@@ -348,7 +358,7 @@ final class EdictWordsLine {
 
     /** Light on the words while they are spoken, and red light when they are broken. */
     private void shine(LiveMesh glow, Place at, float sewn, float red, float t, float turn) {
-        float spoken = heard ? smooth(sewing() + 14, sewing(), t) * .30f : 0, a = at.alpha * (spoken + red * .60f);
+        float spoken = heard ? smooth(sewing() + 14, sewing(), t) * .30f : 0, a = at.alpha * (spoken * (1 - .8f * ink) + red * .60f * (1 - .5f * ink));
         if (a < .01f) return;
         for (int r = 0; r < rows; r++) {
             float foot = (rows - 1 - r) * ROW, from = Float.MAX_VALUE, to = -Float.MAX_VALUE;

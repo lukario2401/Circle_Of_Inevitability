@@ -133,6 +133,7 @@ public final class LadiesDump {
         line.age = (int) v[1];
         line.undone = (int) v[4];
         line.jerk = line.jerkO = (float) v[5];
+        line.ink = line.inkO = v[12] > .62 ? 1 : 0;
         EdictWordsLine.Place place = line.place(cx, cy, cz, (float) v[8], (float) v[9], v[6], 0, v[7], 1.8f, v[10] > 0, (int) v[11], 0);
         line.draw(MESHES[1], MESHES[2], place, cx, cy, cz, 0, 1, (float) v[12]);
         System.err.println("rows " + line.rows);
