@@ -183,6 +183,7 @@ public final class EternalEdictFxHighest {
     /** Outcomes that need a look of their own. The sky falls on it: a loose block of the sky, silver and heavy, comes down on the place after 'ticks'. */
     static void skyFalls(ServerLevel sl, Vec3 ground, int ticks) {
         int lands = Math.max(4, ticks);
+        boolean heard = !isQuiet();
         float turned = sl.getRandom().nextFloat() * 360f;
         ParticleShapes.model(sl, SKY_HOLE.scale(5f).lifetime(lands + 26).fade(2, 16).key(0, ModelFx.pose().scale(0.3f)).key(6, ModelFx.pose().scale(1f), ModelFx.Ease.OUT_BACK), ground.add(0, SKY_HEIGHT + 2.4, 0), turned, 0, 0);
         ParticleShapes.model(sl, SKY_PIECE.scale(2.7f).lifetime(lands + 1).fade(2, 0)                 // it tears loose, hangs crooked for a moment, and comes down
@@ -201,7 +202,7 @@ public final class EternalEdictFxHighest {
             ParticleShapes.burst(sl, GLINT, ground.add(0, 0.8, 0), 18, 0.08, 0.34);
             ParticleShapes.ring(sl, SCRAP.color(0xFF7F93B2), ground.add(0, 0.2, 0), 1.2, 12, 0.14);
         });
-        Later.run(sl, Math.max(0, lands - SKY_SOUND_LANDS), () -> play(sl, ground, "sky_falls", 1.8f, 1f));
+        if (heard) Later.run(sl, Math.max(0, lands - SKY_SOUND_LANDS), () -> play(sl, ground, "sky_falls", 1.8f, 1f));
     }
 
     /** Its heart stops: a drop hangs still, then falls. */
@@ -672,8 +673,11 @@ public final class EternalEdictFxHighest {
 
     /** Eternal Life: the body comes apart into the river; drops drift together at the place for 'ticks'. */
     static void intoTheRiver(ServerLevel sl, LivingEntity who, int ticks) {
+        intoTheRiver(sl, who, who.position(), ticks);
+    }
+
+    static void intoTheRiver(ServerLevel sl, LivingEntity who, Vec3 feet, int ticks) {
         float k = tall(who), yaw = who.getYRot();
-        Vec3 feet = who.position();
         int wait = Math.max(30, ticks);
         ParticleShapes.model(sl, pale(who, 16).fade(0, 14).key(16, ModelFx.pose().up(-0.5f * k).scale(0.95f), ModelFx.Ease.IN), feet, yaw, 0, 0);
         ParticleShapes.model(sl, BODY_OF_DROPS.scale(k).lifetime(20).fade(2, 0).during(0, 0, ModelFx.pose().frame(2)).key(4, ModelFx.pose().frame(2)).key(20, ModelFx.pose().frame(0), ModelFx.Ease.IN), feet, yaw, 0, 0);           // nothing but drops, and they fall
@@ -681,7 +685,7 @@ public final class EternalEdictFxHighest {
                 .during(0, wait - 22, ModelFx.pose().spin(360), ModelFx.Ease.IN_OUT), feet, yaw, 0, 0);                                       // but the river gives back what it is given
         ParticleShapes.model(sl, RIVER_POOL.scale(6.5f * k).lifetime(wait + 14).fade(8, 16).spin(0.5f).key(0, ModelFx.pose().scale(0.15f)).key(22, ModelFx.pose().scale(1f), ModelFx.Ease.OUT), feet.add(0, 0.05, 0), 0, 0, 0);
         ParticleShapes.model(sl, STREAMS.scale(7.5f * k).delay(14).lifetime(wait - 4).fade(18, 12).spin(-1.4f), feet.add(0, 0.09, 0), 0, 0, 0);
-        ParticleShapes.burst(sl, DROP, chest(who), 24, 0.03, 0.16);
+        ParticleShapes.burst(sl, DROP, feet.add(0, who.getBbHeight() * 0.62, 0), 24, 0.03, 0.16);
         ParticleShapes.model(sl, CUT_STRAND.scale(0.9f * k).lifetime(34).fade(1, 16).key(0, ModelFx.pose().frame(0)).key(34, ModelFx.pose().frame(3).up(-0.3f)), feet.add(0, who.getBbHeight() + 0.2, 0), yaw + 180, 0, 0);
         Later.repeat(sl, 20, wait - 10, t -> {
             ParticleShapes.model(sl, RIPPLE.scale(5f * k).lifetime(24).key(0, ModelFx.pose().scale(1f).alpha(0f)).key(8, ModelFx.pose().alpha(1f)).key(24, ModelFx.pose().scale(0.1f), ModelFx.Ease.IN), feet.add(0, 0.11, 0), t * 40, 0, 0);
@@ -692,8 +696,11 @@ public final class EternalEdictFxHighest {
 
     /** ...and they step out of it again, the three behind them for a breath. */
     static void outOfTheRiver(ServerLevel sl, LivingEntity who) {
+        outOfTheRiver(sl, who, who.position());
+    }
+
+    static void outOfTheRiver(ServerLevel sl, LivingEntity who, Vec3 feet) {
         float k = tall(who), yaw = who.getYRot(), size = 1.15f * k;
-        Vec3 feet = who.position();
         ParticleShapes.model(sl, pale(who, 16).fade(0, 12).key(0, ModelFx.pose().scale(1.15f)).key(10, ModelFx.pose().scale(1f), ModelFx.Ease.OUT), feet, yaw, 0, 0);
         ModelFx[] three = {WEAVER, GATHERER, JUDGE};
         for (int i = 0; i < 3; i++) {                                                         // the weaver, the gatherer, the judge, as they always stand
@@ -710,8 +717,9 @@ public final class EternalEdictFxHighest {
         }
         SpellFx.shockRing(sl, feet, 5 * k, SILVER, 14, 0);
         SpellFx.shockRing(sl, feet, 3.5 * k, RIVER, 16, 4);
-        ParticleShapes.burst(sl, DROP, chest(who), 26, 0.06, 0.26);
-        ParticleShapes.burst(sl, GLINT, chest(who), 16, 0.04, 0.2);
+        Vec3 middle = feet.add(0, who.getBbHeight() * 0.62, 0);
+        ParticleShapes.burst(sl, DROP, middle, 26, 0.06, 0.26);
+        ParticleShapes.burst(sl, GLINT, middle, 16, 0.04, 0.2);
         play(sl, feet, "out_of_river", 1.8f, 1f);
     }
 

@@ -10099,6 +10099,14 @@
       }
     ]
   },
+  "fate_spindle.hunter_leaves": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.hunter_leaves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/hunter_leaves"
+      }
+    ]
+  },
   "truth.coins": {
     "subtitle": "subtitles.circle_of_inevitability.truth.coins",
     "sounds": [

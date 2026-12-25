@@ -1,0 +1,387 @@
+The little of Minecraft, Forge and the mod that a class of looks touches, made of nothing: enough to compile and run it. stage.py cuts this file
+into classes: a line "== name" begins one, what stands under it is its source without the package line. A look that uses something new needs it here.
+
+== org.jspecify.annotations.Nullable
+import java.lang.annotation.*;
+@Target({ElementType.TYPE_USE, ElementType.PARAMETER, ElementType.METHOD, ElementType.FIELD}) public @interface Nullable {}
+
+== net.minecraft.world.phys.Vec3
+public class Vec3 {
+    public static final Vec3 ZERO = new Vec3(0, 0, 0);
+    public final double x, y, z;
+    public Vec3(double x, double y, double z) {
+        this.x = x; this.y = y; this.z = z;
+        if (Double.isNaN(x + y + z) || Double.isInfinite(x + y + z)) throw new IllegalStateException("a place that is no place");
+    }
+    public double x() { return x; }
+    public double y() { return y; }
+    public double z() { return z; }
+    public Vec3 add(Vec3 o) { return new Vec3(x + o.x, y + o.y, z + o.z); }
+    public Vec3 add(double a, double b, double c) { return new Vec3(x + a, y + b, z + c); }
+    public Vec3 subtract(Vec3 o) { return new Vec3(x - o.x, y - o.y, z - o.z); }
+    public Vec3 subtract(double a, double b, double c) { return new Vec3(x - a, y - b, z - c); }
+    public Vec3 scale(double k) { return new Vec3(x * k, y * k, z * k); }
+    public Vec3 reverse() { return scale(-1); }
+    public Vec3 multiply(double a, double b, double c) { return new Vec3(x * a, y * b, z * c); }
+    public Vec3 multiply(Vec3 o) { return multiply(o.x, o.y, o.z); }
+    public double dot(Vec3 o) { return x * o.x + y * o.y + z * o.z; }
+    public Vec3 cross(Vec3 o) { return new Vec3(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x); }
+    public double lengthSqr() { return dot(this); }
+    public double length() { return Math.sqrt(lengthSqr()); }
+    public double horizontalDistance() { return Math.sqrt(x * x + z * z); }
+    public Vec3 normalize() { return length() < 1e-5 ? ZERO : scale(1 / length()); }
+    public double distanceToSqr(Vec3 o) { return subtract(o).lengthSqr(); }
+    public double distanceToSqr(double a, double b, double c) { return distanceToSqr(new Vec3(a, b, c)); }
+    public double distanceTo(Vec3 o) { return subtract(o).length(); }
+    public Vec3 lerp(Vec3 o, double t) { return add(o.subtract(this).scale(t)); }
+    public Vec3 yRot(float a) { double c = Math.cos(a), s = Math.sin(a); return new Vec3(x * c + z * s, y, z * c - x * s); }
+    public static Vec3 directionFromRotation(float pitch, float yaw) {
+        double a = Math.toRadians(yaw), b = Math.toRadians(pitch);
+        return new Vec3(-Math.sin(a) * Math.cos(b), -Math.sin(b), Math.cos(a) * Math.cos(b));
+    }
+}
+
+== net.minecraft.world.phys.AABB
+public class AABB {
+    public final double minX, minY, minZ, maxX, maxY, maxZ;
+    public AABB(double a, double b, double c, double d, double e, double f) { minX = a; minY = b; minZ = c; maxX = d; maxY = e; maxZ = f; }
+    public AABB inflate(double k) { return new AABB(minX - k, minY - k, minZ - k, maxX + k, maxY + k, maxZ + k); }
+    public Vec3 getCenter() { return new Vec3((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2); }
+    public double getXsize() { return maxX - minX; }
+    public double getYsize() { return maxY - minY; }
+    public double getZsize() { return maxZ - minZ; }
+}
+
+== net.minecraft.util.Mth
+public class Mth {
+    public static float clamp(float v, float a, float b) { return Math.min(Math.max(v, a), b); }
+    public static double clamp(double v, double a, double b) { return Math.min(Math.max(v, a), b); }
+    public static int clamp(int v, int a, int b) { return Math.min(Math.max(v, a), b); }
+    public static int floor(double v) { return (int) Math.floor(v); }
+    public static int ceil(double v) { return (int) Math.ceil(v); }
+    public static float lerp(float t, float a, float b) { return a + t * (b - a); }
+    public static double lerp(double t, double a, double b) { return a + t * (b - a); }
+    public static float sin(double v) { return (float) Math.sin(v); }
+    public static float cos(double v) { return (float) Math.cos(v); }
+    public static float sqrt(float v) { return (float) Math.sqrt(v); }
+    public static float wrapDegrees(float v) { float f = v % 360; return f >= 180 ? f - 360 : f < -180 ? f + 360 : f; }
+}
+
+== net.minecraft.util.RandomSource
+public class RandomSource {
+    private final java.util.Random random;
+    public RandomSource(long seed) { random = new java.util.Random(seed); }
+    public float nextFloat() { return random.nextFloat(); }
+    public double nextDouble() { return random.nextDouble(); }
+    public double nextGaussian() { return random.nextGaussian(); }
+    public int nextInt(int n) { return random.nextInt(n); }
+    public int nextInt() { return random.nextInt(); }
+    public long nextLong() { return random.nextLong(); }
+    public boolean nextBoolean() { return random.nextBoolean(); }
+}
+
+== net.minecraft.resources.Identifier
+public record Identifier(String getNamespace, String getPath) {
+    public static Identifier parse(String s) { String[] p = s.split(":"); return new Identifier(p[0], p[1]); }
+    public static Identifier fromNamespaceAndPath(String a, String b) { return new Identifier(a, b); }
+    public String toString() { return getNamespace + ":" + getPath; }
+}
+
+== net.minecraft.core.BlockPos
+import net.minecraft.world.phys.Vec3;
+public class BlockPos {
+    public final int x, y, z;
+    public BlockPos(int x, int y, int z) { this.x = x; this.y = y; this.z = z; }
+    public String toShortString() { return x + ", " + y + ", " + z; }
+    public static BlockPos containing(double a, double b, double c) { return new BlockPos((int) Math.floor(a), (int) Math.floor(b), (int) Math.floor(c)); }
+    public static BlockPos containing(Vec3 v) { return containing(v.x, v.y, v.z); }
+}
+
+== net.minecraft.core.particles.ParticleType
+public class ParticleType<T> {}
+
+== net.minecraft.core.particles.ParticleOptions
+public interface ParticleOptions { ParticleType<?> getType(); }
+
+== net.minecraft.core.registries.Registries
+public class Registries { public static final Object TEST_FUNCTION = new Object(); }
+
+== net.minecraft.core.registries.BuiltInRegistries
+public class BuiltInRegistries {
+    public static class Sounds {
+        public <T> T wrapAsHolder(T sound) { return sound; }
+        public net.minecraft.resources.Identifier getKey(net.minecraft.sounds.SoundEvent e) { return new net.minecraft.resources.Identifier("mod", e.name()); }
+    }
+    public static final Sounds SOUND_EVENT = new Sounds();
+}
+
+== net.minecraft.sounds.SoundEvent
+public record SoundEvent(String name) {}
+
+== net.minecraft.sounds.SoundSource
+public enum SoundSource { PLAYERS }
+
+== net.minecraft.network.protocol.game.ClientboundSoundPacket
+public record ClientboundSoundPacket(net.minecraft.sounds.SoundEvent sound, Object source, double x, double y, double z, float volume, float pitch, long seed) {}
+
+== net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
+public record ClientboundSoundEntityPacket(net.minecraft.sounds.SoundEvent sound, Object source, net.minecraft.world.entity.Entity from, float volume, float pitch, long seed) {}
+
+== net.minecraft.network.protocol.game.ClientboundStopSoundPacket
+public record ClientboundStopSoundPacket(net.minecraft.resources.Identifier name, net.minecraft.sounds.SoundSource source) {}
+
+== net.minecraft.world.level.Level
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.server.level.ServerPlayer;
+public class Level {
+    public final java.util.List<ServerPlayer> players = new java.util.ArrayList<>();
+    public long time;
+    private final net.minecraft.util.RandomSource random = new net.minecraft.util.RandomSource(7);
+    public long getGameTime() { return time; }
+    public net.minecraft.util.RandomSource getRandom() { return random; }
+    public boolean isClientSide() { return false; }
+    public boolean noCollision(Object box) { return true; }
+    public void addParticle(ParticleOptions p, double a, double b, double c, double d, double e, double f) {}
+}
+
+== net.minecraft.server.level.ServerLevel
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.world.phys.Vec3;
+public class ServerLevel extends net.minecraft.world.level.Level {
+    public java.util.List<ServerPlayer> players() { return players; }
+    public <T extends ParticleOptions> int sendParticles(T p, double x, double y, double z, int n, double a, double b, double c, double speed) {
+        stage.Stage.particle(this, null, p, new Vec3(x, y, z), new Vec3(a, b, c));
+        return 1;
+    }
+    public <T extends ParticleOptions> boolean sendParticles(ServerPlayer viewer, T p, boolean far, boolean always, double x, double y, double z, int n, double a, double b, double c, double speed) {
+        stage.Stage.particle(this, viewer, p, new Vec3(x, y, z), new Vec3(a, b, c));
+        return true;
+    }
+    public void playSound(Object not, double x, double y, double z, net.minecraft.sounds.SoundEvent e, Object source, float volume, float pitch) { stage.Stage.sound(this, e.name()); }
+    public boolean addFreshEntity(Object one) { return true; }
+}
+
+== net.minecraft.world.entity.Entity
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.*;
+public class Entity {
+    private static int ids = 1;
+    public final int id = ids++;
+    public final java.util.UUID uuid = new java.util.UUID(5, id);
+    public Level lvl;
+    public Vec3 pos = Vec3.ZERO;
+    public float yRot, xRot, h = 1.8f, w = 0.6f;
+    public boolean dead, removed;
+    public int getId() { return id; }
+    public java.util.UUID getUUID() { return uuid; }
+    public Object getType() { return "minecraft:zombie"; }
+    public Level level() { return lvl; }
+    public Vec3 position() { return pos; }
+    public double getX() { return pos.x; }
+    public double getY() { return pos.y; }
+    public double getZ() { return pos.z; }
+    public double getY(double part) { return pos.y + h * part; }
+    public float getYRot() { return yRot; }
+    public float getXRot() { return xRot; }
+    public float getBbHeight() { return h; }
+    public float getBbWidth() { return w; }
+    public float getEyeHeight() { return h * 0.9f; }
+    public Vec3 getEyePosition() { return pos.add(0, getEyeHeight(), 0); }
+    public Vec3 getLookAngle() { return Vec3.directionFromRotation(xRot, yRot); }
+    public Vec3 getDeltaMovement() { return Vec3.ZERO; }
+    public AABB getBoundingBox() { return new AABB(pos.x - w / 2, pos.y, pos.z - w / 2, pos.x + w / 2, pos.y + h, pos.z + w / 2); }
+    public net.minecraft.util.RandomSource getRandom() { return lvl.getRandom(); }
+    public double distanceToSqr(Entity o) { return pos.distanceToSqr(o.pos); }
+    public double distanceToSqr(Vec3 o) { return pos.distanceToSqr(o); }
+    public float distanceTo(Entity o) { return (float) pos.distanceTo(o.pos); }
+    public boolean isAlive() { return !dead && !removed; }
+    public boolean isRemoved() { return removed; }
+    public void discard() { removed = true; }
+    public boolean onGround() { return true; }
+    public boolean isInvisible() { return false; }
+    public boolean hasCustomName() { return false; }
+}
+
+== net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.item.ItemStack;
+public class LivingEntity extends Entity {
+    public float yBodyRot;
+    public float getMaxHealth() { return 20; }
+    public float getHealth() { return 20; }
+    public boolean isBaby() { return false; }
+    public boolean isDeadOrDying() { return dead; }
+    public HumanoidArm getMainArm() { return HumanoidArm.RIGHT; }
+    public ItemStack getMainHandItem() { return ItemStack.EMPTY; }
+    public ItemStack getOffhandItem() { return ItemStack.EMPTY; }
+}
+
+== net.minecraft.world.entity.HumanoidArm
+public enum HumanoidArm { LEFT, RIGHT }
+
+== net.minecraft.world.item.ItemStack
+public class ItemStack {
+    public static final ItemStack EMPTY = new ItemStack();
+    public Object getItem() { return this; }
+    public boolean isEmpty() { return true; }
+}
+
+== net.minecraft.world.entity.player.Player
+public class Player extends net.minecraft.world.entity.LivingEntity {}
+
+== net.minecraft.server.level.ServerPlayer
+public class ServerPlayer extends net.minecraft.world.entity.player.Player {
+    public class Connection { public void send(Object packet) { stage.Stage.packet(ServerPlayer.this, packet); } }
+    public final Connection connection = new Connection();
+    public boolean hasDisconnected() { return false; }
+}
+
+== net.minecraft.world.entity.LightningBolt
+public class LightningBolt { public void snapTo(Object o) {} public void setVisualOnly(boolean b) {} }
+
+== net.minecraft.world.entity.EntitySpawnReason
+public enum EntitySpawnReason { TRIGGERED }
+
+== net.minecraft.world.entity.EntityTypes
+public class EntityTypes {
+    public static class Bolt { public LightningBolt create(Object level, Object why) { return null; } }
+    public static final Bolt LIGHTNING_BOLT = new Bolt();
+    public static final Object ZOMBIE = "minecraft:zombie";
+}
+
+== net.minecraft.world.entity.monster.zombie.Zombie
+public class Zombie extends net.minecraft.world.entity.LivingEntity {}
+
+== net.minecraft.gametest.framework.GameTestHelper
+public class GameTestHelper {
+    public final net.minecraft.server.level.ServerLevel level = new net.minecraft.server.level.ServerLevel();
+    public final java.util.List<java.util.Map.Entry<Long, Runnable>> later = new java.util.ArrayList<>();
+    public boolean succeeded;
+    public net.minecraft.server.level.ServerLevel getLevel() { return level; }
+    public void assertTrue(boolean right, String what) { if (!right) throw new AssertionError(what); }
+    public void succeed() { succeeded = true; }
+    public void runAfterDelay(long ticks, Runnable then) { later.add(java.util.Map.entry(level.time + ticks, then)); }
+}
+
+== net.minecraftforge.fml.common.Mod
+public @interface Mod {
+    @interface EventBusSubscriber { String modid() default ""; Bus bus() default Bus.FORGE; enum Bus { FORGE, MOD } }
+}
+
+== net.minecraftforge.eventbus.api.listener.SubscribeEvent
+public @interface SubscribeEvent {}
+
+== net.minecraftforge.event.level.LevelEvent
+public class LevelEvent { public static class Unload extends LevelEvent { public Object getLevel() { return null; } } }
+
+== net.minecraftforge.event.TickEvent
+public class TickEvent {
+    public static class LevelTickEvent {
+        public static class Post { public net.minecraft.world.level.Level level; public net.minecraft.world.level.Level level() { return level; } }
+    }
+}
+
+== net.minecraftforge.event.server.ServerStoppingEvent
+public class ServerStoppingEvent {}
+
+== net.minecraftforge.event.entity.player.PlayerEvent
+import net.minecraft.world.entity.player.Player;
+public class PlayerEvent {
+    public Player player;
+    public Player getEntity() { return player; }
+    public static class PlayerLoggedOutEvent extends PlayerEvent {}
+}
+
+== net.minecraftforge.registries.RegistryObject
+public record RegistryObject<T>(T get) implements java.util.function.Supplier<T> { public boolean isPresent() { return true; } }
+
+== net.minecraftforge.registries.DeferredRegister
+import java.util.*;
+import java.util.function.Supplier;
+public class DeferredRegister<T> {
+    public static final Map<String, Object> ALL = new LinkedHashMap<>();
+    public static <T> DeferredRegister<T> create(Object registry, String mod) { return new DeferredRegister<>(); }
+    public void register(String name, Supplier<? extends T> what) { ALL.put(name, what.get()); }
+}
+
+== net.lukario.circleofinevitability.CircleOfInevitability
+public class CircleOfInevitability {
+    public static final String MOD_ID = "circle_of_inevitability";
+    public static class Log {
+        public void error(String what, Object... with) {
+            System.out.println("ERROR " + what);
+            for (Object one : with) if (one instanceof Throwable t) t.printStackTrace(System.out);
+            stage.Stage.errors++;
+        }
+        public void warn(String what, Object... with) { error(what, with); }
+    }
+    public static final Log LOGGER = new Log();
+}
+
+== net.lukario.circleofinevitability.particles.ModParticles
+import net.minecraft.core.particles.ParticleType;
+import net.minecraftforge.registries.RegistryObject;
+public class ModParticles { public static final RegistryObject<ParticleType<?>> MODEL = new RegistryObject<>(new ParticleType<>()), SLASH = MODEL, FX = MODEL; }
+
+== net.lukario.circleofinevitability.sounds.PathwaySounds
+public class PathwaySounds { public static java.util.List<String> files(String prefix, Object group) { return new java.util.ArrayList<>(); } }
+
+== net.lukario.circleofinevitability.screen.ScreenImages
+import net.minecraft.world.entity.player.Player;
+public class ScreenImages {
+    public static void showFullScreen(Player p, String name, String picture, int ticks) { stage.Stage.screen(p, name, picture, ticks); }
+    public static void hide(Player p, String name) { stage.Stage.screen(p, name, null, 0); }
+}
+
+== net.lukario.circleofinevitability.combat.WhatHit
+public class WhatHit { public static Runnable carry(Runnable r) { return r; } }
+
+== net.lukario.circleofinevitability.combat.Echo
+public class Echo { public static Runnable carry(Runnable r) { return r; } }
+
+== net.lukario.circleofinevitability.combat.Deeds
+public class Deeds { public static Runnable carry(Runnable r) { return r; } }
+
+== net.lukario.circleofinevitability.combat.TestKit
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.phys.Vec3;
+public class TestKit {
+    public static ServerPlayer player(GameTestHelper h, String name) {
+        ServerPlayer p = new ServerPlayer();
+        p.lvl = h.level;
+        h.level.players.add(p);
+        stage.Stage.bodies.put(p.id, p);
+        return p;
+    }
+    public static Zombie dummy(GameTestHelper h, Object type, BlockPos at) {
+        Zombie z = new Zombie();
+        z.lvl = h.level; z.pos = new Vec3(at.x, at.y, at.z); z.h = 1.95f;
+        stage.Stage.bodies.put(z.id, z);
+        stage.Stage.foes.add(z);
+        return z;
+    }
+}
+
+== net.lukario.circleofinevitability.combat.Spells
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.phys.Vec3;
+import java.util.*;
+public class Spells {
+    public static final Vec3 UP = new Vec3(0, 1, 0);
+    public static Vec3 flatLook(Entity p) { return Vec3.directionFromRotation(0f, p.getYRot()); }
+    public static Vec3 rightOf(Entity p) { return flatLook(p).cross(UP).normalize(); }
+    public static float yawOf(Vec3 way) { return (float) Math.toDegrees(Math.atan2(-way.x, way.z)); }
+    public static Vec3 groundAt(LivingEntity caster, ServerLevel sl, Vec3 at) { return new Vec3(at.x, Math.min(at.y, 0), at.z); }
+    public static void sound(ServerLevel sl, Vec3 at, net.minecraft.sounds.SoundEvent e, float volume, float pitch) { sl.playSound(null, at.x, at.y, at.z, e, null, volume, pitch); }
+    public static List<LivingEntity> enemiesAround(LivingEntity caster, ServerLevel sl, Vec3 at, double radius) { return new ArrayList<>(stage.Stage.foes); }
+    public static void wave(LivingEntity caster, ServerLevel sl, Vec3 ground, double radius, int ticks, double height, java.util.function.Consumer<LivingEntity> hits) {
+        for (LivingEntity one : stage.Stage.foes) Later.run(sl, (int) Math.max(1, ticks * one.pos.distanceTo(ground) / radius), () -> hits.accept(one));
+    }
+    public static boolean strike(Object caster, Object victim, float amount) { throw new IllegalStateException("a look that strikes"); }
+}
+
+== net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictSensation
+public class EternalEdictSensation { public static int changeLeft(Object one) { return 0; } }

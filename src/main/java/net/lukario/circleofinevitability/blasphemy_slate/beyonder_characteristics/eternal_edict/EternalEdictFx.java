@@ -176,13 +176,33 @@ public final class EternalEdictFx {
     // Shared pieces
     // =========================
 
+    /** True while a look is shown without its sound (EternalEdictLooks: whoever borrows it has a sound of its own). */
+    private static boolean quiet;
+
+    /** Shows these looks without what they play at once. One that plays something later asks isQuiet() now and keeps the answer. */
+    static void quietly(Runnable looks) {
+        boolean before = quiet;
+        quiet = true;
+        try {
+            looks.run();
+        } finally {
+            quiet = before;
+        }
+    }
+
+    static boolean isQuiet() {
+        return quiet;
+    }
+
     /** One of the Pathway's own sounds (ModSounds.BLADE_OF_FATE), heard by everyone near. */
     static void play(ServerLevel sl, Vec3 at, String sound, float volume, float pitch) {
+        if (quiet) return;
         Spells.sound(sl, at, ModSounds.BLADE_OF_FATE.get(sound).get(), volume, pitch);
     }
 
     /** The same, heard by one player only. */
     static void playFor(ServerPlayer viewer, Vec3 at, String sound, float volume, float pitch) {
+        if (quiet) return;
         SpellFx.soundFor(viewer, at, ModSounds.BLADE_OF_FATE.get(sound), volume, pitch);
     }
 
@@ -264,6 +284,7 @@ public final class EternalEdictFx {
     /** Threads snap: used up on the target. */
     static void threadsSpent(ServerLevel sl, LivingEntity holder, LivingEntity target, int used) {
         if (used <= 0) return;
+        boolean heard = !isQuiet();
         Vec3 over = overhead(target, 0.22);
         ParticleShapes.modelOn(sl, STRANDS.scale(0.5f).lifetime(14).fade(1, 6)
                 .key(0, ModelFx.pose().frame(Math.min(used, 9) - 1)).key(4, ModelFx.pose().up(0.05f)).key(14, ModelFx.pose().up(-0.7f), ModelFx.Ease.IN),
@@ -272,7 +293,7 @@ public final class EternalEdictFx {
             Vec3 at = target.position().add(over).add(0, 0.42, 0);
             ParticleShapes.slash(sl, CUTTING.radius(0.7f), at.subtract(Spells.flatLook(holder).scale(0.7)), holder.getYRot(), 0, 8);
             ParticleShapes.burst(sl, SNIPPET, at, 3 + used * 2, 0.03, 0.12);
-            play(sl, at, "snap", 0.8f, SpellFx.wobble(1.1f));
+            if (heard) play(sl, at, "snap", 0.8f, SpellFx.wobble(1.1f));
         });
     }
 
@@ -513,7 +534,7 @@ public final class EternalEdictFx {
     }
 
     /** Seven strings shoot out of the ground round a creature and sound. */
-    private static void stringsUnder(ServerLevel sl, LivingEntity enemy) {
+    static void stringsUnder(ServerLevel sl, LivingEntity enemy) {
         float w = 1.15f * wide(enemy), h = Mth.clamp(enemy.getBbHeight() * 0.55f, 0.7f, 4f);
         ModelFx strings = STRINGS.scale(w, h, w).delay(2).lifetime(34).fade(1, 12)
                 .key(0, ModelFx.pose().up(-3f * h).frame(0)).key(5, ModelFx.pose().up(0), ModelFx.Ease.OUT);
@@ -632,7 +653,7 @@ public final class EternalEdictFx {
     }
 
     /** The cloth, its two ends streaming as long as it is worn. */
-    private static ModelFx cloth(LivingEntity player, int ticks) {
+    static ModelFx cloth(LivingEntity player, int ticks) {
         ModelFx cloth = EYE_CLOTH.scale(0.9375f * tall(player)).lifetime(ticks).tag(CLOTH_TAG).shownWhileHidden();
         int step = Math.max(12, ticks / 40);
         for (int i = 0; i * step <= ticks && i < 50; i++) cloth = cloth.key(i * step, ModelFx.pose().frame(i % 2), ModelFx.Ease.IN_OUT);
