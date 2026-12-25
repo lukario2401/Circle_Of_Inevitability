@@ -316,6 +316,11 @@ public final class FatedHunter implements UniquenessDrawback {
         if (hunt != null && !hunt.hunter.isRemoved() && hunt.hunter.isAlive()) fades(hunt.hunter);
     }
 
+    /** Nobody knows of the hunt any more, as after a restart. For game tests. */
+    static void forget(ServerPlayer player) {
+        HUNTS.remove(player);
+    }
+
     private static void fades(Mob hunter) {
         if (hunter.level() instanceof ServerLevel sl) puff(sl, hunter);
         FateSpindleFx.hunterLeaves(hunter);

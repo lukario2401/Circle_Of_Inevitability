@@ -218,6 +218,8 @@ public class CircleOfInevitability
         // ---- The Fate Spindle: one line for each part's tests
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindlePriceGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleSightGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleHunterGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleJudgementGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.TurningGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleWeavingGameTests.FUNCTIONS.register(modEventBus);
