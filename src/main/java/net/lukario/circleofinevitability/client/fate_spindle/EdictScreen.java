@@ -41,8 +41,8 @@ import java.util.Map;
  * last sentence is remembered until the game is closed.
  */
 public final class EdictScreen extends Screen {
-    private static final int MOST_W = 420, LEAST_W = 312, H = 232, HEAD = 15, DESK_H = 157, CELL_H = 27, LABEL_H = 9, WORDS_H = 32, CARD_H = 48;
-    private static final int BUTTON_W = 96, BUTTON_H = 20, COLUMNS = 5, CELL_LEAST = 47;
+    private static final int MOST_W = 420, LEAST_W = 316, H = 232, HEAD = 15, DESK_H = 157, CELL_H = 27, LABEL_H = 9, WORDS_H = 32, CARD_H = 48;
+    private static final int BUTTON_W = 96, BUTTON_H = 20, COLUMNS = 5, CELL_LEAST = 48;
     private static final int WHO = 0, WHEN = 1, THEN = 2, LAWS = 3;
     private static final String[] TITLES = {"Who", "When", "Then"};
     /** Rows that are seen at once, and where the first begins, from the top of the desk. */
@@ -62,6 +62,9 @@ public final class EdictScreen extends Screen {
 
     private record Notice(String text, int color) {}
 
+    /** A sentence as it stands under the desk. */
+    private record Written(String text, int room, float size, List<FormattedCharSequence> lines) {}
+
     /** What was picked last, here or on an earlier page. */
     private static Edict picked = new Edict(Edict.Who.ENEMIES, "strikes", "lightning");
 
@@ -69,6 +72,7 @@ public final class EdictScreen extends Screen {
     private final int[] first = new int[4];                         // the first row that is seen, of each band and of the laws
     private final Map<Identifier, Boolean> pictures = new HashMap<>();
     private EdictDeskPacket desk;
+    private @Nullable Written written;
     private long takenAt, askedAt, saidAt, pickedAt;
     private String said = "";
     private int band = WHEN, marked;                                // what the keys move: a band, or among the laws the marked one
@@ -83,7 +87,6 @@ public final class EdictScreen extends Screen {
         bands = List.of(who, when, then);
         if (Edicts.when(picked.when()) == null) picked = with(WHEN, when.getFirst().id);
         if (Edicts.then(picked.then()) == null) picked = with(THEN, then.getFirst().id);
-        desk = packet;
         take(packet, true);
     }
 
@@ -194,7 +197,8 @@ public final class EdictScreen extends Screen {
 
     // ---------- the laws that stand
 
-    private int left(int ticks) { return (int) Math.max(0, ticks - (gameTime() - takenAt)); }
+    /** What the server counted when it sent this, less what has passed since. */
+    private int still(int ticks) { return (int) Math.max(0, ticks - (gameTime() - takenAt)); }
 
     /** How many places hang on the right: as many as can stand at once. */
     private int places() {
@@ -223,7 +227,7 @@ public final class EdictScreen extends Screen {
         String why = Edicts.whyNot(picked);
         if (why != null) return why;
         if (isFull()) return (desk.most() == 1 ? "A law stands" : desk.most() + " laws stand") + " already. Take one back, or wait until one ends.";
-        int wait = left(desk.wait());
+        int wait = still(desk.wait());
         return wait > 0 ? "You can speak the next law in " + seconds(wait) + " s." : null;
     }
 
@@ -239,7 +243,7 @@ public final class EdictScreen extends Screen {
 
     // ---------- layout
 
-    private int w() { return Math.max(LEAST_W, Math.min(MOST_W, width - 8)); }
+    private int w() { return Math.max(LEAST_W, Math.min(MOST_W, width - 4)); }
     private int left() { return Math.max(0, (width - w()) / 2); }
     private int top() { return Math.max(0, (height - H) / 2); }
     private int lawsW() { return Math.clamp(w() / 5, 62, 84); }
@@ -381,7 +385,7 @@ public final class EdictScreen extends Screen {
     @Override
     public Component getNarrationMessage() {
         Law law = markedLaw();
-        if (law != null) return Component.literal("A law that stands: " + law.words() + " " + seconds(left(law.ticksLeft())) + " seconds left.");
+        if (law != null) return Component.literal("A law that stands: " + law.words() + " " + seconds(still(law.ticksLeft())) + " seconds left.");
         List<Notice> notices = notices();
         return Component.literal(Edicts.sentence(picked) + (notices.isEmpty() ? "" : " " + notices.getFirst().text));
     }
@@ -422,7 +426,7 @@ public final class EdictScreen extends Screen {
     private void desk(GuiGraphicsExtractor g, int mx, int my) {
         int x = deskX(), y = deskY(), w = deskW();
         g.fillGradient(x, y, x + w, y + DESK_H, DEEP, COLUMN);
-        corners(g, x, y, w, DESK_H);
+        corners(g);
         for (int band = WHO; band <= THEN; band++) {
             int beam = band == WHO ? y + 1 : y + BAND[band] - 5, seen = Math.min(columns(band), bands.get(band).size());
             int from = band == WHO ? cellX(WHO, 0) : x + 7 + font.width(TITLES[band]);
@@ -457,7 +461,8 @@ public final class EdictScreen extends Screen {
         boolean open = closed(band, index) == null;
         if (lit) {
             g.fill(x + 1, y, x + w - 1, y + CELL_H, open ? 0x608FB4D8 : 0x40D06070);
-            g.outline(x + 1, y, w - 2, CELL_H, open ? 0xC0D8E2EE : 0xA0D06070);
+            g.fill(x + 1, y, x + w - 1, y + 1, open ? 0xC0D8E2EE : 0xA0D06070);
+            g.fill(x + 1, y + CELL_H - 1, x + w - 1, y + CELL_H, open ? 0xC0D8E2EE : 0xA0D06070);
         } else if (over) g.fill(x + 1, y, x + w - 1, y + CELL_H, open ? 0x388FB4D8 : 0x20FFFFFF);
         int tint = open ? 0xFFFFFFFF : 0xFF50545E;
         Identifier drop = texture(FateSpindle.ID + (lit && open ? "/edict_drop_lit" : "/edict_drop"));
@@ -480,13 +485,12 @@ public final class EdictScreen extends Screen {
         g.text(font, letters, x + 8 - font.width(letters) / 2, y + 4, tint == 0xFFFFFFFF ? TEXT : LOCKED);
     }
 
-    private void corners(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+    /** The beads the beam of the first band hangs between. */
+    private void corners(GuiGraphicsExtractor g) {
         Identifier corners = texture(FateSpindle.ID + "/edict_corners");
         if (!there(corners)) return;
-        for (int i = 0; i < 4; i++) {
-            int right = i % 2, low = i / 2;
-            g.blit(RenderPipelines.GUI_TEXTURED, corners, right == 0 ? x : x + w - 16, low == 0 ? y : y + h - 16, right * 16f, low * 16f, 16, 16, 16, 16, 32, 32, 0x60FFFFFF);
-        }
+        g.blit(RenderPipelines.GUI_TEXTURED, corners, deskX(), deskY(), 0f, 0f, 16, 16, 16, 16, 32, 16, 0xB0FFFFFF);
+        g.blit(RenderPipelines.GUI_TEXTURED, corners, deskX() + deskW() - 16, deskY(), 16f, 0f, 16, 16, 16, 16, 32, 16, 0xB0FFFFFF);
     }
 
     /** From drop to drop and down into the sentence: one thread, with light running along it. After a new pick it is drawn anew. */
@@ -504,7 +508,7 @@ public final class EdictScreen extends Screen {
             for (double at = 0; at < length && done + at < shown; at++) {
                 int x = (int) Math.round(a[0] + (b[0] - a[0]) * at / length), y = (int) Math.round(a[1] + (b[1] - a[1]) * at / length);
                 boolean light = whole && (done + at - run + 2400) % 24 < 4;
-                g.fill(x, y, x + 1, y + (light ? 2 : 1), light ? 0xFFFFFFFF : whole ? 0xFFA8BCD4 : 0xFF8A4450);
+                g.fill(x, y, x + 1, y + (light ? 2 : 1), light ? 0xE0FFFFFF : whole ? 0xA0A8BCD4 : 0xB08A4450);
             }
             done += length;
         }
@@ -551,19 +555,19 @@ public final class EdictScreen extends Screen {
         if (law == markedLaw() || same) g.outline(x + 1, y, w - 2, CARD_H - 1, law == markedLaw() ? 0xFFFFFFFF : 0x90D8E2EE);
         int apart = (w - 13 - 48) / 2;
         if (edict != null) {
-            if (apart > 1) g.fill(x + 3, y + 10, x + 3 + 48 + 2 * apart, y + 11, 0x80D8E2EE);
-            for (int i = WHO; i <= THEN; i++) picture(g, iconOf(i, edict), x + 3 + i * (16 + apart), y + 2, 0xFFFFFFFF);
-            g.text(font, cut(edict.when().replace('_', ' '), w - 6), x + 4, y + 19, TEXT);
-            g.text(font, cut(edict.then().replace('_', ' '), w - 6), x + 4, y + 28, harm ? HARMS : BLESSES);
+            if (apart > 1) g.fill(x + 3, y + 9, x + 3 + 48 + 2 * apart, y + 10, 0x80D8E2EE);
+            for (int i = WHO; i <= THEN; i++) picture(g, iconOf(i, edict), x + 3 + i * (16 + apart), y + 1, 0xFFFFFFFF);
+            g.text(font, cut(edict.when().replace('_', ' '), w - 6), x + 4, y + 18, TEXT);
+            g.text(font, cut(edict.then().replace('_', ' '), w - 6), x + 4, y + 27, harm ? HARMS : BLESSES);
         }
         g.text(font, "x", x + w - 8, y + 1, cross ? 0xFFFFFFFF : CUT);
-        int left = left(law.ticksLeft()), room = w - 6;
+        int left = still(law.ticksLeft()), room = w - 6;
         boolean ends = left <= 200 && now() / 400 % 2 == 0;
-        g.text(font, clock(left), x + 4, y + 37, ends ? GOLD : DIM);
+        g.text(font, clock(left), x + 4, y + 36, ends ? GOLD : DIM);
         if (law.breaches() > 0) {
             String broken = "broken " + law.breaches();
             if (font.width(broken) + font.width(clock(left)) + 6 > room) broken = law.breaches() + "x";
-            g.text(font, broken, x + w - 4 - font.width(broken), y + 37, CUT);
+            g.text(font, broken, x + w - 4 - font.width(broken), y + 36, CUT);
         }
         int bar = Math.clamp((long) room * left / Math.max(1, law.ticks()), 0, room);
         g.fill(x + 3, y + CARD_H - 3, x + 3 + room, y + CARD_H - 2, DEEP);
@@ -596,17 +600,32 @@ public final class EdictScreen extends Screen {
         Edict other = wouldBe(mx, my);
         String text = law != null ? law.words() : Edicts.sentence(other != null ? other : picked);
         int color = law != null ? SILVER : other != null ? RIVER : Edicts.whyNot(picked) != null ? CUT : 0xFFFFFFFF;
-        for (float size : SIZES) {
-            List<FormattedCharSequence> lines = font.split(Component.literal(text), (int) ((w - 12) / size));
-            float high = (lines.size() * 10 - 2) * size;
-            if (high > WORDS_H - 4 && size > 1) continue;           // the largest letters in which all of it fits
-            g.pose().pushMatrix();
-            g.pose().translate(x + w / 2f, y + 1 + (WORDS_H - high) / 2f);
-            g.pose().scale(size, size);
-            for (int i = 0; i < Math.min(3, lines.size()); i++) g.text(font, lines.get(i), -font.width(lines.get(i)) / 2, i * 10, color);
-            g.pose().popMatrix();
-            return;
+        Written now = written(text, w - 12);
+        float high = high(now.lines.size(), now.size);
+        g.pose().pushMatrix();
+        g.pose().translate(x + w / 2f, y + 1 + (WORDS_H - high) / 2f);
+        g.pose().scale(now.size, now.size);
+        for (int i = 0; i < Math.min(3, now.lines.size()); i++) g.text(font, now.lines.get(i), -font.width(now.lines.get(i)) / 2, i * 10, color);
+        g.pose().popMatrix();
+    }
+
+    private static float high(int lines, float size) { return (lines * 10 - 2) * size; }
+
+    /** In the largest letters in which all of it fits, and its lines about as long as each other. */
+    private Written written(String text, int room) {
+        if (written != null && written.room == room && written.text.equals(text)) return written;
+        Component words = Component.literal(text);
+        float size = 1;
+        for (float one : SIZES) if (one > size && high(font.split(words, (int) (room / one)).size(), one) <= WORDS_H - 4) size = one;
+        int wide = (int) (room / size);
+        List<FormattedCharSequence> lines = font.split(words, wide);
+        for (int less = wide - 4; lines.size() > 1 && less > wide / 2; less -= 4) {
+            List<FormattedCharSequence> closer = font.split(words, less);
+            if (closer.size() > lines.size()) break;
+            lines = closer;
         }
+        written = new Written(text, room, size, lines);
+        return written;
     }
 
     // ---- the foot: what there is to know, and the button
@@ -616,7 +635,8 @@ public final class EdictScreen extends Screen {
         List<Notice> all = new ArrayList<>();
         if (!said.isEmpty() && now() - saidAt < SAID_FOR) all.add(new Notice(said, CUT));
         String why = Edicts.whyNot(picked);
-        if (why != null) all.add(new Notice(why, CUT));
+        if (why != null && all.isEmpty()) all.add(new Notice(why, CUT));
+        else if (why != null) return all;
         else if (isFull()) all.add(new Notice(missing(), CUT));
         else if (standsAlready()) all.add(new Notice("It stands already: spoken again, it takes its own place.", GOLD));
         Edicts.Then then = Edicts.then(picked.then());
@@ -637,7 +657,7 @@ public final class EdictScreen extends Screen {
     }
 
     private void button(GuiGraphicsExtractor g, int mx, int my) {
-        int x = buttonX(), y = footY(), wait = left(desk.wait());
+        int x = buttonX(), y = footY(), wait = still(desk.wait());
         boolean ready = missing() == null, over = onButton(mx, my);
         g.fill(x, y, x + BUTTON_W, y + BUTTON_H, ready ? SILVER : EDGE);
         g.fill(x + 1, y + 1, x + BUTTON_W - 1, y + BUTTON_H - 1, over && ready ? BUTTON_HOVER : BUTTON);
@@ -666,7 +686,7 @@ public final class EdictScreen extends Screen {
         if (place >= 0) {
             Law law = lawAt(place);
             tip(g, law == null ? "Room for another law." : onCross(mx, my, place) ? "Take it back. It ends at once; what you owe Fate for it stays."
-                    : law.words() + "\n" + clock(left(law.ticksLeft())) + " left of " + clock(law.ticks())
+                    : law.words() + "\n" + clock(still(law.ticksLeft())) + " left of " + clock(law.ticks())
                     + (law.breaches() == 0 ? "" : "\nBroken " + (law.breaches() == 1 ? "once" : law.breaches() + " times")), mx, my);
         } else if (onButton(mx, my)) {
             String missing = missing();

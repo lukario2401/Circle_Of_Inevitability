@@ -6,7 +6,7 @@ python3 tools/model_gen/fate_spindle/edict_icons.py src/main/resources/assets/ci
   textures/gui/fate_spindle/who_*.png, when_*.png, then_*.png   16x16: the three parts of a law (Edict.Who, EdictWhens, EdictThens)
   textures/gui/fate_spindle/write_an_edict.png                  32x32: the ability on R
   textures/gui/fate_spindle/edict_*.png                         the page itself: edict_drop and edict_drop_lit (9x14, what hangs beside
-                                                                a choice), edict_corners (32x32, its four corners), edict_quill (16x16)
+                                                                a choice), edict_corners (32x16, its upper two), edict_quill (16x16)
 
 What means the same as on the Loom is the Loom's own picture. To add one: a function under @small named when_<id> or then_<id>.
 """
@@ -259,17 +259,16 @@ def edict_drop(lit=False):
 
 
 def edict_corners():
-    """32 x 32: the four corners of the page, 16 x 16 each: a bead of silver and two threads that curl away from it."""
+    """32 x 16: the upper left corner of the desk and the right one: a bead of silver, and a thread that runs from it both ways until it is gone."""
     ink = lambda: Ink(16)
     lines = ink().line([(1.5, 2.5), (1.5, 16)], .9).line([(2.5, 1.5), (16, 1.5)], .9)
-    curl = ink().curve([(4.4, 15), (4.2, 9), (6.2, 5.6), (9.4, 4.4), (15, 4.4)], .75).curve([(6.2, 5.6), (8.4, 7.4), (7.6, 9.2), (6.2, 8.6), (6.4, 7.4)], .6)
-    beads = ink().dot(4.4, 15, .8).dot(15, 4.4, .8)
+    fade = np.clip(1.15 - np.add(*np.mgrid[0:16, 0:16]) / 16, 0, 1)
     knob = ink().dot(2, 2, 2)
-    one = stack(flat(curl.mask, RIVER, .8), flat(beads.mask, SILVER), flat(lines.mask, STEEL), edge(knob.mask), metal(knob.mask))
-    sheet = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
-    for x, y, turned in ((0, 0, one), (16, 0, one.transpose(Image.FLIP_LEFT_RIGHT)), (0, 16, one.transpose(Image.FLIP_TOP_BOTTOM)), (16, 16, one.transpose(Image.ROTATE_180))):
-        sheet.paste(turned, (x, y))
-    return sheet
+    left = stack(flat(lines.mask * fade, SILVER), edge(knob.mask), metal(knob.mask))
+    both = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
+    both.paste(left, (0, 0))
+    both.paste(left.transpose(Image.FLIP_LEFT_RIGHT), (16, 0))
+    return both
 
 
 ART = {'edict_drop': edict_drop, 'edict_drop_lit': lambda: edict_drop(True), 'edict_corners': edict_corners}
