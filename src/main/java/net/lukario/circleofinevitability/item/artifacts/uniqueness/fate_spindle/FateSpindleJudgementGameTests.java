@@ -22,12 +22,14 @@ import net.lukario.circleofinevitability.status.ConjuredWeapon;
 import net.lukario.circleofinevitability.status.DeathWard;
 import net.lukario.circleofinevitability.status.Exile;
 import net.lukario.circleofinevitability.status.FateThreads;
+import net.lukario.circleofinevitability.status.MaxHealthDrain;
 import net.lukario.circleofinevitability.status.NoHeal;
 import net.lukario.circleofinevitability.status.Slumber;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -178,6 +180,10 @@ public final class FateSpindleJudgementGameTests {
         h.assertTrue(!worn.isAlive(), "One already below 4% ends");
         SpindleBlade.judge(p, low);
         h.assertTrue(!low.isAlive(), "So does the one on its sliver, at the next judgement");
+        Mob scarred = husk(h, 0, 1, 160, 160);
+        MaxHealthDrain.drain(scarred, Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "spindle_judgement_test"), 40);
+        h.assertTrue(scarred.getMaxHealth() == 120 && Executions.isBoss(scarred), "A boss whose full health was cut down is a boss still");
+        h.assertTrue(Executions.end(p, scarred, .3f) == Executions.Outcome.STRUCK && scarred.isAlive(), "And no end kills it: " + scarred.getHealth());
         h.succeed();
     }
 

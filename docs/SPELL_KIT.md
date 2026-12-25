@@ -6572,7 +6572,7 @@ The three that judge answer `SPARED` (may not be judged, or not below the line),
 | Who | What happens |
 | --- | --- |
 | An ordinary creature | dies as an execution kills (`Spells.execute`): no ward, shield or armor helps |
-| A boss | never dies outright. `stroke` and `end` take their share at most and always leave it 1 health (`SLIVER`). Only `finish` ends one, when it is already below the boss's own line; pass 0 for "no boss, ever" |
+| A boss | never dies outright. `stroke` and `end` take their share at most and always leave it 1 health (`SLIVER`). Only `finish` ends one, when it is already below the boss's own line; pass 0 for "no boss, ever". One whose full health was cut down (a scar, `MaxHealthDrain`) is a boss still |
 | A player | dies of an ordinary killing blow that nothing softens (`Spells.strikeWhole`), so every save is asked. For a second after one, `finish` leaves them alone: a totem leaves half a heart, and a second blow would make it worthless |
 | One of a stronger Sequence | takes less from a `stroke` (and the boss's share shrinks), its line lies lower, and `end` costs it a share of its health instead of its life |
 | A friend, a creative player, a spectator | nothing |

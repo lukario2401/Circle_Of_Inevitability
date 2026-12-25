@@ -3,6 +3,9 @@ package net.lukario.circleofinevitability.combat;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingUseTotemEvent;
@@ -75,9 +78,25 @@ public final class Executions {
                 && !(one instanceof Player player && player.getAbilities().invulnerable) && Spells.isEnemy(judge, one);
     }
 
-    /** A boss, by these rules: never a player. */
+    /** A boss, by these rules: never a player, and one whose full health was cut down (a scar, a drain) is a boss still. */
     public static boolean isBoss(LivingEntity one) {
-        return !(one instanceof Player) && Spells.isBoss(one);
+        return !(one instanceof Player) && (Spells.isBoss(one) || wholeHealth(one) > Spells.BOSS_HEALTH);
+    }
+
+    /** Its full health without whatever takes from it now. */
+    private static double wholeHealth(LivingEntity one) {
+        AttributeInstance max = one.getAttribute(Attributes.MAX_HEALTH);
+        if (max == null) return one.getMaxHealth();
+        double added = max.getBaseValue(), more = 1, times = 1;
+        for (AttributeModifier change : max.getModifiers()) {
+            if (change.amount() <= 0) continue;
+            switch (change.operation()) {
+                case ADD_VALUE -> added += change.amount();
+                case ADD_MULTIPLIED_BASE -> more += change.amount();
+                case ADD_MULTIPLIED_TOTAL -> times *= 1 + change.amount();
+            }
+        }
+        return added * more * times;
     }
 
     /** How much of a judgement gets through to this one: all of it (1), or 15% less for each Sequence it stands above the judge (0.4 at least). */
