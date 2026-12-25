@@ -728,7 +728,8 @@ Zone.at(ground, 8)                                       // its middle on the gr
 |---|---|
 | `Zone.at(ground, radius)` | A zone lying on the ground. Nothing happens until `.open(...)` |
 | `Zone.around(entity, radius)` | A zone that goes with an entity (an aura). Its middle is always at that entity's feet. It ends when the entity dies |
-| `.height(blocks)` | How far above its ground it still catches someone (default 4). It always reaches 1.5 blocks below, for slopes |
+| `.height(blocks)` | How far above its ground it still catches someone (default 4) |
+| `.depth(blocks)` | How far below its ground it still catches someone (default 1.5, for slopes). A wide aura that goes over hills wants more (the Fate Spindle's small river) |
 | `.lasts(ticks)` | How long it stays (default 200) |
 | `.every(ticks)` | How often it acts (default 10) |
 | `.affects(entity -> ...)` | Who it acts on, instead of the owner's enemies. The owner is never one of them |

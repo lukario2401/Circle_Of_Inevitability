@@ -30,6 +30,7 @@ import java.util.function.Predicate;
  *
  *   Zone.at(ground, 8)                              // its middle on the ground, and how far it reaches (blocks)
  *           .height(5)                              // how far above the ground it still catches someone (default 4)
+ *           .depth(3)                               // and how far below it (default 1.5)
  *           .lasts(300)                             // ticks (default 200)
  *           .every(10)                              // how often it acts, in ticks (default 10)
  *           .onEnter(enemy -> ...)                  // someone stepped in
@@ -142,9 +143,15 @@ public final class Zone {
 
     // ---------- setting it up ----------
 
-    /** How far above its ground it still catches someone, in blocks. (It always reaches 1.5 blocks below, for slopes.) */
+    /** How far above its ground it still catches someone, in blocks. (It reaches 1.5 blocks below, for slopes: depth.) */
     public Zone height(double blocks) {
         this.above = Math.max(0.5, blocks);
+        return this;
+    }
+
+    /** How far below its ground it still catches someone, in blocks (default 1.5): for a wide aura that goes over hills. */
+    public Zone depth(double blocks) {
+        this.below = Math.max(0, blocks);
         return this;
     }
 
@@ -261,8 +268,8 @@ public final class Zone {
     }
 
     /**
-     * True if 'at' lies in this player's zone: within its radius across, and between 1.5 blocks under its ground and
-     * its height above. For "is this one standing in my field" outside the zone's own beat (a hurt event, a cost).
+     * True if 'at' lies in this player's zone: within its radius across, and between its depth (1.5 blocks) under its
+     * ground and its height above. For "is this one standing in my field" outside the zone's own beat (a hurt event, a cost).
      */
     public static boolean covers(LivingEntity owner, String name, Vec3 at) {
         Zone zone = find(owner, name);

@@ -218,6 +218,11 @@ public final class EternalEdictJudgement {
         return Zone.isOpen(player, RIVER);
     }
 
+    /** As riverRuns, for whoever has a river of their own that should lie still meanwhile. */
+    public static boolean greatRiverRuns(ServerPlayer player) {
+        return riverRuns(player);
+    }
+
     private static void flows(River river, double radius, int left) {
         river.flow = Spells.flatLook(river.owner);
         river.beads = 0;
@@ -245,8 +250,12 @@ public final class EternalEdictJudgement {
 
     /** The current takes hold: it is never faster than the current itself. */
     static void push(LivingEntity one, Vec3 flow) {
-        if (Spells.cannotBeMoved(one) || one.isPassenger()) return;
-        double strength = Spells.isBoss(one) ? CURRENT_BOSS : CURRENT;
+        current(one, flow, Spells.isBoss(one) ? CURRENT_BOSS : CURRENT);
+    }
+
+    /** The same current for other rivers of fate (the Fate Spindle's small one): 'strength' blocks a tick along 'flow' (flat, of length 1), given anew each beat. */
+    public static void current(LivingEntity one, Vec3 flow, double strength) {
+        if (strength <= 0 || Spells.cannotBeMoved(one) || one.isPassenger()) return;
         Vec3 now = one.getDeltaMovement();
         double along = now.x * flow.x + now.z * flow.z;
         if (along >= strength) return;
