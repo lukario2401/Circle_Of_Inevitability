@@ -240,17 +240,20 @@ public final class FateSpindleJudgementGameTests {
         h.assertTrue(!SpindlePowers.castNow(p, "blade_of_fate"), "Nobody there: nothing is cast");
         p.lookAt(EntityAnchorArgument.Anchor.EYES, one.getEyePosition());
         h.assertTrue(SpindlePowers.castNow(p, "blade_of_fate"), "It is cast");
-        h.assertTrue(near(one, 149 - SpindleTuning.BLADE_DAMAGE * (1 + 3 * SpindleTuning.BLADE_PER_THREAD)), "Past armour, more for three threads: " + one.getHealth());
-        h.assertTrue(one.getActiveEffects().isEmpty() && !DeathWard.isArmed(one), "Every buff and ward is gone");
-        int left = NoHeal.ticksLeft(one);
-        h.assertTrue(left > SpindleTuning.BLADE_NO_HEAL_SECONDS * 20 - 5 && left <= SpindleTuning.BLADE_NO_HEAL_SECONDS * 20, "It cannot heal: " + left);
-        float now = one.getHealth();
-        one.heal(10);
-        h.assertTrue(one.getHealth() == now, "Not at all");
-        h.assertTrue(FateThreads.count(p, one) == 3, "The threads are kept");
-        SpindleBlade.cutThrough(p, boss);
-        h.assertTrue(near(boss, 200 - 200 * SpindleTuning.BLADE_BOSS_SHARE) && NoHeal.isApplied(boss), "A boss: 12% at most, " + boss.getHealth());
-        h.succeed();
+        h.assertTrue(one.getHealth() == 149, "The blade is only raised yet");
+        h.runAfterDelay(FateSpindleFx.GREAT_BLADE_LANDS + 1, () -> {
+            h.assertTrue(near(one, 149 - SpindleTuning.BLADE_DAMAGE * (1 + 3 * SpindleTuning.BLADE_PER_THREAD)), "Past armour, more for three threads: " + one.getHealth());
+            h.assertTrue(one.getActiveEffects().isEmpty() && !DeathWard.isArmed(one), "Every buff and ward is gone");
+            int left = NoHeal.ticksLeft(one);
+            h.assertTrue(left > SpindleTuning.BLADE_NO_HEAL_SECONDS * 20 - 5 && left <= SpindleTuning.BLADE_NO_HEAL_SECONDS * 20, "It cannot heal: " + left);
+            float now = one.getHealth();
+            one.heal(10);
+            h.assertTrue(one.getHealth() == now, "Not at all");
+            h.assertTrue(FateThreads.count(p, one) == 3, "The threads are kept");
+            SpindleBlade.cutThrough(p, boss);
+            h.assertTrue(near(boss, 200 - 200 * SpindleTuning.BLADE_BOSS_SHARE) && NoHeal.isApplied(boss), "A boss: 12% at most, " + boss.getHealth());
+            h.succeed();
+        });
     }
 
     /** A ward they wear answers the cut before it is stripped. */

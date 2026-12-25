@@ -90,8 +90,8 @@ public final class FateSpindleFx {
     private static final int MOVEMENT = 100, GRAND = 520;
     /** The women stand up so many ticks after the eye began to open, and one steps forward as long after that. */
     private static final int STANDS_UP = 13;
-    /** Blade of Fate: so many ticks after it is raised it comes down (sounds.py). */
-    private static final int GREAT_BLADE_LANDS = 8;
+    /** Blade of Fate: so many ticks after it is raised it comes down (sounds.py), and SpindleBlade cuts with it. */
+    static final int GREAT_BLADE_LANDS = 8;
     /** The hand of Fate: its size, how high it waits, how low it has come when the time is up. */
     private static final float HAND_SIZE = 2.15f, HAND_WAITS = 14f, HAND_NEAR = 5f;
     /** The colour of each woman; the last is nobody's. */
@@ -160,7 +160,7 @@ public final class FateSpindleFx {
         return model.glow().unshaded().seeThrough();
     }
 
-    private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", FALLING = "fs_falling", RESTING = "fs_rest_", AIMS = "fs_aims", LIVED = "fs_lived", RISING = "fs_rising";
+    private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", RESTING = "fs_rest_", AIMS = "fs_aims", LIVED = "fs_lived", RISING = "fs_rising";
     private static final String WEB_TAG = "fs_web", TIE_TAG = "fs_tie", SCAR_TAG = "fs_scar", BROKEN_TAG = "fs_broken", FEAR_TAG = "fs_fear", LIPS_TAG = "fs_lips", CLOTH_TAG = "fs_cloth", UNHEALED_TAG = "fs_unhealed",
             HAND_TAG = "fs_hand", CORD_TAG = "fs_cord";
 
@@ -1206,7 +1206,14 @@ public final class FateSpindleFx {
     }
 
     /** A law that blesses came true on this one (the bearer or a friend, or a foe under a law for everyone), with this Then (its id). */
-    public static void edictBlesses(Player player, LivingEntity blessed, String then) {}
+    public static void edictBlesses(Player player, LivingEntity blessed, String then) {
+        ServerLevel sl = level(blessed);
+        if (sl == null || !SHOWN.rarely(sl, "blesses" + blessed.getUUID(), 10) || !SHOWN.few(sl, "blesses", 6)) return;
+        ParticleShapes.slashBetween(sl, SHINE.lifetime(14).sweep(3), chest(blessed).add(0, 5, 0), chest(blessed));                              // the law answers from above, and kindly
+        SpellFx.closingRing(sl, blessed.position(), 1.6 * wide(blessed), SILVER, 10, 0);
+        scatter(sl, MENDING, blessed, 10, 0.03);
+        sound(sl, chest(blessed), "weave_true_good", 0.6f, 1.12f);
+    }
 
     /** This Edict no longer stands. */
     public static void edictEnds(Player player, int slot) {
@@ -1748,7 +1755,6 @@ public final class FateSpindleFx {
         int cuts = GREAT_BLADE_LANDS;
         Vec3 look = Spells.flatLook(player), shoulder = player.position().add(0, player.getBbHeight() * 0.72, 0).add(look.scale(0.35)).add(Spells.rightOf(player).scale(0.55 * spindleSide(player)));       // (beside their own eyes)
         boolean there = foe != null && foe.level() == sl;
-        if (there) SHOWN.going(sl, FALLING + foe.getUUID(), foe, cuts, cuts, t -> {});
         Vec3 at = there ? chest(foe) : shoulder.add(look.scale(2.6));
         Vec3 way = at.subtract(shoulder).multiply(1, 0, 1);
         float yaw = way.lengthSqr() < 0.01 ? player.getYRot() : Spells.yawOf(way);
@@ -1777,17 +1783,10 @@ public final class FateSpindleFx {
         sound(sl, at, "blade_of_fate", 1.5f, 1f);
     }
 
-    /** The great blade is still on its way down to this one: what it did to them is seen when it lands. True if the look has to wait for that. */
-    private static boolean waits(ServerLevel sl, LivingEntity foe, Runnable look) {
-        if (!SHOWN.isGoing(FALLING + foe.getUUID())) return false;
-        Later.run(sl, GREAT_BLADE_LANDS, look);
-        return true;
-    }
-
     /** So many blessings were cut from it. */
     public static void blessingsCut(LivingEntity foe, int count) {
         ServerLevel sl = level(foe);
-        if (sl == null || count <= 0 || waits(sl, foe, () -> blessingsCut(foe, count)) || !SHOWN.rarely(sl, "blessings" + foe.getUUID(), 3)) return;
+        if (sl == null || count <= 0 || !SHOWN.rarely(sl, "blessings" + foe.getUUID(), 3)) return;
         int rings = Math.min(count, 4);
         float w = 0.95f * wide(foe);
         for (int i = 0; i < rings; i++) {                                                          // each was a ribbon round it
@@ -1806,7 +1805,7 @@ public final class FateSpindleFx {
     /** Nothing heals it for so long. */
     public static void noHealing(LivingEntity foe, int ticks) {
         ServerLevel sl = level(foe);
-        if (sl == null || waits(sl, foe, () -> noHealing(foe, ticks - GREAT_BLADE_LANDS))) return;
+        if (sl == null) return;
         int lasts = Math.max(30, ticks);
         float k = sign(foe);
         ParticleShapes.clearModels(sl, foe, UNHEALED_TAG);

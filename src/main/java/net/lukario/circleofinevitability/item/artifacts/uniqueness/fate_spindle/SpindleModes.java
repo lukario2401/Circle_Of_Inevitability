@@ -19,7 +19,7 @@ public final class SpindleModes {
     private SpindleModes() {}
 
     /** The eye takes this long to close (only a look: it is sealed at once). Less than the 3 s before it can be switched again. */
-    private static final int CLOSES = 30;
+    private static final int CLOSES = 56;
     /** Who last saw the eye refuse to close. */
     private static final PlayerMap<Long> TRIED = PlayerMap.untilLogout();
 

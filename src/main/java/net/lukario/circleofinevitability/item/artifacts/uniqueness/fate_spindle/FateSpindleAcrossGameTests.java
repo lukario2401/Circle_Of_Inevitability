@@ -485,7 +485,12 @@ public final class FateSpindleAcrossGameTests {
             h.assertTrue(FateSymphony.play(p, foe, sl, () -> {}), "It plays");
             playOn(p, SpindleTuning.SYMPHONY_TICKS);
         });
-        costs(h, p, "Blade of Fate", 0, 0, 0, () -> h.assertTrue(SpindlePowers.castNow(p, "blade_of_fate") && foe.getHealth() < 1000, "It cuts"));
+        costs(h, p, "Blade of Fate", 0, 0, 0, () -> {
+            float before = foe.getHealth();
+            h.assertTrue(SpindlePowers.castNow(p, "blade_of_fate"), "It is raised");
+            SpindleBlade.cutThrough(p, foe);
+            h.assertTrue(foe.getHealth() < before, "It cuts");
+        });
         costs(h, p, "The Fork", 0, 0, 0, () -> h.assertTrue(fork(p) && fork(p), "There and back"));
         costs(h, p, "New Fate", 0, 0, 0, () -> h.assertTrue(SpindleFutures.take(p, "mountain", () -> {}), "Lived"));
         SpindleFutures.end(p);

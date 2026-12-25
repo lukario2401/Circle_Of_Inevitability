@@ -1635,7 +1635,7 @@ is the mirror of a right hand's.
 | The Weaver leads | A blind eye; a small cloth with an eye in it grows off the cop, over and under |
 | The Judge leads | A pupil like a spindle in a thin red ring; one thread turns black and hangs plumb, the iron is drawn out into a blade with red edges |
 | A fate is played | Every loose thread is a string from the collar to a pin of the whorl, and trembles |
-| Being sealed | The whorl spins the other way, fast, and winds the thread back on while the eye sinks shut (30 ticks, only a look) |
+| Being sealed | The whorl spins the other way, fast, and winds the thread back on while the eye sinks shut (56 ticks, only a look) |
 
 The eye notices who stands before it within 14 blocks, and in your own hand it glances where you turn. When another woman takes the
 lead it blinks, and opens as hers.

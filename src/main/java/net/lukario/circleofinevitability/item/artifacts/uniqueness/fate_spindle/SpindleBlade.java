@@ -53,7 +53,8 @@ import java.util.WeakHashMap;
  * put by. A blow somebody holds back (combat/FiledDamage) is judged when it strikes, and only its edge comes with it when it lands.
  *
  * BLADE OF FATE (bladeOfFate, on R): BLADE_DAMAGE past armour, 10% more for each thread held of it, every buff and ward gone, and
- * nothing heals it for BLADE_NO_HEAL_SECONDS. Struck first and stripped after, for the same reason.
+ * nothing heals it for BLADE_NO_HEAL_SECONDS. It is raised at once and comes down FateSpindleFx.GREAT_BLADE_LANDS ticks later, wherever
+ * the foe is by then; a bearer who dies or leaves first never brings it down. Struck first and stripped after, for the same reason.
  *
  * The Judge's work is counted by JudgesHand from the harm itself, whichever of these did it.
  */
@@ -197,14 +198,17 @@ public final class SpindleBlade {
             FateSpindleFx.fails(player);
             return false;
         }
-        cutThrough(player, foe);
+        FateSpindleFx.bladeOfFate(player, foe);
+        SpindleFoes.fought(player);                             // the blade is raised: the fight is on
+        Later.run(sl, FateSpindleFx.GREAT_BLADE_LANDS, () -> {
+            if (Spells.casterStillHere(player, sl) && foe.level() == sl && Executions.mayJudge(player, foe)) cutThrough(player, foe);
+        });
         return true;
     }
 
-    /** One huge cut. */
+    /** One huge cut, as the blade comes down. */
     static void cutThrough(ServerPlayer player, LivingEntity foe) {
         float power = FateSpindle.power(player), grip = 1 + SpindleTuning.BLADE_PER_THREAD * SpindleThreads.count(player, foe);
-        FateSpindleFx.bladeOfFate(player, foe);
         SpindleFoes.fought(player);                             // held back or shrugged off, it was an attack
         Executions.stroke(player, foe, SpindleTuning.BLADE_DAMAGE * power * grip, SpindleTuning.BLADE_BOSS_SHARE);
         if (!foe.isAlive()) return;
