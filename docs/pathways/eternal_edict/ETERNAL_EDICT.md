@@ -256,7 +256,8 @@ ability says or shows what is coming, and each has an answer.
 | 6 | Bend Fate 4, Fated Meeting 4: from afar it is suddenly before you | Tie Fates 4: you bear a third of what you do to it, until a blow that nothing stops (an execution, Final Judgement) cuts the tie. Mythical Form 4: 20 s |
 | 7 | Sever 1: with 3 threads or more, cuts fortune, power or life. Final Judgement 0: 2 s of dark, then the blade | When You Strike Me 3: the sky falls where you stood, so step aside. You Always Feared Me 2 |
 
-What has no hand-made version gets a short one from `MobAutoKit`. The pathway has no Uniqueness yet, so its bosses drop none.
+What has no hand-made version gets a short one from `MobAutoKit`. Bosses of Sequence 0 and 1 drop the
+pathway's Uniqueness, [The Fate Spindle](../../SEALED_ARTIFACTS.md#the-fate-spindle-uniqueness).
 
 ## Looks and sounds
 

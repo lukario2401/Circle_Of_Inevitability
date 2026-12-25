@@ -1549,6 +1549,34 @@ Every number, how they add up and what the balance pass changed: [LAST_HOURGLASS
 join in `HourglassWiring`. Tests: `-PonlyTests=last_hourglass`.
 Outbreak, Collapse, Hollow Leader and Sand Husks in full: [LAST_HOURGLASS_HUSKS.md](LAST_HOURGLASS_HUSKS.md).
 
+## The Fate Spindle (Uniqueness)
+
+**Item id:** `circle_of_inevitability:fate_spindle`
+
+```text
+/give @s circle_of_inevitability:fate_spindle
+```
+
+The Uniqueness of the **Eternal Edict** Pathway ([ETERNAL_EDICT.md](pathways/eternal_edict/ETERNAL_EDICT.md)): a spindle wound
+with faintly shining threads, a closed eye carved into its head (luka, 2026-12-25). It drops from Eternal Edict Beyonder bosses of
+Sequence 0 and 1 killed by a player.
+
+Held in **either hand** it is awake. Anywhere else on you it is **dormant**: half strength, and R does not reach it. It works for
+any Pathway or none; for an Eternal Edict player everything it does is 1.5x as strong.
+
+| Do | What happens |
+| --- | --- |
+| **R** | casts the ability you picked |
+| **Sneak + R** | opens the list of its abilities (those that need the open eye are grey while it is sealed) |
+| **Sneak + right-click** in hand | opens the eye at once; the same again closes it, but only **30 s** after the last blow given or taken |
+
+It has no meter. Tooltip: **Shift** for its powers, **Alt** for its price.
+
+<!-- fate spindle: the parts' tables go here (part 1, at the join) -->
+
+Every number: [FATE_SPINDLE_TUNING.md](FATE_SPINDLE_TUNING.md) (`SpindleTuning`). Code: `item/artifacts/uniqueness/fate_spindle/`; the parts
+join in `SpindleWiring`, the abilities in `SpindlePowers`. Tests: `-PonlyTests=fate_spindle`.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Darkness) and **Death** (Death) Pathways hold back what sealed
@@ -2091,6 +2119,21 @@ is told once each time: `SEALED` (only the unsealed half ends), `PUT_AWAY`, `DEA
 `DIMENSION`. Its core boon watches once a second (`second` while carried, `idle` when not) and three events tell the rest.
 `HourglassFoes` is the matching one place for who is a foe, whether there is a fight and how long it has lasted.
 `MeterTooltip` shows the state of any passive Uniqueness with modes ("Now: Sealed") and says "It has no meter" for one without.
+
+### Modes and abilities at once (The Fate Spindle)
+
+A Uniqueness with `.mode(...)` used to switch its mode with R. `.castsInModes()` gives R back to its abilities:
+
+```java
+Uniqueness.create("my_one", "My Uniqueness").castsInModes().castsOnlyFromKey()
+        .mode("Sealed", 0xC8CCD8).mode("Unsealed", 0x7FA8E8)
+        .power(UniquePower.of("my_one/cut", ...))                  // answers in every mode
+        .power(UniquePower.of("my_one/great_cut", ...), 1);        // only in mode 1, grey in the list until then
+```
+
+R casts the pick, sneak + R opens the list, sneak + right-click in hand switches the mode (every downside may still refuse it:
+`refusesModeSwitch`). Each mode keeps its own pick; picking an ability that answers in every mode picks it for all of them. The
+tooltip names the state, and the abilities of a later mode on a line of their own.
 
 ## Validation
 
