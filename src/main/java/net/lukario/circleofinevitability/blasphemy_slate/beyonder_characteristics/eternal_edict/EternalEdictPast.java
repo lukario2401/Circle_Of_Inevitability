@@ -339,11 +339,14 @@ public final class EternalEdictPast {
     static final class Living {
         final LivingEntity who;
         final NewFate fate;
+        /** Told once when it is over, however that came about; or null. */
+        final @Nullable Runnable over;
         int seconds;
 
-        Living(LivingEntity who, NewFate fate) {
+        Living(LivingEntity who, NewFate fate, @Nullable Runnable over) {
             this.who = who;
             this.fate = fate;
+            this.over = over;
         }
 
         ServerLevel level() { return (ServerLevel) who.level(); }
@@ -472,8 +475,7 @@ public final class EternalEdictPast {
             if (picks.isEmpty()) return;
             LivingEntity one = stillThere(p, id);
             if (one == null || !Spells.isFriend(p, one) || !Spells.paySpirituality(p, FATE_COST)) return;
-            Map<UUID, Drawn> mine = DRAWN.get(p);
-            if (mine != null) mine.remove(id);
+            taken(p, id);
             take(one, drawn.get(picks.getFirst()).id);
             if (one != p) Spells.tell(one, Component.literal(name(p) + " chose a new fate for you."));
         }).open(player);
@@ -498,30 +500,52 @@ public final class EternalEdictPast {
         return drawn;
     }
 
+    /** One of the three drawn for that one was taken: the next time others are drawn. */
+    static void taken(ServerPlayer player, UUID target) {
+        Map<UUID, Drawn> mine = DRAWN.get(player);
+        if (mine != null) mine.remove(target);
+    }
+
     /** This one lives that fate from now on. An older one ends. */
     static void take(LivingEntity who, String id) {
+        take(who, id, FATE_TICKS, true, null);
+    }
+
+    /**
+     * The same for so long. looks: the cards of the Pathway show it (whoever draws it in their own way says no). over: told
+     * once when it ends, by time, death or another fate. Null: nothing happened.
+     */
+    static @Nullable Living take(LivingEntity who, String id, int ticks, boolean looks, @Nullable Runnable over) {
         NewFate fate = FATES.get(id);
-        if (fate == null || !who.isAlive() || !(who.level() instanceof ServerLevel sl)) return;
+        if (fate == null || ticks <= 0 || !who.isAlive() || !(who.level() instanceof ServerLevel sl)) return null;
         endFate(who);
-        Living living = new Living(who, fate);
+        Living living = new Living(who, fate, over);
         LIVING.put(who.getUUID(), living);
         float share = who.getHealth() / who.getMaxHealth();
         for (Body body : fate.body) Physique.keep(who, body.attribute, FATE_ID, body.amount, body.operation, true);
         if (who.getMaxHealth() * share > who.getHealth()) who.setHealth(who.getMaxHealth() * share);       // the giant's new health is not empty
         who.refreshDimensions();
-        EternalEdictFxHighest.fateTaken(sl, who, FATE_TICKS);
+        if (looks) EternalEdictFxHighest.fateTaken(sl, who, ticks);
         if (who instanceof Player player) {
-            HudTimer.show(player, FATE, fate.name, FATE_TICKS, RGB);
+            HudTimer.show(player, FATE, fate.name, ticks, RGB);
             Spells.tell(player, Component.literal(fate.name + ". " + fate.gift + " " + fate.price));
         }
-        Later.repeat(sl.getServer().overworld(), 20, FATE_TICKS, tick -> {
+        Later.repeat(sl.getServer().overworld(), 20, ticks, tick -> {
             if (LIVING.get(who.getUUID()) != living || !who.isAlive() || who.isRemoved()) return false;
             living.seconds++;
             fate.second.accept(living);
             return true;
-        }, () -> {
-            if (LIVING.get(who.getUUID()) == living) endFate(who);
-        });
+        }, () -> endOnly(living));
+        return living;
+    }
+
+    /** Only this one ends, if it is still the one that is lived. */
+    static void endOnly(Living living) {
+        if (isLived(living)) endFate(living.who);
+    }
+
+    static boolean isLived(Living living) {
+        return LIVING.get(living.who.getUUID()) == living;
     }
 
     /** The fate this one lives now (its id), or null. */
@@ -538,6 +562,7 @@ public final class EternalEdictPast {
         if (living.who.getHealth() > living.who.getMaxHealth()) living.who.setHealth(living.who.getMaxHealth());
         living.who.refreshDimensions();
         if (who instanceof Player player) HudTimer.hide(player, FATE);
+        if (living.over != null) living.over.run();
     }
 
     static List<String> allFates() { return List.copyOf(FATES.keySet()); }

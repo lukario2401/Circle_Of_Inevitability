@@ -34,6 +34,9 @@ public final class SpindlePowers {
         connected = true;
 
         // ---- part 2: Fate Prying
+        sealed("fate_prying", "Fate Prying", 7, SpindleTuning.PRYING_EVERY_SECONDS, "For " + SpindleTuning.PRYING_SECONDS + " seconds a thread runs from every mob within "
+                + Math.round(SpindleTuning.PRYING_RANGE) + " blocks to what it is going after, red when that is you. Only you see them, and those that hunt you are outlined. You gather a thread of up to "
+                + SpindleTuning.PRYING_GATHERS + " enemies in view.", SpindlePrying::cast);
         // (end of part 2)
 
         // ---- part 3: Fate Weaving, Web of Fate, Scar the Past, Tangle
@@ -50,9 +53,19 @@ public final class SpindlePowers {
         // (end of part 5)
 
         // ---- part 6: False Death, Set the Anchor, The Fork
+        sealed("false_death", "False Death", 5, SpindleTuning.FALSE_DEATH_EVERY_SECONDS, "You drop dead in front of everyone. A body of yours stays"
+                + " behind for a minute: whatever hunts you goes for it, and all that is harmful on you falls onto it. You walk away unseen and quick for "
+                + SpindleTuning.FALSE_DEATH_SECONDS + " s, or until you strike.", FalseDeaths::cast);
+        sealed("set_the_anchor", "Set the Anchor", 9, 0, "Anchor your fate to the ground you stand on, in any world. Eternal Life brings you back"
+                + " here. You have one anchor, and setting it again moves it. It takes firm ground with nothing harmful near.", FateAnchor::set);
+        unsealed("the_fork", "The Fork", 5, 0, "Mark this moment. Cast it again within " + SpindleTuning.FORK_SECONDS + " s and time forks back: your"
+                + " place, health and effects are what they were, and what you did to your enemies stays. Items are never touched. Once every "
+                + SpindleTuning.FORK_EVERY_SECONDS + " s. A killing blow while the mark lasts takes the fork by itself, once every "
+                + SpindleTuning.FORK_DEATH_EVERY_SECONDS / 60 + " min.", TheFork::press);
         // (end of part 6)
 
         // ---- part 7: Fate Symphony, Words of Fate, Fatebender, Grand Symphony, New Fate
+        SpindleMusic.powers();
         // (end of part 7)
 
         // ---- part 8: Blade of Fate, The Last Edict

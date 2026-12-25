@@ -194,6 +194,8 @@ Three of twelve are drawn; closing the list costs nothing and does not shuffle t
 | The Mountain | Half damage taken, nothing pushes you | 40% slower, no jumping |
 | The Moon | At night 40% more damage and 3 health a second | In the sun 20% less damage, 25% more taken |
 
+The Fate Spindle's New Fate draws from the same twelve, for 2 minutes (`EternalEdictBorrowed`). Of two new fates the later one counts.
+
 #### Sever
 
 | Cut | What it does |
@@ -284,6 +286,7 @@ python3 tools/model_gen/blade_of_fate/generate.py <assets> --preview /tmp/bof   
 | A kind of thread Pry Into Fate shows | `EternalEdictPrying.addRelation(...)` |
 | A guess of Foretell | `EternalEdictPrying.addGuess(...)` |
 | How many threads someone can hold, who has none | `FateThreads.addCapRule`, `FateThreads.addImmunity` |
+| A sense, sight or meeting of something else (The Fate Spindle) that must not double the pathway's own | `EternalEdictPassives.hasPremonition`, `hasFelt`, `toldOf`; `EternalEdictPrying.isPrying`, `isReadingAhead`; `EternalEdictSensation.avoidable`; `EternalEdictBending.canBeBrought`, `bring` |
 | A When or a Then on the Loom | one line in `FateWeave` (`addWhen`, `addThen`), and its picture |
 | A false past, a new fate | one `past(...)` or `fate(...)` in `EternalEdictPast`, and its picture |
 | A wound in someone's past from outside the pathway | `EternalEdictPast.scar(weaver, target, share, ticks, onEnd)`, `canScar`, `isScarred`, `unscar` (The Fate Spindle's Scar the Past). It is a false memory like the others, so one at a time, but on no list |

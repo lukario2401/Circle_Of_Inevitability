@@ -110,7 +110,7 @@ public abstract class SealedArtifactItem extends Item {
     public final InteractionResult useFrom(ServerLevel server, ServerPlayer player, ItemStack stack, boolean sneak) {
         if (player.isSpectator() || !player.isAlive()) return InteractionResult.FAIL;
         if (isLocked(player)) {
-            player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.locked"));
+            tellLocked(player);
             return InteractionResult.FAIL;
         }
         // An alternate action (a menu, a selection) that ignores and never starts the cooldown.
@@ -134,6 +134,11 @@ public abstract class SealedArtifactItem extends Item {
     protected static boolean isLocked(ServerPlayer player) {
         return net.lukario.circleofinevitability.status.ArtifactLock.has(player) || AbilityLock.isLocked(player)
                 || Root.has(player, RootRestriction.ABILITIES) || Root.has(player, RootRestriction.USE_ITEMS);
+    }
+
+    /** Says that it is locked (isLocked), and why where it knows. */
+    protected void tellLocked(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.locked"));
     }
 
     /** Return false to refuse activation without consuming cooldown. Called on the server only. */

@@ -162,6 +162,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.fool.FoolFightGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.CastHelpersGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessKeyGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.KeyHoldGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.CreepingHungerGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.MonocleGameTests.FUNCTIONS.register(modEventBus);
         WheelOfFortunePathwayGameTests.FUNCTIONS.register(modEventBus);
@@ -216,7 +217,10 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassDownsideGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassAcrossGameTests.FUNCTIONS.register(modEventBus);
         // ---- The Fate Spindle: one line for each part's tests
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleSightGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleSavesGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleMusicGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindlePriceGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleSightGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleHunterGameTests.FUNCTIONS.register(modEventBus);

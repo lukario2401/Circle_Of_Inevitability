@@ -52,6 +52,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.VanillaGameEvent;
@@ -132,6 +133,8 @@ public final class EternalEdictPassives {
     private static final PlayerMap<Shown> SHOWN = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT);
     /** The dangers each player has felt already: whose, and until when it is not said again. */
     private static final PlayerMap<Map<UUID, Long>> DANGERS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH, PlayerMap.Clear.DIMENSION);
+    /** Whose danger another sense of theirs has told them of (only the Fate Spindle does), and until when this one keeps quiet about it. */
+    private static final PlayerMap<Map<UUID, Long>> TOLD = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH, PlayerMap.Clear.DIMENSION);
 
     private EternalEdictPassives() {}
 
@@ -214,6 +217,34 @@ public final class EternalEdictPassives {
     // 7: Danger Premonition
     // =========================
 
+    /** Whether this premonition works for them. */
+    public static boolean hasPremonition(Player player) {
+        return !player.isSpectator() && !player.isCreative() && EternalEdict.isEternalEdict(player, EternalEdict.FATE_PRYER);
+    }
+
+    /** Whether it has warned them of this one (whoever or whatever was the source) a moment ago. */
+    public static boolean hasFelt(ServerPlayer player, Entity source) {
+        return isIn(DANGERS.get(player), source, player.level().getGameTime());
+    }
+
+    /** Another sense has warned them of this one: this one keeps quiet about it, and about what it shoots, for as long as after a warning of its own. */
+    public static void toldOf(ServerPlayer player, Entity source) {
+        long now = player.level().getGameTime();
+        Map<UUID, Long> told = TOLD.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
+        told.values().removeIf(until -> until <= now);
+        told.put(source.getUUID(), now + DANGER_SAME);
+    }
+
+    private static boolean isTold(ServerPlayer player, Entity source, long now) {
+        Map<UUID, Long> told = TOLD.get(player);
+        return told != null && (isIn(told, source, now) || source instanceof Projectile shot && shot.getOwner() != null && isIn(told, shot.getOwner(), now));
+    }
+
+    private static boolean isIn(@Nullable Map<UUID, Long> felt, Entity source, long now) {
+        Long until = felt == null ? null : felt.get(source.getUUID());
+        return until != null && until > now;
+    }
+
     /** Feels the first danger that has not been felt yet. True when one was. */
     static boolean premonition(ServerPlayer player, ServerLevel sl) {
         if (Timers.active(player, FELT)) return false;
@@ -222,7 +253,7 @@ public final class EternalEdictPassives {
         Map<UUID, Long> felt = DANGERS.get(player);
         if (felt != null) felt.values().removeIf(until -> until <= now);
         for (Threats.Threat threat : coming) {
-            if (felt != null && felt.containsKey(threat.source().getUUID())) continue;
+            if (felt != null && felt.containsKey(threat.source().getUUID()) || isTold(player, threat.source(), now)) continue;
             if (felt == null) DANGERS.put(player, felt = new HashMap<>());
             felt.put(threat.source().getUUID(), now + DANGER_SAME);
             Timers.start(player, FELT, DANGER_ANY);
@@ -387,8 +418,7 @@ public final class EternalEdictPassives {
         EntitySight.tick(player);                               // the outlines of Feel the Flow and of hearing run out
         if (player.tickCount % LOOK_EVERY == 0) showThreads(player, sl);
         if (player.tickCount % SequencePassives.CHECK_EVERY_TICKS == 0) godhoodBody(player);
-        if (player.tickCount % DANGER_EVERY == 0 && !player.isSpectator() && !player.isCreative()
-                && EternalEdict.isEternalEdict(player, EternalEdict.FATE_PRYER)) premonition(player, sl);
+        if (player.tickCount % DANGER_EVERY == 0 && hasPremonition(player)) premonition(player, sl);
     }
 
     /** True stops the blow. */
@@ -408,6 +438,7 @@ public final class EternalEdictPassives {
 
     static void clearState(Player player) {
         DANGERS.remove(player);
+        TOLD.remove(player);
         Timers.clear(player, HEARD);
         Timers.clear(player, FELT);
         EntitySight.clear(player);

@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  *   StandBack.up(player, .5f, StandBack.GRACE);                                   // half health, two seconds of grace
  *   Vec3 back = StandBack.spotNear(player, player.position());                    // where it is safe to come back
  *   if (back != null) StandBack.place(player, back);
+ *   Vec3 there = StandBack.spotNear(player, nether, anchor);                      // the same in another level (then Teleport.goTo)
  *
  * up(...) heals to a share of the maximum (never below 1, never down from more), takes off every harmful effect and the
  * fire (Spells.cleanse), resets the fall, refills the air, gives Resistance V for the grace, and every mob near that
@@ -65,8 +66,13 @@ public final class StandBack {
      * they fell. Null when there is none (the caller should not save then, or save in place).
      */
     public static @Nullable Vec3 spotNear(ServerPlayer player, Vec3 wanted) {
-        if (!(player.level() instanceof ServerLevel level)) return null;
+        return player.level() instanceof ServerLevel level ? spotNear(player, level, wanted) : null;
+    }
+
+    /** The same in any level, theirs or not: an anchor in the Nether, a bed at home. Loads the chunk at 'wanted' first. */
+    public static @Nullable Vec3 spotNear(ServerPlayer player, ServerLevel level, Vec3 wanted) {
         Vec3 at = wanted;
+        SafeSpots.load(level, at);
         if (at.y < level.getMinY() + 1) {                                       // the void: come up where there is ground
             Vec3 ground = SafeSpots.groundUnder(level, new Vec3(at.x, level.getMaxY() - 2, at.z), level.getMaxY() - level.getMinY());
             at = ground != null ? ground : new Vec3(at.x, level.getMinY() + 1, at.z);

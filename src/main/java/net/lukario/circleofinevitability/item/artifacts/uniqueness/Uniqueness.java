@@ -660,6 +660,20 @@ public final class Uniqueness {
         }
     }
 
+    private java.util.function.Function<ServerPlayer, Component> whenLocked;
+
+    /**
+     * Something keeps the player from using any artifact (a silence, a root), and this uniqueness may know what: its own words
+     * then stand over the hotbar in place of the general line in the chat. Null leaves that line. It only says why: the
+     * lock itself is not this one's to lift (The Fate Spindle: the silence after its Words of Fate, with the seconds left).
+     */
+    public Uniqueness whenLocked(java.util.function.Function<ServerPlayer, Component> why) { this.whenLocked = why; return this; }
+
+    /** Its own words for the lock on this player now, or null. */
+    public Component whyLocked(ServerPlayer player) {
+        return whenLocked == null || player == null ? null : whenLocked.apply(player);
+    }
+
     /** Registers its item (one per uniqueness: there is only one of each in the world, in spirit). */
     public RegistryObject<Item> register(DeferredRegister<Item> items, Item.Properties properties) {
         if (attackDamage >= 0) {

@@ -60,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
  * Key 5 of the Eternal Edict Pathway, False Death (Deceased, Sequence 5): a body of theirs (combat/FalseBody) that is
@@ -98,8 +99,8 @@ public final class EternalEdictDeath {
 
     /** Until when their next death is arranged. */
     private static final PlayerMap<Long> PREPARED = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
-    /** Who walks away unseen, and whether they were made quick for it. */
-    private static final PlayerMap<Boolean> UNSEEN = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
+    /** Who walks away unseen, and for how many ticks they were made quick for it (0: they were not). */
+    private static final PlayerMap<Integer> UNSEEN = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT, PlayerMap.Clear.DEATH);
     /** Players who destroyed a false body: whom they believe dead, and until when. */
     private static final PlayerMap<Map<UUID, Long>> BELIEVERS = PlayerMap.clearedOn(PlayerMap.Clear.LOGOUT);
 
@@ -118,12 +119,28 @@ public final class EternalEdictDeath {
 
     static AbilityWheel.Result falseDeath(ServerPlayer player, ServerLevel sl) {
         Vec3 at = player.position();
-        LivingEntity body = body(player, sl, at);
-        if (body == null) return EternalEdict.refuse(player, "There is no room for your body here.");
-        EternalEdictFxHigher.falseDeath(sl, player, at);
+        LivingEntity body = feignDeath(player, sl, WALK_TICKS, () -> EternalEdictFxHigher.falseDeath(sl, player, at));
+        return body == null ? EternalEdict.refuse(player, "There is no room for your body here.") : AbilityWheel.Result.DONE;
+    }
+
+    /**
+     * False Death for any player, of this Pathway or not (The Fate Spindle): their body lies where they stand and is hunted instead
+     * of them, all that is harmful falls onto it, and they walk away unseen and quick for so long, or until they strike. 'look' runs
+     * once the body lies there. Returns the body; null, and nothing has happened, when there is no room for it.
+     */
+    public static @Nullable LivingEntity feignDeath(ServerPlayer player, ServerLevel sl, int unseenTicks, Runnable look) {
+        LivingEntity body = body(player, sl, player.position());
+        if (body == null) return null;
+        look.run();
         shed(player, body, sl);
-        walkAway(player, WALK_TICKS, true);
-        return AbilityWheel.Result.DONE;
+        walkAway(player, unseenTicks, true);
+        return body;
+    }
+
+    /** Whoever walks away unseen is seen again now. */
+    public static void showAgain(ServerPlayer player) {
+        Unnoticed.end(player);
+        seenAgain(player);
     }
 
     /** Their false body, lying at 'at' and hunted instead of them. A new one takes the place of an old one. */
@@ -164,7 +181,7 @@ public final class EternalEdictDeath {
         Unnoticed.hide(player, ticks);
         HiddenBody.hide(player, ticks);
         if (quick) player.addEffect(new MobEffectInstance(MobEffects.SPEED, ticks, 1, false, false, true));
-        UNSEEN.put(player, quick);
+        UNSEEN.put(player, quick ? ticks : 0);
         HudTimer.show(player, UNSEEN_TIMER, "Unseen", ticks, BLUE);
     }
 
@@ -173,9 +190,9 @@ public final class EternalEdictDeath {
     }
 
     private static void seenAgain(ServerPlayer player) {
-        Boolean quick = UNSEEN.remove(player);
+        Integer quick = UNSEEN.remove(player);
         if (quick == null) return;
-        if (quick && player.getEffect(MobEffects.SPEED) instanceof MobEffectInstance speed && speed.getAmplifier() == 1 && speed.getDuration() <= WALK_TICKS)
+        if (quick > 0 && player.getEffect(MobEffects.SPEED) instanceof MobEffectInstance speed && speed.getAmplifier() == 1 && speed.getDuration() <= quick)
             player.removeEffect(MobEffects.SPEED);
         if (!EternalEdictForm.isInForm(player)) HiddenBody.show(player);         // that form hides it for itself
         HudTimer.hide(player, UNSEEN_TIMER);
@@ -298,8 +315,20 @@ public final class EternalEdictDeath {
             Spells.tell(player, Component.literal("A Decree holds here. The death you arranged is void."));
             return false;
         }
+        dieInstead(player, sl, source.getEntity(), PREPARED_HEALTH, PREPARED_UNSEEN, (died, stands) -> EternalEdictFxHigher.deathArranged(sl, player, died, stands));
+        Spells.tell(player, Component.literal("The death you arranged has happened. You live."));
+        return true;
+    }
+
+    /**
+     * The arranged death itself, for any player, of this Pathway or not (The Fate Spindle): a false them dies where they stand with all
+     * that is harmful, and they stand up to 10 blocks away with this share of their health, unseen for so long. The caller has asked
+     * whether they may be saved (DeathSaves.check with RESURRECTION and STAND_INS). 'look' is told where they died and where they stand. Returns the false body, or
+     * null when there was no room for one.
+     */
+    public static @Nullable LivingEntity dieInstead(ServerPlayer player, ServerLevel sl, @Nullable Entity killer, float healthShare, int unseenTicks, BiConsumer<Vec3, Vec3> look) {
         Vec3 died = player.position();
-        player.setHealth(Math.max(1, player.getMaxHealth() * PREPARED_HEALTH));
+        player.setHealth(Math.max(1, player.getMaxHealth() * healthShare));
         player.stopRiding();
         player.resetFallDistance();
         player.setAirSupply(player.getMaxAirSupply());
@@ -307,15 +336,14 @@ public final class EternalEdictDeath {
         LivingEntity body = body(player, sl, died);
         if (body != null) shed(player, body, sl);
         else Spells.cleanse(player);
-        Vec3 stands = standsAt(player, sl, died, body, source.getEntity());
+        Vec3 stands = standsAt(player, sl, died, body, killer);
         if (stands != null && Teleport.of(player).ignoringTeleportRoots().fallGuard(40).go(sl, stands)) {
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
         }
-        walkAway(player, PREPARED_UNSEEN, false);
-        EternalEdictFxHigher.deathArranged(sl, player, died, player.position());
-        Spells.tell(player, Component.literal("The death you arranged has happened. You live."));
-        return true;
+        walkAway(player, unseenTicks, false);
+        look.accept(died, player.position());
+        return body;
     }
 
     /** The safe place within PREPARED_RANGE furthest from the body and from everyone who means them harm. */
@@ -340,8 +368,7 @@ public final class EternalEdictDeath {
         player.stopRiding();
         if (!Teleport.of(player).fallGuard(40).go(sl, spot)) return EternalEdict.refuse(player, "Something holds you here.");
         FalseBody.end(body);
-        Unnoticed.end(player);
-        seenAgain(player);
+        showAgain(player);
         Spells.cleanse(player);
         EternalEdictFxHigher.riseAgain(sl, player, from, spot, RISE_RADIUS);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, RISE_RADIUS)) {

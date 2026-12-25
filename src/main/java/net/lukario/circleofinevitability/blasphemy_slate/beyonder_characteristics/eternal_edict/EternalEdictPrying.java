@@ -140,7 +140,8 @@ public final class EternalEdictPrying {
         addRelation("kin", EternalEdictFx.LINEN, EternalEdictPrying::kin);
     }
 
-    static @Nullable LivingEntity preyOf(Mob mob) {
+    /** Whom it goes after: its target, or the one its brain means to attack. Null: nobody. (The Fate Spindle's prying reads it too.) */
+    public static @Nullable LivingEntity preyOf(Mob mob) {
         if (mob.getTarget() != null) return mob.getTarget();
         var brain = mob.getBrain();
         return brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET) ? brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) : null;
@@ -206,6 +207,11 @@ public final class EternalEdictPrying {
             EternalEdict.gather(player, enemy, 1);
         }
         return AbilityWheel.Result.DONE;
+    }
+
+    /** Whether Pry Into Fate shows them every thread near right now: another sight of theirs draws none of its own then. */
+    public static boolean isPrying(LivingEntity one) {
+        return Timers.active(one, PRY);
     }
 
     /** One second of sight: the threads are drawn, and the action bar says how many end in the player. */
@@ -358,6 +364,11 @@ public final class EternalEdictPrying {
         Timers.start(caster, AHEAD, AHEAD_TICKS);
         Prediction.grant(caster, AHEAD_TICKS);
         EternalEdictFx.readAhead(sl, caster, AHEAD_TICKS);
+    }
+
+    /** Whether this Read Ahead runs for them now: it answers their blows, and nothing else of theirs should spend a second thread. */
+    public static boolean isReadingAhead(LivingEntity one) {
+        return Timers.active(one, AHEAD);
     }
 
     /** True while a turned blow is landing elsewhere, so two readers do not trade it for ever. */

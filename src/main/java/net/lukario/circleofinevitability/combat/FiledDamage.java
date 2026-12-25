@@ -41,6 +41,7 @@ import java.util.function.ToDoubleFunction;
  *   filing.isOpen()   filing.ticksLeft()   filing.stop()   // stop: files no more
  *   filing.drop()                                          // ...and forgets every blow it still holds
  *   FiledDamage.waiting(victim)                            // the blows still to come for this one, soonest first
+ *   FiledDamage.wouldFile(victim, source, amount)          // whether such a blow, struck now, would be held back
  *
  * Or from the other side: what ANYONE does to one victim is filed, as far as you want it (The Last Hourglass files only
  * big hits):
@@ -202,6 +203,15 @@ public final class FiledDamage {
 
     /** True while a blow that came due is landing: a power that already judged it when it was struck can tell. */
     public static boolean isLanding() { return landing; }
+
+    /**
+     * Whether a blow like this, struck now, would be held back instead of landing. For a rule that judges a blow as it is struck but
+     * listens after this class (HIGH), and so would never see one that is filed.
+     */
+    public static boolean wouldFile(LivingEntity victim, DamageSource source, float amount) {
+        return !OPEN.isEmpty() && !landing && amount > 0f && source.getEntity() instanceof LivingEntity by
+                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && fitting(by, victim, source, amount) != null;
+    }
 
     // =========================
     // Filing and landing

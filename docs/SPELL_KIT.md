@@ -85,6 +85,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A mark under someone that follows them (cursed, warded), changing as it grows | [`SpellFx.circleUnder`](#models-on-an-entity) | `combat/` |
 | Put a ring or a field of things on uneven ground | [`Spells.groundNear`](#1-spells-aiming-and-enemies) | `combat/` |
 | Make what already waits in a creature happen now (an old wound opens, ill luck strikes, its mind slips, sickness spreads), with new fates in one line | [`LatentFates`](#latentfates-what-already-waits-in-a-creature) | `combat/` |
+| Two creatures change potion effects, all of them or a share, with nothing lost and nothing made longer (a swap of fates, a curse handed back) | [`EffectSwap`](#effectswap-two-creatures-change-effects) | `combat/` |
 | Something played, danced or written in stages up to a finale, that a heavy blow or a silence breaks off | [`Performance`](#performance-played-in-stages-up-to-a-finale) | `combat/` |
 | Who hears what someone says or sings: walls, water and deafness take from it, and it can sound from other mouths too (speeches, songs, orders, roars) | [`Voice`](#voice-who-hears-it) | `combat/` |
 | Words over a speaker's mouth in the world, letter by letter, that everyone near reads | [`SpokenWords`](#spokenwords-words-over-a-mouth) | `combat/` |
@@ -180,6 +181,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A revival nothing can dispel and no Decree against resurrection stops (a higher arrangement) | `DeathWard.armSealed(entity, ability, ticks, health, grace, onRevive)`, `DeathWard.isSealed` | `status/` |
 | Do something a few ticks from now | `Later.run(sl, ticks, () -> ...)` (already there) | `combat/` |
 | One key, many spells: a round menu where each has its own Sequence, cost and cooldown, and a sneak press casts the last pick again | [`AbilityWheel`](#abilitywheel-many-spells-on-one-key) | `menu/` |
+| A Uniqueness's power that lasts as long as its key (R) is held, or grows with it | [`KeyHold`](#keyhold-the-uniqueness-key-held-down) | `item/artifacts/uniqueness/` |
 | Every ability of every Pathway as a list, to pick one or cast one by its place | [`PathwayAbilities`](#another-pathways-abilities-listing-casting-and-stealing-them) | `blasphemy_slate/beyonder_characteristics/` |
 | Cast an ability without its Sequence and without its cost | [`Beyonder.castUnbound`](#another-pathways-abilities-listing-casting-and-stealing-them) | `blasphemy_slate/beyonder/` |
 | Let a player hold an ability that is not theirs, and take it from its owner meanwhile | [`StolenAbilities`](#another-pathways-abilities-listing-casting-and-stealing-them) | `blasphemy_slate/beyonder_characteristics/` |
@@ -239,10 +241,14 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A recharging pool of uses kept in a uniqueness's saved state (3 figurines, one back every 45 s; 4 resurrections, all back after a day) | [`Charges`](#charges-a-recharging-pool-of-uses) | `item/artifacts/uniqueness/` |
 | A boon that opens at a Sequence, without naming its uniqueness | [`SequenceGate`](#sequencegate-a-boon-gated-by-sequence) | `item/artifacts/uniqueness/` |
 | Stand a player back up after a save from death: health to a share, harmful effects and fire off, the fall forgotten, a short grace, mobs drop them; a safe spot to come back at (not lava, not the void) | [`StandBack`](#standback-standing-back-up-after-a-save) | `combat/` |
+| Put someone back as they were some seconds ago, or at a moment you marked: health, absorption, effects, fire, air, hunger (never their place or their items) | [`Rewind`](#rewind-a-moment-to-go-back-to) | `combat/` |
 | Send an attack back at whoever made it: a shot turned round onto its shooter, a blow landing on the one who struck (no loops between two who both do it) | [`Graft`](#graft-an-attack-sent-back-at-its-sender) | `combat/` |
 | What is about to hit someone, before it lands: shots on a collision course, bows drawn at them, burning creepers, unseen foes closing in; which side it comes from | [`Threats`](#threats-what-is-about-to-hit-someone) | `combat/` |
 | What is this creature about to do? (strike, shoot, cast, burst, flee, heal, hide, guard), at whom, how soon, and what is the best answer to it | [`Intentions`](#intentions) | `combat/` |
 | Whatever it has begun must come to nothing: a drawn bow, a spell half cast, a performance, a burning fuse | [`Intentions.breakOff`](#breaking-it-off) | `combat/` |
+| How hard is the hit that is coming, how soon, and what share of the health left would it take? | [`HitForecast`](#hitforecast-how-hard-is-what-is-coming) | `combat/` |
+| Is this foe getting away from me: running, driven off by fear, or suddenly elsewhere? | [`Escapes`](#escapes-is-it-getting-away-from-me) | `combat/` |
+| Let one creature or one shot glow for one player alone | `EntitySight.show`, `extend`, `left` | `combat/` |
 | Say the one thing that fits a creature best right now, and have it hit home (a taunt that does something); the same for praising a friend | [`Remarks`](#remarks) | `combat/` |
 | Did it strike, shoot, miss or dig in the last few seconds? | [`Remarks.lately`](#what-it-did-lately) | `combat/` |
 | Leap clear of a blow or a shot to a landing spot they fit in (never off a cliff or into a wall); a shot dodged once is not rolled again | [`Dodge`](#dodge-leap-clear-of-a-blow) | `combat/` |
@@ -1812,9 +1818,33 @@ Vec3 back = StandBack.spotNear(player, diedAt);   // a safe place there or withi
                                                   // world it looks above where they fell. Null: none (save in place, or not at all)
 if (back != null) StandBack.place(player, back);  // through Teleport (a root or Decree still holds them: false), fall guarded
 StandBack.safeHere(player)                        // they stand somewhere safe right now
+Vec3 there = StandBack.spotNear(player, nether, anchor);   // the same in any other level (its chunk is loaded); then Teleport.goTo
 ```
 
-Used by the Fool's Miracle and Resurrection.
+`safeHere` and `spotNear` look 64 blocks down: high over the End's void they still say yes. Where somebody has to stand for a
+while, ask `SafeSpots.overGround(level, spot)` as well: there is something to land on straight under it, however far down.
+
+Used by the Fool's Miracle and Resurrection, and by The Fate Spindle's Eternal Life in every dimension.
+
+## Rewind: a moment to go back to
+
+What someone was some seconds ago, or at one moment you keep yourself: health, absorption, effects, fire, air and hunger. Never their
+place (`History`, `Teleport`), their items, experience or any block.
+
+```java
+Rewind.remember(player, 10);              // once a second: keeps the last 10 seconds
+Rewind.restore(player, 5)                 // as they were 5 s ago; false when nothing is remembered, or OneWay holds them
+Rewind.moment(player, 5)   Rewind.forget(player)
+
+Rewind.Moment then = Rewind.now(player);  // one moment, yours to keep: a mark, a save point
+Rewind.put(player, then);                 // back to it, the dying too (at least 1 health). Asks nobody: ask OneWay.stops(player, null) first
+```
+
+A `Moment` is a plain record: to leave something out (The Fork never feeds anybody), put a new one with that part as it is now.
+Absorption hearts come back as they were, not filled up by the effect that returns, and a `SparingWither` comes back as one that never
+kills. Kept in memory only.
+
+Used by the Black Emperor's Annulment, Eternal Aeon's Return to the Past and The Fate Spindle's Fork.
 
 ## Graft: an attack sent back at its sender
 
@@ -1854,6 +1884,29 @@ worst.source()   worst.from()   worst.ticks()                   // what, from wh
 Component where = Threats.side(player, worst.from());           // "behind you", "to your left", "above you"...
 Threats.inView(player, point)   Threats.aimsAt(looker, body)   Threats.drawing(entity)
 ```
+
+## HitForecast: how hard is what is coming
+
+`Threats` knows that something comes, `Intentions` what one creature is up to. `HitForecast` puts the two together and a number on it: for a
+warning that speaks only of big hits, a ward that raises itself in time, a mob that saves its dodge for the blow that matters.
+
+```java
+for (HitForecast.Blow blow : HitForecast.coming(player, sl, 24, 20)) {     // within 24 blocks and 20 ticks, the soonest first
+    blow.kind();              // SHOT, AIMED (a bow drawn at them), BURST (a creeper), CAST (a power being prepared), STRIKE (hands)
+    blow.source();            // the shot, or whoever is about to do it          blow.by(): who is behind it, or null
+    blow.damage();            // the health it would take, armour, Resistance and difficulty counted
+    if (blow.share(player) >= .25f) warn(player, blow.from());             // a quarter of what they have left; 1 or more kills
+}
+HitForecast.Blow worst = HitForecast.worst(player, sl, 24, 20);            // the hardest of them, or null
+
+HitForecast.add((kind, source, victim, sl) -> source instanceof MyMeteor ? 40 : -1);   // once, in a static block; -1: not mine to say
+```
+
+It is a guess from what can be seen (an arrow's speed, a mob's attack damage, what a mob ability of that Sequence does, the game's own sum for a
+blast). Enchantments, wards and boons are left out. A player's own swing is never foretold, and friends never count.
+
+Also new for whoever looks at many creatures often: `Intentions.begunBy(creature, sl)` (only what is under way already, cheap) and
+`Intentions.untilItStrikes(mob, target)` (ticks until its hands reach them). Used by The Fate Spindle (Fate Sensation, Danger Premonition).
 
 ## Intentions
 
@@ -2182,6 +2235,27 @@ any marionette; to let it live, give the strings some slack and `Marionette.rele
 
 Used by the Fool's Spirit Body Threads (`FoolMarionettes.of(player)` reads it).
 
+## Escapes: is it getting away from me
+
+The other side of `Fleeing`: a foe that was close in a fight and now runs, flees in fear, or is suddenly elsewhere. For whatever answers that: a foe
+that is brought back, a chain that pulls tight, a last shot in the back. Any watcher, any creature.
+
+```java
+private static final Escapes WATCH = new Escapes(12, 16, 64);      // it was within 12, is gone from 16 on, and counts up to 64 blocks
+
+switch (WATCH.see(player, foe, inFight)) {       // about once a second, for each one you keep an eye on
+    case NO -> {}                                 // close, coming back, never been close, thrown by your blow, or out of reach
+    case RUNS -> pull(foe);                       // walking away by itself, and no longer after you
+    case AFRAID -> pull(foe);                     // fear or panic drives it off (from 8 blocks on)
+    case VANISHED -> pull(foe);                   // it was close and is far: a blink, a pearl. Said until it comes back
+}
+WATCH.keepOnly(player, foes);                     // only these are still watched
+WATCH.forget(player, foe);                        // you moved it yourself
+```
+
+Being close is only remembered while the third argument is true (and for 15 s), so a cow that wanders by never "flees". One that still hunts the
+watcher, or fights from afar by nature (a bow in its hand, a witch, a ghast), does not count as running. Used by The Fate Spindle (Fated Meeting).
+
 ## Fleeing: running from a fight
 
 Is a player running away from a fight right now? For anything that answers a retreat (fog that covers you, a burst of
@@ -2371,6 +2445,20 @@ NoPush.applies(entity)               // asked by the mixin; ask it yourself to s
 ```
 
 Used by the Chaos Mist's white mist (`MistForm`); the Door's Spirit World is the first rule, kept in the mixin itself.
+
+## SafeSpots: where someone may be put down
+
+```java
+SafeSpots.load(level, at, 8);                                      // every chunk within 8 blocks: a place far away, another level
+Vec3 near = SafeSpots.closest(who, level, at, 8, true);            // the closest block spot to stand on, up and down as near as sideways
+Vec3 ring = SafeSpots.nearest(who, level, at, 4, true);            // ring by ring, each column 3 up and down first: cheap, for every tick
+Vec3 land = SafeSpots.landing(who, level, at, 5, true);            // rings again, dropped to the ground: looser (slabs, water)
+SafeSpots.standSafe(who, level, feet, at, true)                    // room, firm ground, nothing harmful at, under or beside it
+SafeSpots.landingSafe(level, at)                                   // nothing that hurts there; takes 64 blocks of air for a long fall
+SafeSpots.overGround(level, at)                                    // something to land on straight under it, however far: no void
+```
+
+All of them answer null (or false) when there is nothing, and see nothing in chunks that aren't loaded.
 
 ## SafeSpots.safest: the landing furthest from danger
 
@@ -4863,6 +4951,32 @@ Hanged Man (R casts the selected slot, double R picks the next slot).
 
 ---
 
+## KeyHold: the Uniqueness key held down
+
+For a power of a Uniqueness that lasts as long as R is held: the server hears when the key is let go. A press casts as
+it always did.
+
+```java
+KeyHold.isDown(player)                        // R is down now (true already while its press is being cast)
+KeyHold.ticksHeld(player)                     // for how long, by the server's clock (0: it is not down)
+KeyHold.repeats(player)                       // this press is only the keyboard repeating a key that is held
+KeyHold.onRelease((player, ticks) -> ...);    // once, in a static block: told at each release, with how long it was
+```
+
+- A key held for half a second sends press after press, and always did. Whatever a second press ends or undoes asks
+  `repeats(player)` first, or holding R would switch it on and off again.
+- Let go means: the key came up, a screen opened, the window lost the focus, or the camera left the body. A tap within
+  one tick is a press and then a release.
+- Death, another dimension and logging out forget the hold and tell nobody: what was built on it must end by itself
+  then (a `Performance` does).
+- The client only says "pressed" and "let go"; the time is counted on the server, and a release of a key that is not
+  down is ignored. A client that never lets go holds it for ever, so let nothing grow without end.
+
+The client's half is `pollUniquenessKey` in `handler/ClientForgeHandler`, the packet `SUniquenessKeyPacket`. Used by the
+Fate Spindle (Fate Symphony: hold R for 3 seconds). Tests: `fate_spindle_key_hold_*`.
+
+---
+
 ## AbilityWheel: many spells on one key
 
 A round menu of spells on one key. Each entry has its own Sequence, spirituality cost and cooldown, all written under its icon; entries above the player's Sequence are greyed out. The last pick is saved on the player, so a sneak press casts it again without the screen.
@@ -5581,7 +5695,9 @@ Exclude bypass-invulnerability damage in your predicate if the ward should not b
 register a callback once, and filter it to your own effect. Marks are saved with the affected entity; they are not
 part of a player's soul/library death persistence. Form-specific models, aftermath and HUD remain the caller's job.
 `EffectDuration` composes reduction multipliers and re-applies the shorter finite effect one tick later with a
-recursion guard. Rules are registered once, not once per cast.
+recursion guard. Rules are registered once, not once per cast. Code that must know at once whether an effect took uses
+`EffectDuration.add(entity, effect)`: it lands shortened in the same tick and says true or false. `EffectDuration.scale(entity, effect)`
+only asks how much of its time the rules would leave.
 
 ### One-shot modifiers and spell loans
 
@@ -5769,12 +5885,13 @@ Used by The Question (madness) and The Dreamer of the Everlasting Pathway.
 
 | Class | What it does |
 | --- | --- |
-| `combat/LatentFates` | What already waits in a creature, made to happen now: `magnify(caster, target, sl, most, strength)`, `waiting(target, sl)`, `words(id)`. A new fate: `LatentFates.add(...)`, one line. |
+| `combat/LatentFates` | What already waits in a creature, made to happen now: `magnify(caster, target, sl, most, strength)`, `happen(id, caster, target, sl, strength)`, `waiting(target, sl)`, `words(id)`. A new fate: `LatentFates.add(...)`, one line. |
 | `combat/Performance` | A performance in stages up to a finale, for players and mobs: `Performance.of(who, name).stages(...).finale(...).start()`. |
 | `status/FateThreads` | Threads one creature holds of another's fate: `gather`, `count`, `spend`, `takeAll`, `keep`, `cut`. |
 | `combat/FalseBody` | A lifelike dead body of a player, hunted and destroyed instead of them: `FalseBody.leave(player).draws(24).at(sl, feet)`. |
 | `status/DeclaredDead` | The world treats a creature as dead: `apply(caster, target, ticks)`, `isDeclared`, `ticksLeft`, `end`. |
 | `status/BentFate` | For a while everything goes wrong, or right, for someone: `wrong(target, source, ticks)`, `right(...)`, `isWrong`, `isRight`, `end`, `addListener`. |
+| `combat/EffectSwap` | Two creatures change potion effects: `swap(first, second, share)`, `movable(one)`. |
 | `combat/FateWeave` | "When X happens to this one, then Y": `FateWeave.on(target).by(weaver).when("strikes_me").then("sky").lay()`, `of`, `byWeaver`, `count`, `unpick`, `clear`. A new When or Then is one line. |
 
 Tests: `-PonlyTests=blade_of_fate_*`.
@@ -5785,6 +5902,7 @@ Tests: `-PonlyTests=blade_of_fate_*`.
 List<String> what = LatentFates.magnify(caster, target, sl, 2, 1f);   // at most two happen now; returns their ids
 LatentFates.waiting(target, sl)                                       // what waits in it (never empty)
 LatentFates.words("wound")                                            // "an old wound opens"
+LatentFates.happen("mind", caster, target, sl, 1f)                    // this one now, whether it waits or not; false: it did not take hold
 ```
 
 Which of them come is chance, and the same one never comes twice in one call. `strength` scales the numbers (1 is ordinary). Choosing the target is yours (`Spells.aimEnemy`, `enemiesAround`); holds are shorter on bosses and players, and each status keeps its own immunities.
@@ -6041,6 +6159,22 @@ FateWeave.on(foe).by(player).when(SOON).then(BURNS).lasts(200).lay();
 ```
 
 Nothing comes true while the weaver is gone, and after 5 minutes of that the weave ends. The target's death ends it (a When with the id `FateWeave.DIES` hears of it first). A Then never makes its own weave come true again. In memory only. No looks of its own: `addListener((weave, moment, target) -> ...)` and `addLook("sky", (h, at, ticks) -> ...)`. `addImmunity((weaver, target) -> ...)` for those without a fate. Prices and limits are the caller's (`EternalEdictLoom`).
+
+### EffectSwap: two creatures change effects
+
+```java
+EffectSwap.Swapped swapped = EffectSwap.swap(player, foe, 1f);   // everything that can move changes sides
+swapped.toFirst();                                               // what the player has now (copies), toSecond(): the foe
+EffectSwap.swap(player, foe, .5f);                               // half of each side's, which ones is chance
+EffectSwap.movable(foe)                                          // what a swap could move, to ask before it
+```
+
+- Each effect keeps its level and the time it has left. The same kind on both changes places too.
+- Effects without an end and ambient ones (a beacon, a passive) stay where they are: something else keeps them up.
+- What cannot land on the other side (an immunity, poison on the undead) goes back to whom it came from. `EffectDuration`'s rules hold.
+- Absorption brings only the golden hearts that were left, not a fresh set.
+
+Used by the Fate Spindle's Fatebender. Tests: `fate_spindle_music_bender_effects*`.
 
 ### FateThreads: threads of a creature's fate
 
@@ -6322,6 +6456,7 @@ FiledDamage filing = FiledDamage.on(attacker)
         .onEnd(() -> ...)                           // it files no more; what it has filed is still to come
         .start();
 filing.isOpen()   filing.ticksLeft()   filing.stop()   filing.drop()     // drop: forgets what it holds too
+FiledDamage.wouldFile(victim, source, amount)   // would such a blow, struck now, be held back? For a rule that listens after HIGH
 FiledDamage.waiting(victim)                         // the blows still to come, the soonest first
 ```
 

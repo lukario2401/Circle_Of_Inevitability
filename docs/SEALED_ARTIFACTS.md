@@ -1907,6 +1907,8 @@ Six builder calls, all unset by default:
 - `.picker((player, stack) -> ...)` replaces the sneak + R list with one of its own (the Door's form rows come first).
 - `.guard((player, power) -> Component)` is asked before every cast, after `redirect`: a non-null answer refuses the
   cast and is shown on the action bar (the Door refuses everything while the key turns, and rows of another form).
+- `.whenLocked(player -> Component)` says why nothing answers them while a root or a silence locks the item (null: the
+  usual line in the chat). It is shown on the action bar (the Fate Spindle: how long its silence still lasts).
 
 ### A uniqueness with nothing to cast (The Fool's Mask)
 
