@@ -54,6 +54,7 @@ public final class SpindleWiring {
         // ---- part 5: the Edicts
         spindle.drawback(Edicts.PRICE);                             // the law binds its writer
         EdictRules.connect();                                       // laws end with the open eye, whatever closes it
+        EdictDesk.connect();                                        // the page shows what changes, and shuts when the open eye does
         // (end of part 5)
 
         // ---- part 6: saves from death

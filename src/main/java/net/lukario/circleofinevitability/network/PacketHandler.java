@@ -376,6 +376,14 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CSandBodyPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CSandBodyPacket::encode).decoder(CSandBodyPacket::new)
                 .consumerMainThread(CSandBodyPacket::handle).add();
+        // Server -> Client: the page an Edict of The Fate Spindle is written on: open, changed or shut (client/fate_spindle/EdictScreen)
+        INSTANCE.messageBuilder(EdictDeskPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(EdictDeskPacket::encode).decoder(EdictDeskPacket::new)
+                .consumerMainThread(EdictDeskPacket::handle).add();
+        // Client -> Server: a law was written or struck out there, or the page was closed (EdictDesk)
+        INSTANCE.messageBuilder(EdictActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(EdictActionPacket::encode).decoder(EdictActionPacket::new)
+                .consumerMainThread(EdictActionPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
