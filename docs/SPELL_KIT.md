@@ -171,6 +171,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | An outline round an entity that only one player sees (true sight, a hunter's quarry) | `SpellFx.markFor(viewer, entity, color, ticks)` | `combat/` |
 | A sound only one player hears, one that goes with whoever it comes from (music played while walking), or one that is cut off before its end | [`SpellFx.soundFor`, `soundFrom`, `stopSoundFor`](#sounds-for-one-player) | `combat/` |
 | A look that is drawn again and again until it ends, is broken off or its creature is gone; and small looks that come at most so often, or so many in a tick | [`Showing`](#showing-looks-that-go-on-and-looks-that-come-too-often) | `combat/` |
+| See and count what a class of looks does without starting the game | [`tools/fx_stage`](#the-stage-looks-without-the-game) | `tools/` |
 | A false death, a weave, three fates, the river, one of the three women...: a look of the Eternal Edict Pathway for something that is not the Pathway | `EternalEdictLooks` (its class lists them; none of them makes a sound) | `eternal_edict/` |
 | Who is looking at a point or an entity, and a stare that has to be held (pictures that take whoever looks, "do not look at it") | `Gaze.looking`, `Gaze.lookingAt`, `Gaze.watchers`, `Gaze.stare` (see its class comment) | `combat/` |
 | "I have studied you": levels one watcher builds on one enemy by keeping it in sight (it cannot hide, hits lead it and do more, it cannot teleport) | `Observation.watch`, `raise`, `level`, `spend`, `addListener` (see its class comment) | `status/` |
@@ -2921,6 +2922,18 @@ if (!SHOWN.few(sl, "hits", 6)) return;                             // at most 6 
 ```
 
 It ends by itself when `one` dies, is removed or is in another world. Put the id of whom it is about at the **end** of the key: `SHOWN.forget(id)` (logout) and `isGoingOn(entity)` find it by that. `SHOWN.clear()` when the server stops. Models that were sent with a long life are yours to take off (`ParticleShapes.clearModels`).
+
+### The stage: looks without the game
+
+`tools/fx_stage/stage.py` compiles a class of looks with the few bits of Minecraft it touches made of nothing, and plays every moment of its preview command tick by tick. It needs only a JDK, Python, numpy and Pillow.
+
+```
+python3 tools/fx_stage/stage.py                                       what every moment sends: models, lines, particles, keys, sounds; what throws, what is never taken away, what fills the bearer's sight
+python3 tools/fx_stage/stage.py --draw out.png web@34 unsealed@18:own the picture of a moment so many ticks after it began: side, front, back, high, foe, foe_far, or own (the bearer's eyes, with what is on their screen)
+python3 tools/fx_stage/stage.py --tests                               the looks' own game tests
+```
+
+It is set up for `FateSpindleFx`. Another class whose preview is a list of `Show(name, ticks, play)` needs an entry in `PLAYS`, and in `stand_ins.txt` whatever it touches that is not there yet. It does not replace a real build: whether a call exists in the game, and how a client blends and sorts, it cannot know.
 
 ### PathwaySounds: what was forgotten
 

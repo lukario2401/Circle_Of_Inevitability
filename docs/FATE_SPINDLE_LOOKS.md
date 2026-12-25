@@ -43,3 +43,6 @@ What is seen meets its sound. The ticks are listed at the top of `tools/model_ge
 `/spindlefx <name>` (game masters; TAB lists every moment, `all` runs through them in about seven minutes, `clean_up` takes off what a broken
 off one has left). Models and the pictures on the screen: `python3 tools/model_gen/fate_spindle/fx.py`. Sounds:
 `tools/model_gen/fate_spindle/sounds.py`. Tests: `-PonlyTests=fate_spindle_fx`.
+
+Without the game: `python3 tools/model_gen/fate_spindle/fx.py --sheet out.png` draws every model and some fifty moments in the world, and
+`python3 tools/fx_stage/stage.py` plays all of them and says what each sends (see [SPELL_KIT.md](SPELL_KIT.md), "The stage").
