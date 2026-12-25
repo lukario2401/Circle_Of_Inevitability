@@ -49,6 +49,8 @@ final class SpindleThread {
     private static final float WOUND_FROM = 1.46f, WOUND_TO = 6.04f;
     /** The hand that holds it is behind the shaft, down to this height: what floats round there goes under it (else it runs into the arm). */
     private static final float UNDER_FIST = 1.9f;
+    /** The first pin that holds strings (degrees; there are four, round the front), and how far apart the strings on one pin are tied. */
+    private static final float STRUNG_FROM = 180, STRUNG_APART = 7;
     /** The part of a strand (0..1) that never leaves the cop. */
     private static final float BASE = .15f;
 
@@ -176,8 +178,8 @@ final class SpindleThread {
         float woven = stream && n != 3 ? smooth(0, 1, look.weave()) : 0, calm = (1 - .8f * judged) * (1 - .45f * look.judge()) * off;
         float[] twist = pen.twist;
 
-        // the string it becomes: from the collar to one of the whorl's pins, none of them on the hand's side
-        float pin = 360f / SpindleShape.PINS, string = wrap(look.spun(), pin) + pin * (n % 7 - 5.5f);
+        // the string it becomes: from the collar to one of the whorl's pins, two or three to a pin, none of them on the hand's side
+        float pin = 360f / SpindleShape.PINS, string = wrap(look.spun() + pin / 2, pin) + STRUNG_FROM + pin * (n % 4) + STRUNG_APART * (n / 4 - 1);
         string += 360 * Math.round((woundAngle(start, s.way, .5f) - string) / 360);     // the nearest turn, so that it doesn't race round
 
         if (ribbon && off < .02f && play < .02f) return;            // wound, it is under everything else
