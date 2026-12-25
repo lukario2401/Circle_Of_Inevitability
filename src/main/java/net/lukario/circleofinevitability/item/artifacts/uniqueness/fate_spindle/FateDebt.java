@@ -52,7 +52,7 @@ import java.util.UUID;
  * fate runs wrong for a while (BentFate), every thread they hold is cut, and COLLECTED_DEBT_LEFT of the debt is left.
  *
  * Paying it back: enemies they kill with the spindle on them, a strong one the most (worth). Under full the clock stops at
- * once, and the next one is whole. No animal, servant or summon counts. A full night's sleep with the
+ * once, and the next one is whole. No animal, servant or summon counts, but the Fated Hunter that came for them does. A full night's sleep with the
  * spindle put away forgives NIGHT_PAYS of it (SpindlePrices.rested). It never fades by itself.
  *
  * The debt is the player's (the spindle's saved state on them): dropping it, logging out and picking up another change
@@ -225,6 +225,8 @@ public final class FateDebt implements UniquenessDrawback {
 
     /** What the death of this one by their hand pays back; 0 for whatever was no enemy of theirs. */
     static float worth(ServerPlayer killer, LivingEntity dead) {
+        if (FatedHunter.isHunter(dead))                                                     // called up, but by Fate itself, for this debt
+            return FatedHunter.comesFor(dead, killer) && !Spells.isFriend(killer, dead) ? SpindleTuning.HUNTER_PAYS : 0;
         if (!isRealEnemy(killer, dead)) return 0;
         if (SpindleFoes.isBoss(dead)) return SpindleTuning.KILL_PAYS_BOSS;
         if (SequenceGap.sequenceOf(dead) < SequenceGap.NO_PATHWAY) {

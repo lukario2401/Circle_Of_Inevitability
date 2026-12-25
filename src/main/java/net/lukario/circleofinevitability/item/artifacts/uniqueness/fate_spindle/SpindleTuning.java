@@ -191,5 +191,30 @@ public final class SpindleTuning {
     public static int BACKLASH_WITHER_SECONDS = 4;
     /** Torn threads, unsealed: max health lost with each price paid, and the least max health left. */
     public static float TORN_PER_PRICE = 1, TORN_LEAVES = 10;
+
+    /** Blind Musician: the world goes dark every so many seconds (at least, at most), for so long. Dormant they count at half speed. */
+    public static int BLIND_LEAST_SECONDS = 60, BLIND_MOST_SECONDS = 150, BLIND_SECONDS = 4;
+    /** How far they still see in it, and never so soon after the spindle was unsealed, sealed or picked up. */
+    public static double BLIND_SEES = 3;
+    public static int BLIND_NOT_WITHIN_SECONDS = 10;
+
+    /** Eyeless, unsealed, while the Weaver leads: past so many blocks (dormant: twice as many) only outlines, and those up to here. */
+    public static double EYELESS_SEES = 16, EYELESS_OUTLINES = 48;
+
+    /** Fate notices, unsealed: from this share of a full debt on a Fated Hunter comes every so many seconds (dormant: at half speed)... */
+    public static float HUNTER_FROM = .5f;
+    public static int HUNTER_LEAST_SECONDS = 180, HUNTER_MOST_SECONDS = 360;
+    /** ...never so soon after the spindle was unsealed or picked up, nor after a boss joined the fight within so many blocks. */
+    public static int HUNTER_NOT_WITHIN_SECONDS = 30, HUNTER_BOSS_SECONDS = 60;
+    public static double HUNTER_BOSS_REACH = 48;
+    /** It steps out so far from them. */
+    public static double HUNTER_NEAR = 16, HUNTER_FAR = 24;
+    /** It leaves after so long, after so long without the spindle, or when the debt is under this share. */
+    public static int HUNTER_STAYS_SECONDS = 180, HUNTER_LOSES_SECONDS = 10;
+    public static float HUNTER_LEAVES_UNDER = .25f;
+    /** Its Sequence is the bearer's, but never stronger than the first; for a bearer without a Pathway 9 to the second, by their health. */
+    public static int HUNTER_STRONGEST = 2, HUNTER_PLAIN_STRONGEST = 7;
+    /** Its health at Sequence 9, and so much more for each Sequence above (never a boss's). What its death pays back of the debt. */
+    public static float HUNTER_HEALTH = 40, HUNTER_HEALTH_MORE = 15, HUNTER_PAYS = 35;
     // (end of part 10)
 }

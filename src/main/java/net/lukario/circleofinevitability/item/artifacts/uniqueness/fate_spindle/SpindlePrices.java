@@ -8,8 +8,10 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -19,16 +21,20 @@ import org.jspecify.annotations.Nullable;
  *  sealed and unsealed
  *   Fate Debt           FateDebt               each weave and swap adds; full, Fate collects; strong kills pay it back
  *   Fate's Backlash     Backlash               a weave, a swap and a web cost health and leave Wither
+ *   Dreamless           Dreamless              no bed takes them
+ *   Blind Musician      BlindMusician          now and then the world goes dark for a few seconds
  *  unsealed
  *   Torn threads        Backlash.TornThreads   ...and half a heart of max health
+ *   Eyeless             Eyeless                while the Weaver leads only outlines past 16 blocks
+ *   Fate notices        FatedHunter            from half the debt on a hunter of the Pathway comes for them now and then
  *
  * A power pays through the first two, nothing else is needed:
  *
  *   if (!Backlash.pay(player, Backlash.costFor(player, foe, SpindleTuning.BACKLASH_WEAVE))) return false;   // (it said why)
  *   FateDebt.add(player, SpindleTuning.DEBT_WEAVE);
  *
- * Dormant (carried, not in a hand) each is at half strength; for a Beyonder of its own Pathway the prices are no heavier
- * (share). Creative players, spectators and whoever Wielder.exempt spares pay nothing. Debt and torn hearts are the
+ * Dormant (carried, not in a hand) each is at half strength, or comes half as often; only Dreamless is whole. For a Beyonder of
+ * its own Pathway the prices are no heavier (share). Creative players, spectators and whoever Wielder.exempt spares pay nothing. Debt and torn hearts are the
  * player's, not the spindle's: dropping it, putting it away and logging out change neither. A full night's sleep does, but
  * only with the spindle put away (rested).
  */
@@ -38,7 +44,11 @@ public final class SpindlePrices {
 
     /** Called once by SpindleWiring. */
     static void connect(Uniqueness spindle) {
-        spindle.drawback(FateDebt.PRICE).drawback(Backlash.PRICE).drawback(Backlash.TORN);
+        spindle.drawback(FateDebt.PRICE).drawback(Backlash.PRICE).drawback(Dreamless.PRICE).drawback(BlindMusician.PRICE)
+                .drawback(Backlash.TORN).drawback(Eyeless.PRICE).drawback(FatedHunter.PRICE);
+        BlindMusician.connect();
+        Eyeless.connect();
+        FatedHunter.connect();
         FateSpindle.onEnd((player, why) -> {
             if (why == FateSpindle.End.DEATH) FateDebt.bearerDied(player);
         });
@@ -80,6 +90,34 @@ public final class SpindlePrices {
     /** How much of each price they pay: whole with the spindle in hand, half with it elsewhere on them. */
     static float share(ServerPlayer player) {
         return FateSpindle.awake(player) ? SpindleTuning.AWAKE_POWER : SpindleTuning.CARRIED_POWER;
+    }
+
+    // ---- a wait that comes again and again (the next darkness, the next hunter), kept in the spindle's saved state on the player
+
+    /**
+     * One second of the wait under 'key', which lasts 'least' to 'most' seconds with the spindle in hand and twice as long with it asleep on
+     * them (share). The first call only draws it. True once it has run out, and every second from then on until next(...).
+     */
+    static boolean waited(Wielder w, String key, int least, int most, RandomSource random) {
+        CompoundTag state = w.state();
+        if (!state.contains(key)) {
+            state.putDouble(key, least + random.nextInt(Math.max(1, most - least + 1)));
+            return false;
+        }
+        double left = Math.max(0, state.getDoubleOr(key, 0) - share(w.player()));
+        state.putDouble(key, left);
+        return left <= 0;
+    }
+
+    /** It happened: the next second draws a new wait. */
+    static void next(ServerPlayer player, String key) {
+        FateSpindle.UNIQUENESS.state(player).remove(key);
+    }
+
+    /** At least so many seconds are left of it. Nothing while none is drawn. */
+    static void holdOff(ServerPlayer player, String key, int seconds) {
+        CompoundTag state = FateSpindle.UNIQUENESS.state(player);
+        if (state.contains(key) && state.getDoubleOr(key, 0) < seconds) state.putDouble(key, seconds);
     }
 
     /**

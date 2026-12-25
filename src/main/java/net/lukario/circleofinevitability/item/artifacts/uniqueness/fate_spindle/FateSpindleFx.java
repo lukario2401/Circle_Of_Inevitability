@@ -341,6 +341,9 @@ public final class FateSpindleFx {
     /** A Fated Hunter comes for the bearer. */
     public static void hunterComes(Player player, LivingEntity hunter) {}
 
+    /** A Fated Hunter's time is up, or it lost its prey: it fades where it stands (it is gone right after). */
+    public static void hunterLeaves(LivingEntity hunter) {}
+
     /** It stopped working for this player (put away, death, logout, another world): everything of it ends at once. */
     public static void ended(Player player) {}
 }
