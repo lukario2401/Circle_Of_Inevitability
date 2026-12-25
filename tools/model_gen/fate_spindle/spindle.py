@@ -23,6 +23,7 @@ In either hand the spindle is none of these: client/fate_spindle/FateSpindleGear
 Run from any directory: python3 tools/model_gen/fate_spindle/spindle.py   (Pillow and numpy required)
 It draws with the pathway's own kit, tools/model_gen/blade_of_fate/art.py.
 """
+import importlib.util
 import json
 import math
 import sys
@@ -567,9 +568,339 @@ def strip(kind):
     return out
 
 
+# ---- the 3D item model: boxes, for the ground, item frames and mobs
+
+spec = importlib.util.spec_from_file_location('hourglass_boxes', ROOT / 'tools/model_gen/last_hourglass/hourglass.py')
+kit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kit)                                    # The Last Hourglass's box builder, given this model's sheet
+ITEM = 256
+ITEM_ZONES = {'shut': (0, 0, 64, 40), 'open': (64, 0, 64, 40), 'behind': (128, 0, 64, 40), 'shaft': (192, 0, 16, 40), 'iron': (208, 0, 16, 40),
+              'scroll': (224, 0, 24, 24), 'hook': (224, 24, 16, 16), 'wound': (208, 64, 16, 16), 'cop': (0, 40, 128, 40), 'disc': (128, 40, 40, 40), 'under': (168, 40, 40, 40),
+              'metal': (208, 40, 48, 16), 'dark': (208, 56, 48, 8), 'rim': (0, 80, 128, 8), 'wood': (128, 80, 64, 8), 'ribbon': (192, 80, 64, 12),
+              'front': (0, 92, 144, 136), 'across': (144, 92, 112, 136)}
+kit.ITEM, kit.ITEM_ZONES = ITEM, ITEM_ZONES
+UP, MIDDLE = .80, 1.575                                         # item model units to a pixel of SpindleShape's; the height (y) of its middle
+OPEN_W, OPEN_H, FRAME_W, FRAME_H, SEAM = 2.72, 1.62, 3.52, 2.20, .90     # as SpindleEye's
+PLATE_W, PLATE_H, EYE_Y = 3.6, 2.25, -5.42                      # how much of the eye its plate shows, each way
+AIR = (-9, -5, 9, 12)                                           # the part of the air the threads' plates cover (x or z, y)
+
+
+def eye_plate(w, h, shut):
+    """The eye from the front, flat: the lids, the ball and the iris out of the model's own zones, laid where SpindleEye lays them."""
+    y, x = (np.mgrid[0:h, 0:w] + .5)
+    x, y = (x / w * 2 - 1) * PLATE_W, (y / h * 2 - 1) * PLATE_H
+    zones = {name: PAINT[name](*ZONES[name][2:]) for name in ('lid', 'lid_low', 'ball', 'iris0')}
+
+    def of(name, u, v):
+        z = zones[name]
+        return z[np.clip((v * z.shape[0]).astype(int), 0, z.shape[0] - 1), np.clip((u * z.shape[1]).astype(int), 0, z.shape[1] - 1)]
+    out = np.zeros((h, w, 4))
+    fu, ou = x / FRAME_W, x / OPEN_W
+    high_out, high_in = FRAME_H * almond(np.clip(fu, -1, 1)), OPEN_H * almond(np.clip(ou, -1, 1))
+    in_frame, inside = np.abs(y) < high_out, (np.abs(y) < high_in) & (np.abs(ou) < 1)
+    share = np.clip((np.abs(y) - high_in) / np.maximum(.02, high_out - high_in), 0, 1)
+    crest = dot(share, .52, .42)
+    cord_ = .5 + .5 * np.sin(np.arctan2(y * 1.5, x) * 34 + share * 5)
+    metal_ = solid(tint(.34 + .40 * crest + .12 * cord_ * crest - .10 * y / PLATE_H - .05 * x / PLATE_W - .22 * (share < .10) - .10 * (share > .90), *METAL))
+    out[in_frame] = metal_[in_frame]
+    seam = SEAM * (1 - ou ** 2) * (1 - .25 * ou ** 2)
+    top, low = (seam, seam) if shut else (-high_in * .67, high_in * .76)
+    ball_ = of('ball', (ou + 1) / 2, (y / OPEN_H + 1) / 2)
+    out[inside] = ball_[inside]
+    if not shut:
+        r = np.hypot(x, y)
+        ring = inside & (r < 1.26)
+        out[ring] = of('iris0', (x / 1.26 + 1) / 2, (y / 1.26 + 1) / 2)[ring]
+        wet = inside & (np.hypot(x + .42, y + .42) < .24)
+        out[wet] = (255, 255, 255, 255)
+    for on, name, edge_, frame_ in ((y < top, 'lid', top, -high_in), (y > low, 'lid_low', low, high_in)):
+        v = (y - frame_) / np.where(np.abs(edge_ - frame_) < .02, .02, edge_ - frame_)
+        on = on & inside
+        out[on] = of(name, (ou + 1) / 2, np.clip(v, 0, .999))[on]
+    ink = Ink(w, h, units=(2 * PLATE_W, 2 * PLATE_H))
+    for i in range(7):                                          # the stitches; torn, they are lashes
+        u = -.74 + 1.48 * i / 6
+        hang = SEAM * (1 - u * u) * (1 - .25 * u * u)
+        if shut:
+            ink.line([(PLATE_W + u * OPEN_W, PLATE_H + hang - .16), (PLATE_W + u * 1.3 * OPEN_W, PLATE_H + hang + .46)], lambda t: .20 - .12 * t)
+        else:
+            up = OPEN_H * (1 - abs(u) ** 2.25) * .72
+            ink.curve([(PLATE_W + u * OPEN_W, PLATE_H - up), (PLATE_W + u * 1.04 * OPEN_W, PLATE_H - up - .3), (PLATE_W + u * 1.16 * OPEN_W, PLATE_H - up - .66)],
+                      lambda t: .19 - .13 * t)
+    lash = np.clip(ink.mask * 1.4, 0, 1)
+    out[..., :3] = toward(out[..., :3], 'F2F4F6', lash)
+    out[..., 3] = np.where(in_frame, 255, 0)
+    return out
+
+
+def air(w, h, side):
+    """The threads in the air as one plate shows them: 'side' 0 from the front, 1 from the side. Ribbons and single threads that leave
+    the cop, swing and thin out."""
+    ink = lambda: Ink(w, h, units=(AIR[2] - AIR[0], AIR[3] - AIR[1]))
+    move = lambda pts: [(a - AIR[0], b - AIR[1]) for a, b in pts]
+    y, x = np.mgrid[0:h, 0:w]
+    out = np.zeros((h, w, 4))
+
+    def lay(mask, colour, strength):
+        a = np.clip(mask, 0, 1) * strength
+        k = np.where(a > out[..., 3] / 255, 1.0, 0)[..., None]
+        out[..., :3] = out[..., :3] * (1 - k) + rgb(colour) * k
+        out[..., 3] = np.maximum(out[..., 3], a * 255)
+    ribbons = ((((1.2, 3.2), (2.8, 1.6), (4.2, 1.2), (5.8, -.4), (7.6, -.6)), 1.0), (((-1.4, 5.0), (-3.2, 6.6), (-1.0, 8.6), (2.6, 8.8), (4.6, 7.8)), .8)) if side == 0 else \
+              ((((1.4, 3.6), (3.0, 3.4), (4.2, 1.6), (5.8, .8)), .9), (((-1.0, 2.6), (-2.6, 1.0), (-4.0, 1.4), (-5.6, -.4)), .8))
+    for line, wide in ribbons:
+        pts = np.array(smooth_line(move(line)))
+        way = np.gradient(pts, axis=0)
+        way /= np.maximum(1e-6, np.hypot(*way.T))[:, None]
+        t = np.linspace(0, 1, len(pts))
+        for k in range(7):
+            aside = (k / 6 - .5) * wide * (.35 + .65 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** .6) * (1 + .25 * np.sin(t * 7 + 1))
+            one = pts + np.stack([-way[:, 1], way[:, 0]], 1) * aside[:, None]
+            lay(ink().line([tuple(p) for p in one], .105).mask * 1.5, 'E6EEF8' if k in (0, 6, 3) else 'BFD0E6', .95 if k in (0, 6, 3) else .75)
+    singles = (((1.5, 4), (3.4, 3.6), (5.4, 2.6), (6.6, .6), (8.6, .4)), ((1.6, 5), (3.8, 5.8), (5.6, 5), (8.8, 6.8)), ((-1.5, 3.4), (-3.4, 2.8), (-4.2, .4), (-3.0, -2.0)),
+               ((.4, -1.6), (1.9, -2.6), (3.6, -1.6), (4.8, -2.6)), ((-1.5, 5.4), (-4, 5.0), (-6, 6.4), (-8.4, 5.6))) if side == 0 else \
+              (((1.4, 4.6), (3.2, 5.4), (4.6, 4.2), (6.4, 5.2)), ((-1.4, 4.4), (-3.4, 5.0), (-4.6, 3.6), (-6.6, 4.2)), ((-1.2, 6), (-2.8, 8.0), (-4.8, 7.4), (-6.2, 9.0)))
+    for line in singles:
+        lay(ink().curve(move(line), lambda t: .24 - .15 * t).mask * 1.4, 'F4F8FC', 1)
+    out[..., 3] = np.where(out[..., 3] < 60, 0, out[..., 3])
+    return out
+
+
+def smooth_line(pts):
+    from art import smooth
+    return smooth(pts)
+
+
+def paint_item():
+    sheet = np.zeros((ITEM, ITEM, 4))
+    whole = np.zeros((H, W, 4))
+    for name, (x, y, w, h) in ZONES.items():
+        whole[y:y + h, x:x + w] = PAINT[name](w, h)
+
+    def put(name, picture):
+        x, y, w, h = ITEM_ZONES[name]
+        sheet[y:y + h, x:x + w] = picture
+
+    def zone(name):
+        x, y, w, h = ZONES[name]
+        return whole[y:y + h, x:x + w]
+
+    def scaled(picture, w, h):
+        return picture[(np.arange(h) * picture.shape[0] // h)][:, (np.arange(w) * picture.shape[1] // w)]
+    put('shut', eye_plate(64, 40, True))
+    put('open', eye_plate(64, 40, False))
+    # from behind: the frame again, and the eye that never opens
+    plate = eye_plate(64, 40, True)
+    y, x = (np.mgrid[0:40, 0:64] + .5)
+    x, y = (x / 64 * 2 - 1) * PLATE_W, (y / 40 * 2 - 1) * PLATE_H
+    inside = (np.abs(y) < OPEN_H * almond(np.clip(x / OPEN_W, -1, 1))) & (np.abs(x) < OPEN_W)
+    wood_ = zone('back')
+    high = np.maximum(.02, OPEN_H * almond(np.clip(x / OPEN_W, -1, 1)))
+    plate[inside] = wood_[np.clip(((y / high + 1) / 2 * 48).astype(int), 0, 47), np.clip(((x / OPEN_W + 1) / 2 * 96).astype(int), 0, 95)][inside]
+    put('behind', plate)
+    put('shaft', scaled(zone('shaft')[:56], 16, 40))
+    put('iron', scaled(zone('iron'), 16, 40))
+    put('metal', scaled(zone('silver'), 48, 16))
+    put('dark', solid(np.broadcast_to(rgb('55637F'), (8, 48, 3)) * np.linspace(1.1, .7, 8)[:, None, None]))
+    rim_ = zone('whorl')[20:28].copy()
+    rim_[3:6] = rim_[3:6, np.arange(128) // 1 % 8]              # the cord goes round without a seam from side to side
+    put('rim', rim_)
+    put('wood', zone('whorl')[28:36, :64])
+    put('ribbon', scaled(zone('band_shine').transpose(1, 0, 2)[::-1], 64, 12))
+    # the wound thread: every side of the cop shows the same crossing, so that a thread goes on from one to the next
+    w, h = 128, 40
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    base = scaled(zone('cop'), w, h)[..., :3] * .80
+    for sign, tone, on in ((-1, ('5D7091', 'A9BCD6', 'D3DEEB'), 0), (1, ('7D8FAE', 'D8E2EE', 'FBFDFF'), 4)):
+        far = np.abs((x + sign * y * 1.0 + on) % 8 - 4) / 2.1
+        k = far < 1
+        c = tint(1 - far ** 2 * .7 - .1 * ((np.floor((x + sign * y + on) / 8) % 3) == 1), *tone)
+        base[k] = c[k]
+    base *= (1 - .30 * dot(y / h, 0, .14) - .34 * dot(y / h, 1, .12))[..., None]
+    put('cop', solid(base))
+    # the whorl from above, its letters in a ring, and from below
+    strip_ = zone('whorl')
+    for name, rows in (('disc', (22, 0)), ('under', (26, 48))):
+        x0, y0, w, h = ITEM_ZONES[name]
+        for y in range(h):
+            for x in range(w):
+                out, turn = kit.around(x, y, w, h)
+                if out <= 1.03:
+                    row = rows[0] + (rows[1] - rows[0]) * (1 - min(1, out))
+                    sheet[y0 + y, x0 + x] = strip_[min(47, max(0, int(row))), int(turn * 127.9)]
+    y, x = (np.mgrid[0:16, 0:16] + .5) / 8 - 1
+    far = np.hypot(x, y)
+    put('wound', solid(tint(.62 - .30 * far + .22 * (np.sin(far * 21 + np.arctan2(y, x)) > 0), '4A5A7A', '86A3C9', SILVER), far < 1.02))
+    ink = Ink(24, 24, units=(3.4, 3.4))
+    ink.curve([(.1, 1.0), (.9, .75), (1.9, .62), (2.6, 1.0), (2.75, 1.7), (2.2, 2.25), (1.55, 2.0), (1.6, 1.45), (2.0, 1.45)], lambda t: .46 - .20 * t)
+    put('scroll', np.asarray(crisp(ink.mask, lambda m: metal_of(m)), float))
+    ink = Ink(16, 16, units=(1.6, 1.6))
+    ink.curve([(.62, 1.6), (.62, .9), (.72, .42), (1.06, .30), (1.30, .56), (1.16, .86)], lambda t: .30 - .14 * t)
+    put('hook', np.asarray(crisp(ink.mask, lambda m: metal_of(m)), float))
+    put('front', air(144, 136, 0))
+    put('across', air(112, 136, 1))
+    return Image.fromarray(sheet.round().clip(0, 255).astype('uint8'), 'RGBA')
+
+
+def metal_of(mask):
+    from art import metal
+    return metal(mask, 'B4C4DA', SILVER, BRIGHT, r=1.2)
+
+
+def crisp(mask, look):
+    picture = np.asarray(look(np.clip(mask * 1.3, 0, 1))).copy()
+    picture[..., 3] = np.where(picture[..., 3] > 110, 255, 0)
+    return picture
+
+
+def at(y):
+    """A height of SpindleShape's (y down) in the item model."""
+    return 8 - (y - MIDDLE) * UP
+
+
+def eye_boxes(boxes, plate):
+    """The eye in columns: a slab as wide as the almond is high there, the frame standing proud of it, and the lids (or the ball) bulging."""
+    n = 28
+    uv = kit.uv
+    for i in range(n):
+        a, b = -FRAME_W + 2 * FRAME_W * i / n, -FRAME_W + 2 * FRAME_W * (i + 1) / n
+        mid = (a + b) / 2
+        high, open_ = FRAME_H * float(almond(np.array(mid / FRAME_W))), OPEN_H * float(almond(np.array(min(1, abs(mid) / OPEN_W))))
+        u0, u1 = (a / PLATE_W + 1) / 2, (b / PLATE_W + 1) / 2
+        row = lambda y: (y / PLATE_H + 1) / 2
+        edge_ = lambda k: uv('metal', .1 + .6 * (i % 4) / 4, k, .2 + .6 * (i % 4) / 4, k + .2)
+
+        def slab(y0, y1, front, behind, sides, own=False):
+            """From y0 down to y1 (from the eye's middle), 'front' proud before and 'behind' back."""
+            faces = {'north': uv(plate, u0, row(y0), u1, row(y1)), 'south': uv('behind', 1 - u1, row(y0), 1 - u0, row(y1))}
+            faces.update({s: edge_(.15 if s in ('up', 'east', 'west') else .5) for s in sides})
+            if own:                                             # a step in the lid is as the lid is there
+                faces.update({s: uv(plate, u0, row(y) - .02, u1, row(y) + .02) for s, y in (('up', y0), ('down', y1))})
+                faces.update({s: uv(plate, u - .008, row(y0), u + .008, row(y1)) for s, u in (('east', u0), ('west', u1))})
+            boxes.add((8 - b * UP, at(EYE_Y + y1), 8 - front * UP), (8 - a * UP, at(EYE_Y + y0), 8 + behind * UP), faces)
+        if open_ < .12:
+            slab(-high, high, .72, .56, ('up', 'down', 'east', 'west'))
+            continue
+        slab(-open_ - .06, open_ + .06, .34, .40, ())
+        slab(-high, -open_, .78, .60, ('up', 'down', 'east', 'west'))
+        slab(open_, high, .78, .60, ('up', 'down', 'east', 'west'))
+        for share, out in ((.86, .24), (.62, .40), (.34, .50)):         # the swell of the lids
+            swell = 1 - (mid / OPEN_W) ** 2 - share ** 2 * .75
+            if swell < .12 or abs(mid) > OPEN_W * (1.06 - share * .5 if share > .5 else .72):
+                continue
+            slab(-open_ * share, open_ * share, .34 + out, .40 + out * .5, (), True)
+
+
+def item_model(shut):
+    boxes, uv = kit.Boxes(), kit.uv
+    eye_boxes(boxes, 'shut' if shut else 'open')
+
+    def turned(r, y0, y1, name, v0=0.0, v1=1.0, sides=8):
+        boxes.tube(r * UP, at(y1), at(y0), name, v0, v1, sides)
+    for r, y0, y1, v0, v1 in ((.62, -3.62, -3.36, .0, .3), (.86, -3.36, -3.10, .2, .5), (.58, -3.10, -2.62, .5, .9), (.72, -2.62, -2.40, .1, .4)):
+        turned(r, y0, y1, 'metal', v0, v1)
+    boxes.cap(.86 * UP * 1.02, at(-3.36), 'under', 'up')
+    boxes.cap(.86 * UP * 1.02, at(-3.10), 'under', 'down')
+    boxes.cap(.72 * UP * 1.02, at(-2.40), 'under', 'down')
+    turned(.46, -2.40, 1.5, 'shaft')
+    turned(.60, 1.0, 1.26, 'metal', .1, .5)
+    # the thread that climbs the shaft
+    for i in range(48):
+        y, angle = 1.0 - .072 * i, 22.5 * i
+        turn = min((-45, -22.5, 0, 22.5, 45), key=lambda t: abs((90 - angle - t + 90) % 180 - 90))
+        x, z = 8 + .52 * UP * math.cos(math.radians(angle)), 8 + .52 * UP * math.sin(math.radians(angle))
+        boxes.plane(x, at(y), z, .19, .13, 'ribbon', turn, 0, (0, 0, .05, .1))
+    # the cop, the whorl, the iron
+    heights = (1.3, 1.75, 2.3, 2.9, 3.5, 4.1, 4.7, 5.3, 5.8, 6.2)
+    radius = lambda y: .46 + (np.interp(y, (1.3, 1.7, 2.4, 3.2, 4.0, 4.7, 5.35, 5.85, 6.2), (.60, .86, 1.20, 1.55, 1.84, 1.98, 1.93, 1.66, 1.36)) - .46) * (1 if shut else .72)
+    for y0, y1 in zip(heights, heights[1:]):
+        r = float(radius((y0 + y1) / 2))
+        turned(r, y0, y1, 'cop', (y0 - 1.3) / 4.9, (y1 - 1.3) / 4.9, 16)
+        boxes.cap(r * UP * 1.02, at(y0), 'wound', 'up')
+    boxes.cap(2.92 * UP * 1.03, at(6.20), 'disc', 'up')
+    turned(2.92, 6.20, 6.42, 'wood', .1, .5, 16)
+    turned(3.05, 6.42, 6.90, 'rim', .25, .95, 16)
+    boxes.cap(3.05 * UP * 1.02, at(6.42), 'disc', 'up')
+    boxes.cap(3.05 * UP * 1.02, at(6.90), 'under', 'down')
+    turned(2.3, 6.90, 7.22, 'wood', .4, .9, 16)
+    boxes.cap(2.3 * UP * 1.02, at(7.22), 'under', 'down')
+    turned(1.25, 7.22, 7.5, 'wood', .2, .8, 8)
+    boxes.cap(1.25 * UP * 1.02, at(7.5), 'under', 'down')
+    for angle in range(0, 360, 45):                             # its eight pins
+        turn = {0: 0, 45: -45, 90: 0, 135: 45, 180: 0, 225: -45, 270: 0, 315: 45}[angle]
+        x, z, w = 8 + 3.12 * UP * math.cos(math.radians(angle)), 8 + 3.12 * UP * math.sin(math.radians(angle)), .15
+        boxes.add((x - w, at(6.66) - w, z - w), (x + w, at(6.66) + w, z + w), {f: uv('metal', .1, .1, .2, .4) for f in ('north', 'south', 'east', 'west', 'up', 'down')}, turn, origin=(x, 8, z))
+    turned(.66, 7.5, 8.0, 'metal', .1, .5)
+    turned(.60, 8.0, 8.6, 'metal', .3, .9)
+    boxes.cap(.66 * UP * 1.02, at(8.0), 'under', 'down')
+    spike = ((8.5, .46), (8.84, .52), (9.3, .45), (9.8, .37), (10.3, .29), (10.8, .20), (11.25, .12), (11.7, 0))
+    for (y0, _), (y1, r) in zip(spike, spike[1:]):
+        r = max(.05, (r + _) / 2) * UP
+        side = {f: uv('iron', k, (y0 - 8.5) / 3.2, k + .5, (y1 - 8.5) / 3.2) for f, k in (('north', 0), ('south', .5), ('east', 0), ('west', .5))}
+        boxes.add((8 - r, at(y1), 8 - r), (8 + r, at(y0), 8 + r), {**side, 'down': uv('iron', .2, .5, .3, .52)}, 45)
+    # scrolls and hook, two plates each, so that they have an edge
+    for z in (-.09, .09):
+        for side in (-1, 1):
+            a, b = 8 - side * .45 * UP, 8 - side * 2.75 * UP
+            part = (0, 0, 1, 1) if side > 0 else (1, 0, 0, 1)
+            boxes.add((min(a, b), at(-1.95), 8 + z), (max(a, b), at(-4.25), 8 + z), {'north': uv('scroll', *part), 'south': uv('scroll', part[2], 0, part[0], 1)})
+        boxes.add((8 - .82 * UP, at(EYE_Y - FRAME_H + .12), 8 + z), (8 + .62 * UP, at(EYE_Y - FRAME_H - 1.32), 8 + z), {'north': uv('hook'), 'south': uv('hook', 1, 0, 0, 1)})
+    if not shut:                                                # the threads in the air: two plates that cross, and a ribbon round them
+        x0, y0, x1, y1 = AIR
+        boxes.add((8 + x0 * UP, at(y1), 8), (8 + x1 * UP, at(y0), 8), {'north': uv('front', 1, 0, 0, 1), 'south': uv('front')}, glows=12)
+        boxes.add((8, at(y1), 8 - 7 * UP), (8, at(y0), 8 + 7 * UP), {'east': uv('across', 1, 0, 0, 1), 'west': uv('across')}, glows=12)
+        steps = 38
+        for i in range(steps):
+            t = i / (steps - 1)
+            angle, out = 200 + 400 * t, 1.8 + 1.7 * math.sin(math.pi * min(1, t * 1.2)) ** .7
+            turn = min((-45, -22.5, 0, 22.5, 45), key=lambda k: abs((90 - angle - k + 90) % 180 - 90))
+            boxes.plane(8 + out * UP * math.cos(math.radians(angle)), at(4.6 - 5.4 * t), 8 + out * UP * math.sin(math.radians(angle)), .72, .30 + .42 * math.sin(math.pi * t),
+                        'ribbon', turn, 0, ((i * 3 % 18) / 24, 0, (i * 3 % 18 + 3) / 24, 1))
+            boxes.elements[-1]['light_emission'] = 12
+    texture = NS + 'item/' + NAME + '_item'
+    return {'credit': CREDIT, 'textures': {'all': texture, 'particle': texture}, 'elements': boxes.elements, 'display': display()}
+
+
+CREDIT = 'Generated by tools/model_gen/fate_spindle/spindle.py'
+
+
+def display():
+    """Its eye looks north: in a frame it looks out at you, a mob holds it with the eye forward."""
+    hand = {'rotation': [75, 0, 0], 'translation': [0, 3.5, 1.5], 'scale': [.72, .72, .72]}
+    view = {'rotation': [0, 180, 0], 'translation': [0, 4, 0], 'scale': [.72, .72, .72]}
+    return {
+        'gui': {'rotation': [12, 200, 0], 'scale': [.95, .95, .95]}, 'ground': {'translation': [0, 3, 0], 'scale': [.55, .55, .55]},
+        'fixed': {'scale': [.98, .98, .98]}, 'head': {'translation': [0, 14, 0], 'scale': [.9, .9, .9]},
+        'thirdperson_righthand': hand, 'thirdperson_lefthand': hand, 'firstperson_righthand': view, 'firstperson_lefthand': view,
+    }
+
+
+def icon_model(suffix):
+    return {'credit': CREDIT, 'parent': 'minecraft:item/generated', 'textures': {'layer0': NS + 'item/' + NAME + suffix}}
+
+
+def items_json():
+    """In the inventory the flat icon: by the woman who leads (flags 3, 4, 5), else by whether its eye is open (flag 0). Elsewhere the
+    3D model, by flag 0 alone. FateSpindleLook paints the flags."""
+    def model(name):
+        return {'type': 'minecraft:model', 'model': NS + 'item/' + name}
+
+    def when(flag, yes, no):
+        return {'type': 'minecraft:condition', 'property': 'minecraft:custom_model_data', 'index': flag, 'on_true': yes, 'on_false': no}
+    icon = NAME + '_icon'
+    flat = when(3, model(icon + '_gatherer'), when(4, model(icon + '_weaver'), when(5, model(icon + '_judge'), when(0, model(icon + '_unsealed'), model(icon)))))
+    return {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui'], 'model': flat}],
+                      'fallback': when(0, model(NAME + '_unsealed'), model(NAME))}}
+
+
 def write_json(path, value):
+    """A model's boxes are written one to a line: there are hundreds."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2) + '\n')
+    boxes = value.get('elements')
+    text = json.dumps({**value, 'elements': []} if boxes else value, indent=2)
+    if boxes:
+        text = text.replace('"elements": []', '"elements": [\n    ' + ',\n    '.join(json.dumps(box, separators=(',', ':')) for box in boxes) + '\n  ]')
+    path.write_text(text + '\n')
 
 
 def main():
@@ -583,7 +914,13 @@ def main():
         suffix = '' if kind == 'sealed' else '_' + kind
         strip(kind).save(tex / (NAME + suffix + '.png'))
         write_json(tex / (NAME + suffix + '.png.mcmeta'), {'animation': {'frametime': FRAME_TIME, 'interpolate': True}})
-    print('wrote the textures')
+        write_json(ASSETS / 'models/item' / (NAME + '_icon' + suffix + '.json'), icon_model(suffix))
+    paint_item().save(tex / (NAME + '_item.png'))
+    for suffix, model in (('', item_model(True)), ('_unsealed', item_model(False))):
+        write_json(ASSETS / 'models/item' / (NAME + suffix + '.json'), model)
+        print('models/item/' + NAME + suffix + '.json:', len(model['elements']), 'boxes')
+    write_json(ASSETS / 'items' / (NAME + '.json'), items_json())
+    print('wrote the textures, models and items/' + NAME + '.json')
 
 
 if __name__ == '__main__':
