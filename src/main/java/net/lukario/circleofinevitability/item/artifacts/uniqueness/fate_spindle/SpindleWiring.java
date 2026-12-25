@@ -88,6 +88,17 @@ public final class SpindleWiring {
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server-side listeners)
+        // what the model in the hand shows, for every client
+        FateSpindleLook.Hooks.UNSEALED = player -> FateSpindle.unsealed(player) || FateSpindleFx.isSealing(player);
+        FateSpindleLook.Hooks.SEALING = FateSpindleFx::isSealing;
+        FateSpindleLook.Hooks.PLAYING = FateSpindleFx::isPlaying;
+        FateSpindleLook.Hooks.LEADS = player -> {
+            Turning.Lady lady = Turning.leads(player);
+            return lady == null ? FateSpindleLook.NOBODY : lady.ordinal();
+        };
+        FateSpindle.onEnd((player, why) -> {
+            if (why != FateSpindle.End.SEALED) FateSpindleFx.ended(player);     // sealed: FateSpindleFx.sealed sees to it
+        });
         // (end of part 9)
 
         // ---- part 10: downsides and prices (their hooks and listeners: SpindlePrices)

@@ -297,10 +297,7 @@ public final class HandGear {
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         try {
-            armTransform(pose, right, equip, event.getSwingProgress());
-            // the arm part as vanilla poses it for the first-person hand: its resting spot, tilted out a little
-            pose.translate((right ? -5 : 5) / 16f, (slim ? 2.5f : 2f) / 16f, 0);
-            pose.mulPose(Axis.ZP.rotation(right ? .1f : -.1f));
+            bareArm(pose, right, slim, equip, event.getSwingProgress());
             gear.draw(pose, event.getNodeCollector(), event.getPackedLight(), player, stack, right, slim, true, age);
             return true;
         } catch (RuntimeException e) {
@@ -316,13 +313,24 @@ public final class HandGear {
     private static final float[] SEEN = {-1.0E9f, -1.0E9f};
     private static final boolean[] SETTLED = new boolean[2];
 
-    /** The equip progress to draw a steady gear with: vanilla's until it has risen once, then none. */
-    static float steadyEquip(boolean right, float age, float equip) {
+    /** The equip progress to draw a steady gear with: vanilla's until it has risen once, then none. Asked again for the same age it says the same. */
+    public static float steadyEquip(boolean right, float age, float equip) {
         int i = right ? 0 : 1;
         if (age - SEEN[i] > 2 || age < SEEN[i]) SETTLED[i] = false;     // just taken out (or a new world)
         SEEN[i] = age;
         if (!SETTLED[i] && equip < .01f) SETTLED[i] = true;
         return SETTLED[i] ? 0 : equip;
+    }
+
+    /**
+     * Moves the pose stack to the arm part itself in your own first-person view, bare or in gear, swing and all (then a point is in blocks, y down, the
+     * hand at the foot of the arm): for a look that goes along with that hand.
+     */
+    public static void bareArm(PoseStack pose, boolean right, boolean slim, float equipProgress, float swingProgress) {
+        armTransform(pose, right, equipProgress, swingProgress);
+        // the arm part as vanilla poses it for the first-person hand: its resting spot, tilted out a little
+        pose.translate((right ? -5 : 5) / 16f, (slim ? 2.5f : 2f) / 16f, 0);
+        pose.mulPose(Axis.ZP.rotation(right ? .1f : -.1f));
     }
 
     /** Vanilla's first-person bare-arm transform (ItemInHandRenderer.renderPlayerArm), up to the arm part. */

@@ -224,6 +224,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindlePriceGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleSightGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleHunterGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleAroundGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleJudgementGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.TurningGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleWeavingGameTests.FUNCTIONS.register(modEventBus);

@@ -107,6 +107,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Walls do not stop a player: they fly through solid blocks without becoming a spectator, and are put out safely when it ends (a shadow form, a ghost) | [`WallWalk`](#wallwalk) | `status/` |
 | Carry a player fast along their look for a while, and know which enemies they passed (wings, a dive, a leap on the wind) | [`Glide`](#glide) | `status/` |
 | Spread someone over many small bodies: blows kill those instead, and only the last one falling lets damage through (a bat swarm, a flock of paper birds) | [`Swarm`](#swarm) | `status/` |
+| Something that sways, flows, trails or is written by hand and is there for as long as it lasts (cloth, hair, water, threads, figures behind a player), at the frame rate and with next to no packets | [`LiveLooks`, `LiveMesh`](#livelooks-shapes-the-client-builds-every-frame) | `particles/fx/` |
 | Wings (or anything worn) that turn with the player | `ParticleShapes.modelOnTurning`, `FerryManFx.wings(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
 | A crown (or anything on the head) that looks where the head looks | `ParticleShapes.modelOnHead`, `FerryManFx.crown(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
 | Damage that lands on someone else, or is shared by a group (one fraction for all, or a rule of your own) | [`DamageLink`](#damagelink) | `status/` |
@@ -7254,3 +7255,61 @@ static AbilityWheel.Result notYet(ServerPlayer player, ServerLevel sl) {
 - It draws nothing. Neighbours: [`DeathWard`](#deathward) (saves at once), [`Lingering`](#lingering-a-death-that-takes-a-while) (a spirit that comes back), [`Owed`](#owed-a-calm-that-has-its-price) (no blow is felt now, a part is paid later).
 
 Used by Surgery of the Chaos Primogenitor Pathway (`PrimogenitorBestow.makeWhole`).
+
+### LiveLooks: shapes the client builds every frame
+
+A `ModelFx` is a model that plays for a while. Some things are no model: cloth that hangs back when somebody runs, hair, a river that bends with a look, a sentence sewn into the air. Sent as models again and again they jerk, and they cost a packet each time. A **live look** is drawn by the client alone, anew in every frame. The server only says that it is there.
+
+`LiveLooks` (client) draws them and `LiveMesh` (plain Java) is what you draw into.
+
+```java
+// client setup, once (FMLClientSetupEvent)
+LiveLooks.add(new LiveLooks.Look() {
+    public boolean isShown() { return !MINE.isEmpty(); }              // while this is false it costs nothing
+    public void tick(ClientLevel level) { ... }                       // 20 times a second: springs, timers. Forget what belongs to another level
+    public void draw(LiveLooks.Frame frame) {                         // every frame
+        LiveMesh cloth = frame.solid(TEXTURE), water = frame.soft(TEXTURE), light = frame.glow(TEXTURE);
+        Vec3 at = entity.getPosition(frame.partialTick);
+        cloth.light(packedLight).push().move(at.x - frame.camera.x, at.y - frame.camera.y, at.z - frame.camera.z).turnY(-yaw);
+        cloth.grid(rows, columns);                                    // now +z is ahead, +y up, -x to the right
+        for (...) cloth.point(row, column, x, y, z, u, v, argb);      // rows downward, columns left to right as its front is looked at
+        cloth.sheet(false, LiveMesh.FRONT | LiveMesh.BACK);           // true: a tube, its last column stands where its first does
+        cloth.pop();
+    }
+});
+```
+
+| Mesh | How it is drawn |
+|---|---|
+| `solid` | lit like a mob (`mesh.light(packed)`), hides what is behind it. A spot fainter than a tenth is a hole |
+| `soft` | see-through, always as bright as you colour it, hides nothing |
+| `glow` | light added on top |
+
+| Shape | Use |
+|---|---|
+| `grid`, `point`, `sheet` | cloth, skin, hair, water. The shading comes from the shape by itself |
+| `strand(n)`, `knot(i, x, y, z, width, argb)`, `sew(u0, v0, u1, v1)` | a thread, always broadside to the viewer |
+| `disc(x, y, z, size, ...)` | a square that faces the viewer. With `behind` it is pushed away from them and looks as large as before: light round something solid, without the hard line where it would cut through it |
+| `push`, `move`, `turnX/Y/Z`, `size`, `apply`, `pop`, `where` | the place all of it stands in, like a `PoseStack` |
+| `LiveMesh.sin`, `cos`, `smooth`, `lerp`, `mix`, `tint` | quick numbers and colours. A cloth asks for a thousand sines a frame |
+
+**Worn or held.** In a `RenderLayer`, or in `RenderHandEvent` for the bearer's own view, keep one `LiveLooks.Worn` for each wearer:
+
+```java
+worn.begin(pose, light);                    // empty meshes, standing where the pose does (an arm's: blocks, y down)
+draw(worn.solid, worn.soft, worn.glow);
+worn.submit(collector, 1);
+```
+
+In the bearer's own view `HandGear.bareArm(pose, right, slim, equip, swing)` goes to the bare arm (or to gear on it) and `FirstPersonSwing.toMainHandItem(...)` to the item in the main hand, both swings and all.
+
+**Good to know.**
+
+- **One picture for all of it.** Each texture is a draw call of its own in each of the three ways, so put everything of one look into one png.
+- **Fades in `solid` hide too.** A see-through solid face still hides what is drawn behind it later. Let hair grow out from under other hair, don't let it fade in.
+- **The server's part** is one small packet when something changes, and once more in `PlayerEvent.StartTracking` for whoever comes later. `SpindleAround` with `SpindleAroundPacket` (how it stands) and `SpindleMomentPacket` (what just happened) is made to be copied.
+- **Keep it off the aim.** `frame.isOwnView(entity)` is true for the viewer's own body in first person. Thin out what stands near a camera.
+- **Draw it without the game.** `LiveMesh` and everything that only fills it need no Minecraft: `tools/model_gen/fate_spindle/ladies_preview.py` runs the real classes and draws the pictures with the game's light and sorting, and `tools/tests/FateSpindleLadiesTest.java` tests them.
+- A look that throws is switched off for the session and says so once in the log.
+
+Used by The Fate Spindle: the three women, the small river, the laws in the air and the Judge's blade (`client/fate_spindle/SpindleBearers`, `BladeLook`).

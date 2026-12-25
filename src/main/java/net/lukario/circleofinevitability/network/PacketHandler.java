@@ -384,6 +384,15 @@ public class PacketHandler {
         INSTANCE.messageBuilder(EdictActionPacket.class, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(EdictActionPacket::encode).decoder(EdictActionPacket::new)
                 .consumerMainThread(EdictActionPacket::handle).add();
+        // Server -> Client: what stays round a bearer of The Fate Spindle, and what happens to it (part 9: SpindleAround, client/fate_spindle/SpindleBearers)
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleAroundPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleAroundPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleAroundPacket::read)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleAroundPacket::handle).add();
+        INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket::encode)
+                .decoder(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket::new)
+                .consumerMainThread(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.SpindleMomentPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
