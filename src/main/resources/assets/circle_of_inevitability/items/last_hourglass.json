@@ -1,6 +1,57 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "circle_of_inevitability:item/last_hourglass"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:custom_model_data",
+          "index": 3,
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "circle_of_inevitability:item/last_hourglass_icon_burning"
+          },
+          "on_false": {
+            "type": "minecraft:condition",
+            "property": "minecraft:custom_model_data",
+            "index": 0,
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "circle_of_inevitability:item/last_hourglass_icon_unsealed"
+            },
+            "on_false": {
+              "type": "minecraft:model",
+              "model": "circle_of_inevitability:item/last_hourglass_icon"
+            }
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "minecraft:custom_model_data",
+      "index": 3,
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "circle_of_inevitability:item/last_hourglass_burning"
+      },
+      "on_false": {
+        "type": "minecraft:condition",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/last_hourglass_unsealed"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/last_hourglass"
+        }
+      }
+    }
   }
 }
