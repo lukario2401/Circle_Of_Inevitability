@@ -190,7 +190,7 @@ public final class HourglassPrices {
     @SubscribeEvent
     public static void onHourglassSlowBlow(LivingHurtEvent event) {
         LivingEntity victim = event.getEntity();
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == victim) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || player == victim || FiledHits.isPassingDown()) return;      // (that is their foe's own blow)
         if (!SlowStartDrawback.isSlow(player, victim)) return;
         Wielder w = bitten(player, SLOW_START);
         if (w != null) event.setAmount(event.getAmount() * SLOW_START.share(w));
