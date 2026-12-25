@@ -221,7 +221,8 @@ final class Symptoms {
     /** Whoever a disease may harm round its victim: the owner's enemies, without the harmless if the Strain spares them. */
     static List<LivingEntity> foesAround(LivingEntity owner, ServerLevel sl, Vec3 at, double radius) {
         List<LivingEntity> foes = Spells.enemiesAround(owner, sl, at, radius);
-        if (Strain.of(owner).sparesHarmless) foes.removeIf(one -> !Cases.isIll(one) && Cases.isHarmless(one, owner));
+        boolean harmless = Strain.of(owner).sparesHarmless;
+        foes.removeIf(one -> !Cases.isIll(one) && (harmless && Cases.isHarmless(one, owner) || Strain.spares(owner, one)));
         return foes;
     }
 

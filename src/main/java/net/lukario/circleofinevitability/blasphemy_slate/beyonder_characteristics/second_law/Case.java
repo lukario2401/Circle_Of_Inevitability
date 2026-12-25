@@ -74,14 +74,21 @@ public final class Case {
         return false;
     }
 
+    /** What a case of this Strain is made of: its symptoms, then its ways to travel. */
+    static List<Trait> traitsOf(Strain strain) {
+        List<Trait> traits = new ArrayList<>();
+        for (String id : strain.symptoms()) traits.add(Trait.byId(id));
+        for (String id : strain.carriers()) traits.add(Trait.byId(id));
+        return traits;
+    }
+
     /** It is of this Strain from now on. */
     void fill(Strain strain) {
         name = strain.name;
         generation = strain.generation();
         lent = strain.isLent();
         traits.clear();
-        for (String id : strain.symptoms()) traits.add(Trait.byId(id));
-        for (String id : strain.carriers()) traits.add(Trait.byId(id));
+        traits.addAll(traitsOf(strain));
     }
 
     /** 1 while the symptoms show, 2 in Crisis, 0 before that. */

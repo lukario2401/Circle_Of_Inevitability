@@ -29,7 +29,7 @@ import java.util.List;
  *       public Strain instead(LivingEntity owner) { return holds(owner) ? Strain.lent("Living Sand", List.of("fever")) : null; }
  *       public float strength(LivingEntity owner) { return holds(owner) ? 1.5f : 1f; }
  *   });
- * A lent Strain is never saved and feeds no Colonies (Case.isLent). After an answer of a rule has changed: Cases.remake(owner)
+ * A lent Strain is never saved and feeds no Colonies (Case.isLent). After an answer of a rule has changed: Cases.reshape(owner)
  * for who is ill now, and Cases.forgetImmunity(owner) for who has had it.
  */
 public final class Strain {
@@ -77,14 +77,16 @@ public final class Strain {
     public interface Rule {
         /** This owner's Strain is this one instead of its own (Strain.lent), or null. The first rule with an answer decides. */
         default @Nullable Strain instead(LivingEntity owner) { return null; }
-        /** Symptoms it has besides, over and above its slots. Those it has already are left out. */
-        default List<String> more(LivingEntity owner) { return List.of(); }
+        /** Symptoms it has besides, over and above its slots. 'has': what it has without them; those are left out. */
+        default List<String> more(LivingEntity owner, List<String> has) { return List.of(); }
         /** It bites this many times as hard: damage and Rot in full, holds and the like by the root of it. Rules multiply. */
         default float strength(LivingEntity owner) { return 1f; }
         /** It shows in the undead, golems and spirits too, whatever the owner's Sequence. Asked when they catch it. */
         default boolean showsInAll(LivingEntity owner) { return false; }
         /** It does not leave the harmless alone, whatever My Strain says. */
         default boolean sparesNobody(LivingEntity owner) { return false; }
+        /** It does leave this one alone, sparesNobody or not, unless it is put on it on purpose. Asked only of whom it could take. */
+        default boolean spares(LivingEntity owner, LivingEntity victim) { return false; }
     }
 
     private Strain() {}
@@ -122,6 +124,12 @@ public final class Strain {
         return false;
     }
 
+    /** Whether a Rule keeps this owner's disease from spreading to this one by itself. */
+    static boolean spares(LivingEntity owner, LivingEntity victim) {
+        for (Rule rule : RULES) if (rule.spares(owner, victim)) return true;
+        return false;
+    }
+
     public static int slots(int sequence) { return SYMPTOMS[Math.clamp(sequence, 0, 9)]; }
     public static int carrierSlots(int sequence) { return CARRIERS[Math.clamp(sequence, 0, 9)]; }
     public static int sampleSlots(int sequence) { return RARE[Math.clamp(sequence, 0, 9)]; }
@@ -139,7 +147,7 @@ public final class Strain {
         if (strain == null) strain = own(owner);
         for (Rule rule : RULES) {
             List<String> has = strain.symptoms();
-            for (String id : rule.more(owner)) {
+            for (String id : rule.more(owner, has)) {
                 if (Trait.byId(id) == null || has.contains(id) || strain.more.contains(id)) continue;
                 strain.more.add(id);
                 strain.ruled = true;

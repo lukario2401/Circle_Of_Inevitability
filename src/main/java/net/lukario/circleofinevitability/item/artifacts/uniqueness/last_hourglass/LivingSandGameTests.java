@@ -248,7 +248,7 @@ public final class LivingSandGameTests {
         if (!ruled) {
             ruled = true;
             Strain.addRule(new Strain.Rule() {
-                @Override public List<String> more(LivingEntity owner) { return CHANGED.contains(owner.getUUID()) ? List.of("cough", "sores", "fatigue") : List.of(); }
+                @Override public List<String> more(LivingEntity owner, List<String> has) { return CHANGED.contains(owner.getUUID()) ? List.of("cough", "sores", "fatigue") : List.of(); }
                 @Override public boolean sparesNobody(LivingEntity owner) { return CHANGED.contains(owner.getUUID()); }
             });
         }

@@ -48,7 +48,8 @@ import java.util.function.ToDoubleFunction;
  *   Cases.near(owner, sl, at, 48)           // the cases of this owner's Strain round a point
  *   Cases.all(owner)                        // every one, in every dimension
  *   Cases.isIll(entity)                     // with anyone's
- *   Cases.toCrisis(c)  Cases.sleep(c, ticks)  Cases.makePatientZero(c, ticks)  Cases.remake(owner)  Cases.finish(c)
+ *   Cases.toCrisis(c)  Cases.sleep(c, ticks)  Cases.makePatientZero(c, ticks)  Cases.finish(c)
+ *   Cases.remake(owner)  Cases.reshape(owner)   // its Strain has changed: all of it begins again, or only what is new
  *   Cases.cure(victim)                      // what a cleanse does   Cases.end(c, why)
  *   Cases.addPace(c -> 3)                   // a rule: how fast the disease runs its course in this one
  *   Cases.addListener(...)                  // caught, stage, ended, victimDied
@@ -82,7 +83,7 @@ public final class Cases {
     /** From this Sequence the symptoms show in the undead, in golems and in spirits too. */
     static final int TAKES_ALL = 4;
     /** At most so many ill with one owner's Strain at once. */
-    static final int MOST = 80;
+    public static final int MOST = 80;
 
     public enum End { OVER, CURED, BURNED, DIED, GONE, RELEASED }
 
@@ -170,7 +171,7 @@ public final class Cases {
         owner = SecondLawBodies.mindOf(owner);
         if (!canCatch(victim, owner)) return false;
         Strain strain = Strain.of(owner);
-        if (!deliberate && strain.sparesHarmless && isHarmless(victim, owner)) return false;
+        if (!deliberate && (strain.sparesHarmless && isHarmless(victim, owner) || Strain.spares(owner, victim))) return false;
         if (all(owner).size() >= MOST) return false;
         server = sl.getServer();
         Case c = new Case(victim, owner);
@@ -283,6 +284,23 @@ public final class Cases {
             c.fill(strain);
             for (Trait trait : c.traits()) if (trait.isCarrier()) trait.start(c);
             if (showing) show(c);
+        }
+    }
+
+    /**
+     * As remake, gently: what the old Strain and the new one share goes on undisturbed (a hold, a growth, the ability a
+     * Failing Mind forgot). Only what is gone ends, and only what is new begins. For a Strain that changes in a fight.
+     */
+    public static void reshape(LivingEntity owner) {
+        List<Case> cases = all(owner);
+        if (cases.isEmpty()) return;                                        // nobody to change, and no Strain rolled for the asking
+        Strain strain = Strain.of(owner);
+        List<Trait> now = Case.traitsOf(strain);
+        for (Case c : cases) {
+            List<Trait> before = c.traits();
+            for (Trait trait : before) if (!now.contains(trait) && (trait.isCarrier() || c.showing)) trait.end(c);
+            c.fill(strain);
+            for (Trait trait : now) if (!before.contains(trait) && (trait.isCarrier() || c.showing)) trait.start(c);
         }
     }
 
