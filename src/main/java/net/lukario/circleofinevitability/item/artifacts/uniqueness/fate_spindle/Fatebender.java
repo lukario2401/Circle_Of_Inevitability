@@ -61,7 +61,7 @@ public final class Fatebender {
     /** The swap itself, without its price. */
     static Swap swap(ServerPlayer player, LivingEntity foe) {
         float through = through(player, foe), mine = share(player), theirs = share(foe), moves = (mine - theirs) * through;
-        if (Spells.isGreat(foe)) moves = Math.clamp(moves, -SpindleTuning.BENDER_GREAT_SHARE, SpindleTuning.BENDER_GREAT_SHARE);
+        if (SpindleMusic.isGreat(foe)) moves = Math.clamp(moves, -SpindleTuning.BENDER_GREAT_SHARE, SpindleTuning.BENDER_GREAT_SHARE);
         // the effects first: one of them may change how much health there can be, and it is the share that goes over
         EffectSwap.Swapped effects = EffectSwap.swap(player, foe, through);
         float before = foe.getHealth();

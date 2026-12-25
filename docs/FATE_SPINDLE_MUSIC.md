@@ -108,4 +108,4 @@ shuffles nothing: the same three lie there. A new fate that the Pathway gave you
 - Made for this and free for others: [`KeyHold`](SPELL_KIT.md#keyhold-the-uniqueness-key-held-down),
   [`EffectSwap`](SPELL_KIT.md#effectswap-two-creatures-change-effects), `LatentFates.happen`, `EffectDuration.add`, `Uniqueness.whenLocked`.
 
-Tests: `-PonlyTests=fate_spindle_music`, and `fate_spindle_key_hold` for the key.
+Tests: `-PonlyTests=fate_spindle_music_*`, and `fate_spindle_key_hold_*` for the key.

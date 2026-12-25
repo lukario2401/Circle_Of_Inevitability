@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -98,6 +99,11 @@ public final class SpindleMusic {
 
     static WhatHit.Use use(ServerPlayer player, String id, String name) {
         return WhatHit.cast(player, "cast/" + SpindlePowers.key(id), name);
+    }
+
+    /** A boss or a player: nothing here takes more than a share of their health. A boss whose full health was cut down is one still. */
+    static boolean isGreat(LivingEntity one) {
+        return one instanceof Player || Executions.isBoss(one);
     }
 
     // =========================

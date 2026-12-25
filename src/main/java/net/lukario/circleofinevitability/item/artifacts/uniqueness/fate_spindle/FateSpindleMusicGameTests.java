@@ -22,6 +22,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -29,6 +30,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -40,7 +42,7 @@ import java.util.function.Consumer;
 
 /**
  * Real-server checks for part 7: Fate Symphony, Grand Symphony, Words of Fate, Fatebender and New Fate, and what was made for
- * them (EffectSwap, EternalEdictBorrowed). KeyHold has its own (KeyHoldGameTests). Run with -PonlyTests=fate_spindle_music.
+ * them (EffectSwap, EternalEdictBorrowed). KeyHold has its own (KeyHoldGameTests). Run with -PonlyTests=fate_spindle_music_*.
  *
  * A piece is played by hand here (Performance.tick), so most of these are over within one tick, and the Grand Symphony reaches only
  * as far as its own test.
@@ -150,6 +152,17 @@ public final class FateSpindleMusicGameTests {
         KeyHold.released(p);
     }
 
+    /** One second of the spindle, its river (part 4) kept off the tests beside this one. */
+    private static void second(ServerPlayer p) {
+        double river = SpindleTuning.RIVER_RADIUS;
+        SpindleTuning.RIVER_RADIUS = 1;
+        try {
+            UniquenessTestKit.seconds(p, U, 1);
+        } finally {
+            SpindleTuning.RIVER_RADIUS = river;
+        }
+    }
+
     /** The piece they play goes on by so many ticks, now. */
     private static void playOn(ServerPlayer p, int ticks) {
         Performance piece = Performance.of(p);
@@ -182,14 +195,16 @@ public final class FateSpindleMusicGameTests {
 
     /** The Grand Symphony within this test's walls, with no latent fates. */
     private static void within(Runnable test) {
-        double radius = SpindleTuning.GRAND_RADIUS;
+        double radius = SpindleTuning.GRAND_RADIUS, river = SpindleTuning.RIVER_RADIUS;
         int[] fates = SpindleTuning.GRAND_FATES;
         SpindleTuning.GRAND_RADIUS = 2.6;
+        SpindleTuning.RIVER_RADIUS = 1;                         // a thread can make it rise
         SpindleTuning.GRAND_FATES = new int[]{0, 0, 0, 0};
         try {
             test.run();
         } finally {
             SpindleTuning.GRAND_RADIUS = radius;
+            SpindleTuning.RIVER_RADIUS = river;
             SpindleTuning.GRAND_FATES = fates;
         }
     }
@@ -272,6 +287,12 @@ public final class FateSpindleMusicGameTests {
         alone(() -> FateSymphony.playBack(p, boss, h.getLevel(), 1f));
         float lost = 500 - boss.getHealth();
         h.assertTrue(lost > 0 && lost <= 1000 * SpindleTuning.SYMPHONY_BOSS_SHARE + .01f, "8% of its health and no more (" + lost + ")");
+        Mob scarred = husk(h, new BlockPos(0, 1, 1), 180, 40);
+        scarred.getAttribute(Attributes.MAX_HEALTH).addTransientModifier(new AttributeModifier(
+                Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "test_scar"), -.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        h.assertTrue(near(scarred.getMaxHealth(), 135) && SpindleMusic.isGreat(scarred), "Its health was cut down, and it is a boss still");
+        alone(() -> FateSymphony.playBack(p, scarred, h.getLevel(), 1f));
+        h.assertTrue(40 - scarred.getHealth() <= 135 * SpindleTuning.SYMPHONY_BOSS_SHARE + .01f, "So its share holds (" + scarred.getHealth() + ")");
         ServerPlayer they = TestKit.player(h, "spindle-foe", new Vec3(.5, 1, 2.5));
         they.setHealth(they.getMaxHealth() * .6f);
         alone(() -> FateSymphony.playBack(p, they, h.getLevel(), 1f));
@@ -408,9 +429,10 @@ public final class FateSpindleMusicGameTests {
         SpindleWords.speak(p, husk, h.getLevel());
         ItemStack spindle = p.getMainHandItem().copy();
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        UniquenessTestKit.seconds(p, U, 2);
+        second(p);
+        second(p);
         p.setItemInHand(InteractionHand.MAIN_HAND, spindle);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         h.assertTrue(SpindleWords.silenced(p) && Silence.isSilenced(p), "Put away and back: still silent");
         Silence.lift(p);
         pick(p, "fatebender");
@@ -674,10 +696,10 @@ public final class FateSpindleMusicGameTests {
     private static void grandEnds(GameTestHelper h) {
         ServerPlayer p = bearer(h, UNSEALED);
         AtomicInteger done = new AtomicInteger();
-        UniquenessTestKit.seconds(p, U, 1);                     // the spindle has seen that it is open
+        second(p);                                              // the spindle has seen that it is open
         h.assertTrue(GrandSymphony.play(p, h.getLevel(), done::incrementAndGet), "It plays");
         U.setMode(p.getMainHandItem(), SEALED);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         h.assertTrue(!GrandSymphony.isPlaying(p) && done.get() == 0, "Sealed: over");
         U.setMode(p.getMainHandItem(), UNSEALED);
         h.assertTrue(GrandSymphony.play(p, h.getLevel(), done::incrementAndGet), "It plays again");
@@ -728,17 +750,17 @@ public final class FateSpindleMusicGameTests {
         ServerPlayer p = bearer(h, UNSEALED);
         float plain = p.getMaxHealth();
         Runnable nothing = () -> {};
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         h.assertTrue(SpindleFutures.take(p, "giant", nothing) && p.getMaxHealth() > plain, "The Giant");
         U.setMode(p.getMainHandItem(), SEALED);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         h.assertTrue(!SpindleFutures.lives(p) && EternalEdictBorrowed.livesNow(p) == null && near(p.getMaxHealth(), plain), "Sealed: their own fate again");
         h.assertTrue(!SpindleFutures.take(p, "giant", nothing), "None is taken through a closed eye");
         U.setMode(p.getMainHandItem(), UNSEALED);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         SpindleFutures.take(p, "mountain", nothing);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         h.assertTrue(EternalEdictBorrowed.livesNow(p) == null, "Put away: over");
         AtomicInteger over = new AtomicInteger();
         h.assertTrue(EternalEdictBorrowed.live(p, "no such future", 40, over::incrementAndGet) == null, "None that nobody knows");
@@ -753,12 +775,12 @@ public final class FateSpindleMusicGameTests {
     /** A fate from elsewhere (the Pathway's own) is not the spindle's to end. */
     private static void newFateNotOurs(GameTestHelper h) {
         ServerPlayer p = bearer(h, UNSEALED);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         SpindleFutures.take(p, "giant", () -> {});
         EternalEdictBorrowed.Lived other = EternalEdictBorrowed.live(p, "moon", 3600, null);
         h.assertTrue(!SpindleFutures.lives(p) && other.goesOn(), "A later one takes its place");
         U.setMode(p.getMainHandItem(), SEALED);
-        UniquenessTestKit.seconds(p, U, 1);
+        second(p);
         SpindleFutures.end(p);
         h.assertTrue(other.goesOn() && "moon".equals(EternalEdictBorrowed.livesNow(p).id()), "Sealing the spindle leaves it alone");
         EternalEdictBorrowed.end(other);

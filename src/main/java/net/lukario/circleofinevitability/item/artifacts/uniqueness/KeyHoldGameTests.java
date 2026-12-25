@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Real-server checks for KeyHold (R held and let go) and the packet that brings it. Run with -PonlyTests=fate_spindle_key_hold
+ * Real-server checks for KeyHold (R held and let go) and the packet that brings it. Run with -PonlyTests=fate_spindle_key_hold_*
  * (the Fate Spindle was the first to hold R).
  */
 public final class KeyHoldGameTests {

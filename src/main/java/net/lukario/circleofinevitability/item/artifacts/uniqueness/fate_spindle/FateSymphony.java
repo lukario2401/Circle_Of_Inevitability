@@ -213,7 +213,7 @@ public final class FateSymphony {
 
     private static void hurtAgain(ServerPlayer player, LivingEntity foe, float strength) {
         float damage = woundDamage(foe, strength);
-        if (Spells.isGreat(foe)) {
+        if (SpindleMusic.isGreat(foe)) {
             float most = foe.getMaxHealth() * (foe instanceof Player ? SpindleTuning.SYMPHONY_PLAYER_SHARE : SpindleTuning.SYMPHONY_BOSS_SHARE);
             DamageLimit.run(foe, most, () -> Spells.strike(player, foe, damage));
         } else Spells.strike(player, foe, damage);
