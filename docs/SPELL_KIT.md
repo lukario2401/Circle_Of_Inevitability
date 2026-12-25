@@ -6615,6 +6615,23 @@ Likeness.takeOff(mob);                            // its own body is seen again
 - It goes when the mob dies, vanishes or leaves the dimension. Not saved.
 - Used by the Avatars of the Second Law Pathway (`SecondLawAvatars.java`). The Chaos Mist's Substitute Figurine has an older one of its own.
 
+## HandPlace: where a held thing stands
+
+`HandGear` hands a shape the pixels of the arm, and that arm is raised in third person and wildly turned in first person. `client/uniqueness/HandPlace` undoes both, for something that is HELD (a spindle, a staff, a lantern) rather than worn: it stands where you say, whichever arm holds it, and still goes along with every swing.
+
+```java
+HandPlace place = firstPerson
+        ? HandPlace.inView(rightArm, slim, .70f, -.41f, -1.05f, .63f, HandPlace.Turn.standing(-20, 7, 7))   // blocks from your eye: right, up, toward you; size
+        : HandPlace.upright(rightArm, slim, .35f, 8.7f, -2.55f, .84f, 7, 5);                                // pixels of the arm: out, down, front; size, lean, tip
+place.at(point, into);              // a point of the thing (y down, front -z, 16 to a block) in the arm's pixels, for QuadMesh
+place.along(dx, dy, dz, into);      // a direction (a face's normal)
+```
+
+- `upright`: "out" is to the outer side; the fist is 8 to 10 down the arm, its front at -2. `standing(yaw, tip, roll)`: a negative yaw turns it toward the middle of the screen, `tip` leans its top toward you.
+- A left arm's is always the mirror of a right arm's; numbers are given for the right one.
+- `Turn` has the small 3 x 3 helpers (`axisAngle`, `mul`, `back`, `apply`). Plain Java, no game classes: a shape that uses it can be tested and drawn without the game. `HandPlace.still()` is the thing standing alone, for tests.
+- Used by The Fate Spindle (`SpindleShape.inHand`). The hourglass and the die still have their own.
+
 ## SandBody: someone made of sand
 
 Everyone sees a creature or player as made of running grey sand: their own shape and movements stay, grains fall off. For a double shaped out of sand, a husk of ash, someone who turns to dust.
