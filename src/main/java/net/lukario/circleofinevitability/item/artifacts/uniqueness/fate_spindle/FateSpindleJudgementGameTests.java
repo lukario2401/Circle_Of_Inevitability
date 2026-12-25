@@ -292,10 +292,10 @@ public final class FateSpindleJudgementGameTests {
             Turning.set(p, Turning.Lady.GATHERER, 0);
             blow(p, foe, 1);
             h.assertTrue(!SpindleBlade.inHand(p), "Another leads: it is gone");
-            h.runAfterDelay(3, () -> {
-                h.assertTrue(foe.hasEffect(MobEffects.SPEED), "And cuts nothing any more");
-                h.succeed();
-            });
+        });
+        h.runAfterDelay(7, () -> {
+            h.assertTrue(foe.hasEffect(MobEffects.SPEED), "And cuts nothing any more");
+            h.succeed();
         });
     }
 
