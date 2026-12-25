@@ -340,11 +340,12 @@ final class LadiesFigure {
         for (int r = 0; r < rows; r++) {
             float q = r / (rows - 1f);
             float y = lerp(q, 2.50f, end), wave = q * sin(s.age * .06f - q * 4 + side + (river ? 2 : 0));
-            float wide = lerp(q, .034f, river ? .060f : .050f) * (q > .85f && !river ? lerp((q - .85f) / .15f, 1, .4f) : 1);
+            // (it grows out from under the rest: were it to fade in, the skin behind it would show through where the hair ought to be)
+            float wide = lerp(q, .034f, river ? .060f : .050f) * (q > .85f && !river ? lerp((q - .85f) / .15f, 1, .4f) : 1) * lerp(smooth(0, .2f, q), .3f, 1);
             spine(lady, s, y, SPINE);
             float outX, outZ;
             float over = smooth(2.32f, 2.08f, y);
-            onHead(lady, s, side * .104f, clamp(y - 2.2f), .052f - .01f * q);
+            onHead(lady, s, side * lerp(smooth(0, .2f, q), .088f, .104f), clamp(y - 2.2f), .052f - .01f * q - .02f * smooth(.2f, 0, q));
             float bodyX = side * (.105f + .025f * smooth(1.6f, 1.2f, y) + (river ? .05f * q : 0)), bodyZ = bodyDeep(y) * (float) Math.sqrt(Math.max(.1, 1 - sq(bodyX / (bodyWide(y) + .02f)))) + ring(AHEAD, y) + .030f + .05f * smooth(1.4f, .6f, y);
             outX = lerp(over, SPOT[0], bodyX + SPINE[0]);
             outZ = lerp(over, SPOT[2], bodyZ + SPINE[1]);
@@ -353,8 +354,8 @@ final class LadiesFigure {
                 float t = c / (cols - 1f) - .5f;
                 float x = outX + t * wide * 2 + wave * .022f - s.dragX * q * .35f;
                 float z = outZ + .030f * cos(t * 3) - .018f + wave * .014f - s.dragZ * q * .25f - side * t * .03f;
-                float light = .70f + .3f * cos(t * 3.2f), edge = c == 0 || c == cols - 1 ? .25f : 1;
-                m.point(r, c, x, y, z, cell.u(.5f + side * .22f + t * .34f), cell.v(river ? q * .7f : .25f + .75f * q), tint(colour, light, alpha * edge * smooth(0, .1f, q) * lerp(s.lit, smooth(.35f, 1.1f, y), 1)));
+                float light = .70f + .3f * cos(t * 3.2f);
+                m.point(r, c, x, y, z, cell.u(.5f + side * .22f + t * .34f), cell.v(river ? q * .7f : .25f + .75f * q), tint(colour, light, alpha * lerp(s.lit, smooth(.35f, 1.1f, y), 1)));
             }
         }
         m.sheet(false, LiveMesh.FRONT | LiveMesh.BACK);
@@ -744,9 +745,9 @@ final class LadiesFigure {
         float t = s.lit * s.lit * (3 - 2 * s.lit), alpha = s.body();
         spine(JUDGE, s, SHOULDER_Y, SPINE);
         float bx = SPINE[0], bz = SPINE[1], breath = .012f * sin(s.age * .045f);
-        // waiting she stands like a figure on a tomb, both hands on a knife that points at the ground; leading she lifts it over the bearer
+        // waiting she stands like a figure on a tomb, both hands laid on the pommel of a knife that points at the ground; leading she lifts it over the bearer
         float strike = s.pulse * (1 - s.pulse) * 4 * s.lit;                                       // at each judgement it dips and comes back
-        float hx = lerp(t, 0, -.30f), hy = lerp(t, 1.72f, 2.56f) + breath - .20f * strike, hz = lerp(t, .235f, .24f) + .12f * strike;
+        float hx = lerp(t, 0, -.30f), hy = lerp(t, 1.665f, 2.56f) + breath - .20f * strike, hz = lerp(t, .235f, .24f) + .12f * strike;
         float lift = (float) Math.sin(Math.PI * clamp(t)) * .16f;
         hz += lift;
         float dx = lerp(t, 0, -.27f), dy = lerp(t, -1, .84f), dz = lerp(t, .02f, .48f) + .9f * lift + strike * .9f, dl = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -754,16 +755,17 @@ final class LadiesFigure {
         dy /= dl;
         dz /= dl;
         // the knife's grip is in the right hand
-        reach(-SHOULDER_X + bx, SHOULDER_Y, bz, hx + bx - .018f, hy + (1 - t) * .015f, hz + bz - .035f, -1, lerp(t, .5f, .1f), lerp(t, .1f, .5f));
-        float rx = WRIST[0] - bx + .018f, ry = WRIST[1], rz = WRIST[2] - bz + .035f;
+        float ox = lerp(t, -.082f, -.018f), oy = lerp(t, .138f, 0), oz = lerp(t, -.030f, -.035f);
+        reach(-SHOULDER_X + bx, SHOULDER_Y, bz, hx + bx + ox, hy + oy, hz + bz + oz, -1, lerp(t, .5f, .1f), lerp(t, .1f, .5f));
+        float rx = WRIST[0] - bx - ox, ry = WRIST[1] - oy, rz = WRIST[2] - bz - oz;
         sleeve(solid, JUDGE, s, -1, .046f);
-        hand(solid, s, -1, lerp(t, .80f, .55f), lerp(t, -.35f, .35f), lerp(t, .55f, .75f), lerp(t, .1f, .55f), lerp(t, -.9f, -.55f), lerp(t, .3f, .1f), .92f, .2f);
+        hand(solid, s, -1, lerp(t, .88f, .55f), lerp(t, -.16f, .35f), lerp(t, .34f, .75f), lerp(t, -.1f, .55f), lerp(t, -.95f, -.55f), lerp(t, .10f, .1f), lerp(t, .42f, .92f), lerp(t, .35f, .2f));
         knife(solid, glow, s, rx + bx, ry, rz + bz, dx, dy, dz, alpha);
         // the left hand lies over it, or is held out: no further
-        float lx = lerp(t, .012f, .27f), ly = lerp(t, 1.755f, 1.83f) + breath, lz = lerp(t, .235f, .50f);
-        reach(SHOULDER_X + bx, SHOULDER_Y, bz, lx + bx + (1 - t) * .02f, ly, lz + bz - (1 - t) * .03f, 1, .9f, .1f);
+        float lx = lerp(t, .080f, .27f), ly = lerp(t, 1.825f, 1.83f) + breath, lz = lerp(t, .215f, .50f);
+        reach(SHOULDER_X + bx, SHOULDER_Y, bz, lx + bx, ly, lz + bz, 1, lerp(t, .5f, .9f), .1f);
         sleeve(solid, JUDGE, s, 1, .046f);
-        hand(solid, s, 1, lerp(t, -.80f, .10f), lerp(t, -.30f, .90f), lerp(t, .55f, .35f), lerp(t, -.1f, -.05f), lerp(t, -.9f, -.25f), lerp(t, .3f, 1), lerp(t, .85f, .10f), lerp(t, .2f, .9f));
+        hand(solid, s, 1, lerp(t, -.88f, .10f), lerp(t, -.16f, .90f), lerp(t, .36f, .35f), lerp(t, .1f, -.05f), lerp(t, -.95f, -.25f), lerp(t, .10f, 1), lerp(t, .45f, .10f), lerp(t, .35f, .9f));
         // what goes up from her collar: the threads her head was hung on, cut
         int n = Math.round(lerp(s.detail, 4, 11));
         float a = s.seen * lerp(s.lit, .55f, .95f);
