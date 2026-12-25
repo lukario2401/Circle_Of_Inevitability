@@ -1,6 +1,6 @@
 """Draws what stands and hangs round the bearer of the unsealed Fate Spindle without the game, the way the game would.
 
-LadiesDump.java runs the game's own classes (LadiesPlaces, LadiesFigure, RiverCourse, EdictWordsSewn, BladeBound), so every place,
+LadiesDump.java runs the game's own classes (LadiesPlaces, LadiesFigure, RiverCourse, EdictWordsLine, EdictWordsLash, BladeBound), so every place,
 fold and letter in these pictures is where the game puts it. This file only plays the graphics card, with the game's rules:
 faces seen from behind are left out; 'solid' faces are sorted far to near, blended, lit by the game's two lights by each corner's
 normal, spots fainter than a tenth are holes, and every drawn pixel hides what comes after it behind it; 'soft' faces are blended and
@@ -278,7 +278,7 @@ def font(size):
 
 def run(job):
     label, kw = job
-    picture = scene(**kw)
+    picture = own_view(*kw['own']) if 'own' in kw else scene(**kw)
     d = ImageDraw.Draw(picture)
     d.text((8, 7), label, fill=(0, 0, 0), font=font(13))
     d.text((7, 6), label, fill=(236, 240, 246), font=font(13))
@@ -331,7 +331,143 @@ def women(out):
     panel(jobs, 5, Path(out) / 'fate-spindle-women.png')
 
 
-PICTURES = dict(women=women)
+def river_at(yaw=0, radius=24, ticks=120, own=0, world='dark', speed=0, turn=0, more=()):
+    return f'river 0 0 {yaw} {radius} {ticks} {own} {max(WORLDS[world][3], .35)} {speed} {turn} ' + ' '.join(map(str, more))
+
+
+def river(out):
+    size, one = (640, 420), dict(bodies=[dict()])
+    above, near = Camera((2.5, 6, -7), (0, .2, 6), 70), Camera((-1.5, 4, -4), (0, .1, .3), 60)
+    foe, friend = dict(at=(2.2, 0, 9), yaw=180, skin=FOE), dict(at=(-1.6, 0, 7), yaw=170)
+    beside = Camera((6, 3.2, 1), (0, .7, 5), 70)
+    steps = 'steps 5 8 -1 8 60 -2'
+    jobs = [('it runs to where they look', dict(lines=[river_at()], camera=above, size=size, **one)),
+            ('by day', dict(lines=[river_at(world='day')], camera=near, world='day', size=size, **one)),
+            ('from beside, 8 blocks away', dict(lines=[river_at()], camera=Camera((8, 1.7, 4), (0, .4, 5), 70), size=size, **one)),
+            ("the bearer's own eyes", dict(lines=[river_at(own=1)], camera=Camera((0, 1.62, 0), None, 70, yaw=0, pitch=18), size=size)),
+            ('it rises', dict(lines=[river_at(ticks=16)], camera=above, size=size, **one)),
+            ('the bearer turns', dict(lines=[river_at(turn=6)], camera=Camera((2.5, 11, -7), (0, .2, 8), 70), size=size, **one)),
+            ('it takes a thread out of a foe', dict(lines=[river_at(more=(1, 2.2, 9, 1.95, .6, 11))], camera=beside, size=size, bodies=[dict(), foe])),
+            ('and heals a friend', dict(lines=[river_at(more=(2, -1.6, 7, 1.8, .6, 17))], camera=Camera((-5.5, 3, 2), (-.8, .8, 5), 60), size=size, bodies=[dict(), friend])),
+            ('down steps', dict(lines=[steps, river_at()], camera=Camera((7, 3.4, 3), (0, -.4, 6), 65), size=size, ground=-2.0, **one))]
+    panel(jobs, 3, Path(out) / 'fate-spindle-river.png')
+
+
+FOE = ((.35, .52, .32), (.22, .36, .20), (.20, .42, .45), (.25, .22, .42))
+LAWS = ('No enemy who strikes shall go unpunished.', 'Everyone who drinks is struck by lightning.', 'A friend who stands still is healed.')
+
+
+def law(text, slot=0, age=400, every=0, heard=0, undone=-1, jerk=0, yaw=180, pitch=0, own=0, below=0, world='dark'):
+    return f'words {slot} {age} {every} {heard} {undone} {jerk} 0 0 {yaw} {pitch} {own} {below} {max(WORLDS[world][3], .35)} | {text}'
+
+
+def edict_words(out):
+    size, one = (800, 450), dict(bodies=[dict()])
+    listener, near = Camera((0, 1.62, 6), None, 70, yaw=180, pitch=0), Camera((0, 2.6, 4), (0, 3, 0), 70)
+    three_laws = lambda world, **kw: [law(LAWS[0], 0, world=world, **kw), law(LAWS[1], 1, every=1, below=2, world=world, **kw), law(LAWS[2], 2, below=4, world=world, **kw)]
+    away, breaker = Camera((1.5, 1.62, 7), (0, 2.6, 0), 60), dict(at=(2.6, 0, 2.2), yaw=200, skin=FOE)
+    lash = lambda t, world='dark': f'lash {t} 0 {max(WORLDS[world][3], .35)} 0 3.9 0 2.6 0 2.2 1.95 .6'
+    struck = Camera((3.8, 2.2, 7), (1.0, 1.9, .6), 60)
+    abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 .,:;!?-'()/+%&"
+    jobs = [('a law is spoken: sewn before the eyes of whoever hears it', dict(lines=[law(LAWS[0], age=24, heard=1)], camera=listener, size=size, **one)),
+            ('one for everyone is underlined; by day the thread is dark', dict(lines=[law(LAWS[1], age=62, every=1, heard=1, world='day')], camera=listener, world='day', size=size, **one)),
+            ('three laws stand over the bearer, by night', dict(lines=three_laws('dark'), camera=away, size=size, **one)),
+            ('by day', dict(lines=three_laws('day'), camera=away, world='day', size=size, **one)),
+            ('against the grass', dict(lines=three_laws('day'), camera=Camera((1.5, 9, 9), (0, 2.2, 0), 50), world='day', size=size, **one)),
+            ('in a cave', dict(lines=three_laws('cave'), camera=away, world='cave', size=size, **one)),
+            ('it is broken: threads out of the words lash out', dict(lines=[law(LAWS[0], jerk=.78), lash(4.5)], camera=struck, size=size, bodies=[dict(), breaker])),
+            ('and are drawn tight', dict(lines=[law(LAWS[0], jerk=.4), lash(11)], camera=struck, size=size, bodies=[dict(), breaker])),
+            ('its time is over: it comes undone', dict(lines=[law(LAWS[0], undone=17)], camera=near, size=size, **one)),
+            ('the hand it is sewn in', dict(lines=[law(abc, age=200)], camera=Camera((0, 3.4, 3.2), (0, 3.6, 0), 60), size=size, **one)),
+            ("the bearer's own eyes, looking up", dict(lines=[law(LAWS[0], own=1, yaw=0), law(LAWS[1], 1, every=1, own=1, below=2, yaw=0)], camera=Camera((0, 1.62, 0), None, 70, yaw=0, pitch=-28), size=size)),
+            ('looking straight ahead', dict(lines=[law(LAWS[0], own=1, yaw=0), law(LAWS[1], 1, every=1, own=1, below=2, yaw=0)], camera=Camera((0, 1.62, 0), None, 70, yaw=0, pitch=0), size=size))]
+    panel(jobs, 2, Path(out) / 'fate-spindle-edict-words.png')
+
+
+# ---- the blade: on an arm, and in the bearer's own view
+
+EMPTY, WEAPON, SPINDLE = 0, 1, 2
+
+
+def blade_on(camera, hold=EMPTY, lift=0, grown=1, cut=0, world='dark', other=True, age=60):
+    fist = np.array([-1 / 16, 9.3 / 16, -1.2 / 16, 1.0])
+    o = part(camera, False, 0) @ (fist * np.array([-1, 1, 1, 1])) if other else np.zeros(4)
+    return f'blade {hold} {age} {grown} {cut} 0 {max(WORLDS[world][3], .35)} {matrix(part(camera, True, lift))} {o[0]} {o[1]} {o[2]} 1'
+
+
+def moved(turn=None, by=None):
+    m = np.eye(4)
+    if turn is not None:
+        m[:3, :3] = turn
+    if by is not None:
+        m[:3, 3] = by
+    return m
+
+
+def own_arm(swing=0.0):
+    """The bare right arm in the bearer's own view (HandGear.bareArm): blocks, y down."""
+    root = math.sqrt(swing) * math.pi
+    x, y, z = -.3 * math.sin(root), .4 * math.sin(root * 2), -.4 * math.sin(swing * math.pi)
+    m = moved(by=(x + .64, y - .6, z - .72)) @ moved(rot('y', 45 + math.sin(root) * 70)) @ moved(rot('z', math.sin(swing * swing * math.pi) * -20))
+    m = m @ moved(by=(-1, 3.6, 3.5)) @ moved(rot('z', 120)) @ moved(rot('x', 200)) @ moved(rot('y', -135)) @ moved(by=(5.6, 0, 0))
+    return m @ moved(by=(-5 / 16, 2 / 16, 0)) @ moved(rot('z', math.degrees(.1)))
+
+
+def own_item(swing=0.0):
+    """Where the item in the right hand is drawn (FirstPersonSwing.toMainHandItem, the game's own swing)."""
+    root = math.sqrt(swing) * math.pi
+    m = moved(by=(-.4 * math.sin(root), .2 * math.sin(root * 2), -.2 * math.sin(swing * math.pi))) @ moved(by=(.56, -.52, -.72))
+    return m @ moved(rot('y', 45 + math.sin(swing * swing * math.pi) * -20)) @ moved(rot('z', math.sin(root) * -20)) @ moved(rot('x', math.sin(root) * -80)) @ moved(rot('y', -45))
+
+
+def solid_boxes(boxes, m):
+    """Boxes (two corners, a colour) in the space of m as a solid mesh."""
+    out = []
+    for a, b, colour in boxes:
+        raw = []
+        box(raw, a, b, colour, np.eye(3), np.zeros(3))
+        out += [((np.c_[corners / .9375, np.ones(4)] @ m.T)[:, :3], m[:3, :3] @ n, c) for corners, n, c in raw]
+    p, c = np.zeros((len(out), 4, 8)), np.ones((len(out), 4, 4))
+    for i, (corners, n, colour) in enumerate(out):
+        p[i, :, :3], p[i, :, 5:8], c[i, :, :3] = corners, n, colour
+    return p, c, np.zeros((len(out), 4))
+
+
+def sword():
+    """A plain sword as the game lays it into the right hand: its picture from corner to corner."""
+    turn = rot('y', -90) @ rot('z', 25)
+    m = moved(by=(1.13 / 16, 3.2 / 16, 1.13 / 16)) @ moved(turn * .68) @ moved(rot('z', -45))
+    return m, [((-.7, -10.5, -.5), (.7, -5.5, .5), (.32, .23, .16)), ((-3, -5.5, -.5), (3, -4.3, .5), (.40, .42, .46)), ((-1.3, -4.3, -.4), (1.3, 10.5, .4), (.62, .64, .68))]
+
+
+def own_view(hold, world='dark', swing=0.0, grown=1, cut=0):
+    m = own_arm(swing) if hold == EMPTY else own_item(swing) if hold == WEAPON else own_arm(swing) @ np.linalg.inv(own_arm())
+    canvas = Canvas(Camera((0, 0, 0), None, 70, yaw=180, pitch=0), (712, 400), world, -1.62)
+    if hold == EMPTY:
+        canvas.faces(solid_boxes((((-3, -2, -2), (1, 7.5, 2), (.22, .26, .35)), ((-3, 7.5, -2), (1, 10, 2), (.80, .62, .50))), m), WHITE, 'solid')
+    if hold == WEAPON:
+        at, boxes = sword()
+        canvas.faces(solid_boxes(boxes, m @ at), WHITE, 'solid')
+    for mesh, way in zip(dump(['camera 0 0 0', f'blade {hold} 60 {grown} {cut} 1 {max(WORLDS[world][3], .35)} {matrix(m)} 0 0 0 1']), ('solid', 'soft', 'glow')):
+        canvas.faces(mesh, texture(), way)
+    return canvas.picture()
+
+
+def blade(out):
+    size, one = (712, 400), dict(bodies=[dict(right_arm=0)])
+    side, front, back, near = around(-80, 3.4, 1.5, (-.2, 1.0, .4)), around(-25, 3.4, 1.6, (-.2, 1.0, .3)), around(215, 3.4, 1.8, (0, 1.0, .3)), around(-62, 3.4, 1.5, (-.2, 1.1, .3))
+    jobs = [('out of the bare fist, threads to the spindle in the other hand', dict(lines=[blade_on(side)], camera=side, size=size, **one)),
+            ('from before', dict(lines=[blade_on(front)], camera=front, size=size, **one)),
+            ('from behind, by day', dict(lines=[blade_on(back, world='day')], camera=back, world='day', size=size, **one)),
+            ('it grows', dict(lines=[blade_on(near, grown=.55)], camera=near, size=size, **one)),
+            ('over a weapon', dict(lines=[blade_on(near, WEAPON, 18)], camera=near, size=size, bodies=[dict(right_arm=18)])),
+            ('a blow', dict(lines=[blade_on(near, lift=75, cut=.8)], camera=near, size=size, bodies=[dict(right_arm=75)])),
+            ('own view, bare hand', dict(own=(EMPTY,))), ('by day', dict(own=(EMPTY, 'day'))), ('a blow', dict(own=(EMPTY, 'dark', .3, 1, 1))),
+            ('over a weapon', dict(own=(WEAPON,))), ('a blow over a weapon', dict(own=(WEAPON, 'day', .3, 1, 1))), ('out of the spindle (which stands there)', dict(own=(SPINDLE,)))]
+    panel(jobs, 3, Path(out) / 'fate-spindle-blade.png')
+
+
+PICTURES = {'women': women, 'river': river, 'edict-words': edict_words, 'blade': blade}
 
 if __name__ == '__main__':
     CLASSES = sys.argv[1]

@@ -43,9 +43,9 @@ final class EdictWordsLash {
                 m.strand(KNOTS);
                 for (int j = 0; j < KNOTS; j++) {
                     float part = j / (KNOTS - 1f), q = part * out, arch = 4 * q * (1 - q), shake = (1 - clamp((t - STRIKES) / 6)) * .10f * q;
-                    float a = fade * (1 - .85f * slack) * smooth(0, .10f, part);
+                    float a = fade * (1 - .85f * slack) * smooth(0, .10f, part) * (own ? .7f : 1);
                     m.knot(j, fx + dx * q + sx * (bent * arch + shake * sin(t * 1.7f - q * 9 + own_)), fy + dy * q + .30f * arch - slack * .8f * arch + shake * cos(t * 1.9f - q * 8 + own_),
-                            fz + dz * q + sz * (bent * arch + shake * sin(t * 1.7f - q * 9 + own_)), pass == 0 ? (i == 0 ? .042f : .024f) : .19f,
+                            fz + dz * q + sz * (bent * arch + shake * sin(t * 1.7f - q * 9 + own_)), (own ? .5f : 1) * (pass == 0 ? (i == 0 ? .042f : .024f) : .19f),
                             tint(pass == 0 ? colour : BRIGHT_RED, pass == 0 ? light : 1, a * (pass == 0 ? 1 : .34f)));
                 }
                 sew(m, pass == 0 ? STRAND : SOFT);
@@ -55,7 +55,7 @@ final class EdictWordsLash {
         // round them, one turn after another, wide and then tight
         float wound = smooth(STRIKES, TIGHT, t), tight = smooth(STRIKES + 1, TIGHT + 1, t), falls = slack * slack;
         for (int i = 0; i < ROUNDS; i++) {
-            float at = tall * (own ? .16f + .12f * i : .34f + .16f * i) * (1 - .35f * falls), r = lerp(tight, wide * .5f + .55f, wide * .5f + .10f) + .16f * falls, shown = clamp(wound * 1.5f - i * .25f);
+            float at = tall * (own ? .16f + .12f * i : .34f + .16f * i) * (1 - .35f * falls), r = lerp(tight, wide * .5f + .55f, wide * .5f + .20f) + .14f * falls, shown = clamp(wound * 1.5f - i * .25f);
             if (shown <= 0) continue;
             int colour = i == 1 ? RED : i == 0 ? MOONLIT : mix(RIVER, 0xFFFFFF, .35f);
             for (int pass = 0; pass < 2; pass++) {

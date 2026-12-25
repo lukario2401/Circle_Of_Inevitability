@@ -30,6 +30,10 @@ final class BladeBound {
     /** From the fist to the point, and where the blade begins to be a blade (blocks), by what the hand holds. */
     static final float LONG = 1.34f, LONG_OVER = 1.62f;
     private static final float[] BEGINS = {.05f, .66f, .10f};
+    /** In the bearer's own view a weapon reaches the edge of the screen: nothing would be seen beyond it, so the blade closes over all of the weapon. */
+    private static final float BEGINS_OWN = .46f;
+    /** How the blade is shaped: by itself, thick where it closes over the end of a weapon, thick all along. */
+    private static final int PLAIN = 0, OVER = 1, SHEATH = 2;
     /** The fist's half width with the threads round it. */
     private static final float FIST = .152f;
     private static final int RED = 0xB03A4A;
@@ -92,8 +96,9 @@ final class BladeBound {
      */
     static void draw(LiveMesh solid, LiveMesh soft, LiveMesh glow, Hold hold, float age, float grown, float cut, float[] other, boolean own, float world) {
         if (grown <= .01f) return;
-        float from = BEGINS[hold.ordinal()], to = hold == Hold.WEAPON ? LONG_OVER : LONG, reach = lerp(smooth(0, 1, grown), 0, to + .15f);
-        blade(solid, glow, from, to, reach, age, cut, smooth(.2f, .8f, grown));
+        boolean weapon = hold == Hold.WEAPON;
+        float from = weapon && own ? BEGINS_OWN : BEGINS[hold.ordinal()], to = hold == Hold.WEAPON ? LONG_OVER : LONG, reach = lerp(smooth(0, 1, grown), 0, to + .15f);
+        blade(solid, glow, from, to, reach, age, cut, smooth(.2f, .8f, grown), weapon ? own ? SHEATH : OVER : PLAIN);
         threads(soft, glow, hold, from, to, reach, age, cut, own, smooth(0, .4f, grown), world);
         if (other != null) between(soft, other, age, smooth(0, .5f, grown), world);
     }
@@ -105,24 +110,55 @@ final class BladeBound {
 
     private static float bend(float q) { return -.075f * q * q + .012f * q; }
 
-    private static void blade(LiveMesh m, LiveMesh glow, float from, float to, float reach, float age, float cut, float alpha) {
+    /**
+     * A section through it, so far (0..1) along, into CUT: its middle, how far the edge, the bevel, the ridge and the back lie from it, and how thick it is (half) at the
+     * bevel, the ridge and the back. Where it closes over a weapon it is thicker and wider than that is, or the weapon would show through it.
+     */
+    private static void section(float q, int shape) {
+        float wider = shape == PLAIN ? 1 : shape == OVER ? 1 + .85f * smooth(.60f, .22f, q) : 2.2f, slim = .0125f * smooth(1.01f, .7f, q);
+        float thick = shape == PLAIN ? slim : shape == OVER ? slim + .0235f * smooth(.62f, .28f, q) : slim + .029f * smooth(1.02f, .90f, q);
+        CUT[MID] = shape == SHEATH ? 0 : -.075f * q * q + .012f * q;
+        CUT[EDGE] = edge(q) * wider;
+        CUT[BEVEL] = CUT[EDGE] * (shape == PLAIN ? .56f : .76f);
+        CUT[RIDGE] = CUT[EDGE] * .12f;
+        CUT[BACK] = shape == SHEATH ? .112f * smooth(1, .90f, q) * smooth(-.02f, .05f, q) : back(q) * wider;
+        CUT[THICK_BEVEL] = thick * (shape == PLAIN ? .46f : .92f);
+        CUT[THICK] = thick;
+        CUT[THICK_BACK] = thick * (shape == PLAIN ? .42f : .90f);
+    }
+
+    private static final int MID = 0, EDGE = 1, BEVEL = 2, RIDGE = 3, BACK = 4, THICK_BEVEL = 5, THICK = 6, THICK_BACK = 7;
+    private static final float[] CUT = new float[8], XS = new float[5], ZS = new float[5], US = {0, .22f, .55f, .80f, 1};
+
+    private static void blade(LiveMesh m, LiveMesh glow, float from, float to, float reach, float age, float cut, float alpha, int shape) {
         int rows = 13;
         for (int side = 1; side >= -1; side -= 2) {
-            m.grid(rows, 4);
+            m.grid(rows, 5);
             for (int r = 0; r < rows; r++) {
-                float q = r / (rows - 1f), y = lerp(q, from, to), shown = smooth(reach, reach - .10f, y), k = lerp(shown, .25f, 1), mid = bend(q), thick = .0125f * smooth(1.01f, .7f, q) * k;
-                float[] xs = {mid - back(q) * k, mid - back(q) * k * .55f, mid + edge(q) * k * .12f, mid + edge(q) * k}, zs = {thick * .42f, thick, thick * .92f, 0}, us = {.0f, .22f, .55f, 1};
-                for (int c = 0; c < 4; c++) {
-                    int i = side > 0 ? c : 3 - c;
-                    m.point(rows - 1 - r, c, xs[i], y, zs[i] * side, BLADE.u(us[i]), BLADE.v(1 - q), tint(0xFFFFFF, 1, alpha * (shown <= 0 ? 0 : clamp(shown * 1.4f))));
+                float q = r / (rows - 1f), y = lerp(q, from, to), shown = smooth(reach, reach - .10f, y), k = lerp(shown, .25f, 1);
+                section(q, shape);
+                XS[0] = CUT[MID] - CUT[BACK] * k;
+                XS[1] = CUT[MID] - CUT[BACK] * k * .55f;
+                XS[2] = CUT[MID] + CUT[RIDGE] * k;
+                XS[3] = CUT[MID] + CUT[BEVEL] * k;
+                XS[4] = CUT[MID] + CUT[EDGE] * k;
+                ZS[0] = CUT[THICK_BACK] * k;
+                ZS[1] = CUT[THICK] * k;
+                ZS[2] = CUT[THICK] * k * .92f;
+                ZS[3] = CUT[THICK_BEVEL] * k;
+                ZS[4] = 0;
+                for (int c = 0; c < 5; c++) {
+                    int i = side > 0 ? c : 4 - c;
+                    m.point(rows - 1 - r, c, XS[i], y, ZS[i] * side, BLADE.u(US[i]), BLADE.v(1 - q), tint(0xFFFFFF, 1, alpha * (shown <= 0 ? 0 : clamp(shown * 1.4f))));
                 }
             }
             m.sheet(false, LiveMesh.FRONT);
         }
         m.grid(rows, 2);                                                                      // the narrow back
         for (int r = 0; r < rows; r++) {
-            float q = r / (rows - 1f), y = lerp(q, from, to), shown = smooth(reach, reach - .10f, y), k = lerp(shown, .25f, 1), thick = .0125f * smooth(1.01f, .7f, q) * k * .42f;
-            for (int c = 0; c < 2; c++) m.point(rows - 1 - r, c, bend(q) - back(q) * k, y, c == 0 ? -thick : thick, BLACK.u(c), BLACK.v(q), tint(0xFFFFFF, 1, shown <= 0 ? 0 : alpha));
+            float q = r / (rows - 1f), y = lerp(q, from, to), shown = smooth(reach, reach - .10f, y), k = lerp(shown, .25f, 1);
+            section(q, shape);
+            for (int c = 0; c < 2; c++) m.point(rows - 1 - r, c, CUT[MID] - CUT[BACK] * k, y, (c == 0 ? -1 : 1) * CUT[THICK_BACK] * k, BLACK.u(c), BLACK.v(q), tint(0xFFFFFF, 1, shown <= 0 ? 0 : alpha));
         }
         m.sheet(false, LiveMesh.FRONT);
         // moonlight along the edge, red for as long as a cut is fresh
@@ -130,12 +166,15 @@ final class BladeBound {
             glow.strand(9);
             for (int i = 0; i < 9; i++) {
                 float q = i / 8f, y = lerp(q, from + .03f, to), shown = smooth(reach, reach - .1f, y);
-                glow.knot(i, bend(q) + edge(q) * .96f, y, 0, pass == 0 ? .022f : .10f, tint(mix(MOONLIT, RED, cut * .75f), 1, alpha * shown * (pass == 0 ? .55f + .4f * cut : .12f + .30f * cut) * smooth(0, .12f, q)));
+                section(q, shape);
+                glow.knot(i, CUT[MID] + CUT[EDGE] * .96f, y, 0, pass == 0 ? .022f : .10f, tint(mix(MOONLIT, RED, cut * .75f), 1, alpha * shown * (pass == 0 ? .55f + .4f * cut : .12f + .30f * cut) * smooth(0, .12f, q)));
             }
             sew(glow, SOFT);
         }
         float run = age * .009f % 1.5f;
-        if (run < 1 && reach > to) LadiesAtlas.disc(glow, bend(run) + edge(run) * .9f, lerp(run, from, to), 0, .20f, GLINT, tint(0xFFFFFF, 1, .9f * sin((float) Math.PI * run)));
+        if (run >= 1 || reach <= to) return;
+        section(run, shape);
+        LadiesAtlas.disc(glow, CUT[MID] + CUT[EDGE] * .9f, lerp(run, from, to), 0, .20f, GLINT, tint(0xFFFFFF, 1, .9f * sin((float) Math.PI * run)));
     }
 
     private static void threads(LiveMesh soft, LiveMesh glow, Hold hold, float from, float to, float reach, float age, float cut, boolean own, float alpha, float world) {
