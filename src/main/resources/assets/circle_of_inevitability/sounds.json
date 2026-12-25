@@ -9199,6 +9199,906 @@
       }
     ]
   },
+  "fate_spindle.unsealed": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.unsealed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/unsealed"
+      }
+    ]
+  },
+  "fate_spindle.sealing": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.sealing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/sealing"
+      }
+    ]
+  },
+  "fate_spindle.sealing_broken": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.sealing_broken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/sealing_broken"
+      }
+    ]
+  },
+  "fate_spindle.sealed": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.sealed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/sealed"
+      }
+    ]
+  },
+  "fate_spindle.picked": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.picked",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/picked_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/picked_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/picked_3"
+      }
+    ]
+  },
+  "fate_spindle.fails": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.fails",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/fails_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/fails_2"
+      }
+    ]
+  },
+  "fate_spindle.thread_gathered": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.thread_gathered",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/thread_gathered_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/thread_gathered_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/thread_gathered_3"
+      }
+    ]
+  },
+  "fate_spindle.threads_spent": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.threads_spent",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/threads_spent"
+      }
+    ]
+  },
+  "fate_spindle.prying": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.prying",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/prying"
+      }
+    ]
+  },
+  "fate_spindle.sensation": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.sensation",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/sensation"
+      }
+    ]
+  },
+  "fate_spindle.premonition": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.premonition",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/premonition"
+      }
+    ]
+  },
+  "fate_spindle.read_ahead": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.read_ahead",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/read_ahead"
+      }
+    ]
+  },
+  "fate_spindle.fated_meeting": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.fated_meeting",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/fated_meeting"
+      }
+    ]
+  },
+  "fate_spindle.weaving": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.weaving",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/weaving"
+      }
+    ]
+  },
+  "fate_spindle.weave_laid": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.weave_laid",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/weave_laid_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/weave_laid_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/weave_laid_3"
+      }
+    ]
+  },
+  "fate_spindle.weave_true": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.weave_true",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/weave_true"
+      }
+    ]
+  },
+  "fate_spindle.weave_true_good": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.weave_true_good",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/weave_true_good"
+      }
+    ]
+  },
+  "fate_spindle.sky_warning": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.sky_warning",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/sky_warning"
+      }
+    ]
+  },
+  "fate_spindle.sky_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.sky_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/sky_falls"
+      }
+    ]
+  },
+  "fate_spindle.catches_fire": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.catches_fire",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/catches_fire"
+      }
+    ]
+  },
+  "fate_spindle.lightning_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.lightning_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/lightning_fate"
+      }
+    ]
+  },
+  "fate_spindle.web": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.web",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/web"
+      }
+    ]
+  },
+  "fate_spindle.web_shares": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.web_shares",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/web_shares_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/web_shares_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/web_shares_3"
+      }
+    ]
+  },
+  "fate_spindle.tangled": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.tangled",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/tangled"
+      }
+    ]
+  },
+  "fate_spindle.tangle_tells": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.tangle_tells",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/tangle_tells_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/tangle_tells_2"
+      }
+    ]
+  },
+  "fate_spindle.tangled_to_death": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.tangled_to_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/tangled_to_death"
+      }
+    ]
+  },
+  "fate_spindle.tangled_death": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.tangled_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/tangled_death"
+      }
+    ]
+  },
+  "fate_spindle.tangle_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.tangle_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/tangle_ends"
+      }
+    ]
+  },
+  "fate_spindle.scarred": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.scarred",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/scarred"
+      }
+    ]
+  },
+  "fate_spindle.scar_struck": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.scar_struck",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/scar_struck_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/scar_struck_2"
+      }
+    ]
+  },
+  "fate_spindle.ladies_stand": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.ladies_stand",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/ladies_stand"
+      }
+    ]
+  },
+  "fate_spindle.ladies_leave": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.ladies_leave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/ladies_leave"
+      }
+    ]
+  },
+  "fate_spindle.gatherer_leads": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.gatherer_leads",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/gatherer_leads"
+      }
+    ]
+  },
+  "fate_spindle.weaver_leads": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.weaver_leads",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/weaver_leads"
+      }
+    ]
+  },
+  "fate_spindle.judge_leads": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.judge_leads",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/judge_leads"
+      }
+    ]
+  },
+  "fate_spindle.lady_works": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.lady_works",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/lady_works_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/lady_works_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/lady_works_3"
+      }
+    ]
+  },
+  "fate_spindle.round_turns": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.round_turns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/round_turns"
+      }
+    ]
+  },
+  "fate_spindle.river_begins": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.river_begins",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_begins"
+      }
+    ]
+  },
+  "fate_spindle.river_flows": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.river_flows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_flows"
+      }
+    ]
+  },
+  "fate_spindle.river_takes": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.river_takes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_takes_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_takes_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_takes_3"
+      }
+    ]
+  },
+  "fate_spindle.river_heals": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.river_heals",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_heals_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_heals_2"
+      }
+    ]
+  },
+  "fate_spindle.river_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.river_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/river_ends"
+      }
+    ]
+  },
+  "fate_spindle.blow_sews": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blow_sews",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blow_sews_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/blow_sews_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/blow_sews_3"
+      }
+    ]
+  },
+  "fate_spindle.edict_opens": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_opens",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_opens"
+      }
+    ]
+  },
+  "fate_spindle.edict_spoken": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_spoken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_spoken"
+      }
+    ]
+  },
+  "fate_spindle.edict_everyone": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_everyone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_everyone"
+      }
+    ]
+  },
+  "fate_spindle.edict_struck": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_struck",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_struck_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_struck_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_struck_3"
+      }
+    ]
+  },
+  "fate_spindle.edict_punishes": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_punishes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_punishes"
+      }
+    ]
+  },
+  "fate_spindle.edict_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_ends"
+      }
+    ]
+  },
+  "fate_spindle.edict_binds": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.edict_binds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/edict_binds"
+      }
+    ]
+  },
+  "fate_spindle.false_death": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.false_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/false_death"
+      }
+    ]
+  },
+  "fate_spindle.false_death_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.false_death_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/false_death_ends"
+      }
+    ]
+  },
+  "fate_spindle.prepared_death": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.prepared_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/prepared_death"
+      }
+    ]
+  },
+  "fate_spindle.fork_marked": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.fork_marked",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/fork_marked"
+      }
+    ]
+  },
+  "fate_spindle.fork_taken": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.fork_taken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/fork_taken"
+      }
+    ]
+  },
+  "fate_spindle.fork_fades": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.fork_fades",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/fork_fades"
+      }
+    ]
+  },
+  "fate_spindle.anchor_set": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.anchor_set",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/anchor_set"
+      }
+    ]
+  },
+  "fate_spindle.eternal_life": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.eternal_life",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/eternal_life"
+      }
+    ]
+  },
+  "fate_spindle.eternal_return": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.eternal_return",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/eternal_return"
+      }
+    ]
+  },
+  "fate_spindle.symphony_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.symphony_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/symphony_rises"
+      }
+    ]
+  },
+  "fate_spindle.symphony_plays": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.symphony_plays",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/symphony_plays"
+      }
+    ]
+  },
+  "fate_spindle.symphony_broken": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.symphony_broken",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/symphony_broken"
+      }
+    ]
+  },
+  "fate_spindle.grand_begins": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.grand_begins",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/grand_begins"
+      }
+    ]
+  },
+  "fate_spindle.grand_movement_1": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.grand_movement_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/grand_movement_1"
+      }
+    ]
+  },
+  "fate_spindle.grand_movement_2": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.grand_movement_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/grand_movement_2"
+      }
+    ]
+  },
+  "fate_spindle.grand_movement_3": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.grand_movement_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/grand_movement_3"
+      }
+    ]
+  },
+  "fate_spindle.grand_crescendo": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.grand_crescendo",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/grand_crescendo"
+      }
+    ]
+  },
+  "fate_spindle.grand_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.grand_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/grand_ends"
+      }
+    ]
+  },
+  "fate_spindle.word_of_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.word_of_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/word_of_fate"
+      }
+    ]
+  },
+  "fate_spindle.silenced": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.silenced",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/silenced"
+      }
+    ]
+  },
+  "fate_spindle.silence_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.silence_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/silence_ends"
+      }
+    ]
+  },
+  "fate_spindle.fates_swapped": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.fates_swapped",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/fates_swapped"
+      }
+    ]
+  },
+  "fate_spindle.three_fates": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.three_fates",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/three_fates"
+      }
+    ]
+  },
+  "fate_spindle.new_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.new_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/new_fate"
+      }
+    ]
+  },
+  "fate_spindle.new_fate_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.new_fate_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/new_fate_ends"
+      }
+    ]
+  },
+  "fate_spindle.blade_of_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blade_of_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blade_of_fate"
+      }
+    ]
+  },
+  "fate_spindle.blessing_cut": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blessing_cut",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blessing_cut_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/blessing_cut_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/blessing_cut_3"
+      }
+    ]
+  },
+  "fate_spindle.no_healing": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.no_healing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/no_healing"
+      }
+    ]
+  },
+  "fate_spindle.blade_drawn": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blade_drawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blade_drawn"
+      }
+    ]
+  },
+  "fate_spindle.blade_swing": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blade_swing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blade_swing_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/blade_swing_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/blade_swing_3"
+      }
+    ]
+  },
+  "fate_spindle.blade_away": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blade_away",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blade_away"
+      }
+    ]
+  },
+  "fate_spindle.judged": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.judged",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/judged"
+      }
+    ]
+  },
+  "fate_spindle.judged_end": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.judged_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/judged_end"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_named": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_named",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_named"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_dies": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_dies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_dies"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_sleeps": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_sleeps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_sleeps"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_leaves": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_leaves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_leaves"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_serves": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_serves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_serves"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_forgiven": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_forgiven",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_forgiven"
+      }
+    ]
+  },
+  "fate_spindle.last_edict_undone": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.last_edict_undone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/last_edict_undone"
+      }
+    ]
+  },
+  "fate_spindle.debt_grows": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.debt_grows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_grows_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_grows_2"
+      }
+    ]
+  },
+  "fate_spindle.debt_paid": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.debt_paid",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_paid"
+      }
+    ]
+  },
+  "fate_spindle.debt_calls": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.debt_calls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_calls"
+      }
+    ]
+  },
+  "fate_spindle.debt_tick": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.debt_tick",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_tick_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_tick_2"
+      }
+    ]
+  },
+  "fate_spindle.debt_collected": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.debt_collected",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/debt_collected"
+      }
+    ]
+  },
+  "fate_spindle.backlash": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.backlash",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/backlash_1"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/backlash_2"
+      },
+      {
+        "name": "circle_of_inevitability:fate_spindle/backlash_3"
+      }
+    ]
+  },
+  "fate_spindle.heart_torn": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.heart_torn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/heart_torn"
+      }
+    ]
+  },
+  "fate_spindle.hearts_mended": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.hearts_mended",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/hearts_mended"
+      }
+    ]
+  },
+  "fate_spindle.dreamless": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.dreamless",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/dreamless"
+      }
+    ]
+  },
+  "fate_spindle.blind": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.blind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/blind"
+      }
+    ]
+  },
+  "fate_spindle.eyeless": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.eyeless",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/eyeless"
+      }
+    ]
+  },
+  "fate_spindle.hunter_comes": {
+    "subtitle": "subtitles.circle_of_inevitability.fate_spindle.hunter_comes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:fate_spindle/hunter_comes"
+      }
+    ]
+  },
   "truth.coins": {
     "subtitle": "subtitles.circle_of_inevitability.truth.coins",
     "sounds": [
