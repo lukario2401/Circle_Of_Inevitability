@@ -27,7 +27,7 @@ WHEN THINGS STRIKE, in ticks after the sound begins (20 a second), for whatever 
   last_edict_named 0, 10, 20 three voices, 32 it is named | last_edict_dies 8 | last_edict_sleeps 0 | last_edict_leaves 16 the door
   last_edict_serves 6 and 14 (knees), 24 the knot | last_edict_forgiven 8 | last_edict_undone 4 the thread is let go
   debt_calls 0, 16, 32 three knocks | debt_collected 0 the door gives, 40 it shuts
-  hunter_comes 0, 11, 21, 30, 38 its steps, 48 the horn | heart_torn 6 | hearts_mended 17 the first beat | dreamless 28 the eye | blind 10 it is dark
+  hunter_comes 0, 11, 21, 30, 38 its steps, 48 the horn | hunter_leaves 3, 10, 16 its steps, 20 it is gone | heart_torn 6 | hearts_mended 17 the first beat | dreamless 28 the eye | blind 10 it is dark
   eyeless 14 the knot | thread_gathered 6 it is on the wood | river_begins 0 a drop, 9 the water | symphony_broken 3
   THE GRAND SYMPHONY has 5 beats of 10 ticks in a bar (3 + 2) and two bars in a movement: grand_begins 0, 10, 20 (three taps; 50 ticks),
   then every 100 ticks grand_movement_1, 2, 3 and grand_crescendo, which strikes at 0 and brings the last chord at 50. Each is written
@@ -1846,6 +1846,22 @@ def hunter_comes():
     return room(out, 1.7, .42, 2700)
 
 
+def hunter_leaves():
+    """It lets the thread run: the string that knew slackens, its steps go away from you, and at tick 20 the dark is drawn shut behind it."""
+    out = silence(2.7)
+    long = 1.2
+    put(out, slackened(bowed(slope(long, (0, 'Eb3'), (long, 'D3')), line(long, (0, 1), (.35, .8), (long, 0)), .1, 1.3, line(long, (0, 14), (long, 5))), 5), 0, .6)
+    put(out, pluck_string(hz('Eb4'), .5, .9, .98), 0, .4)
+    put(out, whirl(1.2, (0, 10), (1.2, 1.5)) * line(1.2, (0, 1), (1.2, 0)), 0, .45)
+    for i, (at, loud) in enumerate(((3, .8), (10, .5), (16, .3))):
+        put(out, hard(struck(64 - 3 * i, .5, 480 - 110 * i), 2.2), at * TICK, loud)
+        put(out, wood(270 - 14 * i, .14), at * TICK, .5 * loud)
+    put(out, stitch(.5, 500, 3000, 160, 60), 20 * TICK - .46, .5)
+    put(out, thud(70, 380, .5), 20 * TICK, .7)
+    put(out, bell(hz('D3'), 1.6, 1.5), 20 * TICK, .3)
+    return room(out, 1.4, .4, 2400)
+
+
 # ------------------------------------------------------------------ the files
 
 def several(make, count):
@@ -1881,7 +1897,7 @@ SOUNDS = {
     'last_edict_serves': (last_edict_serves,), 'last_edict_forgiven': (last_edict_forgiven,), 'last_edict_undone': (last_edict_undone,),
     'debt_grows': several(debt_grows, 2), 'debt_paid': (debt_paid,), 'debt_calls': (debt_calls,), 'debt_tick': several(debt_tick, 2), 'debt_collected': (debt_collected,),
     'backlash': several(backlash, 3), 'heart_torn': (heart_torn,), 'hearts_mended': (hearts_mended,), 'dreamless': (dreamless,), 'blind': (blind,), 'eyeless': (eyeless,),
-    'hunter_comes': (hunter_comes,),
+    'hunter_comes': (hunter_comes,), 'hunter_leaves': (hunter_leaves,),
 }
 
 SUBTITLES = {
@@ -1914,7 +1930,7 @@ SUBTITLES = {
     'last_edict_serves': 'Someone kneels', 'last_edict_forgiven': 'Someone is forgiven', 'last_edict_undone': 'A long thread is let go',
     'debt_grows': 'A debt grows', 'debt_paid': 'A debt is paid down', 'debt_calls': 'Fate knocks three times', 'debt_tick': 'A knuckle on wood', 'debt_collected': 'Fate collects',
     'backlash': 'Threads lash back', 'heart_torn': 'A heart tears', 'hearts_mended': 'A heart is mended', 'dreamless': 'Something will not let you sleep',
-    'blind': 'The light goes out', 'eyeless': 'Linen is tied over eyes', 'hunter_comes': 'A hunter follows a thread',
+    'blind': 'The light goes out', 'eyeless': 'Linen is tied over eyes', 'hunter_comes': 'A hunter follows a thread', 'hunter_leaves': 'A hunter lets go of a thread',
 }
 
 QUIET = {'sealing': 4, 'sealing_broken': 1, 'sealed': 1, 'picked': 9, 'fails': 6, 'thread_gathered': 6, 'threads_spent': 5, 'prying': 2, 'sensation': 1, 'premonition': 3,
@@ -1924,7 +1940,7 @@ QUIET = {'sealing': 4, 'sealing_broken': 1, 'sealed': 1, 'picked': 9, 'fails': 6
          'symphony_rises': 1, 'symphony_broken': 1, 'grand_begins': 4, 'grand_movement_1': 3, 'grand_movement_2': 1.5, 'grand_ends': 5, 'silenced': 3, 'silence_ends': 4,
          'fates_swapped': 1, 'three_fates': 2, 'new_fate_ends': 3, 'blessing_cut': 4, 'no_healing': 4, 'blade_swing': 6, 'blade_away': 6, 'judged': 1, 'last_edict_sleeps': 2,
          'last_edict_undone': 2, 'debt_grows': 8, 'debt_paid': 5, 'debt_tick': 4, 'backlash': 3, 'heart_torn': 1, 'hearts_mended': 3, 'dreamless': 3, 'blind': 2,
-         'eyeless': 4}                                                                       # dB below the middle of the mod's sounds
+         'eyeless': 4, 'hunter_leaves': 3}                                                                       # dB below the middle of the mod's sounds
 LOUD = {'edict_punishes': 1, 'grand_crescendo': 1.5, 'blade_of_fate': 1.5, 'judged_end': 1, 'last_edict_named': 1, 'last_edict_dies': 2, 'debt_calls': 1, 'debt_collected': 1.5,
         'edict_everyone': 1}                                                                 # dB above it
 PRESSED = {'unsealed': .12, 'sky_falls': .3, 'edict_punishes': .25, 'judged_end': .25, 'last_edict_dies': .2, 'last_edict_named': .15, 'blade_of_fate': .2, 'debt_collected': .15,

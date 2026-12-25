@@ -1118,7 +1118,7 @@ public final class ModSounds {
             "last_edict_undone",
             // prices
             "debt_grows", "debt_paid", "debt_calls", "debt_tick", "debt_collected", "backlash", "heart_torn", "hearts_mended",
-            "dreamless", "blind", "eyeless", "hunter_comes");
+            "dreamless", "blind", "eyeless", "hunter_comes", "hunter_leaves");
 
     /** One of The Fate Spindle's sounds (see FATE_SPINDLE). A name that is not there is a mistake in the code: it throws. */
     public static SoundEvent fateSpindle(String name) {
