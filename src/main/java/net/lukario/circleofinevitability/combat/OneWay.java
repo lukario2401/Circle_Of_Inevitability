@@ -39,6 +39,7 @@ import java.util.UUID;
  *   });
  *   OneWay.holds(entity)                  // is it held now
  *   if (OneWay.stops(entity, by)) return; // in a power of your own that turns something back: refused here
+ *   OneWay.moved(entity, health)          // this much health came to it from others: nothing was undone (Healing.transfer)
  *
  * Two layers. What asks first is refused and costs nothing: Forge's heal event, a totem, Rot.purify, a harmful effect taken off.
  * What does not ask (health set back by a rewind, a second life of some Pathway) is caught afterwards: every tick
@@ -111,6 +112,15 @@ public final class OneWay {
         MARKS.remove(entity.getUUID());                         // given way to: how it is after this is how it is
         PARDONED.put(entity.getUUID(), entity.level().getGameTime());
         return false;
+    }
+
+    /**
+     * So much health has just come to it from somebody else: it moved, nothing was undone, and it stays. For
+     * Healing.transfer, which is how a power moves health; call that instead.
+     */
+    static void moved(LivingEntity entity, float health) {
+        Mark mark = MARKS.get(entity.getUUID());
+        if (mark != null && mark.who == entity) mark.health += health;
     }
 
     /** For status/Decree: what is banned for whoever is held, without any Decree. */

@@ -73,11 +73,14 @@ Crossed `Dome` and `Wall` instances weaken on contact and close after forty cont
 AttackTempo.apply(target, uniqueCastTag, .5, 160);
 AttackTempo.remove(target, uniqueCastTag);
 Healing.apply(caster, target, 12);
+Healing.transfer(target, 12);          // health that others have just given up
 ```
 
 Attack tempo changes players' real attack-speed attribute; mobs receive a minimum interval between melee attempts. The strongest active named slowdown wins, and removing one source preserves the rest. Expiry, death, removal and logout clean up the attribute. Unlike `Falter`, attacks do not randomly miss. `Falter.addDurationScale` lets innate mind resistance reduce future application durations without replacing other rules.
 
 Use `Healing.apply` for attributable healing abilities. It still posts Forge's heal event, honors NoHeal and other vetoes, and exposes `Healing.isSpellHealing()` during the call. The King of Filth aura blocks unattributed recovery but permits these healing spells. Sun is exempt from the aura; new purification effects can register `AbyssPassives.addPurificationExemption` once at setup. Vanilla events lack a universal heal-source field, so direct `entity.heal(...)` calls are treated as unattributed.
+
+`Healing.transfer` is for health that moves from one body to another (you have taken it from somebody). It is no healing: no heal event is posted and no scale applies, so `NoHeal`, `Rot`, a Decree, `OneWay` and a uniqueness's own ban on healing have no say in it. Only `Absence`'s `noHealing()` still holds, since there not even health that is simply set comes in. Do not use it for a heal that nobody paid for.
 
 ## Ownership and verification
 

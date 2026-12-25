@@ -17,21 +17,25 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Key 7 of the Second Law Pathway, Sequence 0: The Arrow, Equilibrium, One Virus, and the door to Ragnarok (SecondLawRagnarok).
- * For any caster: openArrow, equalise, SecondLawRagnarok.begin.
+ * For any caster: openArrow, equalise, SecondLawRagnarok.begin. From outside the Pathway: evenOut (The Last Hourglass).
  */
-final class SecondLawEnd implements SecondLawPart {
+public final class SecondLawEnd implements SecondLawPart {
 
     static final int ARROW_COST = 60000, EQUILIBRIUM_COST = 55000, ONE_VIRUS_COST = 20000, RAGNAROK_COST = 78400;
 
@@ -82,7 +86,9 @@ final class SecondLawEnd implements SecondLawPart {
         final Vec3 center;
         final double radius;
         final long began;
-        int steps = EVEN_STEPS;
+        int steps = EVEN_STEPS, every = EVEN_EVERY;
+        /** evenOut: who moves, and by which share of their health in all, settled when it began. Null: everyone, to the share they have now. */
+        @Nullable Map<LivingEntity, Float> plan;
         /** What each boss has given or taken, as a share of its max health. */
         final Map<UUID, Float> moved = new HashMap<>();
 
@@ -187,15 +193,61 @@ final class SecondLawEnd implements SecondLawPart {
         SecondLawFxHighest.equilibrium(sl, caster, even.center, radius, EVEN_STEPS * EVEN_EVERY);
     }
 
-    /** For the tests: all that is left of it now. */
-    static void finishEven(LivingEntity caster) {
+    /**
+     * An Equilibrium for others than this Pathway: only the caster and 'with', and only one way. The caster rises to the
+     * share of health they all have on average, whoever is above it comes down to it, and whoever is below stays as they
+     * are. How far is settled now, and moves within 'ticks' whatever happens meanwhile. Nobody dies of it, a boss gives
+     * EVEN_BOSS at most, and what comes in is no healing (Healing.transfer): nothing that forbids healing stops it.
+     *
+     * strength: 0..1, how much of the way everyone goes. gives: 0..1, how much of their part one of the others gives.
+     * least: the share of their health the caster must gain by it. False, and nothing happens, if it would be less, or
+     * if one of theirs is running already. It shows only the warmth that flows; the rest of the look is the caller's.
+     */
+    public static boolean evenOut(LivingEntity caster, ServerLevel sl, Collection<? extends LivingEntity> with, float strength,
+                                  ToDoubleFunction<LivingEntity> gives, float least, int ticks) {
+        if (!caster.isAlive() || EVENS.containsKey(caster.getUUID())) return false;
+        List<LivingEntity> others = new ArrayList<>();
+        for (LivingEntity one : with) {
+            if (one != caster && one.isAlive() && one.level() == sl && isWarm(one) && Likeness.bodyOf(one) == null && !others.contains(one)) others.add(one);
+        }
+        if (others.isEmpty()) return false;
+        float sum = share(caster);
+        for (LivingEntity one : others) sum += share(one);
+        float mean = sum / (others.size() + 1), gain = (mean - share(caster)) * Math.clamp(strength, 0f, 1f);
+        if (gain <= 0f || gain < least) return false;
+        Map<LivingEntity, Float> plan = new LinkedHashMap<>();
+        plan.put(caster, gain);
+        for (LivingEntity one : others) {
+            float gift = (mean - share(one)) * Math.clamp(strength, 0f, 1f) * (float) Math.clamp(gives.applyAsDouble(one), 0, 1);
+            if (gift < 0f) plan.put(one, gift);
+        }
+        Even even = new Even(caster, sl, 0);
+        even.every = Math.max(1, ticks / EVEN_STEPS);
+        even.plan = plan;
+        EVENS.put(caster.getUUID(), even);
+        return true;
+    }
+
+    /** All that is left of it moves now. For the tests. */
+    public static void finishEven(LivingEntity caster) {
         Even even = EVENS.remove(caster.getUUID());
         while (even != null && even.steps > 0) flow(even);
     }
 
     private static List<LivingEntity> warmBodies(LivingEntity caster, ServerLevel sl, Vec3 center, double radius) {
         List<LivingEntity> all = everyone(caster, sl, center, radius);
-        all.removeIf(one -> one.isInvulnerable() || Invulnerable.isGranted(one) || one instanceof Player player && player.getAbilities().invulnerable);
+        all.removeIf(one -> !isWarm(one));
+        return all;
+    }
+
+    private static boolean isWarm(LivingEntity one) {
+        return !(one.isInvulnerable() || Invulnerable.isGranted(one) || one instanceof Player player && player.getAbilities().invulnerable);
+    }
+
+    /** Those of a plan who can still give or take: they need not stay where they were. */
+    private static List<LivingEntity> planned(Even even) {
+        List<LivingEntity> all = new ArrayList<>(even.plan.keySet());
+        all.removeIf(one -> !one.isAlive() || one.isRemoved() || one.level() != even.sl || one != even.caster && !isWarm(one));
         return all;
     }
 
@@ -206,17 +258,19 @@ final class SecondLawEnd implements SecondLawPart {
     /**
      * One step toward the same share. Nobody can die of it: it only ever moves toward a share somebody living has.
      * It is no blow, so nothing answers it; what comes in is healing like any other, so Rot and The Arrow hold it back.
+     * (With a plan, evenOut, it is neither: see there.)
      */
     private static void flow(Even even) {
-        List<LivingEntity> bodies = warmBodies(even.caster, even.sl, even.center, even.radius);
+        List<LivingEntity> bodies = even.plan != null ? planned(even) : warmBodies(even.caster, even.sl, even.center, even.radius);
         float mean = (float) bodies.stream().mapToDouble(SecondLawEnd::share).average().orElse(0);
         List<LivingEntity> gave = new ArrayList<>(), took = new ArrayList<>();
         for (LivingEntity one : bodies) {
-            float move = limited(even, one, (mean - share(one)) / even.steps);
-            if (Math.abs(mean - share(one)) < EVEN_ENOUGH || move == 0) continue;
+            float move = limited(even, one, even.plan != null ? even.plan.get(one) / EVEN_STEPS : (mean - share(one)) / even.steps);
+            if (even.plan == null && Math.abs(mean - share(one)) < EVEN_ENOUGH || move == 0) continue;
             float health = Math.abs(move) * one.getMaxHealth();
             if (move > 0) {
-                Healing.apply(one, health);
+                if (even.plan != null) Healing.transfer(one, health);
+                else Healing.apply(one, health);
                 took.add(one);
             } else {
                 one.setHealth(Math.max(Math.min(1f, one.getHealth()), one.getHealth() - health));
@@ -364,7 +418,7 @@ final class SecondLawEnd implements SecondLawPart {
                 EVENS.remove(even.caster.getUUID(), even);
                 SecondLawFxHighest.fieldEnds(even.sl, even.caster, "equilibrium");
             }
-            else if (even.sl.getGameTime() > even.began && (even.sl.getGameTime() - even.began) % EVEN_EVERY == 0) flow(even);
+            else if (even.sl.getGameTime() > even.began && (even.sl.getGameTime() - even.began) % even.every == 0) flow(even);
         }
         SecondLawRagnarok.tick();
     }

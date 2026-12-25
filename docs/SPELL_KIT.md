@@ -18,7 +18,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Is it alive, dead, made or a spirit? (who can fall ill, rot, bleed, drown) | [`BodyKind`](#bodykind) | `status/` |
 | Take someone's hearing (mobs too): a player hears no sound at all, a mob notices only what is near | [`Deafened`](#deafened) | `status/` |
 | Who belongs together: a village, a pack, a raid, a master's court, a player's team | [`Organisations`](#organisations-who-belongs-together) | `combat/` |
-| Hold every blow of one attacker back whole and let it land later, unless something denies it by then | [`FiledDamage`](#fileddamage-a-blow-that-comes-due-later) | `combat/` |
+| Hold every blow of one attacker, or the blows anyone lands on one victim (only the big ones, say), back whole and let them land later, unless something denies them by then | [`FiledDamage`](#fileddamage-a-blow-that-comes-due-later) | `combat/` |
+| Move health from some to others so that no ban on healing stops it | [`Healing.transfer`](SPELL_KIT_LIFECYCLES.md#attack-tempo-and-healing), [`SecondLawEnd.evenOut`](#secondlawendevenout-health-evens-out-one-way) | `combat/`, `second_law/` |
 | Slip out of a domain, a Decree or an abolished rule at the moment it catches you | [`Zone.addEscape`](#slipping-out-of-what-binds) | `combat/` |
 | A mob that everyone sees as a player, with their skin, armor, hands and name (a double, an avatar, a clone, a stolen face) | [`Likeness`](#likeness-a-mob-with-a-players-face) | `combat/` |
 | Real blocks that age for a while and then are what they were (wood sags, stone crumbles, iron rusts, crops wither), a few at a time however wide the field is | [`BlockAging`](#blockaging-blocks-that-age-and-grow-back) | `combat/` |
@@ -6051,16 +6052,48 @@ filing.isOpen()   filing.ticksLeft()   filing.stop()   filing.drop()     // drop
 FiledDamage.waiting(victim)                         // the blows still to come, the soonest first
 ```
 
-A `Blow` has `attacker()`, `victim()`, `source()`, `amount()`, `at()` (where the victim stood), `moved()` and `ticksLeft()`.
+From the other side, what **anyone** alive does to one victim:
+
+```java
+FiledDamage filing = FiledDamage.over(player)
+        .when((source, amount) -> BigHits.is(player, amount, 8, .3f))        // which blows; default: all. on(attacker) may use it too
+        .lands(blow -> passHalfOn(blow) ? blow.amount() / 2 : blow.amount()) // what is left of it when it lands; 0: nothing. Either form may use it
+        .due(60).lasts(200).deniedIf(blow -> blow.moved() >= 6).start();
+filing.lasts(200);  filing.due(30);                 // while it is open: so much longer from now; for the blows still to be filed
+FiledDamage.isLanding()                             // a blow that came due is landing right now
+```
+
+`amount` in `when` is what the attacker struck with: before armour, difficulty and every ward.
+
+A `Blow` has `attacker()`, `victim()`, `source()`, `amount()`, `at()` and `level()` (where the victim stood), `moved()` and `ticksLeft()`.
 
 - The blow is stopped before dodges, wards and armour. They have their say once, when it lands, with the same source and amount. An ability's strike lands as an ability's strike (`strikeThrough` and `strikeTrue` too).
 - The victim gets the usual moment of safety when a blow is filed. A heavier blow in that moment is filed for what it is more, as in the game.
-- A blow that comes due is never filed again, and nothing it causes is.
+- Filed `over` a victim, that moment of safety holds back only other blows that are filed. What the filing leaves alone (scratches, fire, poison) hurts as if nothing had been filed.
+- A blow that fits an `on(attacker)` and an `over(victim)` goes to the first: that one was cast on purpose.
+- A blow that comes due is never filed again, and nothing it causes is. It lands as any blow does, so armour, `HealthDrop` and every save from death see it then.
 - Without a rule about it, a dead attacker's last blows still land.
-- It files no more when the attacker dies or leaves. Blows are forgotten when their victim dies or leaves, when their attacker logs out, and when the server stops. The void and `/kill` are never held.
+- It files no more when the attacker (`over`: the victim) dies or leaves. Blows are forgotten when their victim dies or leaves, when their attacker logs out, and when the server stops. The void and `/kill` are never held.
 - Several may file the same attacker: each blow goes to the first filing it fits.
 
 Neighbours: `StoredDamage` (the sum of what was already taken comes due at once), `DamageWeb` (one blow over many). To hold a blow back yourself: `Spells.strikeOn(victim)` while it lands says what kind of strike it is, `Spells.landLater(kind, victim, source, amount)` lets it land later.
+
+### SecondLawEnd.evenOut: health evens out, one way
+
+The Second Law Pathway's Equilibrium for one body and the others you name, for a uniqueness, a mob or a trap. The caster
+rises to the share of health they all have on average; whoever is above it comes down to it; whoever is below stays.
+
+```java
+boolean began = SecondLawEnd.evenOut(player, sl, enemies,
+        1f,                  // how much of the way everyone goes (0..1)
+        enemy -> 1,          // how much of its part each gives (0..1): less for one who resists
+        .05f,                // do nothing (and answer false) if the caster would gain less than 5% of their max health
+        20);                 // over so many ticks, in ten steps
+```
+
+It kills nobody, a boss gives 8% of its max health at most, and what comes in is `Healing.transfer`: no ban on healing
+stops it. False too while one of the caster's is still running. Only the warmth that flows is shown; the rest is yours.
+Used by The Last Hourglass's Equilibrium.
 
 ### Slipping out of what binds
 
@@ -6297,6 +6330,7 @@ OneWay.addRule(new OneWay.Rule() {                                             /
 });
 
 OneWay.holds(entity)                    // is it held now
+Healing.transfer(entity, 6)             // health that MOVED to it from others: nothing was undone, so it stays
 if (OneWay.stops(entity, by)) return;   // in your own power that turns something back (a rewind, a loop, a renewal). by: whose power, or null
 ```
 
