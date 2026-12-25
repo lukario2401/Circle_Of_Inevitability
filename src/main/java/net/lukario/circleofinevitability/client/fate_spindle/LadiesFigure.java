@@ -240,7 +240,8 @@ final class LadiesFigure {
                 z -= socket * (lady == WEAVER ? .070f : .022f);
                 onHead(lady, s, x * HEAD, CHIN - 2.2f + (1 - v) * HEAD, z * HEAD);
                 float u = .5f + .5f * side * (ahead > 0 ? .92f : .92f + .08f * -ahead);
-                m.point(r, c, SPOT[0], SPOT[1], SPOT[2], face.u(u), face.v(.02f + v * .96f), tint(skin, ahead > 0 ? 1 - .10f * v : .8f, alpha));
+                // (behind there is no face: through the hair of one who waits it would be seen)
+                m.point(r, c, SPOT[0], SPOT[1], SPOT[2], face.u(u), face.v(ahead > -.2f ? .02f + v * .96f : .02f), tint(skin, ahead > 0 ? 1 - .10f * v : .8f, alpha));
             }
         }
         m.sheet(true, LiveMesh.FRONT);
@@ -297,11 +298,11 @@ final class LadiesFigure {
                     float v = HAIR_DOWN[r], line = HAIRLINE[r] + 1.5f * sin(c * 3.1f + r);
                     float a = (float) Math.toRadians(line + t * (360 - 2 * line));
                     float wide = along(DOWN, HEAD_WIDE, v) * HEAD + .015f + .010f * v, reach = (cos(a) > 0 ? along(DOWN, HEAD_AHEAD, v) : along(DOWN, HEAD_BEHIND, v)) * HEAD + .016f + .010f * v;
-                    if (r == 0) {
-                        wide = .012f;
+                    float strand = .0035f * sin(c * 2.4f + phase);
+                    if (r == 0) {                                                             // the parting, a line: both halves begin in it
+                        wide = -strand;
                         reach = .055f;
                     }
-                    float strand = .0035f * sin(c * 2.4f + phase);
                     // parted in the middle: it dips where the two halves meet
                     onHead(lady, s, sin(a) * (wide + strand), CHIN - 2.2f + (1 - v) * HEAD + (r == 0 ? .010f - (cos(a) > 0 ? .020f : -.014f) * cos(a) : .006f), cos(a) * (reach + strand));
                     x = SPOT[0];
