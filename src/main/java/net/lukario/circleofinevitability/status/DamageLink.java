@@ -87,6 +87,11 @@ public final class DamageLink {
 
     private DamageLink() {}
 
+    /** True while a link is passing damage on (in a hurt event: this harm came through a link). See combat/PassedOn. */
+    public static boolean isPassing() {
+        return passing;
+    }
+
     // =========================
     // Redirect
     // =========================

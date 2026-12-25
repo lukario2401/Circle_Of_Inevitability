@@ -185,7 +185,7 @@ public final class EternalEdictLoom {
     }
 
     /** How a sentence calls them: "the Husk", but "Steve". */
-    static String nameOf(LivingEntity one) {
+    public static String nameOf(LivingEntity one) {
         String name = one.getDisplayName().getString();
         return one instanceof Player || one.hasCustomName() ? name : "the " + name;
     }

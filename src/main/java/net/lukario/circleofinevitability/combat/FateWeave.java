@@ -98,6 +98,9 @@ import java.util.function.Consumer;
  *   FateWeave.addThen(new Then("burn", "{it} burns", null, "8 seconds of fire.", "my_pathway/then_burn", 22000, false, 3,
  *           h -> { h.target.igniteForSeconds(8 * h.strength); return true; }));
  *
+ * Every When and Then added this way shows on the Eternal Edict Pathway's Loom. A half that should not (an artifact's own)
+ * is kept in a field and handed to the builder itself: .when(MY_WHEN).then(MY_THEN).
+ *
  * The Happening 'h' knows the weaver, the target, the other, the level, the strength, and, when it was a blow that did
  * it, how hard it was (h.blow) and how to stop it (h.stopBlow()).
  *
@@ -378,7 +381,10 @@ public final class FateWeave {
         public void stopBlow() { stopped = blow > 0; }
 
         /** Damage to the target, times the strength of the weave, in the weaver's name. */
-        public void damage(float amount) { Spells.strike(weaver, target, amount * strength); }
+        public void damage(float amount) { damage(target, amount); }
+
+        /** The same to someone else the weave catches. Nothing a weave does is a blow of its own: PassedOn. */
+        public void damage(LivingEntity one, float amount) { PassedOn.run(() -> Spells.strike(weaver, one, amount * strength)); }
 
         /** A hold on the target: longer the stronger the weave (half again at most), shorter on bosses and players. */
         public int hold(int ticks) { return Spells.holdLength(target, Math.round(ticks * Math.clamp(strength, 0.25f, 1.5f))); }
@@ -454,6 +460,12 @@ public final class FateWeave {
             if (then == null) throw new IllegalArgumentException("No such Then: " + id);
             return this;
         }
+
+        /** A half of your own that is not on the Loom (never given to addWhen). */
+        public Builder when(When when) { this.when = when; return this; }
+
+        /** A half of your own that is not on the Loom (never given to addThen). */
+        public Builder then(Then then) { this.then = then; return this; }
 
         /** How often it may come true; 0: as often as it happens, as long as it lasts. */
         public Builder times(int times) { this.times = Math.max(0, times); return this; }
@@ -686,7 +698,7 @@ public final class FateWeave {
         Vec3 at = Spells.groundAt(h.weaver, h.sl, h.target.position());
         show(h, at, SKY_TICKS);
         Later.run(h.sl, SKY_TICKS, () -> {
-            for (LivingEntity one : besides(h, at, SKY_RADIUS)) Spells.strike(h.weaver, one, SKY_BESIDE * h.strength);
+            for (LivingEntity one : besides(h, at, SKY_RADIUS)) h.damage(one, SKY_BESIDE);
             if (h.target.isAlive() && h.target.level() == h.sl && Spells.distanceToBody(h.target, at) <= SKY_RADIUS) h.damage(SKY_DAMAGE);
         });
         return true;
@@ -759,7 +771,8 @@ public final class FateWeave {
         if (Spells.isBoss(h.target)) damage = Math.min(damage, h.target.getHealth() / 2);     // whatever else makes the blow greater
         show(h, h.target.position(), 0);
         Root.apply(h.target, h.hold(HEART_TICKS), RootRestriction.EVERYTHING);
-        if (damage > 0) Spells.strikeTrue(h.weaver, h.target, damage);
+        float taken = damage;
+        if (taken > 0) PassedOn.run(() -> Spells.strikeTrue(h.weaver, h.target, taken));
         return true;
     }
 
@@ -779,7 +792,7 @@ public final class FateWeave {
         LivingEntity who = h.other != null && Spells.isEnemy(h.weaver, h.other) ? h.other : h.target.getLastHurtByMob();
         if (who == null || !who.isAlive() || who.level() != h.sl || !Spells.isEnemy(h.weaver, who)) return false;
         Root.apply(who, Spells.holdLength(who, STUMBLE_TICKS), RootRestriction.MOVE, RootRestriction.JUMP, RootRestriction.ATTACK);
-        Spells.strike(h.weaver, who, BROUGHT_DAMAGE * h.strength);
+        h.damage(who, BROUGHT_DAMAGE);
         return true;
     }
 
