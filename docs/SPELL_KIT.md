@@ -32,6 +32,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A field of decay of your own: enemies' summons, constructs, absorption hearts and fields crumble in it, and flames go out | [`Declining`](#declining-what-enemies-made-crumbles) | `second_law/` |
 | Make time run slower or faster for one body: walking, flying, striking, jumping and falling together | [`Tempo`](#tempo) | `status/` |
 | Let the next things someone does begin, happen, and lead to nothing | [`InVain`](#invain) | `status/` |
+| Know which ability, weapon or shot a hit really came from, and which ONE use of it ("once per cast", "the third time you use that on me") | [`WhatHit`](#whathit-what-a-blow-really-was) | `combat/` |
+| Let one use of an ability or weapon come to nothing, or to less, on ONE creature, and work on everybody else as ever | [`UseWard`](#useward-it-does-nothing-to-this-one) | `combat/` |
 | Take away ONE ability of someone for a while, not a key and not all of them | [`SpellSeal`](#spellseal) | `status/` |
 | A death nobody dealt: no ward, stand-in or totem helps, only a power that starts a life over | [`NaturalDeath`](#naturaldeath) | `combat/` |
 | Somewhere, or for someone, nothing can be undone: no healing, cleansing, purifying, renewed absorption, rewinding or return from death, whoever tries | [`OneWay`](#oneway-nothing-is-undone) | `combat/` |
@@ -6419,6 +6421,74 @@ InVain.end(target);
 - Opening a menu costs nothing and is no thing. What a player pays for inside a menu is not counted either.
 
 Used by the Second Law Pathway's Cut the Moment (No outcome).
+
+### WhatHit: what a blow really was
+
+Which ability, weapon or shot of its dealer a hit came from, and which **one** use of it. A field that burns ten times or a volley of nine arrows is one use, not ten or nine. For players and mobs.
+
+```java
+WhatHit.Use use = WhatHit.by(source, victim);      // in any damage event. null: nobody else is behind it
+use.id();          // the same for the same thing: "cast/Justiciar/1", "blow/minecraft:iron_axe", "shot/minecraft:arrow"
+use.name();        // for people: "Halt", "Iron Axe", "Arrow"
+use.number();      // the same for all that one use does: remember it for "once per cast"
+use.kind();        // ABILITY, POWER, BLOW, SHOT (below)
+use.isAbility();   // ABILITY or POWER
+use.caster();
+
+WhatHit.now();     // the cast at work at this very moment (whose hold, whose effect is this?), or null
+WhatHit.of(shot);  // the use a projectile in the air belongs to
+```
+
+| Kind | What it is |
+|---|---|
+| `ABILITY` | A Beyonder's cast, mob or player, and what it leaves behind |
+| `POWER` | Other harm that is no plain weapon: a fireball, a beam, a boom, a thrown potion, a poison with somebody behind it |
+| `BLOW` | By hand or weapon. The item in the hand is its id; all it strikes in one tick is one blow |
+| `SHOT` | An arrow, a trident or a firework. All that is let go of in one tick is one shot |
+
+- **A cast is followed** through its `Later` tasks (so every `Shot`, `Ray`, `Seeker` and `Later.repeat`), its `Zone`s and the projectiles and fangs it brings into the world.
+- **What cannot be followed goes by its dealer.** An ability's strike is what they cast last within `CAST_WINDOW` (200 ticks). Other harm goes by its damage type, one use until it has paused for 2 seconds.
+- **One use lasts `LASTS` (400) ticks at most.** A field that stands for a minute is a new use every 20 seconds.
+- A blow held back with its own `DamageSource` (`FiledDamage`) is still the same use when it lands.
+- For something of your own that ticks by itself: keep `WhatHit.now()` when it begins, then `WhatHit.during(use, () -> tick())`. For a cast that uses neither the keys, a wheel nor `MobCasting`: `WhatHit.during(WhatHit.cast(caster, "my/id", "My Power"), () -> ...)`.
+
+**Example: the first hit of each cast hurts more, the rest does not.**
+
+```java
+WhatHit.Use use = WhatHit.by(event.getSource(), victim);                       // Map<UUID, Long> LAST
+if (use != null && use.isAbility() && !Objects.equals(LAST.put(victim.getUUID(), use.number()), use.number())) event.setAmount(event.getAmount() * 2);
+```
+
+Used by `UseWard`, and through it by The Last Hourglass.
+
+### UseWard: it does nothing to this one
+
+One use of an ability or a weapon comes to nothing (or to less) on one creature, and works on everybody else as ever.
+
+```java
+UseWard.add(new UseWard.Ward() {                                               // once, in a static block or a setUp
+    public boolean guards(LivingEntity victim) { return isMine(victim); }      // asked for every hit: keep it cheap
+    public float through(LivingEntity victim, LivingEntity by, WhatHit.Use use) {
+        return use.isAbility() && victim.getRandom().nextFloat() < 0.2f ? 0 : 1;   // asked ONCE for each use: 1 all, 0 nothing, 0.3 three tenths
+    }
+    public void reached(LivingEntity victim, LivingEntity by, WhatHit.Use use, float through) {}   // optional: once for each use that got to them
+});
+
+if (UseWard.refuses(target)) return;                                           // in a condition of your own, before it takes
+```
+
+| The answer | What happens |
+|---|---|
+| `0` | Damage is cancelled before any ward, dodge or shield is used up. A projectile flies on through them. Ice, pushes and harmful effects do not take, a root lasts one tick |
+| `0`, a mob's cast at them alone | It does not happen at all, but it is paid for and cools down. "Alone": none of the mob's other enemies within `ALONE` (8) blocks of them |
+| between | Damage, roots and harmful effects come to that share |
+
+- Wards are asked in the order they were added, and their answers multiply. After a `0` nobody else is asked.
+- **Not held off:** conditions of the mod's own (`Blind`, `Vulnerable`, `Fear`...) that a player's cast, or a mob's cast at several, lays on them. One line with `refuses` in that condition changes it.
+- Damage that bypasses invulnerability always lands. Who is an enemy is for the ward to say.
+- `InVain` is the other way round: whatever one creature does next fails, for everybody.
+
+Used by The Last Hourglass's No Outcome and Obsolete.
 
 ### SpellSeal
 

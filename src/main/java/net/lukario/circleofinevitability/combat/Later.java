@@ -50,7 +50,7 @@ public final class Later {
             action.run();
             return;
         }
-        Task task = new Task(level, level.getGameTime() + ticks, Echo.carry(action));   // an echo's hits stay weaker
+        Task task = new Task(level, level.getGameTime() + ticks, WhatHit.carry(Echo.carry(action)));   // an echo's hits stay weaker, a cast's its own
         if (running) ADDED_WHILE_RUNNING.add(task);
         else TASKS.add(task);
     }

@@ -188,6 +188,7 @@ MobCasting.tryCast(mob, ability, target, sl)  // cast now, with every check
 MobCasting.addBlocker((mob, ability) -> ...)  // one more thing that keeps mobs from casting
 MobCasting.addWatcher(new MobCasting.CastWatcher() { ... })   // before(mob, ability, target, sl) right before cast() runs,
                                            // after(..., wentOff) once it returned: every tryCast, orderedCast and forceCast
+MobCasting.addFizzle((mob, ability, target, sl) -> ...)   // true: this cast comes to nothing. Paid for, cooling down, but it does not run
 MobAbilities.knownBy(mob)                  // what its Pathway and Sequence give it
 MobSpirituality.get(mob) / spend(mob, n) / add(mob, n)
 Casts.mobCast(mob, sl, cast)               // remember a mob's cast and tell the AnyCasterListeners (MobCasting does this)

@@ -121,6 +121,8 @@ public final class Zone {
     private int age;
     private boolean closed = true;
     private final Map<UUID, Stay> stays = new HashMap<>();
+    /** The cast that opened it (null: none of its owner's): what it does is that cast's doing. */
+    private WhatHit.Use use;
 
     private Zone(Vec3 spot, Entity follows, double radius) {
         this.spot = spot;
@@ -208,6 +210,8 @@ public final class Zone {
         this.name = name;
         this.age = 0;
         this.closed = false;
+        WhatHit.Use now = WhatHit.now();
+        this.use = now != null && now.caster().getUUID().equals(owner.getUUID()) ? now : null;
         this.stays.clear();
         OPEN.add(this);
         actSafely();                        // those standing in it are caught at once
@@ -496,7 +500,7 @@ public final class Zone {
         if (OPEN.isEmpty()) return;
         // a copy: what a zone does may open or close zones
         for (Zone zone : new ArrayList<>(OPEN)) {
-            if (zone.level == level && !zone.closed) zone.tickSafely();
+            if (zone.level == level && !zone.closed) WhatHit.during(zone.use, zone::tickSafely);
         }
     }
 

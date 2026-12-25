@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.lukario.circleofinevitability.combat.Casts;
 import net.lukario.circleofinevitability.combat.Weighted;
+import net.lukario.circleofinevitability.combat.WhatHit;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
@@ -38,7 +39,8 @@ import java.util.List;
  *
  *   MobCasting.tryCast(mob, MobAbilities.byId("Justiciar/1"), target, sl);   // a cast now, with every check
  *
- * addWatcher(...) sees every cast as it goes off (CastWatcher.before / after), for powers that act on it.
+ * addWatcher(...) sees every cast as it goes off (CastWatcher.before / after), for powers that act on it. addFizzle(...)
+ * lets one come to nothing.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class MobCasting {
@@ -107,6 +109,27 @@ public final class MobCasting {
     /** Once, in a static block or a Uniqueness's wiring. */
     public static void addWatcher(CastWatcher watcher) {
         WATCHERS.add(watcher);
+    }
+
+    /** A cast that comes to nothing: it is paid for and cools down as if it had gone off, but none of it happens. */
+    @FunctionalInterface
+    public interface Fizzle {
+        boolean fizzles(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl);
+    }
+
+    private static final List<Fizzle> FIZZLES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Once, in a static block: asked right before the ability would run, when every check has passed (combat/UseWard). */
+    public static void addFizzle(Fizzle rule) {
+        FIZZLES.add(rule);
+    }
+
+    /** The cast itself, followed by combat/WhatHit. True if it went off, or came to nothing. */
+    private static boolean goesOff(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl) {
+        return WhatHit.during(WhatHit.cast(mob, "cast/" + ability.id(), ability.name()), () -> {
+            for (Fizzle rule : FIZZLES) if (rule.fizzles(mob, ability, target, sl)) return true;
+            return ability.cast().run(mob, target, sl);
+        });
     }
 
     private static void watchBefore(Mob mob, MobAbility ability, LivingEntity target, ServerLevel sl) {
@@ -206,7 +229,7 @@ public final class MobCasting {
         watchBefore(mob, ability, target, sl);
         try {
             MobStats.noteCast(mob, ability);                          // before: its hits land while it runs
-            wentOff = ability.cast().run(mob, target, sl);
+            wentOff = goesOff(mob, ability, target, sl);
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("A mob ability failed: {} cast by {}", ability, mob, e);
             startCooldown(mob, sl, ability.storageId(), castCooldown);
@@ -240,7 +263,7 @@ public final class MobCasting {
         watchBefore(mob, ability, target, sl);
         try {
             MobStats.noteCast(mob, ability);                          // before: its hits land while it runs
-            wentOff = ability.cast().run(mob, target, sl);
+            wentOff = goesOff(mob, ability, target, sl);
         } catch (RuntimeException e) {
             CircleOfInevitability.LOGGER.error("A mob ability failed: {} cast by {}", ability, mob, e);
             return null;
