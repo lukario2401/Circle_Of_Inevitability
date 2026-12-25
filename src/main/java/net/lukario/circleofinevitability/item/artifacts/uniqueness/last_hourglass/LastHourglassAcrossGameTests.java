@@ -188,6 +188,7 @@ public final class LastHourglassAcrossGameTests {
         h.assertTrue(order.subList(HourglassTuning.SAND_SYMPTOMS_UNSEALED, order.size()).containsAll(HourglassTuning.SAND_NOT_IN_BOSSES), "A boss is spared only what the Hours add");
         h.assertTrue(HourglassTuning.CERTAIN_DEATH_BOSS_EVERY_SECONDS >= 3 * HourglassTuning.CERTAIN_DEATH_AFTER_SECONDS, "Certain Death is no way to kill a boss");
         h.assertTrue(HourglassTuning.PASSED_DOWN_BOSS <= .1f && HourglassTuning.RAGNAROK_BOSS_SHARE <= .5f, "Nor are the others");
+        h.assertTrue(HourglassTuning.OBSOLETE_BOSS >= .2f && HourglassTuning.OBSOLETE_BOSS < 1, "And what is obsolete still hurts from one");
         h.assertTrue(HourglassTuning.HOLLOW_LEADER_SECONDS < HourglassTuning.HOLLOW_EVERY_LEAST, "A pack has its leader back for a while");
         h.succeed();
     }
@@ -196,9 +197,9 @@ public final class LastHourglassAcrossGameTests {
     private static void listed(GameTestHelper h) {
         List<String> boons = U.boons().stream().<String>map(one -> one.describe().getString()).toList();
         List<String> prices = U.drawbacks().stream().<String>map(one -> one.describe().getString()).toList();
-        for (String name : List.of("The Last Hourglass", "Living Sand", "Entropy", "One Way", "Pending Approval", "Equilibrium", "One Virus", "Outbreak", "Collapse", "Small Ragnar"))
+        for (String name : List.of("The Last Hourglass", "Living Sand", "Entropy", "One Way", "Pending Approval", "Equilibrium", "One Virus", "Outbreak", "Collapse", "Small Ragnar", "Long Fight", "No Outcome"))
             h.assertTrue(level(boons, name) == SEALED, "Sealed: " + name);
-        for (String name : List.of("Changing Sand", "Ash Desert", "Passed Down", "Great Equilibrium", "Sand Selves", "Hollow Leader", "Sand Husks", "Great Ragnar", "Certain Death"))
+        for (String name : List.of("Changing Sand", "Ash Desert", "Passed Down", "Great Equilibrium", "Sand Selves", "Hollow Leader", "Sand Husks", "Great Ragnar", "Certain Death", "River's Pace", "Obsolete"))
             h.assertTrue(level(boons, name) == UNSEALED, "Unsealed only: " + name);
         for (String name : List.of("One Way for you too", "Slow start", "Aging", "Everything decays", "Lost for good", "No healing at all", "It spares nobody", "Every Hour ages you", "Unsealed, the glass"))
             h.assertTrue(prices.stream().filter(line -> line.startsWith(name)).count() == 1, "A price: " + name);

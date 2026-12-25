@@ -1435,7 +1435,7 @@ Unsealed as well:
 
 Rot from the downsides stops at 70, so it never kills by itself. Creative and spectator players are spared the downsides.
 
-Numbers: `HourglassTuning`, listed in docs/LAST_HOURGLASS_TUNING.md. Code: `item/artifacts/uniqueness/last_hourglass/`; the parts
+Every number, how they add up and what the balance pass changed: [LAST_HOURGLASS_TUNING.md](LAST_HOURGLASS_TUNING.md) (`HourglassTuning`). Code: `item/artifacts/uniqueness/last_hourglass/`; the parts
 join in `HourglassWiring`. Tests: `-PonlyTests=last_hourglass`.
 Outbreak, Collapse, Hollow Leader and Sand Husks in full: [LAST_HOURGLASS_HUSKS.md](LAST_HOURGLASS_HUSKS.md).
 
