@@ -1089,6 +1089,45 @@ public final class ModSounds {
     }
 
     /**
+     * The Fate Spindle's, the Uniqueness of the Eternal Edict (tools/model_gen/fate_spindle/sounds.py, which also says in ticks when each
+     * of them strikes): fateSpindle("web"). "river_flows" loops without a seam (4 seconds). The Grand Symphony's movements are 100
+     * ticks each: play them one after another at pitch 1, never at a random one, and "symphony_rises" too (it is 60 ticks long).
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> FATE_SPINDLE = group("fate_spindle",
+            "unsealed", "sealing", "sealing_broken", "sealed", "picked", "fails",
+            // threads and sight
+            "thread_gathered", "threads_spent", "prying", "sensation", "premonition", "read_ahead", "fated_meeting",
+            // weaving
+            "weaving", "weave_laid", "weave_true", "weave_true_good", "sky_warning", "sky_falls", "catches_fire", "lightning_fate",
+            "web", "web_shares", "tangled", "tangle_tells", "tangled_to_death", "tangled_death", "tangle_ends", "scarred", "scar_struck",
+            // the Turning
+            "ladies_stand", "ladies_leave", "gatherer_leads", "weaver_leads", "judge_leads", "lady_works", "round_turns",
+            "river_begins", "river_flows", "river_takes", "river_heals", "river_ends", "blow_sews",
+            // the Edicts
+            "edict_opens", "edict_spoken", "edict_everyone", "edict_struck", "edict_punishes", "edict_ends", "edict_binds",
+            // escaping death
+            "false_death", "false_death_ends", "prepared_death", "fork_marked", "fork_taken", "fork_fades", "anchor_set",
+            "eternal_life", "eternal_return",
+            // music and bending
+            "symphony_rises", "symphony_plays", "symphony_broken", "grand_begins", "grand_movement_1", "grand_movement_2",
+            "grand_movement_3", "grand_crescendo", "grand_ends", "word_of_fate", "silenced", "silence_ends", "fates_swapped",
+            "three_fates", "new_fate", "new_fate_ends",
+            // judgement
+            "blade_of_fate", "blessing_cut", "no_healing", "blade_drawn", "blade_swing", "blade_away", "judged", "judged_end",
+            "last_edict_named", "last_edict_dies", "last_edict_sleeps", "last_edict_leaves", "last_edict_serves", "last_edict_forgiven",
+            "last_edict_undone",
+            // prices
+            "debt_grows", "debt_paid", "debt_calls", "debt_tick", "debt_collected", "backlash", "heart_torn", "hearts_mended",
+            "dreamless", "blind", "eyeless", "hunter_comes");
+
+    /** One of The Fate Spindle's sounds (see FATE_SPINDLE). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent fateSpindle(String name) {
+        RegistryObject<SoundEvent> sound = FATE_SPINDLE.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Fate Spindle sound called " + name);
+        return sound.get();
+    }
+
+    /**
      * How far the loudest of the Everlasting Pathway are sent, in blocks; 0: 16 for every point of volume, like any other sound. How
      * they fade on the way is attenuation_distance in sounds.json (FAR in tools/model_gen/everlasting/sounds.py).
      */
