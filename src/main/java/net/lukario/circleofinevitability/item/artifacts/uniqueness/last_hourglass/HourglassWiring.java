@@ -37,9 +37,10 @@ public final class HourglassWiring {
         // ---- part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete
         LastHourglass.onEnd(Hours::ended);                          // the Hours listen for blows themselves; this ends them
         NoOutcome noOutcome = new NoOutcome();
-        glass.boon(new LongFight()).boon(noOutcome);
+        glass.boon(new LongFight()).boon(noOutcome).boon(new RiversPace());
         LastHourglass.onEnd(LongFight::ended);
         Hours.onReset(LongFight::reset);
+        RiversPace.connect();
         UseWard.add(noOutcome);
         // (end of part 3)
 
