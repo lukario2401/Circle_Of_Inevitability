@@ -217,6 +217,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassAcrossGameTests.FUNCTIONS.register(modEventBus);
         // ---- The Fate Spindle: one line for each part's tests
         net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindleGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindlePriceGameTests.FUNCTIONS.register(modEventBus);
 
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
