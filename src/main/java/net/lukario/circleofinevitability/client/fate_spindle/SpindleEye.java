@@ -15,7 +15,7 @@ import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape
  * The eye at the Fate Spindle's head: an almond of violin wood in a silver frame.
  *   - The frame: a bevelled silver almond on two scrolls that curl like a violin's, with the little hook of a real spindle on
  *     top. It never changes. On the back a second eye is carved into the wood, shut; that one never opens.
- *   - The lids: two carved shells over the ball, each with its fold and its lip. They are the same faces shut and open:
+ *   - The lids: two carved shells over the ball, each with its fold and its lip, a line of silver let into the upper one's edge. They are the same faces shut and open:
  *     they slide back into the frame and bunch up there.
  *   - The stitches: the spindle's own thread through both lids. As the lids part each one is drawn tight, tears at its own moment
  *     and hangs from them after that; so an open eye has lashes of torn thread.
@@ -76,9 +76,9 @@ final class SpindleEye {
 
     /** The frame's section from its inside, over the front, to the back: share of the way out, z. */
     private static final float[][] SECTION = {{0, -.10f}, {.02f, -.56f}, {.34f, -.86f}, {.62f, -.86f}, {1, -.44f}, {1, .40f}, {.62f, .66f}, {.34f, .66f}, {0, .50f}};
-    /** What each face of the section is painted with: from this row of FRAME, so many rows on (SIDE for the outside). The back wears the same beads. */
+    /** What each face of the section is painted with: from this row of FRAME, so many rows on (SIDE for the outside). The back wears the same cord. */
     private static final float[][] ROWS = {{0, 4}, {4, 5}, {9, 4}, {13, 5}, {0, 8}, {18, -5}, {13, -4}, {9, -5}};
-    /** The frame's outside, with the letters of fate cut into it. */
+    /** The frame's outside: two raised edges, and drops of river blue inlaid between them. */
     private static final QuadMesh.Rect SIDE = QuadMesh.rect(72, 184, 64, 8);
     private static final int OUTSIDE = 4;
 

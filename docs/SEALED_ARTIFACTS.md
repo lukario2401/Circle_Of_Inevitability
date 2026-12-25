@@ -1577,6 +1577,54 @@ It has no meter. Tooltip: **Shift** for its powers, **Alt** for its price.
 Every number: [FATE_SPINDLE_TUNING.md](FATE_SPINDLE_TUNING.md) (`SpindleTuning`). Code: `item/artifacts/uniqueness/fate_spindle/`; the parts
 join in `SpindleWiring`, the abilities in `SpindlePowers`. Tests: `-PonlyTests=fate_spindle`.
 
+### The spindle in the hand
+
+A drop spindle twenty pixels tall, held by the grip under its eye in either hand and drawn through `HandGear`
+(`client/fate_spindle/FateSpindleGear`, `steady()`), in third person for everyone and in your own view. In third person it is 17 px tall
+just before the fist, a little tipped; in your own view it stands low at the side, all of it but its point on the screen. A left hand's
+is the mirror of a right hand's.
+
+| Part | What it is |
+| --- | --- |
+| The eye | An almond of dark violin wood in a frame of silver (a cord along its crest, leaves on its slope), on two scrolls, a spindle's little hook on top. A line of silver runs along the upper lid's edge. A second eye is carved in its back; that one never opens |
+| The shaft | Whittled, a little crooked, between silver collars; one thread climbs it and goes on into the stitches of the eye |
+| The cop | Pale thread wound crosswise, every strand its own face; a glint runs along one now and then |
+| The whorl | A turned disc with the fourteen letters of fate in a ring, a silver cord round the rim and eight pins |
+| The point | Four-edged near-black iron |
+
+| State | What changes |
+| --- | --- |
+| Sealed | The lids are sewn shut with the spindle's own thread; everything is wound tight. Whatever lies under the lids moves now and then |
+| Unsealed | The stitches hold, tear at tick 9 (with the sound) and hang from the lids as lashes; the eye opens a little too wide and settles, looks about and blinks; the threads come off end first and float, most of them to the outer side. The whorl turns |
+| The Gatherer leads | A river-blue iris; drops run down the threads and fall from the point |
+| The Weaver leads | A blind eye; a small cloth with an eye in it grows off the cop, over and under |
+| The Judge leads | A pupil like a spindle in a thin red ring; one thread turns black and hangs plumb, the iron is drawn out into a blade with red edges |
+| A fate is played | Every loose thread is a string from the collar to a pin of the whorl, and trembles |
+| Being sealed | The whorl spins the other way, fast, and winds the thread back on while the eye sinks shut (30 ticks, only a look) |
+
+The eye notices who stands before it within 14 blocks, and in your own hand it glances where you turn. When another woman takes the
+lead it blinks, and opens as hers.
+
+- **The stack says what it looks like** (`FateSpindleLook`, server and client): `custom_model_data` float 0 = who leads (0 nobody, 1 to 3), flags
+  0 unsealed, 1 being sealed, 2 played, 3 to 5 the Gatherer, the Weaver, the Judge leads. Repainted twice a second; `FateSpindleLook.mark(player)`
+  shows a change at once. The states come from `FateSpindleLook.Hooks` (`UNSEALED`, `SEALING`, `LEADS`, `PLAYING`), set in `SpindleWiring`.
+- **The shapes** are plain Java: `SpindleShape` (body, where it sits in the hand), `SpindleEye`, `SpindleThread`, `SpindlePen` (how a thread is
+  drawn along a line of points) and `SpindleMotion` (how one holder's spindle gets from look to look, the same at any frame rate). 4100
+  faces sealed, 4950 at the most, 3000 at the most from 20 blocks on. Thread that lies still is built once and kept: a sealed one takes about 0.45 ms
+  a frame, an unsealed one 1 ms (the hourglass 0.8 on the same machine).
+- **Everywhere else:** `items/fate_spindle.json` shows an animated icon in the inventory (32 x 32, 24 frames; one sealed, one unsealed, one for each
+  woman) and a 3D model when it is dropped, in an item frame or held by a mob (sealed, unsealed). The sixteen abilities have pictures of their own,
+  `textures/gui/fate_spindle/<id>.png`: wood under a shut eye for the sealed ones, water under an open one for the others.
+
+Two things worth copying: **a thread is carried along its line without turning round it** (`SpindlePen.cord`), so it never flips over or pinches
+whichever way it bends; and **nothing the world lights is half see-through**, so the game has nothing to sort wrong (`preview.py ... check`: 0.2% at
+the worst, while it is played).
+
+Assets: `tools/model_gen/fate_spindle/spindle.py` (textures, icons, item models) and `icons.py` (what R casts), both with the Pathway's own kit;
+`preview.py` with `SpindleDump.java` draws `sealed`, `unsealed`, `in-hand` and `icon` sheets by the game's own rules. Plain-Java check:
+`tools/tests/FateSpindleShapeTest.java` (javac line in its header): no thread begins in the air or runs through the arm, the iris changes only
+behind closed lids, and more.
+
 ## Suppressing downsides
 
 Beyonders of the **Darkness** (Darkness) and **Death** (Death) Pathways hold back what sealed
@@ -2058,6 +2106,7 @@ HandGear.of(stack -> stack.is(MY_ITEM))      // which stacks are worn
 - Helpers: `HandGear.gearOf(stack)`, `inArm(player, rightArm)`, `handPos(player, rightArm, partialTick)`, `slim(player)`.
 - Gear works in either hand. Slim arms are detected from the skin model (falls back to wide). If the first-person path throws, it switches itself off and vanilla rendering returns.
 - Told who holds it: `Shape.build(holder, stack, ...)` and `Shape.glow(holder, stack, age)` are overloads that by default call the stack-only ones, for gear that moves on its own (the die's roll is per holder). `Shape.tint(holder, stack, age)` (ARGB, default white) multiplies the lit faces, so one texture can shift colour.
+- Something held rather than worn (a staff, a lantern) says where it stands with `HandPlace` (SPELL_KIT.md) and need not undo the arm's turns itself.
 - `.steady()`: in first person, the gear ignores the re-equip dip once it has risen into the hand. Use it when the stack is repainted often (the die's colour), or every repaint bobs it down and up. It still rises when first taken out.
 
 The Hanged Man is the first user: `client/hanged_man/GloveShape` (plain Java, no Minecraft imports) builds the glove, flared cuff, rope wrap, bone plates, eye and a swaying noose cord; `HangedManGlove` registers it with a soul-coloured glow and soul particles. The glow comes from the stack itself: `HangedManGlow.paint(stack, souls)` writes the soul count and colour into `CustomModelData` (only when it changes), so other players and the item model see the same glow. The item model's eye and veins use tint index 0 from that colour.

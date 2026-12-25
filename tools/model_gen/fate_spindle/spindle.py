@@ -6,19 +6,21 @@ it isn't (2026-12-25).
 Writes
   textures/item/fate_spindle_model.png        256 x 256: the spindle drawn in the hand (client/fate_spindle: SpindleShape,
                                               SpindleEye, SpindleThread); ZONES below must match the rects in those classes
-  textures/item/fate_spindle.png              the inventory icons, 16 x 16, 24 frames stacked (+ .mcmeta): sealed;
+  textures/item/fate_spindle.png              the inventory icons, 32 x 32, 24 frames stacked (+ .mcmeta): sealed;
       fate_spindle_unsealed.png               with its eye open; and with one of the women leading:
       fate_spindle_gatherer.png               river-blue, drops falling;
       fate_spindle_weaver.png                 a blind eye, a bit of cloth;
       fate_spindle_judge.png                  a red ring in the eye, the iron a blade
-  textures/gui/fate_spindle/spindle.png       32 x 32, the sealed icon drawn finer: the Uniqueness's icon in menus and on the HUD
-  textures/item/fate_spindle_item.png         128 x 128: the 3D item model (dropped, in item frames, held by mobs)
+  textures/gui/fate_spindle/spindle.png       the sealed icon at rest: the Uniqueness's icon in menus and on the HUD
+  textures/item/fate_spindle_item.png         256 x 256: the 3D item model (dropped, in item frames, held by mobs)
   models/item/fate_spindle.json               that model, sealed; ..._unsealed.json: its eye open, threads in the air
   models/item/fate_spindle_icon.json          (and _icon_unsealed, _icon_gatherer, _icon_weaver, _icon_judge) the flat icons
   items/fate_spindle.json                     which of them is shown: the icon in the inventory, the 3D model elsewhere, by the
                                               flags FateSpindleLook paints (0 unsealed; 3, 4, 5 who leads)
 
 In either hand the spindle is none of these: client/fate_spindle/FateSpindleGear draws SpindleShape there.
+
+What R casts has pictures of its own: icons.py.
 
 Run from any directory: python3 tools/model_gen/fate_spindle/spindle.py   (Pillow and numpy required)
 It draws with the pathway's own kit, tools/model_gen/blade_of_fate/art.py.
@@ -34,7 +36,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools/model_gen/blade_of_fate'))
-from art import BRIGHT, CUT, DARK, LINEN, RIVER, SILVER, STEEL, Ink, edge as edge_line, letter, ramp, rgb, soft_noise, stack    # noqa: E402
+from art import BRIGHT, CUT, DARK, LINEN, RIVER, SILVER, STEEL, Ink, letter, metal as silvered, ramp, rgb, smooth, soft_noise    # noqa: E402
 
 ASSETS = ROOT / 'src/main/resources/assets/circle_of_inevitability'
 NS = 'circle_of_inevitability:'
@@ -552,12 +554,6 @@ def icon_frame(kind, frame):
     return Image.fromarray(out.round().clip(0, 255).astype('uint8'), 'RGBA')
 
 
-def rimmed(icon):
-    """An icon with a dark line round it, for menus and the HUD, where it lies on any ground."""
-    a = np.asarray(icon)[..., 3] / 255.
-    return stack(edge_line(a, '141824'), icon)
-
-
 FRAMES, FRAME_TIME = 24, 3
 
 
@@ -649,7 +645,7 @@ def air(w, h, side):
     ribbons = ((((1.2, 3.2), (2.8, 1.6), (4.2, 1.2), (5.8, -.4), (7.6, -.6)), 1.0), (((-1.4, 5.0), (-3.2, 6.6), (-1.0, 8.6), (2.6, 8.8), (4.6, 7.8)), .8)) if side == 0 else \
               ((((1.4, 3.6), (3.0, 3.4), (4.2, 1.6), (5.8, .8)), .9), (((-1.0, 2.6), (-2.6, 1.0), (-4.0, 1.4), (-5.6, -.4)), .8))
     for line, wide in ribbons:
-        pts = np.array(smooth_line(move(line)))
+        pts = np.array(smooth(move(line)))
         way = np.gradient(pts, axis=0)
         way /= np.maximum(1e-6, np.hypot(*way.T))[:, None]
         t = np.linspace(0, 1, len(pts))
@@ -664,11 +660,6 @@ def air(w, h, side):
         lay(ink().curve(move(line), lambda t: .24 - .15 * t).mask * 1.4, 'F4F8FC', 1)
     out[..., 3] = np.where(out[..., 3] < 60, 0, out[..., 3])
     return out
-
-
-def smooth_line(pts):
-    from art import smooth
-    return smooth(pts)
 
 
 def paint_item():
@@ -703,7 +694,7 @@ def paint_item():
     put('metal', scaled(zone('silver'), 48, 16))
     put('dark', solid(np.broadcast_to(rgb('55637F'), (8, 48, 3)) * np.linspace(1.1, .7, 8)[:, None, None]))
     rim_ = zone('whorl')[20:28].copy()
-    rim_[3:6] = rim_[3:6, np.arange(128) // 1 % 8]              # the cord goes round without a seam from side to side
+    rim_[3:6] = rim_[3:6, np.arange(128) % 8]              # the cord goes round without a seam from side to side
     put('rim', rim_)
     put('wood', zone('whorl')[28:36, :64])
     put('ribbon', scaled(zone('band_shine').transpose(1, 0, 2)[::-1], 64, 12))
@@ -733,22 +724,18 @@ def paint_item():
     put('wound', solid(tint(.62 - .30 * far + .22 * (np.sin(far * 21 + np.arctan2(y, x)) > 0), '4A5A7A', '86A3C9', SILVER), far < 1.02))
     ink = Ink(24, 24, units=(3.4, 3.4))
     ink.curve([(.1, 1.0), (.9, .75), (1.9, .62), (2.6, 1.0), (2.75, 1.7), (2.2, 2.25), (1.55, 2.0), (1.6, 1.45), (2.0, 1.45)], lambda t: .46 - .20 * t)
-    put('scroll', np.asarray(crisp(ink.mask, lambda m: metal_of(m)), float))
+    put('scroll', crisp(ink.mask))
     ink = Ink(16, 16, units=(1.6, 1.6))
     ink.curve([(.62, 1.6), (.62, .9), (.72, .42), (1.06, .30), (1.30, .56), (1.16, .86)], lambda t: .30 - .14 * t)
-    put('hook', np.asarray(crisp(ink.mask, lambda m: metal_of(m)), float))
+    put('hook', crisp(ink.mask))
     put('front', air(144, 136, 0))
     put('across', air(112, 136, 1))
     return Image.fromarray(sheet.round().clip(0, 255).astype('uint8'), 'RGBA')
 
 
-def metal_of(mask):
-    from art import metal
-    return metal(mask, 'B4C4DA', SILVER, BRIGHT, r=1.2)
-
-
-def crisp(mask, look):
-    picture = np.asarray(look(np.clip(mask * 1.3, 0, 1))).copy()
+def crisp(mask):
+    """A silver shape with hard edges."""
+    picture = np.asarray(silvered(np.clip(mask * 1.3, 0, 1), 'B4C4DA', SILVER, BRIGHT, r=1.2), float).copy()
     picture[..., 3] = np.where(picture[..., 3] > 110, 255, 0)
     return picture
 
