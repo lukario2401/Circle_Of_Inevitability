@@ -946,6 +946,7 @@ public final class Spells {
     /** Throws the target away from a point: 'strength' blocks per tick sideways, 'lift' upward. */
     public static void push(LivingEntity target, Vec3 from, double strength, double lift) {
         if (cannotBeMoved(target)) return;
+        Deeds.thrown(target, Deeds.THROWN);                         // it neither jumps nor runs by itself now
         double dx = target.getX() - from.x;
         double dz = target.getZ() - from.z;
         double distance = Math.sqrt(dx * dx + dz * dz);
@@ -964,6 +965,7 @@ public final class Spells {
      */
     public static void pull(LivingEntity target, Vec3 to, double maxSpeed, double lift) {
         if (cannotBeMoved(target)) return;
+        Deeds.thrown(target, Deeds.THROWN);
         double dx = to.x - target.getX();
         double dz = to.z - target.getZ();
         double distance = Math.sqrt(dx * dx + dz * dz);

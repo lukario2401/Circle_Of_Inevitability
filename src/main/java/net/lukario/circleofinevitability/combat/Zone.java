@@ -290,6 +290,12 @@ public final class Zone {
         SHELTERS.add(shelter);
     }
 
+    /** For whatever else holds a piece of ground: does a shelter keep this one out of what 'owner' does to it there. */
+    public static boolean isSheltered(LivingEntity owner, LivingEntity entity) {
+        if (owner instanceof Player player && owner != entity) for (Shelter shelter : SHELTERS) if (shelter.shelters(player, entity)) return true;
+        return false;
+    }
+
     /** A zone smaller than this (blocks) is a puddle, not a domain: nobody needs to escape it. */
     public static double DOMAIN = 6;
 
@@ -396,7 +402,7 @@ public final class Zone {
     private boolean isAffected(LivingEntity entity) {
         if (entity == owner || entity.getUUID().equals(owner.getUUID())) return false;
         if (!entity.isAlive() || entity.isSpectator()) return false;
-        if (owner instanceof Player player) for (Shelter shelter : SHELTERS) if (shelter.shelters(player, entity)) return false;
+        if (isSheltered(owner, entity)) return false;
         return affects != null ? affects.test(entity) : Spells.isEnemy(owner, entity);
     }
 

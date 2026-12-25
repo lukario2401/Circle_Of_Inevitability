@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.status;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.Deeds;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.fate.DisasterBalance;
 import net.lukario.circleofinevitability.fate.FortuneBars;
@@ -111,7 +112,7 @@ public final class GoodFortune {
                 who.addEffect(new MobEffectInstance(MobEffects.SPEED, 200, 0));
                 if (who instanceof Player) sl.addFreshEntity(new ExperienceOrb(sl, who.getX(), who.getY() + .5, who.getZ(), 3 + level));
             }
-            case MEND -> who.heal(4 + level * .5f);
+            case MEND -> Deeds.quietly(() -> who.heal(4 + level * .5f));                 // luck's doing, not theirs: no law punishes it, no jinx answers it
             case KEEN_EDGE -> {
                 CompoundTag tag = who.getPersistentData().getCompoundOrEmpty(TAG);
                 tag.putBoolean(KEEN, true);

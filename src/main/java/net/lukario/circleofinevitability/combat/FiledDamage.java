@@ -56,7 +56,8 @@ import java.util.function.ToDoubleFunction;
  * A Blow says whose it is, whom it hit, where (at, level), how hard (amount) and how far the victim has moved since (moved).
  * The blow is stopped in full, before armour and before anything that softens it, and lands later with the same source
  * and amount: armour, wards and dodges have their say then, once. The victim gets the usual moment of safety when
- * a blow is filed, so standing in a slime does not file twenty of them. A blow that comes due is never filed again.
+ * a blow is filed, so standing in a slime does not file twenty of them. A blow that comes due is never filed again, and one that
+ * was an echo when it was struck (combat/PassedOn) is still one when it lands.
  * Filed over(victim), that moment holds back only other blows it files: whatever it leaves alone (a scratch, fire,
  * poison) hurts as if nothing had been filed, so big hits that keep coming never make anyone safe from small ones.
  *
@@ -90,6 +91,7 @@ public final class FiledDamage {
         private final ServerLevel level;
         private final Vec3 at;
         private final Spells.StrikeKind kind;
+        private final boolean echo = PassedOn.now();             // harm that is an echo is still one when it lands
         private int left;
 
         private Blow(FiledDamage filing, ServerLevel level, LivingEntity by, LivingEntity victim, DamageSource source, float amount, float whole) {
@@ -290,7 +292,7 @@ public final class FiledDamage {
         if (WAITING.isEmpty()) return;
         for (Blow blow : List.copyOf(WAITING)) {
             if (--blow.left > 0 || !WAITING.remove(blow)) continue;
-            if (blow.victim.isAlive() && !blow.victim.isRemoved()) safely(() -> settle(blow));
+            if (blow.victim.isAlive() && !blow.victim.isRemoved()) safely(blow.echo ? () -> PassedOn.run(() -> settle(blow)) : () -> settle(blow));
         }
     }
 
