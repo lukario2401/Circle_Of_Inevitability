@@ -78,7 +78,7 @@ import java.util.function.BooleanSupplier;
  *
  * MOST OF IT IS TOLD BY EVENTS. What has no event (STILL, RUNS, the leaps, fuses and spells of ordinary mobs, a witch's potion) is only
  * looked for on whom somebody watches, for as long as they keep saying so:
- *   Deeds.watch(one, 20);                                // for the next second; say it again and again
+ *   Deeds.watch(one, 20);                                // for the next second; say it again and again (needsWatching(deed): whether you must)
  *   Deeds.isDoing(one, Deeds.RUNS)                       // is it in the middle of it now (RUNS and mobs' powers: only while watched)
  *   Deeds.began(one, Deeds.DRAWS)                        // when what it is doing now began (game time); now, if it takes no time
  * With nobody listening nothing is told and no event is looked at; on whom nobody watches nothing is measured.
@@ -277,6 +277,14 @@ public final class Deeds {
         Watch watch = WATCHED.get(who.getUUID());
         if (watch == null || watch.who != who) return now;
         return deed.equals(RUNS) && watch.running ? watch.runsSince : deed.equals(ABILITY) && watch.power ? watch.powerSince : now;
+    }
+
+    /** This one is only ever told of whom somebody watches, for some creatures at least: it needs watch. */
+    public static boolean needsWatching(String deed) {
+        return switch (deed) {
+            case STILL, RUNS, JUMPS, ABILITY, CONSUMES -> true;
+            default -> false;
+        };
     }
 
     /** Which deed it is to use this thing: DRAWS, CONSUMES, BLOCKS, or null. */

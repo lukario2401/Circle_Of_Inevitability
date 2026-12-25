@@ -3,6 +3,8 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.Suppression;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
+import net.lukario.circleofinevitability.combat.DeedBans;
+import net.lukario.circleofinevitability.combat.Deeds;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
 import net.lukario.circleofinevitability.menu.AbilityList;
@@ -139,6 +141,10 @@ public class UniquenessItem extends SealedArtifactItem {
     /** Casts 'power' now: its own cooldown, every downside's refusal and twist, then the cast and its price. */
     private boolean castPower(ServerLevel level, ServerPlayer player, ItemStack stack, Wielder wielder, UniquePower power) {
         power = uniqueness.redirected(player, power);       // Uniqueness.redirect: what the key really does now
+        if (DeedBans.forbids(player, Deeds.ABILITY)) {      // kept from every power, this kind too (combat/DeedBans)
+            player.sendOverlayMessage(Component.literal("You can use no power now."));
+            return false;
+        }
         Component guarded = uniqueness.refusal(player, power);  // Uniqueness.guard: refused before anything is spent
         if (guarded != null) {
             player.sendOverlayMessage(guarded);
@@ -201,6 +207,7 @@ public class UniquenessItem extends SealedArtifactItem {
         uniqueness.effects().cast(level, player, power);
         for (UniquenessDrawback drawback : uniqueness.drawbacks())
             if (bites(drawback, wielder)) drawback.cast(wielder, power);
+        Deeds.tell(player, Deeds.ABILITY, null);            // a power of a Uniqueness is an ability used, like any other (combat/Deeds)
     }
 
     /**
