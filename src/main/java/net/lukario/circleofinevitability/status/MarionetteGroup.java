@@ -41,6 +41,12 @@ public final class MarionetteGroup {
         return new MarionetteGroup(group, cap);
     }
 
+    /** Its members show no control bar and no strings (something else than threads holds them). At setup: MarionetteGroup.of(...).withoutStrings(). */
+    public MarionetteGroup withoutStrings() {
+        Marionette.noStrings(group);
+        return this;
+    }
+
     public String name() { return group; }
 
     public int cap() { return cap; }

@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.PathwayAbilities;
 import net.lukario.circleofinevitability.combat.Casts;
+import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Projection;
 import net.lukario.circleofinevitability.item.BeyonderCharacteristicItem;
 import net.lukario.circleofinevitability.status.Marionette;
@@ -393,6 +394,7 @@ public final class BeyonderMobs {
         Death ruled = ruleFor(sl, body, killer);
         if (ruled == Death.TAKEN) {
             body.getPersistentData().remove(TAG);                          // taken whole: nothing left to drop
+            Fallen.claim(body);
             return;
         }
         if (ruled != Death.DROPS) {

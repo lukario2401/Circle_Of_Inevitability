@@ -130,7 +130,7 @@ public final class KillMemory {
     public static boolean kept(LivingEntity victim) {
         if (victim instanceof Player || !(victim instanceof Mob)) return false;
         if (victim.getMaxHealth() >= Fallen.MAX_HEALTH) return false;
-        return !Marionette.isSummoned(victim) && !Projection.is(victim);
+        return !Marionette.isSummoned(victim) && !Projection.is(victim) && !Fallen.leavesNoBody(victim);
     }
 
     // =========================

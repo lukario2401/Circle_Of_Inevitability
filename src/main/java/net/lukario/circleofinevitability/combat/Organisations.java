@@ -35,6 +35,7 @@ import java.util.function.Predicate;
  *   Organisations.isIn(entity, its)
  *   Organisations.masterOf(entity)                                 // whom it serves, or null
  *   Organisations.villageAt(sl, pos, null)                         // the village at a place, asked without a villager
+ *   Organisations.leftBy(dead)                                     // what it belonged to a moment ago, itself still in it (for a death handler)
  *
  * Everyone belongs to one at most, and these are asked in this order:
  *   Court     a mob and everything that serves it: marionettes, summons, constructs. A servant is always of its master's
@@ -87,6 +88,23 @@ public final class Organisations {
         return null;
     }
 
+    /** The one that is counted although it is dead (leftBy). Server thread only. */
+    private static @Nullable LivingEntity fallen;
+
+    /**
+     * What this dead one belonged to, with itself still in it and still its leader if it was: for whoever kills a leader.
+     * Ask while its death is being handled (LivingDeathEvent, UniquenessBoon.killed), before the body is gone.
+     */
+    public static @Nullable Organisation leftBy(LivingEntity dead) {
+        LivingEntity before = fallen;
+        fallen = dead;
+        try {
+            return of(dead);
+        } finally {
+            fallen = before;
+        }
+    }
+
     public static boolean together(LivingEntity one, LivingEntity other) {
         Organisation its = of(one);
         return its != null && isIn(other, its);
@@ -115,7 +133,7 @@ public final class Organisations {
 
     private static List<LivingEntity> around(LivingEntity entity, ServerLevel sl, double range, Predicate<LivingEntity> which) {
         return sl.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(range),
-                one -> one.isAlive() && !one.isSpectator() && (one == entity || which.test(one)));
+                one -> (one.isAlive() || one == fallen) && !one.isSpectator() && (one == entity || which.test(one)));
     }
 
     private static @Nullable Organisation court(LivingEntity entity, ServerLevel sl) {

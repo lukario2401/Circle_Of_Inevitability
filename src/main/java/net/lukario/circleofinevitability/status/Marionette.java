@@ -33,6 +33,7 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -115,6 +116,9 @@ public final class Marionette {
             .glow().randomRotation();
 
     private static final Map<UUID, Set<UUID>> HELD = new HashMap<>();   // master -> its marionettes
+    private static final Set<String> BARE = new HashSet<>();            // control groups that show no strings (noStrings)
+    /** Stays on the body of a summon that was killed (diedSummoned): its strings are off by the time most death handlers run. */
+    private static final String DIED_SUMMONED = "circle_of_inevitability_died_summoned";
     private static boolean aiming;                                      // true while WE are setting a marionette's target
 
     private Marionette() {}
@@ -165,6 +169,11 @@ public final class Marionette {
         return tag != null && tag.getBooleanOr(SUMMONED, false);
     }
 
+    /** True for a body that was a summon when it was killed. isSummoned answers false by then: a death takes the strings off. */
+    public static boolean diedSummoned(Entity entity) {
+        return entity != null && entity.getPersistentData().getBooleanOr(DIED_SUMMONED, false);
+    }
+
     /** Independently capped control for a pathway's companions; ordinary marionette slots are untouched.
      * The group is saved on the controlled mob. Release has normal control semantics (no summon discard).
      */
@@ -174,6 +183,11 @@ public final class Marionette {
         UUID holder = masterId(mob);
         if (holder != null && (!holder.equals(master.getUUID()) || !group.equals(groupOf(mob)))) return false;
         return take(mob, master, ticks, false, group, cap);
+    }
+
+    /** Members of this control group (controlInGroup) show no control bar and no strings: something else holds them. Once, at setup. */
+    public static void noStrings(String group) {
+        BARE.add(group);
     }
 
     public static String groupOf(Entity entity) {
@@ -214,7 +228,7 @@ public final class Marionette {
         aim(mob, null);                                     // it forgets whoever it was hunting (often its new master)
         ParticleShapes.clearModels(sl, mob, MODEL_TAG);     // taken again: one control bar, not two
         if (summoned) mob.setPersistenceRequired();         // it leaves when its time is up, not before
-        else hangStrings(sl, mob, ticks);
+        else if (!BARE.contains(group)) hangStrings(sl, mob, ticks);
         return true;
     }
 
@@ -339,6 +353,7 @@ public final class Marionette {
         if (tag == null) return;
         UUID holder = tag.read(MASTER, UUIDUtil.CODEC).isPresent() ? tag.read(MASTER, UUIDUtil.CODEC).orElseThrow() : null;
         boolean summoned = tag.getBooleanOr(SUMMONED, false);
+        boolean bare = BARE.contains(tag.getStringOr("ControlGroup", ""));
         mob.getPersistentData().remove(TAG);
         if (holder != null) {
             Set<UUID> ids = HELD.get(holder);
@@ -358,8 +373,10 @@ public final class Marionette {
         }
 
         aim(mob, null);
-        ParticleShapes.burst(sl, STRING_SNAP, mob.position().add(0, mob.getBbHeight() + 0.6, 0), 12, 0.03, 0.14);
-        sl.playSound(null, mob.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.8f, 0.6f);
+        if (!bare) {
+            ParticleShapes.burst(sl, STRING_SNAP, mob.position().add(0, mob.getBbHeight() + 0.6, 0), 12, 0.03, 0.14);
+            sl.playSound(null, mob.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 0.8f, 0.6f);
+        }
         if (dies) {
             LivingEntity master = holder == null ? null : sl.getEntity(holder) instanceof LivingEntity found ? found : null;
             // the master gets the kill (and the drops) if they are still around
@@ -546,6 +563,8 @@ public final class Marionette {
 
     @SubscribeEvent
     public static void onMarionetteDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide() && isMarionette(mob)) end(mob, false);
+        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide() || !isMarionette(mob)) return;
+        if (isSummoned(mob)) mob.getPersistentData().putBoolean(DIED_SUMMONED, true);
+        end(mob, false);
     }
 }

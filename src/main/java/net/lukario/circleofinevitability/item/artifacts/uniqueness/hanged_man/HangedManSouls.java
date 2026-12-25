@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.hanged_man;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
+import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Projection;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.status.Marionette;
@@ -227,7 +228,7 @@ public final class HangedManSouls {
      */
     public static boolean capturable(LivingEntity mob) {
         if (mob instanceof Player || !(mob instanceof Mob) || !BeyonderMobs.isBeyonder(mob)) return false;
-        if (Marionette.isSummoned(mob) || Projection.is(mob)) return false;
+        if (Marionette.isSummoned(mob) || Projection.is(mob) || Fallen.leavesNoBody(mob)) return false;
         return !SERVANTS.containsKey(mob.getUUID());
     }
 

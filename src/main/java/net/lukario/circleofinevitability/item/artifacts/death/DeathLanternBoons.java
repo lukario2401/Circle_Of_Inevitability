@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.death;
 
+import net.lukario.circleofinevitability.combat.Fallen;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -120,12 +121,14 @@ public final class DeathLanternBoons {
 
         @Override
         public void killed(Wielder w, LivingEntity victim) {
+            if (Fallen.leavesNoBody(victim)) return;
             int max = awake(w) ? DeathLantern.SOULS_MAX_AWAKE : DeathLantern.SOULS_MAX_SEALED;
             int have = w.state().getIntOr(SOULS, 0);
             if (have >= max) return;
             boolean great = victim instanceof Player || victim.getMaxHealth() >= 150;
             int now = Math.min(max, have + (great ? DeathLantern.SOULS_PER_GREAT_KILL : DeathLantern.SOULS_PER_KILL));
             w.state().putInt(SOULS, now);
+            Fallen.claim(victim);
             Vec3 from = victim.position().add(0, victim.getBbHeight() / 2, 0);
             w.level().sendParticles(ParticleTypes.SOUL, from.x, from.y, from.z, great ? 12 : 4, .2, .3, .2, .03);
             w.player().sendOverlayMessage(Component.literal("Souls in the lantern: " + now + "/" + max).withStyle(ChatFormatting.AQUA));

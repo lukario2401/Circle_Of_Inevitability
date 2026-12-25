@@ -23,6 +23,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * Fallen: who died where, lately. Every mob that dies is written down (its kind, where it fell, which way it
@@ -36,6 +37,12 @@ import java.util.UUID;
  * near(...) is nearest first. take(body) takes one off the list so it is found only once: take it when you start
  * showing it rise, and rise(...) it when the look is done (rise takes it too, if nobody did).
  * Nothing is saved: a restart forgets them all, as does the end of KEEP_TICKS.
+ *
+ * Two rules between the powers that use the dead:
+ *   Fallen.addBodiless(e -> isMySandThing(e))     // once: this kind leaves nothing. Not written down, no soul, no kill to call back
+ *   Fallen.leavesNoBody(entity)                   // asked by Fallen, KillMemory, The Hanged Man and The Death Lantern
+ *   Fallen.claim(dead)                            // a power took what was in it (its soul). The body stays on the list
+ *   Fallen.isClaimed(dead)                        // for a power that wants only the dead nobody else has used
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -59,6 +66,9 @@ public final class Fallen {
     }
 
     private static final LinkedList<Body> BODIES = new LinkedList<>();
+    private static final List<Predicate<LivingEntity>> BODILESS = new ArrayList<>();
+    /** On the dead one itself: the game time it was claimed at. */
+    private static final String CLAIMED = "circle_of_inevitability_fallen_claimed";
 
     private Fallen() {}
 
@@ -76,6 +86,31 @@ public final class Fallen {
         }
         found.sort(Comparator.comparingDouble(body -> body.where().distanceToSqr(center)));
         return found;
+    }
+
+    /**
+     * One more kind of creature that leaves nothing behind when it dies (a husk of ash, a body made of smoke): it is never
+     * written down, so nothing raises it, and no power takes a soul from it or remembers it as a kill. Once, at setup.
+     */
+    public static void addBodiless(Predicate<LivingEntity> kind) {
+        BODILESS.add(kind);
+    }
+
+    /** True for a creature that leaves nothing behind (addBodiless). */
+    public static boolean leavesNoBody(LivingEntity entity) {
+        for (Predicate<LivingEntity> kind : BODILESS) if (kind.test(entity)) return true;
+        return false;
+    }
+
+    /** A power has taken this dead one's soul. It stays on the list: only powers that ask isClaimed leave it alone. */
+    public static void claim(LivingEntity dead) {
+        dead.getPersistentData().putLong(CLAIMED, dead.level().getGameTime());
+    }
+
+    /** True if a power has taken its soul in the last KEEP_TICKS. */
+    public static boolean isClaimed(LivingEntity dead) {
+        long age = dead.level().getGameTime() - dead.getPersistentData().getLongOr(CLAIMED, Long.MIN_VALUE / 2);
+        return age >= 0 && age <= KEEP_TICKS;
     }
 
     /** Takes it off the list: it will not be found again. False if it was already taken. */
@@ -125,7 +160,7 @@ public final class Fallen {
 
     private static boolean remembered(LivingEntity entity) {
         if (entity instanceof Player || !(entity instanceof Mob)) return false;
-        if (entity.getMaxHealth() >= MAX_HEALTH) return false;
+        if (entity.getMaxHealth() >= MAX_HEALTH || leavesNoBody(entity)) return false;
         return !Marionette.isSummoned(entity);                           // a summon that vanishes left no body
     }
 
