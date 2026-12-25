@@ -30,6 +30,7 @@ public final class HourglassWiring {
         // (end of part 2)
 
         // ---- part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete
+        LastHourglass.onEnd(Hours::ended);                          // the Hours listen for blows themselves; this ends them
         // (end of part 3)
 
         // ---- part 4: Entropy, One Way (enemies), HourglassRot, Ash Desert

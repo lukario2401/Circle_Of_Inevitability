@@ -38,6 +38,10 @@ public final class HourglassTuning {
 
     /** Seconds of fight at which each Hour begins, and how long out of a fight before the count begins anew. */
     public static int NOON_AT = 20, DUSK_AT = 60, MIDNIGHT_AT = 120, HOURS_FORGET_SECONDS = 30;
+    /** One foe's own count (Long Fight) is lost after this long without a blow between you and without it hunting you. */
+    public static int FOE_FORGET_SECONDS = 15;
+    /** A blow counts for the Hours up to this far away; a mob that hunts you up to this far in sight, this near in any case. */
+    public static double HOURS_REACH = 48, HOURS_HUNT_RANGE = 24, HOURS_HUNT_CLOSE = 5;
     /** Long Fight: seconds fought before a foe slows, its gear rusts, Old Age starts. */
     public static int LONG_SLOWS_AT = 20, LONG_RUSTS_AT = 40, LONG_OLD_AGE_AT = 60;
     public static float NO_OUTCOME_CHANCE = .15f;

@@ -199,6 +199,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMistDealGapGameTests.FUNCTIONS.register(modEventBus);
         // ---- The Last Hourglass: one line for each part's tests
         net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglassGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.HoursGameTests.FUNCTIONS.register(modEventBus);
 
         // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
