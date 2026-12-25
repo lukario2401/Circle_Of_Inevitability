@@ -68,5 +68,10 @@ public final class SpindleModes {
                     : "The eye closes, and the threads wind themselves up again.").withStyle(ChatFormatting.GRAY));
             FateSpindle.watch(player);
         }
+
+        @Override
+        public void picked(ServerLevel level, ServerPlayer player, UniquePower power) {
+            FateSpindleFx.picked(player);
+        }
     }
 }

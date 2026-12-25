@@ -450,7 +450,7 @@ public final class DeedsGameTests {
             h.assertTrue(DeedBans.forbid(p, Deeds.RUNS, 60) && DeedBans.forbid(restless, Deeds.STILL, 60), "Kept from it");
             p.setSprinting(true);
             h.runAfterDelay(2, () -> h.assertTrue(!p.isSprinting(), "The sprint is over"));
-            h.runAfterDelay(25, () -> {
+            h.runAfterDelay(15, () -> {                                                          // (looked at once in 10 ticks; much later a second push could bring it back)
                 h.assertTrue(restless.position().distanceTo(stood) > Deeds.STILL_ROOM, "It was moved on: " + restless.position().distanceTo(stood));
                 h.succeed();
             });

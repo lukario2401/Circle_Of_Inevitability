@@ -13,6 +13,10 @@ import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.combat.Zone;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.root.Root;
+import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.status.AbilityLock;
+import net.lukario.circleofinevitability.status.ArtifactLock;
 import net.lukario.circleofinevitability.status.Construct;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.minecraft.ChatFormatting;
@@ -190,6 +194,8 @@ final class EdictRules {
         if (DeedBans.forbids(player, Deeds.ABILITY)) return "You can use no power now.";
         Component guarded = FateSpindle.UNIQUENESS.refusal(player, FateSpindle.UNIQUENESS.power(SpindlePowers.key("write_an_edict")));
         if (guarded != null) return guarded.getString();
+        // ...and so do a silence, a root on their powers or hands and a lock on artifacts (SealedArtifactItem.isLocked: then R does nothing)
+        if (ArtifactLock.has(player) || AbilityLock.isLocked(player) || Root.has(player, RootRestriction.ABILITIES) || Root.has(player, RootRestriction.USE_ITEMS)) return "You can use no power now.";
         int left = cooldownLeft(player);
         if (left > 0) return "Fate still weighs your last word. " + (left + 19) / 20 + " s more.";
         Book book = book(player);
@@ -206,6 +212,7 @@ final class EdictRules {
         if (old != null) end(book(player), old, Edicts.End.REPLACED);
         Book book = book(player);
         if (book == null) BOOKS.put(player.getUUID(), book = new Book(player, level));
+        else wears(book);                                                   // what was worn until now is not taken from the new one
         int slot = old != null && isFree(book, old.slot) ? old.slot : freeSlot(book);
         if (slot < 0) return "Your laws are as many as can stand. Strike one out first.";       // (somebody told of the old one's end wrote another)
 
@@ -516,15 +523,17 @@ final class EdictRules {
         if (last) one.ear.times = 0;
         if (foe) SpindleFoes.fought(writer);                                // it is a fight, also when nobody loses health
         Deeds.quietly(() -> {
-            FateSpindleFx.edictStruck(writer, who, law.then.id(), Math.min(times, of), of);
+            SpindleEdictWords.of(law.slot, () -> FateSpindleFx.edictStruck(writer, who, law.then.id(), Math.min(times, of), of));     // only its own words are jerked
             law.then.action().happen(new Breach(writer, who, one.other, book.level, law.edict, law.when, law.then, side, times, last && !foe && !me ? SpindleTuning.EDICT_THIRD : 1));
             if (me) {
                 price.reveal(Edicts.PRICE);
-                FateSpindleFx.edictBindsWriter(writer);
+                SpindleEdictWords.of(law.slot, () -> FateSpindleFx.edictBindsWriter(writer));
                 if (writer.isAlive()) Backlash.take(writer, writer.getMaxHealth() * SpindleTuning.EDICT_OWN_PRICE, Backlash.Kind.HEALTH);
             } else if (last && foe && who.isAlive()) {
                 FateSpindleFx.edictPunishes(writer, who);
-                SpindleBlade.judge(writer, who);
+                Later.run(book.level, FateSpindleFx.LAW_BLADE_LANDS, () -> {    // as her blade is seen to land
+                    if (Spells.casterStillHere(writer, book.level) && who.isAlive() && who.level() == book.level && !EternalLife.isAway(writer)) SpindleBlade.judge(writer, who);
+                });
             }
         });
         if (who.isAlive()) Deeds.excuse(who, SpindleTuning.EDICT_REELS);

@@ -149,7 +149,7 @@ public final class SpindleSenses {
     @SubscribeEvent(priority = Priority.LOW)
     public static void onSpindleSensesTick(TickEvent.PlayerTickEvent.Post event) {
         if (!(event.player() instanceof ServerPlayer player) || player.tickCount % SpindleTuning.SENSES_EVERY != 0 || !player.isAlive()
-                || player.isSpectator() || player.isCreative() || !(player.level() instanceof ServerLevel sl)) return;
+                || player.isSpectator() || player.isCreative() || EternalLife.isAway(player) || !(player.level() instanceof ServerLevel sl)) return;     // (out of the world nothing reaches them)
         look(player, sl);
     }
 

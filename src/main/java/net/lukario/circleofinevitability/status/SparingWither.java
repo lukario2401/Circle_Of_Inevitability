@@ -46,7 +46,8 @@ public final class SparingWither {
         boolean had = laying;
         laying = true;
         try {
-            if (who.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks, Math.max(0, amplifier))))
+            // (whoever shakes effects off sooner gets the shorter one at once: put on a tick later it would be a real one)
+            if (EffectDuration.add(who, new MobEffectInstance(MobEffects.WITHER, ticks, Math.max(0, amplifier))))
                 who.getPersistentData().putBoolean(KEY, true);
         } finally {
             laying = had;

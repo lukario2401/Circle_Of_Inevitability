@@ -14,6 +14,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTes
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit.Hold;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.Breach.Side;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.Edict.Who;
+import net.lukario.circleofinevitability.status.ArtifactLock;
 import net.lukario.circleofinevitability.status.FateThreads;
 import net.lukario.circleofinevitability.status.Misfortune;
 import net.lukario.circleofinevitability.status.Silence;
@@ -273,6 +274,12 @@ public final class FateSpindleEdictsGameTests {
         DeedBans.forbid(p, Deeds.ABILITY, 100);
         refused(h, p, good, "Kept from every power");
         DeedBans.lift(p, Deeds.ABILITY);
+        Silence.apply(p, 100);
+        refused(h, p, good, "Silenced");
+        Silence.lift(p);
+        ArtifactLock.apply(p, 100);
+        refused(h, p, good, "With every artifact locked");
+        ArtifactLock.clear(p);
         p.setGameMode(GameType.SPECTATOR);
         refused(h, p, good, "A spectator");
         p.setGameMode(GameType.SURVIVAL);
@@ -722,16 +729,19 @@ public final class FateSpindleEdictsGameTests {
         does(p, husk, JUMPS);
         h.assertTrue(has(husk, 100), "Twice it is only slowed");
         does(p, husk, JUMPS);
-        h.assertTrue(has(husk, 100 - SpindleTuning.STROKE_DAMAGE), "The third time her blade comes down: " + husk.getHealth());
+        h.assertTrue(has(husk, 100), "The third time her blade is raised: " + husk.getHealth());
         does(p, husk, JUMPS);
-        h.assertTrue(has(husk, 100 - SpindleTuning.STROKE_DAMAGE) && news.equals(List.of("written 0", "broken 1", "broken 2", "broken 3", "broken 1")), "And it starts over: " + news);
+        h.assertTrue(news.equals(List.of("written 0", "broken 1", "broken 2", "broken 3", "broken 1")), "And it starts over: " + news);
         h.assertTrue(SpindleFoes.inFight(p), "It was a fight, blow or no blow");
         weak.setHealth(5);
         for (int i = 0; i < 3; i++) does(p, weak, JUMPS);
-        h.assertTrue(!weak.isAlive(), "What is all but dead ends");
-        does(p, weak, JUMPS);
-        h.assertTrue(news.size() == 8, "And the dead break no law: " + news);
-        h.succeed();
+        h.runAfterDelay(FateSpindleFx.LAW_BLADE_LANDS + 1, () -> {
+            h.assertTrue(has(husk, 100 - SpindleTuning.STROKE_DAMAGE), "It comes down once: " + husk.getHealth());
+            h.assertTrue(!weak.isAlive(), "What is all but dead ends");
+            does(p, weak, JUMPS);
+            h.assertTrue(news.size() == 8, "And the dead break no law: " + news);
+            h.succeed();
+        });
     }
 
     /** For one boss she comes once in 20 seconds, however many laws it breaks: its count waits for her. */
@@ -741,17 +751,24 @@ public final class FateSpindleEdictsGameTests {
         List<String> news = news(h, p);
         law(h, p, Who.ENEMIES, JUMPS, "slowed");
         for (int i = 0; i < 3; i++) does(p, boss, JUMPS);
-        float left = boss.getHealth();
-        h.assertTrue(left < 1000 && left >= 1000 * (1 - SpindleTuning.STROKE_BOSS_SHARE) - 1, "One stroke, and no more than its share: " + left);
-        for (int i = 0; i < 4; i++) does(p, boss, JUMPS);
-        h.assertTrue(boss.getHealth() == left, "Not again so soon: " + boss.getHealth());
-        Timers.clear(boss, EdictRules.JUDGED);
-        does(p, boss, JUMPS);
-        h.assertTrue(boss.getHealth() < left && news.equals(List.of("written 0", "broken 1", "broken 2", "broken 3", "broken 1", "broken 2", "broken 3", "broken 4", "broken 5")),
-                "And then for all of it: " + news);
-        does(p, boss, JUMPS);
-        h.assertTrue(news.getLast().equals("broken 1") && boss.isAlive(), "From the start again");
-        h.succeed();
+        int lands = FateSpindleFx.LAW_BLADE_LANDS + 1;
+        h.runAfterDelay(lands, () -> {
+            float left = boss.getHealth();
+            h.assertTrue(left < 1000 && left >= 1000 * (1 - SpindleTuning.STROKE_BOSS_SHARE) - 1, "One stroke, and no more than its share: " + left);
+            for (int i = 0; i < 4; i++) does(p, boss, JUMPS);
+            h.runAfterDelay(lands, () -> {
+                h.assertTrue(boss.getHealth() == left, "Not again so soon: " + boss.getHealth());
+                Timers.clear(boss, EdictRules.JUDGED);
+                does(p, boss, JUMPS);
+                h.assertTrue(news.equals(List.of("written 0", "broken 1", "broken 2", "broken 3", "broken 1", "broken 2", "broken 3", "broken 4", "broken 5")), "And then for all of it: " + news);
+                does(p, boss, JUMPS);
+                h.assertTrue(news.getLast().equals("broken 1"), "From the start again");
+                h.runAfterDelay(lands, () -> {
+                    h.assertTrue(boss.getHealth() < left && boss.isAlive(), "She came again: " + boss.getHealth());
+                    h.succeed();
+                });
+            });
+        });
     }
 
     /** What the writer breaks themself costs them the answer and their health besides, never the last of it, and the third time it is undone. */
@@ -954,6 +971,12 @@ public final class FateSpindleEdictsGameTests {
         for (int i = 0; i < 2; i++) small(() -> EdictRules.settle(p));
         List<Edicts.Standing> stands = Edicts.standing(p);
         h.assertTrue(stands.size() == 1 && stands.getFirst().ticksLeft() == SpindleTuning.EDICT_LASTS - 700 && Zone.isOpen(p, EdictRules.ZONE), "The new law stands on: " + stands);
+
+        // what was worn right before a word is spoken is not taken from that one
+        Zone.ageNear(p.level(), p.position(), 1, owner -> owner == p, 100);
+        law(h, p, Who.ENEMIES, JUMPS, "thrown");
+        List<Integer> last = Edicts.standing(p).stream().map(Edicts.Standing::ticksLeft).toList();
+        h.assertTrue(last.equals(List.of(SpindleTuning.EDICT_LASTS - 800, SpindleTuning.EDICT_LASTS)), "Only the older one is worn: " + last);
         h.succeed();
     }
 

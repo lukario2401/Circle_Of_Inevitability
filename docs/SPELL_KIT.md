@@ -2249,7 +2249,7 @@ that is brought back, a chain that pulls tight, a last shot in the back. Any wat
 private static final Escapes WATCH = new Escapes(12, 16, 64);      // it was within 12, is gone from 16 on, and counts up to 64 blocks
 
 switch (WATCH.see(player, foe, inFight)) {       // about once a second, for each one you keep an eye on
-    case NO -> {}                                 // close, coming back, never been close, thrown by your blow, or out of reach
+    case NO -> {}                                 // close, coming back, never been close, thrown by your blow or a push (Deeds.thrown), or out of reach
     case RUNS -> pull(foe);                       // walking away by itself, and no longer after you
     case AFRAID -> pull(foe);                     // fear or panic drives it off (from 8 blocks on)
     case VANISHED -> pull(foe);                   // it was close and is far: a blink, a pearl. Said until it comes back
@@ -6912,7 +6912,7 @@ The three that judge answer `SPARED` (may not be judged, or not below the line),
 
 - A stroke is one blow. If you answer a blow with one, wait a tick (`Later`), or it lands inside the other.
 - If a boss must not end by your own stroke, ask `finish` before it, not after.
-- Held back by a `FiledDamage` it lands later as what it was, and is not judged again.
+- Held back by a `FiledDamage` it lands later as what it was, and is not judged again (a boss loses its share at most then too).
 
 Used by The Fate Spindle: the Judge's blade, Blade of Fate and The Last Edict. Tests: `-PonlyTests=fate_spindle_judgement`.
 

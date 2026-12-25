@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Performance;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.combat.Support;
 import net.lukario.circleofinevitability.combat.WhatHit;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -187,6 +188,7 @@ public final class GrandSymphony {
 
     private static void heal(ServerPlayer player, ServerLevel sl, float health) {
         List<LivingEntity> friends = Spells.alliesAround(player, sl, player.position(), SpindleTuning.GRAND_RADIUS);
+        friends.removeIf(one -> !Spells.isFriend(player, one) || Support.blocked(player, one));          // (a hidden enemy is among them)
         friends.add(player);
         for (LivingEntity one : friends) Healing.apply(player, one, health);
     }

@@ -277,6 +277,12 @@ public final class FateSpindleFxGameTests {
         FateSpindleFx.tangledDeathComes(two, one);
         h.assertTrue(!FateSpindleFx.isGoing(one), "The death it waited for has come");
         FateSpindleFx.tangled(p, one, two, 600);
+        FateSpindleFx.tangledToDeath(p, one, 600);
+        FateSpindleFx.tangleEnds(one);
+        h.assertTrue(FateSpindleFx.isGoing(one) && !FateSpindleFx.isGoing(two), "The knot is gone, the death still awaited");
+        FateSpindleFx.tangledToDeathEnds(one);
+        h.assertTrue(!FateSpindleFx.isGoing(one), "...until that is let go too");
+        FateSpindleFx.tangled(p, one, two, 600);
         two.discard();
         h.runAfterDelay(10, () -> {
             h.assertTrue(!FateSpindleFx.isGoing(one) && !FateSpindleFx.isGoing(two), "Nobody is tied to one who is gone");

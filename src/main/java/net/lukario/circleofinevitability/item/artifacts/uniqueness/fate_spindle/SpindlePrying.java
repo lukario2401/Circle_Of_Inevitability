@@ -65,7 +65,7 @@ public final class SpindlePrying {
         int gathered = 0;
         for (LivingEntity enemy : Spells.enemiesInSight(player, sl, SpindleTuning.PRYING_RANGE, VIEW)) {
             if (gathered >= SpindleTuning.PRYING_GATHERS) break;
-            if (isUnseen(player, enemy)) continue;
+            if (!SpindleFoes.isFoe(player, enemy) || isUnseen(player, enemy)) continue;             // (no herd of cows takes up the five)
             SpindleThreads.gather(player, enemy, 1);
             gathered++;
         }

@@ -74,7 +74,7 @@ final class EdictWordsLine {
     /** Ticks it still stands (SpindleBearers counts them), and how many rows hang under it, gliding there when one of them is gone. */
     int left = Integer.MAX_VALUE;
     float under, underO;
-    private boolean hung;
+    private boolean hung, dyed;
 
     EdictWordsLine(String words, boolean everyone, int slot, boolean heard) {
         this.words = words;
@@ -185,12 +185,16 @@ final class EdictWordsLine {
     /** bright: daylight is behind it. False: there is nothing of it left. */
     boolean tick(boolean bright) {
         inkO = ink;
-        ink = age == 0 ? bright ? 1 : 0 : clamp(ink + (bright ? 1 : -1) / DYES);
-        if (age == 0) inkO = ink;
+        ink = !dyed ? bright ? 1 : 0 : clamp(ink + (bright ? 1 : -1) / DYES);
+        if (!dyed) inkO = ink;                                              // (its age says nothing: it is a tick old or more when this game hears of it)
+        dyed = true;
         age++;
         jerkO = jerk;
         jerk = Math.max(0, jerk - 1 / JERKED);
-        if (undone >= 0) undone++;
+        if (undone >= 0) {
+            undone++;
+            underO = under;                                                 // nobody counts the rows under it any more: it falls from where it is
+        }
         return undone <= UNDONE;
     }
 

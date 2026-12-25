@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.DamageLimit;
+import net.lukario.circleofinevitability.combat.FiledDamage;
 import net.lukario.circleofinevitability.combat.PassedOn;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.WhatHit;
@@ -57,7 +58,8 @@ public final class JudgesHand {
     @SubscribeEvent
     public static void onJudgesBlow(LivingHurtEvent event) {
         LivingEntity foe = event.getEntity();
-        if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player) || !isBlow(player, foe, event.getSource())) return;
+        // (one that was held back brings the edge it was struck with, whoever leads by now: SpindleBlade knows it)
+        if (event.getAmount() <= 0 || !(event.getSource().getEntity() instanceof ServerPlayer player) || !FiledDamage.isLanding() && !isBlow(player, foe, event.getSource())) return;
         if (SpindleBlade.blow(player, foe, event.getSource())) FateSpindleFx.bladeSwings(player, foe);
     }
 

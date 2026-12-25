@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.combat;
 
 import net.lukario.circleofinevitability.status.EffectDuration;
+import net.lukario.circleofinevitability.status.SparingWither;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -58,9 +59,10 @@ public final class EffectSwap {
     public static Swapped swap(LivingEntity first, LivingEntity second, float share) {
         if (first == second || first.level().isClientSide() || !first.isAlive() || !second.isAlive() || share <= 0) return NOTHING;
         float firstHearts = first.getAbsorptionAmount(), secondHearts = second.getAbsorptionAmount();
+        boolean firstSpared = SparingWither.isOn(first), secondSpared = SparingWither.isOn(second);
         List<MobEffectInstance> ofFirst = takeOff(first, share), ofSecond = takeOff(second, share);
-        List<MobEffectInstance> toSecond = put(ofFirst, second, first, firstHearts);
-        List<MobEffectInstance> toFirst = put(ofSecond, first, second, secondHearts);
+        List<MobEffectInstance> toSecond = put(ofFirst, second, first, firstHearts, firstSpared);
+        List<MobEffectInstance> toFirst = put(ofSecond, first, second, secondHearts, secondSpared);
         return new Swapped(toFirst, toSecond);
     }
 
@@ -77,8 +79,8 @@ public final class EffectSwap {
         return off;
     }
 
-    /** Puts them on 'to'; what does not take goes back to 'from'. hearts: the golden ones 'from' had. Returns what took. */
-    private static List<MobEffectInstance> put(List<MobEffectInstance> effects, LivingEntity to, LivingEntity from, float hearts) {
+    /** Puts them on 'to'; what does not take goes back to 'from'. hearts: the golden ones 'from' had. spared: its Wither was a sparing one, and comes back as one. Returns what took. */
+    private static List<MobEffectInstance> put(List<MobEffectInstance> effects, LivingEntity to, LivingEntity from, float hearts, boolean spared) {
         List<MobEffectInstance> landed = new ArrayList<>();
         for (MobEffectInstance effect : effects) {
             boolean golden = effect.getEffect() == MobEffects.ABSORPTION;
@@ -88,7 +90,8 @@ public final class EffectSwap {
             else {
                 on = from;
                 had = from.getAbsorptionAmount();
-                from.addEffect(new MobEffectInstance(effect));
+                if (spared && effect.is(MobEffects.WITHER)) SparingWither.apply(from, effect.getDuration(), effect.getAmplifier());
+                else from.addEffect(new MobEffectInstance(effect));
             }
             if (golden) on.setAbsorptionAmount(Math.min(on.getAbsorptionAmount(), Math.max(had, hearts)));
         }

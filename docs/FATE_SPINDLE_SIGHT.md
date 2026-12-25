@@ -34,7 +34,8 @@ SpindleThreads.onGathered((player, foe, gained) -> ...);    // every real gain, 
 raised shield included. A blow that is filed to land later is read when it is struck, not when it lands.
 
 **Fated Meeting** counts as fleeing: walking off past 16 blocks, being driven off by fear from 8 blocks on, or vanishing (an enderman, a pearl). A mob
-that still hunts you, one that fights from afar by nature and one your own blow threw are not fleeing. Bosses, friends, pets, servants and whatever is
+that still hunts you, one that fights from afar by nature and one that your blow or a law threw are not fleeing. Nobody is brought
+while you are hidden or on the way back to life, nor a mob that was made to forget you. Bosses, friends, pets, servants and whatever is
 held in place never come. A mob of a stronger Sequence may tear loose, and a player comes half of the time, more or less with the Sequence gap.
 
 ## For an Eternal Edict player

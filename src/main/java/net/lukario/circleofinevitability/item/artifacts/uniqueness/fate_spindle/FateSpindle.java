@@ -5,7 +5,6 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.item.artifacts.MeterTooltip;
-import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -112,10 +111,10 @@ public final class FateSpindle {
 
     /** True while it is anywhere on the player. Server. */
     public static boolean carries(@Nullable ServerPlayer player) {
-        return player != null && (awake(player) || !SealedArtifacts.carried(player, ID).isEmpty());
+        return player != null && (awake(player) || !stack(player).isEmpty());
     }
 
-    /** The one that works for them: in the main hand, else the off hand, else the first in the inventory (EMPTY: none). Client and server. */
+    /** The one that works for them: in the main hand, else the off hand, else the first in the inventory, else on the mouse cursor while they move it (EMPTY: none). Client and server. */
     public static ItemStack stack(@Nullable Player player) {
         if (player == null) return ItemStack.EMPTY;
         if (isSpindle(player.getMainHandItem())) return player.getMainHandItem();
@@ -123,6 +122,7 @@ public final class FateSpindle {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++)
             if (isSpindle(inventory.getItem(i))) return inventory.getItem(i);
+        if (player.containerMenu != null && isSpindle(player.containerMenu.getCarried())) return player.containerMenu.getCarried();
         return ItemStack.EMPTY;
     }
 
@@ -222,6 +222,12 @@ public final class FateSpindle {
     @SubscribeEvent(priority = Priority.LOW)
     public static void onFateSpindleDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) left(player, End.DIMENSION);
+    }
+
+    /** Back from the End: a new body, without a death and without the event above. Before PlayerMap hands its things on. */
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static void onFateSpindleClone(PlayerEvent.Clone event) {
+        if (!event.isWasDeath() && event.getOriginal() instanceof ServerPlayer player) left(player, End.DIMENSION);
     }
 
     // Last in the class on purpose: the parts' hooks read the fields above, so every static field must already be

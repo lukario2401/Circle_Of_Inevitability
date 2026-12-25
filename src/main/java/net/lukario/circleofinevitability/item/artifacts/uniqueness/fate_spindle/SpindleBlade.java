@@ -54,7 +54,8 @@ import java.util.WeakHashMap;
  *
  * BLADE OF FATE (bladeOfFate, on R): BLADE_DAMAGE past armour, 10% more for each thread held of it, every buff and ward gone, and
  * nothing heals it for BLADE_NO_HEAL_SECONDS. It is raised at once and comes down FateSpindleFx.GREAT_BLADE_LANDS ticks later, wherever
- * the foe is by then; a bearer who dies or leaves first never brings it down. Struck first and stripped after, for the same reason.
+ * the foe is by then and as strong as it was raised, whatever is in the bearer's hand; one who dies (Eternal Life too), leaves or loses the
+ * spindle first never brings it down. Struck first and stripped after, for the same reason.
  *
  * The Judge's work is counted by JudgesHand from the harm itself, whichever of these did it.
  */
@@ -200,15 +201,21 @@ public final class SpindleBlade {
         }
         FateSpindleFx.bladeOfFate(player, foe);
         SpindleFoes.fought(player);                             // the blade is raised: the fight is on
+        float power = FateSpindle.power(player);                // now: a quick hand may hold a sword again when it lands
         Later.run(sl, FateSpindleFx.GREAT_BLADE_LANDS, () -> {
-            if (Spells.casterStillHere(player, sl) && foe.level() == sl && Executions.mayJudge(player, foe)) cutThrough(player, foe);
+            if (Spells.casterStillHere(player, sl) && !EternalLife.isAway(player) && FateSpindle.carries(player)
+                    && foe.level() == sl && Executions.mayJudge(player, foe)) cutThrough(player, foe, power);
         });
         return true;
     }
 
-    /** One huge cut, as the blade comes down. */
+    /** One huge cut, as the blade comes down, as strong as they are now. */
     static void cutThrough(ServerPlayer player, LivingEntity foe) {
-        float power = FateSpindle.power(player), grip = 1 + SpindleTuning.BLADE_PER_THREAD * SpindleThreads.count(player, foe);
+        cutThrough(player, foe, FateSpindle.power(player));
+    }
+
+    private static void cutThrough(ServerPlayer player, LivingEntity foe, float power) {
+        float grip = 1 + SpindleTuning.BLADE_PER_THREAD * SpindleThreads.count(player, foe);
         SpindleFoes.fought(player);                             // held back or shrugged off, it was an attack
         Executions.stroke(player, foe, SpindleTuning.BLADE_DAMAGE * power * grip, SpindleTuning.BLADE_BOSS_SHARE);
         if (!foe.isAlive()) return;

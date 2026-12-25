@@ -230,8 +230,10 @@ public final class FateSpindleFxPreview {
             // judgement
             new Show("blade_of_fate", 130, (sl, you, t) -> {
                 FateSpindleFx.bladeOfFate(you, t);
-                FateSpindleFx.blessingsCut(t, 3);
-                FateSpindleFx.noHealing(t, 100);
+                Later.run(sl, 8, () -> {                                                // it lands, and SpindleBlade cuts
+                    FateSpindleFx.blessingsCut(t, 3);
+                    FateSpindleFx.noHealing(t, 100);
+                });
             }),
             new Show("blessing_cut", 50, (sl, you, t) -> FateSpindleFx.blessingsCut(t, 1)),
             new Show("judges_blade", 130, (sl, you, t) -> {

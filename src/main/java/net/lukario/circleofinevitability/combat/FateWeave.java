@@ -785,7 +785,7 @@ public final class FateWeave {
         show(h, h.target.position(), 0);
         Root.apply(h.target, h.hold(HEART_TICKS), RootRestriction.EVERYTHING);
         float taken = damage;
-        if (taken > 0) PassedOn.run(() -> Spells.strikeTrue(h.weaver, h.target, taken));
+        if (taken > 0) DamageLimit.run(h.target, h.most(h.target), () -> PassedOn.run(() -> Spells.strikeTrue(h.weaver, h.target, taken)));
         return true;
     }
 

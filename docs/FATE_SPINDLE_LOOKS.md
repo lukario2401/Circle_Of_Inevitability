@@ -33,7 +33,7 @@ What is seen meets its sound. The ticks are listed at the top of `tools/model_ge
 | Moment | Ticks |
 |---|---|
 | `skyFalls` | lands when its warning is up (`ticks`) |
-| `edictPunishes`, `bladeOfFate`, `judged` with an end | 8 (`blessingsCut` and `noHealing` called with the great blade wait for it) |
+| `edictPunishes`, `bladeOfFate`, `judged` with an end | 8 (`SpindleBlade` and `EdictRules` strike only then) |
 | `forkTaken`, `tangledDeathComes` | 10, 6 |
 | `debtCollected` | 10 the hand has them, 40 it shuts |
 | Grand Symphony | the movements follow `SpindleTuning.GRAND_MOVEMENTS`; each silences the one before. The crescendo rings out for 100 ticks, also when `grandEnds` is called at once |

@@ -104,6 +104,11 @@ public final class SpindleWords {
         return left <= 0 ? null : Component.literal("You gave your voice for those words. " + CastCheck.seconds(left) + " s of silence left.").withStyle(ChatFormatting.GRAY);
     }
 
+    /** Death ends it, and the body they come back in was never silent: its clock goes from the screen too. */
+    static void died(ServerPlayer player) {
+        HudTimer.hide(player, TIMER);
+    }
+
     /** For tests: they can speak again. */
     static void forget(ServerPlayer player) {
         Timers.clear(player, SILENCED);

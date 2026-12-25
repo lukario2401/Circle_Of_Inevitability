@@ -10,7 +10,10 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoo
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
+import net.lukario.circleofinevitability.status.Concealment;
 import net.lukario.circleofinevitability.status.Fear;
+import net.lukario.circleofinevitability.status.Forgotten;
+import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,12 +33,13 @@ import java.util.UUID;
  *
  * WHO FLEES (combat/Escapes): it was within MEETING_CLOSE blocks in this fight, and now it is past MEETING_FAR and walking away, or fear
  * drives it off, or it has teleported away; up to MEETING_REACH blocks. Not one that still hunts them, one that fights from afar
- * by nature, or one that their own blow has thrown.
+ * by nature, or one that a blow or a law has thrown. And nobody flees from a bearer who is hidden (False Death) or out of the world
+ * (Eternal Life): a foe that lost them is not called back to them.
  *
  * WHO COMES: an enemy (SpindleFoes.isFoe: never a friend, a pet or a servant) that a meeting can move (EternalEdictBending.canBeBrought:
- * no boss, nothing that is held). A mob of a stronger Sequence than theirs may tear loose, a player always may (SequenceGap);
- * then no thread is used, but the wait begins. The same mob at most every MEETING_EVERY ticks, the same player every
- * MEETING_EVERY_PLAYER, and one foe a second, the one with the most threads first.
+ * no boss, nothing that is held) and that was not made to forget them (forgiven by The Last Edict). A mob of a stronger Sequence than
+ * theirs may tear loose, a player always may (SequenceGap); then no thread is used, but the wait begins. The same mob at most every
+ * MEETING_EVERY ticks, the same player every MEETING_EVERY_PLAYER, and one foe a second, the one with the most threads first.
  */
 public final class SpindleMeeting implements UniquenessBoon {
     static final SpindleMeeting BOON = new SpindleMeeting();
@@ -72,7 +76,7 @@ public final class SpindleMeeting implements UniquenessBoon {
 
     /** Looks after everyone they hold threads of. Returns the foe that was brought back, or null. */
     static @Nullable LivingEntity look(ServerPlayer player) {
-        if (!FateSpindle.awake(player) || !FateSpindle.unsealed(player) || !player.isAlive() || player.isSpectator()) {
+        if (!FateSpindle.awake(player) || !FateSpindle.unsealed(player) || !player.isAlive() || player.isSpectator() || isHidden(player)) {
             ended(player);
             return null;
         }
@@ -84,13 +88,19 @@ public final class SpindleMeeting implements UniquenessBoon {
         return first != null && bring(player, first, player.getRandom().nextDouble()) ? first : null;
     }
 
+    /** Unseen, or on the way back to life: who walks off then has only lost them. */
+    private static boolean isHidden(ServerPlayer player) {
+        return EternalLife.isAway(player) || Unnoticed.isUnnoticed(player) || Concealment.isHidden(player);
+    }
+
     /** In a fight with someone, or this one hunts them or is afraid of them. */
     private static boolean isFighting(ServerPlayer player, LivingEntity foe) {
         return SpindleFoes.inFight(player) || foe instanceof Mob mob && LoseTrack.isTargeting(mob, player) || Fear.sourceOf(foe) == player;
     }
 
     static boolean canBring(ServerPlayer player, LivingEntity foe) {
-        return SpindleFoes.isFoe(player, foe) && Spells.canBeChosen(player, foe) && EternalEdictBending.canBeBrought(foe) && !waits(player, foe);
+        return SpindleFoes.isFoe(player, foe) && Spells.canBeChosen(player, foe) && EternalEdictBending.canBeBrought(foe) && !Forgotten.isForgotten(foe, player)
+                && !waits(player, foe);
     }
 
     /** How likely it comes: a mob always unless it is of a stronger Sequence, a player by the gap between them. */

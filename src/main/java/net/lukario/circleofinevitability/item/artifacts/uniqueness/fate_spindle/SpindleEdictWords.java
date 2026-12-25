@@ -12,11 +12,15 @@ import net.minecraft.world.entity.player.Player;
  *   SpindleEdictWords.struck(player, breaker)          // the words are jerked, red, and a thread out of them lashes round the breaker
  *   SpindleEdictWords.struck(player, slot, breaker)    // the same when it is known which law it was: only that one
  *   SpindleEdictWords.binds(player)                    // it was the writer who broke it
+ *   SpindleEdictWords.of(slot, () -> ...)              // struck and binds in here mean this law (EdictRules knows it, FateSpindleFx is not told)
  *   SpindleEdictWords.ends(player, slot)               // it comes undone now
  *
  * At most 160 letters. Latin letters are sewn; words in another script are written by the game's own font in the same place.
  */
 final class SpindleEdictWords {
+
+    /** The law that is being broken now, -1: nobody said which. */
+    private static int broken = -1;
 
     private SpindleEdictWords() {}
 
@@ -24,11 +28,21 @@ final class SpindleEdictWords {
         SpindleAround.speaks(player, slot, words, radius, ticks, everyone);
     }
 
-    static void struck(Player player, LivingEntity breaker) { SpindleAround.lawStrikes(player, -1, breaker); }
+    static void of(int slot, Runnable looks) {
+        int before = broken;
+        broken = slot;
+        try {
+            looks.run();
+        } finally {
+            broken = before;
+        }
+    }
+
+    static void struck(Player player, LivingEntity breaker) { SpindleAround.lawStrikes(player, broken, breaker); }
 
     static void struck(Player player, int slot, LivingEntity breaker) { SpindleAround.lawStrikes(player, slot, breaker); }
 
-    static void binds(Player player) { SpindleAround.lawStrikes(player, -1, player); }
+    static void binds(Player player) { SpindleAround.lawStrikes(player, broken, player); }
 
     static void ends(Player player, int slot) { SpindleAround.lawEnds(player, slot); }
 }

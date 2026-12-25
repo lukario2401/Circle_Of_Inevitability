@@ -17,6 +17,7 @@ import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Fear;
 import net.lukario.circleofinevitability.status.Silence;
+import net.lukario.circleofinevitability.status.SparingWither;
 import net.lukario.circleofinevitability.status.Taunt;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -287,6 +288,10 @@ public final class FateSpindleMusicGameTests {
         alone(() -> FateSymphony.playBack(p, boss, h.getLevel(), 1f));
         float lost = 500 - boss.getHealth();
         h.assertTrue(lost > 0 && lost <= 1000 * SpindleTuning.SYMPHONY_BOSS_SHARE + .01f, "8% of its health and no more (" + lost + ")");
+        boss.setHealth(500);
+        alone(() -> FateSymphony.playBack(p, boss, h.getLevel(), SpindleTuning.LAST_CHORD));
+        lost = 500 - boss.getHealth();
+        h.assertTrue(lost > 0 && lost <= 1000 * SpindleTuning.SYMPHONY_BOSS_SHARE * SpindleTuning.LAST_CHORD + .01f, "A last chord takes half of that at most (" + lost + ")");
         Mob scarred = husk(h, new BlockPos(0, 1, 1), 180, 40);
         scarred.getAttribute(Attributes.MAX_HEALTH).addTransientModifier(new AttributeModifier(
                 Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "test_scar"), -.25, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
@@ -537,6 +542,10 @@ public final class FateSpindleMusicGameTests {
         for (var kind : List.of(MobEffects.SPEED, MobEffects.STRENGTH, MobEffects.RESISTANCE, MobEffects.SLOWNESS)) husk.addEffect(effect(kind, 200, 0));
         EffectSwap.Swapped half = EffectSwap.swap(other, husk, .5f);
         h.assertTrue(half.toFirst().size() == 2 && husk.getActiveEffects().size() == 2, "Half of four is two");
+        Mob bones = TestKit.dummy(h, EntityTypes.WITHER_SKELETON, new BlockPos(2, 1, 2));      // it can't wither
+        h.assertTrue(SparingWither.apply(p, 200, 0), "A price paid a moment ago");
+        EffectSwap.swap(p, bones, 1f);
+        h.assertTrue(SparingWither.isOn(p) && !bones.hasEffect(MobEffects.WITHER), "Its Wither comes back as one that never kills");
         h.succeed();
     }
 

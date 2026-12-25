@@ -302,7 +302,7 @@ final class SpindleAround {
             }
             for (int slot = 0; slot < SLOTS; slot++) {
                 if (state.laws[slot] == null || state.laws[slot].until > now) continue;
-                state.laws[slot] = null;                                    // (every game has seen it come undone by itself)
+                state.laws[slot] = null;                                    // (nobody ended it: a preview)
                 state.changed = true;
             }
         }

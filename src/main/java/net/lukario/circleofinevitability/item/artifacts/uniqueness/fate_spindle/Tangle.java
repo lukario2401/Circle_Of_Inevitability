@@ -257,7 +257,7 @@ public final class Tangle {
         Omen omen = OMENS.remove(player);
         if (omen == null) return;
         HudTimer.hide(player, DEATH);
-        FateSpindleFx.tangleEnds(omen.foe);
+        FateSpindleFx.tangledToDeathEnds(omen.foe);
     }
 
     /** First: whose servant it is, while it still is one. */

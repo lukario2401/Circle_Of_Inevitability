@@ -55,6 +55,8 @@ public final class SpindleBearers implements LiveLooks.Look {
     private static final double WOMEN = 64, RIVER = 72, WORDS = 64, FADES = 10, FULL = 12;
     /** Ticks a bearer may be out of sight before what this game knew of them is forgotten (the server tells it again when they come back). */
     private static final int FORGOTTEN = 60;
+    /** A law whose time is over by this game's count hangs on for so many ticks if the server, which may be slower, has not said that it is. */
+    private static final int LATE = 60;
     /** How bright night is under the open sky, of day (0..1), and how much light falls on her who leads and on the two who wait at the least (0..15). */
     private static final float NIGHT = .30f;
     private static final int LEADS_LIT = 8, WAITS_LIT = 4;
@@ -303,7 +305,7 @@ public final class SpindleBearers implements LiveLooks.Look {
             line.hangsOver(below);
             below += line.rows;
             line.tick(bright);
-            if (--line.left <= 0) comesUndone(bearer, slot);
+            if (--line.left < -LATE) comesUndone(bearer, slot);              // (the server says when; undone here first, the next packet would hang it up again)
         }
         bearer.undone.removeIf(line -> !line.tick(bright));
         bearer.lashes.removeIf(lash -> ++lash.age > EdictWordsLash.GONE);

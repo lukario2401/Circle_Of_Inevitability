@@ -46,7 +46,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * wanders by never flees from you.
  *
  * NOT TAKEN FOR RUNNING: one that still hunts you, whatever way it walks; one that fights from afar by nature (a bow in its hand, a witch, a
- * ghast), unless it is afraid; and one that your own blow has just thrown.
+ * ghast), unless it is afraid; and one that your own blow or a push (Deeds.thrown) has just thrown. A leap that no teleport told of is
+ * a throw too as long as it still hunts you.
  *
  * Its neighbour: Fleeing (a player runs from whatever hunts them; also the sums of it). Server side, nothing is saved.
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
@@ -109,8 +110,9 @@ public final class Escapes {
         boolean known = last != null && since > 0 && since <= STALE;
         long wasClose = distance <= close && fighting ? now : last == null ? NEVER : last.close;
         boolean counts = known && now - wasClose <= MEMORY && distance <= reach;
-        boolean thrown = known && one.getLastHurtByMob() == watcher && one.tickCount - one.getLastHurtByMobTimestamp() <= since + 5;
-        boolean vanished = counts && distance > close && (last.vanished || jumped(one, last.at, since, thrown, now));
+        boolean thrown = known && (Deeds.isThrown(one) || one.getLastHurtByMob() == watcher && one.tickCount - one.getLastHurtByMobTimestamp() <= since + 5);
+        boolean carried = thrown || one instanceof Mob mob && LoseTrack.isTargeting(mob, watcher);
+        boolean vanished = counts && distance > close && (last.vanished || jumped(one, last.at, since, carried, now));
         if (last != null && since <= 0) return How.NO;                              // twice in one tick: the first look stands
         mine.put(one.getUUID(), new Seen(one.position(), now, wasClose, vanished));
         if (!counts || Fleeing.away(last.at, one.position(), watcher.position()) <= -LEAST_PACE * since / 20.0) return How.NO;     // or it comes back by itself
@@ -152,10 +154,10 @@ public final class Escapes {
     }
 
     /** It did not walk here: it was told to have teleported since the last look, or it is further off than anyone walks. */
-    private static boolean jumped(LivingEntity one, Vec3 from, long since, boolean thrown, long now) {
+    private static boolean jumped(LivingEntity one, Vec3 from, long since, boolean carried, long now) {
         double way = one.position().distanceTo(from);
         Long when = TELEPORTED.get(one);
-        return way >= BLINK && when != null && now - when <= since || way >= LEAP * since / 20.0 && way >= LEAP && !thrown;
+        return way >= BLINK && when != null && now - when <= since || way >= LEAP * since / 20.0 && way >= LEAP && !carried;
     }
 
     private static boolean isScared(LivingEntity one, ServerLevel sl) {

@@ -92,6 +92,8 @@ public final class FateSpindleFx {
     private static final int STANDS_UP = 13;
     /** Blade of Fate: so many ticks after it is raised it comes down (sounds.py), and SpindleBlade cuts with it. */
     static final int GREAT_BLADE_LANDS = 8;
+    /** Ticks until the blade of edictPunishes comes down: the stroke waits for it (EdictRules). */
+    static final int LAW_BLADE_LANDS = 8;
     /** The hand of Fate: its size, how high it waits, how low it has come when the time is up. */
     private static final float HAND_SIZE = 2.15f, HAND_WAITS = 14f, HAND_NEAR = 5f;
     /** The colour of each woman; the last is nobody's. */
@@ -161,7 +163,7 @@ public final class FateSpindleFx {
     }
 
     private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", RESTING = "fs_rest_", AIMS = "fs_aims", LIVED = "fs_lived", RISING = "fs_rising";
-    private static final String WEB_TAG = "fs_web", TIE_TAG = "fs_tie", SCAR_TAG = "fs_scar", BROKEN_TAG = "fs_broken", FEAR_TAG = "fs_fear", LIPS_TAG = "fs_lips", CLOTH_TAG = "fs_cloth", UNHEALED_TAG = "fs_unhealed",
+    private static final String WEB_TAG = "fs_web", TIE_TAG = "fs_tie", DEATH_TIE_TAG = "fs_death_tie", SCAR_TAG = "fs_scar", BROKEN_TAG = "fs_broken", FEAR_TAG = "fs_fear", LIPS_TAG = "fs_lips", CLOTH_TAG = "fs_cloth", UNHEALED_TAG = "fs_unhealed",
             HAND_TAG = "fs_hand", CORD_TAG = "fs_cord";
 
     // =========================
@@ -184,6 +186,8 @@ public final class FateSpindleFx {
 
     private static final Map<UUID, Web> WEBS = new HashMap<>();
     private static final Map<UUID, Tie> TIES = new HashMap<>();
+    /** Those tied to the next death: one can be in a knot with another as well. */
+    private static final Map<UUID, Tie> DEATH_TIES = new HashMap<>();
     private static final Map<UUID, Mark> STANDING = new HashMap<>();
     /** Who leads first (-1: not told yet) and in which round, for those behind whom the women are still to stand up. */
     private static final Map<UUID, int[]> FIRST = new HashMap<>();
@@ -828,19 +832,23 @@ public final class FateSpindleFx {
 
     /** What ties this one to another, or to a death, is taken off both. */
     private static @Nullable Tie untie(LivingEntity one) {
-        Tie tie = TIES.get(one.getUUID());
+        return untie(TIES, TIE_TAG, one);
+    }
+
+    private static @Nullable Tie untie(Map<UUID, Tie> ties, String tag, LivingEntity one) {
+        Tie tie = ties.get(one.getUUID());
         if (tie == null) return null;
         SHOWN.stop(tie.key);
         for (LivingEntity end : tie.other == null ? List.of(tie.one) : List.of(tie.one, tie.other)) {
-            TIES.remove(end.getUUID(), tie);
-            ParticleShapes.clearModels(end.level(), end, TIE_TAG);
+            ties.remove(end.getUUID(), tie);
+            ParticleShapes.clearModels(end.level(), end, tag);
         }
         return tie;
     }
 
     /** A knot before the breast of someone who is tied. */
-    private static void knotOn(ServerLevel sl, LivingEntity one, int ticks, int color, int tightens) {
-        ParticleShapes.modelOnTurning(sl, TANGLE.scale(0.68f * sign(one)).color(color).lifetime(ticks).fade(2, 10).tag(TIE_TAG).unseenByWearer().during(0, 0, ModelFx.pose().forward(one.getBbWidth() * 0.5f + 0.6f).scale(1.7f).frame(0))
+    private static void knotOn(ServerLevel sl, LivingEntity one, String tag, int ticks, int color, int tightens) {
+        ParticleShapes.modelOnTurning(sl, TANGLE.scale(0.68f * sign(one)).color(color).lifetime(ticks).fade(2, 10).tag(tag).unseenByWearer().during(0, 0, ModelFx.pose().forward(one.getBbWidth() * 0.5f + 0.6f).scale(1.7f).frame(0))
                         .key(tightens, ModelFx.pose().frame(1).scale(1f).forward(one.getBbWidth() * 0.5f + 0.1f), ModelFx.Ease.IN),
                 one, new Vec3(0, one.getBbHeight() * 0.6, 0), 0, 0, 0);
     }
@@ -859,8 +867,8 @@ public final class FateSpindleFx {
             runs(sl, player, chest(one), 6);
             runs(sl, player, chest(other), 6);
         }
-        knotOn(sl, one, lasts, 0xFFFFFFFF, 12);                                                     // tangled: the knot
-        knotOn(sl, other, lasts, 0xFFFFFFFF, 12);
+        knotOn(sl, one, TIE_TAG, lasts, 0xFFFFFFFF, 12);                                                     // tangled: the knot
+        knotOn(sl, other, TIE_TAG, lasts, 0xFFFFFFFF, 12);
         SHOWN.going(sl, tie.key, one, 3, lasts, t -> {
             if (!here(sl, other)) {
                 untie(one);
@@ -890,18 +898,18 @@ public final class FateSpindleFx {
     public static void tangledToDeath(Player player, LivingEntity foe, int ticks) {
         ServerLevel sl = level(foe);
         if (sl == null) return;
-        untie(foe);
+        untie(DEATH_TIES, DEATH_TIE_TAG, foe);
         int lasts = Math.max(24, ticks);
-        Tie tie = new Tie("fs_tie_" + foe.getUUID(), idOf(player), foe, null);
-        TIES.put(foe.getUUID(), tie);
+        Tie tie = new Tie("fs_death_tie_" + foe.getUUID(), idOf(player), foe, null);
+        DEATH_TIES.put(foe.getUUID(), tie);
         if (player != null && player.level() == sl) runs(sl, player, chest(foe), 6);
-        knotOn(sl, foe, lasts, 0xFF77809A, 8);
+        knotOn(sl, foe, DEATH_TIE_TAG, lasts, 0xFF77809A, 8);
         SHOWN.going(sl, tie.key, foe, 14, lasts, t -> {                                             // its other end feels about on the ground for a death to hold on to
             Vec3 foot = foe.position().add(0, 0.12, 0), end = foot.add(Vec3.directionFromRotation(0, t * 11.3f).scale(1.4 + 0.5 * wide(foe)));
             ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.08f).lifetime(17).sweep(8), chest(foe), foot.add(end.subtract(foot).scale(0.35)));
             ParticleShapes.slashBetween(sl, DARK_THREAD.width(0.08f).delay(4).lifetime(15).sweep(8), foot.add(end.subtract(foot).scale(0.35)), end);
             if (t % 28 == 0) ripple(sl, end, 1.1, 0xFF77809A, 16, 10);
-        }, () -> untie(foe));
+        }, () -> untie(DEATH_TIES, DEATH_TIE_TAG, foe));
         sound(sl, chest(foe), "tangled_to_death", 1f, 1f);                                         // 8, 20
     }
 
@@ -909,7 +917,7 @@ public final class FateSpindleFx {
     public static void tangledDeathComes(LivingEntity died, LivingEntity foe) {
         ServerLevel sl = level(foe);
         if (sl == null) return;
-        untie(foe);
+        untie(DEATH_TIES, DEATH_TIE_TAG, foe);
         if (inWorld(sl, died) && died != foe) {
             Vec3 a = chest(died), b = chest(foe);
             SpellFx.homing(sl, pale(died, 11).color(0xD0485068).fade(0, 4), died.position(), foe, 6);     // what it was is drawn along the thread, dark
@@ -937,6 +945,14 @@ public final class FateSpindleFx {
         scatter(sl, SNIPPET, tie.one, 6, 0.04);
         if (tie.other != null && tie.other.level() == sl) scatter(sl, SNIPPET, tie.other, 6, 0.04);
         sound(sl, chest(one), "tangle_ends", 0.7f, 1f);
+    }
+
+    /** The next death did not come in time, or the bearer let go. */
+    public static void tangledToDeathEnds(LivingEntity foe) {
+        ServerLevel sl = level(foe);
+        if (sl == null || untie(DEATH_TIES, DEATH_TIE_TAG, foe) == null) return;
+        scatter(sl, SNIPPET, foe, 6, 0.04);
+        sound(sl, chest(foe), "tangle_ends", 0.7f, 1f);
     }
 
     /** Where a scar sits: on the back. */
@@ -1186,7 +1202,7 @@ public final class FateSpindleFx {
         ServerLevel sl = level(breaker);
         if (sl == null) return;
         ParticleShapes.clearModels(sl, breaker, BROKEN_TAG);
-        int lands = 8;                                                                             // edict_punishes
+        int lands = LAW_BLADE_LANDS;                                                                             // edict_punishes
         float k = Mth.clamp(tall(breaker), 0.8f, 2.4f), size = 1.45f * k, yaw = facing(player, breaker);
         Vec3 feet = breaker.position(), toBearer = Vec3.directionFromRotation(0, yaw);
         // she stands behind them, twice as tall as they are, and it is her blade
@@ -1766,19 +1782,22 @@ public final class FateSpindleFx {
             Vec3 out = shoulder.add(Vec3.directionFromRotation(-40, yaw + 90 + i * 60).scale(2.2));
             ParticleShapes.slashBetween(sl, DRAWN.lifetime(9).sweep(4), out, shoulder.add(0, 1.2, 0));
         }
-        Vec3 before = at.subtract(Vec3.directionFromRotation(0, yaw).scale(1.7 * k));
-        Later.run(sl, cuts - 1, () -> {
+        Later.run(sl, cuts - 1, () -> {                                                            // it cuts wherever the foe is by then (SpindleBlade)
+            if (!here(sl, player)) return;                                                         // who raised it is gone: it never cuts
+            Vec3 before = (there && inWorld(sl, foe) ? chest(foe) : at).subtract(Vec3.directionFromRotation(0, yaw).scale(1.7 * k));
             ParticleShapes.slash(sl, BLACK_CUT.radius(2.4f * k).arc(165).width(0.36f * k).lifetime(14), before, yaw, 0, 82);
             ParticleShapes.slash(sl, SILVER_CUT.radius(2.5f * k).arc(165).width(0.1f), before, yaw, 0, 82);
         });
         Later.run(sl, cuts, () -> {
-            ParticleShapes.model(sl, GASH.scale(1.15f * k).lifetime(34).fade(0, 13).during(0, 0, ModelFx.pose().roll(12).frame(0)).key(3, ModelFx.pose().frame(1), ModelFx.Ease.OUT).key(14, ModelFx.pose().frame(1)).key(34, ModelFx.pose().frame(2), ModelFx.Ease.IN_OUT), at, yaw + 180, 0, 0);
-            Vec3 foot = there ? foe.position() : Spells.groundAt(player, sl, at);
+            if (!here(sl, player)) return;
+            boolean still = there && inWorld(sl, foe);
+            Vec3 middle = still ? chest(foe) : at, foot = still ? foe.position() : Spells.groundAt(player, sl, at);
+            ParticleShapes.model(sl, GASH.scale(1.15f * k).lifetime(34).fade(0, 13).during(0, 0, ModelFx.pose().roll(12).frame(0)).key(3, ModelFx.pose().frame(1), ModelFx.Ease.OUT).key(14, ModelFx.pose().frame(1)).key(34, ModelFx.pose().frame(2), ModelFx.Ease.IN_OUT), middle, yaw + 180, 0, 0);
             ParticleShapes.model(sl, CLEFT.scale(5f * k).lifetime(50).fade(0, 28), foot.add(0, 0.09, 0), yaw, 0, 0);
             SpellFx.shockRing(sl, foot, 5 * k, SILVER, 10, 0);
             SpellFx.shockRing(sl, foot, 3.4 * k, NEARLY_BLACK, 13, 2);
-            ParticleShapes.burst(sl, CUT_SNIPPET, at, 16, 0.08, 0.34);
-            ParticleShapes.burst(sl, SNIPPET, at, 18, 0.08, 0.36);
+            ParticleShapes.burst(sl, CUT_SNIPPET, middle, 16, 0.08, 0.34);
+            ParticleShapes.burst(sl, SNIPPET, middle, 18, 0.08, 0.36);
         });
         sound(sl, at, "blade_of_fate", 1.5f, 1f);
     }
@@ -2296,6 +2315,7 @@ public final class FateSpindleFx {
         unmark(player);
         for (Web web : List.copyOf(WEBS.values())) if (web.key.endsWith(id.toString())) for (LivingEntity one : List.copyOf(web.caught)) leaveWeb(one);
         for (Tie tie : List.copyOf(TIES.values())) if (id.equals(tie.by)) untie(tie.one);
+        for (Tie tie : List.copyOf(DEATH_TIES.values())) if (id.equals(tie.by)) untie(DEATH_TIES, DEATH_TIE_TAG, tie.one);
         FIRST.remove(id);
         CLOCKS.remove(id);
         SHOWN.forget(id);
@@ -2303,7 +2323,7 @@ public final class FateSpindleFx {
 
     /** Something of this is still going on for them, or on them. For the tests. */
     static boolean isGoing(Entity one) {
-        return one != null && (SHOWN.isGoingOn(one) || WEBS.containsKey(one.getUUID()) || TIES.containsKey(one.getUUID()) || CLOCKS.containsKey(one.getUUID()));
+        return one != null && (SHOWN.isGoingOn(one) || WEBS.containsKey(one.getUUID()) || TIES.containsKey(one.getUUID()) || DEATH_TIES.containsKey(one.getUUID()) || CLOCKS.containsKey(one.getUUID()));
     }
 
     @SubscribeEvent
@@ -2314,6 +2334,7 @@ public final class FateSpindleFx {
         clean(sl, event.getEntity());
         leaveWeb(one);                                                                         // and those another bearer has on them
         untie(one);
+        untie(DEATH_TIES, DEATH_TIE_TAG, one);
         OWED.remove(one.getUUID());
     }
 
@@ -2322,6 +2343,7 @@ public final class FateSpindleFx {
         SHOWN.clear();
         WEBS.clear();
         TIES.clear();
+        DEATH_TIES.clear();
         OWED.clear();
         CLOCKS.clear();
         STANDING.clear();
