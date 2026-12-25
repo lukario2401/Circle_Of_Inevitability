@@ -54,14 +54,15 @@ The law answers at the end of the same tick.
 | **be thrown back** | away from you. What can't be moved takes 8 damage instead |
 | **fall silent** | what it had begun breaks off, and 6 s without powers. A creature without a Pathway can't attack at all |
 | **be slowed** | Slowness III for 8 s |
-| **be healed** | 6 health. *A blessing* |
+| **be healed** | 6 health, once in 2 s however many laws say so. *A blessing* |
 | **give up a thread of their fate** | you hold one more of it. If it is you, you lose one |
 | **meet with ill luck** | 2 levels of Misfortune for 30 s (6 at most) and 12 Hex (100 at most) |
 | **meet with good luck** | 1 Fortune (6 at most) and 8 Luck (100 at most). *A blessing* |
 | **be struck by lightning** | half a second later, wherever it is then: 14 damage, and it burns for 3 s |
 | **not do it again** | it can't, however it tries, for 10 s |
 
-- Holds last half as long on a boss and 70% on a player. Harm does **half** to a boss.
+- Holds last half as long on a boss and 70% on a player. Harm does **half** to a boss. A boss that a law has just silenced or kept from something breaks loose: no law
+  holds it again until 12 s after that one did.
 - One of a stronger Sequence resists: 15% less for each Sequence between you, down to half. One of a weaker Sequence feels up to 30% more.
 - A friend, a servant and a creature that is nobody's enemy are hurt by the law, not by you: nobody turns on anybody for it. Your own side takes half, never
   burns, and never dies of it.
@@ -85,7 +86,8 @@ will hear of it. Who is spared the spindle's prices (creative, for one) is not b
 ## What ends it
 
 Its minute, your word, the same words again, your own third breach, whatever ends the fields of others (what only wears them out takes time off a law too), the closed
-eye, the spindle put away, death, logout, another world. A death that something saved you from ends nothing. Nothing is saved with the world.
+eye, the spindle put away, death, logout, another world. A death that something saved you from ends nothing, but while Eternal Life has you out of the world your laws answer
+nothing (their minute goes on) and you can speak none. Nothing is saved with the world.
 
 ## For whoever builds on it
 
@@ -141,7 +143,8 @@ Edicts.addThen(new Edicts.Then("burn", "burn", "Fire for 5 seconds.", "my_pathwa
 | `EDICT_HURT`, `EDICT_HURT_SHARE`, `EDICT_HURT_MOST` | 6, 0.06, 14 | Damage, share of max health, and the most of that share |
 | `EDICT_THROW`, `EDICT_THROW_UP`, `EDICT_THROW_INSTEAD` | 1.4, 0.45, 8 | Blocks a tick away and up, and damage instead |
 | `EDICT_SILENCE_TICKS`, `EDICT_SLOW_TICKS`, `EDICT_SLOW`, `EDICT_BAN_TICKS` | 120, 160, 2, 200 | |
-| `EDICT_HEAL`, `EDICT_THREADS` | 6, 1 | |
+| `EDICT_HOLDS_BOSS_EVERY` | 240 | Ticks before a boss that a law held can be held by one again |
+| `EDICT_HEAL`, `EDICT_HEAL_EVERY`, `EDICT_THREADS` | 6, 40, 1 | Health, and ticks between two healings of one creature by laws |
 | `EDICT_MISFORTUNE`, `EDICT_MISFORTUNE_TICKS`, `EDICT_MISFORTUNE_MOST`, `EDICT_HEX`, `EDICT_HEX_MOST` | 2, 600, 6, 12, 100 | |
 | `EDICT_FORTUNE`, `EDICT_FORTUNE_MOST`, `EDICT_LUCK`, `EDICT_LUCK_MOST` | 1, 6, 8, 100 | |
 | `EDICT_BOLT`, `EDICT_BOLT_TICKS`, `EDICT_BOLT_BURNS` | 14, 10, 3 | Damage, ticks until it strikes, seconds of fire |

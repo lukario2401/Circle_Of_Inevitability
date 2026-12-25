@@ -1594,18 +1594,20 @@ heavier than for anyone else. Creative and spectator players are spared them.
 
 Unsealed as well:
 
-1. **All of the debt twice as fast.** <!-- part 5: a law spoken adds DEBT_LAW (8), and an edict for everyone binds the bearer too -->
-2. **Torn threads:** every time the Backlash is paid for a power, half a heart of max health goes with it. Only a full night's sleep with the spindle put away
+1. **All of the debt twice as fast**, and each Edict you speak adds 8 to it (16, then).
+2. **The law binds its writer:** an Edict for everyone holds for you too. Breaking your own brings its answer and costs 15% of your health; the third time it comes
+   undone.
+3. **Torn threads:** every time the Backlash is paid for a power, half a heart of max health goes with it. Only a full night's sleep with the spindle put away
    gives it back, not death and not the seal. Five hearts are always left.
-3. **Eyeless:** while the Weaver leads you see 16 blocks far, and whoever lives beyond is an outline (up to 48).
-4. **Fate notices:** from 50 debt on a **Fated Hunter** comes every 3 to 6 minutes, a Beyonder of the spindle's own Pathway as strong as you are.
+4. **Eyeless:** while the Weaver leads you see 16 blocks far, and whoever lives beyond is an outline (up to 48).
+5. **Fate notices:** from 50 debt on a **Fated Hunter** comes every 3 to 6 minutes, a Beyonder of the spindle's own Pathway as strong as you are.
    It leaves after 3 minutes, or when you owe less than 25. Its death pays 35.
-5. **The eye closes only 30 s after a fight.**
+6. **The eye closes only 30 s after a fight.**
 
 Free, whatever you owe: Fate Symphony, the Blade of Fate, Fate Prying, Words of Fate (you pay them with 20 s of silence), False Death, the anchor, The Fork, New
 Fate, The Last Edict (five threads), being saved from death, and everything the three women give.
 
-Code: `FateDebt`, `Backlash`, `Dreamless`, `BlindMusician`, `Eyeless`, `FatedHunter`; a power pays through the first two (`SpindlePrices`).
+Code: `FateDebt`, `Backlash`, `Dreamless`, `BlindMusician`, `Eyeless`, `FatedHunter`, `Edicts.BindsWriter`; a power pays through the first two (`SpindlePrices`).
 
 Every number, how they add up and what the balance pass changed: [FATE_SPINDLE_TUNING.md](FATE_SPINDLE_TUNING.md) (`SpindleTuning`). Code: `item/artifacts/uniqueness/fate_spindle/`; the parts
 join in `SpindleWiring`, the abilities in `SpindlePowers`. Tests: `-PonlyTests=fate_spindle`.

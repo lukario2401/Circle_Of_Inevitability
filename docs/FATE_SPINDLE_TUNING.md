@@ -8,7 +8,7 @@ Fated Meeting, and `COLLECTS_WARNS_AT`. A change of those needs a restart. The t
 
 This page lists them all and what each does. The rules themselves are in [SEALED_ARTIFACTS.md](SEALED_ARTIFACTS.md#the-fate-spindle-uniqueness) and the
 part pages: [threads and sight](FATE_SPINDLE_SIGHT.md), [the Turning](FATE_SPINDLE_TURNING.md), [escaping death](FATE_SPINDLE_SAVES.md),
-[music and bending](FATE_SPINDLE_MUSIC.md).
+[music and bending](FATE_SPINDLE_MUSIC.md), [the Edicts](FATE_SPINDLE_EDICTS.md), [looks and sounds](FATE_SPINDLE_LOOKS.md).
 
 What the futures of New Fate do, the fates that wait in a creature, what a sewn weave does before its strength and how a thread frays are the
 Eternal Edict Pathway's own numbers (`EternalEdictPast`, `LatentFates`, `FateWeave`, `FateThreads`): a change there changes the Pathway too.
@@ -69,7 +69,11 @@ share has a wait:
 | A stitch of the Weaver | 4% a weave | five of them, then the Judge leads | |
 | Tied to the next death | 12%, and no more than the dead one had | 20 s, and somebody has to die | |
 | Grand Symphony | no share: 55 damage in all, 157 at the very most | 72 s | 7 to 30% |
+| An Edict it breaks | no share: 10 damage at most (15 with the Pathway), by "be wounded" | 4 s for each law, if it does what the law is about | for 800 health 19 to 28% each |
 | The Last Edict | 30% (plan) | 10 min, and 30 s after you name it | |
+
+The table above is without Edicts: three laws that hurt whoever strikes, spoken before the fight or between two powers, take one to four seconds off each of its times for 48
+debt. A law is worth more for what it keeps a foe from.
 
 None of these kills a boss outright. What a fate, a chord, a stitch or your sword does when it is nearly dead may, and so does the Judge's hand below 4%.
 
@@ -95,8 +99,11 @@ makes nobody tougher and no blow of the sword harder. It is the most work of all
 | The river | 1.5 health a second (Sequence 5 and 1: 2.25, up to 3.9 in the fifth round), only while the Gatherer leads: 18 s against one foe, 4 s against five. About 25 health in a boss fight |
 | Fatebender | From nearly dead to nearly whole every 45 s, if a healthy ordinary mob is near. From a boss only 15% |
 | False Death | 15 s in which nobody hunts you, once a minute |
+| "When I strike, I shall be healed" | 6 health every 2 s, 9 with the Pathway: 3 to 4.5 a second while you fight, for 16 debt a minute. More laws that heal do not add up |
+| "Whoever of my enemies strikes shall not strike again" | One blow in 10 s from each ordinary foe, 7 s for a player. A boss is kept from it for 5 s (7.5 with the Pathway) of every 12, about half of its blows |
 
-There is no armour in it and no healing by kills. What a bearer has to fear is the small and the many: arrows, fire, a pack that he holds no threads of.
+There is no armour in it and no healing by kills. The Edicts are what keeps an open spindle alive against a pack: each of the two above needs one of the three places and a new
+minute every minute. What a bearer has to fear is the small and the many: arrows, fire, a pack you hold no threads of.
 
 ### What it costs
 
@@ -104,6 +111,7 @@ There is no armour in it and no healing by kills. What a bearer has to fear is t
 |---|---|---|
 | A fate woven into a zombie | 3 health, 2 by the Wither, 6 debt | the same, 12 debt, half a heart of max health |
 | ...into a boss | 6 and 2, 6 debt | the same, 12 debt, half a heart |
+| An Edict | not to be had | 16 debt, no health. Breaking your own: its answer, and 15% of your health |
 | Debt in a minute of hard fighting (a price every 6 to 8 s) | 50 to 75 | 130 to 180 |
 | What kills pay back | up to 20 a minute from plain enemies, 30 to 60 for a Beyonder of your own Sequence or stronger, 60 for a boss | |
 | Full after | about 1.5 to 2 minutes | 35 to 50 s |
@@ -157,9 +165,11 @@ both are 1.5 times as much (`OWN_POWER`), but the prices are not. `FateSpindle.p
 | `COLLECTS_HURRIED` | (none: what was added to a full debt was lost) | 0.5 | With a full debt every power was free, for as long as the clock stood still: see above |
 | `COLLECTS_FORGOTTEN` | (none: any payment at all stopped the clock, and the next one was whole) | 0.75 | One zombie a minute (3 debt) held Fate off for ever. Now a little blood stops the clock where it stands, and only a debt under 75 ends it: one strong kill, or more than a minute of plain ones |
 | `KILL_PAYS_PLAIN_MINUTE` | (none) | 20 | A spawner paid 75 a minute, more than most can owe sealed |
+| `EDICT_HEAL_EVERY` | (none: each law had a pause of its own) | 40 (2 s) | Three laws, "when I strike", "when I jump" and "when I run I shall be healed", gave 9 health a second, 13.5 with the Pathway: nothing but one huge blow ends such a bearer, and what Fate collects was back in two seconds. Now laws heal one creature every 2 s together |
+| `EDICT_HOLDS_BOSS_EVERY` | (none) | 240 (12 s) | A ban holds a boss for 5 to 7.5 s and it broke the law again with its next blow: one blow in 5 s, for ever, and silence beside it. Now 12 s pass between two holds. Everyone else is held as the plan has it |
 
 And without a number: a Web and a scar work at half while the spindle is only carried, and while Eternal Life has you out of the world the river stands
-still, no hunter comes, your darkness and Fate's clock wait, and the hunter that saw you die is gone.
+still, your laws answer nothing (their minute goes on) and none can be spoken, no hunter comes, your darkness and Fate's clock wait, and the hunter that saw you die is gone.
 
 Everything else was checked and left as the parts chose it.
 
@@ -234,7 +244,28 @@ Everything else was checked and left as the parts chose it.
 
 ### Part 5: the Edicts
 
-<!-- part 5's numbers go here when its section of SpindleTuning is on main -->
+| Number | Value | What it does |
+|---|---|---|
+| `EDICT_RANGE`, `EDICT_HEARD` | 48 (plan), 16 | How far round you a law reaches, and how near everybody hears it, whether they see you or not (blocks). |
+| `EDICT_LASTS`, `EDICT_MOST`, `EDICT_WAIT` | 1200, 3 (plan), 400 | How long it stands, how many at once (the words of three can hang in the air, no more), and how long between two (ticks). |
+| `EDICT_PAUSE`, `EDICT_PAUSE_BOSS` | 40, 80 | One creature breaks one law, or is blessed by it, once in so long; a boss (ticks). |
+| `EDICT_REELS` | 10 | For so long after an answer nothing it does is a deed (ticks). |
+| `EDICT_BREACHES`, `EDICT_THIRD` | 3 (plan), 2 | The breach that brings the Judge (for one boss once in `STROKE_BOSS_EVERY_SECONDS`), and how much harder the law strikes that time whom she does not come for. |
+| `EDICT_OWN_PRICE`, `EDICT_OWN_SHARE` | 0.15 (plan), 0.5 | Your own breach, of max health; and how much of a law's harm lands on your side. |
+| `EDICT_EVERYONE`, `EDICT_BOSS` | 1.33 (plan), 0.5 | A law for everyone is so much stronger; harm to a boss. |
+| `EDICT_GAP_LEAST`, `EDICT_GAP_MOST` | 0.5, 1.3 | What the Sequence gap can make of it. |
+| `EDICT_HURT`, `EDICT_HURT_SHARE`, `EDICT_HURT_MOST` | 6, 0.06, 14 | "Be wounded": damage, a share of its max health on top, and the most of that. |
+| `EDICT_THROW`, `EDICT_THROW_UP`, `EDICT_THROW_INSTEAD` | 1.4, 0.45, 8 | "Be thrown back": blocks a tick away and up (a boss half), and the damage to what can't be moved. |
+| `EDICT_SILENCE_TICKS`, `EDICT_SLOW_TICKS`, `EDICT_SLOW`, `EDICT_BAN_TICKS` | 120, 160, 2, 200 (plan) | "Fall silent", "be slowed" (2: Slowness III), "not do it again": how long (ticks). A boss half of it, a player 70%. |
+| `EDICT_HOLDS_BOSS_EVERY` | 240 | A boss that was silenced or kept from something by a law is held by none again for so long (ticks). |
+| `EDICT_HEAL`, `EDICT_HEAL_EVERY` | 6, 40 | "Be healed": health, and laws heal one creature no more than once in so long, all together (ticks). |
+| `EDICT_THREADS` | 1 | "Give up a thread": so many. |
+| `EDICT_MISFORTUNE`, `EDICT_MISFORTUNE_TICKS`, `EDICT_MISFORTUNE_MOST`, `EDICT_HEX`, `EDICT_HEX_MOST` | 2, 600, 6, 12, 100 | "Meet with ill luck": levels, how long, Hex, and the most of each that laws can bring somebody to. |
+| `EDICT_FORTUNE`, `EDICT_FORTUNE_MOST`, `EDICT_LUCK`, `EDICT_LUCK_MOST` | 1, 6, 8, 100 | "Meet with good luck": the same for Fortune and Luck. |
+| `EDICT_BOLT`, `EDICT_BOLT_TICKS`, `EDICT_BOLT_BURNS` | 14, 10, 3 | "Be struck by lightning": damage, ticks until it strikes, seconds of fire. |
+| `EDICT_BEAT`, `EDICT_LOOKS`, `EDICT_ANSWERS`, `EDICT_WAITING` | 10, 12, 16, 160 | What a writer's laws may cost the server: ticks between two looks round, lines of sight each time, answers in one tick, and how many can wait. |
+
+The tooltips on the writing page say lengths and hearts in words (`EdictThens`): change them with the numbers. What a law costs is `DEBT_LAW` in part 10.
 
 ### Part 6: escaping death
 
