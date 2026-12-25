@@ -175,8 +175,11 @@ public final class SpindleTuning {
     public static float EDICT_THROW_INSTEAD = 8;
     /** Silenced, slowed (and how much: III), kept from doing it again: ticks. A boss half of it, a player 70%. */
     public static int EDICT_SILENCE_TICKS = 120, EDICT_SLOW_TICKS = 160, EDICT_SLOW = 2, EDICT_BAN_TICKS = 200;
-    /** Healed: health. */
+    /** ...and a boss that a law, anybody's, silenced or kept from something is held by none again for so long, or it would hardly ever land a second blow. */
+    public static int EDICT_HOLDS_BOSS_EVERY = 240;
+    /** Healed: health, and no creature by laws more than once in so long (ticks), however many of them say so. */
     public static float EDICT_HEAL = 6;
+    public static int EDICT_HEAL_EVERY = 40;
     /** Threads given up. */
     public static int EDICT_THREADS = 1;
     /** Ill luck: levels of Misfortune and how long they last (ticks), Hex, and the most of each that laws can bring somebody to. */

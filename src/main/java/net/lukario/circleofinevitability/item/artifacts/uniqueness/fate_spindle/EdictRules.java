@@ -69,6 +69,8 @@ import java.util.UUID;
  * neutral creature: that time the law itself strikes EDICT_THIRD times as hard, and it never kills one of the writer's own. The writer's
  * third time unmakes the law. After it the count starts over.
  *
+ * WHILE THE RIVER HAS THE WRITER (EternalLife.isAway) the laws stand and answer nothing. Their time goes on.
+ *
  * HOW IT ENDS. Its time, the writer's word, the same words spoken again, the writer's third breach, whatever ends or wears the fields of
  * others (all laws of one writer hang on one small Zone round them), the closed eye, the spindle put away, death, logout, another world, a
  * server that stops. Each law tells its end once.
@@ -181,7 +183,7 @@ final class EdictRules {
     static @Nullable String refusal(ServerPlayer player, @Nullable Edict edict) {
         String why = Edicts.whyNot(edict);
         if (why != null) return why;
-        if (!player.isAlive() || player.isSpectator()) return "Nobody hears you now.";
+        if (!player.isAlive() || player.isSpectator() || EternalLife.isAway(player)) return "Nobody hears you now.";
         if (!FateSpindle.carries(player)) return "Without the spindle your word is no law.";
         if (!FateSpindle.unsealed(player)) return "The eye of the spindle is closed.";
         // whatever keeps the spindle's R from them keeps them from this too: a page that was open before is no way round
@@ -450,7 +452,7 @@ final class EdictRules {
     private static boolean counts(Book book, Law law, LivingEntity who, @Nullable LivingEntity other, long began, Edicts.@Nullable Counts also) {
         Ear ear = law.heard.get(who.getUUID());
         long now = book.now();
-        if (ear == null || now < ear.next || began < ear.since || began <= ear.counted + SAME
+        if (ear == null || now < ear.next || began < ear.since || began <= ear.counted + SAME || EternalLife.isAway(book.writer)
                 || who.distanceToSqr(book.writer) > book.range * book.range || book.waiting.size() >= SpindleTuning.EDICT_WAITING) return false;
         if (!binds(law, sideOf(book.writer, who)) || who == book.writer && !suffers(book, law) || Zone.isSheltered(book.writer, who)) return false;
         if (also != null && !also.counts(book.writer, who, other)) return false;
@@ -489,7 +491,7 @@ final class EdictRules {
         Law law = one.law;
         LivingEntity who = one.who;
         ServerPlayer writer = book.writer;
-        if (!law.stands || !Spells.casterStillHere(who, book.level) || !Spells.casterStillHere(writer, book.level)) return;
+        if (!law.stands || !Spells.casterStillHere(who, book.level) || !Spells.casterStillHere(writer, book.level) || EternalLife.isAway(writer)) return;
         Breach.Side side = sideOf(writer, who);
         if (!binds(law, side) || Zone.isSheltered(writer, who) || Zone.escapes(writer, who)) return;
         if (law.then.harm()) punishes(book, one, side);

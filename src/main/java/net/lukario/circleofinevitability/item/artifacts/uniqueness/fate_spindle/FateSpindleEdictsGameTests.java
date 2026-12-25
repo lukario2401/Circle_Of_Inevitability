@@ -824,6 +824,7 @@ public final class FateSpindleEdictsGameTests {
 
         news.clear();
         EdictRules.rest(p, SpindleTuning.EDICT_PAUSE_BOSS);
+        Timers.clear(husk, EdictThens.MENDED);                              // (that much later it can be healed again)
         Deeds.forget(husk);
         hit(husk, p, 1);
         float before = p.getHealth();

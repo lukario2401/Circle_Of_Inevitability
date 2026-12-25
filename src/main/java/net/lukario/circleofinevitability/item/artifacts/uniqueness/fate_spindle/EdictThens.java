@@ -7,6 +7,7 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Support;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.fate.FortuneBars;
 import net.lukario.circleofinevitability.status.Misfortune;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Every THEN of the Edicts, a line each, and what it does. The words follow "shall" ({their}: "their" or "my"; {do}: the When once more;
@@ -23,6 +25,9 @@ import java.util.List;
  * All of it runs inside Deeds.quietly: whatever happens to them here, and later because of it, is nobody's deed.
  */
 final class EdictThens {
+    /** On whoever a law has healed, and on a boss that a law has held, whoever's it was. */
+    static final String MENDED = "circle_of_inevitability_fate_spindle_edict_mended", HELD = "circle_of_inevitability_fate_spindle_edict_held";
+
     private EdictThens() {}
 
     static void addAll() {
@@ -31,14 +36,13 @@ final class EdictThens {
             return true;
         });
         harm("thrown", "be thrown back", "Away from you. What can't be moved is hurt instead.", EdictThens::thrown);
-        harm("silenced", "fall silent", "What it had begun breaks off, and it has no powers for 6 seconds. A creature without a Pathway can't attack at all.", b -> {
+        harm("silenced", "fall silent", "What it had begun breaks off, and it has no powers for 6 seconds. A creature without a Pathway can't attack at all.", b -> holds(b, () -> {
             Intentions.breakOff(b.who, b.level, b.length(SpindleTuning.EDICT_SILENCE_TICKS));
             return true;
-        });
+        }));
         harm("slowed", "be slowed", "Slowness III for 8 seconds.", b ->
                 b.who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, b.length(SpindleTuning.EDICT_SLOW_TICKS), SpindleTuning.EDICT_SLOW)));
-        blessing("healed", "be healed", "Three hearts.", b ->
-                !Support.blocked(b.writer, b.who) && Healing.apply(b.writer, b.who, SpindleTuning.EDICT_HEAL * b.strength) > 0);
+        blessing("healed", "be healed", "Three hearts, once in two seconds however many laws say so.", EdictThens::mends);
         harm("thread", "give up a thread of {their} fate", "You hold one thread more of it. If it is you, you lose one you hold.", EdictThens::thread);
         harm("bad_luck", "meet with ill luck", "Two levels of Misfortune for 30 seconds, and a Hex.", EdictThens::illLuck);
         blessing("good_luck", "meet with good luck", "A little Fortune and Luck, up to a point.", b ->
@@ -48,8 +52,8 @@ final class EdictThens {
             Later.run(b.level, SpindleTuning.EDICT_BOLT_TICKS, () -> bolt(b));
             return true;
         });
-        harm("not_again", "not {do} again for {seconds}", "It can't, however it tries. For a shorter time if it is a boss or a player.", b ->
-                b.when.forbid(b.who, Math.min(SpindleTuning.EDICT_BAN_TICKS, b.length(SpindleTuning.EDICT_BAN_TICKS))));
+        harm("not_again", "not {do} again for {seconds}", "It can't, however it tries. For a shorter time if it is a boss or a player, and a boss not again at once.", b ->
+                holds(b, () -> b.when.forbid(b.who, Math.min(SpindleTuning.EDICT_BAN_TICKS, b.length(SpindleTuning.EDICT_BAN_TICKS)))));
     }
 
     /** Whoever makes it come true has broken the law. */
@@ -65,6 +69,21 @@ final class EdictThens {
     // =========================
     // What they do
     // =========================
+
+    /** A boss that a law has just held is held by none again for a while. For anyone else it is as the law says. */
+    private static boolean holds(Breach b, BooleanSupplier hold) {
+        boolean boss = SpindleFoes.isBoss(b.who);
+        if (boss && Timers.active(b.who, HELD) || !hold.getAsBoolean()) return false;
+        if (boss) Timers.start(b.who, HELD, SpindleTuning.EDICT_HOLDS_BOSS_EVERY);
+        return true;
+    }
+
+    /** Three laws that heal, each for something done all the time, would make anyone immortal: so one of them at a time. */
+    private static boolean mends(Breach b) {
+        if (Timers.active(b.who, MENDED) || Support.blocked(b.writer, b.who) || Healing.apply(b.writer, b.who, SpindleTuning.EDICT_HEAL * b.strength) <= 0) return false;
+        Timers.start(b.who, MENDED, SpindleTuning.EDICT_HEAL_EVERY);
+        return true;
+    }
 
     /** Away from the writer; the writer backwards. */
     private static boolean thrown(Breach b) {
