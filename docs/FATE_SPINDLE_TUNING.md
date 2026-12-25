@@ -155,7 +155,7 @@ both are 1.5 times as much (`OWN_POWER`), but the prices are not. `FateSpindle.p
 | `FATE_BOSS_SHARE` | (none) | 0.08 | A fate is up to 3.7 times as strong with the Pathway, a plain foe and nine threads: 444 damage every 5 s for 6 health. Two of them killed a Warden, five a boss of Sequence 0, while the Blade of Fate may take 12% every 25 s. Now 8% each, as the Symphony, the fire in all its seconds |
 | `SEWN_BOSS_SHARE` | (none) | 0.04 | The same for the Weaver's stitches, which cost nothing: one falling sky was 36% of a Warden |
 | `COLLECTS_HURRIED` | (none: what was added to a full debt was lost) | 0.5 | With a full debt every power was free, for as long as the clock stood still: see above |
-| `COLLECTS_FORGOTTEN` | (none: any payment at all stopped the clock, and the next one was whole) | 0.75 | One zombie a minute (3 debt) held Fate off for ever. Now a little blood stops the clock where it stands, and only a debt under 75 ends it: one strong kill, or eight plain ones in a row |
+| `COLLECTS_FORGOTTEN` | (none: any payment at all stopped the clock, and the next one was whole) | 0.75 | One zombie a minute (3 debt) held Fate off for ever. Now a little blood stops the clock where it stands, and only a debt under 75 ends it: one strong kill, or more than a minute of plain ones |
 | `KILL_PAYS_PLAIN_MINUTE` | (none) | 20 | A spawner paid 75 a minute, more than most can owe sealed |
 
 And without a number: a Web and a scar work at half while the spindle is only carried, and while Eternal Life has you out of the world the river stands
