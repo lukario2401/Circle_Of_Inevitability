@@ -16,7 +16,7 @@ import static net.lukario.circleofinevitability.particles.fx.LiveMesh.smooth;
 import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
 
 /**
- * The small River of Fate of one bearer: it wells up behind them, runs once and a bit round them and away over the ground to where
+ * The small River of Fate of one bearer: it wells up at their heel, winds out, runs once and a bit round them and away over the ground to where
  * they look, a few blocks wide, a skin of water with threads and drops of fate in it. Low (nothing of it stands higher than
  * an ankle but where it takes a thread or heals), and it lies on whatever ground there is, down steps too. What has left the
  * bearer goes on the way they looked when it left, so the river bends behind every turn like water out of a hose.
@@ -35,9 +35,9 @@ final class RiverCourse {
     /** Blocks between two points of the course, the length of the ring round the bearer in points, and its radius from first to last. */
     static final float STEP = .5f;
     static final int RING = 39;
-    private static final float RING_FROM = 1.35f, RING_TO = 2.45f, RING_TURNS = 1.27f;
-    /** Half its width: where it wells up, where it leaves the ring, at the far end. */
-    private static final float WELLS = .22f, LEAVES = .62f, FAR = 1.75f;
+    private static final float RING_FROM = .50f, RING_TO = 2.45f, RING_TURNS = 1.36f;
+    /** Half its width: a while after it welled up (it begins as nothing, at their heel), where it leaves the ring, at the far end. */
+    private static final float WELLS = .20f, LEAVES = .62f, FAR = 1.75f;
     /** Blocks it flows in a tick, and how far it meanders once it is away. */
     private static final float FLOWS = .16f, MEANDERS = .85f;
     /** What left the bearer goes on as it was sent: this many blocks of the course for each tick of the past. */
@@ -172,7 +172,7 @@ final class RiverCourse {
             float cx, cz, s = i * STEP;
             if (i < RING) {
                 // round the bearer, from behind them to their right side, where the way round is the way ahead
-                float q = i / (RING - 1f), a = (float) Math.toRadians(yaw) + (1 - q) * RING_TURNS * TAU, r = lerp(q, RING_FROM, RING_TO) + .10f * sin(q * 17 + age * .03f);
+                float q = i / (RING - 1f), a = (float) Math.toRadians(yaw) + (1 - q) * RING_TURNS * TAU, r = lerp((float) Math.pow(q, .72), RING_FROM, RING_TO) + .10f * q * sin(q * 17 + age * .03f);
                 cx = -cos(a) * r;
                 cz = -sin(a) * r;
             } else {
@@ -180,7 +180,7 @@ final class RiverCourse {
                 int k = Math.min(PAST - 2, (int) past);
                 float heading = lerp(Math.min(1, past - k), yaws[k], yaws[k + 1]);
                 // it left at their right side: back before them within a few blocks, and then it winds
-                float aside = -38 * bell(out, 2.6f, 2.2f) + MEANDERS * 21 * sin(out * .34f - age * .012f) * smooth(4, 9, out);
+                float aside = -46 * bell(out, 3.5f, 2.1f) * smooth(0, 2.6f, out) + MEANDERS * 21 * sin(out * .34f - age * .012f) * smooth(4, 9, out);
                 float a = (float) Math.toRadians(heading + aside);
                 cx = px - sin(a) * STEP;
                 cz = pz + cos(a) * STEP;
@@ -210,22 +210,27 @@ final class RiverCourse {
 
     private static final float[] AT = new float[6];
 
-    /** Point s blocks down the course into AT: x y z (from the base), right x z, and how much is there. */
+    /** Point s blocks down the course into AT: x y z (from the base), right x z, and how much is there. Bent through its points, not broken at them. */
     private void at(float s, float partial) {
         float i = Math.clamp(s / STEP, 0, points - 1.001f);
-        int k = (int) i;
-        for (int n = 0; n < 6; n++) AT[n] = lerp(partial, lerp(i - k, before[n][k], before[n][k + 1]), lerp(i - k, now[n][k], now[n][k + 1]));
+        int k = (int) i, a = Math.max(0, k - 1), d = Math.min(points - 1, k + 2);
+        float t = i - k, tt = t * t, ttt = tt * t, wa = (2 * tt - t - ttt) * .5f, wb = (2 - 5 * tt + 3 * ttt) * .5f, wc = (t + 4 * tt - 3 * ttt) * .5f, wd = (ttt - tt) * .5f;
+        for (int n = 0; n < 6; n++) {
+            float[] o = before[n], p = now[n];
+            AT[n] = n == 1 || n == 5 ? lerp(partial, lerp(t, o[k], o[k + 1]), lerp(t, p[k], p[k + 1]))
+                    : lerp(partial, o[a] * wa + o[k] * wb + o[k + 1] * wc + o[d] * wd, p[a] * wa + p[k] * wb + p[k + 1] * wc + p[d] * wd);
+        }
     }
 
     private float halfWidth(float s) {
         float ring = (RING - 1) * STEP;
-        return s < ring ? lerp(smooth(0, ring, s), WELLS, LEAVES) : lerp(smooth(ring, ring + 9, s), LEAVES, FAR) * (1 + .10f * sin(s * .8f));
+        return s < ring ? lerp(smooth(0, ring, s), WELLS, LEAVES) * smooth(-.6f, 4.6f, s) : lerp(smooth(ring, ring + 9, s), LEAVES, FAR) * (1 + .10f * sin(s * .8f));
     }
 
     /** How much of it is seen s blocks down: it runs out from the bearer, thins at the far end, and dries from the far end. */
     private float seen(float s, float partial) {
         float all = (points - 1) * STEP, run = lerp(partial, runsO, runs), reach = run * (all + 4);
-        return smooth(0, 1.6f, s) * smooth(reach, reach - 4, s) * smooth(all, all - 7, s) * smooth(0, .25f, run);
+        return smooth(0, 3.4f, s) * smooth(reach, reach - 4, s) * smooth(all, all - 7, s) * smooth(0, .25f, run);
     }
 
     /**
@@ -239,9 +244,10 @@ final class RiverCourse {
         soft.push().move(bx - cx, by - cy, bz - cz);
         glow.push().move(bx - cx, by - cy, bz - cz);
         // the skin of the water, in pieces that drift down the course
-        float piece = 5, start = clock * FLOWS % piece - piece;
-        int rows = 11, cols = 5;
+        float piece = 5, start = clock * FLOWS % piece - piece, ring = (RING - 1) * STEP;
+        int cols = 5;
         for (float s0 = start; s0 < all; s0 += piece) {
+            int rows = s0 < ring ? 26 : 11;                                                      // (round a small ring a coarse one shows its corners)
             soft.grid(rows, cols);
             for (int r = 0; r < rows; r++) {
                 float s = s0 + piece * r / (rows - 1f), in = Math.clamp(s, 0, all), a = s < 0 || s > all ? 0 : seen(in, partial) * (own ? .55f + .45f * smooth(3, 9, in - RING * STEP) : 1);
@@ -256,7 +262,8 @@ final class RiverCourse {
             soft.sheet(false, LiveMesh.BACK);                                                  // (its upper side)
         }
         // the threads in it: each keeps its place across, winds a little, and light runs along it
-        int n = Math.round(lerp(detail, 5, THREADS)), step = detail > .6f ? 1 : detail > .3f ? 2 : 3, knots = (points - 1) / step + 1;
+        int n = Math.round(lerp(detail, 5, THREADS)), step = detail > .6f ? 1 : detail > .3f ? 2 : 3, fine = detail > .6f ? 3 : detail > .3f ? 2 : 1;
+        int round = (RING - 1) * fine, knots = round + (points - RING) / step + 1;
         for (int i = 0; i < n; i++) {
             float place = ((i * .618f) % 1) * 2 - 1, own_ = i * 2.399f;
             boolean bright = i % 4 == 0;
@@ -265,7 +272,7 @@ final class RiverCourse {
                 LiveMesh m = pass == 0 ? soft : glow;
                 m.strand(knots);
                 for (int j = 0; j < knots; j++) {
-                    float s = Math.min(all, j * step * STEP);
+                    float s = j < round ? j * STEP / fine : Math.min(all, ring + (j - round) * step * STEP);
                     at(s, partial);
                     float wide = halfWidth(s), t = place * .92f + .16f * sin(s * .7f + own_ - clock * .02f), run = .5f + .5f * sin(s * .85f - clock * FLOWS * .85f + own_ * 3);
                     run = run * run * run;
