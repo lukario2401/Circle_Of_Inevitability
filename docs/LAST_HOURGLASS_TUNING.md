@@ -100,7 +100,7 @@ kill. The hourglass does none of that: no protection, no more damage, no healing
 half minute, and among the strongest against a pack or in a fight that lasts.
 
 What takes a share of a boss's health always has a wait: Equilibrium 8% a minute, Certain Death 23% a minute, Passed Down 8% for each filed hit at most, One
-Virus 20% in 5 minutes, Ragnarök 50% at most in 10 minutes. (The Red Priest's Conquest and Subjugation take 8% every 5 s and 12% every 8 s.)
+Virus 20% in 5 minutes, Ragnarök 50% at most in 10 minutes. Old Age caps it at 70% of its health for 20 s, once in 3 minutes. (The Red Priest's Conquest and Subjugation take 8% every 5 s and 12% every 8 s.)
 
 ## Held or carried
 
