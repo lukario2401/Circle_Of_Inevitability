@@ -118,14 +118,26 @@ public final class HourglassTuning {
     // Part 8: Small and Great Ragnarok, Certain Death
     // =========================
 
+    /** Ragnarok comes below this share of your health, with so many enemies this near, once in so long. */
     public static float RAGNAROK_BELOW = .25f;
     public static int RAGNAROK_FOES = 5, RAGNAROK_EVERY_SECONDS = 600;
+    public static double RAGNAROK_CALL_RANGE = 16;
     public static int SMALL_SECONDS = 15, GREAT_SECONDS = 30;
-    public static double GREAT_RADIUS = 48;
+    public static double SMALL_RADIUS = 24, GREAT_RADIUS = 48;
+    /** Rot in its first and in its last second, rising evenly: about 30 in all in the small one, about 60 in the great one. */
+    public static float RAGNAROK_ROT_FIRST = 1, RAGNAROK_ROT_LAST = 3;
     /** At the end everyone at this much Rot dies. */
     public static float RAGNAROK_ROT = 75;
+    /** A boss loses this share of its Rot, in percent of its max health, instead. Never below 1 health. */
+    public static float RAGNAROK_BOSS_SHARE = .5f;
+    /** Falling ash round everyone inside, in its first second and in its last (flakes a second). */
+    public static int RAGNAROK_ASH_FIRST = 2, RAGNAROK_ASH_LAST = 14;
     /** Certain Death: ready after so long without landing a blow. */
     public static int CERTAIN_DEATH_AFTER_SECONDS = 10;
+    /** A swing at the air finds the nearest foe this near and no further than so many degrees from where you look. */
+    public static double CERTAIN_DEATH_REACH = 6, CERTAIN_DEATH_ANGLE = 30;
+    /** What an ability of yours does counts as a blow landed for so long after the cast (ticks); what wears on by itself never does. */
+    public static int CERTAIN_DEATH_CAST_TICKS = 40;
     // (end of part 8)
 
     // =========================

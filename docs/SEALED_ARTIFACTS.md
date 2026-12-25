@@ -1334,7 +1334,7 @@ count begins anew. The sand, the sky and one line of text say which Hour it is.
 | Passed Down | half of every filed hit lands on the sickest enemy near instead of you |
 | Great Equilibrium | good effects even out too: yours are never fewer than theirs |
 | Sand Selves | every 10 new infections shape a second you out of sand (3 at most); a killing blow takes one of them before One Virus is spent |
-| Certain Death | after 10 s without landing a blow, your next one can't miss and starts Dying (a boss loses 8%) |
+| Certain Death | after 10 s without landing a blow, your next one can't miss, and a swing at the air finds a foe up to 6 blocks before you. The weak die, the strong are Dying, a boss loses 8% and never dies of it |
 | Great Ragnarök | at Midnight, Small Ragnarök's trigger brings the great one: 30 s, 48 blocks, a horn at its beginning, middle and end. Die in it and it ends for nothing |
 
 ### Downsides

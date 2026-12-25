@@ -51,6 +51,10 @@ public final class HourglassWiring {
         // (end of part 7)
 
         // ---- part 8: Small and Great Ragnarok, Certain Death
+        glass.boon(new HourglassRagnarok.SmallRagnarok())           // below 25% health with 5 enemies near
+                .boon(new HourglassRagnarok.GreatRagnarok())        // unsealed, at Midnight: the great one instead
+                .boon(new HourglassCertainDeath.CertainDeath());    // unsealed, at Midnight: its events are its own
+        HourglassRagnarok.connect();                                // HealthDrop, onEnd, never at once with the Pathway's own
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server-side listeners, if any)
