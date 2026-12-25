@@ -4,7 +4,6 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.NightSlept;
 import net.lukario.circleofinevitability.combat.PlayerMap;
-import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
@@ -19,9 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.AgeableWaterCreature;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
@@ -49,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  *  unsealed
  *   1. Lost for good          LostForGoodPrice       a heart of max health for each time the glass saves you
  *   2. No healing at all      NoHealingPrice         nothing heals you, golden apples half
- *   3. It spares nobody       SparesNobodyPrice      animals and villagers near you catch the disease
+ *   3. It spares nobody       SparesNobodyPrice      animals and villagers catch the disease (ChangingSand)
  *   4. Every Hour ages you    HoursAgePrice          5 Rot at each new Hour
  *
  * Dormant (carried, not in a hand) each is at half strength: Wielder.strength(), which is LastHourglass.power. Creative
@@ -73,8 +69,6 @@ public final class HourglassPrices {
     public static final String AGING = "last_hourglass";
     /** The lost hearts (MaxHealthDrain.lasting(player, LOST)). */
     public static final Identifier LOST = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "last_hourglass_lost");
-    /** On a bystander the glass made sick (SparesNobodyPrice). */
-    private static final String BYSTANDER = "circle_of_inevitability_last_hourglass_bystander";
 
     /** Refused healing is shown this often at most (ticks). */
     private static final int REFUSED_EVERY = 60;
@@ -98,13 +92,11 @@ public final class HourglassPrices {
     // =========================
 
     /**
-     * True for an animal or villager that is nobody's enemy, or one that caught the disease only because it stood near
-     * the holder: its sickness counts for nothing (it feeds no Sand Self, shapes no husk). Ask it with the victim of
-     * LivingSand.onInfected or onSickDeath.
+     * True for an animal or villager that is no enemy of the holder's: its sickness counts for nothing (it feeds no Sand
+     * Self). Ask it with the victim of LivingSand.onInfected or onSickDeath.
      */
     public static boolean isBystander(@Nullable Player player, @Nullable LivingEntity victim) {
-        return victim != null && (victim.getPersistentData().getBooleanOr(BYSTANDER, false)
-                || isHarmless(victim) && !HourglassFoes.isFoe(player, victim));
+        return victim != null && isHarmless(victim) && !HourglassFoes.isFoe(player, victim);
     }
 
     /** Slept the night through: the aging is gone and the lost hearts are back. Also for someone who put the glass away. */
@@ -173,28 +165,6 @@ public final class HourglassPrices {
     /** An animal or a villager, not a monster. */
     static boolean isHarmless(LivingEntity e) {
         return (e instanceof Animal || e instanceof WaterAnimal || e instanceof AgeableWaterCreature || e instanceof AbstractVillager) && !(e instanceof Enemy);
-    }
-
-    /** Someone's: tamed, owned, on a lead, or given a name. */
-    static boolean belongsToSomeone(LivingEntity e) {
-        return e.hasCustomName() || e instanceof TamableAnimal pet && pet.isTame()
-                || e instanceof OwnableEntity owned && owned.getOwnerReference() != null
-                || e instanceof Mob mob && mob.getLeashHolder() != null;
-    }
-
-    /** May this one catch the disease only for standing near? Never a foe, a friend, a pet, a boss or a player. */
-    static boolean mayCatchIt(ServerPlayer player, LivingEntity e) {
-        return e.isAlive() && isHarmless(e) && !belongsToSomeone(e) && !Spells.isFriend(player, e) && !HourglassFoes.isFoe(player, e)
-                && !HourglassFoes.isBoss(e) && !LivingSand.isSick(player, e);
-    }
-
-    /** Makes a bystander sick. False if it did not take. */
-    static boolean infectBystander(ServerPlayer player, LivingEntity e) {
-        boolean before = e.getPersistentData().getBooleanOr(BYSTANDER, false);
-        e.getPersistentData().putBoolean(BYSTANDER, true);          // first: LivingSand tells its listeners at once
-        boolean caught = LivingSand.infect(player, e);
-        if (!caught && !before) e.getPersistentData().remove(BYSTANDER);
-        return caught;
     }
 
     // =========================

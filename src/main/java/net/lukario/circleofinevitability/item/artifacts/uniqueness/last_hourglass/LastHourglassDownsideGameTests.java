@@ -24,7 +24,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -63,7 +62,6 @@ public final class LastHourglassDownsideGameTests {
         FUNCTIONS.register("last_hourglass_lost_floor", () -> LastHourglassDownsideGameTests::lostFloor);
         FUNCTIONS.register("last_hourglass_no_healing", () -> LastHourglassDownsideGameTests::noHealing);
         FUNCTIONS.register("last_hourglass_golden_apple", () -> LastHourglassDownsideGameTests::goldenApple);
-        FUNCTIONS.register("last_hourglass_spares_nobody", () -> LastHourglassDownsideGameTests::sparesNobody);
         FUNCTIONS.register("last_hourglass_bystanders", () -> LastHourglassDownsideGameTests::bystanders);
         FUNCTIONS.register("last_hourglass_hours_age", () -> LastHourglassDownsideGameTests::hoursAge);
         FUNCTIONS.register("last_hourglass_creative_pays_nothing", () -> LastHourglassDownsideGameTests::creative);
@@ -429,44 +427,18 @@ public final class LastHourglassDownsideGameTests {
         h.succeed();
     }
 
-    private static void sparesNobody(GameTestHelper h) {
-        double range = HourglassTuning.SPARES_NOBODY_RANGE;
-        HourglassTuning.SPARES_NOBODY_RANGE = HERE;
-        try {
-            ServerPlayer p = bearer(h, Hold.HAND, SEALED);
-            Mob cow = TestKit.dummy(h, EntityTypes.COW, new BlockPos(1, 1, 2));
-            for (int i = 0; i < 3 * HourglassTuning.SPARES_NOBODY_SECONDS; i++) HourglassPrices.SPARES_NOBODY.second(wielder(p));
-            h.assertTrue(!LivingSand.isSick(p, cow), "Sealed: the cow is left alone");
-            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            carry(p, UNSEALED);
-            h.assertTrue(SparesNobodyPrice.near(wielder(p)).isEmpty(), "Dormant it reaches half as far");
-            UniquenessTestKit.give(p, U, Hold.HAND, UNSEALED);
-            h.assertTrue(SparesNobodyPrice.near(wielder(p)).contains(cow), "Awake it reaches the cow");
-            for (int i = 0; i < 3 * HourglassTuning.SPARES_NOBODY_SECONDS; i++) HourglassPrices.SPARES_NOBODY.second(wielder(p));
-            h.assertTrue(LivingSand.isSick(p, cow), "Unsealed: it catches the disease");
-            h.assertTrue(HourglassPrices.isBystander(p, cow), "As a bystander");
-        } finally {
-            HourglassTuning.SPARES_NOBODY_RANGE = range;
-        }
-        h.succeed();
-    }
-
-    /** Who may catch it for standing near, and whose sickness counts for nothing. */
+    /** Whose sickness counts for nothing: no Sand Self comes of a herd, one does of as many foes. */
     private static void bystanders(GameTestHelper h) {
-        ServerPlayer p = bearer(h, Hold.HAND, UNSEALED), friend = TestKit.player(h, "hourglass-other");
+        ServerPlayer p = bearer(h, Hold.HAND, UNSEALED);
         BlockPos at = new BlockPos(1, 1, 1);
-        Mob cow = TestKit.dummy(h, EntityTypes.COW, at), villager = TestKit.dummy(h, EntityTypes.VILLAGER, at), foe = husk(h);
-        h.assertTrue(HourglassPrices.mayCatchIt(p, cow) && HourglassPrices.mayCatchIt(p, villager), "Animals and villagers may");
-        h.assertTrue(!HourglassPrices.mayCatchIt(p, foe) && !HourglassPrices.mayCatchIt(p, friend) && !HourglassPrices.mayCatchIt(p, p), "Foes and players not");
-        Mob named = TestKit.dummy(h, EntityTypes.COW, at);
-        named.setCustomName(Component.literal("Bessie"));
-        Wolf wolf = TestKit.dummy(h, EntityTypes.WOLF, at);
-        h.assertTrue(HourglassPrices.mayCatchIt(p, wolf), "A wild wolf may");
-        wolf.tame(friend);
-        Mob great = TestKit.dummy(h, EntityTypes.COW, at, 500, 500);
-        h.assertTrue(!HourglassPrices.mayCatchIt(p, named) && !HourglassPrices.mayCatchIt(p, wolf) && !HourglassPrices.mayCatchIt(p, great),
-                "Not one with a name, somebody's wolf or a boss");
-        h.assertTrue(HourglassPrices.isBystander(p, cow) && HourglassPrices.isBystander(p, villager) && !HourglassPrices.isBystander(p, foe)
+        Mob villager = TestKit.dummy(h, EntityTypes.VILLAGER, at), foe = husk(h);
+        for (int i = 0; i < HourglassTuning.SELF_EVERY_INFECTIONS; i++) {
+            Mob cow = TestKit.dummy(h, EntityTypes.COW, at);
+            h.assertTrue(HourglassPrices.isBystander(p, cow), "A cow is a bystander");
+            SandSelves.infected(p, cow);
+        }
+        h.assertTrue(SandSelves.count(p) == 0, "A herd shapes no Sand Self");
+        h.assertTrue(HourglassPrices.isBystander(p, villager) && !HourglassPrices.isBystander(p, foe)
                 && !HourglassPrices.isBystander(p, null), "Bystanders are those who are nobody's enemy");
         h.succeed();
     }

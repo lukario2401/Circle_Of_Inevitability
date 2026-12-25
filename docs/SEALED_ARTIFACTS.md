@@ -1397,8 +1397,8 @@ Unsealed as well:
    (never under 5 hearts). Neither death nor sealing the glass gives it back.
 2. **No healing at all:** One Way holds you all the time, foes or not: food, potions and anyone's spells. A golden apple's
    Regeneration heals half. It replaces the first downside above.
-3. **It spares nobody:** every 4 s an animal or villager within 8 blocks catches the disease. Teammates, and animals that are
-   tamed, named or on a lead, do not. Their sickness shapes no Sand Self.
+3. **It spares nobody:** animals and villagers catch the disease from the sick around them (Changing Sand). Your side, pets and
+   befriended mobs do not. Their sickness shapes no Sand Self.
 4. **Every Hour ages you:** 5 Rot at each new Hour, held like that of Aging.
 
 Rot from the downsides stops at 70, so it never kills by itself. Creative and spectator players are spared the downsides.

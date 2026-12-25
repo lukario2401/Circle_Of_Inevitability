@@ -120,7 +120,7 @@ public final class SandSelves {
 
     /** LivingSand.onInfected: someone new is sick with this player's sand. A Self's own touch counts too. */
     static void infected(ServerPlayer player, LivingEntity victim) {
-        if (!LastHourglass.awake(player) || !LastHourglass.unsealed(player) || !player.isAlive() || isSelf(victim)) return;
+        if (!LastHourglass.awake(player) || !LastHourglass.unsealed(player) || !player.isAlive() || isSelf(victim) || HourglassPrices.isBystander(player, victim)) return;
         Sand sand = SAND.computeIfAbsent(player.getUUID(), id -> new Sand());
         long now = player.level().getGameTime();
         sand.counted.values().removeIf(until -> until <= now);

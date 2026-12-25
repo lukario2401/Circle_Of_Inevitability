@@ -218,9 +218,6 @@ public final class HourglassTuning {
     public static int FOOD_ROTS_SECONDS = 60;
     /** Gear used in a fight wears this much again on top (1: twice as fast). Never breaks by it. */
     public static float GEAR_WEARS_MORE = 1;
-    /** It spares nobody: an animal or villager within this many blocks catches the disease every so many seconds. */
-    public static double SPARES_NOBODY_RANGE = 8;
-    public static int SPARES_NOBODY_SECONDS = 4;
     /** Lost for good: health points lost per save, and the least max health left. */
     public static float LOST_PER_SAVE = 2, LOST_LEAVES = 10;
     /** Unsealed, golden apples still heal this share. */
