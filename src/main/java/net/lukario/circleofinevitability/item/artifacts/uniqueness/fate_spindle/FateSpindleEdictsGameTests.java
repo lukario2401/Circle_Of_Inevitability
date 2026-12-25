@@ -475,7 +475,7 @@ public final class FateSpindleEdictsGameTests {
         law(h, p, Who.FRIENDS, JUMPS, "hurt");
         does(p, pet, JUMPS);
         double once = hurt(SpindleTuning.EDICT_OWN_SHARE), left = 100 - once;
-        h.assertTrue(has(pet, left), "Half of it: " + pet.getHealth());
+        h.assertTrue(has(pet, left) && pet.invulnerableTime == 0, "Half of it, and it is no blow that makes them safe from the next: " + pet.getHealth());
         does(p, pet, JUMPS);
         does(p, pet, JUMPS);
         left -= once * (1 + SpindleTuning.EDICT_THIRD);
@@ -943,6 +943,16 @@ public final class FateSpindleEdictsGameTests {
         h.assertTrue(Edicts.standing(p).size() == 1 && Zone.isOpen(p, EdictRules.ZONE), "The older one is over, the younger one stands");
         Zone.ageNear(p.level(), p.position(), 1, owner -> owner == p, 10000);
         h.assertTrue(Edicts.standing(p).isEmpty() && news.equals(List.of("written 0", "written 1", "ended TIME", "ended TORN")), "Worn through: " + news);
+
+        // a zone that is half worn already lasts as long as a new law needs
+        law(h, p, Who.ENEMIES, JUMPS, "slowed");
+        Zone.ageNear(p.level(), p.position(), 1, owner -> owner == p, 600);
+        small(() -> EdictRules.settle(p));
+        law(h, p, Who.ENEMIES, JUMPS, "hurt");
+        Zone.ageNear(p.level(), p.position(), 1, owner -> owner == p, 700);
+        for (int i = 0; i < 2; i++) small(() -> EdictRules.settle(p));
+        List<Edicts.Standing> stands = Edicts.standing(p);
+        h.assertTrue(stands.size() == 1 && stands.getFirst().ticksLeft() == SpindleTuning.EDICT_LASTS - 700 && Zone.isOpen(p, EdictRules.ZONE), "The new law stands on: " + stands);
         h.succeed();
     }
 

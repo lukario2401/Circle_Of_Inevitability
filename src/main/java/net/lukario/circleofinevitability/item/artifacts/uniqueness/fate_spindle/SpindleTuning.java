@@ -143,6 +143,8 @@ public final class SpindleTuning {
     /** What the Sequence gap can make of it: SequenceGap.scale, between these. */
     public static double EDICT_GAP_LEAST = .5, EDICT_GAP_MOST = 1.3;
 
+    // What each Then does (EdictThens; its tooltips say the lengths and hearts in words).
+
     /** Hurt: so much, and this share of its max health besides, that at most. */
     public static float EDICT_HURT = 6, EDICT_HURT_SHARE = .06f, EDICT_HURT_MOST = 14;
     /** Thrown back: blocks a tick away and up (a boss half), and the damage to what can't be moved. */

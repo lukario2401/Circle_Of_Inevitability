@@ -111,6 +111,8 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Damage that lands on someone else, or is shared by a group (one fraction for all, or a rule of your own) | [`DamageLink`](#damagelink) | `status/` |
 | "Is this harm a blow of its own, or only the echo of another?", so that two rules that answer harm with harm never feed each other | [`PassedOn`](#passedon-harm-that-is-an-echo) | `combat/` |
 | Was it struck from behind? (a weak spot in the back, a guard that covers only the front) | [`Flank`](#flank-from-behind) | `combat/` |
+| "Whoever jumps, strikes, heals, runs, eats...": what players and mobs do, told in one place, once for each time, and never what was only done to them (a law, a jinx, a witness) | [`Deeds`](#deeds-what-a-creature-does) | `combat/` |
+| "It shall not jump again for ten seconds": somebody is kept from one deed, player or mob (a ban, a broken habit, a price) | [`DeedBans`](#deedbans-it-shall-not-do-that) | `combat/` |
 | One hit on any of a group cut up evenly over all of them, made bigger on the way (a web of pain, a vortex) | [`DamageWeb`](#damageweb) | `status/` |
 | "The next hit does not land, this happens instead" | [`Substitute`](#substitute) | `status/` |
 | "My next normal hit is special" (a backstab, a charged blow) | [`EmpoweredHit`](#empoweredhit) | `status/` |
@@ -781,6 +783,7 @@ Zone.at(ground, 8)                                       // its middle on the gr
 | `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between its depth (1.5 blocks) under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `BlackEmperorPathwaySovereign.entropySwing`) |
 | `Zone.centerOf(player, name)`, `radiusOf`, `ticksOpen` | Where its middle is now (an aura moves), how far it reaches, how long it has been open (a field that grows stronger the longer it stands) |
 | `Zone.addShelter((zoneOwner, entity) -> ...)` | Once, in a static block: while it says `true`, no zone of `zoneOwner` acts on `entity` (it is skipped as if it stood outside). A pocket out of the world, a sanctuary no field reaches (the Black Emperor's Abolition) |
+| `Zone.isSheltered(owner, entity)` | For whatever else holds a piece of ground without being a Zone of that size: does a shelter keep this one out of it (`Zone.escapes` is asked after it, last of all) |
 | `Zone.extend(player, name, ticks)` | It lasts that much longer (a second layer of a Prohibition). `false` if there is none |
 | `Zone.near(sl, spot, radius, owner -> ...)` | The zones `closeNear` would end with the same question. Ends nothing: `zone.owner()` says whose, `zone.close()` ends that one |
 | `Zone.closeNear(sl, spot, radius, owner -> ...)` | Ends every zone whose middle is within `radius` of `spot` and whose owner the test names; returns how many. `Decree`s are zones, so they end too (Quell Disorder: `owner -> !Spells.isFriend(player, owner)`) |
@@ -2897,6 +2900,69 @@ Vec3 from = Flank.from(victim, source);            // where a blow or shot came 
 ```
 
 It goes by the body, not the head: a mob can look over its shoulder and still have its back open. A shot counts by the way it flies, an ability by where its caster stands. Leave out what is only passed on (`PassedOn.now()`): it came from nowhere in particular. Used by The Fate Spindle (`ScarThePast`).
+
+### Deeds: what a creature does
+
+Every deed of players and mobs alike, heard in one place. For whatever answers what others do: a law, a jinx, a contract, a witness.
+
+```java
+Deeds.addListener(() -> !MY_LAWS.isEmpty(), (who, deed, other, sl) -> {       // once, in a static block. Not even looked for while this says false
+    if (deed.equals(Deeds.JUMPS) && isBound(who)) broken(who);                 // remember it, and punish it at the end of the tick
+});
+Deeds.quietly(() -> Spells.strike(player, who, 10));                          // nothing that happens in here is anybody's deed
+Deeds.excuse(who, 10);                                                        // and for the next 10 ticks it still reels from it
+```
+
+| Deed | Told when | 'other' |
+| --- | --- | --- |
+| `HEALS` | a heal raises its health, whatever heals it (`Healing.isNatural(who)` in the listener: only its own body) | |
+| `ABILITY` | an ability of any Pathway or Uniqueness goes off; an ordinary mob throws, casts, lights its fuse, blinks away | whom a mob means |
+| `JUMPS` | a jump, a mob's leap | |
+| `STRIKES` | a blow, shot or power lands on somebody, once for each use of it (`WhatHit`) | whom it struck |
+| `DRAWS` | it begins to draw a bow, load a crossbow, raise a trident | whom a mob means |
+| `STILL` | 3 seconds on one spot, and every 3 seconds after | |
+| `RUNS` | a run begins: a sprint that gets somewhere, a mob at 2.5 blocks a second or more | |
+| `CONSUMES` | it has eaten or drunk something | |
+| `BLOCKS` | a shield goes up, and again for each blow it stops | who struck it |
+
+**What is no deed.** To be knocked back, thrown, pulled, carried or teleported is no jump, no run and no standing still, and who is held fast does not "stand". `Spells.push` and `pull` say so themselves; anything else of yours that moves somebody: `Deeds.thrown(who, 15)`. Whoever **punishes** a deed punishes inside `Deeds.quietly`: it is a `PassedOn.run` too, and it holds for what is left behind for later (`Later` tasks, a blow that `FiledDamage` holds back). So two such rules can never feed each other, whosever they are.
+
+**What has to be watched.** Most of it comes from events. `STILL`, `RUNS`, and a mob's leaps, fuses and potions have none, so they are only looked for on whom somebody watches, for as long as they keep saying so:
+
+```java
+if (Deeds.needsWatching(deed)) Deeds.watch(one, 20);        // for the next second; say it again and again
+Deeds.isDoing(one, Deeds.RUNS)                              // is it in the middle of it now
+Deeds.began(one, Deeds.DRAWS)                               // since when (game time); now, if it takes no time
+Deeds.useOf(stack)                                          // DRAWS, CONSUMES, BLOCKS, or null
+Deeds.tell(player, "my_pathway_prays", null);               // a deed of your own, under any name nobody else uses
+```
+
+- The same deed of the same one in one tick is told once. The dead and spectators do nothing.
+- You are told **inside** the heal or blow that did it. Never hurt or kill anybody there: keep it, and answer at the end of the tick (`EdictRules` does).
+- With nobody listening no event is looked at, and on whom nobody watches nothing is measured. Nothing is saved.
+- `FateWeave` is the other way to answer a deed: a condition laid on one creature, that comes true once.
+- Tests: `-PonlyTests=deeds_*`. In a test, `Deeds.forget(who)` lets it do in one tick what takes a creature minutes. Made for The Fate Spindle's Edicts ([FATE_SPINDLE_EDICTS.md](FATE_SPINDLE_EDICTS.md)).
+
+### DeedBans: it shall not do that
+
+```java
+DeedBans.forbid(target, Deeds.JUMPS, Spells.holdLength(target, 200));     // 10 seconds; false: this one can't be kept from it
+DeedBans.forbids(entity, Deeds.JUMPS)    DeedBans.ticksLeft(entity, Deeds.JUMPS)    DeedBans.lift(target, Deeds.JUMPS)
+```
+
+| Deed | What it can't do |
+| --- | --- |
+| `HEALS` | nothing heals it (`NoHeal`) |
+| `ABILITY` | no ability keys, no power of a Uniqueness, no casts (`AbilityLock`); an ordinary mob's trick fails too (`MobTricks`) |
+| `JUMPS`, `STRIKES` | a root on the jump or the attack alone |
+| `DRAWS`, `CONSUMES`, `BLOCKS` | what it had raised sinks, and it can't be raised again; no cake either, and the potion is gone from a witch's hand |
+| `RUNS` | a sprint ends as it begins; a fast mob is slowed until it walks |
+| `STILL` | whenever it stands, something pushes it along |
+
+- Again only ever makes it longer. Each runs out by itself, and ends with a death and a logout. What frees from the hold underneath (a cleansed root, a lifted lock) ends it too.
+- A deed tried in vain is not told by `Deeds`. A player who tries reads "Something keeps you from it."
+- A deed of your own takes one line, and `forbids` where it would be done: `DeedBans.add("my_pathway_prays", (who, ticks) -> true);` A `Ban` can also act every tick, say when something else freed them, and clean up when it is lifted.
+- The length is yours to choose: bosses half, players 70% with `Spells.holdLength`.
 
 ### DamageWeb
 
