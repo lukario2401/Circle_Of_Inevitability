@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -241,7 +242,7 @@ public final class LivingSand {
     // =========================
 
     /**
-     * A blow or an ability of the bearer's that really hurt someone infects them, just before the harm is done: what it
+     * A blow, a shot or an ability of the bearer's that really hurt someone infects them, just before the harm is done: what it
      * kills has died sick. Not what a disease does in their name, or it would spread itself for ever.
      */
     @SubscribeEvent(priority = Priority.LOWEST)
@@ -249,7 +250,7 @@ public final class LivingSand {
         LivingEntity victim = event.getEntity();
         DamageSource source = event.getSource();
         if (event.getAmount() <= 0 || !(source.getEntity() instanceof ServerPlayer player) || player == victim || Cases.isOfADisease(source)) return;
-        if (Spells.isMelee(source, victim) || Spells.isSpellHit(victim)) infect(player, victim);
+        if (Spells.isMelee(source, victim) || Spells.isSpellHit(victim) || source.getDirectEntity() instanceof Projectile) infect(player, victim);
     }
 
     @SubscribeEvent
