@@ -53,7 +53,10 @@ public final class FateAnchor {
 
     /** They fit there, on firm ground, with nothing harmful at, under or beside it. The chunk has to be loaded. */
     static boolean holds(ServerPlayer player, ServerLevel sl, Vec3 at) {
-        return SafeSpots.standSafe(player, sl, BlockPos.containing(at), at, true);
+        BlockPos feet = BlockPos.containing(at);
+        if (SafeSpots.standSafe(player, sl, feet, at, true)) return true;
+        Vec3 ground = SafeSpots.groundUnder(sl, at, 1);                             // a floor of slabs, a carpet over nothing: firm enough
+        return ground != null && at.y - ground.y < .01 && sl.getFluidState(feet).isEmpty() && SafeSpots.standSafe(player, sl, feet, at, false);
     }
 
     /** "Nether 12 64 -30". */

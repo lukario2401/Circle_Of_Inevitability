@@ -279,8 +279,9 @@ public final class EternalLife {
             else {
                 SafeSpots.load(level, anchor.at, StandBack.SEARCH);
                 if (FateAnchor.holds(player, level, anchor.at)) return new Place(level, anchor.at, Where.ANCHOR, "The river gives you back at your anchor.");
-                Vec3 near = SafeSpots.nearest(player, level, anchor.at, StandBack.SEARCH, true);
-                if (near != null) return new Place(level, near, Where.BESIDE_IT, "There is no room at your anchor any more: the river gives you back beside it.");
+                Vec3 near = SafeSpots.closest(player, level, anchor.at, StandBack.SEARCH, true);
+                if (near == null) near = footing(player, level, anchor.at);         // (on slabs, on the water)
+                if (near != null) return new Place(level, near, Where.BESIDE_IT, "Your anchor is blocked, or no longer safe: the river gives you back beside it.");
                 why = "There is nowhere safe left at your anchor";
             }
         }

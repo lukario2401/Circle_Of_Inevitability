@@ -14,9 +14,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where someone may be put down safely: after a teleport, a door, a summoning. Three finders, from the strictest:
+ * Where someone may be put down safely: after a teleport, a door, a summoning. The finders, from the strictest:
  *
  *   Vec3 spot = SafeSpots.nearest(who, sl, wanted, 4, true);          // nearest block spot: room, ground, nothing harmful near
+ *   Vec3 next = SafeSpots.closest(who, sl, wanted, 8, true);          // the same, up and down as near as sideways
  *   Vec3 land = SafeSpots.landing(who, sl, wanted, 5.0, true);        // nearest landing in rings round it, dropped to the ground
  *   Vec3 rise = SafeSpots.randomStandSpot(sl, center, 3, 7, random);  // a random spot 3..7 blocks off to stand on
  *   Vec3 safe = SafeSpots.safest(who, sl, center, 12, foes);         // the landing within 12 blocks furthest from every foe
@@ -65,6 +66,24 @@ public final class SafeSpots {
             if (best != null) return best;
         }
         return null;
+    }
+
+    /**
+     * As nearest(...), with every direction alike: of all block spots within 'radius' blocks the closest where 'who' may stand, so beside a wall
+     * and not on top of it. nearest(...) takes the whole column first. Looks at up to (2 x radius + 1)^3 places, so not every tick.
+     */
+    public static @Nullable Vec3 closest(LivingEntity who, ServerLevel sl, Vec3 wanted, int radius, boolean ground) {
+        BlockPos middle = BlockPos.containing(wanted);
+        Vec3 best = null;
+        double bestDistance = radius * radius;
+        for (BlockPos feet : BlockPos.betweenClosed(middle.offset(-radius, -radius, -radius), middle.offset(radius, radius, radius))) {
+            Vec3 at = new Vec3(feet.getX() + .5, feet.getY(), feet.getZ() + .5);
+            double d = at.distanceToSqr(wanted);
+            if (d >= bestDistance || !standSafe(who, sl, feet, at, ground)) continue;
+            best = at;
+            bestDistance = d;
+        }
+        return best;
     }
 
     /** True when 'who' may stand with their feet in block 'feet' (at 'at'): room, ground if asked, nothing harmful. */
