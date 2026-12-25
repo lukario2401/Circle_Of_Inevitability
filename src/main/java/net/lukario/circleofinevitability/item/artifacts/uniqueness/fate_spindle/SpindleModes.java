@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -67,6 +68,11 @@ public final class SpindleModes {
                     ? "The eye opens. Three women stand behind you, and one of them steps forward."
                     : "The eye closes, and the threads wind themselves up again.").withStyle(ChatFormatting.GRAY));
             FateSpindle.watch(player);
+        }
+
+        @Override
+        public void picked(ServerLevel level, ServerPlayer player, UniquePower power) {
+            FateSpindleFx.picked(player);
         }
     }
 }

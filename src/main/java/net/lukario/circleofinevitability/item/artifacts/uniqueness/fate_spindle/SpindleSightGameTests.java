@@ -27,6 +27,7 @@ import net.lukario.circleofinevitability.root.RootRestriction;
 import net.lukario.circleofinevitability.status.Concealment;
 import net.lukario.circleofinevitability.status.FateThreads;
 import net.lukario.circleofinevitability.status.Fear;
+import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -96,8 +97,12 @@ public final class SpindleSightGameTests {
     // Set-up
     // =========================
 
+    /** Unsealed, the Judge leads: the Gatherer's river would take threads of its own meanwhile, and wash over the tests next door. */
     private static ServerPlayer bearer(GameTestHelper h, Hold hold, int mode) {
-        return UniquenessTestKit.bearer(h, U, hold, mode, "spindle-sight");
+        ServerPlayer p = UniquenessTestKit.bearer(h, U, hold, mode, "spindle-sight");
+        Turning.set(p, Turning.Lady.JUDGE, 0);                  // (sealed nobody does)
+        h.addCleanup(ok -> Turning.ended(p));
+        return p;
     }
 
     /** A bearer who is an Eternal Edict Beyonder of this Sequence. */
@@ -220,14 +225,14 @@ public final class SpindleSightGameTests {
     private static void prying(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, FateSpindle.SEALED);
         ServerLevel sl = h.getLevel();
-        Mob hunter = husk(h), prey = husk(h);
+        Mob hunter = husk(h), prey = husk(h), cow = TestKit.dummy(h, EntityTypes.COW, new BlockPos(1, 1, 2));
         hunts(hunter, prey);
         p.lookAt(EntityAnchorArgument.Anchor.EYES, hunter.getEyePosition());
         double range = SpindleTuning.PRYING_RANGE;
         SpindleTuning.PRYING_RANGE = 3;                         // other tests have monsters next door
         try {
             h.assertTrue(SpindlePowers.castNow(p, "fate_prying") && SpindlePrying.left(p) == SpindleTuning.PRYING_SECONDS * 20, "It begins: " + SpindlePrying.left(p));
-            h.assertTrue(SpindleThreads.count(p, hunter) == 1 && SpindleThreads.count(p, prey) == 1, "A thread of each in view");
+            h.assertTrue(SpindleThreads.count(p, hunter) == 1 && SpindleThreads.count(p, prey) == 1 && SpindleThreads.count(p, cow) == 0, "A thread of each enemy in view");
             SpindlePrying.Look look = SpindlePrying.look(p, sl);
             h.assertTrue(look.equals(new SpindlePrying.Look(1, 0, 1)), "One hunts, not the bearer: " + look);
             if (hunts(hunter, p)) {
@@ -479,19 +484,21 @@ public final class SpindleSightGameTests {
         });
     }
 
-    /** Fear drives it off: it need not get far. Without the spindle in the hand nobody is brought. */
+    /** Fear drives it off: it need not get far. Without the spindle in the hand nobody is brought, nor to one who hides. */
     private static void meetingAfraid(GameTestHelper h) {
         TestKit.room(h);
         floor(h);
-        ServerPlayer p = bearer(h, Hold.HAND, FateSpindle.UNSEALED), asleep = bearer(h, Hold.INVENTORY, FateSpindle.UNSEALED);
+        ServerPlayer p = bearer(h, Hold.HAND, FateSpindle.UNSEALED), asleep = bearer(h, Hold.INVENTORY, FateSpindle.UNSEALED), hides = bearer(h, Hold.HAND, FateSpindle.UNSEALED);
         Mob husk = husk(h);
-        for (ServerPlayer one : List.of(p, asleep)) SpindleThreads.gather(one, husk, 2);
+        for (ServerPlayer one : List.of(p, asleep, hides)) SpindleThreads.gather(one, husk, 2);
         Fear.apply(husk, p, 200);
-        SpindleMeeting.look(asleep);
-        SpindleMeeting.look(p);
+        SpindleFoes.fought(hides);
+        for (ServerPlayer one : List.of(p, asleep, hides)) SpindleMeeting.look(one);
+        Unnoticed.hide(hides, 100);
         h.runAfterDelay(20, () -> {
             putAway(husk, p, Escapes.AFRAID_FROM + 2);
             h.assertTrue(SpindleMeeting.look(asleep) == null, "Dormant it does nothing");
+            h.assertTrue(SpindleMeeting.look(hides) == null && SpindleThreads.count(hides, husk) == 2, "It has lost one who walks away unseen, and does not flee from them");
             h.assertTrue(SpindleMeeting.look(p) == husk && husk.distanceTo(p) < 7, "Brought back: " + husk.distanceTo(p));
             h.succeed();
         });
@@ -610,9 +617,10 @@ public final class SpindleSightGameTests {
         TestKit.room(h);
         Escapes watch = new Escapes(6, 10, 64);
         ServerPlayer p = TestKit.player(h, "spindle-sight"), runner = foe(h);
-        Mob gone = husk(h), passer = husk(h);
-        for (Mob one : List.of(gone, passer)) one.setNoGravity(true);
+        Mob gone = husk(h), passer = husk(h), thrown = husk(h);
+        for (Mob one : List.of(gone, passer, thrown)) one.setNoGravity(true);
         h.assertTrue(watch.see(p, runner, true) == Escapes.How.NO && watch.see(p, gone, true) == Escapes.How.NO && watch.see(p, passer, false) == Escapes.How.NO, "All are close");
+        watch.see(p, thrown, true);
         h.runAfterDelay(20, () -> {
             putAway(runner, p, 8);
             putAway(gone, p, 14);
@@ -620,6 +628,8 @@ public final class SpindleSightGameTests {
             h.assertTrue(watch.see(p, runner, true) == Escapes.How.NO, "Not far enough yet");
             h.assertTrue(watch.see(p, gone, true) == Escapes.How.VANISHED, "Nobody walks that far in a second");
             h.assertTrue(watch.see(p, passer, true) == Escapes.How.NO, "It was never in the fight");
+            putAway(thrown, p, 14);
+            if (hunts(thrown, p)) h.assertTrue(watch.see(p, thrown, true) == Escapes.How.NO, "Thrown that far it still hunts them");
             h.runAfterDelay(20, () -> {
                 putAway(runner, p, 13);
                 h.assertTrue(watch.see(p, runner, true) == Escapes.How.RUNS, "Walked off");

@@ -509,6 +509,7 @@ public class UniquenessItem extends SealedArtifactItem {
                 return;
             }
             uniqueness.selectIn(picker, mode, power);
+            uniqueness.effects().picked(picker.level(), picker, power);
             picker.sendOverlayMessage(Component.literal(uniqueness.name() + ": " + power.name() + " is ready."));
         }).open(player);
     }

@@ -201,7 +201,7 @@ public final class FateSymphony {
         else unsettle(player, foe, sl, strength, what);
         if (wounded && foe.isAlive()) {                         // last: it may be the end of it
             what.add("every wound it bears hurts again");
-            hurtAgain(player, foe, strength);
+            hurtAgain(player, foe, strength, share);
         }
         return what;
     }
@@ -211,10 +211,10 @@ public final class FateSymphony {
         return (SpindleTuning.SYMPHONY_DAMAGE + SpindleTuning.SYMPHONY_MISSING * Math.max(0, foe.getMaxHealth() - foe.getHealth())) * strength;
     }
 
-    private static void hurtAgain(ServerPlayer player, LivingEntity foe, float strength) {
+    private static void hurtAgain(ServerPlayer player, LivingEntity foe, float strength, float share) {
         float damage = woundDamage(foe, strength);
         if (SpindleMusic.isGreat(foe)) {
-            float most = foe.getMaxHealth() * (foe instanceof Player ? SpindleTuning.SYMPHONY_PLAYER_SHARE : SpindleTuning.SYMPHONY_BOSS_SHARE);
+            float most = foe.getMaxHealth() * share * (foe instanceof Player ? SpindleTuning.SYMPHONY_PLAYER_SHARE : SpindleTuning.SYMPHONY_BOSS_SHARE);
             DamageLimit.run(foe, most, () -> Spells.strike(player, foe, damage));
         } else Spells.strike(player, foe, damage);
     }

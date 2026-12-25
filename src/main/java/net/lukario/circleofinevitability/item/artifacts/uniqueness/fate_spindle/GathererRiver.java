@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictJudgement;
+import net.lukario.circleofinevitability.combat.Deeds;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.SequenceGap;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -110,6 +111,8 @@ final class GathererRiver {
 
     private static void heals(ServerPlayer player, LivingEntity one) {
         if (!one.isAlive() || one.getHealth() >= one.getMaxHealth() || one != player && Support.blocked(player, one)) return;
-        if (Healing.apply(player, one, SpindleTuning.RIVER_HEALS * Turning.gift(player)) > 0) FateSpindleFx.riverHeals(player, one);
+        Deeds.quietly(() -> {                                               // the river does it, not they: no law of theirs hears it
+            if (Healing.apply(player, one, SpindleTuning.RIVER_HEALS * Turning.gift(player)) > 0) FateSpindleFx.riverHeals(player, one);
+        });
     }
 }

@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDra
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit.Hold;
 import net.lukario.circleofinevitability.status.BentFate;
+import net.lukario.circleofinevitability.status.EffectDuration;
 import net.lukario.circleofinevitability.status.FateThreads;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.MaxHealthDrain;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
@@ -478,6 +480,10 @@ public final class FateSpindlePriceGameTests {
         p.removeEffect(MobEffects.WITHER);
         h.assertTrue(!SparingWither.isOn(p), "Milk ends it");
         h.assertTrue(!SparingWither.apply(p, 0, 0) && !p.hasEffect(MobEffects.WITHER), "No time, no Wither");
+        ServerPlayer quick = TestKit.player(h, "spindle-quick");
+        UUID id = quick.getUUID();
+        EffectDuration.addRule((one, effect) -> one.getUUID().equals(id) ? .5 : 1);
+        h.assertTrue(SparingWither.apply(quick, 200, 0) && SparingWither.isOn(quick) && quick.getEffect(MobEffects.WITHER).getDuration() == 100, "Half as long on whoever shakes it off sooner, and as harmless");
         h.succeed();
     }
 

@@ -42,7 +42,8 @@ import org.jspecify.annotations.Nullable;
  *  - Nobody is judged who is no enemy of the judge.
  *
  * A stroke is one blow. Called while another blow is landing on the same creature it lands inside that one: wait a tick
- * (Later) if you answer a blow. Held back by a FiledDamage it lands later as what it was, and is not judged a second time.
+ * (Later) if you answer a blow. Held back by a FiledDamage it lands later as what it was, and is not judged a second time; a boss's then
+ * brings no more than its share, for the cap on it is gone by the time it lands.
  *
  * Made for The Fate Spindle (the Judge's blade, Blade of Fate, The Last Edict). The guide: docs/SPELL_KIT.md
  */
@@ -152,9 +153,16 @@ public final class Executions {
 
     private static Outcome strike(LivingEntity judge, LivingEntity one, float damage, float bossShare) {
         if (one instanceof Player) Spells.strikeWhole(judge, one, damage);
-        else if (isBoss(one)) DamageLimit.run(one, mostFrom(judge, one, bossShare), () -> Spells.strikeTrue(judge, one, damage));
-        else Spells.strikeTrue(judge, one, damage);
+        else if (isBoss(one)) {
+            float most = mostFrom(judge, one, bossShare), brings = isHeldBack(judge, one, damage) ? Math.min(damage, most) : damage;
+            DamageLimit.run(one, most, () -> Spells.strikeTrue(judge, one, brings));
+        } else Spells.strikeTrue(judge, one, damage);
         return outcome(one);
+    }
+
+    /** This stroke would not land now but wait (combat/FiledDamage: a Pending Approval on the judge). */
+    private static boolean isHeldBack(LivingEntity judge, LivingEntity one, float damage) {
+        return FiledDamage.wouldFile(one, judge instanceof Player player ? judge.damageSources().playerAttack(player) : judge.damageSources().mobAttack(judge), damage);
     }
 
     private static void kill(LivingEntity judge, LivingEntity one) {

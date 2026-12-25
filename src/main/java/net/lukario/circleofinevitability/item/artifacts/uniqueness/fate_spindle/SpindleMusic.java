@@ -47,6 +47,7 @@ public final class SpindleMusic {
             if (why != FateSpindle.End.SEALED) FateSymphony.stop(player);
             GrandSymphony.stop(player);
             SpindleFutures.end(player);
+            if (why == FateSpindle.End.DEATH) SpindleWords.died(player);
         });
     }
 

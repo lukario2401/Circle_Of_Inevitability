@@ -56,7 +56,7 @@ public final class Backlash implements UniquenessDrawback {
     @Override
     public Component describe() {
         return Component.literal("Fate's Backlash: a weave, a swap of fates, a Web, a Tangle and a Scar cost you health, more for a boss or from far off, and leave Wither for "
-                + SpindleTuning.BACKLASH_WITHER_SECONDS + " s. It never kills you, but with too little health left they fail.");
+                + SpindleTuning.BACKLASH_WITHER_SECONDS + " s. It never kills you, but with too little health left they fail (only the swap goes off all the same, and you owe more).");
     }
 
     /** Unsealed price 2, Torn threads: its line in the tooltip and when it acts. Backlash.pay tears them. */

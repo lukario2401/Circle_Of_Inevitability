@@ -57,9 +57,11 @@ public final class FateSpindleJudgementGameTests {
     static {
         FUNCTIONS.register("fate_spindle_judgement_stroke", () -> FateSpindleJudgementGameTests::stroke);
         FUNCTIONS.register("fate_spindle_judgement_boss", () -> FateSpindleJudgementGameTests::boss);
+        FUNCTIONS.register("fate_spindle_judgement_boss_held_back", () -> FateSpindleJudgementGameTests::bossHeldBack);
         FUNCTIONS.register("fate_spindle_judgement_player", () -> FateSpindleJudgementGameTests::player);
         FUNCTIONS.register("fate_spindle_judgement_strong", () -> FateSpindleJudgementGameTests::strong);
         FUNCTIONS.register("fate_spindle_judgement_blade_of_fate", () -> FateSpindleJudgementGameTests::bladeOfFate);
+        FUNCTIONS.register("fate_spindle_judgement_blade_raised", () -> FateSpindleJudgementGameTests::bladeRaised);
         FUNCTIONS.register("fate_spindle_judgement_blade_player", () -> FateSpindleJudgementGameTests::bladeOnPlayer);
         FUNCTIONS.register("fate_spindle_judgement_free_blade", () -> FateSpindleJudgementGameTests::freeBlade);
         FUNCTIONS.register("fate_spindle_judgement_free_blade_ends", () -> FateSpindleJudgementGameTests::freeBladeEnds);
@@ -187,6 +189,20 @@ public final class FateSpindleJudgementGameTests {
         h.succeed();
     }
 
+    /** Held back (a Pending Approval on the bearer) it lands when nothing caps it any more: it brings a boss its share, and no more. */
+    private static void bossHeldBack(GameTestHelper h) {
+        ServerPlayer p = bearer(h, FateSpindle.SEALED);
+        Mob boss = husk(h, 1, 2, 200, 50);
+        FiledDamage filing = FiledDamage.on(p).lasts(60).due(5).start();
+        h.addCleanup(ok -> filing.drop());
+        SpindleBlade.judge(p, boss);
+        h.assertTrue(near(boss, 50) && FiledDamage.waiting(boss).size() == 1, "It waits");
+        h.runAfterDelay(8, () -> {
+            h.assertTrue(boss.isAlive() && near(boss, 50 - 200 * SpindleTuning.STROKE_BOSS_SHARE), "Its share and no more: " + boss.getHealth());
+            h.succeed();
+        });
+    }
+
     /** A player dies of it as of any killing blow: a totem or a ward answers, once, and is not made worthless by a second blow. */
     private static void player(GameTestHelper h) {
         ServerPlayer p = bearer(h, FateSpindle.SEALED);
@@ -252,6 +268,30 @@ public final class FateSpindleJudgementGameTests {
             h.assertTrue(FateThreads.count(p, one) == 3, "The threads are kept");
             SpindleBlade.cutThrough(p, boss);
             h.assertTrue(near(boss, 200 - 200 * SpindleTuning.BLADE_BOSS_SHARE) && NoHeal.isApplied(boss), "A boss: 12% at most, " + boss.getHealth());
+            h.succeed();
+        });
+    }
+
+    /** Once raised it comes down in full, whatever the hand holds by then; without the spindle it never does. */
+    private static void bladeRaised(GameTestHelper h) {
+        ServerPlayer p = bearer(h, FateSpindle.SEALED);
+        Mob one = husk(h, 0, 2, 149, 149), two = husk(h, 2, 2, 149, 149);
+        ItemStack spindle = p.getMainHandItem();
+        strength(two);
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, one.getEyePosition());
+        h.assertTrue(SpindlePowers.castNow(p, "blade_of_fate"), "Raised");
+        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        p.getInventory().setItem(20, spindle);
+        h.runAfterDelay(FateSpindleFx.GREAT_BLADE_LANDS + 1, () -> {
+            h.assertTrue(near(one, 149 - SpindleTuning.BLADE_DAMAGE), "In full, though the spindle is in the bag: " + one.getHealth());
+            p.getInventory().setItem(20, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.MAIN_HAND, spindle);
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, two.getEyePosition());
+            h.assertTrue(SpindlePowers.castNow(p, "blade_of_fate"), "Raised again");
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        });
+        h.runAfterDelay(FateSpindleFx.GREAT_BLADE_LANDS * 2 + 3, () -> {
+            h.assertTrue(near(two, 149) && two.hasEffect(MobEffects.STRENGTH) && !NoHeal.isApplied(two), "Without it nothing comes down: " + two.getHealth());
             h.succeed();
         });
     }

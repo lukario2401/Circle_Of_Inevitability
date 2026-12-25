@@ -90,6 +90,9 @@ public final class Uniqueness {
         /** The corruption rose into a new level (also the first time). */
         default void levelReached(ServerLevel level, ServerPlayer player, Level reached) {}
 
+        /** Another power was picked in its sneak + R list. */
+        default void picked(ServerLevel level, ServerPlayer player, UniquePower power) {}
+
         // The looks of the shared boons and downsides (each has a plain look by default; override to give yours).
 
         /** It changed shape into 'form' (Uniqueness.form). */
