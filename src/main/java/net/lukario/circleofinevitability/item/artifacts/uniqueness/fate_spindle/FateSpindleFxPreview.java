@@ -50,6 +50,8 @@ public final class FateSpindleFxPreview {
             // the spindle itself
             new Show("unsealed", 130, (sl, you, t) -> {
                 FateSpindleFx.unsealed(you);
+                FateSpindleFx.ladiesStand(you);                                         // (as the Turning does)
+                FateSpindleFx.ladyLeads(you, GATHERER, 0);
                 Later.run(sl, 110, () -> FateSpindleFx.ladiesLeave(you));
             }),
             new Show("sealing", 100, (sl, you, t) -> {
@@ -78,7 +80,7 @@ public final class FateSpindleFxPreview {
                 FateSpindleFx.sensation(you, t.getEyePosition(), .3f);
                 Later.run(sl, 45, () -> FateSpindleFx.sensation(you, null, 1));
             }),
-            new Show("premonition", 50, (sl, you, t) -> FateSpindleFx.premonition(you, t, 40)),
+            new Show("premonition", 100, (sl, you, t) -> Later.times(sl, 0, 20, 4, i -> FateSpindleFx.premonition(you, t, 20))),
             new Show("read_ahead", 40, (sl, you, t) -> FateSpindleFx.readAhead(you, t)),
             new Show("fated_meeting", 60, (sl, you, t) -> FateSpindleFx.fatedMeeting(you, t, ahead(you, 9), ahead(you, 3))),
 
@@ -195,11 +197,17 @@ public final class FateSpindleFxPreview {
                 FateSpindleFx.symphonyBegins(you, 60);
                 Later.run(sl, 30, () -> FateSpindleFx.symphonyBroken(you));
             }),
-            new Show("grand_symphony", 520, (sl, you, t) -> {
+            new Show("grand_symphony", 370, (sl, you, t) -> {
+                int[] at = SpindleTuning.GRAND_MOVEMENTS;
                 FateSpindleFx.grandBegins(you, 24);
-                Later.times(sl, 50, 100, 3, i -> FateSpindleFx.grandMovement(you, i + 1, 24, i));
-                Later.run(sl, 350, () -> FateSpindleFx.grandCrescendo(you, 24, JUDGE));
-                Later.run(sl, 450, () -> FateSpindleFx.grandEnds(you, false));
+                for (int i = 0; i < 3; i++) {
+                    int movement = i;
+                    Later.run(sl, at[i], () -> FateSpindleFx.grandMovement(you, movement + 1, 24, movement));
+                }
+                Later.run(sl, at[3], () -> {
+                    FateSpindleFx.grandCrescendo(you, 24, JUDGE);
+                    FateSpindleFx.grandEnds(you, false);
+                });
             }),
             new Show("grand_broken", 130, (sl, you, t) -> {
                 FateSpindleFx.grandBegins(you, 24);

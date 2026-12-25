@@ -6,7 +6,6 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Showing;
 import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
-import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -153,7 +151,7 @@ public final class FateSpindleFx {
         return model.glow().unshaded().seeThrough();
     }
 
-    private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", FALLING = "fs_falling";
+    private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", FALLING = "fs_falling", RESTING = "fs_rest_", AIMS = "fs_aims";
     private static final String WEB_TAG = "fs_web", TIE_TAG = "fs_tie", SCAR_TAG = "fs_scar", BROKEN_TAG = "fs_broken", FEAR_TAG = "fs_fear", LIPS_TAG = "fs_lips", CLOTH_TAG = "fs_cloth", UNHEALED_TAG = "fs_unhealed",
             HAND_TAG = "fs_hand", CORD_TAG = "fs_cord", BEAT_TAG = "fs_anchor";
 
@@ -178,6 +176,8 @@ public final class FateSpindleFx {
     private static final Map<UUID, Web> WEBS = new HashMap<>();
     private static final Map<UUID, Tie> TIES = new HashMap<>();
     private static final Map<UUID, Mark> STANDING = new HashMap<>();
+    /** Who leads first (and in which round), told while the eye is still opening. */
+    private static final Map<UUID, int[]> FIRST = new HashMap<>();
     private static final Map<UUID, Clock> CLOCKS = new HashMap<>();
     /** How much of the ledger each bearer saw last (0..1). */
     private static final Map<UUID, Float> OWED = new HashMap<>();
@@ -245,13 +245,9 @@ public final class FateSpindleFx {
         return HERS[lady >= 0 && lady < 3 ? lady : 3];
     }
 
-    private static boolean isSpindle(ItemStack stack) {
-        return stack.getItem() instanceof UniquenessItem item && item.uniqueness() != null && "fate_spindle".equals(item.uniqueness().id());
-    }
-
     /** 1 when the spindle is in the hand on the player's right, -1 when it is in the one on the left. */
     private static int spindleSide(Player player) {
-        boolean off = isSpindle(player.getOffhandItem()) && !isSpindle(player.getMainHandItem());
+        boolean off = FateSpindle.isSpindle(player.getOffhandItem()) && !FateSpindle.isSpindle(player.getMainHandItem());
         return off == (player.getMainArm() == HumanoidArm.RIGHT) ? -1 : 1;
     }
 
@@ -391,10 +387,18 @@ public final class FateSpindleFx {
             ParticleShapes.slashBetween(sl, DRAWN.color(HERS[i] & 0xD0FFFFFF).delay(12 + i * 3).lifetime(24).sweep(6), foot.add(0, 4.2 * k, 0), foot);
         }
         SHOWN.going(sl, OPENING + player.getUUID(), player, 13, 27, t -> {
-            if (t == 0) return;
+            if (t == 13) SpindleLadies.stand(player);
+            if (t < 26) return;
             SHOWN.stop(OPENING + player.getUUID());
-            SpindleLadies.stand(player);
-        });
+            int[] first = FIRST.remove(player.getUUID());
+            if (first != null) ladyLeads(player, first[0], first[1]);
+        }, () -> FIRST.remove(player.getUUID()));
+    }
+
+    /** The eye is not opening any more: whoever was to stand up with it does not. */
+    private static void opened(Player player) {
+        SHOWN.stop(OPENING + player.getUUID());
+        FIRST.remove(player.getUUID());
     }
 
     /** It is being sealed: the threads wind back on and the eye closes for so long. */
@@ -423,11 +427,11 @@ public final class FateSpindleFx {
 
     /** True while music comes off the spindle (Fate Symphony, Grand Symphony). */
     static boolean isPlaying(Player player) {
-        return player != null && (SHOWN.isGoing(PLAYING + player.getUUID()) || SHOWN.isGoing(GRANDLY + player.getUUID()));
+        return player != null && (SHOWN.isGoing(PLAYING + player.getUUID()) || isGrand(player));
     }
 
     private static void endSealing(ServerLevel sl, Player player) {
-        SHOWN.stop(OPENING + player.getUUID());
+        opened(player);
         boolean was = SHOWN.stop(SEALING + player.getUUID());
         ParticleShapes.clearModels(sl, player, SEALING);
         if (was) hush(sl, chest(player), "sealing");
@@ -552,16 +556,31 @@ public final class FateSpindleFx {
         soundFor(player, side, "sensation", 0.45f + 0.5f * strong, 1.1f - 0.25f * strong);
     }
 
-    /** Danger Premonition: this one, or this shot, is aimed at the bearer. Only the bearer sees it glow. */
+    /** Danger Premonition: this one, or this shot, is aimed at the bearer: the eye opens over it, for the bearer alone (its outline is the caller's). */
     public static void premonition(ServerPlayer player, Entity aimer, int ticks) {
         ServerLevel sl = level(player);
         if (sl == null || aimer == null || aimer.level() != sl || aimer == player) return;
-        String key = aimer.getUUID().toString() + player.getUUID();
-        if (!SHOWN.rarely(sl, "aims" + key, Math.max(10, ticks)) || !SHOWN.few(sl, "aims" + player.getUUID(), 4)) return;
-        SpellFx.markFor(player, aimer, 0xFFD8E2EE, Mth.clamp(ticks, 5, 100));
+        String key = AIMS + aimer.getUUID() + player.getUUID();
+        boolean still = SHOWN.isGoing(key);                                                        // told again every second while it aims: the eye stays open
+        if (!still && !SHOWN.few(sl, "aims" + player.getUUID(), 4)) return;
+        int lasts = Mth.clamp(ticks, 10, 100) + 5;                                                 // a little longer than the way to the next call
         boolean shot = !(aimer instanceof LivingEntity);
-        ParticleShapes.modelOnFor(player, looking(shot ? 0.22f : 0.36f * sign(aimer), Mth.clamp(ticks, 24, 40)), aimer, new Vec3(0, aimer.getBbHeight() + (shot ? 0.3 : 0.55 * sign(aimer)), 0), facing(player, aimer), 0, 0);
+        float size = shot ? 0.22f : 0.36f * sign(aimer);
+        ModelFx eye = EYE.scale(size).lifetime(lasts + 4).tag(AIMS);
+        eye = still ? eye.key(0, ModelFx.pose().frame(3)) : eye.fade(2, 0).key(0, ModelFx.pose().frame(0).scale(0.6f)).key(4, ModelFx.pose().scale(1f), ModelFx.Ease.OUT).key(8, ModelFx.pose().frame(4), ModelFx.Ease.OUT).key(13, ModelFx.pose().frame(3));
+        overAimer(player, aimer, eye);
+        SHOWN.going(sl, key, player, lasts, lasts, t -> {}, () -> {
+            if (here(sl, aimer)) overAimer(player, aimer, shutting(size, 5, 6));
+        });
+        if (still || !SHOWN.rarely(sl, "aimed" + player.getUUID(), 10)) return;
         soundFor(player, aimer.position().distanceToSqr(player.position()) < 100 ? chest(aimer) : player.getEyePosition().add(chest(aimer).subtract(player.getEyePosition()).normalize().scale(8)), "premonition", 0.6f, 1f);
+    }
+
+    /** The eye over whoever aims at this viewer, for the viewer alone; the one that was there is gone. */
+    private static void overAimer(ServerPlayer viewer, Entity aimer, ModelFx eye) {
+        ParticleShapes.spawnFor(viewer, ModelFx.clearing(aimer, AIMS), aimer.position(), Vec3.ZERO);
+        double above = aimer.getBbHeight() + (aimer instanceof LivingEntity ? 0.55 * sign(aimer) : 0.3);
+        ParticleShapes.modelOnFor(viewer, eye, aimer, new Vec3(0, above, 0), facing(viewer, aimer), 0, 0);
     }
 
     /** Read Ahead: the blow misses, one thread of the striker is used up. */
@@ -942,8 +961,7 @@ public final class FateSpindleFx {
     /** The three women stand behind the bearer (call it when the spindle is unsealed in hand; it goes on until ladiesLeave). */
     public static void ladiesStand(Player player) {
         ServerLevel sl = level(player);
-        if (sl == null) return;
-        SHOWN.stop(OPENING + player.getUUID());
+        if (sl == null || SHOWN.isGoing(OPENING + player.getUUID())) return;                       // they come with the eye, and are heard in its sound
         SpindleLadies.stand(player);
         if (SHOWN.rarely(sl, "stand" + player.getUUID(), 40)) sound(sl, chest(player), "ladies_stand", 0.8f, 1f);          // 4, 12, 20
     }
@@ -952,7 +970,7 @@ public final class FateSpindleFx {
     public static void ladiesLeave(Player player) {
         ServerLevel sl = level(player);
         if (sl == null) return;
-        SHOWN.stop(OPENING + player.getUUID());
+        opened(player);
         SpindleLadies.leave(player);
         if (SHOWN.rarely(sl, "leave" + player.getUUID(), 40)) sound(sl, chest(player), "ladies_leave", 0.7f, 1f);
     }
@@ -961,6 +979,10 @@ public final class FateSpindleFx {
     public static void ladyLeads(Player player, int lady, int round) {
         ServerLevel sl = level(player);
         if (sl == null || lady < GATHERER || lady > JUDGE) return;
+        if (SHOWN.isGoing(OPENING + player.getUUID())) {                                           // first all three have to stand
+            FIRST.put(player.getUUID(), new int[]{lady, round});
+            return;
+        }
         SpindleLadies.leads(player, lady, round);
         Vec3 ground = groundUnder(player, sl);
         SpellFx.shockRing(sl, ground, 3.5 + 0.4 * Mth.clamp(round, 0, 5), HERS[lady], 14, 6);
@@ -1434,10 +1456,20 @@ public final class FateSpindleFx {
         ParticleShapes.modelOn(sl, SEAL.scale(3.4f * size * k).color(colorOf(lady) & 0xB0FFFFFF).lifetime(ticks).fade(8, 14).spin(-1f).tag(GRANDLY), player, new Vec3(0, 0.07, 0), player.getYRot(), 0, 0);
     }
 
+    private static boolean isGrand(Player player) {
+        return SHOWN.isGoing(GRANDLY + player.getUUID()) || SHOWN.isGoing(RESTING + player.getUUID());
+    }
+
     private static void stopsGrand(ServerLevel sl, Player player) {
         SHOWN.stop(GRANDLY + player.getUUID());
+        SHOWN.stop(RESTING + player.getUUID());
         ParticleShapes.clearModels(sl, player, GRANDLY);
         FateSpindleLook.mark(player);
+    }
+
+    /** What is heard of it stops: each movement is written longer than it may last, and the next one takes its place on a beat. */
+    private static void hushGrand(ServerLevel sl, Player player) {
+        for (String part : GRAND_PARTS) hush(sl, chest(player), part);
     }
 
     /** Grand Symphony: it begins and goes with the bearer. */
@@ -1445,6 +1477,8 @@ public final class FateSpindleFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         stopsPlaying(sl, player);
+        if (isGrand(player)) hushGrand(sl, player);
+        SHOWN.stop(RESTING + player.getUUID());
         staves(sl, player, 0, -1, MOVEMENT);
         for (int i = 0; i < 3; i++) {                                                              // grand_begins: three taps, at 0, 10 and 20
             int at = i * 10;
@@ -1478,10 +1512,11 @@ public final class FateSpindleFx {
             Vec3 foot = ground.add(Vec3.directionFromRotation(0, player.getYRot() + i * 360f / (3 + which)).scale(1.3));
             ParticleShapes.slashBetween(sl, DRAWN.color(colorOf(lady) & 0xD0FFFFFF).delay(i).lifetime(18).sweep(7), foot, foot.add(0, 2.2 + 0.4 * which, 0));
         }
+        hushGrand(sl, player);
         everywhere(sl, chest(player), HEARD, "grand_movement_" + which, 1.2f);
     }
 
-    /** The last movement. */
+    /** The last movement. It rings out by itself: grandEnds may be called at once. */
     public static void grandCrescendo(Player player, double radius, int lady) {
         ServerLevel sl = level(player);
         if (sl == null) return;
@@ -1501,26 +1536,39 @@ public final class FateSpindleFx {
             ParticleShapes.model(sl, LOOSENED.scale(2.4f * k).color(colorOf(lady)).lifetime(30).fade(0, 14).key(0, ModelFx.pose().frame(1).scale(0.4f)).key(9, ModelFx.pose().frame(2).scale(1f), ModelFx.Ease.OUT).key(30, ModelFx.pose().frame(3)), chest(player), player.getYRot(), 0, 0);
             ParticleShapes.burst(sl, NOTES, chest(player), 26, 0.12, 0.5);
         });
+        SHOWN.stop(GRANDLY + player.getUUID());
+        SHOWN.going(sl, RESTING + player.getUUID(), player, 9, MOVEMENT, t -> {
+            Vec3 at = player.position().add(Vec3.directionFromRotation(0, anyYaw(sl)).scale(1.5 + 4 * sl.getRandom().nextDouble()));
+            ParticleShapes.spawn(sl, NOTES, at.add(0, 0.6 + sl.getRandom().nextDouble(), 0), new Vec3(0, 0.06, 0));
+        }, () -> comesToRest(sl, player));
+        hushGrand(sl, player);
         everywhere(sl, chest(player), HEARD, "grand_crescendo", 1.4f);
     }
 
-    /** It is over. */
-    public static void grandEnds(Player player, boolean broken) {
-        ServerLevel sl = level(player);
-        if (sl == null) return;
-        boolean was = isPlaying(player);
+    /** The strings are wound up again. */
+    private static void comesToRest(ServerLevel sl, Player player) {
         stopsGrand(sl, player);
-        float k = tall(player);
-        if (broken) {
-            for (String name : GRAND_PARTS) hush(sl, chest(player), name);
-            if (was) ParticleShapes.modelOn(sl, STAVE.scale(STAVES[1] * k).color(0xFF8A92A4).lifetime(20).fade(0, 14).spin(-3f).key(20, ModelFx.pose().scale(1.3f).up(-0.8f), ModelFx.Ease.IN), player, new Vec3(0, 0.3, 0), player.getYRot(), 0, 0);        // the staves come down, gray
-            ParticleShapes.burst(sl, SNIPPET, chest(player), 14, 0.05, 0.2);
-            sound(sl, chest(player), "symphony_broken", 1.2f, 0.92f);
-            return;
-        }
-        ParticleShapes.modelOn(sl, winding(player, 26, 9f).key(0, ModelFx.pose().frame(0).scale(1.8f)).key(20, ModelFx.pose().frame(1).scale(0.9f), ModelFx.Ease.IN_OUT), player, Vec3.ZERO, 0, 0, 0);          // it is wound up again
+        if (!here(sl, player)) return;
+        ParticleShapes.modelOn(sl, winding(player, 26, 9f).key(0, ModelFx.pose().frame(0).scale(1.8f)).key(20, ModelFx.pose().frame(1).scale(0.9f), ModelFx.Ease.IN_OUT), player, Vec3.ZERO, 0, 0, 0);
         ParticleShapes.ring(sl, GLINT, chest(player), 0.8, 10, -0.03);
         everywhere(sl, chest(player), HEARD, "grand_ends", 1f);
+    }
+
+    /** It is over: played to its end, stopped, or broken off. */
+    public static void grandEnds(Player player, boolean broken) {
+        ServerLevel sl = level(player);
+        if (sl == null || !broken && SHOWN.isGoing(RESTING + player.getUUID())) return;           // the crescendo still rings
+        boolean was = isGrand(player);
+        stopsGrand(sl, player);
+        hushGrand(sl, player);
+        if (!broken) {
+            comesToRest(sl, player);
+            return;
+        }
+        float k = tall(player);
+        if (was) ParticleShapes.modelOn(sl, STAVE.scale(STAVES[1] * k).color(0xFF8A92A4).lifetime(20).fade(0, 14).spin(-3f).key(20, ModelFx.pose().scale(1.3f).up(-0.8f), ModelFx.Ease.IN), player, new Vec3(0, 0.3, 0), player.getYRot(), 0, 0);        // the staves come down, gray
+        ParticleShapes.burst(sl, HAND_SNIPPET, chest(player), 14, 0.05, 0.2);
+        sound(sl, chest(player), "symphony_broken", 1.2f, 0.92f);
     }
 
     /** Words of Fate: it freezes in fear for so long. */
@@ -2166,7 +2214,7 @@ public final class FateSpindleFx {
         String id = player.getUUID().toString();
         for (String loop : List.of("sealing", "symphony_rises", "river_flows"))
             if (SHOWN.isGoing((loop.equals("sealing") ? SEALING : loop.equals("river_flows") ? CARRIED : PLAYING) + id)) hush(sl, chest(player), loop);
-        if (SHOWN.isGoing(GRANDLY + id)) for (String part : GRAND_PARTS) hush(sl, chest(player), part);
+        if (isGrand(player)) hushGrand(sl, player);
         clean(sl, player);
         for (String tag : List.of(SEALING, PLAYING, GRANDLY, PRYING, LIPS_TAG, CLOTH_TAG, CORD_TAG, HAND_TAG)) ParticleShapes.clearModels(sl, player, tag);
         ScreenImages.hide(player, "fs_*");
@@ -2184,7 +2232,7 @@ public final class FateSpindleFx {
         unmark(player);
         for (Web web : List.copyOf(WEBS.values())) if (web.key.endsWith(id.toString())) for (LivingEntity one : List.copyOf(web.caught)) leaveWeb(one);
         for (Tie tie : List.copyOf(TIES.values())) if (id.equals(tie.by)) untie(tie.one);
-        STANDING.remove(id);
+        FIRST.remove(id);
         CLOCKS.remove(id);
         SHOWN.forget(id);
     }
@@ -2213,5 +2261,6 @@ public final class FateSpindleFx {
         OWED.clear();
         CLOCKS.clear();
         STANDING.clear();
+        FIRST.clear();
     }
 }
