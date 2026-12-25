@@ -158,6 +158,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Is it a full-moon night? | [`Spells.isFullMoonNight`](#1-spells-aiming-and-enemies) | `combat/` |
 | A hit that no shield, substitute or death ward stops | [`Spells.strikeThrough`](#1-spells-aiming-and-enemies) | `combat/` |
 | A hit that nothing softens at all: no raised shield, armor, Protection or Resistance (a decree, an execution) | [`Spells.strikeTrue`](#1-spells-aiming-and-enemies) | `combat/` |
+| The same against a player, where a totem or a ward may still answer | [`Spells.strikeWhole`](#1-spells-aiming-and-enemies) | `combat/` |
+| "What is below a tenth of its health ends", a named death, a judge's stroke: with one set of rules for bosses, players, friends and the strong | [`Executions`](#executions-who-may-be-ended-outright) | `combat/` |
+| Name the end of a creature that comes 30 seconds later (the Eternal Edict), with a price and a strength of your own | [`EternalEdictVoice`](#eternaledictvoice-an-end-named-by-something-else) | `eternal_edict/` |
 | "Burns evil and undead" in one call | [`Spells.isEvil`](#1-spells-aiming-and-enemies) | `combat/` |
 | Particles only one player sees (a trail for the hunter) | `ParticleShapes.spawnFor(viewer, particle, at, velocity)` | `particles/fx/` |
 | A model only one player sees (an eye over what they watch) | `ParticleShapes.modelFor(viewer, model, at, yaw, pitch, roll)`, `modelOnFor(viewer, model, entity, offset, yaw, pitch, roll)` | `particles/fx/` |
@@ -458,6 +461,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 | `canBeChosen(entity)` | `false` for one an ability may not pick as its target (an `Unnoticed` mind) though it is there. The aiming above already asks it; ask it yourself when you pick a target another way |
 | `strikeThrough(player, target, damage)` | Like `strike`, but no `Dome` shield softens it, no `Substitute` takes it and no `DeathWard` saves from it (none of them is used up). `isPiercing(entity)` is `true` while one lands: a shield or ward of your own should let it through too |
 | `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`BlackEmperorPathwaySovereign`) |
+| `strikeWhole(player, target, damage)` | A `strikeTrue` that whatever saves from death may still answer: nothing softens it, but a `Substitute`, a `DeathWard` or a totem has its say. For harm past armor to a player, who can always still be saved ([`Executions`](#executions-who-may-be-ended-outright)) |
 | `isSpellHit(entity)` | `true` while any of the three strikes above is landing on it. Such a hit looks like a player's attack to the game; this tells it from a swing in a hurt event (an Imperative: Reality halves only abilities) |
 | `cleanse(entity)` | Every harmful potion effect off, the fire out, and every status that listens to [`Cleansing`](#cleansing) (Corrosion, and any of your own) |
 | `lightNear(sl, center, radius, minLight)` | The blocks giving off at least `minLight` light (torch 14, lantern and glowstone 15) within `radius` (8 at most: every block is looked at), nearest first |
@@ -6548,6 +6552,60 @@ SpellSeal.canSeal(last);   SpellSeal.ticksLeft(target, last);   SpellSeal.unseal
 - Logging out does not help. Forgotten when the server stops.
 
 Used by the Second Law Pathway's It Is Obsolete.
+
+### Executions: who may be ended outright
+
+One set of rules for every power that judges, so that no two of them disagree about bosses, players and the strong.
+
+```java
+Executions.mayJudge(judge, one)              // alive and an enemy: never a friend, a creative player or a spectator
+Executions.stroke(judge, one, 80, .12f)      // 80 that nothing softens; a boss loses at most 12% of its full health
+Executions.finish(judge, one, .1f, .04f)     // whoever is below 10% of their health (a boss: 4%) ends
+Executions.end(judge, one, .3f)              // its end has come, whatever health it has; a boss loses 30%
+Executions.isBelow(judge, one, .1f, .04f)    // would finish end it?
+Executions.resisted(judge, one)              // 1, or 15% less for each Sequence it stands above the judge (0.4 at least)
+Executions.justSaved(player)                 // something kept them from dying within the last second
+```
+
+The three that judge answer `SPARED` (may not be judged, or not below the line), `STRUCK` or `ENDED`.
+
+| Who | What happens |
+| --- | --- |
+| An ordinary creature | dies as an execution kills (`Spells.execute`): no ward, shield or armor helps |
+| A boss | never dies outright. `stroke` and `end` take their share at most and always leave it 1 health (`SLIVER`). Only `finish` ends one, when it is already below the boss's own line; pass 0 for "no boss, ever" |
+| A player | dies of an ordinary killing blow that nothing softens (`Spells.strikeWhole`), so every save is asked. For a second after one, `finish` leaves them alone: a totem leaves half a heart, and a second blow would make it worthless |
+| One of a stronger Sequence | takes less from a `stroke` (and the boss's share shrinks), its line lies lower, and `end` costs it a share of its health instead of its life |
+| A friend, a creative player, a spectator | nothing |
+
+- A stroke is one blow. If you answer a blow with one, wait a tick (`Later`), or it lands inside the other.
+- If a boss must not end by your own stroke, ask `finish` before it, not after.
+- Held back by a `FiledDamage` it lands later as what it was, and is not judged again.
+
+Used by The Fate Spindle: the Judge's blade, Blade of Fate and The Last Edict. Tests: `-PonlyTests=fate_spindle_judgement`.
+
+### EternalEdictVoice: an end named by something else
+
+The Eternal Edict of the Pathway of that name (list of whom, choice of an end, 30 seconds, waiting for one who can't be found, timers,
+words and looks), spoken by an artifact or another power with a price and a strength of its own:
+
+```java
+static final EternalEdictVoice MINE = new EternalEdictVoice("my_edict") {        // once, in a static field; the id names its timers
+    @Override protected int threads() { return 5; }                               // FateThreads that must be held of it
+    @Override protected String refuses(ServerPlayer player) { return null; }      // why not now (null: go on)
+    @Override protected boolean pays(ServerPlayer player, LivingEntity target, End end) { ... }   // the price, when an end is named
+    @Override protected boolean kills(ServerPlayer player, LivingEntity target) { ... }           // what "it dies" means
+    @Override protected int lasts(ServerPlayer player, LivingEntity target, int ticks) { ... }    // sleep, exile, service
+    // also describe, undoes, and named / comes / undone for looks of its own beside the Pathway's
+};
+MINE.open(player, level);                    // the list; while an end is on its way: take the word back
+MINE.speak(player, target, End.SLEEP);       // at once and for nothing. False: that one's end is already named
+MINE.takeBack(player, "Why it is undone.");  MINE.hasten(player);  MINE.isSpoken(player);  MINE.spokenFor(player);
+```
+
+Each player has one end on its way for each voice. All voices share one record: a creature whose end was named by one voice can't be named by
+another, nor by a second player's lent voice; whoever comes second is told so. `EternalEdictJudgement.OWN` is the Pathway's own. The
+caster's death, logout and Sever's cut future undo every voice's; anything else (an artifact put away) is for you: call `takeBack`.
+Used by The Fate Spindle's Last Edict (`SpindleLastEdict`).
 
 ### NaturalDeath
 

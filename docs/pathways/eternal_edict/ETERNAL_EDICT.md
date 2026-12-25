@@ -210,6 +210,9 @@ It dies (a boss loses 35% of its health; a player can still be saved by what sav
 the world for a minute, it serves you for 3 minutes (a player cannot harm you for one), or it is forgiven: healed, cleansed, and
 at peace with you for a day.
 
+The Fate Spindle's Last Edict is the same edict spoken by the spindle (`EternalEdictVoice`: its own price, times and boss share). A
+creature whose end it has named can't be named by The Eternal Edict, and the other way round.
+
 ## The Mythical Form (key 6)
 
 Your own body is hidden and the women in white stand in its place. Every other ability still works.

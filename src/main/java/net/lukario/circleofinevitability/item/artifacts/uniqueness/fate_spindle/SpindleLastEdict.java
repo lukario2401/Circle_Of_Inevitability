@@ -91,6 +91,7 @@ public final class SpindleLastEdict {
 
         @Override
         protected void named(ServerPlayer player, LivingEntity target, End end, int ticks) {
+            if (end != End.FORGIVEN) SpindleFoes.fought(player);        // it is an attack: the eye can't be closed on it at once
             FateSpindleFx.lastEdictNamed(player, target, look(end), ticks);
         }
 
