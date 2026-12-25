@@ -85,6 +85,11 @@ public final class ModItems {
     public static final RegistryObject<Item> CHAOS_MIST = net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMist.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist.ChaosMist.ID).rarity(Rarity.EPIC));
 
+    /** The Last Hourglass, the Uniqueness of the Second Law Pathway: cracked glass and grey living sand, sealed or
+     *  unsealed, nothing to cast (item/artifacts/uniqueness/last_hourglass/LastHourglass). */
+    public static final RegistryObject<Item> LAST_HOURGLASS = net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglass.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglass.ID).rarity(Rarity.EPIC));
+
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",
             () -> new net.lukario.circleofinevitability.item.artifacts.MonocleItem(properties("monocle")

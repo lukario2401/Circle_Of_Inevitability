@@ -1,0 +1,129 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
+
+/**
+ * Every number of The Last Hourglass in one place, one section for each part (docs/LAST_HOURGLASS_TUNING.md, part 10,
+ * lists them for players). Plain statics, not final, so a game test or a quick balance experiment can change one and
+ * put it back. Read them where they are used, times LastHourglass.power(player) where strength matters.
+ * The first values are the ones of the plan; each part owns its section and adds what it needs.
+ */
+public final class HourglassTuning {
+    private HourglassTuning() {}
+
+    // =========================
+    // Part 1: core
+    // =========================
+
+    /** Effects at full strength in either hand, half anywhere else on you. */
+    public static float AWAKE_POWER = 1f, CARRIED_POWER = .5f;
+    /** Seconds after the last blow before the glass can be sealed again. */
+    public static int SEAL_CALM_SECONDS = 30;
+    /** A fight is over this long after its last blow (HourglassFoes.inFight, fightTicks). */
+    public static int FIGHT_MEMORY_SECONDS = 10;
+    // (end of part 1)
+
+    // =========================
+    // Part 2: Living Sand, Changing Sand
+    // =========================
+
+    public static int SAND_SYMPTOMS = 4, SAND_SYMPTOMS_UNSEALED = 8;
+    /** A Second Law player spreads their own Strain, this much stronger. */
+    public static float OWN_STRAIN = 1.5f;
+    /** Changing Sand: a sick enemy infects within this many blocks. */
+    public static double WIND_REACH = 4;
+    // (end of part 2)
+
+    // =========================
+    // Part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete
+    // =========================
+
+    /** Seconds of fight at which each Hour begins, and how long out of a fight before the count begins anew. */
+    public static int NOON_AT = 20, DUSK_AT = 60, MIDNIGHT_AT = 120, HOURS_FORGET_SECONDS = 30;
+    /** Long Fight: seconds fought before a foe slows, its gear rusts, Old Age starts. */
+    public static int LONG_SLOWS_AT = 20, LONG_RUSTS_AT = 40, LONG_OLD_AGE_AT = 60;
+    public static float NO_OUTCOME_CHANCE = .15f;
+    /** River's Pace: shots at you keep this share of their speed. */
+    public static float RIVER_SHOT_SPEED = 1 / 3f;
+    /** Obsolete: used this many times, it stops working on you for this long. */
+    public static int OBSOLETE_AFTER = 3, OBSOLETE_SECONDS = 60;
+    // (end of part 3)
+
+    // =========================
+    // Part 4: Entropy, One Way, HourglassRot, Ash Desert
+    // =========================
+
+    public static double ENTROPY_RANGE = 24;
+    public static float ENTROPY_ROT = 2;
+    public static double ONE_WAY_RANGE = 16;
+    public static double ASH_RADIUS = 24;
+    // (end of part 4)
+
+    // =========================
+    // Part 5: Pending Approval, Passed Down, Equilibrium, Great Equilibrium
+    // =========================
+
+    public static int FILED_TICKS = 60;
+    /** A filed hit never lands if you have moved this far. */
+    public static double FILED_DODGE_BLOCKS = 6;
+    public static float PASSED_DOWN_SHARE = .5f;
+    public static float EQUILIBRIUM_BELOW = .4f;
+    public static int EQUILIBRIUM_EVERY_SECONDS = 60;
+    // (end of part 5)
+
+    // =========================
+    // Part 6: One Virus, Sand Selves
+    // =========================
+
+    public static int ONE_VIRUS_EVERY_SECONDS = 300;
+    public static float ONE_VIRUS_HEALTH = .5f;
+    /** Sand Selves: one for every so many new infections, at most so many. */
+    public static int SELF_EVERY_INFECTIONS = 10, SELVES_MOST = 3;
+    // (end of part 6)
+
+    // =========================
+    // Part 7: Outbreak, Collapse, Hollow Leader, Sand Husks
+    // =========================
+
+    public static int OUTBREAK_SICK = 4, OUTBREAK_EVERY_SECONDS = 30;
+    public static int HOLLOW_LEADER_SECONDS = 15;
+    public static int HUSKS_MOST = 6, HUSK_SECONDS = 60;
+    // (end of part 7)
+
+    // =========================
+    // Part 8: Small and Great Ragnarok, Certain Death
+    // =========================
+
+    public static float RAGNAROK_BELOW = .25f;
+    public static int RAGNAROK_FOES = 5, RAGNAROK_EVERY_SECONDS = 600;
+    public static int SMALL_SECONDS = 15, GREAT_SECONDS = 30;
+    public static double GREAT_RADIUS = 48;
+    /** At the end everyone at this much Rot dies. */
+    public static float RAGNAROK_ROT = 75;
+    /** Certain Death: ready after so long without landing a blow. */
+    public static int CERTAIN_DEATH_AFTER_SECONDS = 10;
+    // (end of part 8)
+
+    // =========================
+    // Part 9: looks and sounds
+    // =========================
+
+    // (end of part 9)
+
+    // =========================
+    // Part 10: downsides and unsealed prices
+    // =========================
+
+    /** One Way holds you too: no natural healing while an enemy is this near. */
+    public static double NO_HEALING_RANGE = 16;
+    /** Slow start: this much less damage in the first seconds of a fight. */
+    public static float SLOW_START_LESS = .3f;
+    public static int SLOW_START_SECONDS = 10;
+    /** Aging: Rot for each minute of fighting, and at each new Hour while unsealed. */
+    public static float AGING_PER_MINUTE = 1, AGING_PER_HOUR = 5;
+    /** Rot from the downsides never goes past this, so it never kills by itself. */
+    public static float AGING_STOPS_AT = 70;
+    /** Lost for good: health points lost per save, and the least max health left. */
+    public static float LOST_PER_SAVE = 2, LOST_LEAVES = 10;
+    /** Unsealed, golden apples still heal this share. */
+    public static float GOLDEN_APPLE_SHARE = .5f;
+    // (end of part 10)
+}

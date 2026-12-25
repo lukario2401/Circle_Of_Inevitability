@@ -120,7 +120,9 @@ public final class BeyonderMobRules {
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathway.PATHWAY,
                     ModItems.WHEEL_OF_FORTUNE),                              // the Wheel of Fortune, a bone die
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.PATHWAY,
-                    ModItems.CHAOS_MIST));  // the Mist Sphere, glass and fog
+                    ModItems.CHAOS_MIST),  // the Mist Sphere, glass and fog
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.PATHWAY,
+                    ModItems.LAST_HOURGLASS));                               // the Last Hourglass, cracked glass and sand
 
     /**
      * Uniquenesses of another Pathway, dropped by the bosses of Pathways near it, beside (not instead of) their own: the

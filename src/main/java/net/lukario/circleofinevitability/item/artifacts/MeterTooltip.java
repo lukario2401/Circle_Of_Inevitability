@@ -32,6 +32,10 @@ public final class MeterTooltip {
                         : u.isWorn()
                         ? "Wear it. Uniqueness key (R): cast the selected ability; sneak + key: choose one."
                         : "Right-click: cast the selected ability. Sneak + right-click: choose one.").withStyle(ChatFormatting.GRAY))
+                .line(stack -> !u.isPassive() || !u.hasModes() ? null : Component.literal("Now: ").withStyle(ChatFormatting.GRAY)
+                        .append(u.level(u.mode(stack)).label())
+                        .append(Component.literal(" · sneak + right-click in hand: "
+                                + u.level((u.mode(stack) + 1) % levels.size()).name()).withStyle(ChatFormatting.DARK_GRAY)))
                 .line(stack -> !u.hasForms() ? null : Component.literal("Form: ").withStyle(ChatFormatting.GRAY)
                         .append(u.form(u.form(stack)).label())
                         .append(Component.literal(" · sneak + right-click, first row: change into the "
@@ -73,7 +77,9 @@ public final class MeterTooltip {
                                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
                 })
                 .section(HiddenTooltip.Key.CTRL, "the details", s -> {
-                    if (u.meterHidden()) {                     // read by colour alone: no numbers, the colours in order
+                    if (u.hasNoMeter()) {                      // nothing grows: what it runs on instead
+                        s.line(Component.literal("It has no meter. " + u.noMeterHint()).withStyle(ChatFormatting.GRAY));
+                    } else if (u.meterHidden()) {                     // read by colour alone: no numbers, the colours in order
                         net.minecraft.network.chat.MutableComponent legend = Component.literal("Its " + u.meter().toLowerCase(java.util.Locale.ROOT)
                                 + " shows only as a colour, deepening: ").withStyle(ChatFormatting.GRAY);
                         for (int i = 0; i < levels.size(); i++)
@@ -92,7 +98,7 @@ public final class MeterTooltip {
                                 + u.gatesText() + ".").withStyle(ChatFormatting.GRAY));
                     if (!u.scalesText().isEmpty()) s.line(Component.literal("Always: " + stats(u)).withStyle(ChatFormatting.GRAY));
                     if (u.hasForms()) s.line(Component.literal(forms(u)).withStyle(ChatFormatting.GRAY));
-                    s.line(Component.literal(u.meterHidden()
+                    if (!u.hasNoMeter()) s.line(Component.literal(u.meterHidden()
                             ? "By the hotbar its " + u.meter().toLowerCase(java.util.Locale.ROOT) + " burns in that colour, with no number."
                             : "The counter by the hotbar shows the " + u.meter().toLowerCase(java.util.Locale.ROOT)
                             + " and its level. Command: /uniqueness meter <0-100>.").withStyle(ChatFormatting.DARK_GRAY));

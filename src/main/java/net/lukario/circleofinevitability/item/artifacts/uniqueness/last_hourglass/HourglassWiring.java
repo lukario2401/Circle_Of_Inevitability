@@ -1,0 +1,61 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
+
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+
+/**
+ * Where the parts of The Last Hourglass are joined. connect() runs once, from LastHourglass's static block, so every
+ * hook is in place as soon as the item is registered. Each part adds its lines in its own section only (small edits,
+ * pull first): its boons (glass.boon(...)), its downsides (glass.drawback(...)) and its hooks and listeners.
+ *
+ * An unsealed-only boon or downside answers LastHourglass.UNSEALED from minLevel(). The order of the sections is the
+ * order in which boons hear a blow: the first one that saves from death wins (part 6).
+ *
+ * Who owns what: /mnt/project-files/second-law/CONTRACT.md, "Split".
+ */
+public final class HourglassWiring {
+    private static boolean connected;
+
+    private HourglassWiring() {}
+
+    /** Joins the parts. Safe to call more than once. */
+    public static synchronized void connect() {
+        Uniqueness glass = LastHourglass.UNIQUENESS;                // (loads it first when called from elsewhere)
+        if (connected) return;
+        connected = true;
+
+        // ---- part 1: core, modes, foes (declared in LastHourglass itself)
+        // (end of part 1)
+
+        // ---- part 2: Living Sand, Changing Sand
+        // (end of part 2)
+
+        // ---- part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete
+        // (end of part 3)
+
+        // ---- part 4: Entropy, One Way (enemies), HourglassRot, Ash Desert
+        // (end of part 4)
+
+        // ---- part 5: Pending Approval, Passed Down, Equilibrium, Great Equilibrium
+        // (end of part 5)
+
+        // ---- part 6: Sand Selves, One Virus (saves, in this order)
+        // (end of part 6)
+
+        // ---- part 7: Outbreak, Collapse, Hollow Leader, Sand Husks
+        // (end of part 7)
+
+        // ---- part 8: Small and Great Ragnarok, Certain Death
+        // (end of part 8)
+
+        // ---- part 9: looks and sounds (server-side listeners, if any)
+        // (end of part 9)
+
+        // ---- part 10: downsides and unsealed prices
+        // (end of part 10)
+    }
+
+    /** True once the parts are joined. For tests. */
+    public static boolean connected() {
+        return connected;
+    }
+}

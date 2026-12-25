@@ -1,0 +1,7 @@
+{
+  "credit": "Placeholder from part 1: part 9 draws the real one",
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "circle_of_inevitability:item/last_hourglass"
+  }
+}
