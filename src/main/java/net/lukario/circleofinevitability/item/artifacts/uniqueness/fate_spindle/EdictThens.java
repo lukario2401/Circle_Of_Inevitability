@@ -4,15 +4,13 @@ import net.lukario.circleofinevitability.combat.Deeds;
 import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Intentions;
 import net.lukario.circleofinevitability.combat.Later;
+import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Support;
 import net.lukario.circleofinevitability.fate.FortuneBars;
 import net.lukario.circleofinevitability.status.Misfortune;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,7 +44,7 @@ final class EdictThens {
         blessing("good_luck", "meet with good luck", "A little Fortune and Luck, up to a point.", b ->
                 fill(b, FortuneBars.Bar.FORTUNE, SpindleTuning.EDICT_FORTUNE, SpindleTuning.EDICT_FORTUNE_MOST)
                         | fill(b, FortuneBars.Bar.LUCK, SpindleTuning.EDICT_LUCK, SpindleTuning.EDICT_LUCK_MOST));
-        harm("lightning", "be struck by lightning", "Half a second later, wherever it is then, and it burns.", b -> {
+        harm("lightning", "be struck by lightning", "Half a second later, wherever it is then, and it burns. Your own side does not burn.", b -> {
             Later.run(b.level, SpindleTuning.EDICT_BOLT_TICKS, () -> bolt(b));
             return true;
         });
@@ -91,11 +89,12 @@ final class EdictThens {
     }
 
     private static boolean illLuck(Breach b) {
-        int levels = Math.max(1, Math.round(SpindleTuning.EDICT_MISFORTUNE * b.strength)), ticks = SpindleTuning.EDICT_MISFORTUNE_TICKS;
+        int levels = Math.max(1, Math.round(SpindleTuning.EDICT_MISFORTUNE * b.strength)), most = SpindleTuning.EDICT_MISFORTUNE_MOST, ticks = SpindleTuning.EDICT_MISFORTUNE_TICKS;
+        boolean hexed = fill(b, FortuneBars.Bar.HEX, SpindleTuning.EDICT_HEX, SpindleTuning.EDICT_HEX_MOST);
+        if (!b.isOwnSide()) return Misfortune.add(b.who, b.writer, levels, most, ticks) > 0 || hexed;
         // a law is an explicit word: it reaches friends and the writer too
-        int now = b.isOwnSide() ? Misfortune.addDeliberate(b.who, b.writer, levels, ticks) : Misfortune.add(b.who, b.writer, levels, SpindleTuning.EDICT_MISFORTUNE_MOST, ticks);
-        FortuneBars.add(b.who, FortuneBars.Bar.HEX, SpindleTuning.EDICT_HEX * b.strength);
-        return now > 0;
+        int room = most - Misfortune.level(b.who);
+        return room > 0 && Misfortune.addDeliberate(b.who, b.writer, Math.min(levels, room), ticks) > 0 || hexed;
     }
 
     /** So much more of it, but never past 'most' by a law. */
@@ -106,17 +105,14 @@ final class EdictThens {
         return true;
     }
 
+    /** Not when the writer is gone by then. */
     private static void bolt(Breach b) {
-        if (!b.who.isAlive() || b.who.isRemoved() || b.who.level() != b.level || !Spells.casterStillHere(b.writer, b.level)) return;
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(b.level, EntitySpawnReason.TRIGGERED);
-        if (bolt != null) {                                                     // for the eye and the ear only: no fire, no charged creepers
-            bolt.snapTo(b.who.position());
-            bolt.setVisualOnly(true);
-            b.level.addFreshEntity(bolt);
-        }
+        if (!Spells.casterStillHere(b.who, b.level) || !Spells.casterStillHere(b.writer, b.level)) return;
+        SpellFx.bolt(b.level, b.who.position());                                // for the eye and the ear; the harm is the law's
         FateSpindleFx.lightning(b.writer, b.who);
         b.harm(SpindleTuning.EDICT_BOLT);
-        if (b.who.isAlive()) b.who.igniteForSeconds(SpindleTuning.EDICT_BOLT_BURNS);
+        if (!b.who.isAlive()) return;
+        if (!b.isOwnSide()) b.who.igniteForSeconds(SpindleTuning.EDICT_BOLT_BURNS);   // (fire would not stop before it kills)
         Deeds.excuse(b.who, SpindleTuning.EDICT_REELS);                         // it reels from this too
     }
 }

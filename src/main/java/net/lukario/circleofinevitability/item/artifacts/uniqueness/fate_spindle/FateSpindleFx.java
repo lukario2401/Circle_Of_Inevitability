@@ -181,6 +181,9 @@ public final class FateSpindleFx {
     /** Broken three times: the Judge's blade comes down on the breaker. */
     public static void edictPunishes(Player player, LivingEntity breaker) {}
 
+    /** A law that blesses came true on this one (the bearer or a friend, or a foe under a law for everyone), with this Then (its id). */
+    public static void edictBlesses(Player player, LivingEntity blessed, String then) {}
+
     /** This Edict no longer stands. */
     public static void edictEnds(Player player, int slot) {}
 

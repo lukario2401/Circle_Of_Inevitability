@@ -122,6 +122,51 @@ public final class SpindleTuning {
     // =========================
     // Part 5: the Edicts
     // =========================
+
+    /** How far round the bearer their laws reach, and how near everybody hears them whether they see the bearer or not (blocks). */
+    public static double EDICT_RANGE = 48, EDICT_HEARD = 16;
+    /** How long a law stands (ticks), how many of one bearer's at once, and how long between two writings. Each costs DEBT_LAW (part 10). */
+    public static int EDICT_LASTS = 1200, EDICT_MOST = 3, EDICT_WAIT = 400;
+    /** One creature breaks one law (or is blessed by it) at most once in so long, a boss in so long. */
+    public static int EDICT_PAUSE = 40, EDICT_PAUSE_BOSS = 80;
+    /** What a law did to somebody still makes them reel for so long after it: nothing they do in it is a deed, for no law of anybody's. */
+    public static int EDICT_REELS = 10;
+    /** Broken so often by the same one, the Judge comes (for the same boss once in STROKE_BOSS_EVERY_SECONDS, whatever it breaks)... */
+    public static int EDICT_BREACHES = 3;
+    /** ...but never for a friend or a creature that is nobody's enemy: for them that breach is answered so many times as hard. */
+    public static float EDICT_THIRD = 2;
+    /** Breaking your own costs this share of max health besides (Backlash.take: never the last half heart). */
+    public static float EDICT_OWN_PRICE = .15f;
+
+    /** How strong a law for everyone is, and what of its harm lands on the writer, their friends and servants (it kills none of them), and on a boss. */
+    public static float EDICT_EVERYONE = 4 / 3f, EDICT_OWN_SHARE = .5f, EDICT_BOSS = .5f;
+    /** What the Sequence gap can make of it: SequenceGap.scale, between these. */
+    public static double EDICT_GAP_LEAST = .5, EDICT_GAP_MOST = 1.3;
+
+    /** Hurt: so much, and this share of its max health besides, that at most. */
+    public static float EDICT_HURT = 6, EDICT_HURT_SHARE = .06f, EDICT_HURT_MOST = 14;
+    /** Thrown back: blocks a tick away and up (a boss half), and the damage to what can't be moved. */
+    public static double EDICT_THROW = 1.4, EDICT_THROW_UP = .45;
+    public static float EDICT_THROW_INSTEAD = 8;
+    /** Silenced, slowed (and how much: III), kept from doing it again: ticks. A boss half of it, a player 70%. */
+    public static int EDICT_SILENCE_TICKS = 120, EDICT_SLOW_TICKS = 160, EDICT_SLOW = 2, EDICT_BAN_TICKS = 200;
+    /** Healed: health. */
+    public static float EDICT_HEAL = 6;
+    /** Threads given up. */
+    public static int EDICT_THREADS = 1;
+    /** Ill luck: levels of Misfortune and how long they last (ticks), Hex, and the most of each that laws can bring somebody to. */
+    public static int EDICT_MISFORTUNE = 2, EDICT_MISFORTUNE_TICKS = 600, EDICT_MISFORTUNE_MOST = 6;
+    public static double EDICT_HEX = 12, EDICT_HEX_MOST = 100;
+    /** Good luck: Fortune and Luck, and the most of each that laws can bring somebody to. */
+    public static double EDICT_FORTUNE = 1, EDICT_FORTUNE_MOST = 6, EDICT_LUCK = 8, EDICT_LUCK_MOST = 100;
+    /** Lightning: how long after the breach (ticks), its damage, and how long it burns (seconds; the bearer's own side not at all). */
+    public static int EDICT_BOLT_TICKS = 10, EDICT_BOLT_BURNS = 3;
+    public static float EDICT_BOLT = 14;
+
+    /** How often a bearer's laws look round for who is there (ticks), how many they look for along a line of sight each time... */
+    public static int EDICT_BEAT = 10, EDICT_LOOKS = 12;
+    /** ...how many breaches they answer in one tick (the rest wait for the next), and how many can wait; past that they go unanswered. */
+    public static int EDICT_ANSWERS = 16, EDICT_WAITING = 160;
     // (end of part 5)
 
     // =========================
