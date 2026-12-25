@@ -105,7 +105,8 @@ final class SpindleAround {
     static void leads(Player player, int lady, int round) {
         State state = state(player, true);
         if (state == null || lady < 0 || lady > 2) return;
-        if (state.lead == lady && state.round == round && state.done == 0) return;
+        if (state.stands && state.lead == lady && state.round == round && state.done == 0) return;
+        state.stands = true;                                                // (whoever leads is there)
         state.lead = lady;
         state.round = Math.clamp(round, 0, 5);
         state.done = 0;

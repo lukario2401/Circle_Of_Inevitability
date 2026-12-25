@@ -132,6 +132,21 @@ final class EdictWordsLine {
         return w;
     }
 
+    /** Its words; one that is wider than a row in pieces. */
+    private static List<String> words(String plain) {
+        List<String> out = new ArrayList<>();
+        for (String word : plain.split(" +")) {
+            int from = 0;
+            for (int to = 2; to <= word.length(); to++) {
+                if (width(word.substring(from, to)) <= WIDEST) continue;
+                out.add(word.substring(from, to - 1));
+                from = to - 1;
+            }
+            if (from < word.length()) out.add(word.substring(from));
+        }
+        return out;
+    }
+
     /** As few rows as it fits in, about equally long; what is too long for all of them ends in dots. */
     private static List<String> rows(String plain) {
         float all = width(plain);
@@ -139,8 +154,7 @@ final class EdictWordsLine {
         float target = Math.min(WIDEST, all / want * 1.08f + 12);
         List<String> out = new ArrayList<>();
         StringBuilder row = new StringBuilder();
-        for (String word : plain.split(" +")) {
-            if (word.isEmpty()) continue;
+        for (String word : words(plain)) {
             if (!row.isEmpty() && width(row + " " + word) > (out.size() < want - 1 ? target : WIDEST)) {
                 out.add(row.toString());
                 row.setLength(0);
@@ -283,6 +297,7 @@ final class EdictWordsLine {
 
     /** Draws it at that place, the camera at cx, cy, cz. detail: 1 near, 0 far; world: how light it is there, 0..1. */
     void draw(LiveMesh soft, LiveMesh glow, Place at, double cx, double cy, double cz, float partial, float detail, float world) {
+        if (strokes.isEmpty()) return;
         float t = age + partial, sewn = clamp((t - 2) / sewing()), head = sewn * length;
         float loose = undone < 0 ? 0 : (undone + partial) / UNDONE, red = lerp(partial, jerkO, jerk), k = at.size, turn = at.bent / k;
         // a straight look at it: +x to the viewer's right, +z toward them

@@ -319,6 +319,13 @@ final class LadiesFigure {
                     float wave = (float) Math.pow(q, 1.25) * sin(s.age * .055f - q * 5 + side * 1.6f + phase);
                     x = -sin(angle) * wide + o.x + wave * .045f - s.dragX * q * .30f;
                     z = -cos(angle) * deep + lerp(hug, -.012f + SPINE[1], o.z) - o.trails * away - .030f * q * (1 + wave) - s.dragZ * q * .45f;
+                    if (hug > .999f) {                                                        // whatever sways it, it stays outside the cloth
+                        float least = .026f + .024f * q, ex = (x - o.x) / (o.wide * crest + least), ez = (z - o.z + o.trails * away) / (o.deep * crest + least), in = (float) Math.sqrt(ex * ex + ez * ez);
+                        if (in < 1 && in > .2f) {
+                            x = o.x + (x - o.x) / in;
+                            z = o.z - o.trails * away + (z - o.z + o.trails * away) / in;
+                        }
+                    }
                     x *= 1 + run * 1.15f;
                     z -= run * (.95f - .25f * side * side);
                     y += .012f * sin(c * 1.9f) * q + o.lift + (run > 0 ? .05f * (1 - run) + .022f * sin(s.age * .09f - run * 7 + side * 3) + .015f : 0);
