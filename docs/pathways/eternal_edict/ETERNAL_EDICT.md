@@ -286,6 +286,7 @@ python3 tools/model_gen/blade_of_fate/generate.py <assets> --preview /tmp/bof   
 | How many threads someone can hold, who has none | `FateThreads.addCapRule`, `FateThreads.addImmunity` |
 | A When or a Then on the Loom | one line in `FateWeave` (`addWhen`, `addThen`), and its picture |
 | A false past, a new fate | one `past(...)` or `fate(...)` in `EternalEdictPast`, and its picture |
+| A wound in someone's past from outside the pathway | `EternalEdictPast.scar(weaver, target, share, ticks, onEnd)`, `canScar`, `isScarred`, `unscar` (The Fate Spindle's Scar the Past). It is a false memory like the others, so one at a time, but on no list |
 | A mob ability | `EternalEdictMobs` or `EternalEdictHigherMobs` |
 | A sound | one line in `sounds.py` and its name in `ModSounds.BLADE_OF_FATE`, then `EternalEdictFx.play(sl, at, "name", volume, pitch)` |
 

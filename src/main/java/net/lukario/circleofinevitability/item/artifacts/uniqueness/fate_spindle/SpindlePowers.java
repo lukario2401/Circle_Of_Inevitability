@@ -37,6 +37,10 @@ public final class SpindlePowers {
         // (end of part 2)
 
         // ---- part 3: Fate Weaving, Web of Fate, Scar the Past, Tangle
+        sealedChoice("fate_weaving", "Fate Weaving", 3, SpindleTuning.FATE_COOLDOWN, FateWeaving.description(), FateWeaving::open);
+        sealed("web_of_fate", "Web of Fate", 2, SpindleTuning.WEB_COOLDOWN, WebOfFate.description(), WebOfFate::cast);
+        unsealed("scar_the_past", "Scar the Past", 2, SpindleTuning.SCAR_COOLDOWN, ScarThePast.description(), ScarThePast::cast);
+        unsealedChoice("tangle", "Tangle", 4, SpindleTuning.TANGLE_COOLDOWN, Tangle.description(), Tangle::open);
         // (end of part 3)
 
         // ---- part 5: Write an Edict

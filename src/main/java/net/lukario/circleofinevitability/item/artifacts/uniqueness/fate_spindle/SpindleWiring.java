@@ -32,6 +32,14 @@ public final class SpindleWiring {
         // (end of part 2)
 
         // ---- part 3: weaves, web, tangle, scars
+        Tangle.connect();                                           // a power that one of the tied casts
+        FateSpindle.onEnd((player, why) -> {
+            Tangle.end(player);                                     // these two belong to the open eye
+            ScarThePast.end(player);
+            if (why == FateSpindle.End.SEALED) return;
+            WebOfFate.end(player);
+            SpindleWeaves.clear(player);
+        });
         // (end of part 3)
 
         // ---- part 4: the Turning

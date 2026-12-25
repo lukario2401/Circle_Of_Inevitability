@@ -52,6 +52,7 @@ public final class Bleeding {
 
     private static final List<Predicate<LivingEntity>> IMMUNE = new ArrayList<>();
     private static final List<Listener> LISTENERS = new ArrayList<>();
+    private static boolean dripping;
 
     private Bleeding() {}
 
@@ -104,6 +105,11 @@ public final class Bleeding {
         return false;
     }
 
+    /** True while a drip lands (in a damage event: this harm is an old wound bleeding, no blow; it has no other mark). */
+    public static boolean isDripping() {
+        return dripping;
+    }
+
     public static void addImmunity(Predicate<LivingEntity> immune) {
         IMMUNE.add(immune);
     }
@@ -131,7 +137,12 @@ public final class Bleeding {
         Player source = id == null ? null : sl.getPlayerByUUID(id);
         if (source != null) DamageFx.credit(source, entity);
         entity.invulnerableTime = 0;
-        entity.hurt(sl.damageSources().magic(), amount);
+        dripping = true;
+        try {
+            entity.hurt(sl.damageSources().magic(), amount);
+        } finally {
+            dripping = false;
+        }
         for (Listener listener : LISTENERS) {
             try {
                 listener.dripped(entity, amount, source);

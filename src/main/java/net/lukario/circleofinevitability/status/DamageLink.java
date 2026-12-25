@@ -41,6 +41,9 @@ import java.util.UUID;
  *   DamageLink.unshare(entity)                         // take one out of its group
  *   DamageLink.addShareListener((from, to, amount, credit) -> ...)   // each time pain passes on: its look
  *
+ *   DamageLink.share(enemies, player, 200, rule);      // the same with a ShareRule of your own: how much of which hit goes to whom
+ *   DamageLink.shareRule(entity) == rule               // whether it is still in YOUR group (nobody can be in two)
+ *
  * Passed-on damage is never passed on again, so links cannot bounce damage back and forth forever.
  * A link ends when its time is up or when the entity at either end dies. Not saved: gone after a server restart.
  *
@@ -56,12 +59,12 @@ public final class DamageLink {
 
     private static final class Bond {
         final Set<UUID> members = new HashSet<>();
-        final float fraction;
+        final ShareRule rule;
         final long expires;
         final UUID credit;                  // the player who gets the kills, or null
 
-        Bond(float fraction, long expires, UUID credit) {
-            this.fraction = fraction;
+        Bond(ShareRule rule, long expires, UUID credit) {
+            this.rule = rule;
             this.expires = expires;
             this.credit = credit;
         }
@@ -78,6 +81,20 @@ public final class DamageLink {
     }
 
     private static final List<ShareListener> SHARE_LISTENERS = new ArrayList<>();
+
+    /** How a group shares. One object for each group: shareRule(entity) hands it back, so you can tell your group by it. */
+    @FunctionalInterface
+    public interface ShareRule {
+        /**
+         * What 'to' takes because 'from' was hurt; 0: nothing of this hit. 'amount' is what 'from' is about to lose, after its armour,
+         * and can be far more than it has left (an execution): share Math.min(amount, from.getHealth()) if that would be too much.
+         * Asked for each of the others, before it is dealt. Harm that a link passes on is never asked about.
+         */
+        float part(LivingEntity from, LivingEntity to, DamageSource source, float amount);
+
+        /** Once for each hit that went round, after all of it was dealt, with everyone who took a part: one look for the whole hit. */
+        default void shared(LivingEntity from, List<LivingEntity> to) {}
+    }
 
     private static final ParticleFx PASSED = ParticleFx.of("fx/spark")
             .color(0xFFFFE9C0).endColor(0x00FF7A5A)
@@ -159,13 +176,22 @@ public final class DamageLink {
      * Entities that were in another group leave it. 'credit' gets the kills (null = nobody).
      */
     public static void share(Collection<? extends LivingEntity> group, float fraction, int ticks, LivingEntity credit) {
+        float part = Math.max(0f, fraction);
+        share(group, credit, ticks, (from, to, source, amount) -> amount * part);
+    }
+
+    /**
+     * The same with a rule of your own instead of one fraction for all: bosses half, nothing of an echo (combat/PassedOn), a
+     * look for each hit. The Fate Spindle's Web of Fate.
+     */
+    public static void share(Collection<? extends LivingEntity> group, LivingEntity credit, int ticks, ShareRule rule) {
         if (group.size() < 2 || ticks <= 0) return;
         Bond bond = null;
         for (LivingEntity member : group) {
             if (!(member.level() instanceof ServerLevel sl)) continue;
             if (bond == null) {
                 forgetExpired(sl.getGameTime());
-                bond = new Bond(Math.max(0f, fraction), sl.getGameTime() + ticks, credit == null ? null : credit.getUUID());
+                bond = new Bond(rule, sl.getGameTime() + ticks, credit == null ? null : credit.getUUID());
             }
             unshare(member);
             bond.members.add(member.getUUID());
@@ -180,6 +206,12 @@ public final class DamageLink {
 
     public static boolean isShared(LivingEntity entity) {
         return entity.level() instanceof ServerLevel sl && liveBond(entity, sl) != null;
+    }
+
+    /** The rule this entity's group shares by (what was given to share, or the one made for a plain fraction); null: it is in no group. */
+    public static ShareRule shareRule(LivingEntity entity) {
+        Bond bond = entity.level() instanceof ServerLevel sl ? liveBond(entity, sl) : null;
+        return bond == null ? null : bond.rule;
     }
 
     /** The others in this entity's group that are still alive in its dimension (empty if it is in no group). */
@@ -250,15 +282,25 @@ public final class DamageLink {
         if (bond != null && amount > 0f) {
             Player credit = bond.credit == null ? null : sl.getPlayerByUUID(bond.credit);
             DamageSource source = credit == null ? sl.damageSources().magic() : sl.damageSources().indirectMagic(credit, credit);
+            List<LivingEntity> took = new ArrayList<>();
             for (LivingEntity other : sharedWith(victim)) {
-                float part = amount * bond.fraction;
+                float part = bond.rule.part(victim, other, event.getSource(), amount);
+                if (!(part > 0f)) continue;
                 pass(sl, other, source, part);
+                took.add(other);
                 for (ShareListener listener : SHARE_LISTENERS) {
                     try {
                         listener.shared(victim, other, part, credit);
                     } catch (Exception e) {
                         CircleOfInevitability.LOGGER.error("A damage link listener failed", e);
                     }
+                }
+            }
+            if (!took.isEmpty()) {
+                try {
+                    bond.rule.shared(victim, took);
+                } catch (Exception e) {
+                    CircleOfInevitability.LOGGER.error("A damage link's rule failed", e);
                 }
             }
         }

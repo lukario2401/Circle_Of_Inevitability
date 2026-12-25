@@ -107,7 +107,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Spread someone over many small bodies: blows kill those instead, and only the last one falling lets damage through (a bat swarm, a flock of paper birds) | [`Swarm`](#swarm) | `status/` |
 | Wings (or anything worn) that turn with the player | `ParticleShapes.modelOnTurning`, `FerryManFx.wings(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
 | A crown (or anything on the head) that looks where the head looks | `ParticleShapes.modelOnHead`, `FerryManFx.crown(sl, player, ticks, tag)` ([MODEL_FX.md](MODEL_FX.md)) | `particles/fx/` |
-| Damage that lands on someone else, or is shared by a group | [`DamageLink`](#damagelink) | `status/` |
+| Damage that lands on someone else, or is shared by a group (one fraction for all, or a rule of your own) | [`DamageLink`](#damagelink) | `status/` |
+| "Is this harm a blow of its own, or only the echo of another?", so that two rules that answer harm with harm never feed each other | [`PassedOn`](#passedon-harm-that-is-an-echo) | `combat/` |
+| Was it struck from behind? (a weak spot in the back, a guard that covers only the front) | [`Flank`](#flank-from-behind) | `combat/` |
 | One hit on any of a group cut up evenly over all of them, made bigger on the way (a web of pain, a vortex) | [`DamageWeb`](#damageweb) | `status/` |
 | "The next hit does not land, this happens instead" | [`Substitute`](#substitute) | `status/` |
 | "My next normal hit is special" (a backstab, a charged blow) | [`EmpoweredHit`](#empoweredhit) | `status/` |
@@ -2715,6 +2717,7 @@ Visual only. Nothing here hurts anyone. Colors are ARGB (`0xAARRGGBB`); the alph
 | `SpellFx.closingRing(sl, ground, radius, color, ticks, delay)` | A ring closing in on a point: something is drawn in |
 | `SpellFx.steadyRing(sl, ground, radius, color, ticks, delay)` | A ring growing at one speed all the way. `Spells.wave` with the same radius and ticks hurts each enemy exactly when it touches them |
 | `SpellFx.fireBurst(sl, center, radius)` | An explosion of fire: flash, ring, embers, smoke |
+| `SpellFx.bolt(sl, at)` | A bolt of lightning for the eye and the ear only: no fire, no harm, no charged creepers |
 | `SpellFx.blast(sl, center, radius, color, spark)` | The same in a color of your own, throwing your own particles (`null` = none) |
 | `SpellFx.risingRings(sl, ground, radius, height, count, color)` | Rings one above the other, each a little later and narrower: something rises, is lifted, comes back |
 | `SpellFx.homing(sl, model, from, target, ticks)` | A model that flies into an entity and cannot miss (see below) |
@@ -2828,6 +2831,21 @@ DamageLink.isShared(entity);
 DamageLink.sharedWith(entity);                     // the others in its group that are still alive
 DamageLink.unshare(entity);                        // takes one out; the rest stay linked
 DamageLink.addShareListener((from, to, amount, credit) -> ...);   // each time pain passes on: its look (Grave Shackles)
+DamageLink.isPassing();                            // in a hurt event: this harm came through a link
+```
+
+**Share by a rule of your own:** who takes how much of which hit. One object for each group.
+
+```java
+final class Web implements DamageLink.ShareRule {
+    public float part(LivingEntity from, LivingEntity to, DamageSource source, float amount) {
+        if (PassedOn.now()) return 0;                                                // nothing of an echo
+        return Math.min(amount, from.getHealth()) * (Spells.isBoss(to) ? .2f : .4f);        // an execution's thousands are not shared
+    }
+    public void shared(LivingEntity from, List<LivingEntity> to) { ... }             // optional: once for each hit, all who took a part
+}
+DamageLink.share(enemies, player, 200, web);
+DamageLink.shareRule(entity) == web                // is it still in THIS group? (null: in none)
 ```
 
 - The amounts are what the entity really lost, after its armor.
@@ -2835,6 +2853,30 @@ DamageLink.addShareListener((from, to, amount, credit) -> ...);   // each time p
 - A link ends when its time is up or when either end dies. Not saved.
 - A small puff of sparks shows on whoever receives passed-on damage. `DamageLink.SHOW_PARTICLES = false` turns it off.
 - A share needs at least 2 in the group. An entity that joins a new group leaves its old one.
+- The rule is asked for each of the others before anything is dealt to them, so in it `PassedOn.now()` tells whether the hit itself was an echo. With a plain fraction everything is shared, echoes too. Used by The Fate Spindle (`WebOfFate`).
+
+### PassedOn: harm that is an echo
+
+A rule that answers a blow with more harm ("what one does the other suffers", "each of my blows also...") has to leave out harm that is itself such an answer, or two of them go round and round. What a `DamageLink` or a `DamageWeb` hands on and what a `FateWeave` does when it comes true is marked already. Mark your own:
+
+```java
+PassedOn.run(() -> Spells.strike(player, other, amount));       // this harm is an echo
+if (PassedOn.now()) return;                                     // in a damage event, and in "each of my blows does X"
+```
+
+- It holds for everything that harm sets off at once: thorns, a death. What waits and lands later (`Later`, `FiledDamage`) has to be run in it again when it lands.
+- A strike gives its target the short safety after a blow, an echo too: put `invulnerableTime` back if it should not swallow the next real blow (`SpindleWeaves.echo`).
+- A drip of `Bleeding` is no echo, but no blow either: `Bleeding.isDripping()`.
+
+### Flank: from behind
+
+```java
+if (Flank.struckFromBehind(victim, event.getSource())) event.setAmount(event.getAmount() * 1.5f);
+Flank.behind(victim, point);                       // more than 110 degrees off the way its body faces, seen from above
+Vec3 from = Flank.from(victim, source);            // where a blow or shot came from; null: from nowhere (poison, a fall)
+```
+
+It goes by the body, not the head: a mob can look over its shoulder and still have its back open. A shot counts by the way it flies, an ability by where its caster stands. Leave out what is only passed on (`PassedOn.now()`): it came from nowhere in particular. Used by The Fate Spindle (`ScarThePast`).
 
 ### DamageWeb
 
@@ -2979,6 +3021,7 @@ Bleeding.apply(target, player, 80, 2f);          // 4 seconds, 2 a second; false
 Bleeding.isBleeding(entity);   Bleeding.ticksLeft(entity);   Bleeding.perSecond(entity);   Bleeding.remove(target);
 Bleeding.addImmunity(entity -> ...);             // some cannot bleed (a body that feels no pain)
 Bleeding.addListener((victim, amount, source) -> ...);   // the look and sound of each drip
+Bleeding.isDripping()                            // in a damage event: this is a drip (plain magic from nobody, it has no other mark)
 ```
 
 - Applying again makes it last longer if the new time is longer and keeps the bigger of the two numbers, so a scratch never softens a deep wound. The newest source gets the credit.
@@ -5900,7 +5943,16 @@ FateWeave.addThen(new Then("burn", "{it} burns", null, "8 seconds of fire.", "my
         h -> { h.target.igniteForSeconds(8 * h.strength); return true; }));      // false: it could not take hold, and waits on
 ```
 
-In order: id, words (`{it}`, `{its}` are the target), words for oneself (null: not for oneself), tooltip, icon under `textures/gui/`, then the price's factor and the check, or the price, whether it is good, the Sequence and what happens. `h.damage(n)` and `h.hold(ticks)` follow the strength and the rules for bosses and players; `h.stopBlow()` stops the blow that made it come true.
+In order: id, words (`{it}`, `{its}` are the target), words for oneself (null: not for oneself), tooltip, icon under `textures/gui/`, then the price's factor and the check, or the price, whether it is good, the Sequence and what happens. `h.damage(n)`, `h.damage(other, n)` for someone else it catches, and `h.hold(ticks)` follow the strength and the rules for bosses and players; `h.stopBlow()` stops the blow that made it come true. Harm dealt with `h.damage` is an echo (`PassedOn`); harm of your own in a `Then` has to be run in `PassedOn.run`.
+
+A half that is nobody else's (an artifact's own fate) is not added: keep it in a field and give the builder the object. It never shows on the Loom.
+
+```java
+static final When SOON = new When("my_soon", "its time has come", null, "Nobody knows when.", "my_artifact/soon", 1,
+        (weave, who, sl) -> weave.ticksLeft() <= 200 - momentOf(weave.id()));                       // random, but the same each time it is asked
+static final Then BURNS = new Then("my_burns", "{it} burns", null, "...", "my_artifact/burns", 0, false, 9, h -> { h.damage(14); return true; });
+FateWeave.on(foe).by(player).when(SOON).then(BURNS).lasts(200).lay();
+```
 
 Nothing comes true while the weaver is gone, and after 5 minutes of that the weave ends. The target's death ends it (a When with the id `FateWeave.DIES` hears of it first). A Then never makes its own weave come true again. In memory only. No looks of its own: `addListener((weave, moment, target) -> ...)` and `addLook("sky", (h, at, ticks) -> ...)`. `addImmunity((weaver, target) -> ...)` for those without a fate. Prices and limits are the caller's (`EternalEdictLoom`).
 

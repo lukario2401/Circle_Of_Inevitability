@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.status.FateThreads;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
@@ -29,7 +30,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   SpindleWeaves.onCameTrue((player, foe, weave) -> ...) // each time one of the spindle's comes true
  *   SpindleWeaves.clear(player)                           // all of theirs come out
  *
- * How strong: the base x FateSpindle.power x the Sequence gap (GAP_LEAST..GAP_MOST) x 10% more for each thread held of it.
+ * How strong: the base x FateSpindle.power x the Sequence gap (WEAVE_GAP_LEAST..MOST) x 10% more for each thread held of it.
  *
  * Nothing here runs in circles. What a weave does is harm that is PassedOn: a Web of Fate and a Tangle do not hand it on, and
  * random() sews nothing while such harm is landing, so a weave can never sew the next one.
@@ -108,9 +109,59 @@ public final class SpindleWeaves {
         return weave;
     }
 
+    // =========================
+    // What the other powers of part 3 share
+    // =========================
+
     /** What the Sequence gap makes of anything part 3 does to a foe. */
     static float gap(ServerPlayer player, LivingEntity foe) {
         return (float) Math.clamp(SequenceGap.scale(SequenceGap.of(player, foe)), SpindleTuning.WEAVE_GAP_LEAST, SpindleTuning.WEAVE_GAP_MOST);
+    }
+
+    /** Pays for a weave, in health and in Fate Debt (part 10). False when there is too little life left in them: nothing is taken, and Backlash has told them. */
+    static boolean pays(ServerPlayer player, float health, float debt) {
+        if (!Backlash.pay(player, health)) {
+            FateSpindleFx.fails(player);
+            return false;
+        }
+        FateDebt.add(player, debt);
+        return true;
+    }
+
+    /** Says why it did not go off. Always false. */
+    static boolean refuse(ServerPlayer player, String why) {
+        SpindlePowers.say(player, why);
+        FateSpindleFx.fails(player);
+        return false;
+    }
+
+    /**
+     * Whoever was meant when a list opened, now that something was picked. Null, and the bearer is told why, when they are gone
+     * or out of reach, or the spindle left the hand (unsealed: or its eye closed) meanwhile.
+     */
+    static @Nullable LivingEntity stillThere(ServerPlayer player, UUID id, double reach, boolean unsealed) {
+        if (!player.isAlive() || !(player.level() instanceof ServerLevel sl)) return null;
+        String wrong = !FateSpindle.awake(player) ? "The spindle is not in your hand any more."
+                : unsealed && !FateSpindle.unsealed(player) ? "The eye of the spindle is closed." : null;
+        if (wrong == null) {
+            if (sl.getEntity(id) instanceof LivingEntity one && Spells.isEnemy(player, one) && Spells.canBeChosen(player, one)
+                    && Spells.distanceToBody(one, player.position()) <= reach) return one;
+            wrong = "It is gone, or out of your reach.";
+        }
+        refuse(player, wrong);
+        return null;
+    }
+
+    /** Harm that only echoes something else. It does not give the short safety after a blow, or it would swallow the bearer's own. */
+    static void echo(ServerPlayer player, LivingEntity one, float amount) {
+        int safe = one.invulnerableTime;
+        PassedOn.run(() -> Spells.strike(player, one, amount));
+        one.invulnerableTime = safe;
+    }
+
+    /** "the Husk", at the start of a sentence. */
+    static String capital(String text) {
+        return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
     }
 
     private static float grip(ServerPlayer player, LivingEntity foe) {

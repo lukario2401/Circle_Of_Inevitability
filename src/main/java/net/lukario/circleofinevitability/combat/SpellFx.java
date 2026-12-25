@@ -11,6 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -30,6 +33,7 @@ import java.util.function.Supplier;
  *   SpellFx.warningCircle(sl, ground, 4.0, 0xE0FF4A1A, 20);       // a turning rune circle: "something lands here"
  *   SpellFx.shockRing(sl, ground, 5.0, 0xF0FFE0B0, 9, 0);         // a ring racing outward along the ground
  *   SpellFx.fireBurst(sl, center, 3.5);                           // an explosion of fire
+ *   SpellFx.bolt(sl, target.position());                          // a bolt of lightning that only looks and sounds like one
  *   SpellFx.tether(sl, THREAD, player, target, 100);              // a line that keeps joining two entities for 5 seconds
  *   SpellFx.tether(sl, THREAD, () -> SpellFx.handOf(player, sl), () -> SpellFx.topOf(target, sl), 100);   // ...hand to head
  *   SpellFx.markFor(viewer, enemy, 0xFFB8B0FF, 60);               // an outline round an entity that only 'viewer' sees
@@ -285,6 +289,14 @@ public final class SpellFx {
         tether(sl, line, () -> middleOf(from, sl), () -> middleOf(to, sl), ticks);
     }
 
+    /** Lightning strikes here for the eye and the ear only: no fire, no harm, no charged creepers. The harm is yours to deal. */
+    public static void bolt(ServerLevel sl, Vec3 at) {
+        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(sl, EntitySpawnReason.TRIGGERED);
+        if (bolt == null) return;
+        bolt.snapTo(at);
+        bolt.setVisualOnly(true);
+        sl.addFreshEntity(bolt);
+    }
 
     // The three below give a tether its ends. Each returns null once the entity is dead, gone or in another
     // dimension, which is what ends the tether.

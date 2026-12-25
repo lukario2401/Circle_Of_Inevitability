@@ -29,6 +29,69 @@ public final class SpindleTuning {
     // =========================
     // Part 3: weaving
     // =========================
+
+    /** Sewn by a blow (SpindleWeaves.lay): so many in one foe at most, this strong, waiting this long (ticks). */
+    public static int SEWN_MOST = 3, SEWN_TICKS = 400;
+    public static float SEWN_STRENGTH = .4f;
+    /** Every weave is stronger by this much for each thread held of its foe. */
+    public static float WEAVE_PER_THREAD = .1f;
+    /** What the Sequence gap can make of a weave, a web, a tangle: SequenceGap.scale, between these. */
+    public static double WEAVE_GAP_LEAST = .4, WEAVE_GAP_MOST = 1.3;
+
+    /** Fate Weaving: how far you can look, and how far the foe can be when you have picked its fate. */
+    public static double FATE_RANGE = 64, FATE_REACH = 80;
+    /** How strong its fates are, how long one waits at most, and the first and last tick at which it can come. */
+    public static float FATE_STRENGTH = 1;
+    public static int FATE_TICKS = 200, FATE_SOONEST = 40, FATE_LATEST = 190;
+    /** The sky falls: its damage, beside the target, how long the warning is. Beside: this near (blocks), for the lightning too. */
+    public static float FATE_SKY = 120, FATE_SKY_BESIDE = 60;
+    public static int FATE_SKY_TICKS = 20;
+    public static double FATE_BESIDE = 3;
+    /** It catches fire: damage a second, seconds. */
+    public static float FATE_FIRE = 14;
+    public static int FATE_FIRE_SECONDS = 8;
+    /** Lightning: its damage, beside the target, how long it is held (ticks; a boss half). */
+    public static float FATE_LIGHTNING = 90, FATE_LIGHTNING_BESIDE = 45;
+    public static int FATE_LIGHTNING_HOLD = 20;
+    /** It costs BACKLASH_WEAVE and DEBT_WEAVE (part 10), so many times as much when it is woven into a whole web. Its own wait (seconds). */
+    public static float FATE_PRICE_WEB = 1.5f;
+    public static int FATE_COOLDOWN = 5;
+
+    /** Web of Fate: how many, how near the bearer, how long (ticks). */
+    public static int WEB_MOST = 6, WEB_TICKS = 400;
+    public static double WEB_RANGE = 24;
+    /** What each of the others takes of a hit on one, sealed and unsealed, and how much of that a boss takes. */
+    public static float WEB_SHARE = .4f, WEB_SHARE_UNSEALED = .55f, WEB_BOSS = .5f;
+    /** It costs BACKLASH_WEB and DEBT_WEB (part 10). Its own wait (seconds). */
+    public static int WEB_COOLDOWN = 20;
+
+    /** Tangle: how far you can look, how far the foe can be when you have picked, how near it the others are, and how many are listed. */
+    public static double TANGLE_RANGE = 48, TANGLE_REACH = 64, TANGLE_NEAR = 24;
+    public static int TANGLE_LISTED = 7;
+    /** Tied to another: how long (ticks), what the other suffers of each blow, how much of that on a boss, and the most one blow does. */
+    public static int TANGLE_TICKS = 400;
+    public static float TANGLE_SHARE = 1, TANGLE_BOSS = .5f, TANGLE_MOST = 60;
+    /** ...and for each power one of them casts, once in so many ticks. */
+    public static float TANGLE_CAST_DAMAGE = 20;
+    public static int TANGLE_CAST_EVERY = 20;
+    /** Tied to the next death: how long (ticks), how near the bearer it has to be, and how long after it the foe pays. */
+    public static int NEXT_DEATH_TICKS = 600, NEXT_DEATH_DELAY = 5;
+    public static double NEXT_DEATH_RANGE = 24;
+    /** It dies too when the dead one had at least this share of its full health; a boss, or a player or stronger Sequence, loses at most this share. */
+    public static float NEXT_DEATH_HALF = .5f, NEXT_DEATH_BOSS = .12f, NEXT_DEATH_GREAT = .3f;
+    /** What either knot costs in health and Fate Debt (part 10 counts them as it does a weave), and its own wait (seconds). */
+    public static float TANGLE_PRICE = 4, TANGLE_DEBT = 10;
+    public static int TANGLE_COOLDOWN = 20;
+
+    /** Scar the Past: how far you can look, how long it lasts (ticks), the share of its health that is gone, and of a boss's. */
+    public static double SCAR_RANGE = 48;
+    public static int SCAR_TICKS = 1200;
+    public static float SCAR_SHARE = .25f, SCAR_BOSS = .12f;
+    /** How much more a hit from behind does. */
+    public static float SCAR_BEHIND = .5f;
+    /** What it costs in health and Fate Debt, and its own wait (seconds). */
+    public static float SCAR_PRICE = 4, SCAR_DEBT = 10;
+    public static int SCAR_COOLDOWN = 30;
     // (end of part 3)
 
     // =========================

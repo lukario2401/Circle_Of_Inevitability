@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Leaning;
 import net.lukario.circleofinevitability.combat.LoseTrack;
 import net.lukario.circleofinevitability.combat.PlayerMap;
+import net.lukario.circleofinevitability.combat.SpellFx;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityList;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
@@ -31,9 +32,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -126,11 +124,8 @@ public final class EternalEdictPast {
     }
 
     static {
-        past("wounded", "It was wounded long ago", "A quarter of its health is gone, the greatest it can have too (15% for a boss).", false, LONG, m -> {
-            float share = Spells.isBoss(m.who) ? WOUND_BOSS : WOUND_SHARE, left = m.who.getHealth() * (1 - share);
-            Physique.keep(m.who, Attributes.MAX_HEALTH, PAST_ID, -share, Operation.ADD_MULTIPLIED_TOTAL, true);
-            m.who.setHealth(Math.max(1, left));
-        }, m -> Physique.remove(m.who, Attributes.MAX_HEALTH, PAST_ID));
+        past("wounded", "It was wounded long ago", "A quarter of its health is gone, the greatest it can have too (15% for a boss).", false, LONG,
+                m -> wound(m.who, Spells.isBoss(m.who) ? WOUND_BOSS : WOUND_SHARE), m -> Physique.remove(m.who, Attributes.MAX_HEALTH, PAST_ID));
         PASTS.put("unlearnt", new Past("unlearnt", "It never learnt its powers", "It has no powers. Only its hands are left to it.", false, SHORT,
                 m -> AbilityLock.apply(m.who, m.ticks), null, who -> AbilityLock.isImmune(who) ? "What it knows cannot be taken from it." : null));
         past("feared", "It always feared you", "It flees from you for 10 seconds, and for all this time its blows on you are 40% weaker.", false, LONG,
@@ -207,13 +202,18 @@ public final class EternalEdictPast {
         return past.good ? Math.round(past.ticks * longer) : Spells.holdLength(target, Math.round(past.ticks * longer));
     }
 
+    /** This share of its health is gone, now and of the greatest it can have. */
+    private static void wound(LivingEntity who, float share) {
+        float left = who.getHealth() * (1 - share);
+        Physique.keep(who, Attributes.MAX_HEALTH, PAST_ID, -share, Operation.ADD_MULTIPLIED_TOTAL, true);
+        who.setHealth(Math.max(1, left));
+    }
+
     /** It is sewn in. */
     static @Nullable Memory remember(LivingEntity weaver, LivingEntity target, String id) {
         Past past = PASTS.get(id);
-        if (past == null || MEMORIES.containsKey(target.getUUID()) || !target.isAlive() || !(target.level() instanceof ServerLevel sl)) return null;
-        Memory memory = new Memory(weaver, target, past, ticks(weaver, target, past));
-        MEMORIES.put(target.getUUID(), memory);
-        past.begins.accept(memory);
+        if (past == null || !canScar(target) || !(target.level() instanceof ServerLevel sl)) return null;
+        Memory memory = begins(weaver, target, past, ticks(weaver, target, past), sl);
         EternalEdictFxHighest.pastWoven(sl, weaver, target, past.good);
         if (target instanceof Player player) HudTimer.show(player, PAST, past.good ? past.name : "A false past", memory.ticks, past.good ? RGB : RED);
         if (target != weaver) {
@@ -221,8 +221,15 @@ public final class EternalEdictPast {
                     : "You remember something that you are not sure ever happened."));
             if (weaver instanceof Player player) HudTimer.show(player, PAST_THEIRS, name(target) + ": " + lower(past.name), memory.ticks, past.good ? RGB : RED);
         }
+        return memory;
+    }
+
+    private static Memory begins(LivingEntity weaver, LivingEntity target, Past past, int ticks, ServerLevel sl) {
+        Memory memory = new Memory(weaver, target, past, ticks);
+        MEMORIES.put(target.getUUID(), memory);
+        past.begins.accept(memory);
         // the overworld is always there: it ends in time wherever they have gone
-        Later.run(sl.getServer().overworld(), memory.ticks, () -> forgotten(memory));
+        Later.run(sl.getServer().overworld(), ticks, () -> forgotten(memory));
         return memory;
     }
 
@@ -231,7 +238,46 @@ public final class EternalEdictPast {
         if (!MEMORIES.remove(memory.who.getUUID(), memory)) return;
         if (memory.past.ends != null) memory.past.ends.accept(memory);
         if (memory.who instanceof Player player) HudTimer.hide(player, PAST);
-        if (memory.weaver instanceof Player player && player != memory.who) HudTimer.hide(player, PAST_THEIRS);
+        if (memory.weaver instanceof Player player && player != memory.who && !memory.past.id.equals(SCAR)) HudTimer.hide(player, PAST_THEIRS);
+    }
+
+    // =========================
+    // A scar, for a power outside the Pathway
+    // =========================
+
+    private static final String SCAR = "scar";
+
+    /**
+     * An old wound as deep and as long as the caller says (The Fate Spindle's Scar the Past): 'share' of its health is gone, now and
+     * of the greatest it can have. It is a false memory like the others: one for each creature at a time (false: it has one
+     * already), and it ends as they do. But it is on no list of pasts, and its look and the weaver's timer are the caller's.
+     * onEnd: once, when it is gone, however that came.
+     */
+    public static boolean scar(LivingEntity weaver, LivingEntity target, float share, int ticks, @Nullable Runnable onEnd) {
+        if (!canScar(target) || !(target.level() instanceof ServerLevel sl) || ticks <= 0) return false;
+        begins(weaver, target, new Past(SCAR, "An old wound", "", false, ticks, m -> wound(m.who, share), m -> {
+            Physique.remove(m.who, Attributes.MAX_HEALTH, PAST_ID);
+            if (onEnd != null) onEnd.run();
+        }, who -> null), ticks, sl);
+        if (target instanceof Player player) {
+            HudTimer.show(player, PAST, "An old wound", ticks, RED);
+            Spells.tell(player, Component.literal("You remember a wound that you are not sure you ever had."));
+        }
+        return true;
+    }
+
+    /** Whether a false past can be sewn into it now: it is there, and remembers nothing that never was. */
+    public static boolean canScar(LivingEntity target) {
+        return target.isAlive() && !MEMORIES.containsKey(target.getUUID());
+    }
+
+    public static boolean isScarred(LivingEntity one) {
+        return remembers(one, SCAR);
+    }
+
+    /** The scar closes before its time. Any other false memory stays. */
+    public static void unscar(LivingEntity one) {
+        if (isScarred(one)) forgotten(MEMORIES.get(one.getUUID()));
     }
 
     /** What this one falsely remembers (its id), or null. */
@@ -399,12 +445,7 @@ public final class EternalEdictPast {
         foes.removeIf(one -> !Spells.clearLine(me.who, sl, me.who.getEyePosition(), one.getEyePosition()));
         LivingEntity nearest = Spells.nearest(foes, me.who);
         if (nearest == null) return;
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(sl, EntitySpawnReason.TRIGGERED);
-        if (bolt != null) {                                     // for the eye and the ear only: no fire, no charged creepers
-            bolt.snapTo(nearest.position());
-            bolt.setVisualOnly(true);
-            sl.addFreshEntity(bolt);
-        }
+        SpellFx.bolt(sl, nearest.position());
         Spells.strike(me.who, nearest, 50 * EternalEdict.growth(me.who, EternalEdict.WEB_WEAVER));
         hurtSelf(me.who, 4, 4);
     }
