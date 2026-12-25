@@ -1306,7 +1306,7 @@ It has two states. **Sneak + right-click** it in your hand: the glass breaks at 
 | No Outcome | an enemy ability aimed at you has a 15% chance to do nothing |
 | Outbreak | with 4 sick enemies near, all of them jump to Crisis (every 30 s) |
 | Collapse | kill the leader of a sick pack and the rest turn on each other |
-| Pending Approval | a big hit lands 3 s late, and never if you have moved 6 blocks |
+| Pending Approval | a big hit lands 3 s late, and never if you have moved 10 blocks |
 | Equilibrium | below 40% health, your health evens out with the enemies around you (every 60 s) |
 | One Virus | a killing blow makes you stand up out of the nearest sick creature at half health (every 5 min) |
 | Small Ragnarök | below 25% health with 5 enemies near, everyone rots faster for 15 s, then all at 75 Rot die; bosses only lose health (every 10 min) |

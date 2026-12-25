@@ -177,7 +177,9 @@ public final class LastHourglassAcrossGameTests {
 
         // staying alive
         h.assertTrue(HourglassTuning.RAGNAROK_BELOW < HourglassTuning.EQUILIBRIUM_BELOW, "Equilibrium first, then Ragnarok");
-        h.assertTrue(HourglassTuning.FILED_DODGE_BLOCKS / 5.6 < HourglassTuning.FILED_TICKS / 20f * HourglassTuning.CARRIED_POWER, "A run gets away from a filed hit, dormant too");
+        float wait = HourglassTuning.FILED_TICKS / 20f;                 // sprinting is 5.6 blocks a second, 7.1 in jumps
+        h.assertTrue(HourglassTuning.FILED_DODGE_BLOCKS / 5.6 < wait && HourglassTuning.FILED_DODGE_BLOCKS / 7.1 < wait * HourglassTuning.CARRIED_POWER,
+                "A run gets away from a filed hit, dormant one in jumps");
         double all = HourglassTuning.LOST_PER_SAVE * (HourglassTuning.SELVES_MOST + 1);
         h.assertTrue(all <= 20 - HourglassTuning.LOST_LEAVES, "Every Self and One Virus are paid for by someone with ten hearts: " + all);
         h.assertTrue(HourglassTuning.SELVES_MOST * HourglassTuning.SELF_EVERY_INFECTIONS <= Cases.MOST, "All the Selves can be had at once");

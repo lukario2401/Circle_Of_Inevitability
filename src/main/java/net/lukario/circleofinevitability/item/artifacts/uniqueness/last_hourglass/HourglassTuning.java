@@ -128,8 +128,11 @@ public final class HourglassTuning {
 
     /** Pending Approval: a big hit lands this much later (times power: dormant, half as long to get away). */
     public static int FILED_TICKS = 60;
-    /** A filed hit never lands if you have moved this far. */
-    public static double FILED_DODGE_BLOCKS = 6;
+    /**
+     * A filed hit never lands if you have moved this far. (Was 6: 1.1 s of sprinting out of the 3 s, so hardly any landed. 10
+     * is 1.8 s; dormant, with 1.5 s, it takes sprinting in jumps or a dash.)
+     */
+    public static double FILED_DODGE_BLOCKS = 10;
     /** Big: at least this much and at least this share of your max health, as it was struck (before armour). */
     public static float FILED_FLOOR = 8, FILED_SHARE = .3f;
     /** Passed Down: this share of a filed hit (times power) lands on the sickest enemy within this many blocks. */

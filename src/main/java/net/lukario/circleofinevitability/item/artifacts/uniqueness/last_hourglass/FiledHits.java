@@ -111,7 +111,7 @@ public final class FiledHits {
         HourglassEntropy.acted(blow.attacker());
     }
 
-    /** Six blocks from where it found them, or in another world: nothing else counts. */
+    /** FILED_DODGE_BLOCKS from where it found them, or in another world: nothing else counts. */
     static boolean isDenied(FiledDamage.Blow blow) {
         return blow.victim().level() != blow.level() || blow.moved() >= HourglassTuning.FILED_DODGE_BLOCKS;
     }

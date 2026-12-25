@@ -64,7 +64,7 @@ Someone with ten hearts, unsealed, nobody healing them:
 
 | | |
 |---|---|
-| Pending Approval | Every hit of 8 or more (and 30% of max health) waits 3 s. Six blocks is 1.1 s of sprinting, so whoever can run takes none of them. What kills is the small and the many: blows of under 8, arrows, fire, falls |
+| Pending Approval | Every hit of 8 or more (and 30% of max health) waits 3 s. Ten blocks is 1.8 s of sprinting, so whoever starts running at once in the open gets away, and whoever is cornered, slowed or late does not. Dormant the wait is 1.5 s: only sprinting in jumps (1.4 s) or a dash is quick enough. What kills besides is the small and the many: blows of under 8, arrows, fire, falls |
 | Equilibrium | From 35% to about 67% with one healthy foe near, to 89% with five: 6 to 11 health, once a minute |
 | One Virus | 10 health, once in 5 minutes |
 | A Sand Self | One blow and one second of safety. They get back the health from before that blow, which is little by then |
@@ -188,7 +188,7 @@ Passed Down's half is no longer lessened by the slow start (it is the foe's own 
 
 | Number | Value | What it does |
 |---|---|---|
-| `FILED_TICKS`, `FILED_DODGE_BLOCKS` | 60, 6 | A big hit lands this much later, and never if you have moved this far (plan). |
+| `FILED_TICKS`, `FILED_DODGE_BLOCKS` | 60, 10 | A big hit lands this much later, and never if you have moved this far (plan; the distance was 6, Luka raised it). |
 | `FILED_FLOOR`, `FILED_SHARE` | 8, 0.3 | Big: at least this much, and this share of your max health, before armour. |
 | `PASSED_DOWN_SHARE`, `PASSED_DOWN_RANGE` | 0.5, 24 | How much of a filed hit goes to the sickest enemy, and how near it must be. |
 | `PASSED_DOWN_BOSS` | 0.08 | The most a boss loses to one of them, of its max health. |

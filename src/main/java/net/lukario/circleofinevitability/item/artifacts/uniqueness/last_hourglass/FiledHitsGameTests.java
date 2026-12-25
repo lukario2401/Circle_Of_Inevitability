@@ -147,16 +147,16 @@ public final class FiledHitsGameTests {
         });
     }
 
-    /** Six blocks away it never lands; five are not enough. */
+    /** FILED_DODGE_BLOCKS away it never lands; a block less is not enough. */
     private static void moved(GameTestHelper h) {
         ServerPlayer far = bearer(h, Hold.HAND, LastHourglass.SEALED), near = bearer(h, Hold.HAND, LastHourglass.SEALED), foe = foe(h);
         blow(foe, far, 10);
         blow(foe, near, 10);
-        far.setPos(far.getX(), far.getY() + 6.1, far.getZ());
-        near.setPos(near.getX(), near.getY() + 5, near.getZ());
+        far.setPos(far.getX(), far.getY() + HourglassTuning.FILED_DODGE_BLOCKS + .1, far.getZ());
+        near.setPos(near.getX(), near.getY() + HourglassTuning.FILED_DODGE_BLOCKS - 1, near.getZ());
         h.runAfterDelay(DUE + 5, () -> {
             h.assertTrue(far.getHealth() == 20 && FiledDamage.waiting(far).isEmpty(), "Denied: " + far.getHealth());
-            h.assertTrue(TestKit.near(near.getHealth(), 10, .01), "Five blocks do not deny it: " + near.getHealth());
+            h.assertTrue(TestKit.near(near.getHealth(), 10, .01), "A block less does not deny it: " + near.getHealth());
             h.succeed();
         });
     }
