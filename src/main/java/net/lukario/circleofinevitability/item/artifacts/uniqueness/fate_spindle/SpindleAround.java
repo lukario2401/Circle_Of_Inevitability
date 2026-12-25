@@ -3,6 +3,8 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.network.PacketHandler;
+import net.lukario.circleofinevitability.status.HiddenBody;
+import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +52,7 @@ final class SpindleAround {
 
     private static final class State {
         final ServerPlayer player;
-        boolean stands, river, blade, day, changed;
+        boolean stands, river, blade, day, unseen, changed;
         int lead = -1, round, done, of = 1;
         float radius;
         /** NaN: it goes where they look. */
@@ -60,6 +62,7 @@ final class SpindleAround {
         State(ServerPlayer player) {
             this.player = player;
             day = player.level().isBrightOutside();
+            unseen = isUnseen(player);
         }
 
         boolean isEmpty() {
@@ -72,6 +75,15 @@ final class SpindleAround {
     private static int numbers;
 
     private SpindleAround() {}
+
+    /**
+     * Walking away from a death that was none (False Death, Prepared Death, Eternal Life): nobody notices them and their body isn't drawn,
+     * so three women behind them would give them away. A form of theirs hides the body too, but there everybody sees who it is.
+     * (Concealment and invisibility every game knows by itself.)
+     */
+    private static boolean isUnseen(ServerPlayer player) {
+        return HiddenBody.isHidden(player) && Unnoticed.isUnnoticed(player);
+    }
 
     /** Theirs, made if there is none yet and make says so. Null: nothing to show. */
     private static @Nullable State state(@Nullable Player player, boolean make) {
@@ -245,7 +257,7 @@ final class SpindleAround {
             if (law != null && law.until > now)
                 laws.add(new SpindleAroundPacket.Law(law.number, slot, law.words, law.everyone, law.radius, (int) (now - law.spoken), (int) (law.until - now)));
         }
-        return new SpindleAroundPacket(state.player.getId(), state.stands, state.river, state.blade, state.day, state.lead, state.round, state.done, state.of,
+        return new SpindleAroundPacket(state.player.getId(), state.stands, state.river, state.blade, state.day, state.unseen, state.lead, state.round, state.done, state.of,
                 state.radius, state.flow, laws);
     }
 
@@ -271,6 +283,10 @@ final class SpindleAround {
         if (player.isSpectator()) {
             clear(player);
             return;
+        }
+        if (state.unseen != isUnseen(player)) {
+            state.unseen = !state.unseen;
+            state.changed = true;
         }
         long now = player.level().getGameTime();
         if ((now + player.getId()) % LOOKS_EVERY == 0) {

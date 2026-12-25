@@ -14,7 +14,8 @@ import net.minecraft.world.entity.player.Player;
  *   SpindleLadies.clear(player)                    // everything that stays round them fades at once: women, river, laws, blade
  *
  * Never in the way: one who stands near a camera, or between the bearer's own camera and them, is thinned out; out of the bearer's own eyes
- * they are only seen at the edge of the view. Whoever is hidden (status/Concealment) or invisible has none.
+ * they are only seen at the edge of the view. Whoever is hidden (status/Concealment), invisible, or walking away unseen from a death that
+ * was none shows nothing of all this until they are seen again.
  */
 final class SpindleLadies {
 

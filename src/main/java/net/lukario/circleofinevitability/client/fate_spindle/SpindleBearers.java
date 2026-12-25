@@ -94,7 +94,7 @@ public final class SpindleBearers implements LiveLooks.Look {
         /** Laws that come undone; what lashes out of them. */
         final List<EdictWordsLine> undone = new ArrayList<>(2);
         final List<Lash> lashes = new ArrayList<>(2);
-        boolean blade, day = true;
+        boolean blade, unseen, day = true;
         float grown, grownO, cut, cutO;
         /** How light the world is there, how much of it all is shown (hidden: 0). */
         float world = 1, worldO = 1, seen = 1, seenO = 1;
@@ -135,10 +135,11 @@ public final class SpindleBearers implements LiveLooks.Look {
         if (bearer == null) {
             if (!packet.stands() && !packet.river() && !packet.blade() && packet.laws().isEmpty()) return;
             BEARERS.put(packet.bearer(), bearer = new Bearer(packet.bearer()));
-            bearer.seen = bearer.seenO = isHidden(minecraft.level.getEntity(packet.bearer())) ? 0 : 1;
+            bearer.seen = bearer.seenO = packet.unseen() || isHidden(minecraft.level.getEntity(packet.bearer())) ? 0 : 1;
         }
         bearer.lost = 0;
         bearer.day = packet.day();
+        bearer.unseen = packet.unseen();
         bearer.blade = packet.blade();
         if (packet.stands()) {
             if (bearer.women == null) bearer.women = new LadiesPlaces();
@@ -275,7 +276,7 @@ public final class SpindleBearers implements LiveLooks.Look {
 
     private static void tick(ClientLevel now, Bearer bearer, Player player) {
         bearer.seenO = bearer.seen;
-        bearer.seen = Mth.clamp(bearer.seen + (isHidden(player) ? -.12f : .12f), 0, 1);
+        bearer.seen = Mth.clamp(bearer.seen + (bearer.unseen || isHidden(player) ? -.12f : .12f), 0, 1);
         BlockPos at = BlockPos.containing(player.getX(), player.getY() + 1.2, player.getZ());
         int sky = now.getBrightness(LightLayer.SKY, at);
         float light = Math.max(now.getBrightness(LightLayer.BLOCK, at), sky * (bearer.day ? 1 : NIGHT)) / 15f;

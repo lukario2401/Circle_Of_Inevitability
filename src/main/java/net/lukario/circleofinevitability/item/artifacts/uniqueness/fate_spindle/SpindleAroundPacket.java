@@ -17,8 +17,9 @@ import java.util.List;
  * @param river  the small river runs round them, this far; flow: the yaw it runs to, NaN: where they look
  * @param blade  the Judge's blade is in the hand they strike with
  * @param day    the sun is up where they are (a game doesn't know that surely by itself)
+ * @param unseen they walk about unseen: all of it is there, and none of it is shown
  */
-public record SpindleAroundPacket(int bearer, boolean stands, boolean river, boolean blade, boolean day, int lead, int round, int done, int of, float radius,
+public record SpindleAroundPacket(int bearer, boolean stands, boolean river, boolean blade, boolean day, boolean unseen, int lead, int round, int done, int of, float radius,
                                   float flow, List<Law> laws) {
 
     /** Letters a law has at the most. */
@@ -28,7 +29,7 @@ public record SpindleAroundPacket(int bearer, boolean stands, boolean river, boo
     public record Law(int number, int slot, String words, boolean everyone, float radius, int age, int left) {}
 
     static SpindleAroundPacket nothing(int bearer) {
-        return new SpindleAroundPacket(bearer, false, false, false, false, -1, 0, 0, 1, 0, Float.NaN, List.of());
+        return new SpindleAroundPacket(bearer, false, false, false, false, false, -1, 0, 0, 1, 0, Float.NaN, List.of());
     }
 
     public static SpindleAroundPacket read(FriendlyByteBuf buffer) {
@@ -46,12 +47,12 @@ public record SpindleAroundPacket(int bearer, boolean stands, boolean river, boo
         List<Law> laws = new ArrayList<>(count);
         for (int i = 0; i < count; i++)
             laws.add(new Law(buffer.readVarInt(), buffer.readByte(), buffer.readUtf(), buffer.readBoolean(), buffer.readFloat(), buffer.readVarInt(), buffer.readVarInt()));
-        return new SpindleAroundPacket(bearer, stands, river, (flags & 4) != 0, (flags & 8) != 0, lead, round, done, of, radius, flow, laws);
+        return new SpindleAroundPacket(bearer, stands, river, (flags & 4) != 0, (flags & 8) != 0, (flags & 16) != 0, lead, round, done, of, radius, flow, laws);
     }
 
     public void encode(FriendlyByteBuf buffer) {
         buffer.writeVarInt(bearer);
-        buffer.writeByte((stands ? 1 : 0) | (river ? 2 : 0) | (blade ? 4 : 0) | (day ? 8 : 0));
+        buffer.writeByte((stands ? 1 : 0) | (river ? 2 : 0) | (blade ? 4 : 0) | (day ? 8 : 0) | (unseen ? 16 : 0));
         if (stands) {
             buffer.writeByte(lead);
             buffer.writeByte(round);

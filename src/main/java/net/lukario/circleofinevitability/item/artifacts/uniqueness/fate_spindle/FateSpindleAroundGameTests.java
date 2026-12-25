@@ -3,6 +3,8 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle
 import io.netty.buffer.Unpooled;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.TestKit;
+import net.lukario.circleofinevitability.status.HiddenBody;
+import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -31,6 +33,7 @@ public final class FateSpindleAroundGameTests {
         FUNCTIONS.register("fate_spindle_around_laws", () -> FateSpindleAroundGameTests::laws);
         FUNCTIONS.register("fate_spindle_around_blade", () -> FateSpindleAroundGameTests::blade);
         FUNCTIONS.register("fate_spindle_around_ends", () -> FateSpindleAroundGameTests::ends);
+        FUNCTIONS.register("fate_spindle_around_unseen", () -> FateSpindleAroundGameTests::unseen);
         FUNCTIONS.register("fate_spindle_around_packets", () -> FateSpindleAroundGameTests::packets);
     }
 
@@ -161,6 +164,26 @@ public final class FateSpindleAroundGameTests {
         everything(p);
         p.kill(h.getLevel());
         h.assertTrue(p.isAlive() || SpindleAround.of(p) == null, "Nothing of it outlives them");
+        h.succeed();
+    }
+
+    /** Unseen after a false death they show none of it; a form that only hides the body shows it all. */
+    private static void unseen(GameTestHelper h) {
+        ServerPlayer p = player(h, "spindle-unseen");
+        h.addCleanup(ok -> {
+            HiddenBody.show(p);
+            Unnoticed.end(p);
+        });
+        everything(p);
+        h.assertTrue(!SpindleAround.of(p).unseen(), "Everybody sees them");
+        SpindleLadies.clear(p);
+        HiddenBody.hide(p, 100);
+        everything(p);
+        h.assertTrue(!SpindleAround.of(p).unseen(), "In a form they stand with them");
+        SpindleLadies.clear(p);
+        Unnoticed.hide(p, 100);
+        everything(p);
+        h.assertTrue(SpindleAround.of(p).unseen() && SpindleAround.of(p).stands(), "Unseen: still there, and not shown");
         h.succeed();
     }
 
