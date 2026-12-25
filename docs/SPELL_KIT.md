@@ -48,6 +48,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | 5, 4, 3, 2, 1 on the screen and then something happens | [`Countdown`](#3-countdown) | `combat/` |
 | A small clock next to the hotbar ("Revive 27s") | [`HudTimer`](#hudtimer-a-small-clock-next-to-the-hotbar) | `combat/` |
 | Fog over one player's view (the distance and the sky lost in a colour) | [`FogVeil`](#fogveil-fog-over-one-players-view) | `combat/` |
+| A player sees no further than so many blocks, whoever lives beyond only an outline (a price paid in sight, eyes taken, a dark that milk does not wash off) | [`SightLimit`](#sightlimit-they-see-no-further-than-this) | `combat/` |
 | A small counter next to the hotbar ("[sigil] Order 4/9") | [`HudCounter`](#hudcounter-a-small-counter-next-to-the-hotbar) | `combat/` |
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | A hidden spot that springs once when an enemy steps on it (a snare, a mine, a rune) | [`Trap`](#trap-a-hidden-spot-that-springs-once) | `combat/` |
@@ -703,6 +704,25 @@ FogVeil.lift(player);                           // before its time
 
 - It rolls in and lifts over a second and a half. For a fog that lies somewhere, show it once a second, for a little longer than that, to whoever stands in it (`ChaosMistPathwayFxHighest.fogBeat`: its owner sees farther than the enemies).
 - It is dark at night, never thins a thicker fog (Blindness, Darkness), and is not seen under water. One veil at a time: the newest.
+- `FogVeil.show(player, "my_dark", rgb, near, far, ticks)` and `FogVeil.lift(player, "my_dark")` give yours a name. Veils of different names lie side by side: the one that ends nearest is seen, and the next one shows again when it lifts. Use a name when yours must not be wiped away by somebody else's weather.
+
+### SightLimit: they see no further than this
+
+A rule about sight for one player: past so many blocks the world is dark (or any colour), and if you like, whoever lives beyond shows through it as an outline and nothing more.
+
+```java
+SightLimit.set(player, "my_blindness", 3, 0x000000, 80);          // nothing past 3 blocks, black, for 4 seconds
+SightLimit.set(player, "my_eyeless", 16, 0x0A0C14, 40, 48);       // past 16 only outlines, up to 48. Again each second to keep it
+SightLimit.lift(player, "my_eyeless");                            // before its time
+if (SightLimit.of(player) < 8) return;                            // how far they see now (Double.MAX_VALUE: no limit)
+```
+
+- Every limit has a name. The nearest one holds, with its outlines or without, and when it ends the next shows again: a short darkness inside a long half-blindness undoes nothing.
+- It is no potion effect. Milk and cleansing do not end it, and a Pathway that nothing can blind is not spared it. For blindness that can be cured, and for mobs, use [`Blind`](#blind).
+- Outlines give nothing away that open eyes would not have seen: not the invisible, not the concealed, not who is behind a wall. They are `combat/EntitySight`'s, looked for twice a second.
+- Only the viewer sees it. Their aim, and the mobs, do not care. It rolls in and lifts softly (`FogVeil`), is not seen under water and is not saved.
+
+Used by The Fate Spindle: Blind Musician and Eyeless.
 
 ### HudCounter: a small counter next to the hotbar
 

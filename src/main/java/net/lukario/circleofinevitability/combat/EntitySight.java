@@ -7,7 +7,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import java.util.*;
 
-/** Owner-only vanilla outline metadata, restored on expiry; server entity flags remain untouched. */
+/**
+ * Owner-only vanilla outline metadata, restored on expiry; server entity flags remain untouched. Shown again by another
+ * power it lasts until the later of the two. tick(viewer) runs every tick for every player (EternalEdictSymphony).
+ */
 public final class EntitySight {
     private record Seen(LivingEntity target,long until){}
     private static final Map<ServerPlayer,Map<UUID,Seen>> SEEN=new HashMap<>();
@@ -19,7 +22,9 @@ public final class EntitySight {
         viewer.connection.send(new ClientboundSetEntityDataPacket(target.getId(),List.of(new SynchedEntityData.DataValue<>(0,EntityDataSerializers.BYTE,flags))));
     }
     public static void show(ServerPlayer viewer,LivingEntity target,int ticks){
-        SEEN.computeIfAbsent(viewer,p->new HashMap<>()).put(target.getUUID(),new Seen(target,viewer.level().getGameTime()+ticks));send(viewer,target,true);
+        SEEN.computeIfAbsent(viewer,p->new HashMap<>()).merge(target.getUUID(),new Seen(target,viewer.level().getGameTime()+ticks),
+                (old,now)->old.target==now.target&&old.until>now.until?old:now);
+        send(viewer,target,true);
     }
     public static void tick(ServerPlayer viewer){
         var seen=SEEN.get(viewer);if(seen==null)return;

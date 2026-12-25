@@ -11,12 +11,14 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
  */
 public class CFogVeilPacket {
 
+    private final String name;      // which veil: the same name again replaces it
     private final int color;
     private final float near;
     private final float far;
     private final int ticks;        // 0 = it lifts
 
-    public CFogVeilPacket(int color, float near, float far, int ticks) {
+    public CFogVeilPacket(String name, int color, float near, float far, int ticks) {
+        this.name = name;
         this.color = color;
         this.near = near;
         this.far = far;
@@ -24,6 +26,7 @@ public class CFogVeilPacket {
     }
 
     public CFogVeilPacket(FriendlyByteBuf buffer) {
+        this.name = buffer.readUtf();
         this.color = buffer.readInt();
         this.near = buffer.readFloat();
         this.far = buffer.readFloat();
@@ -31,6 +34,7 @@ public class CFogVeilPacket {
     }
 
     public void encode(FriendlyByteBuf buffer) {
+        buffer.writeUtf(name);
         buffer.writeInt(color);
         buffer.writeFloat(near);
         buffer.writeFloat(far);
@@ -39,7 +43,7 @@ public class CFogVeilPacket {
 
     public void handle(CustomPayloadEvent.Context context) {
         if (FMLEnvironment.dist.isClient()) {
-            ClientFogVeil.show(color, near, far, ticks);
+            ClientFogVeil.show(name, color, near, far, ticks);
         }
     }
 }

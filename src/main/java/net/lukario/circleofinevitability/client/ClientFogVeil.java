@@ -10,50 +10,84 @@ import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jspecify.annotations.Nullable;
 
-/** Draws the fog of combat/FogVeil: the game's own distance fog, brought nearer and given another colour. */
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
+/**
+ * Draws the fog of combat/FogVeil: the game's own distance fog, brought nearer and given another colour. Of several veils
+ * (each has its name) the one that ends nearest is drawn, and the fog glides from one to the next.
+ */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ClientFogVeil {
 
     /** How much of it rolls in, or lifts, each tick. */
     private static final float EASE = 1 / 30f;
+    /** From one veil's distances to another's: this much of the way each tick. */
+    private static final float GLIDE = 0.1f;
     /** At night the fog is not brighter than the world: this much of its colour is left at least. */
     private static final float DARKEST = 0.16f;
     /** The sky is lost this much sooner than the ground, up to right above. */
     private static final float SKY = 0.3f;
 
-    private static int ticksLeft;
+    /** One that lies over their view now, by its name. */
+    private static final class Veil {
+        final int color;
+        final float near, far;
+        int ticksLeft;
+
+        Veil(int color, float near, float far, int ticksLeft) {
+            this.color = color;
+            this.near = near;
+            this.far = far;
+            this.ticksLeft = ticksLeft;
+        }
+    }
+
+    private static final Map<String, Veil> VEILS = new HashMap<>();
+
+    // what is drawn: the nearest of them, or the last one as it lifts
     private static int color;
-    private static float near, far, wantedNear, wantedFar;
+    private static float near, far;
     private static float strength, strengthBefore;
 
     private ClientFogVeil() {}
 
-    public static void show(int rgb, float nearBlocks, float farBlocks, int ticks) {
-        ticksLeft = ticks;
-        if (ticks <= 0) return;
-        color = rgb;
-        wantedNear = nearBlocks;
-        wantedFar = farBlocks;
-        if (strength > 0) return;
-        near = nearBlocks;
-        far = farBlocks;
+    public static void show(String name, int rgb, float nearBlocks, float farBlocks, int ticks) {
+        if (ticks <= 0) VEILS.remove(name);
+        else VEILS.put(name, new Veil(rgb, nearBlocks, farBlocks, ticks));
+    }
+
+    /** Counts them down, and gives the one that ends nearest. */
+    private static @Nullable Veil tickVeils() {
+        Veil nearest = null;
+        for (Iterator<Veil> all = VEILS.values().iterator(); all.hasNext(); ) {
+            Veil one = all.next();
+            if (--one.ticksLeft <= 0) all.remove();
+            else if (nearest == null || one.far < nearest.far) nearest = one;
+        }
+        return nearest;
     }
 
     @SubscribeEvent
     public static void onFogVeilTick(TickEvent.ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
-            ticksLeft = 0;
+            VEILS.clear();
             strength = strengthBefore = 0;
             return;
         }
         if (mc.isPaused()) return;
         strengthBefore = strength;
-        if (ticksLeft > 0) ticksLeft--;
-        strength = Mth.clamp(strength + (ticksLeft > 0 ? EASE : -EASE), 0, 1);
-        near += (wantedNear - near) * 0.1f;
-        far += (wantedFar - far) * 0.1f;
+        Veil veil = tickVeils();
+        strength = Mth.clamp(strength + (veil != null ? EASE : -EASE), 0, 1);
+        if (veil == null) return;
+        boolean first = strengthBefore <= 0;                                              // nothing to glide from
+        color = veil.color;
+        near = first ? veil.near : near + (veil.near - near) * GLIDE;
+        far = first ? veil.far : far + (veil.far - far) * GLIDE;
     }
 
     private static float strengthNow() {
