@@ -596,9 +596,27 @@ final class SecondLawBodies implements SecondLawPart {
         Vec3 spot = Teleport.standNear(caster, there, carrier.position(), 3);
         if (!arrive(caster, there, spot == null ? carrier.position() : spot)) return false;
         SecondLawFxHigher.growsOutOf(there, caster, carrier.position());
+        perishes(caster, carrier);
+        return true;
+    }
+
+    /**
+     * The same for one who need not be of this Pathway (SecondLaw.standUpOutOf): with their feet at 'at', or where they are
+     * when it is null. Its looks are the caller's.
+     */
+    static boolean standUpOutOf(ServerPlayer one, LivingEntity carrier, @Nullable Vec3 at) {
+        if (!carrier.isAlive() || !(carrier.level() instanceof ServerLevel there) || at != null && !arrive(one, there, at)) return false;
+        if (!Spells.isBoss(carrier)) perishes(one, carrier);
+        else {                                                  // never what ends a boss
+            float loses = Math.min(carrier.getMaxHealth() * GREAT_LOSES, carrier.getHealth() + carrier.getAbsorptionAmount() - 1);
+            if (loses > 0) Spells.strikeTrue(one, carrier, loses);
+        }
+        return true;
+    }
+
+    private static void perishes(ServerPlayer caster, LivingEntity carrier) {
         if (Spells.isGreat(carrier)) Spells.strikeTrue(caster, carrier, carrier.getMaxHealth() * GREAT_LOSES);
         else Spells.execute(caster, carrier);
-        return true;
     }
 
     /** No hold keeps a mind in a body it has left. */

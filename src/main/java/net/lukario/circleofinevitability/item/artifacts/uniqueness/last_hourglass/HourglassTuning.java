@@ -89,10 +89,20 @@ public final class HourglassTuning {
     // Part 6: One Virus, Sand Selves
     // =========================
 
+    /** One Virus: once in so long, out of someone sick this near, with this share of your max health (times power). */
     public static int ONE_VIRUS_EVERY_SECONDS = 300;
+    public static double ONE_VIRUS_RANGE = 64;
     public static float ONE_VIRUS_HEALTH = .5f;
     /** Sand Selves: one for every so many new infections, at most so many. */
     public static int SELF_EVERY_INFECTIONS = 10, SELVES_MOST = 3;
+    /** The same creature counts as a new infection again only after this long. */
+    public static int SELF_SAME_AGAIN_SECONDS = 60;
+    /** What a Self has of your max health and of your attack damage. Your armour it has in full. */
+    public static float SELF_HEALTH = .4f, SELF_DAMAGE = .5f;
+    /** Further from you than this it steps up beside you. */
+    public static double SELF_STRAYS = 40;
+    /** The hourglass out of your hands for this long (but still on you): they crumble. */
+    public static int SELVES_AWAY_SECONDS = 5;
     // (end of part 6)
 
     // =========================

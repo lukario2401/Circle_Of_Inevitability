@@ -8,7 +8,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
  * pull first): its boons (glass.boon(...)), its downsides (glass.drawback(...)) and its hooks and listeners.
  *
  * An unsealed-only boon or downside answers LastHourglass.UNSEALED from minLevel(). The order of the sections is the
- * order in which boons hear a blow: the first one that saves from death wins (part 6).
+ * order in which boons hear a blow. Saves from death are not boons here: SavedByTheGlass keeps their order (part 6).
  *
  * Who owns what: /mnt/project-files/second-law/CONTRACT.md, "Split".
  */
@@ -41,7 +41,10 @@ public final class HourglassWiring {
         // ---- part 5: Pending Approval, Passed Down, Equilibrium, Great Equilibrium
         // (end of part 5)
 
-        // ---- part 6: Sand Selves, One Virus (saves, in this order)
+        // ---- part 6: Sand Selves, One Virus (the boons are only their tooltip lines: SavedByTheGlass holds the order)
+        glass.boon(SandSelves.BOON).boon(OneVirus.BOON);
+        LivingSand.onInfected(SandSelves::infected);
+        LastHourglass.onEnd((player, why) -> SandSelves.end(player));
         // (end of part 6)
 
         // ---- part 7: Outbreak, Collapse, Hollow Leader, Sand Husks

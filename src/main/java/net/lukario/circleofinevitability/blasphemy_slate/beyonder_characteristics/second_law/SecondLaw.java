@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
@@ -23,6 +24,7 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -401,6 +403,16 @@ public final class SecondLaw {
     static AbilityWheel.Result refuse(ServerPlayer player, String why) {
         Spells.tell(player, Component.literal(why));
         return AbilityWheel.Result.REFUSED;
+    }
+
+    /**
+     * What stepping out of a carrier does, for a save outside this Pathway (The Last Hourglass's One Virus): this player
+     * stands up at 'at', in the carrier's level (null: where they are), no hold keeps them back, and the carrier dies of it
+     * (a boss or player loses 20% of its health, and a boss never dies of it). Costs nothing and shows nothing. False, and nothing happened, if they
+     * can't get there or it is dead already.
+     */
+    public static boolean standUpOutOf(ServerPlayer one, LivingEntity carrier, @Nullable Vec3 at) {
+        return SecondLawBodies.standUpOutOf(one, carrier, at);
     }
 
     /** After a relog or a death: nothing of the timed casts is left over. */

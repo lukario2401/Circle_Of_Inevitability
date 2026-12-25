@@ -192,8 +192,9 @@ public final class LastHourglass {
         if (CARRIED.remove(player) != null || carries(player)) end(player, why);
     }
 
-    // LOW: after every save from a killing blow (a cancelled death never gets here), before PlayerMap forgets.
-    @SubscribeEvent(priority = Priority.LOW)
+    // Below LOW: after every save from a killing blow, the pathways' own at LOW too (a cancelled death never gets here),
+    // before PlayerMap forgets (LOWEST).
+    @SubscribeEvent(priority = Priority.LOW - 32)
     public static void onHourglassDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) left(player, End.DEATH);
     }
