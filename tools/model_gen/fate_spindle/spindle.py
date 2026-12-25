@@ -6,6 +6,19 @@ it isn't (2026-12-25).
 Writes
   textures/item/fate_spindle_model.png        256 x 256: the spindle drawn in the hand (client/fate_spindle: SpindleShape,
                                               SpindleEye, SpindleThread); ZONES below must match the rects in those classes
+  textures/item/fate_spindle.png              the inventory icons, 16 x 16, 24 frames stacked (+ .mcmeta): sealed;
+      fate_spindle_unsealed.png               with its eye open; and with one of the women leading:
+      fate_spindle_gatherer.png               river-blue, drops falling;
+      fate_spindle_weaver.png                 a blind eye, a bit of cloth;
+      fate_spindle_judge.png                  a red ring in the eye, the iron a blade
+  textures/gui/fate_spindle/spindle.png       32 x 32, the sealed icon drawn finer: the Uniqueness's icon in menus and on the HUD
+  textures/item/fate_spindle_item.png         128 x 128: the 3D item model (dropped, in item frames, held by mobs)
+  models/item/fate_spindle.json               that model, sealed; ..._unsealed.json: its eye open, threads in the air
+  models/item/fate_spindle_icon.json          (and _icon_unsealed, _icon_gatherer, _icon_weaver, _icon_judge) the flat icons
+  items/fate_spindle.json                     which of them is shown: the icon in the inventory, the 3D model elsewhere, by the
+                                              flags FateSpindleLook paints (0 unsealed; 3, 4, 5 who leads)
+
+In either hand the spindle is none of these: client/fate_spindle/FateSpindleGear draws SpindleShape there.
 
 Run from any directory: python3 tools/model_gen/fate_spindle/spindle.py   (Pillow and numpy required)
 It draws with the pathway's own kit, tools/model_gen/blade_of_fate/art.py.
@@ -399,10 +412,226 @@ def paint_model():
     return Image.fromarray(sheet.round().clip(0, 255).astype('uint8'), 'RGBA')
 
 
+# ---- the flat icons
+
+def finer(small):
+    """An icon at twice its size, its slanting edges smoothed: each spot becomes four that lean toward like neighbours."""
+    w, h = small.size
+    get = lambda x, y: small.getpixel((max(0, min(w - 1, x)), max(0, min(h - 1, y))))
+    out = Image.new('RGBA', (2 * w, 2 * h))
+    for y in range(h):
+        for x in range(w):
+            p, up, right, down, left = get(x, y), get(x, y - 1), get(x + 1, y), get(x, y + 1), get(x - 1, y)
+            four = (up if left == up != right and up != down else p, right if up == right != left and right != down else p,
+                    left if down == left != up and left != right else p, down if right == down != up and down != left else p)
+            for i, c in enumerate(four):
+                out.putpixel((2 * x + i % 2, 2 * y + i // 2), c)
+    return out
+
+
+
+TONES = {
+    'S': (240, 246, 252), 's': (190, 204, 224), 'm': (127, 147, 178), 'n': (74, 88, 116), 'N': (38, 45, 64),     # silver, bright to black
+    'L': (176, 112, 62), 'l': (134, 80, 42), 'w': (102, 58, 30), 'v': (66, 35, 18),                              # wood
+    'k': (18, 15, 20), 'T': (246, 245, 240), 't': (200, 213, 231), 'u': (143, 180, 216), 'U': (92, 121, 160),       # seam, thread
+    'E': (232, 238, 245), 'e': (176, 190, 212), 'I': (169, 206, 238), 'i': (93, 142, 196), 'p': (12, 13, 22),      # the open eye
+    'R': (190, 62, 80), 'r': (126, 36, 50), 'P': (207, 217, 232), 'q': (155, 170, 196),                            # the Judge's red; a blind iris
+}
+#    0123456789abcdef
+SEALED_ICON = (
+    '.....SSSsss.....',
+    '...SsvwllwvsS...',
+    '.SswlLLLLLLlwsm.',
+    'smkklLTLLTLltkmn',
+    '.mnkkTkkTkkTkNN.',
+    '...nmtltlwtmn...',
+    '.....nmmmmn.....',
+    '.....m.Lw.n.....',
+    '......mLwn......',
+    '......tTuT......',
+    '.....TuTtTu.....',
+    '.....tTuTtU.....',
+    '...sLLllwwwwm...',
+    '.....NNmnNN.....',
+    '.......mN.......',
+    '.......n........',
+)
+#    0123456789abcdef
+UNSEALED_ICON = (
+    '.....SSSsss.....',
+    '...SslLLLLlsS...',
+    '.SskkEEEEEEkksm.',
+    'smkEEEEEEEEEEkmn',
+    '.mnEEEEEEEEEEnN.',
+    '...nmeEEEEemn...',
+    '.....nmmmmn.....',
+    '.....m.Lw.n.....',
+    '......mLwn......',
+    '......tTuT......',
+    '......TuTt......',
+    '......tTuT......',
+    '...sLLllwwwwm...',
+    '.....NNmnNN.....',
+    '.......mN.......',
+    '.......n........',
+)
+# the loose threads: their spots from the cop outward (a line that never breaks), and the two ways the end of each lies in turn
+LOOSE_2D = (((5, 10), (4, 9), (3, 8), (2, 8), (1, 9), (0, 9)), ((5, 11), (4, 11), (3, 11), (2, 10), (1, 10), (0, 11)),
+            ((10, 10), (11, 10), (12, 9), (13, 9), (14, 10), (15, 10)), ((4, 13), (3, 14), (2, 14), (1, 13), (0, 13)), ((11, 13), (12, 14), (13, 14), (14, 13), (15, 13)))
+KINDS = ('sealed', 'unsealed', 'gatherer', 'weaver', 'judge')
+# rim, body and light of the iris, and the pupil
+IRISES = {'unsealed': ('U', 'i', 'I', 'p'), 'gatherer': ('n', 'U', 'i', 'p'), 'weaver': ('q', 'P', 'E', 'q'), 'judge': ('n', 'R', 's', 'p')}
+
+
+def icon_frame(kind, frame):
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    turn = 2 * math.pi * frame / FRAMES
+
+    def put(x, y, colour, k=1.0):
+        colour = TONES.get(colour, colour)
+        if 0 <= x < 16 and 0 <= y < 16:
+            under = px[x, y][:3] if px[x, y][3] else colour
+            px[x, y] = tuple(int(round(a + (b - a) * k)) for a, b in zip(under, colour)) + (255,)
+    for y, row in enumerate(SEALED_ICON if kind == 'sealed' else UNSEALED_ICON):
+        for x, tone in enumerate(row):
+            if tone != '.':
+                put(x, y, tone)
+    # a shimmer goes down the wound thread, faint while it is sealed
+    for y in range(9, 12):
+        for x in range(5, 11):
+            if px[x, y][3]:
+                put(x, y, (255, 255, 255), max(0, math.cos(turn - (x * .8 + (y - 9) * 1.5))) ** 6 * (.6 if kind == 'sealed' else .8))
+    if kind == 'sealed':
+        return img
+    # the eye: looks aside and back, and once in the round it blinks
+    rim, body, light, pupil = IRISES[kind]
+    look = 0 if kind in ('weaver', 'judge') else (0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, 0, 0)[frame]
+    for y, row in ((2, 'rbbr'), (3, 'blpb'), (4, 'bppb'), (5, 'rbbr')):
+        for x, c in enumerate(row):
+            put(6 + look + x, y, {'r': rim, 'b': body, 'l': light, 'p': pupil}[c])
+    put(7 + look, 3, (255, 255, 255), .30 if kind == 'weaver' else 1)     # the wet light in it
+    put(8 + look, 3, pupil)
+    if kind == 'judge':                                         # her pupil stands upright
+        for x, y, tone in ((6, 3, 'R'), (6, 4, 'R'), (9, 3, 'R'), (9, 4, 'R'), (7, 2, 's'), (8, 2, 'p'), (7, 3, 's'), (7, 4, 's'), (8, 4, 'p'), (7, 5, 'R'), (8, 5, 'p')):
+            put(x, y, tone)
+    if frame in (13, 14):                                       # a blink: the lids of the shut eye
+        for y in range(1, 6):
+            for x in range(2, 14):
+                tone = SEALED_ICON[y][x]
+                if UNSEALED_ICON[y][x] in 'EekL':
+                    put(x, y, 'k' if tone == 'T' and y == 4 else 'w' if tone == 'T' else tone)
+    # the loose threads: a glint runs out along each, and its end sinks and rises
+    for n, line in enumerate(LOOSE_2D):
+        if kind == 'weaver' and n < 2:
+            continue
+        for i, (x, y) in enumerate(line):
+            if i >= 4:
+                y += round(math.sin(turn + n * 1.7) * .8)
+            if 0 <= y < 16 and px[x, y][3] == 0:
+                near = max(0, 1 - abs((frame / FRAMES * 9 + n * 2.3) % 9 - i) / 1.6)
+                tone = TONES['u' if kind == 'gatherer' else 't']
+                px[x, y] = tuple(int(a + (255 - a) * (near if i else .5)) for a in tone) + ((255, 255, 255, 235, 200, 160)[i],)
+    if kind == 'gatherer':                                      # water falls from the point, and from the threads' ends
+        for start, x, y0 in ((0, 7, 15), (3, 14, 11), (11, 1, 10), (17, 12, 10)):
+            t = (frame - start) % 24
+            if t < 10 and y0 + t // 2 < 16 and px[x, y0 + t // 2][3] == 0:
+                px[x, y0 + t // 2] = TONES['I'] + (255,)
+        put(7, 15, 'I', .5 + .5 * math.sin(turn))
+    elif kind == 'weaver':                                      # a corner of cloth, over and under
+        for y in range(7, 12):
+            for x in range(0, 5):
+                sag = 1 if math.sin(turn + x * .9) > .4 and x < 3 else 0
+                if x == 0 and (y + frame // 6) % 2:
+                    continue
+                if px[x, y + sag - 1][3] == 0 and 7 <= y + sag - 1 < 12:
+                    px[x, y + sag - 1] = TONES['u' if (x, y) in ((2, 8), (1, 9), (3, 9), (2, 10)) else 'T' if (x + y) % 2 else 't'] + (255,)
+        put(5, 10, 'T')
+    elif kind == 'judge':                                       # the iron is a blade with a red edge, one thread is black
+        for y, row in ((13, 'RNsnNR'), (14, '.RmNr.'), (15, '..Rr..')):
+            for x, tone in enumerate(row):
+                if tone != '.':
+                    put(5 + x, y, tone)
+        put(7, 13, (255, 255, 255), (.5 + .5 * math.sin(turn)) * .8)
+        for y in range(9, 16):
+            px[14, y] = TONES['r' if y % 3 == 0 else 'k'] + (255,)
+    return img
+
+
+def menu_icon():
+    """The sealed icon at 32 x 32, drawn, not enlarged: the almond, its lids and lashes, the wound thread, the whorl, the iron."""
+    n = 32
+    ink = lambda: Ink(n, n, units=(n, n))
+    arc = lambda h, w, bend=1.0: [(16 + w * u, 7.6 + bend * h * (1 - abs(u) ** 2.25)) for u in np.linspace(-1, 1, 41)]
+    outer = ink().poly(arc(7.4, 15.4, -1) + arc(7.0, 15.4)[::-1])
+    inner = ink().poly(arc(5.0, 11.6, -1) + arc(4.7, 11.6)[::-1])
+    seam = arc(2.4, 11.4)
+    under = ink().poly(seam + arc(4.7, 11.6)[::-1])
+    y, x = np.mgrid[0:n, 0:n]
+    out = np.zeros((n, n, 4))
+
+    def lay(mask, colour):
+        colour = np.broadcast_to(colour, (n, n, 3))
+        a = np.clip(mask, 0, 1)[..., None]
+        out[..., :3] = out[..., :3] * (1 - a) + colour * a
+        out[..., 3:] = np.maximum(out[..., 3:], a * 255)
+    # iron, ferrule, shaft, cop, whorl, from the back to the front
+    lay(ink().poly([(13.6, 26.5), (18.4, 26.5), (16, 32)]).mask, tint(np.clip((x - 13) / 6, 0, 1), '8FA6C8', '2A2F40', '0C0D14'))
+    lay(ink().poly([(13, 25.4), (19, 25.4), (18.4, 27.4), (13.6, 27.4)]).mask, tint(1 - (x - 12) / 8, *METAL))
+    lay(ink().poly([(14.4, 14.5), (17.6, 14.5), (17.6, 19), (14.4, 19)]).mask, tint(.95 - (x - 14) / 4.5, *VIOLIN))
+    cop_ = ink().poly([(14, 17.2), (18, 17.2), (21.6, 21.6), (21.9, 24.4), (10.1, 24.4), (10.4, 21.6)]).mask
+    lines = .5 + .5 * np.sin((x * 1.0 + y * 1.25) * math.tau / 5)
+    other = .5 + .5 * np.sin((x * 1.0 - y * 1.25) * math.tau / 5)
+    lay(cop_, tint(np.where(lines > .62, .72 + .28 * lines, .20 + .50 * other) - .035 * (x - 13), '46526C', '7F9CC4', SILVER, 'FFFFFF'))
+    lay(ink().poly([(6.4, 23.6), (25.6, 23.6), (24.6, 26.2), (7.4, 26.2)]).mask, tint(.95 - .5 * (y > 24) - (x - 6) / 34, *VIOLIN))
+    lay(ink().line([(6.2, 25.1), (25.8, 25.1)], .8).mask * .9, rgb(SILVER))
+    # collar and scrolls, the frame, the lids
+    for side in (-1, 1):
+        lay(ink().curve([(16 + side * 1.5, 15.3), (16 + side * 4.4, 14.9), (16 + side * 6.4, 16.2), (16 + side * 5.2, 17.6), (16 + side * 4.2, 16.7)], 1.1).mask,
+            rgb('B4C4DA' if side < 0 else '7F93B2'))
+    lay(ink().poly([(13.2, 14), (18.8, 14), (18.2, 16.4), (13.8, 16.4)]).mask, tint(1 - (x - 12) / 8, *METAL))
+    light = .86 - .030 * (y - 2) - .010 * (x - 8)
+    beads = np.where((np.arctan2(y - 7.5, (x - 15.5) * .5) * 14 / math.pi + 28) % 2 < 1, .10, -.20)
+    lay(outer.mask, tint(light + beads, *METAL))
+    lay(ink().poly(arc(5.7, 12.9, -1) + arc(5.4, 12.9)[::-1]).mask, rgb('232A3E'))
+    ball_ = np.clip(1 - np.hypot((x - 15) / 11, (y - 5.8) / 5.5), 0, 1)
+    lay(inner.mask, tint(.28 + .85 * ball_, *VIOLIN))
+    lay(under.mask, tint(.52 + .30 * ball_, *VIOLIN))
+    lay(ink().curve(seam[::5], 1.25).mask, rgb('0D0B12'))
+    for u in (-.80, -.42, 0, .42, .80):                         # the stitches: over the seam, not under it, or they look like teeth
+        y0, r = 7.6 + 2.4 * (1 - abs(u) ** 2.25), 1 - .35 * abs(u)
+        lay(ink().line([(16 + 11.4 * u - .3, y0 - 1.9 * r), (16 + 11.4 * u * 1.08 + .3, y0 + 1.9 * r)], .8).mask * 1.15, rgb('F4F6F8'))
+    a = out[..., 3]
+    out[..., 3] = np.where(a > 110, 255, 0)                     # a menu icon has hard edges
+    return Image.fromarray(out.round().clip(0, 255).astype('uint8'), 'RGBA')
+
+
+FRAMES, FRAME_TIME = 24, 3
+
+
+def strip(kind):
+    out = Image.new('RGBA', (16, 16 * FRAMES), (0, 0, 0, 0))
+    for i in range(FRAMES):
+        out.paste(icon_frame(kind, i), (0, 16 * i))
+    return out
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2) + '\n')
+
+
 def main():
     tex = ASSETS / 'textures/item'
     tex.mkdir(parents=True, exist_ok=True)
     paint_model().save(tex / (NAME + '_model.png'))
+    gui = ASSETS / 'textures/gui' / NAME
+    gui.mkdir(parents=True, exist_ok=True)
+    menu_icon().save(gui / 'spindle.png')
+    for kind in KINDS:
+        suffix = '' if kind == 'sealed' else '_' + kind
+        strip(kind).save(tex / (NAME + suffix + '.png'))
+        write_json(tex / (NAME + suffix + '.png.mcmeta'), {'animation': {'frametime': FRAME_TIME, 'interpolate': True}})
     print('wrote the textures')
 
 
