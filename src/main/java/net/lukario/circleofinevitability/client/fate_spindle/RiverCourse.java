@@ -189,7 +189,7 @@ final class RiverCourse {
                 cx = px - sin(a) * STEP;
                 cz = pz + cos(a) * STEP;
             }
-            double h = ground.at(baseX + cx, baseZ + cz, level + .6);
+            double h = ground.at(baseX + cx, baseZ + cz, level + 1.1);                 // (it climbs a step of a block, no wall)
             boolean there = !Double.isNaN(h) && Math.abs(h - level) < 5;
             if (there) level = h;
             now[0][i] = cx;

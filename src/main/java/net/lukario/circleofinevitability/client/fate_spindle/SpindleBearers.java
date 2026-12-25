@@ -99,6 +99,7 @@ public final class SpindleBearers implements LiveLooks.Look {
         /** How light the world is there, how much of it all is shown (hidden: 0). */
         float world = 1, worldO = 1, seen = 1, seenO = 1;
         private int lost;
+        private boolean fresh = true;
         private LiveLooks.@Nullable Worn worn;
 
         Bearer(int id) {
@@ -245,11 +246,16 @@ public final class SpindleBearers implements LiveLooks.Look {
     }
 
     private static float viewYaw, viewPitch, softYaw, softYawO, softPitch, softPitchO, room = 1, roomO = 1;
+    /** No words were there a tick ago: the first ones stand where the viewer looks and don't swing in from where they last looked. */
+    private static boolean lookedAway = true;
 
     @Override
     public void tick(ClientLevel now) {
         belongsTo(now);
-        if (BEARERS.isEmpty()) return;
+        if (BEARERS.isEmpty()) {
+            lookedAway = true;
+            return;
+        }
         boolean words = false;
         for (Iterator<Bearer> all = BEARERS.values().iterator(); all.hasNext(); ) {
             Bearer bearer = all.next();
@@ -263,7 +269,8 @@ public final class SpindleBearers implements LiveLooks.Look {
             words |= bearer.hasWords();
             if (bearer.isEmpty()) all.remove();
         }
-        if (words) looksAhead(now);
+        if (!words) lookedAway = true;
+        else if (!lookedAway) looksAhead(now);
     }
 
     private static void tick(ClientLevel now, Bearer bearer, Player player) {
@@ -273,7 +280,9 @@ public final class SpindleBearers implements LiveLooks.Look {
         int sky = now.getBrightness(LightLayer.SKY, at);
         float light = Math.max(now.getBrightness(LightLayer.BLOCK, at), sky * (bearer.day ? 1 : NIGHT)) / 15f;
         bearer.worldO = bearer.world;
-        bearer.world += (light - bearer.world) * .12f;
+        bearer.world = bearer.fresh ? light : bearer.world + (light - bearer.world) * .12f;
+        if (bearer.fresh) bearer.worldO = light;
+        bearer.fresh = false;
         LadiesPlaces women = bearer.women;
         if (women != null) {
             women.tick(player.getX(), player.getY(), player.getZ(), player.yBodyRot);
@@ -325,7 +334,7 @@ public final class SpindleBearers implements LiveLooks.Look {
             VoxelShape shape = state.getCollisionShape(now, SPOT);
             if (shape.isEmpty()) continue;
             double top = y + shape.max(Direction.Axis.Y);
-            if (top <= near + .01) return top;                              // (else it is a wall beside the way, and the river goes over what lies before it)
+            if (top <= near + .01) return top;                              // (else it is a wall, and the river goes on inside it, unseen)
         }
         return Double.NaN;
     }
@@ -356,6 +365,11 @@ public final class SpindleBearers implements LiveLooks.Look {
     public void draw(LiveLooks.Frame frame) {
         viewYaw = frame.yaw;
         viewPitch = frame.pitch;
+        if (lookedAway) {
+            softYaw = softYawO = viewYaw;
+            softPitch = softPitchO = viewPitch;
+            lookedAway = false;
+        }
         ClientLevel now = level;
         if (now == null) return;
         double yaw = Math.toRadians(frame.yaw), pitch = Math.toRadians(frame.pitch);
