@@ -6,7 +6,6 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Cases;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Strain;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.Trait;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
@@ -27,17 +26,15 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.Collectors;
 
 /**
  * Living Sand: the bearer's hits spread a disease (The Last Hourglass, part 2). Whose it is:
  *
  *  - A Second Law player gives their own Strain, exactly as they built it, and it bites 1.5 times as hard while the glass is
  *    in a hand (1.25 times while it is only carried: 1 + (OWN_STRAIN - 1) x LastHourglass.power).
- *  - Anyone else gives the glass's own disease, Living Sand, with the first SAND_SYMPTOMS of
- *    HourglassTuning.SAND_ORDER. It is lent (Strain.Rule): nothing of it is
- *    saved with the player, it feeds no Colonies, and it bites half as hard while the glass is only carried. Like every
- *    Strain it bites harder the stronger its bearer's Sequence is, whatever their Pathway.
+ *  - Anyone else gives the glass's own disease, Living Sand, with the first SAND_SYMPTOMS of HourglassTuning.SAND_ORDER.
+ *    It is lent (Strain.Rule): nothing of it is saved with the player, it feeds no Colonies, and it bites half as hard while
+ *    the glass is only carried. Like every Strain it bites harder the stronger its bearer's Sequence is, whatever their Pathway.
  *
  * Either shows in the undead, golems and spirits too, or it would do nothing to a zombie. The rest is the Pathway's own
  * (second_law/Cases): Incubation 8 s, Symptoms 16 s, Crisis 10 s, then immune for 60 s; the sick infect whom they touch.
@@ -232,9 +229,9 @@ public final class LivingSand {
     /** Its line among the glass's powers. The work is done by the events below. */
     static final class Boon implements UniquenessBoon {
         @Override public Component describe() {
-            String symptoms = glassDisease().symptoms().stream().map(id -> Trait.byId(id).name).collect(Collectors.joining(", "));
-            return Component.literal("Living Sand: your blows and abilities spread a disease (" + symptoms + ") that takes the living,"
-                    + " the undead and golems alike. A Second Law Beyonder spreads their own Strain instead, "
+            // the names are written out: this runs while the items are being registered, too early to load the symptoms
+            return Component.literal("Living Sand: your blows and abilities spread a disease (Fever, Sores, Cough and Delirium) that"
+                    + " takes the living, the undead and golems alike. A Second Law Beyonder spreads their own Strain instead, "
                     + HourglassTuning.OWN_STRAIN + "x as strong.");
         }
     }
