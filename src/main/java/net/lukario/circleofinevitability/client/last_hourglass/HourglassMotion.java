@@ -30,7 +30,7 @@ public final class HourglassMotion {
     /** How far apart the shards still hang while the glass is being sealed. */
     public static final float BURST_SEALING = .42f;
     /** How fast each part goes toward its target (share of the way a tick). */
-    private static final float LEVEL_SPEED = .055f, EMBER_SPEED = .04f, FLOW_SPEED = .12f, ASH_SPEED = .06f, SEALING_SPEED = .012f;
+    private static final float LEVEL_SPEED = .055f, EMBER_SPEED = .04f, FLOW_SPEED = .12f, ASH_SPEED = .06f, SEALING_SPEED = .07f;
     /** The spring that throws the shards apart: its pull and its drag, a tick. */
     private static final float SPRING = .085f, DRAG = .34f, HOME_SPRING = .16f, HOME_DRAG = .62f;
     /** How far the sand falls in a tick at flow 1 (pixels). */

@@ -341,6 +341,7 @@ public final class HourglassFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         endSealing(sl, player);
+        HourglassLook.hold(player, 8);                                                             // the one in the hand waits for the burst
         Vec3 ground = groundUnder(player, sl), middle = chest(player);
         sound(sl, middle, "glass_cracks", 1.4f, 1f);
         // it holds for a breath, then the bulbs fly apart
@@ -370,9 +371,9 @@ public final class HourglassFx {
         if (sl == null) return;
         int lasts = Math.max(20, ticks);
         endSealing(sl, player);
-        ParticleShapes.modelOn(sl, SHARDS.color(0xB0FFFFFF).scale(1.1f).lifetime(lasts + 10).fade(20, 8).spin(-1.2f).tag(SEALING_TAG).key(0, ModelFx.pose().frame(2)).key(lasts, ModelFx.pose().frame(0.6f), ModelFx.Ease.IN_OUT),
+        ParticleShapes.modelOn(sl, SHARDS.color(0xB0FFFFFF).scale(1.1f).lifetime(lasts + 10).fade(Math.min(20, lasts / 4), 8).spin(-1.2f).tag(SEALING_TAG).key(0, ModelFx.pose().frame(2)).key(lasts, ModelFx.pose().frame(0.6f), ModelFx.Ease.IN_OUT),
                 player, new Vec3(0, player.getBbHeight() * 0.55, 0), 0, 0, 0);
-        ParticleShapes.modelOn(sl, RIBBON.color(0x90FFFFFF).scale(1.1f, 0.9f, 1.1f).lifetime(lasts + 10).fade(20, 8).spin(-4f).tag(SEALING_TAG), player, Vec3.ZERO, 0, 0, 0);
+        ParticleShapes.modelOn(sl, RIBBON.color(0x90FFFFFF).scale(1.1f, 0.9f, 1.1f).lifetime(lasts + 10).fade(Math.min(20, lasts / 4), 8).spin(-4f).tag(SEALING_TAG), player, Vec3.ZERO, 0, 0, 0);
         going(sl, SEALING_TAG + player.getUUID(), player, 10, lasts, t -> {                        // grains find their way back
             Vec3 middle = chest(player);
             for (int i = 0; i < 2; i++) {
@@ -380,7 +381,13 @@ public final class HourglassFx {
                 ParticleShapes.spawn(sl, BLOWN.gravity(0).friction(1f).lifetime(18, 2), middle.add(out).add(0, sl.getRandom().nextDouble() - 0.6, 0), out.scale(-0.05));
             }
         });
-        sound(sl, chest(player), "mending", 0.8f, 1f);
+        sound(sl, chest(player), "mending", 0.8f, lasts < 60 ? 1.6f : 1f);                          // (3.5 s long)
+        HourglassLook.mark(player);
+    }
+
+    /** True while the pieces drift back together: the one in the hand still hangs open. */
+    static boolean isSealing(Player player) {
+        return player != null && GOING.containsKey(SEALING_TAG + player.getUUID());
     }
 
     private static void endSealing(ServerLevel sl, Player player) {
@@ -405,13 +412,13 @@ public final class HourglassFx {
         ServerLevel sl = level(player);
         if (sl == null) return;
         endSealing(sl, player);
+        HourglassLook.mark(player);                                                                // it takes a moment to close
         HourglassSky.ends(player);
         Vec3 middle = chest(player), ground = groundUnder(player, sl);
-        ParticleShapes.model(sl, SHARDS.scale(1.1f).lifetime(30).fade(1, 10).key(0, ModelFx.pose().frame(1.6f)).key(9, ModelFx.pose().frame(0), ModelFx.Ease.IN).key(12, ModelFx.pose().scale(1.12f), ModelFx.Ease.OUT).key(18, ModelFx.pose().scale(1f)), middle, player.getYRot(), 0, 0);
+        ParticleShapes.model(sl, SHARDS.scale(1.1f).lifetime(30).fade(1, 10).key(0, ModelFx.pose().frame(0.6f)).key(9, ModelFx.pose().frame(0), ModelFx.Ease.IN).key(12, ModelFx.pose().scale(1.12f), ModelFx.Ease.OUT).key(18, ModelFx.pose().scale(1f)), middle, player.getYRot(), 0, 0);
         ring(sl, ground, 6, 0.6, 14, 0, 0xD0FFFFFF);                                               // all the sand comes home
         Later.run(sl, 9, () -> {
             ParticleShapes.burst(sl, GLASS.gravity(0).size(0.05f), middle, 16, 0.02, 0.09);
-            HourglassLook.mark(player);
         });
         sound(sl, middle, "glass_mends", 1f, 1f);
     }

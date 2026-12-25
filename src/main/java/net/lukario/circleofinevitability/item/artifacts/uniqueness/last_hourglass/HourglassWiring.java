@@ -85,7 +85,9 @@ public final class HourglassWiring {
         // (end of part 8)
 
         // ---- part 9: looks and sounds (server-side listeners)
-        HourglassLook.Hooks.UNSEALED = LastHourglass::unsealed;     // what the model in the hand shows, for every client
+        // what the model in the hand shows, for every client
+        HourglassLook.Hooks.UNSEALED = player -> LastHourglass.unsealed(player) || HourglassFx.isSealing(player);
+        HourglassLook.Hooks.SEALING = HourglassFx::isSealing;
         HourglassLook.Hooks.HOUR = player -> Hours.of(player).ordinal();
         HourglassLook.Hooks.RUNNING = HourglassRagnarok::running;
         HourglassSky.Hooks.UNSEALED = LastHourglass::unsealed;      // no sky of the Hours without the open glass

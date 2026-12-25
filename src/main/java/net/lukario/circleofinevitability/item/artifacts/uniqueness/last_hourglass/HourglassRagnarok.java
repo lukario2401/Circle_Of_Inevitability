@@ -8,6 +8,8 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
+import net.lukario.circleofinevitability.network.CConcealPacket;
+import net.lukario.circleofinevitability.network.PacketHandler;
 import net.lukario.circleofinevitability.status.Rot;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -300,6 +302,7 @@ public final class HourglassRagnarok {
         } else if (rot >= HourglassTuning.RAGNAROK_ROT) {
             HourglassFx.ragnarokTakes(one, false);
             Spells.execute(player, one);
+            if (one.isAlive()) PacketHandler.sendToAllClients(new CConcealPacket(one.getId(), 0, true));   // something saved them: seen again
         }
     }
 

@@ -1401,7 +1401,7 @@ abilities; blows and arrows never do. Others in the way are still hit.
 
 **River's Pace** (Dusk) reaches 20 blocks. Each second every enemy's speed is drawn anew, from a third to double, and three times in ten it stumbles:
 a drawn bow, a raised shield or a wind-up breaks off. Its casts come up to a second late. A boss and a higher Sequence are
-jerked and stumble half as much, and nothing slows a God of Decay. Arrows and other shots flying at you go at a third of their speed, so many fall short.
+jerked and stumble half as much, and nothing slows a God of Decay. Arrows and other shots flying at you, and every bolt of a Beyonder it has hold of, go at a third of their speed, so many fall short.
 
 **Obsolete** (Dusk) counts, for each enemy alone, what it uses on you: an ability, or the weapon in its hand (bare hands and arrows
 too). The count starts at Dusk. The third use still works; then that thing does nothing to you for 60 s, and the count begins anew. A line of text says so.
@@ -1455,14 +1455,14 @@ moves.
 | Sealed | The glass is whole though cracked; the level only breathes (94% of full height, 1.8% up and down) |
 | Unsealed | The glass bursts along its own cracks: the shards swing out a little too far and back, then hang rocking in the air; the teeth in the discs' collars stay. Three ribbons of sand wind round the frame, thin threads hold the shards, the sand stands free |
 | The Hours | The sand above stands at 100% of its height in the Morning, 70% at Noon, 42% at Dusk, 0 at Midnight; what is gone lies in the heap (by volume). At Midnight the heap burns in its cracks |
-| Sealed again | The shards snap home (a seal that takes time can draw them in slowly first: `Hooks.SEALING`) |
+| Sealed again | The shards drift inward for 1.5 s and snap home (only a look: it is sealed at once) |
 | Ragnarok | The sand falls 4.5 times as fast, embers open in the heap, ash and sparks rise off it (sealed or not) |
 
 - **The stack says what it looks like** (`HourglassLook`, server and client), so every player sees the same hourglass:
   `custom_model_data` float 0 = the Hour (0 to 3), flag 0 = unsealed, 1 = Ragnarok running, 2 = being sealed, 3 = the heap
   burns (Midnight or Ragnarok). The server repaints every hourglass a player carries twice a second; call
   `HourglassLook.mark(player)` where a state changes to show it at once. The states come from `HourglassLook.Hooks`
-  (`HOUR`, `UNSEALED`, `RUNNING`), set in `HourglassWiring`. `SEALING` is there for a seal that takes time; sealing is at once now, so nothing sets it.
+  (`HOUR`, `UNSEALED`, `RUNNING`, `SEALING`), set in `HourglassWiring`. On the ground it shows only whether it is broken.
 - **The shapes** are plain Java, no game classes: `HourglassShape` (frame, look, where it sits in the hand),
   `HourglassGlass`, `HourglassSand`, and `HourglassMotion`, which eases one holder's hourglass from look to look, the same
   at any frame rate. 3170 faces sealed and 3474 at the most; one takes about half a millisecond a frame to build.

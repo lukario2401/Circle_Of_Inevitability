@@ -1,5 +1,8 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass;
 
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.minecraft.core.component.DataComponents;
@@ -45,10 +48,10 @@ public final class HourglassLook {
     // =========================
 
     /**
-     *   HourglassLook.Hooks.UNSEALED = LastHourglass::unsealed;
+     *   HourglassLook.Hooks.UNSEALED = player -> LastHourglass.unsealed(player) || HourglassFx.isSealing(player);
      *   HourglassLook.Hooks.HOUR = player -> Hours.of(player).ordinal();
      *   HourglassLook.Hooks.RUNNING = HourglassRagnarok::running;
-     *   HourglassLook.Hooks.SEALING = ...;                       // while the 30 s of sealing run
+     *   HourglassLook.Hooks.SEALING = HourglassFx::isSealing;    // while the pieces drift back together
      *
      * A hook that throws counts as "no" (and is logged once), so a broken part never breaks the look.
      */
@@ -153,10 +156,29 @@ public final class HourglassLook {
         paint(player.getOffhandItem(), hour, unsealed, running, sealing);   // in case the off hand isn't one of the slots above
     }
 
+    /** The regular repaint leaves them alone for so long; mark(player) still paints at once. */
+    static void hold(Player player, int ticks) {
+        HELD.put(player, player.level().getGameTime() + ticks);
+    }
+
+    private static final PlayerMap<Long> HELD = PlayerMap.untilLogout();
+
+    /** On the ground it knows no Hour and no Ragnarok, only whether its glass is broken. */
+    @SubscribeEvent
+    public static void onHourglassLookDropped(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof ItemEntity item) || !isHourglass(item.getItem())) return;
+        paint(item.getItem(), 0, LastHourglass.unsealed(item.getItem()), false, false);
+    }
+
     @SubscribeEvent
     public static void onHourglassLookTick(TickEvent.PlayerTickEvent.Post event) {
         Player player = event.player();
         if (player.level().isClientSide() || player.isSpectator()) return;
+        Long held = HELD.get(player);
+        if (held != null) {
+            if (player.level().getGameTime() < held) return;
+            HELD.remove(player);
+        }
         if ((player.level().getGameTime() + player.getId()) % PAINT_EVERY == 0) mark(player);
     }
 
