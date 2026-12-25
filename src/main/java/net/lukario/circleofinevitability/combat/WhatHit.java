@@ -148,8 +148,10 @@ public final class WhatHit {
     public static @Nullable Use by(DamageSource source, LivingEntity victim) {
         if (victim.level().isClientSide() || !(source.getEntity() instanceof LivingEntity by) || by.getUUID().equals(victim.getUUID())) return null;
         Use use = READ.get(source);
-        if (use == null) READ.put(source, use = find(source, victim, by));
-        return use.current();
+        if (use != null && FiledDamage.isLanding()) return use;                          // the use it was when it struck, however long ago that began
+        use = (use == null ? find(source, victim, by) : use).current();
+        READ.put(source, use);
+        return use;
     }
 
     /** The use a projectile belongs to. Null: nobody shot it. */
@@ -299,6 +301,7 @@ public final class WhatHit {
     /** What is over is forgotten. */
     @SubscribeEvent
     public static void onWhatHitTick(TickEvent.ServerTickEvent.Post event) {
+        now = null;                                                                     // no cast outlasts its tick, not even one that failed
         long time = event.server().overworld().getGameTime();
         if (time % 1200 != 0) return;
         BEGUN.values().removeIf(use -> time - use.born > LASTS);

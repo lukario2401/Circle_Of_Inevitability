@@ -45,7 +45,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * through(...) is asked ONCE for each use (WhatHit.Use: one cast, one blow, one volley), at the moment it is cast at them or
  * first reaches them, and its answer holds for all that use still does: 1 all of it lands, 0 nothing, 0.3 three tenths. Wards are asked
  * in the order they were added, their answers multiply, and after a 0 nobody else is asked. reached(...) is told once
- * for each use that did reach them, stopped or not.
+ * for each use that did reach them, stopped or not. A blow that FiledDamage holds back is judged when it strikes and keeps
+ * that answer when it lands.
  *
  * What is held off:
  *   0      damage is cancelled before anything is used up (no ward, dodge or shield answers it), a projectile flies through them,
@@ -142,6 +143,11 @@ public final class UseWard {
 
     /** How much of this use gets through to them. This counts as the use reaching them. */
     public static float through(LivingEntity victim, WhatHit.Use use) {
+        if (FiledDamage.isLanding()) {                                                  // judged when it struck, and never again
+            Map<Long, Answer> given = ANSWERS.get(victim.getUUID());
+            Answer then = given == null ? null : given.get(use.number());
+            return then == null ? 1 : then.through;
+        }
         Answer answer = answer(victim, use);
         if (answer == null) return 1;
         if (!answer.reached) {

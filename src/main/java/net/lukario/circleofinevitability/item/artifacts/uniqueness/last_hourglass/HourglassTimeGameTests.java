@@ -57,6 +57,7 @@ public final class HourglassTimeGameTests {
         FUNCTIONS.register("last_hourglass_time_obsolete", () -> HourglassTimeGameTests::obsolete);
         FUNCTIONS.register("last_hourglass_time_obsolete_boss", () -> HourglassTimeGameTests::obsoleteBoss);
         FUNCTIONS.register("last_hourglass_time_obsolete_ends", () -> HourglassTimeGameTests::obsoleteEnds);
+        FUNCTIONS.register("last_hourglass_time_obsolete_filed", () -> HourglassTimeGameTests::obsoleteFiled);
         FUNCTIONS.register("last_hourglass_time_river", () -> HourglassTimeGameTests::river);
     }
     private HourglassTimeGameTests() {}
@@ -350,6 +351,20 @@ public final class HourglassTimeGameTests {
             float now = blow(boss, p);
             h.assertTrue(TestKit.near(Obsolete.leaves(p, boss), HourglassTuning.OBSOLETE_BOSS), "A share is left");
             h.assertTrue(whole[0] > 0 && now > 0 && TestKit.near(now, whole[0] * HourglassTuning.OBSOLETE_BOSS, .05), now + " of " + whole[0]);
+            h.succeed();
+        });
+    }
+
+    /** A big hit that Pending Approval holds back is one use: judged when it strikes, not again when it lands. */
+    private static void obsoleteFiled(GameTestHelper h) {
+        ServerPlayer p = holder(h, Hold.HAND, LastHourglass.UNSEALED);
+        Mob husk = husk(h, 40);
+        dusk(p, husk);
+        p.hurtServer(p.level(), p.level().damageSources().mobAttack(husk), 10f);
+        h.assertTrue(FiledHits.pending(p) > 0 && Obsolete.uses(p, husk, UNARMED) == 1, "Held back, and counted once");
+        h.runAfterDelay(HourglassTuning.FILED_TICKS + 5, () -> {
+            h.assertTrue(FiledHits.pending(p) == 0 && p.getHealth() < p.getMaxHealth(), "It landed");
+            h.assertTrue(Obsolete.uses(p, husk, UNARMED) == 1, "Still one use: " + Obsolete.uses(p, husk, UNARMED));
             h.succeed();
         });
     }
