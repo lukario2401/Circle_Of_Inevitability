@@ -66,6 +66,7 @@ import java.util.function.Consumer;
  *           .lasts(3600)                     // ticks it waits (default LASTS)
  *           .every(100)                      // ticks at least between two times (default EVERY)
  *           .strength(1.5f)                  // half again as much of everything (default 1)
+ *           .bossShare(.08f)                 // a boss loses 8% of its health at most to one blow of it (default: no such limit)
  *           .onTrue(h -> ...)                // it came true (h: who, by whom, what it was)
  *           .onEnd(end -> ...)               // it is over, and why; exactly once
  *           .lay();                          // null: the target is dead, or immune
@@ -242,7 +243,7 @@ public final class FateWeave {
         bad("wound", "a wound opens in {it}", "20 damage, 7 more each second for 10 seconds, and it takes 25% more from everyone.", 34000, 3, h -> {
             h.damage(WOUND_DAMAGE);
             if (!h.target.isAlive()) return true;
-            Bleeding.apply(h.target, h.weaver, WOUND_TICKS, WOUND_PER_SECOND * h.strength);
+            Bleeding.apply(h.target, h.weaver, WOUND_TICKS, Math.min(WOUND_PER_SECOND * h.strength, h.most(h.target) / (WOUND_TICKS / 20f)));
             Vulnerable.add(h.target, WOUND_OPEN, WOUND_OPEN, WOUND_TICKS);
             return true;
         });
@@ -288,7 +289,7 @@ public final class FateWeave {
         private final Then then;
         private final MinecraftServer server;
         private final int times, every;
-        private final float strength;
+        private final float strength, bossShare;
         private final long until;
         private final @Nullable Consumer<Happening> onTrue;
         private final @Nullable Consumer<End> onEnd;
@@ -311,6 +312,7 @@ public final class FateWeave {
             times = b.times;
             every = b.every;
             strength = b.strength;
+            bossShare = b.bossShare;
             until = sl.getGameTime() + b.lasts;
             onTrue = b.onTrue;
             onEnd = b.onEnd;
@@ -384,7 +386,14 @@ public final class FateWeave {
         public void damage(float amount) { damage(target, amount); }
 
         /** The same to someone else the weave catches. Nothing a weave does is a blow of its own: PassedOn. */
-        public void damage(LivingEntity one, float amount) { PassedOn.run(() -> Spells.strike(weaver, one, amount * strength)); }
+        public void damage(LivingEntity one, float amount) {
+            DamageLimit.run(one, most(one), () -> PassedOn.run(() -> Spells.strike(weaver, one, amount * strength)));
+        }
+
+        /** The most one blow of this weave may take from this one: a share of a boss's full health (Builder.bossShare), else no limit. */
+        public float most(LivingEntity one) {
+            return weave.bossShare > 0 && Executions.isBoss(one) ? one.getMaxHealth() * weave.bossShare : Float.MAX_VALUE;
+        }
 
         /** A hold on the target: longer the stronger the weave (half again at most), shorter on bosses and players. */
         public int hold(int ticks) { return Spells.holdLength(target, Math.round(ticks * Math.clamp(strength, 0.25f, 1.5f))); }
@@ -437,7 +446,7 @@ public final class FateWeave {
         private When when;
         private Then then;
         private int times = 1, lasts = LASTS, every = EVERY;
-        private float strength = 1;
+        private float strength = 1, bossShare;
         private @Nullable Consumer<Happening> onTrue;
         private @Nullable Consumer<End> onEnd;
 
@@ -476,6 +485,9 @@ public final class FateWeave {
         public Builder every(int ticks) { this.every = Math.max(1, ticks); return this; }
 
         public Builder strength(float strength) { this.strength = Math.max(0, strength); return this; }
+
+        /** One blow of it takes at most this share of a boss's full health, and so does the bleeding of a wound (0, as it is: no limit). */
+        public Builder bossShare(float share) { this.bossShare = Math.max(0, share); return this; }
 
         public Builder onTrue(Consumer<Happening> action) { this.onTrue = action; return this; }
 
@@ -769,6 +781,7 @@ public final class FateWeave {
     private static boolean heartStops(Happening h) {
         float damage = Math.min(HEART_MOST, h.target.getMaxHealth() * HEART_SHARE * h.strength);
         if (Spells.isBoss(h.target)) damage = Math.min(damage, h.target.getHealth() / 2);     // whatever else makes the blow greater
+        damage = Math.min(damage, h.most(h.target));
         show(h, h.target.position(), 0);
         Root.apply(h.target, h.hold(HEART_TICKS), RootRestriction.EVERYTHING);
         float taken = damage;

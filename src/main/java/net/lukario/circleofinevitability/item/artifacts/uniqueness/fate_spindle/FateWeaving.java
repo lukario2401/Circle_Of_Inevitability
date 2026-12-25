@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictLoom;
+import net.lukario.circleofinevitability.combat.DamageLimit;
 import net.lukario.circleofinevitability.combat.FateWeave;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.SpellFx;
@@ -30,6 +31,7 @@ import java.util.UUID;
  *
  * Each is a FateWeave of the spindle's (SpindleWeaves): "when its time has come, ...". That When and the three fates above are not
  * on the pathway's Loom. Different fates can wait in one foe together; the same one again takes the older one's place.
+ * A boss loses FATE_BOSS_SHARE (8%) of its health at most to each, however strong the bearer is and however many threads they hold.
  *
  * Its price is health and Fate Debt (Backlash.costFor, FateDebt), more for a boss and from far off. The list shows it before
  * anything is picked, and it is paid when something is woven, never otherwise. Unsealed, a fate for someone in the bearer's Web of
@@ -66,7 +68,7 @@ public final class FateWeaving {
     static String description() {
         return "Look at an enemy up to " + number((float) SpindleTuning.FATE_RANGE) + " blocks away and weave its fate: the sky falls on it, it catches fire or lightning "
                 + "finds it, and unsealed the ground takes it, its power fails or its heart stops. It comes true by itself within " + SpindleTuning.FATE_TICKS / 20
-                + " seconds, and nobody knows when. Costs " + number(SpindleTuning.BACKLASH_WEAVE) + " health and Fate Debt, more for bosses and far targets. Unsealed, a fate for "
+                + " seconds, and nobody knows when. A boss loses " + WebOfFate.percent(SpindleTuning.FATE_BOSS_SHARE) + "% of its health at most to each. Costs " + number(SpindleTuning.BACKLASH_WEAVE) + " health and Fate Debt, more for bosses and far targets. Unsealed, a fate for "
                 + "one in your Web of Fate is woven into all of them.";
     }
 
@@ -178,7 +180,7 @@ public final class FateWeaving {
             if (!holds(h, home) || !isThere(h)) return false;
             h.target.igniteForSeconds(2);                       // each second anew: water puts out only the flames
             int safe = h.target.invulnerableTime;
-            h.damage(SpindleTuning.FATE_FIRE);
+            DamageLimit.run(h.target, h.most(h.target) / SpindleTuning.FATE_FIRE_SECONDS, () -> h.damage(SpindleTuning.FATE_FIRE));
             h.target.invulnerableTime = safe;                   // it burns on under the bearer's own blows
             return true;
         });

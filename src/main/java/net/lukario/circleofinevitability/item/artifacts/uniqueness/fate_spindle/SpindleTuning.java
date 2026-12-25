@@ -53,9 +53,9 @@ public final class SpindleTuning {
     // Part 3: weaving
     // =========================
 
-    /** Sewn by a blow (SpindleWeaves.lay): so many in one foe at most, this strong, waiting this long (ticks). */
+    /** Sewn by a blow (SpindleWeaves.lay): so many in one foe at most, this strong, waiting this long (ticks), and the most of a boss's health one blow of it takes. */
     public static int SEWN_MOST = 3, SEWN_TICKS = 400;
-    public static float SEWN_STRENGTH = .4f;
+    public static float SEWN_STRENGTH = .4f, SEWN_BOSS_SHARE = .04f;
     /** Every weave is stronger by this much for each thread held of its foe. */
     public static float WEAVE_PER_THREAD = .1f;
     /** What the Sequence gap can make of a weave, a web, a tangle: SequenceGap.scale, between these. */
@@ -63,8 +63,8 @@ public final class SpindleTuning {
 
     /** Fate Weaving: how far you can look, and how far the foe can be when you have picked its fate. */
     public static double FATE_RANGE = 64, FATE_REACH = 80;
-    /** How strong its fates are, how long one waits at most, and the first and last tick at which it can come. */
-    public static float FATE_STRENGTH = 1;
+    /** How strong its fates are, the most of a boss's full health one of them takes (the fire in all its seconds), how long one waits at most, and the first and last tick at which it can come. */
+    public static float FATE_STRENGTH = 1, FATE_BOSS_SHARE = .08f;
     public static int FATE_TICKS = 200, FATE_SOONEST = 40, FATE_LATEST = 190;
     /** The sky falls: its damage, beside the target, how long the warning is. Beside: this near (blocks), for the lightning too. */
     public static float FATE_SKY = 120, FATE_SKY_BESIDE = 60;

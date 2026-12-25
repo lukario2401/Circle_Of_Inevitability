@@ -30,7 +30,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *   SpindleWeaves.onCameTrue((player, foe, weave) -> ...) // each time one of the spindle's comes true
  *   SpindleWeaves.clear(player)                           // all of theirs come out
  *
- * How strong: the base x FateSpindle.power x the Sequence gap (WEAVE_GAP_LEAST..MOST) x 10% more for each thread held of it.
+ * How strong: the base x FateSpindle.power x the Sequence gap (WEAVE_GAP_LEAST..MOST) x 10% more for each thread held of it. A boss
+ * loses no more than a share of its full health to each (FATE_BOSS_SHARE, SEWN_BOSS_SHARE).
  *
  * Nothing here runs in circles. What a weave does is harm that is PassedOn: a Web of Fate and a Tangle do not hand it on, and
  * random() sews nothing while such harm is landing, so a weave can never sew the next one.
@@ -100,7 +101,7 @@ public final class SpindleWeaves {
         float power = FateSpindle.power(player);
         if (power <= 0 || foe == player || !foe.isAlive() || Spells.isFriend(player, foe)) return null;
         FateWeave.Weave weave = FateWeave.on(foe).by(player).when(when).then(then).times(1).lasts(ticks)
-                .strength(base * power * gap(player, foe) * grip(player, foe))
+                .strength(base * power * gap(player, foe) * grip(player, foe)).bossShare(sewn ? SpindleTuning.SEWN_BOSS_SHARE : SpindleTuning.FATE_BOSS_SHARE)
                 .onTrue(SpindleWeaves::cameTrue).lay();
         if (weave == null) return null;
         WOVEN.removeIf(old -> old.weave.isOver());
