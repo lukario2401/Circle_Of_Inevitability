@@ -169,6 +169,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Particles only one player sees (a trail for the hunter) | `ParticleShapes.spawnFor(viewer, particle, at, velocity)` | `particles/fx/` |
 | A model only one player sees (an eye over what they watch) | `ParticleShapes.modelFor(viewer, model, at, yaw, pitch, roll)`, `modelOnFor(viewer, model, entity, offset, yaw, pitch, roll)` | `particles/fx/` |
 | An outline round an entity that only one player sees (true sight, a hunter's quarry) | `SpellFx.markFor(viewer, entity, color, ticks)` | `combat/` |
+| A sound only one player hears, one that goes with whoever it comes from (music played while walking), or one that is cut off before its end | [`SpellFx.soundFor`, `soundFrom`, `stopSoundFor`](#sounds-for-one-player) | `combat/` |
+| A look that is drawn again and again until it ends, is broken off or its creature is gone; and small looks that come at most so often, or so many in a tick | [`Showing`](#showing-looks-that-go-on-and-looks-that-come-too-often) | `combat/` |
+| A false death, a weave, three fates, the river, one of the three women...: a look of the Eternal Edict Pathway for something that is not the Pathway | `EternalEdictLooks` (its class lists them; none of them makes a sound) | `eternal_edict/` |
 | Who is looking at a point or an entity, and a stare that has to be held (pictures that take whoever looks, "do not look at it") | `Gaze.looking`, `Gaze.lookingAt`, `Gaze.watchers`, `Gaze.stare` (see its class comment) | `combat/` |
 | "I have studied you": levels one watcher builds on one enemy by keeping it in sight (it cannot hide, hits lead it and do more, it cannot teleport) | `Observation.watch`, `raise`, `level`, `spend`, `addListener` (see its class comment) | `status/` |
 | A picture hung in the world that takes hold of the enemy who keeps it in view, fading over its life; or a field that works from the moment it hangs | `Painting.of(kind)...hang(owner, sl, spot, facing, max)`, `Painting.near`, `Painting.addStareRule` (see its class comment) | `combat/` |
@@ -2894,6 +2897,31 @@ Tips: `.translucent()` on the line makes dark colors possible (the default adds 
 
 ---
 
+### Sounds for one player
+
+| Call | What it does |
+|---|---|
+| `SpellFx.soundFor(player, at, sound, volume, pitch)` | Only this player hears it, from that place |
+| `SpellFx.soundFrom(player, from, sound, volume, pitch)` | The same, but it goes with the entity `from` for as long as it lasts: music someone plays while they walk, a loop round them |
+| `SpellFx.stopSoundFor(player, sound)` | They hear it no longer, whoever played it: a held note that is let go, a loop whose cause is gone |
+
+Everyone near has to be told one by one (`sl.players()`), also of the stop. `music` and `hush` in `FateSpindleFx` do both, for a long piece that is broken off.
+
+### Showing: looks that go on, and looks that come too often
+
+One `Showing` for each class of looks. It holds what is going on (a web's threads, a river, a countdown) and how lately the small things were shown.
+
+```java
+private static final Showing SHOWN = new Showing();
+
+SHOWN.going(sl, "web" + one.getUUID(), one, 4, ticks, t -> strands(sl, one), () -> webGone(one));   // every 4 ticks until the time is up
+if (SHOWN.stop("web" + one.getUUID())) snap(sl, one);              // broken off: true if it was going. The end above does not run
+if (!SHOWN.rarely(sl, "hit" + foe.getUUID(), 4)) return;           // this one at most once in 4 ticks
+if (!SHOWN.few(sl, "hits", 6)) return;                             // at most 6 in one tick, whoever they are on
+```
+
+It ends by itself when `one` dies, is removed or is in another world. Put the id of whom it is about at the **end** of the key: `SHOWN.forget(id)` (logout) and `isGoingOn(entity)` find it by that. `SHOWN.clear()` when the server stops. Models that were sent with a long life are yours to take off (`ParticleShapes.clearModels`).
+
 ### PathwaySounds: what was forgotten
 
 A Pathway plays its sounds by name (`TailDevourerFx.play(sl, at, "bite", 1f, 1f)`), and a name that does not exist is simply not heard. Nobody notices that while playing. One game test for each Pathway finds it:
@@ -5532,7 +5560,7 @@ If one status must get its say before another, add a priority: `@SubscribeEvent(
 | "Not enough spirituality." is in chat, not above the hotbar | The line above the hotbar is rewritten every tick by the spirituality display |
 | Something in a `-> { }` of a countdown, zone, substitute or death ward broke | The error is in the game log ("A countdown failed", "A zone failed", ...). The game goes on and that one effect ends |
 
-The code lives in `src/main/java/net/lukario/circleofinevitability/combat/` (`Spells`, `SpellFx`, `Shot`, `AnimatedShot`, `Countdown`, `HudTimer`, `Zone`, `Trap`, `Dome`, `Wall`, `Transit`, `Later`) and `.../status/` (one file per status: `DamageLink`, `Substitute`, `Marionette`, `Concealment`, `DeathWard`, `FallGuard`, `Marks`, `Blind`, `Vulnerable`, `Taunt`, `Burial`, `Flight`, `SupernaturalResistance`, `Decay`, `WeaponCoat`, `Unnoticed`, `GiantForm`, `ConjuredArmor`, `ConjuredWeapon`, `Bleeding`, `Corrosion`, `Cleansing`, `Falter`, `Exile`, `Study`, `Scrolls`, `Dispel`, `Invulnerable`, `Appraisal`, `WeaknessTable`, `Exposed`, `Enfeebled`, `Gravity`, `Unreadable`, `Construct`, `AbilityLock`). `combat/History` remembers where players were, `combat/Cooldowns` keeps single keys' cooldowns, `combat/Residue` where abilities were cast. `combat/Orbit` circles a player with guarding bodies, `combat/Tellings` counts uses. `combat/Fallen` remembers the dead, `combat/Hurled` throws loose things, and `status/Connection` remembers who touched whom. `client/ClientConcealment` and `network/CConcealPacket` are the part of `Concealment` that runs on the players' screens, and `client/HudTimerOverlay` and `network/CHudTimerPacket` are that part of `HudTimer`; you should not need to touch them.
+The code lives in `src/main/java/net/lukario/circleofinevitability/combat/` (`Spells`, `SpellFx`, `Shot`, `AnimatedShot`, `Countdown`, `HudTimer`, `Zone`, `Trap`, `Dome`, `Wall`, `Transit`, `Later`, `Showing`) and `.../status/` (one file per status: `DamageLink`, `Substitute`, `Marionette`, `Concealment`, `DeathWard`, `FallGuard`, `Marks`, `Blind`, `Vulnerable`, `Taunt`, `Burial`, `Flight`, `SupernaturalResistance`, `Decay`, `WeaponCoat`, `Unnoticed`, `GiantForm`, `ConjuredArmor`, `ConjuredWeapon`, `Bleeding`, `Corrosion`, `Cleansing`, `Falter`, `Exile`, `Study`, `Scrolls`, `Dispel`, `Invulnerable`, `Appraisal`, `WeaknessTable`, `Exposed`, `Enfeebled`, `Gravity`, `Unreadable`, `Construct`, `AbilityLock`). `combat/History` remembers where players were, `combat/Cooldowns` keeps single keys' cooldowns, `combat/Residue` where abilities were cast. `combat/Orbit` circles a player with guarding bodies, `combat/Tellings` counts uses. `combat/Fallen` remembers the dead, `combat/Hurled` throws loose things, and `status/Connection` remembers who touched whom. `client/ClientConcealment` and `network/CConcealPacket` are the part of `Concealment` that runs on the players' screens, and `client/HudTimerOverlay` and `network/CHudTimerPacket` are that part of `HudTimer`; you should not need to touch them.
 
 
 ## Study, prediction and borrowed powers

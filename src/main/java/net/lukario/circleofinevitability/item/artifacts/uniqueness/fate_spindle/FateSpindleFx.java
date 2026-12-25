@@ -49,14 +49,20 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
  *
  *   - Frequent moments (threads, weaves, shares, the river, knots) are a line and a few drops, never more than so often for one
  *     creature or so many in one tick (Showing.rarely, few).
- *   - Big ones (unsealed, a law spoken, a broken law punished, Fate that collects, the Grand Symphony) come in layers. No call sends
- *     more than 300 particles and 40 models; lists are cut at MOST_SHOWN. The largest are the Grand Crescendo (about 220, over half a
- *     second) and unsealed (about 70 and 12 models).
+ *   - Big ones (unsealed, a law spoken, a broken law punished, Fate that collects, the Grand Symphony) come in layers. Lists are cut
+ *     at MOST_SHOWN. The largest is the Grand Symphony with 68 models and about 160 particles in all its 17 seconds, at most 17
+ *     models in one tick; everything else stays under 35 models and 80 particles for a whole moment (what is held for long, like the
+ *     threads of a web, is drawn again every few ticks).
  *   - What is seen meets its sound: when each strikes is listed at the top of sounds.py, and named here where it is used.
- *   - Only the bearer sees and hears: picked, fails, sensation, premonition, pryingLine, anchorBeat (its viewer), debtGrows, debtPaid,
- *     debtTick, heartTorn, dreamless, blind, and eyeless apart from the cloth.
+ *   - Only the bearer sees and hears: picked, fails, sensation, premonition, pryingLine, anchorBeat (its viewer), debtGrows, debtPaid
+ *     (all but the hand that lets go), debtTick (all but the hand), heartTorn, heartsMended, dreamless, blind, and eyeless apart from the
+ *     cloth.
+ *   - The bearer has to see where they are going: what is wound round them they do not see (unseenByWearer), what happens in their
+ *     hand is small (HAND_...), and what stands over their head they get to see once more, small and far before them (inOwnSight).
+ *   - Music goes with whoever plays it (music) and stops when it is broken off (hush).
  *   - The three women, the river, the words of an Edict and the blade in the hand are drawn by SpindleLadies, SpindleRiver,
- *     SpindleEdictWords and SpindleBladeLook; their moments pass through here for their sounds.
+ *     SpindleEdictWords and SpindleBladeLook; their moments pass through here for their sounds. The women take a moment to stand up:
+ *     whoever is to lead before that waits (ladiesStand and ladyLeads may be called in the same tick as unsealed).
  *   - What goes on for a while ends by itself, with its own last moment (webEnds, tangleEnds, forkFades...), with ended(), at
  *     logout and when the server stops.
  *
@@ -156,7 +162,7 @@ public final class FateSpindleFx {
 
     private static final String SEALING = "fs_sealing", PLAYING = "fs_playing", GRANDLY = "fs_grand", OPENING = "fs_opening", PRYING = "fs_prying", FORKED = "fs_fork_", ENDING = "fs_end", CARRIED = "fs_river", FALLING = "fs_falling", RESTING = "fs_rest_", AIMS = "fs_aims", LIVED = "fs_lived", RISING = "fs_rising";
     private static final String WEB_TAG = "fs_web", TIE_TAG = "fs_tie", SCAR_TAG = "fs_scar", BROKEN_TAG = "fs_broken", FEAR_TAG = "fs_fear", LIPS_TAG = "fs_lips", CLOTH_TAG = "fs_cloth", UNHEALED_TAG = "fs_unhealed",
-            HAND_TAG = "fs_hand", CORD_TAG = "fs_cord", BEAT_TAG = "fs_anchor";
+            HAND_TAG = "fs_hand", CORD_TAG = "fs_cord";
 
     // =========================
     // What is being shown
@@ -1578,7 +1584,7 @@ public final class FateSpindleFx {
             Vec3 now = groundUnder(player, sl);
             for (int i = 0; i < 3; i++) SpellFx.shockRing(sl, now, wide * (1 - 0.22 * i), HERS[i], 20, i * 3);
             ParticleShapes.modelOn(sl, LOOSENED.scale(2.4f * k).color(colorOf(lady)).lifetime(30).fade(0, 14).unseenByWearer().key(0, ModelFx.pose().frame(1).scale(0.4f)).key(9, ModelFx.pose().frame(2).scale(1f), ModelFx.Ease.OUT).key(30, ModelFx.pose().frame(3)), player, chestHigh(player), player.getYRot(), 0, 0);
-            ParticleShapes.burst(sl, NOTES, chest(player), 26, 0.12, 0.5);
+            ParticleShapes.ring(sl, NOTES, chest(player), 1.8, 26, 0.3);                             // (not out of the breast: they would fly into the bearer's eyes)
         });
         SHOWN.stop(GRANDLY + player.getUUID());
         SHOWN.going(sl, RESTING + player.getUUID(), player, 9, MOVEMENT, t -> {
