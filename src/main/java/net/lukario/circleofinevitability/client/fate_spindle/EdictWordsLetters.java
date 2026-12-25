@@ -150,7 +150,7 @@ final class EdictWordsLetters {
         };
     }
 
-    /** What is sewn for these words: accents apart from their letters, a letter it does not know as '\0'. */
+    /** What is sewn for these words: accents apart from their letters, a letter it does not know as '\0' (a small knot in the thread stands for it). */
     static String plain(String words) {
         String apart = Normalizer.normalize(words.replace("\u2026", "...").replace("\u00DF", "ss").replace('\n', ' '), Normalizer.Form.NFD);
         StringBuilder out = new StringBuilder();
@@ -161,13 +161,6 @@ final class EdictWordsLetters {
             else out.append(of(c) == null ? '\0' : c);
         }
         return out.toString();
-    }
-
-    /** Can these words be sewn (nearly all of their letters are known)? If not, the game's own letters have to say them. */
-    static boolean canSew(String words) {
-        String plain = plain(words);
-        long unknown = plain.chars().filter(c -> c == 0).count(), letters = plain.chars().filter(c -> c != ' ').count();
-        return letters > 0 && unknown * 5 <= letters;
     }
 
     private static final Letter MARK = new Letter(0, new float[][]{{-6.2f, 11.6f, -4.4f, 13.6f}}), KNOT = new Letter(8, new float[][]{soft(new float[]{1, 2, 6, 8, 6, 2, 1, 8, 3.5f, 5})});

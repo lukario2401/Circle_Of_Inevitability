@@ -52,15 +52,15 @@ final class BladeBound {
     static float viewSize(Hold hold) { return hold == Hold.EMPTY ? .80f : hold == Hold.WEAPON ? .62f : .74f; }
 
     /**
-     * Its place in the bearer's own view. EMPTY: in the pixels of the bare arm as the game holds it there (HandGear.armTransform). Else from the spot where the
-     * game holds an item: along a sword held there, or out of the spindle's grip and ahead.
+     * Its place in the bearer's own view. EMPTY: from the bare arm as the game holds it there (HandGear.bareArm). WEAPON: from the spot where the game holds an
+     * item, along a sword held there. SPINDLE: in blocks from the eye (right, up, toward the viewer), out of the spindle's grip (SpindleShape.VIEW_X, _Y, _Z) and ahead.
      */
     static float[] inView(boolean right, Hold hold) {
         float side = right ? 1 : -1;
         return switch (hold) {
             case EMPTY -> frame(side, OWN_ARM_TIP, OWN_ARM_EDGE, -1f / 16, 9.6f / 16, 0);
             case WEAPON -> frame(side, new float[]{0, .94f, .34f}, new float[]{0, .34f, -.94f}, .07f, -.22f, -.08f);
-            case SPINDLE -> frame(side, new float[]{-.36f, .52f, -.66f}, new float[]{-.80f, -.40f, -.20f}, .03f, .0f, -.27f);
+            case SPINDLE -> frame(side, new float[]{-.36f, .52f, -.66f}, new float[]{-.80f, -.40f, -.20f}, .69f, -.40f, -1.07f);
         };
     }
 

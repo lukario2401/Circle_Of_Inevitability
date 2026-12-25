@@ -21,7 +21,7 @@ import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
  * an ankle but where it takes a thread or heals), and it lies on whatever ground there is, down steps too. What has left the
  * bearer goes on the way they looked when it left, so the river bends behind every turn like water out of a hose.
  *
- * Plain Java, no game classes: RiverLook feeds it place, look and ground, and draws it in the game;
+ * Plain Java, no game classes: SpindleBearers feeds it place, look and ground, and draws it in the game;
  * tools/model_gen/fate_spindle/ladies_preview.py without it.
  */
 final class RiverCourse {
@@ -227,18 +227,23 @@ final class RiverCourse {
         return s < ring ? lerp(smooth(0, ring, s), WELLS, LEAVES) * smooth(-.6f, 4.6f, s) : lerp(smooth(ring, ring + 9, s), LEAVES, FAR) * (1 + .10f * sin(s * .8f));
     }
 
+    /** How much of all of it the viewer is shown this frame. */
+    private float shown = 1;
+
     /** How much of it is seen s blocks down: it runs out from the bearer, thins at the far end, and dries from the far end. */
     private float seen(float s, float partial) {
         float all = (points - 1) * STEP, run = lerp(partial, runsO, runs), reach = run * (all + 4);
-        return smooth(0, 3.4f, s) * smooth(reach, reach - 4, s) * smooth(all, all - 7, s) * smooth(0, .25f, run);
+        return shown * smooth(0, 3.4f, s) * smooth(reach, reach - 4, s) * smooth(all, all - 7, s) * smooth(0, .25f, run);
     }
 
     /**
-     * Draws it. world: how light the world is, 0..1. own: the bearer looks out of their own eyes: what is right under them is thinner.
+     * Draws it. world: how light the world is, 0..1. shown: how much of it is seen, 0..1. own: the bearer looks out of their own eyes: what is right under them is thinner. self: the entity whose
+     * eyes these are (-1: the camera is nobody's), so that what climbs round them stays below their view.
      * (cx, cy, cz): the camera.
      */
-    void draw(LiveMesh soft, LiveMesh glow, float partial, double cx, double cy, double cz, float world, boolean own, float detail) {
+    void draw(LiveMesh soft, LiveMesh glow, float partial, double cx, double cy, double cz, float world, float shown, boolean own, int self, float detail) {
         if (!placed) return;
+        this.shown = shown;
         double bx = baseXo + (baseX - baseXo) * partial, by = baseYo + (baseY - baseYo) * partial, bz = baseZo + (baseZ - baseZo) * partial;
         float clock = age + partial, all = (points - 1) * STEP, light = lerp(world, .62f, 1);
         soft.push().move(bx - cx, by - cy, bz - cz);
@@ -293,8 +298,8 @@ final class RiverCourse {
         }
         for (Doing one : doing) {
             float t = one.age - 1 + partial, x = (float) (between(one.xo, one.x, partial) - bx), y = (float) (between(one.yo, one.y, partial) - by), z = (float) (between(one.zo, one.z, partial) - bz);
-            if (one.tall == 0) continue;
-            if (one.heals) heals(soft, glow, one, t / HEALING, x, y, z, clock, light);
+            if (one.tall == 0 || shown < .3f) continue;
+            if (one.heals) heals(soft, glow, one, t / HEALING, x, y, z, one.tall * (one.entity == self ? .45f : 1), clock, light);
             else takes(soft, glow, one, t / TAKING, x, y, z, partial, clock, light);
         }
         soft.pop();
@@ -354,7 +359,7 @@ final class RiverCourse {
     }
 
     /** The water climbs round a friend in two turns and goes into them. */
-    private void heals(LiveMesh soft, LiveMesh glow, Doing one, float t, float x, float y, float z, float clock, float light) {
+    private void heals(LiveMesh soft, LiveMesh glow, Doing one, float t, float x, float y, float z, float tall, float clock, float light) {
         if (t >= 1) return;
         float head = smooth(0, .62f, t), tail = smooth(.30f, 1, t), r = one.wide * .5f + .24f, fade = smooth(1, .7f, t);
         for (int i = 0; i < 3; i++) {
@@ -364,7 +369,7 @@ final class RiverCourse {
                 m.strand(18);
                 for (int j = 0; j < 18; j++) {
                     float q = lerp(j / 17f, tail, head), a = turn + q * TAU * 1.35f + clock * .02f, wide = r * lerp(q, 1.5f, .75f);
-                    m.knot(j, x + sin(a) * wide, y + .06f + q * one.tall * 1.02f, z + cos(a) * wide, pass == 0 ? .036f : .16f,
+                    m.knot(j, x + sin(a) * wide, y + .06f + q * tall * 1.02f, z + cos(a) * wide, pass == 0 ? .036f : .16f,
                             tint(pass == 0 ? i == 0 ? 0xFFFFFF : mix(RIVER, MOONLIT, .5f) : RIVER, pass == 0 ? light : 1, (pass == 0 ? .95f : .34f) * smooth(0, .3f, j / 17f) * fade));
                 }
                 sew(m, pass == 0 ? STRAND : SOFT);
@@ -372,7 +377,7 @@ final class RiverCourse {
         }
         for (int i = 0; i < 6; i++) {
             float q = clamp(t * 1.5f - i * .08f), a = i * 2.1f + q * 5;
-            LadiesAtlas.disc(soft, x + sin(a) * r * (1.2f - .5f * q), y + .1f + q * one.tall, z + cos(a) * r * (1.2f - .5f * q), .12f, DROP, tint(0xFFFFFF, light, smooth(0, .1f, q) * smooth(1, .8f, q)));
+            LadiesAtlas.disc(soft, x + sin(a) * r * (1.2f - .5f * q), y + .1f + q * tall, z + cos(a) * r * (1.2f - .5f * q), .12f, DROP, tint(0xFFFFFF, light, smooth(0, .1f, q) * smooth(1, .8f, q)));
         }
         // a ring of it on the ground under them
         glow.grid(2, 2);

@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.CrossbowItem;
@@ -81,6 +82,27 @@ public final class FirstPersonSwing {
         poseStack.mulPose(Axis.XP.rotationDegrees(pose.itemPitch));
         float scale = pose.itemScale * (1f + (SwingTuning.global("scale") - 1f) * weight);
         if (scale != 1f && scale > 0f) poseStack.scale(scale, scale, scale);
+    }
+
+    /**
+     * Moves the pose stack to where the item in the local player's main hand is drawn this frame, swing and all: by this class while one of our swings
+     * plays, else as vanilla does (ItemInHandRenderer). For a look that goes along with a held item in first person, like the Judge's
+     * blade that grows out of a weapon. Not for an item being used (eaten, drawn, raised to block): those have spots of their own.
+     */
+    public static void toMainHandItem(PoseStack poseStack, LocalPlayer player, ItemStack stack, float equipProgress, float swingProgress, float partialTick) {
+        boolean right = player.getMainArm() == HumanoidArm.RIGHT;
+        SwingAnimation.Pose pose = !failed && vanillaWouldSwingIt(player, stack) ? SwingPlayer.poseFor(player, partialTick) : null;
+        if (pose != null) {
+            applyItemTransform(poseStack, right ? pose : pose.mirrored(), right, equipProgress);
+            return;
+        }
+        float side = right ? 1 : -1, root = Mth.sin(Mth.sqrt(swingProgress) * Mth.PI);
+        poseStack.translate(side * -.4f * root, .2f * Mth.sin(Mth.sqrt(swingProgress) * Mth.PI * 2), -.2f * Mth.sin(swingProgress * Mth.PI));
+        poseStack.translate(side * .56f, -.52f + equipProgress * -.6f, -.72f);
+        poseStack.mulPose(Axis.YP.rotationDegrees(side * (45 + Mth.sin(swingProgress * swingProgress * Mth.PI) * -20)));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(side * root * -20));
+        poseStack.mulPose(Axis.XP.rotationDegrees(root * -80));
+        poseStack.mulPose(Axis.YP.rotationDegrees(side * -45));
     }
 
     /** The cases where vanilla would draw this item with its plain attack swing (ItemInHandRenderer.submitArmWithItem). */

@@ -67,6 +67,9 @@ public final class LadiesDump {
                 // hold (0 empty, 1 weapon, 2 spindle), age, grown, cut, own view, world light, the arm's (or the view's) 3 x 4 matrix row by row, the other hand x y z
                 // (camera-relative, 0 0 0: none), right arm
                 case "blade" -> blade(v);
+                // ticks since the law was broken, own eyes, world light, the words' middle x y z, the breaker's feet x y z, tall, wide
+                case "lash" -> EdictWordsLash.draw(MESHES[1], MESHES[2], (float) v[0], (float) (v[3] - cx), (float) (v[4] - cy), (float) (v[5] - cz), (float) (v[6] - cx), (float) (v[7] - cy), (float) (v[8] - cz),
+                        (float) v[9], (float) v[10], 3, v[1] > 0, (float) v[2]);
                 case "draw" -> write(out);
                 default -> throw new IOException("What is '" + line + "'?");
             }
@@ -125,7 +128,7 @@ public final class LadiesDump {
             if (v.length > 13) river.where(id -> new double[]{v[10], ground(v[10], v[11], 0), v[11], v[12], v[13]});
             river.tick(v[0] + Math.sin(a) * v[7] * i, 0, v[1] - Math.cos(a) * v[7] * i, (float) (v[2] - v[8] * late), LadiesDump::ground);
         }
-        river.draw(MESHES[1], MESHES[2], 1, cx, cy, cz, (float) v[6], v[5] > 0, 1);
+        river.draw(MESHES[1], MESHES[2], 1, cx, cy, cz, (float) v[6], 1, v[5] > 0, v[5] > 0 ? 7 : -1, 1);
     }
 
     private static void words(double[] v, String words, double cx, double cy, double cz) {
@@ -134,7 +137,7 @@ public final class LadiesDump {
         line.undone = (int) v[4];
         line.jerk = line.jerkO = (float) v[5];
         line.ink = line.inkO = v[12] > .62 ? 1 : 0;
-        EdictWordsLine.Place place = line.place(cx, cy, cz, (float) v[8], (float) v[9], v[6], 0, v[7], 1.8f, v[10] > 0, (int) v[11], 0);
+        EdictWordsLine.Place place = line.place(cx, cy, cz, (float) v[8], (float) v[9], v[6], 0, v[7], 1.8f, v[10] > 0, (float) v[11], 1, 0);
         line.draw(MESHES[1], MESHES[2], place, cx, cy, cz, 0, 1, (float) v[12]);
         System.err.println("rows " + line.rows);
     }

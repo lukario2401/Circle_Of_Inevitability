@@ -25,6 +25,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -127,6 +128,54 @@ public final class LiveLooks {
                     if (drawn.mesh.faces() == 0) continue;
                     collector.order(order + pass).submitCustomGeometry(new PoseStack(), drawn.type, (pose, buffer) -> write(buffer, drawn.mesh));
                 }
+            }
+        }
+    }
+
+    /**
+     * The same three meshes for something worn or held, drawn where the game draws its wearer: in a RenderLayer of a creature, or in RenderHandEvent
+     * for the bearer's own view. Keep one for each wearer.
+     *
+     *   worn.begin(pose, light);                      // the meshes are empty and their place is the pose's: an arm's, a head's (blocks, y down there)
+     *   worn.solid.push()...                          // draw into solid, soft and glow
+     *   worn.submit(collector, 1);                    // orders 1, 2 and 3
+     */
+    public static final class Worn {
+        /** A mesh is written out after it was handed over, and one wearer may be drawn several times in a frame (their inventory shows them too). */
+        private static final int SETS = 4;
+        private static final Matrix4f POSE = new Matrix4f();
+
+        private final RenderType[] types = new RenderType[3];
+        private final LiveMesh[][] sets = new LiveMesh[SETS][3];
+        private int turn;
+        public LiveMesh solid, soft, glow;
+
+        public Worn(Identifier texture) {
+            for (int pass = 0; pass < 3; pass++) {
+                types[pass] = type(pass, texture);
+                for (LiveMesh[] set : sets) set[pass] = new LiveMesh();
+            }
+        }
+
+        public Worn begin(PoseStack pose, int light) {
+            LiveMesh[] set = sets[turn = (turn + 1) % SETS];
+            Matrix4f m = POSE.set(pose.last().pose());
+            float[] place = {m.m00(), m.m10(), m.m20(), m.m30(), m.m01(), m.m11(), m.m21(), m.m31(), m.m02(), m.m12(), m.m22(), m.m32()};
+            for (LiveMesh mesh : set) {
+                mesh.clear();
+                mesh.light(light).apply(place);
+            }
+            solid = set[0];
+            soft = set[1];
+            glow = set[2];
+            return this;
+        }
+
+        public void submit(SubmitNodeCollector collector, int order) {
+            LiveMesh[] set = sets[turn];
+            for (int pass = 0; pass < 3; pass++) {
+                LiveMesh mesh = set[pass];
+                if (mesh.faces() > 0) collector.order(order + pass).submitCustomGeometry(new PoseStack(), types[pass], (pose, buffer) -> write(buffer, mesh));
             }
         }
     }

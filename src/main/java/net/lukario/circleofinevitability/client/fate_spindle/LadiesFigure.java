@@ -16,7 +16,7 @@ import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
  * folds, drags behind them and comes apart into threads before it reaches the ground.
  *
  * Plain Java, no game classes. One stands at the mesh's current place with her feet at 0, looking along +z, +x to HER LEFT, about
- * 2.6 blocks tall. LadiesPlaces says where; LadiesLook draws her in the game, tools/model_gen/fate_spindle/ladies_preview.py
+ * 2.6 blocks tall. LadiesPlaces says where; SpindleBearers draws her in the game, tools/model_gen/fate_spindle/ladies_preview.py
  * without it.
  */
 final class LadiesFigure {

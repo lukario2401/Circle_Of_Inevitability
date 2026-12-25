@@ -14,7 +14,7 @@ import static net.lukario.circleofinevitability.particles.fx.LiveMesh.smooth;
  * a step is followed gently, a sprint leaves them a little behind, a turn of the body swings all three round, never through the
  * bearer. Who leads glides forward to the bearer's shoulder while the one before her goes back.
  *
- * Plain Java, no game classes: LadiesLook feeds it the bearer's place each tick and draws between two ticks,
+ * Plain Java, no game classes: SpindleBearers feeds it the bearer's place each tick and draws between two ticks,
  * tools/model_gen/fate_spindle/ladies_preview.py runs the very same thing for its pictures.
  */
 final class LadiesPlaces {

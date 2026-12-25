@@ -20,7 +20,7 @@ import static net.lukario.circleofinevitability.particles.fx.LiveMesh.tint;
  * and falls as the thread it was. A law that binds everyone is underlined with a second thread. Broken, it is jerked, and red for a moment.
  * It is read against any sky: silver thread with a dark rim by night and under a roof, by day dark thread with a pale one.
  *
- * Plain Java, no game classes: EdictWordsLook keeps one for each law and draws it in the game; tools/model_gen/fate_spindle/ladies_preview.py
+ * Plain Java, no game classes: SpindleBearers keeps one for each law and draws it in the game; tools/model_gen/fate_spindle/ladies_preview.py
  * without it.
  */
 final class EdictWordsLine {
@@ -37,7 +37,8 @@ final class EdictWordsLine {
     private static final int RED = 0xB03A4A, INK = 0x1A1C26, DAY_INK = 0x1C2236, DAY_RIM = 0xF4F8FF;
 
     /** Before the eyes: blocks away, above the middle of the view, how wide at the most, and how large a letter at the most. */
-    private static final float NEAR = 3.0f, NEAR_UP = .86f, NEAR_WIDE = 3.7f, NEAR_SIZE = .0150f;
+    static final float NEAR = 3.0f;
+    private static final float NEAR_UP = .86f, NEAR_WIDE = 3.7f, NEAR_SIZE = .0150f;
     /** Over the bearer: blocks above their feet, how large, round what radius (blocks) it is bent, grown so much with the distance. */
     private static final float OVER = 3.34f, SIZE = .0220f, BENT = 4.0f, GROWS_FROM = 9, GROWS_MOST = 2.2f;
     /** The bearer, out of their own eyes: hung before them, just over what they see looking straight ahead. */
@@ -68,6 +69,10 @@ final class EdictWordsLine {
     /** This viewer hears it spoken (or only sees it stand), and when it leaves them for the bearer. */
     boolean heard;
     float leaves;
+    /** Ticks it still stands (SpindleBearers counts them), and how many rows hang under it, gliding there when one of them is gone. */
+    int left = Integer.MAX_VALUE;
+    float under, underO;
+    private boolean hung;
 
     EdictWordsLine(String words, boolean everyone, int slot, boolean heard) {
         this.words = words;
@@ -173,6 +178,14 @@ final class EdictWordsLine {
         return undone <= UNDONE;
     }
 
+    /** So many rows hang under it now. */
+    void hangsOver(int rowsBelow) {
+        underO = under;
+        under = hung ? under + (rowsBelow - under) * .16f : rowsBelow;
+        if (!hung) underO = under;
+        hung = true;
+    }
+
     /** It is broken. */
     void jerks() { jerk = jerkO = 1; }
 
@@ -180,6 +193,12 @@ final class EdictWordsLine {
     void ends() {
         if (undone < 0) undone = 0;
     }
+
+    /** Half as high as its rows stand (units): its middle over its foot. */
+    float high() { return rows * ROW * .5f; }
+
+    /** It is still being read before the eyes of whoever hears it. */
+    boolean isRead(float partial) { return heard && age + partial < leaves + GLIDES * .8f; }
 
     /** Another law is spoken: this one makes room before the eyes. */
     void makesRoom() { leaves = Math.min(leaves, age); }
@@ -203,9 +222,10 @@ final class EdictWordsLine {
 
     /**
      * Works it out. The camera: place and yaw, pitch (softened, so that the words lag a little behind the view); the bearer's feet, height and body; own:
-     * the viewer is the bearer in their own eyes; below: rows of the laws that hang under this one.
+     * the viewer is the bearer in their own eyes; below: rows of the laws that hang under this one; room: how much of the way before the eyes is free (1: all
+     * of it, less before a wall, and the words come nearer and are smaller, so that they look the same).
      */
-    Place place(double cx, double cy, double cz, float yaw, float pitch, double bx, double by, double bz, float tall, boolean own, int below, float partial) {
+    Place place(double cx, double cy, double cz, float yaw, float pitch, double bx, double by, double bz, float tall, boolean own, float below, float room, float partial) {
         Place out = new Place();
         double dx = bx - cx, dz = bz - cz, away = Math.sqrt(dx * dx + dz * dz);
         float grown = own ? 1 : (float) Math.clamp(away / GROWS_FROM, 1, GROWS_MOST);
@@ -233,10 +253,10 @@ final class EdictWordsLine {
         out.alpha = own ? .62f : 1;
         if (glide < 1) {
             double a = Math.toRadians(yaw), b = Math.toRadians(pitch), sy = Math.sin(a), co = Math.cos(a), sp = Math.sin(b), cp = Math.cos(b);
-            float large = Math.min(NEAR_SIZE, NEAR_WIDE / widest);
-            double lift = NEAR_UP - (rows - 1) * ROW * large * .5;
+            float large = Math.min(NEAR_SIZE, NEAR_WIDE / widest) * room;
+            double lift = NEAR_UP * room - (rows - 1) * ROW * large * .5, ahead = NEAR * room;
             // ahead and up of the view
-            double nx = cx - sy * cp * NEAR - sy * sp * lift, ny = cy - sp * NEAR + cp * lift, nz = cz + co * cp * NEAR + co * sp * lift;
+            double nx = cx - sy * cp * ahead - sy * sp * lift, ny = cy - sp * ahead + cp * lift, nz = cz + co * cp * ahead + co * sp * lift;
             // it rises on its way, so it goes over heads and not through them
             double over = Math.sin(Math.PI * glide) * .5;
             out.x = nx + (ox - nx) * glide;
