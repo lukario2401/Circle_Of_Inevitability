@@ -127,6 +127,29 @@ public final class SpindleTuning {
     // =========================
     // Part 6: escaping death
     // =========================
+
+    /** False Death: unseen and quick for so long, or until you strike (times power: half again as long for the Pathway)... */
+    public static int FALSE_DEATH_SECONDS = 15;
+    /** ...and its own wait. The body lies for a minute, so the next one comes when the last is gone. */
+    public static int FALSE_DEATH_EVERY_SECONDS = 60;
+    /** Prepared Death: its wait, and the share of your max health you stand up with (times power: a sixth from the bag). */
+    public static int PREPARED_DEATH_EVERY_SECONDS = 300;
+    public static float PREPARED_DEATH_HEALTH = 1f / 3;
+    /** Unseen after it for so long, or until you strike (times power). As the Pathway's own. */
+    public static int PREPARED_DEATH_UNSEEN_SECONDS = 6;
+    /** The Fork: a marked moment can be gone back to for so long (times power). */
+    public static int FORK_SECONDS = 10;
+    /** The next moment can be marked so long after the last was... */
+    public static int FORK_EVERY_SECONDS = 60;
+    /** ...and a killing blow takes the fork by itself once in so long. */
+    public static int FORK_DEATH_EVERY_SECONDS = 300;
+    /** A second press sooner than this after the first is the same press: a held key repeats itself (ticks). */
+    public static int FORK_LEAST_TICKS = 10;
+    /** Eternal Life: its wait, how long you are out of the world, and the share of your max health you come back with (times power). */
+    public static int ETERNAL_LIFE_EVERY_SECONDS = 1200, ETERNAL_LIFE_AWAY_SECONDS = 10;
+    public static float ETERNAL_LIFE_HEALTH = .5f;
+    /** The anchor of your fate shows itself to you this near. */
+    public static double ANCHOR_SEEN_RANGE = 32;
     // (end of part 6)
 
     // =========================

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
 
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 
 /**
@@ -54,7 +55,11 @@ public final class SpindleWiring {
         // ---- part 5: the Edicts
         // (end of part 5)
 
-        // ---- part 6: saves from death
+        // ---- part 6: saves from death (the boons are only their tooltip lines: SpindleSaves holds the order)
+        spindle.boon(EternalLife.BOON).boon(FalseDeaths.PREPARED);
+        FateSpindle.onEnd((player, why) -> TheFork.end(player));    // for every reason: it is unsealed only
+        FateSpindle.onEnd(FalseDeaths::end);                        // (Eternal Life goes on through logout and other worlds)
+        Spells.addUnchoosableCheck((chooser, target) -> EternalLife.isAway(target));
         // (end of part 6)
 
         // ---- part 7: music and bending
