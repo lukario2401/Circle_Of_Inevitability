@@ -93,5 +93,37 @@ public final class SpindleTuning {
     // =========================
     // Part 10: downsides and prices
     // =========================
+
+    /** Fate Debt (0 to 100), what each adds: a weave, a swap of fates, a web, a law spoken, a Symphony. Dormant: half. */
+    public static float DEBT_WEAVE = 6, DEBT_SWAP = 12, DEBT_WEB = 10, DEBT_LAW = 8, DEBT_SYMPHONY = 8;
+    /** Unsealed, all of it grows so many times as fast. */
+    public static float DEBT_UNSEALED = 2;
+    /** Full: so long until Fate collects, and the seconds left at which it warns. It counts only while the spindle is in hand. */
+    public static int COLLECTS_AFTER_SECONDS = 60;
+    public static final int[] COLLECTS_WARNS_AT = {30, 10};
+    /** Fate collects: this share of max health, but never the last so many health points... */
+    public static float COLLECTED_SHARE = .6f, COLLECTED_LEAVES = 2;
+    /** ...Wither (I) and a fate that runs wrong for so long, and this share of the debt is left. */
+    public static int COLLECTED_WITHER_SECONDS = 10, COLLECTED_WRONG_SECONDS = 30;
+    public static float COLLECTED_DEBT_LEFT = .5f;
+    /** What a kill pays back: so much for each 20 max health of a plain enemy, at least and at most this. */
+    public static float KILL_PAYS = 3, KILL_PAYS_LEAST = 1, KILL_PAYS_MOST = 15;
+    /** A Beyonder: weaker than you, near your own Sequence or stronger, and so much more for each Sequence it stood above you. A boss, and the most. */
+    public static float KILL_PAYS_WEAKER = 8, KILL_PAYS_EQUAL = 30, KILL_PAYS_ABOVE = 6, KILL_PAYS_BOSS = 60;
+    /** "Near": no more than so many Sequences weaker. */
+    public static int KILL_NEAR_SEQUENCES = 1;
+    /** A full night's sleep with the spindle put away pays this; a death leaves this share. */
+    public static float NIGHT_PAYS = 50, DEATH_LEAVES_DEBT = .5f;
+
+    /** Fate's Backlash: the health a weave, a swap and a web cost (before Backlash.costFor). Dormant: half. */
+    public static float BACKLASH_WEAVE = 3, BACKLASH_SWAP = 4, BACKLASH_WEB = 4;
+    /** So many times as much for a boss, and up to so much more again the further off (none within NEAR blocks, all of it from FAR). */
+    public static float BACKLASH_BOSS = 2, BACKLASH_FAR_MORE = .5f;
+    public static double BACKLASH_NEAR = 12, BACKLASH_FAR = 32;
+    /** It never takes the last so much health, and leaves Wither I for so long, which can't kill either. */
+    public static float BACKLASH_LEAVES = 1;
+    public static int BACKLASH_WITHER_SECONDS = 4;
+    /** Torn threads, unsealed: max health lost with each price paid, and the least max health left. */
+    public static float TORN_PER_PRICE = 1, TORN_LEAVES = 10;
     // (end of part 10)
 }

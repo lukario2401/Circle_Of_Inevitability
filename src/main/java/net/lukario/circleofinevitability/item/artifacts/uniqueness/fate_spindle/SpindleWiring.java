@@ -59,7 +59,8 @@ public final class SpindleWiring {
         // ---- part 9: looks and sounds (server-side listeners)
         // (end of part 9)
 
-        // ---- part 10: downsides and prices
+        // ---- part 10: downsides and prices (their hooks and listeners: SpindlePrices)
+        SpindlePrices.connect(spindle);
         // (end of part 10)
     }
 
