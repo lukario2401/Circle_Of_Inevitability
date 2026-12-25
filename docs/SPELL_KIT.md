@@ -1833,7 +1833,8 @@ Rewind.put(player, then);                 // back to it, the dying too (at least
 ```
 
 A `Moment` is a plain record: to leave something out (The Fork never feeds anybody), put a new one with that part as it is now.
-Absorption hearts come back as they were, not filled up by the effect that returns. Kept in memory only.
+Absorption hearts come back as they were, not filled up by the effect that returns, and a `SparingWither` comes back as one that never
+kills. Kept in memory only.
 
 Used by the Black Emperor's Annulment, Eternal Aeon's Return to the Past and The Fate Spindle's Fork.
 
@@ -2392,6 +2393,20 @@ NoPush.applies(entity)               // asked by the mixin; ask it yourself to s
 ```
 
 Used by the Chaos Mist's white mist (`MistForm`); the Door's Spirit World is the first rule, kept in the mixin itself.
+
+## SafeSpots: where someone may be put down
+
+```java
+SafeSpots.load(level, at, 8);                                      // every chunk within 8 blocks: a place far away, another level
+Vec3 near = SafeSpots.closest(who, level, at, 8, true);            // the closest block spot to stand on, up and down as near as sideways
+Vec3 ring = SafeSpots.nearest(who, level, at, 4, true);            // ring by ring, each column 3 up and down first: cheap, for every tick
+Vec3 land = SafeSpots.landing(who, level, at, 5, true);            // rings again, dropped to the ground: looser (slabs, water)
+SafeSpots.standSafe(who, level, feet, at, true)                    // room, firm ground, nothing harmful at, under or beside it
+SafeSpots.landingSafe(level, at)                                   // nothing that hurts there; takes 64 blocks of air for a long fall
+SafeSpots.overGround(level, at)                                    // something to land on straight under it, however far: no void
+```
+
+All of them answer null (or false) when there is nothing, and see nothing in chunks that aren't loaded.
 
 ## SafeSpots.safest: the landing furthest from danger
 

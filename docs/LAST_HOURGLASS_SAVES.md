@@ -20,6 +20,7 @@ before all of these.
 | HIGHEST | Death Wards, Fate's revival, Error's avatar, Eternal Edict's river |
 | HIGH | the other Uniquenesses (in the order they are registered, each one's boons in their own order), the Door's Last Exit, a Creed, Eternal Edict's prepared death, Sun's White Angel, Left Hand Of Decay's double |
 | **HIGH - 32** | **The Last Hourglass: a Sand Self, else One Virus** (`SavedByTheGlass`) |
+| HIGH - 48 | The Fate Spindle: The Fork, else Prepared Death, else Eternal Life (`SpindleSaves`, [FATE_SPINDLE_SAVES.md](FATE_SPINDLE_SAVES.md)) |
 | NORMAL | Eternal Edict's Eternal Life, Eternal Aeon's Circles |
 | LOW | the Pathways: **Second Law's Embodiment, Avatar, Reservoir, Virus Incarnation, in that order**, Tail Devourer, Everlasting, Chaos Mist; the miracle of a deity |
 | LOW - 32 | `LastHourglass.onEnd(..., DEATH)`: now they are really dead |

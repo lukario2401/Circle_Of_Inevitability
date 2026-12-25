@@ -16,6 +16,7 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.
 import net.lukario.circleofinevitability.status.Anchors;
 import net.lukario.circleofinevitability.status.Decree;
 import net.lukario.circleofinevitability.status.Exile;
+import net.lukario.circleofinevitability.status.SparingWither;
 import net.lukario.circleofinevitability.status.Taunt;
 import net.lukario.circleofinevitability.status.Unnoticed;
 import net.minecraft.core.BlockPos;
@@ -312,6 +313,9 @@ public final class SpindleSavesGameTests {
         p.setYRot(40);
         p.getFoodData().setFoodLevel(12);
         p.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 1));
+        p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0));
+        p.setAbsorptionAmount(1);
+        SparingWither.apply(p, 200, 0);
         Vec3 marked = p.position();
         h.assertTrue(press(p), "Marked");
 
@@ -325,6 +329,8 @@ public final class SpindleSavesGameTests {
         h.assertTrue(press(p), "And back");
         h.assertTrue(isAt(p, marked) && TestKit.near(p.getYRot(), 40, .1), "The place and the look: " + p.getYRot());
         h.assertTrue(TestKit.near(p.getHealth(), 15) && p.hasEffect(MobEffects.SPEED) && !p.hasEffect(MobEffects.POISON), "Health and effects: " + p.getHealth());
+        h.assertTrue(TestKit.near(p.getAbsorptionAmount(), 1), "Absorption hearts are not filled up on the way: " + p.getAbsorptionAmount());
+        h.assertTrue(SparingWither.isOn(p), "A Wither that never kills comes back as one");
         h.assertTrue(p.getFoodData().getFoodLevel() == 9, "Nobody is fed by going back: " + p.getFoodData().getFoodLevel());
         h.assertTrue(foe.getHealth() == 11, "What was done to others stays done");
         h.assertTrue(!TheFork.isMarked(p) && !press(p) && !TheFork.isMarked(p), "The next moment waits a minute");

@@ -1,7 +1,9 @@
 package net.lukario.circleofinevitability.combat;
 
+import net.lukario.circleofinevitability.status.SparingWither;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.ArrayDeque;
@@ -28,9 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * experience or blocks.
  */
 public final class Rewind {
-    /** One moment: what it was then. */
+    /** One moment: what it was then. sparing: its Wither is one that never kills (status/SparingWither), and comes back as one. */
     public record Moment(long time, float health, float absorption, int food, float saturation, List<MobEffectInstance> effects,
-                         int fire, int air) {}
+                         boolean sparing, int fire, int air) {}
 
     private static final Map<UUID, Deque<Moment>> PAST = new ConcurrentHashMap<>();
 
@@ -54,7 +56,7 @@ public final class Rewind {
             saturation = player.getFoodData().getSaturationLevel();
         }
         return new Moment(entity.level().getGameTime(), entity.getHealth(), entity.getAbsorptionAmount(), food, saturation,
-                effects, entity.getRemainingFireTicks(), entity.getAirSupply());
+                effects, SparingWither.isOn(entity), entity.getRemainingFireTicks(), entity.getAirSupply());
     }
 
     /** The moment closest to 'seconds' ago (never newer than that), or null if nothing that old is remembered. */
@@ -83,7 +85,10 @@ public final class Rewind {
     public static void put(LivingEntity entity, Moment then) {
         if (entity.getHealth() <= 0) entity.setHealth(1);  // whoever hears of the effects below finds somebody there
         entity.removeAllEffects();
-        for (MobEffectInstance effect : then.effects()) entity.addEffect(new MobEffectInstance(effect));
+        for (MobEffectInstance effect : then.effects()) {
+            if (then.sparing() && effect.is(MobEffects.WITHER)) SparingWither.apply(entity, effect.getDuration(), effect.getAmplifier());
+            else entity.addEffect(new MobEffectInstance(effect));
+        }
         // after the effects: Health Boost gives room for the health, and Absorption coming back would fill up its hearts
         entity.setHealth(Math.max(1, Math.min(entity.getMaxHealth(), then.health())));
         entity.setAbsorptionAmount(then.absorption());

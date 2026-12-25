@@ -140,7 +140,7 @@ public final class TheFork {
         effects.removeIf(effect -> !effect.isInfiniteDuration());
         for (MobEffectInstance effect : then.effects()) if (!effect.isInfiniteDuration()) effects.add(effect);
         return new Rewind.Moment(then.time(), then.health(), then.absorption(), Math.min(then.food(), now.food()),
-                Math.min(then.saturation(), now.saturation()), effects, then.fire(), then.air());
+                Math.min(then.saturation(), now.saturation()), effects, then.sparing(), then.fire(), then.air());
     }
 
     /** They are dying of 'source': true, and time has forked by itself. False: nothing was spent. */
