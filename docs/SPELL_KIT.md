@@ -18,6 +18,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Rot that no rest, purifying or death takes away until you let it go (a price, a debt of years) | [`Rot.hold`](#rot) | `status/` |
 | Where does this heal come from, asked inside `LivingHealEvent`: the body itself (food, peaceful), one certain effect, a spell | [`Healing.isNatural`, `isFrom`, `isSpellHealing`](#where-a-heal-comes-from) | `combat/` |
 | A player slept the night through (not just lay down): lift a curse, give something back | [`NightSlept`](#nightslept-a-full-nights-sleep) | `combat/` |
+| Wither as a price: it hurts like the game's own but never takes the last half heart, and no totem or save is spent on it | [`SparingWither`](#sparingwither-a-wither-that-never-kills) | `status/` |
 | Is it alive, dead, made or a spirit? (who can fall ill, rot, bleed, drown) | [`BodyKind`](#bodykind) | `status/` |
 | Take someone's hearing (mobs too): a player hears no sound at all, a mob notices only what is near | [`Deafened`](#deafened) | `status/` |
 | Give someone a disease of the Second Law without being of that Pathway, or change, strengthen and widen the one they have while something lasts | [`Strain.Rule`](#strainrule-a-disease-from-outside-the-pathway) | `second_law/` |
@@ -2313,6 +2314,20 @@ NightSlept.slept(player);                                        // gives a whol
 
 It rides on Forge's `SleepFinishedTimeEvent`, so where the game rule that advances time is off, no night is ever slept
 through. Used by The Last Hourglass (`HourglassPrices.rested`).
+
+## SparingWither: a Wither that never kills
+
+The game's own Wither, for what a power costs its user: it looks and hurts the same, but the tick that would take the last
+half heart never lands, so nothing that waits for a killing blow (a totem, a ward, a save) is spent on it.
+
+```java
+SparingWither.apply(player, 80, 0);     // Wither I for 4 seconds. False: it didn't take (immune, or someone else's Wither is on them)
+SparingWither.isOn(player)              // the Wither on them now is a sparing one
+```
+
+Someone else's Wither stays as deadly as it is: with one on them already this adds nothing, and one that comes later takes
+over. Works on mobs too, and is saved with the effect. For health taken straight away use `Spells.payBlood`; it never kills
+either. Used by The Fate Spindle (`Backlash`, `FateDebt`).
 
 ## NoPush: through every body
 
