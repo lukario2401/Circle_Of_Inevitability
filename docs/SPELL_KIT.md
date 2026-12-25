@@ -272,6 +272,12 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Find out which sounds of a Pathway were forgotten: a name the code plays that does not exist, a missing file or subtitle, one that is not sent as far as it could be heard | [`PathwaySounds`](#pathwaysounds-what-was-forgotten) | `sounds/` |
 | Keep what somebody swallowed as morsels, each of a kind, with room for so many: spit them out, digest them, or let too many go off inside (a Pathway that eats, an artifact that drinks fire, a bag of storms) | [`Stomach`](#stomach-swallow-spit-digest) | `combat/` |
 | The way to the nearest village, fortress, stronghold... for a memory, a compass, a prophecy, without the server standing still | [`StructureFinder`](#structurefinder-the-way-to-a-structure) | `combat/` |
+| Whoever should be dead stays on their feet for a few more seconds, and lives if somebody heals them in that time (a last stand, a surgeon's work, a rage that does not notice) | [`StandsOn`](#standson-dead-but-still-on-their-feet) | `status/` |
+| A second pool next to spirituality for a Pathway (life, blood, faith, heat): a cap by Sequence, a counter by the hotbar, what fills it, how it leaks, what pays when it is empty | [`Reserve`](#reserve-a-second-pool) | `combat/` |
+| A creature that takes after another one, serves its parent and grows up: a child, a homunculus, a brood. Of a player it has the face, of a Beyonder the Pathway. Some can be kept for good | [`Offspring`](#offspring-it-takes-after-another-and-grows-up) | `combat/` |
+| Step into a block of some kind (a tree, a rock, a mirror, a bookshelf), unseen and out of reach, and go from there into another one | [`HidesIn`](#hidesin-inside-a-block-of-a-kind) | `status/` |
+| Hold somebody before you by the collar: what comes from the front hits them instead of you. Then let go, throw them, or they tear free | [`HeldShield`](#heldshield-a-body-held-before-you) | `combat/` |
+| A marked circle that creatures can step into and not out of, for as long as half an hour: a pen, a magic circle, a trap that waits | [`Captives`](#captives-in-but-not-out) | `combat/` |
 | Small lasting changes to a body, good or bad, lent for a while or given for good: climbs walls, burns in the sun, is knocked back twice as far (a dish, a mutation, a curse, a blessing) | [`Traits`](#traits-small-changes-to-a-body) | `status/` |
 | A rule of the world is missing in a place, or for one being: fire does not burn, wounds do not close, shots never arrive | [`Absence`](#absence-a-rule-is-missing) | `combat/` |
 | It is night (or neither day nor night) for someone or in a place, for everything in the mod that asks | [`Nocturnality.addSkyRule`, `Nocturnality.isNight`](#small-additions-around-absence) | `status/` |
@@ -6574,3 +6580,273 @@ if (OneWay.stops(entity, by)) return;   // in your own power that turns somethin
 - **Not covered:** endless effects (gear puts them on and takes them off), fire going out, new shields and domes that are cast afresh, and damage that is prevented instead of undone.
 
 Used by the Second Law Pathway's The Arrow.
+
+## Captives: in, but not out
+
+A circle on the ground. Whatever steps into it stays in it: it walks, eats and fights as always, but at the edge it is put back. Nothing hurts it. What the circle is for is yours to do.
+
+```java
+Captives circle = Captives.at(ground, 2)            // its middle on the ground, and how far it reaches (blocks)
+        .cap(6)                                     // how many it holds (default 6)
+        .lasts(36000)                               // ticks it stays (default 6000)
+        .height(3)                                  // how far above the ground it still catches someone (default 3)
+        .only(one -> one instanceof Animal)         // who, of all it could catch (default: any)
+        .players()                                  // players too (default: never)
+        .onCatch(one -> ...)                        // it has stepped in
+        .onKept(one -> ...)                         // it wanted to walk out: once a second at most
+        .onLetGo(one -> ...)                        // it is free again (not when it died in there)
+        .onBeat(100, here -> MyFx.circle(here.level(), here.center(), here.count(), here.id()))   // the look
+        .onEnd((here, why) -> ...)                  // once: TIME, CLOSED, OWNER_GONE or UNLOADED
+        .open(player, sl, "my_class_circle");
+```
+
+Every part after `at(...)` is optional. Whoever stands in it when it opens is caught at once.
+
+| Ask | |
+|---|---|
+| `circle.inside()` | its captives that are alive and in the world now |
+| `circle.count()`, `ticksLeft()`, `center()`, `covers(spot)`, `isOpen()` | `count` includes those whose chunk is asleep |
+| `Captives.of(player, "my_class_circle")` | every circle of theirs under that name, the oldest first, in any world |
+| `Captives.isCaptive(one)`, `Captives.holding(one)` | is it held, and by which circle |
+
+| Let go | |
+|---|---|
+| `circle.close()`, `Captives.closeAll(player, "my_class_circle")` | the circle is over |
+| `Captives.letGo(one)` | only this one. Move it out in the same tick, or it is caught again |
+
+- **Who is caught:** living creatures, but not the owner, their side (`Spells.isFriend`) or armor stands. One creature is in one circle at a time.
+- **When it is let go:** the time is up, the circle is closed, the owner leaves the game (a mob: dies or is gone), or some power carried it more than `LOST` blocks (16) past the edge. The owner may die, change world or walk away: the circle waits.
+- **It cannot teleport out:** a captive counts as held (`Root`, `TELEPORT`). A power of your own that swaps places with one calls `Captives.letGo(one)` first and moves it with `Teleport.of(one).ignoringTeleportRoots()`.
+- **It does not despawn,** so a monster is still there when its owner comes back.
+- **What it costs:** nothing while its chunk is asleep, else one small search every `LOOK_EVERY` ticks. `onBeat` rests too while nobody is near.
+- There is no limit to how many one owner has. Ask `Captives.of(owner, name).size()` before you open another.
+- Kept in memory only: a restart lets everyone go. It draws nothing.
+
+**Example: a pen that feeds its owner,** three at most, one heart a second from everything in it:
+
+```java
+static AbilityWheel.Result pen(ServerPlayer player, ServerLevel sl) {
+    if (Captives.of(player, PEN).size() >= 3) return refuse(player, "You have three already.");
+    Captives.at(Spells.aimGround(player, sl, 16), 3).lasts(1200)
+            .onBeat(20, here -> {
+                for (LivingEntity one : here.inside()) {
+                    Spells.strike(player, one, 2);
+                    player.heal(1);
+                }
+            })
+            .open(player, sl, PEN);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+Different from its neighbours: `Zone` does something to whoever stands in it and lets them walk out, `Enclosure` closes a space with a shell and keeps out as well as in, `Trap` springs once.
+
+Used by the Chaos Primogenitor Pathway for its Magic Circles (`PrimogenitorLands`).
+
+## HeldShield: a body held before you
+
+A creature or a player grabbed and carried in front of whoever holds it, wherever they turn. Blows, shots, blasts and abilities that come from there hit it instead. For a hostage, a living shield, a jaw that does not let go, a giant that picks people up. Players and mobs can stand on both ends.
+
+```java
+HeldShield.of(target)
+        .lasts(80)                                       // let go after 4 seconds (the default)
+        .tearsFree(target instanceof Player ? 40 : 1000) // it gets loose by itself, if that is sooner (default: never)
+        .onTake((held, from) -> MyFx.sparks(held, from)) // it has just taken a blow for its holder; 'from' is where that came from
+        .onEnd((held, how) -> ...)                       // once: RELEASED, THROWN, TORN_FREE, DIED or LOST
+        .hold(player, sl);                               // false: it cannot be held, and nothing has happened
+
+HeldShield.heldBy(player);        HeldShield.holderOf(target);       // null: nobody
+HeldShield.ticksLeft(player);     HeldShield.canHold(player, target);
+HeldShield.release(player);                                          // sets it down
+HeldShield.throwHeld(player, 8, (body, struck, at) -> ...);          // 8 blocks where the holder looks; false: they hold nobody
+```
+
+**A whole ability.** Grab with the first press, throw with the second:
+
+```java
+static AbilityWheel.Result grab(ServerPlayer player, ServerLevel sl) {
+    if (HeldShield.throwHeld(player, 8, (body, struck, at) -> {
+        Spells.strike(player, body, 5);
+        if (struck != null) Spells.strike(player, struck, 5);        // the enemy it came down on
+    })) return AbilityWheel.Result.FREE;                             // the throw belongs to the grab
+    LivingEntity target = Spells.aimEnemy(player, sl, 3);
+    return target != null && HeldShield.of(target).hold(player, sl) ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
+}
+```
+
+| It takes | It does not take |
+|---|---|
+| Everything whose source stands within 75 degrees of where the holder looks (level): blows, shots, explosions, `Spells.strike` | What comes from behind, or from nowhere: poison, fire, a fall |
+| Shots, by the way they fly, not by where the shooter is now | What pierces shields: `Spells.strikeThrough`, `strikeTrue`, `/kill`, `CertainDamage` |
+
+Good to know:
+
+- **One body for each holder.** Grabbing another one sets the first down.
+- While it is held it can do nothing (a root on everything that belongs to this class alone, so letting go ends no other root). Whoever becomes immune to roots in the middle of it is `TORN_FREE`.
+- **It cannot hold** a boss (`Spells.isBoss`), whoever `Spells.addMoveImmunity` or `Root.addImmunity` protects, somebody who is held already, or its own vehicle.
+- Where there is no room (a wall right in front) it is drawn closer, and stays where it is when there is none at all. More than 4 blocks from its holder it is `LOST`.
+- A thrown body flies in a low arc and comes down on the first enemy of the thrower it touches, before a wall, or at the end. It takes no fall damage; what the landing does is yours.
+- No range, no damage, no look and no Sequence: check the reach yourself, and draw it (`PrimogenitorFx.shieldHeld`).
+- Kept in memory only.
+
+Used by Human Shield (`PrimogenitorVillain`, Chaos Primogenitor).
+
+### HidesIn: inside a block of a kind
+
+Somebody steps into a block and is gone. They look out of it, hang still, and can go over into another block of the same kind, however far. For players and mobs.
+
+```java
+private static final HidesIn STONE = HidesIn.blocks("my_pathway_stone", state -> state.is(BlockTags.BASE_STONE_OVERWORLD))    // once, in a static field
+        .castsFromInside("stone_walk")                        // wheel entries that do not bring them out: the one that does all this
+        .onIn((who, sl, at) -> MyFx.sinksIn(who, sl, at))     // also when they go from one into the next
+        .everySecond((who, sl, at) -> Healing.apply(who, 2))
+        .onOut((who, sl, at, why) -> MyFx.stepsOut(who, sl, at));
+
+static AbilityWheel.Result stoneWalk(ServerPlayer player, ServerLevel sl) {
+    BlockPos in = STONE.where(player), aimed = STONE.aimed(player, sl, in == null ? 6 : 32);
+    if (in == null) return aimed != null && STONE.enter(player, sl, aimed) ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
+    if (aimed != null && !aimed.closerThan(in, 2.5)) STONE.enter(player, sl, aimed);        // over there
+    else STONE.leave(player);                                                              // or out
+    return AbilityWheel.Result.FREE;
+}
+```
+
+| Call | What it does |
+|---|---|
+| `aimed(who, sl, range)` | The block of this kind under the crosshair, or one right beside where it ends. `null`: none |
+| `enter(who, sl, at)` | In, or over from the one they are in. `false`: no room before it, a `TELEPORT` root, a Decree against `CONCEALMENT`, the wrong kind of block |
+| `enter(who, sl, at, () -> stillThere())` | Something that is no block (a `combat/Wall`, a statue). It holds them for as long as that says true |
+| `where(who)`, `isIn(who)`, `leave(who)` | For this kind |
+| `HidesIn.anywhere(who)` | In a block of any kind |
+
+**What brings them out** (`Why`): `LEFT` (`leave`, a logout), `JUMPED` (a jump), `ACTED` (an attack, any cast that is not in `castsFromInside`, whatever ends `Concealment`), `PULLED` (carried more than 2 blocks away), `GONE` (the block was broken, burned or changed), `DIED`.
+
+- There is no time limit. The answer to it is an axe: whoever breaks the block has them.
+- The body waits unseen right in front of the block, so the view stays free. It cannot walk, use items or place blocks.
+- No price, no look, no sound. For a moment after they are out a fall does not hurt them.
+- Not saved: whoever logs out stands in front of the block when they are back.
+
+Used by Merge with Wood of the Chaos Primogenitor Pathway (`PrimogenitorBestow.mergeWithWood`), which also goes into the hedge of its Gardener and into a tree with a seed.
+
+### Offspring: it takes after another and grows up
+
+`Marionette` lends you a creature, `Hostel` carries one along. `Offspring` makes a new one: small at first, like the one it takes after, and yours until it falls.
+
+```java
+static final Offspring.Kind CHILD = Offspring.kind("my_pathway_child")
+        .born(0.4f, 1200)                        // at 40% of its size, health and strength, grown after 60 seconds
+        .takes(0.75f, 0.75f)                     // grown: this share of the other one's health and damage
+        .most(parent -> 60)                      // and never more health than this
+        .weaker(2)                               // a Beyonder's child: the same Pathway, two Sequences weaker (9 at the weakest)
+        .belongs(parent -> isMine(parent))       // when this stops being true they go; those that are kept wait
+        .every(100, (child, sl) -> MyFx.sprig(child.body(), sl))
+        .onGrown((child, sl) -> ...)
+        .onStruck((child, by, sl) -> ...)        // 'by' is null when nobody did it
+        .onFall((child, by, sl) -> ...)
+        .register();
+
+Mob one = Offspring.born(player, host, sl, feet, CHILD);      // 'host' may just have died. Null: nothing can take after that, or it could not stand there
+```
+
+| What it takes after | What it is |
+|---|---|
+| A mob | the same type, with its colour, breed, profession and a copy of what it wears |
+| A Beyonder mob | the same, and a Beyonder that casts. Also when that mob is dying at this moment |
+| A player | a figure with their face (`Likeness`) and their Pathway. `.figure(type, (child, face) -> ...)` says which mob is under it and what the face wears |
+| Nobody | `Offspring.born(parent, EntityTypes.WOLF, 20, 5, "Thornling", sl, feet, CHILD)`: a type and its numbers when grown. `child.mark()` tells such ones apart |
+
+`Offspring.adopt(parent, mob, CHILD)` makes a creature that is there already their child, as it is and grown up.
+
+**Asking and telling.**
+
+```java
+for (Offspring.Child child : Offspring.of(player, CHILD)) ...     // body() is null while it is on its way to its parent
+Offspring.get(entity)   Offspring.isChildOf(entity, player)
+child.age()   child.isGrown()   child.strength()   child.health()   child.maxHealth()   child.label()
+Offspring.growUp(child)   Offspring.age(child, 200)
+Offspring.order(child, Offspring.Order.STAY)                      // FIGHT, GUARD or STAY
+Offspring.rename(child, "Pip")   Offspring.letGo(child)
+Offspring.keep(child, true)                                       // for good
+```
+
+**Whoever is kept** is written down with the player and stands beside them again, as old, as hurt and by the same name, after their death and when they come back into the game. The others vanish when their parent dies or leaves. All of them come along into another dimension, and one that is left more than 32 blocks behind catches up (not one that was told to stay).
+
+**Good to know.** They fight as summons do (`Marionette.summon`), drop nothing, and are friends to their parent's friends. A blow by its attributes is as strong as its age makes it; its shots and spells are scaled the same way. How many somebody may have is not asked here: count `Offspring.of(...)` before you make one. What another power takes whole (devoured, bottled) does not come back.
+
+### Reserve: a second pool
+
+For a Pathway whose abilities cost something besides spirituality. Say once what it is like; it is then counted, shown, saved and drained by itself.
+
+```java
+static final Reserve BLOOD = Reserve.of("my_pathway_blood")
+        .cap(who -> isMine(who, 7) ? 60 : 0)                              // 0: this one has no such pool, and sees no counter
+        .counter("Blood", 0x8E1B2B, "my_pathway/blood")                   // word, colour, picture (textures/gui/, "" for none)
+        .pictures("my_pathway/blood_full", "my_pathway/blood_low", 0.2)   // at the cap, and at a fifth of it or less
+        .restsAt(0.5, 60)                                                 // out of a fight it falls to half of the cap, a full one within a minute
+        .bloodPays(3, 4)                                                  // empty: 1 health for every 3 missing, never the last 4 health
+        .register();
+```
+
+| Call | What it does |
+|---|---|
+| `give(who, 12.5f)`, `set(who, 30)` | never over the cap; nothing for whoever has no pool |
+| `amount(who)`, `cap(who)`, `share(who)` | `share` is 0 to 1 |
+| `lacks(who, 20)` | `""`, or why they cannot pay it. Made for `AbilityWheel.needs(...)` |
+| `pay(who, 20)` | the pool first, then blood. All of it, or `false` and nothing is taken |
+| `drain(who, 5)` | up to 5 out of the pool alone, and says how much it was |
+| `Reserve.inFight(who)` | a blow between them and a foe in the last 8 seconds (`FIGHT_TICKS`) |
+| `Reserve.fights(player)` | makes it count as a fight, for a blow of their servant's |
+
+**A whole wheel with it.** The entry is greyed out with the reason when it cannot be paid, and pays when it went off:
+
+```java
+static final AbilityWheel SPELLS = AbilityWheel.create("my_spells", "Spells")
+        .entry("lance", "ability_menus/my_pathway/lance", "Lance", 7, 200, 0, MyPathway::lance)
+        .description("A lance of blood. Costs 12 Blood.")
+        .needs(player -> BLOOD.lacks(player, 12))
+        .onCast((player, sl, entry) -> { if (entry.key().equals("lance")) BLOOD.pay(player, 12); });
+```
+
+**What fills it** is the ability's to say: call `give` where it happens (a blow, a kill, a prayer). What comes or goes by itself every second is `.perSecond(...)`:
+
+```java
+.perSecond(who -> Reserve.inFight(who) ? -0.2 : 0)       // a hunger: a point every 5 seconds of a fight
+.perSecond(who -> who.isInWater() ? 2 : 0)               // a tide
+```
+
+**Good to know.** Without `bloodPays` an empty pool simply refuses. `onBlood((who, health) -> ...)` is for the look of a payment in blood. It lasts through logging out and through the End; death empties it, unless `keepsThroughDeath()`. Creative players pay nothing. A mob can have one when `cap` gives it one, but nothing comes or goes by itself for it.
+
+### StandsOn: dead, but still on their feet
+
+Lent to somebody for a while. The blow that should kill them does not: they stand at half a heart, nothing brings them down, and they can fight, walk and cast. Healed in that time they live, else they die of what killed them. For players and mobs.
+
+```java
+StandsOn.lend(friend, "my_pathway_last_stand", 1200, 100)     // within a minute: 5 more seconds once they should die
+        .shows("You should be dead", 0xD9EE7A)                // a clock by the hotbar while they stand
+        .onStand(one -> MyFx.stands(one))                     // the blow that should have killed them
+        .onLive(one -> MyFx.breathes(one))                    // somebody healed them
+        .onFall(one -> MyFx.falls(one));                      // nobody did: right before they die
+
+StandsOn.isReady(entity)   StandsOn.isStanding(entity)   StandsOn.ticksLeft(entity)   StandsOn.nameOf(entity)
+StandsOn.end(entity)                                          // taken away. Whoever stands already falls now
+```
+
+**What heals them.** Any healing spell (`Healing.apply`), or `StandsOn.WORTH` (a heart) or more at once: a potion, a golden heart. The slow healing of a full stomach and of Regeneration does nothing, or everybody who had eaten would live.
+
+**A whole ability.** A battle cry after which nobody falls for 8 seconds without a last word:
+
+```java
+static AbilityWheel.Result notYet(ServerPlayer player, ServerLevel sl) {
+    for (LivingEntity friend : Spells.alliesAround(player, sl, player.position(), 12))
+        StandsOn.lend(friend, "my_pathway_not_yet", 160, 60).shows("Not yet", 0xFF5533);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+- **Order.** A `DeathWard` is asked first, and then this one is kept. When the time is up they really die: that death can be answered by a ward or another save like any other, and it is the kill of whoever struck the blow.
+- `/kill`, the void, `Spells.strikeThrough` and a Decree against `RESURRECTION` kill at once, also while they stand.
+- Lending again replaces the old one (not while they stand). It is used up by the first death.
+- A player who logs out while standing stands for the whole time when they come back. The rest is not saved.
+- It draws nothing. Neighbours: [`DeathWard`](#deathward) (saves at once), [`Lingering`](#lingering-a-death-that-takes-a-while) (a spirit that comes back), [`Owed`](#owed-a-calm-that-has-its-price) (no blow is felt now, a part is paid later).
+
+Used by Surgery of the Chaos Primogenitor Pathway (`PrimogenitorBestow.makeWhole`).

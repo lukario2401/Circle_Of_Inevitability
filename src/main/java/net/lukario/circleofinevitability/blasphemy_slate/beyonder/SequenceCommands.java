@@ -30,7 +30,7 @@ public class SequenceCommands {
     public static final List<String> PATHWAYS = List.of(
             "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
             "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay","Darkness",
-            "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer");
+            "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor");
 
     @SubscribeEvent
     public static void onRegisterSequenceCommands(RegisterCommandsEvent event) {

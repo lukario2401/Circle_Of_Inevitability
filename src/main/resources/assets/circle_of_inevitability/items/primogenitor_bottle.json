@@ -1,0 +1,48 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "circle_of_inevitability:primogenitor_bottle",
+    "cases": [
+      {
+        "when": "scorpion_poison",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_bottle_scorpion_poison"
+        }
+      },
+      {
+        "when": "healing_agent",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_bottle_healing_agent"
+        }
+      },
+      {
+        "when": "bark_agent",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_bottle_bark_agent"
+        }
+      },
+      {
+        "when": "berserk_agent",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_bottle_berserk_agent"
+        }
+      },
+      {
+        "when": "nest_tonic",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_bottle_nest_tonic"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "circle_of_inevitability:item/primogenitor_bottle_scorpion_poison"
+    }
+  }
+}

@@ -66,6 +66,7 @@ final class SKeyPressAbilityOneUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.secondLawPatient(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingInitiation(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerTramp(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorVillain(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonDance(player, level, serverLevel, false);
     }
 }

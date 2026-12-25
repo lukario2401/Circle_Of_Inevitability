@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorHerbItem;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
 import net.minecraft.core.registries.Registries;
@@ -40,6 +41,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.COUNTERFEIT_EXIT.get());
                         output.accept(ModItems.DESTINY_THREAD.get());
                         TailDevourerGuide.samples().forEach(output::accept);        // the cuts and dishes of a Chef
+                        PrimogenitorHerbItem.samples().forEach(output::accept);     // the herbs and bottles of a Gardener
+                        output.accept(ModItems.PRIMOGENITOR_NEST.get());
+                        output.accept(ModItems.PRIMOGENITOR_EGG.get());
                     })
                     .build());
 

@@ -39,6 +39,16 @@ public final class ModDataComponents {
             DATA_COMPONENTS.register("tail_devourer_dish_made_of", () -> DataComponentType.<List<String>>builder()
                     .persistent(Codec.STRING.listOf()).networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
 
+    /** Which herb it is: the id of a line in chaos_primogenitor/Herbs.HERBS. Its picture goes by it. */
+    public static final RegistryObject<DataComponentType<String>> PRIMOGENITOR_HERB =
+            DATA_COMPONENTS.register("primogenitor_herb", () -> DataComponentType.<String>builder()
+                    .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
+    /** Which concoction is in it: the id of an entry in chaos_primogenitor/Herbs.BOTTLES. Its picture goes by it. */
+    public static final RegistryObject<DataComponentType<String>> PRIMOGENITOR_BOTTLE =
+            DATA_COMPONENTS.register("primogenitor_bottle", () -> DataComponentType.<String>builder()
+                    .persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+
     private ModDataComponents() {}
 
     public static void register(BusGroup eventBus) {

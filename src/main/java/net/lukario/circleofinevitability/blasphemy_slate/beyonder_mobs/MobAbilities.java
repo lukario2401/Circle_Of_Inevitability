@@ -74,6 +74,8 @@ public final class MobAbilities {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.EverlastingMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerHigherMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorHigherMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss.AbyssMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayMobs.register();

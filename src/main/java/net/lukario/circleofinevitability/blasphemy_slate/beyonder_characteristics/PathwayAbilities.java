@@ -605,6 +605,23 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerHydra(player, level, sl, true)),
             new Ability("Tail Devourer", 7, "Devouring", 2, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerDevouring(player, level, sl, true)),
+
+            // Chaos Primogenitor (docs/pathways/chaos_primogenitor/CHAOS_PRIMOGENITOR.md)
+            new Ability("Chaos Primogenitor", 1, "Villain", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorVillain(player, level, sl, true)),
+            new Ability("Chaos Primogenitor", 2, "Gardener", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorGardener(player, level, sl, true)),
+            new Ability("Chaos Primogenitor", 3, "Heretic Spellmaster", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorSpellmaster(player, level, sl, true)),
+            new Ability("Chaos Primogenitor", 4, "Sower", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorSower(player, level, sl, true)),
+            new Ability("Chaos Primogenitor", 5, "Banshee", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorBanshee(player, level, sl, true)),
+            new Ability("Chaos Primogenitor", 6, "Madame and Divine Mother", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorMadame(player, level, sl, true)),
+            new Ability("Chaos Primogenitor", 7, "Reality, Life, Original Sin", 2, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorOrigin(player, level, sl, true)),
+            // end of Chaos Primogenitor
             // end of Everlasting
             // ---- Eternal Aeon (docs/pathways/eternal_aeon/ETERNAL_AEON.md): all 7 keys built ----
             new Ability("Eternal Aeon", 1, "Dance", 9, SNEAK, STEALABLE,

@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "circle_of_inevitability:primogenitor_herb",
+    "cases": [
+      {
+        "when": "scorpionwort",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_herb_scorpionwort"
+        }
+      },
+      {
+        "when": "motherwort",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_herb_motherwort"
+        }
+      },
+      {
+        "when": "ironbark",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_herb_ironbark"
+        }
+      },
+      {
+        "when": "red_poppy",
+        "model": {
+          "type": "minecraft:model",
+          "model": "circle_of_inevitability:item/primogenitor_herb_red_poppy"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "circle_of_inevitability:item/primogenitor_herb_scorpionwort"
+    }
+  }
+}

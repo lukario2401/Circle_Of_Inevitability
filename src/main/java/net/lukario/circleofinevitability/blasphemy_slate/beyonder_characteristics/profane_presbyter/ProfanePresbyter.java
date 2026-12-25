@@ -709,6 +709,7 @@ public class ProfanePresbyter {
             case "Second Law" -> 0xB0B7C23A;                         // sickly yellow-green (second_law/SecondLawFx)
             case "Everlasting" -> 0xB0A78BFA;                        // pale violet, a voice in the dark (everlasting/EverlastingFx)
             case "Tail Devourer" -> 0xB0A8324A;                      // wine red, a mouth in the dark (tail_devourer/TailDevourerFx)
+            case "Chaos Primogenitor" -> 0xB0A5673F;                 // chestnut, wings and nests (chaos_primogenitor/PrimogenitorFx)
             case "Hanged Man" -> 0xB05A2A7A;                         // shadow violet (hanged_man/HangedManPathwayFx)
             case "Eternal Aeon" -> 0xB08C93A8;                       // slate ash (eternal_aeon/EternalAeonFx)
             case "Red Priest" -> 0xB0FF4A1A;

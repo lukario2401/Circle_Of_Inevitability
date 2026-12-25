@@ -200,6 +200,18 @@ public final class ModItems {
             new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerDishItem(properties("tail_devourer_dish")
                     .stacksTo(16).rarity(Rarity.UNCOMMON).component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumable.builder().build())));
 
+    // What a Chaos Primogenitor grows and brews: one item each that remembers what it is (chaos_primogenitor/Herbs). A nest, and an egg
+    public static final RegistryObject<Item> PRIMOGENITOR_HERB = ITEMS.register("primogenitor_herb", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorHerbItem(properties("primogenitor_herb")));
+    public static final RegistryObject<Item> PRIMOGENITOR_BOTTLE = ITEMS.register("primogenitor_bottle", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorBottleItem(properties("primogenitor_bottle")
+                    .stacksTo(16).rarity(Rarity.UNCOMMON).component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink().build())));
+    public static final RegistryObject<Item> PRIMOGENITOR_NEST = ITEMS.register("primogenitor_nest", () ->
+            new net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorNestItem(good("primogenitor_nest").stacksTo(16)
+                    .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(4).saturationModifier(0.6f).alwaysEdible().build())));
+    public static final RegistryObject<Item> PRIMOGENITOR_EGG = ITEMS.register("primogenitor_egg", () ->
+            new Item(good("primogenitor_egg").stacksTo(1)));
+
     private static Item.Properties good(String name) {
         return properties(name).rarity(Rarity.UNCOMMON).component(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable("tooltip.circle_of_inevitability." + name))));
