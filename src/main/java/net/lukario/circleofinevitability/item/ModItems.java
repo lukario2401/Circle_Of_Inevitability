@@ -90,6 +90,11 @@ public final class ModItems {
     public static final RegistryObject<Item> LAST_HOURGLASS = net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglass.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourglass.LastHourglass.ID).rarity(Rarity.EPIC));
 
+    /** The Fate Spindle, the Uniqueness of the Eternal Edict Pathway: a spindle of shining threads with an eye carved in
+     *  its head, sealed or unsealed, awake in either hand (item/artifacts/uniqueness/fate_spindle/FateSpindle). */
+    public static final RegistryObject<Item> FATE_SPINDLE = net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindle.UNIQUENESS
+            .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle.FateSpindle.ID).rarity(Rarity.EPIC));
+
     /** The Monocle, worn in the helmet slot (item/artifacts/MonocleItem). */
     public static final RegistryObject<Item> MONOCLE = ITEMS.register("monocle",
             () -> new net.lukario.circleofinevitability.item.artifacts.MonocleItem(properties("monocle")

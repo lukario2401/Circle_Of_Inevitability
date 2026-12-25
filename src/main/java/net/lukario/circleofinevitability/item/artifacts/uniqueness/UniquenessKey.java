@@ -173,6 +173,6 @@ public final class UniquenessKey {
     public static boolean hasOwnList(ServerPlayer player, Candidate c) {
         Uniqueness u = c.uniqueness();
         if (u.turnsByItself()) return !u.powers().isEmpty() && player.getItemBySlot(u.wornSlot()) == c.stack();
-        return !u.hasModes();
+        return !u.hasModes() || u.isCastInModes();
     }
 }

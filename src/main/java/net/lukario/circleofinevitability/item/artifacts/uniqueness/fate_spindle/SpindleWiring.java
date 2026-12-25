@@ -1,0 +1,63 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
+
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
+
+/**
+ * Where the parts of The Fate Spindle are joined. connect() runs once, from FateSpindle's static block, so every hook is
+ * in place as soon as the item is registered. Each part adds its lines in its own section only (small edits, pull
+ * first): its boons (spindle.boon(...)), its downsides (spindle.drawback(...)), its hooks and listeners. What R casts goes
+ * in SpindlePowers instead.
+ *
+ * An unsealed-only boon or downside answers FateSpindle.UNSEALED from minLevel(). The order of the sections is the order in
+ * which boons hear a blow. Saves from death are not boons here: SpindleSaves keeps their order (part 6).
+ * connect() runs while items register: do not touch registries, items or sounds in it (use them when something happens).
+ *
+ * Who owns what: /mnt/project-files/eternal-edict/CONTRACT.md, "Split".
+ */
+public final class SpindleWiring {
+    private static boolean connected;
+
+    private SpindleWiring() {}
+
+    /** Joins the parts. Safe to call more than once. */
+    public static synchronized void connect() {
+        Uniqueness spindle = FateSpindle.UNIQUENESS;                // (loads it first when called from elsewhere)
+        if (connected) return;
+        connected = true;
+
+        // ---- part 1: core and modes (declared in FateSpindle itself)
+        // (end of part 1)
+
+        // ---- part 2: threads, Fate Sensation, Danger Premonition, Read Ahead, Fated Meeting
+        // (end of part 2)
+
+        // ---- part 3: weaves, web, tangle, scars
+        // (end of part 3)
+
+        // ---- part 4: the Turning
+        // (end of part 4)
+
+        // ---- part 5: the Edicts
+        // (end of part 5)
+
+        // ---- part 6: saves from death
+        // (end of part 6)
+
+        // ---- part 7: music and bending
+        // (end of part 7)
+
+        // ---- part 8: judgement
+        // (end of part 8)
+
+        // ---- part 9: looks and sounds (server-side listeners)
+        // (end of part 9)
+
+        // ---- part 10: downsides and prices
+        // (end of part 10)
+    }
+
+    /** True once the parts are joined. For tests. */
+    public static boolean connected() {
+        return connected;
+    }
+}

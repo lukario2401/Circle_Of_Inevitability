@@ -84,6 +84,7 @@ public class UniquenessItem extends SealedArtifactItem {
             }
             return putOn(level, player, stack);
         }
+        if (uniqueness.isCastInModes()) return castInMode(level, player, stack);       // its key casts (The Fate Spindle)
         if (uniqueness.hasModes()) return switchMode(level, player, stack, 1);
         UniquePower power = uniqueness.hasForms() ? uniqueness.selectedInForm(player, uniqueness.form(stack)) : uniqueness.selected(player);
         if (power == null) return false;
@@ -121,7 +122,7 @@ public class UniquenessItem extends SealedArtifactItem {
     }
 
     /**
-     * A worn uniqueness that turns by itself: the ability selected for the mode it is in now (Uniqueness.selectedIn).
+     * A worn uniqueness that turns by itself, or one that casts in its modes (castsInModes): the ability selected for the mode it is in now (Uniqueness.selectedIn).
      * An ability of another mode never answers; each mode keeps its own pick.
      */
     private boolean castInMode(ServerLevel level, ServerPlayer player, ItemStack stack) {
@@ -233,6 +234,11 @@ public class UniquenessItem extends SealedArtifactItem {
 
     @Override
     protected boolean sneakRightClick(ServerLevel level, ServerPlayer player, ItemStack stack) {
+        if (uniqueness.isCastInModes()) {                                       // sneak + right-click: the next mode
+            if (isLocked(player)) player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.locked"));
+            else switchMode(level, player, stack, 1);
+            return true;
+        }
         if (uniqueness.useScreen() == null) return false;                       // sneak + right-click = sneak + R
         uniqueness.useScreen().accept(player, stack);
         return true;
@@ -250,6 +256,10 @@ public class UniquenessItem extends SealedArtifactItem {
                 return true;
             }
             return activate(level, player, stack);
+        }
+        if (uniqueness.isCastInModes()) {                                       // sneak + R: its list
+            openModePicker(player, stack);
+            return true;
         }
         if (uniqueness.hasModes()) {
             switchMode(level, player, stack, -1);
@@ -450,7 +460,7 @@ public class UniquenessItem extends SealedArtifactItem {
     }
 
     /**
-     * The list of a worn uniqueness that turns by itself: every ability it lends, those of other modes greyed out with
+     * The list of a worn uniqueness that turns by itself, or of one that casts in its modes (castsInModes): every ability it lends, those of other modes greyed out with
      * the mode they answer in. The pick is kept for the mode it is in now (Uniqueness.selectIn).
      */
     public void openModePicker(ServerPlayer player, ItemStack stack) {
@@ -459,12 +469,13 @@ public class UniquenessItem extends SealedArtifactItem {
         UniquePower selected = uniqueness.selectedIn(player, mode);
         AbilityList list = AbilityList.create(uniqueness.id() + "_select")
                 .title(uniqueness.name() + " · " + uniqueness.level(mode).name() + " · pick what its key casts now")
-                .hint("Each ability answers in one phase only. Each phase keeps its own pick.");
+                .hint(uniqueness.isCastInModes() ? "Sneak + right-click with it in hand: " + uniqueness.level((mode + 1) % uniqueness.levels().size()).name() + "."
+                        : "Each ability answers in one phase only. Each phase keeps its own pick.");
         for (UniquePower power : powers) {
             int only = uniqueness.powerMode(power);
             boolean locked = only >= 0 && only != mode;
-            String detail = (only >= 0 ? uniqueness.level(only).name() + " only" : "every phase")
-                    + " · Sequence " + power.sequence()
+            String detail = (only >= 0 ? uniqueness.level(only).name() + " only · " : uniqueness.isCastInModes() ? "" : "every phase · ")
+                    + "Sequence " + power.sequence()
                     + (power.ownCooldown() > 0 ? " · " + power.ownCooldown() / 20 + " s cooldown" : "")
                     + (power == selected ? " · selected" : "");
             list.row(icon(power), power.name(), detail).locked(locked).marked(power == selected);
@@ -474,6 +485,10 @@ public class UniquenessItem extends SealedArtifactItem {
             UniquePower power = powers.get(picks.getFirst());
             int only = uniqueness.powerMode(power);
             if (only >= 0 && only != mode) {
+                if (uniqueness.isCastInModes()) {
+                    picker.sendOverlayMessage(Component.literal(power.name() + " answers only while it is ").append(uniqueness.level(only).label()).append(Component.literal(".")));
+                    return;
+                }
                 picker.sendOverlayMessage(Component.literal(power.name() + " answers only in the ")
                         .append(uniqueness.level(only).label()).append(Component.literal(".")));
                 return;

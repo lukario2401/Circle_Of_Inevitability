@@ -109,7 +109,7 @@ public abstract class SealedArtifactItem extends Item {
      */
     public final InteractionResult useFrom(ServerLevel server, ServerPlayer player, ItemStack stack, boolean sneak) {
         if (player.isSpectator() || !player.isAlive()) return InteractionResult.FAIL;
-        if (net.lukario.circleofinevitability.status.ArtifactLock.has(player) || AbilityLock.isLocked(player) || Root.has(player, RootRestriction.ABILITIES) || Root.has(player, RootRestriction.USE_ITEMS)) {
+        if (isLocked(player)) {
             player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.artifact.locked"));
             return InteractionResult.FAIL;
         }
@@ -128,6 +128,12 @@ public abstract class SealedArtifactItem extends Item {
             player.getCooldowns().addCooldown(stack, cooldown);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** True while something keeps this player from using any artifact (a lock on artifacts, abilities or items). */
+    protected static boolean isLocked(ServerPlayer player) {
+        return net.lukario.circleofinevitability.status.ArtifactLock.has(player) || AbilityLock.isLocked(player)
+                || Root.has(player, RootRestriction.ABILITIES) || Root.has(player, RootRestriction.USE_ITEMS);
     }
 
     /** Return false to refuse activation without consuming cooldown. Called on the server only. */

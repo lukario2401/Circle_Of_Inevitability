@@ -382,6 +382,19 @@ public final class Uniqueness {
 
     public boolean hasModes() { return modes; }
 
+    private boolean castsInModes;
+
+    /**
+     * It has modes and abilities to cast (The Fate Spindle: Sealed, Unsealed). The Uniqueness key casts the picked
+     * ability, sneak + key opens the list, and only sneak + right-click in hand switches the mode. An ability declared
+     * with .power(power, mode) answers in that mode alone and is greyed out in the others; the rest answer in every
+     * mode. Each mode keeps its own pick, but picking one that answers in every mode picks it for all of them.
+     */
+    public Uniqueness castsInModes() { this.castsInModes = true; return this; }
+
+    /** True if its modes are switched only by sneak + right-click, and its key casts (castsInModes). */
+    public boolean isCastInModes() { return castsInModes && modes; }
+
     /** Ticks after a switch before the mode can be switched again (3 s if not set). */
     public Uniqueness modeSwitchCooldown(int ticks) { this.modeSwitchCooldown = Math.max(0, ticks); return this; }
 
@@ -842,6 +855,8 @@ public final class Uniqueness {
     /** Selects an ability for one mode (selectedIn): the key casts it whenever the uniqueness is in that mode. */
     public void selectIn(ServerPlayer player, int mode, UniquePower power) {
         state(player).putString(SELECTED + "_" + mode, power.id());
+        if (isCastInModes() && powerMode(power) < 0)                    // one that answers in every mode: the pick of all of them
+            for (int i = 0; i < levels.size(); i++) state(player).putString(SELECTED + "_" + i, power.id());
     }
 
     public void select(ServerPlayer player, UniquePower power) {

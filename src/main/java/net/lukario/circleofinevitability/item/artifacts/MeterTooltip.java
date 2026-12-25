@@ -31,8 +31,10 @@ public final class MeterTooltip {
                         ? (u.isWorn() ? "Wear it (right-click in hand puts it on). " : "Carry it. ") + "Nothing to cast: everything it does happens by itself."
                         : u.isWorn()
                         ? "Wear it. Uniqueness key (R): cast the selected ability; sneak + key: choose one."
+                        : u.isCastInModes()
+                        ? "Hold it. Uniqueness key (R): cast the selected ability; sneak + key: choose one."
                         : "Right-click: cast the selected ability. Sneak + right-click: choose one.").withStyle(ChatFormatting.GRAY))
-                .line(stack -> !u.isPassive() || !u.hasModes() ? null : Component.literal("Now: ").withStyle(ChatFormatting.GRAY)
+                .line(stack -> !(u.isPassive() || u.isCastInModes()) || !u.hasModes() ? null : Component.literal("Now: ").withStyle(ChatFormatting.GRAY)
                         .append(u.level(u.mode(stack)).label())
                         .append(Component.literal(" · sneak + right-click in hand: "
                                 + u.level((u.mode(stack) + 1) % levels.size()).name()).withStyle(ChatFormatting.DARK_GRAY)))
@@ -54,6 +56,11 @@ public final class MeterTooltip {
                     if (!u.scalesText().isEmpty())
                         s.line(Component.literal("+ " + u.scalesText()).withStyle(ChatFormatting.GOLD));
                     else if (!stats(u).isEmpty()) s.line(Component.literal("+ " + stats(u)).withStyle(ChatFormatting.GOLD));
+                    if (u.isCastInModes()) for (int m = 0; m < levels.size(); m++) {
+                        int mode = m;
+                        List<String> names = u.ownPowers().stream().filter(p -> u.powerMode(p) == mode).map(UniquePower::name).toList();
+                        if (!names.isEmpty()) s.line(Component.literal("+ [" + levels.get(mode).name() + "] To cast: " + String.join(", ", names) + ".").withStyle(ChatFormatting.YELLOW));
+                    }
                     boons(s, u, -1);
                     for (int f = 0; u.hasForms() && f < u.forms().size(); f++) {
                         int form = f;
@@ -129,7 +136,7 @@ public final class MeterTooltip {
 
     /** ", and its own: A, B and C" (or nothing); with a form (0+), only the abilities that answer only in it. */
     private static String ownPowers(Uniqueness u, int form) {
-        List<String> names = u.ownPowers().stream().filter(p -> u.powerForm(p) == form).map(UniquePower::name).toList();
+        List<String> names = u.ownPowers().stream().filter(p -> u.powerForm(p) == form && !(u.isCastInModes() && u.powerMode(p) >= 0)).map(UniquePower::name).toList();
         if (names.isEmpty()) return "";
         return ", and " + names.size() + " of its own: " + (names.size() < 2 ? names.getFirst()
                 : String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast());

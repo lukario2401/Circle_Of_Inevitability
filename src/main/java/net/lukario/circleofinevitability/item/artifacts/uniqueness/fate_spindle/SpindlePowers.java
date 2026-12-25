@@ -1,0 +1,95 @@
+package net.lukario.circleofinevitability.item.artifacts.uniqueness.fate_spindle;
+
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
+
+/**
+ * What R casts: the abilities of The Fate Spindle (part 1). connect() runs once, from FateSpindle's static block. Each part
+ * registers its own in its own section only (small edits, pull first):
+ *
+ *   sealed("fatebender", "Fatebender", 4, 20, "Swap fates with ...", Fatebender::cast);          // works sealed and unsealed
+ *   unsealed("the_fork", "The Fork", 5, 60, "Mark this moment ...", TheFork::press);             // only while the eye is open
+ *   unsealedChoice("write_an_edict", "Write an Edict", 0, 5, "...", EdictScreen::open);         // asks first (UniquePower.choosing)
+ *
+ * id: short; it is saved as "fate_spindle/<id>" and its icon is textures/gui/fate_spindle/<id>.png (part 9 draws one for
+ * every id below). sequence: the Sequence of the Pathway ability it stands for; the list shows the strongest first.
+ * seconds: its own cooldown (0: none), started only when the caster returns true. A caster that returns false says why
+ * itself (say(player, "...")): the framework adds nothing.
+ *
+ * R reaches the spindle only while it is held, so a caster never runs dormant; it still multiplies by
+ * FateSpindle.power(player) (1, or 1.5 for the Pathway).
+ *
+ * The ids, so that every part and every icon agree (add one here when you need another):
+ *   sealed     fate_symphony 8, fate_prying 7, words_of_fate 6, false_death 5, fatebender 4, fate_weaving 3,
+ *              web_of_fate 2, blade_of_fate 1, set_the_anchor 9
+ *   unsealed   write_an_edict 0, the_last_edict 0, the_fork 5, scar_the_past 2, new_fate 2, grand_symphony 8, tangle 4
+ */
+public final class SpindlePowers {
+    private static boolean connected;
+
+    private SpindlePowers() {}
+
+    /** Declares every ability. Safe to call more than once. */
+    static synchronized void connect() {
+        if (connected) return;
+        connected = true;
+
+        // ---- part 2: Fate Prying
+        // (end of part 2)
+
+        // ---- part 3: Fate Weaving, Web of Fate, Scar the Past, Tangle
+        // (end of part 3)
+
+        // ---- part 5: Write an Edict
+        // (end of part 5)
+
+        // ---- part 6: False Death, Set the Anchor, The Fork
+        // (end of part 6)
+
+        // ---- part 7: Fate Symphony, Words of Fate, Fatebender, Grand Symphony, New Fate
+        // (end of part 7)
+
+        // ---- part 8: Blade of Fate, The Last Edict
+        // (end of part 8)
+    }
+
+    /** An ability that works sealed and unsealed. */
+    static void sealed(String id, String name, int sequence, int seconds, String description, UniquePower.Caster caster) {
+        FateSpindle.UNIQUENESS.power(UniquePower.of(key(id), name, icon(id), sequence, seconds * 20, description, caster));
+    }
+
+    /** An ability that needs the open eye. */
+    static void unsealed(String id, String name, int sequence, int seconds, String description, UniquePower.Caster caster) {
+        FateSpindle.UNIQUENESS.power(UniquePower.of(key(id), name, icon(id), sequence, seconds * 20, description, caster), FateSpindle.UNSEALED);
+    }
+
+    /** As sealed, for one that asks first: its cooldown starts when the chooser runs 'done'. */
+    static void sealedChoice(String id, String name, int sequence, int seconds, String description, UniquePower.Chooser chooser) {
+        FateSpindle.UNIQUENESS.power(UniquePower.choosing(key(id), name, icon(id), sequence, seconds * 20, description, chooser));
+    }
+
+    /** As unsealed, for one that asks first: its cooldown starts when the chooser runs 'done'. */
+    static void unsealedChoice(String id, String name, int sequence, int seconds, String description, UniquePower.Chooser chooser) {
+        FateSpindle.UNIQUENESS.power(UniquePower.choosing(key(id), name, icon(id), sequence, seconds * 20, description, chooser), FateSpindle.UNSEALED);
+    }
+
+    /** The full id of one of its abilities: "fate_spindle/the_fork". */
+    public static String key(String id) {
+        return FateSpindle.ID + "/" + id;
+    }
+
+    /** The icon of one of its abilities (under textures/gui/). */
+    public static String icon(String id) {
+        return FateSpindle.ID + "/" + id;
+    }
+
+    /** A line over the hotbar, for a power that says why it did not go off (and for short news). */
+    public static void say(net.minecraft.server.level.ServerPlayer player, String text) {
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(text));
+    }
+
+    /** Casts one of its abilities as R would, without the cooldown or the list. For tests and for one part calling another's. */
+    public static boolean castNow(net.minecraft.server.level.ServerPlayer player, String id) {
+        UniquePower power = FateSpindle.UNIQUENESS.power(key(id));
+        return power != null && power.chooser() == null && player.level() instanceof net.minecraft.server.level.ServerLevel level && power.cast(player, level);
+    }
+}

@@ -122,7 +122,9 @@ public final class BeyonderMobRules {
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathway.PATHWAY,
                     ModItems.CHAOS_MIST),  // the Mist Sphere, glass and fog
             Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLaw.PATHWAY,
-                    ModItems.LAST_HOURGLASS));                               // the Last Hourglass, cracked glass and sand
+                    ModItems.LAST_HOURGLASS),                                // the Last Hourglass, cracked glass and sand
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdict.PATHWAY,
+                    ModItems.FATE_SPINDLE));                                 // the Fate Spindle, shining threads and an eye
 
     /**
      * Uniquenesses of another Pathway, dropped by the bosses of Pathways near it, beside (not instead of) their own: the
