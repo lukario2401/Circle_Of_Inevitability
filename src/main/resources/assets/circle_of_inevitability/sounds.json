@@ -8737,6 +8737,468 @@
       }
     ]
   },
+  "last_hourglass.glass_cracks": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.glass_cracks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/glass_cracks"
+      }
+    ]
+  },
+  "last_hourglass.glass_mends": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.glass_mends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/glass_mends"
+      }
+    ]
+  },
+  "last_hourglass.mending": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.mending",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/mending"
+      }
+    ]
+  },
+  "last_hourglass.mending_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.mending_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/mending_breaks"
+      }
+    ]
+  },
+  "last_hourglass.hour_noon": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.hour_noon",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/hour_noon"
+      }
+    ]
+  },
+  "last_hourglass.hour_dusk": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.hour_dusk",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/hour_dusk"
+      }
+    ]
+  },
+  "last_hourglass.hour_midnight": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.hour_midnight",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/hour_midnight"
+      }
+    ]
+  },
+  "last_hourglass.hours_end": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.hours_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/hours_end"
+      }
+    ]
+  },
+  "last_hourglass.sand_catch": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.sand_catch",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_catch_1"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_catch_2"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_catch_3"
+      }
+    ]
+  },
+  "last_hourglass.sand_wind": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.sand_wind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_wind_1"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_wind_2"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_wind_3"
+      }
+    ]
+  },
+  "last_hourglass.sand_changes": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.sand_changes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/sand_changes"
+      }
+    ]
+  },
+  "last_hourglass.outbreak": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.outbreak",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/outbreak"
+      }
+    ]
+  },
+  "last_hourglass.collapse": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.collapse",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/collapse"
+      }
+    ]
+  },
+  "last_hourglass.hollowed": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.hollowed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/hollowed"
+      }
+    ]
+  },
+  "last_hourglass.husk_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.husk_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/husk_rises"
+      }
+    ]
+  },
+  "last_hourglass.husk_crumbles": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.husk_crumbles",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/husk_crumbles"
+      }
+    ]
+  },
+  "last_hourglass.long_slow": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.long_slow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/long_slow"
+      }
+    ]
+  },
+  "last_hourglass.long_rust": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.long_rust",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/long_rust"
+      }
+    ]
+  },
+  "last_hourglass.long_age": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.long_age",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/long_age"
+      }
+    ]
+  },
+  "last_hourglass.no_outcome": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.no_outcome",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/no_outcome"
+      }
+    ]
+  },
+  "last_hourglass.river_jump": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.river_jump",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/river_jump"
+      }
+    ]
+  },
+  "last_hourglass.shot_sinks": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.shot_sinks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/shot_sinks_1"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/shot_sinks_2"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/shot_sinks_3"
+      }
+    ]
+  },
+  "last_hourglass.obsolete": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.obsolete",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/obsolete"
+      }
+    ]
+  },
+  "last_hourglass.one_way": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.one_way",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/one_way_1"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/one_way_2"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/one_way_3"
+      }
+    ]
+  },
+  "last_hourglass.ash_step": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ash_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ash_step_1"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/ash_step_2"
+      },
+      {
+        "name": "circle_of_inevitability:last_hourglass/ash_step_3"
+      }
+    ]
+  },
+  "last_hourglass.ash_fire_out": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ash_fire_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ash_fire_out"
+      }
+    ]
+  },
+  "last_hourglass.ash_crumble": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ash_crumble",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ash_crumble"
+      }
+    ]
+  },
+  "last_hourglass.filed": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.filed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/filed"
+      }
+    ]
+  },
+  "last_hourglass.filed_lands": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.filed_lands",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/filed_lands"
+      }
+    ]
+  },
+  "last_hourglass.filed_dropped": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.filed_dropped",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/filed_dropped"
+      }
+    ]
+  },
+  "last_hourglass.passed_down": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.passed_down",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/passed_down"
+      }
+    ]
+  },
+  "last_hourglass.equilibrium": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.equilibrium",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/equilibrium"
+      }
+    ]
+  },
+  "last_hourglass.great_equilibrium": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.great_equilibrium",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/great_equilibrium"
+      }
+    ]
+  },
+  "last_hourglass.one_virus": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.one_virus",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/one_virus"
+      }
+    ]
+  },
+  "last_hourglass.self_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.self_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/self_rises"
+      }
+    ]
+  },
+  "last_hourglass.self_blow": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.self_blow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/self_blow"
+      }
+    ]
+  },
+  "last_hourglass.self_crumbles": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.self_crumbles",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/self_crumbles"
+      }
+    ]
+  },
+  "last_hourglass.heart_lost": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.heart_lost",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/heart_lost"
+      }
+    ]
+  },
+  "last_hourglass.ragnarok_small": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ragnarok_small",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ragnarok_small"
+      }
+    ]
+  },
+  "last_hourglass.horn_begin": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.horn_begin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/horn_begin"
+      }
+    ]
+  },
+  "last_hourglass.horn_middle": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.horn_middle",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/horn_middle"
+      }
+    ]
+  },
+  "last_hourglass.horn_end": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.horn_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/horn_end"
+      }
+    ]
+  },
+  "last_hourglass.ragnarok_wind": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ragnarok_wind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ragnarok_wind"
+      }
+    ]
+  },
+  "last_hourglass.ragnarok_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ragnarok_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ragnarok_ends"
+      }
+    ]
+  },
+  "last_hourglass.ragnarok_takes": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ragnarok_takes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ragnarok_takes"
+      }
+    ]
+  },
+  "last_hourglass.ragnarok_stops": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ragnarok_stops",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ragnarok_stops"
+      }
+    ]
+  },
+  "last_hourglass.certain_ready": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.certain_ready",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/certain_ready"
+      }
+    ]
+  },
+  "last_hourglass.certain_death": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.certain_death",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/certain_death"
+      }
+    ]
+  },
+  "last_hourglass.slow_start": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.slow_start",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/slow_start"
+      }
+    ]
+  },
+  "last_hourglass.slow_over": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.slow_over",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/slow_over"
+      }
+    ]
+  },
+  "last_hourglass.ages": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.ages",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/ages"
+      }
+    ]
+  },
+  "last_hourglass.no_healing": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.no_healing",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/no_healing"
+      }
+    ]
+  },
+  "last_hourglass.spoils": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.spoils",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/spoils"
+      }
+    ]
+  },
+  "last_hourglass.rested": {
+    "subtitle": "subtitles.circle_of_inevitability.last_hourglass.rested",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:last_hourglass/rested"
+      }
+    ]
+  },
   "truth.coins": {
     "subtitle": "subtitles.circle_of_inevitability.truth.coins",
     "sounds": [

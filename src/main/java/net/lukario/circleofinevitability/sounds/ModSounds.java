@@ -1067,6 +1067,28 @@ public final class ModSounds {
     }
 
     /**
+     * The Last Hourglass's, the Uniqueness of the Second Law (tools/model_gen/last_hourglass/sounds.py): lastHourglass("sand_catch").
+     * "ragnarok_wind" loops without a seam (6 seconds).
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> LAST_HOURGLASS = group("last_hourglass",
+            "glass_cracks", "glass_mends", "mending", "mending_breaks", "hour_noon", "hour_dusk", "hour_midnight", "hours_end",
+            "sand_catch", "sand_wind", "sand_changes", "outbreak", "collapse", "hollowed", "husk_rises", "husk_crumbles",
+            "long_slow", "long_rust", "long_age", "no_outcome", "river_jump", "shot_sinks", "obsolete",
+            "one_way", "ash_step", "ash_fire_out", "ash_crumble",
+            "filed", "filed_lands", "filed_dropped", "passed_down", "equilibrium", "great_equilibrium",
+            "one_virus", "self_rises", "self_blow", "self_crumbles", "heart_lost",
+            "ragnarok_small", "horn_begin", "horn_middle", "horn_end", "ragnarok_wind", "ragnarok_ends", "ragnarok_takes", "ragnarok_stops",
+            "certain_ready", "certain_death",
+            "slow_start", "slow_over", "ages", "no_healing", "spoils", "rested");
+
+    /** One of The Last Hourglass's sounds (see LAST_HOURGLASS). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent lastHourglass(String name) {
+        RegistryObject<SoundEvent> sound = LAST_HOURGLASS.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Last Hourglass sound called " + name);
+        return sound.get();
+    }
+
+    /**
      * How far the loudest of the Everlasting Pathway are sent, in blocks; 0: 16 for every point of volume, like any other sound. How
      * they fade on the way is attenuation_distance in sounds.json (FAR in tools/model_gen/everlasting/sounds.py).
      */
