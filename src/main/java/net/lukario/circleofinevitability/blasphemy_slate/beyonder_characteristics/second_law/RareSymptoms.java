@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.combat.Fallen;
+import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Organisations;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -85,7 +85,6 @@ final class RareSymptoms {
 
     private static final String NAME = "second_law_", RELAPSED = "relapsed";
     private static final Identifier LEAD_JUMP_ID = Physique.id(NAME + "lead_limbs"), LEAD_SPEED_ID = Physique.id(NAME + "lead_limbs_speed");
-    private static final StackWalker STACK = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
     static {
         Trait.sample("deafness", "Deafness", "Mobs notice nothing further than 5 blocks away. A player hears no sound at all. Blows from behind do 40% more.")
@@ -339,14 +338,7 @@ final class RareSymptoms {
         @SubscribeEvent
         public static boolean onSleeplessHealed(LivingHealEvent event) {
             LivingEntity victim = event.getEntity();
-            return !victim.level().isClientSide() && Cases.isIll(victim) && Symptoms.shows(victim, "sleeplessness") && isNatural(victim);
-        }
-
-        /** Whether the healing going on now comes from the body itself: a full stomach, or a creature's own regrowth. */
-        private static boolean isNatural(LivingEntity victim) {
-            return STACK.walk(frames -> frames.dropWhile(frame -> !(frame.getMethodName().equals("heal") && LivingEntity.class.isAssignableFrom(frame.getDeclaringClass())))
-                    .dropWhile(frame -> frame.getMethodName().equals("heal")).findFirst()
-                    .map(frame -> frame.getDeclaringClass() == FoodData.class || frame.getDeclaringClass().isInstance(victim)).orElse(false));
+            return !victim.level().isClientSide() && Cases.isIll(victim) && Symptoms.shows(victim, "sleeplessness") && Healing.isNatural(victim);
         }
     }
 }

@@ -1,10 +1,21 @@
 package net.lukario.circleofinevitability.combat;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.food.FoodData;
+import org.jspecify.annotations.Nullable;
 
 /** A shared heal entry point. LivingEntity.heal posts Forge's heal event, preserving NoHeal,
  * Decree, Inversion and other healing rules. Never replace this with setHealth. Health taken from others and given
- * to someone is no healing: transfer. */
+ * to someone is no healing: transfer.
+ *
+ * Forge's heal event does not say where a heal comes from. A LivingHealEvent listener can ask here:
+ *   Healing.isSpellHealing()                        an attributed Healing.apply call
+ *   Healing.isNatural(entity)                       the body itself: a full stomach, peaceful, a creature's own regrowth
+ *   Healing.isFrom(MobEffects.REGENERATION)         that effect, whoever or whatever gave it
+ * isNatural and isFrom look at who called heal(...), so ask them only from inside the event, and only for whoever your
+ * rule holds (the cheap checks first). */
 public final class Healing {
     @FunctionalInterface public interface Scale { double factor(LivingEntity source,LivingEntity target); }
     private static final java.util.List<Scale> SCALES=new java.util.ArrayList<>();
@@ -14,6 +25,28 @@ public final class Healing {
     /** True only during an attributed Healing.apply call; lets auras block natural recovery without blocking spells. */
     public static boolean isSpellHealing() { return spellDepth > 0; }
     private Healing() {}
+
+    private static final StackWalker STACK = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
+
+    /** The class that called heal(...) for the heal going on now (null: none is). */
+    private static @Nullable Class<?> healer() {
+        return STACK.walk(frames -> frames.dropWhile(frame -> !(frame.getMethodName().equals("heal") && LivingEntity.class.isAssignableFrom(frame.getDeclaringClass())))
+                .dropWhile(frame -> frame.getMethodName().equals("heal")).findFirst()
+                .<Class<?>>map(StackWalker.StackFrame::getDeclaringClass).orElse(null));
+    }
+
+    /** From inside a LivingHealEvent: whether 'healed' mends by itself (the food bar, peaceful, a creature's own regrowth).
+     *  Potions, effects, spells and golden apples are not natural. */
+    public static boolean isNatural(LivingEntity healed) {
+        Class<?> by = healer();
+        return by != null && (by == FoodData.class || by.isInstance(healed));
+    }
+
+    /** From inside a LivingHealEvent: whether this effect does the healing (MobEffects.REGENERATION, INSTANT_HEALTH...). */
+    public static boolean isFrom(Holder<MobEffect> effect) {
+        return healer() == effect.value().getClass();
+    }
+
     public static float apply(LivingEntity target, float amount) {
         return apply(target,target,amount);
     }

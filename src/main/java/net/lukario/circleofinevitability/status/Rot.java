@@ -21,6 +21,7 @@ import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -58,6 +59,14 @@ import java.util.function.Consumer;
  *
  * A player who has gained none for PLAYER_REST ticks loses 1 a second. An enchanted golden apple purifies. Death
  * clears it. Creative players and spectators do not rot. Saved with the entity.
+ *
+ * Rot that nothing takes away (a price, a debt): a part of it can be held under a name of your own. It is ordinary Rot in
+ * every other way, but resting, purifying, lower, clear, an enchanted golden apple and even a player's death stop at what
+ * is held (a new body begins with exactly that much). Only its own release lets it go:
+ *   Rot.hold(player, "my_price", 5, 70)     // 5 more, all of it held; never takes their Rot past 70. Returns what was held
+ *   Rot.held(player)   Rot.held(player, "my_price")         // all of it, and the part under one name
+ *   Rot.release(player, "my_price")         // lets it go and takes as much Rot away. Returns how much that was
+ * Whoever has none held is treated exactly as before. A mob's goes with its death.
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
@@ -122,6 +131,8 @@ public final class Rot {
     }
 
     private static final String TAG = "circle_of_inevitability_rot", AMOUNT = "amount", GAINED = "gained", SOURCE = "source";
+    /** What is held, by name: a tag of its own, so it outlives the Rot itself. */
+    private static final String HELD = "circle_of_inevitability_rot_held";
     private static final String FALTER = "rot";
     private static final Identifier SPEED = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, "rot_speed");
 
@@ -195,10 +206,12 @@ public final class Rot {
         return now - before;
     }
 
-    /** Takes some away, whatever the rules say about purifying. */
+    /** Takes some away, whatever the rules say about purifying. Never below what is held (hold). */
     public static void lower(LivingEntity target, float amount) {
         float before = of(target);
-        if (amount > 0f && before > 0f) set(target, tag(target), before, Math.max(0f, before - amount));
+        if (amount <= 0f || before <= 0f) return;
+        float now = Math.max(held(target), before - amount);
+        if (now < before) set(target, tag(target), before, now);
     }
 
     /** A purifying power touched it: PURIFIED less, unless a rule forbids it. Returns what it lost. Safe to call on anyone. */
@@ -212,9 +225,59 @@ public final class Rot {
         return taken;
     }
 
-    /** All of it gone: a new life. */
+    /** All of it gone: a new life. What is held stays (hold). */
     public static void clear(LivingEntity target) {
         lower(target, FULL);
+    }
+
+    /** As hold(target, key, amount, FULL). */
+    public static float hold(LivingEntity target, String key, float amount) {
+        return hold(target, key, amount, FULL);
+    }
+
+    /**
+     * 'amount' more Rot, held under 'key': nothing but release(target, key) takes it away again, not even a player's death.
+     * It never takes their Rot past 'most' nor holds more than that in all; whoever has more from elsewhere gains none, but
+     * that much of what they have is held from now on. Exactly this much, whoever they are: no gain rule is asked.
+     * Returns how much more is held (0 on a creative player, a spectator, the dead and the client).
+     */
+    public static float hold(LivingEntity target, String key, float amount, float most) {
+        if (target.level().isClientSide() || !target.isAlive() || amount <= 0f) return 0f;
+        if (target instanceof Player player && (player.getAbilities().instabuild || player.isSpectator())) return 0f;
+        float cap = Math.clamp(most, 0f, FULL), more = Math.min(amount, cap - held(target));
+        if (more <= 0f) return 0f;
+        CompoundTag held = heldTag(target);
+        held.putFloat(key, held.getFloatOr(key, 0f) + more);
+        target.getPersistentData().put(HELD, held);
+        float now = of(target);
+        addExactly(target, null, Math.max(Math.min(more, cap - now), held(target) - now));
+        return more;
+    }
+
+    /** How much of its Rot is held, by every name together. */
+    public static float held(@Nullable Entity entity) {
+        if (entity == null || !entity.getPersistentData().contains(HELD)) return 0f;
+        CompoundTag held = heldTag(entity);
+        float sum = 0f;
+        for (String key : held.keySet()) sum += held.getFloatOr(key, 0f);
+        return Math.min(FULL, sum);
+    }
+
+    /** How much is held under this name. */
+    public static float held(@Nullable Entity entity, String key) {
+        return entity == null || !entity.getPersistentData().contains(HELD) ? 0f : heldTag(entity).getFloatOr(key, 0f);
+    }
+
+    /** Lets go of what is held under this name, and takes that much Rot away. Returns how much was let go. */
+    public static float release(LivingEntity target, String key) {
+        float was = held(target, key);
+        if (target.level().isClientSide() || was <= 0f) return 0f;
+        CompoundTag held = heldTag(target);
+        held.remove(key);
+        if (held.isEmpty()) target.getPersistentData().remove(HELD);
+        else target.getPersistentData().put(HELD, held);
+        lower(target, was);
+        return was;
     }
 
     public static void addGainRule(GainRule rule) {
@@ -235,6 +298,16 @@ public final class Rot {
 
     private static CompoundTag tag(Entity entity) {
         return entity.getPersistentData().getCompoundOrEmpty(TAG);
+    }
+
+    private static CompoundTag heldTag(Entity entity) {
+        return entity.getPersistentData().getCompoundOrEmpty(HELD);
+    }
+
+    /** Never less Rot than is held (a new body, a tag somebody else took off). */
+    private static void keepHeld(LivingEntity entity) {
+        float held = held(entity), now = of(entity);
+        if (held > now) set(entity, tag(entity), now, held);
     }
 
     private static void set(LivingEntity target, CompoundTag tag, float before, float now) {
@@ -285,7 +358,11 @@ public final class Rot {
     @SubscribeEvent
     public static void onRotTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
-        if (!(entity.level() instanceof ServerLevel sl) || !entity.getPersistentData().contains(TAG) || !entity.isAlive()) return;
+        if (!(entity.level() instanceof ServerLevel sl) || !entity.isAlive()) return;
+        if (!entity.getPersistentData().contains(TAG)) {
+            if (!entity.getPersistentData().contains(HELD)) return;
+            keepHeld(entity);
+        }
         if (entity.tickCount % 20 == 0) second(entity, sl);
         if (entity.tickCount % WEAR_EVERY == 0 && atLeast(entity, Stage.DECLINING)) wear(entity);
     }
@@ -340,6 +417,20 @@ public final class Rot {
 
     @SubscribeEvent(priority = Priority.LOWEST)
     public static void onRotDeath(LivingDeathEvent event) {
-        if (!event.getEntity().level().isClientSide()) event.getEntity().getPersistentData().remove(TAG);
+        if (event.getEntity().level().isClientSide()) return;
+        event.getEntity().getPersistentData().remove(TAG);
+        if (!(event.getEntity() instanceof Player)) event.getEntity().getPersistentData().remove(HELD);
+    }
+
+    /** What is held goes with the player into their new body, and is all the Rot it begins with. */
+    @SubscribeEvent
+    public static void onRotClone(PlayerEvent.Clone event) {
+        CompoundTag before = event.getOriginal().getPersistentData();
+        if (!before.contains(HELD)) return;
+        Player player = event.getEntity();
+        player.getPersistentData().put(HELD, before.getCompoundOrEmpty(HELD).copy());
+        CompoundTag tag = tag(player);                          // quietly: the body is not in the world yet
+        tag.putFloat(AMOUNT, held(player));
+        player.getPersistentData().put(TAG, tag);
     }
 }

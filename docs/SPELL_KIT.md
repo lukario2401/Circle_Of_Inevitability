@@ -15,6 +15,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | A beam that weakens and breaks hostile barriers | [`BarrierErosion`](SPELL_KIT_LIFECYCLES.md#barriers) | `combat/` |
 | A named reduction in attack speed for players and mobs | [`AttackTempo`](SPELL_KIT_LIFECYCLES.md#attack-tempo-and-healing) | `status/` |
 | Wear someone down for good: a number from 0 to 100 that time never lowers, with worse and worse effects (decay, age, entropy) | [`Rot`](#rot) | `status/` |
+| Rot that no rest, purifying or death takes away until you let it go (a price, a debt of years) | [`Rot.hold`](#rot) | `status/` |
+| Where does this heal come from, asked inside `LivingHealEvent`: the body itself (food, peaceful), one certain effect, a spell | [`Healing.isNatural`, `isFrom`, `isSpellHealing`](#where-a-heal-comes-from) | `combat/` |
+| A player slept the night through (not just lay down): lift a curse, give something back | [`NightSlept`](#nightslept-a-full-nights-sleep) | `combat/` |
 | Is it alive, dead, made or a spirit? (who can fall ill, rot, bleed, drown) | [`BodyKind`](#bodykind) | `status/` |
 | Take someone's hearing (mobs too): a player hears no sound at all, a mob notices only what is near | [`Deafened`](#deafened) | `status/` |
 | Give someone a disease of the Second Law without being of that Pathway, or change, strengthen and widen the one they have while something lasts | [`Strain.Rule`](#strainrule-a-disease-from-outside-the-pathway) | `second_law/` |
@@ -93,7 +96,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Set two mobs on each other for a while and hear how it ended (one died, time ran out, they drifted apart); mobs that cannot fight walk over and hit | [`Feud`](#feud) | `status/` |
 | Drag something under the ground and give it back | [`Burial`](#burial) | `status/` |
 | Arms of the dead seize someone, drag them under, crush them there and fling out whoever lives (a finisher for marks) | [`DragUnder`](#dragunder) | `combat/` |
-| Take max health away bit by bit and give it back the same way (a curse that eats someone's life, armor that feeds on its wearer) | [`MaxHealthDrain`](#maxhealthdrain) | `status/` |
+| Take max health away bit by bit and give it back the same way (a curse that eats someone's life, armor that feeds on its wearer), or for good, through death too, with a floor of your own | [`MaxHealthDrain`](#maxhealthdrain) | `status/` |
 | Something that must be fed a kill every so often or it punishes its bearer, with warnings and a clock on screen | [`KillToll`](#killtoll) | `status/` |
 | Let a player fly for a while | [`Flight`](#flight) | `status/` |
 | Walls do not stop a player: they fly through solid blocks without becoming a spectator, and are put out safely when it ends (a shadow form, a ghost) | [`WallWalk`](#wallwalk) | `status/` |
@@ -2272,6 +2275,35 @@ HungerDrain.reserve(player)                       // food + saturation: what tak
 ```
 
 Used by the Chaos Mist's downside 4 (`ChaosMistHunger`: mist form and the Vortex eat your hunger fast).
+
+## Where a heal comes from
+
+Forge's `LivingHealEvent` says who is healed and how much, not by what. Inside the event `Healing` can tell:
+
+```java
+@SubscribeEvent public static boolean onHeal(LivingHealEvent event) {
+    return isCursed(event.getEntity()) && Healing.isNatural(event.getEntity());   // no healing by food; potions still work
+}
+Healing.isNatural(healed)                       // the food bar, peaceful, a creature's own regrowth
+Healing.isFrom(MobEffects.REGENERATION)         // that effect, whoever gave it
+Healing.isSpellHealing()                        // a Healing.apply call is running
+```
+
+`isNatural` and `isFrom` look at who called `heal(...)`, so they answer only from inside the event. Ask your own cheap
+conditions first. Used by Sleeplessness (Second Law) and The Last Hourglass's downsides.
+
+## NightSlept: a full night's sleep
+
+Told once for every player in a bed at the moment the world skips to the morning. Lying down and getting up again, or
+being woken in the night, is not it.
+
+```java
+NightSlept.onSlept(player -> Rot.release(player, "my_price"));   // once, in a setUp or a static block
+NightSlept.slept(player);                                        // gives a whole night's rest at once (a power, a test)
+```
+
+It rides on Forge's `SleepFinishedTimeEvent`, so where the game rule that advances time is off, no night is ever slept
+through. Used by The Last Hourglass (`HourglassPrices.rested`).
 
 ## NoPush: through every body
 
@@ -4470,6 +4502,16 @@ if (MaxHealthDrain.wouldEmpty(player, 1)) { ... }   // one more would leave less
 
 Current health is cut to the new maximum at once. Saved with the entity (it survives logging out); a player who dies comes back whole. It never kills by itself: it stops at `MaxHealthDrain.FLOOR` (half a heart), and what happens then is yours.
 
+One that not even death gives back, for a player, with a floor of your own that holds whatever else lowers their maximum:
+
+```java
+MaxHealthDrain.last(player, id, 2, 10);     // 2 more points gone, 10 always left; returns how much it took now
+MaxHealthDrain.lasting(player, id)          // how much is owed in all
+MaxHealthDrain.clear(player, id);           // the only way back
+```
+
+It is kept in the player's own data and put on their new body after a death. Do not mix it with `drain` and `recover` under one id. Used by The Last Hourglass (Lost for good). Tests: `last_hourglass_lasting_drain`.
+
 ### KillToll
 
 Something that must be fed a kill every so often or it punishes whoever carries it: cursed armor, a thirsting blade, a pact.
@@ -5944,6 +5986,15 @@ Rot.addListener(new Rot.Listener() {                           // its look; ever
 - A listener hears `gained`, `stage`, `purified` (also when a rule forbade it: 0 taken) and `rotting`, once a second while there is any.
 - An enchanted golden apple purifies. Death clears it. Creative players and spectators do not rot. Saved with the entity. Unlike `Decay`, it has no timer and does not lower max health.
 - **Death handlers:** it is cleared at the lowest priority of `LivingDeathEvent`, so read it earlier than that (`Samples` does).
+- **Rot that stays** (a price, a debt). A part of someone's Rot can be held under a name. It is ordinary Rot in every other way, but resting, `purify`, `lower`, `clear`, a golden apple and even a player's death stop at what is held. Only its own `release` lets it go:
+
+```java
+Rot.hold(player, "my_price", 5, 70);    // 5 more, held; never takes their Rot past 70 (leave the 70 out: 100). Returns what was held
+Rot.held(player);   Rot.held(player, "my_price");      // all of it, and the part under one name
+Rot.release(player, "my_price");        // lets it go and takes as much Rot away. Returns how much that was
+```
+
+  `hold` asks no gain rule. Someone who has more than the limit already gains nothing, but that much of what they have is held from then on. A new body begins with exactly what is held. A mob's goes with its death. Whoever has none held is treated as always. Tests: `last_hourglass_rot_hold*`.
 
 Used by the Second Law Pathway for its disease and everything after it.
 
