@@ -7,6 +7,8 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictPast;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.DeathSaves;
+import net.lukario.circleofinevitability.combat.DeedBans;
+import net.lukario.circleofinevitability.combat.Deeds;
 import net.lukario.circleofinevitability.combat.Executions;
 import net.lukario.circleofinevitability.combat.FalseBody;
 import net.lukario.circleofinevitability.combat.FateWeave;
@@ -15,6 +17,7 @@ import net.lukario.circleofinevitability.combat.Performance;
 import net.lukario.circleofinevitability.combat.SightLimit;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.TestKit;
+import net.lukario.circleofinevitability.combat.Timers;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.KeyHold;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
@@ -29,6 +32,7 @@ import net.lukario.circleofinevitability.menu.AbilityMenu;
 import net.lukario.circleofinevitability.status.BentFate;
 import net.lukario.circleofinevitability.status.FateThreads;
 import net.lukario.circleofinevitability.status.MaxHealthDrain;
+import net.lukario.circleofinevitability.status.Silence;
 import net.lukario.circleofinevitability.status.SparingWither;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -60,9 +64,8 @@ import java.util.function.Consumer;
  * Turning, a bearer of the Pathway, and that the numbers fit each other. Each part has its own tests; these check the seams.
  * Numbers are read from SpindleTuning. Run with -PonlyTests=fate_spindle_across.
  *
- * All tests share one world and the spindle reaches 24 blocks and more, so whatever looks round does it in here(...).
- * Part 5 (the Edicts) was not on main when these were written: OPEN_R, the lines in listed, begins, openEye and fights are where its
- * power belongs, and saves for what a death makes of an edict.
+ * All tests share one world and the spindle reaches 24 blocks and more, so whatever looks round does it in here(...). A law keeps the
+ * reach it was written with (law).
  */
 public final class FateSpindleAcrossGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
@@ -87,6 +90,8 @@ public final class FateSpindleAcrossGameTests {
         FUNCTIONS.register("fate_spindle_across_fate_collects", () -> FateSpindleAcrossGameTests::fateCollects);
         FUNCTIONS.register("fate_spindle_across_torn_hearts", () -> FateSpindleAcrossGameTests::tornHearts);
         FUNCTIONS.register("fate_spindle_across_full_round", () -> FateSpindleAcrossGameTests::fullRound);
+        FUNCTIONS.register("fate_spindle_across_laws_and_women", () -> FateSpindleAcrossGameTests::lawsAndWomen);
+        FUNCTIONS.register("fate_spindle_across_laws_together", () -> FateSpindleAcrossGameTests::lawsTogether);
         FUNCTIONS.register("fate_spindle_across_one_purse", () -> FateSpindleAcrossGameTests::onePurse);
         FUNCTIONS.register("fate_spindle_across_silence", () -> FateSpindleAcrossGameTests::silence);
         FUNCTIONS.register("fate_spindle_across_fights", () -> FateSpindleAcrossGameTests::fights);
@@ -97,10 +102,10 @@ public final class FateSpindleAcrossGameTests {
     private static final int SEALED = FateSpindle.SEALED, UNSEALED = FateSpindle.UNSEALED;
     private static final double FULL = FateDebt.FULL, EPS = .02;
 
-    /** Everything on R: what answers sealed and unsealed, and what needs the open eye. (Part 5: "write_an_edict" goes into the second.) */
+    /** Everything on R: what answers sealed and unsealed, and what needs the open eye. */
     private static final Set<String> BOTH_R = Set.of("fate_prying", "fate_symphony", "words_of_fate", "fatebender", "fate_weaving", "web_of_fate",
             "false_death", "set_the_anchor", "blade_of_fate");
-    private static final Set<String> OPEN_R = Set.of("tangle", "scar_the_past", "the_fork", "grand_symphony", "new_fate", "the_last_edict");
+    private static final Set<String> OPEN_R = Set.of("write_an_edict", "tangle", "scar_the_past", "the_fork", "grand_symphony", "new_fate", "the_last_edict");
 
     // =========================
     // Set-up
@@ -113,13 +118,14 @@ public final class FateSpindleAcrossGameTests {
     private static void here(Runnable test) {
         double river = SpindleTuning.RIVER_RADIUS, grand = SpindleTuning.GRAND_RADIUS, web = SpindleTuning.WEB_RANGE, tangle = SpindleTuning.TANGLE_NEAR,
                 death = SpindleTuning.NEXT_DEATH_RANGE, prying = SpindleTuning.PRYING_RANGE, near = SpindleTuning.HUNTER_NEAR, far = SpindleTuning.HUNTER_FAR,
-                reach = SpindleTuning.HUNTER_BOSS_REACH;
+                reach = SpindleTuning.HUNTER_BOSS_REACH, law = SpindleTuning.EDICT_RANGE;
         SpindleTuning.RIVER_RADIUS = 1;                         // nobody stands in it: its threads would come between
         SpindleTuning.GRAND_RADIUS = 2.6;
         SpindleTuning.WEB_RANGE = SpindleTuning.TANGLE_NEAR = SpindleTuning.NEXT_DEATH_RANGE = SpindleTuning.PRYING_RANGE = 3.5;
         SpindleTuning.HUNTER_NEAR = 1;
         SpindleTuning.HUNTER_FAR = 1.3;
         SpindleTuning.HUNTER_BOSS_REACH = 2.4;
+        SpindleTuning.EDICT_RANGE = 3;
         try {
             test.run();
         } finally {
@@ -132,6 +138,7 @@ public final class FateSpindleAcrossGameTests {
             SpindleTuning.HUNTER_NEAR = near;
             SpindleTuning.HUNTER_FAR = far;
             SpindleTuning.HUNTER_BOSS_REACH = reach;
+            SpindleTuning.EDICT_RANGE = law;
         }
     }
 
@@ -146,6 +153,7 @@ public final class FateSpindleAcrossGameTests {
             FateSpindle.end(p, FateSpindle.End.LOGOUT);
             SpindleWords.forget(p);
             SpindleLastEdict.forgetWait(p);
+            EdictRules.forgetWait(p);
             FalseBody.endAll(p);
             FateThreads.drop(p);
             BentFate.end(p);
@@ -218,6 +226,23 @@ public final class FateSpindleAcrossGameTests {
         FateWeave.Weave weave = SpindleWeaves.weave(p, foe, FateWeave.when("kills"), then, strength, 200, sewn);
         FateWeave.tell(foe, "kills", null);
         return weave;
+    }
+
+    /** This is law from now on, however shortly after the last one, and whoever is here has heard it. */
+    private static void law(GameTestHelper h, ServerPlayer p, Edict.Who who, String when, String then) {
+        here(() -> {
+            EdictRules.forgetWait(p);
+            String why = Edicts.write(p, new Edict(who, when, then));
+            h.assertTrue(why == null, "It is law: " + why);
+        });
+    }
+
+    /** Long after whatever was before it does this, and the tick is over: the laws have answered. */
+    private static void does(ServerPlayer p, LivingEntity who, String deed) {
+        EdictRules.rest(p, SpindleTuning.EDICT_PAUSE_BOSS);
+        Deeds.forget(who);                                      // it did the same a moment ago, and reels
+        Deeds.tell(who, deed, null);
+        here(() -> EdictRules.settle(p));
     }
 
     /** The piece they play goes on by so many ticks, now. */
@@ -293,6 +318,12 @@ public final class FateSpindleAcrossGameTests {
         h.assertTrue(SpindleTuning.HAND_PAST_ARMOUR <= 1 && SpindleTuning.ENDS_BELOW * (1 + SpindleTuning.ROUND_STRONGER * SpindleTuning.ROUNDS_MOST) < .25f, "Even after five rounds she ends only the dying");
         h.assertTrue(SpindleTuning.RIVER_GATHER_LEAST > 0 && SpindleTuning.RIVER_GATHER_LEAST <= SpindleTuning.RIVER_GATHER_TICKS, "The river keeps its pace");
 
+        // the Edicts
+        h.assertTrue(SpindleTuning.EDICT_WAIT * (SpindleTuning.EDICT_MOST - 1) < SpindleTuning.EDICT_LASTS && SpindleTuning.EDICT_MOST <= SpindleAround.SLOTS, "All the laws can stand at once, and hang in the air");
+        h.assertTrue(SpindleTuning.EDICT_HEARD <= SpindleTuning.EDICT_RANGE && SpindleTuning.EDICT_PAUSE <= SpindleTuning.EDICT_PAUSE_BOSS && SpindleTuning.EDICT_REELS < SpindleTuning.EDICT_PAUSE, "They reach whom they bind, and give them time to breathe");
+        h.assertTrue(SpindleTuning.EDICT_EVERYONE > 1 && SpindleTuning.EDICT_OWN_SHARE < 1 && SpindleTuning.EDICT_OWN_PRICE * SpindleTuning.EDICT_BREACHES < .5f, "A law for everyone is stronger, and its writer lives to see it undone");
+        h.assertTrue(SpindleTuning.EDICT_HEAL * SpindleTuning.OWN_POWER * 20 / SpindleTuning.EDICT_HEAL_EVERY <= 5, "No law heals more than a few hearts a second, in anybody's hands");
+
         // staying alive
         h.assertTrue(SpindleTuning.FORK_SECONDS * SpindleTuning.OWN_POWER < SpindleTuning.FORK_EVERY_SECONDS, "There is not always a fork to take");
         h.assertTrue(SpindleTuning.FORK_EVERY_SECONDS < SpindleTuning.FORK_DEATH_EVERY_SECONDS && SpindleTuning.PREPARED_DEATH_EVERY_SECONDS < SpindleTuning.ETERNAL_LIFE_EVERY_SECONDS, "The last save is the rarest");
@@ -321,7 +352,8 @@ public final class FateSpindleAcrossGameTests {
                 + 60f / SpindleTuning.SYMPHONY_EVERY_SECONDS * SpindleTuning.SYMPHONY_BOSS_SHARE;
         h.assertTrue(minute < 2, "Half a minute for a boss without end, at the least: " + minute + " of its health a minute");
         h.assertTrue(SpindleTuning.WEB_SHARE < SpindleTuning.WEB_SHARE_UNSEALED && SpindleTuning.WEB_SHARE_UNSEALED * SpindleTuning.WEAVE_GAP_MOST < 1, "The others in a web never suffer more than the struck one");
-        h.assertTrue(SpindleTuning.WEB_BOSS < 1 && SpindleTuning.TANGLE_BOSS < 1 && SpindleTuning.RIVER_DRIFT_BOSS < SpindleTuning.RIVER_DRIFT, "And a boss suffers less");
+        h.assertTrue(SpindleTuning.EDICT_BAN_TICKS / 2 * SpindleTuning.OWN_POWER < SpindleTuning.EDICT_HOLDS_BOSS_EVERY * .7f, "No law holds a boss for good, in anybody's hands");
+        h.assertTrue(SpindleTuning.EDICT_BOSS < 1 && SpindleTuning.WEB_BOSS < 1 && SpindleTuning.TANGLE_BOSS < 1 && SpindleTuning.RIVER_DRIFT_BOSS < SpindleTuning.RIVER_DRIFT, "And a boss suffers less");
         h.succeed();
     }
 
@@ -335,10 +367,7 @@ public final class FateSpindleAcrossGameTests {
             h.assertTrue(power.description().length() > 40, "It says what it does: " + id);
         }
         h.assertTrue(both.equals(BOTH_R), "On R, sealed and unsealed: " + both);
-        h.assertTrue(open.containsAll(OPEN_R), "On R, unsealed: " + open);
-        open.removeAll(OPEN_R);
-        open.remove("write_an_edict");                          // part 5
-        h.assertTrue(open.isEmpty(), "And nothing nobody knows of: " + open);
+        h.assertTrue(open.equals(OPEN_R), "On R, unsealed: " + open);
 
         List<String> boons = U.boons().stream().<String>map(one -> one.describe().getString()).toList();
         List<String> prices = U.drawbacks().stream().<String>map(one -> one.describe().getString()).toList();
@@ -349,7 +378,7 @@ public final class FateSpindleAcrossGameTests {
             h.assertTrue(from(boons, boonsFrom, name) == UNSEALED, "Unsealed only: " + name);
         for (String name : List.of("Fate Debt", "Fate's Backlash", "Dreamless", "Blind Musician", "Unsealed, the eye"))
             h.assertTrue(from(prices, pricesFrom, name) == SEALED, "A price, sealed too: " + name);
-        for (String name : List.of("Torn threads", "Eyeless", "Fate notices"))
+        for (String name : List.of("The law binds its writer", "Torn threads", "Eyeless", "Fate notices"))
             h.assertTrue(from(prices, pricesFrom, name) == UNSEALED, "A price of the open eye: " + name);
         List<String> all = new ArrayList<>(boons);
         all.addAll(prices);
@@ -435,6 +464,7 @@ public final class FateSpindleAcrossGameTests {
         costs(h, p, "Scar the Past", SpindleTuning.SCAR_PRICE, SpindleTuning.SCAR_DEBT * twice, tears, () -> h.assertTrue(SpindlePowers.castNow(p, "scar_the_past"), "Scarred"));
         foe.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 0));
         costs(h, p, "Fatebender", SpindleTuning.BACKLASH_SWAP, SpindleTuning.DEBT_SWAP * twice, tears, () -> h.assertTrue(SpindlePowers.castNow(p, "fatebender"), "Swapped"));
+        costs(h, p, "An Edict", 0, SpindleTuning.DEBT_LAW * twice, 0, () -> law(h, p, Edict.Who.ENEMIES, Deeds.JUMPS, "slowed"));
         costs(h, p, "The Grand Symphony", 0, SpindleTuning.DEBT_SYMPHONY * twice, 0, () -> {
             h.assertTrue(GrandSymphony.play(p, sl, () -> {}), "It plays");
             playOn(p, SpindleTuning.GRAND_MOVEMENTS[1]);
@@ -562,7 +592,7 @@ public final class FateSpindleAcrossGameTests {
     // When it ends (all parts)
     // =========================
 
-    /** One of everything that goes on by itself, with the Weaver in front. (Part 5: an edict goes in here, and into openEye.) */
+    /** One of everything that goes on by itself, with the Weaver in front. */
     private static void begins(GameTestHelper h, ServerPlayer p, Mob one, Mob two, Mob three) {
         ServerLevel sl = p.level();
         here(() -> {
@@ -575,6 +605,7 @@ public final class FateSpindleAcrossGameTests {
             Tangle.tie(p, one, two);
             Tangle.tieToDeath(p, three);
             h.assertTrue(ScarThePast.scar(p, sl, three), "Scarred");
+            law(h, p, Edict.Who.ENEMIES, Deeds.JUMPS, "slowed");
             h.assertTrue(SpindleFutures.take(p, "mountain", () -> {}), "Another future");
             h.assertTrue(fork(p), "Marked");
             h.assertTrue(SpindleLastEdict.VOICE.speak(p, two, End.SLEEP), "An end is named");
@@ -589,6 +620,7 @@ public final class FateSpindleAcrossGameTests {
         if (Tangle.isTied(p)) now.add("a tangle");
         if (Tangle.tiedToDeath(p) != null) now.add("the next death");
         if (EternalEdictPast.isScarred(three)) now.add("a scar");
+        if (!Edicts.standing(p).isEmpty()) now.add("a law");
         if (SpindleFutures.lives(p)) now.add("another future");
         if (TheFork.isMarked(p)) now.add("a mark");
         if (SpindleLastEdict.VOICE.isSpoken(p)) now.add("the Last Edict");
@@ -616,7 +648,7 @@ public final class FateSpindleAcrossGameTests {
         begins(h, p, one, two, three);
         boolean hunted = hunted(p);
         double owed = FateDebt.debt(p), torn = torn(p);
-        h.assertTrue(openEye(p, one, three).size() == 9 && closedEye(p).size() == 5, "All of it at work: " + openEye(p, one, three) + ", " + closedEye(p));
+        h.assertTrue(openEye(p, one, three).size() == 10 && closedEye(p).size() == 5, "All of it at work: " + openEye(p, one, three) + ", " + closedEye(p));
         h.assertTrue(Turning.round(p) == 2 && owed > 0 && torn > 0, "And paid for");
 
         U.setMode(p.getMainHandItem(), SEALED);
@@ -642,7 +674,7 @@ public final class FateSpindleAcrossGameTests {
             Mob one = foe(h, .5, 2.5, 100), two = foe(h, 1.5, 2.5, 100), three = foe(h, 2.5, 2.5, 100);
             begins(h, p, one, two, three);
             hunted(p);
-            h.assertTrue(openEye(p, one, three).size() + closedEye(p).size() == 14, "All of it at work: " + openEye(p, one, three) + ", " + closedEye(p));
+            h.assertTrue(openEye(p, one, three).size() + closedEye(p).size() == 15, "All of it at work: " + openEye(p, one, three) + ", " + closedEye(p));
             if (why == FateSpindle.End.DEATH) p.kill(h.getLevel());                                         // nothing saves them from that
             else if (why == FateSpindle.End.PUT_AWAY) {
                 p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -666,9 +698,11 @@ public final class FateSpindleAcrossGameTests {
     /** One blow spends one save, in the order of the plan. The end they named outlives the first two, not the third, nor a real death. Being saved is free. */
     private static void saves(GameTestHelper h) {
         ServerPlayer p = bearer(h, UNSEALED), dies = bearer(h, UNSEALED);
-        Mob one = foe(h, 1.5, 2.5, 140), two = foe(h, .5, 2.5, 140);
+        Mob named = foe(h, 1.5, 2.5, 140), two = foe(h, .5, 2.5, 140);
         List<Save> told = saved(h, p);
-        h.assertTrue(SpindleLastEdict.VOICE.speak(p, one, End.DEATH) && SpindleLastEdict.VOICE.speak(dies, two, End.DEATH), "Two ends are named");
+        h.assertTrue(SpindleLastEdict.VOICE.speak(p, named, End.DEATH) && SpindleLastEdict.VOICE.speak(dies, two, End.DEATH), "Two ends are named");
+        for (ServerPlayer one : List.of(p, dies)) law(h, one, Edict.Who.ENEMIES, Deeds.JUMPS, "slowed");
+        double owed = FateDebt.debt(p);
         h.assertTrue(fork(p), "Marked");
         kill(p);
         h.assertTrue(p.isAlive() && told.equals(List.of(Save.THE_FORK)) && FalseDeaths.ready(p) && EternalLife.ready(p), "The Fork alone: " + told);
@@ -678,17 +712,20 @@ public final class FateSpindleAcrossGameTests {
         h.assertTrue(SpindleLastEdict.VOICE.isSpoken(p), "A false them died: their word stands");
         kill(p);
         h.assertTrue(p.isAlive() && EternalLife.isAway(p) && told.equals(List.of(Save.THE_FORK, Save.PREPARED_DEATH, Save.ETERNAL_LIFE)), "Then Eternal Life: " + told);
-        h.assertTrue(!SpindleLastEdict.VOICE.isSpoken(p) && one.isAlive(), "They have died, though they come back: the end they named is undone");
-        h.assertTrue(FateDebt.debt(p) == 0 && torn(p) == 0, "No save is owed for");
+        h.assertTrue(!SpindleLastEdict.VOICE.isSpoken(p) && named.isAlive(), "They have died, though they come back: the end they named is undone");
+        h.assertTrue(Edicts.standing(p).size() == 1, "Their law stands all the same: whatever saves them ends none");
+        h.assertTrue(FateDebt.debt(p) == owed && torn(p) == 0, "No save is owed for");
         dies.kill(h.getLevel());
-        h.assertTrue(!dies.isAlive() && !SpindleLastEdict.VOICE.isSpoken(dies) && two.isAlive(), "So does a death nobody saves them from");
+        h.assertTrue(!dies.isAlive() && !SpindleLastEdict.VOICE.isSpoken(dies) && two.isAlive() && Edicts.standing(dies).isEmpty(), "A death nobody saves them from ends both");
         h.succeed();
     }
 
     /** While the river carries them nothing hunts, counts or flows. Back again, all of it goes on where it was. */
     private static void away(GameTestHelper h) {
         ServerPlayer p = bearer(h, UNSEALED);
+        Mob foe = foe(h, 1.5, 2.5, 140);
         List<Save> told = saved(h, p);
+        law(h, p, Edict.Who.ENEMIES, Deeds.JUMPS, "slowed");
         SpindleSaves.timer(p).start("prepared_death_ready", 2000);
         h.assertTrue(!FalseDeaths.ready(p), "Prepared Death rests");
         FateDebt.set(p, FULL);
@@ -704,11 +741,16 @@ public final class FateSpindleAcrossGameTests {
         for (int i = 0; i < SpindleTuning.ETERNAL_LIFE_AWAY_SECONDS; i++) second(p);
         h.assertTrue(!GathererRiver.runs(p) && FateDebt.collectsIn(p) == left, "The river lies still, and Fate waits: " + FateDebt.collectsIn(p));
         h.assertTrue(U.state(p).getDoubleOr(BlindMusician.LEFT, 0) == 50 && U.state(p).getDoubleOr(FatedHunter.LEFT, 0) == 50, "So do the dark and the next hunter");
+        does(p, foe, Deeds.JUMPS);
+        h.assertTrue(!foe.hasEffect(MobEffects.SLOWNESS) && Edicts.standing(p).size() == 1 && Edicts.refusal(p, new Edict(Edict.Who.ENEMIES, Deeds.STRIKES, "slowed")) != null,
+                "Their law answers nothing, and they can speak none");
         p.getPersistentData().getCompoundOrEmpty(EternalLife.AWAY).putLong("Due", p.level().getGameTime());
         EternalLife.tick(p);
         h.assertTrue(!EternalLife.isAway(p), "Back");
         second(p);
         h.assertTrue(GathererRiver.runs(p) && FateDebt.collectsIn(p) == left - 1 && U.state(p).getDoubleOr(BlindMusician.LEFT, 0) == 49, "And all of it goes on: " + FateDebt.collectsIn(p));
+        does(p, foe, Deeds.JUMPS);
+        h.assertTrue(foe.hasEffect(MobEffects.SLOWNESS), "The law too");
         h.succeed();
     }
 
@@ -870,6 +912,54 @@ public final class FateSpindleAcrossGameTests {
         h.succeed();
     }
 
+    /** What a law does is the women's work too: its threads are the Gatherer's, and whom the Judge ends for a third breach is hers. The dead pay for it. */
+    private static void lawsAndWomen(GameTestHelper h) {
+        ServerPlayer p = bearer(h, UNSEALED);
+        Mob foe = foe(h, 1.5, 2.5, 100), weak = foe(h, .5, 2.5, 100);
+        law(h, p, Edict.Who.ENEMIES, Deeds.JUMPS, "thread");
+        does(p, foe, Deeds.JUMPS);
+        h.assertTrue(SpindleThreads.count(p, foe) == SpindleTuning.EDICT_THREADS && TestKit.near(Turning.done(p), (double) SpindleTuning.EDICT_THREADS / SpindleTuning.GATHERER_WORK, EPS),
+                "A thread for the law, and the Gatherer's work: " + SpindleThreads.count(p, foe) + ", " + Turning.done(p));
+        here(() -> Turning.set(p, Lady.JUDGE, 0));
+        FateDebt.set(p, FULL / 2);
+        weak.setHealth(5);
+        for (int i = 1; i < SpindleTuning.EDICT_BREACHES; i++) does(p, weak, Deeds.JUMPS);
+        h.assertTrue(weak.isAlive() && Turning.done(p) == 0, "Not before the third time");
+        does(p, weak, Deeds.JUMPS);
+        h.assertTrue(!weak.isAlive() && TestKit.near(Turning.done(p), 1.0 / SpindleTuning.JUDGE_WORK, EPS), "Then her blade comes, and one is judged: " + Turning.done(p));
+        h.assertTrue(FateDebt.debt(p) < FULL / 2, "Its blood pays the debt back: " + FateDebt.debt(p));
+        h.succeed();
+    }
+
+    /** Laws do not add up without end: three that heal are one, and a boss that one has held is not held by the next. */
+    private static void lawsTogether(GameTestHelper h) {
+        ServerPlayer p = bearer(h, UNSEALED);
+        p.setHealth(5);
+        for (String deed : List.of(Deeds.JUMPS, Deeds.STRIKES, Deeds.STILL)) law(h, p, Edict.Who.ME, deed, "healed");
+        does(p, p, Deeds.JUMPS);
+        does(p, p, Deeds.STRIKES);
+        h.assertTrue(has(p, 5 + SpindleTuning.EDICT_HEAL), "Healed by the first alone: " + p.getHealth());
+        Timers.clear(p, EdictThens.MENDED);
+        does(p, p, Deeds.STILL);
+        h.assertTrue(has(p, 5 + 2 * SpindleTuning.EDICT_HEAL), "A while later by another: " + p.getHealth());
+        Edicts.close(p);
+
+        Mob foe = foe(h, 1.5, 2.5, 140), boss = foe(h, .5, 2.5, 1000);
+        law(h, p, Edict.Who.ENEMIES, Deeds.STRIKES, "not_again");
+        law(h, p, Edict.Who.ENEMIES, Deeds.JUMPS, "silenced");
+        for (Mob one : List.of(foe, boss)) {
+            does(p, one, Deeds.STRIKES);
+            h.assertTrue(DeedBans.forbids(one, Deeds.STRIKES), "It shall not strike again");
+            does(p, one, Deeds.JUMPS);
+        }
+        h.assertTrue(DeedBans.ticksLeft(foe, Deeds.STRIKES) == SpindleTuning.EDICT_BAN_TICKS && DeedBans.ticksLeft(boss, Deeds.STRIKES) == SpindleTuning.EDICT_BAN_TICKS / 2, "A boss for half as long");
+        h.assertTrue(Silence.isSilenced(foe) && !Silence.isSilenced(boss), "The foe is silent besides, the boss is not");
+        Timers.clear(boss, EdictThens.HELD);
+        does(p, boss, Deeds.JUMPS);
+        h.assertTrue(Silence.isSilenced(boss), "Until it has had its time");
+        h.succeed();
+    }
+
     // =========================
     // What they share (all parts)
     // =========================
@@ -908,8 +998,9 @@ public final class FateSpindleAcrossGameTests {
             for (UniquePower power : U.powersIn(UNSEALED)) {
                 pressR(p, power);
                 h.assertTrue(AbilityList.openFor(p) == null && Performance.of(p) == null && !TheFork.isMarked(p) && !SpindlePrying.isPrying(p) && WebOfFate.members(p).isEmpty()
-                        && FateAnchor.of(p) == null && FalseBody.of(p).isEmpty() && !EternalEdictPast.isScarred(one) && one.getHealth() == 1000, "Silent, and this answers: " + power.name());
+                        && FateAnchor.of(p) == null && FalseBody.of(p).isEmpty() && !EternalEdictPast.isScarred(one) && one.getHealth() == 1000 && !EdictDesk.isOpen(p), "Silent, and this answers: " + power.name());
             }
+            h.assertTrue(Edicts.write(p, new Edict(Edict.Who.ENEMIES, Deeds.JUMPS, "slowed")) != null, "Nor is there a law without a voice");
             h.assertTrue(FateDebt.debt(p) == 0 && p.getHealth() == p.getMaxHealth(), "And nothing was paid");
             SpindleWords.forget(p);
             pressR(p, U.power(SpindlePowers.key("web_of_fate")));
@@ -938,6 +1029,10 @@ public final class FateSpindleAcrossGameTests {
         isFight(h, p, "The next death", () -> Tangle.tieToDeath(p, two));
         isFight(h, p, "Scar the Past", () -> ScarThePast.scar(p, sl, two));
         isFight(h, p, "The Last Edict", () -> SpindleLastEdict.VOICE.speak(p, two, End.EXILE));
+        isFight(h, p, "A law that is broken", () -> {
+            law(h, p, Edict.Who.ENEMIES, Deeds.JUMPS, "slowed");
+            does(p, one, Deeds.JUMPS);
+        });
         isFight(h, p, "Blade of Fate", () -> SpindleBlade.cutThrough(p, one));
         isFight(h, p, "Fatebender", () -> SpindlePowers.castNow(p, "fatebender"));
         isFight(h, p, "Words of Fate", () -> SpindlePowers.castNow(p, "words_of_fate"));
