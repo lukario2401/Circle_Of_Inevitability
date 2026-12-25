@@ -1337,6 +1337,48 @@ count begins anew. The sand, the sky and one line of text say which Hour it is.
 | Certain Death | after 10 s without landing a blow, your next one can't miss, and a swing at the air finds a foe up to 6 blocks before you. The weak die, the strong are Dying, a boss loses 8% and never dies of it |
 | Great Ragnarök | at Midnight, Small Ragnarök's trigger brings the great one: 30 s, 48 blocks, a horn at its beginning, middle and end. Die in it and it ends for nothing |
 
+### Living Sand and Changing Sand
+
+**Living Sand** is a disease of the Second Law Pathway (Incubation 8 s, Symptoms 16 s, Crisis 10 s, then immune for 60 s). A blow, a
+shot or an ability of yours that really hurts someone gives it to them. It shows in the undead, golems and spirits too.
+
+- **Any other Pathway, or none:** you give the glass's own disease. Nothing of it is yours: it feeds no Colonies, is not saved, and
+  leaves everyone 2 s after the glass has left you, and at once when you die, log out or change worlds.
+- **A Second Law player** gives their own Strain, 1.5x as strong (1.25x while the glass is only carried).
+- **Dormant** the glass's own disease is half as strong.
+
+| Symptom | From | What it does |
+| --- | --- | --- |
+| Fever | sealed | damage every second |
+| Sores | sealed | blows hurt it 10% more and infect whoever is within 2 blocks of it |
+| Cough | sealed | it stops for half a second every 4 s |
+| Delirium | sealed | mobs swing at the wrong target, a player sees enemies that are not there |
+| Fatigue | unsealed | its blows are 25% slower, no sprinting |
+| Necrosis | unsealed | half of any healing it gets becomes damage |
+| Laziness | unsealed | every 6 s it stands still for 1.5 s, until it is hit |
+| Obesity | unsealed | 25% slower, bigger, no full jumps, falls hurt it three times as much |
+| Brittle Blood | Noon | critical hits and falls tear 8% of its max health |
+| Degeneracy | Dusk | it forgets whom it was hunting and leaves its pack or master |
+| Failing Mind | Midnight | it loses one of its abilities |
+
+These are the numbers of the weakest Sequence; all of it is twice as bad in Crisis, and worse the stronger your Sequence is.
+
+**Changing Sand**, once the glass is broken:
+
+- The disease has 8 symptoms and one more each Hour. A Second Law player's own symptoms are never cut: they come first, the list
+  above fills them up to 8, and each Hour adds one while the list has any left.
+- When the glass breaks and at each Hour, everyone already ill has the new form at once, and nobody is immune any more.
+- **The wind** carries it once a second from every sick enemy within 24 blocks of you to whoever stands within 4 blocks of it in
+  its sight (2 blocks while dormant). It goes through no wall.
+- **It spares nobody:** animals and villagers catch it from the sick too. Your side, everyone's pets and befriended mobs do not, unless
+  they hunt you. A pet that is not yours can still catch it from your own hit.
+- Put in the bag still unsealed it keeps what the Hours have grown. When the fight's count begins anew it is back to 8, and sealed,
+  put away, after a death or in another world it is what it was before.
+- At most 80 creatures are ill with your disease at once.
+
+Code: `LivingSand`, `ChangingSand`, numbers in `HourglassTuning` part 2, on `Strain.Rule`
+([SPELL_KIT.md](SPELL_KIT.md#strainrule-a-disease-from-outside-the-pathway)).
+
 ### Downsides
 
 1. **One Way for you too:** no natural healing while enemies are near.

@@ -30,7 +30,7 @@ last pick), nothing has a cooldown, damage grows 15% for each Sequence past the 
   `/secondlawfx`, `/secondlawfxhigher` and `/secondlawfxhighest` show them one by one (TAB lists the names, `all` runs through them).
   Models, icons and sounds are drawn by `tools/model_gen/second_law`.
 - **Helpers made for it**, for any pathway ([SPELL_KIT.md](../../SPELL_KIT.md)): `Rot`, `BodyKind`, `Deafened`, `Tempo`, `InVain`,
-  `SpellSeal`, `Organisations`, `FiledDamage`, `BodyPose`, `Likeness`, `BlockAging`, `Weathering.wear`, `NaturalDeath`, `OneWay`.
+  `SpellSeal`, `Organisations`, `FiledDamage`, `BodyPose`, `Likeness`, `BlockAging`, `Weathering.wear`, `NaturalDeath`, `OneWay`, `Strain.Rule`.
 - **Tests:** `./gradlew runGameTestServer -PsecondLawTests`.
 
 ### Adding to it
@@ -43,7 +43,7 @@ last pick), nothing has a cooldown, damage grows 15% for each Sequence past the 
 | An ability | Its cast in the key's class, an `.entry(...)` with a `.description(...)` in `SecondLaw`, an icon, its numbers in `SecondLawGuide.details` |
 | Something an Avatar can cast | One line in `SecondLawAvatars.MOVES` |
 | A block that ages | `BlockAging.becomes(...)` |
-| Something outside the Pathway that lends, strengthens or widens a disease (The Last Hourglass) | A `Strain.Rule` (`Strain.addRule`): a lent Strain, symptoms over the slots, strength, showing in the undead, sparing nobody. Read with `Strain.of`, change with `Strain.own` |
+| Something outside the Pathway that lends, strengthens or widens a disease (The Last Hourglass) | A `Strain.Rule` (`Strain.addRule`, [SPELL_KIT.md](../../SPELL_KIT.md#strainrule-a-disease-from-outside-the-pathway)): a lent Strain, symptoms over the slots, strength, showing in the undead, sparing nobody or someone. Read with `Strain.of`, change with `Strain.own`, tell the sick with `Cases.reshape` |
 
 ### Where the build differs from the design below
 

@@ -17,6 +17,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Wear someone down for good: a number from 0 to 100 that time never lowers, with worse and worse effects (decay, age, entropy) | [`Rot`](#rot) | `status/` |
 | Is it alive, dead, made or a spirit? (who can fall ill, rot, bleed, drown) | [`BodyKind`](#bodykind) | `status/` |
 | Take someone's hearing (mobs too): a player hears no sound at all, a mob notices only what is near | [`Deafened`](#deafened) | `status/` |
+| Give someone a disease of the Second Law without being of that Pathway, or change, strengthen and widen the one they have while something lasts | [`Strain.Rule`](#strainrule-a-disease-from-outside-the-pathway) | `second_law/` |
 | Who belongs together: a village, a pack, a raid, a master's court, a player's team | [`Organisations`](#organisations-who-belongs-together) | `combat/` |
 | Hold every blow of one attacker, or the blows anyone lands on one victim (only the big ones, say), back whole and let them land later, unless something denies them by then | [`FiledDamage`](#fileddamage-a-blow-that-comes-due-later) | `combat/` |
 | Move health from some to others so that no ban on healing stops it | [`Healing.transfer`](SPELL_KIT_LIFECYCLES.md#attack-tempo-and-healing), [`SecondLawEnd.evenOut`](#secondlawendevenout-health-evens-out-one-way) | `combat/`, `second_law/` |
@@ -6017,6 +6018,38 @@ Deafened.addImmunity(entity -> ...);     // some cannot be deafened
 - The packet is `CDeafenedPacket` and the client side `client/ClientDeafened`; you need neither.
 
 Used by the Second Law Pathway's rare symptom Deafness.
+
+### Strain.Rule: a disease from outside the Pathway
+
+The Second Law Pathway's diseases (`Strain`, `Case`, `Cases` in `blasphemy_slate/beyonder_characteristics/second_law`) can be given, changed and made stronger by anything: an artifact, a cursed place, a mob. Add one rule, once, in a static block. Every method is optional:
+
+```java
+Strain.addRule(new Strain.Rule() {
+    public Strain instead(LivingEntity owner) { return holds(owner) ? Strain.lent("Grave Dust", List.of("fever", "cough")) : null; }
+    public List<String> more(LivingEntity owner, List<String> has) { return holds(owner) ? List.of("sores") : List.of(); }
+    public float strength(LivingEntity owner) { return holds(owner) ? 1.5f : 1f; }
+});
+Cases.infect(victim, owner, true);       // on purpose. false: it could not catch it
+Cases.infect(victim, owner, false);      // by itself: whom the disease spares does not catch it
+```
+
+| Say | What it does |
+|---|---|
+| `instead(owner)` | This owner gives that Strain and not one of their own. `Strain.lent(name, symptoms)`, or with ways to travel as a third list. The first rule with an answer decides |
+| `more(owner, has)` | Symptoms on top, more than the owner's slots hold. `has` is what the disease has without them, so you can fill it up to a number |
+| `strength(owner)` | It bites this many times as hard. Rules multiply, and 0 makes it harmless |
+| `showsInAll(owner)` | Its symptoms show in the undead, golems and spirits too. Asked when they catch it |
+| `sparesNobody(owner)` | It spreads to animals and villagers too |
+| `spares(owner, victim)` | It does not spread to this one, `sparesNobody` or not. On purpose it can still be given |
+
+- **The ids** are those of `Trait` (`Symptoms`, `RareSymptoms`, `Carriers`): `fever`, `sores`, `cough`, `fatigue`, `delirium`, `laziness`, `obesity`, `degeneracy`, `necrosis`, `tumours`, `brittle_blood`, `failing_mind`, `short_course`, `senescence`...
+- **When an answer changes**, say so: `Cases.reshape(owner)` gives everyone ill the new form (what stays goes on undisturbed, only what is gone ends and only what is new begins), and `Cases.forgetImmunity(owner)` lets those who had it catch it again. `Cases.remake(owner)` begins all of it again; a Failing Mind then forgets another ability.
+- **When it ends**, end what you lent: `for (Case c : Cases.all(owner)) if (c.isLent()) Cases.end(c, Cases.End.GONE)`. Keep `instead` answering until then, or whoever the sick infect meanwhile gets, and saves, a Strain of the owner's own.
+- **Nothing is saved.** A Strain that a rule has touched does not save itself and feeds no Colonies when it is lent. Read the disease with `Strain.of(owner)`; change what an owner raised themself with `Strain.own(owner)`.
+- The rules are asked each time a disease does something: look up a map, do not search an inventory twice.
+- At most `Cases.MOST` (80) are ill with one owner's disease at once. Higher Sequences and bosses feel less of it by themselves.
+
+Used by The Last Hourglass (`LivingSand`, `ChangingSand`).
 
 ## Organisations and filed damage (made for the Second Law Pathway)
 
