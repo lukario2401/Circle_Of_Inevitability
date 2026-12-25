@@ -1199,6 +1199,11 @@ final class SecondLawFxHighest {
         if (secondsLeft % 10 == 0 && secondsLeft > 0) everywhere(sl, at, radius + 8, "water_drop", 1.2f, 0.5f);
     }
 
+    /** The ash that falls in it, 'each' flakes round everyone inside: for a Ragnarok that has no sky of its own to count in. */
+    static void ashFalls(ServerLevel sl, Vec3 at, double radius, int each) {
+        inTheAir(sl, at, radius, ASH, each, new Vec3(0.02, -0.03, 0.01));
+    }
+
     /** The number stands in the sky before this player, and small at the top of the screen, for those under a roof. */
     private static void counts(ServerPlayer viewer, Vec3 at, int left) {
         String digits = Integer.toString(left);

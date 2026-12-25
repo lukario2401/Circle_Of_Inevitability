@@ -2,6 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.combat.CertainDamage;
 import net.lukario.circleofinevitability.combat.Companion;
+import net.lukario.circleofinevitability.combat.DamageLimit;
 import net.lukario.circleofinevitability.combat.FalseBody;
 import net.lukario.circleofinevitability.combat.HudTimer;
 import net.lukario.circleofinevitability.combat.Ray;
@@ -10,6 +11,7 @@ import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.Construct;
 import net.lukario.circleofinevitability.status.DeathWard;
+import net.lukario.circleofinevitability.status.Invulnerable;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.lukario.circleofinevitability.status.Rot;
 import net.lukario.circleofinevitability.status.Substitute;
@@ -42,8 +44,10 @@ import java.util.UUID;
  * Key 6 of the Second Law Pathway: Certain Death, Sure Hit, Withering Palm, Grave Dirt. A strike is certain to hit or certain to kill,
  * never both: Certain Death shows its line for a second and takes a stand-in as gladly as the real one; Sure Hit finds the body
  * it was meant for wherever that is by then, but wards and lives in reserve save from it as from any blow.
+ *
+ * What is public here is for whoever deals these blows by other means (The Last Hourglass): touchedByDeath, struckForSure, isDying.
  */
-final class SecondLawDoom implements SecondLawPart {
+public final class SecondLawDoom implements SecondLawPart {
 
     static final int CERTAIN_DEATH_COST = 14000, SURE_HIT_COST = 7000, PALM_COST = 9000, DIRT_COST = 6000;
 
@@ -90,10 +94,13 @@ final class SecondLawDoom implements SecondLawPart {
     private static final class Dying {
         final LivingEntity who, by;
         int left;                                               // seconds
+        /** Begun from outside this Pathway (touchedByDeath with 'lent'): it leaves a boss its last point of health, and shows no clock. */
+        final boolean lent;
 
-        Dying(LivingEntity who, LivingEntity by) {
+        Dying(LivingEntity who, LivingEntity by, boolean lent) {
             this.who = who;
             this.by = by;
+            this.lent = lent;
         }
     }
 
@@ -150,22 +157,31 @@ final class SecondLawDoom implements SecondLawPart {
     }
 
     /** What Certain Death does to whoever it touches, by who they are (Burst uses it too). */
-    static void touchedByDeath(LivingEntity caster, LivingEntity target) {
+    public static void touchedByDeath(LivingEntity caster, LivingEntity target) {
+        touchedByDeath(caster, target, false);
+    }
+
+    /**
+     * The same by who they are. lent: from something that is not this Pathway's own (The Last Hourglass). Then neither the
+     * touch nor the Dying it starts takes a boss below 1 health, the Dying shows its victim no clock, and nothing makes the
+     * touch miss: whoever should have died and lost nothing (a blow that went wide, a dodge) dies all the same.
+     */
+    public static void touchedByDeath(LivingEntity caster, LivingEntity target, boolean lent) {
         if (!(target.level() instanceof ServerLevel sl) || !target.isAlive() || target instanceof Player player && (player.isSpectator() || player.getAbilities().invulnerable)) return;
         if (standInDies(caster, target, sl)) return;
         int its = SequenceGap.sequenceOf(target);
         if (isStandIn(target)) {
-            dies(caster, target, sl);
+            dies(caster, target, sl, lent);
         } else if (Spells.isBoss(target) && !(target instanceof Player)) {
             if (Rot.scaled(target, caster, DEATH_ROT_BOSS) > 0) Rot.addExactly(target, caster, DEATH_ROT_BOSS);        // unless nothing decays it
-            loses(caster, target, DEATH_LOSS_BOSS);
-            startDying(caster, target, sl, DYING_SHORT);
+            loses(caster, target, DEATH_LOSS_BOSS, lent);
+            startDying(caster, target, sl, DYING_SHORT, lent);
         } else if (its > GREAT) {
-            dies(caster, target, sl);
+            dies(caster, target, sl, lent);
         } else {
             boolean stronger = SequenceGap.stronger(target, caster);
             loses(caster, target, stronger ? DEATH_LOSS_STRONGER : DEATH_LOSS);
-            startDying(caster, target, sl, stronger ? DYING_SHORT : DYING_SECONDS);
+            startDying(caster, target, sl, stronger ? DYING_SHORT : DYING_SECONDS, lent);
         }
     }
 
@@ -190,6 +206,14 @@ final class SecondLawDoom implements SecondLawPart {
         Spells.strikeThrough(caster, target, Spells.lethal(target));
     }
 
+    /** The same. lent: if it was made to miss and lost nothing by it, it dies of what no miss avoids. */
+    private static void dies(LivingEntity caster, LivingEntity target, ServerLevel sl, boolean lent) {
+        float before = target.getHealth() + target.getAbsorptionAmount();
+        dies(caster, target, sl);
+        if (!lent || !target.isAlive() || target.isInvulnerable() || Invulnerable.isGranted(target)) return;
+        if (target.getHealth() + target.getAbsorptionAmount() >= before) CertainDamage.strike(caster, target, Spells.lethal(target), null);
+    }
+
     /** This share of its max health, whatever it wears. A ward it already had may still save it. */
     private static void loses(LivingEntity caster, LivingEntity target, float share) {
         float loss = target.getMaxHealth() * share;
@@ -197,20 +221,28 @@ final class SecondLawDoom implements SecondLawPart {
         else target.hurt(target.damageSources().magic(), loss);
     }
 
+    /** The same. lent: a boss keeps its last point of health. */
+    private static void loses(LivingEntity caster, LivingEntity target, float share, boolean lent) {
+        if (lent && SecondLawEnd.isBoss(target)) DamageLimit.run(target, Math.max(0, target.getHealth() - 1), () -> loses(caster, target, share));
+        else loses(caster, target, share);
+    }
+
     // =========================
     // Dying
     // =========================
 
-    private static void startDying(LivingEntity caster, LivingEntity target, ServerLevel sl, int seconds) {
+    private static void startDying(LivingEntity caster, LivingEntity target, ServerLevel sl, int seconds, boolean lent) {
         if (!target.isAlive()) return;
-        Dying old = DYING.get(target.getUUID()), dying = new Dying(target, caster);
+        Dying old = DYING.get(target.getUUID());
+        Dying dying = new Dying(target, caster, lent && (old == null || old.lent));          // a lent one never softens this Pathway's own
         dying.left = Math.max(seconds, old == null ? 0 : old.left);
         DYING.put(target.getUUID(), dying);
         SecondLawFxHighest.dying(sl, target, dying.left * 20);
-        if (target instanceof Player player) HudTimer.show(player, DYING_TIMER, "Dying", dying.left * 20, DEATH_RGB);
+        if (target instanceof Player player && !dying.lent) HudTimer.show(player, DYING_TIMER, "Dying", dying.left * 20, DEATH_RGB);
     }
 
-    static boolean isDying(LivingEntity entity) {
+    /** Certain Death touched it and it lives: it loses a little of its health each second. */
+    public static boolean isDying(LivingEntity entity) {
         return DYING.containsKey(entity.getUUID());
     }
 
@@ -219,7 +251,7 @@ final class SecondLawDoom implements SecondLawPart {
         Dying dying = DYING.get(target.getUUID());
         if (dying == null) return false;
         stopDying(target);
-        loses(dying.by, target, DYING_LOSS * dying.left);
+        loses(dying.by, target, DYING_LOSS * dying.left, dying.lent);
         return true;
     }
 
@@ -235,7 +267,7 @@ final class SecondLawDoom implements SecondLawPart {
             DYING.remove(dying.who.getUUID());
             return;
         }
-        loses(dying.by, dying.who, DYING_LOSS);
+        loses(dying.by, dying.who, DYING_LOSS, dying.lent);
         if (--dying.left <= 0) stopDying(dying.who);
     }
 
@@ -276,7 +308,7 @@ final class SecondLawDoom implements SecondLawPart {
     }
 
     /** One Sure Hit strike on this body, wherever it is by now (Burst uses it too). */
-    static void struckForSure(LivingEntity caster, LivingEntity target, float damage) {
+    public static void struckForSure(LivingEntity caster, LivingEntity target, float damage) {
         if (!target.isAlive()) return;
         Cases.infect(target, caster, true);
         boolean first = SURE.add(target.getUUID());
