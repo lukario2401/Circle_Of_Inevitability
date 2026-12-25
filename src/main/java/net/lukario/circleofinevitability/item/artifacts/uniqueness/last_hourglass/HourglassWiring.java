@@ -37,11 +37,15 @@ public final class HourglassWiring {
         // ---- part 3: the Hours, Long Fight, No Outcome, River's Pace, Obsolete
         LastHourglass.onEnd(Hours::ended);                          // the Hours listen for blows themselves; this ends them
         NoOutcome noOutcome = new NoOutcome();
-        glass.boon(new LongFight()).boon(noOutcome).boon(new RiversPace());
+        Obsolete obsolete = new Obsolete();
+        glass.boon(new LongFight()).boon(noOutcome).boon(new RiversPace()).boon(obsolete);
         LastHourglass.onEnd(LongFight::ended);
         Hours.onReset(LongFight::reset);
         RiversPace.connect();
+        UseWard.add(obsolete);                                      // first: what is obsolete needs no luck
         UseWard.add(noOutcome);
+        LastHourglass.onEnd((player, why) -> Obsolete.forget(player));
+        Hours.onReset(Obsolete::forget);
         // (end of part 3)
 
         // ---- part 4: Entropy, One Way (enemies), HourglassRot, Ash Desert
