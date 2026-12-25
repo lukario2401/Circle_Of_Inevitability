@@ -15,6 +15,7 @@ Needs Pillow and numpy.
 """
 import math
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -227,6 +228,29 @@ def bearer(camera, at=(0, 0, 0), yaw=0, right_arm=0, left_arm=0, skin=((.80, .62
     for i, (corners, normal, colour) in enumerate(out):
         p[i, :, :3], p[i, :, 5:8], c[i, :, :3] = corners - camera.eye, normal, colour
     return p, c, np.zeros((n, 4))
+
+
+def matrix(m):
+    return ' '.join(f'{v:.6f}' for v in np.asarray(m)[:3].reshape(-1))
+
+
+def part(camera, right, lift, at=(0, 0, 0), yaw=0):
+    """The arm part's own place (blocks, y down, front -z), camera-relative, as the game stands a player's arm."""
+    m = np.eye(4)
+    m[:3, 3] = np.asarray(at, float) - camera.eye
+    turn, flip, down, arm, tilt = (np.eye(4) for _ in range(5))
+    turn[:3, :3] = rot('y', 180 - yaw)
+    flip[:3, :3] = np.diag([-1, -1, 1]) * .9375
+    down[1, 3] = -1.501
+    arm[:3, 3] = (-5 / 16 if right else 5 / 16), 2 / 16, 0
+    tilt[:3, :3] = rot('x', -lift)
+    return m @ turn @ flip @ down @ arm @ tilt
+
+
+def constant(name, java):
+    """A number (or several) out of one of the game's classes."""
+    text = (ROOT / 'src/main/java/net/lukario/circleofinevitability/client/fate_spindle' / f'{java}.java').read_text()
+    return float(re.search(name + r' = (-?[\d.]+)f', text)[1])
 
 
 def scene(lines, camera, size=(420, 560), world='dark', bodies=(), ground=0.0):

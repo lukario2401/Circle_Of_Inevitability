@@ -58,6 +58,15 @@ public final class LadiesDump {
                     draw((int) v[0], s, her, cx, cy, cz);
                 }
                 case "three" -> three(v, cx, cy, cz);
+                // x, z, yaw it runs along, radius, ticks it has run, own eyes (0 or 1), world light, step (blocks a tick), turn (degrees a tick) of the last 30 ticks,
+                // then for one more: kind (0 none, 1 takes, 2 heals), x, z, tall, wide, ticks ago; the ground is flat but for steps(...)
+                case "river" -> river(v, cx, cy, cz);
+                case "steps" -> steps = v;
+                // slot, ticks since spoken, everyone, heard, undone ticks (-1), jerk, x, z, yaw and pitch of the camera, own eyes, rows below, world light | words
+                case "words" -> words(v, rest.substring(rest.indexOf('|') + 1).strip(), cx, cy, cz);
+                // hold (0 empty, 1 weapon, 2 spindle), age, grown, cut, own view, world light, the arm's (or the view's) 3 x 4 matrix row by row, the other hand x y z
+                // (camera-relative, 0 0 0: none), right arm
+                case "blade" -> blade(v);
                 case "draw" -> write(out);
                 default -> throw new IOException("What is '" + line + "'?");
             }
@@ -95,6 +104,50 @@ public final class LadiesDump {
             float shown = LadiesPlaces.shown(her, cx, cy, cz, v[9] > 0, v[0], 0, v[1]);
             draw(lady, places.stance(lady, 1, shown, 1, (float) v[8]), her, cx, cy, cz);
         }
+    }
+
+    private static double[] steps = {};
+
+    /** The ground: 0, but h between z0 and z1 for every three numbers of steps. NaN beside a cliff. */
+    private static double ground(double x, double z, double near) {
+        double h = 0;
+        for (int i = 0; i + 2 < steps.length; i += 3) if (z >= steps[i] && z < steps[i + 1]) h = steps[i + 2];
+        return h;
+    }
+
+    private static void river(double[] v, double cx, double cy, double cz) {
+        RiverCourse river = new RiverCourse((float) v[3]);
+        int ticks = (int) v[4], since = v.length > 14 ? (int) v[14] : -1;
+        double a = Math.toRadians(v[2]);
+        for (int i = ticks; i >= 0; i--) {
+            float late = Math.min(i, 30);
+            if (i == since && v[9] > 0) river.does(7, v[9] > 1);
+            if (v.length > 13) river.where(id -> new double[]{v[10], ground(v[10], v[11], 0), v[11], v[12], v[13]});
+            river.tick(v[0] + Math.sin(a) * v[7] * i, 0, v[1] - Math.cos(a) * v[7] * i, (float) (v[2] - v[8] * late), LadiesDump::ground);
+        }
+        river.draw(MESHES[1], MESHES[2], 1, cx, cy, cz, (float) v[6], v[5] > 0, 1);
+    }
+
+    private static void words(double[] v, String words, double cx, double cy, double cz) {
+        EdictWordsLine line = new EdictWordsLine(words, v[2] > 0, (int) v[0], v[3] > 0);
+        line.age = (int) v[1];
+        line.undone = (int) v[4];
+        line.jerk = line.jerkO = (float) v[5];
+        EdictWordsLine.Place place = line.place(cx, cy, cz, (float) v[8], (float) v[9], v[6], 0, v[7], 1.8f, v[10] > 0, (int) v[11], 0);
+        line.draw(MESHES[1], MESHES[2], place, cx, cy, cz, 0, 1, (float) v[12]);
+        System.err.println("rows " + line.rows);
+    }
+
+    private static void blade(double[] v) {
+        float[] m = new float[12];
+        for (int i = 0; i < 12; i++) m[i] = (float) v[6 + i];
+        float[] other = v.length < 21 || v[18] == 0 && v[19] == 0 ? null : new float[]{(float) v[18], (float) v[19], (float) v[20]};
+        boolean own = v[4] > 0, right = v.length < 22 || v[21] > 0;
+        BladeBound.Hold hold = BladeBound.Hold.values()[(int) v[0]];
+        for (LiveMesh mesh : MESHES) mesh.push().apply(m).apply(own ? BladeBound.inView(right, hold) : BladeBound.onArm(right, false));
+        if (own) for (LiveMesh mesh : MESHES) mesh.size(BladeBound.viewSize(hold));
+        BladeBound.draw(MESHES[0], MESHES[1], MESHES[2], hold, (float) v[1], (float) v[2], (float) v[3], other, own, (float) v[5]);
+        for (LiveMesh mesh : MESHES) mesh.pop();
     }
 
     private static void write(DataOutputStream out) throws IOException {

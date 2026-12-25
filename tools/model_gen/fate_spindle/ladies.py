@@ -298,11 +298,13 @@ def soft(w, h):
 
 
 def water(w, h):
+    """Joins with itself top to bottom: it runs down the river piece by piece."""
     x, y = grid(w, h)
-    lines = np.sin((x * 6 + .22 * np.sin(y * 9 + 1) + .12 * np.sin(x * 12.6 + y * 5)) * 2 * math.pi)
-    fine = noise(h, w, 51, 16, 12)
-    a = .16 + .34 * smooth(.55, 1, lines) + .30 * smooth(.72, .92, fine)
-    return plate(mix((110, 152, 200), (236, 244, 252), smooth(.4, 1, lines) * .8 + smooth(.7, .9, fine)), a * smooth(0, .12, x) * smooth(1, .88, x))
+    t = 2 * math.pi
+    lines = np.sin((x * 5 + .30 * np.sin(y * t) + .16 * np.sin(y * t * 2 + x * 9)) * t)
+    fine = noise(w, h, 51, 14, 9).T
+    a = .20 + .40 * smooth(.55, 1, lines) + .34 * smooth(.70, .92, fine)
+    return plate(mix((96, 140, 192), (240, 246, 253), smooth(.4, 1, lines) * .85 + smooth(.7, .9, fine)), a)
 
 
 def blade(w, h):
