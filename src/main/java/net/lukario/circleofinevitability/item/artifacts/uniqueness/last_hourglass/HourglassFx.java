@@ -348,6 +348,7 @@ public final class HourglassFx {
                 .key(12, ModelFx.pose().frame(1), ModelFx.Ease.OUT).key(23, ModelFx.pose().frame(2), ModelFx.Ease.OUT).key(46, ModelFx.pose().frame(3).scale(1.15f).up(-0.9f), ModelFx.Ease.IN), middle, player.getYRot(), 0, 0);
         Later.run(sl, 8, () -> {                                                                  // glass_cracks bursts
             if (!here(sl, player)) return;
+            HourglassLook.mark(player);                                                           // the one in the hand with it
             ParticleShapes.burst(sl, GLASS, middle, 40, 0.12, 0.45);
             ParticleShapes.burst(sl, BLOWN, middle, 50, 0.1, 0.35);
             winds(sl, player, 40, 1.25f, 0xFFFFFFFF);
@@ -408,7 +409,10 @@ public final class HourglassFx {
         Vec3 middle = chest(player), ground = groundUnder(player, sl);
         ParticleShapes.model(sl, SHARDS.scale(1.1f).lifetime(30).fade(1, 10).key(0, ModelFx.pose().frame(1.6f)).key(9, ModelFx.pose().frame(0), ModelFx.Ease.IN).key(12, ModelFx.pose().scale(1.12f), ModelFx.Ease.OUT).key(18, ModelFx.pose().scale(1f)), middle, player.getYRot(), 0, 0);
         ring(sl, ground, 6, 0.6, 14, 0, 0xD0FFFFFF);                                               // all the sand comes home
-        Later.run(sl, 9, () -> ParticleShapes.burst(sl, GLASS.gravity(0).size(0.05f), middle, 16, 0.02, 0.09));
+        Later.run(sl, 9, () -> {
+            ParticleShapes.burst(sl, GLASS.gravity(0).size(0.05f), middle, 16, 0.02, 0.09);
+            HourglassLook.mark(player);
+        });
         sound(sl, middle, "glass_mends", 1f, 1f);
     }
 

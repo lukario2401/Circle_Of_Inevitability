@@ -1435,6 +1435,116 @@ Unsealed as well:
 
 Rot from the downsides stops at 70, so it never kills by itself. Creative and spectator players are spared the downsides.
 
+### The model
+
+An hourglass turned on a lathe, about eleven pixels tall, held by its middle in either hand and drawn through `HandGear`
+(`client/last_hourglass/LastHourglassGear`, `steady()`), in third person for everyone and in your own view. In third
+person it stands 10 px tall just in front of the fist, its back post running through it, and is turned back 18 degrees so
+that it is upright on the raised arm. In first person it is about 40% of the screen's height, below the crosshair. A left
+hand's is the mirror of a right hand's. It is never turned over: the sand falls down the glass's own axis however the hand
+moves.
+
+| Part | What it is |
+| --- | --- |
+| Frame | Two stepped discs of blackened bronze with verdigris in the hollows and worn edges, a clock face on their outer sides (hours 4 to 8 worn away, one hand left), a piece broken out of each rim; three twisted posts, the left one eaten through with a crumb turning in the gap; a thin ring round the neck on two struts |
+| Glass | Two bulbs cut into 16 curved shards each. Whole, the seams are its cracks, glowing brightest round the one chip that is missing from the upper bulb |
+| Sand | Ash grey. A sinking body with a funnel above, a falling thread, a heap below with the slope of loose sand. Its skin creeps and shivers, sick green glints wake in it, and now and then a face or a hand pushes up just under it and sinks back |
+
+| State | What changes |
+| --- | --- |
+| Sealed | The glass is whole though cracked; the level only breathes (94% of full height, 1.8% up and down) |
+| Unsealed | The glass bursts along its own cracks: the shards swing out a little too far and back, then hang rocking in the air; the teeth in the discs' collars stay. Three ribbons of sand wind round the frame, thin threads hold the shards, the sand stands free |
+| The Hours | The sand above stands at 100% of its height in the Morning, 70% at Noon, 42% at Dusk, 0 at Midnight; what is gone lies in the heap (by volume). At Midnight the heap burns in its cracks |
+| Sealed again | The shards snap home (a seal that takes time can draw them in slowly first: `Hooks.SEALING`) |
+| Ragnarok | The sand falls 4.5 times as fast, embers open in the heap, ash and sparks rise off it (sealed or not) |
+
+- **The stack says what it looks like** (`HourglassLook`, server and client), so every player sees the same hourglass:
+  `custom_model_data` float 0 = the Hour (0 to 3), flag 0 = unsealed, 1 = Ragnarok running, 2 = being sealed, 3 = the heap
+  burns (Midnight or Ragnarok). The server repaints every hourglass a player carries twice a second; call
+  `HourglassLook.mark(player)` where a state changes to show it at once. The states come from `HourglassLook.Hooks`
+  (`HOUR`, `UNSEALED`, `RUNNING`), set in `HourglassWiring`. `SEALING` is there for a seal that takes time; sealing is at once now, so nothing sets it.
+- **The shapes** are plain Java, no game classes: `HourglassShape` (frame, look, where it sits in the hand),
+  `HourglassGlass`, `HourglassSand`, and `HourglassMotion`, which eases one holder's hourglass from look to look, the same
+  at any frame rate. 3170 faces sealed and 3474 at the most; one takes about half a millisecond a frame to build.
+- **Everywhere else:** `items/last_hourglass.json` shows an animated icon in the inventory (24 frames) and a 3D model when
+  it is dropped, in an item frame or held by a mob, each in three versions: sealed, unsealed, burning. Menus use
+  `textures/gui/last_hourglass/hourglass.png` (32 x 32).
+
+Tricks worth copying for glass:
+
+- **A bright rim from every side, without knowing the camera:** thin fins stand on edge between the glass's two skins,
+  one along each upright line of corners. Straight on they can't be seen; where the bulb curves away they face you and pile
+  up.
+- **Clear means clear:** the game skips texture spots fainter than a tenth. Leave most of a pane under that and only its
+  streaks and edges are drawn, so it never hides what comes after it.
+- **Translucent faces are sorted by their middles:** keep what is inside the glass further from it than about half a
+  face, or the glass is drawn first and hides it. `preview.py ... check` measures how much is lost (under 0.4% here).
+- **Glow behind glass may be hidden** (HandGear draws the glow after the rest), so embers and glints are painted into both.
+
+Assets: `tools/model_gen/last_hourglass/hourglass.py` (the 256 x 256 in-hand texture, the 128 x 128 item texture, the
+icons, the item models). `preview.py` with `HourglassDump.java` draws `sealed`, `unsealed`, `in-hand` and `icon` sheets by
+the game's own rules. Plain-Java check: `tools/tests/LastHourglassShapeTest.java` (javac line in its header).
+
+### Looks and sounds
+
+Every moment of the hourglass has one method in `last_hourglass/HourglassFx` (server side; null, a creature of another world or a call on the client does nothing). The part whose moment it is calls it once; the look only shows what happened and never changes anything.
+
+```java
+HourglassFx.hourTurns(player, hour);            // 0 Morning, 1 Noon, 2 Dusk, 3 Midnight: the clock on the ground, the tolls, the sky
+HourglassFx.outbreak(player, sick);             // lists are cut at 16
+HourglassFx.equilibrium(player, foes, great);   // BEFORE the health changes: the pillars start as high as everyone's health is
+HourglassFx.huskRises(player, husk);            // once it is in the world; huskCrumbles(husk) just before it is removed
+```
+
+It is a relative of the Second Law Pathway's looks, made of its own things: grey sand with a faint living glint, old glass, black bronze, clock hands. Ember is kept for Midnight, Ragnarok and Certain Death, warm light for a night's rest.
+
+| Moment | What is seen |
+| --- | --- |
+| Unsealing, sealing | the bulbs crack and fly apart, sand runs free / the pieces hang round you and drift home, and click shut |
+| A new Hour | a clock of sand 12 blocks wide rises out of the ground; the toll throws its worn hand a quarter further; one, two or three waves of sand, one for each toll |
+| Outbreak, Collapse | sand climbs all of them and bursts in the same moment / a pillar falls in where the leader fell, and red-brown streaks run between the pack |
+| Hollow Leader | a black hole right through its breast, sand running out of it |
+| Long Fight | a small clock over the foe: it ticks slower and slower, is stuck in rust, falls to pieces while sand climbs the foe's legs |
+| No Outcome, Obsolete | seals of sand: an arrow that arrives nowhere, a broken sword struck through |
+| A filed hit | a sheet pressed out of sand goes up under a small running hourglass; it bursts over you, or the sheet blows away |
+| Equilibrium | a pillar of sand beside everyone runs to the same height |
+| One Virus | you fall in where you fell, run over the ground as sand, and arms of sand open round the host |
+| Certain Death | a black clock hand comes down through the target onto a dial with ember in its cracks |
+| Ragnarok | horn in the sky (Great: three calls, the last one breaks it), falling ash, burning pieces, wind; at the end everything is drawn in and goes out over the land |
+| Lost heart, a night's rest | a heart of sand cracks and falls / gathers again in warm light |
+
+Only the holder sees and hears `certainDeathReady`, `slowStart`, `slowStartOver`, `ages`, `noHealing` and `spoils`.
+
+**Bounds.** Frequent moments are 2 to 12 grains, once in 6 to 30 ticks for one creature and 4 to 16 in one tick for all of them. No call sends more than 300 particles and 40 models. A Great Ragnarok is about 2 particles a tick for each viewer.
+
+**The sky** (`HourglassSky`): Noon a white, dry haze, Dusk rust, Midnight dark as ash with the last light behind dunes and broken towers round the whole horizon, Ragnarok darker with falling ash and wind. The holder sees it and whoever is within 48 blocks. It is `FogVeil` and one model, renewed once a second, so it lifts within two seconds whatever happens: the end of the fight, sealing, death, logout, another world, walking away. No bar and no countdown.
+
+**Bodies of sand**: Sand Selves and Sand Husks wear `combat/SandBody` (docs/SPELL_KIT.md). `selfRises` and `huskRises` put it on (on the likeness, if the mob wears one, whose copied armour is taken off), the crumbling methods take it off.
+
+Joined in `HourglassWiring`, part 9.
+
+To look at it: `/hourglassfx <name>` (game masters; TAB lists every moment, `all` runs through them). Models and the sand textures: `python3 tools/model_gen/last_hourglass/fx.py [--sheet out.png]`. Tests: `last_hourglass_fx_*` (`-PonlyTests=last_hourglass`).
+
+### Sounds
+
+54 events `last_hourglass.<name>` (64 files, mono 44.1 kHz, about 1.5 MB), all made from scratch by `tools/model_gen/last_hourglass/sounds.py`
+(`--only a,b` makes some of them again): dry sand, old glass, a cracked bell. In code: `ModSounds.lastHourglass("sand_catch")`; a new one
+needs its name in the script and in `ModSounds.LAST_HOURGLASS`. They fade like any other sound: 16 blocks at volume 1, 64 at volume 4.
+
+| Moment | Names (seconds) |
+| --- | --- |
+| The glass | `glass_cracks` (3.4, bursts at 0.42), `glass_mends` (2.6, rings at 0.62), `mending` (3.5, soft), `mending_breaks` (1.3) |
+| The Hours | `hour_noon` (4.3, one toll), `hour_dusk` (5.8, tolls at 0 and 1.7), `hour_midnight` (9.2, tolls at 0, 2.3 and 4.9), `hours_end` (2.6) |
+| The disease | `sand_catch` x3 (0.4), `sand_wind` x3 (0.9 to 1.2), `sand_changes` (1.6), `outbreak` (2.4, breaks out at 0.52), `collapse` (2.7, they turn at 0.78), `hollowed` (2.3) |
+| Husks | `husk_rises` (2.1, on its feet at 0.8), `husk_crumbles` (1.2) |
+| Long fights and time | `long_slow` (1.9), `long_rust` (1.6), `long_age` (3.8), `no_outcome` (1.1, cut dead at 0.62), `river_jump` (1.6, jumps at 0.64), `shot_sinks` x3 (0.7), `obsolete` (1.4) |
+| One Way and the ash | `one_way` x3 (0.4), `ash_step` x3 (0.15, very quiet), `ash_fire_out` (0.9), `ash_crumble` (1.5) |
+| Filed hits and balance | `filed` (1.1, stamped at 0.34), `filed_lands` (1.1, lands at 0.13), `filed_dropped` (1.5), `passed_down` (1.0, lands at 0.46), `equilibrium` (3.1, level at 1.5), `great_equilibrium` (5.2, level at 2.6) |
+| Saves | `one_virus` (2.3, gives at 0.45), `self_rises` (1.6, stands at 0.85), `self_blow` (1.0), `self_crumbles` (1.5), `heart_lost` (1.7) |
+| The end | `ragnarok_small` (5.9), `horn_begin` (5.2), `horn_middle` (5.1), `horn_end` (5.8, breaks at 3.06), `ragnarok_wind` (6.0, loops without a seam), `ragnarok_ends` (5.7, falls at 0.9), `ragnarok_takes` (1.5), `ragnarok_stops` (3.0) |
+| Certain Death | `certain_ready` (3.5, the last beat at 1.8), `certain_death` (2.6, strikes at once) |
+| Prices | `slow_start` (0.9), `slow_over` (1.3), `ages` (1.7), `no_healing` (0.5), `spoils` (1.1), `rested` (4.3, the only warm one) |
+
 Every number, how they add up and what the balance pass changed: [LAST_HOURGLASS_TUNING.md](LAST_HOURGLASS_TUNING.md) (`HourglassTuning`). Code: `item/artifacts/uniqueness/last_hourglass/`; the parts
 join in `HourglassWiring`. Tests: `-PonlyTests=last_hourglass`.
 Outbreak, Collapse, Hollow Leader and Sand Husks in full: [LAST_HOURGLASS_HUSKS.md](LAST_HOURGLASS_HUSKS.md).

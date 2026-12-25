@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.last_hourgla
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.SandBody;
 import net.lukario.circleofinevitability.combat.TestKit;
+import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessTestKit;
 import net.lukario.circleofinevitability.sounds.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -41,6 +43,7 @@ public final class HourglassFxGameTests {
         FUNCTIONS.register("last_hourglass_fx_sky_ragnarok", () -> HourglassFxGameTests::skyRagnarok);
         FUNCTIONS.register("last_hourglass_fx_sky_death", () -> HourglassFxGameTests::skyDeath);
         FUNCTIONS.register("last_hourglass_fx_sky_put_away", () -> HourglassFxGameTests::skyPutAway);
+        FUNCTIONS.register("last_hourglass_look_painted", () -> HourglassFxGameTests::lookPainted);
     }
 
     private HourglassFxGameTests() {}
@@ -55,6 +58,22 @@ public final class HourglassFxGameTests {
         HourglassSky.TESTED.put(p.getUUID(), true);
         h.addCleanup(ok -> HourglassSky.TESTED.remove(p.getUUID()));
         return p;
+    }
+
+    /** What the stack tells every client: the Hour and the broken glass, nothing of the Hours while sealed. */
+    private static void lookPainted(GameTestHelper h) {
+        ServerPlayer p = UniquenessTestKit.bearer(h, LastHourglass.UNIQUENESS, UniquenessTestKit.Hold.HAND, LastHourglass.UNSEALED, "glass-look");
+        HourglassLook.mark(p);
+        ItemStack glass = p.getMainHandItem();
+        h.assertTrue(HourglassLook.isHourglass(glass) && HourglassLook.unsealed(glass) && HourglassLook.hour(glass) == 0, "Open, in the Morning");
+        HourglassLook.paint(glass, 3, true, false, false);
+        h.assertTrue(HourglassLook.hour(glass) == 3 && HourglassLook.burning(glass) && !HourglassLook.running(glass), "Midnight burns");
+        HourglassLook.paint(glass, 1, false, true, true);
+        h.assertTrue(!HourglassLook.unsealed(glass) && HourglassLook.hour(glass) == 0 && HourglassLook.running(glass) && !HourglassLook.sealing(glass), "Sealed: no Hour, but Ragnarok shows");
+        LastHourglass.UNIQUENESS.setMode(glass, LastHourglass.SEALED);
+        HourglassLook.mark(p);
+        h.assertTrue(!HourglassLook.unsealed(glass) && !HourglassLook.running(glass), "The hooks have the last word");
+        h.succeed();
     }
 
     /** Every moment takes null for everything. */

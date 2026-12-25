@@ -84,7 +84,14 @@ public final class HourglassWiring {
         HourglassRagnarok.connect();                                // HealthDrop, onEnd, never at once with the Pathway's own
         // (end of part 8)
 
-        // ---- part 9: looks and sounds (server-side listeners, if any)
+        // ---- part 9: looks and sounds (server-side listeners)
+        HourglassLook.Hooks.UNSEALED = LastHourglass::unsealed;     // what the model in the hand shows, for every client
+        HourglassLook.Hooks.HOUR = player -> Hours.of(player).ordinal();
+        HourglassLook.Hooks.RUNNING = HourglassRagnarok::running;
+        HourglassSky.Hooks.UNSEALED = LastHourglass::unsealed;      // no sky of the Hours without the open glass
+        LastHourglass.onEnd((player, why) -> {
+            if (why != LastHourglass.End.SEALED) HourglassFx.ended(player);     // sealed: HourglassFx.sealed sees to it
+        });
         // (end of part 9)
 
         // ---- part 10: downsides and unsealed prices (their hooks and listeners: HourglassPrices)

@@ -6275,6 +6275,25 @@ Likeness.takeOff(mob);                            // its own body is seen again
 - It goes when the mob dies, vanishes or leaves the dimension. Not saved.
 - Used by the Avatars of the Second Law Pathway (`SecondLawAvatars.java`). The Chaos Mist's Substitute Figurine has an older one of its own.
 
+## SandBody: someone made of sand
+
+Everyone sees a creature or player as made of running grey sand: their own shape and movements stay, grains fall off. For a double shaped out of sand, a husk of ash, someone who turns to dust.
+
+```java
+SandBody.wear(mob, SandBody.Kind.HUSK);         // from now on, until it is taken off, crumbles or is gone. Ash, on any shape
+SandBody.wear(face, SandBody.Kind.SELF);        // thinner over the face, laid out for a player's skin (Likeness.faceOf(mob))
+SandBody.kindOf(entity);   SandBody.isSand(entity);
+SandBody.takeOff(entity);                       // drawn as it is again
+SandBody.crumble(entity, 26);                   // it falls in from the head down in 26 ticks and lies there as a heap
+SandBody.crumble(entity, 22, 0xFFA8968A);       // ... in another colour
+```
+
+- Only a look. `crumble` does not remove the creature: call it just before you do, or as it dies. It works on anyone, dressed in sand or not: a figure of sand its size falls in and the body itself is not drawn for a second and a half.
+- What it wears and holds is drawn as usual. Give a double no armour if it is to be all sand.
+- Every client is reminded once a second and told at once when it begins to see the body. Kept with a creature that is saved; a player loses it with a logout.
+- Its own model is drawn once more over itself with a half see-through texture, so it fits every creature with a living creature's renderer. Client side: `client/ClientSandBody`.
+- Used by the Sand Selves and Sand Husks of The Last Hourglass.
+
 ## BlockAging: blocks that age and grow back
 
 For decay, entropy, a hundred years in a minute. One table says what a block becomes as it ages, and everything goes back to what it was first.
