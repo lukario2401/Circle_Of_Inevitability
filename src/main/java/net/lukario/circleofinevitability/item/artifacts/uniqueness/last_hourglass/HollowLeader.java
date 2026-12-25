@@ -90,14 +90,14 @@ public final class HollowLeader implements UniquenessBoon {
         long now = w.level().getGameTime();
         Long next = NEXT.get(player);
         if (next == null) {
-            NEXT.put(player, now + wait(player));
+            NEXT.put(player, now + nextWait(player));
             return;
         }
         if (now < next) return;
-        NEXT.put(player, now + (hollowSomeone(player) ? wait(player) : HourglassTuning.HOLLOW_RETRY_SECONDS * 20));
+        NEXT.put(player, now + (hollowSomeone(player) ? nextWait(player) : HourglassTuning.HOLLOW_RETRY_SECONDS * 20));
     }
 
-    private static int wait(ServerPlayer player) {
+    private static int nextWait(ServerPlayer player) {
         int least = HourglassTuning.HOLLOW_EVERY_LEAST, most = Math.max(least, HourglassTuning.HOLLOW_EVERY_MOST);
         return 20 * (least + player.getRandom().nextInt(most - least + 1));
     }
