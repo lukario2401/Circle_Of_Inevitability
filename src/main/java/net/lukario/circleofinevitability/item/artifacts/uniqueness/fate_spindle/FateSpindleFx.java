@@ -352,6 +352,19 @@ public final class FateSpindleFx {
         }
     }
 
+    /** Music: it goes with the bearer. Whoever is far from them hears it from their side, as loud as if they were near. */
+    private static void music(ServerLevel sl, Player player, double reach, String name, float volume) {
+        SoundEvent event = soundEvent(name);
+        if (event == null) return;
+        for (ServerPlayer viewer : sl.players()) {
+            Vec3 way = chest(player).subtract(viewer.getEyePosition());
+            double far = way.length();
+            if (far > reach) continue;
+            if (far < 12) SpellFx.soundFrom(viewer, player, event, volume, 1f);
+            else SpellFx.soundFor(viewer, viewer.getEyePosition().add(way.scale(8 / far)), event, volume, 1f);
+        }
+    }
+
     /** Whoever still hears this one hears it no longer. */
     private static void hush(ServerLevel sl, Vec3 middle, String name) {
         SoundEvent event = soundEvent(name);
@@ -1055,7 +1068,7 @@ public final class FateSpindleFx {
         SpindleRiver.begin(player, radius);
         sound(sl, player.position(), "river_begins", 1f, 1f);
         SHOWN.going(sl, CARRIED + player.getUUID(), player, 80, 72000, t -> {                       // river_flows is 80 ticks long and joins with itself
-            for (ServerPlayer near : sl.players()) if (near.distanceToSqr(player) < 28 * 28) soundFor(near, player.position(), "river_flows", 0.45f, 1f);
+            music(sl, player, 11, "river_flows", 0.45f);
         });
     }
 
@@ -1429,7 +1442,7 @@ public final class FateSpindleFx {
                 ParticleShapes.slashBetween(sl, SHINE.width(0.14f).lifetime(12).sweep(7), out, at);
             }
         }, () -> stopsPlaying(sl, player));
-        for (ServerPlayer near : sl.players()) if (near.distanceToSqr(player) < 40 * 40) soundFor(near, chest(player), "symphony_rises", 1.1f, 1f);          // 60 ticks of one rise
+        music(sl, player, 40, "symphony_rises", 1.1f);                                              // 60 ticks of one rise
         FateSpindleLook.mark(player);
     }
 
@@ -1525,7 +1538,7 @@ public final class FateSpindleFx {
             Vec3 at = player.position().add(Vec3.directionFromRotation(0, anyYaw(sl)).scale(1 + 3.5 * sl.getRandom().nextDouble()));
             ParticleShapes.spawn(sl, NOTES, at.add(0, 0.6 + sl.getRandom().nextDouble(), 0), new Vec3(0, 0.05, 0));
         }, () -> stopsGrand(sl, player));
-        everywhere(sl, chest(player), HEARD, "grand_begins", 1.2f);
+        music(sl, player, HEARD, "grand_begins", 1.2f);
         FateSpindleLook.mark(player);
     }
 
@@ -1544,7 +1557,7 @@ public final class FateSpindleFx {
             ParticleShapes.slashBetween(sl, DRAWN.color(colorOf(lady) & 0xD0FFFFFF).delay(i).lifetime(18).sweep(7), foot, foot.add(0, 2.2 + 0.4 * which, 0));
         }
         hushGrand(sl, player);
-        everywhere(sl, chest(player), HEARD, "grand_movement_" + which, 1.2f);
+        music(sl, player, HEARD, "grand_movement_" + which, 1.2f);
     }
 
     /** The last movement. It rings out by itself: grandEnds may be called at once. */
@@ -1573,7 +1586,7 @@ public final class FateSpindleFx {
             ParticleShapes.spawn(sl, NOTES, at.add(0, 0.6 + sl.getRandom().nextDouble(), 0), new Vec3(0, 0.06, 0));
         }, () -> comesToRest(sl, player));
         hushGrand(sl, player);
-        everywhere(sl, chest(player), HEARD, "grand_crescendo", 1.4f);
+        music(sl, player, HEARD, "grand_crescendo", 1.4f);
     }
 
     /** The strings are wound up again. */
@@ -1582,7 +1595,7 @@ public final class FateSpindleFx {
         if (!here(sl, player)) return;
         ParticleShapes.modelOn(sl, winding(player, 26, 9f).key(0, ModelFx.pose().frame(0).scale(1.8f)).key(20, ModelFx.pose().frame(1).scale(0.9f), ModelFx.Ease.IN_OUT), player, Vec3.ZERO, 0, 0, 0);
         ParticleShapes.ring(sl, GLINT, chest(player), 0.8, 10, -0.03);
-        everywhere(sl, chest(player), HEARD, "grand_ends", 1f);
+        music(sl, player, HEARD, "grand_ends", 1f);
     }
 
     /** It is over: played to its end, stopped, or broken off. */

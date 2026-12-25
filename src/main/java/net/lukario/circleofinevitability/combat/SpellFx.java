@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.particles.fx.ParticleFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.particles.fx.SlashFx;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.resources.Identifier;
@@ -42,6 +43,7 @@ import java.util.function.Supplier;
  *   Spells.sound(sl, at, SoundEvents.WOODEN_DOOR_OPEN, 1f, SpellFx.wobble(0.8f));   // a pitch that is never quite the same
  *   at.add(SpellFx.jitter(0.4))                                   // a point a little way off in a random direction
  *   SpellFx.soundFor(player, at, ModSounds.STARS_KEY_TURN, 0.5f, 1.2f);   // a sound only one player hears
+ *   SpellFx.soundFrom(player, singer, SONG, 1f, 1f);              // ...one that goes with whoever it comes from
  *   SpellFx.stopSoundFor(player, HELD_NOTE);                      // ...and one they hear no longer
  *
  * Colors are ARGB (0xAARRGGBB); the alpha is how strong it is.
@@ -354,6 +356,13 @@ public final class SpellFx {
     /** The same, for a sound from ModSounds (or anything else that hands out a SoundEvent). */
     public static void soundFor(ServerPlayer player, Vec3 at, Supplier<? extends SoundEvent> sound, float volume, float pitch) {
         soundFor(player, at, sound.get(), volume, pitch);
+    }
+
+    /** A sound that goes with 'from' as long as it lasts, heard by 'player' alone: music someone plays while they walk, a loop round them. */
+    public static void soundFrom(ServerPlayer player, Entity from, SoundEvent sound, float volume, float pitch) {
+        if (player.connection == null || from.level() != player.level()) return;
+        player.connection.send(new ClientboundSoundEntityPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS, from, volume, pitch,
+                player.getRandom().nextLong()));
     }
 
     /** This player hears that sound no longer, whoever plays it and wherever: a held note or a loop that is broken off before its end. */
