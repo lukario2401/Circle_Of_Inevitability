@@ -28,7 +28,7 @@ final class SpindleEye {
 
     static final QuadMesh.Rect BACK = QuadMesh.rect(32, 48, 96, 48), LID = QuadMesh.rect(128, 48, 64, 40), LID_LOW = QuadMesh.rect(192, 48, 64, 32),
             LIP = QuadMesh.rect(192, 80, 64, 8), BALL = QuadMesh.rect(32, 96, 64, 40), BALL_LIGHT = QuadMesh.rect(72, 144, 64, 40),
-            FRAME = QuadMesh.rect(128, 120, 128, 24),
+            FRAME = QuadMesh.rect(128, 120, 128, 18),
             GLINT = QuadMesh.rect(112, 112, 16, 16);
     /** The iris: nobody leads, the Gatherer, the Weaver, the Judge. */
     static final QuadMesh.Rect[] IRIS = {QuadMesh.rect(128, 88, 32, 32), QuadMesh.rect(160, 88, 32, 32), QuadMesh.rect(192, 88, 32, 32),
@@ -74,9 +74,13 @@ final class SpindleEye {
 
     // ---- the frame and the back, never changing
 
-    /** The frame's section from its inside, over the front, to the back: share of the way out, z, row of its zone. */
-    private static final float[][] SECTION = {
-            {0, -.10f, 0}, {.02f, -.56f, 4}, {.34f, -.86f, 9}, {.62f, -.86f, 13}, {1, -.44f, 18}, {1, .40f, 21}, {.60f, .66f, 24}, {0, .52f, 24}};
+    /** The frame's section from its inside, over the front, to the back: share of the way out, z. */
+    private static final float[][] SECTION = {{0, -.10f}, {.02f, -.56f}, {.34f, -.86f}, {.62f, -.86f}, {1, -.44f}, {1, .40f}, {.62f, .66f}, {.34f, .66f}, {0, .50f}};
+    /** What each face of the section is painted with: from this row of FRAME, so many rows on (SIDE for the outside). The back wears the same beads. */
+    private static final float[][] ROWS = {{0, 4}, {4, 5}, {9, 4}, {13, 5}, {0, 8}, {18, -5}, {13, -4}, {9, -5}};
+    /** The frame's outside, with the letters of fate cut into it. */
+    private static final QuadMesh.Rect SIDE = QuadMesh.rect(72, 184, 64, 8);
+    private static final int OUTSIDE = 4;
 
     /** The faces of the frame, its scrolls, its hook and the carved back. */
     static void frame(List<Face> faces) {
@@ -91,8 +95,9 @@ final class SpindleEye {
                     float mx = (rim(u0, half, .5f)[0] + rim(u1, half, .5f)[0]) / 2, my = (rim(u0, half, .5f)[1] + rim(u1, half, .5f)[1]) / 2;
                     float fx = (a[0] + b[0] + c[0] + d[0]) / 4 - mx, fy = (a[1] + b[1] + c[1] + d[1]) / 4 - my, fz = (p[1] + q[1]) / 2 + .1f;
                     float du = FRAME.width() / 2 / n, u = FRAME.u() + (half > 0 ? FRAME.width() / 2 : 0) + du * i;
-                    float v0 = Math.min(p[2], 22), high = Math.max(1, Math.min(24, q[2]) - v0);
-                    faces.add(new Face(a, b, c, d, QuadMesh.rect(u, FRAME.v() + v0, du, high), fx, fy, fz));
+                    QuadMesh.Rect rect = k == OUTSIDE ? half < 0 ? QuadMesh.rect(SIDE.u() + du * i, SIDE.v() + SIDE.height(), du, -SIDE.height())
+                            : QuadMesh.rect(SIDE.u() + du * i, SIDE.v(), du, SIDE.height()) : QuadMesh.rect(u, FRAME.v() + ROWS[k][0], du, ROWS[k][1]);
+                    faces.add(new Face(a, b, c, d, rect, fx, fy, fz));
                 }
             }
         back(faces);

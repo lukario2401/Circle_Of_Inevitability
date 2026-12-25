@@ -30,6 +30,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[3]
 spec = importlib.util.spec_from_file_location('hourglass_preview', ROOT / 'tools/model_gen/last_hourglass/preview.py')
 kit = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = kit                                    # so that its functions can be handed to other processes
 spec.loader.exec_module(kit)
 SMOOTH, UPRIGHT, Camera = kit.SMOOTH, kit.UPRIGHT, kit.Camera
 CLASSES = '/tmp/spindle'
@@ -73,6 +74,68 @@ def portrait(job):
     return kit.shrink(img)
 
 
+kit.dump, kit.hourglass_layers = dump, layers_of                # its players hold this instead
+
+
+def tiles_of(pool, jobs, names, x, y, columns, gap=12):
+    """Portraits in rows: [(x, y, image, label)]."""
+    out = []
+    for i, (im, name) in enumerate(zip(pool.map(portrait, jobs), names)):
+        out.append((x + (i % columns) * (jobs[0][1] + gap), y + (i // columns) * (jobs[0][2] + gap), im, name))
+    return out
+
+
+def sealed(pool, folder):
+    hero = ('still,sealed,60', 620, 1010, -16, 9, 3.62, 'dark', 1.0, 0)
+    tiles = tiles_of(pool, [hero], ['sealed'], 12, 42, 1)
+    jobs = [('still,sealed,%d' % (60 + 40 * i), 330, 499, yaw, pitch, 3.7, kind, bright, 0)
+            for i, (yaw, pitch, kind, bright) in enumerate(((22, 6, 'day', 1), (100, 18, 'day', 1), (195, 5, 'dark', .8), (-60, -14, 'ash', 1)))]
+    tiles += tiles_of(pool, jobs, ('front, daylight', 'side, from above', 'back, dim light', 'from below'), 644, 42, 2)
+    jobs = [('still,sealed,60', 499, 330, -10, 6, 1.05, 'dark', 1.0, .42), ('still,sealed,60', 499, 330, 24, 18, 1.55, 'day', 1.0, -.20),
+            ('still,playing_sealed,64', 499, 330, 18, 10, 2.6, 'ash', 1.0, -.02)]
+    tiles += tiles_of(pool, jobs, ('sewn shut with its own thread', 'every strand of it', 'a fate is played on it'), 1328, 42, 1)
+    kit.sheet(tiles, folder / 'fate-spindle-sealed.png', 'The Fate Spindle, sealed: the eye sewn shut, the thread wound tight', 1839)
+
+
+def unsealed(pool, folder):
+    w, h = 470, 600
+    jobs = [('still,unsealed,73', w, h, -14, 8, 3.75, 'dark', 1, 0), ('still,gatherer,73', w, h, -14, 8, 3.75, 'day', 1, 0),
+            ('still,weaver,95', w, h, -10, 8, 3.75, 'dark', 1, 0), ('still,judge,73', w, h, -14, 6, 3.75, 'ash', .95, -.05),
+            ('still,playing,64', w, h, 14, 10, 3.75, 'dark', 1, 0), ('still,sealing,146', w, h, -14, 8, 3.75, 'ash', 1, 0),
+            ('still,unsealed,205', w, h, 28, 24, 3.75, 'day', 1, 0), ('still,unsealed,310', w, h, 165, 12, 3.75, 'dark', .85, 0)]
+    names = ('unsealed: the eye is open, the threads drift', 'the Gatherer leads: water runs down them', 'the Weaver leads: a cloth grows',
+             'the Judge leads: a black thread, a blade', 'a fate is played: every thread a string', 'being sealed: the thread winds back on', 'from above, by day', 'from behind, dim light')
+    tiles = tiles_of(pool, jobs, names, 12, 42, 4)
+    steps = (12, 19, 27, 38, 54, 100)
+    jobs = [('still,unsealed,%d,steps=%d' % (60 + n, n), 309, 470, -14, 8, 3.75, 'dark', 1, 0) for n in steps]
+    names = ('unsealing: the stitches hold...', '...tear...', '...the lids part...', '...a little too wide...', '...the thread comes off, end first...', '...and floats')
+    tiles += tiles_of(pool, jobs, names, 12, 1266, 6)
+    jobs = [('still,%s,73' % s, 470, 300, -12, 4, 1.05, kind, 1, .42) for s, kind in (('unsealed', 'dark'), ('gatherer', 'dark'), ('weaver', 'dark'), ('judge', 'dark'))]
+    tiles += tiles_of(pool, jobs, ('nobody leads', "the Gatherer's look", "the Weaver's: blind", "the Judge's"), 12, 1748, 4)
+    kit.sheet(tiles, folder / 'fate-spindle-unsealed.png', 'The Fate Spindle, unsealed', 1940)
+
+
+def in_hand(pool, folder):
+    tall = [('sealed,60', 'unsealed,73', False, 600, 640, (-.75, 1.55, -2.6), (0, .93, 0), 36, 'day', 1.0),
+            ('judge,73', None, True, 430, 640, (1.5, 1.35, -1.9), (.16, .93, 0), 30, 'night', .75),
+            (None, 'gatherer,95', False, 430, 640, (-2.1, 1.7, 1.3), (-.15, .93, -.1), 32, 'dusk', .95),
+            ('sealed,60', 'unsealed,73', False, 436, 640, (-1.2, 1.62, -6), (0, 1, 0), 45.2, 'day', 1.0)]
+    wide = [('sealed,60', None, False, 960, 540, 'day', 1.0, 0), ('unsealed,73', None, False, 960, 540, 'dusk', .95, 0),
+            ('judge,73', 'weaver,95', False, 960, 540, 'night', .7, 0), ('gatherer,73', None, True, 960, 540, 'day', 1.0, .35)]
+    a, b = pool.map_async(kit.third, tall), pool.map_async(kit.first, wide)
+    a, b = a.get(), b.get()
+    tiles, x = [], 12
+    for im, name in zip(a, ('both hands: sealed right, unsealed left', 'slim arms, the Judge leads', 'left hand, from the side', 'six blocks off, as on a 1080p screen')):
+        tiles.append((x, 42, im, name))
+        x += im.width + 12
+    for i, (im, name) in enumerate(zip(b, ('your view, sealed', 'your view, unsealed', 'your view, the Judge in the right hand, the Weaver in the left', 'your view, mid-swing (slim arms)'))):
+        tiles.append((12 + (i % 2) * 972, 694 + (i // 2) * 552, im, name))
+    kit.sheet(tiles, folder / 'fate-spindle-in-hand.png', 'The Fate Spindle in the hand', 1956)
+
+
+SHEETS = {'sealed': sealed, 'unsealed': unsealed, 'in-hand': in_hand}
+
+
 def main():
     global CLASSES
     CLASSES = sys.argv[1]
@@ -82,6 +145,11 @@ def main():
         got += [0, 4, 3.6][len(got) - 2:]
         portrait((sys.argv[4], *got, a[5] if len(a) > 5 else 'dark', 1.0, float(a[6]) if len(a) > 6 else 0)).save(sys.argv[2])
         return
+    folder = Path(sys.argv[2])
+    folder.mkdir(parents=True, exist_ok=True)
+    with Pool(4) as pool:
+        for name in sys.argv[3:] or list(SHEETS):
+            SHEETS[name](pool, folder)
 
 
 if __name__ == '__main__':

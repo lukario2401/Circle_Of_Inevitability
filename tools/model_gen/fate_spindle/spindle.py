@@ -32,12 +32,12 @@ ZONES = {  # name: (x, y, w, h), as the rects and dyes in SpindleShape, SpindleE
     'lid': (128, 48, 64, 40), 'lid_low': (192, 48, 64, 32), 'lip': (192, 80, 64, 8), 'ball': (32, 96, 64, 40),
     'silver': (96, 96, 32, 16), 'stud': (96, 112, 8, 8), 'glint': (112, 112, 16, 16), 'drop': (48, 144, 24, 16),
     'iris0': (128, 88, 32, 32), 'iris1': (160, 88, 32, 32), 'iris2': (192, 88, 32, 32), 'iris3': (224, 88, 32, 32),
-    'frame': (128, 120, 128, 24), 'iron': (0, 144, 32, 48), 'edge_red': (32, 144, 8, 48), 'edge_cold': (40, 144, 8, 48),
+    'frame': (128, 120, 128, 18), 'iron': (0, 144, 32, 48), 'edge_red': (32, 144, 8, 48), 'edge_cold': (40, 144, 8, 48),
     'thread_silver': (0, 192, 24, 64), 'thread_white': (24, 192, 24, 64), 'thread_dim': (48, 192, 8, 64), 'thread_shine': (72, 192, 24, 64),
     'thread_river': (96, 192, 24, 64), 'thread_night': (120, 192, 24, 64), 'metal': (144, 192, 24, 64),
     'fade0': (168, 192, 8, 64), 'fade1': (176, 192, 8, 64), 'fade2': (184, 192, 8, 64), 'fade3': (192, 192, 8, 64),
     'pulse0': (200, 192, 8, 64), 'pulse1': (208, 192, 8, 64), 'pulse2': (216, 192, 8, 64),
-    'ball_light': (72, 144, 64, 40), 'band_shine': (136, 144, 32, 48), 'band_river': (168, 144, 32, 48), 'band': (200, 144, 32, 48),
+    'ball_light': (72, 144, 64, 40), 'side': (72, 184, 64, 8), 'band_shine': (136, 144, 32, 48), 'band_river': (168, 144, 32, 48), 'band': (200, 144, 32, 48),
 }
 PERIOD, BAND_PERIOD = 32, 24                                    # threads and ribbons repeat (twice in their zones)
 
@@ -235,12 +235,12 @@ def iris(w, h, face):
         weave = (np.sin(x * 26) * np.sin(y * 26) > 0) * .16
         c = tint(.86 - .34 * t + weave - .1 + .10 * (fibre - .5), '7F93B2', 'B4C4DA', SILVER, 'F6F8FB')
     else:
-        c = tint(.78 - .70 * t + .46 * (fibre - .5) + .2 * (fine - .5), '2C3142', '5C6A84', '9DB0CC', 'E3EAF3')
+        c = tint(.86 - .52 * t + .34 * (fibre - .5) + .16 * (fine - .5), '39415A', '6F7E9A', 'AFC0D8', 'E9EFF6')
     dark = np.clip((r - .80) / .07, 0, 1) * (.55 if face == 2 else .92)     # the dark ring round it
     c = c + (rgb('10131E') - c) * dark[..., None]
     if face == 3:                                               # a pupil drawn out like a spindle, and one thin red ring
         pupil = np.abs(x) / np.maximum(.001, .235 * np.clip(1 - (np.abs(y) / .70) ** 1.6, 0, 1)) < 1
-        c = c + (rgb(CUT) - c) * (np.clip(1 - np.abs(r - .70) / .055, 0, 1) * .95)[..., None]
+        c = c + (rgb(CUT) - c) * (np.clip(1.4 - np.abs(r - .66) / .045, 0, 1))[..., None]
         halo = np.abs(x) / np.maximum(.001, .33 * np.clip(1 - (np.abs(y) / .80) ** 1.6, 0, 1)) < 1
         c[halo] = c[halo] * .45
     else:
@@ -255,11 +255,11 @@ def iris(w, h, face):
 
 
 def frame(w, h):
-    """The silver almond, its upper half and its lower half side by side; rows by SpindleEye.SECTION."""
+    """The silver almond, its upper half and its lower half side by side; rows by SpindleEye.ROWS."""
     u, v = grid(w, h)
     y, x = np.mgrid[0:h, 0:w]
     n, fine = soft_noise(w, h, 8, 71), soft_noise(w, h, 2, 72)
-    light = np.interp(y + .5, (0, 4, 4.5, 8.5, 9.5, 12.5, 13.5, 17, 18, 21, 24), (.22, .40, .92, 1.12, .95, .95, 1.10, .72, .60, .52, .58))
+    light = np.interp(y + .5, (0, 4, 4.5, 8.5, 9.5, 12.5, 13.5, 17, 18), (.22, .40, .92, 1.12, .95, .95, 1.10, .72, .60))
     out = tint(.52 + .42 * (n - .5) + .22 * (fine - .5), *METAL) * light[..., None]
     crest = (y >= 9) & (y < 13)                                 # its front is a row of tiny beads
     beads = np.array([.12, .70, 1, .62])[x % 4] - .16 * (np.abs(y - 10.5) > 1)
@@ -269,6 +269,16 @@ def frame(w, h):
     out[rays] = rgb('2A3146')
     grown = np.clip((soft_noise(w, h, 6, 77) - .62) * 3, 0, .55) * (y >= 4)     # tarnish, where nobody rubs it
     return solid(toward(out, '39415A', grown))
+
+
+def side(w, h):
+    """The frame's outside: two threads cut into it that cross and part and cross again, a drop in every gap."""
+    y, x = np.mgrid[0:h, 0:w]
+    out = tint(.62 + .35 * (soft_noise(w, h, 5, 79) - .5), *METAL) * np.array([.7, 1.05, 1, 1, 1, 1, 1.05, .7])[y][..., None]
+    for sign in (-1, 1):
+        far = np.abs(y - 3.5 - sign * 2.1 * np.sin((x + .5) * math.tau / 16))
+        out = toward(out, '232A3E', np.clip(1.25 - far, 0, 1))
+    return solid(toward(out, '4F7FB0', (np.abs(y - 3.5) < 1) & (x % 8 > 2) & (x % 8 < 5)))
 
 
 def silver(w, h):
@@ -291,10 +301,11 @@ def glint(w, h):
 
 
 def drop(w, h):
-    """Four sides of 6 spots: 10 rows of the point, 6 of the round end."""
+    """Five sides of 4 spots; from the point (row 0) to the round end: deep blue, a bright spot high on one side, light gathered low."""
     y, x = np.mgrid[0:h, 0:w]
-    side = x // 6
-    t = np.array([.55, .82, .40, .64])[side] + .10 * (x % 6 == 2) - .02 * y + .25 * ((y > 8) & (y < 12) & (x % 6 > 2))
+    side = np.minimum(x // 4, 4)
+    t = np.array([.50, .72, .46, .40, .62])[side] - .22 * dot(y, 7.5, 5) + .30 * dot(y, 12.5, 3.5)
+    t = np.where((side == 1) & (y >= 7) & (y < 10), 1, t)
     return solid(tint(t, '3F74A8', RIVER, 'CFE2F4', 'FFFFFF'), .95)
 
 
@@ -363,8 +374,8 @@ PAINT = {
     'cop': cop, 'whorl': whorl, 'shaft': shaft, 'back': back, 'lid': lambda w, h: lid(w, h, True), 'lid_low': lambda w, h: lid(w, h, False),
     'lip': lip, 'ball': ball, 'ball_light': ball_light, 'silver': silver, 'stud': stud, 'glint': glint, 'drop': drop,
     'iris0': lambda w, h: iris(w, h, 0), 'iris1': lambda w, h: iris(w, h, 1), 'iris2': lambda w, h: iris(w, h, 2), 'iris3': lambda w, h: iris(w, h, 3),
-    'frame': frame, 'iron': iron,
-    'edge_red': lambda w, h: edge(w, h, ('F2D9DC', 'D86A76', CUT, CUT), (1, .95, .7, .12)),
+    'frame': frame, 'side': side, 'iron': iron,
+    'edge_red': lambda w, h: edge(w, h, ('EBC4C9', CUT, CUT, '7E2432'), (1, 1, .85, .10)),
     'edge_cold': lambda w, h: edge(w, h, (BRIGHT, SILVER, STEEL), (1, .9, .5, .1)),
     'thread_silver': lambda w, h: cord(w, h, '53627F', '9DB0CC', 'CBD7E6', 'E9F0F8'),
     'thread_white': lambda w, h: cord(w, h, '6E7488', 'BFC4CE', LINEN, 'FFFFFF'),

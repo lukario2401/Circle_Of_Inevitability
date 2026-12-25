@@ -228,14 +228,23 @@ final class SpindlePen {
 
     private static final float[][] CORNER = {{1, 0}, {-.5f, .8660254f}, {-.5f, -.8660254f}};
 
-    /** The line's first 'points' points as a flat strip, as wide as 'wide' each way along 'across'. */
+    /** The line's first 'points' points as a flat ribbon, as wide as 'wide' each way along 'across'. */
     void band(int points, Dye[] dyes, float slide) {
+        flat(points, dyes, slide, BAND, BAND_PERIOD);
+    }
+
+    /** As band(...), for a single thread lying flat (one side of a cord for its texture). */
+    void tape(int points, Dye[] dyes, float slide) {
+        flat(points, dyes, slide, TONE, PERIOD);
+    }
+
+    private void flat(int points, Dye[] dyes, float slide, float zone, float period) {
         float along = slide;
         for (int i = 0; i + 1 < points; i++) {
-            float length = Math.min(BAND_PERIOD, GRAIN * distance(line[i], line[i + 1]));
+            float length = Math.min(period, GRAIN * distance(line[i], line[i + 1]));
             if (dye[i] >= 0) {
                 Dye how = dyes[dye[i]];
-                both(how.shines ? glow : lit, QuadMesh.rect(how.u, how.v + SpindleShape.wrap(along, BAND_PERIOD), BAND, length),
+                both(how.shines ? glow : lit, QuadMesh.rect(how.u, how.v + SpindleShape.wrap(along, period), zone, length),
                         beside(i, -1, fa), beside(i, 1, fb), beside(i + 1, 1, fc), beside(i + 1, -1, fd));
             }
             along += length;

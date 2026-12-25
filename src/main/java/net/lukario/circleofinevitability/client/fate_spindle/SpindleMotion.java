@@ -26,16 +26,17 @@ public final class SpindleMotion {
     /** How wide the eye stands open: nobody leads, the Gatherer, the Weaver (she has no eyes), the Judge. */
     private static final float[] OPEN = {1, .92f, .70f, .74f};
     /** While it is being sealed: how open the eye still is, and how much thread is still loose. */
-    public static final float OPEN_SEALING = .34f, LOOSE_SEALING = .40f;
+    public static final float OPEN_SEALING = .34f, LOOSE_SEALING = .52f;
     /** How fast the whorl turns (degrees a tick): sealed, unsealed, winding the thread back on. */
     public static final float SPIN_SEALED = 0, SPIN_FREE = 1.1f, SPIN_SEALING = -11;
     /** How fast glints and drops run along the threads (pixels a tick): sealed, unsealed, under the Gatherer, played. */
     public static final float RUN_SEALED = .35f, RUN_FREE = .8f, RUN_GATHERER = 1.5f, RUN_PLAYED = 2.4f;
     /** How fast each part goes toward its target (share of the way a tick). */
-    private static final float LOOSEN = .055f, WIND = .035f, LEAD_SPEED = .10f, PLAY_SPEED = .16f, SPIN_SPEED = .06f, RUN_SPEED = .1f, GAZE_SPEED = .22f,
+    private static final float LOOSEN = .045f, WIND = .10f, LEAD_SPEED = .10f, PLAY_SPEED = .16f, SPIN_SPEED = .06f, RUN_SPEED = .1f, GAZE_SPEED = .22f,
             SEALING_SPEED = .06f;
     /** The spring the lids open on: its pull and its drag, a tick; and how much the stitches hold while they last. */
-    private static final float SPRING = .075f, DRAG = .33f, HELD = .16f;
+    private static final float SPRING = .040f, DRAG = .25f, HELD = .15f;
+    private static final float TEAR = .17f;
     /** The eye rests on one thing for about so long (ticks), and takes so long to look at the next. */
     private static final float REST = 58, SHIFT = 9;
     /** After this much the counts start over, so they never grow too big to be exact (a whole number of turns). */
@@ -93,7 +94,8 @@ public final class SpindleMotion {
         while (passed > 0) {                                    // small steps, so a slow frame moves it as far as many fast ones
             float dt = Math.min(.25f, passed);
             passed -= dt;
-            loose += (target.loose() - loose) * share(target.sealing() ? SEALING_SPEED : target.loose() > loose ? LOOSEN : WIND * 3, dt);
+            boolean sewn = target.open() > open && open < TEAR;   // nothing comes loose before the stitches tear
+            loose += (target.loose() - loose) * share(sewn ? LOOSEN * .12f : target.loose() > loose ? LOOSEN : target.sealing() ? SEALING_SPEED : WIND, dt);
             if (target.loose() == 0 && loose < .003f) loose = 0;
             gather = lead(gather, target.lead() == 1, dt);
             weave = lead(weave, target.lead() == 2, dt);
@@ -114,7 +116,7 @@ public final class SpindleMotion {
                 if (target.open() == 0 && open < .004f) open = 0;
             } else {
                 // the stitches hold it until they tear, at about a sixth of the way
-                float held = open < .17f ? HELD : 1;
+                float held = open < TEAR ? HELD : 1;
                 speed += ((target.open() - open) * SPRING * held - speed * DRAG) * dt;
                 open += speed * dt;
             }
