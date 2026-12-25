@@ -1,0 +1,408 @@
+package net.lukario.circleofinevitability.client.fate_spindle;
+
+import net.lukario.circleofinevitability.client.fate_spindle.SpindlePen.Dye;
+import net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.Look;
+import net.lukario.circleofinevitability.client.uniqueness.QuadMesh;
+
+import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.chance;
+import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.copRadius;
+import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.mix;
+import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.smooth;
+import static net.lukario.circleofinevitability.client.fate_spindle.SpindleShape.wrap;
+
+/**
+ * The Fate Spindle's threads. Every one is a line of points laid out round the axis (angle, distance, height), so it can go from
+ * one way of lying to another without ever passing through the spindle:
+ *   - Wound: over the cop and back at a slant, each crossing the others. WRAPS stay wound for good; the STRANDS come loose.
+ *   - Loose: off the cop from its free end first, out into the air, where slow waves run along them as if under water. Two of
+ *     them are drawn off to where nothing is, and thin out there. Loose thread shines by itself; the light runs down it as it
+ *     leaves the cop.
+ *   - Strung (while a fate is played): straight from the collar to the pins of the whorl, trembling.
+ *   - The leader: the one that is wound up the shaft and goes on into the stitches of the eye. It is the first to tear.
+ * What the women do to them: under the Gatherer drops of the river run down the threads and off the point; the Weaver's
+ * grow into a small cloth on the outer side, over and under; under the Judge one thread is black with a red edge and hangs
+ * straight down.
+ * Plain Java, no game classes. Units, axes and the texture as SpindleShape says.
+ */
+final class SpindleThread {
+
+    // the dyes (SpindlePen.Dye): cords 24 wide, three sides; the dim one is only ever wound: one side; see ZONES in spindle.py
+    static final int SILVER = 0, WHITE = 1, DIM = 2, SHINE = 3, RIVER = 4, NIGHT = 5, FADE = 6, PULSE = 10;
+    /** By the numbers above; FADE and PULSE go on for 4 and 3 steps, from strong to faint. */
+    static final Dye[] DYES = {
+            new Dye(0, 192, 8, false), new Dye(24, 192, 8, false), new Dye(48, 192, 8, false), new Dye(72, 192, 8, true),
+            new Dye(96, 192, 8, true), new Dye(120, 192, 8, false),
+            new Dye(168, 192, 0, true), new Dye(176, 192, 0, true), new Dye(184, 192, 0, true), new Dye(192, 192, 0, true),
+            new Dye(200, 192, 0, true), new Dye(208, 192, 0, true), new Dye(216, 192, 0, true)};
+    /** Ribbons of threads: wound (nothing between the threads), loose (a film of light between them), loose and wet. */
+    private static final Dye[] BANDS = {new Dye(200, 144, 0, false), new Dye(136, 144, 0, true), new Dye(168, 144, 0, true)};
+    static final QuadMesh.Rect DROP = QuadMesh.rect(48, 144, 24, 16);
+
+    /** Points of a thread; far off every second one is left out. */
+    private static final int LONG = 45;
+    /** How many times a wound thread goes round while it goes down the cop and up again. */
+    private static final float TURNS = 1.5f;
+    /** The threads that stay wound, and half their width. */
+    private static final int WRAPS = 13;
+    private static final float WRAP_WIDE = .10f;
+    /** Where the cop's outermost turns lie. */
+    private static final float WOUND_FROM = 1.46f, WOUND_TO = 6.04f;
+    /** The part of a strand (0..1) that never leaves the cop. */
+    private static final float BASE = .15f;
+
+    /** How a strand that can come loose lies in the air. */
+    private record Strand(int kind, float leaves, int way, float turns, float out, float ends, float wide, float phase) {}
+
+    /** A ribbon of threads that goes round the spindle; a thread or a ribbon that streams off to one side; one that is drawn off for good. */
+    private static final int ROUND = 0, STREAM = 1, OFF = 2, RIBBON = 4;
+
+    /**
+     * leaves: the angle at which it leaves the cop; way: which way it was wound; turns: how far it still goes round once loose;
+     * out and ends: how far from the axis and at what height its end floats. All that streams goes to the outer side, as if there
+     * were a current there.
+     */
+    private static final Strand[] STRANDS = {
+            new Strand(ROUND | RIBBON, 20, 1, 1.15f, 3.5f, -1.7f, .50f, 0),
+            new Strand(ROUND | RIBBON, -30, -1, 1.30f, 4.2f, 9.2f, .42f, 2.1f),
+            new Strand(STREAM | RIBBON, 110, 1, .24f, 7.0f, -1.0f, .62f, 4.2f),
+            new Strand(STREAM, 85, 1, .33f, 8.0f, -3.6f, .062f, 4.6f),
+            new Strand(STREAM, -70, -1, .40f, 6.6f, 2.2f, .058f, 3.5f),
+            new Strand(OFF, 135, 1, .16f, 13.0f, -2.2f, .070f, 4.0f),
+            new Strand(OFF, -95, -1, .26f, 10.5f, 8.6f, .066f, 5.4f),
+            new Strand(ROUND, -120, 1, .58f, 3.5f, -2.6f, .060f, 1.1f),
+            new Strand(ROUND, -120, -1, .62f, 3.4f, 10.2f, .066f, .6f),  // the Judge's
+    };
+    private static final int JUDGES = 8;
+
+    private SpindleThread() {}
+
+    static void threads(SpindlePen pen) {
+        Look look = pen.look;
+        for (int i = 0; i < WRAPS; i++) wrapped(pen, i);
+        for (int i = 0; i < STRANDS.length; i++) strand(pen, i);
+        leader(pen);
+        if (look.weave() > .02f) cloth(pen, smooth(0, 1, look.weave()) * Math.min(1, look.loose() * 1.4f));
+        if (look.gather() > .02f && look.loose() > .2f) falling(pen, look.gather());
+    }
+
+    // ---- wound
+
+    /** The angle of a wound thread that starts at 'start', t (0..1) of the way along it. */
+    private static float woundAngle(float start, int way, float t) {
+        return start + way * 360 * TURNS * t;
+    }
+
+    /** Its height: down the cop and up again, turning back softly at both ends. */
+    private static float woundHeight(float shift, float t) {
+        float s = wrap(t + shift, 1) * 2, tri = s < 1 ? s : 2 - s;
+        return mix(WOUND_FROM, WOUND_TO, mix(tri, smooth(0, 1, tri), .3f));
+    }
+
+    /** How far off the cop's body it lies: threads that slant one way lie over those that slant the other, and each a hair over the last. */
+    private static float woundLift(int n, int way, float shift, float t) {
+        if (n >= WRAPS) return .002f * (n - WRAPS);              // what comes loose lies under what stays
+        return .03f + .0022f * n + (wrap(t + shift, 1) < .5f == way > 0 ? .055f : 0);
+    }
+
+    /** How much wider the cop grows for each pixel down, here. */
+    private static float copSlope(float y, float fat) {
+        return (copRadius(y + .15f, fat) - copRadius(y - .15f, fat)) / .3f;
+    }
+
+    private static final int[] WRAP_DYES = {SILVER, WHITE, SILVER, DIM, SILVER, WHITE, WHITE, SILVER, DIM, SILVER, WHITE, SILVER, DIM};
+
+    private static void wrapped(SpindlePen pen, int n) {
+        int step = pen.fine ? 1 : 2, points = (LONG - 1) / step + 1;
+        float fat = SpindleShape.fat(pen.look), start = 360f * n / WRAPS + 8 * (chance(n) - .5f);
+        for (int i = 0; i < points; i++) {
+            float t = i * step / (LONG - 1f), y = woundHeight(0, t);
+            pen.point(i, woundAngle(start, 1, t) + 2.5f * (float) Math.sin(t * 17 + n), copRadius(y, fat) + woundLift(n, 1, 0, t), y);
+            pen.wide[i] = WRAP_WIDE * (.8f + .3f * chance(n + 40));
+            pen.slope[i] = copSlope(y, fat);
+            pen.dye[i] = WRAP_DYES[n];
+        }
+        tremble(pen, points, n);
+        pen.strip(points, DYES, 9 * n);
+        // now and then a glint runs along it
+        if (pen.fine && n % 2 == 0) pulse(pen, points, wrap(pen.look.run() * .010f + chance(n + 60), 1.3f) - .15f, 2.4f, pen.look.play() > .3f ? 0 : 1, true);
+    }
+
+    /** While it is played even the wound threads shiver. */
+    private static void tremble(SpindlePen pen, int points, int n) {
+        float play = pen.look.play();
+        if (play < .02f) return;
+        for (int i = 0; i < points; i++) {
+            float by = 1 + play * .018f * (1 + (float) Math.sin(pen.age * 2.3f + i * 1.9f + n));
+            pen.line[i][0] *= by;
+            pen.line[i][2] *= by;
+        }
+    }
+
+    /** A bright spot on the line that lies in the pen, 'at' (0..1) of the way along it and 'half' points long each way. */
+    private static void pulse(SpindlePen pen, int points, float at, float half, int faint, boolean wound) {
+        float middle = at * (points - 1);
+        int from = Math.max(0, (int) Math.ceil(middle - half - 1)), to = Math.min(points - 1, (int) Math.floor(middle + half + 1));
+        if (to - from < 1) return;
+        for (int i = 0; i < points; i++) {
+            float far = Math.abs(i + .5f - middle) / half;
+            pen.dye[i] = i < from || i >= to || far >= 1 ? -1 : PULSE + Math.min(2, (int) (far * 3) + faint);
+            if (wound) {
+                pen.line[i][0] *= 1.012f;
+                pen.line[i][2] *= 1.012f;
+            } else pen.wide[i] = pen.wide[i] * 1.15f + .012f;
+        }
+        if (wound) pen.strip(points, DYES, 0);
+        else pen.cord(points, DYES, 0);
+    }
+
+    // ---- loose
+
+    private static void strand(SpindlePen pen, int n) {
+        Strand s = STRANDS[n];
+        Look look = pen.look;
+        int step = pen.fine ? 1 : 2, points = (LONG - 1) / step + 1;
+        float fat = SpindleShape.fat(look), age = pen.age, shift = .05f + .3f * chance(n + 80);
+        float order = n / (float) STRANDS.length, free = Math.max(0, Math.min(1, look.loose() * 1.35f - .35f * order));
+        float start = s.leaves - s.way * 360 * TURNS * BASE;
+        float judged = n == JUDGES ? smooth(0, 1, look.judge()) : 0, wet = look.gather(), play = smooth(0, 1, look.play());
+        boolean ribbon = (s.kind & RIBBON) != 0, stream = (s.kind & STREAM) != 0, off = (s.kind & OFF) != 0, taut = play > .5f;
+        float[] twist = pen.twist;
+
+        // the string it becomes: from the collar to one of the whorl's pins, none of them on the hand's side
+        float pin = 360f / SpindleShape.PINS, string = wrap(look.spun(), pin) + pin * (n % 7 - 5.5f);
+        float middle = woundAngle(start, s.way, .5f);
+        string += 360 * Math.round((middle - string) / 360);        // the nearest turn, so that it doesn't race round
+
+        float by = woundHeight(shift, BASE), base = copRadius(by, fat), calm = 1 - .8f * judged;
+        boolean anyFree = false;
+        for (int i = 0; i < points; i++) {
+            float t = i * step / (LONG - 1f), wy = woundHeight(shift, t);
+            float a = woundAngle(start, s.way, t), y = wy, r = copRadius(wy, fat) + woundLift(WRAPS + n, s.way, shift, t);
+            float u = Math.max(0, (t - BASE) / (1 - BASE));
+            // it comes off from its free end
+            float here = smooth(0, 1, free * 1.6f - (1 - t) * .6f) * smooth(BASE, BASE + .02f, t);
+            if (here > 0) {
+                // at first it still goes the way it was wound, so that it leaves the cop without a kink
+                float still = 1 - smooth(0, .24f, u), stillA = (a - s.leaves) * still, stillY = (y - by) * still;
+                float wave = calm * (float) Math.pow(u, .75), la, lr, ly;
+                if (off || stream) {
+                    // out on the current: a long wave runs along it, wider the further out
+                    float bend = (float) Math.pow(u, off ? .55f : .7f);
+                    la = s.leaves + s.way * 360 * s.turns * bend + wave * (stream ? 11 : 6) * (float) Math.sin(age * .036f + s.phase - u * 5.6f);
+                    lr = mix(base, s.out, (float) Math.pow(u, off ? 1.2f : 1.05f)) + wave * .30f * (float) Math.sin(age * .029f + s.phase * 2 - u * 6.5f);
+                    ly = mix(by, s.ends, smooth(-.35f, 1.1f, u) * 1.08f - .08f) + wave * (.85f * (float) Math.sin(age * .041f + s.phase - u * 6.8f)
+                            + .24f * (float) Math.sin(age * .071f + s.phase - u * 13));
+                } else {
+                    la = s.leaves + s.way * 360 * s.turns * u + wave * 12 * (float) Math.sin(age * .031f + s.phase - u * 5.2f);
+                    lr = mix(base, s.out, smooth(0, .55f, u)) + wave * .40f * (float) Math.sin(age * .044f + s.phase * 3 - u * 7.3f);
+                    ly = mix(by, s.ends, (float) Math.pow(u, 1.2f)) + wave * .60f * (float) Math.sin(age * .038f + s.phase - u * 7.4f);
+                }
+                if (judged > 0) {                               // one turn round, then a plumb line past the iron
+                    float fall = smooth(.34f, .56f, u), out = 3.2f;
+                    la = mix(la, s.leaves + s.way * 250 * Math.min(.56f, u) / .56f, judged);
+                    lr = mix(lr, mix(base, out, smooth(0, .40f, u)), judged);
+                    ly = mix(ly, mix(by + 1.2f * u, mix(3.4f, 14.6f, (u - .34f) / .66f), fall), judged);
+                }
+                a = mix(a, la + stillA, here);
+                r = mix(r, lr, here);
+                y = mix(y, ly + stillY, here);
+            }
+            if (play > 0) {
+                float sr = mix(.80f, SpindleShape.WHORL_RADIUS + .12f, t), sy = mix(-2.55f, SpindleShape.WHORL_Y, t);
+                float beat = .055f * play * (float) Math.sin(Math.PI * t) * (float) Math.sin(age * 2.6f + n * 1.9f);
+                a = mix(a, string, play) + (float) Math.toDegrees(beat / Math.max(.8f, sr));
+                r = mix(r, sr, play);
+                y = mix(y, sy, play);
+            }
+            pen.point(i, a, r, y);
+            pen.slope[i] = copSlope(wy, fat);
+            boolean out = here > .02f || play > .02f, shines = here > .5f || taut;
+            anyFree |= out;
+            if (ribbon && !taut) {
+                // it opens where it is free and closes to a point at its end
+                float open = mix(.55f, (.35f + .65f * smooth(0, .3f, u)) * (1 - .85f * smooth(.62f, 1, u)), here);
+                pen.wide[i] = s.wide * open * (1 - .6f * play);
+                pen.dye[i] = shines ? wet > .5f && t < wet * 1.1f ? 2 : 1 : 0;
+                twist[i] = here * (stream ? 55 * u + 38 * (float) Math.sin(age * .025f + u * 5.5f + s.phase)
+                        : s.way * 120 * u + 34 * (float) Math.sin(age * .027f + u * 5 + s.phase));
+                continue;
+            }
+            float thin = here * (off ? .85f * smooth(.3f, 1, u) : .65f * smooth(.5f, 1, u)), wide = mix(s.wide, .125f, judged);
+            pen.wide[i] = out ? mix(mix(WRAP_WIDE * .9f, wide * (1 - thin), Math.min(1, here * 3)), .072f, play) : WRAP_WIDE * .9f;
+            if (judged > 0 && t < judged * 1.02f && here > .3f && !taut) pen.dye[i] = NIGHT;
+            else if (!shines) pen.dye[i] = n % 3 == 0 ? WHITE : SILVER;
+            else if (off && !taut && u > .5f) pen.dye[i] = u > .97f ? -1 : FADE + Math.min(3, (int) ((u - .5f) / .12f));
+            else pen.dye[i] = wet > .3f && n % 2 == 1 && t < wet * 1.1f ? RIVER : SHINE;
+        }
+        if (ribbon && !taut) {
+            pen.lie(points, twist);
+            pen.band(points, BANDS, 5 * n - (stream ? age * .10f : 0));
+        } else if (anyFree) pen.cord(points, DYES, 5 * n);
+        else pen.strip(points, DYES, 5 * n);
+
+        if (wet > .05f && free > .3f && !taut) drops(pen, points, n, wet);
+        if (play > .05f && pen.fine) blur(pen, points, play);
+        if (!pen.fine || judged > .3f || ribbon && !taut) return;
+        pulse(pen, points, wrap(look.run() * (taut ? .035f : .012f) + chance(n + 90), 1.25f) - .12f, 2.6f, anyFree ? 0 : 1, !anyFree);
+    }
+
+    /** What the eye sees of a string that trembles too fast: a thin lens of light either side of it, seen from the front. */
+    private static void blur(SpindlePen pen, int points, float play) {
+        int half = (points - 1) / 2;
+        float[][] left = new float[half + 1][3], right = new float[half + 1][3];
+        for (int i = 0; i <= half; i++) {
+            float[] p = pen.line[i * 2];
+            float r = Math.max(.01f, (float) Math.hypot(p[0], p[2])), w = .15f * play * (float) Math.sin(Math.PI * i / half);
+            float ax = -p[2] / r * w, az = p[0] / r * w;
+            left[i][0] = p[0] - ax;
+            left[i][1] = right[i][1] = p[1];
+            left[i][2] = p[2] - az;
+            right[i][0] = p[0] + ax;
+            right[i][2] = p[2] + az;
+        }
+        Dye faint = DYES[FADE + 3];
+        for (int i = 0; i < half; i++)
+            pen.both(pen.glow, QuadMesh.rect(faint.u(), faint.v() + 8 * (i % 4), 8, 8), left[i], right[i], right[i + 1], left[i + 1]);
+    }
+
+    /** The thread that is wound up the shaft and sews the eye shut. Torn, it floats round the head. */
+    private static void leader(SpindlePen pen) {
+        Look look = pen.look;
+        int step = pen.fine ? 1 : 2, points = (LONG - 1) / step + 1;
+        float free = smooth(.12f, .9f, Math.min(look.open(), look.loose() + .1f)), age = pen.age;
+        for (int i = 0; i < points; i++) {
+            float t = i * step / (LONG - 1f);
+            // up the shaft in slow turns, once round the waist of the collar, then over the frame's foot into the corner of the eye
+            float climb = Math.min(1, t / .72f), on = smooth(.72f, 1, t);
+            float a = 100 + 360 * 3.25f * climb, y = mix(1.5f, -2.88f, smooth(0, 1, climb) * .35f + climb * .65f);
+            float r = mix(SpindleShape.shaftRadius(y) + .09f, .64f, smooth(.86f, 1, climb));
+            if (on > 0) {                                       // 100 + 1170 = 1270 = 190 degrees: the outer side
+                a = mix(1270, 1270 - 26, on);
+                r = mix(.64f, 2.62f, (float) Math.pow(on, .8));
+                y = mix(-2.88f, SpindleEye.EYE_Y + .22f, smooth(.1f, 1, on)) + .25f * (float) Math.sin(Math.PI * on);
+            }
+            float here = free * smooth(.60f, .74f, t);
+            if (here > 0) {
+                float u = Math.max(0, (t - .60f) / .40f), wave = (float) Math.pow(u, .7);
+                float la = 1090 + 150 * u + wave * 16 * (float) Math.sin(age * .036f - u * 5), lr = .64f + 2.9f * u + .3f * wave * (float) Math.sin(age * .05f - u * 7);
+                float ly = -2.4f + 2.0f * u + .5f * wave * (float) Math.sin(age * .041f - u * 6);
+                a = mix(a, la, here);
+                r = mix(r, lr, here);
+                y = mix(y, ly, here);
+            }
+            pen.point(i, a, r, y);
+            pen.wide[i] = .07f * (1 - .6f * here * smooth(.7f, 1, t));
+            pen.dye[i] = here > .5f ? SHINE : WHITE;
+        }
+        pen.cord(points, DYES, 0);
+    }
+
+    // ---- the Gatherer's water
+
+    /** Drops that run along the thread that lies in the pen, toward its end. */
+    private static void drops(SpindlePen pen, int points, int n, float wet) {
+        for (int k = 0; k < 2; k++) {
+            float t = wrap(pen.look.run() * (.006f + .002f * chance(n + 7 * k)) + k * .5f + chance(n + 110), 1);
+            float at = mix(BASE + .08f, .97f, t) * (points - 1);
+            int i = Math.min(points - 2, (int) at);
+            float in = at - i, size = .20f * wet * (float) Math.sin(Math.PI * Math.min(1, t * 1.02f + .02f)) * (.8f + .4f * chance(n + k * 3));
+            float[] p = pen.line[i], q = pen.line[i + 1];
+            drop(pen, mix(p[0], q[0], in), mix(p[1], q[1], in) + size * .45f, mix(p[2], q[2], in), size);
+        }
+    }
+
+    /** Drops that gather on the point of the iron and fall. */
+    private static void falling(SpindlePen pen, float wet) {
+        for (int k = 0; k < 3; k++) {
+            float t = wrap(pen.age * .024f + k / 3f, 1), grow = smooth(0, .3f, t), fall = Math.max(0, t - .34f) / .66f;
+            drop(pen, 0, SpindleShape.POINT + .12f + 4.6f * fall * fall, 0, .20f * wet * grow * (1 - smooth(.8f, 1, fall)));
+        }
+    }
+
+    /** One drop: round below, drawn to a point above; four sides, each with its own light. */
+    private static void drop(SpindlePen pen, float x, float y, float z, float size) {
+        if (size < .02f) return;
+        float[] top = {x, y - size * 1.7f, z}, low = {x, y + size, z};
+        for (int k = 0; k < 4; k++) {
+            double a = Math.PI / 4 + Math.PI / 2 * k, b = a + Math.PI / 2;
+            float[] p = {x + size * (float) Math.cos(a), y, z + size * (float) Math.sin(a)}, q = {x + size * (float) Math.cos(b), y, z + size * (float) Math.sin(b)};
+            float u = DROP.u() + 6 * k, fx = (float) Math.cos((a + b) / 2), fz = (float) Math.sin((a + b) / 2);
+            pen.quad(pen.glow, QuadMesh.rect(u, DROP.v(), 6, 10), top, top, q, p, fx, -.4f, fz);
+            pen.quad(pen.glow, QuadMesh.rect(u, DROP.v() + 10, 6, 6), p, q, low, low, fx, .7f, fz);
+        }
+    }
+
+    // ---- the Weaver's cloth
+
+    /** Its long threads, the ones across, and how far the long ones hang out past the last of those. */
+    private static final int LONG_THREADS = 8, CROSS = 9, FRINGE = 4;
+    /** How far it reaches from the axis, how high it is at the cop and at its far edge, how far it curls toward the front. */
+    private static final float CLOTH_FROM = 1.0f, CLOTH_TO = 5.5f, CLOTH_TOP = 1.75f, CLOTH_LOW = 5.9f, CLOTH_CURL = 34;
+    private static final float CLOTH_THREAD = .115f, CLOTH_OVER = .055f;
+
+    /** The cloth that grows off the cop: 'grown' 0..1. Its threads go over and under each other. */
+    private static void cloth(SpindlePen pen, float grown) {
+        float[] p = new float[3], q = new float[3], n = new float[3];
+        float across = (CLOTH_TO - CLOTH_FROM) / (CROSS + .5f);
+        // the long threads, from the cop outward
+        for (int k = 0; k < LONG_THREADS; k++) {
+            float at = k / (LONG_THREADS - 1f), reach = grown * (CROSS + FRINGE);
+            int points = 0;
+            for (int i = 0; i <= CROSS + FRINGE; i++) {
+                float s = Math.min(i, reach);
+                clothAt(pen, s, at, across, pen.line[points], n, p, q);
+                boolean over = (i + k) % 2 == 0;
+                float up = i > 0 && i <= CROSS ? (over ? CLOTH_OVER : -CLOTH_OVER) : 0;
+                for (int d = 0; d < 3; d++) pen.line[points][d] += n[d] * up;
+                if (i > CROSS) {                                // the fringe: each end drifts its own way
+                    float free = (i - CROSS) / (float) FRINGE, sway = (float) Math.sin(pen.age * .05f + k * 2.1f - free * 2);
+                    pen.line[points][1] += free * (.55f * sway + .5f * (at - .5f));
+                    for (int d = 0; d < 3; d++) pen.line[points][d] += n[d] * free * .5f * (float) Math.sin(pen.age * .043f + k * 1.3f);
+                }
+                pen.wide[points] = CLOTH_THREAD * (i > CROSS ? 1 - .7f * (i - CROSS) / FRINGE : 1);
+                pen.dye[points] = k == 3 || k == 4 ? RIVER : SHINE;
+                points++;
+                if (i >= reach) break;
+            }
+            if (points > 1) pen.cord(points, DYES, 4 * k);
+        }
+        // the threads across, each there once the long ones have reached it
+        for (int i = 1; i <= CROSS; i++) {
+            if (i > grown * (CROSS + FRINGE) - .5f) break;
+            for (int k = 0; k < LONG_THREADS + 2; k++) {
+                float at = Math.max(-.07f, Math.min(1.07f, (k - 1) / (LONG_THREADS - 1f) + (k == 0 ? .07f : k == LONG_THREADS + 1 ? -.07f : 0)));
+                clothAt(pen, i, at, across, pen.line[k], n, p, q);
+                boolean over = (i + k - 1) % 2 != 0;
+                float up = k > 0 && k <= LONG_THREADS ? (over ? CLOTH_OVER : -CLOTH_OVER) : 0;
+                for (int d = 0; d < 3; d++) pen.line[k][d] += n[d] * up;
+                pen.wide[k] = CLOTH_THREAD * .92f;
+                pen.dye[k] = i == 4 || i == 5 ? RIVER : SHINE;
+            }
+            pen.cord(LONG_THREADS + 2, DYES, 6 * i);
+        }
+    }
+
+    /** A spot of the cloth: 's' cross threads out, 'at' (0..1) down; and the way the cloth faces there. */
+    private static void clothAt(SpindlePen pen, float s, float at, float across, float[] into, float[] n, float[] p, float[] q) {
+        clothAt(pen, s, at, across, into);
+        clothAt(pen, s + .5f, at, across, p);
+        clothAt(pen, s, at + .1f, across, q);
+        float ax = p[0] - into[0], ay = p[1] - into[1], az = p[2] - into[2], bx = q[0] - into[0], by = q[1] - into[1], bz = q[2] - into[2];
+        n[0] = ay * bz - az * by;
+        n[1] = az * bx - ax * bz;
+        n[2] = ax * by - ay * bx;
+        float size = Math.max(1.0E-5f, (float) Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]));
+        for (int d = 0; d < 3; d++) n[d] /= size;
+    }
+
+    private static void clothAt(SpindlePen pen, float s, float at, float across, float[] into) {
+        float r = CLOTH_FROM + across * s, far = (r - CLOTH_FROM) / (CLOTH_TO - CLOTH_FROM), age = pen.age;
+        float a = 180 + CLOTH_CURL * far + far * 13 * (float) Math.sin(age * .042f - far * 4.2f + at * .8f);
+        float top = mix(CLOTH_TOP, CLOTH_TOP - .5f, far), low = mix(CLOTH_LOW, CLOTH_LOW - 1.1f, far);
+        float y = mix(top, low, at) + far * .42f * (float) Math.sin(age * .035f - far * 3.4f);
+        double turn = Math.toRadians(a);
+        into[0] = r * (float) Math.cos(turn);
+        into[1] = y;
+        into[2] = r * (float) Math.sin(turn);
+    }
+}
