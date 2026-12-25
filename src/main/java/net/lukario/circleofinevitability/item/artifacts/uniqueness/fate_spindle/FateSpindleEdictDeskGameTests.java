@@ -4,7 +4,6 @@ import io.netty.buffer.Unpooled;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.DeedBans;
 import net.lukario.circleofinevitability.combat.Deeds;
-import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
