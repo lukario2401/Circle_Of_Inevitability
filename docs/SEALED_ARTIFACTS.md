@@ -1572,7 +1572,60 @@ any Pathway or none; for an Eternal Edict player everything it does is 1.5x as s
 
 It has no meter. Tooltip: **Shift** for its powers, **Alt** for its price.
 
-<!-- fate spindle: the parts' tables go here (part 1, at the join) -->
+### On R: sealed and unsealed
+
+| Power | Wait | What it does |
+| --- | --- | --- |
+| **Fate Symphony** | 15 s | Hold R for 3 s at a creature within 24 blocks: two phrases, then its fate is played back at it. The wounded take 15 and half of the health they miss (a boss 8% at most, a player 35%), harmful effects get a level worse and last longer, anyone else has ill luck or loses their mind. A thread of it. Let go early: a last chord |
+| **Fate Prying** | 40 s | For 20 s a thread runs from every mob within 32 blocks to what it goes after, red when that is you. Only you see them. A thread of up to 5 enemies in view |
+| **Words of Fate** | your silence | Within 24 blocks it freezes in fear for 5 s (a boss half as long). Then you are silent for 20 s, whatever you do |
+| **False Death** | 60 s | You drop dead. A body of yours is hunted in your place and takes all that is harmful on you; you walk away unseen and quick for 15 s, or until you strike |
+| **Fatebender** | 45 s | You and a creature within 24 blocks change places in health share and in effects. A boss or a player moves 15% at most, and nobody dies of it. Costs health and debt |
+| **Fate Weaving** | 5 s | Look up to 64 blocks away and choose its fate: the sky falls on it, it catches fire, lightning finds it. Unsealed also: the ground takes it, its power fails, its heart stops. It comes true within 10 s. A boss loses 8% at most to each. Costs health and debt |
+| **Web of Fate** | 20 s | Up to 6 enemies within 24 blocks are tied for 20 s: when one is hurt, the others take 40% of it too (unsealed 55%, a boss half of that). Unsealed, a fate woven into one is woven into all. Costs health and debt |
+| **Blade of Fate** | 25 s | 24 blocks: 80 damage past armour, 10% more for each thread you hold of it, every buff and ward gone, no healing for 10 s. The blade is raised first and lands 0.4 s later. A boss loses 12% at most |
+| **Set the Anchor** | none | Free. One anchor, in any world, on firm and safe ground: Eternal Life brings you back to it |
+
+### On R: only while the eye is open
+
+| Power | Wait | What it does |
+| --- | --- | --- |
+| **Write an Edict** | 20 s | Who + when + then is law within 48 blocks for 60 s, three at once. It binds whoever is within 16 blocks, sees you or is hunting. One for everyone is a third stronger and binds you too. Broken three times by the same foe, the Judge's blade falls on it (on one boss once in 20 s). Costs debt |
+| **The Last Edict** | 10 min | Uses 5 threads of one creature and names its end. After 30 s it dies (a boss loses 30%), sleeps for 60 s, leaves the world for 60 s, serves you for 3 min, or is forgiven. Undone by your death, by your word, by closing the eye, by putting the spindle away or by leaving the world |
+| **The Fork** | 60 s | Marks the moment; within 10 s press again and you are back: place, health and effects. What you did to your enemies stays. A killing blow meanwhile takes the fork by itself, once every 5 min |
+| **Scar the Past** | 30 s | For 60 s it has a quarter less health (a boss 12%), and hits from behind do half as much again. Costs health and debt |
+| **Tangle** | 20 s | Tied to another enemy for 20 s, what one does the other suffers (60 a blow at most). Or tied to the next death within 24 blocks of you: it dies too, if what died was at least half as great; a boss loses 12% at most. Costs health and debt |
+| **Grand Symphony** | 60 s | Four movements in 12 s for everyone within 24 blocks while you walk: 5, 8, 12 and 30 damage, and the fates that wait in them wake. The woman who leads gives it her colour: threads and healing, weaves, or judgement. Costs debt |
+| **New Fate** | 4 min | One of three futures, lived for 2 min with its gift and its price, or until the eye closes |
+
+### By itself
+
+| Power | What it does |
+| --- | --- |
+| **Fate Sensation** | a sound and a shiver about 1 s before a hit that would take a quarter of the health you have left |
+| **Danger Premonition** | what is aimed at you within 24 blocks glows, for you alone |
+| **Eternal Life** | killed, you are out of the world for 10 s and come back at your anchor (without one, where you died) with half your health and everything you had. Every 20 min |
+| **Read Ahead** (unsealed) | a blow from someone you hold a thread of uses one up and misses, at most every 3 s |
+| **Fated Meeting** (unsealed, in the hand) | a foe that flees with your threads on it is brought back before you for one thread, from up to 64 blocks. Never a boss |
+| **Prepared Death** (unsealed) | a killing blow kills a false you: you stand elsewhere with a third of your health, unseen for 6 s. Every 5 min |
+
+A killing blow is answered by The Fork, then Prepared Death, then Eternal Life; one blow spends one of them. Threads: you hold 5 of each
+creature sealed and 9 unsealed, 3 and 5 while the spindle is only carried.
+
+### Unsealed: the three women
+
+Three women stand behind you and one leads. Who leads changes only when her work is done.
+
+| Leads | Her gift | Her work |
+| --- | --- | --- |
+| **The Gatherer** (no arms) | a small River of Fate goes with you, 24 blocks: a foe in it gives up a thread every 2 s and drifts where you look, you and your friends heal 1.5 a second | 9 threads gathered |
+| **The Weaver** (no eyes) | each of your blows has a 35% chance to sew a random weave into the foe, 3 in one | 5 weaves come true |
+| **The Judge** (no head) | her blade is in your hand: each blow goes half past armour, cuts one blessing or ward, and ends what is left below 10% (a boss 4%) | 3 judged: killed, or a boss brought down 15% |
+
+Each full round makes every gift 15% stronger, five rounds at most, until the fight ends.
+
+In full: [threads and sight](FATE_SPINDLE_SIGHT.md), [the Turning](FATE_SPINDLE_TURNING.md), [the Edicts](FATE_SPINDLE_EDICTS.md),
+[escaping death](FATE_SPINDLE_SAVES.md), [music and bending](FATE_SPINDLE_MUSIC.md), [looks and sounds](FATE_SPINDLE_LOOKS.md).
 
 ### Downsides
 
@@ -1610,7 +1663,7 @@ Fate, The Last Edict (five threads), being saved from death, and everything the 
 Code: `FateDebt`, `Backlash`, `Dreamless`, `BlindMusician`, `Eyeless`, `FatedHunter`, `Edicts.BindsWriter`; a power pays through the first two (`SpindlePrices`).
 
 Every number, how they add up and what the balance pass changed: [FATE_SPINDLE_TUNING.md](FATE_SPINDLE_TUNING.md) (`SpindleTuning`). Code: `item/artifacts/uniqueness/fate_spindle/`; the parts
-join in `SpindleWiring`, the abilities in `SpindlePowers`. Tests: `-PonlyTests=fate_spindle`.
+join in `SpindleWiring`, the abilities in `SpindlePowers`. Tests: `-PonlyTests=fate_spindle_*`, and because shared code was touched `blade_of_fate`, `deeds_*` and `last_hourglass`.
 
 ### The spindle in the hand
 
