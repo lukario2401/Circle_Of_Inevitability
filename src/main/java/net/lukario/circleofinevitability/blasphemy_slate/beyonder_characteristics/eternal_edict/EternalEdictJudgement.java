@@ -652,6 +652,15 @@ public final class EternalEdictJudgement {
         return true;
     }
 
+    /**
+     * Eternal Life would catch this blow: she is the Goddess, enough others live near, and nothing forbids it. Only asks. For a save that
+     * is asked before this one and would rather not be spent (The Fate Spindle's own).
+     */
+    public static boolean wouldNotDie(ServerPlayer player, @Nullable DamageSource source) {
+        return player.level() instanceof ServerLevel sl && EternalEdict.isEternalEdict(player, EternalEdict.ETERNAL_EDICT)
+                && DeathSaves.check(player, source).rules(Decree.Rule.RESURRECTION).ok() && livesAround(player, sl) >= LIVES[step(player)];
+    }
+
     /** How often they came back lately (the last step holds for every later one). */
     static int step(Player player) {
         if (!Timers.kept(player).active(RETURNED)) return 0;
