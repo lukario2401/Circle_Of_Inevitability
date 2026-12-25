@@ -497,14 +497,17 @@ public final class ModelFxRenderer {
         @Override
         public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float partialTick) {
             // not culled by the frustum: a model can reach far from its anchor (as before)
-            return new ModelState(collect(this.particles, camera, partialTick));
+            return new ModelState(collect(this.particles, camera, partialTick), LiveLooks.collect(camera, partialTick));
         }
     }
 
-    private record ModelState(List<Drawn> drawn) implements ParticleGroupRenderState {
+    /** live: what the client draws by itself this frame (LiveLooks), or null. */
+    private record ModelState(List<Drawn> drawn, LiveLooks.Frame live) implements ParticleGroupRenderState {
 
         @Override
         public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+            // (between the solid models, which water and threads lie over, and what is see-through)
+            if (live != null) live.submit(submitNodeCollector, ORDER);
             if (drawn.isEmpty()) return;
             PoseStack identity = new PoseStack(); // the corners are already camera-relative
             boolean anyNormal = false, anySeeThrough = false;

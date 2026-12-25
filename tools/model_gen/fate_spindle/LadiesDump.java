@@ -1,0 +1,117 @@
+package net.lukario.circleofinevitability.client.fate_spindle;
+
+import net.lukario.circleofinevitability.particles.fx.LiveMesh;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.List;
+import java.util.StringTokenizer;
+
+/**
+ * Runs the game's own classes for what stands round the bearer of the Fate Spindle and writes out the faces they make, for
+ * ladies_preview.py (which says how to build it). It reads what to do from standard input, a line for each thing; "draw" writes the
+ * three meshes (solid, soft, glow) of a picture: for each the number of faces, then for each corner x y z u v nx ny nz (floats),
+ * its colour and its light (ints).
+ */
+public final class LadiesDump {
+
+    private static final LiveMesh[] MESHES = {new LiveMesh(), new LiveMesh(), new LiveMesh()};
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
+        DataOutputStream out = new DataOutputStream(System.out);
+        double cx = 0, cy = 0, cz = 0;
+        for (String line; (line = in.readLine()) != null; ) {
+            StringTokenizer t = new StringTokenizer(line);
+            if (!t.hasMoreTokens()) continue;
+            String what = t.nextToken();
+            double[] v = new double[t.countTokens()];
+            String rest = line.substring(line.indexOf(what) + what.length()).strip();
+            for (int i = 0; i < v.length; i++) {
+                try {
+                    v[i] = Double.parseDouble(t.nextToken());
+                } catch (NumberFormatException e) {
+                    v[i] = Double.NaN;
+                }
+            }
+            switch (what) {
+                case "camera" -> {
+                    for (LiveMesh mesh : MESHES) mesh.clear();
+                    cx = v[0];
+                    cy = v[1];
+                    cz = v[2];
+                }
+                // one woman by herself: which, lit, age, done, of, pulse, round, x, z, yaw, drag ahead
+                case "lady" -> {
+                    LadiesFigure.Stance s = new LadiesFigure.Stance();
+                    s.lit = (float) v[1];
+                    s.age = (float) v[2];
+                    s.done = (int) v[3];
+                    s.of = (int) v[4];
+                    s.pulse = (float) v[5];
+                    s.round = (float) v[6];
+                    s.dragZ = (float) v[10];
+                    double[] her = {v[7], 0, v[8], v[9], 1};
+                    draw((int) v[0], s, her, cx, cy, cz);
+                }
+                case "three" -> three(v, cx, cy, cz);
+                case "draw" -> write(out);
+                default -> throw new IOException("What is '" + line + "'?");
+            }
+        }
+        out.flush();
+    }
+
+    private static void draw(int lady, LadiesFigure.Stance s, double[] her, double cx, double cy, double cz) {
+        for (LiveMesh mesh : MESHES) LadiesPlaces.stand(mesh, her, cx, cy, cz);
+        LadiesFigure.draw(MESHES[0], MESHES[1], MESHES[2], lady, s);
+        for (LiveMesh mesh : MESHES) mesh.pop();
+    }
+
+    /**
+     * All three behind a bearer at x, z looking along yaw who has walked so fast (blocks a tick, straight ahead): x, z, yaw, lead (-1 none), round, done,
+     * of, pulse (0 or 1), world light 0..1, own camera (0 or 1), speed, ticks since this one leads, turned (0 or 1)
+     */
+    private static void three(double[] v, double cx, double cy, double cz) {
+        LadiesPlaces places = new LadiesPlaces();
+        places.stands = true;
+        places.lead = v.length > 13 ? (int) v[13] : (int) v[3];
+        places.rounds = (int) v[4];
+        places.done = (int) v[5];
+        places.of = (int) v[6];
+        double a = Math.toRadians(v[2]), speed = v[10];
+        int ticks = 160, since = (int) v[11];
+        for (int i = ticks; i >= 0; i--) {
+            if (i == since) places.lead = (int) v[3];
+            if (i == 2 && v[7] > 0) places.works(places.lead);
+            if (i == 6 && v[12] > 0) places.turns();
+            places.tick(v[0] + Math.sin(a) * speed * i, 0, v[1] - Math.cos(a) * speed * i, (float) v[2]);
+        }
+        for (int lady = 0; lady < 3; lady++) {
+            double[] her = places.where(lady, 1);
+            float shown = LadiesPlaces.shown(her, cx, cy, cz, v[9] > 0, v[0], 0, v[1]);
+            draw(lady, places.stance(lady, 1, shown, 1, (float) v[8]), her, cx, cy, cz);
+        }
+    }
+
+    private static void write(DataOutputStream out) throws IOException {
+        for (LiveMesh mesh : MESHES) {
+            out.writeInt(mesh.faces());
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream(mesh.faces() * 160);
+            DataOutputStream data = new DataOutputStream(bytes);
+            mesh.write((x, y, z, u, w, nx, ny, nz, argb, light) -> {
+                try {
+                    for (float f : List.of(x, y, z, u, w, nx, ny, nz)) data.writeFloat(f);
+                    data.writeInt(argb);
+                    data.writeInt(light);
+                } catch (IOException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            out.write(bytes.toByteArray());
+        }
+    }
+}
