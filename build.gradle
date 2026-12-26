@@ -198,6 +198,9 @@ tasks.withType(JavaCompile).configureEach {
     // Use the UTF-8 charset for Java compilation
     // This is done by default in Java 18+, but this ensures it no matter the Java or Gradle version
     options.encoding = 'UTF-8'
+    // If Gradle runs on another Java version, the compiler gets its own process with its own 512 MB default.
+    // Keep this in step with org.gradle.jvmargs in gradle.properties.
+    options.forkOptions.memoryMaximumSize = '2g'
 }
 
 // Standalone data and serialization checks; no Minecraft client or server needs to start.
