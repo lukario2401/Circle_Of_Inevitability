@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -326,7 +327,27 @@ public final class PrimogenitorValleyGameTests {
         h.assertTrue(back.isAlive() && back.getHealth() == back.getMaxHealth() && back.getUUID().equals(id), "Whole, and the same one");
         h.assertTrue(PrimogenitorValley.rise(p, at, sl) == null, "Only once");
         back.discard();
+        h.assertTrue(risenBeyonder(h, p, true), "Its characteristic lay there, and is in it again");
+        h.assertFalse(risenBeyonder(h, p, false), "Somebody took it: there are never two");
         h.succeed();
+    }
+
+    /** A pet of a Pathway dies and is raised, with what fell from it still there or not. Is it a Beyonder again (and nothing lies there any more)? */
+    private static boolean risenBeyonder(GameTestHelper h, ServerPlayer p, boolean lies) {
+        ServerLevel sl = h.getLevel();
+        Wolf wolf = mob(h, EntityTypes.WOLF, 1.5, 2);
+        wolf.tame(p);
+        BeyonderMobs.make(wolf, "Sun", 5);
+        Vec3 at = wolf.position();
+        wolf.hurtServer(sl, wolf.damageSources().genericKill(), 1000);
+        List<ItemEntity> fell = sl.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(4), one -> one.isAlive() && one.getItem().has(ModDataComponents.CHARACTERISTIC.get()));
+        h.assertTrue(fell.size() == 1, "One characteristic falls: " + fell);
+        if (!lies) fell.getFirst().discard();
+        LivingEntity back = PrimogenitorValley.rise(p, at, sl);
+        h.assertTrue(back != null && !fell.getFirst().isAlive(), "It is back, and nothing lies there");
+        boolean beyonder = BeyonderMobs.isBeyonder(back);
+        back.discard();
+        return beyonder;
     }
 
     /** An ordinary creature is a child for good. A Beyonder fights for them for a while and lives. A player cannot strike them. */

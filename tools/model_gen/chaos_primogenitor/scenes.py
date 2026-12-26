@@ -35,6 +35,7 @@ PATHWAY = 'blasphemy_slate/beyonder_characteristics/chaos_primogenitor/'
 SOURCES = ['combat/SpellFx', PATHWAY + 'PrimogenitorFx', PATHWAY + 'PrimogenitorFxPreview']
 SOURCES += [PATHWAY + 'PrimogenitorFxForms', PATHWAY + 'PrimogenitorFxFormsPreview']
 SOURCES += [PATHWAY + 'PrimogenitorFxHigher', PATHWAY + 'PrimogenitorFxHigherPreview']
+SOURCES += [PATHWAY + 'PrimogenitorFx' + n for n in ('Highest', 'Giants', 'Universe', 'HighestPreview')]
 REEL = 'net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.Reel'
 SHEETS = {                                                             # scenes_NAME.png: what begins with these, or name:ticks[@you]
     'life': ['life_drawn', 'blood_pays', 'open_wound'],
@@ -64,6 +65,13 @@ SHEETS.update({f'higher_{k}': v for k, v in {                          # keys 5 
     'first_person_1': ['shriek:12,32,36,42:480x270@you', 'everywhere_shriek:4@you', 'curse:12@you', 'wings:6,10,30@you', 'feathers:4,10@you', 'summon_devil:30@you', 'possessed_you:12@you', 'egg_hatches:246@you'],
     'first_person_2': ['paramita_wilderness:8,18,30,44,110,254:480x270@you', 'paramita_orchard:110@you', 'paramita_underworld:110@you', 'paramita_black_lake:110@you', 'paramita_eyrie:110@you', 'carriage:14@you', 'pomelo:10,16,60@you'],
     'first_person_3': ['conceives:30,54:480x270@you', 'god_sun:30@you', 'god_mind:30@you', 'cry_sun:22,48@you', 'cry_storm:48@you', 'cry_winter:48@you', 'cry_night:48@you', 'cry_grave:48@you', 'cry_war:48@you', 'cry_stars:62@you', 'cry_fate:48@you', 'cry_mind:62@you', 'shed:14@you', 'carried_on:14@you']}.items()})
+SHEETS.update({f'highest_{k}': v for k, v in {                         # key 7 (C4)
+    'pillar': ['pillar:6,14,20,23,26,32,60,150,275,290,300,330:480x400'], 'reality': ['only_real', 'spirit_wakes', 'armour_closes'], 'weapons': ['arms_itself', 'weapon_learns'],
+    'giants_1': ['giant_stone', 'giant_earth', 'giant_metal'], 'giants_2': ['giant_ice', 'giant_wood'], 'laws': ['law_'], 'life_1': ['proliferates', 'twin', 'overgrows'], 'life_2': ['revokes', 'revoked_partly', 'truly_rises', 'another_self', 'self_sleeps'],
+    'sin_1': ['attacks_live', 'sword_bites', 'original_sin'], 'sin_2': ['sins', 'sin_takes_'], 'creatures': ['creature_'], 'unborn': ['unborn', 'unborn_breaks'],
+    'universe': ['universe:5,40,100,160,220,262,284,292,300,312,330:480x400', 'universe_hurt:52,55'], 'universe_born': ['universe_born:62,66,69,72,78,90,96,102,110,130,170,250:480x400', 'newborn'],
+    'first_person_1': ['pillar:14,23,60:480x270@you', 'spirit_wakes:20@you', 'giant_stone:40@you', 'arms_itself:26,40@you', 'weapon_learns:43,70@you', 'proliferates:14,30@you', 'attacks_live:20,46,60@you', 'original_sin:10,60@you'],
+    'first_person_2': ['universe:40,200:480x270@you', 'universe_born:65,72,90,100,112,150,250@you']}.items()})
 # the Mythical Forms (NAME_flies, NAME_walks: they go, on the spot, from tick 90 on)
 SHEETS.update({f'forms_{k}': v for k, v in {
     '4': ['form_4:8,20,32,44,120,206,214,224:640x640', 'form_4_flies:80,98,104,109,114'], '3': ['form_3:8,20,32,44,120,206,214,224:640x640', 'form_3_flies:80,98,104,109,114'],
@@ -75,6 +83,8 @@ TALL = {'form_4': 8, 'form_3': 8, 'form_2': 12, 'form_1': 9, 'form_0': 12, 'seed
 theirs.EYES.update({name: high * .9 for name, high in TALL.items()})
 # creatures that have a step walk on the spot
 _STEPS = ' @Override public Vec3 getDeltaMovement() { return System.getenv("STAND") != null ? Vec3.ZERO : new Vec3(0, 0, .1); }'
+_HELD = ' @Override public net.minecraft.world.item.ItemStack getMainHandItem() { return net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.Reel.sword(); }'
+_STEPS += _HELD                                                        # and all hold a sword (key 7 takes it from them: LooseItem in film/stubs)
 TRUNK = ('merge', 'tree_')                                             # these play on a trunk: a post of bark, 3 blocks high, 2 blocks ahead
 
 
@@ -101,6 +111,7 @@ def play(folder, *names):
     stub, tails = 'net/lukario/circleofinevitability/combat/', os.path.join(HERE, '../tail_devourer/film/stubs')
     files = [os.path.join(pretend, 'Film.java'), os.path.join(THEIRS, 'film/stubs', stub + 'Later.java'), *[os.path.join(tails, stub + n + '.java') for n in ('Spells', 'FogVeil')],
              os.path.join(THEIRS, 'film/stubs', stub.replace('combat', 'status') + 'HiddenBody.java'), os.path.join(tails, stub.replace('combat', 'status') + 'GiantForm.java'), os.path.join(HERE, 'film/java/Reel.java'), *[os.path.join(film.JAVA, s + '.java') for s in SOURCES]]
+    files = [f for f in files if not f.endswith('FogVeil.java')] + [os.path.join(HERE, 'film/stubs', stub + n + '.java') for n in ('FogVeil', 'LooseItem')]
     for command in ([tool + 'javac', '-nowarn', '-proc:none', '-encoding', 'UTF-8', '-cp', path, '-d', out, *files],
                     [tool + 'java', '--enable-native-access=ALL-UNNAMED', '-cp', out + os.pathsep + path, REEL, folder, *names]):
         done = subprocess.run(command, env=env, cwd=folder, capture_output=True, text=True)
@@ -121,6 +132,27 @@ class Trunk:
 
 
 _strip, _scene = film.strip, film.scene
+_frame = film.frame
+
+
+def frame(sent, now, eye, target, size, fov, who, bodies):
+    """What hangs on a loose item (LooseItem in film/stubs) goes where that item is; a sky hangs round whoever looks (the camera is body 9)."""
+    ways, seen = {}, []
+    for e in sent:
+        if e['kind'] == 'move' and e['tag'].startswith('loose_') and e['t'] <= now:
+            ways[int(e['tag'][6:])] = e['at']
+    for e in sent:
+        on = e.get('follow', -1)
+        if e['kind'] == 'model' and (on in ways or on == 9):
+            at = ways[on] if on in ways else [eye[0], eye[1] - 1.62, eye[2]]
+            e = {**e, 'follow': -1, 'at': [a + b for a, b in zip(at, e['offset'])]}
+        elif e['kind'] == 'clear' and (on in ways or on == 9):
+            e = {**e, 'follow': -1}
+        seen.append(e)
+    return _frame(seen, now, eye, target, size, fov, who, bodies)
+
+
+film.frame = frame
 film.HIGH['pig'] = .9                                                  # a pig as the game has it (theirs is 1.4 high)
 
 

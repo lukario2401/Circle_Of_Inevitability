@@ -51,6 +51,59 @@ public class Reel {
         }
         forms(f, Arrays.copyOfRange(a, 1, a.length));
         higher(f, Arrays.copyOfRange(a, 1, a.length));
+        highest(f, Arrays.copyOfRange(a, 1, a.length));
+    }
+
+    /** Key 7 (PrimogenitorFxHighestPreview): the first Shot whose prefix fits counts. */
+    static final double[] HOUSE = {-17, 6, -14, 0, 11, 18, 74}, GIANT = {-7.5, 3.4, -1.5, 0, 2.4, 6, 58}, COSMOS = {9, 5.4, -11, 0, 4.4, 0, 60};
+    static final List<Shot> HIGHEST_SHOTS = List.of(
+        new Shot("pillar", 7, "you", "6,14,20,23,26,32,60,150,275,290,300,330", HOUSE), new Shot("only_real", 3.4, "both", "2,5,12,22", CLOSE), new Shot("spirit_wakes", 3.4, "both", "4,8,14,30", CLOSE), new Shot("arms_itself", 3.6, "both", "4,10,16,20,24,30,36,40,43,60,120,150", -3.4, 3.0, .4, 0, 1.2, 3.6, 54),
+        new Shot("armour_closes", 3.4, "both", "3,8,22,60", CLOSE), new Shot("weapon_learns", 3.2, "both", "6,30,42,44,48,56", 3.4, 2.8, -2.2, 0, 1.2, 1.6, 56), new Shot("giant_", 6, "figure", "4,10,20,30,44,48,63,65,72,164,172,190", GIANT),
+        new Shot("law_distance", 9, "both", "3,8,16,26", 9, 5, -1, 0, .6, 4.6, 58), new Shot("law_stone", 3.4, "both", "3,8,30,42", CLOSE), new Shot("law_edges", 3.4, "both", "4,10,24,50", -2.2, 2.4, .8, 0, 2.0, 3.4, 54), new Shot("law_", 3.4, "both", "4,10,24,50", CLOSE),
+        new Shot("proliferates", 6, "both", "6,14,22,30,38,50", 20, 17, -22, 0, 0, 4, 64), new Shot("twin", 3.4, "none", "4,10,17,24,28", CLOSE), new Shot("overgrows", 3.4, "both", "6,30,80,190", CLOSE), new Shot("revokes", 4.2, "both", "4,8,14,20,25,40", BOTH), new Shot("revoked_partly", 4.2, "both", "6,14,20,26", BOTH),
+        new Shot("truly_rises", 3.6, "both", "5,14,22,30,50,92", -3.6, 2.9, -.2, 0, 1.0, 3.6, 58), new Shot("another_self", 3.4, "both", "8,17,26,40,56", -1.9, 2.4, .8, 0, 1.7, 3.2, 48), new Shot("self_sleeps", 3.4, "both", "4,12,26,34", -1.9, 2.4, .8, 0, 1.6, 3.2, 48),
+        new Shot("attacks_live", 6, "you", "4,14,28,44,49,54,62,64", -2.6, 2.5, 4.2, 0, 1.1, .6, 54), new Shot("sword_bites", 3.0, "both", "2,5,8,12,20,30", -2.2, 2.0, 1.0, 0, 1.0, 3, 46), new Shot("original_sin", 9, "both", "6,14,24,34,60,140", 14, 11, 17, 0, 1, 0, 64),
+        new Shot("sins", 3.0, "both", "12,52,92,132,172,212,252", -1.2, 2.5, .4, 0, 2.2, 3, 46), new Shot("sin_takes_", 3.2, "both", "6,12,18,24,32", -2.4, 2.3, .6, 0, 1.4, 3.2, 54), new Shot("creature_", 2.6, "figure", "3,8,24,31", -1.3, 1.2, 1.0, 0, .3, 2.6, 46),
+        new Shot("unborn_breaks", 3.4, "both", "30,70,90,94,100", CLOSE), new Shot("unborn", 3.4, "both", "10,43,60,90,130,170,215,232,260", CLOSE), new Shot("universe_born", 5, "you", "62,66,69,72,78,90,96,102,110,130,170,250", 10, 5, -13, 0, 4.2, 0, 66),
+        new Shot("universe_hurt", 5, "you", "52,55", COSMOS), new Shot("universe", 5, "you", "5,40,100,160,220,262,284,292,300,312,330", COSMOS), new Shot("newborn", 3.4, "both", "6,14,60", -2.2, 2.4, .8, 0, 1.6, 3.4, 50));
+
+    /** What everybody holds in this world: a sword (only that it is not nothing counts). */
+    private static net.minecraft.world.item.ItemStack held;
+    public static net.minecraft.world.item.ItemStack sword() {
+        if (held == null) try {
+            var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            f.setAccessible(true);
+            var unsafe = (sun.misc.Unsafe) f.get(null);
+            held = (net.minecraft.world.item.ItemStack) unsafe.allocateInstance(net.minecraft.world.item.ItemStack.class);
+            for (var field : net.minecraft.world.item.ItemStack.class.getDeclaredFields()) {
+                if (field.getName().equals("count")) unsafe.putInt(held, unsafe.objectFieldOffset(field), 1);
+                if (field.getType() == net.minecraft.core.Holder.class) unsafe.putObject(held, unsafe.objectFieldOffset(field), net.minecraft.world.item.Items.STICK.builtInRegistryHolder());
+            }
+        } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        return held;
+    }
+
+    /** So large is this body from now on. */
+    private static void size(net.minecraft.world.entity.LivingEntity one, float wide, float high) {
+        try {
+            var size = net.minecraft.world.entity.Entity.class.getDeclaredField("dimensions");
+            size.setAccessible(true);
+            size.set(one, net.minecraft.world.entity.EntityDimensions.scalable(wide, high));
+        } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+    }
+
+    private static void highest(File f, String... names) throws Exception {
+        for (PrimogenitorFxPreview.Show show : PrimogenitorFxHighestPreview.SHOWS) {
+            if (names.length > 0 && Arrays.stream(names).noneMatch(show.name()::startsWith)) continue;
+            Shot shot = HIGHEST_SHOTS.stream().filter(s -> show.name().startsWith(s.prefix)).findFirst().orElseThrow(() -> new RuntimeException("no Shot for " + show.name()));
+            boolean figure = shot.bodies.equals("figure");
+            Film.film(f, show.name(), show.ticks(), figure ? "both" : shot.bodies, System.getenv("PIG") != null, shot.far, "camera", camera(shot), shot.shots, (sl, you, t) -> {
+                if (figure) HiddenBody.hide(t, show.ticks());
+                if (show.group().equals("giants")) size(t, 2.6f, 5);
+                if (show.group().equals("beasts")) size(t, 0.42f, 0.6f);
+                show.play().play(sl, you, System.getenv("SELF") != null ? you : t);
+            });
+        }
     }
 
     /** Keys 5 and 6 (PrimogenitorFxHigherPreview): the first Shot whose prefix fits counts. */

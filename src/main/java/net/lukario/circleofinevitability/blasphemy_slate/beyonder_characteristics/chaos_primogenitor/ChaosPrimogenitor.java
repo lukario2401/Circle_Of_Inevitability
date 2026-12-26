@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
@@ -139,7 +140,7 @@ public final class ChaosPrimogenitor {
         entry(SPELLMASTER_KEY, "new_life_ritual", "New Life Ritual", SPELLMASTER, 300, 20, PrimogenitorCurses::newLifeRitual,
                 "A stone woman opens her cloak. You, or the friend you look at, step in and are born anew: no curse, seal, mark, disease or thread that anyone had on you is left.");
         entry(SPELLMASTER_KEY, "command_evil", "Command Evil", SPELLMASTER, 200, 10, PrimogenitorCurses::commandEvil,
-                "The undead or evil creature you look at obeys you for a minute. Two at once, four from Sequence 5. From Sequence 4 strong ones and demons too.");
+                "The undead or evil creature you look at obeys you for a minute. Two at once, four from Sequence 5. Only what has 60 health or less, and no demon; from Sequence 4 strong ones and demons too.");
         // Sower
         SOWER_KEY.group("Seeds");
         entry(SOWER_KEY, "sow", "Sow", SOWER, 500, 10, PrimogenitorSower::sow,
@@ -218,6 +219,7 @@ public final class ChaosPrimogenitor {
                 "A seed of light over your head: the universe after this one. Feed it with what dies, with your children and your Life. When it is born every enemy in reach burns and you and your friends are newborn. It can be broken before. Hold sneak to send it your children and your Life.");
         ORIGIN_KEY.free(PrimogenitorUniverse::isUp);              // letting it be born
         PARTS.forEach(PrimogenitorPart::setUp);
+        net.lukario.circleofinevitability.menu.AbilityGuide.addNotes(PATHWAY, PrimogenitorGuide::notes);
     }
 
     private static AbilityWheel wheel(String id, String title) {
@@ -331,9 +333,20 @@ public final class ChaosPrimogenitor {
             return false;
         }
 
+        /** A player's own saves come first. */
         @SubscribeEvent(priority = Priority.LOW)
         public static boolean onPrimogenitorDying(LivingDeathEvent event) {
-            if (event.getEntity().level().isClientSide()) return false;
+            return !(event.getEntity() instanceof Mob) && isAnswered(event.getEntity(), event);
+        }
+
+        /** Early: a moment later a child or a summon that dies has lost its strings (status/Marionette) and is nobody's friend any more. */
+        @SubscribeEvent(priority = Priority.HIGH)
+        public static boolean onPrimogenitorMobDying(LivingDeathEvent event) {
+            return event.getEntity() instanceof Mob && isAnswered(event.getEntity(), event);
+        }
+
+        private static boolean isAnswered(LivingEntity one, LivingDeathEvent event) {
+            if (one.level().isClientSide()) return false;
             for (PrimogenitorPart part : PARTS) if (part.dying(event)) return true;
             return false;
         }

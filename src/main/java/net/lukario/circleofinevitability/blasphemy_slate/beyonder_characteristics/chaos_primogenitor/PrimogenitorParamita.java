@@ -10,6 +10,7 @@ import net.lukario.circleofinevitability.combat.Seclusion;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.root.Root;
 import net.lukario.circleofinevitability.status.Burial;
 import net.lukario.circleofinevitability.status.Flight;
 import net.lukario.circleofinevitability.status.HiddenBody;
@@ -317,8 +318,11 @@ final class PrimogenitorParamita implements PrimogenitorPart {
 
     private static void back(Land land, UUID id, Vec3 spot) {
         if (!(land.sl.getEntity(id) instanceof LivingEntity one) || !one.isAlive() || !land.covers(one.position())) return;
+        if (Burial.isBuried(one)) {                                                 // nobody is held under a lake that is gone
+            Burial.release(one);
+            Root.remove(one);
+        }
         if (one.isPassenger() || one.position().distanceToSqr(spot) < 1) return;    // it goes with whatever carries it
-        Burial.release(one);
         Vec3 room = roomFor(one, land.sl, spot);
         Teleport.of(one).ignoringTeleportRoots().fallGuard(SOFT_LANDING).go(land.sl, room == null ? spot : room);
     }

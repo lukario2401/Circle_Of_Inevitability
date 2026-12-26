@@ -1060,7 +1060,7 @@ def _limb(m, name, pts, r0, r1, segs=9, look='@oak_hide', power=.8, off=0.0, end
         sizes.append(r)
         if i:
             long.append(long[-1] + float(np.linalg.norm(p - pts[i - 1])))
-        grid.append([p + (x * math.cos(-q / segs * TAU) + y * math.sin(-q / segs * TAU)) * r * (1 + .07 * math.sin(q * 2.6 + i)) for q in range(segs)])
+        grid.append([p + (x * math.cos(q / segs * TAU) + y * math.sin(q / segs * TAU)) * r * (1 + .07 * math.sin(q * 2.6 + i)) for q in range(segs)])
     share = _bark((r0 + r1) / 2)
 
     def pic(r, c):

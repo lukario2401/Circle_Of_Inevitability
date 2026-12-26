@@ -13754,5 +13754,2787 @@
         "attenuation_distance": 128
       }
     ]
+  },
+  "chaos_primogenitor.life_drawn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.life_drawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/life_drawn_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/life_drawn_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/life_drawn_3"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/life_drawn_4"
+      }
+    ]
+  },
+  "chaos_primogenitor.blood_pays": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.blood_pays",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blood_pays"
+      }
+    ]
+  },
+  "chaos_primogenitor.intimidate": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.intimidate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/intimidate"
+      }
+    ]
+  },
+  "chaos_primogenitor.cowed": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cowed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cowed_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cowed_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cowed_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.merciless_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.merciless_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merciless_0_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merciless_0_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merciless_0_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.merciless_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.merciless_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merciless_1_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merciless_1_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merciless_1_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.shield_held": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shield_held",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_held"
+      }
+    ]
+  },
+  "chaos_primogenitor.shield_takes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shield_takes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_takes_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_takes_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_takes_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.shield_thrown": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shield_thrown",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_thrown"
+      }
+    ]
+  },
+  "chaos_primogenitor.shield_lands": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shield_lands",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_lands_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shield_lands_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.shakedown": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shakedown",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shakedown"
+      }
+    ]
+  },
+  "chaos_primogenitor.exit_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.exit_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/exit_0"
+      }
+    ]
+  },
+  "chaos_primogenitor.exit_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.exit_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/exit_1"
+      }
+    ]
+  },
+  "chaos_primogenitor.prune_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.prune_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/prune_0_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/prune_0_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/prune_0_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.prune_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.prune_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/prune_1_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/prune_1_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.mow": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.mow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/mow_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/mow_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/mow_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.reaped": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.reaped",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/reaped_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/reaped_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/reaped_3"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/reaped_4"
+      }
+    ]
+  },
+  "chaos_primogenitor.bed": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bed"
+      }
+    ]
+  },
+  "chaos_primogenitor.bed_picked": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bed_picked",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bed_picked_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bed_picked_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.bed_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bed_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bed_ends"
+      }
+    ]
+  },
+  "chaos_primogenitor.concoct": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.concoct",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/concoct"
+      }
+    ]
+  },
+  "chaos_primogenitor.bottle_drunk": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bottle_drunk",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bottle_drunk_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bottle_drunk_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.bottle_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bottle_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bottle_breaks_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bottle_breaks_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.breath_stops": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.breath_stops",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/breath_stops"
+      }
+    ]
+  },
+  "chaos_primogenitor.hedge": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.hedge",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hedge"
+      }
+    ]
+  },
+  "chaos_primogenitor.hedge_pricks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.hedge_pricks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hedge_pricks_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hedge_pricks_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hedge_pricks_3"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hedge_pricks_4"
+      }
+    ]
+  },
+  "chaos_primogenitor.hedge_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.hedge_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hedge_ends"
+      }
+    ]
+  },
+  "chaos_primogenitor.circle_drawn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.circle_drawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/circle_drawn"
+      }
+    ]
+  },
+  "chaos_primogenitor.circle_lights": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.circle_lights",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/circle_lights_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/circle_lights_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/circle_lights_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.circle_keeps": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.circle_keeps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/circle_keeps"
+      }
+    ]
+  },
+  "chaos_primogenitor.circle_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.circle_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/circle_ends"
+      }
+    ]
+  },
+  "chaos_primogenitor.lands_wake": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.lands_wake",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/lands_wake",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.captive_gives": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.captive_gives",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/captive_gives_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/captive_gives_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/captive_gives_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.lands_end": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.lands_end",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/lands_end",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.soul_gone": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.soul_gone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/soul_gone"
+      }
+    ]
+  },
+  "chaos_primogenitor.soul_comes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.soul_comes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/soul_comes"
+      }
+    ]
+  },
+  "chaos_primogenitor.blood_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.blood_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blood_rises"
+      }
+    ]
+  },
+  "chaos_primogenitor.blood_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.blood_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blood_strikes_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blood_strikes_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blood_strikes_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.corpse_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.corpse_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/corpse_rises"
+      }
+    ]
+  },
+  "chaos_primogenitor.blood_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.blood_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blood_falls"
+      }
+    ]
+  },
+  "chaos_primogenitor.armour": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.armour",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/armour"
+      }
+    ]
+  },
+  "chaos_primogenitor.armour_bursts": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.armour_bursts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/armour_bursts"
+      }
+    ]
+  },
+  "chaos_primogenitor.life_burning": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.life_burning",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/life_burning_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/life_burning_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.burns_itself": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.burns_itself",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/burns_itself"
+      }
+    ]
+  },
+  "chaos_primogenitor.evil_word": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.evil_word",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/evil_word",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.word_racing_heart": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.word_racing_heart",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/word_racing_heart"
+      }
+    ]
+  },
+  "chaos_primogenitor.word_headache": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.word_headache",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/word_headache"
+      }
+    ]
+  },
+  "chaos_primogenitor.word_blurred_eyes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.word_blurred_eyes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/word_blurred_eyes"
+      }
+    ]
+  },
+  "chaos_primogenitor.word_nosebleed": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.word_nosebleed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/word_nosebleed"
+      }
+    ]
+  },
+  "chaos_primogenitor.word_spinning_head": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.word_spinning_head",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/word_spinning_head"
+      }
+    ]
+  },
+  "chaos_primogenitor.black_flame": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.black_flame",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/black_flame_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/black_flame_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.black_flame_leaps": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.black_flame_leaps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/black_flame_leaps_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/black_flame_leaps_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.statue": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.statue",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/statue"
+      }
+    ]
+  },
+  "chaos_primogenitor.reborn_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.reborn_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/reborn_0"
+      }
+    ]
+  },
+  "chaos_primogenitor.reborn_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.reborn_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/reborn_1"
+      }
+    ]
+  },
+  "chaos_primogenitor.command": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.command",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/command"
+      }
+    ]
+  },
+  "chaos_primogenitor.seed_flies": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.seed_flies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_flies_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_flies_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_flies_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.seed_dies": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.seed_dies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_dies_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_dies_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.seed_leaps": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.seed_leaps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_leaps_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_leaps_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.born": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.born",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/born_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/born_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.grown_up": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.grown_up",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/grown_up_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/grown_up_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.child_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.child_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/child_falls_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/child_falls_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.second_heart": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.second_heart",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/second_heart_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/second_heart_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.heart_takes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.heart_takes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/heart_takes"
+      }
+    ]
+  },
+  "chaos_primogenitor.tree_hears": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.tree_hears",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/tree_hears"
+      }
+    ]
+  },
+  "chaos_primogenitor.nest": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nest",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nest_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nest_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.nest_ready": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nest_ready",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nest_ready"
+      }
+    ]
+  },
+  "chaos_primogenitor.harvest": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.harvest",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/harvest",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.torn_out_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.torn_out_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/torn_out_0_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/torn_out_0_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.torn_out_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.torn_out_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/torn_out_1_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/torn_out_1_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.bestow": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bestow",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bestow"
+      }
+    ]
+  },
+  "chaos_primogenitor.bestow_burns": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.bestow_burns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/bestow_burns"
+      }
+    ]
+  },
+  "chaos_primogenitor.blooms": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.blooms",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/blooms"
+      }
+    ]
+  },
+  "chaos_primogenitor.surgery": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.surgery",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/surgery_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/surgery_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.surgery_done_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.surgery_done_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/surgery_done_0"
+      }
+    ]
+  },
+  "chaos_primogenitor.surgery_done_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.surgery_done_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/surgery_done_1"
+      }
+    ]
+  },
+  "chaos_primogenitor.stands_on": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.stands_on",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/stands_on"
+      }
+    ]
+  },
+  "chaos_primogenitor.merge_in": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.merge_in",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merge_in_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merge_in_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.merge_out": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.merge_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merge_out_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/merge_out_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.teem": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.teem",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/teem_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/teem_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/teem_3"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/teem_4"
+      }
+    ]
+  },
+  "chaos_primogenitor.supreme_step": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.supreme_step",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_step_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_step_2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_step_3",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_step_4",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.breathes_in": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.breathes_in",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/breathes_in",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.shriek": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shriek",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shriek",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "chaos_primogenitor.shriek_hits": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shriek_hits",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shriek_hits_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shriek_hits_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.shriek_cracks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shriek_cracks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shriek_cracks_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shriek_cracks_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.curse_laid": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.curse_laid",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/curse_laid_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/curse_laid_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.wings_open": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.wings_open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wings_open"
+      }
+    ]
+  },
+  "chaos_primogenitor.wings_beat": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.wings_beat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wings_beat_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wings_beat_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wings_beat_3"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wings_beat_4"
+      }
+    ]
+  },
+  "chaos_primogenitor.wings_fold": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.wings_fold",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wings_fold"
+      }
+    ]
+  },
+  "chaos_primogenitor.feathers": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.feathers",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/feathers_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/feathers_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/feathers_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.feather_hits": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.feather_hits",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/feather_hits_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/feather_hits_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/feather_hits_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.summoned_devil": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summoned_devil",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summoned_devil",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "chaos_primogenitor.summoned_evil_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summoned_evil_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summoned_evil_spirit",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "chaos_primogenitor.summoned_wraith": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summoned_wraith",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summoned_wraith",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "chaos_primogenitor.summoned_star_spawn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summoned_star_spawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summoned_star_spawn",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "chaos_primogenitor.summoned_demons": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summoned_demons",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summoned_demons",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_strikes_devil": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_strikes_devil",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_devil_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_devil_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_devil_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_strikes_evil_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_strikes_evil_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_evil_spirit_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_evil_spirit_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_evil_spirit_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_strikes_wraith": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_strikes_wraith",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_wraith_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_wraith_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_wraith_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_strikes_star_spawn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_strikes_star_spawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_star_spawn_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_star_spawn_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_star_spawn_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_strikes_demons": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_strikes_demons",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_demons_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_demons_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_strikes_demons_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.possessed": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.possessed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/possessed"
+      }
+    ]
+  },
+  "chaos_primogenitor.star_lifts": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.star_lifts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/star_lifts"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_leaves_devil": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_leaves_devil",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_leaves_devil"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_leaves_evil_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_leaves_evil_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_leaves_evil_spirit"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_leaves_wraith": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_leaves_wraith",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_leaves_wraith"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_leaves_star_spawn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_leaves_star_spawn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_leaves_star_spawn"
+      }
+    ]
+  },
+  "chaos_primogenitor.summon_leaves_demons": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.summon_leaves_demons",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/summon_leaves_demons"
+      }
+    ]
+  },
+  "chaos_primogenitor.egg_laid": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.egg_laid",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_laid"
+      }
+    ]
+  },
+  "chaos_primogenitor.egg_struck": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.egg_struck",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_struck_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_struck_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_struck_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.egg_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.egg_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_breaks"
+      }
+    ]
+  },
+  "chaos_primogenitor.egg_stirs": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.egg_stirs",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_stirs_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_stirs_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/egg_stirs_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.hatches": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.hatches",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/hatches",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.unfolds_hand": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.unfolds_hand",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/unfolds_hand"
+      }
+    ]
+  },
+  "chaos_primogenitor.unfolds": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.unfolds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/unfolds",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.folds": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.folds",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/folds",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.pulled_in": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.pulled_in",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pulled_in"
+      }
+    ]
+  },
+  "chaos_primogenitor.paramita_wilderness": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.paramita_wilderness",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_wilderness_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_wilderness_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.paramita_orchard": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.paramita_orchard",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_orchard_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_orchard_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.paramita_underworld": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.paramita_underworld",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_underworld_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_underworld_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.paramita_black_lake": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.paramita_black_lake",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_black_lake_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_black_lake_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.paramita_eyrie": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.paramita_eyrie",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_eyrie_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/paramita_eyrie_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.raven": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.raven",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/raven_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/raven_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/raven_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.dead_rise": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.dead_rise",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/dead_rise_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/dead_rise_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.death_knight": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.death_knight",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/death_knight"
+      }
+    ]
+  },
+  "chaos_primogenitor.orchard_egg": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.orchard_egg",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/orchard_egg_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/orchard_egg_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/orchard_egg_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.underworld_takes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.underworld_takes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/underworld_takes"
+      }
+    ]
+  },
+  "chaos_primogenitor.dragged": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.dragged",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/dragged"
+      }
+    ]
+  },
+  "chaos_primogenitor.eyrie_feather": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.eyrie_feather",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/eyrie_feather_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/eyrie_feather_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/eyrie_feather_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.carriage_comes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.carriage_comes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_comes",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.carriage": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.carriage",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.carriage_runs_over": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.carriage_runs_over",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_runs_over_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_runs_over_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.carriage_leaves": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.carriage_leaves",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carriage_leaves"
+      }
+    ]
+  },
+  "chaos_primogenitor.pomelo": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.pomelo",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pomelo"
+      }
+    ]
+  },
+  "chaos_primogenitor.pomelo_rain": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.pomelo_rain",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pomelo_rain_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pomelo_rain_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pomelo_rain_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.dew": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.dew",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/dew_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/dew_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/dew_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.graves_open": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.graves_open",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/graves_open"
+      }
+    ]
+  },
+  "chaos_primogenitor.friend_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.friend_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/friend_rises"
+      }
+    ]
+  },
+  "chaos_primogenitor.conceives": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.conceives",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/conceives"
+      }
+    ]
+  },
+  "chaos_primogenitor.eats": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.eats",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/eats_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/eats_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/eats_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.goes_out": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.goes_out",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/goes_out"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_sun": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_sun",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_sun"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_storm": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_storm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_storm"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_winter": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_winter",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_winter"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_night": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_night",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_night"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_grave": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_grave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_grave"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_war": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_war",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_war"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_stars": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_stars",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_stars"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_fate"
+      }
+    ]
+  },
+  "chaos_primogenitor.little_god_mind": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.little_god_mind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/little_god_mind"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_sun": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_sun",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_sun_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_sun_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_sun_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_storm": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_storm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_storm_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_storm_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_storm_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_winter": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_winter",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_winter_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_winter_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_winter_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_night": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_night",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_night_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_night_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_night_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_grave": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_grave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_grave_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_grave_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_grave_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_war": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_war",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_war_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_war_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_war_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_stars": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_stars",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_stars_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_stars_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_stars_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_fate_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_fate_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_fate_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.nature_mind": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.nature_mind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_mind_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_mind_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/nature_mind_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_sun": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_sun",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_sun",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_storm": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_storm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_storm",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_winter": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_winter",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_winter",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_night": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_night",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_night",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_grave": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_grave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_grave",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_war": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_war",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_war",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_stars": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_stars",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_stars",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_fate",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.first_cry_mind": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.first_cry_mind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/first_cry_mind",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_sun": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_sun",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_sun_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_sun_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_storm": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_storm",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_storm_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_storm_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_winter": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_winter",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_winter"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_night": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_night",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_night_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_night_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_grave": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_grave",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_grave_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_grave_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_war": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_war",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_war_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_war_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_stars": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_stars",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_stars_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_stars_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_fate": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_fate",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_fate_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_fate_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.cry_takes_mind": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.cry_takes_mind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/cry_takes_mind"
+      }
+    ]
+  },
+  "chaos_primogenitor.shed": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shed",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shed"
+      }
+    ]
+  },
+  "chaos_primogenitor.carried_on": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.carried_on",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/carried_on"
+      }
+    ]
+  },
+  "chaos_primogenitor.form_4": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_3": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_2": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_0",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_ends_4": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_ends_4",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_ends_4",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.form_ends_3": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_ends_3",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_ends_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.form_ends_2": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_ends_2",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_ends_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_ends_1": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_ends_1",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_ends_1",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_ends_0": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_ends_0",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_ends_0",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.wing_beat": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.wing_beat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wing_beat_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wing_beat_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wing_beat_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/wing_beat_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.form_rustles": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_rustles",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_rustles_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_rustles_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_rustles_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.form_hums": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.form_hums",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_hums_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_hums_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/form_hums_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.seed_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.seed_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_falls_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_falls_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.seed_lands": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.seed_lands",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_lands_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_lands_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/seed_lands_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.supreme_lifts": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.supreme_lifts",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_lifts",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.supreme_strains": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.supreme_strains",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_strains_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_strains_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/supreme_strains_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.oak_crown": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.oak_crown",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_crown",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.oak_creaks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.oak_creaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_creaks_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_creaks_2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_creaks_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.oak_rustles": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.oak_rustles",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_rustles_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_rustles_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/oak_rustles_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "chaos_primogenitor.shell_closes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shell_closes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shell_closes",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.shell_cracks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.shell_cracks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/shell_cracks",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.sleeper_breathes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sleeper_breathes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sleeper_breathes_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sleeper_breathes_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.sleeper_heart": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sleeper_heart",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sleeper_heart_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sleeper_heart_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.sleeper_turns": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sleeper_turns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sleeper_turns",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.pillar_falls": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.pillar_falls",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pillar_falls",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.pillar_stands": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.pillar_stands",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pillar_stands",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.only_real": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.only_real",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/only_real_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/only_real_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.pillar_ends": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.pillar_ends",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/pillar_ends",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chaos_primogenitor.spirit_wakes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.spirit_wakes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/spirit_wakes"
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_stone": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_stone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_stone",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_earth": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_earth",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_earth",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_metal": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_metal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_metal",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_ice": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_ice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_ice",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_wood": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_wood",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_wood",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_strikes_stone": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_strikes_stone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_stone_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_stone_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_stone_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_strikes_earth": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_strikes_earth",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_earth_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_earth_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_earth_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_strikes_metal": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_strikes_metal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_metal_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_metal_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_metal_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_strikes_ice": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_strikes_ice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_ice_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_ice_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_ice_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_strikes_wood": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_strikes_wood",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_wood_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_wood_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_strikes_wood_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_falls_stone": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_falls_stone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_falls_stone",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_falls_earth": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_falls_earth",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_falls_earth",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_falls_metal": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_falls_metal",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_falls_metal",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_falls_ice": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_falls_ice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_falls_ice",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.giant_falls_wood": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.giant_falls_wood",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/giant_falls_wood",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.arms_itself": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.arms_itself",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/arms_itself"
+      }
+    ]
+  },
+  "chaos_primogenitor.armour_closes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.armour_closes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/armour_closes"
+      }
+    ]
+  },
+  "chaos_primogenitor.weapon_learns": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.weapon_learns",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/weapon_learns"
+      }
+    ]
+  },
+  "chaos_primogenitor.weapon_strikes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.weapon_strikes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/weapon_strikes_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/weapon_strikes_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/weapon_strikes_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.world_strikes_back_weight": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.world_strikes_back_weight",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_weight_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_weight_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.world_strikes_back_ground": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.world_strikes_back_ground",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_ground_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_ground_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.world_strikes_back_distance": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.world_strikes_back_distance",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_distance_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_distance_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.world_strikes_back_air": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.world_strikes_back_air",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_air_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_air_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.world_strikes_back_edges": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.world_strikes_back_edges",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_edges_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_edges_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.world_strikes_back_stone": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.world_strikes_back_stone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_stone_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/world_strikes_back_stone_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.proliferates": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.proliferates",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/proliferates",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "chaos_primogenitor.twin": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.twin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/twin_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/twin_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.overgrows": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.overgrows",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/overgrows"
+      }
+    ]
+  },
+  "chaos_primogenitor.revokes": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.revokes",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/revokes"
+      }
+    ]
+  },
+  "chaos_primogenitor.revoked_partly": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.revoked_partly",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/revoked_partly"
+      }
+    ]
+  },
+  "chaos_primogenitor.truly_rises": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.truly_rises",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/truly_rises"
+      }
+    ]
+  },
+  "chaos_primogenitor.another_self": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.another_self",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/another_self"
+      }
+    ]
+  },
+  "chaos_primogenitor.self_sleeps": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.self_sleeps",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/self_sleeps"
+      }
+    ]
+  },
+  "chaos_primogenitor.attacks_live": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attacks_live",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attacks_live",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_born": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_born",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_born_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_born_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_born_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_creature_fire": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_creature_fire",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_creature_fire"
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_creature_lightning": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_creature_lightning",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_creature_lightning"
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_creature_frost": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_creature_frost",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_creature_frost"
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_creature_dark": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_creature_dark",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_creature_dark"
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_creature_light": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_creature_light",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_creature_light"
+      }
+    ]
+  },
+  "chaos_primogenitor.attack_creature_force": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.attack_creature_force",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/attack_creature_force"
+      }
+    ]
+  },
+  "chaos_primogenitor.sword_bites": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sword_bites",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sword_bites_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sword_bites_2"
+      }
+    ]
+  },
+  "chaos_primogenitor.original_sin": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.original_sin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/original_sin",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.sins": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sins",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sins_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sins_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sins_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.sin_takes_body": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sin_takes_body",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sin_takes_body"
+      }
+    ]
+  },
+  "chaos_primogenitor.sin_takes_mind": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sin_takes_mind",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sin_takes_mind"
+      }
+    ]
+  },
+  "chaos_primogenitor.sin_takes_spirit": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sin_takes_spirit",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sin_takes_spirit"
+      }
+    ]
+  },
+  "chaos_primogenitor.sin_takes_all": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.sin_takes_all",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/sin_takes_all"
+      }
+    ]
+  },
+  "chaos_primogenitor.unborn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.unborn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/unborn"
+      }
+    ]
+  },
+  "chaos_primogenitor.younger": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.younger",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/younger_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/younger_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/younger_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.unborn_egg": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.unborn_egg",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/unborn_egg"
+      }
+    ]
+  },
+  "chaos_primogenitor.unborn_breaks": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.unborn_breaks",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/unborn_breaks"
+      }
+    ]
+  },
+  "chaos_primogenitor.universe": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.universe",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "chaos_primogenitor.universe_eats": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.universe_eats",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_eats_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_eats_2"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_eats_3"
+      }
+    ]
+  },
+  "chaos_primogenitor.universe_hurt": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.universe_hurt",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_hurt_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_hurt_2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_hurt_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "chaos_primogenitor.universe_dies": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.universe_dies",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_dies",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "chaos_primogenitor.universe_born": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.universe_born",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/universe_born",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "chaos_primogenitor.newborn": {
+    "subtitle": "subtitles.circle_of_inevitability.chaos_primogenitor.newborn",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/newborn_1"
+      },
+      {
+        "name": "circle_of_inevitability:chaos_primogenitor/newborn_2"
+      }
+    ]
   }
 }

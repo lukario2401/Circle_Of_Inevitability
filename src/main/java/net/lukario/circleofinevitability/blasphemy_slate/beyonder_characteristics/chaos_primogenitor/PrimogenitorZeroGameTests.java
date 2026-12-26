@@ -3,6 +3,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs;
 import net.lukario.circleofinevitability.combat.BornAttack;
+import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.status.Construct;
@@ -130,7 +131,8 @@ public final class PrimogenitorZeroGameTests {
     private static void sins(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
         ServerPlayer p = player(h);
-        Mob spider = mob(h, EntityTypes.SPIDER, 1.5, 2.5, 100), cow = mob(h, EntityTypes.COW, 2.5, 2.5, 100), calm = mob(h, EntityTypes.SPIDER, 2.5, 0.5, 100);
+        Mob spider = mob(h, EntityTypes.SPIDER, 1.5, 2.4, 100), cow = mob(h, EntityTypes.COW, 2.5, 2.5, 100), calm = mob(h, EntityTypes.SPIDER, 2.5, 0.5, 100);
+        cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);                      // thrown out of its reach, no blow of the spider's would be one
         PrimogenitorSin.wakeSin(p, sl);
         for (int i = 1; i <= 7; i++) {
             int sins = i;
@@ -240,14 +242,15 @@ public final class PrimogenitorZeroGameTests {
         h.assertTrue(TestKit.near(spider.getHealth(), 150 - damage, 1) && TestKit.near(boss.getHealth(), 400 - damage / 2, 1), "Enemies burn: " + spider.getHealth() + ", " + boss.getHealth());
         h.assertTrue(has(second, 20) && has(calm, 20), "A child is newborn, a cow that harms nobody is left alone");
         strikes(spider, second, 1000);
-        h.assertTrue(second.isAlive() && has(second, 1), "Nothing of theirs can die");
+        h.assertTrue(second.isAlive() && has(second, 1), "Nothing of theirs can die: " + second.getHealth());
+        h.assertTrue(PrimogenitorChildren.isChildOf(second, p) && Spells.isFriend(p, second), "And it is still theirs");
         h.succeed();
     }
 
     /** Only enemies can strike it. Put out, half of its caster's health is gone and nothing is born. */
     private static void putOut(GameTestHelper h) {
         ServerLevel sl = h.getLevel();
-        Mob pig = mob(h, EntityTypes.PIG, 0.5, 0.5, 40), spider = mob(h, EntityTypes.SPIDER, 2.5, 2.5, 100);
+        Mob pig = mob(h, EntityTypes.PIG, 0.5, 0.5, 40), spider = mob(h, EntityTypes.SPIDER, 2.4, 2.4, 100);
         h.assertTrue(PrimogenitorUniverse.begin(pig, sl), "Any creature can carry one");
         Mob body = PrimogenitorUniverse.bodyOf(pig);
         h.assertTrue(body != null && has(body, 300), "300 health: " + (body == null ? "no body" : body.getHealth()));
@@ -260,7 +263,7 @@ public final class PrimogenitorZeroGameTests {
         strikes(spider, body, 1000);
         h.runAfterDelay(3, () -> {
             h.assertTrue(!PrimogenitorUniverse.isUp(pig) && has(pig, 20), "It is out, and so is half of its caster: " + pig.getHealth());
-            h.assertTrue(has(spider, 100), "And nothing burns");
+            h.assertTrue(has(spider, 100), "And nothing burns: " + spider.getHealth());
             h.succeed();
         });
     }

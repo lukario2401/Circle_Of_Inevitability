@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -81,6 +82,8 @@ public final class BornAttack {
     private static final double SLOWEST = 0.9, FASTEST = 4;
     /** How far before the body it stops. */
     private static final double BEFORE = 0.9;
+    /** ...and so far from the body of whoever sent it at least. */
+    private static final double OUTSIDE = 0.4;
     /** A creature's health is the damage, within these. It strikes for this share of it, within these. */
     private static final float LEAST_HEALTH = 2, MOST_HEALTH = 300, STRIKES_FOR = 0.25f, LEAST_BLOW = 2, MOST_BLOW = 12;
     private static final float SMALL = 0.7f, QUICK = 1.2f;
@@ -211,6 +214,7 @@ public final class BornAttack {
         final LivingEntity prey;
         final double speed;
         int age;
+        Vec3 last = Vec3.ZERO;
 
         Hunter(Projectile shot, LivingEntity prey, double speed) {
             this.shot = shot;
@@ -231,10 +235,11 @@ public final class BornAttack {
                 shot.setDeltaMovement(Vec3.ZERO);
                 return true;
             }
-            if (age > HANGS + 2 && shot.getDeltaMovement().lengthSqr() < 1.0E-4) {                      // stuck in a wall
+            if (age > HANGS + 2 && shot.position().distanceToSqr(last) < 1.0E-4) {                      // stuck in a wall
                 shot.setNoGravity(false);
                 return false;
             }
+            last = shot.position();
             shot.setDeltaMovement(way.normalize().scale(speed));
             shot.hurtMarked = true;
             return true;
@@ -249,7 +254,14 @@ public final class BornAttack {
         return body.add(way.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : way.normalize().scale(BEFORE + owner.getBbWidth() / 2));
     }
 
-    private boolean hunts(LivingEntity owner, LivingEntity prey, ServerLevel sl, Projectile shot, Vec3 at) {
+    /** A shot that begins inside a body never strikes it: sent from close by, it stops between the two. */
+    private static Vec3 outside(LivingEntity prey, Vec3 at, LivingEntity owner) {
+        AABB body = prey.getBoundingBox().inflate(OUTSIDE);
+        return body.contains(at) ? body.clip(Graft.aimAt(owner), Graft.aimAt(prey)).orElse(at) : at;
+    }
+
+    private boolean hunts(LivingEntity owner, LivingEntity prey, ServerLevel sl, Projectile shot, Vec3 stops) {
+        Vec3 at = outside(prey, stops, owner);
         Projectile turned = Graft.copy(sl, shot);
         if (turned == null) return false;
         double speed = Math.clamp(shot.getDeltaMovement().length(), SLOWEST, FASTEST);

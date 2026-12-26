@@ -450,7 +450,9 @@ final class PrimogenitorBanshee implements PrimogenitorPart {
         if (!Spells.casterStillHere(caster, sl) || !target.isAlive() || target.level() != sl) return;
         if (stacks(target) == 0 && (Spells.distanceToBody(target, aimed) > FEATHER_WIDTH || !Spells.clearLine(caster, sl, from, aimed))) return;
         PrimogenitorFxHigher.featherHits(target, sl);
+        Vec3 way = target.getDeltaMovement();
         ChaosPrimogenitor.strike(caster, target, FEATHER * ChaosPrimogenitor.might(caster, ChaosPrimogenitor.BANSHEE));
+        target.setDeltaMovement(way);                                                           // a feather cuts and does not push: else the first ones would throw it out of the way of the rest
     }
 
     // =========================

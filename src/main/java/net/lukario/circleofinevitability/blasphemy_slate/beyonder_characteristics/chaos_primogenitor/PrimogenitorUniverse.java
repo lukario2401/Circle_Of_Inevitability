@@ -165,8 +165,10 @@ final class PrimogenitorUniverse implements PrimogenitorPart {
             broken(one);
             return;
         }
-        Vec3 over = over(caster);
-        one.body.setPos(over.x, over.y, over.z);
+        float radius = PrimogenitorFxUniverse.radius((float) one.age / GROWS_TICKS, one.fed);
+        if (one.age % 20 == 0) resize(one.body, radius);
+        Vec3 heart = caster.position().add(0, PrimogenitorFxUniverse.high(caster, radius) - one.body.getBbHeight() / 2, 0);
+        one.body.setPos(heart.x, heart.y, heart.z);
         one.body.setDeltaMovement(Vec3.ZERO);
         one.sneaks = caster.isShiftKeyDown() ? one.sneaks + 1 : 0;
         if (one.sneaks >= SENDS_AFTER && one.sneaks % 20 == 0) send(one);
@@ -177,6 +179,13 @@ final class PrimogenitorUniverse implements PrimogenitorPart {
         if (one.age % 20 != 0) return;
         PrimogenitorFxHighest.universe(caster, one.level, (float) one.age / GROWS_TICKS, one.body.getHealth() / one.body.getMaxHealth(), one.fed);
         drawFire(one);
+    }
+
+    /** What can be struck is as large as what one sees (a pig is 0.9 wide and high). */
+    private static void resize(Mob body, float radius) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance scale = body.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+        if (scale != null) scale.setBaseValue(2 * radius);
+        body.refreshDimensions();
     }
 
     /** Whoever shoots at its caster shoots at it in every second round: it is hard to miss. */

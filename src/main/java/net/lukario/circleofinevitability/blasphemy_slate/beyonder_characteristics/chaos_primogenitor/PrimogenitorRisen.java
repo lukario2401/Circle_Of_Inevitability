@@ -6,6 +6,8 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Offspring;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Teleport;
+import net.lukario.circleofinevitability.item.BeyonderCharacteristic;
+import net.lukario.circleofinevitability.item.ModDataComponents;
 import net.lukario.circleofinevitability.status.Marionette;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -38,7 +40,7 @@ import java.util.UUID;
 /**
  * Chaos Primogenitor, True Resurrection: who died in the last 10 minutes, with everything that made them who they were, and how they come
  * back. Players, pets (tamed, or with a name) and villagers are written down; what was only called up for a while is not. Nothing is
- * doubled by it: what a pet wore is on it again only if it still lies where it fell, and a donkey comes back without its chest.
+ * doubled by it: what a pet wore, and its characteristic, is its own again only if it still lies where it fell, and a donkey comes back without its chest.
  * Kept in memory only.
  */
 final class PrimogenitorRisen {
@@ -151,7 +153,10 @@ final class PrimogenitorRisen {
         one.setPos(dead.at);
         one.resetFallDistance();
         takeBack(one, sl, dead.at);
-        if (dead.nature != null) BeyonderMobs.make(one, dead.nature.pathway(), dead.nature.sequence());
+        if (dead.nature != null) {
+            BeyonderMobs.make(one, dead.nature.pathway(), dead.nature.sequence());
+            if (!takesBack(dead.nature, sl, dead.at)) BeyonderMobs.clear(one);
+        }
         if (sl.getEntity(dead.id) instanceof Entity old) old.discard();             // it is still falling over
         if (sl.addFreshEntity(one)) return one;
         one.setUUID(UUID.randomUUID());                                             // its old body is still being taken away
@@ -168,6 +173,20 @@ final class PrimogenitorRisen {
             if (its != null) its.discard();
             else one.setItemSlot(slot, ItemStack.EMPTY);
         }
+    }
+
+    /** Its characteristic goes back into it if it still lies there. Else it is a Beyonder no more, and there are never two of one. */
+    private static boolean takesBack(Offspring.Nature nature, ServerLevel sl, Vec3 at) {
+        BeyonderCharacteristic its = new BeyonderCharacteristic(nature.pathway(), nature.sequence());
+        for (ItemEntity item : sl.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(THINGS_NEAR), Entity::isAlive)) {
+            if (!its.equals(item.getItem().get(ModDataComponents.CHARACTERISTIC.get()))) continue;
+            ItemStack left = item.getItem().copy();
+            left.shrink(1);
+            if (left.isEmpty()) item.discard();
+            else item.setItem(left);
+            return true;
+        }
+        return false;
     }
 
     static void stops() { DEAD.clear(); }

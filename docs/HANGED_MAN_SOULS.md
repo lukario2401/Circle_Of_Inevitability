@@ -72,6 +72,7 @@ or 7. Abilities a Pathway keeps to itself (marked own Pathway only in PathwayAbi
 | Second Law | Patient (9), Office (8), Corruption (7), Disease (6), Putrid Body (5), Decay and Doom (4), Time and the End (2) |
 | Everlasting | Initiation (9), Commentary (8), Oratory (7), Song (6), Secrets (5), Philosophy (4), The Voice (3) |
 | Tail Devourer | Tramp (9), Glutton (8), Gourmet (7), Chef (6), Depriver (5), Sea Monster and Hydra (4), Devouring (2) |
+| Chaos Primogenitor | Villain (9), Gardener (8), Heretic Spellmaster (7), Sower (6), Banshee (5), Madame and Divine Mother (4), Reality, Life, Original Sin (2) |
 | Eternal Edict | Fate Sensation (9), Fate Symphony (8), Fate Prying (7), Words of Fate (6), False Death (5), Fatebending (4), Weave, Judge, Gather (3) |
 
 ## Game tests

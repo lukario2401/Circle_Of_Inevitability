@@ -14,6 +14,7 @@ import net.lukario.circleofinevitability.status.Flight;
 import net.lukario.circleofinevitability.status.GiantForm;
 import net.lukario.circleofinevitability.status.HiddenBody;
 import net.lukario.circleofinevitability.status.Seal;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.DeferredRegister;
 
@@ -105,6 +107,7 @@ public final class PrimogenitorFormsGameTests {
     /** Each Sequence has a form of its own, on a player and on a mob. Picking it again ends it for nothing, and nothing of it is left. */
     private static void shapes(GameTestHelper h) {
         TestKit.room(h);
+        TestKit.setBlock(h, new BlockPos(1, 0, 0), Blocks.STONE.defaultBlockState());                 // the floor went with the cage, and an oak needs ground
         ServerLevel sl = h.getLevel();
         ServerPlayer p = caster(h, 4);
         for (int sequence = 4; sequence >= 0; sequence--) {
@@ -159,6 +162,7 @@ public final class PrimogenitorFormsGameTests {
     /** Roots strike three of four, a friend in the shade heals, and fruit falls while there is room. */
     private static void oak(GameTestHelper h) {
         TestKit.room(h);
+        TestKit.setBlock(h, new BlockPos(1, 0, 0), Blocks.STONE.defaultBlockState());
         ServerPlayer p = caster(h, 1), friend = player(h, "Sun", 5, 0.5, 0.5);
         ServerLevel sl = h.getLevel();
         Friends.add(p, friend.getUUID(), "friend", true);
@@ -221,13 +225,19 @@ public final class PrimogenitorFormsGameTests {
 
     /** One blow, a quarter. Seals and exile let go after 2 seconds, not before. */
     private static void hardToBeRidOf(GameTestHelper h) {
-        ServerPlayer p = caster(h, 2);
+        ServerPlayer p = TestKit.player(h).namePrefix("hard-").at(1.5, 1, 0.5).spawn();               // the mock player counts as creative, and nobody exiles that
+        SoulCore.setPathway(p, ChaosPrimogenitor.PATHWAY);
+        SoulCore.setSequence(p, 2);
+        h.addCleanup(ok -> {
+            ChaosPrimogenitor.clearState(p);
+            SoulCore.setPathway(p, "none");
+        });
         Mob pillager = mob(h, EntityTypes.PILLAGER, 1.5, 2.5, 100);
         h.assertTrue(TestKit.near(blow(pillager, p, 5000), p.getMaxHealth() / 4, 0.05), "A quarter at most");
         Seal.apply(p, 400);
         Exile.banish(p, 400);
         for (int tick = 1; tick < PrimogenitorDivinity.HOLDS_END; tick++) PrimogenitorDivinity.slipOut(p);
-        h.assertTrue(Seal.isSealed(p) && Exile.isExiled(p), "Held for now");
+        h.assertTrue(Seal.isSealed(p) && Exile.isExiled(p), "Held for now: " + Seal.isSealed(p) + ", " + Exile.isExiled(p));
         PrimogenitorDivinity.slipOut(p);
         h.assertTrue(!Seal.isSealed(p) && !Exile.isExiled(p), "And out of it");
         h.succeed();

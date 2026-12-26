@@ -54,12 +54,12 @@ public final class Mounts {
     public static List<Breed> breeds() { return Collections.unmodifiableList(BREEDS); }
     public static List<Coach.Make> coaches() { return Collections.unmodifiableList(COACHES); }
 
-    /** A vehicle with seats (Coach): width and height of its box, its health, and where each seat is, from the middle of its floor (x to its left, z to the front). */
+    /** A vehicle with seats (Coach): width and height of its box, its health, and where each seat is, from the middle of its floor (x to its left, z to the front). Never noSave(): nobody can sit in what cannot be saved. Coach.shouldBeSaved keeps it out of the world's files. */
     private static Coach.Make coach(String name, Coach.Drive drive, float width, float height, double health, Vec3... seats) {
         Identifier id = Identifier.fromNamespaceAndPath(CircleOfInevitability.MOD_ID, name);
         RegistryObject<EntityType<Coach>> type = ENTITIES.register(name, () -> EntityType.Builder.<Coach>of(
                 (t, level) -> new Coach(t, level, drive, seats.length), MobCategory.MISC)
-                .sized(width, height).passengerAttachments(seats).clientTrackingRange(10).updateInterval(1).noSave().noSummon()
+                .sized(width, height).passengerAttachments(seats).clientTrackingRange(10).updateInterval(1).noSummon()
                 .noLootTable().build(ResourceKey.create(Registries.ENTITY_TYPE, id)));
         Coach.Make make = new Coach.Make(id, drive, health, seats.length, type);
         COACHES.add(make);

@@ -177,7 +177,8 @@ final class PrimogenitorPassives implements PrimogenitorPart {
 
     /** What makes somebody cursed. One line here adds another. */
     private static final List<Predicate<LivingEntity>> CURSED = List.of(PrimogenitorBlood::isOpen, one -> !Spells.harmfulEffects(one).isEmpty(), Corrosion::isCorroding, Decay::isDecaying,
-            one -> Misfortune.level(one) > 0, one -> Vulnerable.extra(one) > 0, one -> Enfeebled.cut(one) > 0, one -> !Implanted.in(one).isEmpty(), Cases::isIll);
+            one -> Misfortune.level(one) > 0, one -> Vulnerable.extra(one) > 0, one -> Enfeebled.cut(one) > 0, one -> !Implanted.in(one).isEmpty(), Cases::isIll,
+            PrimogenitorCurses::isCursed);
 
     static boolean isCursed(LivingEntity one) {
         for (Predicate<LivingEntity> curse : CURSED) if (curse.test(one)) return true;
@@ -203,6 +204,7 @@ final class PrimogenitorPassives implements PrimogenitorPart {
         Cases.of(player).forEach(one -> laid.add("a disease, from " + nameOf(one.owner()) + "."));
         if (Misfortune.level(player) > 0 && Misfortune.sourceId(player) != null && player.level().getEntity(Misfortune.sourceId(player)) instanceof LivingEntity by && by != player)
             laid.add("misfortune, from " + nameOf(by) + ".");
+        for (PrimogenitorCurses.Laid curse : PrimogenitorCurses.laidOn(player)) if (curse.by() != player) laid.add(curse.what().replace('_', ' ') + ", from " + nameOf(curse.by()) + ".");
         return laid;
     }
 

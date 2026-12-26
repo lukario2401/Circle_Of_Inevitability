@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.mount.Coach;
 import net.lukario.circleofinevitability.mount.Mounts;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -43,9 +44,13 @@ final class PrimogenitorCarriage {
 
     /** Carriage, for anyone: a mob drives it at whoever it fights. False: no room. The one they had is gone. */
     static boolean call(LivingEntity caster, ServerLevel sl) {
+        Entity mount = caster.getVehicle();
         caster.stopRiding();
         Coach coach = Coach.call(caster, sl, Mounts.DEMON_CARRIAGE);
-        if (coach == null) return false;
+        if (coach == null) {
+            if (mount != null && !mount.isRemoved()) caster.startRiding(mount);
+            return false;
+        }
         sendAway(caster);
         OUT.put(caster.getUUID(), coach);
         coach.guests(one -> Spells.isFriend(caster, one))
@@ -60,13 +65,13 @@ final class PrimogenitorCarriage {
         return true;
     }
 
-    /** The one they have out, or null. */
     /** Do they sit in their own carriage? */
     static boolean isInside(ServerPlayer player) {
         Coach coach = of(player);
         return coach != null && player.getVehicle() == coach;
     }
 
+    /** The one they have out, or null. */
     static @Nullable Coach of(LivingEntity caster) {
         Coach coach = OUT.get(caster.getUUID());
         return coach == null || coach.isRemoved() ? null : coach;

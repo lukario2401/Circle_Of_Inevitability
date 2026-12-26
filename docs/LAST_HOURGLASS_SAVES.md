@@ -22,7 +22,7 @@ before all of these.
 | **HIGH - 32** | **The Last Hourglass: a Sand Self, else One Virus** (`SavedByTheGlass`) |
 | HIGH - 48 | The Fate Spindle: The Fork, else Prepared Death, else Eternal Life (`SpindleSaves`, [FATE_SPINDLE_SAVES.md](FATE_SPINDLE_SAVES.md)) |
 | NORMAL | Eternal Edict's Eternal Life, Eternal Aeon's Circles |
-| LOW | the Pathways: **Second Law's Embodiment, Avatar, Reservoir, Virus Incarnation, in that order**, Tail Devourer, Everlasting, Chaos Mist; the miracle of a deity |
+| LOW | the Pathways: **Second Law's Embodiment, Avatar, Reservoir, Virus Incarnation, in that order**, Tail Devourer, Chaos Primogenitor (a second heart, a child, the egg, in that order), Everlasting, Chaos Mist; the miracle of a deity |
 | LOW - 32 | `LastHourglass.onEnd(..., DEATH)`: now they are really dead |
 
 Listeners of the same priority have no order among themselves, which is why the glass has one of its own and doesn't save

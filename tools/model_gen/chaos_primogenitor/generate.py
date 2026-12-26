@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 PARTS = ('models', 'particles')
-SCRIPTS = ('villainy', 'garden', 'spells', 'seeds', 'giving', 'banshee', 'summons', 'wilderness', 'mother', 'forms')
+SCRIPTS = ('villainy', 'garden', 'spells', 'seeds', 'giving', 'banshee', 'summons', 'wilderness', 'mother', 'forms', 'reality', 'endless', 'sins', 'universe')
 SHELVES = ('', 'higher', 'highest', 'forms')
 
 

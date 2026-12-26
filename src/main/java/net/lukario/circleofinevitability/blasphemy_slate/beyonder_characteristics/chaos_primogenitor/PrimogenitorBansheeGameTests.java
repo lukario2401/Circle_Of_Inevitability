@@ -141,7 +141,7 @@ public final class PrimogenitorBansheeGameTests {
     private static void shriekWalls(GameTestHelper h) {
         var sl = h.getLevel();
         ServerPlayer p = player(h, 5);
-        Mob spider = mob(h, EntityTypes.SPIDER, 1.5, 2.5, 100, 100);
+        Mob spider = mob(h, EntityTypes.SPIDER, 1.5, 2.4, 100, 100);                  // its eyes out of the wall behind it, or it suffocates
         Spells.faceNow(p, spider.getBoundingBox().getCenter());
         between(h, Blocks.STONE);
         h.assertFalse(PrimogenitorBanshee.shriek(p, sl) || !has(spider, 100), "Behind stone");
@@ -180,7 +180,7 @@ public final class PrimogenitorBansheeGameTests {
     private static void feathers(GameTestHelper h) {
         var sl = h.getLevel();
         ServerPlayer p = player(h, 5);
-        Mob plain = mob(h, EntityTypes.SPIDER, 1.5, 2.5, 100, 100);
+        Mob plain = mob(h, EntityTypes.CAVE_SPIDER, 1.5, 2.5, 100, 100);
         PrimogenitorBanshee.throwFeathers(p, plain, sl);
         h.runAfterDelay(25, () -> {
             h.assertTrue(has(plain, 65), "All seven, has " + plain.getHealth());
@@ -231,9 +231,9 @@ public final class PrimogenitorBansheeGameTests {
         p.hurtServer(sl, p.damageSources().magic(), 1000);
         h.assertTrue(p.isAlive() && Lingering.isLingering(p) && egg.isStirring(), "Not dead: on the way");
         h.runAfterDelay(PrimogenitorBanshee.HATCHES_IN + 2, () -> {
-            Lingering.tick(p);                                                          // mock players never tick
+            Lingering.tick(p);                                                          // mock players never tick. The cage is too narrow for two: they stand on its wall
             h.assertFalse(Lingering.isLingering(p), "Hatched");
-            h.assertTrue(TestKit.near(p.getHealth(), p.getMaxHealth() / 2, 1) && p.position().distanceTo(nest) < 4, "Half their health, at the egg");
+            h.assertTrue(TestKit.near(p.getHealth(), p.getMaxHealth() / 2, 1) && p.position().distanceTo(nest) < 5, "Half their health, at the egg: " + p.getHealth() + "/" + p.getMaxHealth() + ", " + p.position() + " and " + nest);
             h.assertTrue(PrimogenitorBanshee.EGG.of(p) == null, "And only once");
             h.succeed();
         });

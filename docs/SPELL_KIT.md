@@ -292,6 +292,7 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Find out which sounds of a Pathway were forgotten: a name the code plays that does not exist, a missing file or subtitle, one that is not sent as far as it could be heard | [`PathwaySounds`](#pathwaysounds-what-was-forgotten) | `sounds/` |
 | Keep what somebody swallowed as morsels, each of a kind, with room for so many: spit them out, digest them, or let too many go off inside (a Pathway that eats, an artifact that drinks fire, a bag of storms) | [`Stomach`](#stomach-swallow-spit-digest) | `combat/` |
 | The way to the nearest village, fortress, stronghold... for a memory, a compass, a prophecy, without the server standing still | [`StructureFinder`](#structurefinder-the-way-to-a-structure) | `combat/` |
+| An item in the air that nobody holds: a sword that fights by itself, a tool that works alone, what a thief holds up | [`LooseItem`](#looseitem-an-item-nobody-holds) | `combat/` |
 | Somebody grows younger step by step: smaller, weaker, a Beyonder loses a Sequence each time, and all of it comes back exactly | [`Unborn`](#unborn-younger-step-by-step) | `status/` |
 | An attack comes to life and changes sides: an arrow turns round and hunts its archer, a flame becomes a small creature that fights for you, a sword bites the hand that holds it | [`BornAttack`](#bornattack-an-attack-comes-to-life) | `combat/` |
 | A vehicle with seats: whoever calls it drives, friends get in, it climbs and runs over enemies (a carriage, a sled, a beast with a howdah) | [`Coach`](#coach-a-vehicle-with-seats) | `mount/` |
@@ -7104,7 +7105,7 @@ Good to know:
 
 Used by Human Shield (`PrimogenitorVillain`, Chaos Primogenitor).
 
-### HidesIn: inside a block of a kind
+## HidesIn: inside a block of a kind
 
 Somebody steps into a block and is gone. They look out of it, hang still, and can go over into another block of the same kind, however far. For players and mobs.
 
@@ -7141,7 +7142,7 @@ static AbilityWheel.Result stoneWalk(ServerPlayer player, ServerLevel sl) {
 
 Used by Merge with Wood of the Chaos Primogenitor Pathway (`PrimogenitorBestow.mergeWithWood`), which also goes into the hedge of its Gardener and into a tree with a seed.
 
-### Offspring: it takes after another and grows up
+## Offspring: it takes after another and grows up
 
 `Marionette` lends you a creature, `Hostel` carries one along. `Offspring` makes a new one: small at first, like the one it takes after, and yours until it falls.
 
@@ -7186,7 +7187,7 @@ Offspring.keep(child, true)                                       // for good
 
 **Good to know.** They fight as summons do (`Marionette.summon`), drop nothing, and are friends to their parent's friends. A blow by its attributes is as strong as its age makes it; its shots and spells are scaled the same way. How many somebody may have is not asked here: count `Offspring.of(...)` before you make one. What another power takes whole (devoured, bottled) does not come back.
 
-### Reserve: a second pool
+## Reserve: a second pool
 
 For a Pathway whose abilities cost something besides spirituality. Say once what it is like; it is then counted, shown, saved and drained by itself.
 
@@ -7229,7 +7230,7 @@ static final AbilityWheel SPELLS = AbilityWheel.create("my_spells", "Spells")
 
 **Good to know.** Without `bloodPays` an empty pool simply refuses. `onBlood((who, health) -> ...)` is for the look of a payment in blood. It lasts through logging out and through the End; death empties it, unless `keepsThroughDeath()`. Creative players pay nothing. A mob can have one when `cap` gives it one, but nothing comes or goes by itself for it.
 
-### StandsOn: dead, but still on their feet
+## StandsOn: dead, but still on their feet
 
 Lent to somebody for a while. The blow that should kill them does not: they stand at half a heart, nothing brings them down, and they can fight, walk and cast. Healed in that time they live, else they die of what killed them. For players and mobs.
 
@@ -7264,7 +7265,7 @@ static AbilityWheel.Result notYet(ServerPlayer player, ServerLevel sl) {
 
 Used by Surgery of the Chaos Primogenitor Pathway (`PrimogenitorBestow.makeWhole`).
 
-### LiveLooks: shapes the client builds every frame
+## LiveLooks: shapes the client builds every frame
 
 A `ModelFx` is a model that plays for a while. Some things are no model: cloth that hangs back when somebody runs, hair, a river that bends with a look, a sentence sewn into the air. Sent as models again and again they jerk, and they cost a packet each time. A **live look** is drawn by the client alone, anew in every frame. The server only says that it is there.
 
@@ -7322,7 +7323,7 @@ In the bearer's own view `HandGear.bareArm(pose, right, slim, equip, swing)` goe
 
 Used by The Fate Spindle: the three women, the small river, the laws in the air and the Judge's blade (`client/fate_spindle/SpindleBearers`, `BladeLook`).
 
-### Hatchery: an egg to come back from
+## Hatchery: an egg to come back from
 
 `DeathWard` saves somebody on the spot, `Lingering` lets them come back after a while. `Hatchery` ties the way back to a thing in the world that can be found and broken.
 
@@ -7359,7 +7360,7 @@ public static boolean onMyDeath(LivingDeathEvent event) {
 
 **Good to know.** It has no look of its own: what takes the blows is a hidden body about as big as a barrel. For `BodyKind` it is a `CONSTRUCT`, so nothing takes root in it or feeds on it. Mobs can lay and hatch as players do. It is not saved: a restart forgets every egg, and whoever was on the way then comes back where they fell.
 
-### Scenery: a place that looks different
+## Scenery: a place that looks different
 
 For a wilderness somebody unfolds, a dream, a town as it was the night it burned. The world stays as it is: only what the players' games are told changes. So nothing can be lost or duplicated, nothing drops, and mobs and redstone know nothing of it. (Real blocks that change and come back: `BlockAging`, `EatenBlocks`. For one player's eyes only: `Illusions`.)
 
@@ -7401,7 +7402,7 @@ Scenery.close(caster, "my_pathway_ash");       // before its time
 
 Not in it: digging takes as long as the real block does, a plant that is only a picture still catches the crosshair (so let few grow), and it neither holds nor hides anybody.
 
-### Seclusion: a world of its own
+## Seclusion: a world of its own
 
 ```java
 Seclusion.at(center, 32).lasts(800).open(caster, sl, "my_pathway_place");
@@ -7433,7 +7434,7 @@ static AbilityWheel.Result dream(ServerPlayer player, ServerLevel sl) {
 
 Both end by themselves when their owner dies, leaves or changes world. Neither is saved. Used by the Chaos Primogenitor's Paramita (`PrimogenitorParamita`).
 
-### Coach: a vehicle with seats
+## Coach: a vehicle with seats
 
 `RidingMount` is a beast with a body for one rider. `Coach` is a vehicle for several, without a body: the ability draws a model on it.
 
@@ -7554,3 +7555,47 @@ Unborn.steps(1, 1).smaller(1 / 3f).weaker(0).keepsAbilities().bossesToo().comesB
 Different from its neighbours: `Toy` makes something small at once and for a set time, `GiantForm` makes a form with reach and madness, `Devoured` takes one ability for good.
 
 Used by the Chaos Primogenitor Pathway for Unborn (`PrimogenitorUnborn`), which makes an egg of what is left.
+
+### LooseItem: an item nobody holds
+
+Any item, drawn as itself (a sword of any mod, with its glint), wherever you move it. It is only a picture: nobody can pick it up, hit it or stand on it, and the item itself stays where it is.
+
+```java
+LooseItem sword = LooseItem.show(sl, one.getMainHandItem(), hand, look, 1f, 240);   // its middle at 'hand', its tip along 'look', a block long, for 12 seconds
+sword.to(at, way);                          // it glides there: call it every 2 or 3 ticks
+sword.at();   sword.way();                  // where it is, where its tip points
+sword.isThere();                            // its time is not over yet
+sword.body();                               // the entity that carries it: for a look that goes along with it
+sword.end();                                // before its time
+```
+
+| | |
+|---|---|
+| The stack | is copied. Change, take or drop yours as you like |
+| Its size | 1 is a block long. 1.3 looks right for a sword that fights |
+| Swords and tools | point ahead with their tip, and lean over a little, so that nobody sees them only from their edge |
+| When it ends | after its ticks, with `end()`, or with its chunk. It is never saved with the world |
+
+**A whole ability.** Their weapon flies round them for 10 seconds and strikes whoever is near:
+
+```java
+static AbilityWheel.Result byItself(ServerPlayer player, ServerLevel sl) {
+    ItemStack held = player.getMainHandItem();
+    if (held.isEmpty()) return AbilityWheel.Result.REFUSED;
+    LooseItem sword = LooseItem.show(sl, held, player.getEyePosition(), player.getLookAngle(), 1.3f, 200);
+    Later.repeat(sl, 2, 200, tick -> {
+        if (!sword.isThere() || !player.isAlive()) return false;
+        double turn = Math.toRadians(tick * 12);
+        Vec3 out = new Vec3(Math.cos(turn), 0, Math.sin(turn));
+        sword.to(player.position().add(out.scale(1.6)).add(0, 1.2, 0), out.cross(new Vec3(0, -1, 0)));      // its tip goes first
+        if (tick % 20 == 0) for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), 3)) {
+            Spells.strike(player, one, 8f);
+            break;
+        }
+        return true;
+    }, sword::end);
+    return AbilityWheel.Result.DONE;
+}
+```
+
+Used by the Chaos Primogenitor Pathway: a weapon with a will of its own.

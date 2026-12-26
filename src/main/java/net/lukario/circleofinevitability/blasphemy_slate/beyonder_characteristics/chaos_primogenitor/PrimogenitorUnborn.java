@@ -66,7 +66,7 @@ final class PrimogenitorUnborn {
         LivingEntity target = Spells.aimEnemy(player, sl, RANGE);
         if (target == null) return ChaosPrimogenitor.refuse(player, "Look at an enemy within 32 blocks.");
         if (Unborn.isGoing(target)) return ChaosPrimogenitor.refuse(player, "It is growing younger already.");
-        return undo(player, target, sl) ? AbilityWheel.Result.DONE : AbilityWheel.Result.REFUSED;
+        return undo(player, target, sl) ? AbilityWheel.Result.DONE : ChaosPrimogenitor.refuse(player, "Nothing takes the years from that one.");
     }
 
     /** The same on that one, for anyone. False: it is growing younger already. */

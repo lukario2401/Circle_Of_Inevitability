@@ -231,7 +231,7 @@ public final class PrimogenitorMobs {
 
     private static void spellmaster() {
         MobAbilities.register(MobKit.ability(P, 3, MobAbility.NORMAL, "Magic Circle", 7, 1200, 32).entry("magic_circle").weight(30)
-                .when((mob, target, sl) -> mob.onGround() && !HOMES.containsKey(mob.getUUID()) && !isAngry(mob))
+                .when((mob, target, sl) -> mob.onGround() && !HOMES.containsKey(mob.getUUID()) && !isAngry(mob) && Beyonders.sequenceOf(mob) >= ChaosPrimogenitor.SOWER)       // the stronger ones do not wait in one
                 .cast((mob, target, sl) -> settles(mob, sl)));
         MobAbilities.register(MobKit.ability(P, 3, MobAbility.SNEAK, "Undying Lands", 7, 900, 24).entry("undying_lands").weight(20)
                 .when((mob, target, sl) -> isHome(mob) && PrimogenitorLands.captives(mob) > 0 && !PrimogenitorLands.onGround(mob))
@@ -369,10 +369,14 @@ public final class PrimogenitorMobs {
         return friend != null && PrimogenitorBestow.giftFor(mob, friend) != null ? friend : null;
     }
 
-    /** As long as something of its grows it is in no hurry: away from whoever is close, and waiting. */
+    /** As long as something of its grows it is in no hurry. */
     private static void keepsAway(Mob mob, ServerLevel sl) {
         LivingEntity target = MobSpells.fightTarget(mob);
-        if (target == null || PrimogenitorSeeds.of(mob).isEmpty()) return;
+        if (target != null && !PrimogenitorSeeds.of(mob).isEmpty()) hangsBack(mob, target);
+    }
+
+    /** Away from whoever is close, and no farther than it must: something else does the work. */
+    static void hangsBack(Mob mob, LivingEntity target) {
         double distance = mob.distanceTo(target);
         if (distance >= KEEPS_AWAY * 2) return;
         if (distance >= KEEPS_AWAY) {
@@ -398,6 +402,7 @@ public final class PrimogenitorMobs {
         ANGRY.put(parent.getUUID(), new Wrath(by, sl.getGameTime() + WRATH));
         HOMES.remove(parent.getUUID());
         Root.removeOwned(parent, STANDS);
+        PrimogenitorHigherMobs.breaksOff(parent);
         parent.setTarget(by);
         MobKit.effect(parent, MobEffects.SPEED, WRATH, 1);
         if (!known) Spells.tell(by, Component.literal("You struck its child. It forgets everything else."));
@@ -429,10 +434,14 @@ public final class PrimogenitorMobs {
         if (P.equals(Beyonders.pathwayOf(mob)) && mob.isAlive() && !Marionette.isMarionette(mob)) moves(mob, sl);
     }
 
-    /** What it does with its feet: revenge first, then its circle, then patience. From Sequence 5 on they fight in other ways. */
+    /** What it does with its feet: revenge first, then its circle, then patience. From Sequence 5 on: PrimogenitorHigherMobs. */
     static void moves(Mob mob, ServerLevel sl) {
-        if (avenges(mob)) return;
-        if (Beyonders.sequenceOf(mob) < ChaosPrimogenitor.SOWER) return;
+        boolean angry = avenges(mob);
+        if (Beyonders.sequenceOf(mob) < ChaosPrimogenitor.SOWER) {
+            PrimogenitorHigherMobs.moves(mob, sl, angry);
+            return;
+        }
+        if (angry) return;
         if (!keepsToCircle(mob, sl)) keepsAway(mob, sl);
     }
 

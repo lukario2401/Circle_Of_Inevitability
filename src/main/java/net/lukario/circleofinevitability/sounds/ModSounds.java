@@ -1252,6 +1252,98 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /**
+     * How far the loudest of the Chaos Primogenitor Pathway are sent, in blocks; 0: 16 for every point of volume, like any other sound. How
+     * they fade on the way is attenuation_distance in sounds.json (FAR in tools/model_gen/chaos_primogenitor_sounds/*.py), which must not be more.
+     */
+    private static float chaosPrimogenitorCarries(String name) {
+        return switch (name) {
+            case "shriek", "oak_crown" -> 96;
+            case "pillar_falls", "universe_born" -> 128;
+            case "original_sin", "pillar_ends", "universe", "universe_hurt", "universe_dies" -> 80;
+            case "unfolds", "folds", "supreme_lifts", "oak_rustles", "shell_closes", "shell_cracks", "sleeper_turns" -> 72;
+            case "lands_wake", "lands_end", "evil_word", "harvest", "supreme_step", "breathes_in", "carriage_comes", "hatches", "raven",
+                    "wing_beat", "form_hums", "supreme_strains", "oak_creaks", "sleeper_breathes", "sleeper_heart", "pillar_stands",
+                    "proliferates", "attacks_live" -> 48;
+            default -> name.matches("(form_(ends_)?[0-4]|first_cry_.+)") ? 72 : name.matches("(summoned|paramita|giant)_.+") ? 40 : 0;
+        };
+    }
+
+    /**
+     * The Chaos Primogenitor Pathway's (tools/model_gen/chaos_primogenitor_sounds/sounds.py). PrimogenitorFx.play(sl, at, "born", 1f, 1f) plays
+     * them by name; PrimogenitorSoundGameTests finds a name that is missing here. teem, carriage, pomelo_rain and universe run on without a
+     * seam when played every 20 ticks, paramita_LAND every 80.
+     */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> CHAOS_PRIMOGENITOR = group("chaos_primogenitor", ModSounds::chaosPrimogenitorCarries,
+            // Life, key 1
+            "life_drawn", "blood_pays", "intimidate", "cowed", "merciless_0", "merciless_1", "shield_held",
+            "shield_takes", "shield_thrown", "shield_lands", "shakedown", "exit_0", "exit_1",
+            // key 2
+            "prune_0", "prune_1", "mow", "reaped", "bed", "bed_picked", "bed_ends", "concoct", "bottle_drunk",
+            "bottle_breaks", "breath_stops", "hedge", "hedge_pricks", "hedge_ends",
+            // key 3
+            "circle_drawn", "circle_lights", "circle_keeps", "circle_ends", "lands_wake", "captive_gives",
+            "lands_end", "soul_gone", "soul_comes", "blood_rises", "blood_strikes", "corpse_rises", "blood_falls",
+            "armour", "armour_bursts", "life_burning", "burns_itself", "evil_word", "word_racing_heart",
+            "word_headache", "word_blurred_eyes", "word_nosebleed", "word_spinning_head", "black_flame",
+            "black_flame_leaps", "statue", "reborn_0", "reborn_1", "command",
+            // key 4
+            "seed_flies", "seed_dies", "seed_leaps", "born", "grown_up", "child_falls", "second_heart",
+            "heart_takes", "tree_hears", "nest", "nest_ready", "harvest", "torn_out_0", "torn_out_1", "bestow",
+            "bestow_burns", "blooms", "surgery", "surgery_done_0", "surgery_done_1", "stands_on", "merge_in",
+            "merge_out", "teem", "supreme_step",
+            // key 5
+            "breathes_in", "shriek", "shriek_hits", "shriek_cracks", "curse_laid", "wings_open", "wings_beat",
+            "wings_fold", "feathers", "feather_hits", "summoned_devil", "summoned_evil_spirit", "summoned_wraith",
+            "summoned_star_spawn", "summoned_demons", "summon_strikes_devil", "summon_strikes_evil_spirit",
+            "summon_strikes_wraith", "summon_strikes_star_spawn", "summon_strikes_demons", "possessed",
+            "star_lifts", "summon_leaves_devil", "summon_leaves_evil_spirit", "summon_leaves_wraith",
+            "summon_leaves_star_spawn", "summon_leaves_demons", "egg_laid", "egg_struck", "egg_breaks", "egg_stirs",
+            "hatches",
+            // key 6: Madame
+            "unfolds_hand", "unfolds", "folds", "pulled_in", "paramita_wilderness", "paramita_orchard",
+            "paramita_underworld", "paramita_black_lake", "paramita_eyrie", "raven", "dead_rise", "death_knight",
+            "orchard_egg", "underworld_takes", "dragged", "eyrie_feather", "carriage_comes", "carriage",
+            "carriage_runs_over", "carriage_leaves", "pomelo", "pomelo_rain", "dew", "graves_open", "friend_rises",
+            // key 6: Divine Mother (NATURE: what each of the nine gods sounds like), two passives
+            "conceives", "eats", "goes_out", "little_god_sun", "little_god_storm", "little_god_winter",
+            "little_god_night", "little_god_grave", "little_god_war", "little_god_stars", "little_god_fate",
+            "little_god_mind", "nature_sun", "nature_storm", "nature_winter", "nature_night", "nature_grave",
+            "nature_war", "nature_stars", "nature_fate", "nature_mind", "first_cry_sun", "first_cry_storm",
+            "first_cry_winter", "first_cry_night", "first_cry_grave", "first_cry_war", "first_cry_stars",
+            "first_cry_fate", "first_cry_mind", "cry_takes_sun", "cry_takes_storm", "cry_takes_winter",
+            "cry_takes_night", "cry_takes_grave", "cry_takes_war", "cry_takes_stars", "cry_takes_fate",
+            "cry_takes_mind", "shed", "carried_on",
+            // the Mythical Forms
+            "form_4", "form_3", "form_2", "form_1", "form_0", "form_ends_4", "form_ends_3", "form_ends_2",
+            "form_ends_1", "form_ends_0", "wing_beat", "form_rustles", "form_hums", "seed_falls", "seed_lands",
+            "supreme_lifts", "supreme_strains", "oak_crown", "oak_creaks", "oak_rustles", "shell_closes",
+            "shell_cracks", "sleeper_breathes", "sleeper_heart", "sleeper_turns",
+            // key 7: Reality
+            "pillar_falls", "pillar_stands", "only_real", "pillar_ends", "spirit_wakes", "giant_stone",
+            "giant_earth", "giant_metal", "giant_ice", "giant_wood", "giant_strikes_stone", "giant_strikes_earth",
+            "giant_strikes_metal", "giant_strikes_ice", "giant_strikes_wood", "giant_falls_stone",
+            "giant_falls_earth", "giant_falls_metal", "giant_falls_ice", "giant_falls_wood", "arms_itself",
+            "armour_closes", "weapon_learns", "weapon_strikes", "world_strikes_back_weight",
+            "world_strikes_back_ground", "world_strikes_back_distance", "world_strikes_back_air",
+            "world_strikes_back_edges", "world_strikes_back_stone",
+            // key 7: Life
+            "proliferates", "twin", "overgrows", "revokes", "revoked_partly", "truly_rises", "another_self",
+            "self_sleeps",
+            // key 7: Original Sin
+            "attacks_live", "attack_born", "attack_creature_fire", "attack_creature_lightning",
+            "attack_creature_frost", "attack_creature_dark", "attack_creature_light", "attack_creature_force",
+            "sword_bites", "original_sin", "sins", "sin_takes_body", "sin_takes_mind", "sin_takes_spirit",
+            "sin_takes_all", "unborn", "younger", "unborn_egg", "unborn_breaks", "universe", "universe_eats",
+            "universe_hurt", "universe_dies", "universe_born", "newborn");
+
+    /** One of the Chaos Primogenitor Pathway's sounds (see CHAOS_PRIMOGENITOR). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent chaosPrimogenitor(String name) {
+        RegistryObject<SoundEvent> sound = CHAOS_PRIMOGENITOR.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Chaos Primogenitor sound called " + name);
+        return sound.get();
+    }
+
     /** Several sounds of one Pathway at once: prefix.name for every name, in a map by name. */
     private static java.util.Map<String, RegistryObject<SoundEvent>> group(String prefix, String... names) {
         java.util.Map<String, RegistryObject<SoundEvent>> map = new java.util.LinkedHashMap<>();
