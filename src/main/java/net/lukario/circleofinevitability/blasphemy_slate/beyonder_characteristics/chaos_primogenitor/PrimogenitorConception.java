@@ -29,15 +29,18 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Key 6 of the Chaos Primogenitor Pathway, the group Divine Mother. For up to 40 seconds a light in their arms eats most of every ability,
+ * Key 6 of the Chaos Primogenitor Pathway, the group Divine Mother. For a while a light in their arms eats most of every ability,
  * shot, flame and bolt that strikes them (a sword and a fist hurt as always). Once it has eaten 80 it is a little god with the nature of
- * what fed it most, and they have that nature for two minutes, or until the First Cry. What feeds, gives and cries what: PrimogenitorNatures.
+ * what fed it most, and they have that nature for some minutes, or until the First Cry. How long both last grows with
+ * the Sequence (waits, carried). What feeds, gives and cries what: PrimogenitorNatures.
  *
  * conceive, cry and nature take any creature, so Beyonder mobs use them too.
  */
 final class PrimogenitorConception implements PrimogenitorPart {
 
-    static final int WAITS = 800, CARRIED = 2400;
+    /** How long the light waits to be fed, and how long a little god is carried: by Sequence (0 to 3), and for a mob. */
+    private static final int[] WAITS = {3600, 2400, 1800, 1200}, CARRIED = {12000, 8400, 6000, 3600};
+    static final int MOB_WAITS = 800, MOB_CARRIED = 2400;
     /** The share of a hit that is eaten, how much it needs, and how much better the second Mythical Form feeds it. */
     static final float EATEN = 0.6f, FULL = 80, FORM_FEEDS = 2;
     static final int MOTHER_FORM = 3;
@@ -54,6 +57,8 @@ final class PrimogenitorConception implements PrimogenitorPart {
     static final class Little {
         final LivingEntity owner;
         final int life;
+        /** How long it waits, and how long it is carried: as it was when it was conceived. */
+        final int waits, carried;
         final Map<Nature, Float> fed = new LinkedHashMap<>();
         float eaten;
         /** Null: it is still only a light. */
@@ -63,13 +68,17 @@ final class PrimogenitorConception implements PrimogenitorPart {
         /** Fate: the last seconds of everybody on their side. Stars: were they sneaking a tick ago. */
         final Map<UUID, Deque<Sample>> past = new HashMap<>();
         boolean sneaked;
+        /** The world its look was put into: a look does not go through a portal with them. */
+        @Nullable ServerLevel seenIn;
 
         Little(LivingEntity owner, int life) {
             this.owner = owner;
             this.life = life;
+            waits = waits(owner);
+            carried = carried(owner);
         }
 
-        int ticksLeft() { return (nature == null ? WAITS : CARRIED) - age; }
+        int ticksLeft() { return (nature == null ? waits : carried) - age; }
 
         /** What fed it most so far. */
         @Nullable Nature leading() {
@@ -80,6 +89,21 @@ final class PrimogenitorConception implements PrimogenitorPart {
     }
 
     private static final Map<UUID, Little> LITTLE = new HashMap<>();
+
+    // =========================
+    // How long
+    // =========================
+
+    /** Ticks the light in their arms waits to be fed. */
+    static int waits(LivingEntity one) { return one instanceof Player ? waitsAt(ChaosPrimogenitor.sequenceOf(one)) : MOB_WAITS; }
+
+    /** Ticks they carry a little god, and have its nature. */
+    static int carried(LivingEntity one) { return one instanceof Player ? carriedAt(ChaosPrimogenitor.sequenceOf(one)) : MOB_CARRIED; }
+
+    /** Whoever only borrows the ability has it as at Sequence 3. */
+    static int waitsAt(int sequence) { return WAITS[Math.min(sequence, WAITS.length - 1)]; }
+
+    static int carriedAt(int sequence) { return CARRIED[Math.min(sequence, CARRIED.length - 1)]; }
 
     // =========================
     // Divine Conception
@@ -96,10 +120,12 @@ final class PrimogenitorConception implements PrimogenitorPart {
         if (before != null && before.nature == null) return false;
         if (before != null) end(before);
         int life = one instanceof Player player ? PrimogenitorLife.price(player, KEY) : ChaosPrimogenitor.LIFE.getOrDefault(KEY, 0);
-        LITTLE.put(one.getUUID(), new Little(one, life));
-        PrimogenitorFxHigher.conceives(one, sl, WAITS);
+        Little little = new Little(one, life);
+        LITTLE.put(one.getUUID(), little);
+        little.seenIn = sl;
+        PrimogenitorFxHigher.conceives(one, sl, little.waits);
         if (one instanceof ServerPlayer player) {
-            HudTimer.show(player, CLOCK, "Conception", WAITS, LIGHT);
+            HudTimer.show(player, CLOCK, "Conception", little.waits, LIGHT);
             HudCounter.show(player, COUNTER, "", "Fed", 0, (int) FULL, LIGHT);
         }
         return true;
@@ -133,7 +159,7 @@ final class PrimogenitorConception implements PrimogenitorPart {
     private static void awakes(Little little, ServerLevel sl) {
         little.nature = little.leading();
         little.age = 0;
-        PrimogenitorFxHigher.littleGod(little.owner, sl, little.nature.id, CARRIED);
+        PrimogenitorFxHigher.littleGod(little.owner, sl, little.nature.id, little.carried);
         if (little.owner instanceof ServerPlayer player) HudTimer.hide(player, CLOCK);
         shows(little);
         Spells.tell(little.owner, Component.literal(little.nature.name + ": " + little.nature.gives));
@@ -250,6 +276,11 @@ final class PrimogenitorConception implements PrimogenitorPart {
             if (little.ticksLeft() <= 0) {
                 timeIsUp(little, sl);
                 continue;
+            }
+            if (little.seenIn != sl) {
+                little.seenIn = sl;
+                if (little.nature == null) PrimogenitorFxHigher.conceives(owner, sl, little.ticksLeft());
+                else PrimogenitorFxHigher.littleGod(owner, sl, little.nature.id, little.ticksLeft());
             }
             if (little.nature == null) continue;
             little.nature.tick(little, sl);

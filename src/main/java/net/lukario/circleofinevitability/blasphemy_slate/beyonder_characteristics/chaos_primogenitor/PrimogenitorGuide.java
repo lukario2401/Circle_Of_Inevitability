@@ -68,7 +68,7 @@ public final class PrimogenitorGuide {
         int cap = PrimogenitorLife.cap(player);
         if (cap > 0) {
             notes.card(LIFE, PrimogenitorLife.amount(player) + " of " + cap);
-            notes.headline(HOW, "You have " + PrimogenitorLife.amount(player) + " of " + cap + " Life" + (PrimogenitorLands.onGround(player) ? ", and you stand on your own ground." : "."));
+            notes.headline(HOW, "You have " + PrimogenitorLife.amount(player) + " of " + cap + " Life" + (PrimogenitorLife.growth(player) > 0 ? ", and " + n(PrimogenitorLife.growth(player)) + " more every second" : "") + (PrimogenitorLands.onGround(player) ? ", and you stand on your own ground." : "."));
             if (PrimogenitorLands.onGround(player)) notes.card(GROUND, "You stand on it");
             else notes.missing(GROUND, "Not here");
             notes.card(CIRCLES, PrimogenitorLands.captives(player) + " near you");
@@ -86,6 +86,17 @@ public final class PrimogenitorGuide {
         return notes;
     }
 
+    /** "0.5, 1, 1.5, 2.5 and 4": the Life that comes by itself, from Sequence 4 to 0. */
+    private static String growth() {
+        return n(PrimogenitorLife.growthAt(4)) + ", " + n(PrimogenitorLife.growthAt(3)) + ", " + n(PrimogenitorLife.growthAt(2)) + ", " + n(PrimogenitorLife.growthAt(1))
+                + " and " + n(PrimogenitorLife.growthAt(0));
+    }
+
+    /** "1, 1.5, 2 and 3": ticks in minutes, from Sequence 3 to 0. */
+    private static String bySequence(java.util.function.IntUnaryOperator ticks) {
+        return n(ticks.applyAsInt(3) / 1200.0) + ", " + n(ticks.applyAsInt(2) / 1200.0) + ", " + n(ticks.applyAsInt(1) / 1200.0) + " and " + n(ticks.applyAsInt(0) / 1200.0);
+    }
+
     private static String nameOf(PrimogenitorNatures.Nature nature) { return "Nature: " + nature.name; }
 
     private static String nameOf(int form) { return "Form: " + PrimogenitorForms.SHAPES[form].name().replace("the ", ""); }
@@ -97,7 +108,8 @@ public final class PrimogenitorGuide {
     private static void howItWorks(List<Card> cards) {
         rule(cards, LIFE, "life", ChaosPrimogenitor.SPELLMASTER, "Your second resource. Wounds you deal fill it. Spells, summons and children empty it.",
                 "It holds 60 at Sequence 7, then 90, 120, 160, 200, 260, 340 and 440. A third of the damage your abilities do to something alive flows in, and " + PrimogenitorLife.DEATH + " for whatever dies within "
-                        + n(PrimogenitorLife.DEATH_REACH) + " blocks (" + PrimogenitorLife.DEATH_BEYONDER + " for a Beyonder). Golems, the undead, spirits, summons and your children give none. Out of a fight it settles at half.");
+                        + n(PrimogenitorLife.DEATH_REACH) + " blocks (" + PrimogenitorLife.DEATH_BEYONDER + " for a Beyonder). Golems, the undead, spirits, summons and your children give none. Out of a fight it settles at half, until Sequence 4. From then on it never falls, and grows by itself: "
+                        + growth() + " a second at Sequence 4, 3, 2, 1 and 0.");
         rule(cards, "When it is empty", "life_low", ChaosPrimogenitor.SPELLMASTER, "Your blood pays: 1 health for every " + n(PrimogenitorLife.BLOOD_WORTH) + " Life you lack.",
                 "It never takes your last " + n(PrimogenitorLife.BLOOD_LEAVES / 2) + " hearts. Then the entry is refused and costs nothing. Only True Resurrection takes no blood. Good ways to fill up: captives, Harvest, Surgery on an enemy, a nest.");
         rule(cards, "Getting stronger", "life_full", ChaosPrimogenitor.VILLAIN, "Every Sequence past the one an ability unlocks at makes it " + pct(ChaosPrimogenitor.GROWTH_PER_SEQUENCE) + " stronger.",
@@ -200,8 +212,8 @@ public final class PrimogenitorGuide {
             card(cards, key, "Paramita: " + capital(kind.name().replace("The ", "")), "paramita_" + kind.id(), ChaosPrimogenitor.MADAME, kind.says(), land(kind.id()));
         for (int shape = ChaosPrimogenitor.MADAME; shape >= ChaosPrimogenitor.PRIMOGENITOR; shape--) form(cards, key, shape);
         card(cards, key, GOD, "nature_sun", ChaosPrimogenitor.MOTHER, "Divine Conception takes " + pct(PrimogenitorConception.EATEN) + " of what abilities, shots, fire and bolts do to you, and eats it.",
-                n(PrimogenitorConception.FULL) + " damage and it is full. Then you carry it for " + n(PrimogenitorConception.CARRIED / 1200.0) + " minutes. What fed it most gives it its nature: the Pathway of whoever struck you counts first, then the kind of damage. Swords, fists, thorns and falls feed nothing. If " + s(PrimogenitorConception.WAITS)
-                        + "s pass and it is not full, you get up to half of the Life back.");
+                n(PrimogenitorConception.FULL) + " damage and it is full. Then you carry it for " + bySequence(PrimogenitorConception::carriedAt) + " minutes at Sequence 3, 2, 1 and 0. What fed it most gives it its nature: the Pathway of whoever struck you counts first, then the kind of damage. Swords, fists, thorns and falls feed nothing. The light waits " + bySequence(PrimogenitorConception::waitsAt)
+                        + " minutes for that. When it is not full by then, you get up to half of the Life back.");
         for (PrimogenitorNatures.Nature nature : PrimogenitorNatures.ALL)
             card(cards, key, nameOf(nature), "nature_" + nature.id, ChaosPrimogenitor.MOTHER, "While you carry it: " + nature.gives, nature(nature.id));
     }

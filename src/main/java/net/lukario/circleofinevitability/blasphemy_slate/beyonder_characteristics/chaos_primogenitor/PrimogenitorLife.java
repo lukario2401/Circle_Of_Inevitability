@@ -18,7 +18,8 @@ import java.util.UUID;
 /**
  * Chaos Primogenitor: Life, the second pool from Sequence 7 on (combat/Reserve). A third of what this Pathway does to somebody alive
  * comes in, and something from everything alive that dies close by. Spells and children take it out, and what is missing is paid in
- * blood. Golems, the undead, spirits and summoned things have none to give. Out of a fight it leaks away to half.
+ * blood. Golems, the undead, spirits and summoned things have none to give. Out of a fight it leaks away to half,
+ * until Sequence 4: from there on it never leaks, and grows by itself.
  */
 final class PrimogenitorLife implements PrimogenitorPart {
 
@@ -37,12 +38,15 @@ final class PrimogenitorLife implements PrimogenitorPart {
     static final float BLOOD_WORTH = 3, BLOOD_LEAVES = 4;
     /** Out of a fight it falls to this share, within so many seconds. */
     static final double RESTS_AT = 0.5, RESTS_IN = 60;
+    /** From Sequence 4 on nothing leaks. Instead this much comes by itself every second, by Sequence (0 to 4), in a fight and out of one. */
+    private static final double[] GROWS = {4, 2.5, 1.5, 1, 0.5};
 
     private static final Reserve LIFE = Reserve.of("chaos_primogenitor_life")
             .cap(PrimogenitorLife::holds)
             .counter("Life", 0xD9EE7A, PrimogenitorFx.SMALL + "life")
             .pictures(PrimogenitorFx.SMALL + "life_full", PrimogenitorFx.SMALL + "life_low", 0.2)
-            .restsAt(RESTS_AT, RESTS_IN)
+            .restsAt(who -> growth(who) > 0 ? 1 : RESTS_AT, RESTS_IN)
+            .perSecond(PrimogenitorLife::growth)
             .bloodPays(BLOOD_WORTH, BLOOD_LEAVES)
             .onBlood((who, health) -> {
                 if (who.level() instanceof ServerLevel sl) PrimogenitorFx.bloodPays(who, sl);
@@ -53,6 +57,14 @@ final class PrimogenitorLife implements PrimogenitorPart {
         if (!(who instanceof Player) || !ChaosPrimogenitor.isPrimogenitor(who, ChaosPrimogenitor.SPELLMASTER)) return 0;
         return HOLDS[ChaosPrimogenitor.sequenceOf(who)];
     }
+
+    /** One second of the pool (tests: nothing ticks a test player). */
+    static void second(LivingEntity who) { LIFE.second(who); }
+
+    /** How much Life comes to them by itself every second: 0 before Sequence 4. */
+    static double growth(LivingEntity who) { return cap(who) == 0 ? 0 : growthAt(ChaosPrimogenitor.sequenceOf(who)); }
+
+    static double growthAt(int sequence) { return sequence < GROWS.length ? GROWS[sequence] : 0; }
 
     // =========================
     // The pool

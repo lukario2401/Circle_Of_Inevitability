@@ -190,7 +190,7 @@ public final class ChaosPrimogenitor {
         MADAME_KEY.free(PrimogenitorForms::isIn);                 // ending it
         MADAME_KEY.group("Divine Mother");
         entry(MADAME_KEY, "divine_conception", "Divine Conception", MOTHER, 20000, 60, PrimogenitorConception::divineConception,
-                "For up to 40 seconds what strikes you is food for the light in your arms: abilities, shots, flames, bolts, but no sword. What fed it most decides which god it becomes, and you have its nature for 2 minutes.");
+                "What strikes you is food for the light in your arms: abilities, shots, flames, bolts, but no sword. What fed it most decides which god it becomes, and you have its nature. It waits 1 minute and is carried 3 at Sequence 3, up to 3 and 10 at Sequence 0.");
         entry(MADAME_KEY, "first_cry", "First Cry", MOTHER, 24000, 60, PrimogenitorConception::firstCry,
                 "The little god cries, once, and the world does as it says. Then it is gone.");
         // Reality, Life, Original Sin

@@ -45,6 +45,8 @@ public final class PrimogenitorMotherGameTests {
         FUNCTIONS.register("chaos_primogenitor_food", () -> PrimogenitorMotherGameTests::food);
         FUNCTIONS.register("chaos_primogenitor_conception", () -> PrimogenitorMotherGameTests::conception);
         FUNCTIONS.register("chaos_primogenitor_starves", () -> PrimogenitorMotherGameTests::starves);
+        FUNCTIONS.register("chaos_primogenitor_life_grows", () -> PrimogenitorMotherGameTests::lifeGrows);
+        FUNCTIONS.register("chaos_primogenitor_conception_lasts", () -> PrimogenitorMotherGameTests::conceptionLasts);
         FUNCTIONS.register("chaos_primogenitor_natures", () -> PrimogenitorMotherGameTests::natures);
         FUNCTIONS.register("chaos_primogenitor_cries", () -> PrimogenitorMotherGameTests::cries);
         FUNCTIONS.register("chaos_primogenitor_fate_cry", () -> PrimogenitorMotherGameTests::fateCry);
@@ -164,11 +166,50 @@ public final class PrimogenitorMotherGameTests {
         h.assertTrue(PrimogenitorConception.firstCry(p, sl) == AbilityWheel.Result.REFUSED, "Nothing to cry");
         h.assertTrue(PrimogenitorConception.divineConception(p, sl) == AbilityWheel.Result.DONE, "It waits");
         int before = PrimogenitorLife.amount(p);
-        PrimogenitorConception.age(p, PrimogenitorConception.WAITS);
+        PrimogenitorConception.age(p, PrimogenitorConception.waits(p));
         h.runAfterDelay(3, () -> {
             h.assertFalse(PrimogenitorConception.isWaiting(p), "It has gone out");
             h.assertTrue(PrimogenitorLife.amount(p) - before == 30, "Half of 60 Life is back, got " + (PrimogenitorLife.amount(p) - before));
             h.succeed();
+        });
+    }
+
+    /** At Sequence 5 a full pool leaks out of a fight. From Sequence 4 on it never does, and it fills by itself, the faster the higher they are. */
+    private static void lifeGrows(GameTestHelper h) {
+        ServerPlayer leaks = player(h, ChaosPrimogenitor.PATHWAY, ChaosPrimogenitor.BANSHEE, 0.5, 0.5), full = mother(h);
+        ServerPlayer slow = player(h, ChaosPrimogenitor.PATHWAY, ChaosPrimogenitor.MADAME, 1.5, 0.5), fast = player(h, ChaosPrimogenitor.PATHWAY, ChaosPrimogenitor.PRIMOGENITOR, 2.5, 0.5);
+        for (ServerPlayer one : List.of(leaks, full)) PrimogenitorLife.give(one, PrimogenitorLife.cap(one));
+        for (ServerPlayer one : List.of(slow, fast)) PrimogenitorLife.feed(one, PrimogenitorLife.amount(one));
+        for (int sequence = 0; sequence < 7; sequence++)
+            h.assertTrue(PrimogenitorLife.growthAt(sequence) >= PrimogenitorLife.growthAt(sequence + 1), "Never slower at a higher Sequence");
+        for (int i = 0; i < 10; i++) for (ServerPlayer one : List.of(leaks, full, slow, fast)) PrimogenitorLife.second(one);
+        h.assertTrue(PrimogenitorLife.amount(leaks) == 110, "Sequence 5 leaks, got " + PrimogenitorLife.amount(leaks) + " of 120");
+        h.assertTrue(PrimogenitorLife.amount(full) == PrimogenitorLife.cap(full), "Sequence 3 stays full");
+        h.assertTrue(PrimogenitorLife.amount(slow) == 5 && PrimogenitorLife.amount(fast) == 40, "Ten seconds: 5 at Sequence 4 and 40 at 0, got " + PrimogenitorLife.amount(slow) + " and " + PrimogenitorLife.amount(fast));
+        h.succeed();
+    }
+
+    /** Longer at every higher Sequence, and it is still there after what a mob's would have lasted. */
+    private static void conceptionLasts(GameTestHelper h) {
+        ServerPlayer p = mother(h);
+        ServerLevel sl = h.getLevel();
+        for (int sequence = 0; sequence < 3; sequence++)
+            h.assertTrue(PrimogenitorConception.waitsAt(sequence) > PrimogenitorConception.waitsAt(sequence + 1)
+                    && PrimogenitorConception.carriedAt(sequence) > PrimogenitorConception.carriedAt(sequence + 1), "Longer at Sequence " + sequence);
+        PrimogenitorConception.divineConception(p, sl);
+        PrimogenitorConception.age(p, PrimogenitorConception.MOB_WAITS + 20);
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(PrimogenitorConception.isWaiting(p), "Still waiting after 41 seconds");
+            PrimogenitorConception.carry(p, "sun", sl);
+            PrimogenitorConception.age(p, PrimogenitorConception.MOB_CARRIED + 20);
+            h.runAfterDelay(3, () -> {
+                h.assertTrue(PrimogenitorConception.has(p, "sun"), "Still carried after two minutes");
+                PrimogenitorConception.age(p, PrimogenitorConception.carried(p));
+                h.runAfterDelay(3, () -> {
+                    h.assertFalse(PrimogenitorConception.has(p, "sun"), "And gone in the end");
+                    h.succeed();
+                });
+            });
         });
     }
 

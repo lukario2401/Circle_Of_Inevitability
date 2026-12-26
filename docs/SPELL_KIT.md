@@ -7228,6 +7228,13 @@ static final AbilityWheel SPELLS = AbilityWheel.create("my_spells", "Spells")
 .perSecond(who -> who.isInWater() ? 2 : 0)               // a tide
 ```
 
+**By the Sequence.** `restsAt` also takes a rule instead of a number, asked every second. With 1 the pool never falls, so a high Sequence can gain what a low one loses:
+
+```java
+.restsAt(who -> sequenceOf(who) <= 4 ? 1 : 0.5, 60)
+.perSecond(who -> sequenceOf(who) <= 4 ? 1 : 0)
+```
+
 **Good to know.** Without `bloodPays` an empty pool simply refuses. `onBlood((who, health) -> ...)` is for the look of a payment in blood. It lasts through logging out and through the End; death empties it, unless `keepsThroughDeath()`. Creative players pay nothing. A mob can have one when `cap` gives it one, but nothing comes or goes by itself for it.
 
 ## StandsOn: dead, but still on their feet

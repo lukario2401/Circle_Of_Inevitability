@@ -59,7 +59,8 @@ public final class Reserve {
     private ToDoubleFunction<LivingEntity> perSecond = who -> 0;
     private String label = "", picture = "", pictureFull = "", pictureLow = "";
     private int rgb = 0xFFFFFF;
-    private double low = 0.2, rest = 1, restSeconds = 60;
+    private ToDoubleFunction<LivingEntity> rest = who -> 1;
+    private double low = 0.2, restSeconds = 60;
     private float worth, leaves;
     private boolean pastDeath;
     private BiConsumer<LivingEntity, Float> onBlood = (who, health) -> {};
@@ -95,7 +96,10 @@ public final class Reserve {
     }
 
     /** Out of a fight it falls to this share of its cap, in so many seconds from full. */
-    public Reserve restsAt(double share, double seconds) {
+    public Reserve restsAt(double share, double seconds) { return restsAt(who -> share, seconds); }
+
+    /** The same with a share that depends on who it is, asked every second. 1: it never falls. */
+    public Reserve restsAt(ToDoubleFunction<LivingEntity> share, double seconds) {
         rest = share;
         restSeconds = Math.max(1, seconds);
         return this;
@@ -216,13 +220,13 @@ public final class Reserve {
     // By itself
     // =========================
 
-    /** One second of it: what comes and goes, and out of a fight it falls to where it rests. */
-    void second(LivingEntity who) {
+    /** One second of it: what comes and goes, and out of a fight it falls to where it rests. Players get it every second; call it for a mob, or in a test. */
+    public void second(LivingEntity who) {
         int cap = cap(who);
         if (cap > 0 && who.isAlive()) {
             float before = amount(who), now = before + (float) perSecond.applyAsDouble(who);
-            float still = (float) (cap * rest);
-            if (rest < 1 && now > still && !inFight(who)) now = Math.max(still, now - (float) ((cap - still) / restSeconds));
+            float still = (float) (cap * rest.applyAsDouble(who));
+            if (still < cap && now > still && !inFight(who)) now = Math.max(still, now - (float) ((cap - still) / restSeconds));
             if (now != before) set(who, now);
         }
         show(who);

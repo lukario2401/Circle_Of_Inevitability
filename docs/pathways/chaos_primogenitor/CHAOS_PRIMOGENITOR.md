@@ -259,7 +259,13 @@ From Sequence 7, by the hotbar.
 
 - **Nothing** comes from golems, the undead, spirits, summons and your own children.
 - **Empty:** your blood pays, 1 health for every 3 Life, never the last two hearts. Then the entry is refused.
-- **It leaks:** out of a fight a full pool falls to half within a minute. A fight lasts 8 seconds from the last blow.
+- **It leaks at Sequence 7 to 5:** out of a fight a full pool falls to half within a minute. A fight lasts 8 seconds from the last blow.
+- **It grows from Sequence 4 on:** it never leaks, and Life comes by itself, in a fight and out of one (`PrimogenitorLife.GROWS`):
+
+| Sequence | 4 | 3 | 2 | 1 | 0 |
+| --- | --- | --- | --- | --- | --- |
+| Life a second | 0.5 | 1 | 1.5 | 2.5 | 4 |
+
 - On your own ground key 3 costs no Life at all.
 - A Beyonder mob has no pool: what would fill it heals it.
 
@@ -419,8 +425,15 @@ A bottle breaks 3 blocks wide (sneak + use throws it). A nest as it is gives 20 
 | Pomelo Sago | 4 | 10000 + 40 | 10 blocks, 8 seconds, where you stood: 4 health a second, what is foul goes, 30% of the spirituality in all |
 | Resurrection | 4 | 15000 + 80 | Within 24 blocks. A friend dead for up to a minute stands there with half their health. Else a body of up to 5 minutes serves for seven days, at least 40 health and 8 damage. Four of them at most |
 | Mythical Form | 4 | 12000 + 60 | See [Mythical Form](#mythical-form) |
-| Divine Conception | 3 | 20000 + 60 | Up to 40 seconds: 60% of abilities, shots, fire and bolts is eaten. 80 damage and it has a nature, for 2 minutes |
+| Divine Conception | 3 | 20000 + 60 | 60% of abilities, shots, fire and bolts is eaten. 80 damage and it has a nature. How long, see below |
 | First Cry | 3 | 24000 + 60 | What it does depends on the nature. Then the little god is gone |
+
+| Divine Conception, at Sequence | 3 | 2 | 1 | 0 | A mob |
+| --- | --- | --- | --- | --- | --- |
+| The light waits to be fed | 1 min | 1.5 min | 2 min | 3 min | 40 s |
+| The little god is carried | 3 min | 5 min | 7 min | 10 min | 2 min |
+
+The numbers are `WAITS` and `CARRIED` in `PrimogenitorConception`, in ticks, from Sequence 0 to 3.
 
 | Paramita | Unfolds | What it does |
 | --- | --- | --- |
