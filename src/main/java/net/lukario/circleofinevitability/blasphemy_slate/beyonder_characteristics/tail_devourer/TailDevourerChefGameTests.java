@@ -112,7 +112,7 @@ public final class TailDevourerChefGameTests {
             h.assertTrue(dish != null && dish.forGood() && dish.good().getFirst().isGood() && dish.bad() != null, "A dish for " + pathway);
             h.assertTrue(traits.add(dish.good().getFirst().id) && traits.add(dish.bad().id), "With traits of its own: " + pathway);
         }
-        h.assertTrue(BeyonderDishes.all().size() == 34 && Signatures.all().size() == 10, "34 and 10");
+        h.assertTrue(BeyonderDishes.all().size() == 35 && Signatures.all().size() == 10, "35 and 10");
         for (Signatures.Signature signature : Signatures.all()) {
             Dishes.Dish dish = Dishes.of(Dishes.signature(signature));
             h.assertTrue(dish != null && dish.forGood() && signature.gift != null && signature.aftertaste != null && !signature.needs.isEmpty(), "Complete: " + signature.id);

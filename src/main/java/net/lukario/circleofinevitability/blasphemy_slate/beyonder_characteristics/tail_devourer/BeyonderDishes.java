@@ -34,7 +34,7 @@ import java.util.UUID;
 
 /**
  * What is left of a characteristic when it has been cooked: one small trait of that Pathway for good, at about half the strength its
- * own Beyonders have it, and one small aftertaste. One line for each of the 34 other Pathways:
+ * own Beyonders have it, and one small aftertaste. One line for each of the 35 other Pathways:
  *
  *   course("Sun", good("sun", "Fire hurts you half as much.").hurt(...), louder("sun"));
  *
@@ -183,6 +183,8 @@ final class BeyonderDishes {
                 bad("wheel_of_fortune", "One blow in twenty does half.").strikes((one, event, strength) -> { if (one.getRandom().nextInt(CLUMSY_ONE_IN) == 0) less(event, 0.5f); }));
         course("Hanged Man", good("hanged_man", "A twentieth of what your blows do comes back as health.")
                 .strikes((one, event, strength) -> Signatures.mend(one, Math.min(event.getAmount(), event.getEntity().getHealth()) * 0.05f * strength)), oneHeartFewer("hanged_man"));
+        course("Chaos Primogenitor", good("chaos_primogenitor", "All healing does a tenth more for you.").heals((one, event, strength) -> event.setAmount(event.getAmount() * (1 + 0.1f * strength))),
+                hungrier("chaos_primogenitor"));
 
         EffectDuration.addRule((one, effect) -> effect.is(MobEffects.POISON) && Traits.has(one, POISON_PASSES) || SICKNESS.contains(effect.getEffect()) && Traits.has(one, CONSTITUTION) ? SHORTER : 1);
     }

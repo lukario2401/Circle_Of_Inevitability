@@ -134,7 +134,7 @@ class Thing(_ever.Thing):
             x = unit(x if np.linalg.norm(x) > 1e-3 else np.cross((0, 0, 1), way))
             y = np.cross(way, x)
             k = r(i / (n - 1)) if callable(r) else r
-            grid.append([p + (x * math.cos(b) + y * squash * math.sin(b)) * k for b in (-math.tau * s / segs for s in range(segs))])
+            grid.append([p + (x * math.cos(b) + y * squash * math.sin(b)) * k for b in (math.tau * s / segs for s in range(segs))])
         self.skin(name, grid, look, lap=lap)
         if ends:
             cap = look if not look.startswith('@') else (look, .3, .3, .6, .6)
