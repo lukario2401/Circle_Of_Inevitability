@@ -8,6 +8,7 @@ import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.PlayerMap;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.status.HiddenBody;
 import net.lukario.circleofinevitability.status.Bleeding;
 import net.lukario.circleofinevitability.status.BodyKind;
 import net.lukario.circleofinevitability.status.ConjuredArmor;
@@ -209,6 +210,7 @@ final class PrimogenitorBlood implements PrimogenitorPart {
         BeyonderMobs.clear(figure);
         figure.foe = first;
         PrimogenitorFx.bloodRises(from, sl, at);
+        HiddenBody.hide(figure, ticks + 20);
         PrimogenitorFx.bloodFigure(figure, sl, ticks, victim == null);
         return figure;
     }

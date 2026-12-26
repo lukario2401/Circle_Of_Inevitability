@@ -185,6 +185,8 @@ final class PrimogenitorCradle implements PrimogenitorPart {
 
     /** "30 blocks away", or that it is in another world. */
     static String away(ServerPlayer player, Level level, Vec3 at) {
-        return level != player.level() ? "in another world" : (int) player.position().distanceTo(at) + " blocks away";
+        if (level != player.level()) return "in another world";
+        int blocks = (int) player.position().distanceTo(at);
+        return blocks + (blocks == 1 ? " block away" : " blocks away");
     }
 }

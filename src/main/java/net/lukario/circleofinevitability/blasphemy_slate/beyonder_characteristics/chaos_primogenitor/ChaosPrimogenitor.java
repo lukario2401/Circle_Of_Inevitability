@@ -242,7 +242,7 @@ public final class ChaosPrimogenitor {
     /** Why they cannot pay an entry's Life now, or "". For True Resurrection only the pool counts: a life for a life. */
     private static String lacks(ServerPlayer player, String key) {
         int price = PrimogenitorLife.price(player, key);
-        if (key.equals("true_resurrection") && PrimogenitorLife.amount(player) < price) return "This asks for " + price + " Life, and your blood does not count here.";
+        if (key.equals("true_resurrection") && PrimogenitorLife.amount(player) < price) return "Needs " + price + " Life in the pool";
         return PrimogenitorLife.lacks(player, price);
     }
 
