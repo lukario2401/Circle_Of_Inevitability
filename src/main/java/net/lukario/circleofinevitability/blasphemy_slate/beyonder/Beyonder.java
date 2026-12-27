@@ -34,16 +34,16 @@ public final class Beyonder {
     /** Index = Sequence number, 0 (strongest) to 9 (weakest). */
     private static final SequenceStats[] SEQUENCES = {
             //                level  scale  maxSpirituality  refillSeconds
-            new SequenceStats(8,     7,     78400,           3f),        // Sequence 0
-            new SequenceStats(8,     7,     78400,           2.7f),      // Sequence 1
-            new SequenceStats(8,     7,     78400,           2.4f),      // Sequence 2
-            new SequenceStats(7,     7,     59780,           10.7f),     // Sequence 3
-            new SequenceStats(6,     6,     32400,           16.7f),     // Sequence 4
-            new SequenceStats(5,     5,     15500,           20f),       // Sequence 5
-            new SequenceStats(4,     4,     6400,            21f),       // Sequence 6
-            new SequenceStats(3,     3,     1980,            19f),       // Sequence 7
-            new SequenceStats(2,     2,     400,             15.3f),     // Sequence 8
-            new SequenceStats(1,     1,     20,              7f),        // Sequence 9
+            new SequenceStats(10,     10,     100000,           3f),        // Sequence 0
+            new SequenceStats(9,     9,     86000,           10f),      // Sequence 1
+            new SequenceStats(8,     8,     78400,           15f),      // Sequence 2
+            new SequenceStats(7,     7,     59780,           20f),     // Sequence 3
+            new SequenceStats(6,     6,     32400,           25f),     // Sequence 4
+            new SequenceStats(5,     5,     15500,           30f),       // Sequence 5
+            new SequenceStats(4,     4,     6400,            45f),       // Sequence 6
+            new SequenceStats(3,     3,     1980,            60f),       // Sequence 7
+            new SequenceStats(2,     2,     400,             90f),     // Sequence 8
+            new SequenceStats(1,     1,     20,              120f),        // Sequence 9
     };
 
     private Beyonder() {}
