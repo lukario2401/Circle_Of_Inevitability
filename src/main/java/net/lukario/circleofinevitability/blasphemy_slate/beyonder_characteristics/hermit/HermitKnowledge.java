@@ -75,7 +75,7 @@ public final class HermitKnowledge {
 
     // Informatization
     static final int INFO_SEQUENCE = 2;
-    static final int INFO_COST = 20000;                   // from Sequence 2 the bar holds 78400 and refills at once
+    static final int INFO_COST = 20000;                   // from Sequence 2 the bar holds 78400 and refills in under 3 s
     static final int INFO_COOLDOWN = 600;
     static final int INFO_TICKS = 120;
     static final int INFO_SPEED = 2;                      // Speed III

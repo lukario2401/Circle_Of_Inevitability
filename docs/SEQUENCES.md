@@ -27,20 +27,20 @@ and Omniscience (key 7, from 2) include the remaining abilities through White To
 
 One table in `Beyonder` (`SEQUENCES`, one row per Sequence) holds them. To rebalance a Sequence, change its row there and here.
 
-| Sequence | Power level | Power scale | Max spirituality | Regen per tick |
+| Sequence | Power level | Power scale | Max spirituality | Seconds to refill from empty |
 | --- | --- | --- | --- | --- |
-| 9 | 1 | 1 | 20 | 0.14 |
-| 8 | 2 | 2 | 400 | 1.33 |
-| 7 | 3 | 3 | 1980 | 5.4 |
-| 6 | 4 | 4 | 6400 | 16 |
-| 5 | 5 | 5 | 15500 | 41.7 |
-| 4 | 6 | 6 | 32400 | 108 |
-| 3 | 7 | 7 | 59780 | 343 |
-| 2 | 8 | 7 | 78400 | refills at once |
-| 1 | 8 | 7 | 78400 | refills at once |
-| 0 | 8 | 7 | 78400 | refills at once |
+| 9 | 1 | 1 | 20 | 7 |
+| 8 | 2 | 2 | 400 | 15.3 |
+| 7 | 3 | 3 | 1980 | 19 |
+| 6 | 4 | 4 | 6400 | 21 |
+| 5 | 5 | 5 | 15500 | 20 |
+| 4 | 6 | 6 | 32400 | 16.7 |
+| 3 | 7 | 7 | 59780 | 10.7 |
+| 2 | 8 | 7 | 78400 | 2.4 |
+| 1 | 8 | 7 | 78400 | 2.7 |
+| 0 | 8 | 7 | 78400 | 3 |
 
-Sequences 1 and 0 have no numbers of their own yet and repeat Sequence 2; Tyrant has new wheel entries at both Sequences; other pathways may share earlier unlocks. "Refills at once" is a full bar every tick.
+Sequences 1 and 0 repeat Sequence 2's numbers except the refill time; Tyrant has new wheel entries at both Sequences; other pathways may share earlier unlocks.
 
 Where the numbers come from: the old ascension stage ran 1..8. Sequence 9 has the numbers of old stage 1, Sequence 8 of stage 2, down to Sequence 2 with stage 8 (changed on 2026-10-11; before that Sequence 9 and 8 shared the stage 1 numbers). The ability gates did not move with them: a gate `stage >= N` is still `Beyonder.hasSequence(player, 9 - N)`.
 

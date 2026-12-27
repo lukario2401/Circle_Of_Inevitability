@@ -28,7 +28,7 @@ public final class DigestionRates {
 
     /**
      * At most this many percent from one single spend, so a huge cost (or a tiny maximum) cannot jump the bar.
-     * Also limits farming where spirituality refills at once (Sequences 1 and 0).
+     * Also limits farming where spirituality refills within seconds (Sequences 2 to 0).
      */
     public static final float MAX_PERCENT_PER_SPEND = 0.5f;
 

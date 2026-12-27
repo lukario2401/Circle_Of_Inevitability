@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
  * See docs/SEQUENCES.md. The Sequence itself is stored by SoulCore.
  *
  * Every number comes from one table, SEQUENCES, with one row per Sequence. To rebalance a Sequence, change its row.
- * Sequences 9 to 2 each have their own numbers. Sequences 1 and 0 have none of their own yet and repeat Sequence 2.
+ * Sequences 9 to 2 each have their own numbers. Sequences 1 and 0 repeat Sequence 2 except for how fast the bar refills.
  * Each number can be asked for a player or for a Sequence number (for code that has no Player: HUD, commands, tests).
  */
 public final class Beyonder {
@@ -23,23 +23,27 @@ public final class Beyonder {
      * powerLevel: 1..8, for scaling only (Wanderer caps its stars at it). Never use it for gates; use hasSequence.
      * powerScale: 1..7, the power level capped at 7.
      * maxSpirituality: the size of the spirituality bar.
-     * regenPerTick: spirituality regained each tick (20 ticks = 1 second).
+     * refillSeconds: how long an empty bar takes to fill. The regain per tick (20 ticks = 1 second) follows from it.
      */
-    private record SequenceStats(int powerLevel, int powerScale, float maxSpirituality, float regenPerTick) {}
+    private record SequenceStats(int powerLevel, int powerScale, float maxSpirituality, float refillSeconds) {
+        float regenPerTick() {
+            return maxSpirituality / (refillSeconds * 20f);
+        }
+    }
 
     /** Index = Sequence number, 0 (strongest) to 9 (weakest). */
     private static final SequenceStats[] SEQUENCES = {
-            //                level  scale  maxSpirituality  regenPerTick
-            new SequenceStats(8,     7,     78400,           78400),     // Sequence 0: same as Sequence 2 for now
-            new SequenceStats(8,     7,     78400,           78400),     // Sequence 1: same as Sequence 2 for now
-            new SequenceStats(8,     7,     78400,           78400),     // Sequence 2: a full bar each tick, refills at once
-            new SequenceStats(7,     7,     59780,           343),       // Sequence 3
-            new SequenceStats(6,     6,     32400,           108),       // Sequence 4
-            new SequenceStats(5,     5,     15500,           125f / 3),  // Sequence 5
-            new SequenceStats(4,     4,     6400,            16),        // Sequence 6
-            new SequenceStats(3,     3,     1980,            27f / 5),   // Sequence 7
-            new SequenceStats(2,     2,     400,             8f / 6),    // Sequence 8
-            new SequenceStats(1,     1,     20,              1f / 7),    // Sequence 9
+            //                level  scale  maxSpirituality  refillSeconds
+            new SequenceStats(8,     7,     78400,           3f),        // Sequence 0
+            new SequenceStats(8,     7,     78400,           2.7f),      // Sequence 1
+            new SequenceStats(8,     7,     78400,           2.4f),      // Sequence 2
+            new SequenceStats(7,     7,     59780,           10.7f),     // Sequence 3
+            new SequenceStats(6,     6,     32400,           16.7f),     // Sequence 4
+            new SequenceStats(5,     5,     15500,           20f),       // Sequence 5
+            new SequenceStats(4,     4,     6400,            21f),       // Sequence 6
+            new SequenceStats(3,     3,     1980,            19f),       // Sequence 7
+            new SequenceStats(2,     2,     400,             15.3f),     // Sequence 8
+            new SequenceStats(1,     1,     20,              7f),        // Sequence 9
     };
 
     private Beyonder() {}

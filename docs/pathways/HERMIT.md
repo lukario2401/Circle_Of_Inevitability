@@ -181,7 +181,7 @@ The planned `Spells.strikeStudied` became `Study.strike`. `combat/Zone`, `status
 ## To confirm
 
 - Decided while writing it: Hex and Study work on players too (as every other curse in the kit does). Their pictures show on a hexed or caged player's screen.
-- Costs for Sequences 2, 1 and 0 extend the Fool's scale (250 to 12000); from Sequence 2 the bar refills at once, so only the size of the bar (78400) limits them.
+- Costs for Sequences 2, 1 and 0 extend the Fool's scale (250 to 12000); from Sequence 2 the bar (78400) refills in under 3 seconds, so its size is the main limit.
 - Cooldowns are only given for wheel entries; keys 1 to 4 have none.
 - Three wheels plus four single keys mirrors Twilight Giant. Say if you want more or fewer wheels.
 
