@@ -338,6 +338,8 @@
   "message.circle_of_inevitability.sequence.digestion_set": "Set digestion to %s%%",
   "message.circle_of_inevitability.sequence.pathway_set": "Pathway is set to: %s",
   "message.circle_of_inevitability.sequence.sequence_set": "Set Sequence to %s",
+  "message.circle_of_inevitability.sequence.spirituality_set_for": "Set %s's Spirituality to %s / %s",
+  "message.circle_of_inevitability.sequence.spirituality_invalid": "\"%s\" is not an amount. Use a number like 100, or a percent like 50%%",
   "message.circle_of_inevitability.sequence.spirituality_set": "Set Spirituality to %s",
   "message.circle_of_inevitability.sequence.info": "Pathway: %s / Sequence: %s / Digestion: %s%% / Spirituality: %s of %s",
   "message.circle_of_inevitability.not_enough_spirituality": "Not enough spirituality.",
