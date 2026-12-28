@@ -146,7 +146,7 @@ def _treant(kind):
                     for i in range(9):
                         a, y = i * 2.39996, 1 - 2 * (i + .5) / 9
                         d = V((math.cos(a) * math.sqrt(1 - y * y), y * .7 + .2, math.sin(a) * math.sqrt(1 - y * y)))
-                        bloom(m, f'fl{i}', V(head) + d * 10.4, d, 2.1, look='blossom', leaves=False, seed=i)
+                        bloom(m, f'fl{i}', V(head) + d * 10.4, d, 2.3, look='blossom', leaves=False, seed=i, parts=1)
                 if extra == 'fungus':
                     for i in range(4):
                         at = V(((-1) ** i * (4.4 + i % 2), 17 + i * 4.2, 1 - i % 3))

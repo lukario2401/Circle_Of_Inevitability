@@ -159,12 +159,12 @@ def tight_fist():
 
 # ------------------------------------------------------------------ key 2: looks, words, scents
 
-def bloom(m, name, c, normal, r, look='blossom', heart='pollen', n=5, open_=.9, leaves=True, seed=0):
+def bloom(m, name, c, normal, r, look='blossom', heart='pollen', n=5, open_=.9, leaves=True, seed=0, parts=2):
     """A flower a little too large: two rings of petals round a golden heart."""
     c, nn = V(c, float), unit(normal)
-    m.petals(name + 'a', c, nn, r, n, '@petal', open_, w=r * 1.1, cup=.35, seed=seed)
-    m.petals(name + 'b', c + nn * r * .12, nn, r * .66, n, '@petal', open_ * .62, w=r * .76, cup=.45, seed=seed + 1, spin=TAU / n / 2)
-    ball(m, name + 'h', tuple(c + nn * r * .14), r * .2, heart, 6, 3, .2, seed, .8)
+    m.petals(name + 'a', c, nn, r, n, '@petal', open_, w=r * 1.1, cup=.35, seed=seed, parts=parts)
+    m.petals(name + 'b', c + nn * r * .12, nn, r * .66, n, '@petal', open_ * .62, w=r * .76, cup=.45, seed=seed + 1, spin=TAU / n / 2, parts=parts)
+    ball(m, name + 'h', tuple(c + nn * r * .14), r * .2, heart, 6 if parts > 1 else 4, 3 if parts > 1 else 2, .2, seed, .8)
     if leaves:
         m.petals(name + 'l', c - nn * r * .08, nn, r * 1.05, 3, '@leaf_cherry' if look == 'blossom' else '@leaf_oak', 1.05, w=r * .8, cup=.1, seed=seed + 2, parts=1)
 
