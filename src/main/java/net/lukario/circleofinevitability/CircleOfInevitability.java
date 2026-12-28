@@ -148,6 +148,7 @@ public class CircleOfInevitability
         ModDataComponents.register(modEventBus);
         RitualGameTests.FUNCTIONS.register(modEventBus);
         RitualTableBlock.BLOCKS.register(modEventBus);
+        net.lukario.circleofinevitability.item.spirit.SpiritBoost.BLOCKS.register(modEventBus);
         DataPackRegistryEvent.NewRegistry.BUS.addListener(event ->
                 event.dataPackRegistry(RitualDeity.REGISTRY, RitualDeity.CODEC));
         ModItems.register(modEventBus);

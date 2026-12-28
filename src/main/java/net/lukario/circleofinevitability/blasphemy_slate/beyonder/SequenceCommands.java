@@ -44,16 +44,6 @@ public class SequenceCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        // /spirituality <players> <amount | percent%>
-        dispatcher.register(Commands.literal("spirituality")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.argument("players", EntityArgument.players())
-                        // greedy, because an unquoted word argument stops at '%'
-                        .then(Commands.argument("amount", StringArgumentType.greedyString())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(List.of("100%", "50%", "0", "100"), builder))
-                                .executes(ctx -> setSpirituality(ctx.getSource(), EntityArgument.getPlayers(ctx, "players"),
-                                        StringArgumentType.getString(ctx, "amount"))))));
-
         dispatcher.register(Commands.literal("sequence")
                 .executes(ctx -> {
                     var player = ctx.getSource().getPlayerOrException();
@@ -116,17 +106,15 @@ public class SequenceCommands {
                                             return 1;
                                         }))))
 
-                // /sequence spirituality <player> <amount>
+                // /sequence spirituality <players> <amount | percent%>
                 .then(Commands.literal("spirituality")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.argument("player", EntityArgument.player())
-                                .then(Commands.argument("amount", FloatArgumentType.floatArg(0))
-                                        .executes(ctx -> {
-                                            Player player = EntityArgument.getPlayer(ctx, "player");
-                                            SoulCore.setSpiritualityQuietly(player, FloatArgumentType.getFloat(ctx, "amount"));
-                                            ctx.getSource().sendSuccess(() -> Component.translatable("message.circle_of_inevitability.sequence.spirituality_set", SoulCore.getSpirituality(player)), false);
-                                            return 1;
-                                        }))))
+                        .then(Commands.argument("players", EntityArgument.players())
+                                // greedy, because an unquoted word argument stops at '%'
+                                .then(Commands.argument("amount", StringArgumentType.greedyString())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(List.of("100%", "50%", "0", "100"), builder))
+                                        .executes(ctx -> setSpirituality(ctx.getSource(), EntityArgument.getPlayers(ctx, "players"),
+                                                StringArgumentType.getString(ctx, "amount"))))))
         );
     }
 

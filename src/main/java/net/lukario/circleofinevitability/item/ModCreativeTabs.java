@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceComman
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.PrimogenitorHerbItem;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem;
+import net.lukario.circleofinevitability.item.spirit.SpiritBoost;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -35,6 +36,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SACRIFICIAL_KNIFE.get());
                         output.accept(ModItems.MOB_BLOOD_VIAL.get());
                         output.accept(ModItems.RITUAL_BLOOD_VIAL.get());
+                        SpiritBoost.POTIONS.forEach(potion -> output.accept(potion.get()));
+                        SpiritBoost.TOTEMS.forEach(totem -> output.accept(totem.get()));
                         output.accept(ModItems.LIFE_DRINKING_BULLET.get());
                         output.accept(ModItems.IMPLOSION_BULLET.get());
                         output.accept(ModItems.SUBSTITUTE_FIGURINE.get());

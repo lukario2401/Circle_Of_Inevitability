@@ -217,6 +217,11 @@ public final class ModItems {
                 Component.translatable("tooltip.circle_of_inevitability." + name))));
     }
 
+    // Spirituality potions and totems, one item per tier (item/spirit/SpiritBoost)
+    static {
+        net.lukario.circleofinevitability.item.spirit.SpiritBoost.register(ITEMS, ModItems::properties);
+    }
+
     private ModItems() {}
 
     /** Properties with the item's id already set (the name is the one given to ITEMS.register). */

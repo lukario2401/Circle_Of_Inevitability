@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder;
 
 import net.lukario.circleofinevitability.fate.Fate;
+import net.lukario.circleofinevitability.item.spirit.SpiritBoost;
 import net.lukario.circleofinevitability.network.CSyncSoulStatsPacket;
 import net.lukario.circleofinevitability.network.PacketHandler;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,8 @@ public class SoulHandler {
         if (!(event.player() instanceof ServerPlayer player)) return;
 
         SoulCore.setSpirituality(player, SoulCore.getSpirituality(player) + Beyonder.spiritualityRegenPerTick(player)
-                * Fate.tier(player).regen * (Fate.applies(player) ? 1.05f : 1f));
+                * Fate.tier(player).regen * (Fate.applies(player) ? 1.05f : 1f)
+                * SpiritBoost.multiplier(player));
 
         CSyncSoulStatsPacket snapshot = new CSyncSoulStatsPacket(
                 SoulCore.getSpirituality(player), Beyonder.maxSpirituality(player), SoulCore.getCorruption(player));

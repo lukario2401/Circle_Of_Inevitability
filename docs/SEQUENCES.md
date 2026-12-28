@@ -315,6 +315,22 @@ Tyrant passives:
 | Authority of Thunder: lightning immunity and Rage near landed bolts | Tyrant | 1 |
 | Tyrant: fear immunity and threatening aura | Tyrant | 0 |
 
+## Spirituality potions and totems
+
+`item/spirit/SpiritBoost` holds the tiers. Only the passive recovery (`SoulHandler`) is multiplied; a potion and a totem multiply each other, and of two totems the better one counts.
+
+| Tier | Potion (drink, 3 minutes) | Totem (placed block, 8 block radius) |
+|---|---|---|
+| 1 | x1.5 | x1.5 |
+| 2 | x2 | x2 |
+| 3 | x3 | x3 |
+| 4 | x4 | |
+| 5 | x5 | |
+
+The potion gives the Spiritual Surge effect, the totem keeps giving Totem Blessing to players in range. There are no crafting recipes: get them from the creative tab or `/give` (`spirit_potion_1`..`5`, `spirit_totem_1`..`3`).
+
+**A new tier:** add its multiplier to `POTION_MULTIPLIERS` or `TOTEM_MULTIPLIERS`, run `python tools/item_art/spirit_items.py` and build.
+
 ## Digestion
 
 Digestion rises from three sources, all in `blasphemy_slate/beyonder/DigestionRates.java`:
@@ -362,8 +378,7 @@ Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0
 | `/sequence pathway <player> "<Pathway name>"` | op (level 2) | Set the Pathway. Tab completes every Pathway name (quotes needed). `"none"` clears it. |
 | `/sequence set <player> <0-9>` | op | Set the Sequence. |
 | `/sequence digestion <player> <0-100>` | op | Set digestion. |
-| `/sequence spirituality <player> <amount>` | op | Set spirituality (clamped to the maximum). |
-| `/spirituality <players> <amount>` | op | Set spirituality: `100` is that much, `50%` is half of each player's maximum (clamped to the maximum). |
+| `/sequence spirituality <players> <amount>` | op | Set spirituality: `100` is that much, `50%` is half of each player's maximum (clamped to the maximum). |
 | `/soul corruption <player> [0-100]` | op | Show or set corruption. At 66 and above the player's screen takes on a red tint that deepens with corruption. |
 
 The old `/soul get, setAspect, setstage, settier, setshards, addshards, addSoulEssence` are gone.
