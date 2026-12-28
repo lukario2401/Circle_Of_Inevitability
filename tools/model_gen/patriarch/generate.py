@@ -5,7 +5,8 @@ python3 tools/model_gen/patriarch/generate.py <assets> --models "street/coin gro
 
 Shelves: street (desires, keys 1, 2, 4: street.py), stage (key 3's roles: stage.py), grove (keys 5, 6: grove.py, treants.py),
 ends (how desires end: ends.py), heart (key 7: heart.py), forms (the five Mythical Forms: forms.py). Pillow and numpy.
-Looks at them without the game: look.py.
+Looks at them without the game: look.py; in the game: /patriarchfx.
+The assets also get patriarch_models.txt (every model, its frames and size), which PatriarchModels.java reads.
 """
 import argparse
 import os

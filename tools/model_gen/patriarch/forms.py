@@ -445,7 +445,7 @@ def form_patriarch():
             m.crown(f'sh{side}', shoulder + (s * 36, 34, 8), 54, '@leaf_mother', 'leaf_dark', 24, 40 + s, .66, sway=sway * .003 * s)
         # high up, a man's face with closed eyes and a woman's with green hair
         for (cx, cy, cz), s, side in ((MAN, -1, 'man'), (WOMAN, 1, 'woman')):
-            c = V((cx + sway, cy + y0, cz))
+            c = V((cx, cy, cz))                                        # the heads stay still over a walking body: patriarch_eyes fits
             m.limb(f'neck_{side}', [(s * 16 + sway, 440 + y0, 0), (cx * .8 + sway, cy - 44 + y0, -6), c + (0, -14, 30)], 31, 26, '@giant_bark', 12, n=8)
             ball(m, f'skull_{side}', tuple(c + (0, 7, 30)), 47, '@giant_limb', 14, 9, .1, 5 + s, 1.08)
             if side == 'man':
@@ -499,15 +499,12 @@ def form_patriarch():
 def patriarch_eyes():
     """The closed eyes open for a moment: lay it over form_patriarch (same pivot, scale and turn). Frames 0 a slit, 1 wide."""
     def build(m, f):
-        o = (.22, 1.0)[f]
+        o = (.45, 1.0)[f]
         c = V(MAN, float)
         with m.turned(place((0, 0, 0), y=-14, about=tuple(c))):
             for e in (-1, 1):
                 eye = c + (-e * 62 / 2 * .42 * .97, 84 / 2 * .2, -30 * .92)
-                m.panel(f'eye{e}', eye, (0, 1, 0), (0, 0, -1), 15.5, .5 + 9.5 * o, '@eye_bright')
+                m.panel(f'eye{e}', eye, (0, 1, 0), (0, 0, -1), 19, .5 + 13 * o, '@eye_bright')
                 for k in (-1, 1):
-                    m.thread(f'lid{e}{k}', [eye + (-8.6, 0, -1), eye + (0, k * (.6 + 5.0 * o), -2.2), eye + (8.6, 0, -1)], 2.2, 'face_shade')
-                for i in range(5):
-                    d = V(((i - 2) * .5, 1 if i != 9 else -1, -.2))
-                    m.thread(f'ray{e}{i}', [eye + (0, 0, -3) + unit(d) * 11 * o, eye + (0, 0, -3) + unit(d) * (11 + 16 * o) * max(.1, o)], .2 + 1.4 * o, 'light')
+                    m.thread(f'lid{e}{k}', [eye + (-10.4, 0, -1), eye + (0, k * (.8 + 6.8 * o), -2.2), eye + (10.4, 0, -1)], 2.2, 'face_shade')
     return frames('its eyes open', 2, build)
