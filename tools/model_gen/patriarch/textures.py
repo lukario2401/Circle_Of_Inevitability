@@ -657,3 +657,46 @@ def silhouette():
         d.ellipse([11 * k, 1 * k, 21 * k, 13 * k], fill=c)
         d.polygon([(x * k, y * k) for x, y in ((9, 13), (23, 13), (29, 36), (25, 37), (21, 22), (21, 38), (24, 63), (18, 63), (16, 42), (14, 63), (8, 63), (11, 38), (11, 22), (7, 37), (3, 36))], fill=c)
     return _cut(_draw(32, 64, paint))
+
+
+# ------------------------------------------------------------------ plates: the hides of the giants
+
+def _noise(w, h, scale, seed):
+    return art.soft_noise(w, h, scale, seed, wrap=True)
+
+
+def _hide(w, h, seed, colors, long=6, scales=0.0, moss=0.0):
+    """Furrowed bark, its grain running down; scales: how much of it lies in rows of scales."""
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    warp = (_noise(w, h, 18, seed + 1) - .5) * 9
+    ridge = art.soft_noise(w * long, h, 4, seed, wrap=True)[:, ::long]
+    furrow = np.abs(np.sin((x + warp) / w * 13 * math.pi + ridge * 4))
+    z = furrow ** .5 * .65 + ridge * .25 + _noise(w, h, 2, seed + 2) * .18
+    if scales:
+        row = (y + warp) / 13.0
+        col = (x + warp) / 14.0 + (np.floor(row) % 2) * .5
+        fx, fy = col % 1 - .5, row % 1
+        plate_ = np.clip(1 - np.hypot(fx * 1.15, fy - .35) * 1.35, 0, 1) * .6 + fy * .45
+        z = z * (1 - scales) + plate_ * scales
+    t = .34 + bumps(z, 2.4) + (z - .55) * .75
+    c = ramp(np.clip(t, 0, 1), *colors)
+    if moss:
+        m = np.clip((_noise(w, h, 9, seed + 7) - (1 - moss)) * 5, 0, 1)
+        green = ramp(np.clip(.4 + bumps(_noise(w, h, 2, seed + 8), 3), 0, 1), '24401A', '3C6428', LEAF)
+        c = mix(c, green, m)
+    return picture(c, np.ones((h, w)))
+
+
+@plate
+def giant_bark():
+    return _hide(128, 256, 31, ('160C08', '2E1C13', '4E3426', BARK, '8E6A52', 'AE8A6C'), scales=.45, moss=.22)
+
+
+@plate
+def giant_limb():
+    return _hide(128, 128, 47, ('1C100B', '38231A', '5A3D2E', '775544', '9C7A60'), long=5, scales=.3, moss=.12)
+
+
+@plate
+def sea_hide():
+    return _hide(128, 256, 53, ('070B0A', '121E18', '25331F', '3E4A28', DEEP, '8A8C54'), scales=.82, moss=.16)
