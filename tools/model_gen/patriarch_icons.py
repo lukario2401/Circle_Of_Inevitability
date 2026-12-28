@@ -325,6 +325,203 @@ def role_someone(p):
     p.line([(13, 9), (15, 7), (19, 8), (19, 11), (16, 13), (16, 14)], DARK, 1.5)
 
 
+def tree(p, x=16, y=13, r=9, leaf=LEAF):
+    p.poly([(x - 3, 29), (x - 2, y + 4), (x + 2, y + 4), (x + 3, 29)], BARK)
+    p.oval(x, y, r, r * .85, fill=leaf)
+
+
+def face(p, x, y, c=DARK):
+    p.oval(x - 2.5, y, 1, fill=c, width=.2)
+    p.oval(x + 2.5, y, 1, fill=c, width=.2)
+    p.line([(x - 2, y + 3.5), (x + 2, y + 3.5)], c, 1.2)
+
+
+@icon
+def host_tree(p):
+    tree(p, y=10)
+    face(p, 16, 19, CREAM)
+
+
+@icon
+def vines(p):
+    for x in (7, 16, 25):
+        p.line([(x, 30), (x - 3, 23), (x + 3, 15), (x - 1, 7), (x + 2, 3)], LEAF, 2.4)
+        p.oval(x + 3, 14, 2, fill=ROSE, width=.7)
+
+
+@icon
+def drink_deep(p):
+    p.poly([(16, 3), (24, 17), (21, 25), (16, 27), (11, 25), (8, 17)], ROSE)
+    p.line([(4, 30), (10, 24), (16, 27), (22, 24), (28, 30)], BARK, 2.4)
+
+
+@icon
+def branch_arrow(p):
+    p.line([(5, 27), (26, 6)], BARK, 3)
+    p.poly([(29, 3), (20, 6), (26, 12)], CREAM)
+    p.oval(9, 18, 3, 2, fill=LEAF, width=.8)
+    p.oval(18, 22, 3, 2, fill=LEAF, width=.8)
+
+
+@icon
+def mirage(p):
+    flower(p, 16, 14, 13)
+    p.line([(3, 28), (10, 26), (16, 28), (22, 26), (29, 28)], SKY, 2)
+
+
+def cloud(p, fill=CREAM):
+    for x, y, r in ((10, 16, 6), (17, 12, 8), (24, 17, 5.5), (17, 19, 7)):
+        p.oval(x, y, r, fill=fill, outline=fill)
+
+
+@icon
+def dream_visit(p):
+    cloud(p, SKY)
+    heart(p, 16, 15, 6)
+
+
+@icon
+def dream_true(p):
+    cloud(p, SKY)
+    p.line([(9, 15), (14, 20), (24, 9)], DARK, 3)
+
+
+@icon
+def dream_denied(p):
+    cloud(p, SKY)
+    p.line([(10, 9), (23, 22)], DARK, 3)
+    p.line([(23, 9), (10, 22)], DARK, 3)
+
+
+@icon
+def dream_remembered(p):
+    cloud(p, SKY)
+    p.oval(17, 15, 3, fill=GOLD)
+
+
+@icon
+def cue(p):
+    p.oval(16, 20, 6, 8, fill=GOLD)
+    p.line([(16, 12), (15, 6), (21, 3)], LEAF, 2.2)
+
+
+@icon
+def cue_when(p):
+    p.oval(16, 16, 12, fill=CREAM)
+    p.line([(16, 8), (16, 16), (22, 19)], DARK, 2.2)
+
+
+@icon
+def cue_then(p):
+    p.poly([(3, 12), (18, 12), (18, 6), (29, 16), (18, 26), (18, 20), (3, 20)], ROSE)
+
+
+@icon
+def will_to_live(p):
+    heart(p, 16, 17, 12)
+    p.line([(16, 24), (16, 13), (12, 9)], LEAF, 2.2)
+    p.line([(16, 17), (21, 12)], LEAF, 2.2)
+
+
+@icon
+def pray(p):
+    tree(p, y=10)
+    p.line([(5, 30), (9, 22)], SKIN, 3)
+    p.line([(27, 30), (23, 22)], SKIN, 3)
+
+
+@icon
+def pray_mother(p):
+    tree(p, leaf=ROSE, r=11)
+    face(p, 16, 12)
+
+
+@icon
+def call_treants(p):
+    for x in (8, 24):
+        tree(p, x, 11, 6.5)
+        face(p, x, 21, CREAM)
+
+
+@icon
+def command_treants(p):
+    tree(p, 11, 12, 8)
+    p.poly([(18, 14), (30, 14), (30, 8), (18, 8)], GOLD)
+    p.line([(18, 8), (18, 28)], DARK, 2)
+
+
+@icon
+def treant_strike(p):
+    p.poly([(5, 27), (20, 6), (27, 10), (13, 29)], BARK)
+    p.oval(24, 7, 6, fill=LEAF)
+
+
+@icon
+def treant_wall(p):
+    for x in (6, 16, 26):
+        tree(p, x, 10, 5)
+
+
+@icon
+def treant_shoulder(p):
+    tree(p, 10, 18, 7)
+    p.line([(14, 12), (20, 4), (28, 8)], GOLD, 2.2)
+    p.oval(28, 8, 3, fill=SKIN)
+
+
+@icon
+def treant_rock(p):
+    p.poly([(8, 14), (15, 7), (25, 10), (27, 20), (19, 26), (9, 23)], (150, 150, 150))
+
+
+@icon
+def treant_sleep(p):
+    tree(p)
+    p.line([(11, 11), (14, 11)], DARK, 1.6)
+    p.line([(18, 11), (21, 11)], DARK, 1.6)
+
+
+@icon
+def wooden_castle(p):
+    p.poly([(4, 29), (4, 8), (9, 8), (9, 13), (13, 13), (13, 4), (19, 4), (19, 13), (23, 13), (23, 8), (28, 8), (28, 29)], BARK)
+    p.poly([(12, 29), (12, 22), (16, 18), (20, 22), (20, 29)], DARK)
+
+
+@icon
+def page_of_light(p):
+    p.poly([(4, 8), (16, 11), (28, 8), (28, 26), (16, 29), (4, 26)], CREAM)
+    p.line([(16, 11), (16, 29)], DARK, 1.4)
+    for y in (15, 19, 23):
+        p.line([(7, y - 1), (13, y)], BARK, 1.1)
+        p.line([(19, y), (25, y - 1)], BARK, 1.1)
+
+
+@icon
+def mythical_form(p):
+    p.poly([(11, 30), (12, 13), (20, 13), (21, 30)], BARK)
+    p.line([(13, 18), (4, 10), (5, 4)], BARK, 3)
+    p.line([(19, 18), (28, 10), (27, 4)], BARK, 3)
+    p.oval(16, 8, 6, fill=ROSE)
+    face(p, 16, 7)
+
+
+@icon
+def pronounce_the_end(p):
+    p.poly([(8, 5), (24, 5), (16, 16)], GOLD)
+    p.poly([(8, 27), (24, 27), (16, 16)], GOLD)
+    p.line([(3, 16), (29, 16)], DARK, 2.4)
+
+
+@icon
+def strip_reason(p):
+    p.oval(16, 18, 9, fill=SKIN)
+    p.oval(12.5, 17, 2, fill=CREAM)
+    p.oval(19.5, 17, 2, fill=CREAM)
+    p.line([(11, 9), (8, 3)], SKY, 2)
+    p.line([(16, 8), (16, 2)], SKY, 2)
+    p.line([(21, 9), (24, 3)], SKY, 2)
+
+
 def pathway(p):
     """A tree with two faces in its crown, and something small and shiny hanging from a branch."""
     p.line([(8, 15), (8, 9)], BARK, 2.0)

@@ -9,6 +9,7 @@ import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.status.BodyKind;
 import net.lukario.circleofinevitability.status.Cleansing;
 import net.lukario.circleofinevitability.status.Silence;
+import net.lukario.circleofinevitability.status.Statue;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -112,6 +113,7 @@ public final class Craving {
         if (gap > 0) amount *= Math.max(0f, 1f - 0.15f * gap);
         if (Spells.isBoss(victim)) amount *= 0.5f;
         if (victim instanceof Player && Patriarch.isPatriarch(victim, Patriarch.HEDONIST)) amount *= 1.25f;    // Wide awake
+        if (Statue.isHeld(victim, PatriarchPriest.STRIPPED)) amount *= 2;       // nothing holds it back
         if (amount <= 0) return 0;
 
         Want want = mind.wants.computeIfAbsent(desire, Want::new);
@@ -125,6 +127,7 @@ public final class Craving {
         }
         if (want.amount >= LOST && want.noLostUntil <= now) {
             int ticks = Spells.isBoss(victim) ? 30 : victim instanceof Player ? 50 : 100;
+            if (Patriarch.sequenceOf(caster) <= Patriarch.PRIEST) ticks += 40;       // Executor
             want.lostUntil = now + ticks;
             want.noLostUntil = want.lostUntil + 200;
             want.wanders = false;
@@ -286,10 +289,12 @@ public final class Craving {
                 mob.getNavigation().moveTo(mob.getX() + mob.getRandom().nextInt(9) - 4, mob.getY(), mob.getZ() + mob.getRandom().nextInt(9) - 4, 0.7);
             return;
         }
-        Vec3 at = want.desire.wanted(who, want, sl);
+        Vec3 mirage = PatriarchSpirit.mirageFor(who, want.desire, sl);
+        Vec3 at = mirage != null ? mirage : want.desire.wanted(who, want, sl);
         if (at == null) return;
         double reach = Math.max(1.45, who.getBbWidth() / 2 + 1);
-        if (who.position().distanceToSqr(at) <= reach * reach && want.desire.reached(who, want, sl, at)) {
+        if (who.position().distanceToSqr(at) <= reach * reach
+                && (mirage != null ? PatriarchSpirit.closes(who, want.desire, sl, at) : want.desire.reached(who, want, sl, at))) {
             giveIn(who, want.desire);
             return;
         }

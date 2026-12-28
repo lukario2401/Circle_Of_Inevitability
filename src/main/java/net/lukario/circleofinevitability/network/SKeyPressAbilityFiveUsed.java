@@ -68,5 +68,6 @@ final class SKeyPressAbilityFiveUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerDepriver(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorBanshee(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonFate(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchFallenTree(player, level, serverLevel, false);
     }
 }

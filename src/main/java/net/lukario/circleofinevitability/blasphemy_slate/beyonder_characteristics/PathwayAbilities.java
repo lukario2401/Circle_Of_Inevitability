@@ -599,6 +599,10 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchActor(player, level, sl, true)),
             new Ability("Patriarch", 4, "Recipient", 6, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchRecipient(player, level, sl, true)),
+            new Ability("Patriarch", 5, "Fallen Tree Spirit", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchFallenTree(player, level, sl, true)),
+            new Ability("Patriarch", 6, "Desire Priest", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchPriest(player, level, sl, true)),
             // Tail Devourer (docs/pathways/tail_devourer/TAIL_DEVOURER.md)
             new Ability("Tail Devourer", 1, "Tramp", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerTramp(player, level, sl, true)),

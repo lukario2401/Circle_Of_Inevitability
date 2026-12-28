@@ -33,7 +33,8 @@ public final class OwnDesire {
     /** What this Sequence desires, or null: nothing built for it. */
     static String label(int sequence) {
         return sequence == Patriarch.SCROOGE ? "Greed" : sequence == Patriarch.HEDONIST ? "Pleasure"
-                : sequence == Patriarch.ACTOR ? "Applause" : sequence == Patriarch.RECIPIENT ? "Recognition" : null;
+                : sequence == Patriarch.ACTOR ? "Applause" : sequence == Patriarch.RECIPIENT ? "Recognition"
+                : sequence == Patriarch.FALLEN_TREE ? "Possession" : sequence == Patriarch.SUPPLICANT ? "Survival and knowledge" : null;
     }
 
     private static boolean active(Player player) {

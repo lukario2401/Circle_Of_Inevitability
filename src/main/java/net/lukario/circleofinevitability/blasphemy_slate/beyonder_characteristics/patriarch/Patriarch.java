@@ -15,7 +15,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Patriarch: the Pathway of the Mother Tree of Desire (Lord of the Mysteries), Sequence 9 to 0, named after its Sequence 0.
- * It makes others want things. Keys 1 (Scrooge 9), 2 (Hedonist 8), 3 (Actor 7) and 4 (Recipient 6) are built; keys 5 to 7 are still to come.
+ * It makes others want things. Keys 1 (Scrooge 9), 2 (Hedonist 8), 3 (Actor 7), 4 (Recipient 6), 5 (Fallen Tree Spirit 5) and 6 (Tree Supplicant 4,
+ * Desire Priest 3) are built; key 7 is still to come.
  *
  *   Craving, Desire            how badly somebody wants something, and what (a new desire: one entry in Desire)
  *   Bait                       what is thrown out to be wanted
@@ -23,6 +24,9 @@ import net.minecraft.world.level.Level;
  *   OwnDesire                  Satisfaction: your own desire, and the passives of Sequence 9 and 8
  *   PatriarchScrooge, PatriarchHedonist, Scent     keys 1 and 2
  *   PatriarchActor, Role, PatriarchRecipient       keys 3 and 4 (a new role: one entry in Role)
+ *   HostTree, PatriarchSpirit, Cue                 key 5 (a new Cue trigger or result: one line in Cue)
+ *   PatriarchPriest, PrayerTree, Treants, WoodenCastle   key 6 (a new tree: one entry in PrayerTree)
+ *   TreePassives, PatriarchHigherEvents            the passives of 5 and 4 and what keys 5 and 6 listen to
  *
  * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a .description(...)
  * below and draw its icon in tools/model_gen/patriarch_icons.py. Design: docs/pathways/patriarch/PATRIARCH.md.
@@ -33,7 +37,7 @@ public final class Patriarch {
     /** Blossom rose, the Pathway's colour. */
     public static final int ROSE = 0xFFE98BB0;
 
-    static final int SCROOGE = 9, HEDONIST = 8, ACTOR = 7, RECIPIENT = 6;
+    static final int SCROOGE = 9, HEDONIST = 8, ACTOR = 7, RECIPIENT = 6, FALLEN_TREE = 5, SUPPLICANT = 4, PRIEST = 3;
     /** Every Sequence past the one an ability unlocks at makes its damage and Craving this much stronger. */
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
@@ -93,6 +97,95 @@ public final class Patriarch {
 
     static final AbilityWheel ROLE_KEY = roleWheel();
 
+    static final AbilityWheel TREE_KEY = wheel("patriarch_fallen_tree", "Fallen Tree Spirit").selectThenFire()
+            .entry("host_tree", icon("host_tree"), "Host Tree", FALLEN_TREE, 5000, 0, HostTree::claim)
+            .description("A living tree within 4 blocks takes you in. A killing blow brings you out of its trunk; near it you are one Sequence stronger. It can be cut down.")
+            .entry("vines", icon("vines"), "Vines", FALLEN_TREE, 2500, 0, PatriarchSpirit::vines)
+            .description("Hold up to 4 enemies where you look for 3 seconds, then drag them to your feet. With nobody there, a vine swings you across.")
+            .entry("drink_deep", icon("drink_deep"), "Drink Deep", FALLEN_TREE, 3500, 0, PatriarchSpirit::drinkDeep)
+            .description("Draw the strength out of every enemy near who is held, asleep or Lost. Half of it is yours as health.")
+            .entry("branch_arrow", icon("branch_arrow"), "Branch Arrow", FALLEN_TREE, 1500, 0, PatriarchSpirit::branchArrow)
+            .description("A branch shot like an arrow. The third in one body grows together with the others and pins it down.")
+            .entry("mirage", icon("mirage"), "Mirage", FALLEN_TREE, 3000, 0, PatriarchSpirit::mirage)
+            .description("What an enemy wants most stands where you look. Whoever arrives is closed up in a great flower.")
+            .entry("dream_visit", icon("dream_visit"), "Dream Visit", FALLEN_TREE, PatriarchSpirit.DREAM_COST, 0, PatriarchSpirit::dreamVisit)
+            .description("Step into the dream of an enemy who sleeps, is held or is Lost, and choose one of three dreams.").costBy((player, cost) -> 0)
+            .entry("cue", icon("cue"), "Cue", FALLEN_TREE, 3500, 0, PatriarchSpirit::cue)
+            .description(player -> "Plant in somebody: when " + Cue.when(player).text() + ", you will want " + Cue.then(player).text() + ". It waits 5 minutes and works three times.")
+            .entry("cue_when", icon("cue_when"), "Cue: When", FALLEN_TREE, 0, 0, (player, sl) -> openList(player, Patriarch.CUE_WHEN_KEY))
+            .description(player -> "Choose what sets your Cue off. Now: when " + Cue.when(player).text() + ".").notCopyable()
+            .entry("cue_then", icon("cue_then"), "Cue: Will Want", FALLEN_TREE, 0, 0, (player, sl) -> openList(player, Patriarch.CUE_THEN_KEY))
+            .description(player -> "Choose what they will want. Now: " + Cue.then(player).text() + ".").notCopyable()
+            .entry("will_to_live", icon("will_to_live"), "Will to Live", FALLEN_TREE, 4500, 0, PatriarchSpirit::willToLive)
+            .description("On a friend or yourself: the blow that should kill leaves half a heart. On an enemy: it wants above all to survive.");
+
+    static final AbilityWheel DREAM_KEY = wheel("patriarch_dreams", "Dreams")
+            .entry("true", icon("dream_true"), "The wish comes true", FALLEN_TREE, PatriarchSpirit.DREAM_COST, 0, (player, sl) -> PatriarchSpirit.dream(player, sl, "true"))
+            .description("They do not want to wake up: longer sleep, and the first blows do not end it.").notCopyable()
+            .entry("denied", icon("dream_denied"), "The wish is denied", FALLEN_TREE, PatriarchSpirit.DREAM_COST, 0, (player, sl) -> PatriarchSpirit.dream(player, sl, "denied"))
+            .description("They wake at once with 20 damage and 100 of whatever they want most.").notCopyable()
+            .entry("remembered", icon("dream_remembered"), "The wish is remembered", FALLEN_TREE, PatriarchSpirit.DREAM_COST, 0, (player, sl) -> PatriarchSpirit.dream(player, sl, "remembered"))
+            .description("They wake knowing nothing, and carry the Cue you have chosen.").notCopyable();
+
+    static final AbilityWheel CUE_WHEN_KEY = cueWhenWheel();
+    static final AbilityWheel CUE_THEN_KEY = cueThenWheel();
+
+    static final AbilityWheel PRIEST_KEY = wheel("patriarch_priest", "Desire Priest").selectThenFire()
+            .entry("pray", icon("pray"), "Pray to a Tree", SUPPLICANT, 9000, 0, PatriarchPriest::pray)
+            .description("A living tree within 8 blocks, or a sapling in your hand, answers for 60 seconds. Each kind of tree in its own way.")
+            .entry("pray_mother", icon("pray_mother"), "The Mother Tree", SUPPLICANT, 9000, 0, PatriarchPriest::prayMother)
+            .description("She needs no tree. For 20 seconds your blows are 40% stronger and every enemy near wants more and more.")
+            .entry("call_treants", icon("call_treants"), "Call Treants", SUPPLICANT, 10000, 0, Treants::call)
+            .description("The trees around you get up and fight for 60 seconds, each after its kind.")
+            .entry("command_treants", icon("command_treants"), "Command Treants", SUPPLICANT, 0, 0, PatriarchPriest::openCommands)
+            .description("Strike that one, stand as a wall, throw me, throw a rock, or go back to sleep.")
+            .entry("wooden_castle", icon("wooden_castle"), "The Wooden Castle", SUPPLICANT, 15000, 0, WoodenCastle::build)
+            .description("A hall of roots for 60 seconds. Enemies inside feed it, and a fed castle makes you stronger. Its gate can be broken.")
+            .entry("page_of_light", icon("page_of_light"), "Page of Light", SUPPLICANT, 9000, 0, PatriarchPriest::pageOfLight)
+            .description("Something nobody should read opens where you look. Everyone near it wants to know.")
+            .entry("mythical_form", icon("mythical_form"), "Mythical Form", SUPPLICANT, 12000, 0, PatriarchPriest::mythicalForm)
+            .description("The Unfinished Tree, or at Sequence 3 the Desire Priest: less damage, and vines hold whoever comes close.")
+            .entry("pronounce_the_end", icon("pronounce_the_end"), "Pronounce the End", PRIEST, 22000, 0, PatriarchPriest::pronounce)
+            .description("Every desire has an end. Look at somebody with 50 Craving or more, and it is carried out: half at 50, all at 100.")
+            .entry("strip_reason", icon("strip_reason"), "Strip Reason", PRIEST, 20000, 0, PatriarchPriest::stripReason)
+            .description("For 6 seconds somebody stands as if their soul had left. Every blow makes it shorter. Craving counts double.");
+
+    static final AbilityWheel COMMAND_KEY = wheel("patriarch_treant_commands", "Treants")
+            .entry("strike", icon("treant_strike"), "Strike that one", SUPPLICANT, 500, 0, Treants::strike)
+            .description("All your treants go for whoever you look at.")
+            .entry("wall", icon("treant_wall"), "Stand as a wall", SUPPLICANT, 500, 0, Treants::wall)
+            .description("They stand side by side in front of you.")
+            .entry("shoulder", icon("treant_shoulder"), "Throw me", SUPPLICANT, 500, 0, Treants::shoulder)
+            .description("The nearest one takes you on its shoulder and throws you where you look.")
+            .entry("rock", icon("treant_rock"), "Throw a rock", SUPPLICANT, 500, 0, Treants::rock)
+            .description("Each throws a rock at whoever you look at.")
+            .entry("sleep", icon("treant_sleep"), "Go back to sleep", SUPPLICANT, 500, 0, Treants::sleep)
+            .description("They lie down, and give you 4 hearts each.");
+
+    private static AbilityWheel.Result openList(ServerPlayer player, AbilityWheel list) {
+        list.open(player);
+        return AbilityWheel.Result.FREE;
+    }
+
+    private static AbilityWheel cueWhenWheel() {
+        AbilityWheel wheel = wheel("patriarch_cue_when", "When...").asList(true);
+        for (Cue.When when : Cue.WHEN) wheel.entry(when.id(), icon("cue_when"), "When " + when.text(), FALLEN_TREE, 0, 0, (player, sl) -> {
+            Cue.pickWhen(player, when);
+            return openList(player, CUE_THEN_KEY);
+        }).description("Your Cue goes off when " + when.text() + ".").notCopyable();
+        return wheel;
+    }
+
+    private static AbilityWheel cueThenWheel() {
+        AbilityWheel wheel = wheel("patriarch_cue_then", "...you will want").asList(true);
+        for (Cue.Then then : Cue.THEN) wheel.entry(then.id(), icon("cue_then"), then.text(), FALLEN_TREE, 0, 0, (player, sl) -> {
+            Cue.pickThen(player, then);
+            Spells.tell(player, Component.literal("When " + Cue.when(player).text() + ", they will want " + then.text() + "."));
+            return AbilityWheel.Result.FREE;
+        }).description("Then they want " + then.text() + ".").notCopyable();
+        return wheel;
+    }
+
     private static AbilityWheel roleWheel() {
         AbilityWheel wheel = wheel("patriarch_roles", "Roles").asList(true);
         for (Role role : Role.ALL) {
@@ -104,7 +197,7 @@ public final class Patriarch {
     }
 
     private static AbilityWheel wheel(String id, String title) {
-        return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns();
+        return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns().sequenceBy(Patriarch::boosted);
     }
 
     private static AbilityWheel scentWheel() {
@@ -120,6 +213,8 @@ public final class Patriarch {
         OwnDesire.passives();
         PatriarchActor.init();
         PatriarchRecipient.init();
+        PatriarchSpirit.init();
+        Cue.init();
         Spells.addMoveImmunity(PatriarchScrooge::holdsTight);
     }
 
@@ -145,9 +240,30 @@ public final class Patriarch {
         if (ready(player, bypassClassCheck, RECIPIENT)) RECIPIENT_KEY.press(player);
     }
 
+    /** Key 5: the Fallen Tree Spirit wheel. */
+    public static void patriarchFallenTree(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, FALLEN_TREE)) TREE_KEY.press(player);
+    }
+
+    /** Key 6: the Desire Priest wheel. */
+    public static void patriarchPriest(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, SUPPLICANT)) PRIEST_KEY.press(player);
+    }
+
+    /** The Sequence an ability is judged by: one stronger near the Host Tree, one or two in a fed Wooden Castle. */
+    static int boosted(Player player) {
+        if (!SoulCore.getPathway(player).equals(PATHWAY)) return 10;
+        int stronger = Math.max(HostTree.near(player) ? 1 : 0, WoodenCastle.strength(player));
+        return Math.max(0, SoulCore.getSequence(player) - stronger);
+    }
+
+    static int sequenceOfAny(Player player) {
+        return SoulCore.getPathway(player).equals(PATHWAY) ? sequenceOf(player) : SoulCore.getSequence(player);
+    }
+
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
         if (!bypassClassCheck && !SoulCore.getPathway(player).equals(PATHWAY)) return false;
-        return Beyonder.hasSequence(player, sequence);
+        return Beyonder.hasSequence(player, sequence) || boosted(player) <= sequence;
     }
 
     private static String icon(String name) {
@@ -168,7 +284,8 @@ public final class Patriarch {
 
     /** How much stronger an ability unlocked at 'sequence' is for this caster. */
     static float growth(LivingEntity caster, int sequence) {
-        return 1f + GROWTH_PER_SEQUENCE * Math.max(0, sequence - sequenceOf(caster));
+        int now = caster instanceof Player player && SoulCore.getPathway(player).equals(PATHWAY) ? Math.min(sequenceOf(caster), boosted(player)) : sequenceOf(caster);
+        return 1f + GROWTH_PER_SEQUENCE * Math.max(0, sequence - now);
     }
 
     static AbilityWheel.Result refuse(ServerPlayer player, String why) {
