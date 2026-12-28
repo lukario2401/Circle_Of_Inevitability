@@ -16536,5 +16536,84 @@
         "name": "circle_of_inevitability:chaos_primogenitor/newborn_2"
       }
     ]
+  },
+  "patriarch.coin": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.coin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/coin_1"
+      },
+      {
+        "name": "circle_of_inevitability:patriarch/coin_2"
+      }
+    ]
+  },
+  "patriarch.cork": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.cork",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/cork_1"
+      },
+      {
+        "name": "circle_of_inevitability:patriarch/cork_2"
+      }
+    ]
+  },
+  "patriarch.applause": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.applause",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/applause"
+      }
+    ]
+  },
+  "patriarch.creak_voice": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.creak_voice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/creak_voice_1"
+      },
+      {
+        "name": "circle_of_inevitability:patriarch/creak_voice_2"
+      },
+      {
+        "name": "circle_of_inevitability:patriarch/creak_voice_3"
+      }
+    ]
+  },
+  "patriarch.heartbeat": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.heartbeat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/heartbeat"
+      }
+    ]
+  },
+  "patriarch.bow_draw": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.bow_draw",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/bow_draw"
+      }
+    ]
+  },
+  "patriarch.bowstring": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.bowstring",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/bowstring"
+      }
+    ]
+  },
+  "patriarch.murmur": {
+    "subtitle": "subtitles.circle_of_inevitability.patriarch.murmur",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:patriarch/murmur_1"
+      },
+      {
+        "name": "circle_of_inevitability:patriarch/murmur_2"
+      }
+    ]
   }
 }

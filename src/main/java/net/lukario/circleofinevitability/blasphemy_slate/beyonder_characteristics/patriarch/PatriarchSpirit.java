@@ -124,7 +124,7 @@ final class PatriarchSpirit {
         Vec3 end = hit == null ? to : hit.position().add(0, hit.getBbHeight() * 0.6, 0);
         ParticleShapes.modelAlong(sl, PatriarchModels.of("branch_arrow").lifetime(6).scale(1.5f), from.add(end.subtract(from).scale(0.5)), end.subtract(from).normalize());
         ParticleShapes.modelAlong(sl, PatriarchModels.of("branch_arrow").lifetime(10).scale(1.5f), end, end.subtract(from).normalize());
-        Spells.sound(sl, from, SoundEvents.ARROW_SHOOT, 1f, 0.7f);
+        Spells.sound(sl, from, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("bowstring"), 1f, 0.7f);
         if (hit == null) return AbilityWheel.Result.DONE;
         float share = Patriarch.growth(player, Patriarch.FALLEN_TREE);
         Spells.strike(player, hit, 14f * share);

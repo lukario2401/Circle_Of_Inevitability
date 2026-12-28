@@ -37,6 +37,7 @@ public final class PatriarchHighestGameTests {
         FUNCTIONS.register("patriarch_blather", () -> PatriarchHighestGameTests::blather);
         FUNCTIONS.register("patriarch_reborn", () -> PatriarchHighestGameTests::reborn);
         FUNCTIONS.register("patriarch_last_forms", () -> PatriarchHighestGameTests::forms);
+        FUNCTIONS.register("patriarch_guide_mobs", () -> PatriarchHighestGameTests::guideAndMobs);
     }
 
     private PatriarchHighestGameTests() {}
@@ -175,5 +176,33 @@ public final class PatriarchHighestGameTests {
         PatriarchPriest.mythicalForm(p, h.getLevel());
         h.assertTrue(Form.isIn(p, PatriarchForms.CUPID), "the Cupid");
         h.runAfterDelay(70, h::succeed);
+    }
+
+    private static void guideAndMobs(GameTestHelper h) {
+        for (var card : net.lukario.circleofinevitability.menu.AbilityGuide.PATHWAYS.get(Patriarch.PATHWAY).get().cards()) {
+            h.assertTrue(PatriarchGuide.class.getResource("/assets/circle_of_inevitability/textures/gui/" + card.icon() + ".png") != null, "no icon " + card.icon());
+            h.assertTrue(card.summary() != null && !card.summary().isBlank(), "no summary for " + card.name());
+        }
+        var missing = net.lukario.circleofinevitability.sounds.PathwaySounds.files("patriarch", net.lukario.circleofinevitability.sounds.ModSounds.PATRIARCH);
+        h.assertTrue(missing.isEmpty(), "sounds: " + missing);
+        ServerPlayer p = player(h, 9);
+        Mob caster = mob(h, EntityTypes.ZOMBIE, 2.5);
+        var all = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAbilities.of(Patriarch.PATHWAY);
+        for (String entry : new String[]{"toss_a_coin", "table_scraps", "pay_up", "scents", "take_a_role", "final_bow", "adrenaline_rush",
+                "host_tree", "call_treants", "pronounce_the_end", "page_of_light", "true_heart", "what_you_have", "the_blather"}) {
+            var ability = all.stream().filter(one -> one.entry().equals(entry)).findFirst().orElse(null);
+            h.assertTrue(ability != null, "no mob ability " + entry);
+            ability.cast().run(caster, p, h.getLevel());
+        }
+        h.setBlock(new BlockPos(2, 1, 2), Blocks.OAK_LOG);
+        h.setBlock(new BlockPos(2, 2, 2), Blocks.OAK_LEAVES);
+        h.assertTrue(PatriarchMobs.claim(caster, h.getLevel()), "the tree takes it in");
+        h.runAfterDelay(80, () -> {
+            caster.hurtServer(h.getLevel(), h.getLevel().damageSources().genericKill(), 10000);
+            h.assertTrue(caster.isAlive(), "it steps out of the trunk");
+            PatriarchLeviathan.forget(p);
+            Craving.clear(p);
+            h.succeed();
+        });
     }
 }

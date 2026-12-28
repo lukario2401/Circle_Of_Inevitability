@@ -20,8 +20,16 @@ Play it: `/sequence pathway @s Patriarch`, `/sequence set @s 8`. Sneak + G or H 
 | Craving (25 Wanting, 50 the pull, 100 Lost), giving in | `Craving`, `Desire` (Greed, Gluttony, Infatuation), `Bait` |
 | "What was once yours" | `Debts` |
 | Satisfaction (your own desire) and the passives of 9 and 8 | `OwnDesire`. Config `patriarchOwnDesire = false` turns Satisfaction off |
+| Key 7, Love (2): Arrow of the True Heart and the shelf of hearts, Make a Match (13 matches), Love Me | `PatriarchCupid`, `Match` |
+| Key 7, Envy and Reason (1): Envy, What You Have, Envious Things (7), Heartless, Dominate | `PatriarchLeviathan`, `EnviousThing` |
+| Key 7, Blathering (0): Father of All, The Blather, Illusory Pursuit, Let It Spread; Another Patriarch | `PatriarchFather` |
+| The last three Mythical Forms | `PatriarchForms` |
+| Passives of 3 to 0 (Prayers, the warning before a killing blow and the rest) | `PatriarchHighestEvents` |
+| Beyonder mobs, one signature move for each Sequence; Host Tree sapling from Sequence 5 | `PatriarchMobs` |
+| `/sequence` guide | `PatriarchGuide` |
+| Own sounds | `ModSounds.PATRIARCH`, `tools/model_gen/patriarch_sounds` |
 
-Not built yet: key 7, Beyonder mobs, the `/sequence` guide, its own sounds (vanilla sounds for now).
+Everything in the design is built except its ideas-only items. None of it has been play-tested.
 
 ## Adding things
 
@@ -30,6 +38,9 @@ Not built yet: key 7, Beyonder mobs, the `/sequence` guide, its own sounds (vani
 - **A tree:** one entry in `PrayerTree.ALL`, models `answer_<id>` and `treant_<id>` (`tools/model_gen/patriarch/treants.py`).
 - **A Cue trigger or result:** one line in `Cue.WHEN` (and call `Cue.happened` where it happens) or `Cue.THEN`.
 - **A scent:** one line in `Scent.ALL`, an icon `scent_<id>` and a model `scent_<id>`. It appears in the list by itself.
+- **A match:** one entry in `Match.ALL`, an icon `match_<id>`. It appears in the list and the guide by itself.
+- **An envious thing:** one entry in `EnviousThing.ALL`, an icon `envy_<id>`.
+- **A sound:** a function in `tools/model_gen/patriarch_sounds/sounds.py` and its name in `ModSounds.PATRIARCH`.
 - **A wheel ability:** its cast in the key's class, `.entry(...)` and `.description(...)` in `Patriarch`, an icon in `tools/model_gen/patriarch_icons.py`.
 
 ## Where the game differs from the design
@@ -38,21 +49,15 @@ Not built yet: key 7, Beyonder mobs, the `/sequence` guide, its own sounds (vani
 - Pay Up makes only mobs drop loot; a player takes the damage.
 - Head Over Heels makes a mob wander only if the touch makes it Lost.
 - A Lost player is silenced and cannot hit, and is pulled gently.
-- Imitate performs the last ability you watched (it keeps study of 8; there is no list to choose from).
-- Doctor is learned by healing 4 hurt creatures with thrown potions (or with abilities that teach it), not by counting 20 hearts.
-- Soldier gives +20% damage but no steadier bow. Merchant does not change piglin barter. Someone Else copies the name, not the skin.
+- Someone Else copies the name, not the skin. "The Book" is its own entry, so key 3 is a list.
 - Watching a creature teaches its role in 4 seconds (silverfish or endermite: 10).
-
-Keys 5 and 6:
-
-- Host Tree: the face is cut in 5 seconds; leaves are shown falling, no blocks change. Fire beside the face for 10 seconds fells it.
-- Dream Visit is paid when a dream is chosen. Cues are picked with two entries of their own and remembered.
-- Mirage is shown to the enemy you look at, and to others near it who want the same.
-- Pray to a Tree finds the tree itself; the Mother Tree has her own entry. She does not make you want anything yourself.
-- Jungle treants do not reach further. Treant rocks hit at once. "Throw me" throws you from the nearest treant.
-- The Wooden Castle's walls are only looks; its gate is what can be attacked, and it does not hold anybody in.
-- Knowledge's end burns spirituality but does not turn the victim's own last ability on it.
-- Among the passives, "Prayers" (hearing those who pray at a Ritual Table) is not built, nor is the warning a second before a killing blow.
+- A player without a heart gets nausea and darkness, not blurred names and faces.
+- "Night envies day" does not change the sky. The two death matches are one.
+- Luck is a 25% chance to miss or to strike half again.
+- "Nobody can take over your mind" means nobody can make a Leviathan want anything.
+- A restless Domination means those who serve you hear every other order.
+- Mobs that act (Sequence 7) look like a villager or a cow; their other abilities are the short filled-in mob versions.
+- Another pathway's answers to this one (such as Eternal Aeon swallowing Cravings) are not built.
 - Your chosen one (Possession): sneak and use them with an empty hand.
 
 Tests: `./gradlew runGameTestServer '-PonlyTests=patriarch_*'`.

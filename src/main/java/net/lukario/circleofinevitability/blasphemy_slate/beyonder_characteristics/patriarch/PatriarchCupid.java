@@ -91,7 +91,7 @@ final class PatriarchCupid {
         if (net.lukario.circleofinevitability.status.Form.isIn(player, PatriarchForms.CUPID))           // the Cupid's bow looses two
             shoot(player, sl, hand, Spells.turned(Spells.aimFrom(player, sl, hand, 64), 4));
         PatriarchFx.on(sl, "true_bow", player, 0.6, 10);
-        Spells.sound(sl, hand, SoundEvents.CROSSBOW_SHOOT, 1.5f, 0.7f);
+        Spells.sound(sl, hand, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("bowstring"), 1.5f, 0.7f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -114,7 +114,7 @@ final class PatriarchCupid {
         while (mine.size() >= room(caster)) mine.remove(0);
         mine.add(new Heart(target.getUUID(), target.getName().getString(), sl.getGameTime() + HEART_TICKS));
         PatriarchFx.on(sl, "stolen_heart", target, 0.8, 30);
-        Spells.sound(sl, target.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2f, 0.5f);
+        Spells.sound(sl, target.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("heartbeat"), 2f, 0.5f);
     }
 
     private static LivingEntity owner(ServerPlayer player, ServerLevel sl, Heart heart) {

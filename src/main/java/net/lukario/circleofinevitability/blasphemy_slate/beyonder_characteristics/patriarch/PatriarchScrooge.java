@@ -69,7 +69,7 @@ final class PatriarchScrooge {
         for (Vec3 at : found)
             ParticleShapes.modelFor(player, PatriarchModels.of("glint").glow().seeThrough().lifetime(200).fade(4, 10), at, 0f, 0f, 0f);
         Spells.tell(player, Component.literal(found.size() + " of yours."));
-        Spells.sound(sl, player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.8f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("coin"), 1f, 1.8f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -112,7 +112,7 @@ final class PatriarchScrooge {
         }
         Spells.strike(player, carrier, 6f * Patriarch.growth(player, Patriarch.SCROOGE));
         OwnDesire.feed(player, Patriarch.SCROOGE, 20);
-        Spells.sound(sl, player.position(), SoundEvents.ITEM_PICKUP, 1f, 0.8f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("coin"), 1f, 0.8f);
     }
 
     private static ItemStack interest(ServerPlayer player, LivingEntity carrier, ServerLevel sl) {

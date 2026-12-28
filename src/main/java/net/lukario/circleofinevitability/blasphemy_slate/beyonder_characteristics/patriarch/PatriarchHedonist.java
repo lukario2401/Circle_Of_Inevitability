@@ -108,7 +108,7 @@ final class PatriarchHedonist {
 
     static void cloud(ServerPlayer player, ServerLevel sl, Scent scent, Vec3 spot) {
         PatriarchFx.at(sl, "scent_" + scent.id(), spot, 0f, scent.id().equals("perfume") ? 30 : CLOUD_TICKS);
-        Spells.sound(sl, spot, SoundEvents.BOTTLE_EMPTY, 1f, 0.8f);
+        Spells.sound(sl, spot, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("cork"), 1f, 0.8f);
         if (scent.id().equals("perfume")) return;
         Map<UUID, Integer> breathed = new HashMap<>();
         Later.times(sl, 5, 5, CLOUD_TICKS / 5, step -> {
@@ -139,7 +139,7 @@ final class PatriarchHedonist {
                 + mood + (effects.isEmpty() ? "" : ", " + effects) + ". Wants most: " + wants.name
                 + (most != null ? " " + Math.round(most.amount) : "") + (item == null ? "" : " (" + new ItemStack(item).getHoverName().getString() + ")") + "."));
         PatriarchFx.on(sl, "pulse", target, 0.6, 30);
-        Spells.sound(sl, target.position(), SoundEvents.WARDEN_HEARTBEAT, 1f, 1.3f);
+        Spells.sound(sl, target.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("heartbeat"), 1f, 1.3f);
         return AbilityWheel.Result.DONE;
     }
 

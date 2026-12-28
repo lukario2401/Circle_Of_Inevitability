@@ -1362,6 +1362,17 @@ public final class ModSounds {
         return java.util.Collections.unmodifiableMap(map);
     }
 
+    /** The Patriarch Pathway's (tools/model_gen/patriarch_sounds/sounds.py): patriarch("coin"). */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> PATRIARCH = group("patriarch",
+            "coin", "cork", "applause", "creak_voice", "heartbeat", "bow_draw", "bowstring", "murmur");
+
+    /** One of the Patriarch Pathway's sounds (see PATRIARCH). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent patriarch(String name) {
+        RegistryObject<SoundEvent> sound = PATRIARCH.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Patriarch sound called " + name);
+        return sound.get();
+    }
+
     // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/JUSTICIAR.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");

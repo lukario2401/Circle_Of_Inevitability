@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +76,7 @@ final class HostTree {
         player.getPersistentData().putString(TREE, sl.dimension().identifier() + " " + best.getX() + " " + best.getY() + " " + best.getZ() + " " + face.getName());
         player.getPersistentData().remove(BARE);
         show(HOSTS.get(player.getUUID()), 0, 22);
-        Spells.sound(sl, Vec3.atCenterOf(best), SoundEvents.CREAKING_ACTIVATE, 1f, 0.8f);
+        Spells.sound(sl, Vec3.atCenterOf(best), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 1f, 0.8f);
         Spells.tell(player, Component.literal("The tree takes you in."));
         return AbilityWheel.Result.DONE;
     }
@@ -162,7 +161,7 @@ final class HostTree {
         strip(host, false);
         forget(player);
         Spells.tell(player, Component.literal("Your Host Tree has fallen."));
-        Spells.sound(host.level, Vec3.atCenterOf(host.at), SoundEvents.CREAKING_DEATH, 1f, 0.7f);
+        Spells.sound(host.level, Vec3.atCenterOf(host.at), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 1f, 0.7f);
         player.hurtServer((ServerLevel) player.level(), player.damageSources().magic(), player.getMaxHealth() / 4);
     }
 
@@ -192,7 +191,7 @@ final class HostTree {
         player.teleportTo(out.x, out.y, out.z);
         player.fallDistance = 0;
         player.getPersistentData().putLong(BARE, player.level().getGameTime() + LEAFLESS);
-        Spells.sound(host.level, out, SoundEvents.CREAKING_SPAWN, 1f, 0.9f);
+        Spells.sound(host.level, out, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 1f, 0.9f);
         PatriarchFx.on(host.level, "falling_leaves", player, 1.0, 40);
         return true;
     }

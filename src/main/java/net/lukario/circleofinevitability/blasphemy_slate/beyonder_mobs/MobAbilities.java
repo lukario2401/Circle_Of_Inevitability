@@ -82,6 +82,7 @@ public final class MobAbilities {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.white_tower.WhiteTowerMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.visionary.VisionaryMobs.register();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEyeMobs.register();
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.PatriarchMobs.register();
     }
 
     private MobAbilities() {}

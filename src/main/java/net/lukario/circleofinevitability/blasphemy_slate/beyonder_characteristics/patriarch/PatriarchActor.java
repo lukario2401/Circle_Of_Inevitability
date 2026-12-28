@@ -84,7 +84,7 @@ final class PatriarchActor {
         if (!Patriarch.isPatriarch(player, Patriarch.ACTOR) || ROLES.complete(player, id)) return;
         if (ROLES.add(player, id, percent) >= 100) {
             Spells.tell(player, Component.literal("You can play it now: " + Role.of(id).name() + "."));
-            if (player.level() instanceof ServerLevel sl) Spells.sound(sl, player.position(), SoundEvents.PLAYER_LEVELUP, 0.6f, 1.6f);
+            if (player.level() instanceof ServerLevel sl) Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("applause"), 0.6f, 1.6f);
         }
     }
 
@@ -306,7 +306,7 @@ final class PatriarchActor {
             ParticleShapes.modelAlong(sl, PatriarchModels.of("act_bolt").glow().lifetime(6), from.lerp(to, 0.5), to.subtract(from));
             target.invulnerableTime = 0;
             Spells.strike(player, target, 7f * Patriarch.growth(player, Patriarch.ACTOR));
-            Spells.sound(sl, from, SoundEvents.ARROW_SHOOT, 1f, 1.2f);
+            Spells.sound(sl, from, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("bowstring"), 1f, 1.2f);
         });
         return true;
     }
@@ -484,7 +484,7 @@ final class PatriarchActor {
         drop(player, sl);
         ROLES.data(player).putString("selected", "nobody");
         Unnoticed.hide(player, 60);
-        Spells.sound(sl, spot, SoundEvents.PLAYER_LEVELUP, 0.4f, 0.7f);
+        Spells.sound(sl, spot, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("applause"), 0.4f, 0.7f);
         return AbilityWheel.Result.DONE;
     }
 

@@ -215,7 +215,7 @@ final class PatriarchPriest {
         if (Patriarch.sequenceOf(player) <= Patriarch.CUPID) return PatriarchForms.take(player, sl, Patriarch.sequenceOf(player));
         form(Patriarch.sequenceOf(player)).take(player);
         PatriarchFx.at(sl, "falling_leaves", player.position().add(0, 2, 0), 0f, 40);
-        Spells.sound(sl, player.position(), SoundEvents.CREAKING_ACTIVATE, 2f, 0.5f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 2f, 0.5f);
         return AbilityWheel.Result.DONE;
     }
 

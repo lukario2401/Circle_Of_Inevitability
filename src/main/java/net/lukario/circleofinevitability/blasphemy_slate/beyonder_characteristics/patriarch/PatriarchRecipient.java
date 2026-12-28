@@ -62,7 +62,7 @@ final class PatriarchRecipient {
         player.removeEffect(MobEffects.SLOWNESS);
         player.removeEffect(MobEffects.WEAKNESS);
         PatriarchFx.on(sl, "rush", player, 0.5, 40);
-        Spells.sound(sl, player.position(), SoundEvents.WARDEN_HEARTBEAT, 1f, 1.8f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("heartbeat"), 1f, 1.8f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -88,7 +88,7 @@ final class PatriarchRecipient {
         Healing.apply(player, friend, 12f);
         Spells.giveSpirituality(friend, Spells.maxSpiritualityOf(friend) * 0.2f);
         PatriarchFx.on(sl, "laurel", friend, 1.05, 60);
-        Spells.sound(sl, friend.position(), SoundEvents.PLAYER_LEVELUP, 0.7f, 1.2f);
+        Spells.sound(sl, friend.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("applause"), 0.7f, 1.2f);
         return AbilityWheel.Result.DONE;
     }
 

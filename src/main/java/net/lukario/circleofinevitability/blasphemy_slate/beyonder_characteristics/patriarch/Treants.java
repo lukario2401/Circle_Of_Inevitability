@@ -87,7 +87,7 @@ final class Treants {
             if (raise(player, sl, PrayerTree.by(sl.getBlockState(trunk).getBlock()), feet, most(player)) != null) made++;
         }
         if (made == 0) return Patriarch.refuse(player, "They have no room to stand.");
-        Spells.sound(sl, player.position(), SoundEvents.CREAKING_SPAWN, 1.5f, 0.6f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 1.5f, 0.6f);
         return AbilityWheel.Result.DONE;
     }
 

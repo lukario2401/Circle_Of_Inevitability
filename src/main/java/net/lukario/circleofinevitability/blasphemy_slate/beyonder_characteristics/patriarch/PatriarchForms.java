@@ -33,7 +33,7 @@ final class PatriarchForms {
         }
         form(name).take(player);
         PatriarchFx.at(sl, "falling_leaves", player.position().add(0, 2, 0), 0f, 40);
-        Spells.sound(sl, player.position(), SoundEvents.CREAKING_ACTIVATE, 3f, 0.3f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 3f, 0.3f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -74,7 +74,7 @@ final class PatriarchForms {
         Spells.strike(caster, target, 20f);
         Craving.Want most = Craving.strongest(target);
         Craving.add(caster, target, most != null ? most.desire : Desire.natureOf(target), 40, Patriarch.CUPID);
-        Spells.sound(sl, from, SoundEvents.ARROW_SHOOT, 1f, 1.5f);
+        Spells.sound(sl, from, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("bowstring"), 1f, 1.5f);
     }
 
     /** Water only to look at: enemies wade in it, and whoever has more health than you loses 2% of it a second. */

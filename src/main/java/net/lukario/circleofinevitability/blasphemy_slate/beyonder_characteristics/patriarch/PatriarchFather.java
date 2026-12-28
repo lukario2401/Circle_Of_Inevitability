@@ -78,14 +78,14 @@ final class PatriarchFather {
         FATHERS.put(player.getUUID(), new Reign(player, sl.getGameTime() + FATHER_TICKS));
         PatriarchFx.on(sl, "father_sign", player, 1.6, 60);
         for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), 64)) PatriarchFx.on(sl, "child_mark", one, 1.2, 60);
-        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 4f, 0.5f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("murmur"), 4f, 0.5f);
         return AbilityWheel.Result.DONE;
     }
 
     static AbilityWheel.Result blather(ServerPlayer player, ServerLevel sl) {
         BLATHERS.put(player.getUUID(), new Reign(player, sl.getGameTime() + BLATHER_TICKS));
         PatriarchFx.on(sl, "blather_wave", player, 1.0, 60);
-        Spells.sound(sl, player.position(), SoundEvents.WARDEN_AMBIENT, 3f, 1.6f);
+        Spells.sound(sl, player.position(), net.lukario.circleofinevitability.sounds.ModSounds.patriarch("murmur"), 3f, 1.6f);
         return AbilityWheel.Result.DONE;
     }
 

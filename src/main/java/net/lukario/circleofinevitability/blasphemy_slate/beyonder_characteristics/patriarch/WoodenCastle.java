@@ -7,7 +7,6 @@ import net.lukario.circleofinevitability.status.Construct;
 import net.lukario.circleofinevitability.status.HiddenBody;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -71,7 +70,7 @@ final class WoodenCastle {
         Castle castle = new Castle(player, sl, middle, gate);
         STANDING.put(player.getUUID(), castle);
         walls(castle, player.getYRot());
-        Spells.sound(sl, middle, SoundEvents.CREAKING_ACTIVATE, 2f, 0.4f);
+        Spells.sound(sl, middle, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 2f, 0.4f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -124,7 +123,7 @@ final class WoodenCastle {
         for (String model : new String[]{"castle_gate", "castle_wall", "castle_pillar"})
             net.lukario.circleofinevitability.particles.fx.ParticleShapes.clearModels(castle.level, castle.middle, "patriarch/" + model);
         if (castle.gate.isAlive()) Construct.end(castle.gate);
-        Spells.sound(castle.level, castle.middle, SoundEvents.CREAKING_DEATH, 2f, 0.4f);
+        Spells.sound(castle.level, castle.middle, net.lukario.circleofinevitability.sounds.ModSounds.patriarch("creak_voice"), 2f, 0.4f);
     }
 
     static void stops() {

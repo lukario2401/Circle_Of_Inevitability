@@ -51,7 +51,7 @@ public final class Bait {
             level.addFreshEntity(item);
             Debts.lost(this.owner, item.getUUID(), stack, level);
         }
-        net.lukario.circleofinevitability.combat.Spells.sound(level, spot, desire == Desire.GREED ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.ITEM_FRAME_ADD_ITEM, 1f, 1.4f);
+        net.lukario.circleofinevitability.combat.Spells.sound(level, spot, desire == Desire.GREED ? net.lukario.circleofinevitability.sounds.ModSounds.patriarch("coin") : SoundEvents.ITEM_FRAME_ADD_ITEM, 1f, 1.4f);
     }
 
     static Bait throwOut(ServerPlayer owner, ServerLevel level, Desire desire, ItemStack stack, Vec3 spot) {
