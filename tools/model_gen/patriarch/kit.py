@@ -167,6 +167,8 @@ class Thing(_chaos_kit.Thing):
         z = np.cross(x, n)
         c = V(c, float)
         many = max(1, round(segs * (a1 - a0)))
+        if abs(n[2]) > .9:                                              # facing front: 'w' is the width one sees
+            w, deep = deep, w
         for i in range(many):
             a, b = a0 + (a1 - a0) * i / many, a0 + (a1 - a0) * (i + 1) / many
             p = c + (x * math.cos(a * TAU) + z * math.sin(a * TAU)) * r

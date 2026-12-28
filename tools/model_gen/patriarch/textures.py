@@ -23,7 +23,7 @@ def bumps(z, k=1.0):
 
 
 def _bark(seed, *colors, k=1.7):
-    z = soft_noise(CELL, CELL * 4, 5, seed)[::4] * .7 + soft_noise(CELL, CELL, 2.2, seed + 1) * .3
+    z = soft_noise(CELL * 4, CELL, 5, seed)[:, ::4] * .7 + soft_noise(CELL, CELL, 2.2, seed + 1) * .3
     return solid(.45 + bumps(z, k) + (z - .5) * .7, *colors)
 
 
