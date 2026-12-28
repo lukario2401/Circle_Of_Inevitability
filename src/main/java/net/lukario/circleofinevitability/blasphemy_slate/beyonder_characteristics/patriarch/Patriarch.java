@@ -15,13 +15,14 @@ import net.minecraft.world.level.Level;
 
 /**
  * Patriarch: the Pathway of the Mother Tree of Desire (Lord of the Mysteries), Sequence 9 to 0, named after its Sequence 0.
- * It makes others want things. Keys 1 (Scrooge 9) and 2 (Hedonist 8) are built; keys 3 to 7 are still to come.
+ * It makes others want things. Keys 1 (Scrooge 9), 2 (Hedonist 8), 3 (Actor 7) and 4 (Recipient 6) are built; keys 5 to 7 are still to come.
  *
  *   Craving, Desire            how badly somebody wants something, and what (a new desire: one entry in Desire)
  *   Bait                       what is thrown out to be wanted
  *   Debts                      "what was once yours": what others carry off, and how you find it again
  *   OwnDesire                  Satisfaction: your own desire, and the passives of Sequence 9 and 8
- *   PatriarchScrooge, PatriarchHedonist, Scent     the two keys
+ *   PatriarchScrooge, PatriarchHedonist, Scent     keys 1 and 2
+ *   PatriarchActor, Role, PatriarchRecipient       keys 3 and 4 (a new role: one entry in Role)
  *
  * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a .description(...)
  * below and draw its icon in tools/model_gen/patriarch_icons.py. Design: docs/pathways/patriarch/PATRIARCH.md.
@@ -32,7 +33,7 @@ public final class Patriarch {
     /** Blossom rose, the Pathway's colour. */
     public static final int ROSE = 0xFFE98BB0;
 
-    static final int SCROOGE = 9, HEDONIST = 8;
+    static final int SCROOGE = 9, HEDONIST = 8, ACTOR = 7, RECIPIENT = 6;
     /** Every Sequence past the one an ability unlocks at makes its damage and Craving this much stronger. */
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
@@ -64,6 +65,44 @@ public final class Patriarch {
 
     static final AbilityWheel SCENT_KEY = scentWheel();
 
+    static final AbilityWheel ACTOR_KEY = wheel("patriarch_actor", "Actor").selectThenFire()
+            .entry("take_a_role", icon("take_a_role"), "Take a Role", ACTOR, 0, 0, PatriarchActor::openRoles)
+            .description("The list of roles, each with something it always does and one act. Changing costs 200 spirituality, nothing from Sequence 6.")
+            .entry("in_character", icon("in_character"), "In Character", ACTOR, 150, 0, PatriarchActor::inCharacter)
+            .description("The act of the role you play now.")
+            .entry("spotlight", icon("spotlight"), "Spotlight", ACTOR, 250, 0, PatriarchActor::spotlight)
+            .description("A light falls on an enemy. It wants applause: every third blow goes into the air, and it goes to perform in the light.")
+            .entry("imitate", icon("imitate"), "Imitate", ACTOR, 300, 0, PatriarchActor::imitate)
+            .description("Perform the last ability you saw a Beyonder cast. Theatre at first; after 20 sightings it is real, at 30% strength.")
+            .entry("anothers_shadow", icon("anothers_shadow"), "Another's Shadow", ACTOR, 300, 0, PatriarchActor::anothersShadow)
+            .description("Lie down as somebody's shadow for 10 seconds. Cast again to stand up behind them and strike.").free(PatriarchActor::inShadow)
+            .entry("final_bow", icon("final_bow"), "Final Bow", ACTOR, 200, 0, PatriarchActor::finalBow)
+            .description("Leave your role behind for enemies to attack, and slip away unseen. When it is struck down it bursts into flowers.");
+
+    static final AbilityWheel RECIPIENT_KEY = wheel("patriarch_recipient", "Recipient").selectThenFire()
+            .entry("adrenaline_rush", icon("adrenaline_rush"), "Adrenaline Rush", RECIPIENT, 800, 0, PatriarchRecipient::adrenalineRush)
+            .description("15 seconds of more damage and speed, less harm, no slowing. Then 5 weak seconds; cast again in them for 3 hearts.")
+            .entry("never_enough", icon("never_enough"), "Never Enough", RECIPIENT, 700, 0, PatriarchRecipient::neverEnough)
+            .description("It has to finish what it has begun: it cannot change targets and does less damage until it has struck five times.")
+            .entry("well_done", icon("well_done"), "Well Done", RECIPIENT, 900, 0, PatriarchRecipient::wellDone)
+            .description("A friend (or you) feels they have made it: 6 hearts, spirituality, and 20 seconds with no fear or desire.")
+            .entry("acclaim", icon("acclaim"), "Acclaim", RECIPIENT, 800, 0, PatriarchRecipient::acclaim)
+            .description("Everybody looks at you for 12 seconds. Each one watching makes you stronger and tougher. Mobs come for you.")
+            .entry("receive", icon("receive"), "Receive", RECIPIENT, 900, 0, PatriarchRecipient::receive)
+            .description("For 8 seconds, every heal and good effect anyone near you gets, you get as well.");
+
+    static final AbilityWheel ROLE_KEY = roleWheel();
+
+    private static AbilityWheel roleWheel() {
+        AbilityWheel wheel = wheel("patriarch_roles", "Roles").asList(true);
+        for (Role role : Role.ALL) {
+            wheel.entry(role.id(), icon("role_" + role.id()), role.name(), ACTOR, 0, 0, (player, sl) -> PatriarchActor.take(player, sl, role))
+                    .description(player -> PatriarchActor.knows(player, role) ? role.description() : "Not learned. " + role.learn())
+                    .notCopyable();
+        }
+        return wheel;
+    }
+
     private static AbilityWheel wheel(String id, String title) {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns();
     }
@@ -79,6 +118,8 @@ public final class Patriarch {
 
     static {
         OwnDesire.passives();
+        PatriarchActor.init();
+        PatriarchRecipient.init();
         Spells.addMoveImmunity(PatriarchScrooge::holdsTight);
     }
 
@@ -92,6 +133,16 @@ public final class Patriarch {
     /** Key 2: the Hedonist wheel. */
     public static void patriarchHedonist(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, HEDONIST)) HEDONIST_KEY.press(player);
+    }
+
+    /** Key 3: the Actor wheel. */
+    public static void patriarchActor(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, ACTOR)) ACTOR_KEY.press(player);
+    }
+
+    /** Key 4: the Recipient wheel. */
+    public static void patriarchRecipient(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, RECIPIENT)) RECIPIENT_KEY.press(player);
     }
 
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {

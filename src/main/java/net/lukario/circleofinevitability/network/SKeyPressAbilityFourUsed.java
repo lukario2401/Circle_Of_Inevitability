@@ -68,5 +68,6 @@ final class SKeyPressAbilityFourUsed {
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerChef(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor.ChaosPrimogenitor.chaosPrimogenitorSower(player, level, serverLevel, false);
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeon.eternalAeonEndurance(player, level, serverLevel, false);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchRecipient(player, level, serverLevel, false);
     }
 }

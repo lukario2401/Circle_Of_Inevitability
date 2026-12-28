@@ -160,6 +160,171 @@ def scent_nectar(p):
     p.poly([(23, 20), (27, 26), (25, 30), (21, 30), (19, 26)], GOLD, width=1.1)
 
 
+def mask(p, x=16, y=16, r=11, fill=CREAM):
+    p.poly([(x - r, y - r), (x + r, y - r), (x + r * .8, y + r * .4), (x, y + r), (x - r * .8, y + r * .4)], fill)
+    for dx in (-r * .42, r * .42):
+        p.oval(x + dx, y - r * .3, r * .2, r * .16, fill=DARK)
+    p.line([(x - r * .4, y + r * .25), (x, y + r * .48), (x + r * .4, y + r * .25)], DARK, 1.4)
+
+
+@icon
+def take_a_role(p):
+    mask(p, 12, 13, 9, ROSE)
+    mask(p, 21, 19, 9)
+
+
+@icon
+def in_character(p):
+    mask(p)
+
+
+@icon
+def spotlight(p):
+    p.poly([(12, 3), (20, 3), (28, 27), (4, 27)], (250, 236, 150), None)
+    p.oval(16, 27, 12, 3.5, fill=GOLD)
+    p.oval(16, 4, 5, 3, fill=BARK)
+
+
+@icon
+def imitate(p):
+    mask(p, 11, 15, 8)
+    mask(p, 22, 17, 8, (150, 140, 160))
+
+
+@icon
+def anothers_shadow(p):
+    p.oval(20, 8, 5, fill=SKIN)
+    p.poly([(14, 14), (26, 14), (24, 24), (16, 24)], ROSE)
+    p.poly([(16, 24), (24, 24), (12, 30), (2, 30), (8, 25)], DARK)
+
+
+@icon
+def final_bow(p):
+    flower(p, 16, 14, 11)
+    p.poly([(4, 24), (16, 20), (28, 24), (16, 30)], (170, 40, 70))
+
+
+@icon
+def adrenaline_rush(p):
+    heart(p, 16, 16, 13, (220, 60, 80))
+    p.poly([(18, 6), (10, 18), (16, 17), (13, 27), (23, 13), (17, 14)], GOLD)
+
+
+@icon
+def never_enough(p):
+    p.poly([(7, 6), (25, 6), (20, 18), (18, 19), (18, 25), (23, 28), (9, 28), (14, 25), (14, 19), (12, 18)], CREAM)
+    p.oval(16, 12, 3, 2, fill=GOLD)
+    p.line([(20, 22), (27, 19)], DARK, 1.4)
+
+
+@icon
+def well_done(p):
+    for i in range(5):
+        for x in (7 + i * i * .5, 25 - i * i * .5):
+            p.oval(x, 7 + i * 4.6, 3, 2.2, fill=LEAF, width=.9)
+    flower(p, 16, 15, 6, GOLD, CREAM)
+
+
+@icon
+def acclaim(p):
+    for x, y in ((6, 8), (26, 8), (6, 25), (26, 25)):
+        p.oval(x, y, 4.5, 3, fill=CREAM)
+        p.oval(x, y, 1.5, fill=DARK)
+    heart(p, 16, 16, 8)
+
+
+@icon
+def receive(p):
+    p.poly([(2, 18), (10, 20), (15, 26), (10, 30), (3, 25)], SKIN)
+    p.poly([(30, 18), (22, 20), (17, 26), (22, 30), (29, 25)], SKIN)
+    heart(p, 16, 11, 8, GOLD)
+
+
+def beast(p, fill, ears, x=16, y=18):
+    for dx in (-1, 1):
+        p.poly([(x + dx * a, y + b) for a, b in ears], fill)
+    p.oval(x, y, 10, 9, fill=fill)
+    for dx in (-4, 4):
+        p.oval(x + dx, y - 2, 1.6, fill=DARK, width=.2)
+    p.oval(x, y + 4, 2.5, 1.8, fill=DARK, width=.2)
+
+
+@icon
+def role_nobody(p):
+    p.oval(16, 16, 11, 13, fill=(190, 190, 190))
+
+
+@icon
+def role_dead(p):
+    p.oval(16, 14, 11, 10, fill=CREAM)
+    p.poly([(10, 21), (22, 21), (21, 28), (11, 28)], CREAM)
+    for x in (12, 20):
+        p.oval(x, 14, 3, fill=DARK)
+
+
+@icon
+def role_serpent(p):
+    p.line([(5, 27), (20, 25), (8, 17), (24, 12), (20, 7)], LEAF, 4.5)
+    p.oval(21, 7, 5, 4, fill=LEAF)
+    p.oval(22, 6, 1, fill=DARK, width=.2)
+
+
+@icon
+def role_wolf(p):
+    beast(p, (170, 170, 175), [(10, -4), (10, -16), (3, -9)])
+
+
+@icon
+def role_cat(p):
+    beast(p, (235, 160, 80), [(10, -3), (9, -13), (3, -8)])
+
+
+@icon
+def role_goat(p):
+    beast(p, CREAM, [(3, -8), (13, -16), (11, -9), (7, -5)])
+
+
+@icon
+def role_spider(p):
+    for dx in (-1, 1):
+        for y in (8, 14, 20, 25):
+            p.line([(16, 17), (16 + dx * 9, y - 3), (16 + dx * 14, y + 4)], DARK, 1.8)
+    p.oval(16, 18, 7, 8, fill=(70, 60, 70))
+    for x in (13.5, 18.5):
+        p.oval(x, 15, 1.6, fill=(220, 40, 40), width=.2)
+
+
+@icon
+def role_dolphin(p):
+    p.poly([(3, 24), (8, 12), (17, 8), (20, 3), (22, 10), (27, 16), (30, 18), (24, 20), (15, 19), (9, 22), (10, 29)], SKY)
+    p.oval(23, 15, 1.2, fill=DARK, width=.2)
+
+
+@icon
+def role_soldier(p):
+    p.poly([(5, 20), (7, 9), (16, 4), (25, 9), (27, 20), (22, 20), (20, 15), (12, 15), (10, 20)], (170, 180, 190))
+    p.line([(8, 29), (26, 23)], BARK, 2.2)
+
+
+@icon
+def role_doctor(p):
+    p.poly([(5, 8), (27, 8), (27, 27), (5, 27)], CREAM)
+    p.poly([(13, 11), (19, 11), (19, 15), (23, 15), (23, 21), (19, 21), (19, 25), (13, 25), (13, 21), (9, 21), (9, 15), (13, 15)], (200, 60, 70), None)
+
+
+@icon
+def role_merchant(p):
+    p.poly([(11, 8), (21, 8), (19, 13), (27, 22), (23, 29), (9, 29), (5, 22), (13, 13)], BARK)
+    p.oval(16, 21, 4.5, fill=GOLD)
+
+
+@icon
+def role_someone(p):
+    p.oval(16, 11, 7, fill=SKIN)
+    p.poly([(5, 29), (8, 21), (16, 19), (24, 21), (27, 29)], ROSE)
+    p.line([(13, 9), (15, 7), (19, 8), (19, 11), (16, 13), (16, 14)], DARK, 1.5)
+
+
 def pathway(p):
     """A tree with two faces in its crown, and something small and shiny hanging from a branch."""
     p.line([(8, 15), (8, 9)], BARK, 2.0)

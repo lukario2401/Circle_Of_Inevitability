@@ -10,8 +10,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * What somebody can be made to want. A new desire is one class below and one line in ALL: it works at once with the Craving rules and
@@ -23,6 +22,9 @@ public abstract class Desire {
     public static final Desire GREED = add(new Greed());
     public static final Desire GLUTTONY = add(new Gluttony());
     public static final Desire INFATUATION = add(new Infatuation());
+
+    public static final Desire APPLAUSE = add(new Applause());
+    public static final Desire FULFILMENT = add(new Fulfilment());
 
     public final String id, name;
     public final int color;
@@ -117,6 +119,80 @@ public abstract class Desire {
             if (!givesIn || caster == null || victim.distanceToSqr(caster) > 6.25) return false;
             Craving.busy(victim, 60);
             return true;
+        }
+    }
+
+    private static final class Applause extends Desire {
+        Applause() { super("applause", "Applause", 0xF2E27A); }
+
+        @Override Vec3 wanted(LivingEntity victim, Craving.Want want, ServerLevel sl) {
+            Vec3 spot = PatriarchActor.SPOTS.get(victim.getUUID());
+            if (spot == null) return want.isLost(sl) ? want.casterAt(sl) : null;
+            return want.amount >= Craving.PULL ? spot : null;
+        }
+
+        /** It performs on that spot for 3 seconds. */
+        @Override boolean reached(LivingEntity victim, Craving.Want want, ServerLevel sl, Vec3 at) {
+            if (!PatriarchActor.SPOTS.containsKey(victim.getUUID())) return false;
+            PatriarchActor.SPOTS.remove(victim.getUUID());
+            Craving.busy(victim, 60);
+            PatriarchFx.on(sl, "clapping_hands", victim, 1.1, 60);
+            Spells.sound(sl, victim.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.7f, 1.3f);
+            return true;
+        }
+    }
+
+    /** Nothing it does feels like enough, until it has struck the one it began with five times. */
+    static final class Fulfilment extends Desire {
+        private record Begun(UUID target, int struck) {}
+        private static final Map<UUID, Begun> BEGUN = new HashMap<>();
+        private static final Map<UUID, Long> CONTENT = new HashMap<>();
+
+        Fulfilment() { super("fulfilment", "Fulfilment", 0xE0C060); }
+
+        static void begin(LivingEntity victim, LivingEntity target) {
+            BEGUN.put(victim.getUUID(), new Begun(target.getUUID(), 0));
+            if (victim instanceof Mob mob) mob.setTarget(target);
+        }
+
+        /** Who it may not turn from, while the desire is strong. */
+        static LivingEntity begun(LivingEntity victim) {
+            Begun begun = BEGUN.get(victim.getUUID());
+            Craving.Want want = Craving.want(victim, FULFILMENT);
+            if (begun == null || want == null || want.amount < Craving.PULL || !(victim.level() instanceof ServerLevel sl)) return null;
+            return sl.getEntity(begun.target) instanceof LivingEntity one && one.isAlive() ? one : null;
+        }
+
+        static void struck(LivingEntity attacker, LivingEntity victim) {
+            Begun begun = BEGUN.get(attacker.getUUID());
+            if (begun == null || !begun.target.equals(victim.getUUID())) return;
+            if (begun.struck + 1 < 5) {
+                BEGUN.put(attacker.getUUID(), new Begun(begun.target, begun.struck + 1));
+                return;
+            }
+            forget(attacker);
+            CONTENT.put(attacker.getUUID(), attacker.level().getGameTime() + 160);
+            Craving.giveIn(attacker, FULFILMENT);
+        }
+
+        static boolean content(LivingEntity one) {
+            Long until = CONTENT.get(one.getUUID());
+            return until != null && until > one.level().getGameTime();
+        }
+
+        static void forget(LivingEntity one) {
+            BEGUN.remove(one.getUUID());
+            CONTENT.remove(one.getUUID());
+        }
+
+        static void stops() {
+            BEGUN.clear();
+            CONTENT.clear();
+        }
+
+        @Override Vec3 wanted(LivingEntity victim, Craving.Want want, ServerLevel sl) {
+            LivingEntity target = begun(victim);
+            return want.isLost(sl) && target != null ? target.position() : null;
         }
     }
 

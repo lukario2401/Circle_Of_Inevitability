@@ -5,6 +5,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderM
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.status.Phase;
 import net.lukario.circleofinevitability.status.Slumber;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -24,7 +25,7 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
-/** Craving and keys 1 and 2. Run: ./gradlew runGameTestServer -PonlyTests=patriarch_* */
+/** Craving and keys 1 to 4. Run: ./gradlew runGameTestServer -PonlyTests=patriarch_* */
 public final class PatriarchGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
@@ -38,6 +39,12 @@ public final class PatriarchGameTests {
         FUNCTIONS.register("patriarch_scents", () -> PatriarchGameTests::scents);
         FUNCTIONS.register("patriarch_own_desire", () -> PatriarchGameTests::ownDesire);
         FUNCTIONS.register("patriarch_wheels", () -> PatriarchGameTests::wheels);
+        FUNCTIONS.register("patriarch_roles", () -> PatriarchGameTests::roles);
+        FUNCTIONS.register("patriarch_spotlight", () -> PatriarchGameTests::spotlight);
+        FUNCTIONS.register("patriarch_imitate", () -> PatriarchGameTests::imitate);
+        FUNCTIONS.register("patriarch_shadow", () -> PatriarchGameTests::shadow);
+        FUNCTIONS.register("patriarch_never_enough", () -> PatriarchGameTests::neverEnough);
+        FUNCTIONS.register("patriarch_recipient", () -> PatriarchGameTests::recipient);
     }
 
     private PatriarchGameTests() {}
@@ -184,6 +191,108 @@ public final class PatriarchGameTests {
         h.assertTrue(Patriarch.SCROOGE_KEY.entriesFor(player(h, 9)).size() == 5, "Scrooge has 5");
         h.assertTrue(AbilityWheel.find("patriarch_hedonist") == Patriarch.HEDONIST_KEY, "registered");
         h.assertTrue(Patriarch.SCENT_KEY.showsAsList(), "scents are a list");
+        h.succeed();
+    }
+
+    private static void roles(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        Mob pig = mob(h, EntityTypes.PIG, 2.5);
+        h.assertTrue(PatriarchActor.role(p).equals("nobody"), "nobody to begin with");
+        h.assertTrue(PatriarchActor.take(p, h.getLevel(), Role.of("goat")) == AbilityWheel.Result.REFUSED, "not learned");
+        for (int i = 0; i < 4; i++) PatriarchActor.learn(p, "goat", 25);
+        h.assertTrue(PatriarchActor.take(p, h.getLevel(), Role.of("goat")) == AbilityWheel.Result.FREE, "learned");
+        h.assertTrue(Spells.cannotBeMoved(p), "a goat is not pushed");
+        for (Role role : Role.ALL) {
+            PatriarchActor.ROLES.add(p, role.id(), 100);
+            SoulCore.setSpirituality(p, 100000);
+            p.getPersistentData().putString("patriarch_someone", "Somebody");
+            h.assertTrue(PatriarchActor.take(p, h.getLevel(), role) == AbilityWheel.Result.FREE, role.id() + " is taken");
+            PatriarchActor.tick(p, h.getLevel());
+            pig.invulnerableTime = 0;
+            PatriarchActor.inCharacter(p, h.getLevel());
+        }
+        PatriarchActor.take(p, h.getLevel(), Role.of("nobody"));
+        pig.setHealth(100);
+        pig.invulnerableTime = 0;
+        PatriarchActor.nobody(p, h.getLevel());
+        pig.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 5);
+        h.assertTrue(TestKit.near(pig.getHealth(), 90), "the sure blow does double: " + pig.getHealth());
+        h.succeed();
+    }
+
+    private static void spotlight(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        Mob pig = mob(h, EntityTypes.PIG, 2.5);
+        p.setXRot(30);
+        h.assertTrue(PatriarchActor.spotlight(p, h.getLevel()) == AbilityWheel.Result.DONE, "lit");
+        h.assertTrue(Craving.of(pig, Desire.APPLAUSE) == 50, "50 Applause: " + Craving.of(pig, Desire.APPLAUSE));
+        h.succeedWhen(() -> h.assertTrue(Craving.of(pig, Desire.APPLAUSE) == 0, "it performed and is content"));
+    }
+
+    private static void imitate(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        String id = "wheel/patriarch_scrooge/tight_fist";
+        h.assertTrue(PatriarchActor.imitate(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "nothing seen");
+        PatriarchActor.see(p, id);
+        h.assertTrue(PatriarchActor.imitate(p, h.getLevel()) == AbilityWheel.Result.DONE, "theatre");
+        h.assertFalse(PatriarchScrooge.holdsTight(p), "only theatre");
+        for (int i = 0; i < 19; i++) PatriarchActor.see(p, id);
+        h.assertTrue(PatriarchActor.imitate(p, h.getLevel()) == AbilityWheel.Result.DONE, "real");
+        h.assertTrue(PatriarchScrooge.holdsTight(p), "it really is a tight fist");
+        for (int i = 0; i < 10; i++) PatriarchActor.see(p, "other" + i);
+        h.assertTrue(PatriarchActor.SEEN.data(p).keySet().size() == PatriarchActor.KEPT + 1, "eight and the choice");
+        h.succeed();
+    }
+
+    private static void shadow(GameTestHelper h) {
+        ServerPlayer p = player(h, 7);
+        Mob pig = mob(h, EntityTypes.PIG, 2.5);
+        p.setXRot(30);
+        h.assertTrue(PatriarchActor.anothersShadow(p, h.getLevel()) == AbilityWheel.Result.DONE, "down");
+        h.assertTrue(Phase.isPhased(p), "unseen");
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(PatriarchActor.anothersShadow(p, h.getLevel()) == AbilityWheel.Result.DONE, "up");
+            h.assertFalse(Phase.isPhased(p), "seen");
+            h.assertTrue(TestKit.near(pig.getHealth(), 84), "16 from behind: " + pig.getHealth());
+            h.succeed();
+        });
+    }
+
+    private static void neverEnough(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        Mob pig = mob(h, EntityTypes.PIG, 2.5);
+        p.setXRot(30);
+        h.assertTrue(PatriarchRecipient.neverEnough(p, h.getLevel()) == AbilityWheel.Result.DONE, "cast");
+        h.assertTrue(Craving.of(pig, Desire.FULFILMENT) == 60, "60: " + Craving.of(pig, Desire.FULFILMENT));
+        h.assertTrue(Desire.Fulfilment.begun(pig) == p, "it has begun with you");
+        for (int i = 0; i < 5; i++) Desire.Fulfilment.struck(pig, p);
+        h.assertTrue(Craving.of(pig, Desire.FULFILMENT) == 0 && Desire.Fulfilment.content(pig), "five blows and it is content");
+        h.succeed();
+    }
+
+    private static void recipient(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        Mob pig = mob(h, EntityTypes.PIG, 2.5);
+        h.assertTrue(Patriarch.RECIPIENT_KEY.entriesFor(p).size() == 5, "Recipient has 5");
+        h.assertTrue(Patriarch.ACTOR_KEY.entriesFor(p).size() == 6, "Actor has 6");
+        h.assertTrue(Patriarch.ROLE_KEY.showsAsList(), "roles are a list");
+        p.setHealth(5);
+        p.setXRot(-60);                                             // at nobody: it is for you
+        PatriarchRecipient.wellDone(p, h.getLevel());
+        h.assertTrue(TestKit.near(p.getHealth(), 17), "6 hearts: " + p.getHealth());
+        h.assertFalse(Craving.canWant(pig, p, Desire.GREED), "no desire takes hold");
+        PatriarchRecipient.receive(p, h.getLevel());
+        p.setHealth(5);
+        pig.setHealth(50);
+        pig.heal(4);
+        h.assertTrue(p.getHealth() >= 9, "received: " + p.getHealth());
+        PatriarchRecipient.acclaim(p, h.getLevel());
+        h.assertTrue(PatriarchRecipient.CROWD.get(p.getUUID()) >= 1, "watched");
+        pig.setHealth(100);
+        PatriarchRecipient.adrenalineRush(p, h.getLevel());
+        pig.invulnerableTime = 0;
+        pig.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 10);
+        h.assertTrue(pig.getHealth() < 87, "the rush hits harder: " + pig.getHealth());
         h.succeed();
     }
 }

@@ -32,7 +32,8 @@ public final class OwnDesire {
 
     /** What this Sequence desires, or null: nothing built for it. */
     static String label(int sequence) {
-        return sequence == Patriarch.SCROOGE ? "Greed" : sequence == Patriarch.HEDONIST ? "Pleasure" : null;
+        return sequence == Patriarch.SCROOGE ? "Greed" : sequence == Patriarch.HEDONIST ? "Pleasure"
+                : sequence == Patriarch.ACTOR ? "Applause" : sequence == Patriarch.RECIPIENT ? "Recognition" : null;
     }
 
     private static boolean active(Player player) {
@@ -78,9 +79,26 @@ public final class OwnDesire {
                 set(player, satisfaction(player) + 0.3f);
             if (player.tickCount % 100 < 20 && jukebox(player, sl)) set(player, satisfaction(player) + 3);
         }
+        // Restless for applause: you cannot stay hidden
+        if (sequence == Patriarch.ACTOR && restless(player) > 0 && (player.tickCount / 20) % 10 == 0 && (player.isInvisible() || player.isShiftKeyDown())) {
+            player.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 40));
+        }
         float value = satisfaction(player);
         HudCounter.show(player, "patriarch_satisfaction", "", label(sequence), Math.round(value), 100,
                 value >= SATISFIED ? 0xE98BB0 : value < RESTLESS ? 0xC04040 : 0xD8D0C8);
+    }
+
+    /** Recognition: restless, 15% less while nobody watches; moved on, 10% more while three watch. */
+    static float audience(Player player) {
+        if (!Patriarch.isPatriarch(player, Patriarch.RECIPIENT)) return 1f;
+        boolean restless = SoulCore.getSequence(player) == Patriarch.RECIPIENT && restless(player) > 0;
+        boolean movedOn = Patriarch.sequenceOf(player) < Patriarch.RECIPIENT;
+        if (!restless && !movedOn) return 1f;
+        long watching = player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(16),
+                one -> one != player && one.isAlive() && one.hasLineOfSight(player)).size();
+        if (restless && watching == 0) return 1 - 0.15f * restless(player);
+        return movedOn && watching >= 3 ? 1.1f : 1f;
     }
 
     private static boolean jukebox(ServerPlayer player, ServerLevel sl) {

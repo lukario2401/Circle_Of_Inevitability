@@ -89,7 +89,7 @@ public final class Craving {
 
     /** Can this creature be made to want this at all? */
     public static boolean canWant(LivingEntity caster, LivingEntity victim, Desire desire) {
-        if (victim == caster || !victim.isAlive() || victim.level().isClientSide()) return false;
+        if (victim == caster || !victim.isAlive() || victim.level().isClientSide() || PatriarchRecipient.blessed(victim)) return false;
         BodyKind body = BodyKind.of(victim);
         int sequence = Patriarch.sequenceOf(caster);
         if (body == BodyKind.CONSTRUCT && sequence > 2) return false;
