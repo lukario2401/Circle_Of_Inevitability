@@ -161,11 +161,16 @@ public abstract class PrayerTree {
                     if (treant.distanceToSqr(owner) > 16 * 16) PatriarchPriest.stepTo(treant, sl, owner.position());
                 }
             },
-            new PrayerTree("mother", "The Mother Tree", "20 seconds: your blows are 40% stronger, and every enemy within 16 blocks wants more and more.") {
+            new PrayerTree("mother", "The Mother Tree", "20 seconds: your blows are 40% stronger, and every enemy within 16 blocks wants more and more. So do you.") {
                 @Override void second(ServerPlayer caster, ServerLevel sl) {
                     for (LivingEntity one : Spells.enemiesAround(caster, sl, caster.position(), 16)) {
                         Craving.Want most = Craving.strongest(one);
                         Craving.add(caster, one, most != null ? most.desire : Desire.natureOf(one), 5, Patriarch.SUPPLICANT);
+                    }
+                    Craving.give(caster, caster, Desire.GLUTTONY, 5);              // and so do you
+                    if (Craving.of(caster, Desire.GLUTTONY) >= Craving.LOST) {
+                        net.lukario.circleofinevitability.status.Silence.apply(caster, 50);
+                        Craving.calm(caster, 40);
                     }
                     Spells.sound(sl, caster.position(), net.minecraft.sounds.SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.7f, 0.4f);
                 }

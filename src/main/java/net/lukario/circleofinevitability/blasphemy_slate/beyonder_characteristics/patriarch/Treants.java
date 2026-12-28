@@ -150,7 +150,13 @@ final class Treants {
                 show(treant, sl, treant.swing > 4 ? 3 : treant.swing > 0 ? 4 : moved ? 1 + (body.tickCount / 8) % 2 : 0, 5);
                 if (treant.swing > 0) treant.swing -= 4;
             }
-            if (body.tickCount % 20 == 0) treant.tree.treantSecond(body, treant.owner, sl);
+            if (body.tickCount % 20 == 0) {
+                treant.tree.treantSecond(body, treant.owner, sl);
+                // jungle treants reach 6 blocks
+                LivingEntity foe = body.getTarget();
+                if (treant.tree.id.equals("jungle") && foe != null && foe.isAlive() && body.distanceTo(foe) > 2.5 && body.distanceTo(foe) <= 6
+                        && body.hasLineOfSight(foe)) body.doHurtTarget(sl, foe);
+            }
         }
     }
 
@@ -194,15 +200,16 @@ final class Treants {
         if (target == null) return Patriarch.refuse(player, "Nobody is there to throw at.");
         List<Mob> mine = of(player);
         if (mine.isEmpty()) return Patriarch.refuse(player, "No treant of yours is standing.");
+        float damage = 18f * Patriarch.growth(player, Patriarch.SUPPLICANT);
         for (Mob one : mine) {
             swung(one);
-            Vec3 from = one.position().add(0, 3, 0), way = target.getEyePosition().subtract(from);
-            PatriarchFx.at(sl, "treant_rock", from.add(way.scale(0.5)), 0f, 6);
-            PatriarchFx.on(sl, "treant_rock", target, 0.8, 8);
+            Vec3 from = one.position().add(0, one.getBbHeight() + 0.5, 0);
+            ROCK.onHit((hit, at) -> {
+                hit.invulnerableTime = 0;
+                Spells.strike(player, hit, damage);
+                Spells.sound(sl, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
+            }).fire(player, sl, from, target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(from).normalize());
         }
-        target.invulnerableTime = 0;
-        Spells.strike(player, target, 18f * mine.size() * Patriarch.growth(player, Patriarch.SUPPLICANT));
-        Spells.sound(sl, target.position(), SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -213,6 +220,9 @@ final class Treants {
         for (Mob one : List.copyOf(mine)) Construct.end(one);
         return AbilityWheel.Result.DONE;
     }
+
+    private static final net.lukario.circleofinevitability.combat.Shot ROCK =
+            net.lukario.circleofinevitability.combat.Shot.of(PatriarchModels.of("treant_rock")).speed(1.6).range(52).width(0.9);
 
     static void stops() {
         STANDING.clear();

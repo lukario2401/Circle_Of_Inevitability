@@ -274,7 +274,7 @@ public final class PatriarchGameTests {
         ServerPlayer p = player(h, 6);
         Mob pig = mob(h, EntityTypes.PIG, 2.5);
         h.assertTrue(Patriarch.RECIPIENT_KEY.entriesFor(p).size() == 5, "Recipient has 5");
-        h.assertTrue(Patriarch.ACTOR_KEY.entriesFor(p).size() == 6, "Actor has 6");
+        h.assertTrue(Patriarch.ACTOR_KEY.entriesFor(p).size() == 7, "Actor has 7");
         h.assertTrue(Patriarch.ROLE_KEY.showsAsList(), "roles are a list");
         p.setHealth(5);
         p.setXRot(-60);                                             // at nobody: it is for you

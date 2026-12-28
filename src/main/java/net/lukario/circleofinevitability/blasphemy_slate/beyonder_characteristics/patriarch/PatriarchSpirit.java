@@ -265,7 +265,14 @@ final class PatriarchSpirit {
             DeathSaves.grace(one, 60);
             if (one.level() instanceof ServerLevel sl) PatriarchFx.on(sl, "will_to_live", one, 0.0, 40);
             saved = true;
-        } else if (one instanceof ServerPlayer player) saved = HostTree.saves(player, source);
+        } else if (one instanceof ServerPlayer player) {
+            saved = HostTree.saves(player, source);
+            if (!saved && Patriarch.isPatriarch(player, Patriarch.FATHER)) {           // Another Patriarch comes last
+                DeathSaves.Check save = DeathSaves.check(player, source);
+                saved = save.ok() && save.claim() && PatriarchFather.reborn(player);
+                if (saved) DeathSaves.grace(player, 60);
+            }
+        }
         if (saved) one.getPersistentData().putLong(SAVED, now + SAVE_LOCKOUT);
         return saved;
     }

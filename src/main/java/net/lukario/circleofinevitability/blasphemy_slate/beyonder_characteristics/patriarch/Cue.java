@@ -117,6 +117,18 @@ public final class Cue {
         return true;
     }
 
+    /** Let It Spread: a Cue leaps to somebody who has none from that caster. */
+    static void spread(LivingEntity from, LivingEntity to) {
+        for (Planted one : List.copyOf(PLANTED)) {
+            if (one.on != from || PLANTED.stream().anyMatch(other -> other.on == to && other.by.equals(one.by))) continue;
+            Planted copy = new Planted(one.by, to, one.when, one.then);
+            copy.expires = one.expires;
+            copy.readyAt = to.level().getGameTime() + 20;
+            copy.uses = Math.max(1, one.uses - 1);
+            PLANTED.add(copy);
+        }
+    }
+
     static void happened(LivingEntity who, String when, ServerLevel sl) {
         for (Planted one : List.copyOf(PLANTED)) {
             if (one.on != who || !one.when.id.equals(when) || one.readyAt > sl.getGameTime()) continue;

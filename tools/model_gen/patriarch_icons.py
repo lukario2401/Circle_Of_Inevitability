@@ -522,6 +522,285 @@ def strip_reason(p):
     p.line([(21, 9), (24, 3)], SKY, 2)
 
 
+# ---- key 7: Love, Envy, Reason, Blathering
+
+BLUE, RED, GREY, GREEN = (120, 170, 235), (192, 64, 64), (150, 140, 140), (130, 190, 90)
+
+
+def arrow(p, x0, y0, x1, y1, shaft=GOLD, tip=CREAM):
+    import math
+    p.line([(x0, y0), (x1, y1)], shaft, 2.2)
+    a = math.atan2(y1 - y0, x1 - x0)
+    p.poly([(x1 + math.cos(a) * 3, y1 + math.sin(a) * 3), (x1 + math.cos(a + 2.4) * 4.5, y1 + math.sin(a + 2.4) * 4.5),
+            (x1 + math.cos(a - 2.4) * 4.5, y1 + math.sin(a - 2.4) * 4.5)], tip, width=1.0)
+
+
+@icon
+def true_heart(p):
+    heart(p, 16, 16, 11)
+    arrow(p, 3, 29, 26, 6)
+
+
+@icon
+def make_a_match(p):
+    heart(p, 10, 13, 8)
+    heart(p, 22, 20, 8, (255, 190, 210))
+    p.line([(14, 6), (24, 8), (27, 14)], GOLD, 1.6)
+
+
+@icon
+def match_with(p):
+    heart(p, 11, 16, 9)
+    p.line([(20, 10), (24, 7), (28, 10), (28, 13), (24, 17), (24, 21)], CREAM, 2.6)
+    p.oval(24, 26, 2, fill=CREAM)
+
+
+@icon
+def love_me(p):
+    p.oval(16, 9, 6, fill=SKIN)
+    p.poly([(6, 29), (9, 18), (23, 18), (26, 29)], ROSE)
+    heart(p, 16, 23, 4.5, CREAM)
+
+
+@icon
+def envy(p):
+    p.poly([(2, 16), (9, 8), (16, 6), (23, 8), (30, 16), (23, 24), (16, 26), (9, 24)], GREEN)
+    p.oval(16, 16, 7, fill=CREAM)
+    p.oval(19, 16, 3.4, fill=DARK)
+
+
+@icon
+def what_you_have(p):
+    arrow(p, 6, 10, 24, 10)
+    arrow(p, 26, 22, 8, 22, ROSE, ROSE)
+    p.oval(6, 22, 4, fill=GOLD)
+    p.oval(26, 9, 4, fill=GREEN)
+
+
+@icon
+def envious_things(p):
+    for x, y, c in ((9, 9, GREY), (23, 9, BLUE), (9, 23, LEAF), (23, 23, GOLD)):
+        p.oval(x, y, 5.6, fill=c)
+        p.oval(x + 1.5, y, 1.6, fill=DARK, width=.6)
+
+
+@icon
+def heartless(p):
+    heart(p, 16, 16, 12, GREY)
+    p.oval(16, 14, 4.5, fill=(25, 15, 20))
+
+
+@icon
+def dominate(p):
+    p.poly([(5, 14), (9, 4), (13, 11), (16, 3), (19, 11), (23, 4), (27, 14)], GOLD)
+    p.oval(16, 21, 4, fill=SKIN)
+    p.poly([(8, 30), (11, 24), (21, 24), (24, 30)], BARK)
+
+
+@icon
+def father_of_all(p):
+    p.line([(16, 30), (16, 14)], BARK, 4)
+    for x, y, r in ((16, 9, 8), (7, 14, 5), (25, 14, 5)):
+        p.oval(x, y, r, fill=LEAF)
+    for x, y in ((8, 25), (24, 25)):
+        p.oval(x, y, 2.6, fill=SKIN)
+
+
+@icon
+def the_blather(p):
+    p.oval(9, 16, 6, fill=ROSE)
+    p.oval(10, 16, 2, 4, fill=DARK)
+    for r in (8, 13, 18):
+        p.d.arc([(9 - r) * S, (16 - r) * S, (9 + r) * S, (16 + r) * S], -45, 45, fill=CREAM, width=int(2 * S))
+
+
+@icon
+def illusory_pursuit(p):
+    p.oval(7, 24, 4, fill=SKIN)
+    for x, y in ((13, 21), (17, 17)):
+        p.oval(x, y, 1.4, fill=CREAM, width=.5)
+    heart(p, 23, 9, 7, (190, 160, 230))
+
+
+@icon
+def let_it_spread(p):
+    for x, y in ((16, 16), (6, 8), (26, 7), (7, 26), (26, 25)):
+        p.line([(16, 16), (x, y)], LEAF, 1.4)
+    flower(p, 16, 16, 7)
+    for x, y in ((6, 8), (26, 7), (7, 26), (26, 25)):
+        flower(p, x, y, 4)
+
+
+@icon
+def imitate_book(p):
+    p.poly([(3, 7), (15, 10), (15, 28), (3, 25)], CREAM)
+    p.poly([(29, 7), (17, 10), (17, 28), (29, 25)], CREAM)
+    for y in (14, 18, 22):
+        p.line([(6, y - 1), (12, y)], BARK, 1.2)
+        p.line([(20, y), (26, y - 1)], BARK, 1.2)
+
+
+@icon
+def heart_give(p):
+    heart(p, 16, 11, 8)
+    p.poly([(4, 22), (14, 24), (28, 20), (29, 24), (16, 30), (4, 28)], SKIN)
+
+
+@icon
+def heart_whisper(p):
+    heart(p, 12, 19, 9)
+    for r in (5, 9):
+        p.d.arc([(21 - r) * S, (11 - r) * S, (21 + r) * S, (11 + r) * S], -75, 15, fill=CREAM, width=int(1.8 * S))
+
+
+@icon
+def heart_crush(p):
+    heart(p, 16, 16, 12, RED)
+    p.line([(17, 5), (13, 13), (19, 17), (14, 27)], DARK, 2.0)
+
+
+@icon
+def heart_next(p):
+    heart(p, 11, 15, 8)
+    arrow(p, 17, 22, 27, 22, CREAM)
+
+
+@icon
+def match_somebody(p):
+    p.oval(8, 11, 4.5, fill=SKIN)
+    p.oval(24, 11, 4.5, fill=SKIN)
+    heart(p, 16, 22, 8)
+
+
+@icon
+def match_killing(p):
+    p.line([(7, 27), (24, 6)], GREY, 4)
+    p.line([(5, 21), (13, 29)], BARK, 3)
+    heart(p, 23, 23, 6, RED)
+
+
+@icon
+def match_death(p):
+    p.oval(16, 13, 10, 9, fill=CREAM)
+    p.poly([(11, 20), (21, 20), (20, 28), (12, 28)], CREAM)
+    for x in (12, 20):
+        p.oval(x, 14, 2.8, fill=DARK)
+
+
+@icon
+def match_silence(p):
+    p.oval(16, 16, 12, fill=SKIN)
+    p.line([(9, 21), (23, 21)], DARK, 2)
+    for x in (12, 16, 20):
+        p.line([(x, 18), (x, 24)], DARK, 1.2)
+
+
+@icon
+def match_ground(p):
+    p.poly([(2, 22), (30, 22), (30, 29), (2, 29)], BARK)
+    p.poly([(2, 20), (30, 20), (30, 23), (2, 23)], LEAF)
+    heart(p, 16, 12, 8)
+
+
+@icon
+def match_sky(p):
+    for x, y, r in ((9, 23, 5), (16, 21, 7), (23, 23, 5)):
+        p.oval(x, y, r, fill=CREAM, width=1.0)
+    arrow(p, 16, 17, 16, 5, BLUE, BLUE)
+
+
+@icon
+def match_fire(p):
+    p.poly([(16, 2), (24, 14), (26, 23), (20, 29), (12, 29), (6, 23), (9, 13), (13, 16)], (235, 120, 50))
+    p.poly([(16, 14), (21, 23), (17, 28), (12, 24)], GOLD)
+
+
+@icon
+def match_victory(p):
+    p.poly([(9, 4), (23, 4), (22, 15), (16, 19), (10, 15)], GOLD)
+    p.line([(16, 19), (16, 25)], GOLD, 3)
+    p.poly([(9, 25), (23, 25), (25, 29), (7, 29)], BARK)
+
+
+@icon
+def match_lightning(p):
+    p.poly([(18, 2), (7, 18), (14, 18), (11, 30), (25, 12), (17, 12), (22, 2)], GOLD)
+
+
+@icon
+def match_arrows(p):
+    heart(p, 16, 16, 7)
+    for x, y in ((3, 4), (29, 5), (4, 29), (28, 28)):
+        arrow(p, x, y, x + (16 - x) * .4, y + (16 - y) * .4, BARK)
+
+
+@icon
+def match_weight(p):
+    p.poly([(8, 13), (24, 13), (28, 28), (4, 28)], GREY)
+    p.oval(16, 9, 4.5, fill=None, width=2.2)
+
+
+@icon
+def match_distance(p):
+    p.oval(16, 16, 13, fill=None, width=1.8)
+    heart(p, 16, 16, 6)
+    arrow(p, 2, 16, 4, 16, CREAM)
+
+
+@icon
+def match_luck(p):
+    for x, y in ((11, 11), (21, 11), (11, 21), (21, 21)):
+        p.oval(x, y, 5.6, fill=GREEN)
+    p.line([(16, 16), (18, 30)], LEAF, 2)
+
+
+@icon
+def envy_armour(p):
+    p.poly([(6, 6), (12, 9), (20, 9), (26, 6), (28, 14), (23, 16), (23, 28), (9, 28), (9, 16), (4, 14)], GREY)
+    for x, y in ((12, 14), (19, 19), (13, 23)):
+        arrow(p, x + 5, y - 4, x, y, RED, RED)
+
+
+@icon
+def envy_shadow(p):
+    p.oval(10, 9, 4.5, fill=SKIN)
+    p.poly([(5, 28), (7, 15), (13, 15), (15, 28)], BLUE)
+    p.oval(22, 11, 4.5, fill=(40, 25, 45))
+    p.poly([(17, 29), (19, 17), (25, 17), (28, 29)], (40, 25, 45))
+
+
+@icon
+def envy_arrows(p):
+    arrow(p, 5, 27, 18, 14, BARK)
+    p.poly([(14, 9), (20, 4), (23, 10), (30, 6), (27, 14), (20, 15)], CREAM)
+
+
+@icon
+def envy_small(p):
+    p.oval(9, 24, 4, fill=GREY)
+    p.oval(20, 13, 10, fill=GREEN)
+    arrow(p, 8, 16, 12, 9, CREAM)
+
+
+@icon
+def envy_ground(p):
+    p.poly([(2, 17), (9, 14), (16, 18), (23, 14), (30, 17), (30, 29), (2, 29)], BLUE)
+    p.poly([(8, 6), (20, 4), (25, 12), (20, 19), (10, 17)], GREY)
+
+
+@icon
+def envy_sky(p):
+    p.oval(12, 16, 9, fill=GOLD)
+    p.oval(21, 16, 9, fill=(60, 60, 120))
+
+
+@icon
+def envy_hourglass(p):
+    p.poly([(7, 4), (25, 4), (17, 16), (25, 28), (7, 28), (15, 16)], CREAM)
+    p.poly([(11, 26), (16, 20), (21, 26)], GOLD, None)
+    p.poly([(11, 7), (21, 7), (16, 13)], GOLD, None)
+
+
 def pathway(p):
     """A tree with two faces in its crown, and something small and shiny hanging from a branch."""
     p.line([(8, 15), (8, 9)], BARK, 2.0)

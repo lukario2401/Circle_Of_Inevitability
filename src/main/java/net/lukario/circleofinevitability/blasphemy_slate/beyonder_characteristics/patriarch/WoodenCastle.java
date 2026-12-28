@@ -32,6 +32,8 @@ final class WoodenCastle {
         final Mob gate;
         final long until;
         float fed;
+        /** The enemies the walls have closed in. */
+        final Set<LivingEntity> held = new HashSet<>();
 
         Castle(ServerPlayer master, ServerLevel level, Vec3 middle, Mob gate) {
             this.master = master;
@@ -81,6 +83,24 @@ final class WoodenCastle {
             PatriarchFx.at(castle.level, i == 0 ? "castle_gate" : "castle_wall", at, turn + 180, TICKS);
             Vec3 post = castle.middle.add(Vec3.directionFromRotation(0, turn + 180f / pieces).scale(RADIUS));
             PatriarchFx.at(castle.level, "castle_pillar", post, turn, TICKS);
+        }
+    }
+
+    /** Every tick: who is inside stays inside, while the gate stands. */
+    static void tick() {
+        for (Castle castle : STANDING.values()) {
+            for (LivingEntity one : castle.held) {
+                if (!one.isAlive() || one.level() != castle.level || Spells.cannotBeMoved(one)) continue;
+                Vec3 out = one.position().subtract(castle.middle).multiply(1, 0, 1);
+                if (out.lengthSqr() <= RADIUS * RADIUS) continue;
+                Vec3 edge = castle.middle.add(out.normalize().scale(RADIUS - 0.6));
+                one.teleportTo(edge.x, one.getY(), edge.z);
+                one.setDeltaMovement(0, one.getDeltaMovement().y, 0);
+                one.hurtMarked = true;
+            }
+            if (castle.level.getGameTime() % 10 == 0)
+                for (LivingEntity one : Spells.enemiesAround(castle.master, castle.level, castle.middle, RADIUS - 1))
+                    if (one != castle.gate) castle.held.add(one);
         }
     }
 

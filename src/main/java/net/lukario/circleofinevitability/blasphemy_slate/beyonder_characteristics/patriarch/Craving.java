@@ -41,6 +41,8 @@ public final class Craving {
         long fedAt, lostUntil, noLostUntil;
         /** Head Over Heels: Lost wanders about smiling instead of going after what it wants. */
         boolean wanders;
+        /** Illusory Pursuit: there is nothing to reach. */
+        boolean endless;
 
         Want(Desire desire) { this.desire = desire; }
 
@@ -91,6 +93,9 @@ public final class Craving {
     /** Can this creature be made to want this at all? */
     public static boolean canWant(LivingEntity caster, LivingEntity victim, Desire desire) {
         if (victim == caster || !victim.isAlive() || victim.level().isClientSide() || PatriarchRecipient.blessed(victim)) return false;
+        if (PatriarchLeviathan.feelsNothing(victim)) return false;
+        // Cold scales: nobody can take over the mind of a Leviathan
+        if (Patriarch.isPatriarch(victim, Patriarch.LEVIATHAN)) return false;
         BodyKind body = BodyKind.of(victim);
         int sequence = Patriarch.sequenceOf(caster);
         if (body == BodyKind.CONSTRUCT && sequence > 2) return false;
@@ -116,6 +121,17 @@ public final class Craving {
         if (Statue.isHeld(victim, PatriarchPriest.STRIPPED)) amount *= 2;       // nothing holds it back
         if (amount <= 0) return 0;
 
+        // two Patriarchs cancel each other out: a new Craving takes away as much of the other's
+        for (Want other : List.copyOf(mind.wants.values())) {
+            LivingEntity rival = other.caster(sl);
+            if (rival == null || rival == caster || !Patriarch.isPatriarch(rival, Patriarch.SCROOGE)) continue;
+            float cancelled = Math.min(other.amount, amount);
+            other.amount -= cancelled;
+            amount -= cancelled;
+            if (other.amount <= 0) mind.wants.remove(other.desire);
+            if (amount <= 0) return 0;
+        }
+
         Want want = mind.wants.computeIfAbsent(desire, Want::new);
         want.by = caster.getUUID();
         want.fedAt = now;
@@ -132,9 +148,42 @@ public final class Craving {
             want.noLostUntil = want.lostUntil + 200;
             want.wanders = false;
             if (victim instanceof Player) Silence.apply(victim, ticks);          // a player can do nothing else either
+            PatriarchForms.eyes(caster, victim);
         }
         show(mind, want, sl);
         return amount;
+    }
+
+    /** Desires are catching, and your own: the amount as it is, with no growth or resistance. */
+    static void give(LivingEntity caster, LivingEntity victim, Desire desire, float amount) {
+        if (victim != caster && !canWant(caster, victim, desire) || !(victim.level() instanceof ServerLevel sl)) return;
+        Mind mind = mind(victim);
+        if (mind.sated.getOrDefault(desire, 0L) > sl.getGameTime()) return;
+        Want want = mind.wants.computeIfAbsent(desire, Want::new);
+        want.by = caster.getUUID();
+        want.fedAt = sl.getGameTime();
+        want.amount = Math.min(LOST, want.amount + amount);
+        show(mind, want, sl);
+    }
+
+    /** A Craving that reaching anything never satisfies. */
+    static void endless(LivingEntity caster, LivingEntity victim, Desire desire, float amount) {
+        give(caster, victim, desire, amount);
+        Want want = want(victim, desire);
+        if (want != null) want.endless = true;
+    }
+
+    /** Takes the edge off: nothing is Lost, and no want stands above 'most'. */
+    static void calm(LivingEntity victim, float most) {
+        for (Want want : all(victim)) {
+            want.lostUntil = 0;
+            want.amount = Math.min(want.amount, most);
+        }
+    }
+
+    static List<Want> all(LivingEntity victim) {
+        Mind mind = MINDS.get(victim.getUUID());
+        return mind == null ? List.of() : List.copyOf(mind.wants.values());
     }
 
     public static float of(LivingEntity victim, Desire desire) {
@@ -293,7 +342,7 @@ public final class Craving {
         Vec3 at = mirage != null ? mirage : want.desire.wanted(who, want, sl);
         if (at == null) return;
         double reach = Math.max(1.45, who.getBbWidth() / 2 + 1);
-        if (who.position().distanceToSqr(at) <= reach * reach
+        if (!want.endless && who.position().distanceToSqr(at) <= reach * reach
                 && (mirage != null ? PatriarchSpirit.closes(who, want.desire, sl, at) : want.desire.reached(who, want, sl, at))) {
             giveIn(who, want.desire);
             return;

@@ -78,6 +78,8 @@ final class PatriarchRecipient {
     }
 
     static AbilityWheel.Result wellDone(ServerPlayer player, ServerLevel sl) {
+        LivingEntity toHeal = Spells.aimAlly(player, sl, 24);
+        if (toHeal != null) PatriarchActor.healedSomebody(player, Math.min(12f, toHeal.getMaxHealth() - toHeal.getHealth()));
         LivingEntity friend = Spells.aimAlly(player, sl, 24);
         if (friend == null) friend = player;
         BLESSED.put(friend.getUUID(), sl.getGameTime() + BLESSED_TICKS);

@@ -6,6 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
+import net.lukario.circleofinevitability.ritual.Worship;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,10 +14,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Patriarch: the Pathway of the Mother Tree of Desire (Lord of the Mysteries), Sequence 9 to 0, named after its Sequence 0.
  * It makes others want things. Keys 1 (Scrooge 9), 2 (Hedonist 8), 3 (Actor 7), 4 (Recipient 6), 5 (Fallen Tree Spirit 5) and 6 (Tree Supplicant 4,
- * Desire Priest 3) are built; key 7 is still to come.
+ * Desire Priest 3) and 7 (Love 2, Envy and Reason 1, Blathering 0).
  *
  *   Craving, Desire            how badly somebody wants something, and what (a new desire: one entry in Desire)
  *   Bait                       what is thrown out to be wanted
@@ -27,6 +31,10 @@ import net.minecraft.world.level.Level;
  *   HostTree, PatriarchSpirit, Cue                 key 5 (a new Cue trigger or result: one line in Cue)
  *   PatriarchPriest, PrayerTree, Treants, WoodenCastle   key 6 (a new tree: one entry in PrayerTree)
  *   TreePassives, PatriarchHigherEvents            the passives of 5 and 4 and what keys 5 and 6 listen to
+ *   PatriarchCupid, Match                          key 7, Love (a new match: one entry in Match)
+ *   PatriarchLeviathan, EnviousThing               key 7, Envy and Reason (a new envious thing: one entry in EnviousThing)
+ *   PatriarchFather, PatriarchForms                key 7, Blathering, Another Patriarch, and the last three Mythical Forms
+ *   PatriarchHighestEvents                         what Sequences 2 to 0 listen to
  *
  * To add an ability: write its cast in the key's class (it returns AbilityWheel.Result), add an .entry(...) with a .description(...)
  * below and draw its icon in tools/model_gen/patriarch_icons.py. Design: docs/pathways/patriarch/PATRIARCH.md.
@@ -37,7 +45,7 @@ public final class Patriarch {
     /** Blossom rose, the Pathway's colour. */
     public static final int ROSE = 0xFFE98BB0;
 
-    static final int SCROOGE = 9, HEDONIST = 8, ACTOR = 7, RECIPIENT = 6, FALLEN_TREE = 5, SUPPLICANT = 4, PRIEST = 3;
+    static final int SCROOGE = 9, HEDONIST = 8, ACTOR = 7, RECIPIENT = 6, FALLEN_TREE = 5, SUPPLICANT = 4, PRIEST = 3, CUPID = 2, LEVIATHAN = 1, FATHER = 0;
     /** Every Sequence past the one an ability unlocks at makes its damage and Craving this much stronger. */
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
@@ -78,6 +86,8 @@ public final class Patriarch {
             .description("A light falls on an enemy. It wants applause: every third blow goes into the air, and it goes to perform in the light.")
             .entry("imitate", icon("imitate"), "Imitate", ACTOR, 300, 0, PatriarchActor::imitate)
             .description("Perform the last ability you saw a Beyonder cast. Theatre at first; after 20 sightings it is real, at 30% strength.")
+            .entry("imitate_book", icon("imitate_book"), "The Book", ACTOR, 0, 0, (player, sl) -> openList(player, Patriarch.BOOK_KEY))
+            .description("The abilities you have watched, 8 at most. Choose which one Imitate performs.").notCopyable()
             .entry("anothers_shadow", icon("anothers_shadow"), "Another's Shadow", ACTOR, 300, 0, PatriarchActor::anothersShadow)
             .description("Lie down as somebody's shadow for 10 seconds. Cast again to stand up behind them and strike.").free(PatriarchActor::inShadow)
             .entry("final_bow", icon("final_bow"), "Final Bow", ACTOR, 200, 0, PatriarchActor::finalBow)
@@ -150,6 +160,76 @@ public final class Patriarch {
             .entry("strip_reason", icon("strip_reason"), "Strip Reason", PRIEST, 20000, 0, PatriarchPriest::stripReason)
             .description("For 6 seconds somebody stands as if their soul had left. Every blow makes it shorter. Craving counts double.");
 
+    static final AbilityWheel LOVE_KEY = wheel("patriarch_love", "Patriarch").selectThenFire()
+            .entry("true_heart", icon("true_heart"), "Arrow of the True Heart", CUPID, 26000, 0, PatriarchCupid::arrow)
+            .description(player -> "One arrow over 64 blocks, and its heart is yours. Look at nobody to open the shelf. " + PatriarchCupid.held(player))
+            .entry("make_a_match", icon("make_a_match"), "Make a Match", CUPID, 28000, 0, PatriarchCupid::makeAMatch)
+            .description(player -> "Whoever you look at falls in love with: " + PatriarchCupid.picked(player).name() + ". " + PatriarchCupid.picked(player).description())
+            .entry("match_with", icon("match_with"), "Match: With What", CUPID, 0, 0, (player, sl) -> openList(player, Patriarch.MATCH_KEY))
+            .description(player -> "Choose what they fall in love with. Now: " + PatriarchCupid.picked(player).name() + ".").notCopyable()
+            .entry("love_me", icon("love_me"), "Love Me", CUPID, 25000, 0, PatriarchCupid::loveMe)
+            .description("Somebody falls in love with you. An ordinary creature stays for good, 4 at most; a Beyonder fights for you for 30 seconds.")
+            .entry("envy", icon("envy"), "Envy", LEVIATHAN, 40000, 0, PatriarchLeviathan::envy)
+            .description("For 15 seconds nobody hostile can bear that another is better off. They go for whoever has most, and nobody heals.")
+            .entry("what_you_have", icon("what_you_have"), "What You Have", LEVIATHAN, 42000, 0, PatriarchLeviathan::whatYouHave)
+            .description("For 20 seconds you have the better of the two of you in health, armour, damage and speed, and its best blessing.")
+            .entry("envious_things", icon("envious_things"), "Envious Things", LEVIATHAN, 0, 0, PatriarchLeviathan::openThings)
+            .description("Things envy each other. A list of seven, 44000 each.").notCopyable()
+            .entry("heartless", icon("heartless"), "Heartless", LEVIATHAN, 38000, 0, PatriarchLeviathan::heartless)
+            .description("No more feeling. A friend ignores desire, fear and small blows; an enemy's armour counts half and nothing heals it.")
+            .entry("dominate", icon("dominate"), "Dominate", LEVIATHAN, 46000, 0, PatriarchLeviathan::dominate)
+            .description("Kneel. The weaker obey; with an equal or stronger one it is a contest of eyes, and whoever is struck first kneels.")
+            .entry("father_of_all", icon("father_of_all"), "Father of All", FATHER, 56000, 0, PatriarchFather::fatherOfAll)
+            .description("For 30 seconds everything that has a mind is your child. Beyonders do half to you and feel the other half.")
+            .entry("the_blather", icon("the_blather"), "The Blather", FATHER, 60000, 0, PatriarchFather::blather)
+            .description("For 40 seconds every sound speaks with your voice. Whoever hears it wants more, and at 100 goes mad.")
+            .entry("illusory_pursuit", icon("illusory_pursuit"), "Illusory Pursuit", FATHER, 58000, 0, PatriarchFather::pursuit)
+            .description("For 12 seconds every enemy sees what it wants, somewhere it is not. Whoever still runs at the end is worn out.")
+            .entry("let_it_spread", icon("let_it_spread"), "Let It Spread", FATHER, 62000, 0, PatriarchFather::letItSpread)
+            .description("For 20 seconds desires are catching: Cravings, Cues and Matches leap to those near, and the dead leave theirs behind.");
+
+    static final AbilityWheel BOOK_KEY = wheel("patriarch_book", "The Book").asList(true).guests(PatriarchActor::book);
+    static final AbilityWheel MATCH_KEY = matchWheel();
+    static final AbilityWheel THING_KEY = thingWheel();
+
+    static final AbilityWheel HEART_KEY = wheel("patriarch_hearts", "The Shelf")
+            .entry("give_back", icon("heart_give"), "Give it back", CUPID, 0, 0, PatriarchCupid::give)
+            .description(player -> "Its owner is grateful and loves you, twice as long. " + PatriarchCupid.held(player)).notCopyable()
+            .entry("whisper", icon("heart_whisper"), "Whisper to it", CUPID, 0, 0, PatriarchCupid::whisper)
+            .description(player -> "60 Craving, however far away its owner is. " + PatriarchCupid.held(player)).notCopyable()
+            .entry("crush", icon("heart_crush"), "Crush it", CUPID, 0, 0, PatriarchCupid::crush)
+            .description(player -> "80 damage to its owner; an ordinary creature dies. " + PatriarchCupid.held(player)).notCopyable()
+            .entry("next", icon("heart_next"), "Another heart", CUPID, 0, 0, PatriarchCupid::nextHeart)
+            .description(player -> "Take the next one off the shelf. A heart you keep goes home after 5 minutes. " + PatriarchCupid.held(player)).notCopyable();
+
+    private static AbilityWheel matchWheel() {
+        AbilityWheel wheel = wheel("patriarch_matches", "In love with...").asList(true);
+        for (Match match : Match.ALL) wheel.entry(match.id(), icon("match_" + match.id()), match.name(), CUPID, 0, 0, (player, sl) -> {
+            PatriarchCupid.pick(player, match);
+            Spells.tell(player, Component.literal("In love with: " + match.name() + "."));
+            return AbilityWheel.Result.FREE;
+        }).description(match.description()).notCopyable();
+        return wheel;
+    }
+
+    private static AbilityWheel thingWheel() {
+        AbilityWheel wheel = wheel("patriarch_things", "Envious Things").asList(true);
+        for (EnviousThing thing : EnviousThing.ALL)
+            wheel.entry(thing.id(), icon("envy_" + thing.id()), thing.name(), LEVIATHAN, 44000, 0, (player, sl) -> PatriarchLeviathan.thing(player, sl, thing))
+                    .description(thing.description());
+        return wheel;
+    }
+
+    /** Every ability of the keys, for what Another Patriarch gets for nothing. */
+    static List<AbilityWheel.Entry> abilities() {
+        List<AbilityWheel.Entry> all = new ArrayList<>();
+        for (AbilityWheel key : KEYS) for (AbilityWheel.Entry entry : key.entries()) if (entry.cost() > 0) all.add(entry);
+        return all;
+    }
+
+    private static final List<AbilityWheel> KEYS = List.of(SCROOGE_KEY, HEDONIST_KEY, ACTOR_KEY, RECIPIENT_KEY, TREE_KEY, PRIEST_KEY, LOVE_KEY,
+            SCENT_KEY, THING_KEY);
+
     static final AbilityWheel COMMAND_KEY = wheel("patriarch_treant_commands", "Treants")
             .entry("strike", icon("treant_strike"), "Strike that one", SUPPLICANT, 500, 0, Treants::strike)
             .description("All your treants go for whoever you look at.")
@@ -210,6 +290,8 @@ public final class Patriarch {
     }
 
     static {
+        for (AbilityWheel key : KEYS) key.waivedWhen(PatriarchFather::free);
+        Worship.onPrayer(PatriarchHighestEvents::prayed);
         OwnDesire.passives();
         PatriarchActor.init();
         PatriarchRecipient.init();
@@ -248,6 +330,11 @@ public final class Patriarch {
     /** Key 6: the Desire Priest wheel. */
     public static void patriarchPriest(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, SUPPLICANT)) PRIEST_KEY.press(player);
+    }
+
+    /** Key 7: the Patriarch's last wheel. */
+    public static void patriarchPatriarch(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, CUPID)) LOVE_KEY.press(player);
     }
 
     /** The Sequence an ability is judged by: one stronger near the Host Tree, one or two in a fed Wooden Castle. */

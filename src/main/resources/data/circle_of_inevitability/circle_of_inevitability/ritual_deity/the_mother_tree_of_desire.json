@@ -1,0 +1,145 @@
+{
+  "name": "The Mother Tree of Desire",
+  "icon": "circle_of_inevitability:textures/gui/ability_menus/patriarch/pray_mother.png",
+  "domain": "The Tree with Two Faces; The Root of Every Wish; The One Who Answers with Blathering. A Desire Priest of the Patriarch Pathway near you hears your prayers, and may answer.",
+  "offering": "minecraft:apple",
+  "task": {
+    "kind": "delivery",
+    "description": "Bring 16 apples to this altar and hand them in. Somebody will want them.",
+    "count": 16,
+    "reward": 12,
+    "cooldown_seconds": 180,
+    "item": "minecraft:apple"
+  },
+  "blessing": {
+    "name": "The Fruit of Wanting",
+    "per_rank": "Whatever wants is hers.",
+    "stages": [
+      {
+        "rank": 1,
+        "description": "You were given more than you need: 1 max health.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "description": "Bark closes your wounds: 4 seconds of regeneration when wounded.",
+        "pulses": [
+          {
+            "when": "wounded",
+            "effect": "minecraft:regeneration",
+            "ticks": 80
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "description": "You have roots: 5% knockback resistance.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:knockback_resistance",
+            "amount": 0.05,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 4,
+        "description": "Whoever means you harm falters: a hostile near you is weakened for 4 seconds.",
+        "pulses": [
+          {
+            "when": "danger",
+            "effect": "minecraft:weakness",
+            "ticks": 80,
+            "target_enemy": true
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "A thicker bark: half a point of armour.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:armor",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      },
+      {
+        "rank": 6,
+        "description": "You fall like a leaf: slow falling, and one block further unhurt.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:safe_fall_distance",
+            "amount": 1,
+            "operation": "add_value"
+          }
+        ],
+        "pulses": [
+          {
+            "when": "falling",
+            "effect": "minecraft:slow_falling",
+            "ticks": 60
+          }
+        ]
+      },
+      {
+        "rank": 7,
+        "description": "A second, smaller face: another 1 max health and 0.5 attack damage.",
+        "modifiers": [
+          {
+            "attribute": "minecraft:max_health",
+            "amount": 1,
+            "operation": "add_value"
+          },
+          {
+            "attribute": "minecraft:attack_damage",
+            "amount": 0.5,
+            "operation": "add_value"
+          }
+        ]
+      }
+    ]
+  },
+  "tributes": [
+    {
+      "item": "minecraft:apple",
+      "count": 16,
+      "points": 8
+    },
+    {
+      "item": "minecraft:oak_sapling",
+      "count": 8,
+      "points": 8
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 1,
+      "points": 12
+    }
+  ],
+  "rotation": [
+    {
+      "kind": "statistic",
+      "description": "Let the grove grow: trade with a villager four times.",
+      "count": 4,
+      "reward": 12,
+      "cooldown_seconds": 240,
+      "statistic": "minecraft.custom:minecraft.traded_with_villager"
+    },
+    {
+      "kind": "delivery",
+      "description": "Bring 16 bone meal to this altar and hand it in, for the roots.",
+      "count": 16,
+      "reward": 10,
+      "cooldown_seconds": 180,
+      "item": "minecraft:bone_meal"
+    }
+  ]
+}

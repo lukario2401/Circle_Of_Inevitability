@@ -75,6 +75,7 @@ final class PatriarchPriest {
 
     static AbilityWheel.Result prayMother(ServerPlayer player, ServerLevel sl) {
         answer(player, sl, PrayerTree.of("mother"), MOTHER_TICKS);
+        PatriarchHighestEvents.answerPrayer(player);
         return AbilityWheel.Result.DONE;
     }
 
@@ -211,6 +212,7 @@ final class PatriarchPriest {
     }
 
     static AbilityWheel.Result mythicalForm(ServerPlayer player, ServerLevel sl) {
+        if (Patriarch.sequenceOf(player) <= Patriarch.CUPID) return PatriarchForms.take(player, sl, Patriarch.sequenceOf(player));
         form(Patriarch.sequenceOf(player)).take(player);
         PatriarchFx.at(sl, "falling_leaves", player.position().add(0, 2, 0), 0f, 40);
         Spells.sound(sl, player.position(), SoundEvents.CREAKING_ACTIVATE, 2f, 0.5f);

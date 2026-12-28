@@ -360,6 +360,11 @@ public abstract class Desire {
         @Override void end(LivingEntity caster, LivingEntity victim, float share, ServerLevel sl) {
             Spells.strike(caster, victim, 40 * share);
             Spells.paySpirituality(victim, Spells.spiritualityOf(victim) * Math.min(1, share));
+            float own = Math.min(90, PatriarchHigherEvents.lastSpell(victim)) * Math.min(1, share);       // its own last ability goes off on it
+            if (own > 0) {
+                victim.invulnerableTime = 0;
+                Spells.strike(caster, victim, own);
+            }
         }
     }
 

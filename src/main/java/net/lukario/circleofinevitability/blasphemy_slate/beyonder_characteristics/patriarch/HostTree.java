@@ -40,6 +40,8 @@ final class HostTree {
         final BlockPos at;
         final Direction face;
         int burnt, struck;
+        /** Leaves shown as gone. */
+        final java.util.List<BlockPos> stripped = new java.util.ArrayList<>();
 
         Host(ServerLevel level, BlockPos at, Direction face) {
             this.level = level;
@@ -129,8 +131,25 @@ final class HostTree {
         }
         if (host.struck > 0) host.struck--;
         show(host, host.burnt > 0 ? 2 : host.struck > 0 ? 1 : 0, 22);
-        if (bare(player)) ParticleShapes.model(host.level, PatriarchModels.of("falling_leaves").lifetime(20), Vec3.atBottomCenterOf(host.at.above(3)), 0f, 0f, 0f);
+        if (bare(player)) {
+            ParticleShapes.model(host.level, PatriarchModels.of("falling_leaves").lifetime(20), Vec3.atBottomCenterOf(host.at.above(3)), 0f, 0f, 0f);
+            strip(host, true);
+        } else if (!host.stripped.isEmpty()) strip(host, false);
         if (near(player) && player.tickCount - player.getLastHurtByMobTimestamp() > 200) player.heal(1f);
+    }
+
+    /** Shows the players near that the tree has no leaves (or has them again). Only what they see changes, not the world. */
+    private static void strip(Host host, boolean bare) {
+        if (bare && host.stripped.isEmpty())
+            for (BlockPos at : BlockPos.betweenClosed(host.at.offset(-4, 0, -4), host.at.offset(4, 12, 4)))
+                if (host.level.getBlockState(at).is(BlockTags.LEAVES)) host.stripped.add(at.immutable());
+        for (ServerPlayer viewer : host.level.players()) {
+            if (viewer.blockPosition().distSqr(host.at) > 96 * 96) continue;
+            for (BlockPos at : host.stripped)
+                viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(at,
+                        bare ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : host.level.getBlockState(at)));
+        }
+        if (!bare) host.stripped.clear();
     }
 
     static void struck(ServerPlayer owner, Host host) {
@@ -140,6 +159,7 @@ final class HostTree {
     }
 
     static void fell(ServerPlayer player, Host host) {
+        strip(host, false);
         forget(player);
         Spells.tell(player, Component.literal("Your Host Tree has fallen."));
         Spells.sound(host.level, Vec3.atCenterOf(host.at), SoundEvents.CREAKING_DEATH, 1f, 0.7f);

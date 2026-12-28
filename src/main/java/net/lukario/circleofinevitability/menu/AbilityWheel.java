@@ -131,6 +131,7 @@ public final class AbilityWheel {
         private final Cast cast;
         private Predicate<ServerPlayer> free;
         private CostRule costBy;
+        private java.util.function.BiPredicate<Player, String> waived;
         private boolean copyable = true;
         private java.util.function.Function<ServerPlayer, String> needs;
         private java.util.function.Function<ServerPlayer, String> description = player -> "";
@@ -175,6 +176,7 @@ public final class AbilityWheel {
 
         /** What it costs this player now, at 'multiplier' times its own cost (a recast's price). */
         private int costFor(ServerPlayer player, float multiplier) {
+            if (waived != null && waived.test(player, key)) return 0;
             int base = Math.round(cost * Math.max(0f, multiplier));
             return costBy == null ? base : Math.max(0, costBy.cost(player, base));
         }
@@ -338,6 +340,13 @@ public final class AbilityWheel {
      * The entry added last costs what this says when it is cast: (player, cost) -> new cost. 'cost' is what it would
      * cost otherwise (already times a recast's price). Shown under its icon too.
      */
+    /** Every entry added so far costs nothing while this says true for the player and the entry's key. */
+    public AbilityWheel waivedWhen(java.util.function.BiPredicate<Player, String> rule) {
+        for (Entry entry : entries) entry.waived = rule;
+        return this;
+    }
+
+    /** The cost of the entry added last, worked out at the moment of casting. */
     public AbilityWheel costBy(CostRule rule) {
         if (!entries.isEmpty()) entries.get(entries.size() - 1).costBy = rule;
         return this;

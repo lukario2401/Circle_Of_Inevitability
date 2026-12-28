@@ -52,6 +52,13 @@ final class PatriarchHigherEvents {
 
     private PatriarchHigherEvents() {}
 
+    /** The last spell blow each creature dealt, for how Knowledge ends. */
+    private static final Map<UUID, Float> LAST_SPELL = new HashMap<>();
+
+    static float lastSpell(LivingEntity one) {
+        return LAST_SPELL.getOrDefault(one.getUUID(), 0f);
+    }
+
     static float suffered(LivingEntity one) {
         float total = 0;
         Deque<float[]> mine = SUFFERED.get(one.getUUID());
@@ -62,6 +69,7 @@ final class PatriarchHigherEvents {
     @SubscribeEvent
     public static void onHigherServerTick(TickEvent.ServerTickEvent.Post event) {
         Treants.tick();
+        WoodenCastle.tick();
         if (event.server().getTickCount() % 20 == 0) {
             Cue.second();
             WoodenCastle.second();
@@ -137,6 +145,8 @@ final class PatriarchHigherEvents {
     public static void onHigherDamage(LivingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide() || event.getAmount() <= 0) return;
+        if (event.getSource().getEntity() instanceof LivingEntity by && by != victim && Spells.isSpellHit(victim))
+            LAST_SPELL.put(by.getUUID(), event.getAmount());
         if (event.getSource().getEntity() != null) {
             Deque<float[]> mine = SUFFERED.computeIfAbsent(victim.getUUID(), id -> new ArrayDeque<>());
             mine.addLast(new float[]{victim.level().getGameTime(), event.getAmount()});
@@ -159,6 +169,7 @@ final class PatriarchHigherEvents {
         LivingEntity dead = event.getEntity();
         if (dead.level().isClientSide()) return;
         SUFFERED.remove(dead.getUUID());
+        LAST_SPELL.remove(dead.getUUID());
         PatriarchSpirit.forget(dead);
         if (dead instanceof ServerPlayer player) {
             PatriarchPriest.forget(player);
@@ -238,5 +249,6 @@ final class PatriarchHigherEvents {
         WoodenCastle.stops();
         Desire.stopsHigher();
         SUFFERED.clear();
+        LAST_SPELL.clear();
     }
 }

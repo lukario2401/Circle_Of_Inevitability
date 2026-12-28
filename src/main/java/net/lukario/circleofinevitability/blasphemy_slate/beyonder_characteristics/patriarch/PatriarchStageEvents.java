@@ -159,9 +159,28 @@ final class PatriarchStageEvents {
         for (var effect : contents.getAllEffects())
             heals |= effect.getEffect() == MobEffects.INSTANT_HEALTH || effect.getEffect() == MobEffects.REGENERATION;
         if (!heals) return;
+        float most = 0;
+        for (var effect : contents.getAllEffects()) most += 4 << Math.min(4, effect.getAmplifier());
         for (LivingEntity one : potion.level().getEntitiesOfClass(LivingEntity.class, potion.getBoundingBox().inflate(4, 2, 4),
                 one -> one != player && one.getHealth() < one.getMaxHealth() && !(one instanceof net.minecraft.world.entity.monster.Enemy)))
-            PatriarchActor.learn(player, "doctor", 25);
+            PatriarchActor.healedSomebody(player, Math.min(most, one.getMaxHealth() - one.getHealth()));
+    }
+
+    /** The soldier's bow does not shake; a merchant's piglins pay twice. */
+    @SubscribeEvent
+    public static void onStageJoin(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || event.loadedFromDisk()) return;
+        if (event.getEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
+                && arrow.getOwner() instanceof ServerPlayer player && PatriarchActor.playing(player, "soldier")) {
+            arrow.setDeltaMovement(player.getLookAngle().scale(arrow.getDeltaMovement().length()));
+        } else if (event.getEntity() instanceof net.minecraft.world.entity.item.ItemEntity item
+                && item.getOwner() instanceof net.minecraft.world.entity.monster.piglin.Piglin piglin
+                && !piglin.level().getEntitiesOfClass(ServerPlayer.class, piglin.getBoundingBox().inflate(8),
+                player -> PatriarchActor.playing(player, "merchant")).isEmpty()) {
+            net.minecraft.world.item.ItemStack paid = item.getItem().copy();
+            paid.setCount(Math.min(paid.getMaxStackSize(), paid.getCount() * 2));
+            item.setItem(paid);
+        }
     }
 
     @SubscribeEvent

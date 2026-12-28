@@ -175,7 +175,7 @@ final class PatriarchEvents {
         float restless = sequence(player) == Patriarch.SCROOGE ? OwnDesire.restless(player) : 0;
         for (Villager villager : player.level().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(8), one -> one.getTradingPlayer() == player)) {
             boolean sweet = villager.getPersistentData().getLongOr(PatriarchHedonist.SWEET, 0L) > ((ServerLevel) villager.level()).getOverworldClockTime();
-            double share = (sweet ? -0.1 : 0) + (PatriarchActor.playing(player, "merchant") ? -0.2 : 0) + 0.2 * restless;
+            double share = (sweet ? -0.1 : 0) + (Patriarch.isPatriarch(player, Patriarch.CUPID) ? -0.33 : 0) + (PatriarchActor.playing(player, "merchant") ? -0.2 : 0) + 0.2 * restless;
             if (share == 0) continue;
             for (MerchantOffer offer : villager.getOffers())
                 offer.addToSpecialPriceDiff((int) (Math.signum(share) * Math.max(1, Math.round(offer.getBaseCostA().getCount() * Math.abs(share)))));

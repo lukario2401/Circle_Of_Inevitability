@@ -88,6 +88,11 @@ final class PatriarchActor {
         }
     }
 
+    /** Healing others, 20 hearts of it, teaches the doctor. */
+    static void healedSomebody(Player player, float health) {
+        learn(player, "doctor", health / 40.0 * 100);
+    }
+
     static AbilityWheel.Result openRoles(ServerPlayer player, ServerLevel sl) {
         Patriarch.ROLE_KEY.open(player);
         return AbilityWheel.Result.FREE;
@@ -312,7 +317,7 @@ final class PatriarchActor {
         Healing.apply(player, patient, 10f);
         Bleeding.remove(patient);
         patient.removeEffect(MobEffects.POISON);
-        if (patient != player) learn(player, "doctor", 25);
+        if (patient != player) healedSomebody(player, 10f);
         PatriarchFx.on(sl, "act_bandage", patient, 0.6, 20);
         Spells.sound(sl, patient.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1f, 0.8f);
         return true;
@@ -377,6 +382,24 @@ final class PatriarchActor {
             known.stream().min(Comparator.comparingDouble(key -> SEEN.progress(player, key))).ifPresent(library::remove);
         SEEN.add(player, id, 5);
         library.putString("selected", id);                                              // the last one seen is what is performed
+    }
+
+    /** What is in the book: each ability watched, and how often. */
+    static List<AbilityWheel.Entry> book(Player player) {
+        List<AbilityWheel.Entry> pages = new ArrayList<>();
+        for (String id : SEEN.data(player).keySet()) {
+            if (id.equals("selected")) continue;
+            AbilityCatalog.Power power = AbilityCatalog.all().get(id);
+            if (power == null) continue;
+            int sightings = (int) (SEEN.progress(player, id) / 5);
+            pages.add(AbilityWheel.guest("page_" + id.replace(':', '_').replace('/', '_'), "ability_menus/patriarch/imitate", power.name(), 9, 0,
+                    sightings >= 20 ? "Real now." : "Theatre: seen " + sightings + " of 20 times.", "", (one, sl) -> {
+                        SEEN.data(one).putString("selected", id);
+                        Spells.tell(one, Component.literal("Imitate performs " + power.name() + "."));
+                        return AbilityWheel.Result.FREE;
+                    }));
+        }
+        return pages;
     }
 
     static AbilityWheel.Result imitate(ServerPlayer player, ServerLevel sl) {

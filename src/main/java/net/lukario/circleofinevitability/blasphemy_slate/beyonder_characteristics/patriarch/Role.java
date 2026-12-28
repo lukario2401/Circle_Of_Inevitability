@@ -26,7 +26,7 @@ record Role(String id, String name, String learn, String description, boolean kn
             new Role("spider", "Spider", "Watch a spider.", "You climb walls. Act: a thread that holds an enemy for 3 seconds.", false, PatriarchActor::spider),
             new Role("dolphin", "Dolphin", "Watch a dolphin.", "You swim like one and need no air. Act: a jump out of water, or a wave.", false, PatriarchActor::dolphin),
             new Role("soldier", "Soldier", "Kill 20 monsters with a weapon.", "20% more with every weapon. Act: three aimed bolts, 7 each.", false, PatriarchActor::soldier),
-            new Role("doctor", "Doctor", "Heal four hurt creatures with thrown healing or regeneration potions.", "Your healing of others is half again as strong. Act: a bandage, 5 hearts, no bleeding or poison.", false, PatriarchActor::doctor),
+            new Role("doctor", "Doctor", "Heal others for 20 hearts: thrown healing potions, Well Done.", "Your healing of others is half again as strong. Act: a bandage, 5 hearts, no bleeding or poison.", false, PatriarchActor::doctor),
             new Role("merchant", "Merchant", "Trade with villagers 20 times.", "Traders ask a fifth less. Act: offer a monster what you hold, and it may leave.", false, PatriarchActor::merchant),
             new Role("someone", "Someone Else", "Look at a player or villager for 10 seconds.", "Their name is over your head. Act: their pets take you for them for 10 seconds.", false, PatriarchActor::someone)));
 

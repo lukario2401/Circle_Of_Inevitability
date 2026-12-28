@@ -34,7 +34,8 @@ public final class OwnDesire {
     static String label(int sequence) {
         return sequence == Patriarch.SCROOGE ? "Greed" : sequence == Patriarch.HEDONIST ? "Pleasure"
                 : sequence == Patriarch.ACTOR ? "Applause" : sequence == Patriarch.RECIPIENT ? "Recognition"
-                : sequence == Patriarch.FALLEN_TREE ? "Possession" : sequence == Patriarch.SUPPLICANT ? "Survival and knowledge" : null;
+                : sequence == Patriarch.FALLEN_TREE ? "Possession" : sequence == Patriarch.SUPPLICANT ? "Survival and knowledge"
+                : sequence == Patriarch.LEVIATHAN ? "Domination" : null;
     }
 
     private static boolean active(Player player) {
@@ -57,7 +58,15 @@ public final class OwnDesire {
 
     /** 1.2 while Satisfied, for every Craving this one causes. */
     static float strength(LivingEntity caster) {
-        return caster instanceof Player player && active(player) && satisfaction(player) >= SATISFIED ? 1.2f : 1f;
+        if (!(caster instanceof Player player)) return 1f;
+        if (Config.patriarchOwnDesire && alwaysSatisfied(player)) return 1.2f;
+        return active(player) && satisfaction(player) >= SATISFIED ? 1.2f : 1f;
+    }
+
+    /** Sequences 3, 2 and 0 have no desire of their own: it stays at 100. */
+    private static boolean alwaysSatisfied(Player player) {
+        int sequence = SoulCore.getSequence(player);
+        return Patriarch.isPatriarch(player, Patriarch.PRIEST) && sequence != Patriarch.LEVIATHAN;
     }
 
     /** How hard the pull is now: 0 when it is not on them, else 1 less what has been digested. */
