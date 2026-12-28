@@ -42,8 +42,8 @@ public final class Beyonder {
             new SequenceStats(5,     5,     15500,           30f),       // Sequence 5
             new SequenceStats(4,     4,     6400,            45f),       // Sequence 6
             new SequenceStats(3,     3,     1980,            60f),       // Sequence 7
-            new SequenceStats(2,     2,     400,             90f),     // Sequence 8
-            new SequenceStats(1,     1,     20,              120f),        // Sequence 9
+            new SequenceStats(2,     2,     800,             90f),     // Sequence 8
+            new SequenceStats(1,     1,     300,              120f),        // Sequence 9
     };
 
     private Beyonder() {}
