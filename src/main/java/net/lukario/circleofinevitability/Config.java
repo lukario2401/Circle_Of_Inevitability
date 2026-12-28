@@ -44,10 +44,15 @@ public class Config
             .comment("A list of items to log on common setup.")
             .defineListAllowEmpty("items", List.of("minecraft:iron_ingot"), Config::validateItemName);
 
+    private static final ForgeConfigSpec.BooleanValue PATRIARCH_OWN_DESIRE = BUILDER
+            .comment("The Patriarch Pathway's own desire (Satisfaction), with its pull when it runs low. false turns it off.")
+            .define("patriarchOwnDesire", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
     public static int damageFxResetSeconds = 5;
+    public static boolean patriarchOwnDesire = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -74,6 +79,7 @@ public class Config
         if (event.getConfig().getSpec() != SPEC) return;
         damageFxResetSeconds = DAMAGE_FX_RESET_SECONDS.get();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends.MAX_FRIENDS = BEYONDER_MOB_FRIEND_LIMIT.get();
+        patriarchOwnDesire = PATRIARCH_OWN_DESIRE.get();
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();

@@ -185,6 +185,9 @@ final class BeyonderDishes {
                 .strikes((one, event, strength) -> Signatures.mend(one, Math.min(event.getAmount(), event.getEntity().getHealth()) * 0.05f * strength)), oneHeartFewer("hanged_man"));
         course("Chaos Primogenitor", good("chaos_primogenitor", "All healing does a tenth more for you.").heals((one, event, strength) -> event.setAmount(event.getAmount() * (1 + 0.1f * strength))),
                 hungrier("chaos_primogenitor"));
+        course("Patriarch", good("patriarch", "Monsters and animals do 5% less to you.").hurt((one, event, strength) -> {
+                    if (event.getSource().getEntity() instanceof net.minecraft.world.entity.Mob) event.setAmount(event.getAmount() * (1 - 0.05f * strength));
+                }), hungrier("patriarch"));
 
         EffectDuration.addRule((one, effect) -> effect.is(MobEffects.POISON) && Traits.has(one, POISON_PASSES) || SICKNESS.contains(effect.getEffect()) && Traits.has(one, CONSTITUTION) ? SHORTER : 1);
     }

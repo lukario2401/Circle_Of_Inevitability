@@ -590,6 +590,11 @@ public final class PathwayAbilities {
             new Ability("Everlasting", 7, "The Voice", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingTheVoice(player, level, sl, true)),
 
+            // Patriarch (docs/pathways/patriarch/PATRIARCH.md)
+            new Ability("Patriarch", 1, "Scrooge", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchScrooge(player, level, sl, true)),
+            new Ability("Patriarch", 2, "Hedonist", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchHedonist(player, level, sl, true)),
             // Tail Devourer (docs/pathways/tail_devourer/TAIL_DEVOURER.md)
             new Ability("Tail Devourer", 1, "Tramp", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourer.tailDevourerTramp(player, level, sl, true)),
