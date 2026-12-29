@@ -4,7 +4,7 @@ The Villain pathway of the Mother Goddess of Depravity (Lord of the Mysteries), 
 Spellmaster 7, Sower 6, Banshee 5, Madame 4, Divine Mother 3, the Supreme 2, Valley God 1, Chaos Primogenitor 0. It is the pathway that
 gives life and then owns whatever lives because of it: plants, blood, children, the dead, stone, and at last the attacks thrown at it.
 
-This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/sequence` shows the same
+This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/beyonder` shows the same
 abilities as a guide.
 
 ## Where things are
@@ -43,7 +43,7 @@ nothing has a cooldown. The wheels, their entries, their hover texts and what ea
   [`Scenery`](../../SPELL_KIT.md#scenery-a-place-that-looks-different), [`Seclusion`](../../SPELL_KIT.md#seclusion-a-world-of-its-own),
   [`Coach`](../../SPELL_KIT.md#coach-a-vehicle-with-seats), [`BornAttack`](../../SPELL_KIT.md#bornattack-an-attack-comes-to-life),
   [`Unborn`](../../SPELL_KIT.md#unborn-younger-step-by-step).
-- **The guide** `/sequence` shows: `PrimogenitorGuide`. Texts, numbers and icons come from the wheels, the lists and the constants, so most of it changes by itself.
+- **The guide** `/beyonder` shows: `PrimogenitorGuide`. Texts, numbers and icons come from the wheels, the lists and the constants, so most of it changes by itself.
 - **Tests:** `./gradlew runGameTestServer -PchaosPrimogenitorTests` runs all of them, `-PonlyTests=chaos_primogenitor_guide*` only those whose name fits. They are
   in `Primogenitor*GameTests`.
 
@@ -582,7 +582,7 @@ A killing blow is answered by one thing: a ripe second heart, else a child (Carr
 | Second Law | Its disease runs through the whole family. New Life Ritual and Pomelo Sago are the cure |
 | Everlasting | A voice reaches you, and the deaf do not hear your word either |
 | Fool, Error | A marionette's threads and a parasite are shed by New Life Ritual |
-| Justiciar, Black Emperor | Prohibitions bind you, not your children. From Sequence 2 no seal holds for more than 2 seconds |
+| Justiciar, Duke Of Entropy | Prohibitions bind you, not your children. From Sequence 2 no seal holds for more than 2 seconds |
 | Another Chaos Primogenitor | One seed for each body: whoever sows first wins the first minute |
 
 ## Beyonder mobs of this pathway

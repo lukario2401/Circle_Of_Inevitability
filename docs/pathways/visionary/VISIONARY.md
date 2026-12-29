@@ -9,9 +9,9 @@ the numbers, Insight resource, keys, restrictions and individual combat translat
 
 ## Reference classes and identity
 
-This follows the inspected implementations of Fool, Black Emperor and Twilight Giant:
+This follows the inspected implementations of Fool, Duke Of Entropy and Twilight Giant:
 seven keys, paired basic casts, sequence-gated wheels, shared spell/status helpers, a dedicated FX class,
-and explicit cleanup. Fool supplies the readable setup/payoff rhythm; Black Emperor supplies enemy marks
+and explicit cleanup. Fool supplies the readable setup/payoff rhythm; Duke Of Entropy supplies enemy marks
 and conditional delayed effects; Twilight Giant supplies support powers, separate wheel modules and a
 mythical form. Visionary's distinguishing loop is **observe → understand → influence → write an outcome**.
 It does not copy the Fool's global five-cast burst or Hermit's passive Study damage bonus.

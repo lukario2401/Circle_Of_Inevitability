@@ -11,7 +11,7 @@ import java.util.List;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Eternal Edict Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover
+ * The Eternal Edict Pathway's field guide (/beyonder opens it). A wheel entry's summary is its .description(...) hover
  * text; its details come from details(key), built from the classes' constants. A new entry with no line there still gets a
  * card.
  */

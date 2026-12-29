@@ -9,7 +9,7 @@ and approved on 2026-12-22, built in thirds.
 | --- | --- |
 | Third 1 | Shade, Crimes, keys 1 to 3, goods, mob kit |
 | Third 2 | keys 4 to 6, the Vortex screen, the first two shapes of the Mythical Form |
-| Third 3 | key 7 (Truth and Chaos), the full Mythical Form, sounds, the last passives, trading mobs, the `/sequence` guide |
+| Third 3 | key 7 (Truth and Chaos), the full Mythical Form, sounds, the last passives, trading mobs, the `/beyonder` guide |
 
 ## Controls
 

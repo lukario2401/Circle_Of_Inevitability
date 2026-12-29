@@ -60,8 +60,9 @@ public final class JusticiarPathwayOrder {
     private JusticiarPathwayOrder() {}
 
     // =========================
-    // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks). Costs from Sequence 2 up are
-    // placeholders until the spirituality pool there is known (docs/pathways/JUSTICIAR.md).
+    // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks). The costs are set against
+    // the bars in Beyonder.SEQUENCES (78400 at 2, 86000 at 1, 100000 at 0) and a sneak recast's QUICK_CAST_COST times
+    // the cost: see "How it is laid out" in docs/pathways/JUSTICIAR.md before changing one.
     // =========================
 
     static final int ORDER_SEQUENCE = 2;                         // the key
@@ -69,7 +70,7 @@ public final class JusticiarPathwayOrder {
 
     // Balance
     static final int BALANCE_SEQUENCE = 2;
-    static final int BALANCE_COST = 20000;
+    static final int BALANCE_COST = 16000;
     static final int BALANCE_COOLDOWN = 800;
     static final double BALANCE_RANGE = 24.0;
     static final int BALANCE_TICKS = 400;               // x your max health / its max health...
@@ -77,7 +78,7 @@ public final class JusticiarPathwayOrder {
 
     // Divide the Battlefield
     static final int DIVIDE_SEQUENCE = 2;
-    static final int DIVIDE_COST = 20000;
+    static final int DIVIDE_COST = 24000;
     static final int DIVIDE_COOLDOWN = 1200;
     static final double DIVIDE_RADIUS = 10.0;           // 20 blocks wide
     static final int DIVIDE_TICKS = 500;
@@ -93,7 +94,7 @@ public final class JusticiarPathwayOrder {
 
     // Order Proxy
     static final int PROXY_SEQUENCE = 1;
-    static final int PROXY_COST = 30000;
+    static final int PROXY_COST = 45000;               // a recast is over any bar, even in a Jurisdiction: its cooldown always counts
     static final int PROXY_COOLDOWN = 2400;
     static final int PROXY_TICKS = 120;
     static final int PROXY_JUSTICIAR_TICKS = 200;       // Justiciar (0): longer...
@@ -103,7 +104,7 @@ public final class JusticiarPathwayOrder {
 
     // Quell Disorder
     static final int QUELL_SEQUENCE = 1;
-    static final int QUELL_COST = 30000;
+    static final int QUELL_COST = 28000;               // a recast (84000) fits the bar of Hand of Order (1)
     static final int QUELL_COOLDOWN = 900;
     static final double QUELL_RADIUS = 24.0;
 
@@ -176,6 +177,7 @@ public final class JusticiarPathwayOrder {
             .entry("court_of_judgment", JusticiarPathwayFx.WHEEL_COURT_OF_JUDGMENT, "Court of Judgment", COURT_SEQUENCE,
                     COURT_COST, COURT_COOLDOWN, JusticiarPathwayOrder::courtOfJudgment)
             .description("Hold court around you: new clauses are written as it goes, and each breach is judged harder, from a warning to damage, holding, the Sword of Judgment and finally death. Cast again to adjourn.")
+            .free(player -> Decree.isWritten(player, COURT))                     // adjourning it: free, whatever its cooldown
             .costBy(JusticiarPathway::costFor);
 
     // =========================

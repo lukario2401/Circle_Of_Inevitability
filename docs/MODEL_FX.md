@@ -1,6 +1,6 @@
 # Adding 3D model effects (ModelFx)
 
-ModelFx lets any Pathway show a 3D model in the world for a while: a summoned weapon, ice on a frozen mob, a floating rune, a shield... The Justiciar hammer, the freeze crystals and every Black Emperor ability are built with it.
+ModelFx lets any Pathway show a 3D model in the world for a while: a summoned weapon, ice on a frozen mob, a floating rune, a shield... The Justiciar hammer, the freeze crystals and every Duke Of Entropy ability are built with it.
 
 Nothing needs registering. You make a model, drop two files into the right folders, describe the effect in code and play it.
 
@@ -480,7 +480,7 @@ Flat plates (`rune_circle`, `shock_ring`) lie on the ground as they are. Play th
 
 `FerryManFx` (next to `DeathPathway`) shows every Death model the way it looks best: size, pivot, timing and animation are already chosen. Each display is one call.
 
-**See them in game** (needs cheats, like `/sequence set`). Stand on flat ground:
+**See them in game** (needs cheats, like `/beyonder sequence`). Stand on flat ground:
 
 | Command | What you get |
 |---|---|
@@ -620,9 +620,9 @@ Three parts are worth using for other Pathways too:
 - **A dark seal**: `DarknessPathwayFx.seal(sl, ground, radius, color, ticks, tag)`, a crescent and star in a ring of script, white so any color works.
 - **The moving tide**: `DARK_TIDE` tiles side by side with `.during(0, ticks, pose().forward(length))` (`darkTide`) is a wave that rolls forward; any liquid wall can be made the same way.
 
-### Black Emperor: ready-made displays
+### Duke Of Entropy: ready-made displays
 
-`BlackEmperorPathwayFx` (in `beyonder_characteristics/black_emperor/`) holds the Black Emperor pathway looks for all seven keys, both casts, the three wheels (Bribe on key 3, the Fallen on key 6, Sovereign on key 7), the mausoleums, Rebirth, the Order counter and what grows at higher Sequences (the gate, the flipped shell, the Moon leap). They only show things; the damage, holding, sealing, hiding and reviving are the ability's, at the ticks the constants name (`VERDICT_LANDS`, `WORDS_LAND`, `BRUTE_LANDS`, `BRIBE_LANDS`, `SEAL_SLAMS`, `GATE_SLAMS`, `MAUSOLEUM_RISEN`, `STEP_OUT`, `BESTOW_LANDS`, `SALVO_STEP`, `RUIN_FIRES`, `FRENZY_FIRST`, `ABOLITION_CLOSED`, `CROWNED`, `DECREE_LANDS`). The class comment lists every call by key; [BLACK_EMPEROR.md](pathways/BLACK_EMPEROR.md) says which call goes with which ability.
+`DukeOfEntropyFx` (in `beyonder_characteristics/duke_of_entropy/`) holds the Duke Of Entropy pathway looks for all seven keys, both casts, the three wheels (Bribe on key 3, the Fallen on key 6, Sovereign on key 7), the mausoleums, Rebirth, the Order counter and what grows at higher Sequences (the gate, the flipped shell, the Moon leap). They only show things; the damage, holding, sealing, hiding and reviving are the ability's, at the ticks the constants name (`VERDICT_LANDS`, `WORDS_LAND`, `BRUTE_LANDS`, `BRIBE_LANDS`, `SEAL_SLAMS`, `GATE_SLAMS`, `MAUSOLEUM_RISEN`, `STEP_OUT`, `BESTOW_LANDS`, `SALVO_STEP`, `RUIN_FIRES`, `FRENZY_FIRST`, `ABOLITION_CLOSED`, `CROWNED`, `DECREE_LANDS`). The class comment lists every call by key; [DUKE_OF_ENTROPY.md](pathways/DUKE_OF_ENTROPY.md) says which call goes with which ability.
 
 Everything it uses is generated, from `tools/model_gen/prince_of_abolition/` (run each from the repository root with `src/main/resources/assets/circle_of_inevitability` as the argument, then F3+T):
 
@@ -633,11 +633,11 @@ Everything it uses is generated, from `tools/model_gen/prince_of_abolition/` (ru
 | `particles.py` | The particle pictures `fx/coin`, `section`, `crown`, `cog`, `keyhole`, `stele`, `twist`, `gavel` in `textures/particle/fx/` (white: any Pathway can tint them) |
 | `sounds.py` | The sounds in `sounds/prince_of_abolition/`, their events in `sounds.json` and their subtitles; the events are registered in `sounds/ModSounds` (`ABOLITION_...`). It borrows the building blocks of `../beauty_goddess/sounds.py` and `../knight_of_misfortune/sounds.py` |
 
-**See them in game** (cheats on): `/blackemperorfx all` or `/blackemperorfx seal` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
+**See them in game** (cheats on): `/dukeofentropyfx all` or `/dukeofentropyfx seal` (TAB lists the names). Displays that need a target use the nearest mob within 12 blocks, or you.
 
 Three parts are worth using for other Pathways too:
-- **A shell of tiles**: `BlackEmperorPathwayFx.shell(sl, center, radius, Shell.SEAL or Shell.ABOLITION, color, ticks, tag)` lays gold lattice or grey fog into a whole sphere, like `DarknessPathwayFx.veilShell`.
-- **A beam**: `BlackEmperorPathwayFx.beam(sl, from, to, width, ticks)`, two crossed planes stretched between two points; anything that fires a ray can use it.
+- **A shell of tiles**: `DukeOfEntropyFx.shell(sl, center, radius, Shell.SEAL or Shell.ABOLITION, color, ticks, tag)` lays gold lattice or grey fog into a whole sphere, like `DarknessPathwayFx.veilShell`.
+- **A beam**: `DukeOfEntropyFx.beam(sl, from, to, width, ticks)`, two crossed planes stretched between two points; anything that fires a ray can use it.
 - **A door that slams**: the `illusory_door` model has four frames from closed to wide open; key `frame` 0 -> 3 -> 0 to swing it.
 
 Statuses: `DarknessPathwayFx.status(player, Status.MANTLE, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away.
@@ -889,7 +889,7 @@ Each model's JSON `"credit"` says what it is, how big it is at scale 1, its pivo
 
 ## Tricks worth copying
 
-All of these are in `BlackEmperorPathway.java`, with the helper named in brackets.
+All of these are in `DukeOfEntropy.java`, with the helper named in brackets.
 
 The helpers mentioned below no longer need copying: `warningCircle`, `shockRing` and `fireBurst` are in `combat/SpellFx`, and `clearStart`, `groundAt` and `aimGround` are in `combat/Spells`, ready to call from any Pathway. A model that flies and hits things is one line with `combat/Shot`. See [SPELL_KIT.md](SPELL_KIT.md).
 

@@ -196,7 +196,7 @@ Fifteen rare symptoms cannot be learned by advancing. You take them as samples f
 | Wheel Of Fortune | Ill Luck | It gains 1 Misfortune every second. |
 | Tyrant | Storm in the Lungs | Every 3 seconds a spark jumps to three others within 6 blocks for 5 damage and infects them. |
 
-**The sample book.** Type /sequence and open the **Samples** tab of your pathway guide. It has a page entry for each of the 15: a picture, where to find it, how to take it, what the symptom does, and whether you have it. All places are shown from the start, and the top of the tab counts what you have found, such as 4 of 15. For the pathways it explains that any hostile mob has a small chance to be a Beyonder, that bosses are the best chance, and that the name above its head shows its pathway.
+**The sample book.** Type /beyonder and open the **Samples** tab of your pathway guide. It has a page entry for each of the 15: a picture, where to find it, how to take it, what the symptom does, and whether you have it. All places are shown from the start, and the top of the tab counts what you have found, such as 4 of 15. For the pathways it explains that any hostile mob has a small chance to be a Beyonder, that bosses are the best chance, and that the name above its head shows its pathway.
 
 A new sample is one entry in the list, and the book shows it by itself.
 
@@ -530,7 +530,7 @@ When a blow would kill you, they are used in this order: Embodiment (5), an Avat
 | Twilight Giant from Glory (2) | It cannot be decayed by anyone weaker. A God of Decay and a Twilight Giant are an even match: Rot at half speed |
 | Demoness | Black flame burns Colonies and disease. Inside Decline it goes out after 3 seconds, unless the Demoness is the stronger Sequence |
 | Fool, Error and anyone with a stand-in | The stand-in dies to Certain Death in their place. It does not help against Old Age |
-| Black Emperor and Justiciar | Loophole slips one Decree or Prohibition. The Black Emperor’s Fallen are a Court, so they can be hollowed |
+| Duke Of Entropy and Justiciar | Loophole slips one Decree or Prohibition. The Duke Of Entropy’s Fallen are a Court, so they can be hollowed |
 | Hanged Man, Death, Red Priest | Their servants are a Court too. A Vermin inside a Legion is a real danger to its owner |
 | Moon, Beauty Goddess (1) | It ages in numbers but never in looks, as in the book |
 | Chaos Mist | “Nothing Is Certain” can undo a Certain Death. Inside The Arrow it cannot |

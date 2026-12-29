@@ -30,7 +30,7 @@ public final class PathwayCommandNames {
             {"knowledgefx", "hermitfx"},
             {"observerfx", "sublunaryfx"},
             {"paleemperorfx", "deathfx"},
-            {"abolitionfx", "blackemperorfx"},
+            {"abolitionfx", "dukeofentropyfx"},
             {"stardragonfx", "condenserfx"},
             {"stardragonpassive", "condenserpassive"},
             {"thunderfx", "tyrantfx"},

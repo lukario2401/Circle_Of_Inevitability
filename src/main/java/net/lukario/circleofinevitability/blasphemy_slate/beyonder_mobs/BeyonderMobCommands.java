@@ -54,7 +54,7 @@ import java.util.List;
  *   /beyondermob cast <mob> "<ability>" [target]         it casts that ability now (an id such as "Justiciar/1",
  *                                                        or its name), its spirituality and cooldowns aside: for testing
  *
- * Players among the targets are skipped (/sequence is for them). Example:
+ * Players among the targets are skipped (/beyonder is for them). Example:
  * /beyondermob summon zombie "Justiciar" 7 ~ ~ ~ 3
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)

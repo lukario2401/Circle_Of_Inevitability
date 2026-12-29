@@ -24,6 +24,13 @@ public final class ModDataComponents {
                     .networkSynchronized(BeyonderCharacteristic.STREAM_CODEC)
                     .build());
 
+    /** The Pathway and Sequence a Sequence potion leads to (advancing/SequencePotionItem). */
+    public static final RegistryObject<DataComponentType<BeyonderCharacteristic>> SEQUENCE_POTION =
+            DATA_COMPONENTS.register("sequence_potion", () -> DataComponentType.<BeyonderCharacteristic>builder()
+                    .persistent(BeyonderCharacteristic.CODEC)
+                    .networkSynchronized(BeyonderCharacteristic.STREAM_CODEC)
+                    .build());
+
     /** What a cut was cut from: the id of its taste (tail_devourer/Tastes, Cuts). Its picture goes by it. */
     public static final RegistryObject<DataComponentType<String>> TAIL_DEVOURER_CUT =
             DATA_COMPONENTS.register("tail_devourer_cut", () -> DataComponentType.<String>builder()

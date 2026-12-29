@@ -4,7 +4,7 @@ The Everlasting pathway of the Inextinguishable Ravings (Lord of the Mysteries),
 Commentator 8, Orator 7, Singer 6, Secret Transmitter 5, Philosopher 4, Messenger of God 3, Great Old One Attendant 2,
 Voice of the Heart 1, Everlasting 0. It is the pathway of the voice: it wins by getting into heads.
 
-This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/sequence` shows
+This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/beyonder` shows
 the same abilities as a guide.
 
 ## Where things are
@@ -43,7 +43,7 @@ last pick), nothing has a cooldown. The wheels, their entries and their hover te
   [`Statue`](../../SPELL_KIT.md#statue-standing-as-it-stood), [`Lingering`](../../SPELL_KIT.md#lingering-a-death-that-takes-a-while),
   [`Creed`](../../SPELL_KIT.md#creed-what-everybody-takes-for-true)
   and the wheel's `.needs(...)` ([AbilityWheel](../../SPELL_KIT.md#abilitywheel-many-spells-on-one-key)).
-- **The guide** `/sequence` shows: `EverlastingGuide`. Hover texts, numbers and icons come from the wheels and the constants, so most of it changes by itself.
+- **The guide** `/beyonder` shows: `EverlastingGuide`. Hover texts, numbers and icons come from the wheels and the constants, so most of it changes by itself.
 - **Tests:** `./gradlew runGameTestServer -PeverlastingTests` runs all of them, `-PonlyTests=everlasting_sounds` only those whose name fits.
   They are in `Everlasting*GameTests`. To look at an effect without casting it: `/everlastingfx`, `/everlastingfxhigher` and `/everlastingfxhighest`
   ([Look and sound](#look-and-sound)).
@@ -167,7 +167,7 @@ Remarks.TAUNTS.add("crowned", 105, (speaker, target, sl) -> target.getItemBySlot
         (speaker, target, sl, strength) -> Enfeebled.apply(target, "my_crown", 0.2f, 100), "Did you make that yourself?", "Your majesty.");
 ```
 
-The number is its weight: the weightiest that fits is said. For its card in `/sequence` add one line in `EverlastingGuide.remarkDoes`.
+The number is its weight: the weightiest that fits is said. For its card in `/beyonder` add one line in `EverlastingGuide.remarkDoes`.
 
 ### A new question
 
@@ -261,7 +261,7 @@ static AbilityWheel.Result footnote(ServerPlayer player, ServerLevel sl) {
 ```
 
 - The picture is `textures/gui/ability_menus/everlasting/footnote.png`: a function `footnote` under `@wheel(...)` in `icons.py`.
-- `/sequence` shows the entry by itself with its hover text. How it works and its numbers are one line in `EverlastingGuide.details`.
+- `/beyonder` shows the entry by itself with its hover text. How it works and its numbers are one line in `EverlastingGuide.details`.
 - `.needs(player -> "why not, or \"\"")` after it asks for something besides the Sequence, `.free(player -> ...)` makes a second press free,
   `.notCopyable()` keeps others from copying it.
 - What it does later (a tick, a blow, a death) arrives in the methods of `EverlastingPart`. Whatever it keeps in a map goes in `clearState` and `leaves`.
@@ -746,7 +746,7 @@ A new sound is a function in `sounds.py` or a file beside it, its line in `SOUND
 | Visionary, and whoever works with sleep, fear or charm | From Sequence 4 it takes only from somebody above the Everlasting, within 48 blocks. The Gate of Silver keeps dreams out from Sequence 9 |
 | Sun | Its abilities do 25% more from Sequence 2 on |
 | Second Law | The deaf hear no voice before Sequence 1. A letter of the Monarch of Decay brings 35 Rot |
-| Justiciar, Black Emperor | A Decree against resurrection ends the spirit that remains |
+| Justiciar, Duke Of Entropy | A Decree against resurrection ends the spirit that remains |
 | Paragon, and all with constructs | Constructs have no mind: no Resonance, no Secret, no Question |
 
 ## Beyonder mobs of this pathway

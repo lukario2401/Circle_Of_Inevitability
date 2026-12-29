@@ -41,7 +41,7 @@ Pathway name in code: `"Moon"`.
 
 ## What is built
 
-Everything above. The abilities are in `blasphemy_slate/beyonder_characteristics/Moon.java` (every number is a constant at the top of it), one line each in `PathwayAbilities.ALL`, a row in [SEQUENCES.md](../SEQUENCES.md), and the passives in `SequencePassives`. Set the Pathway with `/sequence pathway <player> "Moon"`.
+Everything above. The abilities are in `blasphemy_slate/beyonder_characteristics/Moon.java` (every number is a constant at the top of it), one line each in `PathwayAbilities.ALL`, a row in [SEQUENCES.md](../SEQUENCES.md), and the passives in `SequencePassives`. Set the Pathway with `/beyonder pathway <player> "Moon"`.
 
 Both wheels (keys 4 and 7): sneak casts the last pick again with no cooldown, for twice its cost (`QUICK_CAST_COST`; `AbilityWheel.quickCastCost`). Picking from the wheel costs the normal price and starts the cooldown.
 

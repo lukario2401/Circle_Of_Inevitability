@@ -37,7 +37,7 @@ public class PathwayHudIcon {
         ICONS.put("Twilight Giant", icon("hand_of_god"));                  // shows once the Pathway exists (docs/pathways/TWILIGHT_GIANT.md)
         ICONS.put("Darkness", icon("knight_of_misfortune")); // docs/pathways/DARKNESS.md
         ICONS.put("Chained", icon("abomination"));                  // shows once the Pathway exists (docs/pathways/CHAINED.md)
-        ICONS.put("Black Emperor", icon("prince_of_abolition"));  // docs/pathways/BLACK_EMPEROR.md
+        ICONS.put("Duke Of Entropy", icon("prince_of_abolition"));  // docs/pathways/DUKE_OF_ENTROPY.md
         ICONS.put("Hermit", icon("knowledge_emperor"));      // shows once the Pathway exists (docs/pathways/HERMIT.md)
         ICONS.put("Paragon", icon("illuminator"));                  // shows once the Pathway exists (docs/pathways/PARAGON.md)
         ICONS.put("Condenser", icon("star_dragon"));                  // shows once the Pathway exists (docs/pathways/condenser/CONDENSER.md)

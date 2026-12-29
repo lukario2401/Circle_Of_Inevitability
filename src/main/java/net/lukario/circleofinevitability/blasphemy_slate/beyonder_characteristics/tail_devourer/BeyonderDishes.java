@@ -144,7 +144,7 @@ final class BeyonderDishes {
                 bad("darkness", "In daylight everything hurts you 3% more.").hurt((one, event, strength) -> { if (Signatures.inTheSun(one)) less(event, -0.03f); }));
         course("Chained", good("chained", "Your blows do 1.5 more damage.").attribute(Attributes.ATTACK_DAMAGE, 1.5, Operation.ADD_VALUE),
                 bad("chained", "Under a full moon everything hurts you 10% more.").hurt((one, event, strength) -> { if (one.level() instanceof ServerLevel sl && Spells.isFullMoonNight(sl)) less(event, -0.1f); }));
-        course("Black Emperor", DishRules.prices(good("black_emperor", "Villagers sell to you 15% cheaper."), -0.15), DishRules.experience(bad("black_emperor", "Experience comes 5% slower."), -0.05));
+        course("Duke Of Entropy", DishRules.prices(good("duke_of_entropy", "Villagers sell to you 15% cheaper."), -0.15), DishRules.experience(bad("duke_of_entropy", "Experience comes 5% slower."), -0.05));
         course("Justiciar", changes(good("justiciar", "You attack 8% faster."), Attributes.ATTACK_SPEED, 0.08), louder("justiciar", "You cannot sneak around the law. Mobs notice you from a quarter further."));
         course("Hermit", good("hermit", "Spirituality comes back 10% faster.").second((one, strength) -> Signatures.inspire(one, 0.1f * strength)),
                 bad("hermit", "Something whispers. Every few minutes your head swims for a moment.").second((one, strength) -> whisper(one)));

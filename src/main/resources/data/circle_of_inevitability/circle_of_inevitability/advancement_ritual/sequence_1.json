@@ -1,0 +1,20 @@
+{
+  "sequence": 1,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "weather",
+      "is": "thunder"
+    },
+    {
+      "type": "present",
+      "entities": [
+        "minecraft:villager"
+      ],
+      "count": 10
+    }
+  ]
+}

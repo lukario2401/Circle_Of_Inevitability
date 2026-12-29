@@ -1,0 +1,19 @@
+{
+  "pathway": "Mother",
+  "rules": [
+    {
+      "description": "breed 2 animals",
+      "statistic": "minecraft.custom:minecraft.animals_bred",
+      "count": 2,
+      "percent": 1,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "harvest 16 wheat",
+      "statistic": "minecraft.mined:minecraft.wheat",
+      "count": 16,
+      "percent": 1,
+      "cooldown_seconds": 60
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -40,14 +40,14 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Black Emperor (the Black Emperor pathway) looks and sounds: every key, both casts, every wheel entry,
+ * How the Duke Of Entropy (the Duke Of Entropy pathway) looks and sounds: every key, both casts, every wheel entry,
  * the mausoleums, the Order counter, what grows at higher Sequences and the passives that show. Visual only: nothing
  * here hurts, holds, seals, hides, revives or moves anyone. The ability code does that, at the ticks named by the
- * constants below (..._LANDS, ..._SLAMS, ..._RISEN...), with Later.run. See docs/pathways/BLACK_EMPEROR.md.
+ * constants below (..._LANDS, ..._SLAMS, ..._RISEN...), with Later.run. See docs/pathways/DUKE_OF_ENTROPY.md.
  *
  * ---------- See them in game ----------
- *   /blackemperorfx all            every display one after another (/blackemperorfx all 3 = three times over)
- *   /blackemperorfx seal           just that one (press TAB after /blackemperorfx for the names)
+ *   /dukeofentropyfx all            every display one after another (/dukeofentropyfx all 3 = three times over)
+ *   /dukeofentropyfx seal           just that one (press TAB after /dukeofentropyfx for the names)
  * Displays that need a target use the nearest mob within 12 blocks, or you when there is none.
  *
  * ---------- Use them in an ability ----------
@@ -100,7 +100,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *          orderEnd(player) hides it.
  *   Passives: weaknessDetection(viewer, target) (only the viewer sees it), presence(sl, player, radius),
  *          looseOrder(sl, at), beyondTheWorld(sl, player)
- *   Melee: combo(sl, player, target, step) for the twelve hits of docs/pathways/BLACK_EMPEROR.md, "Melee combo".
+ *   Melee: combo(sl, player, target, step) for the twelve hits of docs/pathways/DUKE_OF_ENTROPY.md, "Melee combo".
  *   Shells: shell(sl, center, radius, Shell.X, color, ticks, tag), a sphere of tiles (Seal, Abolition).
  *   Every timed cast: status(player, Status.X, ticks) shows its picture and clock; statusEnd(player, Status.X) takes them away.
  *
@@ -111,9 +111,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * (ABOLITION_...).
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
-public final class BlackEmperorPathwayFx {
+public final class DukeOfEntropyFx {
 
-    private BlackEmperorPathwayFx() {}
+    private DukeOfEntropyFx() {}
 
     private static ModelFx.Pose pose() {
         return ModelFx.pose();
@@ -151,7 +151,7 @@ public final class BlackEmperorPathwayFx {
         }
     }
 
-    /** The feelings Bestowment can give (docs/pathways/BLACK_EMPEROR.md, the Fallen wheel). */
+    /** The feelings Bestowment can give (docs/pathways/DUKE_OF_ENTROPY.md, the Fallen wheel). */
     public enum Feeling {
         SLUGGISH(0xFF7896D2),
         ANXIOUS(0xFFC8AAFF),
@@ -1533,7 +1533,7 @@ public final class BlackEmperorPathwayFx {
     }
 
     // =====================================================================================
-    // Melee combo (docs/pathways/BLACK_EMPEROR.md, "Melee combo")
+    // Melee combo (docs/pathways/DUKE_OF_ENTROPY.md, "Melee combo")
     // =====================================================================================
 
     private static final SlashFx COMBO_EDGE = SlashFx.arc("slash/streaks")
@@ -1616,7 +1616,7 @@ public final class BlackEmperorPathwayFx {
     }
 
     // =====================================================================================
-    // /blackemperorfx: every display, to look at in game
+    // /dukeofentropyfx: every display, to look at in game
     // =====================================================================================
 
     @FunctionalInterface
@@ -1866,7 +1866,7 @@ public final class BlackEmperorPathwayFx {
                 }
             }));
 
-    /** The names /blackemperorfx knows. */
+    /** The names /dukeofentropyfx knows. */
     public static List<String> names() {
         List<String> names = new ArrayList<>();
         for (Case c : CASES) names.add(c.name());

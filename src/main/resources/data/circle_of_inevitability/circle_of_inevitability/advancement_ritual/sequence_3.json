@@ -1,0 +1,16 @@
+{
+  "sequence": 3,
+  "conditions": [
+    {
+      "type": "altar_rank",
+      "rank": 3
+    },
+    {
+      "type": "present",
+      "entities": [
+        "minecraft:villager"
+      ],
+      "count": 5
+    }
+  ]
+}

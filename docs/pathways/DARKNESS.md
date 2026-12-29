@@ -238,7 +238,7 @@ All but the two lifts are written. The lifts are still optional: Night Domain is
 
 ## What is built
 
-Every key, everything in "Grows with the Sequence" and every passive. Set the Pathway with `/sequence pathway <player> "Darkness"` and the Sequence with `/sequence set <player> <0-9>`.
+Every key, everything in "Grows with the Sequence" and every passive. Set the Pathway with `/beyonder pathway <player> "Darkness"` and the Sequence with `/beyonder sequence <player> <0-9>`.
 
 | Key | Class and method | Notes |
 | --- | --- | --- |

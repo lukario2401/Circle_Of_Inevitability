@@ -1,14 +1,14 @@
 # Sequences, Pathways, digestion
 
-The progression system, Lord of the Mysteries style. Acting, potions, ingredients and rituals are **not** implemented yet; see "Extending" at the end.
+The progression system, Lord of the Mysteries style. Potions, ingredients, rituals and acting have their own page: [ADVANCING.md](ADVANCING.md).
 
 ## The model
 
 | Word | Meaning | Where |
 | --- | --- | --- |
-| Pathway | The class a player follows, by its exact name: Wanderer, Error, Justiciar, Fool, Frenzied Mage, Ferry Man, Red Priest, Demoness, Profane Presbyter, Abyss, Mother, Visionary, Sun, White Tower, Moon, Twilight Giant, Left Hand Of Decay, Darkness, Tyrant, Chained, Black Emperor, Hermit, Paragon, Condenser, Door, Wheel Of Fortune, Sublunary Eye, Death, Hanged Man, Eternal Aeon, Chaos Mist, Eternal Edict, Second Law, Everlasting, Tail Devourer, Chaos Primogenitor, Patriarch (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
+| Pathway | The class a player follows, by its exact name: Wanderer, Error, Justiciar, Fool, Frenzied Mage, Ferry Man, Red Priest, Demoness, Profane Presbyter, Abyss, Mother, Visionary, Sun, White Tower, Moon, Twilight Giant, Left Hand Of Decay, Darkness, Tyrant, Chained, Duke Of Entropy, Hermit, Paragon, Condenser, Door, Wheel Of Fortune, Sublunary Eye, Death, Hanged Man, Eternal Aeon, Chaos Mist, Eternal Edict, Second Law, Everlasting, Tail Devourer, Chaos Primogenitor, Patriarch (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
 | Sequence | 9 (weakest) down to 0 (strongest), stored directly. Everyone starts at 9. | `SoulCore.getSequence / setSequence` |
-| Digestion | 0 to 100 percent of the current Sequence. At 100 the player may run `/sequence advance`. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
+| Digestion | 0 to 100 percent of the current Sequence. At 100 the player may drink the potion of the next Sequence. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
 | Spirituality | The resource abilities spend (was "soul essence"; same numbers, same costs). | `SoulCore.getSpirituality / setSpirituality`, `Spells.paySpirituality` |
 | power level | 1 at Sequence 9 up to 10 at Sequence 0 (see the table below). Used only for scaling (Wanderer star cap), never for gates. | `Beyonder.powerLevel` |
 | power scale | The multiplier used to scale abilities; equal to the power level at every Sequence (see the table below). | `Beyonder.powerScale` |
@@ -82,9 +82,9 @@ Keys: G = ability 1, H = 2, J = 3, K = 4, L = 5, N = 6, M = 7 (default bindings)
 | Paragon | Compound Flask 9 (sneak: Recall) | Survey 8 (sneak: Ritual Circle) | Appraise 7 (sneak: Exploit Flaw) | Workshop 6 (wheel: Clockwork Rifle, Spirit Cannon, Mystic Brooch, all at 6) | Astronomy 5 (wheel: Star of Curses, Blessing of Stars, False Constellations, Meteor Shower, all at 5) | Alchemy and Arcana 4 (wheel: Living Doll, Golem, Mechanical Body at 4, Dissociation, Knowledge Spirit at 3) | Civilization 2 (wheel: Rewrite Principles, Colossus at 2, Scrolls of Civilization, Mathematical Maze, Masterwork at 1, Reality Knowledge, Illusory Book, Mechanical Heaven at 0) |
 | Condenser | Star Chart 9 (sneak: Fate Glimpse 8) | Star Sacrifice 7 (wheel: Gravity Abnormality, Electromagnetic Attraction, Cosmic Void, Weakening Ray at 7, Sunlight Ray at 5) | Void Passage 6 (sneak: Piercing Ray) | Tidal Surge 5 (sneak: Scaled Form; the Heavy Body from 4) | Heavybringing 4 (wheel: Heavybringing, Fate Convergence, Heavy Sphere, Series of Rays, Remote Sight, all at 4) | Star Grazing 3 (sneak: Fission Pulse) | Cosmos 2 (wheel: Fusion Cluster, Radiant Angel Form at 2, Gravitational Time Dilation, Planetfall, Star Dragon Form at 1, Neutron Star, Singularity, Quantum Uncertainty at 0) |
 | Sublunary Eye | Territory 9 (wheel: Totem Territory, Borrowed Power at 9, Ink Servants, Painting World at 5) | Sight 8 (wheel: True Sight, Many Angles at 8, Read Intent 7) | Canvas 7 (wheel: Riot of Colours, Itching House, Golden Sun at 7, Boat in a Storm, Self Portrait, Giant's Fist at 6) | Fiction 7 (wheel: Painted Mark, Hide in Painting at 7, Painted Face, Manifest Knight, Manifest Archer at 6, Fantasy Double 1) | Dimension 5 (wheel: Phase, Pixie Wings, Painted Lightning at 5, Dimensional Passage, Hostel, Shadow Form at 4) | Strings 3 (wheel: Taut Chord, Resonance, Harmony, Dissonance at 3, Shadow From Above, Fold Space at 2) | Sublunary 1 (wheel: Foregone Loss, Foregone Survival, Higher Revival at 1, Bloom, Fall Silent, Erase at 0) |
-| Black Emperor | Verdict 9 (sneak: Brainwash) | Brute Force 8 (sneak: Iron Will) | Bribe 7 (wheel: Weaken, Charm, Arrogance, Connect, Coin Shot, all at 7) | Distort 6 (sneak: Seal; a gate where you look from 4; flips an enemy's shell from 2) | Paces 5 (sneak: Disorder) | The Fallen 8 (wheel: Raise Mausoleum 8, Corrosion 6, Step 6, Majesty 5, Bestowment 4, Exploit 4, Magnify 4, Mausoleum Salvo 4, Mausoleum Blast 4) | Sovereign 6 (wheel: Ruin 6, Frenzy 3, Entropy 2, Abolition 1, Exile 1, Inversion 0, Coronation 0, Decree 0) |
+| Duke Of Entropy | Verdict 9 (sneak: Brainwash) | Brute Force 8 (sneak: Iron Will) | Bribe 7 (wheel: Weaken, Charm, Arrogance, Connect, Coin Shot, all at 7) | Distort 6 (sneak: Seal; a gate where you look from 4; flips an enemy's shell from 2) | Paces 5 (sneak: Disorder) | The Fallen 8 (wheel: Raise Mausoleum 8, Corrosion 6, Step 6, Majesty 5, Bestowment 4, Exploit 4, Magnify 4, Mausoleum Salvo 4, Mausoleum Blast 4) | Sovereign 6 (wheel: Ruin 6, Frenzy 3, Entropy 2, Abolition 1, Exile 1, Inversion 0, Coronation 0, Decree 0) |
 
-The number is the weakest Sequence that can use it (that Sequence and every stronger one). Moon's two wheels (K, M): sneak recasts the last pick with no cooldown, for twice its cost; see [MOON.md](pathways/MOON.md). Twilight Giant's three wheels (K, N, M) work the same way; its Protection (L) becomes a Cage at Sequence 2 and gains more at Sequence 1; see [TWILIGHT_GIANT.md](pathways/TWILIGHT_GIANT.md). So do Darkness's four wheels (H, L, N, M); its Nightmare (J) becomes Dream Invasion while the soul is out of the body; see [DARKNESS.md](pathways/DARKNESS.md). Chained's four wheels (K, L, N, M) work the same way; a Possession is left with the Wraith key (L) again, and Abomination Form is ended by picking it again (free); see [CHAINED.md](pathways/CHAINED.md). The Black Emperor's three wheels (J, N, M) are the other way round: sneak opens the wheel and a plain press recasts the last pick with no cooldown, for 3 times its cost at Sequences 9 to 7, twice at 6 and once from 5; from Sequence 4 no entry has a cooldown at all; see [BLACK_EMPEROR.md](pathways/BLACK_EMPEROR.md). Hermit's three wheels (L, N, M) work like Twilight Giant's; every cast of them and of its keys can be made free by the Whisper of the Hidden Sage or the Law of Three, costs half in its Divine Kingdom, and an Indoctrination shortens the wheels' cooldowns; see [HERMIT.md](pathways/HERMIT.md). The Justiciar's four wheels (J, K, L, M) work like Twilight Giant's (picking the Court of Judgment again while it sits adjourns it, free); its single keys (G, H, N) have no cooldown and its wheels' sneak recast costs 3 times as much, and every cast costs 20% less while it stands in its own Jurisdiction; see [JUSTICIAR.md](pathways/JUSTICIAR.md). The Paragon's four wheels (K, L, N, M) work like Twilight Giant's too (picking the Mechanical Body, the Colossus or Mechanical Heaven again while it lasts is free: off, the Fusion Beam, or the end of the Kingdom); its single keys (G, H, J) have no cooldown and its wheels' sneak recast costs 3 times as much (the Fusion Beam keeps its own), every cast costs 10% less when the same ability was cast within the last 20 seconds (Quick Study), and Workshop casts from inside its own Ritual Circle cost 20% less and last 50% longer; see [PARAGON.md](pathways/PARAGON.md). The Condenser's three wheels (H, L, M) work like Twilight Giant's too; its single keys (G, J, K, N) have no cooldown and its wheels' sneak recast costs 3 times as much, Scaled Form and the two Mythical Creature Forms are ended by casting them again (free), the Sunlight Ray costs half in daylight under the open sky, and the Condenser's Fusion Cluster costs half; see [CONDENSER.md](pathways/condenser/CONDENSER.md). The Sublunary Eye Pathway's keys are all wheels (sneak + key chooses, the key alone fires the last pick, no cooldowns); True Sight, Hide in Painting, Self Portrait's look, Painting World, Phase, Pixie Wings and Shadow Form are free to end while they are up, Painted Mark's drive costs 600 and a Hostel release 1500, Foregone Loss and Erase need Observation 3 on the target (nothing is spent without it), Higher Revival is paid when its ritual ends, and casts in your own Territory cost 15% less (30% at 0); see [SUBLUNARY_EYE.md](pathways/sublunary_eye/SUBLUNARY_EYE.md).
+The number is the weakest Sequence that can use it (that Sequence and every stronger one). Moon's two wheels (K, M): sneak recasts the last pick with no cooldown, for twice its cost; see [MOON.md](pathways/MOON.md). Twilight Giant's three wheels (K, N, M) work the same way; its Protection (L) becomes a Cage at Sequence 2 and gains more at Sequence 1; see [TWILIGHT_GIANT.md](pathways/TWILIGHT_GIANT.md). So do Darkness's four wheels (H, L, N, M); its Nightmare (J) becomes Dream Invasion while the soul is out of the body; see [DARKNESS.md](pathways/DARKNESS.md). Chained's four wheels (K, L, N, M) work the same way; a Possession is left with the Wraith key (L) again, and Abomination Form is ended by picking it again (free); see [CHAINED.md](pathways/CHAINED.md). The Duke Of Entropy's three wheels (J, N, M) are the other way round: sneak opens the wheel and a plain press recasts the last pick with no cooldown, for 3 times its cost at Sequences 9 to 7, twice at 6 and once from 5; from Sequence 4 no entry has a cooldown at all; see [DUKE_OF_ENTROPY.md](pathways/DUKE_OF_ENTROPY.md). Hermit's three wheels (L, N, M) work like Twilight Giant's; every cast of them and of its keys can be made free by the Whisper of the Hidden Sage or the Law of Three, costs half in its Divine Kingdom, and an Indoctrination shortens the wheels' cooldowns; see [HERMIT.md](pathways/HERMIT.md). The Justiciar's four wheels (J, K, L, M) work like Twilight Giant's (picking the Court of Judgment again while it sits adjourns it, free); its single keys (G, H, N) have no cooldown and its wheels' sneak recast costs 3 times as much, and every cast costs 20% less while it stands in its own Jurisdiction; see [JUSTICIAR.md](pathways/JUSTICIAR.md). The Paragon's four wheels (K, L, N, M) work like Twilight Giant's too (picking the Mechanical Body, the Colossus or Mechanical Heaven again while it lasts is free: off, the Fusion Beam, or the end of the Kingdom); its single keys (G, H, J) have no cooldown and its wheels' sneak recast costs 3 times as much (the Fusion Beam keeps its own), every cast costs 10% less when the same ability was cast within the last 20 seconds (Quick Study), and Workshop casts from inside its own Ritual Circle cost 20% less and last 50% longer; see [PARAGON.md](pathways/PARAGON.md). The Condenser's three wheels (H, L, M) work like Twilight Giant's too; its single keys (G, J, K, N) have no cooldown and its wheels' sneak recast costs 3 times as much, Scaled Form and the two Mythical Creature Forms are ended by casting them again (free), the Sunlight Ray costs half in daylight under the open sky, and the Condenser's Fusion Cluster costs half; see [CONDENSER.md](pathways/condenser/CONDENSER.md). The Sublunary Eye Pathway's keys are all wheels (sneak + key chooses, the key alone fires the last pick, no cooldowns); True Sight, Hide in Painting, Self Portrait's look, Painting World, Phase, Pixie Wings and Shadow Form are free to end while they are up, Painted Mark's drive costs 600 and a Hostel release 1500, Foregone Loss and Erase need Observation 3 on the target (nothing is spent without it), Higher Revival is paid when its ritual ends, and casts in your own Territory cost 15% less (30% at 0); see [SUBLUNARY_EYE.md](pathways/sublunary_eye/SUBLUNARY_EYE.md).
 
 Abyss implements all 35 designed abilities and passive progression. Sneak + K/L/N/M opens a wheel; a normal press repeats the last choice at full cost with no cooldown. Wheel selections retain their listed cooldowns. See [ABYSS_GAMEPLAY.md](pathways/abyss/ABYSS_GAMEPLAY.md) for controls, costs and gameplay adaptations.
 
@@ -124,7 +124,7 @@ A player's Pathway is saved as its name, so a new name has to be the same text i
 | Where | What |
 | --- | --- |
 | The Pathway's class, `PATHWAY` near the top (e.g. `ProfanePresbyter.java`) | the name its abilities check |
-| `SequenceCommands.PATHWAYS` | the names `/sequence pathway` suggests (tab completion) |
+| `SequenceCommands.PATHWAYS` | the names `/beyonder pathway` suggests (tab completion) |
 | `PathwayAbilities.ALL` | the first text of each of its seven lines (theft, Grazing) |
 | `SequencePassives` | any `effect("...")` / `custom("...")` line of that Pathway |
 | `PathwayHudIcon` | its icon, if it has one |
@@ -132,6 +132,8 @@ A player's Pathway is saved as its name, so a new name has to be the same text i
 | this file | the tables above |
 
 Add the old and new name to `PathwayNames.RENAMED`: players, mobs, items and commands with the old name then get the new one by themselves.
+
+**Giving a name to a new Pathway.** "Black Emperor" was the Duke Of Entropy until 2026-12-29 (`PathwayNames.HANDED_OVER`). While no Pathway has the name, it still means the Duke Of Entropy, in commands too. To give it to the new Pathway, add `"Black Emperor"` to `SequenceCommands.PATHWAYS`: from then on the name is the new Pathway's, and only players, mobs, characteristics and stored abilities saved before the handover become Dukes. The crown follows with `BlackEmperor.LENT`. In `/give`, a characteristic of the new Pathway needs `names:1` beside its `pathway` and `sequence`. To hand over another name, add a line to `HANDED_OVER`.
 
 Classes and packages are named after the Pathway: `beyonder_characteristics/twilight_giant/TwilightGiant.java`. Where a sealed artifact already has the name (`Fool`, `Justiciar`, `Door...`), or Java or the spell kit does (`Error`, `Darkness`), the Pathway's classes add `Pathway`: `FoolPathway`, `DoorPathwayFx`, `ErrorPathway`. The ids of icons, sounds, models, saved data and game tests keep the older names, because worlds and resource packs depend on them.
 
@@ -180,16 +182,16 @@ What a Beyonder always has from a Sequence on (that Sequence and every stronger 
 | Bane Aura: enemies within 10 blocks carry Misfortune I; Misfortune, fear and decay do not take on you (`Chained.baneAura`) | Chained | 2 |
 | Collection of Curses: the curses you lay last 1.5 times as long; a melee attacker is cursed 25% of the time (in `Chained`) | Chained | 1 |
 | Chained Aura: enemies within 16 blocks are slowed and cannot teleport; a melee attacker takes 4 thorn damage (`Chained.chainedAura`) | Chained | 0 |
-| Sequence Might: 5% more attack, defense, range, area and duration for every Sequence reached (5% at 9, 50% at 0), and 5% more attack and defense for every standing mausoleum; Law & Order: 2% less damage taken for every standing order (in `BlackEmperorPathway`) | Black Emperor | 9 |
-| Silver Tongue: Hero of the Village (better prices) | Black Emperor | 9 |
-| Physical Enhancement: Strength I and two more hearts; Mental Resistance: mind effects of this Pathway last half as long on you (hearts in `BlackEmperorPathway`, the rest in `BlackEmperorPathwayMarks`) | Black Emperor | 8 |
-| Everyone Has A Price: piglins never turn on you; Sanctuary round your mausoleums (in `BlackEmperorPathway`, `BlackEmperorPathwayMausoleums`) | Black Emperor | 7 |
-| Weakness Detection: a gold keyhole over the enemy you look at, for you alone; the first hit on a mob that was not after you is a crit (in `BlackEmperorPathway`) | Black Emperor | 6 |
-| Presence: weak hostile mobs (30 health or less) within 6 blocks are slowed and half as likely to pick you (`BlackEmperorPathway.presence`) | Black Emperor | 5 |
-| Favorable Ground: hidden or invisible enemies within 16 blocks cannot stay hidden near you, and the invisible ones glow (in `BlackEmperorPathway`) | Black Emperor | 4 |
-| Loose Order: projectiles coming at you drift up to 10 degrees off (in `BlackEmperorPathway`) | Black Emperor | 2 |
-| Beyond the World: damage with no attacker (lightning, explosions, magic, fire) is half lost (in `BlackEmperorPathway`) | Black Emperor | 1 |
-| Their Order: everything you leave standing lasts 25% longer, mausoleums too (`BlackEmperorPathway.duration`); Last Rebirth: with no mausoleum left but 3 orders standing, a killing blow puts you out of the world for 10 seconds and you rise where you fell, once every 10 minutes (`BlackEmperorPathwayMausoleums`) | Black Emperor | 0 |
+| Sequence Might: 5% more attack, defense, range, area and duration for every Sequence reached (5% at 9, 50% at 0), and 5% more attack and defense for every standing mausoleum; Law & Order: 2% less damage taken for every standing order (in `DukeOfEntropy`) | Duke Of Entropy | 9 |
+| Silver Tongue: Hero of the Village (better prices) | Duke Of Entropy | 9 |
+| Physical Enhancement: Strength I and two more hearts; Mental Resistance: mind effects of this Pathway last half as long on you (hearts in `DukeOfEntropy`, the rest in `DukeOfEntropyMarks`) | Duke Of Entropy | 8 |
+| Everyone Has A Price: piglins never turn on you; Sanctuary round your mausoleums (in `DukeOfEntropy`, `DukeOfEntropyMausoleums`) | Duke Of Entropy | 7 |
+| Weakness Detection: a gold keyhole over the enemy you look at, for you alone; the first hit on a mob that was not after you is a crit (in `DukeOfEntropy`) | Duke Of Entropy | 6 |
+| Presence: weak hostile mobs (30 health or less) within 6 blocks are slowed and half as likely to pick you (`DukeOfEntropy.presence`) | Duke Of Entropy | 5 |
+| Favorable Ground: hidden or invisible enemies within 16 blocks cannot stay hidden near you, and the invisible ones glow (in `DukeOfEntropy`) | Duke Of Entropy | 4 |
+| Loose Order: projectiles coming at you drift up to 10 degrees off (in `DukeOfEntropy`) | Duke Of Entropy | 2 |
+| Beyond the World: damage with no attacker (lightning, explosions, magic, fire) is half lost (in `DukeOfEntropy`) | Duke Of Entropy | 1 |
+| Their Order: everything you leave standing lasts 25% longer, mausoleums too (`DukeOfEntropy.duration`); Last Rebirth: with no mausoleum left but 3 orders standing, a killing blow puts you out of the world for 10 seconds and you rise where you fell, once every 10 minutes (`DukeOfEntropyMausoleums`) | Duke Of Entropy | 0 |
 | Spiritual Intuition: a chime only you hear when a mob starts hunting you out of sight, and hidden things within 6 blocks show faintly to you; Whisper of the Hidden Sage: every 4 to 6 minutes your next ability costs nothing (`Hermit.mysteryPryerSenses`, the chime in `Hermit`) | Hermit | 9 |
 | Fighting Knowledge: attacks 10% faster, half a block more reach, every melee hit adds 5% Study (in `Hermit`, `beyonder/Physique`, `status/Study`) | Hermit | 8 |
 | Warlock's Mind: harmful effects put on you last a quarter less (in `Hermit`) | Hermit | 7 |
@@ -333,7 +335,7 @@ The potion gives the Spiritual Surge effect, the totem keeps giving Totem Blessi
 
 ## Digestion
 
-Digestion rises from three sources, all in `blasphemy_slate/beyonder/DigestionRates.java`:
+Digestion rises from the sources below, all in `blasphemy_slate/beyonder/DigestionRates.java`, and from acting ([ADVANCING.md](ADVANCING.md)):
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
@@ -347,7 +349,7 @@ Target: a full bar in about 45 minutes of normal active play, roughly 40% from t
 
 ## Advancing
 
-`/sequence advance` (anyone, for themselves): at 100 percent the Sequence goes down by one, digestion resets to 0, the maximum spirituality follows the new Sequence, with a chat message and the level-up sound. Refused at Sequence 0 ("You are already at Sequence 0...") and below 100 percent ("Your current Sequence is only P% digested..."). There is no loss of control.
+A player advances by drinking the potion of the next Sequence: digestion at 100%, and from Sequence 5 on inside a ritual. `/beyonder advance` only shows what is still missing. All of it is in [ADVANCING.md](ADVANCING.md).
 
 ## Beyonder Characteristics (the item)
 
@@ -362,36 +364,26 @@ What consuming one does (`blasphemy_slate/beyonder/CharacteristicConsumption`):
 | The player | The characteristic | Result |
 | --- | --- | --- |
 | No Pathway | Sequence 9, any Pathway | Starts on that Pathway at Sequence 9. Safe. |
-| Their Pathway, Sequence N | Sequence N - 1 | Advances (as `/sequence advance`), only at 100% digestion. Below that: refused, the item is kept. |
+| Their Pathway, Sequence N | Sequence N - 1 | Refused, the item is kept: it is the main ingredient of the potion ([ADVANCING.md](ADVANCING.md)). |
 | Their Pathway, Sequence N | Sequence N or weaker | Refused, the item is kept. |
-| Their Pathway (or none), Sequence N | Stronger than N - 1 | A gamble: `JUMP_CHANCE_PER_SKIPPED` (0.5) for every Sequence skipped. 5 -> 3: 50%, 5 -> 2: 25%. No Pathway counts as Sequence 10, so a Sequence 8 is a 50% gamble. |
-| Another Pathway, Sequence N | Any | A gamble: `PATHWAY_SWITCH_CHANCE` (0.2) when it is Sequence N, times `JUMP_CHANCE_PER_SKIPPED` (0.5) for every Sequence it is apart, up or down. At 5: a 5 is 20%, a 4 or 6 is 10%, a 3 or 7 is 5%. On success: the new Pathway, at the stronger of the two Sequences. |
+| Their Pathway (or none), Sequence N | Stronger than N - 1 | A gamble: `JUMP_CHANCE_PER_SKIPPED` (0.12) for every Sequence skipped. 5 -> 3: 12%, 5 -> 2: 1.4%. No Pathway counts as Sequence 10, so a Sequence 8 is a 12% gamble. |
+| Another Pathway, Sequence N | Any | A gamble: `PATHWAY_SWITCH_CHANCE` (0.15) when it is Sequence N, times `JUMP_CHANCE_PER_SKIPPED` (0.12) for every Sequence it is apart, up or down. At 5: a 5 is 15%, a 4 or 6 is 1.8%, a 3 or 7 is 0.2%. On success: the new Pathway, at the stronger of the two Sequences. |
 
-Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0. Lost: the player dies and keeps their Pathway, Sequence and digestion (they are copied on death). The gambles ignore digestion; only the safe advance needs 100%. Both chances are constants at the top of `CharacteristicConsumption`.
+Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0. Lost: the player dies and keeps their Pathway, Sequence and digestion (they are copied on death). The gambles ignore digestion and rituals. Both chances are constants at the top of `CharacteristicConsumption`.
 
 ## Commands
 
 | Command | Who | Does |
 | --- | --- | --- |
-| `/sequence info` | everyone | Your Pathway, Sequence, digestion and spirituality (current of maximum). |
-| `/sequence advance` | everyone | Advance yourself (see above). |
-| `/sequence pathway <player> "<Pathway name>"` | op (level 2) | Set the Pathway. Tab completes every Pathway name (quotes needed). `"none"` clears it. |
-| `/sequence set <player> <0-9>` | op | Set the Sequence. |
-| `/sequence digestion <player> <0-100>` | op | Set digestion. |
-| `/sequence spirituality <players> <amount>` | op | Set spirituality: `100` is that much, `50%` is half of each player's maximum (clamped to the maximum). |
+| `/beyonder info` | everyone | Your Pathway, Sequence, digestion and spirituality (current of maximum). |
+| `/beyonder advance` | everyone | Show what your next Sequence still needs: potion, digestion, ritual, and how to act. |
+| `/beyonder pathway <player> "<Pathway name>"` | op (level 2) | Set the Pathway. Tab completes every Pathway name (quotes needed). `"none"` clears it. |
+| `/beyonder sequence <player> <0-9>` | op | Set the Sequence. |
+| `/beyonder digestion <player> <0-100>` | op | Set digestion. |
+| `/beyonder spirituality <players> <amount>` | op | Set spirituality: `100` is that much, `50%` is half of each player's maximum (clamped to the maximum). |
 | `/soul corruption <player> [0-100]` | op | Show or set corruption. At 66 and above the player's screen takes on a red tint that deepens with corruption. |
 
 The old `/soul get, setAspect, setstage, settier, setshards, addshards, addSoulEssence` are gone.
-
-## Extending with acting or potions later
-
-`AdvancementRequirement` is the extension point; `Digestion.requirement` is the one `/sequence advance` checks (default `AdvancementRequirement.DIGESTED`: digestion at 100 percent). Look for `TODO(acting/potions)`. To add a potion step, write a requirement (for example "drank the potion of the next Sequence") and combine it:
-
-```java
-Digestion.requirement = AdvancementRequirement.DIGESTED.and(new DrankPotionRequirement());
-```
-
-Acting would add a fourth digestion source: call `Digestion.add(player, percent)` from wherever an acting rule is followed, with its rate in `DigestionRates`.
 
 ## Wheel Of Fortune
 

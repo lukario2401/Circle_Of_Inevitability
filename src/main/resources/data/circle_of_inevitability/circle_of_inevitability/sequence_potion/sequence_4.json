@@ -1,0 +1,13 @@
+{
+  "sequence": 4,
+  "ingredients": [
+    {
+      "item": "minecraft:echo_shard",
+      "count": 2
+    },
+    {
+      "item": "minecraft:totem_of_undying",
+      "count": 1
+    }
+  ]
+}

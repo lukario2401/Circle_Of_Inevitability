@@ -350,7 +350,7 @@ The Eternal Aeon reuses more than it adds: luck, misfortune, history, rewinds, c
 | Death, `Fallen` | A Death fragment taken from a body locks its fate: Resurrection and `Fallen.rise` cannot raise it. `Fallen` also learns who killed each body, for the Memory Dance. |
 | `Madness`, `Fear`, Charm, `Slumber` | Mental Compression and Present State block them; reading a stronger Beyonder's River of Fate adds Madness. |
 | Sun, Twilight Giant, Degeneration | The Sinner's Depraved Nature makes purification and Degeneration hurt more (Sequence 2, and any past state). |
-| `/sequence` field guide | `EternalAeonGuide`, built like `DeathPathwayGuide`: each wheel card uses its hover text, numbers come from `details(key)`. |
+| `/beyonder` field guide | `EternalAeonGuide`, built like `DeathPathwayGuide`: each wheel card uses its hover text, numbers come from `details(key)`. |
 
 Two ideas that reach beyond this pathway are under Questions for luka: compatible pathways for Characteristic switching, and a set bonus with the Vestments of the Inevitability.
 
@@ -417,7 +417,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 
 ## Built so far
 
-**All three batches are on main: every key, Sequence 9 to 0.** Eternal Aeon Beyonder mobs spawn and fight with their kit (`EternalAeonMobs`), and `/sequence` opens its field guide (`EternalAeonGuide`).
+**All three batches are on main: every key, Sequence 9 to 0.** Eternal Aeon Beyonder mobs spawn and fight with their kit (`EternalAeonMobs`), and `/beyonder` opens its field guide (`EternalAeonGuide`).
 
 | Piece | Code |
 | --- | --- |
@@ -496,7 +496,7 @@ It follows the Hanged Man and Death layout: one class per wheel in `blasphemy_sl
 
 1. Keys 1 to 3 (Sequences 9 to 7): Dance, Ritual Spells, Contract Book, the Bestiary and Contract screen, passives 9 to 7, Circle of Inevitability deity JSON.
 2. Keys 4 and 5 (Sequences 6 and 5): Endurance with Pent-up, River of Fate with Fate Fragments and Magnified Fate, passives 6 and 5.
-3. Keys 6 and 7 (Sequences 4 to 0): Circles, Sufferings, Ledger, Past Selves, the Mythical Form model, passives 4 to 0, the mob kit and the `/sequence` guide.
+3. Keys 6 and 7 (Sequences 4 to 0): Circles, Sufferings, Ledger, Past Selves, the Mythical Form model, passives 4 to 0, the mob kit and the `/beyonder` guide.
 
 Tests to write first: signing a Contract applies its burden and annulling keeps it a day; a Circle of Self with "I would die" loops and then gives its fate; a Misfortune fragment exchanged for Fortune moves both luck values; Reenactment recasts a recorded ability at the target.
 

@@ -1,0 +1,13 @@
+{
+  "sequence": 6,
+  "ingredients": [
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 4
+    },
+    {
+      "item": "minecraft:ghast_tear",
+      "count": 2
+    }
+  ]
+}

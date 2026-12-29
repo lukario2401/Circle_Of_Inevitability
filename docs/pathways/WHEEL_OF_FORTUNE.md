@@ -5,7 +5,7 @@ Authority order: the player's latest requests, current code, then the older
 `Snake of Mercury ability design.pdf`. This document supersedes that PDF.
 
 All seven player keys and their ability menus are implemented. Select `Wheel Of
-Fortune` using `/sequence`. Silver/mercury `0xC9D3E0`, gold fortune, cold red
+Fortune` using `/beyonder`. Silver/mercury `0xC9D3E0`, gold fortune, cold red
 misfortune and violet chaos are the visual theme. Effects use existing rune, particle
 and glow assets; bespoke serpent/coin/sky-wheel models remain visual polish.
 Calamities never edit terrain, ignite real fires or destroy equipment.

@@ -73,7 +73,7 @@ public final class EternalEdictMobGameTests {
         return mob;
     }
 
-    /** /sequence guide has a card for every entry, and no card is blank or without a picture. */
+    /** /beyonder guide has a card for every entry, and no card is blank or without a picture. */
     private static void guide(GameTestHelper h) {
         AbilityGuide guide = AbilityGuide.PATHWAYS.get(EternalEdict.PATHWAY).get();
         Set<String> names = new HashSet<>();

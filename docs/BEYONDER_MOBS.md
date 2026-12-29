@@ -25,6 +25,8 @@ Within each row, a stronger Sequence is rarer:
 | extra health | +25% | +50% | +75% | +100% | +150% |
 | extra damage | +15% | +30% | +50% | +75% | +100% |
 
+**Pathways attract each other**: near a player with a Pathway (128 blocks), half of the new Beyonder mobs share it. `ATTRACTION_CHANCE`, `ATTRACTION_RADIUS` in `BeyonderMobRules`.
+
 So about 1 hostile mob in 2000 is a Sequence 5 (5% x 2%), and about 1 boss in 100 is a Sequence 0 (50% x 2%).
 
 Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, summoned zombies...) are never Beyonders and drop nothing (`SUMMONS_NEVER`).
@@ -40,7 +42,7 @@ Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, sum
 
 When it dies, the characteristic of its Pathway and Sequence drops where it fell. If it fell over the void (no ground within 64 blocks below, like the Ender Dragon over the End), it drops at the killer's feet instead. One body drops one characteristic. A death undone by a death ward drops nothing.
 
-Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tier VI sealed artifact: Red Priest's Red Priest, Black Emperor's Black Emperor, Darkness's Unlit Road, Eternal Aeon's Unbroken Circle) also drops it, where the characteristic fell: always at Sequence 0, 25% of the time at Sequence 1, never weaker. Only bosses reach those Sequences. `UNIQUENESSES`, `UNIQUENESS_DROP_CHANCE` in `BeyonderMobRules`.
+Killed by a player, a Beyonder mob of a Pathway that has a **Uniqueness** (a tier VI sealed artifact: Red Priest's Red Priest, Duke Of Entropy's Black Emperor, Darkness's Unlit Road, Eternal Aeon's Unbroken Circle) also drops it, where the characteristic fell: always at Sequence 0, 25% of the time at Sequence 1, never weaker. Only bosses reach those Sequences. `UNIQUENESSES`, `UNIQUENESS_DROP_CHANCE` in `BeyonderMobRules`.
 
 ## What can be taken from it
 

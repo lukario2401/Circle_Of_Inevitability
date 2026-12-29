@@ -4,7 +4,7 @@ The Tramp pathway of the Primordial Hunger (Lord of the Mysteries), named after 
 Depriver 5, Sea Monster 4, Hydra 3, Angel of Devouring 2, Chaos Gastric Juices 1, Tail Devourer 0. It is the pathway that eats: scraps,
 then dishes, then what is thrown at it, then abilities, characteristics, seals, the rules of the world, and in the end itself.
 
-This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/sequence` shows the same
+This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/beyonder` shows the same
 abilities as a guide, with a cookbook.
 
 ## Where things are
@@ -40,7 +40,7 @@ nothing has a cooldown. The wheels, their entries, their hover texts and what ea
   [`StructureFinder`](../../SPELL_KIT.md#structurefinder-the-way-to-a-structure), [`PathwaySounds`](../../SPELL_KIT.md#pathwaysounds-what-was-forgotten),
   [`EatenBlocks`](../../SPELL_KIT.md#eatenblocks-blocks-that-are-gone-for-a-while), [`Absence`](../../SPELL_KIT.md#absence-a-rule-is-missing),
   and guests on a wheel ([AbilityWheel](../../SPELL_KIT.md#guests-entries-for-one-player)).
-- **The guide** `/sequence` shows: `TailDevourerGuide`, with `Cookbook` for the dishes. Texts, numbers and icons come from the wheels, the lists and the
+- **The guide** `/beyonder` shows: `TailDevourerGuide`, with `Cookbook` for the dishes. Texts, numbers and icons come from the wheels, the lists and the
   constants, so most of it changes by itself.
 - **Tests:** `./gradlew runGameTestServer -PtailDevourerTests` runs all of them, `-PonlyTests=tail_devourer_guide*` only those whose name fits. They are in
   `TailDevourer*GameTests`.
@@ -477,7 +477,7 @@ A characteristic of any Sequence. The trait is about half of what its own Beyond
 | Twilight Giant | Everything hurts you 10% less. | You are 3% slower. |
 | Darkness | You see in the dark. | In daylight everything hurts you 3% more. |
 | Chained | Your blows do 1.5 more damage. | Under a full moon everything hurts you 10% more. |
-| Black Emperor | Villagers sell to you 15% cheaper. | Experience comes 5% slower. |
+| Duke Of Entropy | Villagers sell to you 15% cheaper. | Experience comes 5% slower. |
 | Justiciar | You attack 8% faster. | You cannot sneak around the law. Mobs notice you from a quarter further. |
 | Hermit | Spirituality comes back 10% faster. | Something whispers. Every few minutes your head swims for a moment. |
 | Paragon | You dig 10% faster. | You attack 3% slower. |
@@ -702,7 +702,7 @@ file is silent, and the test `tail_devourer_sounds` finds it.
 | Second Law | Eat Corruption takes its disease out whole. Biting a sick body infects until Sequence 4, and Rot cannot be digested before 1 |
 | Everlasting | A voice cannot be swallowed. Persuasion works half as well and not at all on the Ravenous, and from Sequence 4 its Secrets are digested |
 | Error | From Sequence 4 its parasite is digested |
-| Black Emperor, Justiciar, Chaos Mist | Decrees, abolished rules, domains and mists are food for Devour the Seal |
+| Duke Of Entropy, Justiciar, Chaos Mist | Decrees, abolished rules, domains and mists are food for Devour the Seal |
 | Wheel Of Fortune | Fate cannot be eaten. At Sequence 0 it leans your way |
 | Another Tail Devourer | Whoever wins gets all the other's heads as characteristics |
 

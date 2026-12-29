@@ -53,6 +53,7 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('death-armor-gametest')
                 args '--tests', 'circle_of_inevitability:death_armor_*'
             }
+            if (providers.gradleProperty('advancingTests').isPresent()) { args '--tests', 'circle_of_inevitability:advancing_*' }
             if (providers.gradleProperty('ritualTests').isPresent()) { args '--tests', 'circle_of_inevitability:ritual_*' }
             if (providers.gradleProperty('doorPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:key_of_stars_*' }
             if (providers.gradleProperty('cameraTests').isPresent()) { args '--tests', 'circle_of_inevitability:camera_*' }
@@ -76,6 +77,7 @@ minecraft {
             if (providers.gradleProperty('eternalAeonTests').isPresent()) { args '--tests', 'circle_of_inevitability:angel_of_redemption_*' }
             if (providers.gradleProperty('beyonderMobTests').isPresent()) { args '--tests', 'circle_of_inevitability:beyonder_mob_*' }
             if (providers.gradleProperty('redPriestPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:conqueror_*' }
+            if (providers.gradleProperty('justiciarPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:hand_of_order_*' }
             if (providers.gradleProperty('sunTests').isPresent()) { args '--tests', 'circle_of_inevitability:white_angel_*' }
             if (providers.gradleProperty('tyrantTests').isPresent()) {
                 args '--tests', 'circle_of_inevitability:thunder_*'

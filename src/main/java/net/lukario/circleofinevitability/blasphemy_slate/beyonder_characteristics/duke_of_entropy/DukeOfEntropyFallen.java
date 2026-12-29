@@ -1,11 +1,11 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.Feeling;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.Status;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks.Kind;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMausoleums.Mausoleum;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Feeling;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMarks.Kind;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMausoleums.Mausoleum;
 import net.lukario.circleofinevitability.combat.Countdown;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -47,9 +47,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Black Emperor, key 6: the Fallen wheel (Barbarian, Sequence 8). docs/pathways/BLACK_EMPEROR.md, "Key 6 wheel".
+ * Duke Of Entropy, key 6: the Fallen wheel (Barbarian, Sequence 8). docs/pathways/DUKE_OF_ENTROPY.md, "Key 6 wheel".
  *
- *   Raise Mausoleum   (8) a mausoleum rises where you look (BlackEmperorPathwayMausoleums: 2 minutes, +5% attack and
+ *   Raise Mausoleum   (8) a mausoleum rises where you look (DukeOfEntropyMausoleums: 2 minutes, +5% attack and
  *                         defense, Sanctuary, and it brings you back once)
  *   Corrosion         (6) everyone round you turns dark and greedy: enemies lose their discipline, and a rot sets in
  *                         that eats deeper every second until it is cleansed (status/Corrosion)
@@ -61,16 +61,16 @@ import java.util.List;
  *   Mausoleum Salvo   (4) every standing mausoleum fires a gold beam at the enemy you look at (a direct hit)
  *   Mausoleum Blast   (4) every mausoleum near you goes off: heavy damage round each one, and they are gone
  *
- * Sneak opens the wheel; a normal press casts the last pick again (BlackEmperorPathway.recastCost). The mausoleums are
- * the Black Emperor's own: a thief casting this key gets whatever entry comes up, and Step, Salvo and Blast need
- * mausoleums. Exploit and Magnify cost nothing inside your own Entropy field (BlackEmperorPathwaySovereign).
+ * Sneak opens the wheel; a normal press casts the last pick again (DukeOfEntropy.recastCost). The mausoleums are
+ * the Duke Of Entropy's own: a thief casting this key gets whatever entry comes up, and Step, Salvo and Blast need
+ * mausoleums. Exploit and Magnify cost nothing inside your own Entropy field (DukeOfEntropySovereign).
  *
  * A new entry is one .entry(...) line in WHEEL, its settings below and its method; give it a WHEEL_ picture in
- * BlackEmperorPathwayFx (tools/model_gen/prince_of_abolition/icons.py draws them).
+ * DukeOfEntropyFx (tools/model_gen/prince_of_abolition/icons.py draws them).
  */
-public final class BlackEmperorPathwayFallen {
+public final class DukeOfEntropyFallen {
 
-    private BlackEmperorPathwayFallen() {}
+    private DukeOfEntropyFallen() {}
 
     // =========================
     // Settings (cost = spirituality, ticks: 20 = 1 second, distances in blocks; base values before Might)
@@ -188,62 +188,62 @@ public final class BlackEmperorPathwayFallen {
 
     static final AbilityWheel WHEEL = AbilityWheel.create("poa_fallen", "The Fallen")
             .radius(88)
-            .quickCastCooldown(false).quickCastCostBy(BlackEmperorPathway::recastCost)
-            .noCooldownsWhen(BlackEmperorPathway::noCooldowns)
-            .entry("raise_mausoleum", BlackEmperorPathwayFx.WHEEL_RAISE_MAUSOLEUM, "Raise Mausoleum", RAISE_SEQUENCE,
-                    RAISE_COST, RAISE_COOLDOWN, BlackEmperorPathwayFallen::raiseMausoleum)
+            .quickCastCooldown(false).quickCastCostBy(DukeOfEntropy::recastCost)
+            .noCooldownsWhen(DukeOfEntropy::noCooldowns)
+            .entry("raise_mausoleum", DukeOfEntropyFx.WHEEL_RAISE_MAUSOLEUM, "Raise Mausoleum", RAISE_SEQUENCE,
+                    RAISE_COST, RAISE_COOLDOWN, DukeOfEntropyFallen::raiseMausoleum)
             .description("A mausoleum rises where you look: more attack and defense near it, a Sanctuary, and it brings you back once. Each one more costs more.")
-            .costBy((player, cost) -> cost + RAISE_MORE * BlackEmperorPathwayMausoleums.owned(player))
-            .entry("corrosion", BlackEmperorPathwayFx.WHEEL_CORROSION, "Corrosion", CORROSION_SEQUENCE,
-                    CORROSION_COST, CORROSION_COOLDOWN, BlackEmperorPathwayFallen::corrosion)
+            .costBy((player, cost) -> cost + RAISE_MORE * DukeOfEntropyMausoleums.owned(player))
+            .entry("corrosion", DukeOfEntropyFx.WHEEL_CORROSION, "Corrosion", CORROSION_SEQUENCE,
+                    CORROSION_COST, CORROSION_COOLDOWN, DukeOfEntropyFallen::corrosion)
             .description("Everyone around you turns dark and greedy: enemies lose their discipline and miss, and a rot sets in that eats deeper every second until cleansed.")
-            .entry("step", BlackEmperorPathwayFx.WHEEL_STEP, "Step", STEP_SEQUENCE,
-                    STEP_COST, STEP_COOLDOWN, BlackEmperorPathwayFallen::step)
+            .entry("step", DukeOfEntropyFx.WHEEL_STEP, "Step", STEP_SEQUENCE,
+                    STEP_COST, STEP_COOLDOWN, DukeOfEntropyFallen::step)
             .description("Vanish into a gold door and step out of the mausoleum you look at (or the nearest one).")
-            .entry("majesty", BlackEmperorPathwayFx.WHEEL_MAJESTY, "Majesty", MAJESTY_SEQUENCE,
-                    MAJESTY_COST, MAJESTY_COOLDOWN, BlackEmperorPathwayFallen::majesty)
+            .entry("majesty", DukeOfEntropyFx.WHEEL_MAJESTY, "Majesty", MAJESTY_SEQUENCE,
+                    MAJESTY_COST, MAJESTY_COOLDOWN, DukeOfEntropyFallen::majesty)
             .description("Your presence presses down: nearby enemies kneel (no jumping, sprinting or attacking), longer for every two standing orders.")
-            .entry("bestowment", BlackEmperorPathwayFx.WHEEL_BESTOWMENT, "Bestowment", BESTOW_SEQUENCE,
-                    BESTOW_COST, BESTOW_COOLDOWN, BlackEmperorPathwayFallen::bestowment)
+            .entry("bestowment", DukeOfEntropyFx.WHEEL_BESTOWMENT, "Bestowment", BESTOW_SEQUENCE,
+                    BESTOW_COST, BESTOW_COOLDOWN, DukeOfEntropyFallen::bestowment)
             .description("Bestow a feeling on the enemy you look at, picked by what it is: Sluggish, Anxious, Defeated, Rash or Avaricious.")
-            .entry("exploit", BlackEmperorPathwayFx.WHEEL_EXPLOIT, "Exploit", EXPLOIT_SEQUENCE,
-                    EXPLOIT_COST, EXPLOIT_COOLDOWN, BlackEmperorPathwayFallen::exploit)
+            .entry("exploit", DukeOfEntropyFx.WHEEL_EXPLOIT, "Exploit", EXPLOIT_SEQUENCE,
+                    EXPLOIT_COST, EXPLOIT_COOLDOWN, DukeOfEntropyFallen::exploit)
             .description("Exploit a state: in the air, you hang and fly a while; at an enemy, its buffs, wards and hiding end early; otherwise your own good effects are stretched.")
-            .free(BlackEmperorPathwaySovereign::inOwnEntropy)
-            .entry("magnify", BlackEmperorPathwayFx.WHEEL_MAGNIFY, "Magnify", MAGNIFY_SEQUENCE,
-                    MAGNIFY_COST, MAGNIFY_COOLDOWN, BlackEmperorPathwayFallen::magnify)
+            .free(DukeOfEntropySovereign::inOwnEntropy)
+            .entry("magnify", DukeOfEntropyFx.WHEEL_MAGNIFY, "Magnify", MAGNIFY_SEQUENCE,
+                    MAGNIFY_COST, MAGNIFY_COOLDOWN, DukeOfEntropyFallen::magnify)
             .description("Your next blow or ability is magnified: more reach, much more damage, and a weakened non-boss dies on the spot. A Connected enemy in view is seized.")
-            .free(BlackEmperorPathwaySovereign::inOwnEntropy)
-            .entry("mausoleum_salvo", BlackEmperorPathwayFx.WHEEL_MAUSOLEUM_SALVO, "Mausoleum Salvo", SALVO_SEQUENCE,
-                    SALVO_COST, SALVO_COOLDOWN, BlackEmperorPathwayFallen::salvo)
+            .free(DukeOfEntropySovereign::inOwnEntropy)
+            .entry("mausoleum_salvo", DukeOfEntropyFx.WHEEL_MAUSOLEUM_SALVO, "Mausoleum Salvo", SALVO_SEQUENCE,
+                    SALVO_COST, SALVO_COOLDOWN, DukeOfEntropyFallen::salvo)
             .description("Every standing mausoleum fires a gold beam at the enemy you look at.")
-            .entry("mausoleum_blast", BlackEmperorPathwayFx.WHEEL_MAUSOLEUM_BLAST, "Mausoleum Blast", BLAST_SEQUENCE,
-                    BLAST_COST, BLAST_COOLDOWN, BlackEmperorPathwayFallen::blast)
+            .entry("mausoleum_blast", DukeOfEntropyFx.WHEEL_MAUSOLEUM_BLAST, "Mausoleum Blast", BLAST_SEQUENCE,
+                    BLAST_COST, BLAST_COOLDOWN, DukeOfEntropyFallen::blast)
             .description("Every mausoleum near you bursts: heavy damage around each one, throwing enemies away. The mausoleums are gone.");
 
     // =========================
     // Ability 6 - The Fallen
     // Sneak: the Fallen wheel. Normal: the last pick again, without the wheel.
     // =========================
-    public static void blackEmperorPathwayFallen(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
-        if (!BlackEmperorPathway.ready(player, bypassClassCheck, FALLEN_SEQUENCE)) return;
+    public static void dukeOfEntropyFallen(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (!DukeOfEntropy.ready(player, bypassClassCheck, FALLEN_SEQUENCE)) return;
         if (player.isShiftKeyDown()) WHEEL.open(player);
         else WHEEL.quickCast(player);
     }
 
     // =========================
     // Raise Mausoleum: a mausoleum rises on the ground where you look (RAISE_RANGE). RAISE_COST, and RAISE_MORE more
-    // for every one you already have. See BlackEmperorPathwayMausoleums for what it does.
+    // for every one you already have. See DukeOfEntropyMausoleums for what it does.
     // =========================
     static AbilityWheel.Result raiseMausoleum(LivingEntity player, ServerLevel sl) {
-        double range = BlackEmperorPathway.range(player, RAISE_RANGE);
+        double range = DukeOfEntropy.range(player, RAISE_RANGE);
         Vec3 aimed = Spells.aimGround(player, sl, range);
         Vec3 ground = aimed == null ? null : Spells.groundNear(player, sl, aimed, 2.0);
         if (ground == null || ground.distanceTo(player.position()) > range + 2.0) {
             Spells.tell(player, Component.literal("There is no ground there to raise a mausoleum on."));
             return AbilityWheel.Result.REFUSED;
         }
-        BlackEmperorPathwayMausoleums.raise(player, sl, ground);
+        DukeOfEntropyMausoleums.raise(player, sl, ground);
         return AbilityWheel.Result.DONE;
     }
 
@@ -257,13 +257,13 @@ public final class BlackEmperorPathwayFallen {
     // Your allies are not touched.
     // =========================
     static AbilityWheel.Result corrosion(LivingEntity player, ServerLevel sl) {
-        double radius = BlackEmperorPathway.area(player, CORROSION_RADIUS);
-        int ticks = BlackEmperorPathway.duration(player, CORROSION_TICKS);
-        BlackEmperorPathwayFx.corrosion(sl, player, radius);
-        BlackEmperorPathwayFx.status(player, Status.CORROSION, ticks);
+        double radius = DukeOfEntropy.area(player, CORROSION_RADIUS);
+        int ticks = DukeOfEntropy.duration(player, CORROSION_TICKS);
+        DukeOfEntropyFx.corrosion(sl, player, radius);
+        DukeOfEntropyFx.status(player, Status.CORROSION, ticks);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), radius)) {
             Corrosion.apply(enemy, player, CORROSION_ROT, CORROSION_ROT_GROWTH);
-            int lasts = BlackEmperorPathwayMarks.put(player, enemy, Kind.CORRUPTED, ticks);
+            int lasts = DukeOfEntropyMarks.put(player, enemy, Kind.CORRUPTED, ticks);
             if (lasts > 0 && enemy instanceof Mob mob) {
                 long until = sl.getGameTime() + lasts;
                 Later.run(sl, 20, () -> greed(player, sl, mob, until));
@@ -274,7 +274,7 @@ public final class BlackEmperorPathwayFallen {
 
     /** Once a second while Corrupted: a mob may lash out at a random one nearby, for a second. */
     private static void greed(LivingEntity player, ServerLevel sl, Mob mob, long until) {
-        if (!mob.isAlive() || mob.level() != sl || sl.getGameTime() >= until || !BlackEmperorPathwayMarks.has(mob, Kind.CORRUPTED)) return;
+        if (!mob.isAlive() || mob.level() != sl || sl.getGameTime() >= until || !DukeOfEntropyMarks.has(mob, Kind.CORRUPTED)) return;
         if (mob.getRandom().nextFloat() < CORROSION_TURN) {
             List<LivingEntity> near = new ArrayList<>();
             for (LivingEntity other : Spells.livingAround(player, sl, mob.position(), CORROSION_TURN_REACH)) {
@@ -289,7 +289,7 @@ public final class BlackEmperorPathwayFallen {
 
     // =========================
     // Step: look at a mausoleum (STEP_RANGE, within STEP_AIM degrees of the crosshair; with none in view, the nearest
-    // one) and you vanish into a gold door and come out of that mausoleum (BlackEmperorPathwayFx.STEP_OUT). Earl of the
+    // one) and you vanish into a gold door and come out of that mausoleum (DukeOfEntropyFx.STEP_OUT). Earl of the
     // Fallen (4): allies within STEP_ALLIES_REACH come with you. Being held from teleporting stops it.
     // =========================
     static AbilityWheel.Result step(LivingEntity player, ServerLevel sl) {
@@ -297,8 +297,8 @@ public final class BlackEmperorPathwayFallen {
             Spells.tell(player, Component.literal("You are held fast; no door opens for you."));
             return AbilityWheel.Result.REFUSED;
         }
-        Mausoleum to = BlackEmperorPathwayMausoleums.aimed(player, BlackEmperorPathway.range(player, STEP_RANGE), STEP_AIM);
-        if (to == null) to = BlackEmperorPathwayMausoleums.nearest(player, player.position());
+        Mausoleum to = DukeOfEntropyMausoleums.aimed(player, DukeOfEntropy.range(player, STEP_RANGE), STEP_AIM);
+        if (to == null) to = DukeOfEntropyMausoleums.nearest(player, player.position());
         if (to == null) {
             Spells.tell(player, Component.literal("You have no mausoleum standing to step to."));
             return AbilityWheel.Result.REFUSED;
@@ -312,12 +312,12 @@ public final class BlackEmperorPathwayFallen {
         Vec3 from = player.position();
         List<LivingEntity> company = new ArrayList<>();
         if (Beyonder.hasSequence(player, STEP_ALLIES_SEQUENCE)) {
-            company.addAll(Spells.alliesAround(player, sl, from, BlackEmperorPathway.area(player, STEP_ALLIES_REACH)));
+            company.addAll(Spells.alliesAround(player, sl, from, DukeOfEntropy.area(player, STEP_ALLIES_REACH)));
         }
-        BlackEmperorPathwayFx.step(sl, player, from, out);
-        Concealment.hide(player, BlackEmperorPathwayFx.STEP_OUT + 2);
+        DukeOfEntropyFx.step(sl, player, from, out);
+        Concealment.hide(player, DukeOfEntropyFx.STEP_OUT + 2);
         Vec3 there = out;
-        Later.run(sl, BlackEmperorPathwayFx.STEP_OUT, () -> {
+        Later.run(sl, DukeOfEntropyFx.STEP_OUT, () -> {
             if (!Spells.casterStillHere(player, sl)) return;
             player.teleportTo(there.x, there.y, there.z);
             player.fallDistance = 0;
@@ -339,29 +339,29 @@ public final class BlackEmperorPathwayFallen {
     // MAJESTY_WEAK_HEALTH stay down MAJESTY_WEAK_TICKS. A mind effect: Iron Will stands up to it.
     // =========================
     static AbilityWheel.Result majesty(LivingEntity player, ServerLevel sl) {
-        double radius = BlackEmperorPathway.area(player, MAJESTY_RADIUS);
-        BlackEmperorPathwayFx.majesty(sl, player, radius);
+        double radius = DukeOfEntropy.area(player, MAJESTY_RADIUS);
+        DukeOfEntropyFx.majesty(sl, player, radius);
         majestyPulse(player, sl, radius);
         return AbilityWheel.Result.DONE;
     }
 
     /** Every enemy within 'radius' kneels as Majesty makes them (Majesty, Coronation's pulses). */
     static void majestyPulse(LivingEntity player, ServerLevel sl, double radius) {
-        int ticks = MAJESTY_TICKS + MAJESTY_PER_ORDERS * (BlackEmperorPathwayOrders.count(player) / 2);
+        int ticks = MAJESTY_TICKS + MAJESTY_PER_ORDERS * (DukeOfEntropyOrders.count(player) / 2);
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, player.position(), radius)) {
             boolean weak = !(enemy instanceof Player) && enemy.getMaxHealth() <= MAJESTY_WEAK_HEALTH;
-            kneel(player, sl, enemy, BlackEmperorPathway.duration(player, weak ? Math.max(ticks, MAJESTY_WEAK_TICKS) : ticks));
+            kneel(player, sl, enemy, DukeOfEntropy.duration(player, weak ? Math.max(ticks, MAJESTY_WEAK_TICKS) : ticks));
         }
     }
 
     /** One enemy kneels for 'ticks' (Majesty, and the Majesty pulse of a Rebirth). */
     public static void kneel(LivingEntity player, ServerLevel sl, LivingEntity enemy, int ticks) {
-        int lasts = BlackEmperorPathwayMarks.put(player, enemy, Kind.KNEELING, ticks);
+        int lasts = DukeOfEntropyMarks.put(player, enemy, Kind.KNEELING, ticks);
         if (lasts <= 0) return;
         Root.apply(enemy, lasts, RootRestriction.JUMP, RootRestriction.ATTACK);
         Spells.keepEffect(enemy, MobEffects.SLOWNESS, KNEEL_SLOW, lasts);
         enemy.setSprinting(false);
-        BlackEmperorPathwayFx.kneel(sl, enemy, lasts, BlackEmperorPathwayMarks.tag(enemy, Kind.KNEELING));
+        DukeOfEntropyFx.kneel(sl, enemy, lasts, DukeOfEntropyMarks.tag(enemy, Kind.KNEELING));
     }
 
     // =========================
@@ -379,16 +379,16 @@ public final class BlackEmperorPathwayFallen {
     //               emerald or diamond lying within AVARICE_REACH; a player deals AVARICE_CUT less
     // =========================
     static AbilityWheel.Result bestowment(LivingEntity player, ServerLevel sl) {
-        LivingEntity target = BlackEmperorPathway.aim(player, sl, BESTOW_RANGE);
+        LivingEntity target = DukeOfEntropy.aim(player, sl, BESTOW_RANGE);
         if (target == null) {
             Spells.tell(player, Component.literal("There is no one before you to give a feeling to."));
             return AbilityWheel.Result.REFUSED;
         }
         Feeling feeling = feelingFor(target);
-        int ticks = BlackEmperorPathway.duration(player, BESTOW_TICKS);
+        int ticks = DukeOfEntropy.duration(player, BESTOW_TICKS);
         Kind kind = kindOf(feeling);
-        BlackEmperorPathwayFx.bestowment(sl, player, target, feeling, ticks, BlackEmperorPathwayMarks.tag(target, kind));
-        Later.run(sl, BlackEmperorPathwayFx.BESTOW_LANDS, () -> {
+        DukeOfEntropyFx.bestowment(sl, player, target, feeling, ticks, DukeOfEntropyMarks.tag(target, kind));
+        Later.run(sl, DukeOfEntropyFx.BESTOW_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
             bestow(player, sl, target, feeling, ticks);
         });
@@ -424,7 +424,7 @@ public final class BlackEmperorPathwayFallen {
 
     /** The feeling takes (when Iron Will does not stop it). */
     private static void bestow(LivingEntity player, ServerLevel sl, LivingEntity target, Feeling feeling, int ticks) {
-        int lasts = BlackEmperorPathwayMarks.put(player, target, kindOf(feeling), ticks);
+        int lasts = DukeOfEntropyMarks.put(player, target, kindOf(feeling), ticks);
         if (lasts <= 0) return;
         switch (feeling) {
             case SLUGGISH -> {
@@ -454,7 +454,7 @@ public final class BlackEmperorPathwayFallen {
 
     /** Once a second while it lasts: Rash is shoved forward, Avaricious runs after valuables. */
     private static void feelingBeat(ServerLevel sl, LivingEntity target, Kind kind) {
-        if (!target.isAlive() || target.level() != sl || !BlackEmperorPathwayMarks.has(target, kind)) return;
+        if (!target.isAlive() || target.level() != sl || !DukeOfEntropyMarks.has(target, kind)) return;
         if (kind == Kind.RASH) {
             Vec3 ahead = target.getLookAngle().multiply(1, 0, 1);
             if (ahead.lengthSqr() > 1.0E-4) Spells.push(target, target.position().subtract(ahead.normalize()), RASH_SHOVE, 0.05);
@@ -498,11 +498,11 @@ public final class BlackEmperorPathwayFallen {
     private static AbilityWheel.Result exploit(ServerPlayer player, ServerLevel sl) {
         boolean inAir = !player.onGround() && !player.isInWater() && !player.isPassenger();
         if (inAir) {
-            if (Beyonder.hasSequence(player, MOON_SEQUENCE) && BlackEmperorPathwaySovereign.inOwnEntropy(player)) moonLeap(player, sl);
+            if (Beyonder.hasSequence(player, MOON_SEQUENCE) && DukeOfEntropySovereign.inOwnEntropy(player)) moonLeap(player, sl);
             else glide(player, sl);
             return AbilityWheel.Result.DONE;
         }
-        LivingEntity target = BlackEmperorPathway.aim(player, sl, STRIP_RANGE);
+        LivingEntity target = DukeOfEntropy.aim(player, sl, STRIP_RANGE);
         if (target != null) strip(player, sl, target);
         else stretch(player, sl);
         return AbilityWheel.Result.DONE;
@@ -511,9 +511,9 @@ public final class BlackEmperorPathwayFallen {
     private static void glide(ServerPlayer player, ServerLevel sl) {
         String tag = "poa_glide_" + player.getId() + "_" + sl.getGameTime();
         Flight.grant(player, GLIDE_TICKS);
-        BlackEmperorPathwayFx.exploitGlide(sl, player, GLIDE_TICKS, tag);
-        BlackEmperorPathwayFx.status(player, Status.EXPLOIT, GLIDE_TICKS);
-        Later.run(sl, GLIDE_TICKS, () -> BlackEmperorPathwayFx.exploitGlideEnd(sl, player, tag));
+        DukeOfEntropyFx.exploitGlide(sl, player, GLIDE_TICKS, tag);
+        DukeOfEntropyFx.status(player, Status.EXPLOIT, GLIDE_TICKS);
+        Later.run(sl, GLIDE_TICKS, () -> DukeOfEntropyFx.exploitGlideEnd(sl, player, tag));
     }
 
     private static void moonLeap(LivingEntity player, ServerLevel sl) {
@@ -522,7 +522,7 @@ public final class BlackEmperorPathwayFallen {
         player.hurtMarked = true;
         player.fallDistance = 0;
         FallGuard.protect(player, 600);
-        BlackEmperorPathwayFx.moonLeap(sl, player);
+        DukeOfEntropyFx.moonLeap(sl, player);
     }
 
     static void strip(LivingEntity player, ServerLevel sl, LivingEntity target) {
@@ -539,7 +539,7 @@ public final class BlackEmperorPathwayFallen {
             if (Glide.isGliding(victim)) Glide.end(victim);
             if (Countdown.isRunning(victim)) Countdown.cancel(victim);
         }
-        BlackEmperorPathwayFx.exploitStrip(sl, player, target);
+        DukeOfEntropyFx.exploitStrip(sl, player, target);
     }
 
     private static void stretch(ServerPlayer player, ServerLevel sl) {
@@ -556,31 +556,31 @@ public final class BlackEmperorPathwayFallen {
             int left = Flight.ticksLeft(player);
             Flight.grant(player, left + Math.min(left, STRETCH_MOST));
         }
-        BlackEmperorPathwaySovereign.stretchCoronation(player, STRETCH_MOST);
-        BlackEmperorPathwayMausoleums.stretchAll(player, STRETCH_MAUSOLEUMS_MOST);
-        BlackEmperorPathwayFx.exploitExtend(sl, player);
+        DukeOfEntropySovereign.stretchCoronation(player, STRETCH_MOST);
+        DukeOfEntropyMausoleums.stretchAll(player, STRETCH_MAUSOLEUMS_MOST);
+        DukeOfEntropyFx.exploitExtend(sl, player);
     }
 
     // =========================
     // Magnify: for MAGNIFY_TICKS your next blow or ability is magnified. While it waits your abilities reach
-    // MAGNIFY_REACH times as far and as wide (BlackEmperorPathway.range, area); the first damage you deal spends it
+    // MAGNIFY_REACH times as far and as wide (DukeOfEntropy.range, area); the first damage you deal spends it
     // (every hit of that same tick counts, so a beam or a blast is magnified whole): MAGNIFY_DAMAGE times the damage,
     // and a non-boss left under MAGNIFY_EXECUTE of its health dies on the spot. A magnified Bribe travels as a thrown
-    // flower and lands as a quake (BlackEmperorPathwayBribes). Cast with a Connected enemy in view (SEIZE_RANGE), it is
+    // flower and lands as a quake (DukeOfEntropyBribes). Cast with a Connected enemy in view (SEIZE_RANGE), it is
     // seized at once: pulled SEIZE_PULL toward you and held SEIZE_HOLD. Free inside your own Entropy field.
     // =========================
     static AbilityWheel.Result magnify(LivingEntity player, ServerLevel sl) {
-        LivingEntity far = Spells.aimEnemy(player, sl, BlackEmperorPathway.range(player, SEIZE_RANGE));
-        if (far != null && BlackEmperorPathwayMarks.from(far, Kind.CONNECTED, player)) seize(player, sl, far);
+        LivingEntity far = Spells.aimEnemy(player, sl, DukeOfEntropy.range(player, SEIZE_RANGE));
+        if (far != null && DukeOfEntropyMarks.from(far, Kind.CONNECTED, player)) seize(player, sl, far);
 
         CompoundTag data = player.getPersistentData();
-        BlackEmperorPathwayFx.magnifyEnd(sl, player, data.getStringOr(MAGNIFY_TAG, ""));      // cast again: one glow
+        DukeOfEntropyFx.magnifyEnd(sl, player, data.getStringOr(MAGNIFY_TAG, ""));      // cast again: one glow
         long until = sl.getGameTime() + MAGNIFY_TICKS;
         String tag = "poa_magnify_" + player.getId() + "_" + sl.getGameTime();
         data.putLong(MAGNIFY_UNTIL, until);
         data.putString(MAGNIFY_TAG, tag);
-        BlackEmperorPathwayFx.magnify(sl, player, MAGNIFY_TICKS, tag);
-        BlackEmperorPathwayFx.status(player, Status.MAGNIFY, MAGNIFY_TICKS);
+        DukeOfEntropyFx.magnify(sl, player, MAGNIFY_TICKS, tag);
+        DukeOfEntropyFx.status(player, Status.MAGNIFY, MAGNIFY_TICKS);
         Later.run(sl, MAGNIFY_TICKS, () -> {
             if (player.getPersistentData().getLongOr(MAGNIFY_UNTIL, 0L) != until) return;
             endMagnify(player, sl);
@@ -589,9 +589,9 @@ public final class BlackEmperorPathwayFallen {
     }
 
     private static void seize(LivingEntity player, ServerLevel sl, LivingEntity target) {
-        BlackEmperorPathwayFx.seize(sl, player, target);
+        DukeOfEntropyFx.seize(sl, player, target);
         Vec3 toward = player.position().subtract(target.position());
-        double pull = Math.min(BlackEmperorPathway.range(player, SEIZE_PULL), toward.length() - 2.0);
+        double pull = Math.min(DukeOfEntropy.range(player, SEIZE_PULL), toward.length() - 2.0);
         if (pull > 0.5 && !Root.has(target, RootRestriction.TELEPORT)) {
             Vec3 spot = target.position().add(toward.normalize().scale(pull));
             Vec3 ground = Spells.groundNear(player, sl, spot, 3.0);
@@ -600,13 +600,13 @@ public final class BlackEmperorPathwayFallen {
                 target.fallDistance = 0;
             }
         }
-        Root.apply(target, BlackEmperorPathway.duration(player, SEIZE_HOLD), RootRestriction.MOVEMENT);
-        BlackEmperorPathwayFx.magnifiedHit(sl, target.position().add(0, target.getBbHeight() * 0.6, 0));
+        Root.apply(target, DukeOfEntropy.duration(player, SEIZE_HOLD), RootRestriction.MOVEMENT);
+        DukeOfEntropyFx.magnifiedHit(sl, target.position().add(0, target.getBbHeight() * 0.6, 0));
     }
 
     /** True while Magnify waits for its blow. */
     static boolean isMagnified(LivingEntity player) {
-        return BlackEmperorPathway.isActive(player, MAGNIFY_UNTIL);
+        return DukeOfEntropy.isActive(player, MAGNIFY_UNTIL);
     }
 
     /** Magnify is spent now (by a hit, or by a Bribe). False if it was not waiting. */
@@ -619,10 +619,10 @@ public final class BlackEmperorPathwayFallen {
 
     private static void endMagnify(LivingEntity player, ServerLevel sl) {
         CompoundTag data = player.getPersistentData();
-        BlackEmperorPathwayFx.magnifyEnd(sl, player, data.getStringOr(MAGNIFY_TAG, ""));
+        DukeOfEntropyFx.magnifyEnd(sl, player, data.getStringOr(MAGNIFY_TAG, ""));
         data.remove(MAGNIFY_UNTIL);
         data.remove(MAGNIFY_TAG);
-        BlackEmperorPathwayFx.statusEnd(player, Status.MAGNIFY);
+        DukeOfEntropyFx.statusEnd(player, Status.MAGNIFY);
     }
 
     /**
@@ -634,8 +634,8 @@ public final class BlackEmperorPathwayFallen {
         boolean sameTick = player.getPersistentData().getLongOr(MAGNIFY_SPENT, -1L) == sl.getGameTime();
         if (!sameTick && !spendMagnify(player, sl)) return amount;
         float magnified = amount * MAGNIFY_DAMAGE;
-        BlackEmperorPathwayFx.magnifiedHit(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
-        if (victim.getMaxHealth() <= BlackEmperorPathway.BOSS_HEALTH
+        DukeOfEntropyFx.magnifiedHit(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
+        if (victim.getMaxHealth() <= DukeOfEntropy.BOSS_HEALTH
                 && victim.getHealth() - magnified < victim.getMaxHealth() * MAGNIFY_EXECUTE) {
             magnified = Math.max(magnified, (victim.getHealth() + victim.getAbsorptionAmount()) * 20f + 100f);   // through any armor
         }
@@ -651,33 +651,33 @@ public final class BlackEmperorPathwayFallen {
 
     // =========================
     // Mausoleum Salvo (a direct hit): every standing mausoleum fires a gold beam at the enemy you look at (SALVO_RANGE),
-    // SALVO_DAMAGE each, BlackEmperorPathwayFx.SALVO_STEP apart. Enemies within SALVO_SHARE of the target share the beams
+    // SALVO_DAMAGE each, DukeOfEntropyFx.SALVO_STEP apart. Enemies within SALVO_SHARE of the target share the beams
     // with it, one each in turn. With no mausoleum standing it does nothing and costs nothing.
     // =========================
     static AbilityWheel.Result salvo(LivingEntity player, ServerLevel sl) {
-        List<Mausoleum> standing = BlackEmperorPathwayMausoleums.standing(player);
+        List<Mausoleum> standing = DukeOfEntropyMausoleums.standing(player);
         if (standing.isEmpty()) {
             Spells.tell(player, Component.literal("You have no mausoleum standing to fire."));
             return AbilityWheel.Result.REFUSED;
         }
-        LivingEntity target = BlackEmperorPathway.aim(player, sl, SALVO_RANGE);
+        LivingEntity target = DukeOfEntropy.aim(player, sl, SALVO_RANGE);
         if (target == null) {
             Spells.tell(player, Component.literal("There is no one in sight for your mausoleums to strike."));
             return AbilityWheel.Result.REFUSED;
         }
         List<LivingEntity> targets = new ArrayList<>();
         targets.add(target);
-        for (LivingEntity near : Spells.enemiesAround(player, sl, target.position(), BlackEmperorPathway.area(player, SALVO_SHARE))) {
+        for (LivingEntity near : Spells.enemiesAround(player, sl, target.position(), DukeOfEntropy.area(player, SALVO_SHARE))) {
             if (near != target) targets.add(near);
         }
         for (int i = 0; i < standing.size(); i++) {
             Mausoleum mausoleum = standing.get(i);
             LivingEntity victim = targets.get(i % targets.size());
-            Later.run(sl, i * BlackEmperorPathwayFx.SALVO_STEP, () -> {
+            Later.run(sl, i * DukeOfEntropyFx.SALVO_STEP, () -> {
                 if (!Spells.casterStillHere(player, sl) || !victim.isAlive() || victim.level() != sl) return;
-                BlackEmperorPathwayFx.salvo(sl, List.of(mausoleum.top()), victim);
+                DukeOfEntropyFx.salvo(sl, List.of(mausoleum.top()), victim);
                 Spells.strike(player, victim, SALVO_DAMAGE);
-                BlackEmperorPathwayFx.salvoHit(sl, victim);
+                DukeOfEntropyFx.salvoHit(sl, victim);
             });
         }
         return AbilityWheel.Result.DONE;
@@ -685,25 +685,25 @@ public final class BlackEmperorPathwayFallen {
 
     // =========================
     // Mausoleum Blast: every standing mausoleum within BLAST_REACH of you goes off. Its seams glow, and at
-    // BlackEmperorPathwayFx.BLAST_LANDS it bursts: BLAST_DAMAGE to every enemy within BLAST_RADIUS of it, thrown away
+    // DukeOfEntropyFx.BLAST_LANDS it bursts: BLAST_DAMAGE to every enemy within BLAST_RADIUS of it, thrown away
     // from it (an enemy caught between two takes both). The mausoleums are gone, orders and all, so Rebirth has less
     // to rise from. With none near it does nothing and costs nothing.
     // =========================
     static AbilityWheel.Result blast(LivingEntity player, ServerLevel sl) {
-        double reach = BlackEmperorPathway.range(player, BLAST_REACH);
+        double reach = DukeOfEntropy.range(player, BLAST_REACH);
         List<Mausoleum> near = new ArrayList<>();
-        for (Mausoleum mausoleum : BlackEmperorPathwayMausoleums.standing(player)) {
+        for (Mausoleum mausoleum : DukeOfEntropyMausoleums.standing(player)) {
             if (mausoleum.ground.distanceTo(player.position()) <= reach) near.add(mausoleum);
         }
         if (near.isEmpty()) {
             Spells.tell(player, Component.literal("You have no mausoleum near enough to set off."));
             return AbilityWheel.Result.REFUSED;
         }
-        double radius = BlackEmperorPathway.area(player, BLAST_RADIUS);
+        double radius = DukeOfEntropy.area(player, BLAST_RADIUS);
         for (Mausoleum mausoleum : near) {
-            BlackEmperorPathwayFx.mausoleumBlast(sl, mausoleum.ground, mausoleum.yaw, radius, mausoleum.tag);
-            Later.run(sl, BlackEmperorPathwayFx.BLAST_LANDS, () -> {
-                if (!BlackEmperorPathwayMausoleums.detonate(mausoleum) || !Spells.casterStillHere(player, sl)) return;
+            DukeOfEntropyFx.mausoleumBlast(sl, mausoleum.ground, mausoleum.yaw, radius, mausoleum.tag);
+            Later.run(sl, DukeOfEntropyFx.BLAST_LANDS, () -> {
+                if (!DukeOfEntropyMausoleums.detonate(mausoleum) || !Spells.casterStillHere(player, sl)) return;
                 Vec3 middle = mausoleum.ground.add(0, 1.0, 0);
                 for (LivingEntity enemy : Spells.enemiesAround(player, sl, middle, radius)) {
                     Spells.strike(player, enemy, BLAST_DAMAGE);

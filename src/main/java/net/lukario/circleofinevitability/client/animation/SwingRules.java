@@ -32,12 +32,12 @@ public final class SwingRules {
 
     /** A twelve-swing imperial sword chain; resets after two seconds. */
     public static final SwingRule PRINCE_OF_ABOLITION_SWORD = SwingRule.of(
-            (player, held) -> hasPathway(player, "Black Emperor") && held.is(ItemTags.SWORDS),
+            (player, held) -> hasPathway(player, "Duke Of Entropy") && held.is(ItemTags.SWORDS),
             40,
-            BlackEmperorSwordSwings.IMPERIAL_DRAW, BlackEmperorSwordSwings.SILK_RETURN, BlackEmperorSwordSwings.ROYAL_LUNGE,
-            BlackEmperorSwordSwings.GUILLOTINE, BlackEmperorSwordSwings.CROWN_LIFT, BlackEmperorSwordSwings.ECLIPSE_SWEEP,
-            BlackEmperorSwordSwings.OBLIQUE_RISE, BlackEmperorSwordSwings.SOVEREIGN_FALL, BlackEmperorSwordSwings.NEEDLE_DECREE,
-            BlackEmperorSwordSwings.LOW_REPRISAL, BlackEmperorSwordSwings.ASCENDANT_REAP, BlackEmperorSwordSwings.ABOLITION_FINISH);
+            DukeOfEntropySwordSwings.IMPERIAL_DRAW, DukeOfEntropySwordSwings.SILK_RETURN, DukeOfEntropySwordSwings.ROYAL_LUNGE,
+            DukeOfEntropySwordSwings.GUILLOTINE, DukeOfEntropySwordSwings.CROWN_LIFT, DukeOfEntropySwordSwings.ECLIPSE_SWEEP,
+            DukeOfEntropySwordSwings.OBLIQUE_RISE, DukeOfEntropySwordSwings.SOVEREIGN_FALL, DukeOfEntropySwordSwings.NEEDLE_DECREE,
+            DukeOfEntropySwordSwings.LOW_REPRISAL, DukeOfEntropySwordSwings.ASCENDANT_REAP, DukeOfEntropySwordSwings.ABOLITION_FINISH);
 
     private static final List<SwingRule> RULES = new ArrayList<>();
 

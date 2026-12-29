@@ -301,7 +301,7 @@ public final class SecondLawOffice implements SecondLawPart {
         return office.kind.equals(Organisations.VILLAGE) ? "this village" : "the " + office.name;
     }
 
-    /** 'player' is null in the /sequence guide, which tells nobody in particular. */
+    /** 'player' is null in the /beyonder guide, which tells nobody in particular. */
     static String officeDescription(@Nullable ServerPlayer player) {
         String what = "Choose who you speak for: your team, or the village you stand in"
                 + (player == null ? ", or from Vermin (7) a hostile pack, which takes you for one of its own until you strike it"

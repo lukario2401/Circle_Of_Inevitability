@@ -6,7 +6,7 @@ The Abyss Pathway is one of the Pathways of Lord of the Mysteries (the Devil pat
 
 **Which names are the wiki's and which are mine.** Most entry names come from the wiki (Sulfur-style fire as "poisonous flames", Flame Cage, Hellfire, Acid Swamp, Corrosive Fog, Filthy Illusion, Desire Control, Desire Incarnation, Desire Symbiosis, Shadow-Shift, Mental Shock, Seed of Malice, Devil Worship, Killing Spree, the Language of Foulness words, Blather, Flames of the Abyss, The Corroder, the Abyssal Sea). **Made up because the wiki has no named ability:** Lawless Lunge, Dirty Trick, Sulfur Flame, Blood Ignition, Blood Burst, Tide of Filth, the Offerings counter and the four wheel titles. The wiki gives the Filthy Monarch (1) only its authorities (Filth, Corruption, Corrosion, Flames), the King of Filth and a form, so Tide of Filth is built from those.
 
-Pathway name in code: `"Abyss"` (named after Sequence 0, like `"Black Emperor"` and `"Tyrant"`).
+Pathway name in code: `"Abyss"` (named after Sequence 0, like `"Duke Of Entropy"` and `"Tyrant"`).
 
 **Status: design.** This file is the plan the code will follow. Nothing here is built, and every number is a starting value.
 
@@ -18,11 +18,11 @@ It is a **combat Pathway**: most abilities are one press, one clearly named atta
 
 Colors: venetian red for the Pathway (`0xC80815`, the wiki's symbol color), pale sulfur blue for the Abyss flame (`0x7FD8FF`, core `0xE6FAFF`), abyss black (`0x120A0E`), congealed blood (`0x8A0F1A`) and a sickly filth green-brown (`0x5C5A1E`). The Abyss fire is **pale blue and black, never red-orange**, so it does not look like Red Priest's fire. Soul color (Grazing, Beyonder mobs): sulfur blue `0xB07FD8FF`, not red, because Profane Presbyter's is already crimson.
 
-**World rule (same as Black Emperor and Tyrant): nothing here breaks or places real blocks.** Lava, swamps, sludge, fog and kingdoms are statuses with visuals. Fire is a look and a burning status on entities, not real fire on blocks.
+**World rule (same as Duke Of Entropy and Tyrant): nothing here breaks or places real blocks.** Lava, swamps, sludge, fog and kingdoms are statuses with visuals. Fire is a look and a burning status on entities, not real fire on blocks.
 
 ## Depravity (this Pathway's own mechanic)
 
-Fool has stacks, Black Emperor has Order, Tyrant has Rage; the Abyss Pathway has **Depravity**, the wiki's Seed of Depravity.
+Fool has stacks, Duke Of Entropy has Order, Tyrant has Rage; the Abyss Pathway has **Depravity**, the wiki's Seed of Depravity.
 
 - **A Seed** is a mark on an enemy, put there by your abilities (each entry below says "+N Seeds"). Up to **5 Seeds** per enemy, yours only (another Abyss Beyonder's Seeds do not count for you). One wears off every 6 seconds once you stop planting. Stored with `Marks.add(target, player, "filthy_monarch_depravity", 5, 120)`.
 - **What a Seed does by itself:** the enemy takes **+4% damage from you** for every Seed (+20% at 5). Shown as small black seed sigils over its head (`SpellFx.overHead` with the count).
@@ -33,7 +33,7 @@ Fool has stacks, Black Emperor has Order, Tyrant has Rage; the Abyss Pathway has
 
 It follows the Fool pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 to 3 are single abilities with a normal and a sneak form. Keys 4 to 7 are wheels (`AbilityWheel`) where every entry has its own Sequence, cost and cooldown.
 
-**Wheels work the Black Emperor way: sneak opens the wheel, a normal press casts the last pick again.** With no pick yet, the normal press opens the wheel. That means in a fight you pick once and then just press the key to keep dealing damage (question 1 if you want the other convention).
+**Wheels work the Duke Of Entropy way: sneak opens the wheel, a normal press casts the last pick again.** With no pick yet, the normal press opens the wheel. That means in a fight you pick once and then just press the key to keep dealing damage (question 1 if you want the other convention).
 
 **Cooldowns, as you asked:**
 
@@ -271,7 +271,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 
 | Part | What it is | Unlocks |
 |---|---|---|
-| `Depravity` (status/) | A thin wrapper over the owner kind of `Marks`: `plant(caster, target, n)`, `count`, `spend` (returns the number and clears), and `bonus(caster, target)` read by one line in the hurt event. Shows the sigils overhead, saved with the entity. Same shape as the Black Emperor's `Orders` and Tyrant's `Rage`. | Every Seed, Die, Blasphemy, Blast, Blather, Corrupting Voice |
+| `Depravity` (status/) | A thin wrapper over the owner kind of `Marks`: `plant(caster, target, n)`, `count`, `spend` (returns the number and clears), and `bonus(caster, target)` read by one line in the hurt event. Shows the sigils overhead, saved with the entity. Same shape as the Duke Of Entropy's `Orders` and Tyrant's `Rage`. | Every Seed, Die, Blasphemy, Blast, Blather, Corrupting Voice |
 | `AbyssFire` (combat/) | The one place that knows what the Abyss flame does, as `Shock` does for lightning: `AbyssFire.strike(caster, target, damage, burnTicks)` puts burn, poison and (from Sequence 1) Corrosion on it; fire-only defenses (Fire Resistance, water) stop only the burn share; damage credited with `DamageFx.credit`. | Sulfur Flame, Fireball, Sword of Lava, Hellfire, Flames of the Abyss, Cage, Eruption |
 | `FoulTongue` (this Pathway) | "Say a word": picks the target (looked at; from Blatherer the marked one at twice the range through walls), refuses while Silenced, plays the sound. | The whole Foul Tongue wheel |
 | `Offerings` (this Pathway) | Counter of kills in the last 60 seconds, 5 at most, with its `HudCounter`. | Killing Spree, Devil Worship |
@@ -288,7 +288,7 @@ For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `Seven
 
 ## What needs looks, sounds and pictures
 
-Modelled on `BlackEmperorPathwayFx`: one `AbyssFx` that only shows things. The shared ones: the pale blue sulfur flame (jet, ball, pillar, cage bars), the black liquid and sludge (shadows, Desire Incarnation, the Tide), the corrupted black fog, the Seed sigil, the Devil Form (horns, wings of blue flame, black skin) and its Demon Form version, the Devil's projection, the filth phantoms, the congealed blood spray, the corrosion beam, the kingdom shell, the Abyss form (a silhouette that changes), the Offerings sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 29.
+Modelled on `DukeOfEntropyFx`: one `AbyssFx` that only shows things. The shared ones: the pale blue sulfur flame (jet, ball, pillar, cage bars), the black liquid and sludge (shadows, Desire Incarnation, the Tide), the corrupted black fog, the Seed sigil, the Devil Form (horns, wings of blue flame, black skin) and its Demon Form version, the Devil's projection, the filth phantoms, the congealed blood spray, the corrosion beam, the kingdom shell, the Abyss form (a silhouette that changes), the Offerings sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 29.
 
 ## Left out on purpose
 
@@ -310,7 +310,7 @@ Modelled on `BlackEmperorPathwayFx`: one `AbyssFx` that only shows things. The s
 
 ## Questions for Luka
 
-1. **Wheel convention.** I used the Black Emperor's (sneak opens, normal recasts the last pick). Want Demoness's (normal opens, sneak recasts) instead?
+1. **Wheel convention.** I used the Duke Of Entropy's (sneak opens, normal recasts the last pick). Want Demoness's (normal opens, sneak recasts) instead?
 2. **Cooldowns on wheel picks.** I read "no cooldown when recasting the same ability" as: picking from the open wheel has a short cooldown, repeating the same entry has none. Do you want that, or none at all? ("None at all" is one line in code: `.noCooldownsWhen(p -> true)`, as Tyrant and Visionary do.)
 3. **Recast price.** A recast costs the same as the first cast. At Sequence 2 and above that makes spamming limited only by animation. Keep, or make a recast cost more (for example double)?
 4. **Offerings.** Devil Worship is full strength only after recent kills (otherwise half, 10 seconds). Keep, or always full strength?

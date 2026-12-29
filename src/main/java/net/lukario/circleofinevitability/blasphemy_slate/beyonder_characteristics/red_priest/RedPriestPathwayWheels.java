@@ -24,7 +24,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
  * its Sequence (DONE: it went off and the wheel takes the cost; REFUSED: nothing happened, say why), put its numbers
  * at the top of that class, then add one .entry(...).description(...) below and its icon name to
  * tools/model_gen/conqueror/icons.py (or a hand-drawn 32x32 PNG in textures/gui/ability_menus/conqueror/). The
- * /sequence guide picks it up by itself (RedPriestPathwayGuide.details adds the numbers). Nothing else.
+ * /beyonder guide picks it up by itself (RedPriestPathwayGuide.details adds the numbers). Nothing else.
  *
  * The abilities the Red Priest spear lends on its own (RedPriestPathwayHigher) are notCopyable here, so the spear does not
  * list them twice; every other entry is lent by the spear through the ability catalog.

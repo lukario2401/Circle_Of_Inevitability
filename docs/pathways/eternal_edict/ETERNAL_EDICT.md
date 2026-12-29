@@ -24,7 +24,7 @@ hold and the Vow of Silence are the limits. Damage grows 15% for each Sequence p
 | 6 | Fatebending | 4 | `EternalEdictBending`, `EternalEdictForm` (Mythical Form), `DestinyThread` (item) |
 | 7 | Weave, Judge, Gather (9 entries, so it opens as a list) | 3 | `EternalEdictLoom`, `EternalEdictPast`, `EternalEdictBlade`, `EternalEdictJudgement` |
 
-`/sequence guide` shows all of it in the game (`EternalEdictGuide`).
+`/beyonder guide` shows all of it in the game (`EternalEdictGuide`).
 
 ## How it works
 

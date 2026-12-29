@@ -12,21 +12,21 @@ import net.minecraft.world.item.ItemStack;
  * What happens when a player consumes a Beyonder Characteristic (item/BeyonderCharacteristicItem).
  *
  *   No Pathway yet + Sequence 9 of any Pathway       -> they start on that Pathway at Sequence 9. Safe.
- *   Their Pathway, the next Sequence (5 -> 4)         -> they advance, if the current Sequence is 100% digested
- *                                                       (Digestion.requirement). Below that it is refused and kept.
+ *   Their Pathway, the next Sequence (5 -> 4)         -> refused, kept: it has to be brewed into a potion
+ *                                                       (advancing/PotionBrewing).
  *   Their Pathway, their Sequence or a weaker one     -> refused, kept (it can give them nothing).
  *   Their Pathway, more than one Sequence up (5 -> 2) -> a gamble: JUMP_CHANCE_PER_SKIPPED for every Sequence
  *                                                       skipped (5 -> 3 skips one, 5 -> 2 skips two). Also from
  *                                                       no Pathway (anything stronger than Sequence 9).
  *   Another Pathway                                   -> a gamble: PATHWAY_SWITCH_CHANCE if it is their own
  *                                                       Sequence, times JUMP_CHANCE_PER_SKIPPED for every Sequence
- *                                                       it is apart, up or down (at 5: a 5 is 20%, a 4 or a 6 is
- *                                                       10%, a 3 or a 7 is 5%). On success they take the new
+ *                                                       it is apart, up or down (at 5: a 5 is 15%, a 4 or a 6 is
+ *                                                       1.8%, a 3 or a 7 is 0.2%). On success they take the new
  *                                                       Pathway at the stronger of the two Sequences.
  *
  * A gamble that fails: the characteristic is gone and the player dies. They keep their Pathway, Sequence and
  * digestion (SoulCore copies them over on death). Every gamble uses up the characteristic, won or lost.
- * The gambles ignore digestion; only the safe advance asks for it.
+ * The gambles ignore digestion and rituals.
  *
  * Returns of consume(): true if the characteristic was used up (the item shrinks), false if it was refused.
  */
@@ -36,7 +36,7 @@ public final class CharacteristicConsumption {
     // Chances (0..1). To rebalance, change these.
     // =========================
 
-    /** For every Sequence skipped, the chance is multiplied by this: 1 skipped = 50%, 2 = 25%, 3 = 12.5%... */
+    /** For every Sequence skipped, the chance is multiplied by this: 1 skipped = 12%, 2 = 1.4%... */
     public static final double JUMP_CHANCE_PER_SKIPPED = 0.12;
     /** The chance that another Pathway's characteristic takes (before any jump chance). */
     public static final double PATHWAY_SWITCH_CHANCE = 0.15;
@@ -79,7 +79,7 @@ public final class CharacteristicConsumption {
             return false;
         }
 
-        // the safe ones: no Pathway + Sequence 9, or their Pathway's next Sequence
+        // no Pathway + Sequence 9 is safe; their Pathway's next Sequence is the main ingredient of its potion
         if (samePathway && target == current - 1) {
             if (noPathway) {
                 stack.shrink(1);
@@ -88,13 +88,8 @@ public final class CharacteristicConsumption {
                         characteristic.pathway()));
                 return true;
             }
-            if (!Digestion.requirement.isMet(player)) {
-                player.sendSystemMessage(Digestion.requirement.refusal(player));
-                return false;
-            }
-            stack.shrink(1);
-            Digestion.advance(player);               // Sequence - 1, digestion back to 0, the usual message and sound
-            return true;
+            player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.characteristic.brew_it", target));
+            return false;
         }
 
         // the gambles: more than one Sequence up, or another Pathway

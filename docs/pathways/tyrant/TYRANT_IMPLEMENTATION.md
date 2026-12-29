@@ -161,9 +161,9 @@ excluded Mythical Creature Form, Earthquake and Snow Storm remain excluded.
 ## Try it and verify
 
 ```mcfunction
-/sequence pathway @s "Tyrant"
-/sequence set @s 0
-/sequence spirituality @s 100000
+/beyonder pathway @s "Tyrant"
+/beyonder sequence @s 0
+/beyonder spirituality @s 100000
 ```
 
 Sneak + M opens Storm; sneak + L opens Thunder. Build Rage through combat, then sneak + H

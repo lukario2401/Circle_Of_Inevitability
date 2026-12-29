@@ -1,0 +1,19 @@
+{
+  "pathway": "Error",
+  "rules": [
+    {
+      "description": "open 4 chests",
+      "statistic": "minecraft.custom:minecraft.open_chest",
+      "count": 4,
+      "percent": 1,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "sneak for 30 seconds",
+      "statistic": "minecraft.custom:minecraft.sneak_time",
+      "count": 600,
+      "percent": 1,
+      "cooldown_seconds": 60
+    }
+  ]
+}

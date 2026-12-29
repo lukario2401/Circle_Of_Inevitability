@@ -21,7 +21,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door.DoorPathwayTravel.doorPathwayTravel;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwaySpikes;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageMeteor;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorPathwayDisorder;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy.dukeOfEntropyDisorder;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitStars.hermitStars;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonAstronomy.paragonAstronomy;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser.condenserHeavybringer;
@@ -54,7 +54,7 @@ final class SKeyPressAbilityFiveUsed {
         twilightGiantProtection(player,level,serverLevel,false);
         darknessPathwaySpiritCommanding(player,level,serverLevel,false);
         chainedWraith(player,level,serverLevel,false);
-        blackEmperorPathwayDisorder(player,level,serverLevel,false);
+        dukeOfEntropyDisorder(player,level,serverLevel,false);
         hermitStars(player,level,serverLevel,false);
         paragonAstronomy(player,level,serverLevel,false);
         condenserHeavybringer(player,level,serverLevel,false);

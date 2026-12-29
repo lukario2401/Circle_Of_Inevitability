@@ -39,6 +39,12 @@ public final class ModItems {
                     .stacksTo(BeyonderCharacteristicItem.STACK_SIZE)
                     .rarity(Rarity.EPIC)));
 
+    /** One item for every Pathway and Sequence, like the characteristic (ModDataComponents.SEQUENCE_POTION). */
+    public static final RegistryObject<Item> SEQUENCE_POTION = ITEMS.register("sequence_potion",
+            () -> new net.lukario.circleofinevitability.advancing.SequencePotionItem(properties("sequence_potion")
+                    .stacksTo(1).rarity(Rarity.EPIC).usingConvertsTo(Items.GLASS_BOTTLE)
+                    .component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink().build())));
+
     public static final RegistryObject<Item> SUN_BROOCH = ITEMS.register("sun_brooch",
             () -> new SunBroochItem(properties("sun_brooch")
                     .rarity(Rarity.RARE)));
@@ -50,7 +56,7 @@ public final class ModItems {
     /** The Red Priest, the Uniqueness of the Red Priest Pathway: a war spear (item/artifacts/RedPriest). */
     public static final RegistryObject<Item> RED_PRIEST = net.lukario.circleofinevitability.item.artifacts.RedPriest.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.RedPriest.ID).rarity(Rarity.EPIC));
-    /** The Black Emperor, the Uniqueness of the Black Emperor Pathway: a crown (item/artifacts/BlackEmperor). */
+    /** The Black Emperor, a Uniqueness that lends the Duke Of Entropy Pathway's abilities: a crown (item/artifacts/BlackEmperor). */
     public static final RegistryObject<Item> BLACK_EMPEROR = net.lukario.circleofinevitability.item.artifacts.BlackEmperor.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID).rarity(Rarity.EPIC));
     public static final RegistryObject<Item> UNLIT_ROAD = net.lukario.circleofinevitability.item.artifacts.UnlitRoad.UNIQUENESS

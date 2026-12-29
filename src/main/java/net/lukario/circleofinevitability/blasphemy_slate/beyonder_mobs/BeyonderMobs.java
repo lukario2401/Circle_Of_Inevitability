@@ -4,6 +4,7 @@ import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNameUpdates;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SequenceCommands;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyter;
@@ -141,7 +142,7 @@ public final class BeyonderMobs {
         tag.putBoolean(NAMED, name);
         entity.getPersistentData().put(TAG, tag);
         entity.getPersistentData().putBoolean(ROLLED, true);
-        PathwayNameUpdates.markSplit(entity);
+        PathwayNameUpdates.markCurrent(entity);
 
         BeyonderMobRules.Rule.Tier tier = tierFor(entity, clamped);
         boost(entity, Attributes.MAX_HEALTH, HEALTH_ID, tier == null ? 0 : tier.extraHealth());
@@ -208,10 +209,23 @@ public final class BeyonderMobs {
         BeyonderMobRules.Rule rule = BeyonderMobRules.ruleFor(entity);
         if (rule == null || rule.chance() <= 0) return false;
         if (entity.getRandom().nextDouble() >= rule.chance()) return false;
-        String pathway = rule.rollPathway(entity.getRandom());
+        String pathway = pathwayFor(entity, rule);
         int sequence = rule.rollSequence(entity.getRandom());
         if (pathway == null || sequence < 0) return false;
         return make(entity, pathway, sequence);
+    }
+
+    /** The Pathway of the nearest player with one, ATTRACTION_CHANCE of the time, if the Rule allows it; else any of the Rule's. */
+    static String pathwayFor(LivingEntity entity, BeyonderMobRules.Rule rule) {
+        if (entity.getRandom().nextDouble() < BeyonderMobRules.ATTRACTION_CHANCE) {
+            double reach = BeyonderMobRules.ATTRACTION_RADIUS * BeyonderMobRules.ATTRACTION_RADIUS;
+            var near = entity.level().players().stream()
+                    .filter(player -> !player.isSpectator() && player.distanceToSqr(entity) <= reach
+                            && rule.pathways().contains(SoulCore.getPathway(player)))
+                    .min(java.util.Comparator.comparingDouble(player -> player.distanceToSqr(entity)));
+            if (near.isPresent()) return SoulCore.getPathway(near.get());
+        }
+        return rule.rollPathway(entity.getRandom());
     }
 
     /** Clears it and rolls for it again (the command). True if it is a Beyonder now. */

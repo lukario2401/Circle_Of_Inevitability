@@ -29,7 +29,7 @@ Pathway name in code: `"Sublunary Eye"` (the Sequence 0 name, like every pathway
 | Folded Paintings, wall walking | `status/Scrolls` named pouches, `Painting.aged` / `age` / `takeDown`, `status/WallWalk` (all reusable) | See their class comments and SPELL_KIT.md. |
 | Game tests | `SublunaryEyeGameTests` (with `SublunaryEyeGalleryGameTests`, `SublunaryEyeWallWalkGameTests`, `SublunaryEyeExtrasGameTests`) | `./gradlew runGameTestServer -PsublunaryEyeTests` |
 
-Not built yet: a separate `Manifest` part (the share by Sequence is `SublunaryEyeFiction.share`), Painted Face hiding the name tag, and an `SublunaryEyeGuide` for `/sequence`.
+Not built yet: a separate `Manifest` part (the share by Sequence is `SublunaryEyeFiction.share`), Painted Face hiding the name tag, and an `SublunaryEyeGuide` for `/beyonder`.
 
 ## Theme
 

@@ -1,6 +1,6 @@
 # Error Pathway
 
-Gameplay implementation based on the [Error Pathway abilities](https://lordofthemysteries.fandom.com/wiki/Error_Pathway/Abilities), using the same server spell tools, wheel menus, costs and cleanup conventions as Twilight Giant, Black Emperor and Justiciar. Sequence numbers decrease as power increases. This is a Minecraft adaptation of the progression, rather than a simulation of every narrative application of theft.
+Gameplay implementation based on the [Error Pathway abilities](https://lordofthemysteries.fandom.com/wiki/Error_Pathway/Abilities), using the same server spell tools, wheel menus, costs and cleanup conventions as Twilight Giant, Duke Of Entropy and Justiciar. Sequence numbers decrease as power increases. This is a Minecraft adaptation of the progression, rather than a simulation of every narrative application of theft.
 
 ## Keys
 

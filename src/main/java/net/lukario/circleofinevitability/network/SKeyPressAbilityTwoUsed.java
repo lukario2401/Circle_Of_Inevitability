@@ -21,7 +21,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwayDoor;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageFlame;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway.errorPathwayAbility2;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorPathwayBruteForce;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy.dukeOfEntropyBruteForce;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit.hermitWeakPointStrike;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon.paragonSurvey;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser.condenserStarSacrifice;
@@ -54,7 +54,7 @@ final class SKeyPressAbilityTwoUsed {
         twilightGiantGladiatorsFlurry(player,level,serverLevel,false);
         darknessPathwayMidnightPoem(player,level,serverLevel,false);
         chainedMoonstruck(player,level,serverLevel,false);
-        blackEmperorPathwayBruteForce(player,level,serverLevel,false);
+        dukeOfEntropyBruteForce(player,level,serverLevel,false);
         hermitWeakPointStrike(player,level,serverLevel,false);
         paragonSurvey(player,level,serverLevel,false);
         condenserStarSacrifice(player,level,serverLevel,false);

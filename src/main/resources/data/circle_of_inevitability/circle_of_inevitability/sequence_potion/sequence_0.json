@@ -1,0 +1,13 @@
+{
+  "sequence": 0,
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 3
+    },
+    {
+      "item": "minecraft:dragon_egg",
+      "count": 1
+    }
+  ]
+}

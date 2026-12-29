@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
@@ -53,8 +53,8 @@ public final class LawCatchesUpDrawback implements UniquenessDrawback {
     public void verdict(Wielder w) {
         ServerPlayer player = w.player();
         float amount = w.at(damage);
-        BlackEmperorPathwayFx.verdict(w.level(), player, player);
-        Later.run(w.level(), BlackEmperorPathwayFx.VERDICT_LANDS, () -> {
+        DukeOfEntropyFx.verdict(w.level(), player, player);
+        Later.run(w.level(), DukeOfEntropyFx.VERDICT_LANDS, () -> {
             if (!player.isAlive()) return;
             w.hurt(amount);
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 3));

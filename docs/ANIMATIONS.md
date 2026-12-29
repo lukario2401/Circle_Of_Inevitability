@@ -5,9 +5,9 @@ that replace vanilla's up-and-down arm swing, in first person and in third perso
 only: damage, cooldowns, attack speed and hit detection are untouched. All code is client-only and
 lives in `src/main/java/net/lukario/circleofinevitability/client/animation/`.
 
-**Error** cycles through the eight shared presets and **Black Emperor** has twelve dedicated
+**Error** cycles through the eight shared presets and **Duke Of Entropy** has twelve dedicated
 swings; both require a sword (`minecraft:swords` item tag). See [CUSTOM_SWING_IMPLEMENTATION.md](CUSTOM_SWING_IMPLEMENTATION.md)
-for the Black Emperor choreography.
+for the Duke Of Entropy choreography.
 
 For immediate in-game edits, repeat playback, held poses, save/load and Java export, start with
 [Live sword swing tuning](SWING_TUNING.md). The Java definitions below provide the compiled defaults;
@@ -46,7 +46,7 @@ client overrides take precedence until reset.
 | File | What it is |
 | --- | --- |
 | `SwingAnimation` | One swing: id, length in ticks, mirror flag, keyframes. Also `Easing` and `Pose`. Pure data. |
-| `SwingAnimations` | Registry and compiled global defaults/shared presets; Black Emperor definitions live in `BlackEmperorSwordSwings`. |
+| `SwingAnimations` | Registry and compiled global defaults/shared presets; Duke Of Entropy definitions live in `DukeOfEntropySwordSwings`. |
 | `SwingTuning` / `SwingAnimationEdits` | Client overrides, validated edits, JSON persistence and Java export. |
 | `SwingRule` | Interface: condition on (player, main-hand stack) + sequence of swing ids + reset time. |
 | `SwingRules` | The registered rules (first match wins) and helpers (`hasPathway`, `pathwayOf`). |
@@ -235,7 +235,7 @@ public static final SwingRule HAND_OF_ORDER_AXE = SwingRule.of(
 
 ## Link a rule to a MeleeCombos step
 
-The selection layer does not depend on `MeleeCombos`. Error and Black Emperor
+The selection layer does not depend on `MeleeCombos`. Error and Duke Of Entropy
 have both a client sword-swing rule and a separate server hit combo.
 Two ways to line the animations up with a combo's steps:
 
@@ -380,9 +380,9 @@ one-line change in `ThirdPersonSwing` (the `current != ITEM && current != EMPTY`
 - Server hit slashes and client sword animations advance independently. Misses, weak attacks and
   different viewer histories can make their sequences differ; trails are not attached to the blade.
 
-## Black Emperor variants
+## Duke Of Entropy variants
 
-`BlackEmperorSwordSwings.java` contains twelve dedicated animations registered by `SwingAnimations`.
+`DukeOfEntropySwordSwings.java` contains twelve dedicated animations registered by `SwingAnimations`.
 See [the implementation guide](CUSTOM_SWING_IMPLEMENTATION.md#prince-choreography-and-previews)
 for their order and preview IDs. These use a softer `OUT` cut easing, smaller hand paths and
 restrained body yaw; the shared presets above remain the Error animations.

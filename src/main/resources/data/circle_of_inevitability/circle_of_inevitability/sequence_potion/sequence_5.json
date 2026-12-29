@@ -1,0 +1,13 @@
+{
+  "sequence": 5,
+  "ingredients": [
+    {
+      "item": "minecraft:ender_eye",
+      "count": 2
+    },
+    {
+      "item": "circle_of_inevitability:ritual_blood_vial",
+      "count": 1
+    }
+  ]
+}

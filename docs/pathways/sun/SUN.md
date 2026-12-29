@@ -1,7 +1,7 @@
 # Sun Pathway
 
 All 29 abilities are implemented, with seven keys and no ability cooldowns. Select the pathway with
-`/sequence pathway <player> "Sun"`, then choose an unlocked Sequence using the standard commands.
+`/beyonder pathway <player> "Sun"`, then choose an unlocked Sequence using the standard commands.
 
 | Key | Unlock | Normal press | Sneak press |
 | --- | --- | --- | --- |

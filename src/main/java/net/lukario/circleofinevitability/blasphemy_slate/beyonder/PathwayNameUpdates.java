@@ -16,31 +16,33 @@ import net.minecraftforge.fml.common.Mod;
  * it saved under an old Pathway name (its Pathway, studied and recorded abilities, souls, contracts...) moves to the
  * new one, before anything reads it. Items look after themselves: BeyonderCharacteristic's codec and StoredAbilities.
  *
- * One name changed hands on 2026-12-23: for a few hours "Second Law" was today's Left Hand Of Decay, and since then it is
- * a Pathway of its own. Whoever was saved in between has no SPLIT mark yet, and becomes a Left Hand Of Decay once.
+ * Some names changed hands (PathwayNames.HANDED_OVER): "Second Law" was today's Left Hand Of Decay, "Black Emperor" was
+ * today's Duke Of Entropy. Whoever was saved before that does not have the handover's mark yet, and moves over once.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID)
 public final class PathwayNameUpdates {
 
-    private static final String SPLIT = "coi_second_law_split";
-
     private PathwayNameUpdates() {}
 
-    /** From here on "Second Law" in what this one saved means the Pathway of today. */
-    public static void markSplit(LivingEntity entity) {
+    /** From here on every name in what this one saved means the Pathway that has it today. */
+    public static void markCurrent(LivingEntity entity) {
+        for (PathwayNames.HandedOver one : PathwayNames.HANDED_OVER) mark(entity, one.mark());
+    }
+
+    private static void mark(LivingEntity entity, String mark) {
         CompoundTag data = entity.getPersistentData();
         if (!(entity instanceof Player)) {
-            data.putBoolean(SPLIT, true);
+            data.putBoolean(mark, true);
             return;
         }
         CompoundTag kept = data.getCompoundOrEmpty(ServerPlayer.PERSISTED_NBT_TAG);        // the part a death does not wipe
-        kept.putBoolean(SPLIT, true);
+        kept.putBoolean(mark, true);
         data.put(ServerPlayer.PERSISTED_NBT_TAG, kept);
     }
 
-    private static boolean isSplit(LivingEntity entity) {
+    private static boolean isMarked(LivingEntity entity, String mark) {
         CompoundTag data = entity.getPersistentData();
-        return (entity instanceof Player ? data.getCompoundOrEmpty(ServerPlayer.PERSISTED_NBT_TAG) : data).getBooleanOr(SPLIT, false);
+        return (entity instanceof Player ? data.getCompoundOrEmpty(ServerPlayer.PERSISTED_NBT_TAG) : data).getBooleanOr(mark, false);
     }
 
     @SubscribeEvent(priority = Priority.HIGHEST)
@@ -48,9 +50,11 @@ public final class PathwayNameUpdates {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof LivingEntity living)) return;
         CompoundTag saved = living.getPersistentData();
         boolean changed = false;
-        if (!isSplit(living)) {
-            changed = PathwayNames.splitSecondLaw(saved);
-            if (changed || living instanceof Player) markSplit(living);
+        for (PathwayNames.HandedOver one : PathwayNames.HANDED_OVER) {
+            if (isMarked(living, one.mark())) continue;
+            boolean moved = PathwayNames.handOver(one, saved);
+            if (moved || living instanceof Player) mark(living, one.mark());
+            changed |= moved;
         }
         if (!(changed | PathwayNames.migrate(saved))) return;
         if (!(living instanceof Player)) BeyonderMobs.rename(living);

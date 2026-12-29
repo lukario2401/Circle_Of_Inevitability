@@ -65,14 +65,14 @@ public record RitualDeity(String name, Identifier icon, String domain, Holder<It
         return slot == 0 ? task : rotation.get(slot - 1);
     }
 
-    static int stock(ServerPlayer player, Holder<Item> item) {
+    public static int stock(ServerPlayer player, Holder<Item> item) {
         var offhand = player.getOffhandItem();
         int carried = player.getInventory().getNonEquipmentItems().stream()
                 .filter(stack -> stack.is(item)).mapToInt(stack -> stack.getCount()).sum();
         return carried + (offhand.is(item) ? offhand.getCount() : 0);
     }
 
-    static boolean pay(ServerPlayer player, Holder<Item> item, int count) {
+    public static boolean pay(ServerPlayer player, Holder<Item> item, int count) {
         if (stock(player, item) < count) return false;
         for (var stack : player.getInventory().getNonEquipmentItems()) {
             if (!stack.is(item)) continue;
