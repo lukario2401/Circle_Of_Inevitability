@@ -51,7 +51,7 @@ import java.util.function.Predicate;
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class Enclosure {
+public final class Enclosure implements Works.Work {
 
     /** Someone walked out at 'from' and was put back in at 'to'. */
     @FunctionalInterface
@@ -173,14 +173,26 @@ public final class Enclosure {
     // Inside
     // =========================
 
-    private boolean covers(Vec3 at) {
+    // ---------- as a work (combat/Works) ----------
+
+    private final Works.Reading reading = new Works.Reading();
+
+    static List<Enclosure> standing(ServerLevel sl) { return OPEN.stream().filter(open -> !open.closed && open.level == sl).toList(); }
+
+    @Override public String kind() { return "cage"; }
+    @Override public LivingEntity owner() { return owner; }
+    @Override public String name() { return name; }
+    @Override public Works.Reading reading() { return reading; }
+    @Override public void endWork() { end(); }
+
+    @Override public boolean covers(Vec3 at) {
         double dx = at.x - center.x, dz = at.z - center.z;
         return dx * dx + dz * dz <= radius * radius && at.y >= center.y - 2.0 && at.y <= center.y + height;
     }
 
     private boolean isKept(LivingEntity entity) {
-        if (!entity.isAlive() || entity == owner || immune(entity)) return false;
-        return keeps != null ? keeps.test(entity) : Spells.isEnemy(owner, entity);
+        if (!entity.isAlive() || entity == owner && !reading.isTurned() || reading.spares(entity) || immune(entity)) return false;
+        return reading.during(owner, () -> keeps != null && !reading.isTurned() ? keeps.test(entity) : Spells.isEnemy(owner, entity));
     }
 
     private void tick() {

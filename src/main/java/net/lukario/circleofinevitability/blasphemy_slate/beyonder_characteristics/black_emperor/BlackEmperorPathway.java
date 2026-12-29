@@ -15,8 +15,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * The Black Emperor Pathway: everybody keeps to the rules, and you are the only one who has read them. Not the Duke Of Entropy, which is the
- * old pathway of that name, and not the crown (item/artifacts/BlackEmperor). Built so far: keys 1 (Lawyer 9), 2 (Barbarian 8), 3 (Briber 7),
- * 4 (Baron of Corruption 6) and 5 (Mentor of Disorder 5).
+ * old pathway of that name, and not the crown (item/artifacts/BlackEmperor). Keys 1 (Lawyer 9), 2 (Barbarian 8), 3 (Briber 7),
+ * 4 (Baron of Corruption 6), 5 (Mentor of Disorder 5), 6 (Earl of the Fallen 4, Frenzied Mage 3) and 7 (Duke of Entropy 2, Prince of Abolition 1, Black Emperor 0).
  *
  *   DisorderMeter, EntropyMeter    the two meters anybody can have (a new stage of Entropy: EntropyMeter.stage)
  *   Misfires                       what goes wrong at which Disorder (a new misfire: Misfires.add)
@@ -32,6 +32,12 @@ import net.minecraft.world.level.Level;
  *   Magnify                        key 6: every deed that can be magnified
  *   Moods, OldLaws                 key 6: Bestow (one more state of mind: Moods.add), Demarcate (one more law: OldLaws.add)
  *   Forms, Rank                    key 6: the Mythical Forms; Have a Seat and Stature
+ *   Ruin                           key 7: Let It Fall Apart, Twist the Rule, To the Moon
+ *   Definitions, Bonds             key 7: Define (one more: Definitions.add), Strike It Out (one more line: Bonds.add)
+ *   WorldTwists, Autocracy         key 7: Distort the World (one more: WorldTwists.add), One Rule for Everyone and Out of All Order
+ *   LawPairs                       key 7: Order Hell (one more pair of laws: LawPairs.add)
+ *   Mausoleums, Resurrection       key 7: the nine buildings, and what they are for; Oddities (one more: Oddities.add)
+ *   BlackEmperorMobs, -Guide       the creatures of this Pathway; what /beyonder guide says
  *   Strata, Demigod                what one has from Sequence 4 without doing anything
  *   WorldLaw, WorldLoopholes       the loopholes in the world's law, each with its switch in the config
  *   Standing                       weight: how much more somebody is than somebody else
@@ -48,7 +54,7 @@ public final class BlackEmperorPathway {
     /** Tarnished gold, the Pathway's colour. */
     public static final int GOLD = 0xFF9C7A2E;
 
-    static final int LAWYER = 9, BARBARIAN = 8, BRIBER = 7, BARON = 6, MENTOR = 5, EARL = 4, MAGE = 3;
+    static final int LAWYER = 9, BARBARIAN = 8, BRIBER = 7, BARON = 6, MENTOR = 5, EARL = 4, MAGE = 3, DUKE = 2, PRINCE = 1, EMPEROR = 0;
     /** Every Sequence past the one an ability unlocks at makes its damage this much stronger. */
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
@@ -151,13 +157,38 @@ public final class BlackEmperorPathway {
             .description(player -> "Draw a border 24 blocks around you for a minute and choose " + OldLaws.most(player) + " of nine old laws. In here they are read your way. The key alone draws it with the laws you chose last.")
             .opens(OldLaws::open).notCopyable()
             .entry("mythical_form", icon("mythical_form"), "Mythical Form", EARL, 12000, 0, Forms::mythicalForm)
-            .description(player -> isBlackEmperor(player, MAGE)
-                    ? "Six arms, 5 blocks tall, for 45 seconds. 40% less damage, every blow strikes twice, and your lower hands hold two of those you strike. Use it again to end it."
-                    : "Black fur, four arms, 3 blocks tall, for 30 seconds. Your face is still yours. 40% less damage, and every blow strikes twice. Use it again to end it.").notCopyable()
+            .description(Forms::describes)
+            .opens(Forms::open).notCopyable()
             .entry("have_a_seat", icon("have_a_seat"), "Have a Seat", MAGE, 20000, 0, Rank::haveASeat)
             .description("Every enemy within 24 blocks over whom you have any weight sits down for 3 seconds and takes 15 damage for each point of weight. The undead take double.")
             .entry("stature", icon("stature"), "Stature", MAGE, 22000, 0, Rank::stature)
             .description("Dignity takes up room. For 40 seconds you are two and a half times your size, reach 3 blocks further, hit 40% harder, and your weight is 1 higher.").notCopyable();
+
+    static final AbilityWheel EMPEROR_KEY = wheel("black_emperor_autocracy", "Entropy, Definition, Autocracy")
+            .entry("let_it_fall_apart", icon("let_it_fall_apart"), "Let It Fall Apart", DUKE, 26000, 0, Ruin::letItFallApart)
+            .description("Look at an enemy: 1 Disorder and 3 Entropy a second for 20 seconds. At the ground: 24 blocks where things wear out ten times as fast, walls crumble and everyone rots. At a field, a dome, a law or a cage: it falls on whoever made it, for 80.")
+            .entry("twist_the_rule", icon("twist_the_rule"), "Twist the Rule", DUKE, 28000, 0, Ruin::twistTheRule)
+            .description("A field, domain, decree, creed or law of somebody up to your Sequence stays where it is, but reads in your favour from now on. Of a stronger one only you are excepted.").notCopyable()
+            .entry("to_the_moon", icon("to_the_moon"), "To the Moon", DUKE, 24000, 0, Ruin::toTheMoon)
+            .description("One jump to wherever you look within 256 blocks, and 80 damage within 8 blocks. Look at the moon instead, and you stand on it for up to 20 seconds and choose from above where you come down.").notCopyable()
+            .free(Ruin::isUp)
+            .entry("define", icon("define"), "Define", PRINCE, 42000, 0, Definitions::define)
+            .description(player -> "For 40 seconds a thing is what you say it is. " + (Definitions.most(player) == 1 ? "One definition" : "Three definitions") + " at a time. The key says: " + Definitions.chosenName(player) + ". Pick it here to choose another.")
+            .costBy((player, cost) -> Forms.wears(player) ? cost / 2 : cost)
+            .opens(Definitions::open).notCopyable()
+            .entry("strike_it_out", icon("strike_it_out"), "Strike It Out", PRINCE, Bonds.STRIKE_COST, 0, Bonds::strikeItOut)
+            .description("Cross out the line between two things that belong together, for 30 seconds, players and bosses 10. A list shows what can be struck out on whoever you look at.").notCopyable()
+            .entry("distort_the_world", icon("distort_the_world"), "Distort the World", EMPEROR, 56000, 0, WorldTwists::distort)
+            .description(player -> "For 45 seconds, within 96 blocks, one thing about the world is not what it was. The key distorts: " + WorldTwists.chosenName(player) + ". Pick it here to choose another.")
+            .opens(WorldTwists::open).notCopyable()
+            .entry("one_rule_for_everyone", icon("one_rule_for_everyone"), "One Rule for Everyone", EMPEROR, 60000, 0, Autocracy::oneRule)
+            .description("For 20 seconds whatever you do to one enemy with keys 3 to 6 happens to all of them within 48 blocks.").notCopyable()
+            .entry("out_of_all_order", icon("out_of_all_order"), "Out of All Order", EMPEROR, 66000, 0, Autocracy::outOfAllOrder)
+            .description("For 15 seconds every enemy within 64 blocks goes to 15 Disorder and gains 30 Entropy. Every field, law, creed and contract in there ends, on every side. Yours too, except your mausoleums.").notCopyable()
+            .entry("order_hell", icon("order_hell"), "Order Hell", EMPEROR, 72000, 0, LawPairs::orderHell)
+            .description("For 60 seconds your law is in force 64 blocks around you, and it contradicts itself. Every 15 seconds the next pair is read out. Whoever breaks one takes 25 a second, players 8, bosses 5, and your side heals from it. Every pair has a loophole.").notCopyable()
+            .entry("raise_a_mausoleum", icon("raise_a_mausoleum"), "Raise a Mausoleum", EMPEROR, Mausoleums.COST, 0, Mausoleums::raise)
+            .description("One of nine, 128 blocks apart. A black step pyramid grows here for 5 minutes, or a hidden chamber under the ground if you sneak. It holds an old law, is a way to the others, and you rise from it when you are killed. Beside one of yours: take it down again.").notCopyable();
 
     private static AbilityWheel frenzyList() {
         AbilityWheel wheel = AbilityWheel.create("black_emperor_frenzy", "Frenzy").pathway(PATHWAY).noCooldowns().asList(true);
@@ -166,8 +197,11 @@ public final class BlackEmperorPathway {
     }
 
     static {
-        for (AbilityWheel key : java.util.List.of(LAWYER_KEY, BARBARIAN_KEY, BRIBER_KEY, BARON_KEY, MENTOR_KEY, EARL_KEY, FRENZY_LIST))
-            key.onCast((player, sl, entry) -> { if (isBlackEmperor(player, LAWYER) && !entry.key().equals("spill")) DisorderMeter.add(null, player, 1); });     // each of yours feeds your own meter
+        for (AbilityWheel key : java.util.List.of(LAWYER_KEY, BARBARIAN_KEY, BRIBER_KEY, BARON_KEY, MENTOR_KEY, EARL_KEY, FRENZY_LIST, EMPEROR_KEY))
+            key.onCast((player, sl, entry) -> {
+                if (isBlackEmperor(player, LAWYER) && !entry.key().equals("spill")) DisorderMeter.add(null, player, 1);
+                if (key != LAWYER_KEY && key != BARBARIAN_KEY && key != EMPEROR_KEY) Autocracy.casts(player, sl, key, entry);
+            });     // each of yours feeds your own meter
         Misfires.init();
         BlackEmperorPassives.init();
         Lawyer.init();
@@ -184,6 +218,13 @@ public final class BlackEmperorPathway {
         OldLaws.init();
         Demigod.init();
         WorldLoopholes.init();
+        BlackEmperorPassives.initHigher();
+        Definitions.init();
+        Bonds.init();
+        WorldTwists.init();
+        LawPairs.init();
+        Resurrection.init();
+        Oddities.init();
         net.lukario.circleofinevitability.combat.AirSwings.on(player -> { if (isBlackEmperor(player, EARL)) Magnify.atTheAir(player, (ServerLevel) player.level()); });
         net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem.addCooldownRule((player, stack) -> Magnify.uses(player) ? 2 : 1);
         net.lukario.circleofinevitability.status.Silence.addCastsThrough((player, key) -> key == 5 && Mentor.goesThrough(player));
@@ -223,6 +264,11 @@ public final class BlackEmperorPathway {
     /** Key 6: the list of Exploit and Rank. */
     public static void blackEmperorExploit(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, EARL)) EARL_KEY.press(player);
+    }
+
+    /** Key 7: the list of Entropy, Definition, Autocracy. */
+    public static void blackEmperorAutocracy(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, DUKE)) EMPEROR_KEY.press(player);
     }
 
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {

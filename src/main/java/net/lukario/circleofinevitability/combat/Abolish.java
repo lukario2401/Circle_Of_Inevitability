@@ -63,7 +63,7 @@ import java.util.function.IntConsumer;
  * holds(...), or a line in tick(...) for what happens every tick to those under it.
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class Abolish {
+public final class Abolish implements Works.Work {
 
     public enum Side { OURS, THEIRS }
 
@@ -174,6 +174,19 @@ public final class Abolish {
 
     public double radius() { return radius; }
 
+    // ---------- as a work (combat/Works) ----------
+
+    private final Works.Reading reading = new Works.Reading();
+
+    static List<Abolish> standing(ServerLevel sl) { return OPEN.stream().filter(a -> !a.closed && a.level == sl).toList(); }
+
+    @Override public String kind() { return "law"; }
+    @Override public LivingEntity owner() { return owner; }
+    @Override public String name() { return name; }
+    @Override public boolean covers(Vec3 at) { return at.distanceToSqr(center()) <= radius * radius; }
+    @Override public Works.Reading reading() { return reading; }
+    @Override public void endWork() { end(); }
+
     // ---------- internals ----------
 
     private static Abolish find(LivingEntity owner, String name) {
@@ -183,10 +196,12 @@ public final class Abolish {
 
     /** Does it hold this one: in reach, and on the side it was opened for. */
     private boolean covers(LivingEntity entity) {
-        if (closed || entity.level() != level || !entity.isAlive() || entity.isSpectator()) return false;
+        if (closed || entity.level() != level || !entity.isAlive() || entity.isSpectator() || reading.spares(entity)) return false;
         if (entity.position().distanceToSqr(center()) > radius * radius) return false;
-        boolean ours = entity.getUUID().equals(owner.getUUID()) || Spells.isFriend(owner, entity);
-        return side == Side.OURS ? ours : !ours && Spells.isEnemy(owner, entity) && !Zone.escapes(owner, entity);
+        return reading.during(owner, () -> {
+            boolean ours = Spells.isFriend(owner, entity);
+            return side == Side.OURS ? ours : !ours && Spells.isEnemy(owner, entity) && !Zone.escapes(owner, entity);
+        });
     }
 
     private void tick() {

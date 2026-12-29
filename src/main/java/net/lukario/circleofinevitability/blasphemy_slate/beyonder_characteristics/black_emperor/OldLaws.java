@@ -70,24 +70,35 @@ public final class OldLaws {
 
     /** One border that is drawn now. */
     public static final class Border {
-        public final ServerPlayer you;
+        /** For whom it is read: whoever drew it, until somebody else reads it another way (Works.Reading). */
+        public ServerPlayer you;
+        final ServerPlayer owner;
         public final Vec3 center;
+        final double radius;
+        /** Under this it is kept: the one who drew it, or the mausoleum it is carved in. */
+        final UUID key;
+        /** It stands without a Zone (a mausoleum). */
+        final boolean carved;
+        final Set<UUID> inside = new HashSet<>();
         final ServerLevel sl;
         final List<Law> laws;
         final Set<UUID> youStruck = new HashSet<>(), struckYou = new HashSet<>(), shots = new HashSet<>();
         int blows;
         boolean ending;
 
-        private Border(ServerPlayer you, ServerLevel sl, List<Law> laws) {
-            this.you = you;
-            this.center = you.position();
+        private Border(ServerPlayer you, ServerLevel sl, List<Law> laws, Vec3 center, double radius, UUID key) {
+            this.you = this.owner = you;
+            this.center = center;
+            this.radius = radius;
+            this.key = key;
+            this.carved = !key.equals(you.getUUID());
             this.sl = sl;
             this.laws = laws;
         }
 
-        boolean holds(Vec3 at) { return at.subtract(center).horizontalDistanceSqr() <= RADIUS * RADIUS && Math.abs(at.y - center.y) <= HEIGHT; }
-        public List<LivingEntity> enemies(ServerLevel sl) { return Spells.enemiesAround(you, sl, center, RADIUS); }
-        AABB box() { return new AABB(center, center).inflate(RADIUS, HEIGHT, RADIUS); }
+        boolean holds(Vec3 at) { return at.subtract(center).horizontalDistanceSqr() <= radius * radius && Math.abs(at.y - center.y) <= HEIGHT; }
+        public List<LivingEntity> enemies(ServerLevel sl) { return Spells.enemiesAround(you, sl, center, radius); }
+        AABB box() { return new AABB(center, center).inflate(radius, HEIGHT, radius); }
     }
 
     private static final List<Law> ALL = new ArrayList<>();
@@ -159,16 +170,18 @@ public final class OldLaws {
             return AbilityWheel.Result.FREE;
         }
         end(you);
-        Border border = new Border(you, sl, laws);
+        Border border = new Border(you, sl, laws, you.position(), RADIUS, you.getUUID());
         BORDERS.put(you.getUUID(), border);
-        Zone.at(border.center, RADIUS).height(HEIGHT).depth(HEIGHT).lasts(LASTS).every(EVERY)
+        Zone zone = Zone.at(border.center, RADIUS).height(HEIGHT).depth(HEIGHT).lasts(LASTS).every(EVERY)
                 .onLeave(one -> { if (!border.ending && border.laws.contains(FREE) && one.isAlive() && one.level() == sl && !border.holds(one.position())) toll(border, one); })
                 .onPulse(left -> pulse(border, left))
                 .onEnd(() -> {
                     border.ending = true;
                     BORDERS.remove(you.getUUID(), border);
                     HudTimer.hide(you, BORDER);
-                }).open(you, sl, BORDER);
+                });
+        zone.reading().onTurned(reader -> border.you = reader instanceof ServerPlayer other ? other : you);
+        zone.open(you, sl, BORDER);
         HudTimer.show(you, BORDER, "Border", LASTS, BlackEmperorPathway.GOLD & 0xFFFFFF);
         Spells.sound(sl, border.center, SoundEvents.LODESTONE_PLACE, 1.4f, .6f);
         you.sendOverlayMessage(Component.literal(String.join(". ", laws.stream().map(law -> law.text).toList()) + "."));
@@ -183,12 +196,37 @@ public final class OldLaws {
         BORDERS.remove(you.getUUID(), border);
     }
 
+    /** A law that is carved into something and holds as long as it stands. Asked again and again: once is enough while its reader stays the same. */
+    static void carve(UUID key, ServerPlayer you, ServerLevel sl, Vec3 center, double radius, Law law) {
+        Border there = BORDERS.get(key);
+        if (there == null || there.owner != you || there.ending) BORDERS.put(key, new Border(you, sl, List.of(law), center, radius, key));
+    }
+
+    static void wipe(UUID key) { BORDERS.remove(key); }
+
+    private static void carved(Border border) {
+        if (border.sl.players().isEmpty()) return;
+        for (Law law : border.laws) law.every.run(border, border.sl);
+        if (!border.laws.contains(FREE)) return;
+        for (UUID id : List.copyOf(border.inside)) if (border.sl.getEntity(id) instanceof LivingEntity one && one.isAlive() && !border.holds(one.position())) {
+            border.inside.remove(id);
+            if (Spells.isEnemy(border.you, one)) toll(border, one);
+        }
+        border.inside.removeIf(id -> border.sl.getEntity(id) == null);
+        for (LivingEntity one : border.enemies(border.sl)) border.inside.add(one.getUUID());
+    }
+
+    static List<Law> laws() { return List.copyOf(ALL); }
+
+    static @Nullable Law law(String id) { return ALL.stream().filter(law -> law.id.equals(id)).findFirst().orElse(null); }
+
     // ---------- asking ----------
 
     /** The border of this law's reader, or null: you stand in it yourself. */
     static @Nullable Border yours(LivingEntity you, Law law) {
-        Border border = BORDERS.isEmpty() ? null : BORDERS.get(you.getUUID());
-        return border != null && !border.ending && border.laws.contains(law) && you.level() == border.sl && border.holds(you.position()) ? border : null;
+        if (!BORDERS.isEmpty()) for (Border border : BORDERS.values())
+            if (border.you == you && !border.ending && border.laws.contains(law) && you.level() == border.sl && border.holds(you.position())) return border;
+        return null;
     }
 
     /** The border this enemy of its maker stands in, if this law is read there. */
@@ -237,7 +275,7 @@ public final class OldLaws {
 
     private static void elements(Border border, ServerLevel sl) {
         ServerPlayer you = border.you;
-        if (border.holds(you.position())) you.setAirSupply(you.getMaxAirSupply());
+        if (you.level() == sl && border.holds(you.position())) you.setAirSupply(you.getMaxAirSupply());
         if (sl.getGameTime() % 20 >= EVERY) return;
         for (LivingEntity one : border.enemies(sl)) if (one.isInWaterOrRain()) {
             one.setAirSupply(Math.min(one.getAirSupply(), 0));
@@ -247,7 +285,7 @@ public final class OldLaws {
     }
 
     private static void finders(Border border, ServerLevel sl) {
-        if (!border.holds(border.you.position())) return;
+        if (border.you.level() != sl || !border.holds(border.you.position())) return;
         for (ItemEntity item : sl.getEntitiesOfClass(ItemEntity.class, border.box(), one -> border.holds(one.position()) && !one.hasPickUpDelay())) {
             Vec3 way = border.you.position().add(0, .6, 0).subtract(item.position());
             item.setDeltaMovement(way.normalize().scale(Math.min(.9, .2 + way.length() * .1)).add(0, .06, 0));
@@ -257,7 +295,7 @@ public final class OldLaws {
 
     private static void rest(Border border, ServerLevel sl) {
         for (LivingEntity one : border.enemies(sl)) stands(one);
-        if (stands(border.you) && border.holds(border.you.position())) border.you.heal(border.you.getMaxHealth() * .02f * EVERY / 20);
+        if (border.you.level() == sl && stands(border.you) && border.holds(border.you.position())) border.you.heal(border.you.getMaxHealth() * .02f * EVERY / 20);
     }
 
     /** Has stood still for half a second. */
@@ -282,15 +320,17 @@ public final class OldLaws {
     static void tick() {
         if (BORDERS.isEmpty()) return;
         for (Border border : List.copyOf(BORDERS.values())) {
-            if (border.ending || !Zone.isOpen(border.you, BORDER)) {
-                BORDERS.remove(border.you.getUUID(), border);
+            if (border.ending || (border.carved ? border.owner.isRemoved() : !Zone.isOpen(border.owner, BORDER))) {
+                BORDERS.remove(border.key, border);
                 continue;
             }
+            if (border.carved && border.sl.getGameTime() % EVERY == 0) carved(border);
             if (border.laws.contains(AIM)) aims(border);
         }
     }
 
     private static void aims(Border border) {
+        if (border.you.level() != border.sl) return;
         LivingEntity now = Spells.aimEnemy(border.you, border.sl, RADIUS * 2);
         if (now != null) AIMED.put(border.you.getUUID(), now);
         LivingEntity at = AIMED.get(border.you.getUUID());

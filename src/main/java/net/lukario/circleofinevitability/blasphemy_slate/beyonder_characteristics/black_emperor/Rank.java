@@ -43,7 +43,7 @@ final class Rank {
         List<LivingEntity> below = Spells.enemiesAround(player, sl, player.position(), SEATS_WITHIN).stream().filter(one -> Standing.weight(player, one) > 0).toList();
         if (below.isEmpty()) return BlackEmperorPathway.refuse(player, "Nobody here stands below you.");
         BlackEmperorFx.at(sl, BlackEmperorFx.run("majesty", 40), player.position().subtract(Spells.flatLook(player).scale(.8)), player.getYRot());
-        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 1.4f, .45f);
+        BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.KNEEL, 1.4f, 1f);
         float growth = BlackEmperorPathway.growth(player, BlackEmperorPathway.MAGE);
         for (LivingEntity one : below) {
             int weight = Standing.weight(player, one);

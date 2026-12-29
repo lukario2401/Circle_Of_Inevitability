@@ -52,7 +52,7 @@ import java.util.function.Predicate;
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class Wall {
+public final class Wall implements Works.Work {
 
     /** How far in front of and behind the wall things are looked at (blocks). */
     private static final double MARGIN = 4.0;
@@ -226,9 +226,26 @@ public final class Wall {
     }
 
     private boolean isOutsider(LivingEntity entity) {
-        if (isOwner(entity)) return false;
+        if (reading.isTurned()) return !reading.spares(entity) && reading.during(owner, () -> Spells.isEnemy(owner, entity) || entity == owner);
+        if (isOwner(entity) || reading.spares(entity)) return false;
         return outsiders != null ? outsiders.test(entity) : Spells.isEnemy(owner, entity);
     }
+
+    // ---------- as a work (combat/Works) ----------
+
+    private final Works.Reading reading = new Works.Reading();
+
+    static List<Wall> standing(ServerLevel sl) { return RAISED.stream().filter(wall -> !wall.closed && wall.level == sl).toList(); }
+
+    @Override public String kind() { return "wall"; }
+    @Override public LivingEntity owner() { return owner; }
+    @Override public String name() { return name; }
+    @Override public Vec3 center() { return middle; }
+    @Override public double radius() { return halfWidth; }
+    @Override public boolean covers(Vec3 at) { return false; }
+    @Override public boolean crossedBy(Vec3 from, Vec3 to) { return Wall.crossedBy(level, from, to).stream().anyMatch(one -> one.token() == this); }
+    @Override public Works.Reading reading() { return reading; }
+    @Override public void endWork() { end(); }
 
     /** How far in front of the wall a point is (negative: behind it). */
     private double front(Vec3 at) {
@@ -297,7 +314,7 @@ public final class Wall {
     private void stopProjectiles(AABB box) {
         for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, box, Entity::isAlive)) {
             Entity shooter = projectile.getOwner();
-            if (shooter != null && (isOwner(shooter) || (shooter instanceof LivingEntity living && !isOutsider(living)))) continue;
+            if (shooter != null && (isOwner(shooter) && !reading.isTurned() || (shooter instanceof LivingEntity living && !isOutsider(living)))) continue;
             Vec3 now = projectile.position();
             Vec3 next = now.add(projectile.getDeltaMovement());
             double a = front(now), b = front(next);

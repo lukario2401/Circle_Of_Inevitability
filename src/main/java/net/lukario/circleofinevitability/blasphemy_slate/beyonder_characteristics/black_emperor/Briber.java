@@ -153,7 +153,7 @@ final class Briber {
         BlackEmperorFx.at(sl, BlackEmperorFx.run("gift_lands", 14), target.position().add(0, .05, 0), 0);
         BlackEmperorFx.on(sl, BlackEmperorFx.still("open_palm", 0, 16), target, -target.getBbHeight() * .4, player);
         if (BlackEmperorModels.entry(kind.id()) != null) BlackEmperorFx.on(sl, BlackEmperorFx.run(kind.id(), 24), target, .6, player);
-        Spells.sound(sl, target.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, .8f, .7f);
+        BlackEmperorSounds.play(sl, target.position(), BlackEmperorSounds.COIN, .9f, 1f);
         int ticks = (int) Math.round(holds(target, gift) * share) * (BlackEmperorPassives.isGreedy(target, player) ? 2 : 1);
         Bribes.take(player, target, kind, ticks, ItemWorth.perItem(gift), sl);
         TOOK_ONE.remove(player.getUUID() + "|" + target.getUUID());
@@ -194,7 +194,7 @@ final class Briber {
             return BlackEmperorPathway.refuse(player, "Nobody near owes you anything.");
         WASHING.put(player.getUUID(), sl.getGameTime() + WASHES);
         BlackEmperorFx.on(sl, BlackEmperorFx.run("hand_washes_hand", 30), player, .5, null);
-        Spells.sound(sl, player.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, 1f, .5f);
+        BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.COIN, 1f, .8f);
         return AbilityWheel.Result.DONE;
     }
 

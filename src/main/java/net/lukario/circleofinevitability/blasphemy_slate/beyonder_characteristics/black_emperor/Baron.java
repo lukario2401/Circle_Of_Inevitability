@@ -154,7 +154,7 @@ final class Baron {
                 .sorted(Comparator.comparingDouble(from::distanceToSqr)).limit(3).toList();
         if (others.isEmpty()) return BlackEmperorPathway.refuse(player, "There is nobody near it to pass it on to.");
         BlackEmperorFx.on(sl, BlackEmperorFx.run("chain_letter", 16), from, .5, player);
-        Spells.sound(sl, from.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 1.3f);
+        BlackEmperorSounds.play(sl, from.position(), BlackEmperorSounds.PAGE, 1f, 1.3f);
         for (int i = 0; i < others.size(); i++) {
             LivingEntity one = others.get(i);
             Later.run(sl, 4 * (i + 1), () -> {
@@ -284,6 +284,14 @@ final class Baron {
                 BlackEmperorFx.on(sl, BlackEmperorFx.still("contract_half", 0, 21), one.you, .4, one.them);
                 BlackEmperorFx.on(sl, BlackEmperorFx.still("contract_half", 1, 21), one.them, .4, one.you);
             }
+        }
+    }
+
+    /** Every contract that has to do with one of these is torn up. */
+    static void tearsUp(java.util.function.Predicate<LivingEntity> whose) {
+        for (Contract one : List.copyOf(CONTRACTS.values())) if (whose.test(one.you) || whose.test(one.them)) {
+            CONTRACTS.remove(one.you.getUUID(), one);
+            if (DamageLink.redirectTarget(one.you) == one.them) DamageLink.clearRedirect(one.you);
         }
     }
 

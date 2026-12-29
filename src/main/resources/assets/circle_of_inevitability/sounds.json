@@ -16615,5 +16615,87 @@
         "name": "circle_of_inevitability:patriarch/murmur_2"
       }
     ]
+  },
+  "black_emperor_pathway.page": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.page",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/page_1"
+      },
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/page_2"
+      },
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/page_3"
+      }
+    ]
+  },
+  "black_emperor_pathway.throat": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.throat",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/throat_1"
+      },
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/throat_2"
+      }
+    ]
+  },
+  "black_emperor_pathway.coin": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.coin",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/coin_1"
+      },
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/coin_2"
+      }
+    ]
+  },
+  "black_emperor_pathway.door": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.door",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/door"
+      }
+    ]
+  },
+  "black_emperor_pathway.out_of_tune": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.out_of_tune",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/out_of_tune"
+      }
+    ]
+  },
+  "black_emperor_pathway.kneel": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.kneel",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/kneel_1"
+      },
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/kneel_2"
+      }
+    ]
+  },
+  "black_emperor_pathway.stone": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.stone",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/stone_1"
+      },
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/stone_2"
+      }
+    ]
+  },
+  "black_emperor_pathway.voice": {
+    "subtitle": "subtitles.circle_of_inevitability.black_emperor_pathway.voice",
+    "sounds": [
+      {
+        "name": "circle_of_inevitability:black_emperor_pathway/voice"
+      }
+    ]
   }
 }

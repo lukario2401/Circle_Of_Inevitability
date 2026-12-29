@@ -162,8 +162,20 @@ public final class Casts {
     // Asking
     // =========================
 
+    private static final List<Predicate<Entity>> SECRETIVE = new ArrayList<>();
+
+    /** Once, in a static block: while it says true of somebody, nobody else finds what they cast in the records below, so nobody copies it. */
+    public static void addSecretive(Predicate<Entity> rule) { SECRETIVE.add(rule); }
+
+    private static boolean isSecretive(ServerLevel sl, Cast cast) {
+        if (SECRETIVE.isEmpty() || !(sl.getEntity(cast.caster()) instanceof Entity caster)) return false;
+        for (Predicate<Entity> rule : SECRETIVE) if (rule.test(caster)) return true;
+        return false;
+    }
+
     /** What this entity cast last, within KEPT ticks; null if nothing. */
     public static Cast last(Entity entity) {
+        for (Predicate<Entity> rule : SECRETIVE) if (rule.test(entity)) return null;
         Cast cast = LAST.get(entity.getUUID());
         if (cast == null) return null;
         if (entity.level().getGameTime() - cast.time() > KEPT) {
@@ -178,7 +190,7 @@ public final class Casts {
         List<Cast> found = new ArrayList<>();
         for (int i=RECENT.size()-1;i>=0;i--) {
             Cast c=RECENT.get(i);
-            if(c.isIn(sl) && c.age(sl)<=age && c.at().distanceToSqr(at)<=radius*radius)found.add(c);
+            if(c.isIn(sl) && c.age(sl)<=age && c.at().distanceToSqr(at)<=radius*radius && !isSecretive(sl,c))found.add(c);
             if(found.size()>=64)break;
         }
         return List.copyOf(found);
@@ -190,6 +202,7 @@ public final class Casts {
             Cast cast = RECENT.get(i);
             if (cast.age(sl) > maxAge) break;
             if (!cast.isIn(sl) || cast.at().distanceTo(at) > radius) continue;
+            if (isSecretive(sl, cast)) continue;
             if (which == null || which.test(cast)) return cast;
         }
         return null;

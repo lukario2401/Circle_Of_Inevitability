@@ -68,7 +68,7 @@ public final class Loopholes {
         if (by instanceof ServerPlayer player && by != who) {
             BlackEmperorFx.onFor(player, BlackEmperorFx.run("page_turns", 14), who, .3);
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BOOK_PAGE_TURN), net.minecraft.sounds.SoundSource.PLAYERS,
+                    net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.lukario.circleofinevitability.sounds.ModSounds.blackEmperorPathway(BlackEmperorSounds.PAGE)), net.minecraft.sounds.SoundSource.PLAYERS,
                     player.getX(), player.getY(), player.getZ(), 1f, 1.2f, 0));
         }
     }

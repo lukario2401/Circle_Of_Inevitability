@@ -100,7 +100,7 @@ final class Mentor {
         if (target == null) {
             WALKS.put(player.getUUID(), new Walk(sl.getGameTime() + STEPS_FOR, player.position()));
             BlackEmperorFx.at(sl, BlackEmperorFx.run("folding_rule", 24), player.position().add(Spells.flatLook(player).scale(2)).add(0, .1, 0), player.getYRot());
-            Spells.sound(sl, player.position(), SoundEvents.BOOK_PAGE_TURN, 1f, .8f);
+            BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.PAGE, 1f, .8f);
             return AbilityWheel.Result.DONE;
         }
         if (OnGuard.against(target, "few_steps")) return OnGuard.refuse(player, target);
@@ -108,7 +108,7 @@ final class Mentor {
         FAR.put(target.getUUID(), sl.getGameTime() + STEPS_FOR);
         far(target, true);
         BlackEmperorFx.at(sl, BlackEmperorFx.run("folding_rule", STEPS_FOR), target.position().add(0, .1, 0), BlackEmperorFx.facing(target, player));
-        Spells.sound(sl, target.position(), SoundEvents.BOOK_PAGE_TURN, 1f, .6f);
+        BlackEmperorSounds.play(sl, target.position(), BlackEmperorSounds.PAGE, 1f, .6f);
         Later.run(sl, STEPS_FOR, () -> {
             if (FAR.getOrDefault(target.getUUID(), 0L) > sl.getGameTime()) return;
             FAR.remove(target.getUUID());
@@ -173,7 +173,7 @@ final class Mentor {
         List<String> passed = Burdens.pass(from, to, player);
         BlackEmperorFx.on(sl, BlackEmperorFx.run("wrong_address", 20), from, .5, to);
         Later.run(sl, 8, () -> { if (to.isAlive()) BlackEmperorFx.on(sl, BlackEmperorFx.run("wrong_address", 20), to, .5, from); });
-        Spells.sound(sl, from.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 1.4f);
+        BlackEmperorSounds.play(sl, from.position(), BlackEmperorSounds.PAGE, 1f, 1.4f);
         player.sendOverlayMessage(Component.literal("Meant for " + to.getName().getString() + ": " + String.join(", ", passed) + "."));
         return AbilityWheel.Result.DONE;
     }
@@ -248,7 +248,7 @@ final class Mentor {
         }
         if (knelt == 0) return guarded != null ? OnGuard.refuse(player, guarded) : BlackEmperorPathway.refuse(player, "Nobody here stands below you.");
         BlackEmperorFx.at(sl, BlackEmperorFx.run("majesty", 40), player.position().subtract(Spells.flatLook(player).scale(.8)), player.getYRot());
-        Spells.sound(sl, player.position(), SoundEvents.BELL_RESONATE, 1.4f, .6f);
+        BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.KNEEL, 1.4f, 1f);
         return AbilityWheel.Result.DONE;
     }
 

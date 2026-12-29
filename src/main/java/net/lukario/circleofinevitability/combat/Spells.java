@@ -164,6 +164,8 @@ public final class Spells {
         if(caster!=null)for(var check:SEPARATIONS)if(check.test(caster,other))return false;
         if (!other.isAlive() || other.isSpectator() || other instanceof ArmorStand) return false;
         if (Concealment.isHidden(other)) return false;
+        Boolean read = Works.foe(caster, other);                  // a work that is read another way now
+        if (read != null) return read;
         if (!(caster instanceof Player)) return caster instanceof Mob mob && MobSpells.isEnemy(mob, other);
         return !isFriend(caster, other);
     }
@@ -174,6 +176,8 @@ public final class Spells {
      * judged as if it were seen: for a wall that must keep hidden enemies out too (Twilight Giant's Protection from Sequence 1).
      */
     public static boolean isFriend(LivingEntity caster, LivingEntity other) {
+        Boolean read = Works.friend(caster, other);
+        if (read != null) return read;
         // the UUID check also covers the caster's new body after dying and respawning while a spell is still running
         if (other == caster || other.getUUID().equals(caster.getUUID())) return true;
         for (Predicate<LivingEntity> none : SIDELESS) if (none.test(caster) && none.test(other)) return false;
@@ -432,10 +436,36 @@ public final class Spells {
 
     /** The enemy the caster is looking at within range (not through walls), or null. */
     public static LivingEntity aimEnemy(LivingEntity caster, ServerLevel sl, double range) {
+        if (aimsFor == caster && aimsAt != null) return aimsAt;
         Vec3 eye = caster.getEyePosition();
         LivingEntity seen = firstChosenOnLine(caster, sl, eye, aimPoint(caster, sl, range), 0.4);
         if (seen == null) for (FarAim rule : FAR_AIMS) if ((seen = rule.find(caster, sl)) != null) break;
+        if (seen != null && caster instanceof Player) LAST_AIMED.put(caster, new Aimed(seen, sl.getGameTime()));
         return seen;
+    }
+
+    private record Aimed(LivingEntity who, long at) {}
+
+    private static final java.util.Map<LivingEntity, Aimed> LAST_AIMED = new java.util.WeakHashMap<>();
+    private static LivingEntity aimsFor, aimsAt;
+
+    /** The enemy this player's aimEnemy found in this very tick, or null: whom the ability that was just cast is about. */
+    public static LivingEntity aimedNow(Player caster) {
+        Aimed one = LAST_AIMED.get(caster);
+        return one != null && one.at == caster.level().getGameTime() && one.who.isAlive() ? one.who : null;
+    }
+
+    /** Whatever 'action' does, aimEnemy finds 'target' for this caster, wherever they look: the same ability once more, on somebody else. */
+    public static void aimingAt(LivingEntity caster, LivingEntity target, Runnable action) {
+        LivingEntity caster0 = aimsFor, target0 = aimsAt;
+        aimsFor = caster;
+        aimsAt = target;
+        try {
+            action.run();
+        } finally {
+            aimsFor = caster0;
+            aimsAt = target0;
+        }
     }
 
     /** Somebody this caster can aim at though they are out of sight or reach, or null. */

@@ -70,7 +70,7 @@ final class Lawyer {
             DisorderMeter.seed(player, target);
             if (Information.blocked(player, target)) player.sendOverlayMessage(Component.literal("No comment."));
             else EXAMINED.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(target.getUUID(), sl.getGameTime() + SEES_FOR * loud);
-            Spells.sound(sl, player.position(), SoundEvents.BOOK_PAGE_TURN, 1f, .9f);
+            BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.PAGE, 1f, .9f);
             return false;
         });
         return AbilityWheel.Result.DONE;

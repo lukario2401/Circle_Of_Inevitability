@@ -1373,6 +1373,17 @@ public final class ModSounds {
         return sound.get();
     }
 
+    /** The Black Emperor Pathway's (tools/model_gen/black_emperor_sounds/sounds.py): blackEmperorPathway("page"). His voice carries through a whole world. */
+    public static final java.util.Map<String, RegistryObject<SoundEvent>> BLACK_EMPEROR_PATHWAY = group("black_emperor_pathway",
+            "page", "throat", "coin", "door", "out_of_tune", "kneel", "stone", "voice");
+
+    /** One of the Black Emperor Pathway's sounds (see BLACK_EMPEROR_PATHWAY). A name that is not there is a mistake in the code: it throws. */
+    public static SoundEvent blackEmperorPathway(String name) {
+        RegistryObject<SoundEvent> sound = BLACK_EMPEROR_PATHWAY.get(name);
+        if (sound == null) throw new IllegalArgumentException("No Black Emperor sound called " + name);
+        return sound.get();
+    }
+
     // ---------- Justiciar (tools/model_gen/hand_of_order/sounds.py, docs/pathways/JUSTICIAR.md)
     /** A word: Halt. */
     public static final RegistryObject<SoundEvent> ORDER_HALT = sound("hand_of_order.halt");

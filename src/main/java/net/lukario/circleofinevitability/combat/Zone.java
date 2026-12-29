@@ -74,7 +74,7 @@ import java.util.function.Predicate;
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class Zone {
+public final class Zone implements Works.Work {
 
     /** What a zone does to one of those inside it. ticksInside: how long it has been in the zone (0 = just came in). */
     @FunctionalInterface
@@ -274,10 +274,7 @@ public final class Zone {
     public static boolean covers(LivingEntity owner, String name, Vec3 at) {
         Zone zone = find(owner, name);
         if (zone == null || at == null) return false;
-        Vec3 center = zone.center();
-        double dx = at.x - center.x;
-        double dz = at.z - center.z;
-        return dx * dx + dz * dz <= zone.radius * zone.radius && at.y >= center.y - zone.below && at.y <= center.y + zone.above;
+        return zone.covers(at);
     }
 
     /**
@@ -407,9 +404,9 @@ public final class Zone {
     // ---------- internals ----------
 
     private boolean isAffected(LivingEntity entity) {
-        if (entity == owner || entity.getUUID().equals(owner.getUUID())) return false;
+        if ((entity == owner || entity.getUUID().equals(owner.getUUID())) && !reading.isTurned() || reading.spares(entity)) return false;
         if (!entity.isAlive() || entity.isSpectator()) return false;
-        if (isSheltered(owner, entity)) return false;
+        if (isSheltered(reading.side(owner), entity)) return false;
         return affects != null ? affects.test(entity) : Spells.isEnemy(owner, entity);
     }
 
@@ -428,8 +425,30 @@ public final class Zone {
         if (age % every == 0) act();
     }
 
+    // ---------- as a work (combat/Works) ----------
+
+    private final Works.Reading reading = new Works.Reading();
+
+    static List<Zone> standing(ServerLevel sl) { return OPEN.stream().filter(zone -> !zone.closed && zone.level == sl).toList(); }
+
+    @Override public String kind() { return "field"; }
+    @Override public String name() { return name; }
+    @Override public double radius() { return radius; }
+    @Override public Works.Reading reading() { return reading; }
+    @Override public void endWork() { end(); }
+    /** The body of a Decree is not a field of its own, and what is smaller than DOMAIN and goes with somebody is no place. */
+    @Override public boolean counts() { return !name.startsWith("decree:"); }
+
+    @Override public boolean covers(Vec3 at) {
+        Vec3 center = center();
+        double dx = at.x - center.x, dz = at.z - center.z;
+        return dx * dx + dz * dz <= radius * radius && at.y >= center.y - below && at.y <= center.y + above;
+    }
+
     /** One beat of the zone: who is in it, what happens to them, then the pulse. */
-    private void act() {
+    private void act() { reading.during(owner, this::beat); }
+
+    private void beat() {
         Vec3 center = center();
         AABB box = new AABB(center.x - radius, center.y - below, center.z - radius,
                 center.x + radius, center.y + above, center.z + radius);

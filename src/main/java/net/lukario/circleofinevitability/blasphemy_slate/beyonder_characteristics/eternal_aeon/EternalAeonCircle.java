@@ -55,7 +55,7 @@ import java.util.UUID;
  *
  * A new trigger is one value in Trigger and a line where it is met (events below); a new fate is one value in Fate.
  */
-final class EternalAeonCircle {
+public final class EternalAeonCircle {
 
     private EternalAeonCircle() {}
 
@@ -459,11 +459,20 @@ final class EternalAeonCircle {
     // Triggers
     // =========================
 
+    /** A Black Emperor rises: every Circle there is misses one turn. */
+    public static void missesATurn() {
+        for (Circle circle : Circle.all()) {
+            circle.notes.put("misses", true);
+            if (circle.notes.get("next") instanceof Long next) circle.notes.put("next", next + PLACE_EVERY);
+        }
+    }
+
     /** The trigger was met: loop it next tick (after the hit that met it lands), unless it is fixed in the Present. */
     static void met(LivingEntity member, Trigger trigger) {
         Circle circle = Circle.on(member);
         if (circle == null || !triggers(circle).contains(trigger) || !(member.level() instanceof ServerLevel sl)) return;
         if (member instanceof Player p && presentState(p) && Circle.ownedBy(p) == circle) return;
+        if (circle.notes.remove("misses") != null) return;
         long now = sl.getGameTime();
         Object last = circle.notes.get("last_" + member.getUUID());
         if (last instanceof Long l && now - l < LOOP_GAP) return;

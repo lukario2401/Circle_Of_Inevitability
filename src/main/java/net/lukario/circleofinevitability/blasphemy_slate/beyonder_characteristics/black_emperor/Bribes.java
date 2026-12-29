@@ -326,6 +326,18 @@ public final class Bribes {
         return any;
     }
 
+    /** All of them are bought by nobody any more. */
+    static void endAll(java.util.function.Predicate<LivingEntity> whose, ServerLevel sl) {
+        for (List<Bribe> mine : List.copyOf(TAKEN.values())) for (Bribe one : List.copyOf(mine)) if (one.who.level() == sl && whose.test(one.who)) end(one, sl);
+    }
+
+    /** Everybody alive who still carries a gift of this one, wherever they are. */
+    static List<LivingEntity> carriers(LivingEntity by) {
+        List<LivingEntity> found = new ArrayList<>();
+        for (List<Bribe> mine : TAKEN.values()) for (Bribe one : mine) if (one.by.getUUID().equals(by.getUUID()) && one.who.isAlive() && !one.who.isRemoved()) found.add(one.who);
+        return found;
+    }
+
     /** The most any gift of 'by' was worth that this one holds. */
     static double worth(LivingEntity who, LivingEntity by) {
         double most = 0;

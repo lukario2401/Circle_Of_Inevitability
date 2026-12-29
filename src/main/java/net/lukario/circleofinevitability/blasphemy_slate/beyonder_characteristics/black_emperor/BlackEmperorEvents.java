@@ -73,6 +73,13 @@ final class BlackEmperorEvents {
         Moods.tick();
         OldLaws.tick();
         Forms.tick();
+        Ruin.tick();
+        Definitions.tick();
+        Bonds.tick();
+        WorldTwists.tick();
+        Autocracy.tick();
+        Oddities.tick();
+        Mausoleums.tick(event.server());
         if (event.server().getTickCount() % 200 != 0) return;
         long now = event.server().overworld().getGameTime();
         OnGuard.sweep(now);
@@ -89,6 +96,8 @@ final class BlackEmperorEvents {
         OldLaws.sweep(now);
         Demigod.sweep(now);
         WorldLoopholes.sweep(now);
+        Autocracy.sweep(now);
+        LawPairs.sweep(now);
     }
 
     @SubscribeEvent
@@ -99,9 +108,12 @@ final class BlackEmperorEvents {
             Demigod.second(player);
         }
         Lawyer.showMeters(player, sl);
+        Mausoleums.shows(player);
+        Oddities.walks(player, sl);
         Mentor.walks(player, sl);
         if (!isOne(player)) return;
         BlackEmperorPassives.tick(player);
+        if (player.tickCount % 20 == 5) BlackEmperorPassives.entropy(player, sl);
         Timing.show(player, sl);
         Demigod.tick(player, sl);
         WorldLoopholes.tick(player, sl);
@@ -117,6 +129,7 @@ final class BlackEmperorEvents {
         if (!(victim.level() instanceof ServerLevel sl)) return false;
         Loopholes.covered(victim);
         if (OldLaws.spares(victim, event.getSource(), event.getAmount(), sl)) return true;
+        if (Forms.misses(victim, event.getSource(), isAbility(event.getSource(), victim))) return true;
         if (!(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim) return false;
         if (isAbility(event.getSource(), victim) && Strata.reaches(victim, attacker) <= 0) {
             Strata.show(victim, attacker, 0, sl);
@@ -138,6 +151,7 @@ final class BlackEmperorEvents {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl) || !(event.getSource().getEntity() instanceof LivingEntity attacker) || attacker == victim
                 || Misfires.isBusy() || PassedOn.now()) return false;
+        if (Bonds.cannotChoose(attacker, victim)) return true;
         if (event.getSource().getDirectEntity() == attacker && !Spells.isSpellHit(victim)) {
             if (Lawyer.doubts(attacker, victim) || Bribes.refusesToFight(attacker, victim)) return true;
             if (isOne(victim) && !BlackEmperorPassives.dares(attacker, victim)) {
@@ -162,6 +176,10 @@ final class BlackEmperorEvents {
         }
         boolean ability = Spells.isSpellHit(victim) || event.getSource().getDirectEntity() != attacker;
         if (ability && Frenzy.lands(attacker, victim, event.getAmount(), sl)) return true;
+        if (Definitions.standsIn(victim, attacker, event.getAmount(), sl) || Forms.catches(victim, event.getSource(), event.getAmount(), sl)) {
+            Turns.moved(attacker);
+            return true;
+        }
         if (Baron.turnsAside(victim, attacker, event.getSource(), event.getAmount(), sl)) {
             Turns.moved(attacker);
             return true;
@@ -235,7 +253,8 @@ final class BlackEmperorEvents {
         }
         amount *= Trial.softens(victim, attacker) * Bribes.takes(victim);
         if (isOne(victim)) amount *= BlackEmperorPassives.taken(victim) * (attacker == null ? 1 : BlackEmperorPassives.awes(victim, attacker));
-        if (Forms.wears(victim)) amount *= Forms.TAKEN;
+        amount *= Forms.taken(victim) * Definitions.holy(victim, attacker, WhatHit.by(event.getSource(), victim));
+        if (Bonds.isCut(victim, Bonds.ARMOUR)) armour *= Bonds.SHIRT;
         amount = OldLaws.shared(victim, event.getSource(), amount, sl);
         event.setAmount(amount);
         Loopholes.thin(victim, armour);
@@ -252,6 +271,9 @@ final class BlackEmperorEvents {
         if (event.getAmount() <= 0 || attacker == null) return;
         DisorderMeter.struck(victim);
         BlackEmperorPassives.struck(attacker, victim);
+        BlackEmperorPassives.fights(attacker, victim);
+        LawPairs.struck(attacker, victim);
+        Definitions.struck(attacker, victim, sl);
         if (!PassedOn.now()) Mentor.practises(attacker, victim);
         Frenzy.struck(attacker, victim, sl);
         Exploits.struck(attacker, victim, sl);
@@ -259,12 +281,11 @@ final class BlackEmperorEvents {
         Trial.counts(victim, attacker, event.getAmount());
         Barbarian.took(victim, sl);
         if (isOne(victim)) Lawyer.took(victim, event.getAmount());
-        // everything wears five times as fast
-        if (EntropyMeter.of(victim) >= EntropyMeter.WEARS) Spells.wearArmor(victim, 4);
-        if (EntropyMeter.of(attacker) >= EntropyMeter.WEARS) {
-            ItemStack weapon = attacker.getMainHandItem();
-            if (weapon.isDamageableItem()) weapon.hurtAndBreak(4, attacker, EquipmentSlot.MAINHAND);
-        }
+        // things wear out: five times as fast from 25 Entropy, ten times in a place that falls apart
+        int wears = Ruin.wear(victim), blunts = Ruin.wear(attacker);
+        if (wears > 0) Spells.wearArmor(victim, wears);
+        ItemStack weapon = attacker.getMainHandItem();
+        if (blunts > 0 && weapon.isDamageableItem()) weapon.hurtAndBreak(blunts, attacker, EquipmentSlot.MAINHAND);
     }
 
     @SubscribeEvent
@@ -276,7 +297,7 @@ final class BlackEmperorEvents {
     @SubscribeEvent
     public static void onBlackEmperorEffect(MobEffectEvent.Applicable event) {
         if (!event.getEntity().level().isClientSide() && (Barbarian.scorns(event.getEntity(), event.getEffectInstance().getEffect())
-                || Strata.refuses(event.getEntity(), event.getEffectInstance()))) event.setResult(Result.DENY);
+                || Strata.refuses(event.getEntity(), event.getEffectInstance()) || WorldTwists.blesses(event.getEntity(), event.getEffectInstance()))) event.setResult(Result.DENY);
     }
 
     @SubscribeEvent
@@ -307,7 +328,7 @@ final class BlackEmperorEvents {
     public static boolean onBlackEmperorHeal(LivingHealEvent event) {
         LivingEntity one = event.getEntity();
         if (!(one.level() instanceof ServerLevel sl) || event.getAmount() <= 0) return false;
-        if (Barbarian.isContemptuous(one) || Bribes.has(one, null, Bribes.ARROGANCE) || OldLaws.cannotHeal(one)) return true;
+        if (Barbarian.isContemptuous(one) || Bribes.has(one, null, Bribes.ARROGANCE) || OldLaws.cannotHeal(one) || WorldTwists.heals(one, event.getAmount())) return true;
         float heals = Exploits.heals(one, event.getAmount());
         if (heals <= 0) return true;
         event.setAmount(heals);
@@ -334,7 +355,7 @@ final class BlackEmperorEvents {
 
     @SubscribeEvent
     public static boolean onBlackEmperorOldChair(EntityJoinLevelEvent event) {
-        return event.loadedFromDisk() && !event.getLevel().isClientSide() && Rank.Seats.isLeftOver(event.getEntity());
+        return event.loadedFromDisk() && !event.getLevel().isClientSide() && (Rank.Seats.isLeftOver(event.getEntity()) || WorldTwists.isLeftOver(event.getEntity()));
     }
 
     @SubscribeEvent
@@ -363,23 +384,74 @@ final class BlackEmperorEvents {
     /** Before a Totem in the hand is spent on it. */
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onBlackEmperorTotem(LivingUseTotemEvent event) {
-        return event.getEntity().level() instanceof ServerLevel sl && (Demigod.saves(event.getEntity(), event.getSource(), sl) || Demigod.promised(event.getEntity(), event.getSource(), sl));
+        return event.getEntity().level() instanceof ServerLevel sl && (Definitions.isElsewhere(event.getEntity(), event.getSource()) || Demigod.saves(event.getEntity(), event.getSource(), sl) || Demigod.promised(event.getEntity(), event.getSource(), sl));
     }
 
     @SubscribeEvent(priority = Priority.HIGH)
     public static boolean onBlackEmperorNotQuite(LivingDeathEvent event) {
-        return event.getEntity().level() instanceof ServerLevel sl && (Demigod.saves(event.getEntity(), event.getSource(), sl) || Demigod.promised(event.getEntity(), event.getSource(), sl));
+        return event.getEntity().level() instanceof ServerLevel sl && (Definitions.isElsewhere(event.getEntity(), event.getSource()) || Demigod.saves(event.getEntity(), event.getSource(), sl) || Demigod.promised(event.getEntity(), event.getSource(), sl));
+    }
+
+    /** The last answer to a killing blow, after every Totem: a mausoleum. */
+    @SubscribeEvent(priority = Priority.LOW)
+    public static boolean onBlackEmperorRises(LivingDeathEvent event) {
+        return event.getEntity().level() instanceof ServerLevel sl && Resurrection.saves(event.getEntity(), event.getSource(), sl);
+    }
+
+    /** To another world, while all ways lead to a Black Emperor. */
+    @SubscribeEvent
+    public static boolean onBlackEmperorTravels(net.minecraftforge.event.entity.EntityTravelToDimensionEvent event) { return WorldTwists.travels(event.getEntity()); }
+
+    @SubscribeEvent(priority = Priority.LOW)
+    public static void onBlackEmperorAnyTeleport(EntityTeleportEvent.ChorusFruit event) { WorldTwists.teleports(event); }
+
+    // ---------- blocks: a sarcophagus, a door that is a wall, a wall that is a door ----------
+
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static boolean onBlackEmperorUsesBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return false;
+        if (Mausoleums.uses(player, event.getPos()) || Definitions.isWall(player, event.getPos()) && Doors.isDoor(player.level().getBlockState(event.getPos()))) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            return true;
+        }
+        return false;
     }
 
     @SubscribeEvent
-    public static void onBlackEmperorEnderTeleport(EntityTeleportEvent.EnderEntity event) { Misfires.teleports(event); }
+    public static void onBlackEmperorHitsBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
+        Mausoleums.hears(sl, event.getPos(), player);
+        if (event.getAction() == net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START) Definitions.strikesThrough(player, sl);
+    }
+
+    /** Ten seconds, whatever it is dug with. */
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onBlackEmperorSarcophagus(PlayerEvent.BreakSpeed event) {
+        event.getPosition().ifPresent(pos -> {
+            float speed = Mausoleums.digs(event.getEntity(), pos, event.getState());
+            if (speed <= 0) return;
+            event.setNewSpeed(speed);
+            if (event.getEntity().level() instanceof ServerLevel sl && event.getEntity().tickCount % 20 == 0) Mausoleums.hears(sl, pos, event.getEntity());
+        });
+    }
+
+    @SubscribeEvent(priority = Priority.LOWEST)
+    public static void onBlackEmperorBreaks(BlockEvent.BreakEvent event) { if (event.getLevel() instanceof ServerLevel sl) Mausoleums.dug(sl, event.getPos(), event.getPlayer()); }
 
     @SubscribeEvent
-    public static void onBlackEmperorPearl(EntityTeleportEvent.EnderPearl event) { Misfires.teleports(event); }
+    public static boolean onBlackEmperorOpensChest(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteractSpecific event) {
+        return event.getEntity() instanceof ServerPlayer player && WorldTwists.opens(player, event.getTarget());
+    }
+
+    @SubscribeEvent
+    public static void onBlackEmperorEnderTeleport(EntityTeleportEvent.EnderEntity event) { Misfires.teleports(event); WorldTwists.teleports(event); }
+
+    @SubscribeEvent
+    public static void onBlackEmperorPearl(EntityTeleportEvent.EnderPearl event) { Misfires.teleports(event); WorldTwists.teleports(event); }
 
     @SubscribeEvent
     public static boolean onBlackEmperorTarget(LivingChangeTargetEvent event) {
-        return event.getNewTarget() != null && !event.getEntity().level().isClientSide() && (Bribes.refusesToFight(event.getEntity(), event.getNewTarget()) || !BlackEmperorPassives.dares(event.getEntity(), event.getNewTarget()));
+        return event.getNewTarget() != null && !event.getEntity().level().isClientSide() && (Bribes.refusesToFight(event.getEntity(), event.getNewTarget()) || Bonds.cannotChoose(event.getEntity(), event.getNewTarget()) || !BlackEmperorPassives.dares(event.getEntity(), event.getNewTarget()));
     }
 
     // ---------- things that change hands ----------
@@ -423,6 +495,12 @@ final class BlackEmperorEvents {
         OldLaws.forget(one);
         Forms.forget(one);
         Demigod.forget(one);
+        Ruin.forget(one);
+        Definitions.forget(one);
+        Bonds.forget(one);
+        WorldTwists.forget(one);
+        Autocracy.forget(one);
+        Oddities.forget(one);
     }
 
     @SubscribeEvent
@@ -463,5 +541,14 @@ final class BlackEmperorEvents {
         Rank.stops();
         Demigod.stops();
         WorldLoopholes.stops();
+        Ruin.stops();
+        Definitions.stops();
+        Bonds.stops();
+        WorldTwists.stops();
+        Autocracy.stops();
+        LawPairs.stops();
+        Mausoleums.stops();
+        Resurrection.stops();
+        Oddities.stops();
     }
 }

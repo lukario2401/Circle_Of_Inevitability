@@ -5,7 +5,6 @@ import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -57,6 +56,6 @@ final class BlackEmperorFx {
     /** A page is turned: the sound and the sign of a rule read another way. */
     static void page(ServerLevel sl, LivingEntity one) {
         on(sl, run("page_turns", 14), one, .3, null);
-        Spells.sound(sl, one.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 1f);
+        BlackEmperorSounds.play(sl, one.position(), BlackEmperorSounds.PAGE, 1f, 1f);
     }
 }

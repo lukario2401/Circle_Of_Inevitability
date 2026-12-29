@@ -61,6 +61,62 @@ final class BlackEmperorPassives {
         Information.addMisreading(BlackEmperorPassives::noComment);
     }
 
+    // ---------- 2 to 0: Entropy, Nobody rules me, a world of his own rules ----------
+
+    /** Who fights with a Black Emperor, and since when: key "enemy|emperor". */
+    private static final java.util.Map<String, Fight> FIGHTS = new java.util.HashMap<>();
+    private static final int FIGHTS_FOR = 200;
+
+    private static final class Fight {
+        final LivingEntity them;
+        long last;
+        int seconds;
+
+        Fight(LivingEntity them) { this.them = them; }
+    }
+
+    static void initHigher() {
+        net.lukario.circleofinevitability.status.Parasite.addHostImmunity(BlackEmperorPassives::isUnruled);
+        net.lukario.circleofinevitability.status.SoulPact.addEscape(BlackEmperorPassives::isUnruled);
+        net.lukario.circleofinevitability.combat.Casts.addSecretive(one -> one instanceof LivingEntity living && isUnruled(living));
+        net.lukario.circleofinevitability.combat.OwnTime.add(one -> BlackEmperorPathway.isBlackEmperor(one, BlackEmperorPathway.EMPEROR));
+    }
+
+    /** Nobody rules me: nothing possesses, commands or copies them, and no contract holds them. */
+    static boolean isUnruled(LivingEntity you) { return BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.PRINCE); }
+
+    /** The two have hurt each other within the last ten seconds. */
+    static void fights(LivingEntity a, LivingEntity b) {
+        fight(a, b);
+        fight(b, a);
+    }
+
+    private static void fight(LivingEntity you, LivingEntity them) {
+        if (!BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.DUKE)) return;
+        FIGHTS.computeIfAbsent(them.getUUID() + "|" + you.getUUID(), key -> new Fight(them)).last = you.level().getGameTime();
+    }
+
+    /** They fight you: one of you has struck the other lately, or it is after you. */
+    static boolean isInFight(LivingEntity you, LivingEntity them) {
+        Fight fight = FIGHTS.get(them.getUUID() + "|" + you.getUUID());
+        return fight != null && you.level().getGameTime() - fight.last < FIGHTS_FOR || them instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == you || you instanceof net.minecraft.world.entity.Mob mine && mine.getTarget() == them;
+    }
+
+    /** Every second: whoever fights you falls apart a little. */
+    static void entropy(LivingEntity you, ServerLevel sl) {
+        int sequence = BlackEmperorPathway.sequenceOf(you);
+        if (sequence > BlackEmperorPathway.DUKE) return;
+        for (LivingEntity one : Spells.enemiesAround(you, sl, you.position(), 48)) {
+            if (!isInFight(you, one)) continue;
+            Fight fight = FIGHTS.computeIfAbsent(one.getUUID() + "|" + you.getUUID(), key -> new Fight(one));
+            fight.seconds++;
+            if (fight.seconds % 2 == 0) EntropyMeter.add(you, one, 1);
+            if (one.isAlive() && fight.seconds % (4 + sequence) == 0) DisorderMeter.add(you, one, 1);
+        }
+        if (sequence == 0 && you instanceof ServerPlayer player)
+            for (LivingEntity one : Spells.livingAround(you, sl, you.position(), 64)) if (one != you) net.lukario.circleofinevitability.combat.EntitySight.show(player, one, 25);
+    }
+
     private static boolean thickSkull(LivingEntity one) {
         return BlackEmperorPathway.isBlackEmperor(one, BlackEmperorPathway.BARBARIAN);
     }
@@ -203,12 +259,14 @@ final class BlackEmperorPassives {
     }
 
     static void sweep(long now) {
+        FIGHTS.values().removeIf(fight -> now - fight.last > FIGHTS_FOR && !(fight.them instanceof net.minecraft.world.entity.Mob mob && mob.isAlive() && mob.getTarget() != null) || fight.them.isRemoved());
         STRUCK.values().removeIf(at -> now - at > FORGETS_YOU);
         YOU_STRUCK.values().removeIf(at -> now - at > KEEPS_PEACE);
         READ.values().removeIf(at -> now - at > 20 * 300);
     }
 
     static void stops() {
+        FIGHTS.clear();
         STRUCK.clear();
         YOU_STRUCK.clear();
         NEAR.clear();

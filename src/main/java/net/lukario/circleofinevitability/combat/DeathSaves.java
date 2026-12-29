@@ -76,6 +76,19 @@ public final class DeathSaves {
     // May a save catch this death?
     // =========================
 
+    private static final java.util.List<java.util.function.Predicate<LivingEntity>> FORFEIT = new java.util.ArrayList<>();
+
+    /** Once, in a static block: while it says true nothing keeps this one alive: every save that asks here is refused, and no Totem works. */
+    public static void addForfeit(java.util.function.Predicate<LivingEntity> rule) { FORFEIT.add(rule); }
+
+    public static boolean isForfeit(LivingEntity who) {
+        for (var rule : FORFEIT) if (rule.test(who)) return true;
+        return false;
+    }
+
+    @SubscribeEvent(priority = Priority.HIGHEST)
+    public static boolean onDeathSavesTotem(net.minecraftforge.event.entity.living.LivingUseTotemEvent event) { return !event.getEntity().level().isClientSide() && isForfeit(event.getEntity()); }
+
     /** Starts the questions for a save of 'who' from 'source' (may be null: no source known). */
     public static Check check(@Nullable LivingEntity who, @Nullable DamageSource source) {
         return new Check(who, source);
@@ -121,7 +134,7 @@ public final class DeathSaves {
                     return false;
                 if (price != null && source.is(price.damageType())) return false;
             }
-            if (Spells.isPiercing(who)) return false;
+            if (Spells.isPiercing(who) || isForfeit(who)) return false;
             for (Decree.Rule rule : rules) if (Decree.forbids(who, rule)) return false;
             return true;
         }

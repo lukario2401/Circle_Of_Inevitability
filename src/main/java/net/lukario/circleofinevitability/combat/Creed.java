@@ -206,7 +206,11 @@ public final class Creed {
     // A creed that is held now
     // =========================
 
-    public static final class Belief {
+    static List<Belief> standing(ServerLevel sl) { return HELD.stream().filter(belief -> !belief.over && belief.sl == sl).toList(); }
+
+    public static final class Belief implements Works.Work {
+        private final Works.Reading reading = new Works.Reading();
+
         private final Creed creed;
         private final LivingEntity owner;
         private final ServerLevel sl;
@@ -229,7 +233,14 @@ public final class Creed {
         }
 
         public Creed creed() { return creed; }
-        public LivingEntity owner() { return owner; }
+        /** Whose creed it is; if somebody has read it another way, whoever has the good of it now. */
+        public LivingEntity owner() { return reading.side(owner); }
+        @Override public String kind() { return "creed"; }
+        @Override public String name() { return creed.id; }
+        @Override public Vec3 center() { return centre; }
+        @Override public boolean covers(Vec3 at) { return at.distanceToSqr(centre) <= radius * radius; }
+        @Override public Works.Reading reading() { return reading; }
+        @Override public void endWork() { end(); }
         public ServerLevel sl() { return sl; }
         public Vec3 centre() { return centre; }
         public double radius() { return radius; }
@@ -239,7 +250,7 @@ public final class Creed {
 
         /** Does it hold where this one stands. */
         public boolean holds(@Nullable Entity one) {
-            return !over && one != null && one.level() == sl && one.distanceToSqr(centre) <= radius * radius;
+            return !over && one != null && !reading.spares(one) && one.level() == sl && one.distanceToSqr(centre) <= radius * radius;
         }
 
         /** Everyone inside, as counted within the last second (only those still alive). */
@@ -248,10 +259,10 @@ public final class Creed {
         }
 
         /** The owner, or somebody on their side. */
-        public boolean isFriend(LivingEntity one) { return Spells.isFriend(owner, one); }
+        public boolean isFriend(LivingEntity one) { return reading.during(owner, () -> Spells.isFriend(owner, one)); }
 
         /** An enemy of the owner worth the name (see Creed.isFoe). */
-        public boolean isFoe(@Nullable LivingEntity one) { return Creed.isFoe(owner, one); }
+        public boolean isFoe(@Nullable LivingEntity one) { return reading.isTurned() ? one != null && reading.during(owner, () -> Spells.isEnemy(owner, one)) : Creed.isFoe(owner, one); }
 
         /** True the first time it is asked about this one, false ever after: for what happens to each of them once. */
         public boolean first(Entity one) { return marked.add(one.getUUID()); }

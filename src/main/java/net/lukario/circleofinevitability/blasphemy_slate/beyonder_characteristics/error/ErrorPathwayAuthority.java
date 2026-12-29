@@ -120,6 +120,7 @@ public final class ErrorPathwayAuthority {
         Zone.around(p, 12).height(12).lasts(60).every(1)
                 .onInside((t, age) -> {
                     // Shared restrictions honor root immunity and shorter boss/player hold durations.
+                    if (net.lukario.circleofinevitability.combat.OwnTime.has(t)) return;
                     if (age < Spells.holdLength(t, 60)) Root.apply(t, 4, RootRestriction.EVERYTHING);
                     if (!Spells.cannotBeMoved(t) && Root.has(t, RootRestriction.MOVE)) t.setDeltaMovement(Vec3.ZERO);
                 }).onPulse(left -> {

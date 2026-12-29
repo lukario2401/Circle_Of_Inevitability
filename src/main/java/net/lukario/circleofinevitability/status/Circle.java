@@ -121,6 +121,7 @@ public final class Circle {
 
     /** Makes it a member: it will loop back to how it is now. False if it is already in another Circle. */
     public boolean add(LivingEntity member) {
+        if (!member.getUUID().equals(owner) && net.lukario.circleofinevitability.combat.OwnTime.has(member)) return false;       // no loop holds them
         Circle other = BY_MEMBER.get(member.getUUID());
         if (other != null && other != this && other.open) return false;
         members.put(member.getUUID(), Snapshot.of(member));

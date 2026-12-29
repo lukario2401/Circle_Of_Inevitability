@@ -161,7 +161,7 @@ final class Doors {
         if (player.isShiftKeyDown() && BlackEmperorPathway.isBlackEmperor(player, 1)) {
             Seclusion.at(player.position(), WORLD).lasts(SEALED).open(player, sl, APART);
             BlackEmperorFx.at(sl, BlackEmperorFx.run("closed_door", 30), player.position().add(Spells.flatLook(player).scale(2)), player.getYRot() + 180);
-            Spells.sound(sl, player.position(), SoundEvents.IRON_DOOR_CLOSE, 1.2f, .5f);
+            BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.DOOR, 1.2f, 1f);
             return AbilityWheel.Result.DONE;
         }
         BlockPos door = aimedDoor(player, sl);
@@ -179,7 +179,7 @@ final class Doors {
             return true;
         });
         Later.run(sl, 11, () -> BlackEmperorFx.at(sl, BlackEmperorFx.still("door_wall", 2, 32), at, yaw));
-        Spells.sound(sl, at, SoundEvents.IRON_DOOR_CLOSE, 1.2f, .6f);
+        BlackEmperorSounds.play(sl, at, BlackEmperorSounds.DOOR, 1.2f, 1f);
         return AbilityWheel.Result.DONE;
     }
 
@@ -257,7 +257,7 @@ final class Doors {
         ROOMS.removeIf(one -> one.sl == sl && one.door.equals(door));
         ROOMS.add(room);
         room.show();
-        Spells.sound(sl, Vec3.atCenterOf(door), SoundEvents.IRON_DOOR_CLOSE, 1.2f, .6f);
+        BlackEmperorSounds.play(sl, Vec3.atCenterOf(door), BlackEmperorSounds.DOOR, 1.2f, 1f);
         player.sendOverlayMessage(Component.literal("The door is closed, and only you know the way out."));
         return AbilityWheel.Result.DONE;
     }

@@ -100,7 +100,7 @@ import java.util.function.Predicate;
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */
 @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class Decree {
+public final class Decree implements net.lukario.circleofinevitability.combat.Works.Work {
 
     /** What a Decree can forbid (REALITY is a weight on everyone rather than a ban: see the class comment). */
     public enum Rule {
@@ -390,6 +390,20 @@ public final class Decree {
         return null;
     }
 
+    // ---------- as a work (combat/Works) ----------
+
+    private final net.lukario.circleofinevitability.combat.Works.Reading reading = new net.lukario.circleofinevitability.combat.Works.Reading();
+
+    public static List<Decree> standing(ServerLevel sl) { return WRITTEN.stream().filter(decree -> !decree.closed && decree.level == sl).toList(); }
+
+    @Override public String kind() { return "law"; }
+    @Override public LivingEntity owner() { return owner; }
+    @Override public String name() { return name; }
+    @Override public Vec3 center() { return center; }
+    @Override public double radius() { return radius; }
+    @Override public net.lukario.circleofinevitability.combat.Works.Reading reading() { return reading; }
+    @Override public void endWork() { close(owner, name); }
+
     private Set<Rule> rulesOrNone() {
         return rules.isEmpty() ? EnumSet.noneOf(Rule.class) : rules;
     }
@@ -398,7 +412,7 @@ public final class Decree {
         return !closed && entity.level() == level && Zone.covers(owner, ZONE_PREFIX + name, entity.position());
     }
 
-    private boolean covers(Vec3 at) {
+    @Override public boolean covers(Vec3 at) {
         return !closed && Zone.covers(owner, ZONE_PREFIX + name, at);
     }
 
@@ -411,7 +425,8 @@ public final class Decree {
 
     /** Would this one be held to 'rule' by this Decree if it stood in it (who it is, not where). */
     private boolean binds(LivingEntity entity, Rule rule) {
-        if (!entity.isAlive() || entity.isSpectator()) return false;
+        if (!entity.isAlive() || entity.isSpectator() || reading.spares(entity)) return false;
+        if (reading.isTurned()) return reading.during(owner, () -> !Spells.isFriend(owner, entity) && Spells.isEnemy(owner, entity));
         if (entity.getUUID().equals(owner.getUUID()) || Spells.isFriend(owner, entity)) return false;   // Immunity: allies
         if (binds != null && !binds.test(entity)) return false;
         for (Immunity immunity : IMMUNITIES) {
@@ -545,7 +560,7 @@ public final class Decree {
         if (entity == null || WRITTEN.isEmpty()) return null;
         for (Decree decree : WRITTEN) {
             if (!decree.rules.contains(Rule.REALITY) || !decree.covers(entity)) continue;
-            if (entity.getUUID().equals(decree.owner.getUUID())) continue;               // its owner's casts are Order
+            if (entity.getUUID().equals(decree.reading.side(decree.owner).getUUID()) || decree.reading.spares(entity)) continue;               // its owner's casts are Order
             if (spared != null && spared.getUUID().equals(decree.owner.getUUID())) continue;
             if (Zone.escapes(decree.owner, entity)) continue;
             return decree;
@@ -644,7 +659,7 @@ public final class Decree {
         LivingEntity victim = event.getEntity();
         for (Decree decree : new ArrayList<>(WRITTEN)) {
             if (!decree.bound(attacker, Rule.DEFIANCE)) continue;
-            if (!victim.getUUID().equals(decree.owner.getUUID()) && !Spells.isFriend(decree.owner, victim)) continue;
+            if (!decree.reading.during(decree.owner, () -> Spells.isFriend(decree.owner, victim))) continue;
             decree.broken(attacker, Rule.DEFIANCE);
             return true;
         }
