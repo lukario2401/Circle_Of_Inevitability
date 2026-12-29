@@ -10,8 +10,8 @@ The progression system, Lord of the Mysteries style. Acting, potions, ingredient
 | Sequence | 9 (weakest) down to 0 (strongest), stored directly. Everyone starts at 9. | `SoulCore.getSequence / setSequence` |
 | Digestion | 0 to 100 percent of the current Sequence. At 100 the player may run `/sequence advance`. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
 | Spirituality | The resource abilities spend (was "soul essence"; same numbers, same costs). | `SoulCore.getSpirituality / setSpirituality`, `Spells.paySpirituality` |
-| power level | 1 at Sequence 9 up to 8 at Sequence 2 (see the table below). Used only for scaling (Wanderer star cap), never for gates. | `Beyonder.powerLevel` |
-| power scale | The power level capped at 7. | `Beyonder.powerScale` |
+| power level | 1 at Sequence 9 up to 10 at Sequence 0 (see the table below). Used only for scaling (Wanderer star cap), never for gates. | `Beyonder.powerLevel` |
+| power scale | The multiplier used to scale abilities; equal to the power level at every Sequence (see the table below). | `Beyonder.powerScale` |
 
 All of it is saved in the player's persistent data under the tag `circle_of_inevitability` (keys `pathway`, `sequence`, `digestion`, `spirituality`), which is copied on death (`SoulCore.onPlayerClone`) and saved with the player, so it survives death, respawn and relog. The client gets Pathway, Sequence and digestion (whole percent) through `CSyncPathwayPacket`, sent by `PathwaySync` whenever one of them changes.
 
@@ -29,22 +29,22 @@ One table in `Beyonder` (`SEQUENCES`, one row per Sequence) holds them. To rebal
 
 | Sequence | Power level | Power scale | Max spirituality | Seconds to refill from empty |
 | --- | --- | --- | --- | --- |
-| 9 | 1 | 1 | 20 | 7 |
-| 8 | 2 | 2 | 400 | 15.3 |
-| 7 | 3 | 3 | 1980 | 19 |
-| 6 | 4 | 4 | 6400 | 21 |
-| 5 | 5 | 5 | 15500 | 20 |
-| 4 | 6 | 6 | 32400 | 16.7 |
-| 3 | 7 | 7 | 59780 | 10.7 |
-| 2 | 8 | 7 | 78400 | 2.4 |
-| 1 | 8 | 7 | 78400 | 2.7 |
-| 0 | 8 | 7 | 78400 | 3 |
+| 9 | 1 | 1 | 300 | 120 |
+| 8 | 2 | 2 | 800 | 90 |
+| 7 | 3 | 3 | 1980 | 60 |
+| 6 | 4 | 4 | 6400 | 45 |
+| 5 | 5 | 5 | 15500 | 30 |
+| 4 | 6 | 6 | 32400 | 25 |
+| 3 | 7 | 7 | 59780 | 20 |
+| 2 | 8 | 8 | 78400 | 15 |
+| 1 | 9 | 9 | 86000 | 10 |
+| 0 | 10 | 10 | 100000 | 3 |
 
-Sequences 1 and 0 repeat Sequence 2's numbers except the refill time; Tyrant has new wheel entries at both Sequences; other pathways may share earlier unlocks.
+Every Sequence has its own numbers. Tyrant has new wheel entries at both Sequence 1 and Sequence 0; other pathways may share earlier unlocks.
 
-Where the numbers come from: the old ascension stage ran 1..8. Sequence 9 has the numbers of old stage 1, Sequence 8 of stage 2, down to Sequence 2 with stage 8 (changed on 2026-10-11; before that Sequence 9 and 8 shared the stage 1 numbers). The ability gates did not move with them: a gate `stage >= N` is still `Beyonder.hasSequence(player, 9 - N)`.
+Where the numbers come from: the old ascension stage ran 1..8. Sequence 9 has the numbers of old stage 1, Sequence 8 of stage 2, down to Sequence 2 with stage 8 (changed on 2026-10-11; before that Sequence 9 and 8 shared the stage 1 numbers). They have been rebalanced since, so the table no longer matches the old stages exactly. The ability gates did not move with them: a gate `stage >= N` is still `Beyonder.hasSequence(player, 9 - N)`.
 
-Note: most abilities cost 250 or more, so at Sequence 9 (maximum 20) they cannot be paid for. Sequence 8 (maximum 400) is the first that can.
+Note: many abilities cost 250 or more. Sequence 9 (maximum 300) can pay 250 once from a full bar; Sequence 8 holds 800.
 
 ## Required Sequence of every ability key
 
