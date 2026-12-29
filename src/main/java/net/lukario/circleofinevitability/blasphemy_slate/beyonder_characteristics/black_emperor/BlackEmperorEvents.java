@@ -16,9 +16,12 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
@@ -30,6 +33,7 @@ import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.common.util.Result;
 import net.minecraftforge.eventbus.api.listener.Priority;
@@ -53,6 +57,11 @@ final class BlackEmperorEvents {
         Turns.tick();
         Trial.tick();
         Bribes.tick();
+        Distortions.tick();
+        Baron.tick();
+        Doors.tick();
+        Mentor.tick();
+        Frenzy.tick();
         if (event.server().getTickCount() % 200 != 0) return;
         long now = event.server().overworld().getGameTime();
         OnGuard.sweep(now);
@@ -60,6 +69,9 @@ final class BlackEmperorEvents {
         Timing.sweep(now);
         Lawyer.sweep(now);
         Briber.sweep(now);
+        Baron.sweep(now);
+        TwistedWords.sweep(now);
+        Frenzy.sweep(now);
         BlackEmperorPassives.sweep(now);
     }
 
@@ -68,9 +80,11 @@ final class BlackEmperorEvents {
         if (!(event.player() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel sl)) return;
         if (player.tickCount % 20 == 0) BlackEmperorPassives.second(player, sl);
         Lawyer.showMeters(player, sl);
+        Mentor.walks(player, sl);
         if (!isOne(player)) return;
         BlackEmperorPassives.tick(player);
         Timing.show(player, sl);
+        if (BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.MENTOR)) BlackEmperorPassives.doorsOpen(player, sl);
     }
 
     // ---------- a blow ----------
@@ -82,7 +96,12 @@ final class BlackEmperorEvents {
                 || Misfires.isBusy() || PassedOn.now()) return false;
         if (event.getSource().getDirectEntity() == attacker && !Spells.isSpellHit(victim)) {
             if (Lawyer.doubts(attacker, victim) || Bribes.refusesToFight(attacker, victim)) return true;
+            if (isOne(victim) && !BlackEmperorPassives.dares(attacker, victim)) {
+                if (attacker instanceof ServerPlayer player) player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("You cannot bring yourself to strike first."));
+                return true;
+            }
             if (isOne(victim) && BlackEmperorPassives.hesitates(attacker, victim, sl)) return true;
+            if (Frenzy.strikesNearest(attacker, victim, event.getAmount(), sl)) return true;
             Misfires.Moment moment = new Misfires.Moment(attacker, sl);
             moment.target = victim;
             moment.amount = event.getAmount();
@@ -91,6 +110,12 @@ final class BlackEmperorEvents {
                 Turns.moved(attacker);
                 return true;
             }
+        }
+        boolean ability = Spells.isSpellHit(victim) || event.getSource().getDirectEntity() != attacker;
+        if (ability && Frenzy.lands(attacker, victim, event.getAmount(), sl)) return true;
+        if (Baron.turnsAside(victim, attacker, event.getSource(), event.getAmount(), sl)) {
+            Turns.moved(attacker);
+            return true;
         }
         if (Briber.washes(victim, attacker, event.getSource(), event.getAmount(), sl)) {
             Turns.moved(attacker);
@@ -120,7 +145,13 @@ final class BlackEmperorEvents {
         float amount = event.getAmount();
         double armour = 1;
         if (attacker != null) {
-            boolean blow = event.getSource().getDirectEntity() == attacker && !PassedOn.now();
+            boolean blow = event.getSource().getDirectEntity() == attacker && !PassedOn.now(), ability = !blow || Spells.isSpellHit(victim);
+            if (ability && !PassedOn.now()) amount = Frenzy.strikes(attacker, victim, amount, sl);
+            if (blow && !ability && BlackEmperorPassives.isCannonball(attacker)) {
+                amount += BlackEmperorPassives.FIST;
+                LivingEntity flies = victim;
+                net.lukario.circleofinevitability.combat.Later.run(sl, 1, () -> Spells.push(flies, attacker.position(), 1.1, .35));
+            }
             if (isOne(attacker)) {
                 amount *= BlackEmperorPassives.dealt(attacker, victim);
                 if (blow) {
@@ -138,7 +169,7 @@ final class BlackEmperorEvents {
             if (Barbarian.fromTheFront(victim, attacker)) amount *= .5f;
         }
         amount *= Trial.softens(victim, attacker) * Bribes.takes(victim);
-        if (isOne(victim)) amount *= BlackEmperorPassives.taken(victim);
+        if (isOne(victim)) amount *= BlackEmperorPassives.taken(victim) * (attacker == null ? 1 : BlackEmperorPassives.awes(victim, attacker));
         event.setAmount(amount);
         Loopholes.thin(victim, armour);
     }
@@ -151,6 +182,9 @@ final class BlackEmperorEvents {
         LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity one && one != victim ? one : null;
         if (event.getAmount() <= 0 || attacker == null) return;
         DisorderMeter.struck(victim);
+        BlackEmperorPassives.struck(attacker, victim);
+        if (!PassedOn.now()) Mentor.practises(attacker, victim);
+        Frenzy.struck(attacker, victim, sl);
         Trial.counts(victim, attacker, event.getAmount());
         Barbarian.took(victim, sl);
         if (isOne(victim)) Lawyer.took(victim, event.getAmount());
@@ -164,12 +198,35 @@ final class BlackEmperorEvents {
 
     @SubscribeEvent
     public static boolean onBlackEmperorKnockback(LivingKnockBackEvent event) {
-        return !event.getEntity().level().isClientSide() && Barbarian.isContemptuous(event.getEntity());
+        LivingEntity one = event.getEntity();
+        return !one.level().isClientSide() && (Barbarian.isContemptuous(one) || Baron.isUnstoppable(one) || Frenzy.isBloody(one));
     }
 
     @SubscribeEvent
     public static void onBlackEmperorEffect(MobEffectEvent.Applicable event) {
         if (!event.getEntity().level().isClientSide() && Barbarian.scorns(event.getEntity(), event.getEffectInstance().getEffect())) event.setResult(Result.DENY);
+    }
+
+    @SubscribeEvent
+    public static void onBlackEmperorEffectAdded(MobEffectEvent.Added event) {
+        if (!event.getEntity().level().isClientSide()) Baron.halves(event.getEntity(), event.getEffectInstance());
+    }
+
+    @SubscribeEvent(priority = Priority.HIGH)
+    public static void onBlackEmperorShotLands(ProjectileImpactEvent event) {
+        if (event.getProjectile().level() instanceof ServerLevel sl && event.getRayTraceResult() instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity one
+                && Baron.turnsShot(one, event.getProjectile(), sl)) event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
+    }
+
+    @SubscribeEvent
+    public static void onBlackEmperorChat(ServerChatEvent event) {
+        if (TwistedWords.isTwisted(event.getPlayer())) event.setMessage(net.minecraft.network.chat.Component.literal(TwistedWords.heard(event.getMessage().getString())));
+    }
+
+    /** Nothing fragile breaks when a Mentor walks on it. */
+    @SubscribeEvent
+    public static boolean onBlackEmperorTramples(BlockEvent.FarmlandTrampleEvent event) {
+        return event.getEntity() instanceof ServerPlayer player && BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.MENTOR);
     }
 
     // ---------- other things that can go wrong ----------
@@ -180,7 +237,7 @@ final class BlackEmperorEvents {
         if (!(one.level() instanceof ServerLevel sl) || event.getAmount() <= 0) return false;
         if (Barbarian.isContemptuous(one) || Bribes.has(one, null, Bribes.ARROGANCE)) return true;
         if (EntropyMeter.of(one) >= EntropyMeter.HALF_HEALING) event.setAmount(event.getAmount() / 2);
-        if (DisorderMeter.of(one) < 10 || Healing.isNatural(one)) return false;
+        if (DisorderMeter.of(one) < 10 && Distortions.of(one) == null || Healing.isNatural(one)) return false;
         Misfires.Moment moment = new Misfires.Moment(one, sl);
         moment.amount = event.getAmount();
         return Misfires.happens(moment, Misfires.On.HEAL);
@@ -207,7 +264,7 @@ final class BlackEmperorEvents {
 
     @SubscribeEvent
     public static boolean onBlackEmperorTarget(LivingChangeTargetEvent event) {
-        return event.getNewTarget() != null && !event.getEntity().level().isClientSide() && Bribes.refusesToFight(event.getEntity(), event.getNewTarget());
+        return event.getNewTarget() != null && !event.getEntity().level().isClientSide() && (Bribes.refusesToFight(event.getEntity(), event.getNewTarget()) || !BlackEmperorPassives.dares(event.getEntity(), event.getNewTarget()));
     }
 
     // ---------- things that change hands ----------
@@ -242,6 +299,9 @@ final class BlackEmperorEvents {
         OnGuard.forget(one);
         Lawyer.forget(one);
         Barbarian.forget(one);
+        Baron.forget(one);
+        Mentor.forget(one);
+        Frenzy.forget(one);
     }
 
     @SubscribeEvent
@@ -267,5 +327,11 @@ final class BlackEmperorEvents {
         Lawyer.stops();
         Barbarian.stops();
         BlackEmperorPassives.stops();
+        Distortions.stops();
+        Baron.stops();
+        Doors.stops();
+        TwistedWords.stops();
+        Mentor.stops();
+        Frenzy.stops();
     }
 }

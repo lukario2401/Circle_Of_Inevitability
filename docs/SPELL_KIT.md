@@ -4901,6 +4901,7 @@ private static final Parasite.Hooks HOOKS = new Parasite.Hooks() {
 ```
 
 - While inside, the parasite has no body: nobody sees it, nothing hurts it (except the void and `/kill`), nothing bumps into it, mobs forget it, and `Spells.isEnemy` passes over it. It sees through the host's eyes.
+- `Parasite.moveOn(host, other)` sends whoever is inside into somebody else.
 - The ability keys do nothing from inside (`Parasite.blocksKey(player, key)`, asked by every key next to `StolenAbilities.blocksKey`), except the ones `allowsKey` names.
 - It ends by `leave(...)`, when the time is up, when the host dies or is gone, or when the parasite dies or logs out. `left(...)` is told which (`Parasite.End`: `LEFT`, `TIME_UP`, `OUT_OF_POWER`, `HOST_DIED`, `HOST_GONE`, `PARASITE_GONE`). The parasite already has its body back then, so `left` can hurt it. `host` is null there if it is no longer in the world.
 - `tick` may call `Parasite.leave(parasite, Parasite.End.OUT_OF_POWER)` itself (an upkeep that could not be paid).
@@ -7624,6 +7625,7 @@ Four small hooks came with it, for any Pathway. Register each once, in a static 
 | Hook | For |
 |---|---|
 | `AbilityWheel.addTwist((player, sl, wheel, wanted) -> ...)` | A player's cast comes to nothing (return null) or is another entry. It is paid for all the same |
+| `wheel.again(player, entry)` | An entry happens once more, late or twice: no price, no checks, nothing remembered |
 | `Spells.addFarAim((caster, sl) -> ...)` | Somebody `aimEnemy` finds though they are out of sight or reach |
 | `Information.addMisreading((reader, target) -> ...)` | This reader learns nothing from this target now |
 | `Suppression.addExemption(player -> ...)` | Every sealed artifact's downsides pass this player by |

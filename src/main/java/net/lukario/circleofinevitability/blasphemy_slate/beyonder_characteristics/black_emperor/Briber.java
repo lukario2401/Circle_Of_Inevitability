@@ -150,7 +150,7 @@ final class Briber {
         BlackEmperorFx.on(sl, BlackEmperorFx.still("open_palm", 0, 16), target, -target.getBbHeight() * .4, player);
         if (BlackEmperorModels.entry(kind.id()) != null) BlackEmperorFx.on(sl, BlackEmperorFx.run(kind.id(), 24), target, .6, player);
         Spells.sound(sl, target.position(), SoundEvents.EXPERIENCE_ORB_PICKUP, .8f, .7f);
-        int ticks = (int) Math.round(holds(target, gift) * share);
+        int ticks = (int) Math.round(holds(target, gift) * share) * (BlackEmperorPassives.isGreedy(target, player) ? 2 : 1);
         Bribes.take(player, target, kind, ticks, ItemWorth.perItem(gift), sl);
         TOOK_ONE.remove(player.getUUID() + "|" + target.getUUID());
         DisorderMeter.seed(player, target);

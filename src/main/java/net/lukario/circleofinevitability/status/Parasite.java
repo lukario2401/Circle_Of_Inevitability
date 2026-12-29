@@ -200,6 +200,16 @@ public final class Parasite {
     }
 
     /** Puts the player back out of its host and tells its Hooks why. Does nothing if it is in no host. */
+    /** Whoever lives in 'host' lives in 'other' from now on, for the time that was left. False: nobody does, or 'other' cannot be entered. */
+    public static boolean moveOn(LivingEntity host, LivingEntity other) {
+        ServerPlayer parasite = parasiteIn(host);
+        Link link = parasite == null ? null : LINKS.get(parasite.getUUID());
+        if (link == null || other == parasite || !other.isAlive() || other.isSpectator() || isHost(other) || other.level() != host.level()) return false;
+        for (var immune : HOST_IMMUNITIES) if (immune.test(other)) return false;
+        leave(parasite, End.LEFT);
+        return enter(parasite, other, link.maxTicks <= 0 ? 0 : Math.max(20, link.maxTicks - link.ticks), link.hooks);
+    }
+
     public static void leave(Player player, End why) {
         Link link = LINKS.get(player.getUUID());
         if (link != null && player instanceof ServerPlayer parasite) end(parasite, link, why);

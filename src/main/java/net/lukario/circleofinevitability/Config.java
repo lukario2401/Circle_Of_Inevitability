@@ -52,12 +52,17 @@ public class Config
             .comment("The Black Emperor Pathway's Disorder may turn a player's walking keys, change their hotbar slot and show them a full health bar. false turns it off, on a server for everybody and on a client for yourself.")
             .define("blackEmperorScreenTricks", true);
 
+    private static final ForgeConfigSpec.BooleanValue BLACK_EMPEROR_TWISTED_CHAT = BUILDER
+            .comment("The Black Emperor Pathway's Twist Its Words may turn a few words of an enemy player's chat into their opposite for 30 seconds. false turns it off for the whole server.")
+            .define("blackEmperorTwistedChat", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
     public static int damageFxResetSeconds = 5;
     public static boolean patriarchOwnDesire = true;
     public static boolean blackEmperorScreenTricks = true;
+    public static boolean blackEmperorTwistedChat = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -86,6 +91,7 @@ public class Config
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends.MAX_FRIENDS = BEYONDER_MOB_FRIEND_LIMIT.get();
         patriarchOwnDesire = PATRIARCH_OWN_DESIRE.get();
         blackEmperorScreenTricks = BLACK_EMPEROR_SCREEN_TRICKS.get();
+        blackEmperorTwistedChat = BLACK_EMPEROR_TWISTED_CHAT.get();
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();

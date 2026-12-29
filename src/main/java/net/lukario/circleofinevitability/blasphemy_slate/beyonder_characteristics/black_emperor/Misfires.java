@@ -68,6 +68,8 @@ public final class Misfires {
 
         /** What they were doing happens all the same. */
         public void goOn() { goesOn = true; }
+
+        boolean goesOn() { return goesOn; }
     }
 
     @FunctionalInterface
@@ -250,6 +252,8 @@ public final class Misfires {
 
     /** Somebody is about to do this. True: it does not happen (a misfire took its place). */
     static boolean happens(Moment moment, On on) {
+        Boolean distorted = busy ? null : Distortions.happens(moment, on);      // somebody has decided already what goes wrong
+        if (distorted != null) return distorted;
         DisorderMeter.State state = busy ? null : DisorderMeter.find(moment.who);
         int points = DisorderMeter.of(moment.who);
         if (state == null || points <= 0) return false;
@@ -262,10 +266,24 @@ public final class Misfires {
     }
 
     static void teleports(EntityTeleportEvent event) {
-        if (!(event.getEntity() instanceof LivingEntity one) || !(one.level() instanceof ServerLevel sl) || DisorderMeter.of(one) < 10) return;
+        if (!(event.getEntity() instanceof LivingEntity one) || !(one.level() instanceof ServerLevel sl) || DisorderMeter.of(one) < 10 && Distortions.of(one) == null) return;
         Moment moment = new Moment(one, sl);
         moment.teleport = event;
-        happens(moment, On.TELEPORT);
+        if (!happens(moment, On.TELEPORT)) return;
+        event.setTargetX(one.getX());                                           // it stays where it is
+        event.setTargetY(one.getY());
+        event.setTargetZ(one.getZ());
+    }
+
+    /** So many at once, on top of each other. */
+    static void burst(LivingEntity who, ServerLevel sl, int times) {
+        for (int i = 0; i < times && who.isAlive(); i++) {
+            Moment moment = new Moment(who, sl);
+            moment.target = who instanceof Mob mob ? mob.getTarget() : null;
+            moment.amount = Distortions.blowOf(who);
+            if (sl.getRandom().nextBoolean() && pick(moment, On.NOW, DisorderMeter.of(who))) continue;
+            pick(moment, On.BLOW, DisorderMeter.of(who));
+        }
     }
 
     /** One of those that fit, in any order, until one has something to do. */
@@ -300,7 +318,7 @@ public final class Misfires {
 
     static boolean isBusy() { return busy; }
 
-    private static void hit(LivingEntity by, LivingEntity who, float amount) {
+    static void hit(LivingEntity by, LivingEntity who, float amount) {
         who.invulnerableTime = 0;
         who.hurt(by instanceof Player player ? by.damageSources().playerAttack(player) : by.damageSources().mobAttack(by), amount);
     }

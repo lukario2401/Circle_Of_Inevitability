@@ -35,7 +35,7 @@ import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.function.Consumer;
 
-/** The meters and keys 1 to 3. Run: ./gradlew runGameTestServer -PonlyTests=black_emperor_pathway_* */
+/** The meters and keys 1 to 5. Run: ./gradlew runGameTestServer -PonlyTests=black_emperor_pathway_* */
 public final class BlackEmperorGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");
 
@@ -60,6 +60,30 @@ public final class BlackEmperorGameTests {
         FUNCTIONS.register("black_emperor_pathway_bribes", () -> BlackEmperorGameTests::bribes);
         FUNCTIONS.register("black_emperor_pathway_everyone", () -> BlackEmperorGameTests::everyone);
         FUNCTIONS.register("black_emperor_pathway_outbid", () -> BlackEmperorGameTests::outbid);
+        FUNCTIONS.register("black_emperor_pathway_turn_it_aside", () -> BlackEmperorGameTests::turnItAside);
+        FUNCTIONS.register("black_emperor_pathway_distort", () -> BlackEmperorGameTests::distort);
+        FUNCTIONS.register("black_emperor_pathway_words", () -> BlackEmperorGameTests::words);
+        FUNCTIONS.register("black_emperor_pathway_doors", () -> BlackEmperorGameTests::doors);
+        FUNCTIONS.register("black_emperor_pathway_pass_it_on", () -> BlackEmperorGameTests::passItOn);
+        FUNCTIONS.register("black_emperor_pathway_fifty_fifty", () -> BlackEmperorGameTests::fiftyFifty);
+        FUNCTIONS.register("black_emperor_pathway_straight_ahead", () -> BlackEmperorGameTests::straightAhead);
+        FUNCTIONS.register("black_emperor_pathway_presence", () -> BlackEmperorGameTests::presence);
+        FUNCTIONS.register("black_emperor_pathway_corrosion", () -> BlackEmperorGameTests::corrosion);
+        FUNCTIONS.register("black_emperor_pathway_out_of_order", () -> BlackEmperorGameTests::outOfOrder);
+        FUNCTIONS.register("black_emperor_pathway_general_disorder", () -> BlackEmperorGameTests::generalDisorder);
+        FUNCTIONS.register("black_emperor_pathway_few_steps", () -> BlackEmperorGameTests::fewSteps);
+        FUNCTIONS.register("black_emperor_pathway_wrong_address", () -> BlackEmperorGameTests::wrongAddress);
+        FUNCTIONS.register("black_emperor_pathway_lesson", () -> BlackEmperorGameTests::lesson);
+        FUNCTIONS.register("black_emperor_pathway_majesty", () -> BlackEmperorGameTests::majesty);
+        FUNCTIONS.register("black_emperor_pathway_house", () -> BlackEmperorGameTests::house);
+        FUNCTIONS.register("black_emperor_pathway_die", () -> BlackEmperorGameTests::die);
+        FUNCTIONS.register("black_emperor_pathway_frenzy", () -> BlackEmperorGameTests::frenzy);
+        FUNCTIONS.register("black_emperor_pathway_riot", () -> BlackEmperorGameTests::riot);
+        FUNCTIONS.register("black_emperor_pathway_blood", () -> BlackEmperorGameTests::blood);
+        FUNCTIONS.register("black_emperor_pathway_things", () -> BlackEmperorGameTests::things);
+        FUNCTIONS.register("black_emperor_pathway_sky", () -> BlackEmperorGameTests::sky);
+        FUNCTIONS.register("black_emperor_pathway_burn_out", () -> BlackEmperorGameTests::burnOut);
+        FUNCTIONS.register("black_emperor_pathway_spill", () -> BlackEmperorGameTests::spill);
     }
 
     private BlackEmperorGameTests() {}
@@ -524,5 +548,470 @@ public final class BlackEmperorGameTests {
             near(h, Briber.holdsBack(p, them), .65, "and you hold back");
             h.succeed();
         });
+    }
+
+    // ---------- key 4 ----------
+
+    private static final float TO_PLAYERS = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules.DAMAGE_TO_PLAYERS;
+
+    /** Its hesitation before a first strike is over. */
+    private static void bold(GameTestHelper h, LivingEntity who, ServerPlayer p) {
+        BlackEmperorPassives.hesitates(who, p, h.getLevel());
+        Root.remove(who);
+    }
+
+    private static void looksAt(ServerPlayer p, LivingEntity who) {
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, who.getBoundingBox().getCenter());
+    }
+
+    private static final AbilityWheel.Result DONE = AbilityWheel.Result.DONE;
+
+    private static void turnItAside(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 1.9);
+        bold(h, zombie, p);
+        h.assertTrue(Baron.turnItAside(p, h.getLevel()) == DONE && Baron.turnsLeft(p) == 3, "three attacks");
+        zombie.doHurtTarget(h.getLevel(), p);
+        h.assertTrue(p.getHealth() == 100 && Baron.turnsLeft(p) == 2, "a blow is only a push: " + p.getHealth());
+        near(h, zombie.getHealth(), 100, "below 10 it does not go back");
+        h.runAfterDelay(2, () -> {
+            DisorderMeter.set(zombie, 10);
+            p.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 10);
+            h.assertTrue(p.getHealth() == 100 && zombie.getHealth() < 100, "from 10 on it goes straight back: " + zombie.getHealth());
+            h.succeed();
+        });
+    }
+
+    private static void distort(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        var sl = h.getLevel();
+        h.assertTrue(Distortions.wayFor(0).id.equals("fail") && Distortions.wayFor(5).id.equals("redirect") && Distortions.wayFor(14).id.equals("replace")
+                && Distortions.wayFor(19).id.equals("itself"), "their Disorder decides how");
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 1.9), other = mob(h, EntityTypes.HUSK, .5, 1.9);
+        bold(h, zombie, p);
+        looksAt(p, zombie);
+        h.assertTrue(Distortions.distort(p, sl) == DONE, "distorted");
+        h.assertTrue(Distortions.distort(p, sl) == AbilityWheel.Result.REFUSED, "it is on guard");
+        zombie.doHurtTarget(sl, p);
+        near(h, p.getHealth(), 100, "0: its blow comes to nothing");
+        DisorderMeter.set(zombie, 5);
+        Distortions.begin(p, zombie, sl);
+        float struck = other.getHealth();
+        h.assertTrue(struck < 100, "5: its neighbour is struck at once");
+        zombie.doHurtTarget(sl, p);
+        h.assertTrue(p.getHealth() == 100 && zombie.getHealth() == 100, "and with every blow");
+        DisorderMeter.set(zombie, 10);
+        Distortions.begin(p, zombie, sl);
+        p.setHealth(50);
+        zombie.setHealth(80);
+        zombie.heal(10);
+        near(h, zombie.getHealth(), 80, "10: its healing");
+        near(h, p.getHealth(), 60, "is yours");
+        DisorderMeter.set(zombie, 15);
+        Distortions.begin(p, zombie, sl);
+        h.assertTrue(zombie.getHealth() < 80, "15: it turns on itself");
+        // creatures with abilities, and every kind of thing at once: none may throw
+        ServerPlayer them = someone(h, 2.4, 1.5);
+        for (int points : new int[]{0, 5, 10, 15}) for (LivingEntity one : new LivingEntity[]{zombie, them}) {
+            one.setHealth(100);
+            DisorderMeter.set(one, points);
+            Distortions.begin(p, one, sl);
+            for (Misfires.On on : Misfires.On.values()) {
+                Misfires.Moment moment = new Misfires.Moment(one, sl);
+                moment.amount = 2;
+                Distortions.happens(moment, on);
+            }
+        }
+        h.succeed();
+    }
+
+    private static void words(GameTestHelper h) {
+        ServerPlayer p = player(h, 6), them = someone(h, .5, 1.5);
+        h.assertTrue(TwistedWords.heard("Yes, HELP! He runs up here, stopping my friend").equals("No, ALL IS WELL! He runs down over there, stopping my enemy"),
+                "heard: " + TwistedWords.heard("Yes, HELP! He runs up here, stopping my friend"));
+        h.assertTrue(!TwistedWords.isTwisted(them), "not yet");
+        looksAt(p, them);
+        h.assertTrue(TwistedWords.twist(p, h.getLevel()) == DONE && TwistedWords.isTwisted(them), "a player speaks");
+        Mob alone = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        looksAt(p, alone);
+        h.assertTrue(TwistedWords.twist(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "nobody listens to a lonely one");
+        h.succeed();
+    }
+
+    private static void doors(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        var sl = h.getLevel();
+        // a room of 1 x 1 x 2 with a door towards you
+        for (int x = 0; x < 3; x++) for (int z = 1; z < 4; z++) for (int y = 0; y < 4; y++) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        h.setBlock(new BlockPos(1, 1, 2), Blocks.AIR);
+        h.setBlock(new BlockPos(1, 2, 2), Blocks.AIR);
+        var door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        h.setBlock(new BlockPos(1, 1, 1), door);
+        h.setBlock(new BlockPos(1, 2, 1), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        BlockPos at = h.absolutePos(new BlockPos(1, 1, 1));
+        Mob inside = mob(h, EntityTypes.HUSK, 1.5, 2.5);
+        p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(at));
+        h.assertTrue(Doors.openAndShut(p, sl) == DONE && sl.getBlockState(at).getValue(DoorBlock.OPEN), "a closed door opens");
+        h.assertTrue(Doors.openAndShut(p, sl) == DONE && !sl.getBlockState(at).getValue(DoorBlock.OPEN), "an open one shuts");
+        Doors.Room room = Doors.roomOf(inside);
+        h.addCleanup(ok -> Doors.ROOMS.remove(room));
+        h.assertTrue(room != null && Doors.roomOf(p) == null, "and what is behind it is sealed");
+        h.assertTrue(room.air.size() == 2, "two blocks of air: " + room.air.size());
+        h.assertTrue(!net.lukario.circleofinevitability.combat.Teleport.of(inside).go(sl, p.position()), "nobody teleports out");
+        ServerPlayer outsider = someone(h, .5, .5);
+        near(h, struck(outsider, inside), 0, "nobody strikes in");
+        h.assertTrue(struck(p, inside) > 5, "except for you");
+        inside.setPos(p.getX() + 1, p.getY(), p.getZ());
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(Doors.roomOf(inside) == room, "it is put back: " + inside.position());
+            h.assertTrue(Doors.openAndShut(p, sl) == DONE && Doors.roomOf(inside) == null, "you may open it");
+            h.succeed();
+        });
+    }
+
+    private static void passItOn(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        Mob from = mob(h, EntityTypes.HUSK, 1.5, 2.4), one = mob(h, EntityTypes.HUSK, .5, 2.4), two = mob(h, EntityTypes.HUSK, 2.5, 2.4);
+        looksAt(p, from);
+        h.assertTrue(Baron.passItOn(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "nothing to pass on");
+        DisorderMeter.set(from, 12);
+        h.assertTrue(Baron.passItOn(p, h.getLevel()) == DONE, "passed on");
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(DisorderMeter.of(one) == 6 && DisorderMeter.of(two) == 6, "half each: " + DisorderMeter.of(one) + " and " + DisorderMeter.of(two));
+            h.assertTrue(DisorderMeter.of(from) == 12, "and it keeps its own");
+            // a third less on somebody you have bought
+            h.assertTrue(Baron.costOnBought(p, 800) == 800, "800");
+            Bribes.take(p, from, Bribes.WEAKEN, 200, 0, h.getLevel());
+            h.assertTrue(Baron.costOnBought(p, 800) == 533, "bought: " + Baron.costOnBought(p, 800));
+            h.succeed();
+        });
+    }
+
+    private static void fiftyFifty(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        looksAt(p, zombie);
+        p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200));
+        h.assertTrue(Baron.fiftyFifty(p, h.getLevel()) == DONE, "signed");
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(p.getEffect(MobEffects.SLOWNESS).getDuration() <= 100 && zombie.hasEffect(MobEffects.SLOWNESS), "half of the sickness is its");
+            p.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 20);
+            near(h, p.getHealth(), 90, "half of the harm");
+            near(h, zombie.getHealth(), 90, "and it takes the other");
+            zombie.invulnerableTime = 0;
+            zombie.hurtServer(h.getLevel(), h.getLevel().damageSources().magic(), 20);
+            near(h, p.getHealth(), 90, "what hurts it is not in the contract");
+            h.succeed();
+        });
+    }
+
+    private static void straightAhead(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 12; z++) {
+            h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+            for (int y = 1; y < 4; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+        }
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.6);
+        p.setYRot(180);                                                       // away from it: there is nobody to send
+        p.setXRot(0);
+        h.assertTrue(Baron.straightAhead(p, h.getLevel()) == DONE && Baron.isUnstoppable(p), "only forward");
+        Root.apply(p, 100, RootRestriction.MOVE);
+        h.assertTrue(!Root.has(p, RootRestriction.MOVE), "nothing holds you");
+        looksAt(p, zombie);
+        h.assertTrue(Baron.straightAhead(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "it stands still");
+        h.succeed();
+    }
+
+    private static void presence(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 1.9);
+        bold(h, zombie, p);
+        BlackEmperorPassives.second(p, h.getLevel());
+        h.assertTrue(p.getAttributeValue(Attributes.STEP_HEIGHT) >= 1, "up a block without a jump");
+        h.assertTrue(Standing.weight(p, zombie) >= 3 && Standing.weight(zombie, p) == 0, "weight: " + Standing.weight(p, zombie));
+        zombie.setTarget(p);
+        h.assertTrue(zombie.getTarget() == null, "it does not dare to pick you");
+        zombie.doHurtTarget(h.getLevel(), p);
+        near(h, p.getHealth(), 100, "nor to strike first");
+        near(h, struck(p, zombie), 10, "you strike");
+        zombie.setTarget(p);
+        h.assertTrue(zombie.getTarget() == p, "now it does");
+        near(h, struck(zombie, p), 10 * (1 - .05 * Standing.weight(p, zombie)) * TO_PLAYERS, "5% less for each point");
+        SoulCore.setSequence(p, 6);
+        zombie.setHealth(100);
+        zombie.invulnerableTime = 0;
+        zombie.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), 4);
+        near(h, 100 - zombie.getHealth(), 10, "fists like cannonballs");
+        h.succeed();
+    }
+
+    private static void corrosion(GameTestHelper h) {
+        ServerPlayer p = player(h, 6);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4), other = mob(h, EntityTypes.HUSK, .5, 2.4);
+        ItemEntity item = new ItemEntity(h.getLevel(), zombie.getX(), zombie.getY(), zombie.getZ(), new ItemStack(Items.DIAMOND), 0, 0, 0);
+        item.setNeverPickUp();
+        h.getLevel().addFreshEntity(item);
+        h.addCleanup(ok -> item.discard());
+        for (int i = 0; i < 4; i++) BlackEmperorPassives.second(p, h.getLevel());
+        h.assertTrue(!BlackEmperorPassives.isGreedy(zombie, p), "four seconds are not enough");
+        for (int i = 0; i < 2; i++) BlackEmperorPassives.second(p, h.getLevel());
+        h.assertTrue(BlackEmperorPassives.isGreedy(zombie, p) && BlackEmperorPassives.isGreedy(other, p), "greedy");
+        h.assertTrue(net.lukario.circleofinevitability.status.Taunt.isTaunted(zombie), "they fight over what lies on the ground");
+        h.succeed();
+    }
+
+    // ---------- key 5 ----------
+
+    private static void outOfOrder(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        looksAt(p, zombie);
+        h.assertTrue(Mentor.outOfOrder(p, h.getLevel()) == DONE && DisorderMeter.of(zombie) == 4, "4 at once: " + DisorderMeter.of(zombie));
+        h.succeed();
+    }
+
+    private static void generalDisorder(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        looksAt(p, zombie);
+        h.assertTrue(Mentor.generalDisorder(p, h.getLevel()) == DONE, "a place");
+        h.runAfterDelay(10, () -> h.assertTrue(DisorderMeter.of(zombie) == 2, "2 for walking in: " + DisorderMeter.of(zombie)));
+        h.runAfterDelay(95, () -> {
+            h.assertTrue(DisorderMeter.of(zombie) == 4, "1 more every 2 seconds: " + DisorderMeter.of(zombie));
+            h.succeed();
+        });
+    }
+
+    private static void fewSteps(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        for (int x = 0; x < 3; x++) for (int z = 0; z < 9; z++) for (int y = 0; y < 4; y++)
+            h.setBlock(new BlockPos(x, y, z), y > 0 || z > 1 && z < 6 ? Blocks.AIR : Blocks.STONE);         // a gap of four blocks
+        p.setYRot(0);
+        p.setXRot(0);
+        h.assertTrue(Mentor.aFewSteps(p, h.getLevel()) == DONE && Mentor.stepsLeft(p) == 8, "eight steps");
+        Vec3 from = p.position();
+        p.setPos(from.add(0, 0, .6));
+        Mentor.walks(p, h.getLevel());
+        h.assertTrue(p.getZ() - from.z > 5 && Mentor.stepsLeft(p) == 7, "one step, over the gap: " + (p.getZ() - from.z));
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, .8);
+        double speed = zombie.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        looksAt(p, zombie);
+        h.assertTrue(Mentor.aFewSteps(p, h.getLevel()) == DONE, "and for it");
+        h.assertTrue(Math.abs(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed / 8) < .002, "eight for one");
+        h.runAfterDelay(105, () -> {
+            h.assertTrue(Math.abs(zombie.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed) < .002, "for five seconds");
+            h.succeed();
+        });
+    }
+
+    private static void wrongAddress(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        h.assertTrue(Mentor.wrongAddress(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "nothing is laid on you");
+        Root.apply(p, 200, RootRestriction.MOVE, RootRestriction.ABILITIES);
+        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200));
+        p.setRemainingFireTicks(100);
+        net.lukario.circleofinevitability.status.Fear.apply(p, zombie, 100);
+        p.getPersistentData().putString("black_emperor_majesty_last", "wrong_address");
+        h.assertTrue(Mentor.goesThrough(p), "it can be cast while you are held");
+        h.assertTrue(BlackEmperorPathway.MENTOR_KEY.cast(p, BlackEmperorPathway.MENTOR_KEY.entry("wrong_address")) == DONE, "sent on");
+        h.assertTrue(!Burdens.any(p), "nothing is left on you");
+        h.assertTrue(Root.has(zombie, RootRestriction.MOVE) && zombie.hasEffect(MobEffects.WEAKNESS) && zombie.getRemainingFireTicks() > 0, "all of it is its");
+        h.succeed();
+    }
+
+    private static void lesson(GameTestHelper h) {
+        ServerPlayer p = player(h, 5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 1.9), other = mob(h, EntityTypes.HUSK, .5, 1.9);
+        looksAt(p, zombie);
+        h.assertTrue(Mentor.lesson(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "it is not yours to teach");
+        Bribes.take(p, zombie, Bribes.WEAKEN, 200, 0, h.getLevel());
+        h.assertTrue(Mentor.lesson(p, h.getLevel()) == DONE && Mentor.isPupil(zombie), "bought: it learns");
+        for (int i = 0; i < 3; i++) Mentor.practises(zombie, other);
+        h.assertTrue(DisorderMeter.of(other) == 0, "three blows");
+        Mentor.practises(zombie, other);
+        h.assertTrue(DisorderMeter.of(other) == 1, "the fourth");
+        h.runAfterDelay(25, () -> {
+            h.assertTrue(net.lukario.circleofinevitability.status.Taunt.targetOf(zombie) == other, "it practises on its own side");
+            h.succeed();
+        });
+    }
+
+    private static void majesty(GameTestHelper h) {
+        ServerPlayer p = player(h, 5), them = someone(h, .5, 1.5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        SoulCore.setPathway(them, "Sun");
+        SoulCore.setSequence(them, 5);
+        h.assertTrue(Mentor.majesty(p, h.getLevel()) == DONE, "on your knees");
+        h.assertTrue(Root.has(zombie, RootRestriction.MOVE) && Root.has(zombie, RootRestriction.ATTACK), "it kneels");
+        h.assertTrue(!Root.isRooted(them), "an equal does not");
+        h.assertTrue(Mentor.kneelsFor(zombie, 4) == 60 && Mentor.kneelsFor(them, 4) == 30, "0.75 seconds for each point, players half");
+        DisorderMeter.set(p, 10);
+        h.assertTrue(Standing.weight(p, them) == 2, "10 Disorder weigh 2");
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(!Root.isRooted(zombie), "and gets up again");
+            h.succeed();
+        });
+    }
+
+    private static void house(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        for (int x = -1; x < 5; x++) for (int z = 5; z < 11; z++) for (int y = -2; y < 1; y++) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+        h.setBlock(new BlockPos(1, 1, 8), Blocks.CHEST);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 6.5);
+        looksAt(p, zombie);
+        h.assertTrue(Mentor.bringTheHouseDown(p, h.getLevel()) == DONE, "down it comes");
+        h.runAfterDelay(14, () -> {
+            h.assertTrue(zombie.getHealth() <= 60.1, "40 damage: " + zombie.getHealth());
+            h.assertTrue(DisorderMeter.of(zombie) == 3 && Root.has(zombie, RootRestriction.MOVE), "3 Disorder, and buried");
+            h.assertBlockPresent(Blocks.CHEST, new BlockPos(1, 1, 8));
+            h.succeed();
+        });
+    }
+
+    // ---------- Frenzy ----------
+
+    private static Frenzy.Side side(String id) { return Frenzy.SIDES.stream().filter(one -> one.id().equals(id)).findFirst().orElseThrow(); }
+
+    private static void die(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        var sl = h.getLevel();
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4), other = mob(h, EntityTypes.HUSK, .5, 2.4);
+        BlackEmperorPassives.struck(p, zombie);
+        h.assertTrue(Frenzy.SIDES.stream().mapToInt(Frenzy.Side::weight).sum() == 100, "a whole die");
+        h.assertTrue(Frenzy.USES.size() == 7 && BlackEmperorPathway.FRENZY_LIST.entries().size() == 7 && BlackEmperorPathway.FRENZY_LIST.entries().stream().allMatch(one -> one.cost() == Frenzy.COST), "seven uses, each paid for");
+        int[] again = {0};
+        for (Frenzy.Side one : Frenzy.SIDES) for (boolean yours : new boolean[]{true, false}) Frenzy.comesUp(one, yours, yours ? p : zombie, sl, p, () -> again[0]++);     // none may throw
+        Root.remove(zombie);                                                 // it has looked up at the doves long enough
+        // yours: twice the damage, a second one struck, 2 Disorder, healing
+        Frenzy.comesUp(side("flowers"), true, p, sl, p, () -> {});
+        near(h, Frenzy.strikes(p, zombie, 10, sl), 20, "doubled");
+        p.setHealth(50);
+        Frenzy.comesUp(side("heals"), true, p, sl, p, () -> {});
+        near(h, Frenzy.strikes(p, zombie, 10, sl), 10, "as it is");
+        near(h, p.getHealth(), 55, "half of it heals you");
+        DisorderMeter.clear(zombie);
+        Frenzy.comesUp(side("own_side"), true, p, sl, p, () -> {});
+        Frenzy.strikes(p, zombie, 10, sl);
+        Frenzy.strikes(p, zombie, 10, sl);
+        h.assertTrue(DisorderMeter.of(zombie) == 2, "2 Disorder, once: " + DisorderMeter.of(zombie));
+        // theirs: on their own side, or healing
+        other.setHealth(100);
+        Frenzy.comesUp(side("own_side"), false, zombie, sl, p, () -> {});
+        h.assertTrue(Frenzy.lands(zombie, p, 10, sl), "it does not reach you");
+        h.assertTrue(other.getHealth() < 100, "it strikes its own side: " + other.getHealth());
+        Frenzy.comesUp(side("heals"), false, zombie, sl, p, () -> {});
+        h.assertTrue(Frenzy.lands(zombie, p, 10, sl), "it heals whom it hits");
+        near(h, p.getHealth(), 65, "you");
+        h.assertTrue(Frenzy.comesUp(side("flowers"), false, zombie, sl, p, () -> {}).lost, "flowers");
+        h.assertTrue(!Frenzy.lands(zombie, p, 10, sl), "nothing to land");
+        h.runAfterDelay(65, () -> {
+            h.assertTrue(again[0] == 2, "one of yours again, one of theirs late: " + again[0]);
+            h.succeed();
+        });
+    }
+
+    private static void frenzy(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        mob(h, EntityTypes.HUSK, .5, 2.4);
+        DisorderMeter.set(zombie, 12);
+        SoulCore.setSpirituality(p, 100000);
+        h.assertTrue(BlackEmperorPathway.FRENZY_LIST.cast(p, BlackEmperorPathway.FRENZY_LIST.entry("frenzy")) == DONE, "Frenzy");
+        h.assertTrue(SoulCore.getSpirituality(p) < 100000, "paid for");
+        h.addCleanup(ok -> Frenzy.forget(p));
+        h.runAfterDelay(4, () -> {
+            h.assertTrue(Loopholes.count(zombie) > 0, "its Disorder misfires at once");
+            for (int i = 0; i < 12; i++) BlackEmperorPathway.LAWYER_KEY.cast(p, BlackEmperorPathway.LAWYER_KEY.entry("reasonable_doubt"));  // each rolls the die
+            h.succeed();
+        });
+    }
+
+    private static void riot(GameTestHelper h) {
+        ServerPlayer p = player(h, 3), them = someone(h, .5, 1.5);
+        Mob one = mob(h, EntityTypes.HUSK, 1.5, 2.4), two = mob(h, EntityTypes.HUSK, .5, 2.4);
+        SoulCore.setPathway(them, "Sun");
+        SoulCore.setSequence(them, 5);
+        h.assertTrue(Frenzy.riot(p, h.getLevel()) == DONE && Frenzy.isRioting(one), "a riot");
+        h.runAfterDelay(12, () -> {
+            h.assertTrue(net.lukario.circleofinevitability.status.Taunt.isTaunted(one) && net.lukario.circleofinevitability.status.Taunt.isTaunted(two), "each goes for the nearest");
+            float before = p.getHealth();
+            h.assertTrue(Frenzy.strikesNearest(them, p, 10, h.getLevel()), "a player's blow goes to the nearest");
+            near(h, p.getHealth(), before, "not to you");
+            h.assertTrue(two.getHealth() < 100, "but to it: " + two.getHealth());
+            h.succeed();
+        });
+    }
+
+    private static void blood(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        double speed = p.getAttributeValue(Attributes.ATTACK_SPEED), walk = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        Root.apply(p, 200, RootRestriction.MOVE);
+        p.setXRot(-90);
+        h.assertTrue(Frenzy.frenziedBlood(p, h.getLevel()) == DONE, "you");
+        near(h, p.getAttributeValue(Attributes.ATTACK_SPEED), speed * 2, "twice as fast");
+        h.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) > walk * 1.25, "and on foot");
+        Root.apply(p, 200, RootRestriction.MOVE);
+        h.assertTrue(!Root.isRooted(p) && DisorderMeter.of(p) == 5, "nothing holds you, for 5 Disorder");
+        h.runAfterDelay(Frenzy.BLOOD + 3, () -> {
+            near(h, p.getAttributeValue(Attributes.ATTACK_SPEED), speed, "for 15 seconds");
+            h.succeed();
+        });
+    }
+
+    private static void things(GameTestHelper h) {
+        ServerPlayer p = player(h, 3), them = someone(h, .5, 1.5);
+        SoulCore.setPathway(them, "Sun");
+        SoulCore.setSequence(them, 5);
+        net.lukario.circleofinevitability.combat.Wall.at(p.position().add(0, 0, 4), 0, 7, 4).lasts(200).raise(them, h.getLevel(), "test_wall");
+        h.assertTrue(Frenzy.frenziedThings(p, h.getLevel()) == DONE, "they turn");
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(!net.lukario.circleofinevitability.combat.Wall.isRaised(them, "test_wall"), "a wall falls");
+            h.assertTrue(them.getHealth() < 100, "on whoever raised it");
+            h.succeed();
+        });
+    }
+
+    private static void sky(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4);
+        TestKit.health(zombie, 1000, 1000);
+        DisorderMeter.set(zombie, 15);
+        looksAt(p, zombie);
+        h.assertTrue(Frenzy.frenziedSky(p, h.getLevel()) == DONE, "it comes down");
+        h.runAfterDelay(180, () -> {
+            h.assertTrue(zombie.getHealth() < 900, "most often on whoever has the most: " + zombie.getHealth());
+            near(h, p.getHealth(), 100, "never on you");
+            h.succeed();
+        });
+    }
+
+    private static void burnOut(GameTestHelper h) {
+        ServerPlayer p = player(h, 3), them = someone(h, .5, 1.5);
+        Mob zombie = mob(h, EntityTypes.HUSK, 1.5, 2.4), other = mob(h, EntityTypes.HUSK, 2.4, 2.4);
+        looksAt(p, zombie);
+        h.assertTrue(Frenzy.burnOut(p, h.getLevel()) == DONE, "burning");
+        SoulCore.setPathway(them, BlackEmperorPathway.PATHWAY);
+        SoulCore.setSequence(them, 7);
+        SoulCore.setSpirituality(them, 5000);
+        looksAt(p, them);
+        h.assertTrue(Frenzy.burnOut(p, h.getLevel()) == DONE, "and a player");
+        h.runAfterDelay(85, () -> {
+            h.assertTrue(other.getHealth() < 100 || them.getHealth() < 100, "without abilities it lashes out");
+            h.assertTrue(SoulCore.getSpirituality(them) < 5000, "a player's casts are their own expense");
+            h.succeed();
+        });
+    }
+
+    private static void spill(GameTestHelper h) {
+        ServerPlayer p = player(h, 3);
+        Mob one = mob(h, EntityTypes.HUSK, 1.5, 2.4), two = mob(h, EntityTypes.HUSK, .5, 2.4);
+        h.assertTrue(Frenzy.spill(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "nothing to spill");
+        DisorderMeter.set(p, 12);
+        SoulCore.setSpirituality(p, 100000);
+        h.assertTrue(BlackEmperorPathway.FRENZY_LIST.cast(p, BlackEmperorPathway.FRENZY_LIST.entry("spill")) == DONE, "spilt");
+        h.assertTrue(DisorderMeter.of(one) == 12 && DisorderMeter.of(two) == 12 && DisorderMeter.of(p) == 0,
+                "12 each, and none is left: " + DisorderMeter.of(one) + ", " + DisorderMeter.of(two) + ", " + DisorderMeter.of(p));
+        h.succeed();
     }
 }

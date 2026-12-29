@@ -178,6 +178,206 @@ def disorder(p):
             p.poly(pts, BRIGHT if a else STONE, INK, 1)
 
 
+def arrow(p, points, color, width=2.6, head=4.5):
+    """A line with a head at its last point."""
+    (x0, y0), (x, y) = points[-2:]
+    a = math.atan2(y - y0, x - x0)
+    p.line(points, INK, width + 1.8)
+    p.poly([(x + math.cos(a + t) * r, y + math.sin(a + t) * r) for t, r in ((0, head * .9), (2.4, head), (-2.4, head))], color, INK, 1)
+    p.line(points, color, width)
+
+
+def door(p, x, y, w, h, fill=(110, 74, 44)):
+    p.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], fill, INK)
+    p.oval(x + w * .8, y + h * .55, 1.2, fill=BRIGHT, outline=INK, width=.6)
+
+
+def skull(p, x, y, r):
+    p.poly([(x - r * .5, y + r * .4), (x + r * .5, y + r * .4), (x + r * .5, y + r * 1.2), (x - r * .5, y + r * 1.2)], PAPER, INK, 1)
+    p.oval(x, y, r, r * .9, fill=PAPER, outline=INK, width=1.2)
+    for side in (-1, 1):
+        p.oval(x + side * r * .4, y + r * .05, r * .24, fill=INK, outline=None)
+
+
+@icon
+def turn_it_aside(p):
+    p.poly([(16, 9), (26, 12), (25, 22), (16, 29), (7, 22), (6, 12)], INK, GOLD, 1.6)
+    crown(p, 16, 19, 5)
+    arrow(p, [(2, 9), (13, 9), (22, 4)], STEEL)
+
+
+@icon
+def distort(p):
+    for i in range(4):
+        p.line([(3 + k, 7 + i * 6 + math.sin(k / 3 + i) * (3.4 - abs(k - 13) * .22)) for k in range(27)], (GOLD, WINE, STONE, GOLD)[i], 2.4)
+    p.oval(16, 16, 6, fill=PAPER, outline=INK)
+    p.oval(17.5, 15.5, 2.6, fill=WINE, outline=INK, width=1)
+
+
+@icon
+def twist_its_words(p):
+    p.poly([(3, 5), (29, 5), (29, 21), (15, 21), (8, 28), (9, 21), (3, 21)], PAPER, INK)
+    arrow(p, [(8, 10), (21, 10)], WINE, 1.8, 3.4)
+    arrow(p, [(24, 16), (11, 16)], GOLD, 1.8, 3.4)
+
+
+@icon
+def open_and_shut(p):
+    p.poly([(4, 4), (28, 4), (28, 29), (4, 29)], STONE, INK)
+    p.poly([(7, 7), (16, 7), (16, 29), (7, 29)], (236, 212, 140), INK, 1)
+    p.poly([(7, 7), (12, 10), (12, 31), (7, 29)], (110, 74, 44), INK, 1)
+    door(p, 16, 7, 9, 22)
+
+
+@icon
+def pass_it_on(p):
+    p.poly([(2, 10), (14, 10), (14, 19), (2, 19)], PAPER, INK)
+    p.line([(2, 10), (8, 15), (14, 10)], INK, 1.2)
+    for y in (5, 15, 26):
+        arrow(p, [(16, 14.5), (23, y)], WINE, 1.4, 3)
+        p.oval(28, y, 2.6, fill=GOLD, outline=INK, width=1)
+
+
+@icon
+def fifty_fifty(p):
+    p.poly([(5, 3), (17, 3), (13, 10), (18, 16), (13, 22), (16, 29), (5, 29)], PAPER, INK)
+    p.poly([(20, 3), (28, 3), (28, 29), (19, 29), (16, 22), (21, 16), (16, 10)], INK, GOLD, 1.2)
+    for y in (9, 14, 19):
+        p.line([(7, y), (12, y)], STONE, 1)
+    p.oval(9, 25, 2.2, fill=RED, outline=INK, width=.8)
+    p.oval(24.5, 25, 2.2, fill=RED, outline=GOLD, width=.8)
+
+
+@icon
+def straight_ahead(p):
+    p.poly([(4, 30), (12, 13), (20, 13), (28, 30)], STONE, INK)
+    p.poly([(16, 1), (26, 13), (20, 13), (20, 26), (12, 26), (12, 13), (6, 13)], BRIGHT, INK)
+
+
+@icon
+def out_of_order(p):
+    p.line([(7, 3), (25, 3)], STEEL, 1.6)
+    p.line([(8, 3), (6, 13)], STEEL, 1.6)
+    p.line([(24, 3), (26, 9)], STEEL, 1.6)
+    p.poly([(3, 13), (28, 8), (30, 22), (5, 27)], PAPER, INK)
+    p.line([(10, 14), (23, 21)], RED, 3)
+    p.line([(21, 12), (12, 23)], RED, 3)
+
+
+@icon
+def general_disorder(p):
+    p.oval(16, 16, 14, fill=INK, outline=GOLD)
+    for k in range(5):
+        a = math.tau * k / 5 + .3
+        x, y, t = 16 + math.cos(a) * 8, 16 + math.sin(a) * 8, a * 1.7
+        p.poly([(x + math.cos(t + math.tau * i / 4) * 4, y + math.sin(t + math.tau * i / 4) * 4) for i in range(4)], (STONE, BRIGHT, WINE)[k % 3], INK, 1)
+
+
+@icon
+def a_few_steps(p):
+    for x, y in ((6, 25), (15, 17), (24, 9)):
+        p.oval(x, y, 4, 2.4, fill=STONE, outline=INK, width=1)
+        p.oval(x, y - 3.5, 2.2, 3.4, fill=GOLD, outline=INK, width=1)
+    arrow(p, [(3, 14), (10, 4), (17, 5)], BRIGHT, 1.6, 3.4)
+
+
+@icon
+def wrong_address(p):
+    p.poly([(3, 8), (29, 8), (29, 26), (3, 26)], PAPER, INK)
+    p.poly([(23, 10), (27, 10), (27, 15), (23, 15)], WINE, INK, .8)
+    for y in (15, 19):
+        p.line([(7, y), (17, y)], STONE, 1.2)
+    p.line([(6, 21), (18, 12)], RED, 2.2)
+    arrow(p, [(12, 23), (24, 21)], GOLD, 1.8, 3.6)
+
+
+@icon
+def lesson(p):
+    p.poly([(3, 4), (29, 4), (29, 22), (3, 22)], (34, 62, 48), (110, 74, 44), 2.2)
+    p.line([(8, 17), (12, 9), (16, 17), (20, 9)], PAPER, 1.6)
+    p.line([(22, 17), (25, 17)], RED, 1.8)
+    p.line([(10, 22), (6, 30)], (110, 74, 44), 2)
+    p.line([(22, 22), (26, 30)], (110, 74, 44), 2)
+
+
+@icon
+def majesty(p):
+    for i in range(9):
+        a = math.pi * (1 + i / 8)
+        p.line([(16 + math.cos(a) * 9, 17 + math.sin(a) * 9), (16 + math.cos(a) * 15, 17 + math.sin(a) * 15)], GOLD, 1.8)
+    crown(p, 16, 17, 9, BRIGHT)
+    for x in (6, 26):
+        p.oval(x, 25, 2.2, fill=STONE, outline=INK, width=1)
+        p.oval(x, 29.5, 3.6, 2.2, fill=STONE, outline=INK, width=1)
+
+
+@icon
+def bring_the_house_down(p):
+    p.poly([(3, 12), (13, 3), (15, 12), (12, 18), (15, 24), (5, 24)], STONE, INK)
+    p.poly([(16, 4), (29, 15), (26, 27), (18, 25), (15, 18), (19, 12)], STONE, INK)
+    p.poly([(8, 14), (11, 14), (11, 18), (8, 18)], (236, 212, 140), INK, 1)
+    for x, y, r in ((6, 28, 3), (14, 28, 2.4), (22, 29, 2.6)):
+        p.poly([(x - r, y), (x, y - r), (x + r, y), (x, y + r * .7)], (130, 122, 130), INK, 1)
+
+
+@icon
+def frenzy(p):
+    p.poly([(16, 2), (28, 8), (16, 14), (4, 8)], (240, 232, 214), INK)
+    p.poly([(4, 8), (16, 14), (16, 30), (4, 23)], WINE, INK)
+    p.poly([(28, 8), (16, 14), (16, 30), (28, 23)], (150, 38, 56), INK)
+    p.oval(16, 8, 2.4, 1.4, fill=INK, outline=None)
+    for x, y in ((7.5, 14), (12.5, 23)):
+        p.oval(x, y, 1.6, fill=PAPER, outline=None)
+    for x, y in ((25, 13), (22, 18.5), (19, 24)):
+        p.oval(x, y, 1.6, fill=PAPER, outline=None)
+
+
+@icon
+def riot(p):
+    fist(p, 9, 11, 6.5)
+    fist(p, 23, 11, 6.5)
+    p.line([(9, 18), (9, 30)], SKIN, 4)
+    p.line([(23, 18), (23, 30)], SKIN, 4)
+    p.line([(16, 2), (16, 8)], RED, 2)
+    p.line([(12, 27), (20, 27)], RED, 2)
+
+
+@icon
+def frenzied_blood(p):
+    p.poly([(16, 2), (25, 17), (24, 24), (16, 29), (8, 24), (7, 17)], RED, INK)
+    p.line([(8, 19), (13, 19), (15, 13), (18, 24), (20, 19), (24, 19)], PAPER, 1.8)
+
+
+@icon
+def frenzied_things(p):
+    p.line([(3, 28), (17, 14)], (110, 74, 44), 2.4)
+    p.poly([(15, 11), (22, 9), (20, 16)], STEEL, INK, 1)
+    p.line([(10, 5), (20, 2), (28, 8), (28, 19), (20, 25)], INK, 4)
+    arrow(p, [(10, 5), (20, 2), (28, 8), (28, 19), (20, 25)], BRIGHT, 2, 4)
+
+
+@icon
+def frenzied_sky(p):
+    for x, y, r in ((8, 9, 6), (16, 7, 6.5), (24, 9, 6)):
+        p.oval(x, y, r, fill=STONE, outline=INK)
+    p.poly([(10, 13), (14, 13), (11, 19), (14, 19), (7, 29), (9, 21), (6, 21)], BRIGHT, INK, 1)
+    p.poly([(17, 17), (29, 17), (27, 21), (24, 22), (26, 27), (18, 27), (21, 22), (17, 20)], (60, 60, 70), INK, 1)
+
+
+@icon
+def burn_out(p):
+    p.poly([(16, 1), (21, 9), (26, 7), (28, 19), (23, 29), (9, 29), (4, 19), (8, 11), (12, 14)], (222, 106, 34), INK)
+    skull(p, 16, 19, 6)
+
+
+@icon
+def spill(p):
+    p.poly([(3, 6), (13, 2), (18, 13), (8, 18)], STEEL, INK)
+    p.poly([(13, 3), (19, 12), (24, 20), (15, 16)], WINE, INK, 1)
+    p.oval(20, 26, 11, 4, fill=WINE, outline=INK)
+    p.oval(17, 25.5, 3, 1, fill=(170, 60, 80), outline=None)
+
+
 def pathway(p):
     """A crown over a line of small print that does not keep straight."""
     crown(p, 8, 5.6, 5.4, BRIGHT)

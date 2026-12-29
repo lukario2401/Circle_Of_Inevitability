@@ -15,7 +15,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * The Black Emperor Pathway: everybody keeps to the rules, and you are the only one who has read them. Not the Duke Of Entropy, which is the
- * old pathway of that name, and not the crown (item/artifacts/BlackEmperor). Built so far: keys 1 (Lawyer 9), 2 (Barbarian 8) and 3 (Briber 7).
+ * old pathway of that name, and not the crown (item/artifacts/BlackEmperor). Built so far: keys 1 (Lawyer 9), 2 (Barbarian 8), 3 (Briber 7),
+ * 4 (Baron of Corruption 6) and 5 (Mentor of Disorder 5).
  *
  *   DisorderMeter, EntropyMeter    the two meters anybody can have (a new stage of Entropy: EntropyMeter.stage)
  *   Misfires                       what goes wrong at which Disorder (a new misfire: Misfires.add)
@@ -23,6 +24,11 @@ import net.minecraft.world.level.Level;
  *   Lawyer, Turns, Timing          key 1; whose turn it is; when somebody is about to strike
  *   Barbarian, Trial               key 2; the ring of Trial by Combat
  *   Briber, Bribes, Wishes         key 3; what a bribe does (a new bribe: Bribes.KINDS); who likes what (a new wish: Wishes.add)
+ *   Distortions                    key 4: Distort (a new way to distort: Distortions.add)
+ *   TwistedWords, Doors, Baron     key 4: what is heard (a new pair of words: TwistedWords.add), what is closed, and the rest
+ *   Mentor, Burdens                key 5; what Wrong Address can pass on (one more: Burdens.add)
+ *   Frenzy                         key 5: its seven uses (one more: Frenzy.USES) and the die (one more side: Frenzy.side)
+ *   Standing                       weight: how much more somebody is than somebody else
  *   BlackEmperorPassives           what one has without doing anything
  *   BlackEmperorEvents             everything that listens to the world
  *   BlackEmperorModels             all the pictures
@@ -36,7 +42,7 @@ public final class BlackEmperorPathway {
     /** Tarnished gold, the Pathway's colour. */
     public static final int GOLD = 0xFF9C7A2E;
 
-    static final int LAWYER = 9, BARBARIAN = 8, BRIBER = 7;
+    static final int LAWYER = 9, BARBARIAN = 8, BRIBER = 7, BARON = 6, MENTOR = 5, EARL = 4, MAGE = 3;
     /** Every Sequence past the one an ability unlocks at makes its damage this much stronger. */
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
@@ -79,15 +85,73 @@ public final class BlackEmperorPathway {
                 .description(player -> "One gift goes from hand to hand to everyone within 6 blocks. It carries " + Briber.last(player).name() + ", the bribe you used last, for half the time.");
     }
 
+    static final AbilityWheel BARON_KEY = wheel("black_emperor_distortion", "Distortion")
+            .entry("turn_it_aside", icon("turn_it_aside"), "Turn It Aside", BARON, 700, 0, (player, sl) -> Baron.turnItAside(player, sl))
+            .description("The next 3 attacks on you within 10 seconds become something else: a shot flies on to one of its own side, a blow is only a push, an ability lands beside you. From 10 Disorder on it goes straight back to them.")
+            .entry("distort", icon("distort"), "Distort", BARON, 800, 0, Distortions::distort)
+            .description("A misfire now, and for 4 seconds in all they do. Their Disorder decides how: from 0 it fails and they walk where you look, from 5 it strikes their neighbour or themselves, from 10 something else comes out, from 15 they turn on themselves.")
+            .costBy(Baron::costOnBought)
+            .entry("twist_its_words", icon("twist_its_words"), "Twist Its Words", BARON, 800, 0, TwistedWords::twist)
+            .description("Servants, summoned creatures and raids hear \"protect him\" and guard you for 10 seconds. A pack scatters, and none helps another. A few words in a player's chat arrive as their opposite.")
+            .costBy(Baron::costOnBought)
+            .entry("open_and_shut", icon("open_and_shut"), "Open and Shut", BARON, 900, 0, Doors::openAndShut)
+            .description(player -> "Look at an open door: it shuts, and the room behind it is sealed for a minute for everyone but you. Look at anything closed, a door, a dome, a cage: it stands open for 5 seconds."
+                    + (isBlackEmperor(player, EARL) ? " With no door in sight a wall closes in thin air." : "") + (isBlackEmperor(player, 1) ? " While sneaking, 32 blocks around you are cut off from the world." : ""))
+            .entry("pass_it_on", icon("pass_it_on"), "Pass It On", BARON, 700, 0, Baron::passItOn)
+            .description("Half of one enemy's Disorder is copied to up to 3 others within 8 blocks of it.")
+            .costBy(Baron::costOnBought)
+            .entry("fifty_fifty", icon("fifty_fifty"), "Fifty-Fifty", MENTOR, 3500, 0, Baron::fiftyFifty)
+            .description("For 15 seconds you share everything that hurts you with one enemy, half and half: damage, poison, sickness. What hurts them is not in the contract.")
+            .costBy(Baron::costOnBought)
+            .entry("straight_ahead", icon("straight_ahead"), "Straight Ahead", MAGE, 20000, 0, Baron::straightAhead)
+            .description("For 5 seconds there is only forward. You: nothing stops you, and 45 damage to everyone you walk into. An enemy on the move: it cannot stop either, over the edge or into the lava, 20 damage for every wall.")
+            .costBy(Baron::costOnBought);
+
+    /** What Frenzy opens. Every use is paid for by itself. */
+    static final AbilityWheel FRENZY_LIST = frenzyList();
+
+    static final AbilityWheel MENTOR_KEY = wheel("black_emperor_majesty", "Disorder and Majesty")
+            .entry("out_of_order", icon("out_of_order"), "Out of Order", MENTOR, 2500, 0, Mentor::outOfOrder)
+            .description("4 Disorder at once on an enemy within 32 blocks.")
+            .entry("general_disorder", icon("general_disorder"), "General Disorder", MENTOR, 4500, 0, Mentor::generalDisorder)
+            .description("A place 10 blocks around, up to 24 blocks away, for 10 seconds. Every enemy gets 2 Disorder on walking in, and 1 more every 2 seconds.")
+            .entry("a_few_steps", icon("a_few_steps"), "A Few Steps", MENTOR, 2000, 0, Mentor::aFewSteps)
+            .description("Within 5 seconds each of your next eight steps covers 6 blocks, over gaps too. Look at an enemy instead, and for 5 seconds it needs eight steps for one.")
+            .entry("wrong_address", icon("wrong_address"), "Wrong Address", MENTOR, 3000, 0, Mentor::wrongAddress)
+            .description("Every hold, curse, poison and sickness on you, or on the friend you look at, goes over to the nearest enemy within 24 blocks. You can use it while you are held, asleep or possessed.")
+            .entry("lesson", icon("lesson"), "Lesson", MENTOR, 3000, 0, Mentor::lesson)
+            .description("Teach a friend, or somebody you have bought. For 20 seconds every fourth blow of theirs gives 1 Disorder. The bought practise on their own side.")
+            .entry("majesty", icon("majesty"), "Majesty", MENTOR, 3500, 0, Mentor::majesty)
+            .description("Every enemy within 12 blocks goes down on one knee, 0.75 seconds for each point of your weight: 1 for each Sequence you are above them, 1 for each 5 of your Disorder, 4 at most.")
+            .entry("bring_the_house_down", icon("bring_the_house_down"), "Bring the House Down", EARL, 10000, 0, Mentor::bringTheHouseDown)
+            .description("Ground and walls within 10 blocks of where you look fall in: 40 damage, 3 Disorder, and whoever stood there is buried for 3 seconds. Chests and beds stay, and the blocks are back after 5 minutes.")
+            .entry("frenzy", icon("frenzy"), "Frenzy", MAGE, 0, 0, (player, sl) -> {
+                FRENZY_LIST.open(player);
+                return AbilityWheel.Result.FREE;
+            })
+            .description("Chaos in one of seven ways. It opens its own list, and each of them costs " + Frenzy.COST + ".").notCopyable()
+            .castsWhileSilenced(Mentor::goesThrough);
+
+    private static AbilityWheel frenzyList() {
+        AbilityWheel wheel = AbilityWheel.create("black_emperor_frenzy", "Frenzy").pathway(PATHWAY).noCooldowns().asList(true);
+        for (Frenzy.Use use : Frenzy.USES) wheel.entry(use.id(), icon(use.id()), use.name(), MAGE, Frenzy.COST, 0, use.cast()).description(use.description());
+        return wheel;
+    }
+
     static {
-        for (AbilityWheel key : java.util.List.of(LAWYER_KEY, BARBARIAN_KEY, BRIBER_KEY))
-            key.onCast((player, sl, entry) -> { if (isBlackEmperor(player, LAWYER)) DisorderMeter.add(null, player, 1); });     // each of yours feeds your own meter
+        for (AbilityWheel key : java.util.List.of(LAWYER_KEY, BARBARIAN_KEY, BRIBER_KEY, BARON_KEY, MENTOR_KEY, FRENZY_LIST))
+            key.onCast((player, sl, entry) -> { if (isBlackEmperor(player, LAWYER) && !entry.key().equals("spill")) DisorderMeter.add(null, player, 1); });     // each of yours feeds your own meter
         Misfires.init();
         BlackEmperorPassives.init();
         Lawyer.init();
         Turns.init();
         Barbarian.init();
         Bribes.init();
+        Distortions.init();
+        Baron.init();
+        Doors.init();
+        Frenzy.init();
+        net.lukario.circleofinevitability.status.Silence.addCastsThrough((player, key) -> key == 5 && Mentor.goesThrough(player));
         net.lukario.circleofinevitability.status.Cleansing.addListener(one -> {
             DisorderMeter.take(one, 5);
             EntropyMeter.take(one, 20);
@@ -109,6 +173,16 @@ public final class BlackEmperorPathway {
     /** Key 3: the Briber wheel. */
     public static void blackEmperorBriber(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (ready(player, bypassClassCheck, BRIBER)) BRIBER_KEY.press(player);
+    }
+
+    /** Key 4: the Distortion list. */
+    public static void blackEmperorDistortion(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, BARON)) BARON_KEY.press(player);
+    }
+
+    /** Key 5: the list of Disorder and Majesty. */
+    public static void blackEmperorMajesty(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, MENTOR)) MENTOR_KEY.press(player);
     }
 
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {

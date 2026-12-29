@@ -536,6 +536,13 @@ public final class AbilityWheel {
     /** Once, in a static block: asked right before an entry that costs something is cast (black_emperor/Misfires). */
     public static void addTwist(Twist twist) { TWISTS.add(twist); }
 
+    /** What this entry does, once more: no price, no checks, nothing remembered (an ability that happens again, or late). */
+    public Result again(ServerPlayer player, Entry entry) {
+        if (!(player.level() instanceof ServerLevel sl)) return Result.REFUSED;
+        return net.lukario.circleofinevitability.combat.CastContext.run(player, "wheel/" + id + "/" + entry.key(),
+                () -> Casts.copied(player, () -> entry.cast.cast(player, sl)));
+    }
+
     private Result castChecked(ServerPlayer player, Entry entry, boolean ignoreCooldown, float costMultiplier) {
         if (!(player.level() instanceof ServerLevel sl)) return Result.REFUSED;
         int cost = entry.costFor(player, costMultiplier);

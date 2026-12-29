@@ -183,6 +183,9 @@ public final class Bribes {
         return false;
     }
 
+    /** Nobody is bought. */
+    static boolean none() { return TAKEN.isEmpty(); }
+
     static int ticksLeft(LivingEntity who, LivingEntity by, Kind kind) {
         for (Bribe one : on(who)) if (one.by == by && one.kind == kind) return (int) Math.max(0, one.until - who.level().getGameTime());
         return 0;
