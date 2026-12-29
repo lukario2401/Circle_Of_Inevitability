@@ -43,7 +43,7 @@ public final class BlackEmperorGuide {
         for (WorldTwists.Kind kind : WorldTwists.all())
             cards.add(card("Distort the World", kind.name, "world_" + kind.id, kind.text, "Chosen with Distort the World.", BlackEmperorPathway.EMPEROR));
         for (LawPairs.Pair pair : LawPairs.all())
-            cards.add(card("Order Hell", pair.first() + ". " + pair.second(), "order_hell", "Whoever keeps neither, or only one of them, is broken by it.",
+            cards.add(card("Order Hell", pair.first() + ". " + pair.second(), "order_hell", "Nobody can keep both, so everybody breaks one of them.",
                     "Every pair has a loophole. Whoever finds it is spared.", BlackEmperorPathway.EMPEROR));
         mausoleums(cards);
         forms(cards);

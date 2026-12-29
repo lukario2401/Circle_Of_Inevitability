@@ -91,6 +91,7 @@ public final class BlackEmperorMobs {
 
     /** MobAbilities calls this once. */
     public static void register() {
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobAutoKit.handMadeOnly(BlackEmperorPathway.PATHWAY);
         MobAbilities.register(says(1, false, "", "After You", 9, 240, 12, "after_you", BlackEmperorMobs::afterYou).when((mob, target, sl) -> !isWaiting(mob)));
         MobAbilities.register(says(2, false, "", "Trial by Combat", 8, 700, 10, "settle", BlackEmperorMobs::settles)
                 .when((mob, target, sl) -> Trial.of(mob) == null && Trial.of(target) == null));
@@ -327,7 +328,8 @@ public final class BlackEmperorMobs {
         PIGS.remove(pig.getUUID());
         if (!mob.isAlive() || !(mob.level() instanceof ServerLevel sl)) return;
         BlackEmperorSounds.play(sl, mob.position(), BlackEmperorSounds.OUT_OF_TUNE, 1.6f, .8f);
-        if (by != null) Later.run(sl, 1, () -> { if (mob.isAlive()) Spells.strikeTrue(by, mob, mob.getMaxHealth() * PIG_SHARE); });
+        mob.setHealth(Math.max(1, mob.getHealth() - mob.getMaxHealth() * PIG_SHARE));           // it is him, so nothing of his stops it
+        mob.hurtMarked = true;
         if (by instanceof ServerPlayer player) player.sendOverlayMessage(Component.literal("That one was him."));
     }
 
@@ -348,6 +350,7 @@ public final class BlackEmperorMobs {
         if (stone == null) return false;
         stone.setNoAi(true);
         stone.setNoGravity(true);
+        stone.noPhysics = true;                                                      // it is larger than it looks: no wall smothers it
         BlackEmperorSounds.play(sl, spot, BlackEmperorSounds.STONE, 2f, .6f);
         Later.repeat(sl, 1, 72000, tick -> {
             if (!stone.isAlive() || !mob.isAlive()) return false;
@@ -405,7 +408,8 @@ public final class BlackEmperorMobs {
             if (!PIGS.isEmpty() && PIGS.containsValue(mob)) event.setAmount(event.getAmount() * THROUGH_PIG);
         }
 
-        @SubscribeEvent(priority = Priority.LOW)
+        /** HIGH: before anything of it drops (BeyonderMobs lets go of its characteristic at LOW). */
+        @SubscribeEvent(priority = Priority.HIGH)
         public static boolean onEmperorMobDies(LivingDeathEvent event) {
             return event.getEntity() instanceof Mob mob && mob.level() instanceof ServerLevel sl && BlackEmperorPathway.isBlackEmperor(mob, BlackEmperorPathway.EMPEROR) && risesAgain(mob, sl);
         }

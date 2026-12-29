@@ -81,7 +81,7 @@ public final class LawPairs {
         add("alone", "Nobody may be alone", "Nobody may gather", (hell, one) -> Spells.livingAround(one, hell.sl, one.position(), 6).stream().filter(other -> other != hell.you).count() == 1);
         add("ground", "Nobody may touch the ground", "Nobody may leave it", (hell, one) -> one.isInWater());
         add("wounded", "Nobody may be wounded", "Nobody may be well", (hell, one) -> one.getHealth() >= one.getMaxHealth() - .01f && one.getActiveEffects().stream().map(MobEffectInstance::getEffect).anyMatch(effect -> !effect.value().isBeneficial()));
-        add("stay", "Nobody may stay", "Nobody may go", (hell, one) -> Math.abs(one.position().subtract(hell.center).horizontalDistance() - RADIUS) < 1.5);
+        add("stay", "Nobody may stay", "Nobody may go", (hell, one) -> Math.abs(one.position().subtract(hell.center).horizontalDistance() - Zone.radiusOf(hell.you, FIELD)) < 1.5);
         add("kneel", "Nobody may kneel", "Nobody may stand upright", (hell, one) -> one.getPose() == Pose.SWIMMING);
     }
 

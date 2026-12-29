@@ -55,6 +55,11 @@ public final class MobAutoKit {
     /** The kinds of power a filled ability can be. */
     public enum Kind { BOLT, AREA, CONTROL, CURSE, LIGHT, INSIGHT, SUPPORT, SELF, MOBILITY, SUMMON }
 
+    private static final Set<String> HAND_MADE = new HashSet<>();
+
+    /** Once, from a Pathway's ...Mobs.register(): its mobs do only what was written for them (each has a rule the player can find out). */
+    public static void handMadeOnly(String pathway) { HAND_MADE.add(pathway); }
+
     private MobAutoKit() {}
 
     // =========================
@@ -67,6 +72,7 @@ public final class MobAutoKit {
         loadWheels();
         int added = 0;
         for (String pathway : SequenceCommands.PATHWAYS) {
+            if (HAND_MADE.contains(pathway)) continue;
             try {
                 added += fillPathway(pathway);
             } catch (RuntimeException e) {

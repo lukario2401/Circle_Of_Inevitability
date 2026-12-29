@@ -127,8 +127,11 @@ final class Trial {
         tells(winner, "You were right: " + Math.round(more) + ".");
         tells(loser, "You were wrong: " + Math.round(more) + ".");
         if (more <= 0) return;
-        if (loser instanceof Player) Spells.strikeWhole(winner, loser, more);
-        else Spells.strikeTrue(winner, loser, more);
+        float difference = more;
+        net.lukario.circleofinevitability.combat.PassedOn.run(() -> {                    // a verdict, not a blow: nobody objects to it or turns it aside
+            if (loser instanceof Player) Spells.strikeWhole(winner, loser, difference);
+            else Spells.strikeTrue(winner, loser, difference);
+        });
         Healing.apply(winner, more);
     }
 

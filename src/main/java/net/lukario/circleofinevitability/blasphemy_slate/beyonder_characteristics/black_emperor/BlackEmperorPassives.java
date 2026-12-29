@@ -131,6 +131,7 @@ final class BlackEmperorPassives {
 
     /** ...and at 3 points they never strike first. */
     static boolean dares(LivingEntity who, LivingEntity you) {
+        if (you instanceof net.minecraft.world.entity.Mob) return true;                // else nobody could begin with one
         if (!BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.MENTOR) || Standing.weight(you, who) < 3) return true;
         Long struck = YOU_STRUCK.get(you.getUUID() + "|" + who.getUUID());
         return struck != null && you.level().getGameTime() - struck < KEEPS_PEACE;
@@ -196,6 +197,7 @@ final class BlackEmperorPassives {
 
     /** Eloquence: whoever strikes at you for the first time hesitates for a second. True: that blow does not come. */
     static boolean hesitates(LivingEntity attacker, LivingEntity you, ServerLevel sl) {
+        if (you instanceof net.minecraft.world.entity.Mob) return false;               // it says so out loud instead (BlackEmperorMobs)
         Long last = STRUCK.put(attacker.getUUID() + "|" + you.getUUID(), sl.getGameTime());
         if (last != null && sl.getGameTime() - last < FORGETS_YOU) return false;
         Root.applyOwned(attacker, "black_emperor_eloquence", HESITATES, EnumSet.of(RootRestriction.ATTACK));
