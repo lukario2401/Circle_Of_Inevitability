@@ -23,13 +23,14 @@ minecraft {
         configureEach {
             workingDir = layout.projectDirectory.dir('run')
 
+            // A built jar names its mixins in the manifest (MixinConfigs); every run from here needs to be told, servers and tests too.
+            args '--mixin.config', 'circle_of_inevitability.camera.mixins.json'
+
             systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
             systemProperty 'forge.enabledGameTestNamespaces', 'circle_of_inevitability'
         }
 
-        register('client') {
-            args '--mixin.config', 'circle_of_inevitability.camera.mixins.json'
-        }
+        register('client')
 
         register('server') {
             args '--nogui'

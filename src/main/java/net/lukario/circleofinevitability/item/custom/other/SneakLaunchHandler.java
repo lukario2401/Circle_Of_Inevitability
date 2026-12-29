@@ -54,7 +54,10 @@ public class SneakLaunchHandler {
             data.putBoolean(CAN_USE, true);
         }
 
-        if (mc.options.keyJump.consumeClick()) {
+        // a key that is held down clicks again and again: all of them count for this tick, none is left for when it is let go
+        boolean clicked = false;
+        while (mc.options.keyJump.consumeClick()) clicked = true;
+        if (clicked) {
             boolean used = data.getBooleanOr(DOUBLE_JUMP, false);
             boolean can_use = data.getBooleanOr(CAN_USE, false);
 

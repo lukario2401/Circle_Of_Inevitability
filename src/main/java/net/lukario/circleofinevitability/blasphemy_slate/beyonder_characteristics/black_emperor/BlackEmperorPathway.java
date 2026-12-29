@@ -28,6 +28,12 @@ import net.minecraft.world.level.Level;
  *   TwistedWords, Doors, Baron     key 4: what is heard (a new pair of words: TwistedWords.add), what is closed, and the rest
  *   Mentor, Burdens                key 5; what Wrong Address can pass on (one more: Burdens.add)
  *   Frenzy                         key 5: its seven uses (one more: Frenzy.USES) and the die (one more side: Frenzy.side)
+ *   Exploits                       key 6: what there is to get more out of (one more: Exploits.add)
+ *   Magnify                        key 6: every deed that can be magnified
+ *   Moods, OldLaws                 key 6: Bestow (one more state of mind: Moods.add), Demarcate (one more law: OldLaws.add)
+ *   Forms, Rank                    key 6: the Mythical Forms; Have a Seat and Stature
+ *   Strata, Demigod                what one has from Sequence 4 without doing anything
+ *   WorldLaw, WorldLoopholes       the loopholes in the world's law, each with its switch in the config
  *   Standing                       weight: how much more somebody is than somebody else
  *   BlackEmperorPassives           what one has without doing anything
  *   BlackEmperorEvents             everything that listens to the world
@@ -47,17 +53,17 @@ public final class BlackEmperorPathway {
     static final float GROWTH_PER_SEQUENCE = 0.15f;
 
     static final AbilityWheel LAWYER_KEY = wheel("black_emperor_lawyer", "Lawyer")
-            .entry("cross_examine", icon("cross_examine"), "Cross-Examine", LAWYER, LowSequenceCosts.SEQ9_LIGHT, 0, Lawyer::crossExamine)
+            .entry("cross_examine", icon("cross_examine"), "Cross-Examine", LAWYER, LowSequenceCosts.SEQ9_LIGHT, 0, Magnify.word(Lawyer::crossExamine, true))
             .description("Keep looking at an enemy for a second. You see their Disorder, Entropy and loopholes for a minute, and plant a seed of Disorder.")
-            .entry("objection", icon("objection"), "Objection!", LAWYER, LowSequenceCosts.SEQ9_NORMAL, 0, Lawyer::objection)
+            .entry("objection", icon("objection"), "Objection!", LAWYER, LowSequenceCosts.SEQ9_NORMAL, 0, Magnify.word(Lawyer::objection, false))
             .description("Say it in the half second before an enemy near you strikes, shoots or casts: their move is lost and a loophole opens. Said at any other time, you are the one who is speechless.")
-            .entry("precedent", icon("precedent"), "Precedent", LAWYER, LowSequenceCosts.SEQ9_NORMAL, 0, Lawyer::precedent)
+            .entry("precedent", icon("precedent"), "Precedent", LAWYER, LowSequenceCosts.SEQ9_NORMAL, 0, Magnify.word(Lawyer::precedent, false))
             .description(player -> "Your next blow within 8 seconds is as hard as the hardest you took in the last 10. Now: "
                     + Math.round(Lawyer.hardest(player)) + " of at most " + Math.round(Lawyer.cap(player)) + ".")
-            .entry("after_you", icon("after_you"), "After You", LAWYER, LowSequenceCosts.SEQ9_HEAVY, 0, Lawyer::afterYou)
+            .entry("after_you", icon("after_you"), "After You", LAWYER, LowSequenceCosts.SEQ9_HEAVY, 0, Magnify.word(Lawyer::afterYou, false))
             .description("For 12 seconds you and one enemy take turns, and they go first. Nobody can strike, shoot or cast out of turn. Objection! always may.")
             .costBy((player, cost) -> Lawyer.callsAll(player) ? Lawyer.QUEUE_COST : cost)
-            .entry("reasonable_doubt", icon("reasonable_doubt"), "Reasonable Doubt", LAWYER, LowSequenceCosts.SEQ9_LIGHT, 0, Lawyer::reasonableDoubt)
+            .entry("reasonable_doubt", icon("reasonable_doubt"), "Reasonable Doubt", LAWYER, LowSequenceCosts.SEQ9_LIGHT, 0, Magnify.word(Lawyer::reasonableDoubt, true))
             .description("Were you even there? A creature forgets you and goes for whoever else struck it, or stands and thinks. A player cannot pick you for 4 seconds.");
 
     static final AbilityWheel BARBARIAN_KEY = wheel("black_emperor_barbarian", "Barbarian")
@@ -132,6 +138,27 @@ public final class BlackEmperorPathway {
             .description("Chaos in one of seven ways. It opens its own list, and each of them costs " + Frenzy.COST + ".").notCopyable()
             .castsWhileSilenced(Mentor::goesThrough);
 
+    static final AbilityWheel EARL_KEY = wheel("black_emperor_exploit", "Exploit and Rank")
+            .entry("exploit", icon("exploit"), "Exploit", EARL, 8000, 0, Exploits::exploit)
+            .description("Get more out of whatever is there on yourself, a friend or an enemy within 24 blocks: a state, a meter, a loophole, a distortion. The key alone picks what helps you most. Picked here, it shows you everything there is. The same thing on the same one only once in 20 seconds.")
+            .opens(Exploits::open)
+            .entry("magnify", icon("magnify"), "Magnify", EARL, 7000, 0, Magnify::magnify)
+            .description("The next thing you do within 8 seconds is magnified: a blow, a grab, a jump, a swing at nothing, a gift, a word of key 1, a shot, a raised shield, a meal, a sealed artifact. Never the same deed twice in a row, and one every 5 seconds.").notCopyable()
+            .entry("bestow", icon("bestow"), "Bestow", EARL, 9000, 0, Moods::bestow)
+            .description(player -> "Grant somebody within 32 blocks a state of mind for 10 seconds: Money, Impatience, Despair or Sloth. It takes no gift. Chosen: " + Moods.chosenName(player) + ". Pick it here to choose another.")
+            .opens(Moods::open).notCopyable()
+            .entry("demarcate", icon("demarcate"), "Demarcate", EARL, 13000, 0, OldLaws::demarcate)
+            .description(player -> "Draw a border 24 blocks around you for a minute and choose " + OldLaws.most(player) + " of nine old laws. In here they are read your way. The key alone draws it with the laws you chose last.")
+            .opens(OldLaws::open).notCopyable()
+            .entry("mythical_form", icon("mythical_form"), "Mythical Form", EARL, 12000, 0, Forms::mythicalForm)
+            .description(player -> isBlackEmperor(player, MAGE)
+                    ? "Six arms, 5 blocks tall, for 45 seconds. 40% less damage, every blow strikes twice, and your lower hands hold two of those you strike. Use it again to end it."
+                    : "Black fur, four arms, 3 blocks tall, for 30 seconds. Your face is still yours. 40% less damage, and every blow strikes twice. Use it again to end it.").notCopyable()
+            .entry("have_a_seat", icon("have_a_seat"), "Have a Seat", MAGE, 20000, 0, Rank::haveASeat)
+            .description("Every enemy within 24 blocks over whom you have any weight sits down for 3 seconds and takes 15 damage for each point of weight. The undead take double.")
+            .entry("stature", icon("stature"), "Stature", MAGE, 22000, 0, Rank::stature)
+            .description("Dignity takes up room. For 40 seconds you are two and a half times your size, reach 3 blocks further, hit 40% harder, and your weight is 1 higher.").notCopyable();
+
     private static AbilityWheel frenzyList() {
         AbilityWheel wheel = AbilityWheel.create("black_emperor_frenzy", "Frenzy").pathway(PATHWAY).noCooldowns().asList(true);
         for (Frenzy.Use use : Frenzy.USES) wheel.entry(use.id(), icon(use.id()), use.name(), MAGE, Frenzy.COST, 0, use.cast()).description(use.description());
@@ -139,7 +166,7 @@ public final class BlackEmperorPathway {
     }
 
     static {
-        for (AbilityWheel key : java.util.List.of(LAWYER_KEY, BARBARIAN_KEY, BRIBER_KEY, BARON_KEY, MENTOR_KEY, FRENZY_LIST))
+        for (AbilityWheel key : java.util.List.of(LAWYER_KEY, BARBARIAN_KEY, BRIBER_KEY, BARON_KEY, MENTOR_KEY, EARL_KEY, FRENZY_LIST))
             key.onCast((player, sl, entry) -> { if (isBlackEmperor(player, LAWYER) && !entry.key().equals("spill")) DisorderMeter.add(null, player, 1); });     // each of yours feeds your own meter
         Misfires.init();
         BlackEmperorPassives.init();
@@ -151,6 +178,14 @@ public final class BlackEmperorPathway {
         Baron.init();
         Doors.init();
         Frenzy.init();
+        Strata.init();
+        Exploits.init();
+        Moods.init();
+        OldLaws.init();
+        Demigod.init();
+        WorldLoopholes.init();
+        net.lukario.circleofinevitability.combat.AirSwings.on(player -> { if (isBlackEmperor(player, EARL)) Magnify.atTheAir(player, (ServerLevel) player.level()); });
+        net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem.addCooldownRule((player, stack) -> Magnify.uses(player) ? 2 : 1);
         net.lukario.circleofinevitability.status.Silence.addCastsThrough((player, key) -> key == 5 && Mentor.goesThrough(player));
         net.lukario.circleofinevitability.status.Cleansing.addListener(one -> {
             DisorderMeter.take(one, 5);
@@ -185,6 +220,11 @@ public final class BlackEmperorPathway {
         if (ready(player, bypassClassCheck, MENTOR)) MENTOR_KEY.press(player);
     }
 
+    /** Key 6: the list of Exploit and Rank. */
+    public static void blackEmperorExploit(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+        if (ready(player, bypassClassCheck, EARL)) EARL_KEY.press(player);
+    }
+
     private static boolean ready(Player player, boolean bypassClassCheck, int sequence) {
         return (bypassClassCheck || SoulCore.getPathway(player).equals(PATHWAY)) && Beyonder.hasSequence(player, sequence);
     }
@@ -193,7 +233,7 @@ public final class BlackEmperorPathway {
         return AbilityWheel.create(id, title).pathway(PATHWAY).radius(72).noCooldowns().selectThenFire();
     }
 
-    private static String icon(String name) {
+    static String icon(String name) {
         return "ability_menus/black_emperor/" + name;
     }
 

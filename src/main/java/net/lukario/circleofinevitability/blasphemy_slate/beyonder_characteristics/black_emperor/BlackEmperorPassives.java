@@ -55,8 +55,8 @@ final class BlackEmperorPassives {
     private BlackEmperorPassives() {}
 
     static void init() {
-        Spells.addCostScale(player -> BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.LAWYER) ? 1 - Math.min(.4f, .02f * DisorderMeter.of(player)) : 1);
-        Suppression.addExemption(player -> BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.LAWYER) && DisorderMeter.of(player) >= 10);
+        Spells.addCostScale(player -> BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.LAWYER) ? 1 - Math.min(.4f, .02f * Exploits.counts(player)) : 1);
+        Suppression.addExemption(player -> BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.LAWYER) && Exploits.counts(player) >= 10);
         Fear.addDurationScale(one -> thickSkull(one) ? .5 : 1);
         Information.addMisreading(BlackEmperorPassives::noComment);
     }
@@ -66,7 +66,7 @@ final class BlackEmperorPassives {
     }
 
     /** What your own Disorder takes off a blow on you. */
-    static float taken(LivingEntity you) { return 1 - Math.min(.4f, .02f * DisorderMeter.of(you)); }
+    static float taken(LivingEntity you) { return 1 - Math.min(.4f, .02f * Exploits.counts(you)); }
 
     /** Commanding Presence: everybody does 5% less to you for each point of weight. */
     static float awes(LivingEntity you, LivingEntity attacker) {
@@ -136,7 +136,7 @@ final class BlackEmperorPassives {
     }
 
     /** What yours and theirs add to a blow of yours. */
-    static float dealt(LivingEntity you, LivingEntity them) { return 1 + Math.min(.4f, .01f * (DisorderMeter.of(you) + DisorderMeter.of(them))); }
+    static float dealt(LivingEntity you, LivingEntity them) { return 1 + Math.min(.4f, .01f * (Exploits.counts(you) + DisorderMeter.of(them))); }
 
     /** Eloquence: whoever strikes at you for the first time hesitates for a second. True: that blow does not come. */
     static boolean hesitates(LivingEntity attacker, LivingEntity you, ServerLevel sl) {
@@ -172,7 +172,7 @@ final class BlackEmperorPassives {
         int rotting = 0;
         for (DisorderMeter.State state : DisorderMeter.STATES.values())
             if (state.entropy >= 50 && state.who.level() == sl && state.who.isAlive() && state.who.distanceToSqr(you) <= 48 * 48 && Spells.isEnemy(you, state.who)) rotting++;
-        double more = Math.min(.8, .04 * mine) + .1 * rotting;
+        double more = Math.min(.8, .04 * Exploits.counts(you)) + .1 * rotting;
         if (more > 0) Spells.giveSpirituality(you, (float) (Spells.spiritualityRegenOf(you) * 20 * more));
         if (BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.BRIBER)) wish(you, sl);
     }

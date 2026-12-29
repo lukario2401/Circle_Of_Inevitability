@@ -228,6 +228,18 @@ final class Baron {
         return AbilityWheel.Result.DONE;
     }
 
+    /** Nothing stops, slows or holds this one, and it goes where it likes. */
+    static void unstoppable(LivingEntity who, int ticks) {
+        Root.remove(who);
+        AHEADS.put(who.getUUID(), who.level().getGameTime() + ticks);
+    }
+
+    /** Whoever is on the move keeps moving that way. */
+    static void cannotStop(ServerPlayer you, LivingEntity who, ServerLevel sl, int ticks) {
+        Vec3 moves = who.getKnownMovement().multiply(1, 0, 1);
+        go(you, who, sl, moves.length() < .02 ? Spells.flatLook(who) : moves.normalize(), .55, ticks);
+    }
+
     private static void go(ServerPlayer you, LivingEntity who, ServerLevel sl, Vec3 way, double speed, int ticks) {
         boolean self = you == who;
         float growth = BlackEmperorPathway.growth(you, 3);

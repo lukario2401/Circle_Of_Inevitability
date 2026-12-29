@@ -103,6 +103,11 @@ public abstract class SealedArtifactItem extends Item {
         return false;
     }
 
+    private static final java.util.List<java.util.function.ToDoubleBiFunction<ServerPlayer, ItemStack>> COOLDOWN_RULES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Asked after every successful use: how many times its cooldown this use starts (1: as it is). Register once. */
+    public static void addCooldownRule(java.util.function.ToDoubleBiFunction<ServerPlayer, ItemStack> rule) { COOLDOWN_RULES.add(rule); }
+
     /**
      * Right-click, from anywhere: in hand, or worn (a key casts a worn Uniqueness). 'sneak' asks for the alternate
      * action (sneakUse). Checks the locks and the cooldown, then activates.
@@ -123,6 +128,7 @@ public abstract class SealedArtifactItem extends Item {
         }
         int cooldown = Math.clamp(cooldownFor(player, stack), 0, cooldownTicks);
         if (!activate(server, player, stack)) return InteractionResult.FAIL;
+        for (java.util.function.ToDoubleBiFunction<ServerPlayer, ItemStack> rule : COOLDOWN_RULES) cooldown = (int) Math.round(cooldown * rule.applyAsDouble(player, stack));
         if (cooldown > 0) {
             state(player).putLong("ready_at", server.getGameTime() + cooldown);
             player.getCooldowns().addCooldown(stack, cooldown);

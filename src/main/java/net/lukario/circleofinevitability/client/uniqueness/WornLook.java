@@ -114,7 +114,7 @@ public final class WornLook {
 
     private final Predicate<Player> wears;
     private EquipmentSlot ownSlot;
-    private boolean hideBody, hideArmor, hideHeld, hideCape, hideArm;
+    private boolean hideBody, keepHead, hideArmor, hideHeld, hideCape, hideArm;
     private Identifier texture;
     private int textureWidth = 64, textureHeight = 64;
     private RenderType renderType;
@@ -146,6 +146,12 @@ public final class WornLook {
     /** No skin: head, body, arms and legs (with their hat, jacket, sleeves and trousers layers). */
     public WornLook hideBody() {
         hideBody = true;
+        return this;
+    }
+
+    /** hideBody() leaves the head (and its hat layer) after all: for a body that is a model of its own, with the player's face on it. */
+    public WornLook keepHead() {
+        keepHead = true;
         return this;
     }
 
@@ -280,7 +286,7 @@ public final class WornLook {
         if (LOOKS.isEmpty()) return;
         WornLook look = byId(state.id);
         if (look == null || !look.hideBody) return;
-        model.head.visible = false;
+        model.head.visible = look.keepHead;
         model.body.visible = false;
         model.rightArm.visible = false;
         model.leftArm.visible = false;

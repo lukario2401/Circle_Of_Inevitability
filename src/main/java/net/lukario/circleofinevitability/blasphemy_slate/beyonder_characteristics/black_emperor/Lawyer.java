@@ -56,19 +56,20 @@ final class Lawyer {
     // ---------- Cross-Examine ----------
 
     static AbilityWheel.Result crossExamine(ServerPlayer player, ServerLevel sl) {
-        LivingEntity target = Spells.aimEnemy(player, sl, EXAMINES_WITHIN);
+        int loud = Magnify.loudness();
+        LivingEntity target = Magnify.listener(player, sl, EXAMINES_WITHIN * loud);
         if (target == null) return BlackEmperorPathway.refuse(player, "There is nobody to question.");
         BlackEmperorFx.onFor(player, BlackEmperorFx.still("reading_glass", 0, LOOKS_FOR), target, -target.getBbHeight() * .4);
         Later.repeat(sl, 5, LOOKS_FOR + 1, tick -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return false;
-            if (Threats.angleOff(player, target.getBoundingBox().getCenter()) > 25 && Spells.aimEnemy(player, sl, EXAMINES_WITHIN) != target) {
+            if (loud == 1 && Threats.angleOff(player, target.getBoundingBox().getCenter()) > 25 && Spells.aimEnemy(player, sl, EXAMINES_WITHIN) != target) {
                 player.sendOverlayMessage(Component.literal("You looked away."));
                 return false;
             }
             if (tick < LOOKS_FOR) return true;
             DisorderMeter.seed(player, target);
             if (Information.blocked(player, target)) player.sendOverlayMessage(Component.literal("No comment."));
-            else EXAMINED.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(target.getUUID(), sl.getGameTime() + SEES_FOR);
+            else EXAMINED.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(target.getUUID(), sl.getGameTime() + SEES_FOR * loud);
             Spells.sound(sl, player.position(), SoundEvents.BOOK_PAGE_TURN, 1f, .9f);
             return false;
         });
@@ -105,14 +106,17 @@ final class Lawyer {
 
     static AbilityWheel.Result objection(ServerPlayer player, ServerLevel sl) {
         LivingEntity best = null, guarded = null, aimed = Spells.aimEnemy(player, sl, OBJECTS_WITHIN);
+        int loud = Magnify.loudness();
+        List<LivingEntity> all = new ArrayList<>();
         int soonest = Timing.HALF_A_SECOND + 1;
-        for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), OBJECTS_WITHIN)) {
+        for (LivingEntity one : Spells.enemiesAround(player, sl, player.position(), OBJECTS_WITHIN * loud)) {
             int until = Timing.until(one, sl);
             if (until < 0 || until > Timing.HALF_A_SECOND) continue;
             if (OnGuard.against(one, "objection")) {
                 guarded = one;
                 continue;
             }
+            all.add(one);
             if (one == aimed) until = -1;                                  // the one you look at before all others
             if (until < soonest) {
                 soonest = until;
@@ -129,9 +133,15 @@ final class Lawyer {
             player.sendOverlayMessage(Component.literal("Overruled."));
             return AbilityWheel.Result.DONE;
         }
-        int hush = best instanceof Player ? HUSH / 2 : Spells.isBoss(best) ? HUSH / 3 : HUSH;
         BlackEmperorFx.on(sl, BlackEmperorFx.still("objection", 0, 20), player, .7, best);
         Spells.sound(sl, player.position(), SoundEvents.BELL_BLOCK, 1f, 1.5f);
+        for (LivingEntity one : loud > 1 ? all : List.of(best)) loses(one, player, sl, loud);
+        return AbilityWheel.Result.DONE;
+    }
+
+    /** The one who was about to move does not. */
+    private static void loses(LivingEntity best, ServerPlayer player, ServerLevel sl, int loud) {
+        int hush = (best instanceof Player ? HUSH / 2 : Spells.isBoss(best) ? HUSH / 3 : HUSH) * loud;
         Intentions.breakOff(best, sl, hush);
         Root.applyOwned(best, "black_emperor_objection", hush, EnumSet.of(RootRestriction.ATTACK, RootRestriction.ABILITIES, RootRestriction.USE_ITEMS));
         BlackEmperorFx.on(sl, BlackEmperorFx.still("speechless", 0, hush), best, -.35, player);
@@ -139,7 +149,6 @@ final class Lawyer {
         DisorderMeter.add(player, best, 2);
         Loopholes.open(best, player);
         Turns.moved(best);
-        return AbilityWheel.Result.DONE;
     }
 
     private static void speechless(LivingEntity one, ServerLevel sl, int ticks) {
@@ -175,7 +184,7 @@ final class Lawyer {
         if (worst == null) return BlackEmperorPathway.refuse(player, "There is no precedent. Nobody has struck you in the last 10 seconds.");
         float amount = Math.min(cap(player), worst.amount);
         TAKEN.get(player.getUUID()).remove(worst);                          // every blow counts once
-        EmpoweredHit.arm(player, "black_emperor_precedent", ARMED, (attacker, target, plain, level) -> {
+        EmpoweredHit.arm(player, "black_emperor_precedent", ARMED * Magnify.loudness(), (attacker, target, plain, level) -> {
             BlackEmperorFx.on(level, BlackEmperorFx.run("paper_fist", 14), target, -target.getBbHeight() * .5, attacker);
             return Math.max(plain, amount);
         });
@@ -194,15 +203,16 @@ final class Lawyer {
 
     static AbilityWheel.Result afterYou(ServerPlayer player, ServerLevel sl) {
         List<LivingEntity> others = new ArrayList<>();
-        LivingEntity target = Spells.aimEnemy(player, sl, INVITES_WITHIN);
+        int loud = Magnify.loudness();
+        LivingEntity target = loud > 1 ? null : Spells.aimEnemy(player, sl, INVITES_WITHIN);
         if (target != null) others.add(target);
-        else if (callsAll(player)) others.addAll(Spells.enemiesAround(player, sl, player.position(), QUEUE_WITHIN));
+        else if (loud > 1 || callsAll(player)) others.addAll(Spells.enemiesAround(player, sl, player.position(), QUEUE_WITHIN * loud));
         if (others.isEmpty()) return BlackEmperorPathway.refuse(player, "There is nobody to let go first.");
         LivingEntity first = others.getFirst();
         others.removeIf(one -> OnGuard.against(one, "after_you"));
         if (others.isEmpty()) return OnGuard.refuse(player, first);
         boolean boss = others.stream().anyMatch(Spells::isBoss);
-        int ticks = boss ? 120 : 240, turn = boss ? 40 : 80;
+        int ticks = (boss ? 120 : 240) * loud, turn = boss ? 40 : 80;
         for (int i = 0; i < others.size(); i++) {
             LivingEntity one = others.get(i);
             OnGuard.fooled(one, "after_you", ticks);
@@ -217,10 +227,11 @@ final class Lawyer {
     // ---------- Reasonable Doubt ----------
 
     static AbilityWheel.Result reasonableDoubt(ServerPlayer player, ServerLevel sl) {
-        LivingEntity target = Spells.aimEnemy(player, sl, EXAMINES_WITHIN);
+        LivingEntity target = Magnify.listener(player, sl, EXAMINES_WITHIN * Magnify.loudness());
         if (target == null) return BlackEmperorPathway.refuse(player, "Nobody accuses you of anything.");
         if (OnGuard.against(target, "doubt")) return OnGuard.refuse(player, target);
         int ticks = target instanceof Player ? UNPICKED : Spells.isBoss(target) ? THINKS / 2 : THINKS;
+        ticks *= Magnify.loudness();
         OnGuard.fooled(target, "doubt", ticks);
         BlackEmperorFx.on(sl, BlackEmperorFx.run("doubt", 40), target, .4, player);
         BlackEmperorFx.at(sl, BlackEmperorFx.still("outline", 0, 40), player.position(), player.getYRot());

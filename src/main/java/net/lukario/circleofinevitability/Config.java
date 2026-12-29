@@ -56,6 +56,14 @@ public class Config
             .comment("The Black Emperor Pathway's Twist Its Words may turn a few words of an enemy player's chat into their opposite for 30 seconds. false turns it off for the whole server.")
             .define("blackEmperorTwistedChat", true);
 
+    /** One switch for each loophole a Black Emperor finds in the world's law (WorldLaw). */
+    private static final java.util.Map<net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.WorldLaw, ForgeConfigSpec.BooleanValue> BLACK_EMPEROR_LOOPHOLES = new java.util.LinkedHashMap<>();
+
+    static {
+        for (var law : net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.WorldLaw.values())
+            BLACK_EMPEROR_LOOPHOLES.put(law, BUILDER.comment(law.comment + " false turns it off.").define(law.configName(), true));
+    }
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
@@ -92,6 +100,7 @@ public class Config
         patriarchOwnDesire = PATRIARCH_OWN_DESIRE.get();
         blackEmperorScreenTricks = BLACK_EMPEROR_SCREEN_TRICKS.get();
         blackEmperorTwistedChat = BLACK_EMPEROR_TWISTED_CHAT.get();
+        BLACK_EMPEROR_LOOPHOLES.forEach((law, value) -> law.on = value.get());
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();

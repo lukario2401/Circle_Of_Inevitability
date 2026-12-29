@@ -75,7 +75,7 @@ public final class Distortions {
         public final LivingEntity who, by;
         public final ServerLevel sl;
         final Way way;
-        final long until;
+        long until;
         long lastPain = -100;
 
         private Distorted(LivingEntity who, LivingEntity by, ServerLevel sl, Way way, long until) {
@@ -198,6 +198,18 @@ public final class Distortions {
         }
     }
 
+    /** Not distorted any more. */
+    static void end(LivingEntity who) { ACTIVE.remove(who.getUUID()); }
+
+    /** The time it has left becomes 'longer' of it, and what happened as it began happens once more. */
+    static void again(LivingEntity who, java.util.function.IntUnaryOperator longer) {
+        Distorted d = of(who);
+        if (d == null) return;
+        d.until = d.sl.getGameTime() + longer.applyAsInt((int) (d.until - d.sl.getGameTime()));
+        d.lastPain = -100;
+        Misfires.quietly(() -> d.way.now.run(d));
+    }
+
     static void stops() { ACTIVE.clear(); }
 
     // ---------- what the ways are made of ----------
@@ -240,10 +252,14 @@ public final class Distortions {
     /** A creeper that is about to burst bursts inwards. */
     private static boolean implodes(Distorted d) {
         if (!(d.who instanceof Creeper creeper) || creeper.getSwellDir() <= 0 && (creeper.getTarget() == null || creeper.distanceToSqr(creeper.getTarget()) > 16)) return false;
-        creeper.setSwellDir(-1);
-        Spells.sound(d.sl, creeper.position(), SoundEvents.GENERIC_EXPLODE.value(), .6f, 1.8f);
-        Misfires.hit(creeper, creeper, 40);
+        implodes(creeper, d.sl);
         return true;
+    }
+
+    static void implodes(Creeper creeper, ServerLevel sl) {
+        creeper.setSwellDir(-1);
+        Spells.sound(sl, creeper.position(), SoundEvents.GENERIC_EXPLODE.value(), .6f, 1.8f);
+        Misfires.hit(creeper, creeper, 40);
     }
 
     /** Straight up, and down again on whoever let it fly. */

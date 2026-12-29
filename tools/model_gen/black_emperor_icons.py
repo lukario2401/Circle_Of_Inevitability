@@ -378,6 +378,202 @@ def spill(p):
     p.oval(17, 25.5, 3, 1, fill=(170, 60, 80), outline=None)
 
 
+# ---------- key 6 ----------
+
+def head(p, x, y, r, fill=SKIN):
+    p.oval(x, y, r, fill=fill, outline=INK)
+
+
+def eyes(p, x, y, gap, r, color=INK):
+    for side in (-1, 1):
+        p.oval(x + side * gap, y, r, fill=color, outline=None)
+
+
+@icon
+def exploit(p):
+    p.poly([(4, 3), (24, 3), (24, 29), (4, 29)], PAPER, INK)
+    for y in (8, 12, 20, 24):
+        p.line([(7, y), (21, y)], STONE, 1)
+    p.line([(3, 16), (11, 14), (15, 18), (24, 15)], BRIGHT, 3)
+    p.line([(15, 18), (17, 25)], BRIGHT, 2)
+    arrow(p, [(15, 17), (22, 11), (29, 5)], RED, 2.2, 4.5)
+
+
+@icon
+def magnify(p):
+    p.line([(20, 20), (29, 29)], GOLD, 4)
+    p.oval(13, 13, 10.5, fill=(205, 222, 236), outline=GOLD, width=2.4)
+    fist(p, 13, 13, 6.5)
+
+
+@icon
+def bestow(p):
+    crown(p, 16, 7, 5.5, BRIGHT)
+    p.oval(16, 20, 8, 9, fill=PAPER, outline=INK)
+    eyes(p, 16, 18, 3, 1.4)
+    p.line([(12, 24), (16, 26), (20, 24)], INK, 1.4)
+    p.line([(4, 13), (7, 16)], BRIGHT, 2)
+    p.line([(28, 13), (25, 16)], BRIGHT, 2)
+
+
+@icon
+def bestow_money(p):
+    head(p, 16, 16, 12, BRIGHT)
+    for x in (11, 21):
+        coin(p, x, 13, 4)
+    p.poly([(9, 20), (23, 20), (20, 26), (12, 26)], INK, None)
+    p.poly([(14, 20), (18, 20), (17.5, 23), (14.5, 23)], BRIGHT, None)
+
+
+@icon
+def bestow_impatience(p):
+    head(p, 16, 16, 12, (222, 106, 34))
+    p.oval(16, 16, 7.5, fill=PAPER, outline=INK, width=1.2)
+    p.line([(16, 16), (16, 10.5)], INK, 1.8)
+    p.line([(16, 16), (20, 18)], INK, 1.8)
+    p.line([(3, 6), (8, 8)], RED, 2)
+    p.line([(29, 6), (24, 8)], RED, 2)
+
+
+@icon
+def bestow_despair(p):
+    head(p, 16, 16, 12, (104, 124, 158))
+    p.line([(8, 12), (13, 14)], INK, 1.8)
+    p.line([(24, 12), (19, 14)], INK, 1.8)
+    p.line([(11, 16), (11, 24)], (190, 214, 240), 2.4)
+    p.line([(21, 16), (21, 22)], (190, 214, 240), 2.4)
+    p.line([(12, 25), (16, 22), (20, 25)], INK, 1.8)
+
+
+@icon
+def bestow_sloth(p):
+    head(p, 16, 18, 11, (136, 112, 84))
+    p.line([(8, 17), (13, 18)], INK, 2)
+    p.line([(24, 17), (19, 18)], INK, 2)
+    p.oval(16, 24, 2.4, 1.8, fill=INK, outline=None)
+    p.line([(20, 8), (25, 8), (20, 13), (25, 13)], PAPER, 1.8)
+    p.line([(26, 2), (29.5, 2), (26, 5.5), (29.5, 5.5)], PAPER, 1.5)
+
+
+@icon
+def demarcate(p):
+    p.oval(16, 20, 14, 8, fill=None, outline=BRIGHT, width=2.4)
+    for x, y in ((4, 19), (28, 19), (16, 27)):
+        p.poly([(x - 2.4, y + 3), (x - 2.4, y - 6), (x, y - 8), (x + 2.4, y - 6), (x + 2.4, y + 3)], STONE, INK, 1)
+    p.poly([(11, 4), (21, 4), (21, 19), (11, 19)], PAPER, INK)
+    for y in (8, 11.5, 15):
+        p.line([(13, y), (19, y)], INK, 1)
+
+
+def tablet(p):
+    p.poly([(4, 30), (4, 8), (10, 2), (22, 2), (28, 8), (28, 30)], STONE, INK)
+    p.poly([(6.5, 28), (6.5, 9), (11, 4.5), (21, 4.5), (25.5, 9), (25.5, 28)], (60, 56, 68), None)
+
+
+@icon
+def law_down(p):
+    tablet(p)
+    arrow(p, [(12, 25), (12, 8)], STEEL, 2, 4)
+    arrow(p, [(20, 8), (20, 25)], BRIGHT, 3, 5.5)
+
+
+@icon
+def law_first(p):
+    tablet(p)
+    fist(p, 16, 14, 6.5)
+    for x in (10, 16, 22):
+        p.line([(x, 23), (x, 26)], BRIGHT if x == 10 else STEEL, 2.4)
+
+
+@icon
+def law_aim(p):
+    tablet(p)
+    p.oval(16, 16, 7, fill=PAPER, outline=INK)
+    p.oval(16, 16, 3, fill=RED, outline=INK, width=1)
+    arrow(p, [(7, 26), (15, 17)], BRIGHT, 2, 4)
+
+
+@icon
+def law_shield(p):
+    tablet(p)
+    p.poly([(9, 9), (23, 9), (23, 18), (16, 26), (9, 18)], GOLD, INK)
+    p.line([(16, 10), (16, 24)], INK, 1.4)
+    p.line([(10, 15), (22, 15)], INK, 1.4)
+
+
+@icon
+def law_strong(p):
+    tablet(p)
+    head(p, 13, 10, 3.6)
+    p.poly([(8, 26), (8, 15), (18, 15), (18, 26)], WINE, INK)
+    head(p, 21.5, 18, 2.4)
+    p.poly([(19, 26), (19, 21), (24, 21), (24, 26)], BRIGHT, INK, 1)
+
+
+@icon
+def law_elements(p):
+    tablet(p)
+    p.poly([(11.5, 8), (15.5, 15), (14, 21), (9, 21), (7.5, 15)], (222, 106, 34), INK, 1)
+    p.poly([(20.5, 11), (24, 19), (22.5, 24), (18.5, 24), (17, 19)], (74, 130, 200), INK, 1)
+
+
+@icon
+def law_finders(p):
+    tablet(p)
+    coin(p, 16, 11, 5)
+    p.poly([(8, 19), (13, 21), (21, 19), (24, 21), (19, 26), (9, 26)], SKIN, INK)
+
+
+@icon
+def law_rest(p):
+    tablet(p)
+    p.poly([(16, 25), (8, 16), (9, 11), (13, 10), (16, 13), (19, 10), (23, 11), (24, 16)], RED, INK)
+    p.line([(12, 17), (20, 17)], PAPER, 2)
+
+
+@icon
+def law_toll(p):
+    tablet(p)
+    p.line([(9, 26), (9, 12)], GOLD, 3)
+    p.line([(9, 13), (25, 13)], PAPER, 3.4)
+    for x in (13, 19):
+        p.line([(x, 13), (x + 2, 13)], RED, 3.4)
+    coin(p, 19, 21, 4)
+
+
+@icon
+def mythical_form(p):
+    for x, y in ((4, 13), (28, 13), (5, 22), (27, 22)):
+        p.line([(16, 17), (x, y)], INK, 4.4)
+        p.oval(x, y, 2.4, fill=STONE, outline=INK, width=1)
+    p.poly([(8, 30), (9, 15), (23, 15), (24, 30)], (44, 36, 48), INK)
+    p.oval(16, 11, 7, 6.5, fill=(44, 36, 48), outline=STONE, width=1)
+    p.oval(16, 13.5, 4, 3, fill=STONE, outline=INK, width=1)
+    eyes(p, 16, 9.5, 3, 1.3, RED)
+    crown(p, 16, 3.6, 4.6, BRIGHT)
+
+
+@icon
+def have_a_seat(p):
+    p.poly([(9, 2), (21, 2), (21, 19), (9, 19)], WINE, GOLD, 2)
+    p.poly([(7, 18), (25, 18), (25, 22), (7, 22)], GOLD, INK)
+    p.line([(9, 22), (9, 30)], GOLD, 2.6)
+    p.line([(23, 22), (23, 30)], GOLD, 2.6)
+    arrow(p, [(28, 4), (28, 14)], BRIGHT, 2.2, 4)
+
+
+@icon
+def stature(p):
+    p.poly([(9, 30), (7, 12), (25, 12), (23, 30)], INK, GOLD, 1.4)
+    head(p, 16, 9, 4.4)
+    crown(p, 16, 3.4, 4, BRIGHT)
+    head(p, 28, 25, 1.7)
+    p.line([(28, 27), (28, 30)], STEEL, 2.4)
+    p.line([(4, 28), (4, 4)], BRIGHT, 1.8)
+    p.line([(2, 4), (6, 4)], BRIGHT, 1.8)
+    p.line([(2, 28), (6, 28)], BRIGHT, 1.8)
+
+
 def pathway(p):
     """A crown over a line of small print that does not keep straight."""
     crown(p, 8, 5.6, 5.4, BRIGHT)

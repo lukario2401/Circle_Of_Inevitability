@@ -953,6 +953,15 @@ public final class Spells {
         }
     }
 
+    /**
+     * The blow that is about to land on this one is one no ward stops, though it is no strikeThrough of yours: a plain swing that found a gap.
+     * Say it in a LivingAttackEvent (HIGH), and take it back when the blow is over (at the end of the tick at the latest).
+     */
+    public static void pierce(LivingEntity target, boolean on) {
+        if (on) PIERCING.add(target.getUUID());
+        else PIERCING.remove(target.getUUID());
+    }
+
     /** True while a strikeThrough is landing on this entity: shields and wards must let it through. */
     public static boolean isPiercing(LivingEntity entity) {
         return !PIERCING.isEmpty() && PIERCING.contains(entity.getUUID());

@@ -136,6 +136,7 @@ public final class AbilityWheel {
         private java.util.function.Function<ServerPlayer, String> needs;
         private java.util.function.Function<ServerPlayer, String> description = player -> "";
         private boolean described;
+        private java.util.function.Consumer<ServerPlayer> opens;
         private String group = "";
 
         private Entry(String key, String icon, String name, int sequence, int cost, int cooldown, Cast cast) {
@@ -302,6 +303,15 @@ public final class AbilityWheel {
         return description(player -> fixed);
     }
 
+    /**
+     * What else happens when the entry added last is picked in a selectThenFire wheel: open the list its use chooses from. It is selected
+     * all the same, and the key fires it as always.
+     */
+    public AbilityWheel opens(java.util.function.Consumer<ServerPlayer> what) {
+        if (!entries.isEmpty()) entries.get(entries.size() - 1).opens = what;
+        return this;
+    }
+
     /** The same, worked out for the player each time the wheel opens (text that changes with the Sequence...). */
     public AbilityWheel description(java.util.function.Function<ServerPlayer, String> text) {
         if (!entries.isEmpty()) {
@@ -419,6 +429,7 @@ public final class AbilityWheel {
         }
         player.getPersistentData().putString(id + "_last", entry.key);
         player.sendOverlayMessage(Component.literal(title + ": " + entry.name + " selected"));
+        if (entry.opens != null) entry.opens.accept(player);
     }
 
     /**

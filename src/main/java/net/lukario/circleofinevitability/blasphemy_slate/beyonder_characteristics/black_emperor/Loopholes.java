@@ -37,7 +37,27 @@ public final class Loopholes {
     /** Whom somebody went through last, and when (Trial counts that twice). */
     private static final Map<UUID, Long> THROUGH = new HashMap<>();
 
+    /** On whom going through one does not use it up, until when. */
+    private static final Map<UUID, Long> KEPT_OPEN = new HashMap<>();
+    /** Whose wards are no help against the blow that is landing on them now. */
+    private static final Set<LivingEntity> BARE = new HashSet<>();
+
     private Loopholes() {}
+
+    /** For so many ticks going through a loophole of theirs does not use it up. */
+    static void keepOpen(LivingEntity who, int ticks) { KEPT_OPEN.put(who.getUUID(), who.level().getGameTime() + ticks); }
+
+    /** They are shut again. */
+    static void close(LivingEntity who) { OPEN.remove(who.getUUID()); }
+
+    /** From Sequence 4 no ward or blessing helps against a blow through one. Call it as the blow comes. */
+    static void bare(LivingEntity who) {
+        if (BARE.add(who)) Spells.pierce(who, true);
+    }
+
+    static void covered(LivingEntity who) {
+        if (BARE.remove(who)) Spells.pierce(who, false);
+    }
 
     public static void open(LivingEntity who, @Nullable LivingEntity by) {
         if (!(who.level() instanceof ServerLevel sl) || !who.isAlive()) return;
@@ -66,7 +86,7 @@ public final class Loopholes {
         int open = count(who), used = all ? open : Math.min(1, open);
         if (used == 0 || !(who.level() instanceof ServerLevel sl)) return 0;
         List<Long> cracks = OPEN.get(who.getUUID());
-        for (int i = 0; i < used; i++) cracks.removeFirst();
+        if (KEPT_OPEN.getOrDefault(who.getUUID(), 0L) <= sl.getGameTime()) for (int i = 0; i < used; i++) cracks.removeFirst();
         THROUGH.put(who.getUUID(), sl.getGameTime());
         BlackEmperorFx.on(sl, BlackEmperorFx.run("loophole_opens", 12), who, -who.getBbHeight() * .5 - 1.1, by);
         Spells.sound(sl, who.position(), SoundEvents.AMETHYST_BLOCK_BREAK, 1f, .8f);
@@ -93,23 +113,27 @@ public final class Loopholes {
     }
 
     static void tick() {
+        if (!BARE.isEmpty()) List.copyOf(BARE).forEach(Loopholes::covered);
         if (!THIN.isEmpty()) List.copyOf(THIN).forEach(Loopholes::thick);        // a blow that never got as far as the armour
     }
 
     static void clear(LivingEntity who) {
         OPEN.remove(who.getUUID());
         THROUGH.remove(who.getUUID());
+        KEPT_OPEN.remove(who.getUUID());
     }
 
     static void sweep(long now) {
         OPEN.values().forEach(cracks -> cracks.removeIf(until -> until <= now));
         OPEN.values().removeIf(List::isEmpty);
         THROUGH.values().removeIf(at -> at < now);
+        KEPT_OPEN.values().removeIf(until -> until <= now);
     }
 
     static void stops() {
         tick();
         OPEN.clear();
+        KEPT_OPEN.clear();
         THROUGH.clear();
     }
 }

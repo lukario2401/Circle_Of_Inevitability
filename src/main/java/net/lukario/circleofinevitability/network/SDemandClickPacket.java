@@ -16,6 +16,8 @@ public class SDemandClickPacket {
 
     public void handle(CustomPayloadEvent.Context context) {
         ServerPlayer player = context.getSender();
-        if (player != null) Demands.did(player, attack ? Demand.Kind.ATTACK : Demand.Kind.USE);
+        if (player == null) return;
+        Demands.did(player, attack ? Demand.Kind.ATTACK : Demand.Kind.USE);
+        if (attack) net.lukario.circleofinevitability.combat.AirSwings.swung(player);
     }
 }

@@ -90,7 +90,7 @@ public final class BlackEmperorGameTests {
 
     // ---------- setting up ----------
 
-    private static ServerPlayer player(GameTestHelper h, int sequence) {
+    static ServerPlayer player(GameTestHelper h, int sequence) {
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
         ServerPlayer p = someone(h, 1.5, .5);
         SoulCore.setPathway(p, BlackEmperorPathway.PATHWAY);
@@ -99,7 +99,7 @@ public final class BlackEmperorGameTests {
         return p;
     }
 
-    private static ServerPlayer someone(GameTestHelper h, double x, double z) {
+    static ServerPlayer someone(GameTestHelper h, double x, double z) {
         ServerPlayer p = TestKit.player(h).namePrefix("blemp-").at(x, 1, z).spawn();
         p.getAbilities().instabuild = false;
         p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
@@ -111,7 +111,7 @@ public final class BlackEmperorGameTests {
         return p;
     }
 
-    private static Mob mob(GameTestHelper h, EntityType<? extends Mob> type, double x, double z) {
+    static Mob mob(GameTestHelper h, EntityType<? extends Mob> type, double x, double z) {
         Mob mob = h.spawnWithNoFreeWill(type, new Vec3(x, 1, z));
         BeyonderMobs.roll(mob);
         BeyonderMobs.clear(mob);
@@ -125,12 +125,12 @@ public final class BlackEmperorGameTests {
         return mob;
     }
 
-    private static void near(GameTestHelper h, double is, double wanted, String what) {
+    static void near(GameTestHelper h, double is, double wanted, String what) {
         h.assertTrue(Math.abs(is - wanted) < .06, what + ": " + is + ", not " + wanted);
     }
 
     /** What a blow of 10 takes. */
-    private static float struck(LivingEntity by, LivingEntity who) {
+    static float struck(LivingEntity by, LivingEntity who) {
         float before = who.getHealth();
         Misfires.quietly(() -> Spells.strike(by, who, 10));
         return before - who.getHealth();
@@ -552,19 +552,19 @@ public final class BlackEmperorGameTests {
 
     // ---------- key 4 ----------
 
-    private static final float TO_PLAYERS = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules.DAMAGE_TO_PLAYERS;
+    static final float TO_PLAYERS = net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules.DAMAGE_TO_PLAYERS;
 
     /** Its hesitation before a first strike is over. */
-    private static void bold(GameTestHelper h, LivingEntity who, ServerPlayer p) {
+    static void bold(GameTestHelper h, LivingEntity who, ServerPlayer p) {
         BlackEmperorPassives.hesitates(who, p, h.getLevel());
         Root.remove(who);
     }
 
-    private static void looksAt(ServerPlayer p, LivingEntity who) {
+    static void looksAt(ServerPlayer p, LivingEntity who) {
         p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, who.getBoundingBox().getCenter());
     }
 
-    private static final AbilityWheel.Result DONE = AbilityWheel.Result.DONE;
+    static final AbilityWheel.Result DONE = AbilityWheel.Result.DONE;
 
     private static void turnItAside(GameTestHelper h) {
         ServerPlayer p = player(h, 6);
@@ -576,7 +576,7 @@ public final class BlackEmperorGameTests {
         near(h, zombie.getHealth(), 100, "below 10 it does not go back");
         h.runAfterDelay(2, () -> {
             DisorderMeter.set(zombie, 10);
-            p.hurtServer(h.getLevel(), h.getLevel().damageSources().mobAttack(zombie), 10);
+            Baron.turnsAside(p, zombie, h.getLevel().damageSources().mobAttack(zombie), 10, h.getLevel());       // asked directly: at 10 Disorder a blow often goes wrong by itself
             h.assertTrue(p.getHealth() == 100 && zombie.getHealth() < 100, "from 10 on it goes straight back: " + zombie.getHealth());
             h.succeed();
         });
@@ -1007,6 +1007,7 @@ public final class BlackEmperorGameTests {
         ServerPlayer p = player(h, 3);
         Mob one = mob(h, EntityTypes.HUSK, 1.5, 2.4), two = mob(h, EntityTypes.HUSK, .5, 2.4);
         h.assertTrue(Frenzy.spill(p, h.getLevel()) == AbilityWheel.Result.REFUSED, "nothing to spill");
+        SoulCore.setSequence(p, 2);                                          // nothing of theirs goes wrong by itself any more
         DisorderMeter.set(p, 12);
         SoulCore.setSpirituality(p, 100000);
         h.assertTrue(BlackEmperorPathway.FRENZY_LIST.cast(p, BlackEmperorPathway.FRENZY_LIST.entry("spill")) == DONE, "spilt");

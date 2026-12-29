@@ -63,7 +63,11 @@ final class Briber {
         if (target == null) return BlackEmperorPathway.refuse(player, "There is nobody to give it to.");
         player.getPersistentData().putString(LAST, kind.id());
         ItemStack gift = offer(player);
-        thrown(player, sl, player.getEyePosition().add(0, -.3, 0), target, gift, () -> lands(player, sl, target, kind, gift, 1, true));
+        boolean quakes = Magnify.take(player, "a gift");
+        thrown(player, sl, player.getEyePosition().add(0, -.3, 0), target, gift, () -> {
+            lands(player, sl, target, kind, gift, 1, true);
+            if (quakes) Magnify.quake(player, sl, target, kind, gift);
+        });
         return AbilityWheel.Result.DONE;
     }
 

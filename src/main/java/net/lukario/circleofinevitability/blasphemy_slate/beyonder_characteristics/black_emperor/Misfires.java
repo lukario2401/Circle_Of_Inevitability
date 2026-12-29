@@ -207,11 +207,15 @@ public final class Misfires {
         });
 
         MobCasting.addFizzle((mob, ability, target, sl) -> {
+            if (Moods.is(mob, Moods.IMPATIENCE)) return true;
+            Exploits.does(mob, sl);
             Moment moment = new Moment(mob, sl);
             moment.target = target;
             return happens(moment, On.CAST);
         });
         AbilityWheel.addTwist((player, sl, wheel, wanted) -> {
+            if (Moods.misses(player, false)) return null;
+            Exploits.does(player, sl);
             Moment moment = new Moment(player, sl);
             moment.wheel = wheel;
             moment.wanted = wanted;

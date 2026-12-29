@@ -484,6 +484,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 | `isEvil(entity)` | Undead, every monster (`Enemy`), and what an `addEvilCheck(entity -> ...)` rule names. For "burns evil and undead" |
 | `canBeChosen(entity)` | `false` for one an ability may not pick as its target (an `Unnoticed` mind) though it is there. The aiming above already asks it; ask it yourself when you pick a target another way |
 | `strikeThrough(player, target, damage)` | Like `strike`, but no `Dome` shield softens it, no `Substitute` takes it and no `DeathWard` saves from it (none of them is used up). `isPiercing(entity)` is `true` while one lands: a shield or ward of your own should let it through too |
+| `pierce(target, true)` ... `pierce(target, false)` | The same for a blow that is already on its way (an ordinary swing): call it as the blow comes, and take it back when it has landed |
 | `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`DukeOfEntropySovereign`) |
 | `strikeWhole(player, target, damage)` | A `strikeTrue` that whatever saves from death may still answer: nothing softens it, but a `Substitute`, a `DeathWard` or a totem has its say. For harm past armor to a player, who can always still be saved ([`Executions`](#executions-who-may-be-ended-outright)) |
 | `isSpellHit(entity)` | `true` while any of the three strikes above is landing on it. Such a hit looks like a player's attack to the game; this tells it from a swing in a hurt event (an Imperative: Reality halves only abilities) |
@@ -761,7 +762,13 @@ HudCounter.hide(player, "my_pathway_charges");
 
 ---
 
+## AirSwings: a left click at nothing
+
+`AirSwings.on(player -> ...)`, once in an init: runs on the server for every swing that hits neither a block nor somebody (only the client sees such a click, and it tells the server). Used by the Black Emperor's Magnify.
+
 ## Zone: ground that keeps doing something
+
+`Zone.lengthenNear(level, spot, radius, owner -> ..., 3)` makes every open zone near a spot last that many times as long as it still would.
 
 A round piece of ground that acts, again and again, on whoever stands in it, and knows how long each of them has been there. Cursed land, a healing circle, a storm, a slowing field, an aura around a player.
 
@@ -5064,6 +5071,7 @@ private static AbilityWheel.Result fireball(ServerPlayer player, ServerLevel sl)
 | `.onCast((player, sl, entry) -> ...)` | Runs after every cast that returned `DONE` |
 | `.castsWhileSilenced(player -> ...)` | While this says true, a pick from the wheel is not stopped by a root with ABILITIES (pair it with `Silence.addCastsThrough` for the key) |
 | `.radius(pixels)` | How far from the middle of the screen the icons sit (default 72) |
+| `.opens(player -> LIST.open(player))` | After an entry, in a `selectThenFire` wheel: picking it also opens this, usually an `AbilityList` with what the ability can choose from. The key fires the entry as always (the Black Emperor's Exploit, Bestow, Demarcate) |
 | `.quickCastCooldown(false)` | A sneak recast (`quickCast`) ignores cooldowns: it works while the pick is cooling down and starts none. The cost is still paid. Picks from the wheel keep their cooldowns |
 | `.quickCastCost(2f)` | A sneak recast costs that many times the entry's cost (default 1). With `.quickCastCooldown(false)`: no cooldown, double the price (Moon's two wheels) |
 | `.quickCastCostBy(player -> ...)` | The recast price read from the player instead of one fixed number: 3 at Sequence 9, 1 from Sequence 5 (the Duke Of Entropy's wheels, `DukeOfEntropy.recastCost`) |

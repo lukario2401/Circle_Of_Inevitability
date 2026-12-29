@@ -590,7 +590,7 @@ public final class PathwayAbilities {
             new Ability("Everlasting", 7, "The Voice", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingTheVoice(player, level, sl, true)),
 
-            // Black Emperor (docs/pathways/black_emperor/BLACK_EMPEROR.md), keys 6 and 7 are not built yet
+            // Black Emperor (docs/pathways/black_emperor/BLACK_EMPEROR.md), key 7 is not built yet
             new Ability("Black Emperor", 1, "Lawyer", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorLawyer(player, level, sl, true)),
             new Ability("Black Emperor", 2, "Barbarian", 8, SNEAK, STEALABLE,
@@ -601,6 +601,8 @@ public final class PathwayAbilities {
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorDistortion(player, level, sl, true)),
             new Ability("Black Emperor", 5, "Disorder and Majesty", 5, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorMajesty(player, level, sl, true)),
+            new Ability("Black Emperor", 6, "Exploit and Rank", 4, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorExploit(player, level, sl, true)),
             // Patriarch (docs/pathways/patriarch/PATRIARCH.md)
             new Ability("Patriarch", 1, "Scrooge", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchScrooge(player, level, sl, true)),

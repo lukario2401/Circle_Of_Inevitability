@@ -14,6 +14,6 @@ public final class Standing {
     private Standing() {}
 
     public static int weight(LivingEntity you, LivingEntity them) {
-        return Math.clamp(Math.max(0, SequenceGap.of(you, them)) + DisorderMeter.of(you) / 5, 0, MOST);
+        return Math.clamp(Rank.more(you) + Math.max(0, SequenceGap.of(you, them)) + Exploits.counts(you) / 5, 0, MOST);
     }
 }

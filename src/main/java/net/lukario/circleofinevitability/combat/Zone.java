@@ -371,6 +371,13 @@ public final class Zone {
     }
 
     /** Advance enemy lifetimes in a weathering field; normal end callbacks run immediately on expiry. */
+    /** Whatever time these owners' zones near a point have left counts 'times' over. How many there were. */
+    public static int lengthenNear(ServerLevel level, Vec3 point, double radius, Predicate<LivingEntity> whose, int times) {
+        List<Zone> found = near(level, point, radius, whose);
+        for (Zone zone : found) zone.lasts += Math.max(0, zone.lasts - zone.age) * (times - 1);
+        return found.size();
+    }
+
     public static void ageNear(ServerLevel level, Vec3 point, double radius, java.util.function.Predicate<LivingEntity> whose, int ticks) {
         if (ticks <= 0) return;
         for (Zone zone : new ArrayList<>(OPEN)) {

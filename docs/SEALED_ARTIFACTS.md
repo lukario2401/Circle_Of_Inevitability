@@ -2137,7 +2137,8 @@ public static void onSetup(FMLClientSetupEvent event) { LOOK.register(); }
   what they hold, seen from outside (your own first-person items stay, you need to see them); `hideCape()` the vanilla
   cape and shoulder parrots; `hideFirstPersonArm()` your own bare arm in first person. The Uniqueness's own worn model
   (from `UniquenessClient.WORN_MODELS`, drawn by the armour layer) stays: `keepSlot(slot)` names it for a look made
-  with `WornLook.of(predicate)`.
+  with `WornLook.of(predicate)`. `.hideBody().keepHead()` leaves the head: a body that is a model of its own, with the player's
+  face on it (`client/black_emperor/EarlLook`).
 - **Pieces** (`WornLook.Piece`): `build(wearer, state, partialTick, faces)` adds this frame's faces to
   `faces.head()` and `faces.body()`, `QuadMesh`es in the pixels of the head and body parts (head cube x -4..4,
   y -8..0, z -4..4; body x -4..4, y 0..12, z -2..2; front is -z), so they turn with the head, lean with a sneak and

@@ -2,7 +2,7 @@
 
 Everybody keeps to the rules, and you are the only one who has read them. Code: `blasphemy_slate/beyonder_characteristics/black_emperor/`. Models: [MODELS.md](MODELS.md). It is not the [Duke Of Entropy](../DUKE_OF_ENTROPY.md), which is the old pathway of this name.
 
-Play it: `/beyonder pathway @s "Black Emperor"`, `/beyonder sequence @s 3` (Sequence 3 has everything built so far). Sneak + G, H, J, K or L opens the wheel, the key alone repeats the pick. Keys 4 and 5 have more than six abilities, so they are lists. There are no cooldowns.
+Play it: `/beyonder pathway @s "Black Emperor"`, `/beyonder sequence @s 3` (Sequence 3 has every ability built so far). Sneak + a key opens the wheel, the key alone repeats the pick. Keys 4, 5 and 6 have more than six abilities, so they are lists. There are no cooldowns.
 
 ## Built
 
@@ -18,9 +18,11 @@ Play it: `/beyonder pathway @s "Black Emperor"`, `/beyonder sequence @s 3` (Sequ
 | Key 4, Distortion (6): Turn It Aside 700, Distort 800, Twist Its Words 800, Open and Shut 900, Pass It On 700, Fifty-Fifty 3500 (from 5), Straight Ahead 20000 (from 3) | `Baron`, `Distortions`, `TwistedWords`, `Doors` |
 | Key 5, Disorder and Majesty (5): Out of Order 2500, General Disorder 4500, A Few Steps 2000, Wrong Address 3000, Lesson 3000, Majesty 3500, Bring the House Down 10000 (from 4), Frenzy (from 3) | `Mentor`, `Burdens`, `Standing` |
 | Frenzy opens its own list, 24000 each: Frenzy, Riot, Frenzied Blood, Frenzied Things, Frenzied Sky, Burn Out, Spill | `Frenzy` |
-| Passives of 9 to 5 | `BlackEmperorPassives` |
+| Key 6, Exploit and Rank (4): Exploit 8000, Magnify 7000, Bestow 9000, Demarcate 13000, Mythical Form 12000, Have a Seat 20000 (from 3), Stature 22000 (from 3) | `Exploits`, `Magnify`, `Moods`, `OldLaws`, `Forms`, `Rank` |
+| Passives of 9 to 3 | `BlackEmperorPassives`, `Strata`, `Demigod` |
+| The ten loopholes in the world's law, of 9 to 0 | `WorldLaw`, `WorldLoopholes` |
 
-Not built yet: keys 6 and 7, the passives from Sequence 4 on, the Mythical Forms, sounds of its own, hand-made mobs (Beyonder mobs get simple versions of its abilities by themselves), the `/beyonder` guide. The crown (the Black Emperor Uniqueness) lends the Duke Of Entropy until the rest exists: `item/artifacts/BlackEmperor.LENT`.
+Not built yet: key 7, the passives of 2 to 0, the Mythical Forms from 2 on (until then they keep the one of Sequence 3), sounds of its own, hand-made mobs (Beyonder mobs get simple versions of its abilities by themselves), the `/beyonder` guide. The crown (the Black Emperor Uniqueness) lends the Duke Of Entropy until the rest exists: `item/artifacts/BlackEmperor.LENT`.
 
 ## The numbers
 
@@ -73,6 +75,41 @@ Key 4 costs a third less on somebody you have bought.
 
 **Passives.** 6: two more hearts, a bare hand does 6 more and throws them, Corrosion (whoever stays within 10 blocks for 5 seconds is greedy: bribes hold twice as long, and creatures fight over what lies on the ground). 5: doors open by themselves, a full block up without a jump, fields are not trampled.
 
+**Exploit** works within 24 blocks on whoever you look at (an enemy before a friend), or on yourself if there is nobody. The key alone takes what helps most, a pick in the wheel opens the list of everything there is. The same thing on the same one works again after 20 seconds. What is stretched lasts three times as long (enemy players a third of that extra), and what is yours to give an enemy lasts a third on players and half on bosses. Every state, with the order the key takes them in, is one `add(...)` in `Exploits`.
+
+**Magnify** waits 8 seconds for one deed of yours, never the same one twice in a row, one every 5 seconds: a blow (three times, through a loophole an execution below 25% health, players 15%, bosses 5%), a grab at the air with an empty hand (48 blocks), a jump (32 blocks, 40 damage), a swing at nothing with something in the hand (a hurricane), a gift (a quake of 40 that buys everybody in it), a word of key 1 (twice as far and long, and for all who hear it), a shot (40, through three), a raised shield (everybody within 6 blocks behind you, 5 seconds), a meal or potion (five times), a sealed artifact (twice the power, twice the cooldown).
+
+**Bestow**: 10 seconds, players 4, bosses 3. Pick it in the wheel to choose Money, Impatience, Despair or Sloth, and the key grants it.
+
+**Demarcate**: 24 blocks for a minute. 2 laws at Sequence 4, 3 at 3, 4 at 2, 6 at 1, 9 at 0. Picked in the wheel it asks which, and the key alone draws the border again with the last choice.
+
+**Mythical Form**: at 4 it is 3 blocks tall for 30 seconds and keeps the player's own head, at 3 it is 5 blocks tall for 45 seconds. 40% less damage taken, every plain blow lands again 3 ticks later. The larger one holds up to two of those it strikes for 4 seconds (players 1.5, no bosses). Using it again ends it.
+
+**Strata** is about abilities, not plain blows. Whoever is of Sequence 5 or weaker, or three below you, does not reach you. From two below a quarter gets through, from one below 60%, and each point of your own Disorder takes off 2% of that. Yours are untouched by an equal's.
+
+**Not Quite Fatal** comes once in 60 seconds, before a Totem is spent. The order for one killing blow: Not Quite Fatal, a Totem in the hand, a Totem in any pocket (from 3).
+
+**Above it all**: hold jump, and at the top of the jump you stay in the air for 25 spirituality a tick. Not in an enemy's border where what goes up must come down.
+
+**Prayers** (3): whoever prays to The Anarchy within 256 blocks can be answered for 5000. They are cleansed and healed, and their next death is not quite fatal. You get up to 5 of their levels.
+
+**Loopholes in the world's law**, each with its own switch `blackEmperorLoophole...` in the config:
+
+| Seq | Loophole | Switch |
+|---|---|---|
+| 9 | An anvil never refuses, 30 levels at most | `TooExpensive` |
+| 8 | A fist mines like iron, from 5 like diamond | `RightTool` |
+| 7 | A sold-out trade is open once more, an emerald dearer each time | `SoldOut` |
+| 6 | Enchantments on your anvil do not exclude each other | `Exclusive` |
+| 5 | Sleep at any time, next to monsters, and in the Nether and the End | `Bedtime` |
+| 4 | No damage from falls | `Falling` |
+| 3 | A Totem works from any pocket | `TotemInHand` |
+| 2 | You keep your things and half of your levels | `DeathTakes` |
+| 1 | Out at the bottom, in at the top. No fire, drowning, cold or hunger | `Elements` |
+| 0 | No enemy's zone or enclosure holds for you. Between two of Sequence 0 a coin decides | `ForEveryone` |
+
+The anvil, the bed and keeping one's things are mixins (`client/mixin/BlackEmperor*Mixin`), because the game asks nobody there. The switches count on a server for everybody. For the anvil and the fist a client should have the same setting, or it shows a price or a crack that the server does not agree with.
+
 `blackEmperorTwistedChat = false` leaves players' chat alone (Twist Its Words turns a few words into their opposite for 30 seconds). `blackEmperorScreenTricks = false` in the config turns off the turned keys, the jumping hotbar and the false health bar: on a server for everybody, on a client for yourself.
 
 ## Add your own
@@ -88,6 +125,12 @@ Key 4 costs a third less on somebody you have bought.
 | Something Wrong Address can send on | `Burdens.add("my curse", MyCurse::isOn, (from, to, you) -> ...)` |
 | A use of Frenzy | One `new Use(...)` in `Frenzy.USES` and an icon with its id |
 | A side of the die | `Frenzy.side("sneeze", 10, 0, yours -> yours.times = 3, theirs -> theirs.lost = true)`: its weight, the frame of the die that comes up, and what it does |
+| Something to exploit | `Exploits.add("wet", "Wet").when((one, sl) -> one.isInWater()).onFriend(30, "Dry at once", x -> ...).onEnemy(40, "It cannot get out", x -> ...)`: the number is how early the key alone takes it |
+| A state of mind | `Moods.add("joy", "Joy", "It dances.").begins(m -> ...).every(m -> ...).ends(m -> ...)`, an icon `bestow_joy`, and a model `mask_joy` if you like |
+| An old law | `OldLaws.add("sleep", "Who sleeps does not sin", "Your enemies fall asleep.").every((border, sl) -> ...)`, an icon and a model `law_sleep`. For a law about blows ask `OldLaws.yours(you, LAW)` or `OldLaws.over(enemy, LAW)` in `BlackEmperorEvents` |
+| A deed Magnify knows | `if (Magnify.take(player, "a song")) ...` where the deed happens |
+| A Mythical Form | One `new Shape(...)` in `Forms.shapeFor`: model, size, reach, time, whose head, how many it holds |
+| A loophole in the world's law | One constant in `WorldLaw` (its switch in the config comes by itself), then `WorldLoopholes.finds(player, WorldLaw.X)` where the game asks |
 | A wish | `Wishes.add("a goat horn", stack -> stack.is(Items.GOAT_HORN), "othermod:troll")` |
 | Something that gives Disorder | `DisorderMeter.seed(player, target)` or `DisorderMeter.add(player, target, 2)` |
 | A trick that must not work twice in a row | `OnGuard.against(target, "my_trick")` before, `OnGuard.fooled(target, "my_trick", ticks)` after |
