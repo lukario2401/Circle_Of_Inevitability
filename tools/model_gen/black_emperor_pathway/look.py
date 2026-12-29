@@ -7,6 +7,7 @@ import argparse
 import glob
 import json
 import math
+import multiprocessing
 import os
 import re
 import sys
@@ -111,6 +112,7 @@ def gallery(out, title, entries, columns=3, card=(640, 400), views=None):
     img = Image.new('RGB', (columns * (w + gap) + gap, head + rows * (h + foot + gap) + gap), (24, 23, 29))
     d = ImageDraw.Draw(img)
     d.text((gap + 6, 20), title, font=ImageFont.load_default(34), fill=(233, 224, 200))
+    jobs, spots = [], []
     for i, e in enumerate(entries):
         path, o = (e, {}) if isinstance(e, str) else e
         shelf, name = path.split('/')
@@ -128,7 +130,8 @@ def gallery(out, title, entries, columns=3, card=(640, 400), views=None):
         each, tall = w // best, h // math.ceil(n / best)
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=(50, 52, 62))
         for k, g in enumerate(groups):
-            img.paste(picture(g, yaw, pitch, (each, tall), o.get('zoom', 1.0), o.get('lit', False), back=(50, 52, 62), fit=fit), (x + k % best * each + ((best - n % best) * each // 2 if n % best and k >= n - n % best else 0), y + k // best * tall))
+            jobs.append((g, yaw, pitch, (each, tall), o.get('zoom', 1.0), o.get('lit', False), (50, 52, 62), 2, 0.0, fit))
+            spots.append((x + k % best * each + ((best - n % best) * each // 2 if n % best and k >= n - n % best else 0), y + k // best * tall))
         d.rectangle([x, y + h, x + w - 1, y + h + foot - 1], fill=(36, 34, 43))
         d.text((x + 14, y + h + 8), name + (f'   ({len(every)} frames)' if len(every) > 1 else ''), font=big, fill=(222, 190, 110))
         says = o.get('says') or ' '.join((fn.__doc__ or '').split()).split(' Frames ')[0].split(' Frame n')[0]
@@ -142,6 +145,9 @@ def gallery(out, title, entries, columns=3, card=(640, 400), views=None):
         lines.append(line)
         for k, text in enumerate(lines[:2]):
             d.text((x + 14, y + h + 40 + k * 23), text + (' ...' if k == 1 and len(lines) > 2 else ''), font=small, fill=(205, 202, 210))
+    with multiprocessing.get_context('fork').Pool() as pool:               # one picture on each core
+        for pic, at in zip(pool.starmap(picture, jobs, chunksize=1), spots):
+            img.paste(pic, at)
     img.save(out)
     return img.size
 
