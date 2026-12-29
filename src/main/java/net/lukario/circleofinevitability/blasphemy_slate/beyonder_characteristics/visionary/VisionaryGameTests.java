@@ -135,7 +135,7 @@ public final class VisionaryGameTests {
         h.assertTrue(cast(p, "life_creation") == AbilityWheel.Result.DONE, "Life Creation summons a drake");
         UUID summoned = VisionaryMind.state(p).advanced.summon;
         var drake = VisionaryMind.entity(p.level(), summoned);
-        h.assertTrue(drake != null && drake.getMaxHealth() == 80 && Marionette.isSummoned(drake), "Drake has health and no-drop summon ownership");
+        h.assertTrue(drake != null && drake.getMaxHealth() == 80 && Marionette.isSummoned(drake), "Drake has health and no-drop summon ownership: " + drake);
         SoulCore.setSpiritualityQuietly(p, Beyonder.maxSpirituality(p));
         h.assertTrue(cast(p, "sea_of_minds") == AbilityWheel.Result.DONE, "Sea of minds opens");
         VisionaryMind.add(p, t, 5);

@@ -6,17 +6,21 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.stream.Stream;
 
 /** The game's own test runner, which only runs on a test server: two of its habits made our game tests fail at random. */
 @Mixin(GameTestInfo.class)
@@ -27,6 +31,12 @@ abstract class GameTestInfoMixin {
     private static final int COI_GROUND_BELOW = 3, COI_GROUND_REACH = 16;
     /** Blocks round a test's structure that tick with it. */
     private static final double COI_TICKS_AROUND = 16;
+    /** Ticks a test waits for them before it starts anyway. */
+    private static final int COI_WAITS_AT_MOST = 400;
+
+    @Unique private int coi$waited;
+
+    @Shadow private boolean started;
 
     @Shadow @Final private Object2LongMap<Runnable> runAtTickTimeMap;
 
@@ -61,13 +71,30 @@ abstract class GameTestInfoMixin {
             self.getLevel().setBlock(pos, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
     }
 
-    /** The game only ticks the chunks of the structure itself: a creature a block outside it stood still when a chunk ended there, and one ten blocks off was not found at all. */
+    /**
+     * The game only ticks the chunks of the structure itself: a creature a block outside it stood still when a chunk ended
+     * there, and one ten blocks off was not found at all.
+     */
     @Inject(method = "startExecution", at = @At("TAIL"))
     private void coi$ticksAround(int delay, CallbackInfoReturnable<GameTestInfo> done) {
-        GameTestInfo self = (GameTestInfo) (Object) this;
-        AABB room = self.getStructureBounds().inflate(COI_TICKS_AROUND);
-        ChunkPos.rangeClosed(ChunkPos.containing(BlockPos.containing(room.minX, room.minY, room.minZ)),
-                        ChunkPos.containing(BlockPos.containing(room.maxX, room.maxY, room.maxZ)))
-                .forEach(chunk -> self.getLevel().setChunkForced(chunk.x(), chunk.z(), true));
+        ServerLevel level = ((GameTestInfo) (Object) this).getLevel();
+        coi$chunksAround().forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
+    }
+
+    /** Those chunks take a moment to come alive, longer on a busy machine: the test starts when they have. */
+    @Inject(method = "tickInternal", at = @At("HEAD"), cancellable = true)
+    private void coi$waitsForThem(CallbackInfo tick) {
+        if (started || coi$waited >= COI_WAITS_AT_MOST) return;
+        ServerLevel level = ((GameTestInfo) (Object) this).getLevel();
+        if (coi$chunksAround().allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()))) return;
+        coi$waited++;
+        tick.cancel();
+    }
+
+    @Unique
+    private Stream<ChunkPos> coi$chunksAround() {
+        AABB room = ((GameTestInfo) (Object) this).getStructureBounds().inflate(COI_TICKS_AROUND);
+        return ChunkPos.rangeClosed(ChunkPos.containing(BlockPos.containing(room.minX, room.minY, room.minZ)),
+                ChunkPos.containing(BlockPos.containing(room.maxX, room.maxY, room.maxZ)));
     }
 }
