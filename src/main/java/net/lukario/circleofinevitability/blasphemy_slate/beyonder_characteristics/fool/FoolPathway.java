@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.fool;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.Countdown;
@@ -93,7 +94,7 @@ public class FoolPathway {
     );
 
     // Ability 1 - Paper Daggers (Sequence 9)
-    static final int DAGGER_COST = 250;
+    static final int DAGGER_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int DAGGER_COUNT = 3;                   // an odd number, so one flies straight at the crosshair
     static final double DAGGER_FAN = 30.0;               // degrees between the outermost daggers
     static final double DAGGER_RANGE = 32.0;
@@ -110,7 +111,7 @@ public class FoolPathway {
     static final float WIDE_FAN_DAMAGE = 12f;
 
     // Ability 2 - Flaming Jump (Sequence 8)
-    static final int FLAME_COST = 1250;
+    static final int FLAME_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final double JUMP_RANGE = 32.0;               // how far away a flame can be to jump to it
     static final double JUMP_AIM = 15.0;                 // degrees: a flame this close to your crosshair is "the one you look at"
     static final double JUMP_NEW_FLAME_RANGE = 20.0;     // no flame there: one is lit where you aim, this far at most

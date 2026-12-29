@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.combat.AimCreature;
 import net.lukario.circleofinevitability.combat.Gaze;
@@ -53,18 +54,18 @@ import java.util.UUID;
  */
 public final class ChaosMistPathwayBrokering {
 
-    static final int SIZE_UP_COST = 3;
+    static final int SIZE_UP_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final double SIZE_UP_RANGE = 32;
     static final double AIM_ANGLE = 8;
 
-    static final int INTRODUCE_COST = 8;
+    static final int INTRODUCE_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double INTRODUCE_RANGE = 32;
     static final int INTRODUCE_PICK_TICKS = 200;                // the second one within 10 s of the first
     static final int INTRODUCE_TICKS = 400;
     static final int FAVOUR_WAIT = 12000;                       // one favour per creature every 10 minutes this way
     static final String FAVOUR_WAITS = "truth_favour_wait";
 
-    static final int SILVER_COST = 5;
+    static final int SILVER_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double SILVER_RANGE = 16;
     static final int SILVER_TICKS = 120;
     static final int SILVER_WAIT = 1200;                        // once a minute on each

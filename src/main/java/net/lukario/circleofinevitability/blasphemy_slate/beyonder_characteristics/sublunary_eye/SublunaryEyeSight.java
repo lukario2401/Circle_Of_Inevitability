@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEyeFx.Status;
 import net.lukario.circleofinevitability.combat.Dome;
 import net.lukario.circleofinevitability.combat.Dossier;
@@ -48,7 +49,7 @@ final class SublunaryEyeSight {
     // Paintings show. Illusions (Blindness, Darkness, Nausea) end on you and cannot be put on you. Press again: it ends.
     // =========================
     static final int TRUE_SIGHT_SEQUENCE = SublunaryEye.REPORTER;
-    static final int TRUE_SIGHT_COST = 350;
+    static final int TRUE_SIGHT_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int TRUE_SIGHT_TICKS = 240;
     static final int TRUE_SIGHT_TICKS_PIXIE = 400;          // Pixie (5)
     static final int TRUE_SIGHT_TICKS_VISITOR = 600;        // Visitor (4)
@@ -60,7 +61,7 @@ final class SublunaryEyeSight {
     // at or hunts (red when that is you). Every enemy it shows gains one level of Observation, once a cast.
     // =========================
     static final int ANGLES_SEQUENCE = SublunaryEye.REPORTER;
-    static final int ANGLES_COST = 350;
+    static final int ANGLES_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int ANGLES_TICKS = 160;
     static final double ANGLES_RADIUS = 32.0;
 

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -106,14 +107,14 @@ public class BlackEmperorPathway {
 
     // Ability 1 - Verdict (Sequence 9)
     static final int VERDICT_SEQUENCE = 9;
-    static final int VERDICT_COST = 250;
+    static final int VERDICT_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double VERDICT_RANGE = 20.0;
     static final float VERDICT_DAMAGE = 40f;
     static final int VERDICT_STAGGER = 12;
     static final int COMPROMISED_TICKS = 200;
     static final float COMPROMISED_EXTRA = 0.25f;       // a Compromised enemy takes 25% more from the one who judged it
     // sneak: Brainwash
-    static final int BRAINWASH_COST = 250;
+    static final int BRAINWASH_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double BRAINWASH_RANGE = 16.0;
     static final int BRAINWASH_MOB_TICKS = 160;
     static final int BRAINWASH_PLAYER_TICKS = 100;
@@ -122,7 +123,7 @@ public class BlackEmperorPathway {
 
     // Ability 2 - Brute Force (Sequence 8)
     static final int BRUTE_SEQUENCE = 8;
-    static final int BRUTE_COST = 600;
+    static final int BRUTE_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final double BRUTE_REACH = 4.0;
     static final float BRUTE_DAMAGE = 60f;
     static final double BRUTE_THROW = 1.6;      // about 5 blocks
@@ -130,7 +131,7 @@ public class BlackEmperorPathway {
     static final double BRUTE_SPLASH = 2.0;     // those this close to it...
     static final float BRUTE_SPLASH_SHARE = 0.5f;   // ...take half and are knocked aside
     // sneak: Iron Will
-    static final int IRON_COST = 600;
+    static final int IRON_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int IRON_TICKS = 160;
 
     // Ability 4 - Distort (Sequence 6)

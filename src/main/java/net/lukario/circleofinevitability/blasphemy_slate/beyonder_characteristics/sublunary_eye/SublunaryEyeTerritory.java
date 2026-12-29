@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEyeFx.Craft;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sublunary_eye.SublunaryEyeFx.Status;
 import net.lukario.circleofinevitability.combat.Countdown;
@@ -56,7 +57,7 @@ final class SublunaryEyeTerritory {
     // enemy that walks in is announced to you and glows for you.
     // =========================
     static final int TOTEM_SEQUENCE = SublunaryEye.SHAMAN;
-    static final int TOTEM_COST = 250;
+    static final int TOTEM_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int RITUAL_SECONDS = 3;
     static final double RITUAL_MOVE = 2.0;
     static final double RADIUS = 16.0;                      // Shaman
@@ -78,7 +79,7 @@ final class SublunaryEyeTerritory {
     // you indoors (Earth Spike). Inside your Territory every craft is BORROW_BOOST stronger.
     // =========================
     static final int BORROW_SEQUENCE = SublunaryEye.SHAMAN;
-    static final int BORROW_COST = 250;
+    static final int BORROW_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double BORROW_LOOK = 12.0;
     static final float BORROW_BOOST = 1.5f;
     static final double GALE_LENGTH = 12.0;

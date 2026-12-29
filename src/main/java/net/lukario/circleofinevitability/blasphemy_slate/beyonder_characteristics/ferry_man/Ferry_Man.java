@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.FerryManFx;
 import net.lukario.circleofinevitability.combat.AnimatedShot;
@@ -248,7 +249,7 @@ public class Ferry_Man {
         // SHIFT CAST — SEAL + 4 CHAINS
         // =====================================================================
 
-        if (SoulCore.getSpirituality(player) < 1250) return;
+        if (SoulCore.getSpirituality(player) < LowSequenceCosts.SEQ9_HEAVY) return;
 
         LivingEntity enemy = Spells.aimEnemy(
                 player,
@@ -262,7 +263,7 @@ public class Ferry_Man {
 
         SoulCore.setSpirituality(
                 player,
-                SoulCore.getSpirituality(player) - 1250
+                SoulCore.getSpirituality(player) - LowSequenceCosts.SEQ9_HEAVY
         );
 
         Root.apply(
@@ -379,7 +380,7 @@ public class Ferry_Man {
     // status/Vulnerable, status/Blind, SpellFx.circleUnder (the mark), Spells.groundNear (things on uneven
     // land), FerryManFx.crown (worn on the head: ParticleShapes.modelOnHead), tombstoneFor, underworldArm.
 
-    private static final float LAND_COST = 1250;
+    private static final float LAND_COST = LowSequenceCosts.SEQ9_GREAT;
 
     /** How long the land stays cursed: 15 seconds. The crown is worn exactly as long. */
     public static final int LAND_TICKS = 300;
@@ -771,11 +772,11 @@ public class Ferry_Man {
         // NORMAL CAST — THE GATE
         // =====================================================================
 
-        if (SoulCore.getSpirituality(player) < 11250) return;
+        if (SoulCore.getSpirituality(player) < LowSequenceCosts.SEQ8_GREAT) return;
 
         SoulCore.setSpirituality(
                 player,
-                SoulCore.getSpirituality(player) - 11250
+                SoulCore.getSpirituality(player) - LowSequenceCosts.SEQ8_GREAT
         );
 
         Vec3 position = player.position().add(
@@ -1010,7 +1011,7 @@ public class Ferry_Man {
     // Built from the kit: status/DeathWard (dying is undone), combat/HudTimer (the clock by the hotbar),
     // SpellFx.circleUnder (the mark), SpellFx.risingRings, FerryManFx.ribsAround, underworldArms, wings.
 
-    private static final float REVIVE_COST = 11250;
+    private static final float REVIVE_COST = LowSequenceCosts.SEQ8_GREAT;
 
     /** How long death waits: 30 seconds. */
     public static final int REVIVE_TICKS = 600;

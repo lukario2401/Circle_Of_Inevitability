@@ -74,7 +74,7 @@ Costs are spirituality. Sequence 9 and 8 follow the Condenser numbers, Sequence 
 
 | Key | Ability | Sequence | Normal cast | Sneak cast |
 | --- | --- | --- | --- | --- |
-| 1 | Sight | Corpse Collector (9), Gravedigger (8) | **Spirit Vision** (9, 250): for 20 seconds you see the spirit world. Living things, undead and spirits within 32 blocks show as pale outlines through walls, evil and undead glow sickly green, and wraiths and evil spirits show even in full light. | **Eye of Death** (8, 350): you press down on your eyes and they turn grey, then colorless, for 12 seconds. The enemy you look at (40 blocks) is read in chat (`Dossier`, depth 1) and its node is found: your ability hits on it do 15% more, 30% more on undead and spirits (`Appraisal` with a `WeaknessTable`). Rampagers count as dead souls. |
+| 1 | Sight | Corpse Collector (9), Gravedigger (8) | **Spirit Vision** (9, 45): for 20 seconds you see the spirit world. Living things, undead and spirits within 32 blocks show as pale outlines through walls, evil and undead glow sickly green, and wraiths and evil spirits show even in full light. | **Eye of Death** (8, 120): you press down on your eyes and they turn grey, then colorless, for 12 seconds. The enemy you look at (40 blocks) is read in chat (`Dossier`, depth 1) and its node is found: your ability hits on it do 15% more, 30% more on undead and spirits (`Appraisal` with a `WeaknessTable`). Rampagers count as dead souls. |
 | 2 | Spirit Channeling | Gravedigger (8) to Gatekeeper (5) | The last pick, no wheel (none yet: opens the wheel) | Opens the Spirit Channeling wheel |
 | 3 | The Dead | Spirit Guide (6) to Undying (4) | The last pick, no wheel | Opens the Dead wheel |
 | 4 | Underworld | Gatekeeper (5) to Undying (4) | The last pick, no wheel | Opens the Underworld wheel |
@@ -88,7 +88,7 @@ The Spirit Medium's core: natural spirits and the dead answer you. No materials 
 
 | Entry | Sequence | Cost | What it does |
 | --- | --- | --- | --- |
-| Grasping Spirits | Gravedigger (8) | 350 | Nearby spirits answer you and seize the enemy you look at (16 blocks): held in place 2 s, then Slowness II for 3 s. Up to four pale hands rise around it. |
+| Grasping Spirits | Gravedigger (8) | 120 | Nearby spirits answer you and seize the enemy you look at (16 blocks): held in place 2 s, then Slowness II for 3 s. Up to four pale hands rise around it. |
 | Illusory Eye | Spirit Medium (7) | 900 | A nearly transparent eye with ghastly-pale whites floats to where you aim (48 blocks) and hangs there 20 s, looking down without blinking. Every living thing within 20 blocks of it glows for you, hidden ones too, and a soft chime sounds when something new enters. A Spirit Medium's telescope. |
 | Frost Shadow | Spirit Medium (7) | 1250 | A frost spirit rises around you for 10 s: a frozen domain 12 blocks across (enemies slowed and freezing), armor-like ice on you (`ConjuredArmor`: 25% less damage, 6 absorption) and a colossal frost scythe in your hands (`ConjuredWeapon`: sweeping arc 4 blocks, +10 damage, freezes the struck for 1 s). The strongest spirit you can channel without materials. |
 | Earth Spirit | Spirit Medium (7) | 1250 + 4 health | Needs your blood: 4 health, never enough to kill you. Weathered stone hands soften the ground within 6 blocks of where you aim into swamp for 8 s (Slowness III, no jumping) and drag the enemy there underground (`Burial.bury`: 1 s down, 2 s under). |

@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
@@ -39,7 +40,7 @@ public final class WheelOfFortunePathway {
         if (!Beyonder.hasSequence(player, 9)) return;
         // Like Error: no fixed cooldown; spirituality limits repeated activation.
         if (!player.isShiftKeyDown() && net.lukario.circleofinevitability.status.Decree.violate(player, net.lukario.circleofinevitability.status.Decree.Rule.STAND_INS)) return;
-        if (!Spells.paySpirituality(player, 10)) return;
+        if (!Spells.paySpirituality(player, LowSequenceCosts.SEQ9_NORMAL)) return;
         boolean own = PATHWAY.equals(SoulCore.getPathway(player)) && !Casts.isCopying(player);
         WheelTier omen = own ? Fate.peek(player) : WheelTier.GOLD;
         float power = omen.duration;

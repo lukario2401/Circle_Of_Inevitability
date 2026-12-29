@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.BodyPose;
 import net.lukario.circleofinevitability.combat.CurrentFoe;
 import net.lukario.circleofinevitability.combat.HudTimer;
@@ -38,7 +39,7 @@ public final class EverlastingLadder implements EverlastingPart {
     // =========================
     // Costs (spirituality)
     // =========================
-    static final int WORSHIP_COST = 5;
+    static final int WORSHIP_COST = LowSequenceCosts.SEQ9_NORMAL;
 
     // =========================
     // Numbers (ticks, blocks)

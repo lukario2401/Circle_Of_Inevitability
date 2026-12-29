@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.demoness;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -97,14 +98,14 @@ public class Demoness {
     // =========================
 
     // Ability 1 - Fatal Step (Sequence 9)
-    static final int STEP_COST = 250;
+    static final int STEP_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final double STEP_RANGE = 20.0;
     static final double STEP_BEHIND = 1.1;               // how far behind the target's back you come out
     static final int BACKSTAB_WINDOW = 40;               // ticks your next hit stays a backstab
     static final float BACKSTAB_CRIT = 1.5f;             // the backstab always crits...
     static final float BACKSTAB_BONUS = 16f;             // ...and does this much more on top
     // sneak: a mirror shard
-    static final int SHARD_COST = 250;
+    static final int SHARD_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int SHARD_TICKS = 1200;                 // how long a shard stands
     static final int SHARD_MAX = 3;                      // shards one player can have; a 4th takes the oldest away
     static final double SHARD_REACH = 7.0;               // how far in front of it an enemy charges it
@@ -119,7 +120,7 @@ public class Demoness {
     static final int SHARD_FULL_ROOT_TICKS = 50;         // a full shard holds what it hit in place
 
     // Ability 2 - Black Flame (Sequence 8)
-    static final int FLAME_COST = 1250;
+    static final int FLAME_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final double FLAME_RANGE = 28.0;
     static final float FLAME_DAMAGE = 22f;               // the bolt
     static final int FLAME_BURN_TICKS = 100;             // how long the black flames burn on what it hit
@@ -131,7 +132,7 @@ public class Demoness {
     static final int CREEP_COUNT = 3;                    // ...this many at most...
     static final float CREEP_POWER = 0.5f;               // ...and burns them this much less hard
     // sneak: Mirror Substitute
-    static final int SUBSTITUTE_COST = 1250;
+    static final int SUBSTITUTE_COST = LowSequenceCosts.SEQ8_HEAVY;
     static final int SUBSTITUTE_TICKS = 200;             // how long the mirror copy waits for a hit
     static final double SUBSTITUTE_ESCAPE = 5.0;         // how far you slip away
     static final int SUBSTITUTE_HIDE_TICKS = 20;         // and you are unseen for this long after

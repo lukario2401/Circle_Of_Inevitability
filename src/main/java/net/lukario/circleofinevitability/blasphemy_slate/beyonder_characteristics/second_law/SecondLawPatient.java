@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.BodyPose;
 import net.lukario.circleofinevitability.combat.HudCounter;
@@ -60,13 +61,13 @@ import java.util.UUID;
 public final class SecondLawPatient implements SecondLawPart {
 
     // Open an Ulcer: what bursts is wider with every Sequence, and so is the aura
-    static final int ULCER_COST = 3;
+    static final int ULCER_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final float ULCER_BLOOD = 2f;
     static final double ULCER_RADIUS = 4, ULCER_AURA = 2, ULCER_WIDER = 0.5;
     static final int ULCER_TICKS = 120, ULCER_EVERY = 5;
 
     // Spit
-    static final int SPIT_COST = 3, SPIT_COLONIES = 1;
+    static final int SPIT_COST = LowSequenceCosts.SEQ9_LIGHT, SPIT_COLONIES = 1;
     static final double SPIT_RANGE = 16;
     static final float SPIT_DAMAGE = 3f;
     static final int SPIT_BLIND = 20;
@@ -74,7 +75,7 @@ public final class SecondLawPatient implements SecondLawPart {
     static final double SPIT_FACE = 0.5;
 
     // Taint
-    static final int TAINT_COST = 4;
+    static final int TAINT_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final int COAT_HITS = 5, COAT_TICKS = 6000;
     static final float COAT_DAMAGE = 2f;
     static final double TAINT_REACH = 6, TAINT_WATER_RADIUS = 4;
@@ -84,7 +85,7 @@ public final class SecondLawPatient implements SecondLawPart {
     private static final int WATER_EVERY = 10, SPOILED_EVERY = 200;
 
     // Sickbed
-    static final int SICKBED_COST = 5;
+    static final int SICKBED_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int SICKBED_TICKS = 100;
     static final float SICKBED_HEAL = 2f;
     static final int SICKBED_COLONIES = 1;

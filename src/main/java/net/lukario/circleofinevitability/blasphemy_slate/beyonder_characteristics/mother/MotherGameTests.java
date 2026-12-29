@@ -93,8 +93,8 @@ public final class MotherGameTests {
         h.assertTrue(cast(p,"treatment")==AbilityWheel.Result.REFUSED,"Sequence gate rejects locked casts");
         float before=Spells.spiritualityOf(p);
         h.assertTrue(cast(p,"heartfruit_seed")==AbilityWheel.Result.DONE,"Starting spirituality can buy a seed");
-        h.assertTrue(Spells.spiritualityOf(p)==before-5,"One successful seed payment");
-        h.assertTrue(cast(p,"heartfruit_seed")==AbilityWheel.Result.REFUSED&&Spells.spiritualityOf(p)==before-5,"Cooldown does not charge");
+        h.assertTrue(Spells.spiritualityOf(p)==before-net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ9_NORMAL,"One successful seed payment");
+        h.assertTrue(cast(p,"heartfruit_seed")==AbilityWheel.Result.REFUSED&&Spells.spiritualityOf(p)==before-net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ9_NORMAL,"Cooldown does not charge");
         h.assertTrue(cast(p,"thorn_seed")==AbilityWheel.Result.DONE,"Projectile seed casts");
         h.runAfterDelay(15,()->{
             h.assertTrue(state(p).plants.stream().anyMatch(g->g.kind==MotherGrowths.Kind.BRIAR_ORCHARD),"Projectile plants and cross-pollinates");h.succeed();

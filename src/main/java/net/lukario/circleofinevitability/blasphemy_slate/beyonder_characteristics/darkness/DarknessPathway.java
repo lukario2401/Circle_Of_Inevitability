@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
@@ -107,13 +108,13 @@ public class DarknessPathway {
 
     // Ability 1 - Night Sight (Sequence 9): Spirit Vision
     static final int SIGHT_SEQUENCE = 9;
-    static final int VISION_COST = 250;
+    static final int VISION_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int VISION_COOLDOWN = 300;
     static final int VISION_TICKS = 240;
     static final double VISION_RANGE = 32.0;
     static final double VISION_DARK_RANGE = 48.0;       // in the dark (Nocturnality)
     // sneak: Dowsing
-    static final int DOWSE_COST = 250;
+    static final int DOWSE_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int DOWSE_COOLDOWN = 600;
     static final int DOWSE_TICKS = 100;
     static final double DOWSE_HUNTER_RANGE = 48.0;      // a mob hunting you, this close...

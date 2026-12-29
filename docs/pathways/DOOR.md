@@ -120,13 +120,13 @@ All are Trickmaster (8). The book calls them "strange but relatively weak"; they
 
 ## Starting numbers
 
-Cost is Spirituality. Costs follow FoolPathway up to Sequence 3 (250 for Sequence 9 up to 12000 for Sequence 3); the higher ones are guesses, set them from your Spirituality at those Sequences. Cooldowns are in seconds.
+Cost is Spirituality. Costs follow FoolPathway up to Sequence 3 from Sequence 7 (up to 12000 for Sequence 3); Sequences 9 and 8 use `LowSequenceCosts`; the higher ones are guesses, set them from your Spirituality at those Sequences. Cooldowns are in seconds.
 
 | Entry | Cost | Cooldown |
 |---|---|---|
-| Door Opening / Slip Free | 250 / 400 | none (was 3 / 20) |
-| Flash / Black Screen / Loud Noise | 300 / 400 / 300 | 8 / 12 / 10 |
-| Frost Ray / Gale / Tumble / Escape Trick | 600 / 500 / 700 / 500 | 3 / 8 / 14 / 6 |
+| Door Opening / Slip Free | 45 / 75 | none (was 3 / 20) |
+| Flash / Black Screen / Loud Noise | 120 / 120 / 120 | 8 / 12 / 10 |
+| Frost Ray / Gale / Tumble / Escape Trick | 200 / 200 / 200 / 200 | 3 / 8 / 14 / 6 |
 | Star Divination / Interference | 1250 / 1250 | none (was 12 / 30) |
 | Record / Replay | 2450 / 0 | none (was 15 / 1) |
 | Traveler's Door / Blink | 3000 / 500 | 10 / 2 |

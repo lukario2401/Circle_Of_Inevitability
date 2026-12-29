@@ -43,9 +43,9 @@ the wheel when choosing a power.
 | 0 | Starfall, Lightning Forest, Tyrant's Presence, Chasm of Storms, Dreadful Heaven, Banish into the Storm |
 
 The five wheels hold 9 Tides, 9 Sky, 9 Thunder, 9 Voice and 8 Storm entries. Costs follow the [design's starting-number table](TYRANT.md#starting-numbers), except
-Harpoon/Scales cost **10** each and Raging Blow/Wrath cost **200** each. The draft's 250/600
-cannot be paid at their unlocks: Sailor's whole bar is 20, Folk of Rage's is 400. Those four
-costs use half their unlock-level bar. Single keys have no extra cooldown.
+Harpoon/Scales cost **45** each and Raging Blow/Wrath cost **200** each. The draft's 250/600
+would empty most of the bar at their unlocks: Sailor's holds 300, Folk of Rage's 800. Those four
+costs leave room for several casts. Single keys have no extra cooldown.
 
 Chasm of Storms halves the owner's Sky, Thunder and Storm costs while inside.
 Dreadful Heaven makes the owner's Voice casts free with no cooldown, and

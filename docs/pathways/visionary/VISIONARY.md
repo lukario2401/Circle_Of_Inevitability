@@ -78,8 +78,8 @@ Visionary abilities have no cast cooldown on keys, wheel selections or sneak rec
 
 | ID / name | Seq | Spirituality cost | Effect and payoff |
 | --- | --- | --- | --- |
-| `observe` Observe | 9 | 4 | Up to 2 s channel, 24-block target, gains 1–3 Insight as above. Eye opens one step per gain; target receives a subtle chime on reaching Exposed. |
-| `spectator_state` Spectator State | 9 | 6 | 8 s of composure: 20% less incoming mob melee damage and one extra Insight on the next completed Observe (still capped at 5). Does not hide or prevent damage. |
+| `observe` Observe | 9 | 30 | Up to 2 s channel, 24-block target, gains 1–3 Insight as above. Eye opens one step per gain; target receives a subtle chime on reaching Exposed. |
+| `spectator_state` Spectator State | 9 | 45 | 8 s of composure: 20% less incoming mob melee damage and one extra Insight on the next completed Observe (still capped at 5). Does not hide or prevent damage. |
 | `awe` Awe | 8 | 80 | Fear aimed enemy within 18 blocks for 3 s. Optional automatic spend of 2 Insight adds 12 mental damage; without pips it only fears. Tell: expanding gold eye for 0.3 s. |
 | `frenzy` Frenzy | 8 | 100 | Requires/spends 2 Insight. Aimed target within 18 blocks has 25% attack falter for 6 s; a mob loses its present target once. Never forces it to attack allies. Players retain movement/camera. |
 | `psychoanalysis` Psychoanalysis | 7 | 350 | Spend 3 Insight on an enemy within 24 blocks: 36 mental damage and Weakness I for 5 s. Cracked mask signals the opening. Does not amplify other pathways' damage. |

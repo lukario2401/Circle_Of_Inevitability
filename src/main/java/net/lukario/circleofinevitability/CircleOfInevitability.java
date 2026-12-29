@@ -163,6 +163,7 @@ public class CircleOfInevitability
         net.lukario.circleofinevitability.combat.KeyTapsGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.FleeingAndKillMemoryGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.TimersAndPlayerMapGameTests.FUNCTIONS.register(modEventBus);
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCostsGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.HelperFxGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.combat.DefenseHelpersGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.artifacts.fool.FoolDefenseGameTests.FUNCTIONS.register(modEventBus);

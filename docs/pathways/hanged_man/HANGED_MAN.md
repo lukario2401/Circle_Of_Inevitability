@@ -73,6 +73,6 @@ Tests: `./gradlew runGameTestServer -PhangedManPathwayTests`.
 
 ## Interpretation notes
 
-- Costs fit each Sequence's spirituality bar (Sequence 9 holds 20, so Word of Binding costs 15).
+- Costs fit each Sequence's spirituality bar (Sequence 9 holds 300, so Word of Binding costs 75).
 - Shadow Theft: the stolen shadow is not a creature you can hit; instead it claws its owner every second.
 - Bear the Sin gives Resistance I instead of a flat 30% cut, since the hit itself is moved to you.

@@ -32,8 +32,8 @@ Damage below is the base value before armor, Seed amplification and other modifi
 
 | Ability | Sequence | Cost | Cooldown | Behavior |
 |---|---:|---:|---:|---|
-| Lawless Lunge | 9 | 10 | 0 | Safe lunge to a visible enemy; 40 + held weapon damage, scaled by Sequence; brief stagger. Burning strikes from 6. |
-| Dirty Trick | 9 | 10 | 0 | 15 damage, three seconds of blindness and 40% attack failure. |
+| Lawless Lunge | 9 | 45 | 0 | Safe lunge to a visible enemy; 40 + held weapon damage, scaled by Sequence; brief stagger. Burning strikes from 6. |
+| Dirty Trick | 9 | 45 | 0 | 15 damage, three seconds of blindness and 40% attack failure. |
 | Sulfur Flame | 8 | 200 | 0 | Blue flame cone: 45 damage, burn, poison and Seeds. Range and Seed count improve with Sequence. |
 | Sink | 8 | 200 | 0 | 10 damage, another 20 if airborne; downward slam, Slowness III and jump restriction. Nearby splash from 5. |
 | Killing Spree | 7 | 700 | 0 | Three 18-damage cuts with bleeding, followed by Speed II and +25% damage. Kills extend bloodlust; from 3 they also heal. |

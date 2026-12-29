@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.abyss;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.combat.*;
@@ -38,8 +39,8 @@ public final class Abyss {
     static final Map<UUID,State> STATES=new HashMap<>();
     private static boolean initialized;
     static {
-        entry(BASIC,"lawless_lunge","Lawless Lunge",9,10,0,"Lunge at a visible enemy, strike with your held item and stagger it.");
-        entry(BASIC,"dirty_trick","Dirty Trick",9,10,0,"Blind an enemy and make 40% of its attacks miss for 3 s.");
+        entry(BASIC,"lawless_lunge","Lawless Lunge",9,LowSequenceCosts.SEQ9_NORMAL,0,"Lunge at a visible enemy, strike with your held item and stagger it.");
+        entry(BASIC,"dirty_trick","Dirty Trick",9,LowSequenceCosts.SEQ9_NORMAL,0,"Blind an enemy and make 40% of its attacks miss for 3 s.");
         entry(BASIC,"sulfur_flame","Sulfur Flame",8,200,0,"A cone of blue fire: damage, burn, poison and Depravity.");
         entry(BASIC,"sink","Sink",8,200,0,"Slow an enemy, stop jumping and slam airborne targets down.");
         entry(BASIC,"killing_spree","Killing Spree",7,700,0,"Three bleeding cuts, then speed and 25% more damage.");

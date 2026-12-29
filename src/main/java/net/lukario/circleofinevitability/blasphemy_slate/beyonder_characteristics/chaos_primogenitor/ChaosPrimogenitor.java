@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_primogenitor;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -95,15 +96,15 @@ public final class ChaosPrimogenitor {
 
     static {
         // Villain
-        entry(VILLAIN_KEY, "intimidate", "Intimidate", VILLAIN, 5, 0, PrimogenitorVillain::intimidate,
+        entry(VILLAIN_KEY, "intimidate", "Intimidate", VILLAIN, LowSequenceCosts.SEQ9_NORMAL, 0, PrimogenitorVillain::intimidate,
                 "Look at them. Everyone in front of you is Cowed: it does a quarter less damage to you, and your other tricks on this key do more to it. The weak run.");
-        entry(VILLAIN_KEY, "merciless", "Merciless", VILLAIN, 4, 0, PrimogenitorVillain::merciless,
+        entry(VILLAIN_KEY, "merciless", "Merciless", VILLAIN, LowSequenceCosts.SEQ9_LIGHT, 0, PrimogenitorVillain::merciless,
                 "Close in on the enemy you look at and strike it. Twice as hard on someone Cowed, and it goes down. A kill with it Cows everyone who saw it.");
-        entry(VILLAIN_KEY, "human_shield", "Human Shield", VILLAIN, 5, 0, PrimogenitorVillain::humanShield,
+        entry(VILLAIN_KEY, "human_shield", "Human Shield", VILLAIN, LowSequenceCosts.SEQ9_NORMAL, 0, PrimogenitorVillain::humanShield,
                 "Grab the enemy before you by the collar and hold it in front of you for 4 seconds: what comes from there hits it instead of you. Again to throw it.");
-        entry(VILLAIN_KEY, "shakedown", "Shakedown", VILLAIN, 4, 0, PrimogenitorVillain::shakedown,
+        entry(VILLAIN_KEY, "shakedown", "Shakedown", VILLAIN, LowSequenceCosts.SEQ9_LIGHT, 0, PrimogenitorVillain::shakedown,
                 "Someone Cowed hands over what it has: a mob a piece of its loot, a villager some emeralds. A player drops what is in their hand.");
-        entry(VILLAIN_KEY, "exit", "Exit", VILLAIN, 4, 0, PrimogenitorVillain::exit,
+        entry(VILLAIN_KEY, "exit", "Exit", VILLAIN, LowSequenceCosts.SEQ9_LIGHT, 0, PrimogenitorVillain::exit,
                 "A villain always has a way out. Smoke, and you are 8 blocks back and unseen for 2 seconds. The next Merciless counts as if they were Cowed.");
         // Gardener
         entry(GARDENER_KEY, "prune", "Prune", GARDENER, 50, 0, PrimogenitorGardener::prune,

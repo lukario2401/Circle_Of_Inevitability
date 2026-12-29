@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.Dossier;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.status.Appraisal;
@@ -27,7 +28,7 @@ final class DeathPathwaySight {
     // hiding. Press again: it ends (free).
     // =========================
     static final int VISION_SEQUENCE = DeathPathway.CORPSE_COLLECTOR;
-    static final int VISION_COST = 250;
+    static final int VISION_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int VISION_TICKS = 400;
     static final double VISION_RANGE = 32.0;
     static final double VISION_RANGE_MEDIUM = 48.0;         // Spirit Medium (7)
@@ -40,7 +41,7 @@ final class DeathPathwaySight {
     // EYE_BONUS more, EYE_BONUS_DEAD on the undead, spirits and rampagers (anyone gone mad: Madness).
     // =========================
     static final int EYE_SEQUENCE = DeathPathway.GRAVEDIGGER;
-    static final int EYE_COST = 350;
+    static final int EYE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int EYE_TICKS = 240;
     static final double EYE_RANGE = 40.0;
     static final double EYE_RANGE_MEDIUM = 60.0;

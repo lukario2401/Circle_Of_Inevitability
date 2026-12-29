@@ -167,6 +167,7 @@ public final class VisionaryGameTests {
     private static void costs(GameTestHelper h) {
         var p = player(h, 9, 1.5);
         float full = Beyonder.maxSpirituality(p);
+        int observe = net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ9_LIGHT, state = net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ9_NORMAL;
         h.assertTrue(Visionary.WHEELS.stream().mapToInt(w -> w.entries().size()).sum() == 26,
                 "All twenty-six abilities are implemented");
         h.assertTrue(cast(p, "observe") == AbilityWheel.Result.REFUSED && SoulCore.getSpirituality(p) == full,
@@ -174,16 +175,16 @@ public final class VisionaryGameTests {
         var t = target(h, p, 4, 100);
         h.assertTrue(Visionary.aim(p, 24) == t, "Target can be aimed at");
         Visionary.key(p, p.level(), p.level(), 1, false);
-        h.assertTrue(SoulCore.getSpirituality(p) == full - 4 && VisionaryMind.insight(p, t) == 1, "G costs four and starts observation");
+        h.assertTrue(SoulCore.getSpirituality(p) == full - observe && VisionaryMind.insight(p, t) == 1, "G pays its cost and starts observation");
         String legacyCooldown = Visionary.BASIC.id() + "_ready_observe";
         h.assertTrue(!p.getPersistentData().contains(legacyCooldown), "Observe saves no cooldown");
         p.getPersistentData().putLong(legacyCooldown, p.level().getGameTime() + 10);
         Visionary.key(p, p.level(), p.level(), 1, false);
-        h.assertTrue(SoulCore.getSpirituality(p) == full - 8 && VisionaryMind.insight(p, t) == 2,
+        h.assertTrue(SoulCore.getSpirituality(p) == full - 2 * observe && VisionaryMind.insight(p, t) == 2,
                 "G immediately recasts Observe even with a legacy cooldown");
         p.setShiftKeyDown(true); Visionary.key(p, p.level(), p.level(), 1, false); p.setShiftKeyDown(false);
-        h.assertTrue(SoulCore.getSpirituality(p) == full - 14, "Sneak G is affordable and distinct");
-        h.assertTrue(cast(p, "suggestion") == AbilityWheel.Result.REFUSED && SoulCore.getSpirituality(p) == full - 14, "Sequence gate is free");
+        h.assertTrue(SoulCore.getSpirituality(p) == full - 2 * observe - state, "Sneak G is affordable and distinct");
+        h.assertTrue(cast(p, "suggestion") == AbilityWheel.Result.REFUSED && SoulCore.getSpirituality(p) == full - 2 * observe - state, "Sequence gate is free");
         SoulCore.setSequence(p, 6); SoulCore.setSpiritualityQuietly(p, 6400); VisionaryMind.state(p);
         h.assertTrue(cast(p, "suggestion") == AbilityWheel.Result.REFUSED && SoulCore.getSpirituality(p) == 6400, "Missing Insight is free");
         VisionaryMind.add(p, t, 3); SoulCore.setSpiritualityQuietly(p, 0);

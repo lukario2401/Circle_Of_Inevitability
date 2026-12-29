@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hanged_man;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.menu.AbilityWheel;
 import net.lukario.circleofinevitability.root.Root;
@@ -32,14 +33,14 @@ final class HangedManPathwayLanguage {
 
     // Word of Binding (Secrets Suppliant 9): rooted and a small hurt
     static final int BINDING_SEQUENCE = HangedManPathway.SECRETS_SUPPLIANT;
-    static final int BINDING_COST = 15;                     // Sequence 9 holds 20
+    static final int BINDING_COST = LowSequenceCosts.SEQ9_HEAVY;
     static final int BINDING_COOLDOWN = 100;
     static final int BINDING_HOLD = 40;
     static final float BINDING_DAMAGE = 3f;
 
     // Word of Rot (Listener 8): armor wears, and it takes more damage
     static final int ROT_SEQUENCE = HangedManPathway.LISTENER;
-    static final int ROT_COST = 150;                        // Sequence 8 holds 400
+    static final int ROT_COST = 150;                        // Sequence 8 holds 800
     static final int ROT_COOLDOWN = 160;
     static final int ROT_WEAR = 20;                          // durability off each armor piece
     static final float ROT_EXTRA = 0.2f;                    // 20% more damage...

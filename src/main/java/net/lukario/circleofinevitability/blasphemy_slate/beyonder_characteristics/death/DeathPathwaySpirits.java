@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.combat.Zone;
@@ -40,7 +41,7 @@ final class DeathPathwaySpirits {
     // Grasping Spirits (Gravedigger 8): the enemy you look at (GRASP_RANGE) is held GRASP_HOLD, then slowed GRASP_SLOW
     // =========================
     static final int GRASP_SEQUENCE = DeathPathway.GRAVEDIGGER;
-    static final int GRASP_COST = 350;
+    static final int GRASP_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final double GRASP_RANGE = 16.0;
     static final int GRASP_HANDS = 4;
     static final int GRASP_HOLD = 40;

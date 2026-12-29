@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -87,13 +88,13 @@ public class Condenser {
 
     // Ability 1 - Star Chart (Sequence 9)
     static final int CHART_SEQUENCE = 9;
-    static final int CHART_COST = 250;
+    static final int CHART_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int CHART_COOLDOWN = 1;
     static final double CHART_RANGE = 24.0;
     static final int CHART_TICKS = 200;                     // Charted for 10 seconds
     // sneak: Fate Glimpse (Sequence 8)
     static final int GLIMPSE_SEQUENCE = 8;
-    static final int GLIMPSE_COST = 350;                    // the plan's 600: Sequence 8 holds only 400
+    static final int GLIMPSE_COST = LowSequenceCosts.SEQ8_NORMAL;
     static final int GLIMPSE_COOLDOWN = 1;
     static final int GLIMPSE_TICKS = 200;
     static final int GLIMPSE_DODGES = 2;                    // the first two attacks aimed at you go wide

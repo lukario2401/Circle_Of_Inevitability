@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.combat.AimCreature;
 import net.lukario.circleofinevitability.combat.CertainDamage;
 import net.lukario.circleofinevitability.combat.Dodge;
@@ -56,26 +57,26 @@ import java.util.function.Function;
  */
 public final class EternalEdictSensation {
 
-    static final int FLOW_COST = 4;
+    static final int FLOW_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final int FLOW_TICKS = 200;
     static final double FLOW_RADIUS = 24, FLOW_RADIUS_PER_SEQUENCE = 4, FLOW_RADIUS_MOST = 40;
     static final double FLOW_AIM = 20;                          // degrees round the crosshair
     /** Outlines and hunters' threads are drawn once a second and last a little longer, so they do not blink. */
     static final int SHOWN_TICKS = 30;
 
-    static final int PLUCK_COST = 4;
+    static final int PLUCK_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final double PLUCK_RANGE = 16, PLUCK_RANGE_PER_SEQUENCE = 2;
     static final float PLUCK_DAMAGE = 3;
     static final int PLUCK_HUSH = 10;
     static final int PLUCK_FUSE = 20;                           // a creeper's fuse burns backwards this long
 
-    static final int FOLLOW_COST = 3;
+    static final int FOLLOW_COST = LowSequenceCosts.SEQ9_LIGHT;
     static final int FOLLOW_TICKS = 1200;
     static final int FOLLOW_CREATURES = 8;
     static final double FOLLOW_HUNTERS = 64;
     static final double FOLLOW_ENDS = 3;
 
-    static final int CHANGE_COST = 7;
+    static final int CHANGE_COST = LowSequenceCosts.SEQ9_NORMAL;
     static final int CHANGE_TICKS = 160;
     static final double CHANGE_STEP = 2.5, CHANGE_LIFT = 0.25;
 

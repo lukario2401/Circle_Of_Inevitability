@@ -108,14 +108,14 @@ These do not get their own key or entry. The same ability is stronger from the S
 
 ## Starting numbers
 
-Spirituality is what each Sequence can pay: 9 holds 20, 8 holds 400, 7 holds 1980, 6 holds 6400, 5 holds 15500, 4 holds 32400, 3 holds 59780, 2 and below hold 78400. Costs follow the other Pathways (250 at Sequence 9, climbing to 40000 to 50000 at Sequence 0). Ticks: 20 are one second. Every number is a start and becomes a constant at the top of the class.
+Spirituality is what each Sequence can pay: 9 holds 300, 8 holds 800, 7 holds 1980, 6 holds 6400, 5 holds 15500, 4 holds 32400, 3 holds 59780, 2 and below hold 78400. Costs follow the other Pathways (45 at Sequence 9, climbing to 40000 to 50000 at Sequence 0). Ticks: 20 are one second. Every number is a start and becomes a constant at the top of the class.
 
 | Ability | Cost | Cooldown | Lasts | Reach / radius | Damage |
 | --- | --- | --- | --- | --- | --- |
-| Warrior's Charge | 250 | | | 8 blocks | 30 |
-| Divine Blood | 250 | | 200 | | heals 40% |
-| Gladiator's Flurry | 300 | | | 3 blocks | 5 x 8 |
-| Supernatural Resistance | 300 | | 160 | | |
+| Warrior's Charge | 45 | | | 8 blocks | 30 |
+| Divine Blood | 45 | | 200 | | heals 40% |
+| Gladiator's Flurry | 120 | | | 3 blocks | 5 x 8 |
+| Supernatural Resistance | 120 | | 160 | | |
 | Grandmaster's Edge | 700 | | 300 | | finisher +24 |
 | Riposte | 700 | | 30 (stance) | | counter +30 |
 | Light of Dawn | 1500 | 200 | 160 | 12 | 6 per second to evil |

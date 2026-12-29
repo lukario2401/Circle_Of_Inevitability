@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.sun;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import java.util.*;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.*;
 import net.lukario.circleofinevitability.combat.*;
@@ -274,7 +275,9 @@ public final class Sun {
     }
     int cost =
         key == 1
-            ? Math.min(250, (int) (Beyonder.maxSpirituality(p) * .25f))
+            ? (Beyonder.hasSequence(p, 7) ? 250 : Beyonder.hasSequence(p, 8) ? LowSequenceCosts.SEQ8_NORMAL : LowSequenceCosts.SEQ9_NORMAL)
+            : !Beyonder.hasSequence(p, 7)
+                ? LowSequenceCosts.SEQ8_HEAVY
             : p.isShiftKeyDown()
                 ? Math.min(1250, (int) (Beyonder.maxSpirituality(p) * .625f))
                 : Math.min(600, (int) (Beyonder.maxSpirituality(p) * .25f));

@@ -102,7 +102,7 @@ Every key is a wheel, as in the Hanged Man and Death: sneak + key chooses an ent
 | 6 (N) | The Circle | Circle Inhabitant (4) | 5 | Ring | `EternalAeonCircle` |
 | 7 (M) | Past, Present, Future | Sufferer (3) | 10 | List, in four groups | `EternalAeonTrinity` |
 
-Costs fit each Sequence's spirituality bar (Sequence 9 holds only 20, so its dances cost 5 to 15 and blood). From Sequence 2 the bar refills every tick, so the top entries are limited by the lore instead: Fragments held, Circle cooldowns, three Fixed Fates at once, Sufferings used up after three Reenactments.
+Costs fit each Sequence's spirituality bar (Sequence 9 holds 300, so its dances cost 45 to 75 and blood). From Sequence 2 the bar refills every tick, so the top entries are limited by the lore instead: Fragments held, Circle cooldowns, three Fixed Fates at once, Sufferings used up after three Reenactments.
 
 ## Key 1: Dance (from Dancer, 9)
 
@@ -110,12 +110,12 @@ The Dancer's whole power is ritual dance: spirituality radiates out, the mind go
 
 | Entry | Seq | Cost | Hover text |
 | --- | --- | --- | --- |
-| Summoning Dance | 9 | 10 + 2 hearts | Dance for 3 seconds and let a nearby creature's spirit possess you: you gain its power for 60 seconds (20 more per Sequence above 9). Some spirits bring side effects, and some will not leave on their own. Dance again to expel the spirit. |
+| Summoning Dance | 9 | 45 + 2 hearts | Dance for 3 seconds and let a nearby creature's spirit possess you: you gain its power for 60 seconds (20 more per Sequence above 9). Some spirits bring side effects, and some will not leave on their own. Dance again to expel the spirit. |
 | Borrowed Power | 9 | the power's own | Cast the power of the spirit in you. |
-| Enigmatic Dance | 9 | 15 | A dance that appeases the Circle of Inevitability. The black thorn sigil burns on your chest and weakens hostile creatures around you for 10 seconds. |
-| Wall of Spirituality | 9 | 5 | A ring of spirituality 6 blocks across for 60 seconds. Spirits and summoned creatures cannot cross it, and dances inside it draw nothing unwanted. |
+| Enigmatic Dance | 9 | 75 | A dance that appeases the Circle of Inevitability. The black thorn sigil burns on your chest and weakens hostile creatures around you for 10 seconds. |
+| Wall of Spirituality | 9 | 45 | A ring of spirituality 6 blocks across for 60 seconds. Spirits and summoned creatures cannot cross it, and dances inside it draw nothing unwanted. |
 | Memory Dance | 9 | All your spirituality | Dance over something that died in the last minute and glimpse one of its memories. You cannot ask it anything. |
-| Rhythm Step | 9 | 5 | A dancer's sidestep: slip 4 blocks the way you are moving, untouchable for a moment. |
+| Rhythm Step | 9 | 45 | A dancer's sidestep: slip 4 blocks the way you are moving, untouchable for a moment. |
 
 **How they play**
 
@@ -134,9 +134,9 @@ The Alms Monk prays instead of casting. Tulips are "a herb that belongs to Inevi
 | Read Luck | 8 | 30 | See the recent fortune of everything around you: good luck, bad luck, a disaster on the way, or love. From Contractee you read it exactly. |
 | Prophecy Spell | 8 | 120 + a tulip, a spider eye, a feather | Pour a concoction into an undead's mouth and ask it three questions about the future. Only the future, and one thing per question. |
 | Misfortune Gift | 8 | 150 + a resin clump | Pray your bad luck into the item in your off hand. Whoever takes it when it is not theirs to take inherits your misfortune, and your luck mends. |
-| Animal Hide | 8 | 300 + a hide | Wrap a creature in an animal hide and pray: it becomes that animal for a while, mute and powerless. Works on yourself; pick again to end it. |
-| Substitution | 8 | 250 + every emerald you carry | Make a creature live as you for 10 minutes. Curses, misfortune and creatures hunting you find it instead. |
-| Exorcism | 8 | 400 | A slow rite that banishes spirits, wraiths and summoned things around you. Know a creature's true name and hold something of its kind to banish even strong ones. |
+| Animal Hide | 8 | 120 + a hide | Wrap a creature in an animal hide and pray: it becomes that animal for a while, mute and powerless. Works on yourself; pick again to end it. |
+| Substitution | 8 | 120 + every emerald you carry | Make a creature live as you for 10 minutes. Curses, misfortune and creatures hunting you find it instead. |
+| Exorcism | 8 | 200 | A slow rite that banishes spirits, wraiths and summoned things around you. Know a creature's true name and hold something of its kind to banish even strong ones. |
 
 **How they play**
 

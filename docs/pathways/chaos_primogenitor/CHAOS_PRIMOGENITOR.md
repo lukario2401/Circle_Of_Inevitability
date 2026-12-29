@@ -336,11 +336,11 @@ Costs are spirituality + Life. Damage in points grows by 15% for every Sequence 
 
 | Entry | Cost | What it does |
 | --- | --- | --- |
-| Intimidate | 5 | 10 blocks, 60 degrees to each side: Cowed, and a step back. A mob with less than half of your health runs for 3 seconds |
-| Merciless | 4 | Lunge 4 blocks, 4 damage. On someone Cowed 8, and it is down for a second. A kill Cows everyone within 12 blocks who saw it |
-| Human Shield | 5 | Grab within 3 blocks, held for 4 seconds, a player for 2. The throw is free: 8 blocks, 5 damage to it and to whom it lands on. No boss |
-| Shakedown | 4 | Someone Cowed within 5 blocks: a piece of loot, 2 to 5 emeralds, or what a player holds. Once a day for each creature, once a minute for a player. No boss |
-| Exit | 4 | 8 blocks back, unseen for 2 seconds. The next Merciless within 5 seconds strikes as if they were Cowed. Needs room, never over a drop of more than 3 |
+| Intimidate | 45 | 10 blocks, 60 degrees to each side: Cowed, and a step back. A mob with less than half of your health runs for 3 seconds |
+| Merciless | 30 | Lunge 4 blocks, 4 damage. On someone Cowed 8, and it is down for a second. A kill Cows everyone within 12 blocks who saw it |
+| Human Shield | 45 | Grab within 3 blocks, held for 4 seconds, a player for 2. The throw is free: 8 blocks, 5 damage to it and to whom it lands on. No boss |
+| Shakedown | 30 | Someone Cowed within 5 blocks: a piece of loot, 2 to 5 emeralds, or what a player holds. Once a day for each creature, once a minute for a player. No boss |
+| Exit | 30 | 8 blocks back, unseen for 2 seconds. The next Merciless within 5 seconds strikes as if they were Cowed. Needs room, never over a drop of more than 3 |
 
 ## Key 2: Gardener
 

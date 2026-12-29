@@ -103,10 +103,13 @@ public final class SunGameTests {
         p.position().distanceToSqr(from) > 1 && SunSolar.anchored(p),
         "Praise moves and anchors the caster");
     SoulCore.setSequence(p, 9);
-    SoulCore.setSpiritualityQuietly(p, 20);
+    float full = net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder.maxSpirituality(p);
+    SoulCore.setSpiritualityQuietly(p, full);
     Sun.key(p, p.level(), h.getLevel(), 1, false);
     h.assertTrue(
-        SoulCore.getSpirituality(p) == 15, "Bard can afford a hymn from its twenty-point pool");
+        SoulCore.getSpirituality(p)
+            == full - net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts.SEQ9_NORMAL,
+        "Bard can afford a hymn from its own pool");
     Sun.clear(p);
     h.succeed();
   }

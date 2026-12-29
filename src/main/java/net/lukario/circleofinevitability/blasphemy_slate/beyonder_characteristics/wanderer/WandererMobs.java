@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.LowSequenceCosts;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
@@ -61,7 +62,7 @@ public final class WandererMobs {
     public static void register() {
         // ---- key 1: Star Burst / Star Storm
         MobAbilities.register(MobAbility.of(P, 1, MobAbility.NORMAL)
-                .cost(250).cooldown(40).weight(14).range(16.0).sight()
+                .cost(LowSequenceCosts.SEQ9_NORMAL).cooldown(40).weight(14).range(16.0).sight()
                 .when((mob, target, sl) -> stars(mob) >= 1)
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
@@ -77,7 +78,7 @@ public final class WandererMobs {
                     return true;
                 }));
         MobAbilities.register(MobAbility.of(P, 1, MobAbility.SNEAK).named("Star Storm")
-                .cost(250).cooldown(200).weight(12).range(32.0).sight()
+                .cost(LowSequenceCosts.SEQ9_NORMAL).cooldown(200).weight(12).range(32.0).sight()
                 .when((mob, target, sl) -> stars(mob) >= 3)
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
@@ -93,7 +94,7 @@ public final class WandererMobs {
 
         // ---- key 2: Dash / Blink
         MobAbilities.register(MobAbility.of(P, 2, MobAbility.NORMAL)
-                .cost(250).cooldown(100).range(12.0).sight()
+                .cost(LowSequenceCosts.SEQ8_NORMAL).cooldown(100).range(12.0).sight()
                 .when((mob, target, sl) -> mob.distanceTo(target) > 4.0)
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
@@ -105,7 +106,7 @@ public final class WandererMobs {
                     return true;
                 }));
         MobAbilities.register(MobAbility.of(P, 2, MobAbility.SNEAK).named("Blink")
-                .cost(250).cooldown(160).range(32.0).sight()
+                .cost(LowSequenceCosts.SEQ8_NORMAL).cooldown(160).range(32.0).sight()
                 .when((mob, target, sl) -> mob.distanceTo(target) > 10.0)
                 .cast((mob, target, sl) -> {
                     MobSpells.face(mob, target);
