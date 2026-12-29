@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-record RitualTask(Kind kind, String description, int count, int reward, int cooldown,
+public record RitualTask(Kind kind, String description, int count, int reward, int cooldown,
                  Optional<Stat<?>> statistic, List<EntityType<?>> targets, Optional<Holder<Item>> item) {
     static final int RADIUS = 8;
     enum Kind implements StringRepresentable {
@@ -27,7 +27,7 @@ record RitualTask(Kind kind, String description, int count, int reward, int cool
         public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }
 
-    private static final Codec<Stat<?>> STAT = ObjectiveCriteria.CODEC.comapFlatMap(
+    public static final Codec<Stat<?>> STAT = ObjectiveCriteria.CODEC.comapFlatMap(
             criterion -> criterion instanceof Stat<?> stat ? DataResult.success(stat)
                     : DataResult.error(() -> "A ritual task requires a player statistic"), stat -> stat);
     static final Codec<RitualTask> CODEC = RecordCodecBuilder.<RitualTask>create(i -> i.group(

@@ -50,6 +50,14 @@ public final class ModCreativeTabs {
                     })
                     .build());
 
+    public static final RegistryObject<CreativeModeTab> SEQUENCE_POTIONS = CREATIVE_TABS.register("sequence_potions",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("creativetab.circle_of_inevitability.sequence_potions"))
+                    .icon(() -> new ItemStack(ModItems.SEQUENCE_POTION.get()))
+                    .displayItems((parameters, output) ->
+                            net.lukario.circleofinevitability.advancing.SequencePotionItem.samples().forEach(output::accept))
+                    .build());
+
     public static final RegistryObject<CreativeModeTab> SEALED_ARTIFACTS = CREATIVE_TABS.register("sealed_artifacts",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("creativetab.circle_of_inevitability.sealed_artifacts"))

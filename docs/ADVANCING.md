@@ -1,0 +1,77 @@
+# Advancing between Sequences
+
+1. **Digest** the current Sequence to 100%. Acting like your Pathway makes it faster.
+2. **Brew** the potion of the next Sequence: throw its Beyonder Characteristic and the recipe's ingredients into a water cauldron over a lit campfire, then use a glass bottle on the cauldron. If something is missing, nothing is taken.
+3. **Drink** it. From Sequence 5 on, do that within 8 blocks of a [Ritual Table](RITUAL_TABLE.md) while the ritual's conditions are met.
+
+A refused potion is kept and chat lists what is missing. `/sequence advance` shows the same list, the recipe and the acting rules at any time. A Sequence 9 characteristic is still eaten raw to start a Pathway, and so are the gambles ([SEQUENCES.md](SEQUENCES.md)).
+
+## Adding your own
+
+Everything below is a JSON file under `src/main/resources/data/circle_of_inevitability/circle_of_inevitability/` (in a data pack: `data/<namespace>/circle_of_inevitability/`). The file name is up to you. A world reads them when it opens. A mistake in one stops the world from loading, and the log names the file.
+
+`pathway` is the exact Pathway name. Leave it out of a potion or a ritual to make it the shared one for every Pathway. A file that names a Pathway replaces the shared one for that Sequence. `sequence` is the Sequence the player becomes.
+
+### A potion: `sequence_potion/`
+
+```json
+{
+  "pathway": "Fool",
+  "sequence": 8,
+  "ingredients": [
+    { "item": "minecraft:paper", "count": 8 },
+    { "item": "minecraft:amethyst_shard", "count": 2 }
+  ]
+}
+```
+
+The characteristic is always needed and is not listed. Any item id works as an ingredient.
+
+### A ritual: `advancement_ritual/`
+
+```json
+{
+  "pathway": "Fool",
+  "sequence": 4,
+  "conditions": [
+    { "type": "altar_rank", "rank": 3 },
+    { "type": "time", "is": "night" },
+    { "type": "weather", "is": "thunder" },
+    { "type": "present", "entities": ["minecraft:villager"], "count": 5, "radius": 16 },
+    { "type": "offering", "item": "minecraft:gold_ingot", "count": 8 }
+  ]
+}
+```
+
+| Type | Settings |
+| --- | --- |
+| `altar_rank` | `rank` 1 to 3 |
+| `time` | `is`: `night` or `day` |
+| `weather` | `is`: `clear`, `rain` or `thunder` |
+| `present` | `entities`, `count` (1), `radius` in blocks around the table (16) |
+| `offering` | `item`, `count` (1); taken when the player advances |
+
+An empty `conditions` list frees that Pathway from the shared ritual.
+
+### Acting: `acting/`
+
+```json
+{
+  "pathway": "Red Priest",
+  "rules": [
+    { "description": "hunt 4 mobs", "statistic": "minecraft.custom:minecraft.mob_kills", "count": 4, "percent": 1, "cooldown_seconds": 60 }
+  ]
+}
+```
+
+A rule counts a Minecraft statistic (the names `/scoreboard objectives add` suggests, such as `minecraft.killed:minecraft.zombie` or `minecraft.crafted:minecraft.book`). Every `count` of it gives `percent` digestion, then the rule rests for `cooldown_seconds` (60). An optional `while` takes conditions like a ritual's, for example only at night. Distances count in centimetres, time in ticks, damage in tenths.
+
+Rules exist for Fool, Door, Error, Red Priest, Tyrant, Sun, Darkness, Twilight Giant, Moon, Mother, Hermit and Paragon. The other Pathways digest at the usual speed until they get a file.
+
+### In code
+
+- A new kind of condition: a record in `advancing/RitualCondition`, one line in its `TYPES`, its text in `en_us.json`.
+- A new kind of requirement: one entry in `AdvancementRequirement.ALL`.
+- Acting that no statistic counts: `Digestion.add(player, percent)`.
+
+Tests: `./gradlew runGameTestServer -PadvancingTests`.

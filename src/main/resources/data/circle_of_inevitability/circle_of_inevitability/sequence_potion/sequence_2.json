@@ -1,0 +1,13 @@
+{
+  "sequence": 2,
+  "ingredients": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:netherite_scrap",
+      "count": 2
+    }
+  ]
+}

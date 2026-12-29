@@ -53,6 +53,7 @@ minecraft {
                 workingDir = layout.buildDirectory.dir('death-armor-gametest')
                 args '--tests', 'circle_of_inevitability:death_armor_*'
             }
+            if (providers.gradleProperty('advancingTests').isPresent()) { args '--tests', 'circle_of_inevitability:advancing_*' }
             if (providers.gradleProperty('ritualTests').isPresent()) { args '--tests', 'circle_of_inevitability:ritual_*' }
             if (providers.gradleProperty('doorPathwayTests').isPresent()) { args '--tests', 'circle_of_inevitability:key_of_stars_*' }
             if (providers.gradleProperty('cameraTests').isPresent()) { args '--tests', 'circle_of_inevitability:camera_*' }

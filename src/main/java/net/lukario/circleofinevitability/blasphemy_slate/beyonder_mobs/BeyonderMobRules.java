@@ -83,6 +83,13 @@ public final class BeyonderMobRules {
             .sequence(0,         2,     3.50,         4.00);
 
     // =========================
+    // Pathways attract each other: a new Beyonder mob near a player with a Pathway often shares it
+    // =========================
+
+    /** How often (0.5 = half of them; 0 = never), and how far away that player may be, in blocks. */
+    public static final double ATTRACTION_CHANCE = 0.5, ATTRACTION_RADIUS = 128;
+
+    // =========================
     // Looks (BeyonderMobs)
     // =========================
 

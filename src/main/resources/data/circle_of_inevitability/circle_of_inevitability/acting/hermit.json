@@ -1,0 +1,19 @@
+{
+  "pathway": "Hermit",
+  "rules": [
+    {
+      "description": "enchant an item",
+      "statistic": "minecraft.custom:minecraft.enchant_item",
+      "count": 1,
+      "percent": 1,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "craft 3 books",
+      "statistic": "minecraft.crafted:minecraft.book",
+      "count": 3,
+      "percent": 1,
+      "cooldown_seconds": 60
+    }
+  ]
+}

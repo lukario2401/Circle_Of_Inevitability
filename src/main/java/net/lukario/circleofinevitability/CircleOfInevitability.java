@@ -13,6 +13,9 @@ import net.lukario.circleofinevitability.ritual.RitualDeity;
 import net.lukario.circleofinevitability.ritual.RitualGameTests;
 import net.lukario.circleofinevitability.ritual.RitualTableBlock;
 import net.lukario.circleofinevitability.sounds.ModSounds;
+import net.lukario.circleofinevitability.advancing.Acting;
+import net.lukario.circleofinevitability.advancing.AdvancementRitual;
+import net.lukario.circleofinevitability.advancing.SequencePotion;
 import net.minecraftforge.registries.DataPackRegistryEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.server.ServerStartingEvent;
@@ -149,8 +152,13 @@ public class CircleOfInevitability
         RitualGameTests.FUNCTIONS.register(modEventBus);
         RitualTableBlock.BLOCKS.register(modEventBus);
         net.lukario.circleofinevitability.item.spirit.SpiritBoost.BLOCKS.register(modEventBus);
-        DataPackRegistryEvent.NewRegistry.BUS.addListener(event ->
-                event.dataPackRegistry(RitualDeity.REGISTRY, RitualDeity.CODEC));
+        DataPackRegistryEvent.NewRegistry.BUS.addListener(event -> {
+            event.dataPackRegistry(RitualDeity.REGISTRY, RitualDeity.CODEC);
+            event.dataPackRegistry(SequencePotion.REGISTRY, SequencePotion.CODEC);
+            event.dataPackRegistry(AdvancementRitual.REGISTRY, AdvancementRitual.CODEC);
+            event.dataPackRegistry(Acting.REGISTRY, Acting.CODEC);
+        });
+        net.lukario.circleofinevitability.advancing.AdvancingGameTests.FUNCTIONS.register(modEventBus);
         ModItems.register(modEventBus);
         net.lukario.circleofinevitability.item.armor.InevitabilityArmorGameTests.FUNCTIONS.register(modEventBus);
         net.lukario.circleofinevitability.item.armor.UnshadowedArmorGameTests.FUNCTIONS.register(modEventBus);

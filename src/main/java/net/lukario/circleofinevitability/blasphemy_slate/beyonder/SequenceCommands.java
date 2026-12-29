@@ -63,9 +63,12 @@ public class SequenceCommands {
                             return 1;
                         }))
 
-                // /sequence advance
+                // /sequence advance: what the next Sequence still needs
                 .then(Commands.literal("advance")
-                        .executes(ctx -> Digestion.advance(ctx.getSource().getPlayerOrException()) == Digestion.Result.ADVANCED ? 1 : 0))
+                        .executes(ctx -> {
+                            Digestion.showChecklist(ctx.getSource().getPlayerOrException());
+                            return 1;
+                        }))
 
                 // /sequence digestion <player> <0-100>
                 .then(Commands.literal("digestion")

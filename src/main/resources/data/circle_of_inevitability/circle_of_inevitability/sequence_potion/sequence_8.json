@@ -1,0 +1,13 @@
+{
+  "sequence": 8,
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:spider_eye",
+      "count": 2
+    }
+  ]
+}

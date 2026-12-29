@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Measured from the table each time a rite is performed. Nothing is owned by the builder. */
-record RitualAltar(int rank, int limit, String pattern, List<Missing> missing) {
-    record Missing(BlockPos pos, Block block) {
+public record RitualAltar(int rank, int limit, String pattern, List<Missing> missing) {
+    public record Missing(BlockPos pos, Block block) {
         String description() { return block.getName().getString() + " at " + pos.toShortString(); }
 
         void mark(ServerPlayer player) {
@@ -22,7 +22,7 @@ record RitualAltar(int rank, int limit, String pattern, List<Missing> missing) {
         }
     }
 
-    static RitualAltar inspect(Level level, BlockPos pos) {
+    public static RitualAltar inspect(Level level, BlockPos pos) {
         List<Missing> missing = new ArrayList<>();
         if (!level.getBlockState(pos).is(RitualTableBlock.TABLE.get())) {
             return new RitualAltar(0, 0, "Place a Ritual Table.", List.of());

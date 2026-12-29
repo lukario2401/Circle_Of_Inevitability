@@ -1,5 +1,10 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder;
 
+import net.lukario.circleofinevitability.advancing.Acting;
+import net.lukario.circleofinevitability.advancing.SequencePotion;
+import net.lukario.circleofinevitability.item.BeyonderCharacteristic;
+import net.lukario.circleofinevitability.item.ModDataComponents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,15 +16,14 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.List;
+
 /**
  * Digestion of the current Sequence (0..100 percent) and advancing to the next one.
- * Gains: time played, spirituality spent, hostile kills. Rates: DigestionRates. Stored by SoulCore next to the Sequence.
+ * Gains: time played, spirituality spent, hostile kills, acting (advancing/Acting). Rates: DigestionRates. Stored by SoulCore next to the Sequence.
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
 public final class Digestion {
-
-    /** What /sequence advance checks. Replace or combine it to add acting or potions later (see AdvancementRequirement). */
-    public static AdvancementRequirement requirement = AdvancementRequirement.DIGESTED;
 
     private Digestion() {}
 
@@ -57,30 +61,66 @@ public final class Digestion {
         }
     }
 
-    /** Result of an advance attempt, so the command (and tests) can tell what happened. */
+    /** Result of an advance attempt, so the potion (and tests) can tell what happened. */
     public enum Result { ADVANCED, AT_STRONGEST, REQUIREMENT_NOT_MET }
 
     /**
-     * Goes one Sequence down (stronger) if allowed: refused at Sequence 0 and when the requirement is not met.
-     * On success digestion starts again at 0 and the maximum spirituality follows the new Sequence.
+     * Goes one Sequence down (stronger). Drinking the potion calls it (advancing/SequencePotionItem), after making sure that it is
+     * the right one. Refused at Sequence 0 and while an AdvancementRequirement is not met; the player is told which.
      */
-    public static Result advance(Player player) {
-        int sequence = SoulCore.getSequence(player);
-        if (sequence <= Beyonder.STRONGEST_SEQUENCE) {
+    public static Result advance(ServerPlayer player) {
+        int target = SoulCore.getSequence(player) - 1;
+        if (target < Beyonder.STRONGEST_SEQUENCE) {
             player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.sequence.at_strongest"));
             return Result.AT_STRONGEST;
         }
-        if (!requirement.isMet(player)) {
-            player.sendSystemMessage(requirement.refusal(player));
+        List<AdvancementRequirement.Check> checks = checks(player, target);
+        if (!checks.stream().allMatch(AdvancementRequirement.Check::met)) {
+            player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.advancing.refused"));
+            checks.forEach(check -> tell(player, check));
             return Result.REQUIREMENT_NOT_MET;
         }
-        SoulCore.setSequence(player, sequence - 1);
+        AdvancementRequirement.ALL.forEach(requirement -> requirement.spend(player, target));
+        SoulCore.setSequence(player, target);
         SoulCore.setDigestion(player, 0f);
         player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.sequence.advanced",
-                SoulCore.getSequence(player), SoulCore.getPathway(player)));
-        if (player instanceof ServerPlayer sp) {
-            sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 0.8f);
-        }
+                target, SoulCore.getPathway(player)));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 0.8f);
         return Result.ADVANCED;
+    }
+
+    private static List<AdvancementRequirement.Check> checks(ServerPlayer player, int target) {
+        return AdvancementRequirement.ALL.stream().flatMap(requirement -> requirement.checks(player, target).stream()).toList();
+    }
+
+    private static void tell(ServerPlayer player, AdvancementRequirement.Check check) {
+        player.sendSystemMessage(Component.literal(check.met() ? "✔ " : "✘ ").append(check.text())
+                .withStyle(check.met() ? ChatFormatting.GREEN : ChatFormatting.RED));
+    }
+
+    /** /sequence advance: what the next Sequence still needs, its potion's recipe, and how to act. Changes nothing. */
+    public static void showChecklist(ServerPlayer player) {
+        String pathway = SoulCore.getPathway(player);
+        int target = SoulCore.getSequence(player) - 1;
+        if (!SequenceCommands.PATHWAYS.contains(pathway)) {
+            player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.advancing.no_pathway"));
+            return;
+        }
+        if (target < Beyonder.STRONGEST_SEQUENCE) {
+            player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.sequence.at_strongest"));
+            return;
+        }
+        player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.advancing.title", target, pathway));
+        SequencePotion recipe = SequencePotion.find(player.level(), pathway, target);
+        boolean carried = player.getInventory().contains(stack ->
+                new BeyonderCharacteristic(pathway, target).equals(stack.get(ModDataComponents.SEQUENCE_POTION.get())));
+        tell(player, new AdvancementRequirement.Check(carried, recipe == null
+                ? Component.translatable("message.circle_of_inevitability.brewing.no_recipe", pathway, target)
+                : Component.translatable("message.circle_of_inevitability.advancing.potion", target, recipe.ingredientList())));
+        checks(player, target).forEach(check -> tell(player, check));
+        for (Acting.Rule rule : Acting.rulesOf(player.level(), pathway)) {
+            player.sendSystemMessage(Component.translatable("message.circle_of_inevitability.advancing.acting", rule.description())
+                    .withStyle(ChatFormatting.GRAY));
+        }
     }
 }

@@ -1,0 +1,31 @@
+{
+  "pathway": "Darkness",
+  "rules": [
+    {
+      "description": "kill 3 mobs at night",
+      "statistic": "minecraft.custom:minecraft.mob_kills",
+      "count": 3,
+      "percent": 1,
+      "cooldown_seconds": 60,
+      "while": [
+        {
+          "type": "time",
+          "is": "night"
+        }
+      ]
+    },
+    {
+      "description": "walk 200 blocks at night",
+      "statistic": "minecraft.custom:minecraft.walk_one_cm",
+      "count": 20000,
+      "percent": 1,
+      "cooldown_seconds": 60,
+      "while": [
+        {
+          "type": "time",
+          "is": "night"
+        }
+      ]
+    }
+  ]
+}

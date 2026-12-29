@@ -25,6 +25,8 @@ Within each row, a stronger Sequence is rarer:
 | extra health | +25% | +50% | +75% | +100% | +150% |
 | extra damage | +15% | +30% | +50% | +75% | +100% |
 
+**Pathways attract each other**: near a player with a Pathway (128 blocks), half of the new Beyonder mobs share it. `ATTRACTION_CHANCE`, `ATTRACTION_RADIUS` in `BeyonderMobRules`.
+
 So about 1 hostile mob in 2000 is a Sequence 5 (5% x 2%), and about 1 boss in 100 is a Sequence 0 (50% x 2%).
 
 Mobs called up by an ability (`Marionette.summon`: The Fallen, risen bodies, summoned zombies...) are never Beyonders and drop nothing (`SUMMONS_NEVER`).

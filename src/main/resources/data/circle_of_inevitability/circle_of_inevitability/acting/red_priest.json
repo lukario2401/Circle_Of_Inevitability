@@ -1,0 +1,19 @@
+{
+  "pathway": "Red Priest",
+  "rules": [
+    {
+      "description": "hunt 4 mobs",
+      "statistic": "minecraft.custom:minecraft.mob_kills",
+      "count": 4,
+      "percent": 1,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "deal 100 damage",
+      "statistic": "minecraft.custom:minecraft.damage_dealt",
+      "count": 1000,
+      "percent": 1,
+      "cooldown_seconds": 60
+    }
+  ]
+}

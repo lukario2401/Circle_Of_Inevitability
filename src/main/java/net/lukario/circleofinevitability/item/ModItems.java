@@ -39,6 +39,12 @@ public final class ModItems {
                     .stacksTo(BeyonderCharacteristicItem.STACK_SIZE)
                     .rarity(Rarity.EPIC)));
 
+    /** One item for every Pathway and Sequence, like the characteristic (ModDataComponents.SEQUENCE_POTION). */
+    public static final RegistryObject<Item> SEQUENCE_POTION = ITEMS.register("sequence_potion",
+            () -> new net.lukario.circleofinevitability.advancing.SequencePotionItem(properties("sequence_potion")
+                    .stacksTo(1).rarity(Rarity.EPIC).usingConvertsTo(Items.GLASS_BOTTLE)
+                    .component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink().build())));
+
     public static final RegistryObject<Item> SUN_BROOCH = ITEMS.register("sun_brooch",
             () -> new SunBroochItem(properties("sun_brooch")
                     .rarity(Rarity.RARE)));

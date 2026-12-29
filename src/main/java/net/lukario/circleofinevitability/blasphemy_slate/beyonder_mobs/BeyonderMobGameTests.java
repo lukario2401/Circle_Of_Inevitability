@@ -32,6 +32,17 @@ public final class BeyonderMobGameTests {
 
     private BeyonderMobGameTests() {}
 
+    /** About half of the Beyonder mobs near a player with a Pathway share it (registered by advancing/AdvancingGameTests). */
+    public static void attraction(GameTestHelper h) {
+        var p = TestKit.player(h, "attraction");
+        net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore.setPathway(p, "Everlasting");
+        Husk mob = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(1.5, 1, 1.5));
+        int same = 0;
+        for (int n = 0; n < 1000; n++) if ("Everlasting".equals(BeyonderMobs.pathwayFor(mob, BeyonderMobRules.HOSTILE))) same++;
+        h.assertTrue(same > 400 && same < 630, "About half: " + same + " of 1000");
+        h.succeed();
+    }
+
     /** What was saved while the Pathways had their Sequence 1 names follows to the Sequence 0 names (PathwayNames). */
     private static void oldPathwayNames(GameTestHelper h) {
         for (String pathway : SequenceCommands.PATHWAYS) {

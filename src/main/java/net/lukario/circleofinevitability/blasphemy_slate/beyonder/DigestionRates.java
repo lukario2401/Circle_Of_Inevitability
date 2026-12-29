@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder;
 
 /**
  * Every digestion rate in one place (docs/SEQUENCES.md, "Tuning digestion").
- * Digestion is a percent (0..100) of the current Sequence; at 100 the player can run /sequence advance.
+ * Digestion is a percent (0..100) of the current Sequence; at 100 the player can drink the potion of the next Sequence.
  *
  * Target: a full bar in about 45 minutes of normal active play, made of roughly
  *   40% time played        (0.9 per minute * 45 minutes = 40.5)

@@ -1,0 +1,19 @@
+{
+  "pathway": "Sun",
+  "rules": [
+    {
+      "description": "destroy 3 zombies",
+      "statistic": "minecraft.killed:minecraft.zombie",
+      "count": 3,
+      "percent": 1,
+      "cooldown_seconds": 60
+    },
+    {
+      "description": "destroy 3 skeletons",
+      "statistic": "minecraft.killed:minecraft.skeleton",
+      "count": 3,
+      "percent": 1,
+      "cooldown_seconds": 60
+    }
+  ]
+}

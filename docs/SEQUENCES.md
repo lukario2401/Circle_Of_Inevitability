@@ -1,6 +1,6 @@
 # Sequences, Pathways, digestion
 
-The progression system, Lord of the Mysteries style. Acting, potions, ingredients and rituals are **not** implemented yet; see "Extending" at the end.
+The progression system, Lord of the Mysteries style. Potions, ingredients, rituals and acting have their own page: [ADVANCING.md](ADVANCING.md).
 
 ## The model
 
@@ -8,7 +8,7 @@ The progression system, Lord of the Mysteries style. Acting, potions, ingredient
 | --- | --- | --- |
 | Pathway | The class a player follows, by its exact name: Wanderer, Error, Justiciar, Fool, Frenzied Mage, Ferry Man, Red Priest, Demoness, Profane Presbyter, Abyss, Mother, Visionary, Sun, White Tower, Moon, Twilight Giant, Left Hand Of Decay, Darkness, Tyrant, Chained, Black Emperor, Hermit, Paragon, Condenser, Door, Wheel Of Fortune, Sublunary Eye, Death, Hanged Man, Eternal Aeon, Chaos Mist, Eternal Edict, Second Law, Everlasting, Tail Devourer, Chaos Primogenitor, Patriarch (`"none"` until one is set). | `SoulCore.getPathway / setPathway` |
 | Sequence | 9 (weakest) down to 0 (strongest), stored directly. Everyone starts at 9. | `SoulCore.getSequence / setSequence` |
-| Digestion | 0 to 100 percent of the current Sequence. At 100 the player may run `/sequence advance`. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
+| Digestion | 0 to 100 percent of the current Sequence. At 100 the player may drink the potion of the next Sequence. | `SoulCore.getDigestion / setDigestion`, `Digestion` |
 | Spirituality | The resource abilities spend (was "soul essence"; same numbers, same costs). | `SoulCore.getSpirituality / setSpirituality`, `Spells.paySpirituality` |
 | power level | 1 at Sequence 9 up to 10 at Sequence 0 (see the table below). Used only for scaling (Wanderer star cap), never for gates. | `Beyonder.powerLevel` |
 | power scale | The multiplier used to scale abilities; equal to the power level at every Sequence (see the table below). | `Beyonder.powerScale` |
@@ -333,7 +333,7 @@ The potion gives the Spiritual Surge effect, the totem keeps giving Totem Blessi
 
 ## Digestion
 
-Digestion rises from three sources, all in `blasphemy_slate/beyonder/DigestionRates.java`:
+Digestion rises from the sources below, all in `blasphemy_slate/beyonder/DigestionRates.java`, and from acting ([ADVANCING.md](ADVANCING.md)):
 
 | Constant | Default | Meaning |
 | --- | --- | --- |
@@ -347,7 +347,7 @@ Target: a full bar in about 45 minutes of normal active play, roughly 40% from t
 
 ## Advancing
 
-`/sequence advance` (anyone, for themselves): at 100 percent the Sequence goes down by one, digestion resets to 0, the maximum spirituality follows the new Sequence, with a chat message and the level-up sound. Refused at Sequence 0 ("You are already at Sequence 0...") and below 100 percent ("Your current Sequence is only P% digested..."). There is no loss of control.
+A player advances by drinking the potion of the next Sequence: digestion at 100%, and from Sequence 5 on inside a ritual. `/sequence advance` only shows what is still missing. All of it is in [ADVANCING.md](ADVANCING.md).
 
 ## Beyonder Characteristics (the item)
 
@@ -362,19 +362,19 @@ What consuming one does (`blasphemy_slate/beyonder/CharacteristicConsumption`):
 | The player | The characteristic | Result |
 | --- | --- | --- |
 | No Pathway | Sequence 9, any Pathway | Starts on that Pathway at Sequence 9. Safe. |
-| Their Pathway, Sequence N | Sequence N - 1 | Advances (as `/sequence advance`), only at 100% digestion. Below that: refused, the item is kept. |
+| Their Pathway, Sequence N | Sequence N - 1 | Refused, the item is kept: it is the main ingredient of the potion ([ADVANCING.md](ADVANCING.md)). |
 | Their Pathway, Sequence N | Sequence N or weaker | Refused, the item is kept. |
-| Their Pathway (or none), Sequence N | Stronger than N - 1 | A gamble: `JUMP_CHANCE_PER_SKIPPED` (0.5) for every Sequence skipped. 5 -> 3: 50%, 5 -> 2: 25%. No Pathway counts as Sequence 10, so a Sequence 8 is a 50% gamble. |
-| Another Pathway, Sequence N | Any | A gamble: `PATHWAY_SWITCH_CHANCE` (0.2) when it is Sequence N, times `JUMP_CHANCE_PER_SKIPPED` (0.5) for every Sequence it is apart, up or down. At 5: a 5 is 20%, a 4 or 6 is 10%, a 3 or 7 is 5%. On success: the new Pathway, at the stronger of the two Sequences. |
+| Their Pathway (or none), Sequence N | Stronger than N - 1 | A gamble: `JUMP_CHANCE_PER_SKIPPED` (0.12) for every Sequence skipped. 5 -> 3: 12%, 5 -> 2: 1.4%. No Pathway counts as Sequence 10, so a Sequence 8 is a 12% gamble. |
+| Another Pathway, Sequence N | Any | A gamble: `PATHWAY_SWITCH_CHANCE` (0.15) when it is Sequence N, times `JUMP_CHANCE_PER_SKIPPED` (0.12) for every Sequence it is apart, up or down. At 5: a 5 is 15%, a 4 or 6 is 1.8%, a 3 or 7 is 0.2%. On success: the new Pathway, at the stronger of the two Sequences. |
 
-Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0. Lost: the player dies and keeps their Pathway, Sequence and digestion (they are copied on death). The gambles ignore digestion; only the safe advance needs 100%. Both chances are constants at the top of `CharacteristicConsumption`.
+Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0. Lost: the player dies and keeps their Pathway, Sequence and digestion (they are copied on death). The gambles ignore digestion and rituals. Both chances are constants at the top of `CharacteristicConsumption`.
 
 ## Commands
 
 | Command | Who | Does |
 | --- | --- | --- |
 | `/sequence info` | everyone | Your Pathway, Sequence, digestion and spirituality (current of maximum). |
-| `/sequence advance` | everyone | Advance yourself (see above). |
+| `/sequence advance` | everyone | Show what your next Sequence still needs: potion, digestion, ritual, and how to act. |
 | `/sequence pathway <player> "<Pathway name>"` | op (level 2) | Set the Pathway. Tab completes every Pathway name (quotes needed). `"none"` clears it. |
 | `/sequence set <player> <0-9>` | op | Set the Sequence. |
 | `/sequence digestion <player> <0-100>` | op | Set digestion. |
@@ -382,16 +382,6 @@ Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0
 | `/soul corruption <player> [0-100]` | op | Show or set corruption. At 66 and above the player's screen takes on a red tint that deepens with corruption. |
 
 The old `/soul get, setAspect, setstage, settier, setshards, addshards, addSoulEssence` are gone.
-
-## Extending with acting or potions later
-
-`AdvancementRequirement` is the extension point; `Digestion.requirement` is the one `/sequence advance` checks (default `AdvancementRequirement.DIGESTED`: digestion at 100 percent). Look for `TODO(acting/potions)`. To add a potion step, write a requirement (for example "drank the potion of the next Sequence") and combine it:
-
-```java
-Digestion.requirement = AdvancementRequirement.DIGESTED.and(new DrankPotionRequirement());
-```
-
-Acting would add a fourth digestion source: call `Digestion.add(player, percent)` from wherever an acting rule is followed, with its rate in `DigestionRates`.
 
 ## Wheel Of Fortune
 
