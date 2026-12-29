@@ -477,8 +477,8 @@ def _law(name, icon):
     return build
 
 
-for _name, _icon, _ in em.LAWS:
-    add(earl, _name, _law(_name, _icon))
+for _name, _icon, _words in em.LAWS:
+    add(earl, _name, _law(_name, _icon), f'One of the nine laws nobody can deny, cut into stone: "{" ".join(_words).capitalize()}".')
 
 
 # ------------------------------------------------------------------ Have a Seat, Stature, Above it all

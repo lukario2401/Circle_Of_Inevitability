@@ -222,17 +222,17 @@ form_mage forms 6 1 4.07 5.98 3.67 -0.03
 robe_emperor forms 2 1 5.57 7.96 6.62 -0.25
 robe_prince forms 2 1 5.23 8.1 4.27 -0.27
 shadow_of_order forms 3 0 6.04 5.78 3.3 -0.0
-# set name model:frame ...   (models played over each other: the same place, turn and scale)
-set duke form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:0 duke_arm_2:0 duke_arm_3:0 duke_arm_4:0 duke_arm_5:0 duke_arm_6:0 duke_arm_7:0 duke_arm_8:0 duke_arm_9:0
-set duke_tyrant form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:1 duke_arm_4:1 duke_arm_5:3 duke_arm_6:1 duke_arm_7:3 duke_arm_8:4 duke_arm_9:1
-set duke_throne form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:3 duke_arm_6:3 duke_arm_7:3 duke_arm_8:4 duke_arm_9:3
-set duke_jailer form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:4 duke_arm_6:4 duke_arm_7:4 duke_arm_8:4 duke_arm_9:4
-set prince form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:0 duke_arm_2:0 duke_arm_3:0 duke_arm_4:0 duke_arm_5:0 duke_arm_6:0 duke_arm_7:0 duke_arm_8:0 duke_arm_9:0
-set prince_tyrant form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:1 duke_arm_4:1 duke_arm_5:3 duke_arm_6:1 duke_arm_7:3 duke_arm_8:4 duke_arm_9:1
-set prince_throne form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:3 duke_arm_6:3 duke_arm_7:3 duke_arm_8:4 duke_arm_9:3
-set prince_jailer form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:4 duke_arm_6:4 duke_arm_7:4 duke_arm_8:4 duke_arm_9:4
-set emperor form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:0 duke_arm_2:0 duke_arm_3:0 duke_arm_4:0 duke_arm_5:0 duke_arm_6:0 duke_arm_7:0 duke_arm_8:0 duke_arm_9:0
-set emperor_tyrant form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:1 duke_arm_4:1 duke_arm_5:3 duke_arm_6:1 duke_arm_7:3 duke_arm_8:4 duke_arm_9:1
-set emperor_throne form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:3 duke_arm_6:3 duke_arm_7:3 duke_arm_8:4 duke_arm_9:3
-set emperor_jailer form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:4 duke_arm_6:4 duke_arm_7:4 duke_arm_8:4 duke_arm_9:4
-set shadow throne:0 shadow_of_order:0
+# set name scale model:frame ...   (models played over each other: the same place, turn and scale)
+set duke 1 form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:0 duke_arm_2:0 duke_arm_3:0 duke_arm_4:0 duke_arm_5:0 duke_arm_6:0 duke_arm_7:0 duke_arm_8:0 duke_arm_9:0
+set duke_tyrant 1 form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:1 duke_arm_4:1 duke_arm_5:3 duke_arm_6:1 duke_arm_7:3 duke_arm_8:4 duke_arm_9:1
+set duke_throne 1 form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:3 duke_arm_6:3 duke_arm_7:3 duke_arm_8:4 duke_arm_9:3
+set duke_jailer 1 form_duke:0 duke_tail:0 duke_crown:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:4 duke_arm_6:4 duke_arm_7:4 duke_arm_8:4 duke_arm_9:4
+set prince 1.333 form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:0 duke_arm_2:0 duke_arm_3:0 duke_arm_4:0 duke_arm_5:0 duke_arm_6:0 duke_arm_7:0 duke_arm_8:0 duke_arm_9:0
+set prince_tyrant 1.333 form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:1 duke_arm_4:1 duke_arm_5:3 duke_arm_6:1 duke_arm_7:3 duke_arm_8:4 duke_arm_9:1
+set prince_throne 1.333 form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:3 duke_arm_6:3 duke_arm_7:3 duke_arm_8:4 duke_arm_9:3
+set prince_jailer 1.333 form_duke:0 duke_tail:0 duke_crown:0 robe_prince:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:4 duke_arm_6:4 duke_arm_7:4 duke_arm_8:4 duke_arm_9:4
+set emperor 2.222 form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:0 duke_arm_2:0 duke_arm_3:0 duke_arm_4:0 duke_arm_5:0 duke_arm_6:0 duke_arm_7:0 duke_arm_8:0 duke_arm_9:0
+set emperor_tyrant 2.222 form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:1 duke_arm_4:1 duke_arm_5:3 duke_arm_6:1 duke_arm_7:3 duke_arm_8:4 duke_arm_9:1
+set emperor_throne 2.222 form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:3 duke_arm_6:3 duke_arm_7:3 duke_arm_8:4 duke_arm_9:3
+set emperor_jailer 2.222 form_duke:0 emperor_crown:0 robe_emperor:0 duke_arm_1:1 duke_arm_2:1 duke_arm_3:3 duke_arm_4:3 duke_arm_5:4 duke_arm_6:4 duke_arm_7:4 duke_arm_8:4 duke_arm_9:4
+set shadow 1 throne:0 shadow_of_order:0

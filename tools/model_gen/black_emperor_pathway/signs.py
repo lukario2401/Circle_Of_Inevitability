@@ -228,7 +228,7 @@ def _bought(name):
 
 
 for _name in BRIBES:
-    add(signs, 'bought_' + _name, _bought(_name))
+    add(signs, 'bought_' + _name, _bought(_name), f'The small coin of somebody who took the gift "{_name}".')
 
 
 @signs

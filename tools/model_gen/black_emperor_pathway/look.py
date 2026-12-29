@@ -60,7 +60,7 @@ def of_set(name):
     with open(os.path.join(look.ASSETS, CATALOG)) as f:
         rows = [line.split() for line in f]
     shelves = {r[0]: r[1] for r in rows if r and r[0] not in ('#', 'set')}
-    parts = next(r[2:] for r in rows if r[:2] == ['set', name])
+    parts = next(r[3:] for r in rows if r[:2] == ['set', name])
     out = []
     for p in parts:
         model, frame = p.split(':')

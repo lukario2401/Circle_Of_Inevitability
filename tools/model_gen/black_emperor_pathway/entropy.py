@@ -230,7 +230,7 @@ def _definition(name, lines):
 
 
 for _name, _lines in em.DEFINITIONS:
-    add(entropy, _name, _definition(_name, _lines))
+    add(entropy, _name, _definition(_name, _lines), f'A definition, written into the air: "{" ".join(_lines).capitalize()}".')
 
 
 @entropy
@@ -385,4 +385,4 @@ def _bond(name, left, right):
 
 
 for _name, _left, _right in em.BONDS:
-    add(entropy, _name, _bond(_name, _left, _right))
+    add(entropy, _name, _bond(_name, _left, _right), f'The line between two things that belong together ({_left} and {_right}), and how it is struck out. Frames 0 1 2.')

@@ -226,8 +226,8 @@ def _pair(name):
     return build
 
 
-for _name, _, _ in em.PAIRS:
-    add(emperor, _name, _pair(_name))
+for _name, _left, _right in em.PAIRS:
+    add(emperor, _name, _pair(_name), f'Two laws of Order Hell and the loophole between them: "{" ".join(_left).capitalize()}" and "{" ".join(_right).capitalize()}".')
 
 
 def _gate(m, stone, trim, light, roof):
@@ -640,5 +640,5 @@ def _saying(name):
     return build
 
 
-for _name, _ in em.SAYINGS:
-    add(emperor, _name, _saying(_name))
+for _name, _words in em.SAYINGS:
+    add(emperor, _name, _saying(_name), f'What a Beyonder mob of this Pathway says before it does it, on a slip of paper: "{" ".join(_words).capitalize()}"')

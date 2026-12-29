@@ -9,7 +9,7 @@
     duke_tail, duke_crown, robe_prince, robe_emperor, emperor_crown   lie over it in the same way
     shadow_of_order  Sequence 0, the other choice: a crowned shadow on a throne (the 'throne' model, same place). Each frame is what one of them saw
 
-For Sequence 1 (12 blocks) and 0 (20 blocks) play the same models larger: scale 12/9 and 20/9. The sets at the end say which go together.
+For Sequence 1 (12 blocks) and 0 (20 blocks) play the same models larger: scale 12/9 and 20/9. The sets at the end say which go together and how large.
 Which arm does what in a stance: STANCES.
 """
 import math
@@ -528,8 +528,8 @@ def _stance(name):
 
 
 _ARMS_DOWN = [(f'duke_arm_{n}', 0) for n in range(1, 10)]
-for _who, _with in (('duke', ['duke_tail', 'duke_crown']), ('prince', ['duke_tail', 'duke_crown', 'robe_prince']), ('emperor', ['emperor_crown', 'robe_emperor'])):
-    together(_who, 'form_duke', *_with, *_ARMS_DOWN)
+for _who, _blocks, _with in (('duke', 9, ['duke_tail', 'duke_crown']), ('prince', 12, ['duke_tail', 'duke_crown', 'robe_prince']), ('emperor', 20, ['emperor_crown', 'robe_emperor'])):
+    together(_who, 'form_duke', *_with, *_ARMS_DOWN, scale=_blocks / 9)
     for _name in STANCES:
-        together(f'{_who}_{_name}', 'form_duke', *_with, *_stance(_name))
+        together(f'{_who}_{_name}', 'form_duke', *_with, *_stance(_name), scale=_blocks / 9)
 together('shadow', 'throne', 'shadow_of_order')

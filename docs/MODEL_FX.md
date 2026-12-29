@@ -642,6 +642,12 @@ Three parts are worth using for other Pathways too:
 
 Statuses: `DarknessPathwayFx.status(player, Status.MANTLE, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away.
 
+### Black Emperor (new): models
+
+222 models for the new Black Emperor pathway, made before its abilities: [the list, the worn forms and how to add one](pathways/black_emperor/MODELS.md). `BlackEmperorModels.of("throne")` gives one of them ready to play, `/blackemperorfx` shows them in game.
+
+A way of building worth copying: `BlackEmperorModels.together("duke_tyrant")`. A big creature is split into a body and arms that share one pivot, so each arm can have its own task while the whole still moves as one.
+
 ### Chained: ready-made displays
 
 `ChainedFx` (in `beyonder_characteristics/chained/`) holds the Chained pathway looks for all seven keys, both casts, the four wheels (Zombie on key 4, Wraith on key 5, Chains on key 6, Curses on key 7) and the passives that show. The abilities are not written yet; the displays are ready for them. They only show things; the binding, damage, curses, hiding and moving are the ability's, at the ticks the constants name (`CHAIN_REACHES`, `RESTRAINT_LOCKED`, `MOON_SHOWN`, `WOLF_RISEN`, `HANDS_UP`, `CHILL_SPREAD`, `SENTENCE_LANDS`, `MIRROR_OPENS`, `GHOST_ARRIVES`, `GHOSTS_RISEN`, `OBJECTS_RISE`, `SHACKLES_LOCK`, `MAUSOLEUM_SEALED`, `COFFIN_SHUT`, `COFFIN_OPENED`, `GARDEN_GROWN`, `CURSE_LANDS`, `RITE_FALLS`, `FORM_RISEN`). The class comment lists every call by key; [CHAINED.md](pathways/CHAINED.md) says which call goes with which ability.

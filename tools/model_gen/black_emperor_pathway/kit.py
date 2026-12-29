@@ -67,9 +67,10 @@ def shelf(name):
     return model
 
 
-def add(register, name, fn):
-    """One of a series, made in a loop over a table: one more entry in the table is one more model."""
+def add(register, name, fn, says=None):
+    """One of a series, made in a loop over a table: one more entry in the table is one more model. says: what the list of models calls it."""
     fn.__name__ = name
+    fn.__doc__ = says or fn.__doc__
     return register(fn)
 
 
@@ -81,9 +82,9 @@ def moving(ticks, pieces, smooth=True):
     return mark
 
 
-def together(name, *parts):
-    """A set: models that are played over each other (same place, pivot and scale). parts: 'model' or ('model', frame)."""
-    SETS[name] = [(p, 0) if isinstance(p, str) else p for p in parts]
+def together(name, *parts, scale=1.0):
+    """A set: models that are played over each other (same place, pivot and scale). parts: 'model' or ('model', frame). scale: how large it is meant to be shown."""
+    SETS[name] = (scale, [(p, 0) if isinstance(p, str) else p for p in parts])
 
 
 def polar(a, r, y=0.0):
@@ -389,7 +390,7 @@ def write(assets, name, only=()):
         f.write('# name shelf frames smooth width height depth bottom (blocks)\n')
         for title, line in sorted(listed.items(), key=lambda kv: (SHELF_ORDER.index(kv[1][0]), kv[0])):
             f.write(' '.join(str(v) for v in (title, *line)) + '\n')
-        f.write('# set name model:frame ...   (models played over each other: the same place, turn and scale)\n')
-        for title, parts in SETS.items():
-            f.write(f'set {title} ' + ' '.join(f'{p}:{i}' for p, i in parts) + '\n')
+        f.write('# set name scale model:frame ...   (models played over each other: the same place, turn and scale)\n')
+        for title, (scale, parts) in SETS.items():
+            f.write(f'set {title} {scale:.4g} ' + ' '.join(f'{p}:{i}' for p, i in parts) + '\n')
     return out
