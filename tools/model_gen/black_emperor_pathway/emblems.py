@@ -371,13 +371,13 @@ for _name, _, _lines in LAWS:
     _law_plate(_name, _lines)
 
 
-def _pair_plate(name, side, lines, w=96, h=128):
+def _pair_plate(name, side, lines, w=112, h=168):
     """One of two laws that contradict each other, cut into its stone: the left one in gold, the right one in silver."""
     def made():
         img = t.black_sheet(w, h, len(name) + side)
         color = t.rgb('CDA94E') if side == 0 else t.rgb(t.SILVER)
-        engraved(lines, w, h, color, img, top=26, step=12)
-        t.ruled(img, 12, w - 12, 78, h - 12, 5, t.rgb('5C4616') if side == 0 else t.rgb('4A505C'), len(name) * 3 + side)
+        engraved(lines, w, h, color, img, top=34, step=14)
+        t.ruled(img, 14, w - 14, 98, h - 16, 6, t.rgb('5C4616') if side == 0 else t.rgb('4A505C'), len(name) * 3 + side)
         return img
     made.__name__ = f'{name}_{"lr"[side]}'
     plate(made)
