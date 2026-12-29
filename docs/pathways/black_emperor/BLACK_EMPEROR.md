@@ -2,7 +2,7 @@
 
 Everybody keeps to the rules, and you are the only one who has read them. Code: `blasphemy_slate/beyonder_characteristics/black_emperor/`. Models: [MODELS.md](MODELS.md). It is not the [Duke Of Entropy](../DUKE_OF_ENTROPY.md), which is the old pathway of this name.
 
-Play it: `/beyonder pathway @s "Black Emperor"`, `/beyonder sequence @s 3` (Sequence 3 has every ability built so far). Sneak + a key opens the wheel, the key alone repeats the pick. Keys 4, 5 and 6 have more than six abilities, so they are lists. There are no cooldowns.
+Play it: `/beyonder pathway @s "Black Emperor"`, `/beyonder sequence @s 0`. Sneak + a key opens the wheel, the key alone repeats the pick. Keys 4 to 7 have more than six abilities, so they are lists. In game `/beyonder` has a page for it (`BlackEmperorGuide`). There are no cooldowns.
 
 ## Built
 
@@ -19,10 +19,18 @@ Play it: `/beyonder pathway @s "Black Emperor"`, `/beyonder sequence @s 3` (Sequ
 | Key 5, Disorder and Majesty (5): Out of Order 2500, General Disorder 4500, A Few Steps 2000, Wrong Address 3000, Lesson 3000, Majesty 3500, Bring the House Down 10000 (from 4), Frenzy (from 3) | `Mentor`, `Burdens`, `Standing` |
 | Frenzy opens its own list, 24000 each: Frenzy, Riot, Frenzied Blood, Frenzied Things, Frenzied Sky, Burn Out, Spill | `Frenzy` |
 | Key 6, Exploit and Rank (4): Exploit 8000, Magnify 7000, Bestow 9000, Demarcate 13000, Mythical Form 12000, Have a Seat 20000 (from 3), Stature 22000 (from 3) | `Exploits`, `Magnify`, `Moods`, `OldLaws`, `Forms`, `Rank` |
-| Passives of 9 to 3 | `BlackEmperorPassives`, `Strata`, `Demigod` |
+| Key 7, Entropy, Definition, Autocracy (2): Let It Fall Apart 26000, Twist the Rule 28000, To the Moon 24000 | `Ruin` |
+| from 1: Define 42000, Strike It Out 45000 | `Definitions`, `Bonds` |
+| from 0: Distort the World 56000, One Rule for Everyone 60000, Out of All Order 66000, Order Hell 72000, Raise a Mausoleum 78400 | `WorldTwists`, `Autocracy`, `LawPairs`, `Mausoleums` |
+| Resurrection (0), and what it does to the world | `Resurrection`, `Oddities` |
+| Mythical Forms of 4 to 0 | `Forms` |
+| Passives of 9 to 0 | `BlackEmperorPassives`, `Strata`, `Demigod` |
 | The ten loopholes in the world's law, of 9 to 0 | `WorldLaw`, `WorldLoopholes` |
 
-Not built yet: key 7, the passives of 2 to 0, the Mythical Forms from 2 on (until then they keep the one of Sequence 3), sounds of its own, hand-made mobs (Beyonder mobs get simple versions of its abilities by themselves), the `/beyonder` guide. The crown (the Black Emperor Uniqueness) lends the Duke Of Entropy until the rest exists: `item/artifacts/BlackEmperor.LENT`.
+| Beyonder mobs, one rule for each Sequence | `BlackEmperorMobs` |
+| Its own sounds | `sounds/BlackEmperorSounds` |
+
+The crown (the Black Emperor Uniqueness) lends this Pathway. What a lent power leaves behind (a mausoleum, a law, a definition, a shape) asks `Lent`, not `isBlackEmperor`, so it goes on working for a wearer of another Pathway. The passives are not lent.
 
 ## The numbers
 
@@ -85,6 +93,59 @@ Key 4 costs a third less on somebody you have bought.
 
 **Mythical Form**: at 4 it is 3 blocks tall for 30 seconds and keeps the player's own head, at 3 it is 5 blocks tall for 45 seconds. 40% less damage taken, every plain blow lands again 3 ticks later. The larger one holds up to two of those it strikes for 4 seconds (players 1.5, no bosses). Using it again ends it.
 
+From Sequence 2 it has nine arms: 9 blocks for a minute at 2, 12 blocks until ended at 1 (Define costs half in it), 20 blocks until ended at 0. Using it again changes the stance, sneaking ends it. A fist does 10 every 2 seconds, a guarding hand catches one blow of more than 15 and is limp for 10 seconds, a grip holds one enemy (players 3 seconds, no bosses).
+
+| Stance | Fists | Guards | Grips |
+|---|---|---|---|
+| The Tyrant | 6 | 2 | 1 |
+| The Throne | 2 | 6 | 1 |
+| The Jailer | 2 | 2 | 5 |
+
+At 0 the wheel asks which: the Emperor reaches 12 blocks, and each fist gives 1 Disorder and 2 Entropy. The Shadow of Order sits on a throne, looks different to everybody, is wherever it looks (64 blocks), is hurt by abilities only, and every second blow at it misses.
+
+**Let It Fall Apart.** An enemy within 48 blocks: 1 Disorder and 3 Entropy a second for 20 seconds. The ground: 24 blocks for 30 seconds, gear wears ten times as fast, walls crumble (back after 5 minutes, only with mobGriefing), 1 Entropy a second. A field, dome, law or cage: gone within 5 seconds, 80 damage to its maker.
+
+**Twist the Rule** works on every kind of `combat/Works`. Of a stronger owner only you are excepted.
+
+**Define** lasts 40 seconds, one at a time, three at Sequence 0. **Strike It Out** lasts 30 seconds, players and bosses 10, and asks what to strike out. **Distort the World** lasts 45 seconds within 96 blocks. In the wheel both Define and Distort the World ask which, and the key repeats the choice.
+
+**Order Hell** is 64 blocks for 60 seconds, a new pair of laws every 15. Breaking one costs 25 a second (players 8, bosses 5), and your side heals by half of it.
+
+| The two laws | The loophole |
+|---|---|
+| Nobody may move, nobody may stand still | A boat, a horse, a minecart |
+| Nobody may strike the Emperor, nobody may be idle | Strike somebody else |
+| No magic, no steel | Bare hands |
+| Nobody may look at him, nobody may look away | A carved pumpkin on the head |
+| Nobody may be alone, nobody may gather | Be exactly two |
+| Nobody may touch the ground, nobody may leave it | Stand in water |
+| Nobody may be wounded, nobody may be well | Full health and a harmful effect |
+| Nobody may stay, nobody may go | Stand on the border |
+| Nobody may kneel, nobody may stand upright | Crawl |
+
+**Mausoleums**: nine at most, 128 blocks apart, in any dimension, saved with the world. They grow for 5 minutes, a third of that with a village within 64 blocks. Sneak while casting for a chamber under the ground. Each keeps one old law within 48 blocks for whoever is hostile. Sneak and use the sarcophagus to step out of another one. The sarcophagus breaks in 10 seconds and its owner hears it. Cast beside one of your own to take it down: the ground is as it was.
+
+**Resurrection.** The body falls to shadow, a crown hangs in the air for 5 seconds (struck, he comes back with half his health), and after 10 seconds he rises from the sarcophagus he picks, which is spent for 10 minutes. With none left he rises once beside somebody who still carries a gift of his, with a quarter of his health. Another Black Emperor of Sequence 0 in the same world: neither comes back. For a minute after that, and after somebody becomes Sequence 0, the world is odd (`Oddities`).
+
+The order for one killing blow is now: That one is me, Not Quite Fatal, a Totem in any pocket, a mausoleum.
+
+**Passives of 2 to 0.** 2: every enemy who fights you gets 1 Entropy every 2 seconds and 1 Disorder every 6 (5 at 1, 4 at 0). 1: nothing possesses, commands or copies you, and no contract holds you. 0: you see everyone within 64 blocks through walls, and stopped, turned or looped time goes on for you (`combat/OwnTime`).
+
+**Its mobs** say the rule over their head before they use it, and every rule has a gap:
+
+| Seq | It says | The gap |
+|---|---|---|
+| 9 | After you. | Strike right after it has objected |
+| 8 | Let us settle this. | Do more damage than it does |
+| 7 | A small gift. | Throw something better at its feet |
+| 6 | The door is closed. | Stay close to it, it knows the way out |
+| 5 | Nothing is wrong with you. | Step out of its reach |
+| 4 | One blow. | Step aside, the next one is a normal one |
+| 3 | Have a seat first. | Strike it by hand |
+| 2 | I have time. | Be quick, or leave |
+| 1 | That one is me. | Find the pig with the crown |
+| 0 | The Emperor does not die. | Break the sarcophagus first |
+
 **Strata** is about abilities, not plain blows. Whoever is of Sequence 5 or weaker, or three below you, does not reach you. From two below a quarter gets through, from one below 60%, and each point of your own Disorder takes off 2% of that. Yours are untouched by an equal's.
 
 **Not Quite Fatal** comes once in 60 seconds, before a Totem is spent. The order for one killing blow: Not Quite Fatal, a Totem in the hand, a Totem in any pocket (from 3).
@@ -130,6 +191,14 @@ The anvil, the bed and keeping one's things are mixins (`client/mixin/BlackEmper
 | An old law | `OldLaws.add("sleep", "Who sleeps does not sin", "Your enemies fall asleep.").every((border, sl) -> ...)`, an icon and a model `law_sleep`. For a law about blows ask `OldLaws.yours(you, LAW)` or `OldLaws.over(enemy, LAW)` in `BlackEmperorEvents` |
 | A deed Magnify knows | `if (Magnify.take(player, "a song")) ...` where the deed happens |
 | A Mythical Form | One `new Shape(...)` in `Forms.shapeFor`: model, size, reach, time, whose head, how many it holds |
+| A stance | One more line in `Forms`: how many arms strike, guard and hold |
+| A definition | `Definitions.add("night", "It is night", "...").begins(d -> ...).second(d -> ...).ends(d -> ...)`, an icon and a model `define_night` |
+| A line to strike out | `Bonds.add("shadow", "A body and its shadow", "...").when((you, them, sl) -> ...).cut(c -> ...)`, an icon and a model `bond_shadow` |
+| A way to distort the world | `WorldTwists.add("time", "Clocks", "...").begins(t -> ...).ends(t -> ...)`, an icon and a model `world_time` |
+| A pair of laws | `LawPairs.add("sleep", "Nobody may sleep", "Nobody may be awake", (hell, one) -> ...)`, a tablet `pair_sleep` |
+| An oddity | `Oddities.add("rain").begins(o -> ...).second(o -> ...).ends(o -> ...)` |
+| Another shape of mausoleum | One more list of blocks, from the bottom up, in `Mausoleums` |
+| A rule for its mobs | A `says(...)` line in `BlackEmperorMobs` |
 | A loophole in the world's law | One constant in `WorldLaw` (its switch in the config comes by itself), then `WorldLoopholes.finds(player, WorldLaw.X)` where the game asks |
 | A wish | `Wishes.add("a goat horn", stack -> stack.is(Items.GOAT_HORN), "othermod:troll")` |
 | Something that gives Disorder | `DisorderMeter.seed(player, target)` or `DisorderMeter.add(player, target, 2)` |

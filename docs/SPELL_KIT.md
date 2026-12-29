@@ -762,6 +762,38 @@ HudCounter.hide(player, "my_pathway_charges");
 
 ---
 
+## Works: whatever somebody has set up
+
+Fields, laws, creeds, abolished rules, domes, walls and cages in one list, for a power that does not care which of them it meets.
+
+```java
+for (Works.Work one : Works.near(sl, at, 24, owner -> Spells.isEnemy(player, owner))) one.endWork();
+Works.Work aimed = Works.aimed(player, sl, 48);   // the one you look at or stand in; null: none
+aimed.reading().favour(player);                   // it stays, but harms its maker's side and spares yours
+aimed.reading().except(player);                   // it stays as it is, only this one it does not know
+Works.closeOf(enemy);                             // everything this one has set up is over
+Works.add(sl -> MyThing.standing(sl));            // a new kind of work: implement Work, act inside reading.during(owner, ...)
+```
+
+Used by the Black Emperor's Let It Fall Apart, Twist the Rule, Strike It Out and Out of All Order.
+
+## LateImage: seen where they were
+
+`LateImage.show(player, 40, 900)`: for 45 seconds everybody sees and hears the player where they were 2 seconds ago, and blows go for the picture. `isShown`, `end`.
+
+## OwnTime: time goes on for them
+
+`OwnTime.add(one -> ...)` once, in a static block. Whatever stops, turns back or loops the time of others asks `OwnTime.has(one)` and leaves them out.
+
+## Small additions for whoever stands above
+
+| Call | What it does |
+|---|---|
+| `Spells.aimedNow(player)` | The enemy the ability cast in this very tick was aimed at |
+| `Spells.aimingAt(caster, target, action)` | Runs an ability once more, on somebody else, wherever the caster looks |
+| `Casts.addSecretive(entity -> ...)` | Nobody else finds their casts in the records, so nobody copies them |
+| `DeathSaves.addForfeit(entity -> ...)` | While it says true no save and no Totem keeps this one alive |
+
 ## AirSwings: a left click at nothing
 
 `AirSwings.on(player -> ...)`, once in an init: runs on the server for every swing that hits neither a block nor somebody (only the client sees such a click, and it tells the server). Used by the Black Emperor's Magnify.

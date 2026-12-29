@@ -9,8 +9,8 @@ are game adaptations rather than claims about the novels' numerical rules.
 
 Open the **Sealed Artifacts** creative tab or use `/give` with an item's id. Artifacts currently have
 no crafting recipes or Curios requirement. The only survival source is for the **Uniquenesses** (The Red Priest, The
-Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Duke
-Of Entropy, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
+Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Black
+Emperor, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
 Sequence 0 and 25% of the time at Sequence 1. Only bosses reach those Sequences (docs/BEYONDER_MOBS.md); the odds and
 the Pathway-to-Uniqueness list are in `blasphemy_slate/beyonder_mobs/BeyonderMobRules.java` (`UNIQUENESSES`). They work with any pathway, including
 players without a pathway. Right-click in either hand to activate. Tooltips explain powers and risks.
@@ -227,10 +227,10 @@ war flash and ability icons from `gui.py`. Tests: `./gradlew runGameTestServer -
 /give @s circle_of_inevitability:black_emperor_uniqueness
 ```
 
-The Uniqueness of the Black Emperor, dropped by Duke Of Entropy bosses until the new Black Emperor Pathway exists: a crown of black iron and gold with uneven spikes
+The Uniqueness of the Black Emperor, dropped by the bosses of the Black Emperor Pathway (the Duke Of Entropy's until 2026-12-29): a crown of black iron and gold with uneven spikes
 and a pair of tipped scales hanging from its front spire. **Wear it** (it goes in the helmet slot; carried anywhere
-on you it works too). It lends **every Duke Of Entropy ability** (`BlackEmperor.LENT`): Verdict, Brute Force, Distort and Disorder with
-their sneak forms, and every entry of the Bribe, Fallen and Sovereign wheels. Abilities are cast every **0.2 s** for no
+on you it works too). It lends **every ability of the new [Black Emperor](pathways/black_emperor/BLACK_EMPEROR.md)** (`BlackEmperor.LENT`), mausoleums and
+Mythical Forms too. Those that ask which (Define, Demarcate, Distort the World...) have a second row "(choose)". Abilities are cast every **0.2 s** for no
 spirituality. The **Uniqueness key (default R)** casts the selected ability from the worn crown; **sneak + R** opens
 the list (Sequence 0 first, locked rows greyed out). Right-click with it in hand works too. **Anywhere on you** (worn,
 in a hand or in the inventory) it gives **+16 armour and +12 armour toughness**, once however many you carry. Its
@@ -245,7 +245,7 @@ Its powers beyond the abilities:
 | The Loophole | Once every 2 minutes a killing blow leaves you at 1 health, and Compromises whoever dealt it. |
 | Distorted Contracts | A projectile about to hit you turns back on its sender and is yours (once a second). Others' tamed pets and summoned vexes within 12 blocks defect to you (one every 5 s). |
 | Hierarchy | Mobs with less max health than you cannot target you unless you struck them in the last 10 s. |
-| Their Order | Your mausoleums, Seals, fields and marks last twice as long, and each order counts double. Mausoleums (their might and Rebirth) work for the wearer even without the Pathway. |
+| Their Order | Your borders, laws and definitions last twice as long, your mausoleums grow twice as fast, and you weigh one more. Mausoleums and the resurrection from them work for the wearer even without the Pathway. |
 | Kills | Each kill heals half the victim's max health. |
 | **Abolish a Rule** (Sequence 1, Corruption) | Opens a list of the rules of the world, each twice: abolished **for you** and yours, or **against them** (your enemies), for 30 s within 12 blocks of you (it follows you). Gravity: no fall damage / they float up helplessly. Knockback: nothing knocks you back / they are thrown 3x as far. Fire: fire cannot hurt you / they burn and nothing puts it out. Healing: your wounds close by themselves / they cannot heal. Projectiles: shots pass through you / their shots end as they are fired. Effects: harmful effects fall away / their helpful ones do. 40 s cooldown. |
 | **Write the Law** (Sequence 0, Anarchy) | Opens a list of laws; pick up to 2 and they hold over the ground 16 blocks round you for 45 s, with four black tablets at the edge. No Passage (flying, elytra, teleports), No Ranged Attacks, No Healing, No Running, No Fleeing (dragged back in), No Raised Hand (blows at you or your allies do not land), No Abilities, No Hiding, No Resurrection. Each time an enemy breaks one, the gavel falls on it for 6 damage (3 more each time, up to 18) and it is Compromised for 5 s. You and yours are above the law. 60 s cooldown. |
@@ -266,10 +266,10 @@ Money ("coins"): an emerald, gold ingot or raw gold is 1, a diamond 3, a block 9
 
 | Level | From | Abilities | Downsides (each adds to the ones above) |
 | --- | --- | --- | --- |
-| Order | 0 | Sequence 3-9 | **Everything has a price**: each cast takes money (0.1 coin for Sequence 5-9 to 1 for Sequence 0), or 1.5 health a coin you lack. **Avarice**: you are dragged toward money on the ground and cannot throw money away. **Lawless**: iron golems attack you, villagers flee. **The Fallen Court**: a Fallen Barbarian rises every 90 s and demands 2 coins within 30 s; pay it (right-click it with money) and it bows and leaves, refuse or strike it and it turns on you. **Entropy**: good effects last 75% as long; your mausoleums lose 1 health a second. **Disorder of the mind**: your hotbar slot jumps, voices offer deals. **The law catches up**: every 60 s a gavel falls on you for 3 damage nothing softens. **Distorted intent**: 5% of casts come out as a different ability. |
+| Order | 0 | Sequence 3-9 | **Everything has a price**: each cast takes money (0.1 coin for Sequence 5-9 to 1 for Sequence 0), or 1.5 health a coin you lack. **Avarice**: you are dragged toward money on the ground and cannot throw money away. **Lawless**: iron golems attack you, villagers flee. **The Fallen Court**: a Fallen Barbarian rises every 90 s and demands 2 coins within 30 s; pay it (right-click it with money) and it bows and leaves, refuse or strike it and it turns on you. **Entropy**: good effects last 75% as long; your mausoleums grow slower. **Disorder of the mind**: your hotbar slot jumps, voices offer deals. **The law catches up**: every 60 s a gavel falls on you for 3 damage nothing softens. **Distorted intent**: 5% of casts come out as a different ability. |
 | Loophole | 25 | | **Loopholes**: 15% of hits ignore the crown's protection. Inventory stacks swap places. Lawyers join the Court (3 coins; their blows Compromise and weaken you). The gavel every 45 s for 5. 10% distorted. |
 | Corruption | 50 | Sequence 1-2 | 25% of hits pierce; **totems fail half the time**. Plain food feeds half (golden food and cake still fill you). No villager trades. Crops wither and stone crumbles within 6 blocks (only with mobGriefing, never in spawn protection). Bribers join (4 coins; each blow steals a stack, killing them gives it back). The gavel every 30 s for 8. 15% distorted. |
-| Anarchy | 75 | Sequence 0 | Bound for good. 35% pierce; **Rebirth fails half the time**. Half of the distorted casts (25%) **turn on you** (4 to 10 damage). An illager patrol hunts you every 3 minutes. Now and then you are **abolished**: out of the world for 3 s, back somewhere near. **You lose yourself** (acts on their own and swallowed inputs). Earls join (8 coins; they slow you and make everyone near kneel). The gavel every 20 s for 12. |
+| Anarchy | 75 | Sequence 0 | Bound for good. 35% pierce; **rising from a mausoleum fails half the time**. Half of the distorted casts (25%) **turn on you** (4 to 10 damage). An illager patrol hunts you every 3 minutes. Now and then you are **abolished**: out of the world for 3 s, back somewhere near. **You lose yourself** (acts on their own and swallowed inputs). Earls join (8 coins; they slow you and make everyone near kneel). The gavel every 20 s for 12. |
 | 100 | 100 | | **The Emperor's Mausoleum**: a 3 minute clock (each kill buys 10 s). At zero a black mausoleum rises over you and you die. Your corpse climbs out as **the Fallen Emperor** (320 health), carrying the crown for 10 minutes. Kill it to get the crown back. |
 
 Death resets the disorder. Creative and spectator players gain disorder but suffer none of the downsides.
@@ -1088,7 +1088,7 @@ the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune"
 The Uniqueness of the Broker (Chaos Mist) Pathway of the Uncertain Mist: a clear glass sphere with pale white fog
 shifting inside (luka, 2026-12-21). It drops from the Sequence 0 and 1 bosses of the **Chaos Mist** Pathway, its own (`UNIQUENESSES`, full
 chance), and on a Beyonder of that Pathway it is awake wherever they carry it. It also drops from the bosses of two
-other Son of Chaos Pathways, **Duke Of Entropy** and **Justiciar**, killed by a player: beside (not instead of)
+other Son of Chaos Pathways, **Black Emperor** (and **Duke Of Entropy**) and **Justiciar**, killed by a player: beside (not instead of)
 their own Uniqueness, on its own roll (50% at Sequence 0, 12.5% at Sequence 1; `BeyonderMobRules.BORROWED_UNIQUENESSES`).
 
 Held in **either hand** it floats in the fingers, in first and third person; its fog thickens and grays as the Gray bar
@@ -1873,6 +1873,7 @@ More options, used by the Black Emperor:
 
 ```java
         .pathway("Duke Of Entropy", 3, 6, 7)               // keys 3, 6, 7 open wheels: lend their entries; other keys as themselves
+        .lendsToo("mythical_form", "raise_a_mausoleum")          // entries that are .notCopyable() for everybody else
         .worn()                                                  // a helmet-slot item (a crown); the Uniqueness key (R) casts it
         .meter("Disorder")                                       // what the corruption is called on the HUD and in messages
         .damageDealt(.5f, 3f, .6f).damageTaken(.05f, .4f, 2f)    // rolled per hit instead of flat (min, max, skew)

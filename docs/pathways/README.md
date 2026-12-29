@@ -25,7 +25,7 @@ Pathways with multiple documents have their own folder. Shared systems and tooli
 | Hermit | [Design / gameplay](HERMIT.md) |
 | Mother | [Design / gameplay](mother/MOTHER.md), [Assets](mother/MOTHER_ASSETS.md), [Extension Guide](mother/MOTHER_EXTENSION_GUIDE.md), [Gameplay](mother/MOTHER_GAMEPLAY.md) |
 | White Tower | [Design / gameplay](white_tower/WHITE_TOWER.md), [Assets](white_tower/WHITE_TOWER_ASSETS.md) |
-| Black Emperor (new) | [Design / gameplay](black_emperor/BLACK_EMPEROR.md), [Models](black_emperor/MODELS.md). Keys 1 to 6 are built |
+| Black Emperor (new) | [Design / gameplay](black_emperor/BLACK_EMPEROR.md), [Models](black_emperor/MODELS.md). The whole Pathway is built |
 | Duke Of Entropy | [Design / gameplay](DUKE_OF_ENTROPY.md). The first version of the Black Emperor pathway, kept as its own pathway and named after its Sequence 2 |
 | Wheel Of Fortune | [Design / gameplay](WHEEL_OF_FORTUNE.md) |
 | Condenser | [Design / gameplay](condenser/CONDENSER.md), [Boss](condenser/CONDENSER_BOSS.md) |

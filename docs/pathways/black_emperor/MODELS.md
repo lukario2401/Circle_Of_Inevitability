@@ -1,6 +1,6 @@
 # The models of the new Black Emperor pathway
 
-These are the pictures for the new Black Emperor pathway, made before its abilities. Keys 1 to 6 are built, see [BLACK_EMPEROR.md](BLACK_EMPEROR.md).
+These are the pictures for the new Black Emperor pathway, made before its abilities. The whole Pathway is built, see [BLACK_EMPEROR.md](BLACK_EMPEROR.md).
 The old pathway is called [Duke Of Entropy](../DUKE_OF_ENTROPY.md) now and keeps its own models; what was reused from it was built anew here, so nothing of the Duke's changed.
 
 - **See them in game** (cheats on): `/blackemperorfx throne`, a whole shelf with `/blackemperorfx mentor`, a whole form with `/blackemperorfx duke_tyrant`, everything with `/blackemperorfx all`, and `/blackemperorfx stop`. TAB lists the names.
