@@ -330,11 +330,13 @@ public final class RitualGameTests {
             mob.setPos(center);
             mob.setHealth(0.01f);
             p.attack(mob);
+            h.assertTrue(!mob.isAlive(), "One blow slays it: " + mob + " " + mob.getHealth() + ", " + p.getMainHandItem() + ", hurt time " + mob.invulnerableTime);
         }
         h.assertTrue(p.getOffhandItem().is(ModItems.RITUAL_BLOOD_VIAL.get())
                 && p.getInventory().getNonEquipmentItems().stream().anyMatch(stack -> stack.is(ModItems.RITUAL_BLOOD_VIAL.get()))
                 && p.getInventory().countItem(ModItems.MOB_BLOOD_VIAL.get()) == 2,
-                "A stack of two bottles collects two vials, and a third kill still counts without a bottle");
+                "A stack of two bottles collects two vials, and a third kill still counts without a bottle"
+                        + " (" + p.getOffhandItem() + ", ordinary " + p.getInventory().countItem(ModItems.MOB_BLOOD_VIAL.get()) + ", progress " + f.taskProgress(pos) + ")");
         h.assertTrue(f.taskProgress(pos) == 3 && f.claimTask(pos), "Bring three different mobs to the altar and slay them");
         h.assertTrue(!f.claimTask(pos) && f.waitSeconds("task_ready") == 240 && f.task().kind() == RitualTask.Kind.ASSEMBLY,
                 "Paid task rotates and starts its cooldown");

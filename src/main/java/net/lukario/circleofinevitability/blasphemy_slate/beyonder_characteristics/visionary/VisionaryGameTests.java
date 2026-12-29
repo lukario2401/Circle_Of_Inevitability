@@ -268,6 +268,7 @@ public final class VisionaryGameTests {
         VisionaryMind.add(p, t, 5);
         h.assertTrue(cast(p, "frenzy") == AbilityWheel.Result.DONE && Falter.chance(t) == .25f, "Frenzy applies attack falter");
         h.assertTrue(cast(p, "suggestion") == AbilityWheel.Result.DONE, "Suggestion arms with Insight");
+        Falter.clear(t);            // or one attack in four never comes
         p.setHealth(p.getMaxHealth());
         float before = p.getHealth();
         p.hurtServer(p.level(), t.damageSources().mobAttack(t), 10);

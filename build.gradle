@@ -286,7 +286,7 @@ tasks.named('check') { dependsOn tasks.named('swingAnimationEditsTest'), tasks.n
 
 // Game tests run side by side, 8 blocks apart: a spell of one reaches the creatures of the next. Every test that does not
 // ask for its own "padding" (blocks of empty room on every side) gets this much, new ones too.
-def testRoom = 24
+def testRoom = 25           // (the same number as in GameTestInfoMixin, which lays ground under these tests)
 tasks.named('processResources') {
     inputs.property 'testRoom', testRoom
     eachFile { copied ->
