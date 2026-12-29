@@ -133,7 +133,7 @@ public final class OldLaws {
 
     /** How many at once. */
     static int most(LivingEntity you) {
-        return switch (BlackEmperorPathway.sequenceOf(you)) {
+        return switch (Lent.sequenceOf(you)) {
             case 0 -> ALL.size();
             case 1 -> 6;
             case 2 -> 4;
@@ -172,7 +172,7 @@ public final class OldLaws {
         end(you);
         Border border = new Border(you, sl, laws, you.position(), RADIUS, you.getUUID());
         BORDERS.put(you.getUUID(), border);
-        Zone zone = Zone.at(border.center, RADIUS).height(HEIGHT).depth(HEIGHT).lasts(LASTS).every(EVERY)
+        Zone zone = Zone.at(border.center, RADIUS).height(HEIGHT).depth(HEIGHT).lasts(Lent.lasts(you, LASTS)).every(EVERY)
                 .onLeave(one -> { if (!border.ending && border.laws.contains(FREE) && one.isAlive() && one.level() == sl && !border.holds(one.position())) toll(border, one); })
                 .onPulse(left -> pulse(border, left))
                 .onEnd(() -> {
@@ -182,7 +182,7 @@ public final class OldLaws {
                 });
         zone.reading().onTurned(reader -> border.you = reader instanceof ServerPlayer other ? other : you);
         zone.open(you, sl, BORDER);
-        HudTimer.show(you, BORDER, "Border", LASTS, BlackEmperorPathway.GOLD & 0xFFFFFF);
+        HudTimer.show(you, BORDER, "Border", Lent.lasts(you, LASTS), BlackEmperorPathway.GOLD & 0xFFFFFF);
         Spells.sound(sl, border.center, SoundEvents.LODESTONE_PLACE, 1.4f, .6f);
         you.sendOverlayMessage(Component.literal(String.join(". ", laws.stream().map(law -> law.text).toList()) + "."));
         return AbilityWheel.Result.DONE;

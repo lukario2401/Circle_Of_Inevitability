@@ -197,7 +197,7 @@ public final class Mausoleums {
         List<OldLaws.Law> laws = OldLaws.laws();
         for (OldLaws.Law law : laws) list.row(BlackEmperorPathway.icon("law_" + law.id), law.text, mine.stream().anyMatch(one -> one.law.equals(law.id)) ? "holds elsewhere" : "").description(law.reading);
         list.onPick((player, picks) -> {
-            if (of(server, player.getUUID()).size() >= MOST || !(player.level() instanceof ServerLevel now) || now != sl || player.position().distanceTo(Vec3.atCenterOf(base)) > 40 || !Spells.paySpirituality(player, COST)) return;
+            if (of(server, player.getUUID()).size() >= MOST || !(player.level() instanceof ServerLevel now) || now != sl || player.position().distanceTo(Vec3.atCenterOf(base)) > 40 || !Lent.pays(player, COST)) return;
             begins(player.getUUID(), sl, base, hidden, laws.get(picks.getFirst()).id);
             DisorderMeter.add(null, player, 1);
             BlackEmperorSounds.play(sl, player.position(), BlackEmperorSounds.STONE, 2f, .6f);
@@ -266,7 +266,8 @@ public final class Mausoleums {
             if (sl == null) continue;
             boolean loaded = sl.isLoaded(tomb.base);
             if (!tomb.stands) {
-                tomb.grown += loaded && helps(sl, tomb.base) ? HELPED : 1;
+                ServerPlayer raises = server.getPlayerList().getPlayer(tomb.owner);
+                tomb.grown += (loaded && helps(sl, tomb.base) ? HELPED : 1) * (raises == null ? 1 : Lent.lasts(raises, 1));
                 if (tomb.grown >= GROWS && !loaded) {
                     SafeSpots.load(sl, tomb.center(), 1);
                     loaded = sl.isLoaded(tomb.base);
@@ -293,7 +294,12 @@ public final class Mausoleums {
         }
     }
 
-    private static boolean isEmperor(LivingEntity one) { return BlackEmperorPathway.isBlackEmperor(one, BlackEmperorPathway.EMPEROR); }
+    /** Entropy eats at what still grows (the crown's price). */
+    static void wears(ServerPlayer owner, float ticks) {
+        for (Tomb tomb : of(owner.level().getServer(), owner.getUUID())) if (!tomb.stands) tomb.grown = Math.max(0, tomb.grown - Math.round(ticks));
+    }
+
+    private static boolean isEmperor(LivingEntity one) { return Lent.rules(one, BlackEmperorPathway.EMPEROR); }
 
     /** As many stones as its age asks for. */
     private static void grows(MinecraftServer server, ServerLevel sl, Tomb tomb, long now) {

@@ -149,6 +149,9 @@ public final class AbilityWheel {
             this.cast = cast;
         }
 
+        /** It has a list of its own to choose from (opens). */
+        public boolean asksFirst() { return opens != null; }
+        public void asks(ServerPlayer player) { if (opens != null) opens.accept(player); }
         public String key() { return key; }
         public String icon() { return icon; }
         public String name() { return name; }

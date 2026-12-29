@@ -61,6 +61,8 @@ public final class LawPairs {
     }
 
     private static final List<Pair> ALL = new ArrayList<>();
+
+    static List<Pair> all() { return List.copyOf(ALL); }
     private static final Map<UUID, Hell> HELLS = new HashMap<>();
     /** When somebody last struck another one than the Emperor, and when they last used an ability. */
     private static final Map<UUID, Long> STRUCK_ANOTHER = new HashMap<>(), CAST = new HashMap<>();
@@ -90,7 +92,7 @@ public final class LawPairs {
     private static boolean recently(Map<UUID, Long> when, LivingEntity one, int ticks) { return one.level().getGameTime() - when.getOrDefault(one.getUUID(), -10000L) < ticks; }
 
     static AbilityWheel.Result orderHell(LivingEntity you, ServerLevel sl) {
-        opens(you, sl, RADIUS, LASTS);
+        opens(you, sl, RADIUS, Lent.lasts(you, LASTS));
         return AbilityWheel.Result.DONE;
     }
 

@@ -133,6 +133,7 @@ public final class Uniqueness {
     private final String id;
     private final String name;
     private final List<String> pathways = new ArrayList<>();
+    private final java.util.Set<String> alsoLent = new java.util.HashSet<>();
     private final java.util.Map<String, java.util.Set<Integer>> wheelKeysOf = new java.util.HashMap<>();
     private final List<UniquePower> extraPowers = new ArrayList<>();
     private final java.util.Map<String, Integer> powerModes = new java.util.HashMap<>();
@@ -196,6 +197,13 @@ public final class Uniqueness {
         wheelKeysOf.put(pathway, java.util.Arrays.stream(wheelKeys).boxed().collect(java.util.stream.Collectors.toSet()));
         return this;
     }
+
+    /**
+     * Lends these wheel entries of its Pathways too, although they are .notCopyable() for everybody else: the Pathway has to see to it that
+     * they work for somebody who only borrows them (as black_emperor/Lent does). An entry that opens a list of its own to choose from
+     * (AbilityWheel.opens) is lent twice: the ability, and its choice.
+     */
+    public Uniqueness lendsToo(String... entryKeys) { alsoLent.addAll(List.of(entryKeys)); return this; }
 
     /** Lends one more ability, written for it. */
     public Uniqueness power(UniquePower power) { extraPowers.add(power); return this; }
@@ -783,6 +791,8 @@ public final class Uniqueness {
                                 ? !wheelKeysOf.get(pathway).contains(p.cast().key()) : !wheels))
                         .sorted(Comparator.comparing(AbilityCatalog.Power::name))
                         .forEach(p -> list.add(UniquePower.fromCatalog(p)));
+                for (var wheel : net.lukario.circleofinevitability.menu.AbilityWheel.registered()) if (wheel.pathway().equals(pathway))
+                    for (var entry : wheel.entries()) if (!entry.copyable() && alsoLent.contains(entry.key())) list.addAll(UniquePower.fromEntry(wheel, entry));
             }
             list.sort(Comparator.comparingInt(UniquePower::sequence));   // stable: own abilities stay first
             powers = List.copyOf(list);

@@ -25,7 +25,7 @@ final class Trial {
     static final float MOST = 20, BOSS_MOST = .03f;
     private static final List<Trial> ALL = new ArrayList<>();
 
-    private final ServerPlayer you;
+    private final LivingEntity you;
     private final LivingEntity them;
     private final ServerLevel sl;
     private final Vec3 middle;
@@ -33,7 +33,7 @@ final class Trial {
     private final String tag;
     private float yours, theirs;
 
-    private Trial(ServerPlayer you, LivingEntity them, ServerLevel sl) {
+    private Trial(LivingEntity you, LivingEntity them, ServerLevel sl) {
         this.you = you;
         this.them = them;
         this.sl = sl;
@@ -53,8 +53,19 @@ final class Trial {
         if (of(target) != null) return BlackEmperorPathway.refuse(player, target.getName().getString() + " stands trial already.");
         if (OnGuard.against(target, "trial")) return OnGuard.refuse(player, target);
         OnGuard.fooled(target, "trial", LASTS);
-        ALL.add(new Trial(player, target, sl));
+        begins(player, target, sl);
         return AbilityWheel.Result.DONE;
+    }
+
+    /** For a creature too (BlackEmperorMobs). */
+    static void begins(LivingEntity you, LivingEntity them, ServerLevel sl) { ALL.add(new Trial(you, them, sl)); }
+
+    private static void tells(LivingEntity one, String what) { if (one instanceof ServerPlayer player) player.sendOverlayMessage(Component.literal(what)); }
+
+    private void results() {
+        long left = until - sl.getGameTime();
+        tells(you, "You " + Math.round(yours) + "   They " + Math.round(theirs) + "   " + left / 20 + " s");
+        tells(them, "You " + Math.round(theirs) + "   They " + Math.round(yours) + "   " + left / 20 + " s");
     }
 
     static @Nullable Trial of(LivingEntity one) {
@@ -93,12 +104,12 @@ final class Trial {
             else if (theirs > yours) verdict(them, you);
             else {
                 close();
-                you.sendOverlayMessage(Component.literal("The trial ends even."));
+                for (LivingEntity one : List.of(you, them)) tells(one, "The trial ends even.");
             }
         } else if (left % 20 == 0) {
             int tilt = yours == theirs ? 2 : yours > theirs ? yours - theirs > 10 ? 4 : 3 : theirs - yours > 10 ? 0 : 1;
             ParticleShapes.model(sl, BlackEmperorModels.of("trial_scales").glow().lifetime(21).fade(0, 1).key(0, ModelFx.pose().frame(tilt)), middle.add(0, 3.4, 0), you.getYRot() + 180, 0f, 0f);
-            you.sendOverlayMessage(Component.literal("You " + Math.round(yours) + "   They " + Math.round(theirs) + "   " + left / 20 + " s"));
+            results();
         }
     }
 
@@ -113,7 +124,8 @@ final class Trial {
         BlackEmperorFx.on(sl, BlackEmperorFx.still("trial_right", 0, 40), winner, .5, loser);
         if (loser.level() == sl) BlackEmperorFx.on(sl, BlackEmperorFx.still("trial_wrong", 0, 40), loser, .5, winner);
         Spells.sound(sl, middle, SoundEvents.ANVIL_LAND, 1f, .7f);
-        you.sendOverlayMessage(Component.literal((winner == you ? "You were right: " : "You were wrong: ") + Math.round(more) + "."));
+        tells(winner, "You were right: " + Math.round(more) + ".");
+        tells(loser, "You were wrong: " + Math.round(more) + ".");
         if (more <= 0) return;
         if (loser instanceof Player) Spells.strikeWhole(winner, loser, more);
         else Spells.strikeTrue(winner, loser, more);

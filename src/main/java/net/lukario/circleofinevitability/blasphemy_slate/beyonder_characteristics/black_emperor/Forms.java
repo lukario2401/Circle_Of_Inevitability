@@ -60,6 +60,14 @@ public final class Forms {
     private static final Shape EMPEROR = new Shape("form_duke", 20 / 1.8, 2.222f, 7, 0, false, 0, List.of("emperor_crown", "robe_emperor"), 12, false);
     private static final Shape SHADOW_OF_ORDER = new Shape("shadow_of_order", 2.5, 1, 1, 0, false, 0, List.of(), 0, true);
 
+    /** What a Beyonder mob takes: no larger than nine blocks, whatever its Sequence, so that it still fits its arena. */
+    private static final Shape MOB_EMPEROR = new Shape("form_duke", 9 / 1.8, 1, 4, 1200, false, 0, List.of("emperor_crown", "robe_emperor"), 7, false);
+
+    static void growsAsMob(net.minecraft.world.entity.Mob mob, ServerLevel sl) {
+        int sequence = BlackEmperorPathway.sequenceOf(mob);
+        takesShape(mob, sl, sequence >= 3 ? LARGER : sequence > 0 ? DUKE : MOB_EMPEROR, Stance.TYRANT);
+    }
+
     /** What the nine arms do. */
     enum Stance {
         TYRANT("The Tyrant", 6, 2, 1), THRONE("The Throne", 2, 6, 1), JAILER("The Jailer", 2, 2, 5);
@@ -126,7 +134,7 @@ public final class Forms {
     private Forms() {}
 
     private static Shape shapeFor(LivingEntity you) {
-        return switch (BlackEmperorPathway.sequenceOf(you)) {
+        return switch (Lent.sequenceOf(you)) {
             case 0 -> you.getPersistentData().getBooleanOr(SHADOW, false) ? SHADOW_OF_ORDER : EMPEROR;
             case 1 -> PRINCE;
             case 2 -> DUKE;
@@ -155,7 +163,7 @@ public final class Forms {
     // ---------- the ability ----------
 
     static String describes(ServerPlayer you) {
-        return switch (BlackEmperorPathway.sequenceOf(you)) {
+        return switch (Lent.sequenceOf(you)) {
             case 0 -> "The Emperor, 20 blocks tall, whose fists reach 12 blocks and give Disorder and Entropy, or the Shadow of Order: it is wherever it looks, only abilities hurt it, and every second one misses. Until you end it.";
             case 1 -> "The whole baboon, 12 blocks tall, nine arms with a task each, until you end it. Definitions cost half meanwhile. Use it again to change the stance, sneak and use it to end it.";
             case 2 -> "The whole baboon, 9 blocks tall, for a minute. 40% less damage, and each of the nine arms has its own task. Use it again to change the stance, sneak and use it to end it.";
@@ -166,8 +174,8 @@ public final class Forms {
 
     /** Picked in the list: which stance, at Sequence 0 also which shape. */
     static void open(ServerPlayer you) {
-        if (!BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.DUKE)) return;
-        boolean emperor = BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.EMPEROR), shadow = you.getPersistentData().getBooleanOr(SHADOW, false);
+        if (!Lent.rules(you, BlackEmperorPathway.DUKE)) return;
+        boolean emperor = Lent.rules(you, BlackEmperorPathway.EMPEROR), shadow = you.getPersistentData().getBooleanOr(SHADOW, false);
         Stance last = chosen(you);
         AbilityList list = AbilityList.create("black_emperor_stances").title("Mythical Form").hint("From now on the key takes this one");
         for (Stance one : Stance.values()) list.row(BlackEmperorPathway.icon("stance_" + one.name().toLowerCase(java.util.Locale.ROOT)), one.says, "").description(one.text()).marked(!shadow && one == last);
@@ -315,7 +323,7 @@ public final class Forms {
                 if (!one.isAlive() || !you.isAlive() || !wears(you)) return;
                 Misfires.quietly(() -> Spells.strike(you, one, FIST));
                 Spells.sound(sl, one.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, .5f);
-                if (BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.EMPEROR) && one.isAlive()) {
+                if (Lent.rules(you, BlackEmperorPathway.EMPEROR) && one.isAlive()) {
                     DisorderMeter.add(you, one, 1);
                     if (one.isAlive()) EntropyMeter.add(you, one, 2);
                 }

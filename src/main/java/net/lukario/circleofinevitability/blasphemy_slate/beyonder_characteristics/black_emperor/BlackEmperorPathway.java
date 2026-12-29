@@ -38,6 +38,7 @@ import net.minecraft.world.level.Level;
  *   LawPairs                       key 7: Order Hell (one more pair of laws: LawPairs.add)
  *   Mausoleums, Resurrection       key 7: the nine buildings, and what they are for; Oddities (one more: Oddities.add)
  *   BlackEmperorMobs, -Guide       the creatures of this Pathway; what /beyonder guide says
+ *   Lent                           what goes on working for whoever wears the crown (item/artifacts/BlackEmperor)
  *   Strata, Demigod                what one has from Sequence 4 without doing anything
  *   WorldLaw, WorldLoopholes       the loopholes in the world's law, each with its switch in the config
  *   Standing                       weight: how much more somebody is than somebody else
@@ -225,7 +226,7 @@ public final class BlackEmperorPathway {
         LawPairs.init();
         Resurrection.init();
         Oddities.init();
-        net.lukario.circleofinevitability.combat.AirSwings.on(player -> { if (isBlackEmperor(player, EARL)) Magnify.atTheAir(player, (ServerLevel) player.level()); });
+        net.lukario.circleofinevitability.combat.AirSwings.on(player -> { if (Lent.rules(player, EARL)) Magnify.atTheAir(player, (ServerLevel) player.level()); });
         net.lukario.circleofinevitability.item.artifacts.SealedArtifactItem.addCooldownRule((player, stack) -> Magnify.uses(player) ? 2 : 1);
         net.lukario.circleofinevitability.status.Silence.addCastsThrough((player, key) -> key == 5 && Mentor.goesThrough(player));
         net.lukario.circleofinevitability.status.Cleansing.addListener(one -> {
@@ -297,7 +298,7 @@ public final class BlackEmperorPathway {
 
     /** How much stronger an ability unlocked at 'sequence' is for this caster. */
     static float growth(LivingEntity caster, int sequence) {
-        return 1f + GROWTH_PER_SEQUENCE * Math.max(0, sequence - sequenceOf(caster));
+        return 1f + GROWTH_PER_SEQUENCE * Math.max(0, sequence - Lent.sequenceOf(caster));
     }
 
     static AbilityWheel.Result refuse(ServerPlayer player, String why) {

@@ -15,6 +15,6 @@ public final class Standing {
 
     public static int weight(LivingEntity you, LivingEntity them) {
         if (Definitions.isAbove(you)) return MOST;
-        return Math.clamp(Rank.more(you) + Math.max(0, SequenceGap.of(you, them)) + Exploits.counts(you) / 5, 0, MOST);
+        return Math.clamp(Rank.more(you) + (Lent.to(you) ? 1 : 0) + Math.max(0, SequenceGap.of(you, them)) + Exploits.counts(you) / 5, 0, MOST);
     }
 }

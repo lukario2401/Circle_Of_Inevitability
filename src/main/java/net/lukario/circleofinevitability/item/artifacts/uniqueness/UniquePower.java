@@ -40,6 +40,21 @@ public record UniquePower(String id, String name, String icon, int sequence, Cas
                 }, 0, "", null);
     }
 
+    /** A wheel entry nobody may copy, cast for free; and, if it has a list of its own to choose from, that list. */
+    public static java.util.List<UniquePower> fromEntry(net.lukario.circleofinevitability.menu.AbilityWheel wheel, net.lukario.circleofinevitability.menu.AbilityWheel.Entry entry) {
+        String id = wheel.id() + "/" + entry.key(), name = wheel.pathway() + ": " + entry.name();
+        UniquePower cast = new UniquePower(id, name, entry.icon(), entry.sequence(), (player, level) -> {
+            var result = new net.lukario.circleofinevitability.menu.AbilityWheel.Result[]{net.lukario.circleofinevitability.menu.AbilityWheel.Result.REFUSED};
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder.castUnbound(player, 0f, () -> { result[0] = wheel.cast(player, entry, true); });
+            return result[0] != net.lukario.circleofinevitability.menu.AbilityWheel.Result.REFUSED;
+        }, 0, "", null);
+        if (!entry.asksFirst()) return java.util.List.of(cast);
+        return java.util.List.of(cast, new UniquePower(id + "/choose", name + " (choose)", entry.icon(), entry.sequence(), (player, level) -> {
+            entry.asks(player);
+            return true;
+        }, 0, "Choose what it does.", null));
+    }
+
     /** An ability written for a uniqueness: 'id' must be unique ("red_priest/storm_of_war"). */
     public static UniquePower of(String id, String name, String icon, int sequence, int ownCooldown, String description,
                                  Caster caster) {

@@ -95,6 +95,8 @@ public final class Bonds {
     }
 
     private static final List<Line> ALL = new ArrayList<>();
+
+    static List<Line> all() { return List.copyOf(ALL); }
     private static final Map<UUID, List<Cut>> CUT = new HashMap<>();
 
     public static Line add(String id, String name, String text) {
@@ -163,7 +165,7 @@ public final class Bonds {
                 Spells.tell(player, Component.literal("They are gone."));
                 return;
             }
-            if (Spells.paySpirituality(player, STRIKE_COST)) {
+            if (Lent.pays(player, STRIKE_COST)) {
                 crosses(there.get(picks.getFirst()), player, them, sl);
                 DisorderMeter.add(null, player, 1);
             }
@@ -174,7 +176,7 @@ public final class Bonds {
     static final int STRIKE_COST = 45000;
 
     static void crosses(Line line, LivingEntity you, LivingEntity them, ServerLevel sl) {
-        int ticks = them instanceof Player || Spells.isBoss(them) ? SHORT : LASTS;
+        int ticks = them instanceof Player || Spells.isBoss(them) ? SHORT : Lent.lasts(you, LASTS);
         OnGuard.fooled(them, "bond_" + line.id, ticks);
         List<Cut> its = CUT.computeIfAbsent(them.getUUID(), id -> new ArrayList<>());
         its.removeIf(old -> old.line == line);

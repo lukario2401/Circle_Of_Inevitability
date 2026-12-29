@@ -53,11 +53,16 @@ final class Resurrection {
 
     private Resurrection() {}
 
+    /** Whose mausoleums do not answer, and in which tick. */
+    private static final java.util.Map<java.util.UUID, Long> FAILS = new java.util.HashMap<>();
+
     static void init() {}
+
+    static void fails(ServerPlayer you) { FAILS.put(you.getUUID(), you.level().getGameTime()); }
 
     /** He would die. True: he does not. */
     static boolean saves(LivingEntity who, DamageSource source, ServerLevel sl) {
-        if (!(who instanceof ServerPlayer you) || !BlackEmperorPathway.isBlackEmperor(you, BlackEmperorPathway.EMPEROR) || Lingering.isLingering(you)) return false;
+        if (!(who instanceof ServerPlayer you) || !Lent.rules(you, BlackEmperorPathway.EMPEROR) || you.level().getGameTime() == FAILS.getOrDefault(you.getUUID(), -1L) || Lingering.isLingering(you)) return false;
         if (anotherReigns(you, sl)) return false;
         Way way = new Way();
         List<Mausoleums.Tomb> ready = ready(you);
@@ -205,5 +210,8 @@ final class Resurrection {
     /** A new mausoleum of theirs stands: a gift may bring them back once more. */
     static void stands(ServerPlayer owner) { kept(owner).remove(BY_GIFT); }
 
-    static void stops() { WAYS.clear(); }
+    static void stops() {
+        WAYS.clear();
+        FAILS.clear();
+    }
 }

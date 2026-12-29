@@ -574,6 +574,302 @@ def stature(p):
     p.line([(2, 28), (6, 28)], BRIGHT, 1.8)
 
 
+# ---------- key 7 ----------
+
+def pyramid(p, x, y, r, fill=STONE):
+    """A step pyramid of three courses, its foot in the middle at (x, y)."""
+    for k in range(3):
+        half, top = r * (1 - k * .3), y - r * .42 * (k + 1)
+        p.poly([(x - half, top), (x + half, top), (x + half, top + r * .42), (x - half, top + r * .42)], fill, INK, 1.2)
+
+
+def cut(p, a, b):
+    """A red stroke through something."""
+    p.line([a, b], INK, 4)
+    p.line([a, b], RED, 2.4)
+
+
+def slip(p, draw):
+    """A definition: a slip of paper with a thing on it."""
+    p.poly([(3, 6), (29, 4), (29, 26), (3, 28)], PAPER, GOLD, 1.6)
+    draw(p)
+
+
+@icon
+def let_it_fall_apart(p):
+    p.poly([(5, 28), (5, 8), (11, 8), (13, 14), (10, 19), (14, 28)], STONE, INK)
+    p.poly([(18, 28), (15, 20), (18, 13), (16, 7), (26, 9), (27, 28)], STONE, INK)
+    for x, y, r in ((13, 4, 1.6), (22, 4, 1.3), (29, 12, 1.6), (2.5, 16, 1.4), (15.5, 24, 1.3)):
+        p.oval(x, y, r, fill=GOLD, outline=INK, width=.8)
+
+
+@icon
+def twist_the_rule(p):
+    p.poly([(5, 5), (24, 3), (27, 25), (8, 29)], PAPER, INK)
+    for y in (9, 13):
+        p.line([(9, y), (22, y - 1)], STONE, 1.2)
+    p.line([(9, 18), (15, 17), (18, 22), (23, 20)], GOLD, 1.6)
+    arrow(p, [(29, 20), (27, 27), (18, 28)], WINE, 2.4, 4)
+
+
+@icon
+def to_the_moon(p):
+    p.oval(22, 9, 7.5, fill=PAPER, outline=INK)
+    for x, y, r in ((20, 7, 1.6), (25, 11, 1.8), (21, 13, 1)):
+        p.oval(x, y, r, fill=STEEL, outline=None)
+    p.line([(3, 29), (6, 18), (14, 12)], BRIGHT, 2.4)
+    head(p, 14, 13, 2.6)
+    p.line([(13, 16), (9, 20)], WINE, 3.2)
+
+
+@icon
+def define(p):
+    p.poly([(2, 11), (30, 11), (30, 21), (2, 21)], PAPER, GOLD, 1.8)
+    p.line([(6, 16), (12, 16)], INK, 2)
+    p.line([(14.5, 14.3), (18.5, 14.3)], WINE, 1.8)
+    p.line([(14.5, 17.7), (18.5, 17.7)], WINE, 1.8)
+    crown(p, 24, 16, 3.6, BRIGHT)
+    p.line([(5, 6), (27, 6)], GOLD, 1.4)
+    p.line([(5, 26), (27, 26)], GOLD, 1.4)
+
+
+@icon
+def define_gift(p):
+    slip(p, lambda q: (fist(q, 12, 14, 5), q.poly([(17, 15), (26, 15), (26, 24), (17, 24)], WINE, INK), q.line([(21.5, 15), (21.5, 24)], BRIGHT, 1.8), q.line([(17, 19), (26, 19)], BRIGHT, 1.8)))
+
+
+@icon
+def define_me(p):
+    def pig(q):
+        q.oval(16, 18, 8, 6.5, fill=(236, 152, 160), outline=INK)
+        q.oval(16, 20, 3.4, 2.4, fill=(214, 112, 126), outline=INK, width=1)
+        eyes(q, 16, 15.5, 3, 1)
+        crown(q, 16, 9, 4, BRIGHT)
+    slip(p, pig)
+
+
+@icon
+def define_standins(p):
+    def three(q):
+        for x in (9, 23):
+            head(q, x, 13, 2.8)
+            q.poly([(x - 4, 24), (x - 3, 17), (x + 3, 17), (x + 4, 24)], STONE, INK, 1)
+        head(q, 16, 11, 3.2)
+        crown(q, 16, 7, 3, BRIGHT)
+        q.poly([(11, 25), (12.5, 15.5), (19.5, 15.5), (21, 25)], INK, GOLD, 1)
+    slip(p, three)
+
+
+@icon
+def define_corrupted(p):
+    def sun(q):
+        for k in range(8):
+            a = math.tau * k / 8
+            q.line([(16 + math.cos(a) * 6, 16 + math.sin(a) * 6), (16 + math.cos(a) * 9.5, 16 + math.sin(a) * 9.5)], BRIGHT, 2)
+        q.oval(16, 16, 5.6, fill=INK, outline=GOLD, width=1.6)
+        q.oval(17, 16.5, 2, fill=WINE, outline=None)
+    slip(p, sun)
+
+
+@icon
+def define_loophole(p):
+    slip(p, lambda q: (q.poly([(8, 8), (24, 8), (24, 24), (8, 24)], STONE, INK), q.oval(16, 16, 5, 6, fill=INK, outline=BRIGHT, width=2)))
+
+
+@icon
+def define_above(p):
+    slip(p, lambda q: (q.poly([(8, 20), (24, 20), (22, 25), (10, 25)], GOLD, INK), arrow(q, [(16, 18), (16, 11)], WINE, 2.6, 5), crown(q, 24, 11, 3, BRIGHT)))
+
+
+@icon
+def define_dead(p):
+    slip(p, lambda q: (q.oval(16, 14, 6.5, 6, fill=PAPER, outline=INK), q.poly([(12.5, 18), (19.5, 18), (19, 24), (13, 24)], PAPER, INK), q.oval(13.5, 14, 1.8, fill=INK, outline=None), q.oval(18.5, 14, 1.8, fill=INK, outline=None)))
+
+
+@icon
+def define_door(p):
+    slip(p, lambda q: (q.poly([(6, 9), (26, 9), (26, 25), (6, 25)], STONE, INK), q.poly([(12, 12), (20, 12), (20, 25), (12, 25)], INK, GOLD, 1.6), q.oval(18, 19, 1, fill=BRIGHT, outline=None)))
+
+
+@icon
+def define_mine(p):
+    slip(p, lambda q: (q.line([(9, 24), (20, 11)], STEEL, 3), q.line([(10, 17), (16, 22)], GOLD, 2.4), q.poly([(17, 17), (27, 17), (24, 24), (17, 22)], SKIN, INK, 1.2)))
+
+
+@icon
+def strike_it_out(p):
+    p.oval(7, 16, 5, fill=STEEL, outline=INK)
+    p.oval(25, 16, 5, fill=WINE, outline=INK)
+    p.line([(12, 16), (20, 16)], BRIGHT, 2.4)
+    cut(p, (20, 4), (12, 28))
+
+
+def bond(p, draw):
+    """Something, and the stroke through the line to it."""
+    head(p, 7, 24, 3.4)
+    p.line([(9.5, 21), (14, 17)], BRIGHT, 2)
+    draw(p)
+    cut(p, (4, 10), (21, 27))
+
+
+@icon
+def bond_servants(p):
+    bond(p, lambda q: (head(q, 18, 6, 3), head(q, 26, 11, 3), q.poly([(14, 17), (15, 10), (21, 10), (22, 17)], STONE, INK, 1), q.poly([(22, 22), (23, 15), (29, 15), (30, 22)], STONE, INK, 1)))
+
+
+@icon
+def bond_spell(p):
+    bond(p, lambda q: (q.oval(22, 10, 7, fill=(92, 74, 160), outline=INK), q.poly([(22, 5), (23.5, 9), (27, 10), (23.5, 11.5), (22, 15), (20.5, 11.5), (17, 10), (20.5, 9)], BRIGHT, None)))
+
+
+@icon
+def bond_artifact(p):
+    bond(p, lambda q: (q.poly([(22, 3), (28, 10), (22, 17), (16, 10)], (72, 156, 150), INK), q.poly([(22, 6), (25, 10), (22, 14), (19, 10)], PAPER, None)))
+
+
+@icon
+def bond_armour(p):
+    bond(p, lambda q: q.poly([(14, 5), (18, 4), (22, 7), (26, 4), (30, 5), (30, 11), (27, 11), (27, 18), (17, 18), (17, 11), (14, 11)], STEEL, INK))
+
+
+@icon
+def bond_friends(p):
+    bond(p, lambda q: (q.line([(14, 12), (22, 12)], SKIN, 5), q.line([(22, 12), (30, 9)], (150, 104, 76), 5), fist(q, 22, 11.5, 4)))
+
+
+@icon
+def bond_hunter(p):
+    bond(p, lambda q: (q.oval(22, 10, 7, fill=PAPER, outline=INK), q.oval(22, 10, 3.6, fill=RED, outline=INK, width=1), q.line([(22, 1), (22, 19)], INK, 1.4), q.line([(13, 10), (31, 10)], INK, 1.4)))
+
+
+@icon
+def bond_healing(p):
+    bond(p, lambda q: q.poly([(19.5, 3), (24.5, 3), (24.5, 7.5), (29, 7.5), (29, 12.5), (24.5, 12.5), (24.5, 17), (19.5, 17), (19.5, 12.5), (15, 12.5), (15, 7.5), (19.5, 7.5)], (88, 160, 84), INK))
+
+
+@icon
+def bond_life(p):
+    bond(p, lambda q: q.poly([(22, 18), (14, 10), (15, 5), (19, 4), (22, 7), (25, 4), (29, 5), (30, 10)], RED, INK))
+
+
+@icon
+def distort_the_world(p):
+    p.oval(16, 16, 13, fill=(70, 112, 150), outline=INK)
+    p.poly([(7, 9), (15, 6), (18, 12), (12, 16), (8, 14)], (96, 140, 86), None)
+    p.poly([(16, 18), (25, 15), (25, 22), (19, 27)], (96, 140, 86), None)
+    p.line([(2, 14), (10, 18), (15, 11), (22, 20), (30, 15)], BRIGHT, 2.2)
+
+
+def world(p, draw):
+    """A small world under what is wrong with it."""
+    p.oval(16, 33, 15, 9, fill=(70, 112, 150), outline=INK)
+    draw(p)
+
+
+@icon
+def world_ways(p):
+    world(p, lambda q: (arrow(q, [(16, 23), (16, 14), (6, 7)], BRIGHT, 2.6, 5), arrow(q, [(16, 14), (26, 7)], WINE, 2.6, 5)))
+
+
+@icon
+def world_artifacts(p):
+    world(p, lambda q: (q.poly([(16, 3), (23, 12), (16, 21), (9, 12)], (72, 156, 150), INK), q.line([(4, 4), (28, 20)], STEEL, 2.4), q.oval(16, 12, 2.6, fill=INK, outline=BRIGHT, width=1.2)))
+
+
+@icon
+def world_sight(p):
+    world(p, lambda q: (q.poly([(3, 12), (10, 5), (22, 5), (29, 12), (22, 19), (10, 19)], PAPER, INK), q.oval(16, 12, 5, fill=WINE, outline=INK), q.oval(16, 12, 2, fill=INK, outline=None)))
+
+
+@icon
+def world_standins(p):
+    world(p, lambda q: (q.poly([(7, 22), (9, 11), (15, 11), (17, 22)], STONE, INK), head(q, 12, 7, 3.6), q.poly([(17, 22), (18, 13), (24, 13), (26, 22)], WINE, INK), head(q, 21, 9, 3.6), cut(q, (3, 4), (28, 20))))
+
+
+@icon
+def world_hidden(p):
+    world(p, lambda q: (q.poly([(6, 10), (26, 10), (26, 22), (6, 22)], (128, 88, 52), INK), q.poly([(5, 9), (8, 3), (24, 3), (27, 9)], (152, 108, 64), INK), q.oval(16, 13, 2.4, fill=BRIGHT, outline=INK)))
+
+
+@icon
+def world_faith(p):
+    world(p, lambda q: (q.poly([(12, 22), (10, 12), (16, 3), (16, 22)], SKIN, INK), q.poly([(20, 22), (22, 12), (16, 3), (16, 22)], SKIN, INK), crown(q, 26, 7, 3.4, BRIGHT)))
+
+
+@icon
+def one_rule_for_everyone(p):
+    crown(p, 16, 6, 5, BRIGHT)
+    for x in (5, 12.5, 19.5, 27):
+        p.line([(16, 11), (x, 20)], GOLD, 1.6)
+        head(p, x, 21, 2.4)
+        p.poly([(x - 3, 29), (x - 2, 24), (x + 2, 24), (x + 3, 29)], STONE, INK, 1)
+
+
+@icon
+def out_of_all_order(p):
+    p.oval(16, 16, 5, fill=INK, outline=BRIGHT, width=2)
+    for k in range(8):
+        a = math.tau * k / 8
+        q, r = a + .5, a + .9
+        p.line([(16 + math.cos(a) * 6, 16 + math.sin(a) * 6), (16 + math.cos(q) * 10, 16 + math.sin(q) * 10), (16 + math.cos(r) * 14.5, 16 + math.sin(r) * 14.5)], GOLD if k % 2 else WINE, 2.2)
+
+
+@icon
+def order_hell(p):
+    p.poly([(2, 4), (14, 4), (14, 20), (2, 20)], STONE, GOLD, 1.4)
+    p.poly([(18, 4), (30, 4), (30, 20), (18, 20)], STONE, GOLD, 1.4)
+    arrow(p, [(4, 12), (12, 12)], BRIGHT, 2, 4)
+    arrow(p, [(28, 12), (20, 12)], RED, 2, 4)
+    for x in (4, 12, 20, 28):
+        p.poly([(x - 3.5, 31), (x, 21), (x + 3.5, 31)], RED if x % 8 else BRIGHT, INK, 1)
+
+
+@icon
+def raise_a_mausoleum(p):
+    pyramid(p, 16, 30, 14)
+    p.poly([(13, 30), (13, 24.5), (19, 24.5), (19, 30)], INK, GOLD, 1.2)
+    crown(p, 16, 7.5, 4, BRIGHT)
+
+
+@icon
+def mausoleum_down(p):
+    pyramid(p, 16, 22, 12)
+    arrow(p, [(16, 20), (16, 30)], RED, 3, 6)
+
+
+@icon
+def stance_tyrant(p):
+    for x, y in ((6, 8), (16, 5), (26, 8)):
+        p.line([(16, 28), (x, y + 4)], STONE, 3)
+        fist(p, x, y, 4.4)
+    crown(p, 16, 25, 5)
+
+
+@icon
+def stance_throne(p):
+    p.poly([(10, 4), (22, 4), (22, 26), (10, 26)], WINE, GOLD, 1.8)
+    for x in (5, 27):
+        p.poly([(x - 3.5, 10), (x + 3.5, 10), (x + 3.5, 20), (x, 24), (x - 3.5, 20)], STEEL, INK)
+    p.poly([(7, 24), (25, 24), (25, 29), (7, 29)], GOLD, INK)
+
+
+@icon
+def stance_jailer(p):
+    p.poly([(4, 6), (28, 6), (28, 28), (4, 28)], STONE, INK)
+    p.poly([(7, 9), (25, 9), (25, 25), (7, 25)], INK, None)
+    head(p, 16, 16, 3.6)
+    for x in (10, 16, 22):
+        p.line([(x, 8), (x, 26)], STEEL, 2)
+
+
+@icon
+def form_shadow(p):
+    p.poly([(6, 30), (8, 15), (16, 8), (24, 15), (26, 30)], INK, GOLD, 1.2)
+    p.oval(16, 12, 5, fill=INK, outline=GOLD, width=1.2)
+    eyes(p, 16, 12, 2, 1.1, BRIGHT)
+    crown(p, 16, 5, 4.4)
+
+
 def pathway(p):
     """A crown over a line of small print that does not keep straight."""
     crown(p, 8, 5.6, 5.4, BRIGHT)

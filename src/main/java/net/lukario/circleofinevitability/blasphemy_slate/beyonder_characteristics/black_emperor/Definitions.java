@@ -110,6 +110,8 @@ public final class Definitions {
     }
 
     private static final List<Kind> ALL = new ArrayList<>();
+
+    static List<Kind> all() { return List.copyOf(ALL); }
     private static final Map<UUID, List<Definition>> HELD = new HashMap<>();
     private static final Map<UUID, Long> WALKED = new HashMap<>();
 
@@ -152,7 +154,7 @@ public final class Definitions {
 
     // ---------- the ability ----------
 
-    static int most(LivingEntity you) { return BlackEmperorPathway.isBlackEmperor(you, 0) ? 3 : 1; }
+    static int most(LivingEntity you) { return Lent.rules(you, 0) ? 3 : 1; }
 
     private static @Nullable Kind chosen(Player you) {
         String id = you.getPersistentData().getStringOr(CHOSEN, "");
@@ -183,7 +185,7 @@ public final class Definitions {
             return AbilityWheel.Result.FREE;
         }
         LivingEntity target = Spells.aimLiving(you, sl, WITHIN, false, one -> Spells.canBeChosen(you, one));
-        return says(kind, you, target, Works.aimed(you, sl, WITHIN), sl, LASTS) ? AbilityWheel.Result.DONE : BlackEmperorPathway.refuse(you, kind.missing);
+        return says(kind, you, target, Works.aimed(you, sl, WITHIN), sl, Lent.lasts(you, LASTS)) ? AbilityWheel.Result.DONE : BlackEmperorPathway.refuse(you, kind.missing);
     }
 
     /** It is so from now on. False: there is nothing here it could be said about. */

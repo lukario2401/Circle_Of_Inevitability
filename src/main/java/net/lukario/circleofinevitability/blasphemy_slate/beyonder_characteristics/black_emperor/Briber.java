@@ -227,13 +227,16 @@ final class Briber {
         double worth = ItemWorth.worth(item.getItem());
         Later.run(sl, 15, () -> {
             for (Bribes.Bribe one : bribes) {
-                if (!(one.by instanceof ServerPlayer you) || you.level() != sl || item.level() != sl || item.position().distanceToSqr(you.position()) > 9
+                LivingEntity you = one.by;
+                double near = you instanceof ServerPlayer ? 3 : 6;                  // a Beyonder mob does not stand still for it
+                if (you.level() != sl || item.level() != sl || item.position().distanceToSqr(you.position()) > near * near
                         || worth <= Bribes.worth(them, you) || !Bribes.endAll(them, you, sl)) continue;
                 OUTBID.put(you.getUUID() + "|" + them.getUUID(), sl.getGameTime() + OUTBID_TICKS);
                 ModelFx heap = BlackEmperorFx.run("outbid", 40);
                 BlackEmperorFx.at(sl, heap, you.position(), them.getYRot());
                 Spells.sound(sl, you.position(), SoundEvents.PLAYER_LEVELUP, 1f, .6f);
-                you.sendOverlayMessage(Component.literal(them.getName().getString() + " has outbid you."));
+                if (you instanceof ServerPlayer player) player.sendOverlayMessage(Component.literal(them.getName().getString() + " has outbid you."));
+                else item.discard();                                                // it keeps what you threw
                 them.sendOverlayMessage(Component.literal("You have outbid them."));
             }
         });

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.Lent;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.FallenCourtier;
@@ -25,6 +25,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class EmperorsMausoleumDrawback implements UniquenessDrawback {
     public static final String CLOCK = "mausoleum_clock", ENTOMBED = "mausoleum_entombed";
+
+    /** How long it takes to close, in ticks. */
+    private static final int RISEN = 26;
 
     private final int seconds, killBuys, emperorLifetime;
     private final DoomClock clock;
@@ -58,12 +61,13 @@ public final class EmperorsMausoleumDrawback implements UniquenessDrawback {
     public void entomb(Wielder w) {
         ServerPlayer player = w.player();
         Vec3 ground = player.position();
-        DukeOfEntropyFx.raiseMausoleum(w.level(), ground, player.getYRot(), DukeOfEntropyFx.MAUSOLEUM_RISEN + 60, w.key("tomb"));
-        Root.apply(player, DukeOfEntropyFx.MAUSOLEUM_RISEN + 5, RootRestriction.EVERYTHING);
+        Lent.entombs(w.level(), player, RISEN, RISEN + 60, w.key("tomb"));
+        Root.apply(player, RISEN + 5, RootRestriction.EVERYTHING);
         Spells.sound(w.level(), ground, SoundEvents.WITHER_SPAWN, .8f, .4f);
-        Later.run(w.level(), DukeOfEntropyFx.MAUSOLEUM_RISEN, () -> {
+        Later.run(w.level(), RISEN, () -> {
             if (!player.isAlive()) return;
             w.state().putBoolean(ENTOMBED, true);
+            Lent.doesNotRise(player);                                 // it is his mausoleum that kills them
             w.killOutright();
         });
     }

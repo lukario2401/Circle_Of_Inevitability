@@ -46,6 +46,7 @@ public record AbilityGuide(String title, List<Card> cards) {
             Map.entry("Chaos Mist", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGuide::guide),
             Map.entry("Eternal Edict", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictGuide::guide),
             Map.entry("Duke Of Entropy", DukeOfEntropyGuide::guide),
+            Map.entry("Black Emperor", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorGuide::guide),
             Map.entry("Second Law", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGuide::guide),
             Map.entry("Everlasting", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.EverlastingGuide::guide),
             Map.entry("Tail Devourer", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide::guide),

@@ -109,6 +109,8 @@ public final class WorldTwists {
     }
 
     private static final List<Kind> ALL = new ArrayList<>();
+
+    static List<Kind> all() { return List.copyOf(ALL); }
     private static final Map<UUID, Twist> NOW = new HashMap<>();
     private static final Set<UUID> BROUGHT = new HashSet<>();
     private static boolean giving;

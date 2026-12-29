@@ -79,6 +79,8 @@ public final class Moods {
     }
 
     private static final List<Mood> ALL = new ArrayList<>();
+
+    static List<Mood> all() { return List.copyOf(ALL); }
     private static final Map<UUID, Mooded> ACTIVE = new HashMap<>();
 
     public static Mood add(String id, String name, String description) {

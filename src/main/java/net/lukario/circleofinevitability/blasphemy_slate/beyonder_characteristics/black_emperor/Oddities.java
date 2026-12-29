@@ -126,6 +126,18 @@ public final class Oddities {
         for (Oddity one : ALL) safely(one.id, () -> one.begins.accept(odd));
     }
 
+    private static final String ASCENDED = "black_emperor_ascended";
+
+    /** Every second: somebody has just become the Emperor, and the world hears of it. */
+    static void ascends(ServerPlayer one, ServerLevel sl) {
+        boolean is = BlackEmperorPathway.isBlackEmperor(one, BlackEmperorPathway.EMPEROR), was = one.getPersistentData().getBooleanOr(ASCENDED, false);
+        if (is == was) return;
+        one.getPersistentData().putBoolean(ASCENDED, is);
+        if (!is) return;
+        Resurrection.everybodyHears(sl, one);
+        begin(one, sl);
+    }
+
     public static @Nullable Odd in(ServerLevel sl) { return NOW.isEmpty() ? null : NOW.get(sl); }
 
     static void tick() {

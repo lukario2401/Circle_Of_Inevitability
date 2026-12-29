@@ -106,6 +106,7 @@ final class BlackEmperorEvents {
         if (player.tickCount % 20 == 0) {
             BlackEmperorPassives.second(player, sl);
             Demigod.second(player);
+            Oddities.ascends(player, sl);
         }
         Lawyer.showMeters(player, sl);
         Mausoleums.shows(player);
@@ -193,7 +194,7 @@ final class BlackEmperorEvents {
             return true;
         }
         // from Sequence 6 no shield helps against one who comes through a loophole
-        if (victim.isBlocking() && Loopholes.count(victim) > 0 && BlackEmperorPathway.isBlackEmperor(attacker, 6)) victim.stopUsingItem();
+        if (victim.isBlocking() && Loopholes.count(victim) > 0 && Lent.rules(attacker, 6)) victim.stopUsingItem();
         return false;
     }
 
@@ -233,14 +234,14 @@ final class BlackEmperorEvents {
                 LivingEntity flies = victim;
                 net.lukario.circleofinevitability.combat.Later.run(sl, 1, () -> Spells.push(flies, attacker.position(), 1.1, .35));
             }
-            if (isOne(attacker)) {
-                amount *= BlackEmperorPassives.dealt(attacker, victim);
+            if (isOne(attacker) || Lent.to(attacker)) {
+                if (isOne(attacker)) amount *= BlackEmperorPassives.dealt(attacker, victim);
                 if (blow && !ability && !Misfires.isBusy()) amount *= OldLaws.strikes(attacker, victim) * (Rank.isTall(attacker) ? Rank.HARDER : 1);
                 if (blow) {
                     int through = Loopholes.use(attacker, victim, attacker.isShiftKeyDown());
                     if (through > 0) {
                         amount *= 1 + Loopholes.MORE * through;
-                        armour = BlackEmperorPathway.isBlackEmperor(attacker, 6) ? 0 : .5;
+                        armour = Lent.rules(attacker, 6) ? 0 : .5;
                     }
                     if (!Misfires.isBusy() && !PassedOn.now()) amount *= Magnify.blow(attacker, victim, use, ability, through > 0, sl);
                     Bribes.struckBy(victim, attacker, sl);

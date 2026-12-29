@@ -99,23 +99,23 @@ public final class BlackEmperorGameTests {
     private static void gates(GameTestHelper h) {
         h.assertTrue(U.requiredLevel(9) == BlackEmperor.ORDER && U.requiredLevel(3) == BlackEmperor.ORDER, "Sequence 3-9 from the start");
         h.assertTrue(U.requiredLevel(2) == BlackEmperor.CORRUPTION && U.requiredLevel(0) == BlackEmperor.ANARCHY, "1-2 need Corruption, 0 Anarchy");
-        for (String name : new String[]{"Verdict", "Brute Force", "Distort", "Disorder", "Weaken", "Raise Mausoleum", "Ruin", "Decree"})
+        for (String name : new String[]{"Objection!", "Head-On", "Distort", "Majesty", "Weaken", "Raise a Mausoleum", "Let It Fall Apart", "Order Hell", "Define", "Define (choose)"})
             h.assertTrue(U.powers().stream().anyMatch(power -> power.name().endsWith(": " + name)), "It lends " + name);
-        h.assertTrue(U.powers().stream().noneMatch(power -> power.name().endsWith(": Bribe") || power.name().endsWith(": Sovereign")),
+        h.assertTrue(U.powers().stream().noneMatch(power -> power.name().endsWith(": Briber") || power.name().endsWith(": Lawyer")),
                 "Wheel keys lend their entries, not themselves");
         ServerPlayer p = player(h, true);
         p.getInventory().add(new ItemStack(Items.EMERALD, 32));
         Mob zombie = h.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
         zombie.setNoAi(true);
         p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, zombie.getEyePosition());
-        UniquePower decree = U.powers().stream().filter(power -> power.name().endsWith(": Decree")).findFirst().orElseThrow();
+        UniquePower decree = U.powers().stream().filter(power -> power.name().endsWith(": Out of All Order")).findFirst().orElseThrow();
         U.select(p, decree);
         UniquenessItem.castFromKey(p.level(), p, false);
-        h.assertTrue(zombie.getHealth() == zombie.getMaxHealth(), "Decree is refused at Order");
+        h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.DisorderMeter.of(zombie) == 0, "Out of All Order is refused at Order");
         U.setCorruption(p, 80);
         UniquenessItem.castFromKey(p.level(), p, false);
         h.runAfterDelay(5, () -> {
-            h.assertTrue(!zombie.isAlive() || zombie.getHealth() < zombie.getMaxHealth(), "At Anarchy the key casts Decree from the worn crown");
+            h.assertTrue(!zombie.isAlive() || net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.DisorderMeter.of(zombie) >= 15, "At Anarchy the key casts Out of All Order from the worn crown");
             U.reset(p);
             h.succeed();
         });
@@ -138,7 +138,7 @@ public final class BlackEmperorGameTests {
         Spells.strike(p, zombie, 2);
         float dealt = zBefore - zombie.getHealth();
         h.assertTrue(dealt >= .5f && dealt <= 6.5f, "Your blows roll x0.5 to x3 (dealt " + dealt + " of 2)");
-        h.assertTrue(DukeOfEntropy.duration(p, 100) == 200, "Their Order: what you leave standing lasts twice as long");
+        h.assertTrue(BlackEmperor.theirOrder(p) == 2 && DukeOfEntropy.duration(p, 100) == 200, "Their Order: what you leave standing lasts twice as long");
         U.reset(p);
         h.succeed();
     }

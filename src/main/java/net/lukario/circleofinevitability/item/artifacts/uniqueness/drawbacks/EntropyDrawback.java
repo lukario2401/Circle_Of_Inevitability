@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMausoleums;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.Lent;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessItem;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * Entropy around you: order decays near the wielder. Good effects put on them last goodEffects[level] as long; their
- * own mausoleums lose mausoleumWear[level] health a second; from decayFrom, decayBlocks[level] blocks within 'radius'
+ * own mausoleums grow mausoleumWear[level] ticks less each second (the new Black Emperor's, of 20); from decayFrom, decayBlocks[level] blocks within 'radius'
  * decay each second: crops wither back to seed, stone crumbles to cobblestone and cobblestone to gravel (only where
  * mobs may grief, and never under spawn protection).
  */
@@ -61,7 +61,7 @@ public final class EntropyDrawback implements UniquenessDrawback {
 
     @Override
     public Component describe() {
-        return Component.literal("Entropy: your good effects run out faster and your mausoleums wear away; at " + decayName
+        return Component.literal("Entropy: your good effects run out faster and your mausoleums grow slower; at " + decayName
                 + " crops wither and stone crumbles around you.");
     }
 
@@ -69,7 +69,7 @@ public final class EntropyDrawback implements UniquenessDrawback {
     public void second(Wielder w) {
         if (!UniquenessItem.active(this, w)) return;
         float wear = w.at(mausoleumWear);
-        if (wear > 0) DukeOfEntropyMausoleums.wearAll(w.player(), wear);
+        if (wear > 0) Lent.wears(w.player(), wear);
         if (w.corruptionLevel() >= decayFrom) decay(w, w.at(decayBlocks));
     }
 

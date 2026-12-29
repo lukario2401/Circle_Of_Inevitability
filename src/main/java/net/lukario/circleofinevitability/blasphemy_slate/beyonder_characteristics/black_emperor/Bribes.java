@@ -119,7 +119,7 @@ public final class Bribes {
         Spells.addFarAim((caster, sl) -> {
             LivingEntity best = null;
             double nearest = 5;                                              // degrees off the line of sight
-            double far = BlackEmperorPathway.sequenceOf(caster) <= 5 ? FARTHER : FAR;
+            double far = Lent.sequenceOf(caster) <= 5 ? FARTHER : FAR;
             for (List<Bribe> bribes : TAKEN.values()) for (Bribe one : bribes) {
                 if (one.kind != CONNECTION || one.by != caster || one.who.level() != sl || !one.who.isAlive() || one.who.distanceToSqr(caster) > far * far) continue;
                 Vec3 to = one.who.getBoundingBox().getCenter().subtract(caster.getEyePosition()).normalize();
@@ -145,7 +145,7 @@ public final class Bribes {
 
     /** How many kinds one can carry at once. */
     static int most(LivingEntity by) {
-        int sequence = BlackEmperorPathway.sequenceOf(by);
+        int sequence = Lent.sequenceOf(by);
         return sequence <= 3 ? 4 : sequence <= 5 ? 3 : 2;
     }
 

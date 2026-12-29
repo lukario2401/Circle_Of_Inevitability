@@ -114,7 +114,8 @@ public final class BeyonderMobRules {
     /** Each Pathway's Uniqueness (the Pathway's name, as in SequenceCommands.PATHWAYS). Map.ofEntries: no limit. */
     public static final Map<String, Supplier<? extends Item>> UNIQUENESSES = Map.ofEntries(
             Map.entry("Red Priest", ModItems.RED_PRIEST),                     // the Red Priest, a war spear
-            Map.entry(DukeOfEntropy.PATHWAY, ModItems.BLACK_EMPEROR),    // the Black Emperor, a crown (the new Black Emperor Pathway will take it over)
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.PATHWAY,
+                    ModItems.BLACK_EMPEROR),                                 // the Black Emperor, a crown (the Duke Of Entropy's until 2026-12-29)
             Map.entry(DarknessPathway.PATHWAY, ModItems.UNLIT_ROAD),      // the Unlit Road (Darkness), boots
             Map.entry(EternalAeon.PATHWAY, ModItems.UNBROKEN_CIRCLE),  // the Unbroken Circle, a halo
             Map.entry(JusticiarPathway.PATHWAY, ModItems.JUSTICIAR),              // the Justiciar, a brass longsword
@@ -140,7 +141,8 @@ public final class BeyonderMobRules {
      * BORROWED_DROP_CHANCE. A new one: one entry here per Pathway that may drop it.
      */
     public static final Map<String, List<Supplier<? extends Item>>> BORROWED_UNIQUENESSES = Map.ofEntries(
-            Map.entry(DukeOfEntropy.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)),   // the Mist Sphere, glass and fog
+            Map.entry(DukeOfEntropy.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)),
+            Map.entry(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)),   // the Mist Sphere, glass and fog
             Map.entry(JusticiarPathway.PATHWAY, List.<Supplier<? extends Item>>of(ModItems.CHAOS_MIST)));
 
     /**

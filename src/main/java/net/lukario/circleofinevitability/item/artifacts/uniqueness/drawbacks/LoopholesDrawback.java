@@ -1,9 +1,8 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.drawbacks;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMausoleums;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.Lent;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessDrawback;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
-import net.lukario.circleofinevitability.status.DeathWard;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
@@ -11,7 +10,7 @@ import net.minecraft.world.damagesource.DamageSource;
 /**
  * Loopholes cut both ways: the protections the wielder relies on have holes too. From minLevel a share of hits
  * (pierce[level]) ignores the uniqueness's protection; from totemFrom a totem of undying fails half the time; from
- * rebirthFrom a mausoleum's Rebirth fails half the time.
+ * rebirthFrom a mausoleum fails half the time.
  */
 public final class LoopholesDrawback implements UniquenessDrawback {
     private final int minLevel, totemFrom, rebirthFrom;
@@ -37,7 +36,7 @@ public final class LoopholesDrawback implements UniquenessDrawback {
     public Component describe() {
         return Component.literal("Loopholes cut both ways: from " + name(minLevel) + " some hits ignore its protection ("
                 + Math.round(pierce[pierce.length - 1] * 100) + "% at worst); at " + name(totemFrom)
-                + " totems fail half the time; at " + name(rebirthFrom) + " so does a mausoleum's Rebirth.");
+                + " totems fail half the time; at " + name(rebirthFrom) + " so do your mausoleums.");
     }
 
     @Override
@@ -56,9 +55,9 @@ public final class LoopholesDrawback implements UniquenessDrawback {
 
     @Override
     public void lethalHit(Wielder w, DamageSource source) {
-        if (w.corruptionLevel() < rebirthFrom || !DukeOfEntropyMausoleums.rebirthArmed(w.player())
+        if (w.corruptionLevel() < rebirthFrom || !Lent.wouldRise(w.player())
                 || !w.player().getRandom().nextBoolean()) return;
-        DeathWard.disarm(w.player());
+        Lent.doesNotRise(w.player());
         w.player().sendSystemMessage(Component.literal("Your mausoleums find a loophole in their own law. No one rises.").withStyle(ChatFormatting.DARK_PURPLE));
     }
 }
