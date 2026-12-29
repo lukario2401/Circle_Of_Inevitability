@@ -389,7 +389,7 @@ public final class SpaceFx {
     /** Another World: your kingdom's ring opens on the ground, night sky rises round it, its three rules hang over it, and one Door leads out. */
     public static void anotherWorld(Eyes eyes, Vec3 centre, double radius, List<Rule> rules, Vec3 wayOut, int ticks, String tag) {
         float size = (float) radius / 4.1f;
-        eyes.at(SHELF.living("world_ring", ticks, 20).scale(size, 1, size).fade(16, 20).spin(.15f).tag(tag), centre.add(0, .04, 0), 0);
+        eyes.at(SHELF.living("world_ring", ticks, 20).scale(size).fade(16, 20).spin(.15f).tag(tag), centre.add(0, .04, 0), 0);
         eyes.ringOf(SHELF.comes("world_edge", WORLD_STANDS, ticks).scale(1, (float) Math.clamp(radius / 14, 1.2, 4), 1).tag(tag), centre, radius, 3 * (float) Math.max(1, radius / 20));
         for (int i = 0; i < rules.size(); i++) {
             Vec3 at = centre.add(ahead(120 * i, radius * .5)).add(0, 9 + radius * .1, 0);

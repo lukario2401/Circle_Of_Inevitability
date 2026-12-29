@@ -305,7 +305,7 @@ public final class SealsFx {
 
     /** The ball in your hand. */
     public static void sphereHeld(Eyes eyes, LivingEntity caster, int ticks, String tag) {
-        eyes.held(SHELF.living("dark_sphere", ticks, 6).scale(.55f).tag(tag).key(0, pose().right(-.42f).forward(.85f)), caster, caster.getBbHeight() * .62);
+        eyes.held(SHELF.living("dark_sphere", ticks, 6).scale(.55f).tag(tag).key(0, pose().right(.42f).forward(.85f)), caster, caster.getBbHeight() * .7);
     }
 
     /** How long it flies. */

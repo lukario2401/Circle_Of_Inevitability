@@ -136,7 +136,7 @@ public final class Eyes {
         send(fx.unseenByWearer().following(one, offset).turning(), one.position().add(offset), Vec3.ZERO, true);
     }
 
-    /** The same for something small they hold before them: they see it too. Its place before the body is its pose: .key(0, pose().forward(.8f).right(-.4f)). */
+    /** The same for something small they hold before them: they see it too. Its place before the body is its pose: .key(0, pose().forward(.8f).right(.4f)). */
     public void held(ModelFx fx, Entity one, double above) {
         Vec3 offset = new Vec3(0, above, 0);
         send(fx.following(one, offset).turning(), one.position().add(offset), Vec3.ZERO, true);

@@ -684,7 +684,7 @@ Statuses: `DarknessPathwayFx.status(player, Status.MANTLE, ticks)` shows the pic
 
 ### Door (new): models, displays, sounds
 
-346 models, 192 icons and 133 sounds for the new Door pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/door_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/door_pathway/MODELS.md) (every single model, and how to add one). `/doorpathwayfx` shows them in game.
+351 models, 192 icons and 133 sounds for the new Door pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/door_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/door_pathway/MODELS.md) (every single model, and how to add one). `/doorpathwayfx` shows them in game.
 
 Useful for other Pathways as they are: the standing Doors (`DoorsFx.stands`), the locks over a head (`LocksFx`), a cage, a dome and a labyrinth (`SealsFx`), gates to other places (`SpaceFx.wander`), a padlock that falls over a sign (`SealsFx.sealAway`).
 

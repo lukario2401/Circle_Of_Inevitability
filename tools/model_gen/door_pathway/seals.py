@@ -283,7 +283,7 @@ def starry_sky():
                 d = V((math.sin(j / n * TAU) * math.sin(th), math.cos(th), -math.cos(j / n * TAU) * math.sin(th)))
                 up = unit(V((0, 1, 0)) - d * d[1])
                 uv = ('@sky_wide', (j % 8) / 8, i / rows, (j % 8 + 1) / 8, (i + 1) / rows)
-                m.panel(f'p{i}{j}', d * r, up, d, TAU * r * math.sin(th) / n * 1.05 + .1, r * (t1 - t0) * math.pi / 2 * 1.05, uv, uv)
+                m.panel(f'p{i}{j}', d * r, up, d, 2 * r * math.tan(math.pi / n) * math.sin(t1 * math.pi / 2) + .4, r * (t1 - t0) * math.pi / 2 * 1.05, uv, uv)     # as wide as its lower edge asks for: no gaps
         rnd = np.random.RandomState(4)
         pts = []
         for i in range(20):

@@ -41,7 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * /doorpathwayfx model star_key   a single model; or a shelf of models, a set, "all"
  * /doorpathwayfx stop             ends it, and takes away what still stands (the next display does so too)
  * </pre>
- * A display gets a {@link Scene}: who looks, the nearest creature within 16 blocks (or the viewer), and a spot six blocks ahead.
+ * A display gets a {@link Scene}: who looks, the nearest creature within 32 blocks (or the viewer), and a spot six blocks ahead.
  */
 public final class FxGallery {
 
@@ -150,7 +150,7 @@ public final class FxGallery {
         if (one == null) return false;
         ServerLevel sl = you.level();
         Vec3 spot = Spells.groundAt(you, sl, you.position().add(Spells.flatLook(you).scale(6)));
-        LivingEntity target = sl.getEntitiesOfClass(LivingEntity.class, you.getBoundingBox().inflate(16), e -> e != you && e.isAlive()).stream()
+        LivingEntity target = sl.getEntitiesOfClass(LivingEntity.class, you.getBoundingBox().inflate(32), e -> e != you && e.isAlive()).stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(you))).orElse(you);
         Scene scene = new Scene(sl, you, target, spot, command + "_" + name + "_" + UUID.randomUUID(), new AtomicBoolean());
         end(scenes.put(you.getUUID(), scene));
