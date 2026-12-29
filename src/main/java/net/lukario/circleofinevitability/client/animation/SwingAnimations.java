@@ -203,7 +203,7 @@ public final class SwingAnimations {
         register(STAB_THRUST);
         register(UPPERCUT_CUT);
         register(SPIN_SLASH_CUT);
-        BlackEmperorSwordSwings.registerAll();
+        DukeOfEntropySwordSwings.registerAll();
     }
 
     private SwingAnimations() {}

@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMarks;
 import net.lukario.circleofinevitability.combat.CastCheck;
 import net.lukario.circleofinevitability.combat.Rewind;
 import net.lukario.circleofinevitability.combat.Seize;
@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * The crown's edicts: cast powers of its own beyond Abolish a Rule and Write the Law (BlackEmperorPowers), drawn from
- * the Black Emperor Pathway's Sequences (Briber, Earl of the Fallen, Frenzied Mage, Duke of Entropy, Prince of
+ * the Emperor card's Sequences (Briber, Earl of the Fallen, Frenzied Mage, Duke of Entropy, Prince of
  * Abolition, Black Emperor). They sit in the crown's picker (sneak + R) with the rest; each says its price and
  * gate there. All numbers are here; their looks are BlackEmperorFx (the "Edicts" part).
  *
@@ -239,7 +239,7 @@ public final class BlackEmperorEdicts {
         BlackEmperorFx.pourOut(level, player, POUR_RADIUS);
         for (LivingEntity enemy : Spells.enemiesAround(player, level, player.position(), POUR_RADIUS)) {
             Spells.strikeThrough(player, enemy, damage);
-            if (enemy.isAlive()) BlackEmperorPathwayMarks.put(player, enemy, BlackEmperorPathwayMarks.Kind.DISORDERED, POUR_DISORDERED_TICKS);
+            if (enemy.isAlive()) DukeOfEntropyMarks.put(player, enemy, DukeOfEntropyMarks.Kind.DISORDERED, POUR_DISORDERED_TICKS);
         }
         crown().setCorruption(player, disorder * POUR_KEEP);
         player.sendOverlayMessage(Component.literal("Your Disorder pours out: " + (int) disorder + " falls to "

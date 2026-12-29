@@ -1,6 +1,6 @@
 # Condenser: ability design
 
-The Condenser Pathway is one of the Pathways of Lord of the Mysteries, the only Pathway under the Outer Deity Supernova Dominator: Astronomy Aficionado (9), Star Worshipper (8), Star Sacrificer (7), Navigator (6), Tidal Scholar (5), Heavybringer (4), Star Shepherd (3), Radiant Angel (2), Star Dragon (1), Condenser (0). Source: the Condenser Pathway and Condenser Pathway/Abilities pages of the Lord of the Mysteries wiki, laid out like Fool, Black Emperor and Twilight Giant.
+The Condenser Pathway is one of the Pathways of Lord of the Mysteries, the only Pathway under the Outer Deity Supernova Dominator: Astronomy Aficionado (9), Star Worshipper (8), Star Sacrificer (7), Navigator (6), Tidal Scholar (5), Heavybringer (4), Star Shepherd (3), Radiant Angel (2), Star Dragon (1), Condenser (0). Source: the Condenser Pathway and Condenser Pathway/Abilities pages of the Lord of the Mysteries wiki, laid out like Fool, Duke Of Entropy and Twilight Giant.
 
 All of it is written: the seven keys with every growth they get at stronger Sequences, the passives of Sequences 9 to 0, and the reusable parts they lean on (see "What is built", and "Adding to it" for a new piece). The rest of this file is the design it is built from. Its looks and sounds are in `CondenserFx` (see "Looks, sounds and pictures" at the end).
 
@@ -150,20 +150,20 @@ In the order they unlock the most abilities. Each is written so another Pathway 
 1. **`status/Weight` (Heaviness).** Levels, ticks and a source. Slows, stops jumping and flight, makes falls hurt more and slows projectiles. `Weight.put`, `isHeavy`, `end`, plus an immunity hook like `Fear.addImmunity` (Dense Body, Gravity Authority, Weight and Density). Used by Gravity Abnormality, Tidal Surge, Scaled Form, Heavybringing, Time Dilation, Neutron Star.
 2. **`combat/GravityField`.** A timed field that pulls, presses, lifts or slows what is in it, built on `Zone`. Something like `GravityField.at(center, radius).pulls(speed).presses().lifts(height).slows(factor).sparesAllies().lasts(ticks).raise(player, sl, name)`, with `isRaised` and `close` like `Dome`. Used by Gravity Abnormality, Heavybringing, Time Dilation, Neutron Star, Singularity.
 3. **`combat/Ray`.** An instant beam (`Shot` is for flying models): origin, direction, range, width, pierces, a warning line before it fires, and an `onHit` per target. Used by all five rays and by the Dragon's asteroid shot.
-4. **`CondenserMarks`.** The small statuses on others, written like `BlackEmperorPathwayMarks` (`put`, `has`, `from`, `end`, `tag`): CHARTED, WEAKENED (stacks), DIMMED, MISFORTUNE, VOIDED, IRRADIATED. If other Pathways end up with the same marks (Weakened, Irradiated), lift it into a shared `Marks` class instead of copying.
+4. **`CondenserMarks`.** The small statuses on others, written like `DukeOfEntropyMarks` (`put`, `has`, `from`, `end`, `tag`): CHARTED, WEAKENED (stacks), DIMMED, MISFORTUNE, VOIDED, IRRADIATED. If other Pathways end up with the same marks (Weakened, Irradiated), lift it into a shared `Marks` class instead of copying.
 5. **`combat/Skyfall`.** Warning circle, then a falling model, then a blast that only shows. Radius, damage, fall ticks, model, count and spread are parameters. Used by Star Grazing, Planetfall and the Dragon's asteroid.
 6. **`combat/Placed`.** A registry of things left on the ground (owner, level, spot, expires, kind), generalizing the SpiritFlame list in Fool including its clean-up when a world unloads. Used by grazed stars, radiation zones and the Singularity.
 7. **`combat/Orbit`.** Bodies that circle a player: count, radius, speed, model, and `release(index, direction)`. Used by Fusion Cluster and the Dragon's asteroid.
-8. **`status/Form`.** One manager for timed transformations: model, size, reach, attributes, the aftermath (weakness) and clean-up on logout, death and losing the Pathway (the `clearState` pattern in Black Emperor). Used by Scaled Form, Radiant Angel Form, Star Dragon Form, and Twilight Giant's Giant Form if that is not one already.
-9. **`Spells.expose(entity)`.** `Concealment.reveal`, `Unnoticed.end` and a Glowing effect in one call, pulled out of `favorableGround` in Black Emperor. Used by Star Chart, Void Passage, Heavybringing, Sense of Passages.
+8. **`status/Form`.** One manager for timed transformations: model, size, reach, attributes, the aftermath (weakness) and clean-up on logout, death and losing the Pathway (the `clearState` pattern in Duke Of Entropy). Used by Scaled Form, Radiant Angel Form, Star Dragon Form, and Twilight Giant's Giant Form if that is not one already.
+9. **`Spells.expose(entity)`.** `Concealment.reveal`, `Unnoticed.end` and a Glowing effect in one call, pulled out of `favorableGround` in Duke Of Entropy. Used by Star Chart, Void Passage, Heavybringing, Sense of Passages.
 10. **Sky helpers.** `Spells.underOpenSky` and `isNight` for Stargazing and Sunlight Ray.
-11. **Sequence Might.** Black Emperor has range, area, duration, attack and defense helpers (5% per Sequence). If this Pathway uses them, move them to a shared `SequenceMight` class instead of copying them.
+11. **Sequence Might.** Duke Of Entropy has range, area, duration, attack and defense helpers (5% per Sequence). If this Pathway uses them, move them to a shared `SequenceMight` class instead of copying them.
 12. **`Spells.holdLength(target, base)`.** The boss and player rule in one place (see "Shared rules"): used by Lifted, Cosmic Void, Heavy Sphere, Time Dilation and the Singularity's pull.
 
 ## Writing it: files and settings
 
 - `Condenser`: events, the seven key methods, passives and shared helpers, with the key list in the class comment like Fool.
-- `CondenserFx`: every look and sound, with a test command like `/blackemperorfx` (written: `/condenserfx`, see the end of this file).
+- `CondenserFx`: every look and sound, with a test command like `/dukeofentropyfx` (written: `/condenserfx`, see the end of this file).
 - `CondenserMarks`: the statuses above.
 - `CondenserGravity`: Gravity Abnormality, Heavybringing, Heavy Sphere, Time Dilation, Neutron Star, Singularity.
 - `CondenserRays`: Weakening, Piercing, Sunlight, Series, and the Dragon's rays.
@@ -175,7 +175,7 @@ In the order they unlock the most abilities. Each is written so another Pathway 
 ## Shared rules
 
 - **Allies:** use `Spells.enemiesAround` and `isEnemy`. Allies are never hurt or held unless an entry says so (Planetfall hurts them for a quarter).
-- **Bosses and players:** a mob with more than 150 maximum health (`BOSS_HEALTH` in Black Emperor) gets holds at half length (Lifted, Cosmic Void, Heavy Sphere, Time Dilation, the Singularity's pull). Players get them at 70%. Fate Convergence is the exception from the Condenser on.
+- **Bosses and players:** a mob with more than 150 maximum health (`BOSS_HEALTH` in Duke Of Entropy) gets holds at half length (Lifted, Cosmic Void, Heavy Sphere, Time Dilation, the Singularity's pull). Players get them at 70%. Fate Convergence is the exception from the Condenser on.
 - **Warnings:** every sky ability shows a warning circle first, every ray a 0.4 second line.
 - **Pulls and pushes** always go through `Spells.pull` and `Spells.push`, so knockback immunities and `Root` are handled in one place.
 - **Caster gone:** when the caster dies, logs out or loses the Pathway, every field, form and timed effect of theirs ends (the `clearState` pattern).

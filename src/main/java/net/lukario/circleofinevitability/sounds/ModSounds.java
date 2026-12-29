@@ -16,7 +16,7 @@ import net.minecraftforge.registries.RegistryObject;
  * A new sound: its .ogg (mono, so it is placed in the world) in sounds/, an event in sounds.json with the same name
  * as here, a subtitle in lang/en_us.json, and a line below. The Moon ones are made by
  * tools/model_gen/beauty_goddess/sounds.py, the Twilight Giant ones by tools/model_gen/hand_of_god/sounds.py, the Chained ones by
- * tools/model_gen/abomination/sounds.py, the Black Emperor ones by tools/model_gen/prince_of_abolition/sounds.py, the
+ * tools/model_gen/abomination/sounds.py, the Duke Of Entropy ones by tools/model_gen/prince_of_abolition/sounds.py, the
  * Hermit ones by tools/model_gen/knowledge_emperor/sounds.py, the Paragon ones by
  * tools/model_gen/illuminator/sounds.py, the Condenser ones by tools/model_gen/star_dragon/sounds.py, the Sublunary Eye ones by
  * tools/model_gen/observer/sounds.py (the OBSERVER map), the Death ones by tools/model_gen/pale_emperor/sounds.py
@@ -494,7 +494,7 @@ public final class ModSounds {
     /** Roses heal. */
     public static final RegistryObject<SoundEvent> ABOMINATION_ROSE_HEAL = sound("abomination.rose_heal");
 
-    // ---------- Black Emperor (tools/model_gen/prince_of_abolition/sounds.py) ----------
+    // ---------- Duke Of Entropy (tools/model_gen/prince_of_abolition/sounds.py) ----------
 
     /** A gavel falls. */
     public static final RegistryObject<SoundEvent> ABOLITION_VERDICT = sound("prince_of_abolition.verdict");

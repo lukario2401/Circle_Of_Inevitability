@@ -2,7 +2,7 @@
 
 The Mother Pathway of Lord of the Mysteries, Planter (Sequence 9) up to Mother (Sequence 0). This is a design only, with no code. It has the same shape as TWILIGHT_GIANT.md: seven keys, every Sequence written, numbers named so they can become constants, and the spell-kit parts each ability is built from (docs/SPELL_KIT.md).
 
-Sources: the Mother Pathway and Mother Pathway/Abilities pages of the Lord of the Mysteries wiki, plus FoolPathway, TwilightGiant and BlackEmperorPathway for structure. SEQUENCES.md was not readable while writing this, so every cost is a placeholder on the Fool's ladder (250 at Sequence 9, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3) and needs one balance pass against the real spirituality pools.
+Sources: the Mother Pathway and Mother Pathway/Abilities pages of the Lord of the Mysteries wiki, plus FoolPathway, TwilightGiant and DukeOfEntropy for structure. SEQUENCES.md was not readable while writing this, so every cost is a placeholder on the Fool's ladder (250 at Sequence 9, 2450 at 6, 3000 at 5, 6000 at 4, 12000 at 3) and needs one balance pass against the real spirituality pools.
 
 Pathway name: `Mother` (the exact string for `PATHWAY`, `SequenceCommands.PATHWAYS` and `AbilityWheel.pathway(...)`).
 
@@ -25,7 +25,7 @@ The player builds a small board and plays on it: **Growths** (things planted in 
 | Return | Take life from enemies and give it to the earth, which blooms | Descent of Death, Return to Earth, Desolation |
 | Rebirth | What dies comes back | Evil Spirits, Seed of Rebirth, Bountiful Earth |
 
-How it plays next to the other pathways: Twilight Giant is a fighter and Black Emperor is a rule-bender. Mother is a support, summoner and zone-control pathway that is slow to set up and very hard to dislodge once the board is built. Its burst damage is lower than most, and its healing is the best in the mod.
+How it plays next to the other pathways: Twilight Giant is a fighter and Duke Of Entropy is a rule-bender. Mother is a support, summoner and zone-control pathway that is slow to set up and very hard to dislodge once the board is built. Its burst damage is lower than most, and its healing is the best in the mod.
 
 ---
 
@@ -43,7 +43,7 @@ Seven keys. Key N is gated at Sequence 10 − N like every other Pathway; Sequen
 | 6 | Alchemy wheel | 4 Ancient Alchemist | opens the wheel | the last pick again |
 | 7 | Return wheel | 3 Pallbearer | opens the wheel | the last pick again |
 
-Wheel convention: normal opens the wheel; sneak casts the last pick again with no cooldown at double cost (`.quickCastCooldown(false).quickCastCost(2f)`, as in Moon). The Black Emperor does it the other way round, so this is a one-line switch (question 6).
+Wheel convention: normal opens the wheel; sneak casts the last pick again with no cooldown at double cost (`.quickCastCooldown(false).quickCastCost(2f)`, as in Moon). The Duke Of Entropy does it the other way round, so this is a one-line switch (question 6).
 
 Wheel contents (each entry's Sequence, cost and numbers are in section 4):
 
@@ -60,7 +60,7 @@ That is 39 abilities. Entries that change at a higher Sequence do it inside one 
 
 ### 3.1 Growths
 
-A Growth is something you plant that grows through stages on its own and can be harvested. It is the Mother's board, like the mausoleums are the Black Emperor's.
+A Growth is something you plant that grows through stages on its own and can be harvested. It is the Mother's board, like the mausoleums are the Duke Of Entropy's.
 
 - **Stages**: seed, sprout, bloom, then withered when its time is up. Some kinds have a ripe stage after bloom (Heartfruit).
 - **Kinds** (each defined once, with a stage length, a model per stage, a beat and what it does when harvested):
@@ -113,7 +113,7 @@ A new one past the cap ends the oldest (`Construct.limit(...)` already works thi
 
 ### 3.4 Verdancy
 
-The Mother's version of the Black Emperor's Sequence Might. Every Sequence reached adds 6% to healing, Growth speed, the radius and duration of life abilities, and Brood health and damage (Sequence 9 = +6%, Sequence 0 = +60%). One function, `verdancy(player)`, read wherever those numbers are used.
+The Mother's version of the Duke Of Entropy's Sequence Might. Every Sequence reached adds 6% to healing, Growth speed, the radius and duration of life abilities, and Brood health and damage (Sequence 9 = +6%, Sequence 0 = +60%). One function, `verdancy(player)`, read wherever those numbers are used.
 
 ### 3.5 Healing and Terrain (small helpers)
 
@@ -331,7 +331,7 @@ Each is written once in the shared code, not in `Mother`, so other pathways can 
 | `Healing` | One call for every heal: respects NoHeal, Decrees and Inversion, shows a number, and has `addScale(...)` rules like `Spells.addCostScale` | Treatment, Heartfruit, auras | Sun, Twilight Giant's Divine Blood |
 | `Terrain` | Classifies the ground an entity stands on or looks at | Child of the Oak, Wrath of Nature, Nature Walk, Nourished by Earth | Tyrant, Chained |
 | Trait table | Growth kind by creature class gives traits, data-driven like `WeaknessTable` | Cross-breed | Any "combine two things" ability |
-| `verdancy(player)` | One multiplier for life abilities | Everything | (pathway-specific, like the Black Emperor's Might) |
+| `verdancy(player)` | One multiplier for life abilities | Everything | (pathway-specific, like the Duke Of Entropy's Might) |
 | HudCounter `Growths` | Shows the Growth count against the cap | Section 3.1 | - |
 
 ---
@@ -342,7 +342,7 @@ Each is written once in the shared code, not in `Mother`, so other pathways can 
 - The four new wheels call `.pathway("Mother")` so the catalog owns them, and their classes are initialized at mod setup.
 - Key packets `SKeyPressAbilityOneUsed` to `SevenUsed` get one import and one line each.
 - `PathwayAbilities.ALL` gets a line per ability. Mark as own-pathway-only (not stealable): Reap, Great Harvest, Awaken, Cross-breed (they read Growth state). Mark `.notCopyable()`: Quicken Life, Bear Form, Brood Form and World of Nature (they control an ongoing effect).
-- `SequenceCommands.PATHWAYS`, `SequencePassives`, SEQUENCES.md (add this pathway to the table), and a melee combo registered in `combat/MeleeCombos` (petals and thorn lashes, about 8 steps, as the Black Emperor has 12).
+- `SequenceCommands.PATHWAYS`, `SequencePassives`, SEQUENCES.md (add this pathway to the table), and a melee combo registered in `combat/MeleeCombos` (petals and thorn lashes, about 8 steps, as the Duke Of Entropy has 12).
 - Beyonder mobs: `ready(...)` checks `Beyonders.pathwayOf`, and every owner (Growth, Brood, Zone) is a `LivingEntity`, so a mob of this pathway can cast the same abilities.
 - Two-press abilities (Quicken Life and Underground Travel end early on a second press) use the wheel's `.free(player -> ...)` so the second press costs nothing and has no cooldown.
 - Cooldowns are written per ability. If question 9 is answered "none", register the pathway's keys with `Cooldowns.addFree(Cooldowns.keysStartingWith("nature_walker_"))` and give the wheels `.quickCastCooldown(false)`; nothing else changes.
@@ -369,7 +369,7 @@ All under `models/model_fx/nature_walker/` unless stated. The ability icons for 
 3. **Can enemies destroy Growths?** The plan says no (they only run out of time). Letting them trample or hit Growths would add counterplay.
 4. **Spirituality refund on harvest**: 100 per Growth, 500 at most per cast. Keep it, or remove it?
 5. **Trial of Death on players**: executes only mobs. Should a player under 20% health be able to die to it too?
-6. **Wheel convention**: normal opens, sneak recasts (as here and in Twilight Giant), or reversed (the Black Emperor)?
+6. **Wheel convention**: normal opens, sneak recasts (as here and in Twilight Giant), or reversed (the Duke Of Entropy)?
 7. **"Answers prayers" at Sequence 3** is left out. Do you want anything for it?
 8. **Gender change at Sequence 2**: skip it, or do something (skin, model, a flag)?
 9. **Cooldowns**: the plan gives each ability a cooldown. Use none at all (as Sun does) with spirituality as the only limit?

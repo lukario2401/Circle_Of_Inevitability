@@ -1,7 +1,7 @@
 {
   "name": "The Anarchy",
   "icon": "circle_of_inevitability:textures/gui/hand_of_order/balance.png",
-  "domain": "Exercise the authority of the Black Emperor and the Justiciar.",
+  "domain": "Exercise the authority of the Duke Of Entropy and the Justiciar.",
   "offering": "minecraft:copper_ingot",
   "task": {
     "kind": "assembly",
@@ -15,7 +15,7 @@
   },
   "blessing": {
     "name": "Imperial Authority",
-    "per_rank": "Justiciar extends jurisdiction. Black Emperor strengthens the body and distorts reach.",
+    "per_rank": "Justiciar extends jurisdiction. Duke Of Entropy strengthens the body and distorts reach.",
     "stages": [
       {
         "rank": 1,

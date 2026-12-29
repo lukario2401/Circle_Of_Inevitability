@@ -1,12 +1,14 @@
-# Black Emperor: ability design
+# Duke Of Entropy: ability design
+
+This is the first version of the Black Emperor Pathway, kept as its own Pathway and named after its Sequence 2. It was called Black Emperor until 2026-12-29; that name is free for the new Black Emperor. Its Sequences kept their names, so "Black Emperor (0)" below is its strongest Sequence and "Duke of Entropy (2)" its third strongest. Its icons, sounds and models are still under `prince_of_abolition`. The crown, [the Black Emperor Uniqueness](../SEALED_ARTIFACTS.md), kept its name and lends this Pathway for now.
 
 Built · design and code for the Circle Of Inevitability repo · drafted by Claude, October 18, 2026 · revised twice, first half of the code October 18, 2026, second half the same day
 
-The Black Emperor Pathway is one of the Pathways of Lord of the Mysteries, the Emperor tarot card: Lawyer (9), Barbarian (8), Briber (7), Baron of Corruption (6), Mentor of Disorder (5), Earl of the Fallen (4), Frenzied Mage (3), Duke of Entropy (2), Prince of Abolition (1), Black Emperor (0). Source: the Black Emperor Pathway and Black Emperor Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no abilities for the Frenzied Mage (3) and only one or two for Sequences 2, 1 and 0, so those are designed from the Pathway's themes.
+It follows the Black Emperor Pathway of Lord of the Mysteries, the Emperor tarot card: Lawyer (9), Barbarian (8), Briber (7), Baron of Corruption (6), Mentor of Disorder (5), Earl of the Fallen (4), Frenzied Mage (3), Duke of Entropy (2), Prince of Abolition (1), Black Emperor (0). Source: the Black Emperor Pathway and Black Emperor Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no abilities for the Frenzied Mage (3) and only one or two for Sequences 2, 1 and 0, so those are designed from the Pathway's themes.
 
 **Status: built.** Every Sequence from Lawyer (9) to Black Emperor (0) is written, with its looks, sounds and pictures (see "What is built"). The rest of this file is the design the code follows; "Where the code differs from the design" lists the few places it does not, yet.
 
-Pathway name in code: `"Black Emperor"`.
+Pathway name in code: `"Duke Of Entropy"`.
 
 ## What changed in this revision
 
@@ -18,7 +20,7 @@ Pathway name in code: `"Black Emperor"`.
 
 ## Theme
 
-A rule-bending Pathway. It does not break the order, it finds the loophole in it. Lawyers make law and words into weapons, Barbarians settle by force what the law cannot, Bribers pay for effects. From Sequence 6 the Beyonder Distorts words, actions, intent and the paths of things in flight, Disorders perception, the order of actions and distance, Exploits and Magnifies the rules, lets Entropy loose, and at Sequence 1 Abolishes people, places and itself out of the real world. The Black Emperor turns everything into its opposite and does not stay dead while "their" order stands. Majesty runs through all of it: others want to kneel.
+A rule-bending Pathway. It does not break the order, it finds the loophole in it. Lawyers make law and words into weapons, Barbarians settle by force what the law cannot, Bribers pay for effects. From Sequence 6 the Beyonder Distorts words, actions, intent and the paths of things in flight, Disorders perception, the order of actions and distance, Exploits and Magnifies the rules, lets Entropy loose, and at Sequence 1 Abolishes people, places and itself out of the real world. The Duke Of Entropy turns everything into its opposite and does not stay dead while "their" order stands. Majesty runs through all of it: others want to kneel.
 
 Colors: jet black (the Pathway's official color), imperial gold for orders, seals, mausoleums and the crown, ash grey for Disorder and Entropy, the colorless fog of a parallel world for Abolition. Pathway color: `0x16121F`; accent: `0xE0B04A`.
 
@@ -38,13 +40,13 @@ These are stat multipliers read by the spell kit, not status effects: they show 
 
 ## Order (this Pathway's own mechanic)
 
-Fool has stacks; this Pathway has Order. Everything you leave standing in the world is one of your standing orders: a Compromised mark, a Bribe, a Connection, a Seal, an Entropy field, an Abolition pocket, a mausoleum. Nine at most, like the Black Emperor's nine mausoleums.
+Fool has stacks; this Pathway has Order. Everything you leave standing in the world is one of your standing orders: a Compromised mark, a Bribe, a Connection, a Seal, an Entropy field, an Abolition pocket, a mausoleum. Nine at most, like the Duke Of Entropy's nine mausoleums.
 
 It is shown next to the hotbar as one small black-and-gold sigil, then the word **Order**, then the count and the cap: `[sigil] Order 4/9` (drawn with ScreenImages like the other status pictures). It does three things: each standing order cuts the damage you take by 2%, Majesty lasts a second longer for every 2 orders, and Last Rebirth only works while enough orders stand. A mausoleum is also one order, so it counts here too, on top of its own bonus below.
 
 ## Mausoleums
 
-The Black Emperor's nine mausoleums are the heart of the Pathway. A mausoleum is a black stele 3 blocks tall, trimmed in gold, with a gold sigil floating above it. It is a status with a visual, not a block. **Mausoleums belong to you alone: they never help, heal or revive anyone else.**
+The Duke Of Entropy's nine mausoleums are the heart of the Pathway. A mausoleum is a black stele 3 blocks tall, trimmed in gold, with a gold sigil floating above it. It is a status with a visual, not a block. **Mausoleums belong to you alone: they never help, heal or revive anyone else.**
 
 - **Raise Mausoleum** (Sequence 8, Fallen wheel): raise one on the ground where you look (up to 12 blocks). Nine at most; raising a tenth lets the oldest crumble.
 - **It lasts 2 minutes.** Then it crumbles and its Order is gone. Sequence Might's +5% duration per Sequence and Their Order (+25%, Black Emperor) lengthen it: at Black Emperor a mausoleum stands 120 s x 1.5 x 1.25 = 225 s. Exploit doubles the remaining time of every standing mausoleum, up to 2 extra minutes.
@@ -186,7 +188,7 @@ The registered `MeleeCombo` now has twelve hits: Imperial Draw, Silk Return, Roy
 
 Each cut layers a translucent black silhouette, violet-to-gold streaks with a bright core, and a delayed thin gold aftertrail. Thrusts draw crystal lines toward the target and a small impact ring. Hits 6 and 12 randomly choose an expanding rune spiral, a staggered crystal fan, or crossed crescents with seal fragments. Small orientation jitter varies cuts between chains; particle counts and delayed layers are bounded. These changes are visual and do not add damage or change attack speed.
 
-Sword swings use the same first- and third-person animation implementation as Error, with twelve dedicated Black Emperor poses, a twelve-swing rule and a 40-tick reset. Swing and hit counters are independent: misses and weak attacks can make the visual sequences differ. See [Custom swing implementation](../CUSTOM_SWING_IMPLEMENTATION.md) and [Animation authoring](../ANIMATIONS.md). Preview the complete particle chain with `/blackemperorfx combo`.
+Sword swings use the same first- and third-person animation implementation as Error, with twelve dedicated Duke Of Entropy poses, a twelve-swing rule and a 40-tick reset. Swing and hit counters are independent: misses and weak attacks can make the visual sequences differ. See [Custom swing implementation](../CUSTOM_SWING_IMPLEMENTATION.md) and [Animation authoring](../ANIMATIONS.md). Preview the complete particle chain with `/dukeofentropyfx combo`.
 
 ## Starting numbers
 
@@ -253,7 +255,7 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 
 ## Looks, sounds and pictures (ready)
 
-Everything the abilities need to look and sound right is in `BlackEmperorPathwayFx.java` (`beyonder_characteristics/black_emperor/`). It only shows things; the ability does the damage, holding, sealing, hiding and reviving, at the ticks its constants name. `/blackemperorfx all` plays every display in game, `/blackemperorfx <name>` one of them.
+Everything the abilities need to look and sound right is in `DukeOfEntropyFx.java` (`beyonder_characteristics/duke_of_entropy/`). It only shows things; the ability does the damage, holding, sealing, hiding and reviving, at the ticks its constants name. `/dukeofentropyfx all` plays every display in game, `/dukeofentropyfx <name>` one of them.
 
 | Ability | Normal cast | Sneak cast |
 | --- | --- | --- |
@@ -268,11 +270,11 @@ Everything the abilities need to look and sound right is in `BlackEmperorPathway
 | Passives | `weaknessDetection(viewer, target)` (only the viewer sees it), `presence`, `looseOrder`, `beyondTheWorld` | |
 | Melee | `combo(sl, player, target, step)` for hits 0 through 11 | |
 
-**Order** is shown as `[sigil] Order 4/9` to the left of the hotbar: `BlackEmperorPathwayFx.order(player, count)` whenever the count changes, `orderRaised(sl, player)` for a new standing order (a small crown and a chime only the Beyonder hears), `orderEnd(player)` to hide it. It is drawn by the new, reusable `combat/HudCounter` (see [SPELL_KIT.md](../SPELL_KIT.md)).
+**Order** is shown as `[sigil] Order 4/9` to the left of the hotbar: `DukeOfEntropyFx.order(player, count)` whenever the count changes, `orderRaised(sl, player)` for a new standing order (a small crown and a chime only the Beyonder hears), `orderEnd(player)` to hide it. It is drawn by the new, reusable `combat/HudCounter` (see [SPELL_KIT.md](../SPELL_KIT.md)).
 
-Every timed cast can show its picture and clock above the hotbar: `BlackEmperorPathwayFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (28 statuses: 14 for what the Beyonder holds, 14 for what is done to others when they are players; `statusOf(Feeling)` and `statusOf(Bribe)` pick the right one). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Black Emperor"`.
+Every timed cast can show its picture and clock above the hotbar: `DukeOfEntropyFx.status(player, Status.X, ticks)`, and `statusEnd` to take it away (28 statuses: 14 for what the Beyonder holds, 14 for what is done to others when they are players; `statusOf(Feeling)` and `statusOf(Bribe)` pick the right one). The Pathway's icon beside the hotbar is registered in `PathwayHudIcon` under `"Duke Of Entropy"`.
 
-What is in the repository, all of it generated by the scripts in `tools/model_gen/prince_of_abolition/` (see "Black Emperor: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
+What is in the repository, all of it generated by the scripts in `tools/model_gen/prince_of_abolition/` (see "Duke Of Entropy: ready-made displays" in [MODEL_FX.md](../MODEL_FX.md)):
 
 | What | Where | Made by |
 | --- | --- | --- |
@@ -283,17 +285,17 @@ What is in the repository, all of it generated by the scripts in `tools/model_ge
 
 ## What is built
 
-The game code is in `beyonder_characteristics/black_emperor/`, next to `BlackEmperorPathwayFx`:
+The game code is in `beyonder_characteristics/duke_of_entropy/`, next to `DukeOfEntropyFx`:
 
 | Class | What is in it |
 | --- | --- |
-| `BlackEmperorPathway` | The Pathway's name, Sequence Might (`attack`, `defense`, `range`, `area`, `duration`; Magnify widens range and area while it waits), the recast rules of the wheels (`recastCost`, `noCooldowns`), the events (damage in and out, Abolition's shell, Inversion, Distorted blows, mobs that will not pick you, Beyond the World, cleanup on login, respawn and logout), keys 1 (Verdict / Brainwash), 2 (Brute Force / Iron Will), 4 (Distort, the shell flip / Seal, the gate) and 5 (Paces / Disorder), every passive, the look of the rot and of this Pathway's misses, and the melee combo |
-| `BlackEmperorPathwayMarks` | The small statuses put on others: Compromised, Brainwashed, Weakened, Charmed, Arrogant, Connected, Distorted, Disordered, Corrupted (Corrosion's greed), Kneeling, and Bestowment's Sluggish, Anxious, Defeated, Rash, Avaricious. One kind, who put it there, when it ends; mind marks do not take through Iron Will and last half as long on a Barbarian of this Pathway; a kind with a miss share hands it to `status/Falter` |
-| `BlackEmperorPathwayOrders` | Order: every standing order with its end, nine counted at most, and the `[sigil] Order 4/9` counter |
-| `BlackEmperorPathwayMausoleums` | The mausoleums: raising, the 2-minute life, health and who can strike them, the +5% bonus (doubled while crowned), Sanctuary, Rebirth, Last Rebirth, detonating (Blast) and stretching (Exploit) |
-| `BlackEmperorPathwayBribes` | Key 3, the Bribe wheel: Weaken, Charm, Arrogance, Connect, Coin Shot, actual Bribes, and the magnified Bribe (a thrown flower that lands as a quake) |
-| `BlackEmperorPathwayFallen` | Key 6, the Fallen wheel: Raise Mausoleum, Corrosion, Step, Majesty, Bestowment, Exploit, Magnify, Mausoleum Salvo, Mausoleum Blast |
-| `BlackEmperorPathwaySovereign` | Key 7, the Sovereign wheel: Ruin, Frenzy, Entropy, Abolition, Exile, Inversion, Coronation, Decree |
+| `DukeOfEntropy` | The Pathway's name, Sequence Might (`attack`, `defense`, `range`, `area`, `duration`; Magnify widens range and area while it waits), the recast rules of the wheels (`recastCost`, `noCooldowns`), the events (damage in and out, Abolition's shell, Inversion, Distorted blows, mobs that will not pick you, Beyond the World, cleanup on login, respawn and logout), keys 1 (Verdict / Brainwash), 2 (Brute Force / Iron Will), 4 (Distort, the shell flip / Seal, the gate) and 5 (Paces / Disorder), every passive, the look of the rot and of this Pathway's misses, and the melee combo |
+| `DukeOfEntropyMarks` | The small statuses put on others: Compromised, Brainwashed, Weakened, Charmed, Arrogant, Connected, Distorted, Disordered, Corrupted (Corrosion's greed), Kneeling, and Bestowment's Sluggish, Anxious, Defeated, Rash, Avaricious. One kind, who put it there, when it ends; mind marks do not take through Iron Will and last half as long on a Barbarian of this Pathway; a kind with a miss share hands it to `status/Falter` |
+| `DukeOfEntropyOrders` | Order: every standing order with its end, nine counted at most, and the `[sigil] Order 4/9` counter |
+| `DukeOfEntropyMausoleums` | The mausoleums: raising, the 2-minute life, health and who can strike them, the +5% bonus (doubled while crowned), Sanctuary, Rebirth, Last Rebirth, detonating (Blast) and stretching (Exploit) |
+| `DukeOfEntropyBribes` | Key 3, the Bribe wheel: Weaken, Charm, Arrogance, Connect, Coin Shot, actual Bribes, and the magnified Bribe (a thrown flower that lands as a quake) |
+| `DukeOfEntropyFallen` | Key 6, the Fallen wheel: Raise Mausoleum, Corrosion, Step, Majesty, Bestowment, Exploit, Magnify, Mausoleum Salvo, Mausoleum Blast |
+| `DukeOfEntropySovereign` | Key 7, the Sovereign wheel: Ruin, Frenzy, Entropy, Abolition, Exile, Inversion, Coronation, Decree |
 
 New parts of the spell kit this Pathway brought, each usable by any other Pathway (see [SPELL_KIT.md](../SPELL_KIT.md)):
 
@@ -309,7 +311,7 @@ New parts of the spell kit this Pathway brought, each usable by any other Pathwa
 | `Spells.strikeTrue` | A hit no raised shield, armor, Protection or Resistance softens | Decree |
 | `AbilityWheel.quickCastCostBy`, `noCooldownsWhen`, `costBy` | The first half's wheel options (recast price by Sequence, no cooldowns, a cost worked out at the cast) | all three wheels |
 
-Also changed in the first half: the seven key packets, `PathwayAbilities`, `SequenceCommands`, `SequencePassives` (Silver Tongue, Strength I, Presence), `MeleeCombos` and Profane Presbyter's soul colors know the Pathway, and `FrenziedMage.java` checks "Frenzied Mage" (it still checked the old name "Black Emperor", so the two Pathways shared their keys).
+Also changed in the first half: the seven key packets, `PathwayAbilities`, `SequenceCommands`, `SequencePassives` (Silver Tongue, Strength I, Presence), `MeleeCombos` and Profane Presbyter's soul colors know the Pathway, and `FrenziedMage.java` checks "Frenzied Mage" (it still checked the old name "Duke Of Entropy", so the two Pathways shared their keys).
 
 ### Where the code differs from the design above
 
@@ -335,4 +337,4 @@ Each of these is the nearest thing the spell kit can do today without breaking b
 - **Coronation:** you cannot be knocked back; pulls by other abilities are not stopped.
 - **The gate** is 10 by 5 blocks whatever the Sequence, the size its lattice is drawn at.
 
-Before playing, run `./gradlew build`: this code was compiled only against stand-ins of the Minecraft and Forge classes it uses, since the build server could not be reached from where it was written. Then try each key in game with `/sequence pathway "Black Emperor"` and `/blackemperorfx` for the looks.
+Before playing, run `./gradlew build`: this code was compiled only against stand-ins of the Minecraft and Forge classes it uses, since the build server could not be reached from where it was written. Then try each key in game with `/sequence pathway "Duke Of Entropy"` and `/dukeofentropyfx` for the looks.

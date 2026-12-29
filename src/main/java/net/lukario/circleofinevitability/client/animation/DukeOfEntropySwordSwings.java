@@ -3,11 +3,11 @@ package net.lukario.circleofinevitability.client.animation;
 import net.lukario.circleofinevitability.client.animation.SwingAnimation.Easing;
 import net.lukario.circleofinevitability.client.animation.SwingAnimation.Pose;
 
-/** Black-Emperor-only choreography. Compact screen paths, restrained torso turns and a readable impact hold.
+/** Duke Of Entropy-only choreography. Compact screen paths, restrained torso turns and a readable impact hold.
  * Shared Error presets remain available independently. Preview with /swinganim abolition_<name>.
  */
-public final class BlackEmperorSwordSwings {
-    private BlackEmperorSwordSwings() {}
+public final class DukeOfEntropySwordSwings {
+    private DukeOfEntropySwordSwings() {}
 
     public static final String IMPERIAL_DRAW = "abolition_imperial_draw";
     public static final String SILK_RETURN = "abolition_silk_return";

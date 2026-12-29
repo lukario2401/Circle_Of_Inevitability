@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquePower;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniqueness;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Uniquenesses;
@@ -30,10 +30,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The Black Emperor: the Uniqueness of the Black Emperor Pathway, a crown. Every number lives here; the mechanics
+ * The Black Emperor: a Uniqueness, a crown. It lends the Duke Of Entropy Pathway (LENT), which had its name until 2026-12-29. Every number lives here; the mechanics
  * are the reusable Uniqueness framework (item/artifacts/uniqueness). docs/SEALED_ARTIFACTS.md describes it for players.
  *
- * Worn (or carried), it lends every Black Emperor ability, cast every 0.2 s for no spirituality, with the
+ * Worn (or carried), it lends every ability of LENT, cast every 0.2 s for no spirituality, with the
  * Uniqueness key (R) or right-click in hand. Its powers beyond that: Disordered Scales (your blows x0.5 to x3, about
  * x2.1 on average; hits on you cut to 5-40%, about 17%), Everyone Has A Price (buy mobs with money), The Loophole
  * (cheat death every 2 minutes), Distorted Contracts (projectiles turn back, pets and vexes defect), Hierarchy
@@ -55,6 +55,11 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class BlackEmperor {
     public static final String ID = "black_emperor_uniqueness";
+    /**
+     * The Pathway whose abilities the crown lends. For the new Black Emperor Pathway: its PATHWAY here, its wheel keys in
+     * .pathway(...) below, its bosses in BeyonderMobRules.UNIQUENESSES, and the crown's text in en_us.json.
+     */
+    public static final String LENT = DukeOfEntropy.PATHWAY;
     public static final int ORDER = 0, LOOPHOLE = 1, CORRUPTION = 2, ANARCHY = 3;
     static final String[] LEVELS = {"Order", "Loophole", "Corruption", "Anarchy"};
 
@@ -79,7 +84,7 @@ public final class BlackEmperor {
             "The crown remembers your last " + BlackEmperorEdicts.ANNUL_SECONDS + " seconds, for Annulment to undo.");
 
     public static final Uniqueness UNIQUENESS = Uniqueness.create(ID, "The Black Emperor")
-            .pathway(BlackEmperorPathway.PATHWAY, 3, 6, 7)                                    // keys 3, 6, 7 are wheels
+            .pathway(LENT, 3, 6, 7)                                                     // keys 3, 6, 7 are wheels
             .power(BlackEmperorPowers.ABOLISH_A_RULE)                                        // its own two, beyond the pathway
             .power(BlackEmperorPowers.WRITE_THE_LAW)
             .power(BlackEmperorEdicts.POUR_OUT_DISORDER)                                     // and its edicts
@@ -162,7 +167,7 @@ public final class BlackEmperor {
             });
 
     static {
-        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the Black Emperor Pathway"));
+        UNIQUENESS.tooltip(MeterTooltip.of(UNIQUENESS, "the " + LENT + " Pathway"));
     }
 
     private BlackEmperor() {}

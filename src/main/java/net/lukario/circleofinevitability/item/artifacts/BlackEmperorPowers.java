@@ -1,7 +1,7 @@
 package net.lukario.circleofinevitability.item.artifacts;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMarks;
 import net.lukario.circleofinevitability.combat.Abolish;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The two powers only the Black Emperor's crown has (on top of every Black Emperor ability it lends):
+ * The two powers only the Black Emperor's crown has (on top of every Duke Of Entropy ability it lends):
  *
  *  Abolish a Rule (Sequence 1): a list of the rules of the world (combat/Abolish.Rule), each twice: abolished for you
  *  and yours, or turned against your enemies. It holds round you for ABOLISH_TICKS (x Their Order).
@@ -148,11 +148,11 @@ public final class BlackEmperorPowers {
         if (who instanceof ServerPlayer breaker)
             breaker.sendOverlayMessage(Component.literal("You broke the law: " + rule.title() + ".").withStyle(ChatFormatting.GOLD));
         float damage = Math.min(LAW_MAX, LAW_DAMAGE + LAW_STEP * (count - 1));
-        Later.run(level, BlackEmperorPathwayFx.VERDICT_LANDS, () -> {
+        Later.run(level, DukeOfEntropyFx.VERDICT_LANDS, () -> {
             if (!who.isAlive() || !judge.isAlive()) return;
             who.invulnerableTime = 0;
             Spells.strikeThrough(judge, who, damage);
-            BlackEmperorPathwayMarks.put(judge, who, BlackEmperorPathwayMarks.Kind.COMPROMISED, LAW_COMPROMISED_TICKS);
+            DukeOfEntropyMarks.put(judge, who, DukeOfEntropyMarks.Kind.COMPROMISED, LAW_COMPROMISED_TICKS);
         });
     }
 

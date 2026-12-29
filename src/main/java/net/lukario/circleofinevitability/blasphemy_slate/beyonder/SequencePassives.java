@@ -7,7 +7,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
@@ -109,12 +109,12 @@ public final class SequencePassives {
         custom("Chained", 2, Chained::baneAura);                                        // Ancient Bane: enemies near you lose their luck
         custom("Chained", 0, Chained::chainedAura);                                     // Chained: enemies near you are slowed and held to the ground
 
-        // ---- Black Emperor (docs/pathways/BLACK_EMPEROR.md). Also in BlackEmperorPathway itself: Sequence Might and Law &
+        // ---- Duke Of Entropy (docs/pathways/DUKE_OF_ENTROPY.md). Also in DukeOfEntropy itself: Sequence Might and Law &
         // Order (Sequence 9), Physical Enhancement's hearts and Mental Resistance (8), Everyone Has A Price (7), Weakness
-        // Detection (6), Presence's hesitation (5); the mausoleums' Sanctuary (7) in BlackEmperorPathwayMausoleums.
-        effect("Black Emperor", 9, MobEffects.HERO_OF_THE_VILLAGE, 0);                     // Lawyer: Silver Tongue, better prices
-        effect("Black Emperor", 8, MobEffects.STRENGTH, 0);                                // Barbarian: Physical Enhancement, Strength I
-        custom("Black Emperor", 5, BlackEmperorPathway::presence);                           // Mentor of Disorder: weak hostile mobs hesitate
+        // Detection (6), Presence's hesitation (5); the mausoleums' Sanctuary (7) in DukeOfEntropyMausoleums.
+        effect("Duke Of Entropy", 9, MobEffects.HERO_OF_THE_VILLAGE, 0);                     // Lawyer: Silver Tongue, better prices
+        effect("Duke Of Entropy", 8, MobEffects.STRENGTH, 0);                                // Barbarian: Physical Enhancement, Strength I
+        custom("Duke Of Entropy", 5, DukeOfEntropy::presence);                           // Mentor of Disorder: weak hostile mobs hesitate
 
         // ---- Justiciar (docs/pathways/JUSTICIAR.md). Also in JusticiarPathway itself: Weapon Proficiency's speed and reach and
         // Sheriff's Intuition (Sequence 8), Demolition Proficiency (7), Judge's Aura (6), Self-Restraint's shorter mind

@@ -141,7 +141,7 @@ public final class BeyonderMobs {
         tag.putBoolean(NAMED, name);
         entity.getPersistentData().put(TAG, tag);
         entity.getPersistentData().putBoolean(ROLLED, true);
-        PathwayNameUpdates.markSplit(entity);
+        PathwayNameUpdates.markCurrent(entity);
 
         BeyonderMobRules.Rule.Tier tier = tierFor(entity, clamped);
         boost(entity, Attributes.MAX_HEALTH, HEALTH_ID, tier == null ? 0 : tier.extraHealth());

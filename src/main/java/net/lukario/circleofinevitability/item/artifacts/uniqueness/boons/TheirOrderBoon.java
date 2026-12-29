@@ -4,9 +4,9 @@ import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoo
 import net.minecraft.network.chat.Component;
 
 /**
- * Their Order, multiplied: what the wielder leaves standing with the lent Black Emperor abilities (mausoleums,
+ * Their Order, multiplied: what the wielder leaves standing with the lent Duke Of Entropy abilities (mausoleums,
  * Seals, fields, marks) lasts 'lasting' times as long, and every standing order counts 'weight' times (Law & Order,
- * Majesty, Last Rebirth). Read by BlackEmperorPathway.duration and BlackEmperorPathwayOrders.count via BlackEmperor.
+ * Majesty, Last Rebirth). Read by DukeOfEntropy.duration and DukeOfEntropyOrders.count via BlackEmperor.
  */
 public record TheirOrderBoon(float lasting, int weight) implements UniquenessBoon {
     @Override

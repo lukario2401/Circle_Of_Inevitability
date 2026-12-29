@@ -4,7 +4,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayGuide;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.profane_presbyter.ProfanePresbyterGuide;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.death.DeathPathwayGuide;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayGuide;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyGuide;
 import net.lukario.circleofinevitability.combat.AbilityCombos.Combo;
 import net.lukario.circleofinevitability.combat.AbilityCombos.Input;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +45,7 @@ public record AbilityGuide(String title, List<Card> cards) {
             Map.entry("Eternal Aeon", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_aeon.EternalAeonGuide::guide),
             Map.entry("Chaos Mist", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chaos_mist.ChaosMistPathwayGuide::guide),
             Map.entry("Eternal Edict", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.eternal_edict.EternalEdictGuide::guide),
-            Map.entry("Black Emperor", BlackEmperorPathwayGuide::guide),
+            Map.entry("Duke Of Entropy", DukeOfEntropyGuide::guide),
             Map.entry("Second Law", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.second_law.SecondLawGuide::guide),
             Map.entry("Everlasting", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.EverlastingGuide::guide),
             Map.entry("Tail Devourer", net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.tail_devourer.TailDevourerGuide::guide),

@@ -1,6 +1,6 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Status;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
 import net.lukario.circleofinevitability.status.Falter;
@@ -13,28 +13,28 @@ import net.minecraft.world.entity.player.Player;
 import java.util.UUID;
 
 /**
- * The small statuses the Black Emperor puts on others: Compromised, Brainwashed, the Bribes, Distorted,
+ * The small statuses the Duke Of Entropy puts on others: Compromised, Brainwashed, the Bribes, Distorted,
  * Disordered, Corrupted (Corrosion's greed), Kneeling and Bestowment's five feelings. One kind, who put it there,
- * when it ends; saved with the entity. What each one DOES is read by the events in BlackEmperorPathway (less damage,
+ * when it ends; saved with the entity. What each one DOES is read by the events in DukeOfEntropy (less damage,
  * a mob that will not pick its briber); this class only keeps them, and hands the misses to status/Falter (a kind
  * with a 'miss' share makes that share of the bearer's attacks go wide while it lasts).
  *
  * A new kind is one line in Kind (its picture, mind or not, order or not, its miss share) plus whatever it does in
  * the events. The rot of Corrosion and Ruin is not a mark: it is status/Corrosion, which any Pathway can use.
  *
- *   int ticks = BlackEmperorPathwayMarks.put(player, target, Kind.COMPROMISED, 200);   // 0: it did not take
- *   BlackEmperorPathwayFx.compromised(sl, target, ticks, BlackEmperorPathwayMarks.tag(target, Kind.COMPROMISED));
- *   BlackEmperorPathwayMarks.has(target, Kind.COMPROMISED);                            // anyone's
- *   BlackEmperorPathwayMarks.from(target, Kind.COMPROMISED, player);                   // this player's
+ *   int ticks = DukeOfEntropyMarks.put(player, target, Kind.COMPROMISED, 200);   // 0: it did not take
+ *   DukeOfEntropyFx.compromised(sl, target, ticks, DukeOfEntropyMarks.tag(target, Kind.COMPROMISED));
+ *   DukeOfEntropyMarks.has(target, Kind.COMPROMISED);                            // anyone's
+ *   DukeOfEntropyMarks.from(target, Kind.COMPROMISED, player);                   // this player's
  *
  * put(...) does the shared rules: a mind mark does not take through Iron Will and lasts half as long on a Barbarian
  * of this Pathway (Mental Resistance); a Bribe or Disorder lasts half as long again on someone the same player has
  * Compromised; a player who carries a mark sees its picture and clock; a mark that is a standing order counts toward
  * the owner's Order. When it ends (time, end(...), or put again) the models shown with tag(...) are cleared.
  */
-public final class BlackEmperorPathwayMarks {
+public final class DukeOfEntropyMarks {
 
-    private BlackEmperorPathwayMarks() {}
+    private DukeOfEntropyMarks() {}
 
     public enum Kind {
         //           shows on a player       mind   order  miss (status/Falter)
@@ -42,15 +42,15 @@ public final class BlackEmperorPathwayMarks {
         BRAINWASHED(Status.BRAINWASHED, true, false, 0f),
         WEAKENED(Status.WEAKENED, false, true, 0f),
         CHARMED(Status.CHARMED, true, true, 0f),
-        ARROGANT(Status.ARROGANT, true, true, BlackEmperorPathwayBribes.ARROGANCE_MISS),
+        ARROGANT(Status.ARROGANT, true, true, DukeOfEntropyBribes.ARROGANCE_MISS),
         CONNECTED(null, false, true, 0f),               // the briber shows Status.CONNECT instead
         DISTORTED(Status.DISTORTED, false, false, 0f),
-        DISORDERED(Status.DISORDERED, false, false, BlackEmperorPathway.DISORDER_MISS),
-        CORRUPTED(Status.CORROSION, true, false, BlackEmperorPathwayFallen.CORROSION_MISS),   // Corrosion's greed (its rot is status/Corrosion)
+        DISORDERED(Status.DISORDERED, false, false, DukeOfEntropy.DISORDER_MISS),
+        CORRUPTED(Status.CORROSION, true, false, DukeOfEntropyFallen.CORROSION_MISS),   // Corrosion's greed (its rot is status/Corrosion)
         KNEELING(Status.KNEELING, true, false, 0f),
-        // Bestowment's feelings (BlackEmperorPathwayFallen)
+        // Bestowment's feelings (DukeOfEntropyFallen)
         SLUGGISH(Status.SLUGGISH, true, true, 0f),
-        ANXIOUS(Status.ANXIOUS, true, true, BlackEmperorPathwayFallen.ANXIOUS_MISS),
+        ANXIOUS(Status.ANXIOUS, true, true, DukeOfEntropyFallen.ANXIOUS_MISS),
         DEFEATED(Status.DEFEATED, true, true, 0f),
         RASH(Status.RASH, true, true, 0f),
         AVARICIOUS(Status.AVARICIOUS, true, true, 0f);
@@ -77,7 +77,7 @@ public final class BlackEmperorPathwayMarks {
 
     /** A Bribe or Disorder lasts this much longer on someone its owner has Compromised (Verdict). */
     static final float COMPROMISED_LONGER = 1.5f;
-    /** Mental Resistance (Barbarian): mind marks last this share as long on a Black Emperor. */
+    /** Mental Resistance (Barbarian): mind marks last this share as long on a Duke Of Entropy. */
     static final float MENTAL_RESISTANCE = 0.5f;
 
     /**
@@ -87,11 +87,11 @@ public final class BlackEmperorPathwayMarks {
     public static int put(LivingEntity owner, LivingEntity target, Kind kind, int ticks) {
         if (owner == null || target == null || target == owner || !target.isAlive() || ticks <= 0) return 0;
         if (!(target.level() instanceof ServerLevel sl)) return 0;
-        if (kind.mind && target instanceof Player victim && BlackEmperorPathway.shrugsMind(victim)) {
-            BlackEmperorPathwayFx.mindShrug(sl, victim);
+        if (kind.mind && target instanceof Player victim && DukeOfEntropy.shrugsMind(victim)) {
+            DukeOfEntropyFx.mindShrug(sl, victim);
             return 0;
         }
-        if (kind.mind && target instanceof Player victim && BlackEmperorPathway.isBlackEmperor(victim, BlackEmperorPathway.MENTAL_RESISTANCE_SEQUENCE)) {
+        if (kind.mind && target instanceof Player victim && DukeOfEntropy.isDukeOfEntropy(victim, DukeOfEntropy.MENTAL_RESISTANCE_SEQUENCE)) {
             ticks = Math.max(1, Math.round(ticks * MENTAL_RESISTANCE));
         }
         boolean bribeOrDisorder = kind == Kind.WEAKENED || kind == Kind.CHARMED || kind == Kind.ARROGANT
@@ -103,10 +103,10 @@ public final class BlackEmperorPathwayMarks {
         long until = sl.getGameTime() + ticks;
         data.putLong(kind.key() + "_until", until);
         data.putString(kind.key() + "_by", owner.getUUID().toString());
-        if (kind.status != null && target instanceof Player victim) BlackEmperorPathwayFx.status(victim, kind.status, ticks);
+        if (kind.status != null && target instanceof Player victim) DukeOfEntropyFx.status(victim, kind.status, ticks);
         if (kind.miss > 0f) Falter.apply(target, kind.key(), kind.miss, ticks);
-        if (kind.order && BlackEmperorPathway.isBlackEmperor(owner, BlackEmperorPathway.ANY_SEQUENCE)) {
-            BlackEmperorPathwayOrders.add(owner, orderKey(target, kind), until, target);
+        if (kind.order && DukeOfEntropy.isDukeOfEntropy(owner, DukeOfEntropy.ANY_SEQUENCE)) {
+            DukeOfEntropyOrders.add(owner, orderKey(target, kind), until, target);
         }
         Later.run(sl, ticks, () -> {
             if (target.getPersistentData().getLongOr(kind.key() + "_until", 0L) == until) end(target, kind);
@@ -156,10 +156,10 @@ public final class BlackEmperorPathwayMarks {
         if (kind.miss > 0f) Falter.remove(target, kind.key());
         if (!(target.level() instanceof ServerLevel sl)) return;
         ParticleShapes.clearModels(sl, target, tag(target, kind));
-        if (kind.status != null && target instanceof Player victim) BlackEmperorPathwayFx.statusEnd(victim, kind.status);
+        if (kind.status != null && target instanceof Player victim) DukeOfEntropyFx.statusEnd(victim, kind.status);
         if (kind.order && !by.isEmpty()) {
             try {
-                BlackEmperorPathwayOrders.remove(sl, UUID.fromString(by), orderKey(target, kind));
+                DukeOfEntropyOrders.remove(sl, UUID.fromString(by), orderKey(target, kind));
             } catch (IllegalArgumentException ignored) {
                 // an edited save: there is no order to take back
             }

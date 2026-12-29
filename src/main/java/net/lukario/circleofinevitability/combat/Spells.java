@@ -90,7 +90,7 @@ import java.util.function.Predicate;
  * is where it faces (MobSpells.face turns it first), and a player takes BeyonderMobRules.DAMAGE_TO_PLAYERS of its
  * strikes. paySpirituality, costFor and the rules added with addAllyCheck and addCostScale stay players' only.
  *
- * (BlackEmperorPathway has private copies of several of these: it was written before this class existed.)
+ * (DukeOfEntropy has private copies of several of these: it was written before this class existed.)
  *
  * The guide with examples for all of these tools: docs/SPELL_KIT.md
  */

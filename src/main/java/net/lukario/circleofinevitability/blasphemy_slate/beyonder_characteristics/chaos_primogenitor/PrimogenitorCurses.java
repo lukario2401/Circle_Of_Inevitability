@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristi
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMarks;
 import net.lukario.circleofinevitability.combat.Captives;
 import net.lukario.circleofinevitability.combat.FateWeave;
 import net.lukario.circleofinevitability.combat.HeldActions;
@@ -434,7 +434,7 @@ final class PrimogenitorCurses implements PrimogenitorPart {
             // marks
             (one, by, sl) -> { for (LivingEntity other : others(one, by, sl)) Marks.clearFrom(one, other); },
             (one, by, sl) -> { for (Player other : Starlit.markers(one)) if (isHostile(other, one, by)) Starlit.consume(one, other); },
-            (one, by, sl) -> { for (var kind : BlackEmperorPathwayMarks.Kind.values()) if (BlackEmperorPathwayMarks.has(one, kind)) BlackEmperorPathwayMarks.end(one, kind); },
+            (one, by, sl) -> { for (var kind : DukeOfEntropyMarks.Kind.values()) if (DukeOfEntropyMarks.has(one, kind)) DukeOfEntropyMarks.end(one, kind); },
             (one, by, sl) -> Guilt.clear(one),
             (one, by, sl) -> Indictment.clear(one),
             // threads and bonds

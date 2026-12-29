@@ -6,7 +6,7 @@ Design only · for the Circle Of Inevitability repo · drafted by Claude, Novemb
 
 The Tyrant Pathway is one of the Pathways of Lord of the Mysteries, the Hierophant tarot card: Sailor (9), Folk of Rage (8), Seafarer (7), Wind-blessed (6), Ocean Songster (5), Cataclysmic Interrer (4), Sea King (3), Calamity (2), Thunder God (1), Tyrant (0). Above the Sequence: God Almighty. Sefirah: Chaos Sea. Source: the Tyrant Pathway and Tyrant Pathway/Abilities pages of the Lord of the Mysteries wiki. The wiki lists no active ability for the Sailor (9) and almost none for the Sea King (3) beyond authorities, so those are designed from the Pathway's themes. Sequences 1 and 0 are written out in full, because the wiki has plenty for them.
 
-Pathway name in code: `"Tyrant"` (named after Sequence 0, like `"Black Emperor"` and `"Fool"`).
+Pathway name in code: `"Tyrant"` (named after Sequence 0, like `"Duke Of Entropy"` and `"Fool"`).
 
 **Status: design.** This file is the plan the code will follow. Nothing here is built, and every number is a starting value.
 
@@ -18,15 +18,15 @@ The ladder, in one line: a sailor with a harpoon, a brawler who gets angrier wit
 
 Colors: storm-sea blue (Pathway color `0x10294A`), silver-white lightning (accent `0xD6ECFF`), deep teal for the water spells (`0x1F6F8B`), ember red for Rage (`0xC0392B`).
 
-**World rule (same as Black Emperor): nothing here breaks or places real blocks.** Water, rain, waves, whirlpools, storm clouds and kingdoms are statuses with visuals. Lightning is a drawn bolt plus damage, never a vanilla `LightningBolt` (which sets fires, turns villagers into witches and charges creepers). Weather is local and visual (a storm over a spot), not the world's rain/thunder state. See question 4 if you want the real one.
+**World rule (same as Duke Of Entropy): nothing here breaks or places real blocks.** Water, rain, waves, whirlpools, storm clouds and kingdoms are statuses with visuals. Lightning is a drawn bolt plus damage, never a vanilla `LightningBolt` (which sets fires, turns villagers into witches and charges creepers). Weather is local and visual (a storm over a spot), not the world's rain/thunder state. See question 4 if you want the real one.
 
 ## Rage (this Pathway's own mechanic)
 
-Fool has stacks, Black Emperor has Order; Tyrant has **Rage**, the wiki's "hits".
+Fool has stacks, Duke Of Entropy has Order; Tyrant has **Rage**, the wiki's "hits".
 
 - **Gain:** +1 for every enemy hit by a blow or ability of yours (once per enemy per cast), and +1 when you take a hit (at most once every half second). Mentioned by the wiki: being intoxicated helps, so while **Tipsy** (you drank any potion or honey bottle in the last 30 seconds) everything counts double.
 - **Loss:** 1 every 5 seconds without gaining. Wrath, Raging Blow and Source of Wrath spend it (see below).
-- **Cap:** 10. Shown next to the hotbar as one small ember sigil, the word **Rage**, then count and cap: `[sigil] Rage 6/10` (a `HudCounter`, like the Black Emperor's Order).
+- **Cap:** 10. Shown next to the hotbar as one small ember sigil, the word **Rage**, then count and cap: `[sigil] Rage 6/10` (a `HudCounter`, like the Duke Of Entropy's Order).
 - **What it does by itself:** every point of Rage adds +2% to the damage you deal (+20% at 10). At 10 your eyes burn red (a look only).
 
 Besides the +2% damage, only Raging Blow, Wrath and Source of Wrath use Rage, and only a few things feed it (Siren Song's bonus, Chasm of Storms, Authority of Thunder). So Rage rewards fighting close without making the rest of the kit depend on it.
@@ -44,11 +44,11 @@ This is what makes the Pathway a combo: **water first, then thunder.** Allies ar
 
 ## How it is laid out
 
-It follows the Fool pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 and 2 are single abilities. Keys 3 to 7 are wheels like Demoness's and Black Emperor's, where every entry has its own Sequence, cost and cooldown.
+It follows the Fool pattern: seven keys (G H J K L N M), every key has a normal cast and a sneak cast. Keys 1 and 2 are single abilities. Keys 3 to 7 are wheels like Demoness's and Duke Of Entropy's, where every entry has its own Sequence, cost and cooldown.
 
-**Wheels work the Black Emperor way: sneak opens the wheel, a normal cast recasts the last pick** (`AbilityWheel.quickCast`, flipped). With no pick yet, the normal cast opens the wheel.
+**Wheels work the Duke Of Entropy way: sneak opens the wheel, a normal cast recasts the last pick** (`AbilityWheel.quickCast`, flipped). With no pick yet, the normal cast opens the wheel.
 
-**Unlike Black Emperor, a recast pays the same price and waits out the same cooldown.** It is a shortcut, not a bypass. The reason is in the balance notes: spirituality refills at once from Sequence 2, so only cooldowns can limit the top entries.
+**Unlike Duke Of Entropy, a recast pays the same price and waits out the same cooldown.** It is a shortcut, not a bypass. The reason is in the balance notes: spirituality refills at once from Sequence 2, so only cooldowns can limit the top entries.
 
 The abilities do not each get a Sequence of their own. Sequence 5 has nine entries and Sequence 9 has two, and many entries grow with the Sequence (see "Grows with the Sequence"). No Sequence from 9 to 0 is left without something to press.
 
@@ -290,15 +290,15 @@ In this order, most abilities unlocked first. Each one is general, so other Path
 |---|---|---|
 | `Shock` (status/ or combat/) | One helper, `Shock.strike(player, target, damage)`: paralysis with a 3 second immunity, +50% against undead and evil, +40% and the arc against Soaked or metal-armored targets, `DamageFx.credit`. The one place that knows what lightning does. | Every lightning entry (the Thunder wheel, the bolts of the storm zones and kingdoms), the melee arcs, Authority of Thunder |
 | `Soaked` (status/, a `Marks` kind) | The mark every water entry puts on enemies and every lightning entry reads. `Soaked.apply(target, ticks)`, `Soaked.isSoaked(entity)` (true also in water, in rain and in your own zones). | Water-then-thunder, Sea's Favor, Home Turf |
-| `Rage` (status/) | The counter: add (with the Tipsy double), spend, decay, saved, shown by `HudCounter`, read by +2%-per-point damage. Same shape as the Black Emperor's `Orders` and the Fool's stacks. | Raging Blow, Wrath, Source of Wrath, Authority of Thunder |
+| `Rage` (status/) | The counter: add (with the Tipsy double), spend, decay, saved, shown by `HudCounter`, read by +2%-per-point damage. Same shape as the Duke Of Entropy's `Orders` and the Fool's stacks. | Raging Blow, Wrath, Source of Wrath, Authority of Thunder |
 | Cosmetic bolt (`SpellFx.bolt`) | A zigzag, branching silver-white bolt from a point to a point, thickness and life as parameters, with the sound. Never the vanilla bolt. | Every lightning entry |
 | `SequenceBoost` (status/) | "N Sequences stronger for a while" read by the wheel gate and by any Sequence check the abilities make. | Source of Wrath |
 | Wet check (`Soaked.isWet`) | One question: in water, in open-sky rain, or inside any Tyrant zone. | Passives, Tideheal doubling, Veil, Strike |
 | Storm-spot picker | The falling-spot and doom-falls code in `Demoness.java` promoted into `combat/` ("things falling near random enemies in a circle") plus the moving-tornado tick. | Lightning Storm, Forest, Storm Incarnation, Storm Hell |
-| Information hook | One check, `Information.blocked(entity)`, that `Connection`, `Prediction`, `Dossier` and `Study` ask before they work, like the Black Emperor's `Field.separated` hook in `Spells`. | Electromagnetic Disruption, Dance of Thunder |
-| Aura toggle | The Black Emperor's Majesty-style timed aura with a start stiffening and an every-second tick. | Tyrant's Presence, Death Dirge, Chasm of Storms, Dreadful Heaven |
+| Information hook | One check, `Information.blocked(entity)`, that `Connection`, `Prediction`, `Dossier` and `Study` ask before they work, like the Duke Of Entropy's `Field.separated` hook in `Spells`. | Electromagnetic Disruption, Dance of Thunder |
+| Aura toggle | The Duke Of Entropy's Majesty-style timed aura with a start stiffening and an every-second tick. | Tyrant's Presence, Death Dirge, Chasm of Storms, Dreadful Heaven |
 | Item-use root | A `RootRestriction` for using Sealed Artifacts (if one does not exist; Sealed Artifacts already respect roots that block item use). | Death Dirge, Sound of Horror |
-| Wheel rules | As the Black Emperor's, but with the recast at full price and cooldown. | Every wheel |
+| Wheel rules | As the Duke Of Entropy's, but with the recast at full price and cooldown. | Every wheel |
 
 ## Registration (when the code is written)
 
@@ -306,7 +306,7 @@ For a new Pathway, the repo expects: `network/SKeyPressAbilityOneUsed` to `Seven
 
 ## What needs looks, sounds and pictures
 
-Modelled on `BlackEmperorPathwayFx`: one `TyrantFx` that only shows things. The big shared ones: the silver bolt and its sound, the rain cloud (with a face for Storm Incarnation), the wave crest, the whirlpool, the water film and sphere, the windblade shimmer, the cloud sword, the sky pillar of Heavenly Punishment, the kingdom shell (two tints), the Rage sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 44.
+Modelled on `DukeOfEntropyFx`: one `TyrantFx` that only shows things. The big shared ones: the silver bolt and its sound, the rain cloud (with a face for Storm Incarnation), the wave crest, the whirlpool, the water film and sphere, the windblade shimmer, the cloud sword, the sky pillar of Heavenly Punishment, the kingdom shell (two tints), the Rage sigil and the Pathway icon in `PathwayHudIcon`. Wheel icons: 44.
 
 ## Left out on purpose
 
@@ -320,7 +320,7 @@ Modelled on `BlackEmperorPathwayFx`: one `TyrantFx` that only shows things. The 
 
 ## Open balance notes
 
-- **From Sequence 2 spirituality refills at once** (`SEQUENCES.md`: "a full bar every tick"), so a cost of 60000 does not limit anyone there. Only cooldowns and conditions do, which is why every entry keeps a cooldown and recasts do not skip them. If you want the Black Emperor's cooldown-free top end, the costs must be raised against a pool that does not refill, or the refill rule changed.
+- **From Sequence 2 spirituality refills at once** (`SEQUENCES.md`: "a full bar every tick"), so a cost of 60000 does not limit anyone there. Only cooldowns and conditions do, which is why every entry keeps a cooldown and recasts do not skip them. If you want the Duke Of Entropy's cooldown-free top end, the costs must be raised against a pool that does not refill, or the refill rule changed.
 - **Sequence 5 is crowded** (nine entries at Ocean Songster). If it plays heavy, move Thunderclap or Discord to Sequence 4.
 - **Lightning is strong against Soaked targets** (+40% and arcs). It is the point, but with Rain, Tsunami and the Sea Master all making Soaked it may need a smaller bonus.
 - **Source of Wrath** at Thunder God (1) lets you cast the Tyrant's entries. With Chasm of Storms and 60000-cost abilities available, 20 seconds and the Spent aftermath are the main limit.
@@ -328,8 +328,8 @@ Modelled on `BlackEmperorPathwayFx`: one `TyrantFx` that only shows things. The 
 
 ## Questions for Luka
 
-1. **Wheel convention.** I used the Black Emperor's (sneak opens, normal recasts). Want Twilight Giant's (normal opens) instead?
-2. **Cooldowns.** I kept them on every entry and made recasts full price. Do you want the Black Emperor's cheaper, cooldown-free recast instead (3x/2x/1x), or cooldowns gone from Sequence 4?
+1. **Wheel convention.** I used the Duke Of Entropy's (sneak opens, normal recasts). Want Twilight Giant's (normal opens) instead?
+2. **Cooldowns.** I kept them on every entry and made recasts full price. Do you want the Duke Of Entropy's cheaper, cooldown-free recast instead (3x/2x/1x), or cooldowns gone from Sequence 4?
 3. **Friendly fire.** The wiki says Lightning Storm "does not distinguish friend from foe". I made allies take half. Full, half or none?
 4. **Weather.** Storm Hell, Storm Incarnation and Downpour only change the sky over their area (visual and local). Do you want them to switch the world's weather as well?
 5. **Overlap with Demoness.** I left out Earthquake and Snow Storm and made Hurricane an eye around you, not a travelling tornado. OK, or reuse its disasters here?

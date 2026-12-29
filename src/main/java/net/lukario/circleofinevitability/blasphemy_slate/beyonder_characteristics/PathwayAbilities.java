@@ -36,10 +36,10 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitKnowledge;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitRetellings;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitStars;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayBribes;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFallen;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwaySovereign;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyBribes;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFallen;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropySovereign;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wheel_of_fortune.WheelOfFortunePathwayPowers;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser;
@@ -418,21 +418,21 @@ public final class PathwayAbilities {
             new Ability("Chained", 7, "Curses", 3, SNEAK, STEALABLE,                      // stolen: no wheel; Abomination Form refuses a thief
                     (player, level, sl) -> ChainedCurses.chainedCurses(player, level, sl, true)),
 
-            // ---- Black Emperor (docs/pathways/BLACK_EMPEROR.md). Its wheels open on sneak; a plain press recasts.
-            new Ability("Black Emperor", 1, "Verdict", 9, SNEAK, STEALABLE,
-                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayVerdict(player, level, sl, true)),
-            new Ability("Black Emperor", 2, "Brute Force", 8, SNEAK, STEALABLE,
-                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayBruteForce(player, level, sl, true)),
-            new Ability("Black Emperor", 3, "Bribe", 7, SNEAK, STEALABLE,                // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> BlackEmperorPathwayBribes.blackEmperorPathwayBribe(player, level, sl, true)),
-            new Ability("Black Emperor", 4, "Distort", 6, SNEAK, STEALABLE,
-                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayDistort(player, level, sl, true)),
-            new Ability("Black Emperor", 5, "Disorder", 5, SNEAK, STEALABLE,
-                    (player, level, sl) -> BlackEmperorPathway.blackEmperorPathwayDisorder(player, level, sl, true)),
-            new Ability("Black Emperor", 6, "The Fallen", 8, SNEAK, OWN_PATHWAY_ONLY,    // the mausoleums are the Black Emperor's own
-                    (player, level, sl) -> BlackEmperorPathwayFallen.blackEmperorPathwayFallen(player, level, sl, true)),
-            new Ability("Black Emperor", 7, "Sovereign", 6, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) entry
-                    (player, level, sl) -> BlackEmperorPathwaySovereign.blackEmperorPathwaySovereign(player, level, sl, true)),
+            // ---- Duke Of Entropy (docs/pathways/DUKE_OF_ENTROPY.md). Its wheels open on sneak; a plain press recasts.
+            new Ability("Duke Of Entropy", 1, "Verdict", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> DukeOfEntropy.dukeOfEntropyVerdict(player, level, sl, true)),
+            new Ability("Duke Of Entropy", 2, "Brute Force", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> DukeOfEntropy.dukeOfEntropyBruteForce(player, level, sl, true)),
+            new Ability("Duke Of Entropy", 3, "Bribe", 7, SNEAK, STEALABLE,                // stolen: no wheel, its last (or a random) entry
+                    (player, level, sl) -> DukeOfEntropyBribes.dukeOfEntropyBribe(player, level, sl, true)),
+            new Ability("Duke Of Entropy", 4, "Distort", 6, SNEAK, STEALABLE,
+                    (player, level, sl) -> DukeOfEntropy.dukeOfEntropyDistort(player, level, sl, true)),
+            new Ability("Duke Of Entropy", 5, "Disorder", 5, SNEAK, STEALABLE,
+                    (player, level, sl) -> DukeOfEntropy.dukeOfEntropyDisorder(player, level, sl, true)),
+            new Ability("Duke Of Entropy", 6, "The Fallen", 8, SNEAK, OWN_PATHWAY_ONLY,    // the mausoleums are the Duke Of Entropy's own
+                    (player, level, sl) -> DukeOfEntropyFallen.dukeOfEntropyFallen(player, level, sl, true)),
+            new Ability("Duke Of Entropy", 7, "Sovereign", 6, SNEAK, STEALABLE,            // stolen: no wheel, its last (or a random) entry
+                    (player, level, sl) -> DukeOfEntropySovereign.dukeOfEntropySovereign(player, level, sl, true)),
 
             // ---- Hermit (docs/pathways/HERMIT.md) ----
             new Ability("Hermit", 1, "Mystery Prying", 9, SNEAK, STEALABLE,

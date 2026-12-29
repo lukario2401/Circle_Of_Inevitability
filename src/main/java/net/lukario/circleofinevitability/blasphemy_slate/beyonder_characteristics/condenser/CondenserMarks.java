@@ -35,7 +35,7 @@ import java.util.UUID;
 
 /**
  * The marks the Condenser leaves on others (docs/pathways/condenser/CONDENSER.md, "New reusable parts", 4), in the style of
- * BlackEmperorPathwayMarks: put, has, from, ticksLeft, end. Each one knows who laid it, and does what it does by itself
+ * DukeOfEntropyMarks: put, has, from, ticksLeft, end. Each one knows who laid it, and does what it does by itself
  * (its effects, its once-a-second part, its look and, on a player, its picture above the hotbar):
  *
  *   CondenserMarks.put(target, Mark.WEAKENED, player, 120);   // laid by 'player' for 6 seconds

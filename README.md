@@ -11,7 +11,7 @@ sudden pains, a kill owed every few minutes, and a life that ebbs away. Every pi
 
 A Minecraft Forge mod by Luka (Lukario2401): a soul system (stage, tier, shards, Soul Essence, corruption)
 and beyonder characteristics to take on: Wanderer, Error, Justiciar, Fool,
-Black Emperor, Death, Red Priest, Demoness, Hanged Man, Profane Presbyter, Moon, Twilight Giant, Darkness, Chained, Hermit,
+Duke Of Entropy, Death, Red Priest, Demoness, Hanged Man, Profane Presbyter, Moon, Twilight Giant, Darkness, Chained, Hermit,
 Paragon, Condenser, Door and more (the full list is in [Sequences, Pathways, digestion](docs/SEQUENCES.md)). They come
 with abilities on seven keys, melee combos and their own particles, slashes and 3D effects.
 

@@ -7,7 +7,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.ParagonMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.darkness.DarknessPathwayMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.HermitMobs;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMobs;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.wanderer.WandererMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathwayMobs;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathwayMobs;
@@ -53,7 +53,7 @@ public final class MobAbilities {
         ParagonMobs.register();
         DarknessPathwayMobs.register();
         HermitMobs.register();
-        BlackEmperorPathwayMobs.register();
+        DukeOfEntropyMobs.register();
         WandererMobs.register();
         ErrorPathwayMobs.register();
         RedPriestPathwayMobs.register();

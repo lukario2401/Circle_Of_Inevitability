@@ -9,7 +9,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderM
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.HangedManFx;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.pathway_fx.HangedManFx.Status;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.chained.Chained;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.twilight_giant.TwilightGiant;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
@@ -701,7 +701,7 @@ public class ProfanePresbyter {
             case "Justiciar" -> 0xB0C9A24B;                       // brass (docs/pathways/JUSTICIAR.md)
             case "Fool" -> 0xB09CFFE6;
             case "Frenzied Mage" -> 0xB0FF7A3A;
-            case BlackEmperorPathway.PATHWAY -> 0xB0E0B04A;
+            case DukeOfEntropy.PATHWAY -> 0xB0E0B04A;
             case "Ferry Man" -> 0xB0E8E4D0;
             case "Death" -> 0xB0C9D8C5;
             case "Chaos Mist" -> 0xB0A6A6A6;                              // gray (chaos_mist/ChaosMistPathwayFx)

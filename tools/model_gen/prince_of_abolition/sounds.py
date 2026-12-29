@@ -1,4 +1,4 @@
-"""Synthesizes the Black Emperor sounds and writes sounds.json.
+"""Synthesizes the Duke Of Entropy sounds and writes sounds.json.
 
 python3 tools/model_gen/prince_of_abolition/sounds.py src/main/resources/assets/circle_of_inevitability [--wav dir]
 
