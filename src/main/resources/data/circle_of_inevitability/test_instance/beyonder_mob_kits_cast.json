@@ -2,7 +2,7 @@
   "type": "minecraft:function",
   "environment": "minecraft:default",
   "function": "circle_of_inevitability:beyonder_mob_kits_cast",
-  "max_ticks": 400,
+  "max_ticks": 12000,
   "required": true,
   "setup_ticks": 1,
   "structure": "forge:empty3x3x3"

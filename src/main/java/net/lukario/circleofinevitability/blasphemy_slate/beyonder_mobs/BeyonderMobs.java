@@ -333,7 +333,9 @@ public final class BeyonderMobs {
     public static void onBeyonderMobTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
         if (!(entity instanceof Mob) || !(entity.level() instanceof ServerLevel sl)) return;
-        if (!entity.getPersistentData().getBooleanOr(ROLLED, false)) roll(entity);
+        // game tests decide for themselves who is a Beyonder: 1 mob in 20 being one by chance fails tests at random
+        if (!(sl.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)
+                && !entity.getPersistentData().getBooleanOr(ROLLED, false)) roll(entity);
 
         int every = BeyonderMobRules.AURA_EVERY_TICKS;
         if (every <= 0 || (entity.tickCount + entity.getId()) % every != 0) return;

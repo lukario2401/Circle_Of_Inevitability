@@ -177,6 +177,7 @@ final class DoorReturnAndExitTests {
         again.getPersistentData().putBoolean(DoorReturnToSender.RETURNED, true);
         h.assertTrue(DoorReturnToSender.handle(p, again) == DoorReturnToSender.Outcome.NONE && !again.isRemoved(),
                 "A shot a Door already sent back lands: two bearers cannot bounce it for ever");
+        again.discard();
 
         Projectile own = shot(h, EntityTypes.ARROW, p, p);
         h.assertTrue(DoorReturnToSender.handle(p, own) == DoorReturnToSender.Outcome.NONE, "The bearer's own shot is left alone");

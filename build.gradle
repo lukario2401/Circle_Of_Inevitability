@@ -284,6 +284,18 @@ tasks.register('deathArmorModelTest', JavaExec) {
 
 tasks.named('check') { dependsOn tasks.named('swingAnimationEditsTest'), tasks.named('damageFxTest'), tasks.named('armorModelTest'), tasks.named('unshadowedArmorModelTest'), tasks.named('grayFogArmorModelTest'), tasks.named('deathArmorModelTest') }
 
+// Game tests run side by side, 8 blocks apart: a spell of one reaches the creatures of the next. Every test that does not
+// ask for its own "padding" (blocks of empty room on every side) gets this much, new ones too.
+def testRoom = 24
+tasks.named('processResources') {
+    inputs.property 'testRoom', testRoom
+    eachFile { copied ->
+        if (copied.path.contains('/test_instance/') && !copied.file.getText('UTF-8').contains('"padding"')) {
+            copied.filter { line -> line.replaceFirst('"structure"', "\"padding\": ${testRoom}, \"structure\"") }
+        }
+    }
+}
+
 // Forge merges classes/resources into one directory. Resource-copy output cleanup must finish
 // before Java's up-to-date check; otherwise an asset-only edit can erase already-compiled mixins.
 sourceSets.configureEach { sourceSet ->

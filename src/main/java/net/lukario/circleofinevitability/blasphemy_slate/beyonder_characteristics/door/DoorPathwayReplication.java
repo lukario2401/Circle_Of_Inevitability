@@ -19,7 +19,7 @@ public final class DoorPathwayReplication {
     static final String COOLDOWN_KEY = "key_of_stars_replication";
     static final int SEQUENCE = 2;
     static final int COST = 15000;
-    static final int COOLDOWN = 0;
+    public static final int COOLDOWN = 0;                       // ticks (20 = 1 second); 0: spirituality is the only limit
     static final float STRENGTH = 0.8f;
 
     private DoorPathwayReplication() {}

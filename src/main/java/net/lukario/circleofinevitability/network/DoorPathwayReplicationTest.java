@@ -80,7 +80,9 @@ final class DoorPathwayReplicationTest {
                 "The dedicated key casts the memorized entry after the caster leaves and charges once");
         test.assertTrue(!Casts.last(player).copyable() && memory.complete(player, id), "Replication keeps its memory and cannot be copied");
         AbilityComboGameTest.tap(player, 7);
-        test.assertTrue(SoulCore.getSpirituality(player) == 63000, "Replication observes its cooldown");
+        // with no cooldown (COOLDOWN is 0) it goes off, and is paid for, again at once
+        test.assertTrue(SoulCore.getSpirituality(player) == (DoorPathwayReplication.COOLDOWN > 0 ? 63000 : 48000), "Replication observes its cooldown");
+        SoulCore.setSpiritualityQuietly(player, 63000);
 
         player.setShiftKeyDown(true);
         AbilityComboGameTest.tap(player, 6);

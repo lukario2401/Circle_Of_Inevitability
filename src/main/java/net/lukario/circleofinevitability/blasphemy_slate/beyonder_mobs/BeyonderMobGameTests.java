@@ -157,18 +157,22 @@ public final class BeyonderMobGameTests {
 
     /**
      * Every Pathway has mob abilities, and each of them goes off (a Sequence 0 Husk at another Husk) without an error.
-     * Its cast may refuse (when() aside, some need room or a hurt friend), but never throw.
+     * Its cast may refuse (when() aside, some need room or a hurt friend), but never throw. One Pathway after another: all
+     * their Husks at once in one spot push, hide from and curse each other for a quarter of an hour.
      */
     private static void kitsCast(GameTestHelper h) {
         java.util.List<String> none = new java.util.ArrayList<>();
         java.util.List<String> broken = new java.util.ArrayList<>();
+        kitsCast(h, new java.util.ArrayDeque<>(SequenceCommands.PATHWAYS), none, broken);
+    }
+
+    /** The next Pathway's kit, and when its delayed parts are over the one after it. */
+    private static void kitsCast(GameTestHelper h, java.util.Deque<String> left, java.util.List<String> none, java.util.List<String> broken) {
         java.util.List<net.minecraft.world.entity.Entity> spawned = new java.util.ArrayList<>();
-        for (String pathway : SequenceCommands.PATHWAYS) {
-            java.util.List<MobAbility> kit = MobAbilities.of(pathway);
-            if (kit.isEmpty()) {
-                none.add(pathway);
-                continue;
-            }
+        String pathway = left.poll();
+        java.util.List<MobAbility> kit = MobAbilities.of(pathway);
+        if (kit.isEmpty()) none.add(pathway);
+        else {
             for (MobAbility ability : kit) {
                 Husk mob = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(0.5, 1, 0.5));
                 Husk target = h.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 1, 2.5));
@@ -183,11 +187,15 @@ public final class BeyonderMobGameTests {
                 spawned.add(target);
             }
         }
-        h.assertTrue(broken.isEmpty(), "Mob abilities that threw: " + broken);
-        h.assertTrue(none.isEmpty(), "Pathways whose mobs cast nothing: " + none);
         // the delayed parts (storms, zones, prophecies) run out while they all still stand
         h.runAfterDelay(140, () -> {
             for (net.minecraft.world.entity.Entity one : spawned) one.discard();
+            if (!left.isEmpty()) {
+                kitsCast(h, left, none, broken);
+                return;
+            }
+            h.assertTrue(broken.isEmpty(), "Mob abilities that threw: " + broken);
+            h.assertTrue(none.isEmpty(), "Pathways whose mobs cast nothing: " + none);
             h.succeed();
         });
     }

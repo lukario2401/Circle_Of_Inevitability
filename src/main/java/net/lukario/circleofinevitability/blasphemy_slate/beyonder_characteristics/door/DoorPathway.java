@@ -586,13 +586,16 @@ public class DoorPathway {
     }
 
     /** Every tick while charging: push the camera's point forward along where the player is looking through it. */
-    static void cameraChargeTick(ServerPlayer player) {
+    public static void cameraChargeTick(ServerPlayer player) {
         Charge charge = CHARGES.get(player.getUUID());
         if (charge == null) return;
         var view = charge.camera().view();
         if (view.isEmpty()) { CHARGES.remove(player.getUUID()); return; }   // ended by damage, exit key, dimension...
         Vec3 pos = view.get().position();
-        charge.camera().setPoint(pos.add(view.get().direction().scale(CAMERA_SPEED)));
+        Vec3 eye = player.getEyePosition();
+        Vec3 way = pos.add(view.get().direction().scale(CAMERA_SPEED)).subtract(eye);
+        if (way.length() > CAMERA_MAX_DISTANCE) way = way.normalize().scale(CAMERA_MAX_DISTANCE);
+        charge.camera().setPoint(eye.add(way));
     }
 
     /** Menu opened, focus lost, dimension change, relog: end the charge and its camera. */

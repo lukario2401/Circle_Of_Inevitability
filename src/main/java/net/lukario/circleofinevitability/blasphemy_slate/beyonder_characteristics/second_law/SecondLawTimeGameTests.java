@@ -236,6 +236,8 @@ public final class SecondLawTimeGameTests {
 
     /** Young ones grow up, wheat ripens, the undead crumble, and nobody can raise what dies there. */
     private static void years(GameTestHelper h) {
+        TestKit.room(h);                                                         // the search for fields looks down from the sky
+        for (BlockPos pos : BlockPos.betweenClosed(-1, 0, -1, 3, 0, 3)) TestKit.setBlock(h, pos.immutable(), Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(h, SecondLaw.PATHWAY, 1, 1.5, 0.5);
         ServerLevel sl = h.getLevel();
         BlockPos wheat = h.absolutePos(new BlockPos(0, 2, 0));
@@ -244,16 +246,18 @@ public final class SecondLawTimeGameTests {
         Mob calf = mob(h, EntityTypes.COW, 0.5, 2.5, 40), husk = mob(h, EntityTypes.HUSK, 1.5, 2.5, 40), pig = mob(h, EntityTypes.PIG, 2.5, 2.5, 40);
         calf.setBaby(true);
         SecondLawAges.yearsFall(p, sl, SMALL);
-        h.runAfterDelay(25, () -> {
-            BlockState state = sl.getBlockState(wheat);
-            h.assertTrue(state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state), "The wheat is ripe: " + state);
+        h.runAfterDelay(32, () -> {
             h.assertTrue(calf.isBaby(), "One year is not enough");
             h.assertTrue(husk.getHealth() <= 40 * (1 - SecondLawAges.UNDEAD_CRUMBLE) + 0.1, "It crumbles: " + husk.getHealth());
             h.assertTrue(Rot.of(pig) >= SecondLawAges.YEARS_ROT - 0.01, "Rot: " + Rot.of(pig));
             pig.kill(sl);
         });
-        h.runAfterDelay(28, () -> h.assertTrue(Fallen.near(sl, pig.position(), 3, 40).stream().noneMatch(body -> body.id().equals(pig.getUUID())), "Only dust is left"));
-        h.runAfterDelay(20 * SecondLawAges.GROWN_AFTER + 5, () -> {
+        h.runAfterDelay(35, () -> h.assertTrue(Fallen.near(sl, pig.position(), 3, 40).stream().noneMatch(body -> body.id().equals(pig.getUUID())), "Only dust is left"));
+        h.runAfterDelay(72, () -> {                                              // fields are found by chance: three years, not one
+            BlockState state = sl.getBlockState(wheat);
+            h.assertTrue(state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state), "The wheat is ripe: " + state);
+        });
+        h.runAfterDelay(20 * SecondLawAges.GROWN_AFTER + 12, () -> {
             h.assertFalse(calf.isBaby(), "Grown up");
             h.succeed();
         });

@@ -169,8 +169,12 @@ public final class Indictment implements UniquenessBoon {
         ChaosAspectFx.crossExamined(victim);
     }
 
-    /** Ends an indictment now (its glow and its vulnerability run out by themselves). For tests. */
+    /** Ends an indictment now (its glow and its vulnerability run out by themselves). It still rests before the next one. */
     public static void clear(LivingEntity e) {
-        if (e != null) e.getPersistentData().remove(TAG);
+        if (e == null || !e.getPersistentData().contains(TAG)) return;
+        CompoundTag tag = e.getPersistentData().getCompoundOrEmpty(TAG);
+        tag.remove(UNTIL);
+        tag.remove(BY);
+        e.getPersistentData().put(TAG, tag);
     }
 }

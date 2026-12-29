@@ -113,6 +113,7 @@ public final class BlackEmperorGameTests {
         UniquenessItem.castFromKey(p.level(), p, false);
         h.assertTrue(net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.DisorderMeter.of(zombie) == 0, "Out of All Order is refused at Order");
         U.setCorruption(p, 80);
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);                // no downsides: Distorted Intent twists a cast now and then
         UniquenessItem.castFromKey(p.level(), p, false);
         h.runAfterDelay(5, () -> {
             h.assertTrue(!zombie.isAlive() || net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.DisorderMeter.of(zombie) >= 15, "At Anarchy the key casts Out of All Order from the worn crown");

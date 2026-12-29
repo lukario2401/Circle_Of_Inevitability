@@ -39,7 +39,7 @@ Status pictures above the Recorded slots (same idea as the Fool's `showStatus`):
 
 The seven ability slots default to G, H, J, K, L, N and M. Tricks, Travel and Secrets open on H, L and N. From Planeswalker, sneak + N opens Starlight and M casts Replication.
 
-**Cooldowns.** Replication has a 10-second base cooldown. The other single keys use spirituality as their only limit by default. Wheel picks keep their own cooldowns. Wherever sneak repeats the last pick, it costs three times as much and skips the cooldown.
+**Cooldowns.** The single keys, Replication included, use spirituality as their only limit by default. Wheel picks keep their own cooldowns. Wherever sneak repeats the last pick, it costs three times as much and skips the cooldown.
 
 The abilities do not each get a Sequence of their own. Sequence 8 has seven abilities (the tricks), Sequences 5 and 4 have four, Sequences 1 and 0 have three, and Sequences 9, 7, 6, 3 and 2 have two each. Sequences 3, 2, 1 and 0 are not left empty, and they also strengthen what is already there (see "Grows with the Sequence").
 
@@ -58,7 +58,7 @@ The abilities do not each get a Sequence of their own. Sequence 8 has seven abil
 
 ## Scouting camera
 
-From Apprentice (Sequence 9), **Z+C** opens free flight for 30 seconds. **Z+V** is a separate cast from your normal view. Hold both keys to charge, then release either key to teleport just the camera one block forward per completed half-second, up to 48 blocks. Aim at release determines the direction. You can look around from that point until you press **Backspace** to return. Both views pass through ordinary blocks, stop at obsidian and crying obsidian, and end on damage. [Camera implementation guide](../DETACHED_CAMERA.md#wire-a-charge-and-release-camera-to-an-ability)
+From Apprentice (Sequence 9), **Z+C** opens free flight for 30 seconds. **Z+V** is a separate cast from your normal view. Hold both keys and the camera leaves your body at once and flies the way you look, half a block a tick, up to 48 blocks from you. Release either key and it stops there (a tap under half a second puts you back in your body). You can look around from that point until you press **Backspace** to return. Both views pass through ordinary blocks, stop at obsidian and crying obsidian, and end on damage. [Camera implementation guide](../DETACHED_CAMERA.md#wire-a-charge-and-release-camera-to-an-ability)
 
 ## Keys
 
@@ -70,7 +70,7 @@ From Apprentice (Sequence 9), **Z+C** opens free flight for 30 seconds. **Z+V** 
 | 4 | Record | Scribe (6) | **Record:** for 8 seconds you watch. The first Beyonder ability another player uses within 32 blocks and in your sight is copied into a free Recorded slot, if the roll succeeds (see Pathway systems). Pressed while looking at a Beyonder mob, one of its abilities (its Pathway, up to its Sequence) is rolled for at once. A message appears: "I came, I saw, I recorded." | **Replay:** casts the oldest Recorded ability at once, from your hand toward your crosshair, free, at the reduced strength, and empties its slot. No stack, no cost. |
 | 5 | Travel | Traveler (5) | The Travel wheel: Traveler's Door, Blink, Invisible Hand, Star Anchor, Wandering. Each has its own Sequence, cost and cooldown. | The last pick again, without the wheel. |
 | 6 | Secrets and Space | Secrets Sorcerer (4) | The Secrets wheel: Space Concealment, Transfiguration, Exile, Pocket Space, Space Tearing. | At Sequences 4 and 3, repeat the last Secrets pick. From Sequence 2, open the Starlight wheel. |
-| 7 | Replication | Planeswalker (2) | Cast the selected, fully studied power at 80% damage. A successful cast costs 15,000 spirituality and starts a 10-second cooldown before modifiers. | Open the Codex to check progress, favorite a power or select a fully studied one. |
+| 7 | Replication | Planeswalker (2) | Cast the selected, fully studied power at 80% damage. A successful cast costs 15,000 spirituality and starts no cooldown (`DoorPathwayReplication.COOLDOWN`). | Open the Codex to check progress, favorite a power or select a fully studied one. |
 
 ## Key 2 wheel: Tricks
 

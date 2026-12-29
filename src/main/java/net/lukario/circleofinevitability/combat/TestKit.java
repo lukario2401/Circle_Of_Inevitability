@@ -198,6 +198,17 @@ public final class TestKit {
             if (level.getBlockState(pos).is(Blocks.BARRIER)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
     }
 
+    /**
+     * Keeps the world 'radius' blocks round the test ticking. The server only ticks the chunk or two its structure is in: a
+     * creature further off stands still for ever, unless another test happens to be there.
+     */
+    public static void ticking(GameTestHelper h, int radius) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(BlockPos.ZERO);
+        net.minecraft.world.level.ChunkPos.rangeClosed(net.minecraft.world.level.ChunkPos.containing(at), (radius + 15) / 16 + 1)
+                .forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));       // (let go of when the batch ends)
+    }
+
     /** True when a and b differ by less than EPS. */
     public static boolean near(double a, double b) {
         return Math.abs(a - b) < EPS;

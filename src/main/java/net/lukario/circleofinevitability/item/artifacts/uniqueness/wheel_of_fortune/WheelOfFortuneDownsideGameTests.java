@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.wheel_of_fortune;
 
+import net.lukario.circleofinevitability.fate.LuckOdds;
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.fate.FortuneBars;
@@ -197,9 +198,10 @@ public final class WheelOfFortuneDownsideGameTests {
     private static void deathFlipRealDeath(GameTestHelper h) {
         ServerPlayer p = bearer(h, Hold.HAND, "wof-flip-die");
         FortuneBars.set(p, Bar.LUCK, 100);
+        double blow = LuckOdds.bigHitHex(Float.MAX_VALUE, p.getMaxHealth()) * WheelOfFortuneLuck.fillRate(p);   // the blow itself brings Hex too
         p.hurtServer(h.getLevel(), h.getLevel().damageSources().genericKill(), Float.MAX_VALUE);
         h.assertTrue(p.isDeadOrDying(), "The test player died");
-        h.assertTrue(TestKit.near(FortuneBars.get(p, Bar.LUCK), 50) && TestKit.near(FortuneBars.get(p, Bar.HEX), 50),
+        h.assertTrue(TestKit.near(FortuneBars.get(p, Bar.LUCK), 50) && TestKit.near(FortuneBars.get(p, Bar.HEX), 50 + blow),
                 "Death flipped half: Luck " + FortuneBars.get(p, Bar.LUCK) + ", Hex " + FortuneBars.get(p, Bar.HEX));
         h.succeed();
     }

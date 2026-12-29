@@ -270,6 +270,12 @@ public final class BlockAging {
      * places: near the surface or near the height of the center, a little more often close by, and only where one can be seen.
      */
     public static int sprinkle(@Nullable LivingEntity cause, ServerLevel sl, Vec3 center, double radius, int most, int tries, int ticks, @Nullable Consumer<BlockPos> onAged) {
+        return sprinkle(cause, sl, center, radius, most, tries, ticks, state -> false, onAged);
+    }
+
+    /** The same, but what 'spared' says yes to does not age. */
+    public static int sprinkle(@Nullable LivingEntity cause, ServerLevel sl, Vec3 center, double radius, int most, int tries, int ticks,
+                               java.util.function.Predicate<BlockState> spared, @Nullable Consumer<BlockPos> onAged) {
         if (!mayAge(cause, sl)) return 0;
         RandomSource random = sl.getRandom();
         int done = 0;
@@ -282,7 +288,7 @@ public final class BlockAging {
                 if (Math.abs(top - center.y) > radius) continue;
                 pos = pos.atY(top);
             }
-            if (!isSeen(sl, pos) || !ageOne(cause, sl, pos, ticks)) continue;
+            if (!isSeen(sl, pos) || spared.test(sl.getBlockState(pos)) || !ageOne(cause, sl, pos, ticks)) continue;
             done++;
             if (onAged != null) onAged.accept(pos);
         }

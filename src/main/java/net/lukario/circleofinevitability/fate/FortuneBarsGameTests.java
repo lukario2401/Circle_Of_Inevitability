@@ -73,10 +73,10 @@ public final class FortuneBarsGameTests {
     /** Each bar stays inside its range; spend never goes below 0 and returns what it took. */
     private static void clamp(GameTestHelper h) {
         LivingEntity e = mob(h, 1);
-        h.assertTrue(near(FortuneBars.add(e, Bar.LUCK, 350), 300) && near(FortuneBars.get(e, Bar.LUCK), 300), "Luck stops at 300");
         // Fortune and Misfortune are kept below 100 here: reaching 100 sets off other parts' encounters and disasters.
         h.assertTrue(near(FortuneBars.add(e, Bar.FORTUNE, 95), 95), "Fortune fills to 95");
-        h.assertTrue(near(FortuneBars.add(e, Bar.MISFORTUNE, 50), 50), "Misfortune fills to 50");
+        h.assertTrue(near(FortuneBars.add(e, Bar.MISFORTUNE, 50), 50), "Misfortune fills to 50");      // (before the Luck: much Luck doubles it)
+        h.assertTrue(near(FortuneBars.add(e, Bar.LUCK, 350), 300) && near(FortuneBars.get(e, Bar.LUCK), 300), "Luck stops at 300");
         h.assertTrue(near(FortuneBars.add(e, Bar.HEX, 999), 300), "Hex stops at 300");
         h.assertTrue(near(FortuneBars.spend(e, Bar.LUCK, 50), 50) && near(FortuneBars.get(e, Bar.LUCK), 250), "Spend takes 50");
         h.assertTrue(near(FortuneBars.spend(e, Bar.LUCK, 400), 250) && near(FortuneBars.get(e, Bar.LUCK), 0), "Spend never below 0");

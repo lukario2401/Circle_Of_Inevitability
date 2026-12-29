@@ -80,6 +80,7 @@ final class DoorFractureTests {
 
     /** An enemy's arrow flying at the wall ends there; the bearer's own arrow flies out through it. */
     static void stopsProjectiles(GameTestHelper h) {
+        TestKit.room(h);                                                         // or the arrows stick in the test's own cage
         ServerPlayer p = player(h, true);
         Mob archer = husk(h, p, 0, 8);
         DoorFracture.raise(p, DoorFracture.Shape.WALL);

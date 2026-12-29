@@ -334,6 +334,7 @@ public final class HourglassHusksGameTests {
             h.assertTrue(!Cases.canCatch(husk, other), "Ash falls ill with nothing");
             h.assertTrue(!SandHusks.canBecome(husk), "A husk never becomes one");
 
+            prey.invulnerableTime = 0;                                // it burns in the sun, and a blow right after that is no blow
             prey.hurtServer(sl, sl.damageSources().mobAttack(husk), 1f);
             h.assertTrue(plague.sick.contains(prey), "What it hits falls ill");
             prey.kill(sl);

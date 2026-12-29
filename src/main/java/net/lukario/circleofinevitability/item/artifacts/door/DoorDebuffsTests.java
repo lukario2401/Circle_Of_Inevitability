@@ -217,7 +217,7 @@ final class DoorDebuffsTests {
 
         ItemStack key = p.getMainHandItem().copy();
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        p.getInventory().add(key);
+        p.getInventory().setItem(20, key);                                       // (add would put it back in the empty hand)
         int pocketProcs = 0;
         for (int i = 0; i < 40; i++) {
             DoorDebuffs.reset(p, husk);

@@ -419,13 +419,18 @@ public final class Decree implements net.lukario.circleofinevitability.combat.Wo
     /** Is this one held to 'rule' by this Decree where it stands. */
     private boolean bound(LivingEntity entity, Rule rule) {
         if (closed || rule == Rule.REALITY || !rules.contains(rule)) return false;
-        if (!binds(entity, rule)) return false;
+        if (!wouldBind(entity, rule)) return false;
         return covers(entity) && !Zone.escapes(owner, entity);
     }
 
     /** Would this one be held to 'rule' by this Decree if it stood in it (who it is, not where). */
     private boolean binds(LivingEntity entity, Rule rule) {
-        if (!entity.isAlive() || entity.isSpectator() || reading.spares(entity)) return false;
+        return entity.isAlive() && wouldBind(entity, rule);
+    }
+
+    /** The same for one who may be dying this very moment: a law against resurrection is asked about nobody else. */
+    private boolean wouldBind(LivingEntity entity, Rule rule) {
+        if (entity.isRemoved() || entity.isSpectator() || reading.spares(entity)) return false;
         if (reading.isTurned()) return reading.during(owner, () -> !Spells.isFriend(owner, entity) && Spells.isEnemy(owner, entity));
         if (entity.getUUID().equals(owner.getUUID()) || Spells.isFriend(owner, entity)) return false;   // Immunity: allies
         if (binds != null && !binds.test(entity)) return false;

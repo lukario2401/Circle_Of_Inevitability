@@ -44,8 +44,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * still scales the hit.
  *
  * Damage passed on by the web is never split again, so it cannot bounce round forever; damage a DamageLink passes on
- * into a member is split as any other hit. CertainDamage (the "this exact amount, no more, no less" damage) is never
- * split. A web ends when its time is up, when end() is called, or when none of it is alive; a member that dies leaves
+ * into a member is split as any other hit. CertainDamage (the "this exact amount, no more, no less" damage) and /kill
+ * are never split. A web ends when its time is up, when end() is called, or when none of it is alive; a member that dies leaves
  * it. Not saved: gone after a server restart. An entity joining a new web leaves its old one.
  *
  * The guide with examples: docs/SPELL_KIT.md (DamageWeb).
@@ -224,6 +224,7 @@ public final class DamageWeb {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel sl)) return;
         if (event.getSource().is(net.lukario.circleofinevitability.combat.CertainDamage.TYPE)) return;
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.GENERIC_KILL)) return;   // /kill means this one only
         Web web = of(victim);
         if (web == null) return;
         float amount = event.getAmount();

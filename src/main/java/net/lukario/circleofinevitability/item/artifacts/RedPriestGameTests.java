@@ -226,8 +226,8 @@ public final class RedPriestGameTests {
         p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(spear));
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(spear));
         net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessArmor.apply(p);
-        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == armor + 32
-                        && p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) == tough + 24,
+        h.assertTrue(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR) == Math.min(30, armor + 32)   // the game itself caps armour at 30
+                        && p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS) == Math.min(20, tough + 24),  // and toughness at 20
                 "In hand: +32 armour, +24 toughness, once for two spears");
         p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY);
         p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);

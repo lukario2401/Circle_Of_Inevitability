@@ -30,11 +30,10 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.DoubleSupplier;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 /**
  * The unsealed Door's KEY form: the key held as a weapon (door-unsealed/CONTRACT.md, part 2). While DoorUnsealed.form
@@ -75,17 +74,26 @@ public final class DoorKeyStats {
     public static final Identifier DAMAGE_ID = Physique.id("door_unsealed_key_damage");
     public static final Identifier SPEED_ID = Physique.id("door_unsealed_key_speed");
 
-    // ---------- seams (the game tests swap these and put them back; the game uses the contract's DoorUnsealed)
+    // ---------- seams for the game tests: each player's own, for tests run side by side (the game uses DoorUnsealed)
 
-    static Function<Player, DoorUnsealed.Form> FORM = DoorUnsealed::form;
-    static Predicate<Player> SWAPPING = DoorUnsealed::swapping;
+    static final Map<UUID, DoorUnsealed.Form> TEST_FORM = new ConcurrentHashMap<>();
+    static final Set<UUID> TEST_SWAPPING = ConcurrentHashMap.newKeySet();
     /** A number in [0, 1) for the crit roll. */
-    static DoubleSupplier ROLL = () -> ThreadLocalRandom.current().nextDouble();
+    static final Map<UUID, Double> TEST_ROLL = new ConcurrentHashMap<>();
 
-    static void resetSeams() {
-        FORM = DoorUnsealed::form;
-        SWAPPING = DoorUnsealed::swapping;
-        ROLL = () -> ThreadLocalRandom.current().nextDouble();
+    static void resetSeams(Player player) {
+        TEST_FORM.remove(player.getUUID());
+        TEST_SWAPPING.remove(player.getUUID());
+        TEST_ROLL.remove(player.getUUID());
+    }
+
+    private static DoorUnsealed.Form form(Player player) {
+        DoorUnsealed.Form test = TEST_FORM.get(player.getUUID());
+        return test != null ? test : DoorUnsealed.form(player);
+    }
+
+    private static boolean swapping(Player player) {
+        return TEST_SWAPPING.contains(player.getUUID()) || !TEST_FORM.containsKey(player.getUUID()) && DoorUnsealed.swapping(player);
     }
 
     // ---------- the contract
@@ -93,15 +101,15 @@ public final class DoorKeyStats {
     /** True while this player is in KEY form, the key in the main hand, not mid-swap: the key's stats are on. */
     public static boolean active(Player player) {
         return player != null && player.isAlive() && !player.isSpectator()
-                && FORM.apply(player) == DoorUnsealed.Form.KEY
+                && form(player) == DoorUnsealed.Form.KEY
                 && DoorUniqueness.isKey(player.getMainHandItem())
-                && !SWAPPING.test(player);
+                && !swapping(player);
     }
 
     /** True while the key's stats are wanted on this player: as active(), but kept through a swap (no flicker). */
     static boolean wanted(Player player) {
         return player != null && player.isAlive() && !player.isSpectator()
-                && FORM.apply(player) == DoorUnsealed.Form.KEY
+                && form(player) == DoorUnsealed.Form.KEY
                 && DoorUniqueness.isKey(player.getMainHandItem());
     }
 
@@ -212,7 +220,8 @@ public final class DoorKeyStats {
         Swing swing = swingOf(player);
         if (swing == null || swing.vanillaCrit() || swing.charge() < CRIT_CHARGE) return;
         SWINGS.remove(player.getUUID());                                                    // one roll per swing (sweeps share it)
-        if (ROLL.getAsDouble() >= CRIT_CHANCE) return;
+        Double roll = TEST_ROLL.get(player.getUUID());
+        if ((roll != null ? roll : ThreadLocalRandom.current().nextDouble()) >= CRIT_CHANCE) return;
         event.setAmount(event.getAmount() * CRIT_MULTIPLIER);
         critFx(player, victim);
     }

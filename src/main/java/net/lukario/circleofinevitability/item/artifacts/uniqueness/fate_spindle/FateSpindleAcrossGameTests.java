@@ -931,9 +931,11 @@ public final class FateSpindleAcrossGameTests {
         for (int i = 1; i < SpindleTuning.EDICT_BREACHES; i++) does(p, weak, Deeds.JUMPS);
         h.assertTrue(weak.isAlive() && Turning.done(p) == 0, "Not before the third time");
         does(p, weak, Deeds.JUMPS);
-        h.assertTrue(!weak.isAlive() && TestKit.near(Turning.done(p), 1.0 / SpindleTuning.JUDGE_WORK, EPS), "Then her blade comes, and one is judged: " + Turning.done(p));
-        h.assertTrue(FateDebt.debt(p) < FULL / 2, "Its blood pays the debt back: " + FateDebt.debt(p));
-        h.succeed();
+        h.runAfterDelay(FateSpindleFx.LAW_BLADE_LANDS + 1, () -> {      // as it is seen to land
+            h.assertTrue(!weak.isAlive() && TestKit.near(Turning.done(p), 1.0 / SpindleTuning.JUDGE_WORK, EPS), "Then her blade comes, and one is judged: " + Turning.done(p));
+            h.assertTrue(FateDebt.debt(p) < FULL / 2, "Its blood pays the debt back: " + FateDebt.debt(p));
+            h.succeed();
+        });
     }
 
     /** Laws do not add up without end: three that heal are one, and a boss that one has held is not held by the next. */

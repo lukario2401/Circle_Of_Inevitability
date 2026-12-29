@@ -199,7 +199,7 @@ public final class DoorAmbush {
     /**
      * Where p comes out at the target's back: BEHIND blocks behind it (plus half its width) along the way it faces,
      * where p fits and stands safely; failing that, at its sides; failing that, the nearest safe spot round its back
-     * that is still CLOSE_ENOUGH to its body. Null if there is none.
+     * that is still CLOSE_ENOUGH to its body. Never on the other side of a wall from it. Null if there is none.
      */
     static Vec3 behind(ServerPlayer p, ServerLevel sl, LivingEntity target) {
         Vec3 facing = Spells.flatLook(target);
@@ -218,11 +218,16 @@ public final class DoorAmbush {
                 base.subtract(side.scale(out)),
         };
         for (Vec3 wanted : tries) {
-            if (Teleport.fits(p, sl, wanted) && DoorTeleport.safe(sl, wanted)) return wanted;
+            if (Teleport.fits(p, sl, wanted) && DoorTeleport.safe(sl, wanted) && sameSide(p, sl, target, wanted)) return wanted;
         }
         Vec3 near = DoorTeleport.safeLanding(p, sl, tries[0], true);
-        if (near != null && Spells.distanceToBody(target, near) <= CLOSE_ENOUGH) return near;
+        if (near != null && Spells.distanceToBody(target, near) <= CLOSE_ENOUGH && sameSide(p, sl, target, near)) return near;
         return null;
+    }
+
+    /** No wall between the target's body and someone standing at 'spot'. */
+    private static boolean sameSide(ServerPlayer p, ServerLevel sl, LivingEntity target, Vec3 spot) {
+        return Spells.clearLine(p, sl, target.getBoundingBox().getCenter(), spot.add(0, p.getBbHeight() * 0.5, 0));
     }
 
     private static float pitchToward(Vec3 eye, Vec3 at) {

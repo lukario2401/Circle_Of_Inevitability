@@ -255,6 +255,7 @@ public final class AbilityComboGameTest {
         }).thenIdle(5).thenExecute(() -> {
             test.assertTrue(player.getZ() > target.getZ() + 1, "Passage lands behind the enemy");
             player.setPos(origin.x, origin.y, origin.z);
+            SoulCore.setSpiritualityQuietly(player, 50000);                        // enough for every combo from here on
             float before = SoulCore.getSpirituality(player);
             chord(player, 4, 6);
             assertCombo(test, player, "profane_presbyter_black_procession", before, 3600);

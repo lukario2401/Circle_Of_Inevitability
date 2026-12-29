@@ -155,41 +155,43 @@ public final class CameraGameTests {
         DoorPathway.cancelCameraCharge(player);
         h.assertTrue(!DoorPathway.releaseCameraCharge(player), "Cancelling discards the charge");
 
-        DoorPathway.beginCameraCharge(player);
-        player.tickCount += 18;
-        DoorPathway.beginCameraCharge(player);
-        player.tickCount += 7;
-        h.assertTrue(!DetachedCamera.active(player), "Holding the chord keeps the normal view");
         player.setXRot(-90);
-        h.assertTrue(DoorPathway.releaseCameraCharge(player), "Release opens the charged view from the body");
+        DoorPathway.beginCameraCharge(player);
+        h.assertTrue(DetachedCamera.active(player), "Holding the chord opens the view at once");
+        fly(player, tick, 18);
+        DoorPathway.beginCameraCharge(player);                                     // a repeated press changes nothing
+        fly(player, tick, 7);
+        h.assertTrue(DoorPathway.releaseCameraCharge(player), "Release leaves the view open");
         var camera = DetachedCamera.handle(player).orElseThrow();
-        Vec3 target = eye.add(0, 2, 0);
-        h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-5,
-                "25 ticks teleport two whole blocks along the release aim");
+        Vec3 target = eye.add(0, 12.5, 0);
+        h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-4,
+                "25 ticks fly it half a block each along the aim, not " + camera.view().orElseThrow().position().subtract(eye));
         var forward = new Input(true, false, false, false, false, false, false);
         for (int i = 0; i < 610; i++) {
             DetachedCamera.input(player, new CameraInput(camera.id(), forward, 90, 0, false, false, false, true));
+            DoorPathway.cameraChargeTick(player);
             DetachedCamera.tick(tick);
         }
-        h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-5 && player.position().equals(body),
-                "The camera stays at its landing point and the body stays put");
+        h.assertTrue(camera.view().orElseThrow().position().distanceTo(target) < 1e-4 && player.position().equals(body),
+                "The camera stays where it was let go and the body stays put");
         DetachedCamera.input(player, new CameraInput(camera.id(), Input.EMPTY, 0, 0, false, true, false, false));
         h.assertTrue(!DetachedCamera.active(player) && !DoorPathway.releaseCameraCharge(player),
                 "Backspace restores the body and a duplicate release cannot reopen the view");
 
+        player.setXRot(-90);
         DoorPathway.beginCameraCharge(player);
-        player.tickCount += 600;
-        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A long hold opens one view");
-        h.assertTrue(Math.abs(DetachedCamera.handle(player).orElseThrow().view().orElseThrow().position().distanceTo(eye) - 48) < 1e-5,
-                "The preset caps charge distance");
+        fly(player, tick, 200);
+        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A long hold keeps one view");
+        h.assertTrue(Math.abs(DetachedCamera.handle(player).orElseThrow().view().orElseThrow().position().distanceTo(eye) - 48) < 1e-4,
+                "It never goes further than 48 blocks");
         DetachedCamera.stop(player);
         BlockPos ward = BlockPos.containing(eye.add(0, 2, 0));
         h.getLevel().setBlockAndUpdate(ward, Blocks.OBSIDIAN.defaultBlockState());
         DoorPathway.beginCameraCharge(player);
-        player.tickCount += 50;
-        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A ward clips the cast");
+        fly(player, tick, 50);
+        h.assertTrue(DoorPathway.releaseCameraCharge(player), "A ward stops the view, not the cast");
         var blocked = DetachedCamera.handle(player).orElseThrow();
-        h.assertTrue(blocked.view().orElseThrow().position().y < ward.getY(), "A charged teleport cannot cross the ward");
+        h.assertTrue(blocked.view().orElseThrow().position().y < ward.getY(), "The held view cannot cross the ward");
         blocked.stop();
 
         h.assertTrue(DoorPathway.openScoutingCamera(player), "Z+C still opens free flight");
@@ -204,6 +206,15 @@ public final class CameraGameTests {
         }
         h.assertTrue(scout.view().orElseThrow().position().equals(eye), "Z+V does not step the scouting view");
         h.succeed();
+    }
+
+    /** Holds Z+V for that many ticks. */
+    private static void fly(ServerPlayer player, TickEvent.PlayerTickEvent.Post tick, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            player.tickCount++;
+            DoorPathway.cameraChargeTick(player);
+            DetachedCamera.tick(tick);
+        }
     }
 
     private static void scripted(GameTestHelper h) {

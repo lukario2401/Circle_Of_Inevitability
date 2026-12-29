@@ -478,7 +478,9 @@ final class SecondLawAges implements SecondLawPart {
     @Override public void serverTick(long time) {
         for (Aging aging : List.copyOf(AGING.values())) if (AGING.get(aging.who.getUUID()) == aging) tick(aging);
         if (time % 2 == 0) for (Fall fall : List.copyOf(FALLS.values()))
-            BlockAging.sprinkle(fall.caster, fall.sl, fall.at, fall.radius, YEARS_BLOCKS, YEARS_TRIES, YEARS_BACK, pos -> SecondLawFxHighest.declineAges(fall.sl, pos));
+            BlockAging.sprinkle(fall.caster, fall.sl, fall.at, fall.radius, YEARS_BLOCKS, YEARS_TRIES, YEARS_BACK,
+                    state -> fall.year < RIPENS_UNTIL && state.getBlock() instanceof CropBlock,       // they ripen first
+                    pos -> SecondLawFxHighest.declineAges(fall.sl, pos));
     }
 
     /** Whoever dies old, or while the years fall, is dust. */

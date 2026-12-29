@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Real-server checks for the unsealed Door's KEY form stats (DoorKeyStats) and Door Thrust (DoorThrust). Registered as
  * door_unsealed_key_* (DoorUnsealedGameTests), run with -PdoorTests. They pick the form through DoorKeyStats' seams
- * (FORM, SWAPPING, ROLL), so they don't depend on how the core unseals the key, and put the seams back when done.
+ * (TEST_FORM, TEST_SWAPPING, TEST_ROLL), so they don't depend on how the core unseals the key, and put the seams back when done.
  */
 final class DoorKeyTests {
     private DoorKeyTests() {}
@@ -25,11 +25,10 @@ final class DoorKeyTests {
     private static ServerPlayer bearer(GameTestHelper h, DoorUnsealed.Form form) {
         ServerPlayer p = DoorGameTests.player(h);
         p.setItemInHand(InteractionHand.MAIN_HAND, DoorGameTests.key());
-        DoorKeyStats.FORM = who -> who == p ? form : DoorUnsealed.Form.SEALED;
-        DoorKeyStats.SWAPPING = who -> false;
-        DoorKeyStats.ROLL = () -> 1.0;                                             // no crits unless a test asks
+        DoorKeyStats.TEST_FORM.put(p.getUUID(), form);
+        DoorKeyStats.TEST_ROLL.put(p.getUUID(), 1.0);                                             // no crits unless a test asks
         h.addCleanup(ok -> {
-            DoorKeyStats.resetSeams();
+            DoorKeyStats.resetSeams(p);
             DoorKeyStats.clear(p);
             DoorKeyStats.forgetAll();
             DoorThrust.forgetAll();
@@ -75,11 +74,11 @@ final class DoorKeyTests {
         p.setItemInHand(InteractionHand.MAIN_HAND, DoorGameTests.key());
         DoorKeyStats.apply(p);
         h.assertTrue(DoorKeyStats.applied(p), "Back in the main hand: on again");
-        DoorKeyStats.FORM = who -> DoorUnsealed.Form.PANTS;
+        DoorKeyStats.TEST_FORM.put(p.getUUID(), DoorUnsealed.Form.PANTS);
         DoorKeyStats.apply(p);
         h.assertTrue(!DoorKeyStats.applied(p) && near(p.getAttributeValue(Attributes.ATTACK_SPEED), speed, 1e-6),
                 "PANTS form: the key's stats are off");
-        DoorKeyStats.FORM = who -> DoorUnsealed.Form.SEALED;
+        DoorKeyStats.TEST_FORM.put(p.getUUID(), DoorUnsealed.Form.SEALED);
         DoorKeyStats.apply(p);
         h.assertTrue(!DoorKeyStats.applied(p), "Sealed: neutral stats");
         h.succeed();
@@ -88,7 +87,7 @@ final class DoorKeyTests {
     /** During the swap the modifiers stay (no flicker) but nothing else of the key works. */
     static void swapPauses(GameTestHelper h) {
         ServerPlayer p = bearer(h, DoorUnsealed.Form.KEY);
-        DoorKeyStats.SWAPPING = who -> true;
+        DoorKeyStats.TEST_SWAPPING.add(p.getUUID());
         DoorKeyStats.apply(p);
         h.assertTrue(DoorKeyStats.applied(p), "The stats stay on through the swap");
         h.assertTrue(!DoorKeyStats.active(p), "But the key isn't active while swapping");
@@ -124,7 +123,7 @@ final class DoorKeyTests {
         plain.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), before);
         float lostPlain = startPlain - plain.getHealth();
 
-        DoorKeyStats.FORM = who -> who == p ? DoorUnsealed.Form.KEY : DoorUnsealed.Form.SEALED;
+        DoorKeyStats.TEST_FORM.put(p.getUUID(), DoorUnsealed.Form.KEY);
         float startKeyed = keyed.getHealth();
         keyed.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(p), before);
         float lostKeyed = startKeyed - keyed.getHealth();
@@ -200,9 +199,9 @@ final class DoorKeyTests {
         h.assertTrue(!DoorThrust.strike(p, z, 6f, door) && z.getHealth() == start, "Moved away from the door: the blow misses");
         z.setPos(door.x, door.y, door.z);
 
-        DoorKeyStats.FORM = who -> DoorUnsealed.Form.PANTS;
+        DoorKeyStats.TEST_FORM.put(p.getUUID(), DoorUnsealed.Form.PANTS);
         h.assertTrue(!DoorThrust.strike(p, z, 6f, door) && z.getHealth() == start, "Left KEY form: the blow misses");
-        DoorKeyStats.FORM = who -> who == p ? DoorUnsealed.Form.KEY : DoorUnsealed.Form.SEALED;
+        DoorKeyStats.TEST_FORM.put(p.getUUID(), DoorUnsealed.Form.KEY);
 
         h.assertTrue(DoorThrust.strike(p, z, 6f, door) && z.getHealth() < start, "In reach and in KEY form: it lands");
         h.assertTrue(DoorThrust.hits(p) == 0, "The second blow doesn't count toward the next door");

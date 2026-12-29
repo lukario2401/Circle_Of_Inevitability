@@ -174,11 +174,11 @@ final class DoorUnsealedDownsideTests {
             }
         Vec3 target = h.absoluteVec(new Vec3(8.5, 1, 8.5));
         int sealedMisses = 0, unsealedMisses = 0;
-        for (int seed = 0; seed < 400; seed++) {
+        for (int seed = 0; seed < 400; seed++) {              // (spread out: the first rolls of seeds 0, 1, 2... are all alike)
             boolean a = DoorLostCoordinates.roll(p, sl, target, 2, DoorLostCoordinates.scaled(DoorLostCoordinates.MISS_CHANCE, 1f),
-                    false, RandomSource.create(seed)).missed();
+                    false, RandomSource.create(seed * 0x9E3779B97F4A7C15L)).missed();
             boolean b = DoorLostCoordinates.roll(p, sl, target, 2, DoorLostCoordinates.scaled(DoorLostCoordinates.MISS_CHANCE, 1.5f),
-                    false, RandomSource.create(seed)).missed();
+                    false, RandomSource.create(seed * 0x9E3779B97F4A7C15L)).missed();
             if (a) sealedMisses++;
             if (b) unsealedMisses++;
             h.assertTrue(!a || b, "A door that misses sealed also misses unsealed (seed " + seed + ")");

@@ -24,7 +24,7 @@ public final class BigHits {
 
     /** True when 'amount' is at least 'floor' and at least 'shareOfMax' of 'target''s maximum health. */
     public static boolean is(LivingEntity target, float amount, float floor, float shareOfMax) {
-        return amount >= floor && amount >= target.getMaxHealth() * shareOfMax;
+        return amount >= floor && amount + 1.0E-3f >= target.getMaxHealth() * shareOfMax;   // 30% of 100 is 30.000002 in floats
     }
 
     /** The position of the block 'who' stands on (or the one under their feet when they are in the air). */

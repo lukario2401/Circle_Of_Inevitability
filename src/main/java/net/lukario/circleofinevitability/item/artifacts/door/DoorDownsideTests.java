@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.door;
 
+import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.artifacts.SealedArtifacts;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
 import net.minecraft.core.BlockPos;
@@ -216,6 +217,7 @@ final class DoorDownsideTests {
      * through: the attention drops to BANISHED_ATTENTION, it will not come back for a while, and its door closes.
      */
     static void manifestAndBanish(GameTestHelper h) {
+        TestKit.ticking(h, 24);                                                  // its door opens up to 16 blocks away
         ServerPlayer p = player(h);
         ServerLevel sl = h.getLevel();
         floor(h, 1, 1, 2);

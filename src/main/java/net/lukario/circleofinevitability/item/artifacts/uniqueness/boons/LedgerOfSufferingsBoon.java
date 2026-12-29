@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness.boons;
 
+import net.lukario.circleofinevitability.combat.Healing;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.OnlyInMode;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.UniquenessBoon;
 import net.lukario.circleofinevitability.item.artifacts.uniqueness.Wielder;
@@ -99,7 +100,7 @@ public final class LedgerOfSufferingsBoon implements UniquenessBoon, OnlyInMode.
             player.sendSystemMessage(Component.literal("The ledger is clean. There is nothing to redeem.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return 0;
         }
-        player.heal(total * healShare);
+        Healing.apply(player, total * healShare);                // a spell's healing: Made to Endure does not halve it
         Map<UUID, Float> owed = new LinkedHashMap<>();
         for (int i = 0; i < ledger.size(); i++) {
             CompoundTag line = ledger.getCompoundOrEmpty(i);
