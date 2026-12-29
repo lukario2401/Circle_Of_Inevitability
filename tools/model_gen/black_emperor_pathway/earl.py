@@ -5,7 +5,7 @@ import numpy as np
 
 import emblems as em
 from barbarian import great_fist
-from common import clumps, ground_cracks, ground_ring, shards, slabs_up, splash_star, stamp
+from common import clumps, ground_cracks, ground_ring, rings, shards, slabs_up, splash_star, stamp
 from kit import TAU, V, Thing, add, ball, ease, frames, front_to, lathe, lerp, lid, place, polar, shelf, states, unit
 
 earl = shelf('earl')
@@ -514,10 +514,13 @@ def seat():
 def stature_shadow():
     """Stature: dignity takes up room. The shadow that stands behind him, 5 blocks high, with a crown that he does not wear yet."""
     m = Thing('a shadow larger than whoever throws it')
-    for i, (y0, y1, half, d) in enumerate(((0, 12, 21, 3), (12, 24, 17, 3.4), (24, 36, 14.5, 3.8), (36, 46, 15.5, 4), (46, 54, 18, 4), (54, 58, 15, 3.4))):
-        m.brick(f'b{i}', (-half, y0, 9 - d), (half, y1, 9 + d), 'shadow_thin')
+    rings(m, 'b', [((0, 60, 8), 5, 4, 0), ((0, 56, 8.4), 15, 6, 0), ((0, 50, 8.6), 18.4, 7, 0), ((0, 40, 8.8), 15.4, 6.6, 0),
+                   ((0, 28, 9), 15.6, 7, 0), ((0, 14, 9.4), 19, 8.4, 0), ((0, 5, 10), 22.6, 9.6, 0)], 'shadow_thin', 14)
     for s in (-1, 1):
-        m.limb(f'a{s}', [(s * 17, 53, 8), (s * 23, 38, 7), (s * 20, 24, 3)], 4.6, 3.4, 'shadow_thin', 7, n=4)
+        m.limb(f'a{s}', [(s * 16.6, 52, 8), (s * 24, 38, 6), (s * 19, 26, -1)], 5, 3, 'shadow_thin', 8, n=7)
+    for i in range(15):                                                  # its hem runs out over the ground
+        p = polar((i + .5) / 15, 1) * (22, 0, 9.4) + (0, 6, 10)
+        m.limb(f'h{i}', [p, p + polar((i + .5) / 15, 2.4, -3.4), p + polar((i + .5) / 15, 7 + i * 5 % 4 * 2, -5.6)], 3.6, .4, 'shadow_thin', 5, n=3)
     ball(m, 'h', (0, 64, 8), 7.4, 'shadow', 9, 5, tall=1.15)
     m.crown('c', (0, 69, 8), 6.8, 14, look='shadow', trim='gold', gem='ember', spikes=9, sides=10)
     for s in (-1, 1):
@@ -525,7 +528,7 @@ def stature_shadow():
     for i in range(9):                                                   # ruled lines that bend round it
         y = 6 + i * 6
         half = 24 - abs(i - 3) * 1.2
-        pts = [V((x, y, 9 - 9 * math.exp(-(x / 13) ** 2))) for x in np.linspace(half, -half, 11)]
+        pts = [V((x, y, 9 - 10.6 * math.exp(-(x / 14) ** 2))) for x in np.linspace(half, -half, 11)]
         for j in range(10):
             m.slab(f'l{i}{j}', pts[j], pts[j + 1], .7, .5, (0, 0, -1), 'light_gold' if i % 2 else 'gold')
     return m

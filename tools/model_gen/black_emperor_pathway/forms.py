@@ -17,6 +17,7 @@ import math
 import numpy as np
 
 import emblems  # noqa: F401
+from common import rings
 from kit import TAU, V, Thing, add, ball, ease, frames, lathe, lerp, lid, place, polar, shelf, states, together, unit
 
 forms = shelf('forms')
@@ -24,21 +25,6 @@ NECK = 35.5                                                              # form_
 
 
 # ------------------------------------------------------------------ the parts of an ape
-
-def rings(m, name, rows, look, segs=12):
-    """A body of rings, the top one first: rows of (centre, half width, half depth, how far it leans to the front in degrees)."""
-    grid = []
-    for c, rx, rz, lean in rows:
-        a = math.radians(lean)
-        row = []
-        for s in range(segs):
-            t = s / segs * TAU
-            x, z = -math.sin(t) * rx, -math.cos(t) * rz
-            row.append(V(c, float) + V((x, z * math.sin(a), z * math.cos(a))))
-        grid.append(row)
-    m.skin(name, grid, look, lap=1.06, lap_h=1.05)
-    return grid
-
 
 def locks(m, name, places, size, seed, pics=('@curls_long', '@curls', '@curls_tip'), lay=.35):
     """Locks of curly hair. places: [(where, away from the body)]. lay: how far they stand off."""

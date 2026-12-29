@@ -308,7 +308,7 @@ def shadow(seed):
 @material
 def shadow_thin(seed):
     t = noise(7, seed)
-    return solid(t * .8, '030204', '09070C', '15121C', alpha=np.clip(.45 + t * .4, 0, 1))
+    return solid(t * .8, '030204', '09070C', '15121C', alpha=np.clip(.62 + t * .34, 0, 1))
 
 
 @material

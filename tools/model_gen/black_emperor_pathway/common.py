@@ -96,3 +96,18 @@ def splash_star(m, name, c, count, r0, r1, w, look, normal=(0, 0, -1), seed=0, t
         d = V((math.sin(a), math.cos(a), 0))
         k = 1 if i % 2 else .7 + .2 * rnd.rand()
         m.ray(f'{name}{i}', V(c, float) + d * r0, V(c, float) + d * (r0 + (r1 - r0) * k), w, look, thick, normal, parts=3)
+
+
+def rings(m, name, rows, look, segs=12):
+    """A body of rings, the top one first: rows of (centre, half width, half depth, how far it leans to the front in degrees)."""
+    grid = []
+    for c, rx, rz, lean in rows:
+        a = math.radians(lean)
+        row = []
+        for s in range(segs):
+            t = s / segs * TAU
+            x, z = -math.sin(t) * rx, -math.cos(t) * rz
+            row.append(V(c, float) + V((x, z * math.sin(a), z * math.cos(a))))
+        grid.append(row)
+    m.skin(name, grid, look, lap=1.06, lap_h=1.05)
+    return grid

@@ -219,7 +219,7 @@ Sizes are for scale 1. The front of every model looks to -Z.
 | `law_rest` | 1 | 1.5 x 1.7 x 0.4 | One of the nine laws nobody can deny, cut into stone: "Rest heals". |
 | `law_toll` | 1 | 1.5 x 1.7 x 0.4 | One of the nine laws nobody can deny, cut into stone: "Everyone is free to go". |
 | `seat` | 2 | 1.4 x 1.9 x 1.4 | Have a Seat: the chair that comes up out of the ground under somebody. Its seat is at half a block. Frames 0 comes, 1 stands. |
-| `stature_shadow` | 1 | 3.2 x 5.2 x 1.0 | Stature: dignity takes up room. The shadow that stands behind him, 5 blocks high, with a crown that he does not wear yet. |
+| `stature_shadow` | 1 | 4.3 x 5.3 x 2.7 | Stature: dignity takes up room. The shadow that stands behind him, 5 blocks high, with a crown that he does not wear yet. |
 | `above` | 2 | 1.4 x 0.5 x 1.4 | Above It All: what he stands on when there is nothing to stand on: a round of ruled light. Frames 0 1. |
 | `not_quite` | 1 | 3.4 x 1.1 x 0.1 | Not Quite Fatal: a stamp over the blow that would have killed him. |
 
