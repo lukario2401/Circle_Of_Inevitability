@@ -50,6 +50,9 @@ Nothing needs registering. Call them from your ability method. The 3D models the
 | Fog over one player's view (the distance and the sky lost in a colour) | [`FogVeil`](#fogveil-fog-over-one-players-view) | `combat/` |
 | A player sees no further than so many blocks, whoever lives beyond only an outline (a price paid in sight, eyes taken, a dark that milk does not wash off) | [`SightLimit`](#sightlimit-they-see-no-further-than-this) | `combat/` |
 | A small counter next to the hotbar ("[sigil] Order 4/9") | [`HudCounter`](#hudcounter-a-small-counter-next-to-the-hotbar) | `combat/` |
+| A row of small pictures over the hearts (seven stars, charges as signs) | [`HudRow`](#hudrow-a-row-of-small-pictures-over-the-hearts) | `combat/` |
+| A display that only some players see | [`Eyes`](MODEL_FX.md#eyes-who-sees-it) | `particles/fx/` |
+| A command that shows every look of a Pathway | [`FxGallery`](MODEL_FX.md#a-whole-pathway-of-models-modelshelf-fxgallery-shelfcheck) | `particles/fx/` |
 | Ground that keeps doing something to whoever stands on it, worse the longer they stay (cursed land, a healing circle, an aura) | [`Zone`](#zone-ground-that-keeps-doing-something) | `combat/` |
 | A hidden spot that springs once when an enemy steps on it (a snare, a mine, a rune) | [`Trap`](#trap-a-hidden-spot-that-springs-once) | `combat/` |
 | A shell round a spot that enemies and their projectiles cannot cross, and that shelters allies inside (a dome of light, a barrier, a cage) | [`Dome`](#dome-a-shell-that-holds-a-line) | `combat/` |
@@ -759,6 +762,19 @@ HudCounter.hide(player, "my_pathway_charges");
 - `max` 0 or less shows the number alone (`Charges 3`). The color is the number's (0xRRGGBB); the word is grey.
 - It stays until you `hide` it or the player logs out. It only **shows**: what the number does is yours.
 - `HudTimer` is on the right of the hotbar and counts down by itself; `HudCounter` is on the left and changes only when you send it.
+
+### HudRow: a row of small pictures over the hearts
+
+For whatever reads better as a row of signs than as a number: seven stars for seven authorities, three broken chains out of five, the last four powers somebody used.
+
+```java
+HudRow.show(player, "my_pathway_chains", 11, "my_pathway/chain_broken", "my_pathway/chain_broken", "my_pathway/chain");   // pictures under textures/gui/, "" = a gap
+HudRow.hide(player, "my_pathway_chains");
+```
+
+- The first text is its **name**: showing it again replaces it, so call `show` whenever one of the pictures changes. Several rows stand above one another, the oldest lowest.
+- The number is how large each picture is drawn, in screen pixels (the hearts are 9). 32 pictures at most.
+- It stays until you `hide` it or the player logs out. The seven stars of the Door pathway (`DoorHud.stars`) are one of these.
 
 ---
 

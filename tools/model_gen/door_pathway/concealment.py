@@ -107,7 +107,7 @@ def window():
     c = (0, 18, 0)
     m.loop('f', c, 15, 2.4, 'brass', deep=2.6, segs=24)
     m.loop('g', (0, 18, -1), 13.6, .6, 'brass_bright', deep=1, segs=24)
-    m.disc('v', (0, 18, .4), 14, '@sky_ground', segs=16)
+    m.panel('v', (0, 18, .4), (0, 1, 0), (0, 0, -1), 28.4, 28.4, '@sky_ground', '@sky_ground')
     for q in (0, 1):
         m.star(f's{q}', (0, 18, -.4), 14, 'brass', w=2.2, thick=.8, spin=q * TAU / 8, parts=3)
     m.stud('n', (0, 18, -1), 1.8, 'starlight')

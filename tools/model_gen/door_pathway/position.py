@@ -244,7 +244,7 @@ def veil():
     def build(m, f):
         k = (.1, .55, .9, 1)[f]
         c, r = V((0, 25, 0)), 22.0 * k
-        m.disc('v', c + (0, 0, .4), r * .97, '@sky_ground', segs=18)
+        m.panel('v', c + (0, 0, .4), (0, 1, 0), (0, 0, -1), r * 1.96, r * 1.96, '@sky_ground', '@sky_ground')
         m.loop('b', c, r, 1.8 * k + .2, 'brass', deep=2.2, segs=26)
         m.loop('d', c + (0, 0, -.8), r * 1.09, .6, 'position_light', deep=.6, segs=26, wave=lambda t: 1 + .02 * math.sin(t * TAU * 6 + f))
         n = 20                                                         # gauze drawn aside, in folds along the rim

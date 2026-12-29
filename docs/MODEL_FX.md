@@ -281,6 +281,17 @@ private static final ModelFx HAND = ModelFx.of("ferry_man/skeletal_hand_grasp")
 - `.smooth()` needs steps made of the same cubes in the same order (point 2 above). Steps that don't match just jump. Keep each cube's turn between two steps at 45 degrees or less, or it looks squashed half way.
 - Test it: `/particle circle_of_inevitability:model{model:"circle_of_inevitability:model_fx/ferry_man/skeletal_hand_grasp",frames:5,smooth:1b,glow:1b,lifetime:100,pivot:[8.0,-16.0,8.0],keys:[{tick:20,frame:4f},{tick:60,frame:4f},{tick:80,frame:0f}]} ~ ~1 ~ 0 0 0 0 1`
 
+**What only breathes, turns or flickers needs no keys.** It runs through its frames by itself, for as long as it stays (keys can still move, turn and scale it meanwhile):
+
+| Call | What it does | For frames that |
+|---|---|---|
+| `.swings(6)` | There and back again, 6 ticks for each step | breathe, sway, flicker. It always fits |
+| `.loops(6)` | Over and over; from the last frame it glides on to the first | are the steps of one round movement: frame f of n stands at `sin(f / n * a whole turn)` |
+| `.laps(6)` | Over and over; the last frame **is** the first again, so there is no step between them | move by one spoke, one link, one Door: build n + 1 frames, the last looks exactly like the first |
+| `.loopFrom(8, 2, 3)` after one of them | Only from tick 8 on, and only between the frames 2 and 3 | come first and stir then: `.key(8, pose().frame(2)).swings(6).loopFrom(8, 2, 3)` opens a gate and lets it shimmer |
+
+For something round that only has to turn, `.spin(degrees)` is enough, without any frames.
+
 ## 5. Play it
 
 Works from server code (everyone nearby sees it). Call it inside your ability method:
@@ -331,6 +342,8 @@ A tagged model that is **not** stuck to an entity can be removed early too: `Par
 
 **On the head.** `modelOnHead` is for what the head wears. It follows the head left and right and up and down (it nods around the neck, as a head does), and it sits on top of the head however tall the entity is or stands, so it comes down with a player who sneaks. Instead of an offset it takes one number, the blocks above the top of the head: `0` rests on it, `0.4` floats over it (a halo), a negative number brings it down in front of the face (a mask). The wearer does not see it in first person, like a helmet. Everyone else does, and so does the wearer in third person (F5). `.seenByWearer()` on the model shows it to the wearer too, for what is held in front of the eyes on purpose; `ParticleShapes.modelInFront(sl, MODEL, player, ahead, below)` does that for a model whose top is its front (a lance, as `Shot` and `modelAlong` use them), pointing where they look. What is stuck to someone concealed is hidden too, unless the model has `.shownWhileHidden()`.
 
+**For some players only.** [`Eyes`](#eyes-who-sees-it) shows any of this to everybody, or only to those who may see it.
+
 Models are sent to every player within 512 blocks, so a big one (a meteor, a falling blade) is seen from far away. The small 2D particles and slash trails are still only sent within 32 blocks.
 
 Two things about how they are drawn: a model is drawn before water and stained glass, so its aura can look dimmer where water is behind it in the picture, and model textures get no smaller copies for the distance, so a finely patterned one can shimmer a little far away.
@@ -344,6 +357,33 @@ Changing something per cast is just another copy:
 ```java
 ParticleShapes.model(sl, RUNE.scale(3f).lifetime(100), position, yaw, 0f, 0f);
 ```
+
+### Eyes: who sees it
+
+A seam round a hidden place, a mark on your prey, a line that only you can read: write the display once, and say at the call who sees it. `Eyes` (`particles/fx/`) has everything a display needs, models, particles and sounds, and hands them only to those eyes.
+
+```java
+static void hiddenDoor(Eyes eyes, Vec3 at, float yaw, int ticks, String tag) {
+    eyes.at(DOOR.lifetime(ticks).tag(tag), at, yaw);
+    eyes.about(DUST, at.add(0, 1, 0), 1, 2, 10);
+    eyes.sound(at, ModSounds.MY_DOOR.get(), 1f, 1f);
+}
+
+hiddenDoor(Eyes.all(sl), at, yaw, 60, tag);              // everybody
+hiddenDoor(Eyes.only(player, friend), at, yaw, 60, tag); // only these two
+```
+
+| Call | What it does |
+|---|---|
+| `at(fx, spot, yaw)`, `facing(fx, spot, direction)` | Stands somewhere; or has its front along a direction, tipped with it |
+| `on(fx, one, offset, yaw)`, `worn(fx, one, above)`, `held(fx, one, above)`, `onHead(fx, one, above)` | Stuck to a body; round it and turning with it (whoever wears it does not have it in their face); the same for something small in their hands (they see it too); on the head |
+| `over(fx, one, above, viewer)` | Over the head, its front to `viewer` |
+| `circling(fx, one, middle, begins, far, degrees, ticks)` | Round and round a body: a planet, a guard, a moth |
+| `between(ray, from, to)` | A model one block long that points to its front, stretched from here to there: rays, ropes, threads |
+| `along(piece, length, from, to)`, `ringOf(wall, centre, radius, width)` | Pieces end to end (a trail), or side by side in a ring (the edge of a field) |
+| `clear(spot or one, tag)`, `move(tag, to, direction)` | Takes tagged models away early; moves them |
+| `burst`, `cone`, `about`, `ring`, `line`, `particle` | Dust: outward, into a direction, strewn about, a ring, a line, one |
+| `sound(at, ...)`, `soundInTheirEars(...)`, `later(ticks, action)` | A sound there; beside the ears of everybody who is to see it; the same moment a little later |
 
 ### Doing something when the animation reaches a point
 
@@ -642,6 +682,12 @@ Three parts are worth using for other Pathways too:
 
 Statuses: `DarknessPathwayFx.status(player, Status.MANTLE, ticks)` shows the picture above the hotbar and a `HudTimer`; `statusEnd(...)` takes both away.
 
+### Door (new): models, displays, sounds
+
+346 models, 192 icons and 133 sounds for the new Door pathway, and one ready display for each thing it does: [EFFECTS.md](pathways/door_pathway/EFFECTS.md) (what to call for each entry of each key, and when it strikes) and [MODELS.md](pathways/door_pathway/MODELS.md) (every single model, and how to add one). `/doorpathwayfx` shows them in game.
+
+Useful for other Pathways as they are: the standing Doors (`DoorsFx.stands`), the locks over a head (`LocksFx`), a cage, a dome and a labyrinth (`SealsFx`), gates to other places (`SpaceFx.wander`), a padlock that falls over a sign (`SealsFx.sealAway`).
+
 ### Black Emperor (new): models
 
 222 models for the new Black Emperor pathway, made before its abilities: [the list, the worn forms and how to add one](pathways/black_emperor/MODELS.md). `BlackEmperorModels.of("throne")` gives one of them ready to play, `/blackemperorfx` shows them in game.
@@ -892,6 +938,41 @@ Each model's JSON `"credit"` says what it is, how big it is at scale 1, its pivo
 `EternalAeonFx` (in `beyonder_characteristics/eternal_aeon/`) holds every model, picture and icon the Eternal Aeon design calls for (Dance, Ritual Spells, Contract Book, Endurance, River of Fate, The Circle, Past/Present/Future, the Fate Fragments and the four shapes of the Mythical Creature Form), with a few small helpers (`sigilOnChest`, `circleRound`, `fragment`, `giant`, `river`, `fateLine`, `flash`, `floor`, `unfold`). The abilities are not written yet. Everything is generated by `tools/model_gen/eternal_aeon/generate.py` (same arguments as the Death Pathway's; parts `models,pictures,icons`). See "Models and icons" in [ETERNAL_AEON.md](pathways/eternal_aeon/ETERNAL_AEON.md).
 
 **See them in game** (cheats on): `/eternalaeonfx lineup` (every box model in rows in front of you), `/eternalaeonfx all`, or `/eternalaeonfx circle_ring` (TAB lists the names).
+
+## A whole Pathway of models: ModelShelf, FxGallery, ShelfCheck
+
+Three helpers for whoever makes the looks of a Pathway. The new Door pathway uses all of them.
+
+**`ModelShelf`** reads the catalogue that a generator writes (`assets/circle_of_inevitability/<pathway>_models.txt`, one line for each model: name, shelf, frames, size, look). From then on a model is only its name, with the right frames, smoothing and light already set:
+
+```java
+public static final ModelShelf SHELF = ModelShelf.read("door_pathway");
+
+SHELF.run("blink", 10)                     // every frame once in 10 ticks, then gone      (back: last to first)
+SHELF.through("room_breaks", 20, 1, 4)     // from one frame to another
+SHELF.still("lock_door", 2, 40)            // only this frame
+SHELF.living("wander_nether", 200, 8)      // stirs for as long as it stays, 8 ticks a step (turning: onward; laps: the last frame is the first)
+SHELF.comes("cage_wall", 8, 200)           // first to last frame within 8 ticks, and stays
+SHELF.comesAlive("wander_end", 10, 2, 200, 8)   // the same, and then stirs from frame 2 on
+SHELF.opens("half_door", 6, 40)            // opens, stays open, shuts at the end
+SHELF.set("locks_open").show(eyes, fx -> fx.lifetime(40), at, yaw)   // models that belong over each other
+```
+
+All of them are ordinary `ModelFx`, so `.scale(...)`, `.key(...)`, `.tag(...)` go on from there. A name that does not exist throws at once.
+
+**`FxGallery`** makes the command that shows it all, before there is any ability. One line for each display:
+
+```java
+static final FxGallery GALLERY = FxGallery.named("doorpathwayfx").models(DoorModels.SHELF)
+        .group("key5")
+        .show("blink", 25, s -> SpaceFx.blink(s.eyes(), s.spot(), s.near(2, 4)));     // its name, how long it takes, what it does
+
+@SubscribeEvent public static void onRegisterCommands(RegisterCommandsEvent event) { GALLERY.register(event); }
+```
+
+`/doorpathwayfx blink`, `/doorpathwayfx key5`, `/doorpathwayfx all`, `/doorpathwayfx model <a model, a set, a shelf or all>`, `/doorpathwayfx stop` (it also takes away what still stands and carries the scene's tag). The scene `s` has the viewer, the nearest creature (`s.target()`), a spot six blocks ahead (`s.spot()`, `s.near(forward, right)`), and a tag of its own.
+
+**`ShelfCheck`** finds in a game test what was forgotten: `ShelfCheck.models(SHELF)` (every frame, every texture, every set) and `ShelfCheck.pictures("ability_menus/my_pathway/", names)`. For sounds there is [`PathwaySounds`](SPELL_KIT.md#pathwaysounds-what-was-forgotten). `DoorModelGameTests` uses all three and plays the whole gallery.
 
 ## Tricks worth copying
 

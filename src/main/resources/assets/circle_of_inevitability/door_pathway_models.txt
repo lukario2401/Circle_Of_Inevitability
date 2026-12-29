@@ -2,7 +2,12 @@
 # name shelf frames smooth width height depth bottom (blocks) look (g glows, u unshaded, s see-through)
 ban_door doors 5 1 2.37 2.94 1.99 -0.14 -
 body_door doors 4 1 1.12 1.39 1.23 -0.7 gu
-door_breaks doors 5 1 3.41 3.98 1.9 -1.47 -
+door_breaks_golem doors 5 1 3.42 4.0 1.9 -1.48 -
+door_breaks_nail doors 5 1 3.41 3.98 1.9 -1.47 -
+door_breaks_nested doors 5 1 3.4 3.96 1.9 -1.47 gu
+door_breaks_pattern doors 5 1 3.41 3.99 1.9 -1.48 -
+door_breaks_plain doors 5 1 3.4 3.96 1.9 -1.47 -
+door_breaks_star doors 5 1 3.41 3.99 1.9 -1.48 gu
 door_drawn doors 5 1 1.63 2.44 0.09 -0.0 gu
 door_glows doors 3 1 2.13 3.16 0.11 -0.08 gu
 door_golem_1 doors 5 1 2.15 2.78 1.63 -0.11 -

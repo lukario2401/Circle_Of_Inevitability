@@ -22,8 +22,8 @@ public final class TricksFx {
 
     /** Flash: white light bursts out of the hand. */
     public static void flash(Eyes eyes, LivingEntity who) {
-        Vec3 at = hand(who, eyes).add(who.getLookAngle().scale(.6));
-        eyes.facing(SHELF.run("flash", 12).scale(1.4f), at, who.getLookAngle());
+        Vec3 at = hand(who, eyes).add(who.getLookAngle().scale(2.4));                               // far enough off not to blind who does it
+        eyes.facing(SHELF.run("flash", 12).scale(1.2f), at, who.getLookAngle());
         eyes.cone(STAR.size(.2f), at, who.getLookAngle(), 80, 20, .15, .6);
         DoorSounds.play(eyes, at, "flash", 1f, 1f);
     }

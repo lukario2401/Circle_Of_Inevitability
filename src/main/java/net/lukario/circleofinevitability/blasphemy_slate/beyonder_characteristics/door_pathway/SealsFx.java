@@ -80,11 +80,11 @@ public final class SealsFx {
 
     /** What a Starlight Seal can shut in a body. The id is the last part of the model seal_ and of the icon seal_. */
     public enum BodySeal {
-        SIGHT("sight", "Sight", true, -.35), HEARING("hearing", "Hearing", true, -.35), VOICE("voice", "Voice", true, -.35), HANDS("hands", "Hands", false, 0),
-        FEET("feet", "Feet", false, 0), WOUNDS("wounds", "Wounds", false, 0), SOUL("soul", "Soul", true, .1);
+        SIGHT("sight", "Sight", true, -.25), HEARING("hearing", "Hearing", true, -.1), VOICE("voice", "Voice", true, -.27), HANDS("hands", "Hands", false, 0),
+        FEET("feet", "Feet", false, 0), WOUNDS("wounds", "Wounds", false, 0), SOUL("soul", "Soul", true, .4);
 
         public final String id, title;
-        /** Worn on the head (its height counts from the top of it) or round the body (from the feet). */
+        /** Worn on the head (its height counts from the eyes) or round the body (from the feet). */
         private final boolean head;
         private final double above;
 
@@ -127,7 +127,7 @@ public final class SealsFx {
     /** Only the seal on the body. */
     public static void sealLook(Eyes eyes, LivingEntity target, BodySeal seal, int ticks, String tag) {
         ModelFx fx = SHELF.living("seal_" + seal.id, ticks, 6).tag(tag);
-        if (seal.head) eyes.onHead(fx.scale(wideSize(target)), target, seal.above);
+        if (seal.head) eyes.onHead(fx.scale(wideSize(target)), target, target.getEyeHeight() - target.getBbHeight() + seal.above * wideSize(target));
         else eyes.worn(fx.scale(bodySize(target)), target, 0);
     }
 
@@ -305,7 +305,7 @@ public final class SealsFx {
 
     /** The ball in your hand. */
     public static void sphereHeld(Eyes eyes, LivingEntity caster, int ticks, String tag) {
-        eyes.worn(SHELF.living("dark_sphere", ticks, 6).tag(tag).key(0, pose().right(-.42f).forward(.5f)), caster, caster.getBbHeight() * .55);
+        eyes.held(SHELF.living("dark_sphere", ticks, 6).scale(.55f).tag(tag).key(0, pose().right(-.42f).forward(.85f)), caster, caster.getBbHeight() * .62);
     }
 
     /** How long it flies. */

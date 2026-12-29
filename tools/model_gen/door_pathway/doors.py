@@ -167,9 +167,10 @@ def door_glows():
     return frames('the light round the Door you will come out of', 3, build)
 
 
-@doors
-def door_breaks():
-    """A standing Door is broken: it cracks, comes apart in pieces of wood and light, and the light goes out. Frames 0 to 4."""
+def _breaks(look):
+    from common import LOOKS_OF_DOORS
+    k = LOOKS_OF_DOORS[look]
+
     def build(m, f):
         t = (0, .12, .4, .75, 1.15)[f]
         rnd = np.random.RandomState(12)
@@ -183,21 +184,25 @@ def door_breaks():
                 spin = (rnd.rand(3) - .5) * 260 * t
                 with m.turned(place(tuple(p), *spin)):
                     u1, v1 = 1 - i / 3, 1 - j / 5
-                    pic = ('@leaf_pattern', u1 - 1 / 3, v1 - .2, u1, v1)
-                    m.brick(f'p{i}{j}', (-2.62, -3.25, -.8), (2.62, 3.25, .8), 'wood_night_edge', {'north': pic, 'south': (pic[0], pic[3], pic[2], pic[1], pic[4])})
+                    pic = (k['leaf'], u1 - 1 / 3, v1 - .2, u1, v1)
+                    m.brick(f'p{i}{j}', (-2.62, -3.25, -.8), (2.62, 3.25, .8), k['edge'], {'north': pic, 'south': (pic[0], pic[3], pic[2], pic[1], pic[4])})
         for i, (a, b) in enumerate((((9.4, 0, 0), (9.4, 17, 0)), ((9.4, 17, 0), (9.4, 34, 0)), ((9.4, 34.5, 0), (0, 34.5, 0)), ((0, 34.5, 0), (-9.4, 34.5, 0)), ((-9.4, 34, 0), (-9.4, 17, 0)), ((-9.4, 17, 0), (-9.4, 0, 0)))):
             a, b = V(a, float), V(b, float)
             c = (a + b) / 2
             p = c + unit(c - (0, 14, 0)) * 13 * t - V((0, 12 * t * t, 0))
             with m.turned(place(tuple(p), z=(rnd.rand() - .5) * 170 * t, x=(rnd.rand() - .5) * 150 * t)):
-                m.slab(f'f{i}', (b - a) / 2, (a - b) / 2, 2.8, 4, (0, 0, -1), 'wood_night', ext=.6 * (1 - min(1, t)))
-        k = max(.02, (1, 1.1, .8, .4, .02)[f])
-        m.panel('y', (0, 16, 1.6), (0, 1, 0), (0, 0, -1), 15.6 * k, 32 * k, '@way_light', '@way_light')
+                m.slab(f'f{i}', (b - a) / 2, (a - b) / 2, k['bar'], 4, (0, 0, -1), k['frame'], ext=.6 * (1 - min(1, t)))
+        size = max(.02, (1, 1.1, .8, .4, .02)[f])
+        m.panel('y', (0, 16, 1.6), (0, 1, 0), (0, 0, -1), 15.6 * size, 32 * size, '@way_light', '@way_light')
         for i in range(8):
             a = i / 8 * TAU
             d = V((math.sin(a), math.cos(a), -.5))
-            m.ray(f'r{i}', V((0, 16, 0)) + d * (3 + t * 6), V((0, 16, 0)) + d * (3.4 + 17 * min(1, t * 2.4) * (1.2 - t if t < 1.1 else .05)), 2.2 * k, 'starlight', .5, (0, 0, -1), parts=2)
+            m.ray(f'r{i}', V((0, 16, 0)) + d * (3 + t * 6), V((0, 16, 0)) + d * (3.4 + 17 * min(1, t * 2.4) * (1.2 - t if t < 1.1 else .05)), 2.2 * size, 'starlight', .5, (0, 0, -1), parts=2)
     return frames('a standing Door that breaks', 5, build)
+
+
+for _look in dict.fromkeys(row[1] for row in STANDING):                # one for each look of a standing Door
+    add(doors, 'door_breaks_' + _look, lambda look=_look: _breaks(look), f'A standing Door ({SAYS[_look].split(":")[0].split(",")[0]}) is broken: it cracks, comes apart in pieces of itself and light, and the light goes out. Frames 0 to 4.')
 
 
 @doors
@@ -464,7 +469,7 @@ def peephole():
         for i in range(8):
             t = i / 8 * TAU
             m.stud(f'n{i}', (math.sin(t) * 4.6, math.cos(t) * 4.6, -1.1), .42, 'brass_bright')
-        m.disc('v', (0, 0, .5), 3.9, '@sky_ground', segs=12)
+        m.panel('v', (0, 0, .5), (0, 1, 0), (0, 0, -1), 7.9, 7.9, '@sky_ground', '@sky_ground')
         m.disc('l', (0, 0, -.1), 3.7, 'glass', segs=12)
         with m.hinged((-3.9, 0, -1.0), a):
             m.disc('d', (0, 0, -1.35), 3.7, 'wood_night', segs=12)
@@ -481,7 +486,7 @@ def peephole_hand():
     def build(m, f):
         z = (-3, -9, -11)[f]
         m.loop('r', (0, 0, 0), 4.5, 1.2, 'brass', deep=1.8, segs=16)
-        m.disc('v', (0, 0, .3), 4.0, '@way_light', segs=12)
+        m.panel('v', (0, 0, .3), (0, 1, 0), (0, 0, -1), 6.2, 6.2, '@way_light', '@way_light')
         m.limb('a', [(0, 0, .3), (0, .4, z * .5), (0, 0, z)], 2.4, 1.7, 'robe', 8, n=3)
         m.limb('c', [(0, 0, z + .8), (0, 0, z - .4)], 2.1, 2.0, 'brass', 8, n=1)
         m.fist('h', (0, 0, z - .4), (0, .05, -1), (0, -1, 0), 6.4, 'glove', (.25, .05, .8)[f], 1.0, 1, None)

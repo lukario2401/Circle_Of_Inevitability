@@ -78,7 +78,7 @@ public final class DoorFxPreview {
                 })
                 .show("door_breaks", 45, s -> {
                     DoorsFx.stands(s.eyes(), DoorsFx.standing(9, 3), s.spot(), s.back(), 60, s.tag());
-                    s.later(20, () -> DoorsFx.breaks(s.eyes(), s.spot(), s.back(), s.tag()));
+                    s.later(20, () -> DoorsFx.breaks(s.eyes(), DoorsFx.standing(9, 3), s.spot(), s.back(), s.tag()));
                 })
                 .show("emblem", 60, s -> {
                     DoorsFx.stands(s.eyes(), DoorsFx.standing(0, 1), s.spot(), s.back(), 60, s.tag());
@@ -418,7 +418,7 @@ public final class DoorFxPreview {
                     ConcealmentFx.shell(Eyes.only(s.you()), s.target(), 30, s.tag());
                     s.later(35, () -> ConcealmentFx.doorsWithinDoors(s.eyes(), s.target(), 4, 6, 50, s.tag()));
                     s.later(60, () -> {
-                        ConcealmentFx.layerBreaks(s.eyes(), s.target(), s.you().position());
+                        ConcealmentFx.layerBreaks(s.eyes(), s.target(), 4, s.you().position());
                         ConcealmentFx.doorsWithinDoors(s.eyes(), s.target(), 4, 5, 25, s.tag());
                     });
                 })

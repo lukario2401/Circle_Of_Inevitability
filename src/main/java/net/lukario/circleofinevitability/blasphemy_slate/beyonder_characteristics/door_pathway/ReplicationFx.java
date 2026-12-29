@@ -14,6 +14,9 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
  */
 public final class ReplicationFx {
 
+    /** How large the book is before you: large enough to see it, small enough to see past it. */
+    private static final float BOOK = .42f;
+
     private ReplicationFx() {}
 
     /** The pages of the book: what they hold decides their colour. The id is the last part of the model page_ and the picture page_ (textures/gui/door_pathway). */
@@ -31,14 +34,14 @@ public final class ReplicationFx {
     }
 
     private static Vec3 bookSpot(LivingEntity who) {
-        return who.position().add(ahead(who.getYRot(), .95)).add(0, who.getBbHeight() * .62, 0);
+        return who.position().add(ahead(who.getYRot(), 1.25)).add(0, who.getBbHeight() * .55, 0);
     }
 
     /** Record: the book opens before you and the pen waits, for 'ticks'. */
     public static void records(Eyes eyes, LivingEntity who, int ticks, String tag) {
         Vec3 offset = bookSpot(who).subtract(who.position());
-        eyes.on(SHELF.of("book").scale(.6f).lifetime(ticks).fade(2, 6).tag(tag).key(0, pose().frame(0)).key(8, pose().frame(3), Ease.OUT).swings(10).loopFrom(8, 3, 4), who, offset, who.getYRot() + 180f);
-        eyes.on(SHELF.living("pen", ticks, 3).scale(.6f).delay(6).tag(tag), who, offset.add(0, .12, 0), who.getYRot() + 180f);
+        eyes.on(SHELF.of("book").scale(BOOK).lifetime(ticks).fade(2, 6).tag(tag).key(0, pose().frame(0)).key(8, pose().frame(3), Ease.OUT).swings(10).loopFrom(8, 3, 4), who, offset, who.getYRot() + 180f);
+        eyes.on(SHELF.living("pen", ticks, 3).scale(BOOK).delay(6).tag(tag), who, offset.add(0, .08, 0), who.getYRot() + 180f);
         DoorSounds.play(eyes, bookSpot(who), "book_opens", 1f, 1f);
     }
 
@@ -50,7 +53,7 @@ public final class ReplicationFx {
         Vec3 to = bookSpot(who);
         eyes.facing(SHELF.living("page_flies", PAGE_ARRIVES + 2, 3).color(page == Page.WHITE ? 0xFFFFFFFF : page.argb).key(PAGE_ARRIVES, pose().forward((float) from.distanceTo(to)), Ease.IN_OUT), from, to.subtract(from));
         eyes.later(PAGE_ARRIVES, () -> {
-            eyes.at(SHELF.run("recorded", 24).scale(.6f), to.add(0, .1, 0), who.getYRot() + 180f);
+            eyes.at(SHELF.run("recorded", 24).scale(BOOK), to.add(0, .1, 0), who.getYRot() + 180f);
             eyes.burst(PAGE, to, 5, .03, .08);
             eyes.burst(INK_DROP, to, 6, .04, .1);
             DoorSounds.play(eyes, to, "recorded", 1f, 1f);
@@ -60,7 +63,7 @@ public final class ReplicationFx {
 
     /** The power was too strong to keep: the page tears. */
     public static void recordFails(Eyes eyes, LivingEntity who) {
-        eyes.at(SHELF.run("record_fails", 24).scale(.7f), bookSpot(who).add(0, .8, 0), who.getYRot() + 180f);
+        eyes.at(SHELF.run("record_fails", 24).scale(.5f), bookSpot(who).add(0, .6, 0), who.getYRot() + 180f);
         eyes.burst(INK_DROP, bookSpot(who).add(0, .6, 0), 12, .04, .12);
         DoorSounds.play(eyes, bookSpot(who), "record_fails", 1f, 1f);
     }
@@ -68,13 +71,13 @@ public final class ReplicationFx {
     /** The book shuts and is gone. */
     public static void bookShuts(Eyes eyes, LivingEntity who, String tag) {
         eyes.clear(who, tag);
-        eyes.at(SHELF.back("book", 10).scale(.6f), bookSpot(who), who.getYRot() + 180f);
+        eyes.at(SHELF.back("book", 10).scale(BOOK), bookSpot(who), who.getYRot() + 180f);
         DoorSounds.play(eyes, bookSpot(who), "replication", .8f, .9f);
     }
 
     /** You choose a page: the book hangs wide open before you, three signs over it. */
     public static void bookFloats(Eyes eyes, LivingEntity who, int ticks, String tag) {
-        eyes.on(SHELF.living("book_floats", ticks, 12).scale(.7f).tag(tag), who, bookSpot(who).subtract(who.position()), who.getYRot() + 180f);
+        eyes.on(SHELF.living("book_floats", ticks, 12).scale(BOOK).tag(tag), who, bookSpot(who).subtract(who.position()), who.getYRot() + 180f);
         DoorSounds.play(eyes, bookSpot(who), "book_opens", .8f, 1.1f);
     }
 
@@ -84,7 +87,7 @@ public final class ReplicationFx {
     /** Read a Page: a broad leaf swings over before you. 'burns': it was the last reading, and it burns away in the air. */
     public static void readPage(Eyes eyes, LivingEntity who, Page page, boolean burns) {
         Vec3 at = bookSpot(who);
-        eyes.at(SHELF.run("page_turns", PAGE_READ + 5).scale(.8f), at, who.getYRot() + 180f);
+        eyes.at(SHELF.run("page_turns", PAGE_READ + 5).scale(.55f), at, who.getYRot() + 180f);
         eyes.burst(PAGE.color(page.argb), at, 4, .02, .06);
         DoorSounds.play(eyes, at, "replication", 1f, 1f);
         if (burns) eyes.later(PAGE_READ, () -> pageBurns(eyes, at.add(0, .5, 0), who.getYRot() + 180f, page));

@@ -1,6 +1,7 @@
 package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.door_pathway;
 
 import net.lukario.circleofinevitability.particles.fx.Eyes;
+import net.lukario.circleofinevitability.particles.fx.ModelFx;
 import net.lukario.circleofinevitability.particles.fx.ModelFx.Ease;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -25,25 +26,25 @@ public final class PositionFx {
 
     /** You ask: the ball hangs before you for as long as it takes. */
     public static void crystalBall(Eyes eyes, LivingEntity who, int ticks, String tag) {
-        eyes.at(SHELF.living("crystal_ball", ticks, 6).scale(.7f).tag(tag).during(0, 6, pose().up(.12f), Ease.OUT), ballSpot(who), who.getYRot() + 180f);
+        eyes.at(SHELF.living("crystal_ball", ticks, 6).scale(.6f).tag(tag).during(0, 6, pose().up(.12f), Ease.OUT), ballSpot(who), who.getYRot() + 180f);
         eyes.about(DUST, ballSpot(who).add(0, .4, 0), .8, .6, 8);
         DoorSounds.play(eyes, ballSpot(who), "ball", .9f, 1f);
     }
 
     private static Vec3 ballSpot(LivingEntity who) {
-        return who.position().add(ahead(who.getYRot(), 1.1)).add(0, who.getBbHeight() * .42, 0);
+        return who.position().add(ahead(who.getYRot(), 1.5)).add(0, who.getBbHeight() * .42, 0);
     }
 
     /** It answers: a shaft of stars rises out of it and opens. */
     public static void ballAnswers(Eyes eyes, LivingEntity who) {
-        eyes.at(SHELF.run("crystal_answers", 26).scale(.7f), ballSpot(who).add(0, .12, 0), who.getYRot() + 180f);
+        eyes.at(SHELF.run("crystal_answers", 26).scale(.6f), ballSpot(who).add(0, .12, 0), who.getYRot() + 180f);
         eyes.burst(stars(Authority.POSITION), ballSpot(who).add(0, .8, 0), 10, .03, .12);
         DoorSounds.play(eyes, ballSpot(who), "ball_answers", 1f, 1f);
     }
 
     /** The stars show nothing, or what you ask for has a secret. */
     public static void ballSilent(Eyes eyes, LivingEntity who) {
-        eyes.about(SMOKE, ballSpot(who).add(0, .4, 0), .6, .5, 6);
+        eyes.about(SMOKE.size(.12f).endSize(.4f), ballSpot(who).add(0, .4, 0), .5, .4, 8);
         DoorSounds.play(eyes, ballSpot(who), "ball_silent", .9f, 1f);
     }
 
@@ -170,12 +171,21 @@ public final class PositionFx {
 
     /** Exchange: two threads cross between the two and pull tight. */
     public static void exchange(Eyes eyes, Entity one, Entity other) {
-        exchange(eyes, one.position(), one.getBbHeight(), other.position(), other.getBbHeight());
+        threads(eyes, one.position(), one.getBbHeight(), other.position(), other.getBbHeight());
+        for (Entity body : List.of(one, other)) eyes.worn(mark(), body, 0);                          // whoever changes places does not have the ring before their eyes
     }
 
     public static void exchange(Eyes eyes, Vec3 one, double high, Vec3 other, double otherHigh) {
+        threads(eyes, one, high, other, otherHigh);
+        for (Vec3 at : List.of(one, other)) eyes.at(mark(), at, 0);
+    }
+
+    private static ModelFx mark() {
+        return SHELF.still("exchange_mark", 0, 14).spin(14);
+    }
+
+    private static void threads(Eyes eyes, Vec3 one, double high, Vec3 other, double otherHigh) {
         eyes.between(SHELF.run("exchange_threads", 12), one.add(0, high * .5, 0), other.add(0, otherHigh * .5, 0));
-        for (Vec3 at : List.of(one, other)) eyes.at(SHELF.still("exchange_mark", 0, 14).spin(14), at, 0);
         eyes.later(EXCHANGED, () -> {
             for (Vec3 at : List.of(one, other)) eyes.about(stars(Authority.POSITION), at.add(0, .9, 0), .9, 1.7, 8);
         });

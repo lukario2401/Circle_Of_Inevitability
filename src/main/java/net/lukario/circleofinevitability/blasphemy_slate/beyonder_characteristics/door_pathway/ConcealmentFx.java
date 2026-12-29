@@ -137,9 +137,9 @@ public final class ConcealmentFx {
     }
 
     /** One of them breaks instead of you. 'from' is where the blow came from. */
-    public static void layerBreaks(Eyes eyes, LivingEntity who, Vec3 from) {
+    public static void layerBreaks(Eyes eyes, LivingEntity who, int sequence, Vec3 from) {
         float yaw = yaw(who.position(), from);
-        eyes.at(SHELF.run("door_breaks", 16).scale(.8f * bodySize(who)), who.position().add(ahead(yaw, .8)), yaw);
+        eyes.at(DoorsFx.broken(DoorsFx.standing(sequence, 0), 16).scale(.8f * bodySize(who)), who.position().add(ahead(yaw, .8)), yaw);
         eyes.cone(SPLINTER, chest(who), ahead(yaw, 1), 70, 12, .08, .25);
         DoorSounds.play(eyes, chest(who), "layer_breaks", 1f, 1f);
     }

@@ -1,11 +1,11 @@
 """Synthesizes the sounds of the Door pathway and writes their events into sounds.json and their subtitles into the language file.
 
-    python3 tools/model_gen/door_pathway/sounds.py src/main/resources/assets/circle_of_inevitability [--only slam,flash] [--sheet out.png]
+    python3 tools/model_gen/door_pathway/sounds.py src/main/resources/assets/circle_of_inevitability [--only slam,flash] [--sheet out.png] [--list docs/pathways/door_pathway/EFFECTS.md]
 
 Nothing is copied from anywhere: every sound is put together from the building blocks of the older Door Pathway (../key_of_stars/sounds.py: starlight,
 star_chord, ghost_door, lock_spring, fold, gust ...; some of its finished sounds are used here again, made fuller) and those below.
 A new sound: a function, its line in SOUNDS, and its name in sounds/ModSounds.java (DOOR_PATHWAY). mono 44.1 kHz in sounds/door_pathway/.
---sheet draws the wave and the spectrogram of each, with its length, its start and its loudness. Chance is seeded by the name.
+--list writes the table of all sounds into that page. --sheet draws the wave and the spectrogram of each, with its length, its start and its loudness. Chance is seeded by the name.
 Needs numpy, scipy and ffmpeg (with libvorbis).
 """
 import importlib.util
@@ -1061,6 +1061,15 @@ def main(args):
         lang[f'subtitles.circle_of_inevitability.{FOLDER}.{name}'] = SOUNDS[name][3]
     with open(path, 'w', encoding='utf-8') as f:
         f.write(json.dumps(lang, indent=2, ensure_ascii=False) + '\n')
+    if '--list' in args:
+        path = args[args.index('--list') + 1]
+        with open(path, encoding='utf-8') as f:
+            page = f.read()
+        begin, end = '<!-- sounds -->', '<!-- end of sounds -->'
+        rows = [f'| `{name}` | {says} | {carries or 16} |' for name, (_, _, carries, says) in SOUNDS.items()]
+        page = page[:page.index(begin)] + '\n'.join([begin, '| Sound | Its subtitle | Blocks it carries |', '|---|---|---|', *rows]) + '\n' + page[page.index(end):]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(page)
     if '--sheet' in args:
         sheet(done, args[args.index('--sheet') + 1])
     print(len(only), 'sounds,', len(done), 'files')

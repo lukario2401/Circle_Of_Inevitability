@@ -47,6 +47,11 @@ public final class DoorsFx {
         DoorSounds.play(eyes, at.add(0, 1, 0), "door", .7f, 1.1f);
     }
 
+    /** A standing Door of this look ("door_golem_2") in pieces. */
+    static ModelFx broken(String model, int ticks) {
+        return SHELF.run("door_breaks_" + model.split("_")[1], ticks);
+    }
+
     private static ModelFx shut(String model, int ticks) {
         return SHELF.of(model).lifetime(ticks).key(0, pose().frame(0));
     }
@@ -78,10 +83,10 @@ public final class DoorsFx {
         eyes.about(DUST, at.add(0, 1, 0), 1, 2, 8);
     }
 
-    /** Somebody breaks it. */
-    public static void breaks(Eyes eyes, Vec3 at, float yaw, String tag) {
+    /** Somebody breaks it: it comes apart in pieces of what it was made of. */
+    public static void breaks(Eyes eyes, String model, Vec3 at, float yaw, String tag) {
         eyes.clear(at, tag);
-        eyes.at(SHELF.run("door_breaks", 20), at, yaw);
+        eyes.at(broken(model, 20), at, yaw);
         eyes.burst(SPLINTER, at.add(0, 1.1, 0), 16, .05, .2);
         eyes.burst(STAR, at.add(0, 1.1, 0), 8, .04, .14);
         DoorSounds.play(eyes, at.add(0, 1, 0), "door_breaks", 1f, 1f);
@@ -286,9 +291,14 @@ public final class DoorsFx {
     /** The one lock has fallen shut at this tick. */
     public static final int EVERYTHING_SHUT = 21;
 
-    /** Open Everything: over your head a wheel of twenty-four Doors swings open, and a thousand hinges are heard in the whole world. */
+    /** Where the sign of it hangs in the sky: before you, so that you see it as well. */
+    private static Vec3 inTheSky(LivingEntity who) {
+        return who.position().add(ahead(who.getYRot(), 16)).add(0, 9, 0);
+    }
+
+    /** Open Everything: in the sky before you a wheel of twenty-four Doors swings open, and a thousand hinges are heard in the whole world. */
     public static void openEverything(Eyes eyes, LivingEntity who) {
-        Vec3 over = who.position().add(0, 11, 0);
+        Vec3 over = inTheSky(who);
         eyes.at(SHELF.of("world_opens").lifetime(110).fade(6, 16).spin(1.2f).key(0, pose().frame(0).scale(.3f)).key(10, pose().scale(1f), Ease.OUT_BACK)
                 .key(EVERYTHING_OPEN + 6, pose().frame(4), Ease.IN_OUT), over, who.getYRot() + 180f);
         eyes.later(EVERYTHING_OPEN, () -> {
@@ -300,7 +310,7 @@ public final class DoorsFx {
 
     /** Close Everything: one single lock hangs over the world and falls shut. */
     public static void closeEverything(Eyes eyes, LivingEntity who) {
-        Vec3 over = who.position().add(0, 10, 0);
+        Vec3 over = inTheSky(who);
         eyes.at(SHELF.of("world_shuts").lifetime(80).fade(6, 14).key(0, pose().frame(0).up(3f)).key(12, pose().up(0f), Ease.OUT).key(EVERYTHING_SHUT - 3, pose().frame(0))
                 .key(EVERYTHING_SHUT, pose().frame(3), Ease.IN), over, who.getYRot() + 180f);
         eyes.later(EVERYTHING_SHUT, () -> eyes.ring(LINK.size(.3f), over, 3, 30, .3));

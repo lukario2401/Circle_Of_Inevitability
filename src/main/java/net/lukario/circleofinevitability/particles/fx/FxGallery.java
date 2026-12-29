@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * A command that shows what a Pathway looks like, before (or without) any of its abilities: its displays with their sounds, and every
@@ -38,7 +39,7 @@ import java.util.UUID;
  * /doorpathwayfx slam             one display (TAB lists the names)
  * /doorpathwayfx key1             a group of them, one after the other, named in the chat; "all" for all of them
  * /doorpathwayfx model star_key   a single model; or a shelf of models, a set, "all"
- * /doorpathwayfx stop
+ * /doorpathwayfx stop             ends it, and takes away what still stands (the next display does so too)
  * </pre>
  * A display gets a {@link Scene}: who looks, the nearest creature within 16 blocks (or the viewer), and a spot six blocks ahead.
  */
@@ -47,7 +48,7 @@ public final class FxGallery {
     private static final int MODEL_ALONE = 200, MODEL_OF_MANY = 60;
 
     /** What a display is shown with. 'yaw' is the way the viewer looks, 'tag' a name of its own for whatever has to be taken away again. */
-    public record Scene(ServerLevel level, ServerPlayer you, LivingEntity target, Vec3 spot, String tag) {
+    public record Scene(ServerLevel level, ServerPlayer you, LivingEntity target, Vec3 spot, String tag, AtomicBoolean over) {
         public Eyes eyes() { return Eyes.all(level); }
         public float yaw() { return you.getYRot(); }
         /** Turned towards the viewer. */
@@ -56,7 +57,19 @@ public final class FxGallery {
         public Vec3 near(double forward, double right) {
             return spot.add(Spells.flatLook(you).scale(forward)).add(Spells.rightOf(you).scale(right));
         }
-        public void later(int ticks, Runnable action) { Later.run(level, ticks, action); }
+        /** ...unless the display has been stopped by then. */
+        public void later(int ticks, Runnable action) {
+            Later.run(level, ticks, () -> {
+                if (!over.get()) action.run();
+            });
+        }
+
+        /** Nothing more of it comes, and whatever carries its tag is gone. */
+        private void end() {
+            if (over.getAndSet(true)) return;
+            eyes().clear(spot, tag);
+            for (LivingEntity one : List.of(you, target)) eyes().clear(one, tag);
+        }
     }
 
     /** One display, as it is shown. */
@@ -73,6 +86,8 @@ public final class FxGallery {
     private String group = "";
     /** The last command of each player: a show that is still running notices and stops. */
     private final Map<UUID, Integer> shows = new HashMap<>();
+    /** The last display of each player. */
+    private final Map<UUID, Scene> scenes = new HashMap<>();
 
     private FxGallery(String command) {
         this.command = command;
@@ -137,14 +152,21 @@ public final class FxGallery {
         Vec3 spot = Spells.groundAt(you, sl, you.position().add(Spells.flatLook(you).scale(6)));
         LivingEntity target = sl.getEntitiesOfClass(LivingEntity.class, you.getBoundingBox().inflate(16), e -> e != you && e.isAlive()).stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(you))).orElse(you);
-        one.display().play(new Scene(sl, you, target, spot, command + "_" + name + "_" + UUID.randomUUID()));
+        Scene scene = new Scene(sl, you, target, spot, command + "_" + name + "_" + UUID.randomUUID(), new AtomicBoolean());
+        end(scenes.put(you.getUUID(), scene));
+        one.display().play(scene);
         return true;
+    }
+
+    private static void end(Scene scene) {
+        if (scene != null) scene.end();
     }
 
     private int show(ServerPlayer you, String name) {
         int mine = shows.merge(you.getUUID(), 1, Integer::sum);
         if (name.equals("stop")) {
             Eyes.all(you.level()).clear(you.position(), modelTag(you));
+            end(scenes.remove(you.getUUID()));
             return 1;
         }
         if (cases.containsKey(name)) return play(you, name) ? 1 : 0;
