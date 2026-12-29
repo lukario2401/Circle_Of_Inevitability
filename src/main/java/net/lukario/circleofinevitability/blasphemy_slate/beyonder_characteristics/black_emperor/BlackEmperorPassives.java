@@ -114,7 +114,8 @@ final class BlackEmperorPassives {
             if (one.isAlive() && fight.seconds % (4 + sequence) == 0) DisorderMeter.add(you, one, 1);
         }
         if (sequence == 0 && you instanceof ServerPlayer player)
-            for (LivingEntity one : Spells.livingAround(you, sl, you.position(), 64)) if (one != you) net.lukario.circleofinevitability.combat.EntitySight.show(player, one, 25);
+            for (LivingEntity one : Spells.livingAround(you, sl, you.position(), 64)) if (one != you && one != net.lukario.circleofinevitability.combat.LateImage.picture(you)
+                    && !(one.isInvisible() && net.lukario.circleofinevitability.status.Construct.isBuilt(one))) net.lukario.circleofinevitability.combat.EntitySight.show(player, one, 25);
     }
 
     private static boolean thickSkull(LivingEntity one) {

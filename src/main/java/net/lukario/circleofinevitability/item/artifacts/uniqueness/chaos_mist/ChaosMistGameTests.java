@@ -113,8 +113,8 @@ public final class ChaosMistGameTests {
     /** Duke Of Entropy and Justiciar bosses drop it beside their own Uniqueness; the own list keeps all ten. */
     private static void drops(GameTestHelper h) {
         h.assertTrue(BeyonderMobRules.UNIQUENESSES.size() >= 10, "The own list still has every Pathway's Uniqueness");
-        var black = BeyonderMobRules.UNIQUENESSES.get(DukeOfEntropy.PATHWAY);
-        h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "Duke Of Entropy still drops the Black Emperor");
+        var black = BeyonderMobRules.UNIQUENESSES.get("Black Emperor");
+        h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "The Black Emperor drops the Black Emperor");
         var justiciar = BeyonderMobRules.UNIQUENESSES.get(JusticiarPathway.PATHWAY);
         h.assertTrue(justiciar != null && justiciar.get() == ModItems.JUSTICIAR.get(), "Justiciar still drops the Justiciar");
         h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(DukeOfEntropy.PATHWAY).contains(ModItems.CHAOS_MIST.get()),

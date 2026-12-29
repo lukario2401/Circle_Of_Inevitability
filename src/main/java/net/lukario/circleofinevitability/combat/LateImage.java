@@ -111,6 +111,8 @@ public final class LateImage {
 
         @Override public boolean hurtServer(ServerLevel sl, DamageSource source, float amount) { return false; }
         @Override public boolean shouldBeSaved() { return false; }
+        /** They see themselves as always: a picture of them where they stand would only be in their own way. */
+        @Override public boolean broadcastToPlayer(ServerPlayer watcher) { return watcher != player; }
         @Override public boolean canBeHitByProjectile() { return false; }
         @Override public boolean isPushable() { return false; }
         @Override public void push(double x, double y, double z) {}

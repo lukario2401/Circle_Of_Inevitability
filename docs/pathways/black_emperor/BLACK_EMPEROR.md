@@ -93,7 +93,7 @@ Key 4 costs a third less on somebody you have bought.
 
 **Mythical Form**: at 4 it is 3 blocks tall for 30 seconds and keeps the player's own head, at 3 it is 5 blocks tall for 45 seconds. 40% less damage taken, every plain blow lands again 3 ticks later. The larger one holds up to two of those it strikes for 4 seconds (players 1.5, no bosses). Using it again ends it.
 
-From Sequence 2 it has nine arms: 9 blocks for a minute at 2, 12 blocks until ended at 1 (Define costs half in it), 20 blocks until ended at 0. Using it again changes the stance, sneaking ends it. A fist does 10 every 2 seconds, a guarding hand catches one blow of more than 15 and is limp for 10 seconds, a grip holds one enemy (players 3 seconds, no bosses).
+From Sequence 2 it has nine arms: 9 blocks for a minute at 2, 12 blocks until ended at 1 (Define costs half in it), 20 blocks until ended at 0. Using it again changes the stance, and "End it" in its list (sneak + the key) ends it. A fist does 10 every 2 seconds, a guarding hand catches one blow of more than 15 and is limp for 10 seconds, a grip holds one enemy (players 3 seconds, no bosses).
 
 | Stance | Fists | Guards | Grips |
 |---|---|---|---|

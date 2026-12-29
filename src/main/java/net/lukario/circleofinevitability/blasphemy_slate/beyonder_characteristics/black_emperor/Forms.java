@@ -422,11 +422,11 @@ public final class Forms {
         }
     }
 
-    /** No two people describe it the same way. */
+    /** No two people describe it the same way. Whoever is it sees it from outside only: it would fill their view. */
     private static void shadow(LivingEntity you, ServerLevel sl) {
-        for (ServerPlayer one : sl.players()) if (one != you && one.distanceToSqr(you) < 128 * 128) {
-            ParticleShapes.modelOnFor(one, BlackEmperorModels.of("throne").lifetime(RENEW + 10).fade(0, 0).tag(TAG), you, Vec3.ZERO, you.getYRot(), 0, 0);
-            ParticleShapes.modelOnFor(one, BlackEmperorModels.of("shadow_of_order").lifetime(RENEW + 10).fade(0, 0).tag(TAG).key(0, ModelFx.pose().frame(Math.floorMod(one.getUUID().hashCode(), 3))), you, Vec3.ZERO, you.getYRot(), 0, 0);
+        for (ServerPlayer one : sl.players()) if (one.distanceToSqr(you) < 128 * 128) {
+            ParticleShapes.modelOnFor(one, BlackEmperorModels.of("throne").lifetime(RENEW + 10).fade(0, 0).tag(TAG).turning().unseenByWearer(), you, Vec3.ZERO, 0, 0, 0);
+            ParticleShapes.modelOnFor(one, BlackEmperorModels.of("shadow_of_order").lifetime(RENEW + 10).fade(0, 0).tag(TAG).key(0, ModelFx.pose().frame(Math.floorMod(one.getUUID().hashCode(), 3))).turning().unseenByWearer(), you, Vec3.ZERO, 0, 0, 0);
         }
     }
 
