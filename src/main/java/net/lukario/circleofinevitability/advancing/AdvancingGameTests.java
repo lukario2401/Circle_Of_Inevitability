@@ -126,7 +126,7 @@ public final class AdvancingGameTests {
         SoulCore.setDigestion(p, 100);
         h.assertTrue(drink(p, "Door", 8).is(ModItems.SEQUENCE_POTION.get()) && drink(p, "Fool", 7).is(ModItems.SEQUENCE_POTION.get())
                 && SoulCore.getSequence(p) == 9, "Another Pathway's or a later potion: refused and kept");
-        p.level().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(), "sequence advance");
+        p.level().getServer().getCommands().performPrefixedCommand(p.createCommandSourceStack(), "beyonder advance");
         h.assertTrue(SoulCore.getSequence(p) == 9 && SoulCore.getDigestion(p) == 100, "The command only shows the list");
         h.assertTrue(drink(p, "Fool", 8).is(Items.GLASS_BOTTLE), "Drunk, the bottle stays");
         h.assertTrue(SoulCore.getSequence(p) == 8 && SoulCore.getDigestion(p) == 0, "Advanced, digestion starts again");

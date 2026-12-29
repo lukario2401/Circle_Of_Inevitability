@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * /sequence: Pathway, Sequence, digestion and spirituality (docs/SEQUENCES.md).
+ * /beyonder: Pathway, Sequence, digestion and spirituality (docs/SEQUENCES.md).
  * The setters need op level 2 like the old /soul setters; info and advance are for everyone.
  */
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
@@ -44,7 +44,7 @@ public class SequenceCommands {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("sequence")
+        dispatcher.register(Commands.literal("beyonder")
                 .executes(ctx -> {
                     var player = ctx.getSource().getPlayerOrException();
                     String pathway = SoulCore.getPathway(player);
@@ -55,7 +55,7 @@ public class SequenceCommands {
                     }
                     return 1;
                 })
-                // /sequence info
+                // /beyonder info
                 .then(Commands.literal("info")
                         .executes(ctx -> {
                             Player player = ctx.getSource().getPlayerOrException();
@@ -63,14 +63,14 @@ public class SequenceCommands {
                             return 1;
                         }))
 
-                // /sequence advance: what the next Sequence still needs
+                // /beyonder advance: what the next Sequence still needs
                 .then(Commands.literal("advance")
                         .executes(ctx -> {
                             Digestion.showChecklist(ctx.getSource().getPlayerOrException());
                             return 1;
                         }))
 
-                // /sequence digestion <player> <0-100>
+                // /beyonder digestion <player> <0-100>
                 .then(Commands.literal("digestion")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -83,7 +83,7 @@ public class SequenceCommands {
                                             return 1;
                                         }))))
 
-                // /sequence pathway <player> "<Pathway name>"
+                // /beyonder pathway <player> "<Pathway name>"
                 .then(Commands.literal("pathway")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -97,8 +97,8 @@ public class SequenceCommands {
                                             return 1;
                                         }))))
 
-                // /sequence set <player> <0-9>
-                .then(Commands.literal("set")
+                // /beyonder sequence <player> <0-9>
+                .then(Commands.literal("sequence")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("sequence", IntegerArgumentType.integer(Beyonder.STRONGEST_SEQUENCE, Beyonder.WEAKEST_SEQUENCE))
@@ -109,7 +109,7 @@ public class SequenceCommands {
                                             return 1;
                                         }))))
 
-                // /sequence spirituality <players> <amount | percent%>
+                // /beyonder spirituality <players> <amount | percent%>
                 .then(Commands.literal("spirituality")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("players", EntityArgument.players())

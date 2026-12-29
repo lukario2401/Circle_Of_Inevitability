@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.PASSIVE;
 
 /**
- * The cookbook: a tab of the /sequence guide with every dish there is, what it needs, what it does and whether you have eaten it.
+ * The cookbook: a tab of the /beyonder guide with every dish there is, what it needs, what it does and whether you have eaten it.
  * It reads the lists (Signatures, Tastes, Dishes.SPICES, BeyonderDishes), so a new dish shows by itself.
  *
  *   Cookbook.cards(cards);          // into the guide's cards

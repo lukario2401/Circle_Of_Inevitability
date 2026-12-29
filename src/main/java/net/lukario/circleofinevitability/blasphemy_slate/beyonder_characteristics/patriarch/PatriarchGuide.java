@@ -11,7 +11,7 @@ import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.PASSIV
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.SNEAK_WHEEL;
 
 /**
- * The Patriarch Pathway's field guide (/sequence opens it). Wheel entries, desires, roles, trees, scents, matches and envious things
+ * The Patriarch Pathway's field guide (/beyonder opens it). Wheel entries, desires, roles, trees, scents, matches and envious things
  * show by themselves: a card's summary is the entry's description. A new entry whose description depends on the player needs a line in
  * summary(...); a new passive is one line in passives().
  */

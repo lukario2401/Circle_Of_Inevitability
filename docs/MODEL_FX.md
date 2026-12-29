@@ -480,7 +480,7 @@ Flat plates (`rune_circle`, `shock_ring`) lie on the ground as they are. Play th
 
 `FerryManFx` (next to `DeathPathway`) shows every Death model the way it looks best: size, pivot, timing and animation are already chosen. Each display is one call.
 
-**See them in game** (needs cheats, like `/sequence set`). Stand on flat ground:
+**See them in game** (needs cheats, like `/beyonder sequence`). Stand on flat ground:
 
 | Command | What you get |
 |---|---|

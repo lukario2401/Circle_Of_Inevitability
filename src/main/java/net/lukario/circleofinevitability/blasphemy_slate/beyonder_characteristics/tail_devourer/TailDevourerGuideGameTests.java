@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-/** The guide (/sequence) of the Tail Devourer Pathway. Run: ./gradlew runGameTestServer -PonlyTests=tail_devourer_guide* */
+/** The guide (/beyonder) of the Tail Devourer Pathway. Run: ./gradlew runGameTestServer -PonlyTests=tail_devourer_guide* */
 public final class TailDevourerGuideGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

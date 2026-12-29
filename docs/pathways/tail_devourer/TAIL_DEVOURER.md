@@ -4,7 +4,7 @@ The Tramp pathway of the Primordial Hunger (Lord of the Mysteries), named after 
 Depriver 5, Sea Monster 4, Hydra 3, Angel of Devouring 2, Chaos Gastric Juices 1, Tail Devourer 0. It is the pathway that eats: scraps,
 then dishes, then what is thrown at it, then abilities, characteristics, seals, the rules of the world, and in the end itself.
 
-This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/sequence` shows the same
+This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/beyonder` shows the same
 abilities as a guide, with a cookbook.
 
 ## Where things are
@@ -40,7 +40,7 @@ nothing has a cooldown. The wheels, their entries, their hover texts and what ea
   [`StructureFinder`](../../SPELL_KIT.md#structurefinder-the-way-to-a-structure), [`PathwaySounds`](../../SPELL_KIT.md#pathwaysounds-what-was-forgotten),
   [`EatenBlocks`](../../SPELL_KIT.md#eatenblocks-blocks-that-are-gone-for-a-while), [`Absence`](../../SPELL_KIT.md#absence-a-rule-is-missing),
   and guests on a wheel ([AbilityWheel](../../SPELL_KIT.md#guests-entries-for-one-player)).
-- **The guide** `/sequence` shows: `TailDevourerGuide`, with `Cookbook` for the dishes. Texts, numbers and icons come from the wheels, the lists and the
+- **The guide** `/beyonder` shows: `TailDevourerGuide`, with `Cookbook` for the dishes. Texts, numbers and icons come from the wheels, the lists and the
   constants, so most of it changes by itself.
 - **Tests:** `./gradlew runGameTestServer -PtailDevourerTests` runs all of them, `-PonlyTests=tail_devourer_guide*` only those whose name fits. They are in
   `TailDevourer*GameTests`.

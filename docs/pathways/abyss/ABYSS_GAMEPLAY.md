@@ -7,9 +7,9 @@ All **35 abilities** in the [supplied design](ABYSS.md) are playable: six direct
 Operators can select the pathway and a testing Sequence with:
 
 ```text
-/sequence pathway @s "Abyss"
-/sequence set @s 5
-/sequence spirituality @s 100000
+/beyonder pathway @s "Abyss"
+/beyonder sequence @s 5
+/beyonder spirituality @s 100000
 ```
 
 Use Sequence 4 to try Demon upgrades and Hellfire, or Sequence 1 for Flames of the Abyss. The normal spirituality cap and regeneration still apply. `/abyssfx` remains a separate, harmless asset preview.

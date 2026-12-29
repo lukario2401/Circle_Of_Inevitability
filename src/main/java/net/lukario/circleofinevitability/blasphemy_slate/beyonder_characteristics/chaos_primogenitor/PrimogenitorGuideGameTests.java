@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-/** The guide (/sequence) of the Chaos Primogenitor Pathway. Run: ./gradlew runGameTestServer -PonlyTests=chaos_primogenitor_guide* */
+/** The guide (/beyonder) of the Chaos Primogenitor Pathway. Run: ./gradlew runGameTestServer -PonlyTests=chaos_primogenitor_guide* */
 public final class PrimogenitorGuideGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

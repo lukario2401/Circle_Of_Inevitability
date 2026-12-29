@@ -13,7 +13,7 @@ import java.util.Locale;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Chaos Primogenitor Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
+ * The Chaos Primogenitor Pathway's field guide (/beyonder opens it). A wheel entry's summary is its .description(...) hover text; its
  * details are its price in Life and details(key), built from the classes' constants. What belongs to one entry (bottles, words, soils,
  * summons, kinds of Paramita, natures, laws, sins, forms) stands as more cards in the section of its key.
  *

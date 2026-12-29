@@ -337,4 +337,4 @@ Each of these is the nearest thing the spell kit can do today without breaking b
 - **Coronation:** you cannot be knocked back; pulls by other abilities are not stopped.
 - **The gate** is 10 by 5 blocks whatever the Sequence, the size its lattice is drawn at.
 
-Before playing, run `./gradlew build`: this code was compiled only against stand-ins of the Minecraft and Forge classes it uses, since the build server could not be reached from where it was written. Then try each key in game with `/sequence pathway "Duke Of Entropy"` and `/dukeofentropyfx` for the looks.
+Before playing, run `./gradlew build`: this code was compiled only against stand-ins of the Minecraft and Forge classes it uses, since the build server could not be reached from where it was written. Then try each key in game with `/beyonder pathway "Duke Of Entropy"` and `/dukeofentropyfx` for the looks.

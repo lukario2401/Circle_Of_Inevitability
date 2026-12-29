@@ -218,7 +218,7 @@ public final class DeathPathwayGameTests {
         h.succeed();
     }
 
-    /** The /sequence guide: a card for every wheel entry, each with its hover text and its numbers. */
+    /** The /beyonder guide: a card for every wheel entry, each with its hover text and its numbers. */
     private static void guide(GameTestHelper h) {
         var guide = net.lukario.circleofinevitability.menu.AbilityGuide.PATHWAYS.get(DeathPathway.PATHWAY).get();
         int entries = 0;

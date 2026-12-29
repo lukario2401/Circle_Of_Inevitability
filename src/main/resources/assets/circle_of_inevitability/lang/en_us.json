@@ -4,7 +4,7 @@
   "tooltip.circle_of_inevitability.sequence_potion": "For a Sequence %s Beyonder of the %s Pathway",
   "creativetab.circle_of_inevitability.sequence_potions": "Sequence Potions",
   "message.circle_of_inevitability.sequence_potion.not_yours": "This potion is for a Beyonder of the %s Pathway at Sequence %s. You keep it.",
-  "message.circle_of_inevitability.characteristic.brew_it": "This is the main ingredient of your Sequence %s potion. Brew it in a water cauldron over a lit campfire. /sequence advance shows the recipe.",
+  "message.circle_of_inevitability.characteristic.brew_it": "This is the main ingredient of your Sequence %s potion. Brew it in a water cauldron over a lit campfire. /beyonder advance shows the recipe.",
   "message.circle_of_inevitability.brewing.no_recipe": "There is no potion recipe for %s, Sequence %s.",
   "message.circle_of_inevitability.brewing.no_fire": "The cauldron is cold. Put a lit campfire under it.",
   "message.circle_of_inevitability.brewing.missing": "The potion of %s, Sequence %s also needs: %s",

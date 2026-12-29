@@ -98,7 +98,7 @@ public final class Digestion {
                 .withStyle(check.met() ? ChatFormatting.GREEN : ChatFormatting.RED));
     }
 
-    /** /sequence advance: what the next Sequence still needs, its potion's recipe, and how to act. Changes nothing. */
+    /** /beyonder advance: what the next Sequence still needs, its potion's recipe, and how to act. Changes nothing. */
     public static void showChecklist(ServerPlayer player) {
         String pathway = SoulCore.getPathway(player);
         int target = SoulCore.getSequence(player) - 1;

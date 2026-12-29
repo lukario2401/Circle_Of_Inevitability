@@ -287,7 +287,7 @@ public final class HangedManPathwayGameTests {
         });
     }
 
-    /** Every entry has its hover text and an icon on disk, and the /sequence guide has a card for each. */
+    /** Every entry has its hover text and an icon on disk, and the /beyonder guide has a card for each. */
     private static void descriptions(GameTestHelper h) {
         ServerPlayer p = player(h, 0);
         var guide = net.lukario.circleofinevitability.menu.AbilityGuide.PATHWAYS.get(HangedManPathway.PATHWAY).get();

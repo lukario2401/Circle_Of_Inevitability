@@ -13,7 +13,7 @@ import java.util.List;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Second Law Pathway's field guide (/sequence opens it), with the book of samples. A wheel entry's summary is its
+ * The Second Law Pathway's field guide (/beyonder opens it), with the book of samples. A wheel entry's summary is its
  * .description(...) hover text; its details come from details(key), built from the classes' constants. A new key is one
  * line in KEYS, a new passive one line in passives(), and a new sample shows by itself.
  */

@@ -4,7 +4,7 @@ The Villain pathway of the Mother Goddess of Depravity (Lord of the Mysteries), 
 Spellmaster 7, Sower 6, Banshee 5, Madame 4, Divine Mother 3, the Supreme 2, Valley God 1, Chaos Primogenitor 0. It is the pathway that
 gives life and then owns whatever lives because of it: plants, blood, children, the dead, stone, and at last the attacks thrown at it.
 
-This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/sequence` shows the same
+This page has two halves: how it is built (for whoever changes it), then every rule and number. In the game, `/beyonder` shows the same
 abilities as a guide.
 
 ## Where things are
@@ -43,7 +43,7 @@ nothing has a cooldown. The wheels, their entries, their hover texts and what ea
   [`Scenery`](../../SPELL_KIT.md#scenery-a-place-that-looks-different), [`Seclusion`](../../SPELL_KIT.md#seclusion-a-world-of-its-own),
   [`Coach`](../../SPELL_KIT.md#coach-a-vehicle-with-seats), [`BornAttack`](../../SPELL_KIT.md#bornattack-an-attack-comes-to-life),
   [`Unborn`](../../SPELL_KIT.md#unborn-younger-step-by-step).
-- **The guide** `/sequence` shows: `PrimogenitorGuide`. Texts, numbers and icons come from the wheels, the lists and the constants, so most of it changes by itself.
+- **The guide** `/beyonder` shows: `PrimogenitorGuide`. Texts, numbers and icons come from the wheels, the lists and the constants, so most of it changes by itself.
 - **Tests:** `./gradlew runGameTestServer -PchaosPrimogenitorTests` runs all of them, `-PonlyTests=chaos_primogenitor_guide*` only those whose name fits. They are
   in `Primogenitor*GameTests`.
 

@@ -49,7 +49,7 @@ constants at the top of its class.
 - `FerryManFx.wings(sl, wearer, ticks, tag, color)`: the Ferry Man wing models in any color (Dark Angel Form uses dark
   violet ones).
 
-The `/sequence` guide for this pathway is `HangedManPathwayGuide` (numbers per entry in `details(key)`).
+The `/beyonder` guide for this pathway is `HangedManPathwayGuide` (numbers per entry in `details(key)`).
 
 - `ProfanePresbyter.castFor(player, level, key, sneak)` and `ProfanePresbyterCombos.castFor(player, level, comboKey)`:
   cast those abilities for another pathway. Add a pathway name to `ProfanePresbyter.ALSO_HELD_BY` so its kills feed

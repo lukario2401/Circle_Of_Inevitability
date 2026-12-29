@@ -355,7 +355,7 @@ myPathwayIceLance(player, level, serverLevel, false);
 
 Give it a line in `PathwayAbilities.ALL` too (the same name and Sequence), so that it can be listed and stolen.
 
-A new Pathway also goes into `SequenceCommands.PATHWAYS`, so that `/sequence pathway` offers its name. `RedPriestPathway.java` is the smallest Pathway class to copy: one ability, and a list at its top of every place the next one touches.
+A new Pathway also goes into `SequenceCommands.PATHWAYS`, so that `/beyonder pathway` offers its name. `RedPriestPathway.java` is the smallest Pathway class to copy: one ability, and a list at its top of every place the next one touches.
 
 Two habits worth keeping:
 
@@ -385,7 +385,7 @@ In the metered ability, use `charge.payBase(player, baseCost)` at the normal pay
 
 ### Read-only pathway ability guides
 
-The bare `/sequence` command looks up the current pathway in `AbilityGuide.PATHWAYS`. To add a guide, register the pathway name and a supplier of an `AbilityGuide`. The server sends the pathway and current Sequence. The client builds the sections from the cards in declaration order and resolves the viewer’s key bindings. See `DemonessGuide` for a complete kit.
+The bare `/beyonder` command looks up the current pathway in `AbilityGuide.PATHWAYS`. To add a guide, register the pathway name and a supplier of an `AbilityGuide`. The server sends the pathway and current Sequence. The client builds the sections from the cards in declaration order and resolves the viewer’s key bindings. See `DemonessGuide` for a complete kit.
 
 Give each card a short gameplay summary and a detailed hover description. Use the existing GUI texture path relative to `textures/gui/`, without the extension. A plain `Card` describes a single key, sneak variant or passive. Use the factories for combos and wheel entries so cost, cooldown, Sequence, slots and charge rules follow the cast definition.
 
@@ -6575,7 +6575,7 @@ if (Zone.escapes(owner, entity)) continue;                            // for gro
 
 #### Notes: what a guide says to one player only
 
-A guide's cards are the same for everyone. `AbilityGuide.addNotes` writes over them what is true for the player who opens it: a line under a card's name, a picture shown dim until something is found, a headline over a section. The server works them out each time `/sequence` is typed, and `COpenGuidePacket` carries them.
+A guide's cards are the same for everyone. `AbilityGuide.addNotes` writes over them what is true for the player who opens it: a line under a card's name, a picture shown dim until something is found, a headline over a section. The server works them out each time `/beyonder` is typed, and `COpenGuidePacket` carries them.
 
 ```java
 AbilityGuide.addNotes("My Pathway", player -> {              // once, as the mod starts (a static block, setUp)

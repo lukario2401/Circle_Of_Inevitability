@@ -12,7 +12,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Death Pathway's field guide (/sequence opens it). Every number comes from the ability classes' constants, so a
+ * The Death Pathway's field guide (/beyonder opens it). Every number comes from the ability classes' constants, so a
  * retune shows here by itself.
  *
  * A wheel entry's summary is its .description(...) hover text; its details come from details(key) below. A new entry

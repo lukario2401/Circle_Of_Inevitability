@@ -67,7 +67,7 @@ Use the normal ability slots. A chord accepts either press order within three ti
 | Borrowed Tomorrow | 4 | Tap 1, press 6 | Transfer your active Unaging ward to an unwarded ally within 24 blocks. They receive up to 8s of the remaining duration and revive at half health. | 3,500 / 24s |
 | Eye of the Storm | 3 | 6 + 7 | Mark a 3-block circle on ground within 40 blocks for 5s. When you cast your next catastrophe, allies in the circle keep protection for that entire cast. Other players can join the refuge by crouching inside at cast time. | 5,000 / 20s |
 
-As a Demoness, enter `/sequence` to open the ability guide. Browse Abilities, Combos, Silk, Disasters and Passives. The cards use your current bindings and show future unlocks. Hover or focus a card for costs, timings, damage and conditions. Use the arrows or mouse wheel to change pages. `/sequence info` shows your character statistics.
+As a Demoness, enter `/beyonder` to open the ability guide. Browse Abilities, Combos, Silk, Disasters and Passives. The cards use your current bindings and show future unlocks. Hover or focus a card for costs, timings, damage and conditions. Use the arrows or mouse wheel to change pages. `/beyonder info` shows your character statistics.
 
 Combat seals, harvest windows and ambush preparations reset on death, logout and dimension changes.
 They are not saved across server restarts. Existing saves discard the old counter and stack pictures.

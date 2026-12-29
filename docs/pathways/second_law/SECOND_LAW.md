@@ -196,7 +196,7 @@ Fifteen rare symptoms cannot be learned by advancing. You take them as samples f
 | Wheel Of Fortune | Ill Luck | It gains 1 Misfortune every second. |
 | Tyrant | Storm in the Lungs | Every 3 seconds a spark jumps to three others within 6 blocks for 5 damage and infects them. |
 
-**The sample book.** Type /sequence and open the **Samples** tab of your pathway guide. It has a page entry for each of the 15: a picture, where to find it, how to take it, what the symptom does, and whether you have it. All places are shown from the start, and the top of the tab counts what you have found, such as 4 of 15. For the pathways it explains that any hostile mob has a small chance to be a Beyonder, that bosses are the best chance, and that the name above its head shows its pathway.
+**The sample book.** Type /beyonder and open the **Samples** tab of your pathway guide. It has a page entry for each of the 15: a picture, where to find it, how to take it, what the symptom does, and whether you have it. All places are shown from the start, and the top of the tab counts what you have found, such as 4 of 15. For the pathways it explains that any hostile mob has a small chance to be a Beyonder, that bosses are the best chance, and that the name above its head shows its pathway.
 
 A new sample is one entry in the list, and the book shows it by itself.
 

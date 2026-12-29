@@ -124,7 +124,7 @@ A player's Pathway is saved as its name, so a new name has to be the same text i
 | Where | What |
 | --- | --- |
 | The Pathway's class, `PATHWAY` near the top (e.g. `ProfanePresbyter.java`) | the name its abilities check |
-| `SequenceCommands.PATHWAYS` | the names `/sequence pathway` suggests (tab completion) |
+| `SequenceCommands.PATHWAYS` | the names `/beyonder pathway` suggests (tab completion) |
 | `PathwayAbilities.ALL` | the first text of each of its seven lines (theft, Grazing) |
 | `SequencePassives` | any `effect("...")` / `custom("...")` line of that Pathway |
 | `PathwayHudIcon` | its icon, if it has one |
@@ -349,7 +349,7 @@ Target: a full bar in about 45 minutes of normal active play, roughly 40% from t
 
 ## Advancing
 
-A player advances by drinking the potion of the next Sequence: digestion at 100%, and from Sequence 5 on inside a ritual. `/sequence advance` only shows what is still missing. All of it is in [ADVANCING.md](ADVANCING.md).
+A player advances by drinking the potion of the next Sequence: digestion at 100%, and from Sequence 5 on inside a ritual. `/beyonder advance` only shows what is still missing. All of it is in [ADVANCING.md](ADVANCING.md).
 
 ## Beyonder Characteristics (the item)
 
@@ -375,12 +375,12 @@ Every gamble uses the item up. Won: the new Pathway and Sequence, digestion at 0
 
 | Command | Who | Does |
 | --- | --- | --- |
-| `/sequence info` | everyone | Your Pathway, Sequence, digestion and spirituality (current of maximum). |
-| `/sequence advance` | everyone | Show what your next Sequence still needs: potion, digestion, ritual, and how to act. |
-| `/sequence pathway <player> "<Pathway name>"` | op (level 2) | Set the Pathway. Tab completes every Pathway name (quotes needed). `"none"` clears it. |
-| `/sequence set <player> <0-9>` | op | Set the Sequence. |
-| `/sequence digestion <player> <0-100>` | op | Set digestion. |
-| `/sequence spirituality <players> <amount>` | op | Set spirituality: `100` is that much, `50%` is half of each player's maximum (clamped to the maximum). |
+| `/beyonder info` | everyone | Your Pathway, Sequence, digestion and spirituality (current of maximum). |
+| `/beyonder advance` | everyone | Show what your next Sequence still needs: potion, digestion, ritual, and how to act. |
+| `/beyonder pathway <player> "<Pathway name>"` | op (level 2) | Set the Pathway. Tab completes every Pathway name (quotes needed). `"none"` clears it. |
+| `/beyonder sequence <player> <0-9>` | op | Set the Sequence. |
+| `/beyonder digestion <player> <0-100>` | op | Set digestion. |
+| `/beyonder spirituality <players> <amount>` | op | Set spirituality: `100` is that much, `50%` is half of each player's maximum (clamped to the maximum). |
 | `/soul corruption <player> [0-100]` | op | Show or set corruption. At 66 and above the player's screen takes on a red tint that deepens with corruption. |
 
 The old `/soul get, setAspect, setstage, settier, setshards, addshards, addSoulEssence` are gone.

@@ -53,7 +53,7 @@ through the ability catalog: a Pathway whose keys open wheels lends its wheel en
 | Self-Sacrifice | 1 | A Red Priest who sacrifices themselves gets a power burst | Half your health: 30 s of +50% damage, Strength IV, Resistance II, Speed II; then burned out 30 s; every 10 minutes |
 | Conquer the Sealed | 0 | Make a Sealed Artifact enter a Conquered state, cancelling its negative effects | 2 minutes without artifact downsides, for you and allies near who carry one (`item/artifacts/Conquered`) |
 
-The exact numbers are constants at the top of `RedPriestPathwayHunt`, `RedPriestPathwayPyromancy`, `RedPriestPathwayConspiracy`, `RedPriestPathwayIron`, `RedPriestPathwayWar`, `RedPriestPathwayWeather` and `RedPriestPathwayConquest`; the /sequence guide reads them
+The exact numbers are constants at the top of `RedPriestPathwayHunt`, `RedPriestPathwayPyromancy`, `RedPriestPathwayConspiracy`, `RedPriestPathwayIron`, `RedPriestPathwayWar`, `RedPriestPathwayWeather` and `RedPriestPathwayConquest`; the /beyonder guide reads them
 from there (`RedPriestPathwayGuide.details`).
 
 ## Adding an entry

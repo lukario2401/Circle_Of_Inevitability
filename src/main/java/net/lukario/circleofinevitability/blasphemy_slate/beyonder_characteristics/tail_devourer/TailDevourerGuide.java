@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
 /**
- * The Tail Devourer Pathway's field guide (/sequence opens it). A wheel entry's summary is its .description(...) hover text; its
+ * The Tail Devourer Pathway's field guide (/beyonder opens it). A wheel entry's summary is its .description(...) hover text; its
  * details come from details(key), built from the classes' constants. The dishes are the tab of Cookbook. What belongs to one entry
  * (spices, pairings, places, forms, rules, courses) stands as more cards in the section of its key.
  *

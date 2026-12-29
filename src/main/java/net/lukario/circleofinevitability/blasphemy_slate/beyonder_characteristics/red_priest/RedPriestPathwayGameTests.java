@@ -154,7 +154,7 @@ public final class RedPriestPathwayGameTests {
         h.succeed();
     }
 
-    /** /sequence: a card for every wheel entry, each with a summary and its numbers. */
+    /** /beyonder: a card for every wheel entry, each with a summary and its numbers. */
     private static void guide(GameTestHelper h) {
         var guide = AbilityGuide.PATHWAYS.get(RedPriestPathway.PATHWAY).get();
         int entries = 0;

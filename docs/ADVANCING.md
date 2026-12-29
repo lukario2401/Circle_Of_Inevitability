@@ -4,7 +4,7 @@
 2. **Brew** the potion of the next Sequence: throw its Beyonder Characteristic and the recipe's ingredients into a water cauldron over a lit campfire, then use a glass bottle on the cauldron. If something is missing, nothing is taken.
 3. **Drink** it. From Sequence 5 on, do that within 8 blocks of a [Ritual Table](RITUAL_TABLE.md) while the ritual's conditions are met.
 
-A refused potion is kept and chat lists what is missing. `/sequence advance` shows the same list, the recipe and the acting rules at any time. A Sequence 9 characteristic is still eaten raw to start a Pathway, and so are the gambles ([SEQUENCES.md](SEQUENCES.md)).
+A refused potion is kept and chat lists what is missing. `/beyonder advance` shows the same list, the recipe and the acting rules at any time. A Sequence 9 characteristic is still eaten raw to start a Pathway, and so are the gambles ([SEQUENCES.md](SEQUENCES.md)).
 
 ## Adding your own
 

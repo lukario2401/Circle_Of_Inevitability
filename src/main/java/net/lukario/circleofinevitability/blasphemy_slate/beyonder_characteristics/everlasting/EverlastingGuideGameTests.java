@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-/** The guide (/sequence) of the Everlasting Pathway. Run: ./gradlew runGameTestServer -PonlyTests=everlasting_guide* */
+/** The guide (/beyonder) of the Everlasting Pathway. Run: ./gradlew runGameTestServer -PonlyTests=everlasting_guide* */
 public final class EverlastingGuideGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

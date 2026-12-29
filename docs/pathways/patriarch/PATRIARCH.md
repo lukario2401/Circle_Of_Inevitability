@@ -2,7 +2,7 @@
 
 Design: https://claude.ai/artifact/RBxMKENqoAWoNYXhSW4SyV. Code: `blasphemy_slate/beyonder_characteristics/patriarch/`.
 
-Play it: `/sequence pathway @s Patriarch`, `/sequence set @s 8`. Sneak + G or H opens the wheel, the key alone repeats the pick.
+Play it: `/beyonder pathway @s Patriarch`, `/beyonder sequence @s 8`. Sneak + G or H opens the wheel, the key alone repeats the pick.
 
 ## Built
 
@@ -26,7 +26,7 @@ Play it: `/sequence pathway @s Patriarch`, `/sequence set @s 8`. Sneak + G or H 
 | The last three Mythical Forms | `PatriarchForms` |
 | Passives of 3 to 0 (Prayers, the warning before a killing blow and the rest) | `PatriarchHighestEvents` |
 | Beyonder mobs, one signature move for each Sequence; Host Tree sapling from Sequence 5 | `PatriarchMobs` |
-| `/sequence` guide | `PatriarchGuide` |
+| `/beyonder` guide | `PatriarchGuide` |
 | Own sounds | `ModSounds.PATRIARCH`, `tools/model_gen/patriarch_sounds` |
 
 Everything in the design is built except its ideas-only items. None of it has been play-tested.

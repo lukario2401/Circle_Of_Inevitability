@@ -12,7 +12,7 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = "circle_of_inevitability")
-/** /soul corruption <player> [amount]. The progression commands are /sequence (SequenceCommands). */
+/** /soul corruption <player> [amount]. The progression commands are /beyonder (SequenceCommands). */
 public class SoulCommands {
 
     @SubscribeEvent
