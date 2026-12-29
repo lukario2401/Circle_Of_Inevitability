@@ -48,11 +48,16 @@ public class Config
             .comment("The Patriarch Pathway's own desire (Satisfaction), with its pull when it runs low. false turns it off.")
             .define("patriarchOwnDesire", true);
 
+    private static final ForgeConfigSpec.BooleanValue BLACK_EMPEROR_SCREEN_TRICKS = BUILDER
+            .comment("The Black Emperor Pathway's Disorder may turn a player's walking keys, change their hotbar slot and show them a full health bar. false turns it off, on a server for everybody and on a client for yourself.")
+            .define("blackEmperorScreenTricks", true);
+
     static final ForgeConfigSpec SPEC = BUILDER.build();
 
     public static boolean logDirtBlock;
     public static int damageFxResetSeconds = 5;
     public static boolean patriarchOwnDesire = true;
+    public static boolean blackEmperorScreenTricks = true;
     public static int magicNumber;
     public static String magicNumberIntroduction;
     public static Set<Item> items;
@@ -80,6 +85,7 @@ public class Config
         damageFxResetSeconds = DAMAGE_FX_RESET_SECONDS.get();
         net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.MobFriends.MAX_FRIENDS = BEYONDER_MOB_FRIEND_LIMIT.get();
         patriarchOwnDesire = PATRIARCH_OWN_DESIRE.get();
+        blackEmperorScreenTricks = BLACK_EMPEROR_SCREEN_TRICKS.get();
         logDirtBlock = LOG_DIRT_BLOCK.get();
         magicNumber = MAGIC_NUMBER.get();
         magicNumberIntroduction = MAGIC_NUMBER_INTRODUCTION.get();

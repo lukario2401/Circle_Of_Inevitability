@@ -590,6 +590,13 @@ public final class PathwayAbilities {
             new Ability("Everlasting", 7, "The Voice", 3, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.everlasting.Everlasting.everlastingTheVoice(player, level, sl, true)),
 
+            // Black Emperor (docs/pathways/black_emperor/BLACK_EMPEROR.md), keys 4 to 7 are not built yet
+            new Ability("Black Emperor", 1, "Lawyer", 9, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorLawyer(player, level, sl, true)),
+            new Ability("Black Emperor", 2, "Barbarian", 8, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorBarbarian(player, level, sl, true)),
+            new Ability("Black Emperor", 3, "Briber", 7, SNEAK, STEALABLE,
+                    (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.blackEmperorBriber(player, level, sl, true)),
             // Patriarch (docs/pathways/patriarch/PATRIARCH.md)
             new Ability("Patriarch", 1, "Scrooge", 9, SNEAK, STEALABLE,
                     (player, level, sl) -> net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.patriarch.Patriarch.patriarchScrooge(player, level, sl, true)),

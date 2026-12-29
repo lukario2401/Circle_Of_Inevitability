@@ -7606,3 +7606,24 @@ static AbilityWheel.Result byItself(ServerPlayer player, ServerLevel sl) {
 ```
 
 Used by the Chaos Primogenitor Pathway: a weapon with a will of its own.
+
+## Disorder, Entropy and things that go wrong
+
+Anybody can have the Black Emperor's two meters, whichever Pathway gives them (`blasphemy_slate/beyonder_characteristics/black_emperor`).
+
+```java
+DisorderMeter.seed(player, target);             // 5 Disorder over 15 seconds
+DisorderMeter.add(player, target, 2);           // at once; at 20 they are destroyed
+EntropyMeter.add(player, target, 30);           // at 100 as well
+Loopholes.open(target, player);                 // a Black Emperor's next blow goes through it
+Misfires.add("sneezes", "You sneeze.").from(5).on(Misfires.On.BLOW).does(m -> true);    // once, in a static block
+```
+
+Four small hooks came with it, for any Pathway. Register each once, in a static block:
+
+| Hook | For |
+|---|---|
+| `AbilityWheel.addTwist((player, sl, wheel, wanted) -> ...)` | A player's cast comes to nothing (return null) or is another entry. It is paid for all the same |
+| `Spells.addFarAim((caster, sl) -> ...)` | Somebody `aimEnemy` finds though they are out of sight or reach |
+| `Information.addMisreading((reader, target) -> ...)` | This reader learns nothing from this target now |
+| `Suppression.addExemption(player -> ...)` | Every sealed artifact's downsides pass this player by |

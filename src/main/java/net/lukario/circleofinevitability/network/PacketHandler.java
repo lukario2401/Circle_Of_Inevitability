@@ -269,6 +269,10 @@ public class PacketHandler {
         INSTANCE.messageBuilder(CHudBlackoutPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CHudBlackoutPacket::encode).decoder(CHudBlackoutPacket::new)
                 .consumerMainThread(CHudBlackoutPacket::handle).add();
+        // Server -> Client: the walking keys turn for a while (the Black Emperor's Disorder, client/ClientTurnedKeys)
+        INSTANCE.messageBuilder(CTurnedKeysPacket.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CTurnedKeysPacket::encode).decoder(CTurnedKeysPacket::new)
+                .consumerMainThread(CTurnedKeysPacket::handle).add();
         // Server -> Client: the Door's stillness timer and the way out of the void (item/artifacts/door/DoorStillness)
         INSTANCE.messageBuilder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket.class, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(net.lukario.circleofinevitability.item.artifacts.door.DoorStillnessPacket::encode)

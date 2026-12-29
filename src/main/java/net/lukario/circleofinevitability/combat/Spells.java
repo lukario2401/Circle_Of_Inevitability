@@ -433,7 +433,22 @@ public final class Spells {
     /** The enemy the caster is looking at within range (not through walls), or null. */
     public static LivingEntity aimEnemy(LivingEntity caster, ServerLevel sl, double range) {
         Vec3 eye = caster.getEyePosition();
-        return firstChosenOnLine(caster, sl, eye, aimPoint(caster, sl, range), 0.4);
+        LivingEntity seen = firstChosenOnLine(caster, sl, eye, aimPoint(caster, sl, range), 0.4);
+        if (seen == null) for (FarAim rule : FAR_AIMS) if ((seen = rule.find(caster, sl)) != null) break;
+        return seen;
+    }
+
+    /** Somebody this caster can aim at though they are out of sight or reach, or null. */
+    @FunctionalInterface
+    public interface FarAim {
+        LivingEntity find(LivingEntity caster, ServerLevel sl);
+    }
+
+    private static final List<FarAim> FAR_AIMS = new ArrayList<>();
+
+    /** Once, in a static block: asked by aimEnemy when nobody stands in the line of sight (the Black Emperor's Connection). */
+    public static void addFarAim(FarAim rule) {
+        FAR_AIMS.add(rule);
     }
 
     /**

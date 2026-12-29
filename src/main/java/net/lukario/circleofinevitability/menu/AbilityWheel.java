@@ -525,6 +525,17 @@ public final class AbilityWheel {
         return net.lukario.circleofinevitability.combat.CastContext.run(player,"wheel/"+id+"/"+entry.key(),
                 ()->castChecked(player,entry,ignoreCooldown,costMultiplier));
     }
+    /** A cast that goes wrong: what comes out instead of 'wanted' (itself: all is well; null: nothing). It is paid for all the same. */
+    @FunctionalInterface
+    public interface Twist {
+        Entry twist(ServerPlayer player, ServerLevel level, AbilityWheel wheel, Entry wanted);
+    }
+
+    private static final List<Twist> TWISTS = new ArrayList<>();
+
+    /** Once, in a static block: asked right before an entry that costs something is cast (black_emperor/Misfires). */
+    public static void addTwist(Twist twist) { TWISTS.add(twist); }
+
     private Result castChecked(ServerPlayer player, Entry entry, boolean ignoreCooldown, float costMultiplier) {
         if (!(player.level() instanceof ServerLevel sl)) return Result.REFUSED;
         int cost = entry.costFor(player, costMultiplier);
@@ -557,7 +568,11 @@ public final class AbilityWheel {
                 cast(player, entry, skipCooldown, costMultiplier);
         })) return Result.REFUSED;
 
-        Result result = net.lukario.circleofinevitability.combat.NextCast.run(player, () -> entry.cast.cast(player, sl));
+        Entry does = entry;
+        if (!free && cost > 0) for (Twist twist : TWISTS) if (does != null) does = twist.twist(player, sl, this, does);
+        Entry out = does;
+        Result result = out == null ? Result.DONE : net.lukario.circleofinevitability.combat.NextCast.run(player, () -> out.cast.cast(player, sl));
+        if (out != entry && (result == null || result == Result.REFUSED)) result = Result.DONE;     // it went wrong, and is paid for
         if (result == null || result == Result.REFUSED) return Result.REFUSED;
 
         player.getPersistentData().putString(id + "_last", entry.key);

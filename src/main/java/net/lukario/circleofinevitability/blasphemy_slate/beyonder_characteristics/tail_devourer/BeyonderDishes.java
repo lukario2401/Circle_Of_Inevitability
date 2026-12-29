@@ -188,6 +188,9 @@ final class BeyonderDishes {
         course("Patriarch", good("patriarch", "Monsters and animals do 5% less to you.").hurt((one, event, strength) -> {
                     if (event.getSource().getEntity() instanceof net.minecraft.world.entity.Mob) event.setAmount(event.getAmount() * (1 - 0.05f * strength));
                 }), hungrier("patriarch"));
+        course("Black Emperor", good("black_emperor", "You deal 4% more damage to players and Beyonders.").strikes((one, event, strength) -> {
+                    if (event.getEntity() instanceof Player || net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobs.isBeyonder(event.getEntity())) event.setAmount(event.getAmount() * (1 + 0.04f * strength));
+                }), healsLess("black_emperor"));
 
         EffectDuration.addRule((one, effect) -> effect.is(MobEffects.POISON) && Traits.has(one, POISON_PASSES) || SICKNESS.contains(effect.getEffect()) && Traits.has(one, CONSTITUTION) ? SHORTER : 1);
     }

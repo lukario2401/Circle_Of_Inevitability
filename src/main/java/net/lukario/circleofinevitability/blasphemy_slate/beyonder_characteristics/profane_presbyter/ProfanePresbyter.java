@@ -709,6 +709,7 @@ public class ProfanePresbyter {
             case "Eternal Edict" -> 0xB0C9D6E8;                      // moonlit silver (eternal_edict/EternalEdictFx)
             case "Second Law" -> 0xB0B7C23A;                         // sickly yellow-green (second_law/SecondLawFx)
             case "Everlasting" -> 0xB0A78BFA;                        // pale violet, a voice in the dark (everlasting/EverlastingFx)
+            case "Black Emperor" -> 0xB09C7A2E;                      // tarnished gold (black_emperor/BlackEmperorPathway)
             case "Patriarch" -> 0xB0E98BB0;                          // blossom rose (patriarch/Patriarch)
             case "Tail Devourer" -> 0xB0A8324A;                      // wine red, a mouth in the dark (tail_devourer/TailDevourerFx)
             case "Chaos Primogenitor" -> 0xB0A5673F;                 // chestnut, wings and nests (chaos_primogenitor/PrimogenitorFx)

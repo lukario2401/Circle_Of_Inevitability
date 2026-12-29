@@ -60,6 +60,13 @@ public final class Suppression {
         SOURCES.add(Suppression::fromUniquenesses);
     }
 
+    private static final java.util.List<java.util.function.Predicate<Player>> EXEMPT = new java.util.ArrayList<>();
+
+    /** One more reason to be spared all of it (complete), asked often: a Black Emperor with 10 Disorder or more. Once, in a static block. */
+    public static void addExemption(java.util.function.Predicate<Player> rule) {
+        EXEMPT.add(rule);
+    }
+
     private record Cached(long time, double value) {}
 
     private static final Map<UUID, Map<String, Cached>> CACHE = PlayerMap.untilLogout();
@@ -84,6 +91,7 @@ public final class Suppression {
      * check) before it bites, and each of those asks this too, so a new artifact that follows them is covered.
      */
     public static boolean complete(Player player) {
+        for (java.util.function.Predicate<Player> rule : EXEMPT) if (rule.test(player)) return true;
         return net.lukario.circleofinevitability.item.armor.UnshadowedArmor.wearing(player, net.minecraft.world.entity.EquipmentSlot.HEAD);
     }
 

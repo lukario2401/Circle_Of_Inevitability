@@ -14,9 +14,15 @@ public final class Information {
     public static boolean blocked(Entity e){if(e==null)return false;for(var rule:BLOCKERS)if(rule.test(e))return true;return false;}
     /** One who cannot be read by others, and still reads them. */
     public static void addHidden(Predicate<Entity> rule){HIDDEN.add(rule);}
+    private static final List<java.util.function.BiPredicate<Entity,Entity>> MISREADINGS=new ArrayList<>();
+    /** This reader learns nothing from this target now: (reader, target). For a rule that depends on who reads. */
+    public static void addMisreading(java.util.function.BiPredicate<Entity,Entity> rule){MISREADINGS.add(rule);}
     public static boolean blocked(Entity reader,Entity target){
         if(blocked(reader)||blocked(target))return true;
-        if(target!=null&&reader!=target)for(var rule:HIDDEN)if(rule.test(target))return true;
+        if(target!=null&&reader!=target){
+            for(var rule:HIDDEN)if(rule.test(target))return true;
+            for(var rule:MISREADINGS)if(rule.test(reader,target))return true;
+        }
         return false;
     }
 }
