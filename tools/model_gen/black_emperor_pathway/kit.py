@@ -90,6 +90,15 @@ def polar(a, r, y=0.0):
     return V((math.sin(a * TAU) * r, y, -math.cos(a * TAU) * r))
 
 
+def front_to(at, normal, up=(0, 1, 0)):
+    """For m.turned: what is built facing front (-Z) with its top up then faces 'normal' at 'at', its top toward 'up'."""
+    z = -unit(normal)
+    y = unit(V(up, float) - z * (V(up, float) @ z))
+    out = np.eye(4)
+    out[:3, 0], out[:3, 1], out[:3, 2], out[:3, 3] = np.cross(y, z), y, z, at
+    return out
+
+
 def lid(m, name, c, r, look, normal=(0, 1, 0), segs=8):
     """Closes a round body of 'segs' sides (an even number) exactly: a strip from every side to the one across from it."""
     n = unit(normal)
