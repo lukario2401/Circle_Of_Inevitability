@@ -171,7 +171,7 @@ The order for one killing blow is now: That one is me, Not Quite Fatal, a Totem 
 
 The anvil, the bed and keeping one's things are mixins (`client/mixin/BlackEmperor*Mixin`), because the game asks nobody there. The switches count on a server for everybody. For the anvil and the fist a client should have the same setting, or it shows a price or a crack that the server does not agree with.
 
-`blackEmperorTwistedChat = false` leaves players' chat alone (Twist Its Words turns a few words into their opposite for 30 seconds). `blackEmperorScreenTricks = false` in the config turns off the turned keys, the jumping hotbar and the false health bar: on a server for everybody, on a client for yourself.
+`blackEmperorTwistedChat = false` leaves players' chat alone (Twist Its Words turns a few words into their opposite for 30 seconds). `blackEmperorScreenTricks = false` in the config turns off the turned keys, the jumping hotbar, the false health bar and the odd lamps, clocks, compasses, signs and milk when an Emperor rises (`.onScreen()` in `Oddities`): on a server for everybody, on a client for yourself.
 
 ## Add your own
 

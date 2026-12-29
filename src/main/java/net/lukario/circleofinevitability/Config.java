@@ -49,7 +49,7 @@ public class Config
             .define("patriarchOwnDesire", true);
 
     private static final ForgeConfigSpec.BooleanValue BLACK_EMPEROR_SCREEN_TRICKS = BUILDER
-            .comment("The Black Emperor Pathway's Disorder may turn a player's walking keys, change their hotbar slot and show them a full health bar. false turns it off, on a server for everybody and on a client for yourself.")
+            .comment("The Black Emperor Pathway's Disorder may turn a player's walking keys, change their hotbar slot and show them a full health bar, and when an Emperor rises lamps, clocks, compasses and signs look odd for a minute. false turns it off, on a server for everybody and on a client for yourself.")
             .define("blackEmperorScreenTricks", true);
 
     private static final ForgeConfigSpec.BooleanValue BLACK_EMPEROR_TWISTED_CHAT = BUILDER

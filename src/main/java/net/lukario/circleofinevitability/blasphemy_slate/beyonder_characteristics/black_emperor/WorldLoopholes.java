@@ -236,6 +236,7 @@ public final class WorldLoopholes {
 
     @SubscribeEvent
     public static void onBlackEmperorComesBack(PlayerEvent.Clone event) {
+        Oddities.comesBack(event.getOriginal(), event.getEntity());
         if (event.isWasDeath() && kept(event.getOriginal())) event.getEntity().giveExperienceLevels(-((event.getEntity().experienceLevel + 1) / 2));
     }
 

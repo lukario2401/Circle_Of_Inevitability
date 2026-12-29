@@ -108,7 +108,6 @@ final class Resurrection {
 
     static void everybodyHears(ServerLevel sl, LivingEntity who) {
         for (ServerPlayer one : sl.players()) {
-            one.playSound(ModSounds.blackEmperorPathway(BlackEmperorSounds.VOICE), 1f, 1f);
             one.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSounds.blackEmperorPathway(BlackEmperorSounds.VOICE)),
                     SoundSource.PLAYERS, one.getX(), one.getY(), one.getZ(), 1f, 1f, sl.getRandom().nextLong()));
             one.sendSystemMessage(Component.literal("\"Please, do not get up on my account. I shall be back in a moment.\"").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));

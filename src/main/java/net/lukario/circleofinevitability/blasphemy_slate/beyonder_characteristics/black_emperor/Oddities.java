@@ -52,6 +52,7 @@ public final class Oddities {
 
     public static final class Oddity {
         final String id;
+        private boolean onScreen;
         private Consumer<Odd> begins = o -> {}, second = o -> {}, ends = o -> {};
 
         private Oddity(String id) { this.id = id; }
@@ -59,6 +60,9 @@ public final class Oddities {
         public Oddity begins(Consumer<Odd> what) { begins = what; return this; }
         public Oddity second(Consumer<Odd> what) { second = what; return this; }
         public Oddity ends(Consumer<Odd> what) { ends = what; return this; }
+        /** It only changes what players see: Config.blackEmperorScreenTricks turns it off. */
+        public Oddity onScreen() { onScreen = true; return this; }
+        private boolean isOff() { return onScreen && !net.lukario.circleofinevitability.Config.blackEmperorScreenTricks; }
     }
 
     /** One such minute. */
@@ -96,11 +100,11 @@ public final class Oddities {
 
     static {
         add("doors").begins(Oddities::backThroughDoors);
-        add("lamps").begins(Oddities::lampsGoOut).ends(Oddities::lampsAreBack);
-        add("milk").begins(o -> { for (ServerPlayer one : o.players()) milk(one, o.sl); });
-        add("compasses").begins(Oddities::pointsAtHim).second(Oddities::pointsAtHim).ends(o -> points(o, o.sl.getLevelData().getRespawnData()));
-        add("clocks").begins(o -> o.clock = 0).ends(Oddities::clocksAreRight);
-        add("signs").begins(Oddities::signsSwap).ends(o -> { for (BlockPos pos : o.signs) if (o.sl.getBlockEntity(pos) instanceof SignBlockEntity sign) send(o.sl, ClientboundBlockEntityDataPacket.create(sign)); });
+        add("lamps").onScreen().begins(Oddities::lampsGoOut).ends(Oddities::lampsAreBack);
+        add("milk").onScreen().begins(o -> { for (ServerPlayer one : o.players()) milk(one, o.sl); });
+        add("compasses").onScreen().begins(Oddities::pointsAtHim).second(Oddities::pointsAtHim).ends(o -> points(o, o.sl.getLevelData().getRespawnData()));
+        add("clocks").onScreen().begins(o -> o.clock = 0).ends(Oddities::clocksAreRight);
+        add("signs").onScreen().begins(Oddities::signsSwap).ends(o -> { for (BlockPos pos : o.signs) if (o.sl.getBlockEntity(pos) instanceof SignBlockEntity sign) send(o.sl, ClientboundBlockEntityDataPacket.create(sign)); });
         add("shops").second(o -> { for (ServerPlayer one : o.players()) for (Villager villager : o.sl.getEntitiesOfClass(Villager.class, one.getBoundingBox().inflate(NEAR), Villager::isSleeping)) villager.stopSleeping(); });
         add("sheep").second(Oddities::sheepWonder).ends(o -> o.sheep.forEach((id, colour) -> { if (o.sl.getEntity(id) instanceof Sheep one) one.setColor(colour); }));
         add("teleports");
@@ -123,7 +127,7 @@ public final class Oddities {
         if (NOW.containsKey(sl)) return;
         Odd odd = new Odd(sl, emperor);
         NOW.put(sl, odd);
-        for (Oddity one : ALL) safely(one.id, () -> one.begins.accept(odd));
+        for (Oddity one : ALL) if (!one.isOff()) safely(one.id, () -> one.begins.accept(odd));
     }
 
     private static final String ASCENDED = "black_emperor_ascended";
@@ -138,6 +142,11 @@ public final class Oddities {
         begin(one, sl);
     }
 
+    /** Whoever died as the Emperor and comes back is still the Emperor: that is no news. */
+    static void comesBack(net.minecraft.world.entity.player.Player before, net.minecraft.world.entity.player.Player now) {
+        now.getPersistentData().putBoolean(ASCENDED, before.getPersistentData().getBooleanOr(ASCENDED, false));
+    }
+
     public static @Nullable Odd in(ServerLevel sl) { return NOW.isEmpty() ? null : NOW.get(sl); }
 
     static void tick() {
@@ -146,7 +155,7 @@ public final class Oddities {
             odd.age++;
             if (odd.age == DARK) lampsAreBack(odd);
             if (odd.age % 2 == 0) clocksRunBack(odd);
-            if (odd.age % 20 == 0) for (Oddity one : ALL) safely(one.id, () -> one.second.accept(odd));
+            if (odd.age % 20 == 0) for (Oddity one : ALL) if (!one.isOff()) safely(one.id, () -> one.second.accept(odd));
             if (odd.age >= LASTS) end(odd);
         }
     }
@@ -240,7 +249,7 @@ public final class Oddities {
     /** A day in a minute, backwards, on every clock and in every sky: the time itself goes on as always. */
     private static void clocksRunBack(Odd o) {
         var clock = clock(o.sl);
-        if (clock == null) return;
+        if (clock == null || !net.lukario.circleofinevitability.Config.blackEmperorScreenTricks) return;
         long now = o.sl.clockManager().getTotalTicks(clock);
         o.clock += 40;
         send(o.sl, new ClientboundSetTimePacket(o.sl.getGameTime(), Map.of(clock, new ClockNetworkState(Math.max(0, now + 24000 - o.clock), 0, 0))));
