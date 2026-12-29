@@ -69,7 +69,7 @@ The `/sequence` guide for this pathway is `HangedManPathwayGuide` (numbers per e
    `python3 tools/model_gen/dark_angel/icons.py src/main/resources/assets/circle_of_inevitability`.
 4. Looks and sounds go in `HangedManPathwayFx`.
 
-Tests: `./gradlew runGameTestServer -PdarkAngelTests`.
+Tests: `./gradlew runGameTestServer -PhangedManPathwayTests`.
 
 ## Interpretation notes
 

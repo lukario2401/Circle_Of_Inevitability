@@ -33,7 +33,7 @@ public class SequenceCommands {
     public static final List<String> PATHWAYS = List.of(
             "Abyss", "Mother", "Visionary", "Sun", "White Tower", "Wanderer", "Error", "Justiciar", "Fool", "Frenzied Mage", "Ferry Man",
             "Red Priest", "Demoness", "Profane Presbyter", "Moon", "Twilight Giant", "Left Hand Of Decay","Darkness",
-            "Tyrant", "Chained", "Black Emperor", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor", "Patriarch");
+            "Tyrant", "Chained", "Duke Of Entropy", "Hermit", "Paragon", "Condenser", "Door", "Wheel Of Fortune", "Sublunary Eye", "Death", "Hanged Man", "Eternal Aeon", "Chaos Mist", "Eternal Edict", "Second Law", "Everlasting", "Tail Devourer", "Chaos Primogenitor", "Patriarch");
 
     /** A plain number, optionally followed by '%'. */
     private static final Pattern AMOUNT = Pattern.compile("(\\d+(?:\\.\\d+)?|\\.\\d+)\\s*(%?)");

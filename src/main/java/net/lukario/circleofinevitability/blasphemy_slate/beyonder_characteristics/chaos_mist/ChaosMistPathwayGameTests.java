@@ -31,7 +31,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** Keys 1 to 3 of the Chaos Mist Pathway, Shade, Crimes and soul contracts. Run: ./gradlew runGameTestServer -PtruthTests */
+/** Keys 1 to 3 of the Chaos Mist Pathway, Shade, Crimes and soul contracts. Run: ./gradlew runGameTestServer -PchaosMistPathwayTests */
 public final class ChaosMistPathwayGameTests {
     public static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "circle_of_inevitability");

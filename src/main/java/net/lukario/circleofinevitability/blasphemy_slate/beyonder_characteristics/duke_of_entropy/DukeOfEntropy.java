@@ -1,12 +1,12 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Physique;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.Status;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks.Kind;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMarks.Kind;
 import net.lukario.circleofinevitability.combat.Dome;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.MeleeCombo;
@@ -59,22 +59,22 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.List;
 
 /**
- * The Black Emperor Pathway of Lord of the Mysteries (docs/pathways/BLACK_EMPEROR.md). Seven keys,
+ * The Duke Of Entropy Pathway of Lord of the Mysteries (docs/pathways/DUKE_OF_ENTROPY.md). Seven keys,
  * from Lawyer (Sequence 9) up to Black Emperor (0); every plain key has a normal and a sneak cast, and the three
  * wheels are the other way round (sneak opens the wheel, a normal press recasts the last pick):
  *
  *   1 Verdict        (Lawyer)        a gavel no one dodges; the enemy is Compromised    | sneak: Brainwash
  *   2 Brute Force    (Barbarian)     one blow with the whole body                       | sneak: Iron Will
- *   3 Bribe          (Briber)        the Bribe wheel: Weaken, Charm, Arrogance, Connect, Coin Shot (BlackEmperorPathwayBribes)
+ *   3 Bribe          (Briber)        the Bribe wheel: Weaken, Charm, Arrogance, Connect, Coin Shot (DukeOfEntropyBribes)
  *   4 Distort        (Baron of Corruption) a shot turned back, an enemy's intent, or (Duke of Entropy) an enemy
  *                                    shell flipped                                     | sneak: Seal (the illusory door;
  *                                                                                        a gate where you look from Earl of the Fallen)
  *   5 Paces          (Mentor of Disorder) distance Disordered: a few strides, a fake self | sneak: Disorder
  *   6 The Fallen     (Barbarian)     the Fallen wheel: Raise Mausoleum, Corrosion, Step, Majesty, Bestowment, Exploit,
- *                                    Magnify, Mausoleum Salvo, Mausoleum Blast (BlackEmperorPathwayFallen; the
- *                                    mausoleums themselves in BlackEmperorPathwayMausoleums)
+ *                                    Magnify, Mausoleum Salvo, Mausoleum Blast (DukeOfEntropyFallen; the
+ *                                    mausoleums themselves in DukeOfEntropyMausoleums)
  *   7 Sovereign      (Baron of Corruption) the Sovereign wheel: Ruin, Frenzy, Entropy, Abolition, Exile, Inversion,
- *                                    Coronation, Decree (BlackEmperorPathwaySovereign)
+ *                                    Coronation, Decree (DukeOfEntropySovereign)
  *
  * Every Sequence is written, Lawyer (9) to Black Emperor (0). Passives: Law & Order, Silver Tongue (9), Physical
  * Enhancement and Mental Resistance (8), Everyone Has A Price (7), Weakness Detection (6), Presence (5), Favorable
@@ -82,16 +82,16 @@ import java.util.List;
  *
  * Sequence Might: every Sequence reached adds 5% attack, defense, range, area and duration (range(...), area(...),
  * duration(...) below; attack and defense in the hurt event), and every standing mausoleum another 5% attack and
- * defense. Order: what the Beyonder leaves standing (BlackEmperorPathwayOrders). The small statuses put on others are
- * BlackEmperorPathwayMarks; what they do is read by the events here. Every look and sound is in BlackEmperorPathwayFx
- * (see /blackemperorfx); nothing here breaks or places blocks.
+ * defense. Order: what the Beyonder leaves standing (DukeOfEntropyOrders). The small statuses put on others are
+ * DukeOfEntropyMarks; what they do is read by the events here. Every look and sound is in DukeOfEntropyFx
+ * (see /dukeofentropyfx); nothing here breaks or places blocks.
  */
-public class BlackEmperorPathway {
+public class DukeOfEntropy {
 
-    public static final String PATHWAY = "Black Emperor";
+    public static final String PATHWAY = "Duke Of Entropy";
 
     // =========================
-    // Sequence Might, mausoleums and Order (docs/pathways/BLACK_EMPEROR.md)
+    // Sequence Might, mausoleums and Order (docs/pathways/DUKE_OF_ENTROPY.md)
     // =========================
     static final float MIGHT_PER_SEQUENCE = 0.05f;      // attack, defense, range, area, duration: 5% for every Sequence reached
     static final float MIGHT_PER_MAUSOLEUM = 0.05f;     // attack and defense: 5% for every standing mausoleum
@@ -178,7 +178,7 @@ public class BlackEmperorPathway {
 
     // Passives (the plain potion effects are in SequencePassives)
     static final int ANY_SEQUENCE = 9;
-    static final int MENTAL_RESISTANCE_SEQUENCE = 8;    // Barbarian: mind marks half as long on you (BlackEmperorPathwayMarks)
+    static final int MENTAL_RESISTANCE_SEQUENCE = 8;    // Barbarian: mind marks half as long on you (DukeOfEntropyMarks)
     static final int PHYSICAL_SEQUENCE = 8;     // Physical Enhancement: two extra hearts (Strength I in SequencePassives)
     static final int PRICE_SEQUENCE = 7;        // Everyone Has A Price: piglins never turn on you
     static final int WEAKNESS_SEQUENCE = 6;     // Weakness Detection: what you look at is marked for you...
@@ -217,28 +217,28 @@ public class BlackEmperorPathway {
     /** True while Inversion turns a heal into harm (so nothing that harm sets off is turned again). */
     private static boolean inverting;
 
-    /** The melee combo (docs/pathways/BLACK_EMPEROR.md, "Melee combo"), registered in combat/MeleeCombos. */
+    /** The melee combo (docs/pathways/DUKE_OF_ENTROPY.md, "Melee combo"), registered in combat/MeleeCombos. */
     public static final MeleeCombo MELEE_COMBO = MeleeCombo.forPathway(PATHWAY)
             .resetAfter(40)
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 0))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 1))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 2))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 3))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 4))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 5))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 6))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 7))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 8))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 9))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 10))
-            .step((player, target, level) -> BlackEmperorPathwayFx.combo(level, player, target, 11));
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 0))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 1))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 2))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 3))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 4))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 5))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 6))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 7))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 8))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 9))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 10))
+            .step((player, target, level) -> DukeOfEntropyFx.combo(level, player, target, 11));
 
     @Mod.EventBusSubscriber(modid = CircleOfInevitability.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-    public static class BlackEmperorPathwayEvents {
+    public static class DukeOfEntropyEvents {
 
         static {
             // a brainwashed player trusts the one who did it: no aimed ability of theirs locks onto them
-            Spells.addUnchoosableCheck((chooser, target) -> chooser != null && BlackEmperorPathwayMarks.from(chooser, Kind.BRAINWASHED, target));
+            Spells.addUnchoosableCheck((chooser, target) -> chooser != null && DukeOfEntropyMarks.from(chooser, Kind.BRAINWASHED, target));
             // Earl of the Fallen, just after Disorder or Paces: nothing can be aimed at them
             Spells.addUnchoosableCheck((chooser, target) -> isActive(target, UNTOUCHABLE_UNTIL)
                     && (chooser == null || chooser != target));
@@ -246,50 +246,50 @@ public class BlackEmperorPathway {
             Fear.addImmunity(entity -> entity instanceof Player player && shrugsMind(player));
             Slumber.addImmunity(entity -> entity instanceof Player player && shrugsMind(player));
             // Abolition: nothing is aimed across the shell, either way; Black Emperor: no outside zone reaches in
-            Spells.addUnchoosableCheck((chooser, target) -> chooser != null && BlackEmperorPathwaySovereign.separated(chooser, target));
-            Zone.addShelter(BlackEmperorPathwaySovereign::shelteredFromZone);
+            Spells.addUnchoosableCheck((chooser, target) -> chooser != null && DukeOfEntropySovereign.separated(chooser, target));
+            Zone.addShelter(DukeOfEntropySovereign::shelteredFromZone);
             // the look of a miss this Pathway caused (status/Falter does the missing)
             Falter.addListener((attacker, victim, name) -> {
                 if (name.startsWith("poa_") && victim.level() instanceof ServerLevel sl) {
-                    BlackEmperorPathwayFx.looseOrder(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
+                    DukeOfEntropyFx.looseOrder(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
                 }
             });
             // the look of the rot of Corrosion and Ruin (status/Corrosion does the rotting)
             Corrosion.addListener(new Corrosion.Listener() {
                 @Override
                 public void started(LivingEntity victim, Player source) {
-                    if (source == null || !isBlackEmperor(source, ANY_SEQUENCE) || !(victim.level() instanceof ServerLevel sl)) return;
-                    BlackEmperorPathwayFx.corroded(sl, victim, BlackEmperorPathwayFx.FOREVER, rotTag(victim));
-                    if (victim instanceof Player bearer) BlackEmperorPathwayFx.statusForever(bearer, Status.CORRODED);
+                    if (source == null || !isDukeOfEntropy(source, ANY_SEQUENCE) || !(victim.level() instanceof ServerLevel sl)) return;
+                    DukeOfEntropyFx.corroded(sl, victim, DukeOfEntropyFx.FOREVER, rotTag(victim));
+                    if (victim instanceof Player bearer) DukeOfEntropyFx.statusForever(bearer, Status.CORRODED);
                 }
 
                 @Override
                 public void bit(LivingEntity victim, float amount, Player source) {
-                    if (source != null && isBlackEmperor(source, ANY_SEQUENCE) && victim.level() instanceof ServerLevel sl) {
-                        BlackEmperorPathwayFx.corrosionBite(sl, victim, amount);
+                    if (source != null && isDukeOfEntropy(source, ANY_SEQUENCE) && victim.level() instanceof ServerLevel sl) {
+                        DukeOfEntropyFx.corrosionBite(sl, victim, amount);
                     }
                 }
 
                 @Override
                 public void ended(LivingEntity victim, Corrosion.End why) {
                     if (victim.level() instanceof ServerLevel sl) ParticleShapes.clearModels(sl, victim, rotTag(victim));
-                    if (victim instanceof Player bearer) BlackEmperorPathwayFx.statusEnd(bearer, Status.CORRODED);
+                    if (victim instanceof Player bearer) DukeOfEntropyFx.statusEnd(bearer, Status.CORRODED);
                 }
             });
         }
 
         @SubscribeEvent
-        public static void onBlackEmperorPathwayTick(TickEvent.PlayerTickEvent.Post event) {
+        public static void onDukeOfEntropyTick(TickEvent.PlayerTickEvent.Post event) {
             Player player = event.player();
             if (!(player.level() instanceof ServerLevel sl)) return;
-            BlackEmperorPathwayMausoleums.swingTick(player, sl);          // anyone may strike someone else's mausoleum
-            boolean prince = isBlackEmperor(player, ANY_SEQUENCE);
+            DukeOfEntropyMausoleums.swingTick(player, sl);          // anyone may strike someone else's mausoleum
+            boolean prince = isDukeOfEntropy(player, ANY_SEQUENCE);
             if (!prince && lent(player)) {
                 // Lent by a Uniqueness (the Black Emperor): its mausoleums and orders still live, nothing else.
                 player.getPersistentData().putBoolean(WAS_PRINCE, true);
                 if (player.tickCount % 20 == 0) {
-                    BlackEmperorPathwayOrders.tick(player);
-                    BlackEmperorPathwayMausoleums.ownerTick(player, sl);
+                    DukeOfEntropyOrders.tick(player);
+                    DukeOfEntropyMausoleums.ownerTick(player, sl);
                 }
                 return;
             }
@@ -299,18 +299,18 @@ public class BlackEmperorPathway {
             }
             player.getPersistentData().putBoolean(WAS_PRINCE, true);
             if (isActive(player, UNBOUND_UNTIL)) shakeHolds(player);
-            if (player.tickCount % 2 == 0 && isBlackEmperor(player, LOOSE_SEQUENCE)) looseOrder(player, sl);
-            if (player.tickCount % 10 == 0 && isBlackEmperor(player, WEAKNESS_SEQUENCE)) weaknessDetection(player, sl);
+            if (player.tickCount % 2 == 0 && isDukeOfEntropy(player, LOOSE_SEQUENCE)) looseOrder(player, sl);
+            if (player.tickCount % 10 == 0 && isDukeOfEntropy(player, WEAKNESS_SEQUENCE)) weaknessDetection(player, sl);
             if (player.tickCount % 20 == 0) {
                 bodyTick(player);
-                if (isBlackEmperor(player, FAVORABLE_SEQUENCE)) favorableGround(player, sl);
-                BlackEmperorPathwayOrders.tick(player);
-                BlackEmperorPathwayMausoleums.ownerTick(player, sl);
+                if (isDukeOfEntropy(player, FAVORABLE_SEQUENCE)) favorableGround(player, sl);
+                DukeOfEntropyOrders.tick(player);
+                DukeOfEntropyMausoleums.ownerTick(player, sl);
             }
         }
 
         @SubscribeEvent
-        public static void onBlackEmperorPathwayHurt(LivingHurtEvent event) {
+        public static void onDukeOfEntropyHurt(LivingHurtEvent event) {
             LivingEntity victim = event.getEntity();
             if (victim.level().isClientSide()) return;
             DamageSource source = event.getSource();
@@ -319,35 +319,35 @@ public class BlackEmperorPathway {
 
             // what the attacker carries
             if (attacker != null) {
-                if (BlackEmperorPathwayMarks.has(attacker, Kind.WEAKENED)) amount *= 1f - BlackEmperorPathwayBribes.WEAKEN_CUT;
-                if (BlackEmperorPathwayMarks.from(attacker, Kind.CHARMED, victim)) amount *= 1f - BlackEmperorPathwayBribes.CHARM_CUT;
-                if (BlackEmperorPathwayMarks.from(attacker, Kind.BRAINWASHED, victim)) amount *= 1f - BRAINWASH_CUT;
-                if (BlackEmperorPathwayMarks.has(attacker, Kind.DEFEATED)) amount *= 1f - BlackEmperorPathwayFallen.DEFEATED_CUT;
-                if (attacker instanceof Player && BlackEmperorPathwayMarks.has(attacker, Kind.AVARICIOUS)) amount *= 1f - BlackEmperorPathwayFallen.AVARICE_CUT;
-                if (victim.level() instanceof ServerLevel sl) amount *= BlackEmperorPathwaySovereign.entropySwing(sl, attacker);
+                if (DukeOfEntropyMarks.has(attacker, Kind.WEAKENED)) amount *= 1f - DukeOfEntropyBribes.WEAKEN_CUT;
+                if (DukeOfEntropyMarks.from(attacker, Kind.CHARMED, victim)) amount *= 1f - DukeOfEntropyBribes.CHARM_CUT;
+                if (DukeOfEntropyMarks.from(attacker, Kind.BRAINWASHED, victim)) amount *= 1f - BRAINWASH_CUT;
+                if (DukeOfEntropyMarks.has(attacker, Kind.DEFEATED)) amount *= 1f - DukeOfEntropyFallen.DEFEATED_CUT;
+                if (attacker instanceof Player && DukeOfEntropyMarks.has(attacker, Kind.AVARICIOUS)) amount *= 1f - DukeOfEntropyFallen.AVARICE_CUT;
+                if (victim.level() instanceof ServerLevel sl) amount *= DukeOfEntropySovereign.entropySwing(sl, attacker);
             }
-            // the Black Emperor strikes: Sequence Might, the mausoleums, and what it has put on the victim
-            if (attacker != null && isBlackEmperor(attacker, ANY_SEQUENCE)) {                 // a player, or a Beyonder mob of it
+            // the Duke Of Entropy strikes: Sequence Might, the mausoleums, and what it has put on the victim
+            if (attacker != null && isDukeOfEntropy(attacker, ANY_SEQUENCE)) {                 // a player, or a Beyonder mob of it
                 LivingEntity prince = attacker;
                 amount *= attack(prince);
-                if (BlackEmperorPathwayMarks.from(victim, Kind.COMPROMISED, prince)) amount *= 1f + COMPROMISED_EXTRA;
-                if (BlackEmperorPathwayMarks.from(victim, Kind.WEAKENED, prince)) amount *= 1f + BlackEmperorPathwayBribes.WEAKEN_EXTRA;
-                if (isBlackEmperor(prince, WEAKNESS_SEQUENCE) && victim instanceof Mob mob && mob.getTarget() != prince
+                if (DukeOfEntropyMarks.from(victim, Kind.COMPROMISED, prince)) amount *= 1f + COMPROMISED_EXTRA;
+                if (DukeOfEntropyMarks.from(victim, Kind.WEAKENED, prince)) amount *= 1f + DukeOfEntropyBribes.WEAKEN_EXTRA;
+                if (isDukeOfEntropy(prince, WEAKNESS_SEQUENCE) && victim instanceof Mob mob && mob.getTarget() != prince
                         && !prince.getUUID().toString().equals(victim.getPersistentData().getStringOr(NOTICED_BY, ""))) {
                     amount *= WEAKNESS_CRIT;                             // it never saw you coming
-                    if (victim.level() instanceof ServerLevel sl) BlackEmperorPathwayFx.magnifiedHit(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
+                    if (victim.level() instanceof ServerLevel sl) DukeOfEntropyFx.magnifiedHit(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
                 }
-                if (isBlackEmperor(prince, WEAKNESS_SEQUENCE)) victim.getPersistentData().putString(NOTICED_BY, prince.getUUID().toString());
-                amount = BlackEmperorPathwayFallen.magnifyHit(prince, victim, amount);
+                if (isDukeOfEntropy(prince, WEAKNESS_SEQUENCE)) victim.getPersistentData().putString(NOTICED_BY, prince.getUUID().toString());
+                amount = DukeOfEntropyFallen.magnifyHit(prince, victim, amount);
             }
-            // the Black Emperor is struck: Sequence Might, the mausoleums, Law & Order
-            if (isBlackEmperor(victim, ANY_SEQUENCE) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            // the Duke Of Entropy is struck: Sequence Might, the mausoleums, Law & Order
+            if (isDukeOfEntropy(victim, ANY_SEQUENCE) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 LivingEntity prince = victim;
                 amount /= defense(prince);
-                amount *= 1f - LAW_AND_ORDER_CUT * BlackEmperorPathwayOrders.count(prince);
-                if (attacker == null && source.getEntity() == null && isBlackEmperor(prince, BEYOND_SEQUENCE)) {
+                amount *= 1f - LAW_AND_ORDER_CUT * DukeOfEntropyOrders.count(prince);
+                if (attacker == null && source.getEntity() == null && isDukeOfEntropy(prince, BEYOND_SEQUENCE)) {
                     amount *= 1f - BEYOND_CUT;                           // Beyond the World: harm with no hand behind it
-                    if (prince.tickCount % 10 == 0 && prince.level() instanceof ServerLevel sl) BlackEmperorPathwayFx.beyondTheWorld(sl, prince);
+                    if (prince.tickCount % 10 == 0 && prince.level() instanceof ServerLevel sl) DukeOfEntropyFx.beyondTheWorld(sl, prince);
                 }
             }
             if (amount != event.getAmount()) event.setAmount(Math.max(0f, amount));
@@ -356,59 +356,59 @@ public class BlackEmperorPathway {
         /**
          * Blows that do not land: across an Abolition shell, turned into healing by Inversion, the untouchable Earl,
          * Distorted blows landing on an ally. (The misses of Arrogance, Disorder, Corrosion and Anxious are
-         * status/Falter's, put on by BlackEmperorPathwayMarks.)
+         * status/Falter's, put on by DukeOfEntropyMarks.)
          */
         @SubscribeEvent
-        public static boolean onBlackEmperorPathwayAttacked(LivingAttackEvent event) {
+        public static boolean onDukeOfEntropyAttacked(LivingAttackEvent event) {
             LivingEntity victim = event.getEntity();
             if (!(victim.level() instanceof ServerLevel sl) || redirecting) return false;
             DamageSource source = event.getSource();
             if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
             LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != victim ? living : null;
             Entity from = attacker != null ? attacker : source.getDirectEntity();
-            if (from != null && BlackEmperorPathwaySovereign.separated(from, victim)) {
-                BlackEmperorPathwayFx.looseOrder(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
+            if (from != null && DukeOfEntropySovereign.separated(from, victim)) {
+                DukeOfEntropyFx.looseOrder(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
                 return true;                                             // Abolition: nothing reaches across
             }
             if (attacker == null) return false;
 
-            Player inverter = BlackEmperorPathwaySovereign.inverterGuarding(victim, attacker);
+            Player inverter = DukeOfEntropySovereign.inverterGuarding(victim, attacker);
             if (inverter != null) {
                 inverter.heal(event.getAmount());                        // Inversion: their blow heals you
-                BlackEmperorPathwayFx.inverted(sl, attacker);
+                DukeOfEntropyFx.inverted(sl, attacker);
                 return true;
             }
             if (victim instanceof Player prince && isActive(prince, UNTOUCHABLE_UNTIL)) {
-                BlackEmperorPathwayFx.untouchable(sl, prince);
+                DukeOfEntropyFx.untouchable(sl, prince);
                 return true;
             }
-            if (BlackEmperorPathwayMarks.has(attacker, Kind.DISTORTED)) return distortedBlow(sl, attacker, victim, source, event.getAmount());
+            if (DukeOfEntropyMarks.has(attacker, Kind.DISTORTED)) return distortedBlow(sl, attacker, victim, source, event.getAmount());
             return false;
         }
 
         /** Mobs that will not pick the one who bribed, brainwashed or charmed them; Presence; piglins. */
         @SubscribeEvent
-        public static boolean onBlackEmperorPathwayTarget(LivingChangeTargetEvent event) {
+        public static boolean onDukeOfEntropyTarget(LivingChangeTargetEvent event) {
             LivingEntity mob = event.getEntity();
             if (mob.level().isClientSide() || event.getNewTarget() == null) return false;
-            if (BlackEmperorPathwayMarks.has(mob, Kind.DEFEATED) || BlackEmperorPathwayMarks.has(mob, Kind.AVARICIOUS)) return true;
-            if (BlackEmperorPathwaySovereign.separated(mob, event.getNewTarget())) return true;      // Abolition
+            if (DukeOfEntropyMarks.has(mob, Kind.DEFEATED) || DukeOfEntropyMarks.has(mob, Kind.AVARICIOUS)) return true;
+            if (DukeOfEntropySovereign.separated(mob, event.getNewTarget())) return true;      // Abolition
             if (!(event.getNewTarget() instanceof Player wanted)) return false;
-            if (BlackEmperorPathwayMarks.from(mob, Kind.BRAINWASHED, wanted)) return true;
-            if (BlackEmperorPathwayMarks.from(mob, Kind.CHARMED, wanted)) return true;
-            if (BlackEmperorPathwayMarks.has(mob, Kind.DISORDERED) && mob.getRandom().nextFloat() < DISORDER_MISS) return true;
-            if (!isBlackEmperor(wanted, ANY_SEQUENCE)) return false;
-            if (isBlackEmperor(wanted, PRICE_SEQUENCE) && mob.getType() == EntityTypes.PIGLIN) return true;
-            return isBlackEmperor(wanted, PRESENCE_SEQUENCE) && weakHostile(mob) && mob.distanceTo(wanted) <= PRESENCE_RADIUS
+            if (DukeOfEntropyMarks.from(mob, Kind.BRAINWASHED, wanted)) return true;
+            if (DukeOfEntropyMarks.from(mob, Kind.CHARMED, wanted)) return true;
+            if (DukeOfEntropyMarks.has(mob, Kind.DISORDERED) && mob.getRandom().nextFloat() < DISORDER_MISS) return true;
+            if (!isDukeOfEntropy(wanted, ANY_SEQUENCE)) return false;
+            if (isDukeOfEntropy(wanted, PRICE_SEQUENCE) && mob.getType() == EntityTypes.PIGLIN) return true;
+            return isDukeOfEntropy(wanted, PRESENCE_SEQUENCE) && weakHostile(mob) && mob.distanceTo(wanted) <= PRESENCE_RADIUS
                     && mob.getRandom().nextFloat() < PRESENCE_IGNORE;
         }
 
         /** Inversion: the healing an enemy receives in the field hurts it instead. (Corrosion's no-healing is status/NoHeal.) */
         @SubscribeEvent
-        public static boolean onBlackEmperorPathwayHeal(LivingHealEvent event) {
+        public static boolean onDukeOfEntropyHeal(LivingHealEvent event) {
             LivingEntity entity = event.getEntity();
             if (!(entity.level() instanceof ServerLevel sl) || inverting) return false;
-            Player inverter = BlackEmperorPathwaySovereign.inverterOver(entity);
+            Player inverter = DukeOfEntropySovereign.inverterOver(entity);
             if (inverter == null) return false;
             inverting = true;
             try {
@@ -423,26 +423,26 @@ public class BlackEmperorPathway {
 
         /** A mark does not outlive its bearer: its order goes too. */
         @SubscribeEvent
-        public static void onBlackEmperorPathwayDeath(LivingDeathEvent event) {
-            if (event.getEntity().level() instanceof ServerLevel sl) BlackEmperorPathwayOrders.bearerDied(sl, event.getEntity());
+        public static void onDukeOfEntropyDeath(LivingDeathEvent event) {
+            if (event.getEntity().level() instanceof ServerLevel sl) DukeOfEntropyOrders.bearerDied(sl, event.getEntity());
         }
 
         // what was on the screen does not survive relogging or dying: start clean
         @SubscribeEvent
-        public static void onBlackEmperorPathwayLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        public static void onDukeOfEntropyLogin(PlayerEvent.PlayerLoggedInEvent event) {
             clearState(event.getEntity());
         }
 
         @SubscribeEvent
-        public static void onBlackEmperorPathwayRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        public static void onDukeOfEntropyRespawn(PlayerEvent.PlayerRespawnEvent event) {
             clearState(event.getEntity());
         }
 
         @SubscribeEvent
-        public static void onBlackEmperorPathwayLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        public static void onDukeOfEntropyLogout(PlayerEvent.PlayerLoggedOutEvent event) {
             Player player = event.getEntity();
-            if (player.level() instanceof ServerLevel sl) BlackEmperorPathwayMausoleums.crumbleAll(player, sl);
-            BlackEmperorPathwayOrders.clear(player);
+            if (player.level() instanceof ServerLevel sl) DukeOfEntropyMausoleums.crumbleAll(player, sl);
+            DukeOfEntropyOrders.clear(player);
         }
     }
 
@@ -455,7 +455,7 @@ public class BlackEmperorPathway {
     //         cannot pick you for BRAINWASH_MOB_TICKS; a player trusts you for BRAINWASH_PLAYER_TICKS: no aimed ability
     //         of theirs locks onto you and their blows on you are BRAINWASH_CUT weaker. Bosses shrug it off (free).
     // =========================
-    public static void blackEmperorPathwayVerdict(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void dukeOfEntropyVerdict(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, VERDICT_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
@@ -482,26 +482,26 @@ public class BlackEmperorPathway {
     }
 
     static void verdict(LivingEntity player, ServerLevel sl, LivingEntity target) {
-        BlackEmperorPathwayFx.verdict(sl, player, target);
-        Later.run(sl, BlackEmperorPathwayFx.VERDICT_LANDS, () -> {
+        DukeOfEntropyFx.verdict(sl, player, target);
+        Later.run(sl, DukeOfEntropyFx.VERDICT_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
             Spells.strike(player, target, VERDICT_DAMAGE);
             if (!target.isAlive()) return;
             Root.apply(target, VERDICT_STAGGER, RootRestriction.MOVE, RootRestriction.JUMP);
-            int ticks = BlackEmperorPathwayMarks.put(player, target, Kind.COMPROMISED, duration(player, COMPROMISED_TICKS));
-            if (ticks > 0) BlackEmperorPathwayFx.compromised(sl, target, ticks, BlackEmperorPathwayMarks.tag(target, Kind.COMPROMISED));
+            int ticks = DukeOfEntropyMarks.put(player, target, Kind.COMPROMISED, duration(player, COMPROMISED_TICKS));
+            if (ticks > 0) DukeOfEntropyFx.compromised(sl, target, ticks, DukeOfEntropyMarks.tag(target, Kind.COMPROMISED));
         });
     }
 
     static void brainwash(LivingEntity player, ServerLevel sl, LivingEntity target) {
         int wanted = duration(player, target instanceof Player ? BRAINWASH_PLAYER_TICKS : BRAINWASH_MOB_TICKS);
-        String tag = BlackEmperorPathwayMarks.tag(target, Kind.BRAINWASHED);
-        BlackEmperorPathwayFx.brainwash(sl, player, target, wanted, tag);
-        Later.run(sl, BlackEmperorPathwayFx.WORDS_LAND, () -> {
+        String tag = DukeOfEntropyMarks.tag(target, Kind.BRAINWASHED);
+        DukeOfEntropyFx.brainwash(sl, player, target, wanted, tag);
+        Later.run(sl, DukeOfEntropyFx.WORDS_LAND, () -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
-            int ticks = BlackEmperorPathwayMarks.put(player, target, Kind.BRAINWASHED, wanted);
+            int ticks = DukeOfEntropyMarks.put(player, target, Kind.BRAINWASHED, wanted);
             if (ticks <= 0) {
-                BlackEmperorPathwayFx.brainwashEnd(sl, target, tag);
+                DukeOfEntropyFx.brainwashEnd(sl, target, tag);
                 return;
             }
             if (target instanceof Mob mob && mob.getTarget() == player) mob.setTarget(null);    // it no longer knows whom it hunted
@@ -516,7 +516,7 @@ public class BlackEmperorPathway {
     // Sneak:  Iron Will. For IRON_TICKS every mind effect ends on you at once and none can be put on you (Brainwash,
     //         Charm, Arrogance, Corrosion, Majesty, fear, sleep), and nothing knocks you back.
     // =========================
-    public static void blackEmperorPathwayBruteForce(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void dukeOfEntropyBruteForce(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, BRUTE_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
@@ -539,8 +539,8 @@ public class BlackEmperorPathway {
     }
 
     static void bruteForce(LivingEntity player, ServerLevel sl, LivingEntity target, double reach) {
-        BlackEmperorPathwayFx.bruteForce(sl, player, target);
-        Later.run(sl, BlackEmperorPathwayFx.BRUTE_LANDS, () -> {
+        DukeOfEntropyFx.bruteForce(sl, player, target);
+        Later.run(sl, DukeOfEntropyFx.BRUTE_LANDS, () -> {
             if (!Spells.casterStillHere(player, sl) || !target.isAlive() || target.level() != sl) return;
             if (player.distanceTo(target) > reach + 1.5 + target.getBbWidth()) return;          // it got away
             Spells.strike(player, target, BRUTE_DAMAGE);
@@ -559,25 +559,25 @@ public class BlackEmperorPathway {
 
     static void ironWill(LivingEntity player, ServerLevel sl) {
         CompoundTag data = player.getPersistentData();
-        BlackEmperorPathwayFx.ironWillEnd(sl, player, data.getStringOr(IRON_TAG, ""));     // cast again: one halo, not two
+        DukeOfEntropyFx.ironWillEnd(sl, player, data.getStringOr(IRON_TAG, ""));     // cast again: one halo, not two
         long until = sl.getGameTime() + IRON_TICKS;
         String tag = "poa_iron_" + player.getId() + "_" + sl.getGameTime();
         data.putLong(IRON_UNTIL, until);
         data.putString(IRON_TAG, tag);
-        BlackEmperorPathwayFx.ironWill(sl, player, IRON_TICKS, tag);
-        BlackEmperorPathwayFx.status(player, Status.IRON_WILL, IRON_TICKS);
-        if (shakeOffMind(player)) BlackEmperorPathwayFx.mindShrug(sl, player);
+        DukeOfEntropyFx.ironWill(sl, player, IRON_TICKS, tag);
+        DukeOfEntropyFx.status(player, Status.IRON_WILL, IRON_TICKS);
+        if (shakeOffMind(player)) DukeOfEntropyFx.mindShrug(sl, player);
         Later.run(sl, IRON_TICKS, () -> {
             if (player.getPersistentData().getLongOr(IRON_UNTIL, 0L) != until) return;
             player.getPersistentData().remove(IRON_UNTIL);
             player.getPersistentData().remove(IRON_TAG);
-            if (Spells.casterStillHere(player, sl)) BlackEmperorPathwayFx.ironWillEnd(sl, player, tag);
+            if (Spells.casterStillHere(player, sl)) DukeOfEntropyFx.ironWillEnd(sl, player, tag);
         });
     }
 
     /** Every mind effect on the player ends. True if there was one. */
     private static boolean shakeOffMind(LivingEntity player) {
-        boolean any = BlackEmperorPathwayMarks.endMind(player);
+        boolean any = DukeOfEntropyMarks.endMind(player);
         if (Fear.isAfraid(player)) {
             Fear.end(player);
             any = true;
@@ -606,12 +606,12 @@ public class BlackEmperorPathway {
     //         DISTORT_ALLY_REACH instead, or miss if it has none. Duke of Entropy (2): aimed at an enemy's shell (a
     //         dome: a Seal, a Protection, a Kingdom), it flips it: what it kept out now keeps its owner in (Dome.flip).
     // Sneak:  Seal. An illusory door of black fog and gold rises before you, swings open for a heartbeat, and you slam
-    //         it shut (BlackEmperorPathwayFx.SEAL_SLAMS): a room of SEAL_RADIUS round you is Sealed for SEAL_TICKS.
+    //         it shut (DukeOfEntropyFx.SEAL_SLAMS): a room of SEAL_RADIUS round you is Sealed for SEAL_TICKS.
     //         Nothing crosses its shell but you and your allies: enemies cannot come in or go out, and their
     //         projectiles stop at it (combat/Dome). Casting it again closes the old room first. Earl of the Fallen
     //         (4): a gate instead, anywhere you look (gate).
     // =========================
-    public static void blackEmperorPathwayDistort(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void dukeOfEntropyDistort(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, DISTORT_SEQUENCE)) return;
 
         if (player.isShiftKeyDown()) {
@@ -641,7 +641,7 @@ public class BlackEmperorPathway {
             if (shell != null) {
                 if (!Spells.paySpirituality(player, DISTORT_COST)) return;
                 Dome.flip(shell.owner(), shell.name());
-                BlackEmperorPathwayFx.shellFlip(sl, shell.center(), shell.radius());
+                DukeOfEntropyFx.shellFlip(sl, shell.center(), shell.radius());
                 Spells.tell(shell.owner(), Component.literal("Your shell turns inside out: it holds you in now."));
                 return;
             }
@@ -677,7 +677,7 @@ public class BlackEmperorPathway {
         return best;
     }
 
-    /** The shot turns back on whoever sent it and is now 'player's (Distort; the Black Emperor's Distorted Contracts). */
+    /** The shot turns back on whoever sent it and is now 'player's (Distort; the Duke Of Entropy's Distorted Contracts). */
     public static void distortShot(LivingEntity player, ServerLevel sl, Projectile shot) {
         Entity sender = shot.getOwner();
         Vec3 at = shot.position();
@@ -691,14 +691,14 @@ public class BlackEmperorPathway {
         shot.setOwner(player);
         shot.shoot(way.x, way.y, way.z, (float) speed, 0f);
         shot.hurtMarked = true;
-        BlackEmperorPathwayFx.distortShot(sl, player, at, sender == null ? null : sender.position());
+        DukeOfEntropyFx.distortShot(sl, player, at, sender == null ? null : sender.position());
     }
 
     static void distortIntent(LivingEntity player, ServerLevel sl, LivingEntity target) {
-        int ticks = BlackEmperorPathwayMarks.put(player, target, Kind.DISTORTED, duration(player, DISTORT_TICKS));
+        int ticks = DukeOfEntropyMarks.put(player, target, Kind.DISTORTED, duration(player, DISTORT_TICKS));
         if (ticks <= 0) return;
         target.getPersistentData().putInt(DISTORT_LEFT, DISTORT_CHARGES);
-        BlackEmperorPathwayFx.distortIntent(sl, player, target, ticks, BlackEmperorPathwayMarks.tag(target, Kind.DISTORTED));
+        DukeOfEntropyFx.distortIntent(sl, player, target, ticks, DukeOfEntropyMarks.tag(target, Kind.DISTORTED));
     }
 
     /** A Distorted attacker's blow lands on its nearest ally instead (or misses). Always cancels the blow on 'victim'. */
@@ -706,16 +706,16 @@ public class BlackEmperorPathway {
         int left = attacker.getPersistentData().getIntOr(DISTORT_LEFT, 0) - 1;
         if (left <= 0) {
             attacker.getPersistentData().remove(DISTORT_LEFT);
-            BlackEmperorPathwayMarks.end(attacker, Kind.DISTORTED);
+            DukeOfEntropyMarks.end(attacker, Kind.DISTORTED);
         } else {
             attacker.getPersistentData().putInt(DISTORT_LEFT, left);
         }
         LivingEntity ally = nearestAllyOf(sl, attacker, victim);
         if (ally == null) {
-            BlackEmperorPathwayFx.looseOrder(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
+            DukeOfEntropyFx.looseOrder(sl, victim.position().add(0, victim.getBbHeight() * 0.6, 0));
             return true;
         }
-        BlackEmperorPathwayFx.distortedStrike(sl, attacker, ally);
+        DukeOfEntropyFx.distortedStrike(sl, attacker, ally);
         redirecting = true;
         try {
             ally.invulnerableTime = 0;
@@ -727,17 +727,17 @@ public class BlackEmperorPathway {
     }
 
     /**
-     * The attacker's nearest "ally": for a blow meant for a Black Emperor (or their side), the nearest other one
+     * The attacker's nearest "ally": for a blow meant for a Duke Of Entropy (or their side), the nearest other one
      * who is also that Black Emperor's enemy; otherwise the nearest other living thing that is not the victim.
      */
     private static LivingEntity nearestAllyOf(ServerLevel sl, LivingEntity attacker, LivingEntity victim) {
-        LivingEntity distorter = BlackEmperorPathwayMarks.owner(attacker, Kind.DISTORTED);
+        LivingEntity distorter = DukeOfEntropyMarks.owner(attacker, Kind.DISTORTED);
         LivingEntity best = null;
         double bestDistance = Double.MAX_VALUE;
         AABB box = attacker.getBoundingBox().inflate(DISTORT_ALLY_REACH);
         for (LivingEntity other : sl.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
             if (other == attacker || other == victim || other == distorter) continue;
-            if (distorter != null && !Spells.isEnemy(distorter, other)) continue;     // never the Black Emperor's own side
+            if (distorter != null && !Spells.isEnemy(distorter, other)) continue;     // never the Duke Of Entropy's own side
             double distance = other.distanceToSqr(attacker);
             if (distance < bestDistance && distance <= DISTORT_ALLY_REACH * DISTORT_ALLY_REACH) {
                 best = other;
@@ -767,7 +767,7 @@ public class BlackEmperorPathway {
 
     /**
      * Earl of the Fallen's Seal: the illusory door is summoned where you look and slams at once
-     * (BlackEmperorPathwayFx.GATE_SLAMS): a wall GATE_WIDTH wide and GATE_HEIGHT tall (the size its lattice is drawn
+     * (DukeOfEntropyFx.GATE_SLAMS): a wall GATE_WIDTH wide and GATE_HEIGHT tall (the size its lattice is drawn
      * at, so Sequence Might does not widen it) stands across your view for GATE_TICKS. Enemies cannot cross it either way and their projectiles stop at it (combat/Wall).
      */
     static void gate(LivingEntity player, ServerLevel sl, Vec3 middle) {
@@ -776,25 +776,25 @@ public class BlackEmperorPathway {
         double width = GATE_WIDTH;                                  // the size its lattice is drawn at
         double height = GATE_HEIGHT;
         String tag = "poa_gate_" + player.getId() + "_" + sl.getGameTime();
-        BlackEmperorPathwayFx.gate(sl, player, middle, yaw, ticks, tag);
-        Later.run(sl, BlackEmperorPathwayFx.GATE_SLAMS, () -> {
+        DukeOfEntropyFx.gate(sl, player, middle, yaw, ticks, tag);
+        Later.run(sl, DukeOfEntropyFx.GATE_SLAMS, () -> {
             if (!Spells.casterStillHere(player, sl)) {
-                BlackEmperorPathwayFx.gateEnd(sl, middle, yaw, tag);
+                DukeOfEntropyFx.gateEnd(sl, middle, yaw, tag);
                 return;
             }
-            int stands = Math.max(20, ticks - BlackEmperorPathwayFx.GATE_SLAMS);
+            int stands = Math.max(20, ticks - DukeOfEntropyFx.GATE_SLAMS);
             Wall.at(middle, yaw, width, height)
                     .lasts(stands)
                     .stopsProjectiles()
-                    .onBlock(at -> BlackEmperorPathwayFx.distortShot(sl, player, at, null))
+                    .onBlock(at -> DukeOfEntropyFx.distortShot(sl, player, at, null))
                     .onEnd(() -> {
-                        BlackEmperorPathwayFx.gateEnd(sl, middle, yaw, tag);
-                        BlackEmperorPathwayOrders.remove(player, "seal");
-                        BlackEmperorPathwayFx.statusEnd(player, Status.SEAL);
+                        DukeOfEntropyFx.gateEnd(sl, middle, yaw, tag);
+                        DukeOfEntropyOrders.remove(player, "seal");
+                        DukeOfEntropyFx.statusEnd(player, Status.SEAL);
                     })
                     .raise(player, sl, GATE_WALL);
-            BlackEmperorPathwayFx.status(player, Status.SEAL, stands);
-            if (isBlackEmperor(player, ANY_SEQUENCE)) BlackEmperorPathwayOrders.add(player, "seal", sl.getGameTime() + stands, null);
+            DukeOfEntropyFx.status(player, Status.SEAL, stands);
+            if (isDukeOfEntropy(player, ANY_SEQUENCE)) DukeOfEntropyOrders.add(player, "seal", sl.getGameTime() + stands, null);
         });
     }
 
@@ -803,27 +803,27 @@ public class BlackEmperorPathway {
         int ticks = duration(player, SEAL_TICKS);
         Vec3 center = player.position();
         String tag = "poa_seal_" + player.getId() + "_" + sl.getGameTime();
-        BlackEmperorPathwayFx.seal(sl, player, center, radius, ticks, tag);
-        Later.run(sl, BlackEmperorPathwayFx.SEAL_SLAMS, () -> {
+        DukeOfEntropyFx.seal(sl, player, center, radius, ticks, tag);
+        Later.run(sl, DukeOfEntropyFx.SEAL_SLAMS, () -> {
             if (!Spells.casterStillHere(player, sl)) {
-                BlackEmperorPathwayFx.sealEnd(sl, center, radius, tag);
+                DukeOfEntropyFx.sealEnd(sl, center, radius, tag);
                 return;
             }
-            int stands = Math.max(20, ticks - BlackEmperorPathwayFx.SEAL_SLAMS);
+            int stands = Math.max(20, ticks - DukeOfEntropyFx.SEAL_SLAMS);
             long until = sl.getGameTime() + stands;
             Dome.sphere(center.add(0, 0.5, 0), radius)
                     .lasts(stands)
                     .keepsEnemiesIn()
                     .stopsProjectiles()
-                    .onBlock(at -> BlackEmperorPathwayFx.distortShot(sl, player, at, null))
+                    .onBlock(at -> DukeOfEntropyFx.distortShot(sl, player, at, null))
                     .onEnd(() -> {
-                        BlackEmperorPathwayFx.sealEnd(sl, center, radius, tag);
-                        BlackEmperorPathwayOrders.remove(player, "seal");
-                        BlackEmperorPathwayFx.statusEnd(player, Status.SEAL);
+                        DukeOfEntropyFx.sealEnd(sl, center, radius, tag);
+                        DukeOfEntropyOrders.remove(player, "seal");
+                        DukeOfEntropyFx.statusEnd(player, Status.SEAL);
                     })
                     .raise(player, sl, SEAL_DOME);
-            BlackEmperorPathwayFx.status(player, Status.SEAL, stands);
-            if (isBlackEmperor(player, ANY_SEQUENCE)) BlackEmperorPathwayOrders.add(player, "seal", until, null);
+            DukeOfEntropyFx.status(player, Status.SEAL, stands);
+            if (isDukeOfEntropy(player, ANY_SEQUENCE)) DukeOfEntropyOrders.add(player, "seal", until, null);
         });
     }
 
@@ -838,7 +838,7 @@ public class BlackEmperorPathway {
     //         go for it; when an enemy reaches it, it bursts and Disorders everything within DECOY_BURST for
     //         DECOY_DISORDER. Earl of the Fallen (4): after either cast, everything aimed at you misses for UNTOUCHABLE_TICKS.
     // =========================
-    public static void blackEmperorPathwayDisorder(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
+    public static void dukeOfEntropyDisorder(Player player, Level level, ServerLevel sl, boolean bypassClassCheck) {
         if (!ready(player, bypassClassCheck, DISORDER_SEQUENCE)) return;
 
         if (!player.isShiftKeyDown()) {
@@ -873,9 +873,9 @@ public class BlackEmperorPathway {
 
     /** Disorders one enemy for 'ticks' (Disorder, and the fake self's burst). */
     static void disorder(LivingEntity player, ServerLevel sl, LivingEntity target, int ticks) {
-        int lasts = BlackEmperorPathwayMarks.put(player, target, Kind.DISORDERED, ticks);
+        int lasts = DukeOfEntropyMarks.put(player, target, Kind.DISORDERED, ticks);
         if (lasts <= 0) return;
-        BlackEmperorPathwayFx.disorder(sl, player, target, lasts, BlackEmperorPathwayMarks.tag(target, Kind.DISORDERED));
+        DukeOfEntropyFx.disorder(sl, player, target, lasts, DukeOfEntropyMarks.tag(target, Kind.DISORDERED));
         if (target instanceof Mob mob) mob.setTarget(null);
         if (target instanceof Player victim) Spells.keepEffect(victim, MobEffects.NAUSEA, 0, lasts);
     }
@@ -887,7 +887,7 @@ public class BlackEmperorPathway {
     static void unbind(LivingEntity player, ServerLevel sl) {
         player.getPersistentData().putLong(UNBOUND_UNTIL, sl.getGameTime() + UNBOUND_TICKS);
         shakeHolds(player);
-        BlackEmperorPathwayFx.unbound(sl, player);
+        DukeOfEntropyFx.unbound(sl, player);
         untouchable(player, sl);
     }
 
@@ -903,8 +903,8 @@ public class BlackEmperorPathway {
         Vec3 from = player.position();
         int ticks = duration(player, DECOY_TICKS);
         String tag = "poa_paces_" + player.getId() + "_" + sl.getGameTime();
-        BlackEmperorPathwayFx.paces(sl, player, from, to, ticks, tag);
-        BlackEmperorPathwayFx.status(player, Status.PACES, ticks);
+        DukeOfEntropyFx.paces(sl, player, from, to, ticks, tag);
+        DukeOfEntropyFx.status(player, Status.PACES, ticks);
         // the ones that hunted you go for the fake you
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, from, DECOY_LURE)) {
             if (enemy instanceof Mob mob && mob.getTarget() == player) {
@@ -923,12 +923,12 @@ public class BlackEmperorPathway {
     /** Four times a second: an enemy that reaches the fake self bursts it. */
     private static void decoyWatch(LivingEntity player, ServerLevel sl, Vec3 at, long until, String tag) {
         if (!Spells.casterStillHere(player, sl) || sl.getGameTime() >= until) {
-            if (Spells.casterStillHere(player, sl)) BlackEmperorPathwayFx.statusEnd(player, Status.PACES);
+            if (Spells.casterStillHere(player, sl)) DukeOfEntropyFx.statusEnd(player, Status.PACES);
             return;
         }
         if (!Spells.enemiesAround(player, sl, at.add(0, 1, 0), DECOY_REACH).isEmpty()) {
-            BlackEmperorPathwayFx.decoyBurst(sl, at, tag);
-            BlackEmperorPathwayFx.statusEnd(player, Status.PACES);
+            DukeOfEntropyFx.decoyBurst(sl, at, tag);
+            DukeOfEntropyFx.statusEnd(player, Status.PACES);
             for (LivingEntity enemy : Spells.enemiesAround(player, sl, at.add(0, 1, 0), area(player, DECOY_BURST))) {
                 disorder(player, sl, enemy, duration(player, DECOY_DISORDER));
             }
@@ -939,9 +939,9 @@ public class BlackEmperorPathway {
 
     /** Earl of the Fallen: for UNTOUCHABLE_TICKS everything aimed at the player misses. */
     static void untouchable(LivingEntity player, ServerLevel sl) {
-        if (!Beyonder.hasSequence(player, UNTOUCHABLE_SEQUENCE) || !isBlackEmperor(player, ANY_SEQUENCE)) return;
+        if (!Beyonder.hasSequence(player, UNTOUCHABLE_SEQUENCE) || !isDukeOfEntropy(player, ANY_SEQUENCE)) return;
         player.getPersistentData().putLong(UNTOUCHABLE_UNTIL, sl.getGameTime() + UNTOUCHABLE_TICKS);
-        BlackEmperorPathwayFx.untouchable(sl, player);
+        DukeOfEntropyFx.untouchable(sl, player);
     }
 
     // =========================
@@ -951,16 +951,16 @@ public class BlackEmperorPathway {
     /** Once a second: two more hearts from Barbarian on, a footing nothing moves while Iron Will or Coronation lasts. */
     private static void bodyTick(LivingEntity player) {
         Physique.keep(player, Attributes.MAX_HEALTH, HEARTS_ID, 4.0, AttributeModifier.Operation.ADD_VALUE,
-                isBlackEmperor(player, PHYSICAL_SEQUENCE));
+                isDukeOfEntropy(player, PHYSICAL_SEQUENCE));
         Physique.keep(player, Attributes.KNOCKBACK_RESISTANCE, IRON_FOOTING_ID, 1.0, AttributeModifier.Operation.ADD_VALUE,
-                shrugsMind(player) || BlackEmperorPathwaySovereign.isCrowned(player));
+                shrugsMind(player) || DukeOfEntropySovereign.isCrowned(player));
     }
 
     /** Weakness Detection, twice a second: a gold keyhole over the enemy you look at, for your eyes only. */
     private static void weaknessDetection(LivingEntity player, ServerLevel sl) {
         if (!(player instanceof ServerPlayer viewer)) return;
         LivingEntity target = Spells.aimEnemy(player, sl, WEAKNESS_SIGHT);
-        if (target != null) BlackEmperorPathwayFx.weaknessDetection(viewer, target);
+        if (target != null) DukeOfEntropyFx.weaknessDetection(viewer, target);
     }
 
     /** Presence, once a second (SequencePassives): weak hostile mobs near you hesitate. */
@@ -972,7 +972,7 @@ public class BlackEmperorPathway {
             Spells.keepEffect(enemy, MobEffects.SLOWNESS, 0, 40);
             any = true;
         }
-        if (any && player.tickCount % 80 == 0) BlackEmperorPathwayFx.presence(sl, player, PRESENCE_RADIUS);
+        if (any && player.tickCount % 80 == 0) DukeOfEntropyFx.presence(sl, player, PRESENCE_RADIUS);
     }
 
     private static boolean weakHostile(LivingEntity entity) {
@@ -989,7 +989,7 @@ public class BlackEmperorPathway {
         AABB box = player.getBoundingBox().inflate(FAVORABLE_RADIUS);
         for (LivingEntity enemy : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive())) {
             if (enemy.position().distanceTo(at) > FAVORABLE_RADIUS || Spells.isFriend(player, enemy)) continue;   // isFriend: hidden ones count
-            if (Exile.isExiled(enemy) || (enemy instanceof Player other && BlackEmperorPathwayMausoleums.isReborn(other))) continue;
+            if (Exile.isExiled(enemy) || (enemy instanceof Player other && DukeOfEntropyMausoleums.isReborn(other))) continue;
             boolean found = false;
             if (Concealment.isHidden(enemy)) {
                 Concealment.reveal(enemy);
@@ -1003,7 +1003,7 @@ public class BlackEmperorPathway {
                 Spells.keepEffect(enemy, MobEffects.GLOWING, 0, 40);
                 found = true;
             }
-            if (found && player instanceof ServerPlayer viewer) BlackEmperorPathwayFx.weaknessDetection(viewer, enemy);
+            if (found && player instanceof ServerPlayer viewer) DukeOfEntropyFx.weaknessDetection(viewer, enemy);
         }
     }
 
@@ -1025,7 +1025,7 @@ public class BlackEmperorPathway {
             shot.setDeltaMovement(Spells.turned(velocity, off).add(0, rise, 0));
             shot.hurtMarked = true;
             shot.getPersistentData().putBoolean(DRIFTED, true);
-            BlackEmperorPathwayFx.looseOrder(sl, shot.position());
+            DukeOfEntropyFx.looseOrder(sl, shot.position());
         }
     }
 
@@ -1041,12 +1041,12 @@ public class BlackEmperorPathway {
 
     /** Damage dealt times this: Sequence Might and the standing mausoleums. */
     public static float attack(LivingEntity player) {
-        return 1f + MIGHT_PER_SEQUENCE * mightSteps(player) + BlackEmperorPathwayMausoleums.might(player);
+        return 1f + MIGHT_PER_SEQUENCE * mightSteps(player) + DukeOfEntropyMausoleums.might(player);
     }
 
     /** Damage taken divided by this: Sequence Might and the standing mausoleums. */
     public static float defense(LivingEntity player) {
-        return 1f + MIGHT_PER_SEQUENCE * mightSteps(player) + BlackEmperorPathwayMausoleums.might(player);
+        return 1f + MIGHT_PER_SEQUENCE * mightSteps(player) + DukeOfEntropyMausoleums.might(player);
     }
 
     /** A distance this Beyonder aims or reaches, with Sequence Might. */
@@ -1059,15 +1059,15 @@ public class BlackEmperorPathway {
         return blocks * (1.0 + MIGHT_PER_SEQUENCE * mightSteps(player)) * magnified(player);
     }
 
-    /** Magnify waiting for its blow: everything reaches BlackEmperorPathwayFallen.MAGNIFY_REACH times as far and wide. */
+    /** Magnify waiting for its blow: everything reaches DukeOfEntropyFallen.MAGNIFY_REACH times as far and wide. */
     private static double magnified(LivingEntity player) {
-        return BlackEmperorPathwayFallen.isMagnified(player) ? BlackEmperorPathwayFallen.MAGNIFY_REACH : 1.0;
+        return DukeOfEntropyFallen.isMagnified(player) ? DukeOfEntropyFallen.MAGNIFY_REACH : 1.0;
     }
 
     /** How long something this Beyonder puts on others or leaves standing lasts: Sequence Might and Their Order. */
     public static int duration(LivingEntity player, int ticks) {
         double longer = 1.0 + MIGHT_PER_SEQUENCE * mightSteps(player);
-        if (isBlackEmperor(player, THEIR_ORDER_SEQUENCE)) longer *= THEIR_ORDER_LONGER;
+        if (isDukeOfEntropy(player, THEIR_ORDER_SEQUENCE)) longer *= THEIR_ORDER_LONGER;
         if (player instanceof Player p) longer *= net.lukario.circleofinevitability.item.artifacts.BlackEmperor.theirOrder(p);
         return (int) Math.round(ticks * longer);
     }
@@ -1086,11 +1086,11 @@ public class BlackEmperorPathway {
         LivingEntity target = Spells.aimEnemy(player, sl, range);
         if (target != null) return target;
         LivingEntity far = Spells.aimEnemy(player, sl, range * CONNECT_REACH);
-        return far != null && BlackEmperorPathwayMarks.from(far, Kind.CONNECTED, player) ? far : null;
+        return far != null && DukeOfEntropyMarks.from(far, Kind.CONNECTED, player) ? far : null;
     }
 
     // =========================
-    // The wheels' recast rules (docs/pathways/BLACK_EMPEROR.md, "How it is laid out")
+    // The wheels' recast rules (docs/pathways/DUKE_OF_ENTROPY.md, "How it is laid out")
     // =========================
     static final int RECAST_TWICE_SEQUENCE = 6;         // Baron of Corruption: a recast costs 2x (3x before)
     static final int RECAST_ONCE_SEQUENCE = 5;          // Mentor of Disorder: 1x
@@ -1112,13 +1112,13 @@ public class BlackEmperorPathway {
     // =========================
 
     /** True for this Pathway at this Sequence or stronger. */
-    public static boolean isBlackEmperor(Player player, int sequence) {
+    public static boolean isDukeOfEntropy(Player player, int sequence) {
         return SoulCore.getPathway(player).equals(PATHWAY) && Beyonder.hasSequence(player, sequence);
     }
 
     /** The same for anyone: a player as above, a Beyonder mob of this Pathway by its own Sequence. */
-    public static boolean isBlackEmperor(LivingEntity entity, int sequence) {
-        if (entity instanceof Player player) return isBlackEmperor(player, sequence);
+    public static boolean isDukeOfEntropy(LivingEntity entity, int sequence) {
+        if (entity instanceof Player player) return isDukeOfEntropy(player, sequence);
         return PATHWAY.equals(Beyonders.pathwayOf(entity)) && Beyonder.hasSequence(entity, sequence);
     }
 
@@ -1141,26 +1141,26 @@ public class BlackEmperorPathway {
     /** The Pathway was taken away (or changed): the counter, the mausoleums and the body go. */
     private static void lostPathway(Player player, ServerLevel sl) {
         player.getPersistentData().remove(WAS_PRINCE);
-        BlackEmperorPathwayMausoleums.crumbleAll(player, sl);
-        BlackEmperorPathwayOrders.clear(player);
+        DukeOfEntropyMausoleums.crumbleAll(player, sl);
+        DukeOfEntropyOrders.clear(player);
         bodyTick(player);
-        for (Status status : Status.values()) BlackEmperorPathwayFx.statusEnd(player, status);
+        for (Status status : Status.values()) DukeOfEntropyFx.statusEnd(player, status);
         if (Dome.isRaised(player, SEAL_DOME)) Dome.close(player, SEAL_DOME);
         if (Wall.isRaised(player, GATE_WALL)) Wall.close(player, GATE_WALL);
-        BlackEmperorPathwaySovereign.endAll(player);
-        BlackEmperorPathwayFallen.clearState(player);
+        DukeOfEntropySovereign.endAll(player);
+        DukeOfEntropyFallen.clearState(player);
     }
 
     /** After a relog or a death: nothing of the timed casts is left over (their looks did not survive either). */
     private static void clearState(Player player) {
         CompoundTag data = player.getPersistentData();
         for (String key : List.of(IRON_UNTIL, IRON_TAG, UNBOUND_UNTIL, UNTOUCHABLE_UNTIL)) data.remove(key);
-        BlackEmperorPathwayFallen.clearState(player);
-        BlackEmperorPathwaySovereign.clearState(player);
-        BlackEmperorPathwayOrders.showAgain(player);
+        DukeOfEntropyFallen.clearState(player);
+        DukeOfEntropySovereign.clearState(player);
+        DukeOfEntropyOrders.showAgain(player);
         if (!SoulCore.getPathway(player).equals(PATHWAY)) return;
-        for (Status status : Status.values()) BlackEmperorPathwayFx.statusEnd(player, status);      // a clock left running before death
-        if (BlackEmperorPathwayMausoleums.clearRebirth(player)) {                   // logged out while out of the world
+        for (Status status : Status.values()) DukeOfEntropyFx.statusEnd(player, status);      // a clock left running before death
+        if (DukeOfEntropyMausoleums.clearRebirth(player)) {                   // logged out while out of the world
             Root.remove(player);
             Concealment.reveal(player);
         }

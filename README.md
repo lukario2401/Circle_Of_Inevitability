@@ -11,7 +11,7 @@ sudden pains, a kill owed every few minutes, and a life that ebbs away. Every pi
 
 A Minecraft Forge mod by Luka (Lukario2401): a soul system (stage, tier, shards, Soul Essence, corruption)
 and beyonder characteristics to take on: Wanderer, Error, Justiciar, Fool,
-Black Emperor, Death, Red Priest, Demoness, Hanged Man, Profane Presbyter, Moon, Twilight Giant, Darkness, Chained, Hermit,
+Duke Of Entropy, Death, Red Priest, Demoness, Hanged Man, Profane Presbyter, Moon, Twilight Giant, Darkness, Chained, Hermit,
 Paragon, Condenser, Door and more (the full list is in [Sequences, Pathways, digestion](docs/SEQUENCES.md)). They come
 with abilities on seven keys, melee combos and their own particles, slashes and 3D effects.
 
@@ -113,7 +113,7 @@ Sunbird forms, particles and registered sound cues for the Sun pathway design, w
 The [Visionary / Spectator pathway design](docs/pathways/visionary/VISIONARY.md) covers all ten sequences and 26 abilities.
 Its [asset collection](docs/pathways/visionary/VISIONARY_ASSETS.md) includes icons, animated Mind Dragons, dream and authorship
 models, particles, sound cues and previews. All 26 abilities are playable, with Insight, hypnosis, dream fields, Mind Dragon form and authored outcomes.
-Run the dedicated server checks with `./gradlew runGameTestServer -PauthorTests`.
+Run the dedicated server checks with `./gradlew runGameTestServer -PvisionaryTests`.
 
 The [Mother asset collection](docs/pathways/mother/MOTHER_ASSETS.md) covers all 39 abilities in the
 [Mother pathway design](docs/pathways/mother/MOTHER.md), with staged Growths, animated constructs and forms,

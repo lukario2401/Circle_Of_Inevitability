@@ -484,7 +484,7 @@ for (LivingEntity enemy : Spells.enemiesAround(player, sl, spot, 4)) {
 | `isEvil(entity)` | Undead, every monster (`Enemy`), and what an `addEvilCheck(entity -> ...)` rule names. For "burns evil and undead" |
 | `canBeChosen(entity)` | `false` for one an ability may not pick as its target (an `Unnoticed` mind) though it is there. The aiming above already asks it; ask it yourself when you pick a target another way |
 | `strikeThrough(player, target, damage)` | Like `strike`, but no `Dome` shield softens it, no `Substitute` takes it and no `DeathWard` saves from it (none of them is used up). `isPiercing(entity)` is `true` while one lands: a shield or ward of your own should let it through too |
-| `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`BlackEmperorPathwaySovereign`) |
+| `strikeTrue(player, target, damage)` | Like `strikeThrough`, and nothing softens it either: a raised shield is dropped first, and the target loses what the hit comes to after the damage events (bonuses such as `Vulnerable` or a Pathway's might, the target's own Pathway defenses) with nothing taken off by armor, Protection, Resistance or absorption hearts. Something that cancels the hit outright (`Concealment`, `Exile`, a `Falter` miss) still stops it. Decree (`DukeOfEntropySovereign`) |
 | `strikeWhole(player, target, damage)` | A `strikeTrue` that whatever saves from death may still answer: nothing softens it, but a `Substitute`, a `DeathWard` or a totem has its say. For harm past armor to a player, who can always still be saved ([`Executions`](#executions-who-may-be-ended-outright)) |
 | `isSpellHit(entity)` | `true` while any of the three strikes above is landing on it. Such a hit looks like a player's attack to the game; this tells it from a swing in a hurt event (an Imperative: Reality halves only abilities) |
 | `cleanse(entity)` | Every harmful potion effect off, the fire out, and every status that listens to [`Cleansing`](#cleansing) (Corrosion, and any of your own) |
@@ -747,7 +747,7 @@ Used by The Fate Spindle: Blind Musician and Eyeless.
 
 ### HudCounter: a small counter next to the hotbar
 
-A picture, a word and a number out of a cap, to the left of the hotbar: `[sigil] Order 4/9`. For anything a Pathway counts and the player should keep an eye on, when a number reads better than a row of pictures (the Black Emperor's standing orders, charges, stacks).
+A picture, a word and a number out of a cap, to the left of the hotbar: `[sigil] Order 4/9`. For anything a Pathway counts and the player should keep an eye on, when a number reads better than a row of pictures (the Duke Of Entropy's standing orders, charges, stacks).
 
 ```java
 HudCounter.show(player, "my_pathway_charges", "my_pathway/charge", "Charges", 3, 5, 0xE0B04A);   // picture under textures/gui/, "" = none
@@ -799,7 +799,7 @@ Zone.at(ground, 8)                                       // its middle on the gr
 
 | Call | What you get |
 |---|---|
-| `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between its depth (1.5 blocks) under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `BlackEmperorPathwaySovereign.entropySwing`) |
+| `Zone.covers(player, name, spot)` | `true` if the spot is in that zone right now: within its radius across, and between its depth (1.5 blocks) under its ground and its height above. "Is the attacker standing in my field?" (Entropy's swing, `DukeOfEntropySovereign.entropySwing`) |
 | `Zone.centerOf(player, name)`, `radiusOf`, `ticksOpen` | Where its middle is now (an aura moves), how far it reaches, how long it has been open (a field that grows stronger the longer it stands) |
 | `Zone.addShelter((zoneOwner, entity) -> ...)` | Once, in a static block: while it says `true`, no zone of `zoneOwner` acts on `entity` (it is skipped as if it stood outside). A pocket out of the world, a sanctuary no field reaches (the Black Emperor's Abolition) |
 | `Zone.isSheltered(owner, entity)` | For whatever else holds a piece of ground without being a Zone of that size: does a shelter keep this one out of it (`Zone.escapes` is asked after it, last of all) |
@@ -904,7 +904,7 @@ Anyone's domes, for powers that act on other people's shells:
 |---|---|
 | `Dome.raisedAt(sl, spot)` | Every dome whose inside holds that spot, as `Dome.Raised(owner, name, center, radius, whole)` |
 | `Dome.crossedBy(sl, from, to)` | Every dome whose shell the line passes through, nearest first: what a player aims at when they aim at a shell. `Dome.crossedBy(sl, player.getEyePosition(), Spells.aimPoint(player, sl, 24))` |
-| `Dome.flip(owner, name)` | Turns it inside out: from now on it is a cage for its own owner and the owner's side (neither they nor their projectiles cross it), it no longer shields or wards anyone, and everyone else crosses freely. It keeps its time and its look. `false` if there is none or it was flipped already; `Dome.isFlipped(owner, name)` asks. Duke of Entropy's Distort (`BlackEmperorPathway`) |
+| `Dome.flip(owner, name)` | Turns it inside out: from now on it is a cage for its own owner and the owner's side (neither they nor their projectiles cross it), it no longer shields or wards anyone, and everyone else crosses freely. It keeps its time and its look. `false` if there is none or it was flipped already; `Dome.isFlipped(owner, name)` asks. Duke of Entropy's Distort (`DukeOfEntropy`) |
 
 Good to know:
 
@@ -918,7 +918,7 @@ Good to know:
 
 ## Wall: a flat barrier in the air
 
-The flat cousin of `Dome`: a wall standing in the air that enemies cannot cross, either way, and whose plane their projectiles end at. A gate slammed shut, a curtain of fire, a line of shields, a ward across a corridor. Used by the Black Emperor's Seal from Earl of the Fallen (`gate` in `BlackEmperorPathway.java`).
+The flat cousin of `Dome`: a wall standing in the air that enemies cannot cross, either way, and whose plane their projectiles end at. A gate slammed shut, a curtain of fire, a line of shields, a ward across a corridor. Used by the Duke Of Entropy's Seal from Earl of the Fallen (`gate` in `DukeOfEntropy.java`).
 
 ```java
 Wall.at(middle, player.getYRot(), 10, 5)                 // the middle of its bottom edge, the way its face looks, width, height
@@ -944,7 +944,7 @@ Wall.at(middle, player.getYRot(), 10, 5)                 // the middle of its bo
 Good to know:
 
 - **Crossing its plane is what counts**, checked every tick, so walking, being knocked through or a teleport across all count; someone put back stands just on their own side and is pushed off it. Its ends and its top are open: going round or over is allowed.
-- It has no thickness and no look of its own. Draw it when you raise it (`BlackEmperorPathwayFx.gate` draws a lattice 10 wide and 5 tall) and clear the look in `onEnd`.
+- It has no thickness and no look of its own. Draw it when you raise it (`DukeOfEntropyFx.gate` draws a lattice 10 wide and 5 tall) and clear the look in `onEnd`.
 - It falls when its owner dies, logs out or changes dimension. Build a new one for every cast. Not saved.
 
 ---
@@ -3272,7 +3272,7 @@ Corrosion.addListener(new Corrosion.Listener() {   // every method optional: its
 - **What ends it:** anything that calls `Spells.cleanse` (every cleanse ability), a milk bucket (both through [`Cleansing`](#cleansing)), death, or the time limit when you gave one.
 - Applying again keeps the bigger bite and the faster growth and never restarts its clock, so the no-healing time counts from the first touch. To make a second hit bite deeper: `Corrosion.apply(target, player, Corrosion.perSecond(target) + 5f, 1.5f)` (Ruin).
 - `Corrosion.MAX_PER_SECOND` (40) caps a single bite; `Corrosion.EVERY` is the beat (20 ticks).
-- Magic damage: armor does not soften it. Creative players do not rot. Saved with the entity. Used by Corrosion and Ruin (`BlackEmperorPathwayFallen`, `BlackEmperorPathwaySovereign`); their look is a listener in `BlackEmperorPathway`.
+- Magic damage: armor does not soften it. Creative players do not rot. Saved with the entity. Used by Corrosion and Ruin (`DukeOfEntropyFallen`, `DukeOfEntropySovereign`); their look is a listener in `DukeOfEntropy`.
 
 ### Cleansing
 
@@ -3298,7 +3298,7 @@ Falter.clear(target)
 Falter.addListener((attacker, victim, name) -> ...)    // the look of a miss
 ```
 
-Damage that bypasses invulnerability is never missed. Saved with the entity. The Black Emperor's Arrogance, Disorder, Corrosion's greed and Anxious use it (`BlackEmperorPathwayMarks`: a kind with a `miss` share).
+Damage that bypasses invulnerability is never missed. Saved with the entity. The Duke Of Entropy's Arrogance, Disorder, Corrosion's greed and Anxious use it (`DukeOfEntropyMarks`: a kind with a `miss` share).
 
 ### SupernaturalResistance
 
@@ -4254,7 +4254,7 @@ Exile.addListener(new Exile.Listener() { ... })               // banished / retu
 
 - While out it is hidden, unhurt and untargeted (`Concealment`) and can do nothing at all (`Root`, `EVERYTHING`); it hangs where it was. Coming back takes off the hiding and every hold.
 - Banishing what is out already only keeps it out longer. Saved with the entity (the end and the spot); the code given to `banish` does not survive a restart.
-- Used by Exile and Last Rebirth (`BlackEmperorPathwaySovereign`, `BlackEmperorPathwayMausoleums`).
+- Used by Exile and Last Rebirth (`DukeOfEntropySovereign`, `DukeOfEntropyMausoleums`).
 
 ### DeathWard
 
@@ -5065,8 +5065,8 @@ private static AbilityWheel.Result fireball(ServerPlayer player, ServerLevel sl)
 | `.radius(pixels)` | How far from the middle of the screen the icons sit (default 72) |
 | `.quickCastCooldown(false)` | A sneak recast (`quickCast`) ignores cooldowns: it works while the pick is cooling down and starts none. The cost is still paid. Picks from the wheel keep their cooldowns |
 | `.quickCastCost(2f)` | A sneak recast costs that many times the entry's cost (default 1). With `.quickCastCooldown(false)`: no cooldown, double the price (Moon's two wheels) |
-| `.quickCastCostBy(player -> ...)` | The recast price read from the player instead of one fixed number: 3 at Sequence 9, 1 from Sequence 5 (the Black Emperor's wheels, `BlackEmperorPathway.recastCost`) |
-| `.noCooldownsWhen(player -> ...)` | While this says true for a player, no entry has a cooldown for them, picked from the wheel or recast (the Black Emperor from Sequence 4) |
+| `.quickCastCostBy(player -> ...)` | The recast price read from the player instead of one fixed number: 3 at Sequence 9, 1 from Sequence 5 (the Duke Of Entropy's wheels, `DukeOfEntropy.recastCost`) |
+| `.noCooldownsWhen(player -> ...)` | While this says true for a player, no entry has a cooldown for them, picked from the wheel or recast (the Duke Of Entropy from Sequence 4) |
 | `.cooldownBy((player, ticks) -> ...)` | Every entry's cooldown worked out when it starts and shown under its icon; never longer than the entry's own. Hermit's three wheels: 30% shorter while Indoctrination enlightens you (`Hermit.cooldownFor`) |
 | `.costBy((player, cost) -> ...)` | After an entry: its cost worked out when it is cast and shown under its icon. `cost` is what it costs otherwise (already times a recast's price). Raise Mausoleum costs 100 more for every mausoleum standing; a Bribe on a Connected enemy costs half |
 | `open(player)`, `quickCast(player)`, `cast(player, entry)` | Show it / cast the last pick / cast one entry with every check |
@@ -5085,7 +5085,7 @@ It is built on `AbilityMenu` (`menu/`), which any menu can use for the same look
 
 Used for keys 4 and 7 in `Demoness.java` (`SILKS`, `CATASTROPHES`). A new disaster there is one line in `DISASTERS` and a method.
 
-**The other way round** (sneak opens the wheel, a plain press recasts): call `open` on sneak and `quickCast` otherwise. `quickCast` opens the wheel by itself while there is no last pick. The Black Emperor's three wheels do this (`BlackEmperorPathwayBribes`, `BlackEmperorPathwayFallen`, `BlackEmperorPathwaySovereign`).
+**The other way round** (sneak opens the wheel, a plain press recasts): call `open` on sneak and `quickCast` otherwise. `quickCast` opens the wheel by itself while there is no last pick. The Duke Of Entropy's three wheels do this (`DukeOfEntropyBribes`, `DukeOfEntropyFallen`, `DukeOfEntropySovereign`).
 
 ---
 
@@ -5416,7 +5416,7 @@ Every tool has a worked example in `FoolPathway.java`:
 | `Spells.reflectionNear` / `reflectionAimed` with `Concealment` on the way, `Parasite` entered a moment after the cast (paid back if it fails) with an upkeep and the key that steps out, `Marionette.control` on wild vexes before summoning the rest | `mirrorStep`, `possession`, `HOOKS`, `ghostHost` in `ChainedWraith.java` |
 | `Study` (every hit on what you know is stronger; an eye only the caster sees through a listener), `Scrolls` (four kinds registered at once, read later, written by hand), `Orbit` with `HermitFx.starGuardTick` as its look, a wheel whose every entry's cost goes through one rule (`.costBy(Hermit::costFor)`: a free next cast), `Substitute` + `EmpoweredHit` (slip a blow, the next hit is a strike), `Spells.strikeTrue` for "ignores armor" | `pry`, `spellbolts`, `readScroll`, `inscribe`, `sidestep`, `costFor` / `pay` / `afterCast` in `Hermit.java`; `cage`, `stellarSelf`, `fall`, `starGuard` in `HermitStars.java` |
 | `Tellings` (Obscurity), `Slumber` with a stronger waking blow, an armor-free hit on one marked target (as `strikeTrue` does, by hand), `Countdown` with a rebound, `Invulnerable` + a lure to a decoy, `Dispel`, `Study.takeAround`, `Concealment` that ends on any other cast, `AbilityWheel.cooldownBy`, a `Zone` that halves costs and refills a pouch | `beauty`, `achillesHeel`, `prophecyOfRuin` in `HermitRetellings.java`; `informatization`, `erase`, `condenseKnowledge`, `embodiment`, `indoctrination`, `divineKingdom` in `HermitKnowledge.java` |
-| `Corrosion` with a listener for its look, `Falter` through a mark's miss share, `Wall` (a gate), `Dome.crossedBy` + `Dome.flip`, `Zone.covers` (a field that swings damage and makes casts free), `Zone.addShelter`, `Exile` (an enemy, an ally, yourself), `Spells.strikeTrue`, `AbilityWheel.free` for a recast that closes | `corrosion`, `blast`, `magnify`, `exploit` in `BlackEmperorPathwayFallen.java`; `ruin`, `entropy`, `abolition`, `exile`, `decree` in `BlackEmperorPathwaySovereign.java`; `gate`, `aimedShell`, the events in `BlackEmperorPathway.java` |
+| `Corrosion` with a listener for its look, `Falter` through a mark's miss share, `Wall` (a gate), `Dome.crossedBy` + `Dome.flip`, `Zone.covers` (a field that swings damage and makes casts free), `Zone.addShelter`, `Exile` (an enemy, an ally, yourself), `Spells.strikeTrue`, `AbilityWheel.free` for a recast that closes | `corrosion`, `blast`, `magnify`, `exploit` in `DukeOfEntropyFallen.java`; `ruin`, `entropy`, `abolition`, `exile`, `decree` in `DukeOfEntropySovereign.java`; `gate`, `aimedShell`, the events in `DukeOfEntropy.java` |
 | `Appraisal` with a `WeaknessTable` and a listener for the lens, every hit routed through one helper that names its kind (`hit`), `Exposed`, `History` (a step back with half the lost health), `Cooldowns` on single keys, one cost rule for keys and wheels (`costFor` / `pay` / `afterCast`, with `addCostRule` for later), a `Zone` that helps allies and slows enemies and counts its own beats, `Zone.covers` for a bonus to casts made inside it | `appraise`, `exploitFlaw`, `flawGives`, `recall`, `survey`, `ritualCircle`, `costFor`, `lasting` in `Paragon.java` |
 | `Construct` builders with a material table and a decoy (`.shown()` with copied gear and `Taunt`), creative flight with fuel as a jetpack, `Concealment` + `Spells.blinkSpot` as a steam form, a beam through blocks that touches the hidden too (`Spells.isFriend`), `Enfeebled` + `Spells.addCostScale` (Eroded), a wheel entry that is free while what it made lasts (`.free(...)`); `GiantForm` + `ConjuredArmor` that end each other, a held target kept in its cube by hand, `AbilityLock`, `Exile` with a toll on return, a `Zone` that keeps constructs going (`Construct.extend`) and scales costs and cooldowns (`Cooldowns.addScale`) | `livingDoll`, `golem`, `mechanicalBody`, `bodyTick`, `dissociation`, `knowledgeSpirit` in `ParagonAlchemy.java`; `rewritePrinciples`, `colossus`, `mathematicalMaze`, `illusoryBook`, `mechanicalHeaven` in `ParagonCivilization.java` |
 | A hitscan volley that carries the target's weakness, a `Zone` used as a turret (it fires on its own beat, a `Shot` each time), `ConjuredArmor` as a ward that bursts when used up, `Spells.aimAlly`, `AbilityWheel.resetCooldown`; a ladder of curses (`Bleeding` + `NoHeal`, `Enfeebled` + `Vulnerable`), `Gravity` in a `Zone`, `Unreadable` put on again by a `Zone`, a shower that is stronger under another of your zones | `clockworkRifle`, `spiritCannon`, `mysticBrooch` in `ParagonWorkshop.java`; `starOfCurses`, `blessingOfStars`, `falseConstellations`, `meteorShower` in `ParagonAstronomy.java` |
@@ -5863,7 +5863,7 @@ Tests: `-PonlyTests=wheel_of_fortune_luck`.
 | `AbilityWheel.group(name)` | The entries added after it belong together: a wheel that opens as a list shows the name beside each cost. |
 | `Contracts.addPriceRule / addWorthRule` | Change what a mob asks for, or what an item is worth to it, in every deal (the Mist Sphere's too). |
 
-Tests: `-PtruthTests`.
+Tests: `-PchaosMistPathwayTests`.
 
 ## Riddle: a question that wants an answer
 

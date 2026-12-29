@@ -582,7 +582,7 @@ A killing blow is answered by one thing: a ripe second heart, else a child (Carr
 | Second Law | Its disease runs through the whole family. New Life Ritual and Pomelo Sago are the cure |
 | Everlasting | A voice reaches you, and the deaf do not hear your word either |
 | Fool, Error | A marionette's threads and a parasite are shed by New Life Ritual |
-| Justiciar, Black Emperor | Prohibitions bind you, not your children. From Sequence 2 no seal holds for more than 2 seconds |
+| Justiciar, Duke Of Entropy | Prohibitions bind you, not your children. From Sequence 2 no seal holds for more than 2 seconds |
 | Another Chaos Primogenitor | One seed for each body: whoever sows first wins the first minute |
 
 ## Beyonder mobs of this pathway

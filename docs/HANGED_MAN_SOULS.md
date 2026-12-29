@@ -58,7 +58,7 @@ or 7. Abilities a Pathway keeps to itself (marked own Pathway only in PathwayAbi
 | Darkness | Night Sight (9), Midnight Poem (8), Requiem (6), Nightwatcher (4), Darkness and Concealment (3) |
 | Tyrant | Sailor's Kit (9) |
 | Chained | Blood Chain (9), Moonstruck (8), Rending Pounce (7), Zombie (6), Chains (4), Curses (3) |
-| Black Emperor | Verdict (9), Brute Force (8), Bribe (7), Distort (6), Disorder (5), Sovereign (6) |
+| Duke Of Entropy | Verdict (9), Brute Force (8), Bribe (7), Distort (6), Disorder (5), Sovereign (6) |
 | Hermit | Mystery Prying (9), Weak-Point Strike (8), Hex (7), Stars (5), Retellings and Prophecy (4), Knowledge (2) |
 | Paragon | Compound Flask (9), Survey (8), Appraise (7), Workshop (6), Astronomy (5), Alchemy and Arcana (4), Civilization (2) |
 | Condenser | Star Chart (9), Star Sacrifice (7), Void Passage (6), Tidal Surge (5), Heavybringing (4), Star Grazing (3), Cosmos (2) |

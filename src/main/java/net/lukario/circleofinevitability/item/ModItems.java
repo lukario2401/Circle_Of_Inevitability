@@ -56,7 +56,7 @@ public final class ModItems {
     /** The Red Priest, the Uniqueness of the Red Priest Pathway: a war spear (item/artifacts/RedPriest). */
     public static final RegistryObject<Item> RED_PRIEST = net.lukario.circleofinevitability.item.artifacts.RedPriest.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.RedPriest.ID).rarity(Rarity.EPIC));
-    /** The Black Emperor, the Uniqueness of the Black Emperor Pathway: a crown (item/artifacts/BlackEmperor). */
+    /** The Black Emperor, a Uniqueness that lends the Duke Of Entropy Pathway's abilities: a crown (item/artifacts/BlackEmperor). */
     public static final RegistryObject<Item> BLACK_EMPEROR = net.lukario.circleofinevitability.item.artifacts.BlackEmperor.UNIQUENESS
             .register(ITEMS, properties(net.lukario.circleofinevitability.item.artifacts.BlackEmperor.ID).rarity(Rarity.EPIC));
     public static final RegistryObject<Item> UNLIT_ROAD = net.lukario.circleofinevitability.item.artifacts.UnlitRoad.UNIQUENESS

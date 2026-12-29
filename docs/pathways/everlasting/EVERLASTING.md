@@ -746,7 +746,7 @@ A new sound is a function in `sounds.py` or a file beside it, its line in `SOUND
 | Visionary, and whoever works with sleep, fear or charm | From Sequence 4 it takes only from somebody above the Everlasting, within 48 blocks. The Gate of Silver keeps dreams out from Sequence 9 |
 | Sun | Its abilities do 25% more from Sequence 2 on |
 | Second Law | The deaf hear no voice before Sequence 1. A letter of the Monarch of Decay brings 35 Rot |
-| Justiciar, Black Emperor | A Decree against resurrection ends the spirit that remains |
+| Justiciar, Duke Of Entropy | A Decree against resurrection ends the spirit that remains |
 | Paragon, and all with constructs | Constructs have no mind: no Resonance, no Secret, no Question |
 
 ## Beyonder mobs of this pathway

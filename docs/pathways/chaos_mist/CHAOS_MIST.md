@@ -108,4 +108,4 @@ each is sold out for 10 minutes after it is bought.
 
 Models, pictures and icons come from `tools/model_gen/truth/generate.py`, sounds from `tools/model_gen/truth/sounds.py`.
 
-Tests: `./gradlew runGameTestServer -PtruthTests`.
+Tests: `./gradlew runGameTestServer -PchaosMistPathwayTests`.

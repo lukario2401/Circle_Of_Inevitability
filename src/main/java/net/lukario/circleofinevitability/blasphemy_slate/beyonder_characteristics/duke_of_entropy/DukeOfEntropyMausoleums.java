@@ -1,9 +1,9 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonders;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.Beyonder;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder.SoulCore;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.Status;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.Status;
 import net.lukario.circleofinevitability.combat.Later;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.particles.fx.ParticleShapes;
@@ -30,22 +30,22 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Black Emperor's mausoleums (docs/pathways/BLACK_EMPEROR.md, "Mausoleums"). A mausoleum is a black stele trimmed in
- * gold, 3 blocks tall: a picture (BlackEmperorPathwayFx.raiseMausoleum) and a record here, never a block. They belong to
+ * The Duke Of Entropy's mausoleums (docs/pathways/DUKE_OF_ENTROPY.md, "Mausoleums"). A mausoleum is a black stele trimmed in
+ * gold, 3 blocks tall: a picture (DukeOfEntropyFx.raiseMausoleum) and a record here, never a block. They belong to
  * their owner alone and help, heal and revive no one else.
  *
  *   - Raise Mausoleum (the Fallen wheel) raises one. MAX at most; the next one lets the oldest crumble.
  *   - It stands LIFE ticks (2 minutes, longer with Sequence Might and Their Order), then crumbles.
  *   - It has HEALTH. A hostile mob hunting its owner that stands next to it strikes it once a second; an enemy player
  *     who swings at it within reach strikes it too. Untouched for REGEN_AFTER it mends REGEN a second.
- *   - Power: every standing one gives its owner MIGHT_PER_MAUSOLEUM more attack and defense (BlackEmperorPathway.attack,
+ *   - Power: every standing one gives its owner MIGHT_PER_MAUSOLEUM more attack and defense (DukeOfEntropy.attack,
  *     defense), and it is one standing order.
  *   - Rebirth: while one stands, a killing blow does not end its owner (status/DeathWard). They slip out of the world for
  *     REBIRTH_TICKS (hidden and held), then rise at half health from the nearest one, with a Majesty pulse round it;
  *     that mausoleum crumbles.
  *   - Sanctuary (Briber, 7): within SANCTUARY_RADIUS of one, the owner and their allies mend half a heart a second, the
  *     owner's spirituality comes back half as fast again, and enemies are slowed.
- *   - Step, Salvo, Mausoleum Blast and Exploit (BlackEmperorPathwayFallen) and Coronation (BlackEmperorPathwaySovereign)
+ *   - Step, Salvo, Mausoleum Blast and Exploit (DukeOfEntropyFallen) and Coronation (DukeOfEntropySovereign)
  *     read the same records. Coronation doubles their bonus while it lasts.
  *   - Last Rebirth (Black Emperor, 0): with none left but LAST_REBIRTH_ORDERS other orders standing, a killing blow
  *     still does not end the owner, once every LAST_REBIRTH_COOLDOWN: out of the world (status/Exile), back where
@@ -54,9 +54,9 @@ import java.util.UUID;
  * Only the mausoleums in the owner's own world count. They crumble when their owner logs out or loses the Pathway.
  * Not saved: a server restart forgets them (their pictures are gone with it).
  */
-public final class BlackEmperorPathwayMausoleums {
+public final class DukeOfEntropyMausoleums {
 
-    private BlackEmperorPathwayMausoleums() {}
+    private DukeOfEntropyMausoleums() {}
 
     static final int MAX = 9;
     static final int LIFE = 2400;
@@ -150,17 +150,17 @@ public final class BlackEmperorPathwayMausoleums {
         List<Mausoleum> owned = BY_OWNER.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
         while (owned.size() >= MAX) crumble(owned.get(0), "The oldest of your mausoleums crumbles to make room.");
         float yaw = Spells.yawOf(player.position().subtract(ground));
-        int life = BlackEmperorPathway.duration(player, LIFE);
+        int life = DukeOfEntropy.duration(player, LIFE);
         long now = sl.getGameTime();
         String tag = "poa_mausoleum_" + player.getId() + "_" + now + "_" + owned.size();
-        Mausoleum mausoleum = new Mausoleum(player.getUUID(), sl, ground, yaw, now + BlackEmperorPathwayFx.MAUSOLEUM_RISEN, now + life, tag);
+        Mausoleum mausoleum = new Mausoleum(player.getUUID(), sl, ground, yaw, now + DukeOfEntropyFx.MAUSOLEUM_RISEN, now + life, tag);
         mausoleum.lastHurt = now;
         owned.add(mausoleum);
-        BlackEmperorPathwayFx.raiseMausoleum(sl, ground, yaw, life, tag);
-        Later.run(sl, BlackEmperorPathwayFx.MAUSOLEUM_RISEN, () -> {
+        DukeOfEntropyFx.raiseMausoleum(sl, ground, yaw, life, tag);
+        Later.run(sl, DukeOfEntropyFx.MAUSOLEUM_RISEN, () -> {
             if (!owned.contains(mausoleum) || !Spells.casterStillHere(player, sl)) return;
-            if (BlackEmperorPathway.isBlackEmperor(player, BlackEmperorPathway.ANY_SEQUENCE) || BlackEmperorPathway.lent(player)) {
-                BlackEmperorPathwayOrders.add(player, mausoleum.orderKey(), mausoleum.until, null);
+            if (DukeOfEntropy.isDukeOfEntropy(player, DukeOfEntropy.ANY_SEQUENCE) || DukeOfEntropy.lent(player)) {
+                DukeOfEntropyOrders.add(player, mausoleum.orderKey(), mausoleum.until, null);
             }
         });
         return mausoleum;
@@ -171,10 +171,10 @@ public final class BlackEmperorPathwayMausoleums {
         List<Mausoleum> owned = BY_OWNER.get(mausoleum.owner);
         if (owned == null || !owned.remove(mausoleum)) return;
         if (owned.isEmpty()) BY_OWNER.remove(mausoleum.owner);
-        BlackEmperorPathwayFx.mausoleumCrumble(mausoleum.level, mausoleum.ground, mausoleum.yaw, mausoleum.tag);
+        DukeOfEntropyFx.mausoleumCrumble(mausoleum.level, mausoleum.ground, mausoleum.yaw, mausoleum.tag);
         Player owner = mausoleum.level.getPlayerByUUID(mausoleum.owner);
         if (owner != null) {
-            BlackEmperorPathwayOrders.remove(owner, mausoleum.orderKey());
+            DukeOfEntropyOrders.remove(owner, mausoleum.orderKey());
             if (message != null) owner.sendSystemMessage(Component.literal(message));
         }
     }
@@ -188,7 +188,7 @@ public final class BlackEmperorPathwayMausoleums {
         if (owned == null || !owned.remove(mausoleum)) return false;
         if (owned.isEmpty()) BY_OWNER.remove(mausoleum.owner);
         Player owner = mausoleum.level.getPlayerByUUID(mausoleum.owner);
-        if (owner != null) BlackEmperorPathwayOrders.remove(owner, mausoleum.orderKey());
+        if (owner != null) DukeOfEntropyOrders.remove(owner, mausoleum.orderKey());
         return true;
     }
 
@@ -204,8 +204,8 @@ public final class BlackEmperorPathwayMausoleums {
             if (extra <= 0) continue;
             mausoleum.until += extra;
             ParticleShapes.clearModels(mausoleum.level, mausoleum.ground, mausoleum.tag);
-            BlackEmperorPathwayFx.mausoleumAgain(mausoleum.level, mausoleum.ground, mausoleum.yaw, (int) (mausoleum.until - now), mausoleum.tag);
-            BlackEmperorPathwayOrders.add(player, mausoleum.orderKey(), mausoleum.until, null);
+            DukeOfEntropyFx.mausoleumAgain(mausoleum.level, mausoleum.ground, mausoleum.yaw, (int) (mausoleum.until - now), mausoleum.tag);
+            DukeOfEntropyOrders.add(player, mausoleum.orderKey(), mausoleum.until, null);
             stretched++;
         }
         return stretched;
@@ -250,10 +250,10 @@ public final class BlackEmperorPathwayMausoleums {
         return owned == null ? 0 : owned.size();
     }
 
-    /** The extra attack and defense they give (0.05 for each, twice that while crowned). Only for a Black Emperor. */
+    /** The extra attack and defense they give (0.05 for each, twice that while crowned). Only for a Duke Of Entropy. */
     static float might(LivingEntity player) {
-        if (!Beyonders.pathwayOf(player).equals(BlackEmperorPathway.PATHWAY) && !BlackEmperorPathway.lent(player)) return 0f;
-        float each = BlackEmperorPathway.MIGHT_PER_MAUSOLEUM * (BlackEmperorPathwaySovereign.isCrowned(player) ? BlackEmperorPathwaySovereign.CORONATION_MIGHT : 1f);
+        if (!Beyonders.pathwayOf(player).equals(DukeOfEntropy.PATHWAY) && !DukeOfEntropy.lent(player)) return 0f;
+        float each = DukeOfEntropy.MIGHT_PER_MAUSOLEUM * (DukeOfEntropySovereign.isCrowned(player) ? DukeOfEntropySovereign.CORONATION_MIGHT : 1f);
         return each * count(player);
     }
 
@@ -293,7 +293,7 @@ public final class BlackEmperorPathwayMausoleums {
 
     /** True while the player is out of the world, waiting to rise from a mausoleum. */
     static boolean isReborn(LivingEntity player) {
-        return BlackEmperorPathway.isActive(player, REBORN_UNTIL);
+        return DukeOfEntropy.isActive(player, REBORN_UNTIL);
     }
 
     // =========================
@@ -314,16 +314,16 @@ public final class BlackEmperorPathwayMausoleums {
                 mobsStrike(player, sl, mausoleum);
                 if (!owned.contains(mausoleum)) continue;                // struck down just now
                 if (now - mausoleum.lastHurt >= REGEN_AFTER) mausoleum.health = Math.min(HEALTH, mausoleum.health + REGEN);
-                if (BlackEmperorPathway.isBlackEmperor(player, SANCTUARY_SEQUENCE) && sanctuary(player, sl, mausoleum)) inSanctuary = true;
+                if (DukeOfEntropy.isDukeOfEntropy(player, SANCTUARY_SEQUENCE) && sanctuary(player, sl, mausoleum)) inSanctuary = true;
             }
         }
         CompoundTag data = player.getPersistentData();
         if (inSanctuary) {
-            if (!data.getBooleanOr(IN_SANCTUARY, false)) BlackEmperorPathwayFx.statusForever(player, Status.SANCTUARY);
+            if (!data.getBooleanOr(IN_SANCTUARY, false)) DukeOfEntropyFx.statusForever(player, Status.SANCTUARY);
             data.putBoolean(IN_SANCTUARY, true);
         } else if (data.getBooleanOr(IN_SANCTUARY, false)) {
             data.remove(IN_SANCTUARY);
-            BlackEmperorPathwayFx.statusEnd(player, Status.SANCTUARY);
+            DukeOfEntropyFx.statusEnd(player, Status.SANCTUARY);
         }
         rebirthWard(player, sl);
     }
@@ -370,7 +370,7 @@ public final class BlackEmperorPathwayMausoleums {
         return false;
     }
 
-    /** Every standing mausoleum of this player loses 'amount' health (the Black Emperor's Entropy). Returns how many. */
+    /** Every standing mausoleum of this player loses 'amount' health (the Duke Of Entropy's Entropy). Returns how many. */
     public static int wearAll(LivingEntity player, float amount) {
         List<Mausoleum> standing = standing(player);
         for (Mausoleum mausoleum : standing) hurt(mausoleum, amount);
@@ -386,20 +386,20 @@ public final class BlackEmperorPathwayMausoleums {
     private static void hurt(Mausoleum mausoleum, float amount) {
         mausoleum.health -= amount;
         mausoleum.lastHurt = mausoleum.level.getGameTime();
-        BlackEmperorPathwayFx.mausoleumHit(mausoleum.level, mausoleum.ground);
+        DukeOfEntropyFx.mausoleumHit(mausoleum.level, mausoleum.ground);
         if (mausoleum.health <= 0f) crumble(mausoleum, "One of your mausoleums was destroyed.");
     }
 
     /** Sanctuary round one mausoleum, once a second. True if the owner stands in it. */
     private static boolean sanctuary(LivingEntity player, ServerLevel sl, Mausoleum mausoleum) {
-        double radius = BlackEmperorPathway.area(player, SANCTUARY_RADIUS);
+        double radius = DukeOfEntropy.area(player, SANCTUARY_RADIUS);
         Vec3 middle = mausoleum.ground.add(0, 1, 0);
         boolean ownerIn = player.position().distanceTo(mausoleum.ground) <= radius;
         boolean anyone = ownerIn;
         if (ownerIn) {
             if (player.getHealth() < player.getMaxHealth()) {
                 player.heal(SANCTUARY_HEAL);
-                BlackEmperorPathwayFx.sanctuaryMend(sl, player);
+                DukeOfEntropyFx.sanctuaryMend(sl, player);
             }
             Spells.giveSpirituality(player, Spells.spiritualityRegenOf(player) * 20f * SANCTUARY_SPIRIT);
         }
@@ -407,15 +407,15 @@ public final class BlackEmperorPathwayMausoleums {
             anyone = true;
             if (ally.getHealth() < ally.getMaxHealth()) {
                 net.lukario.circleofinevitability.combat.Support.heal(player, ally, SANCTUARY_HEAL);
-                BlackEmperorPathwayFx.sanctuaryMend(sl, ally);
+                DukeOfEntropyFx.sanctuaryMend(sl, ally);
             }
         }
         for (LivingEntity enemy : Spells.enemiesAround(player, sl, middle, radius)) {
             Spells.keepEffect(enemy, MobEffects.SLOWNESS, SANCTUARY_SLOW, 30);
         }
         long now = sl.getGameTime();
-        if (now % 40 < 20) BlackEmperorPathwayFx.sanctuaryPulse(sl, mausoleum.ground, radius);
-        if (anyone && now % 80 < 20) BlackEmperorPathwayFx.sanctuaryHum(sl, mausoleum.ground);
+        if (now % 40 < 20) DukeOfEntropyFx.sanctuaryPulse(sl, mausoleum.ground, radius);
+        if (anyone && now % 80 < 20) DukeOfEntropyFx.sanctuaryHum(sl, mausoleum.ground);
         return ownerIn;
     }
 
@@ -424,7 +424,7 @@ public final class BlackEmperorPathwayMausoleums {
     // =========================
 
     /**
-     * Once a second: the death ward is armed while a mausoleum stands (Rebirth), or, for a Black Emperor with none
+     * Once a second: the death ward is armed while a mausoleum stands (Rebirth), or, for a Duke Of Entropy with none
      * left, while at least LAST_REBIRTH_ORDERS orders stand and Last Rebirth is ready; it is taken off otherwise.
      */
     private static void rebirthWard(LivingEntity player, ServerLevel sl) {
@@ -434,8 +434,8 @@ public final class BlackEmperorPathwayMausoleums {
         if (isReborn(player) || Exile.isExiled(player)) return;                  // out of the world right now
         if (DeathWard.isArmed(player) && !ours && !last) return;                 // another Pathway's ward is on
         boolean rebirth = count(player) > 0;
-        boolean lastRebirth = !rebirth && BlackEmperorPathway.isBlackEmperor(player, LAST_REBIRTH_SEQUENCE)
-                && BlackEmperorPathwayOrders.count(player) >= LAST_REBIRTH_ORDERS
+        boolean lastRebirth = !rebirth && DukeOfEntropy.isDukeOfEntropy(player, LAST_REBIRTH_SEQUENCE)
+                && DukeOfEntropyOrders.count(player) >= LAST_REBIRTH_ORDERS
                 && sl.getGameTime() >= data.getLongOr(LAST_READY, 0L);
         if (rebirth) {
             if (last || !DeathWard.isArmed(player) || DeathWard.ticksLeft(player) < 40) {
@@ -461,20 +461,20 @@ public final class BlackEmperorPathwayMausoleums {
     }
 
     /**
-     * Last Rebirth: the killing blow did not take though no mausoleum stands; the orders hold the Black Emperor up.
+     * Last Rebirth: the killing blow did not take though no mausoleum stands; the orders hold the Duke Of Entropy up.
      * Out of the world for LAST_REBIRTH_TICKS (status/Exile), then back where they fell.
      */
     private static void lastFall(LivingEntity player, ServerLevel sl) {
         CompoundTag data = player.getPersistentData();
         data.remove(LAST_WARD);
         data.putLong(LAST_READY, sl.getGameTime() + LAST_REBIRTH_COOLDOWN);
-        BlackEmperorPathwayFx.rebirthFall(sl, player);
-        BlackEmperorPathwayFx.status(player, Status.REBIRTH, LAST_REBIRTH_TICKS);
+        DukeOfEntropyFx.rebirthFall(sl, player);
+        DukeOfEntropyFx.status(player, Status.REBIRTH, LAST_REBIRTH_TICKS);
         Spells.tell(player, Component.literal("Your orders still stand, and they will not let you fall. You slip out of the world..."));
         Exile.banish(player, LAST_REBIRTH_TICKS, player.position(), (who, level) -> {
             if (!(who instanceof Player back)) return;
-            BlackEmperorPathwayFx.statusEnd(back, Status.REBIRTH);
-            BlackEmperorPathwayFx.lastRebirth(level, back);
+            DukeOfEntropyFx.statusEnd(back, Status.REBIRTH);
+            DukeOfEntropyFx.lastRebirth(level, back);
             back.sendSystemMessage(Component.literal("You rise again where you fell."));
         });
     }
@@ -487,8 +487,8 @@ public final class BlackEmperorPathwayMausoleums {
         data.putLong(REBORN_UNTIL, until);
         Concealment.hide(player, REBIRTH_TICKS);
         Root.apply(player, REBIRTH_TICKS, RootRestriction.EVERYTHING);
-        BlackEmperorPathwayFx.rebirthFall(sl, player);
-        BlackEmperorPathwayFx.status(player, Status.REBIRTH, REBIRTH_TICKS);
+        DukeOfEntropyFx.rebirthFall(sl, player);
+        DukeOfEntropyFx.status(player, Status.REBIRTH, REBIRTH_TICKS);
         Spells.tell(player, Component.literal("Your mausoleums will not let you go. You slip out of the world..."));
         Later.run(sl, REBIRTH_TICKS, () -> {
             if (player.getPersistentData().getLongOr(REBORN_UNTIL, 0L) != until || !Spells.casterStillHere(player, sl)) return;
@@ -501,7 +501,7 @@ public final class BlackEmperorPathwayMausoleums {
         player.getPersistentData().remove(REBORN_UNTIL);
         Root.remove(player);
         Concealment.reveal(player);
-        BlackEmperorPathwayFx.statusEnd(player, Status.REBIRTH);
+        DukeOfEntropyFx.statusEnd(player, Status.REBIRTH);
         Mausoleum from = nearest(player, player.position());
         Vec3 ground = player.position();
         if (from != null) {
@@ -514,12 +514,12 @@ public final class BlackEmperorPathwayMausoleums {
             }
             ground = from.ground;
         }
-        BlackEmperorPathwayFx.rebirthRise(sl, player, ground);
+        DukeOfEntropyFx.rebirthRise(sl, player, ground);
         if (from != null) crumble(from, null);
         // a Majesty pulse: the enemies round the rising kneel
-        int kneel = BlackEmperorPathway.duration(player, REBIRTH_KNEEL);
-        for (LivingEntity enemy : Spells.enemiesAround(player, sl, ground, BlackEmperorPathway.area(player, REBIRTH_MAJESTY))) {
-            BlackEmperorPathwayFallen.kneel(player, sl, enemy, kneel);
+        int kneel = DukeOfEntropy.duration(player, REBIRTH_KNEEL);
+        for (LivingEntity enemy : Spells.enemiesAround(player, sl, ground, DukeOfEntropy.area(player, REBIRTH_MAJESTY))) {
+            DukeOfEntropyFallen.kneel(player, sl, enemy, kneel);
         }
         Spells.tell(player, Component.literal(from != null ? "You rise again from your mausoleum." : "You rise again where you fell."));
     }

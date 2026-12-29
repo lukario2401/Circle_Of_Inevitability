@@ -145,7 +145,7 @@ final class Dishes {
         return switch (which) {
             case "" -> null;
             case FIELD -> made.isEmpty() ? null : fieldDish(made.getFirst(), made.subList(1, made.size()));
-            case BEYONDER -> made.isEmpty() ? null : beyonderDish(made.getFirst());
+            case BEYONDER -> made.isEmpty() ? null : beyonderDish(net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.current(made.getFirst()));
             default -> signatureDish(Signatures.byId(which));
         };
     }

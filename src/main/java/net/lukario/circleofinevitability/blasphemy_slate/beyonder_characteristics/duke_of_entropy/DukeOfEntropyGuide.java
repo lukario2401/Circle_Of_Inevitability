@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
 import net.lukario.circleofinevitability.menu.AbilityGuide;
 import net.lukario.circleofinevitability.menu.AbilityGuide.Card;
@@ -8,10 +8,10 @@ import net.lukario.circleofinevitability.menu.AbilityWheel;
 import java.util.ArrayList;
 import java.util.List;
 
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway.*;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy.*;
 import static net.lukario.circleofinevitability.menu.AbilityGuide.Gesture.*;
 
-public final class BlackEmperorPathwayGuide {
+public final class DukeOfEntropyGuide {
     private static final String ICON = "prince_of_abolition/";
     private static final String RECAST = "Repeat your last unlocked pick without a cooldown. With no eligible pick, open the wheel. "
             + "Pay 3× the entry cost at Sequences 9–7, 2× at 6, and 1× from 5 onward.";
@@ -20,7 +20,7 @@ public final class BlackEmperorPathwayGuide {
     private static final String WHEEL_RULE = " Wheel cooldowns end at Sequence 4.";
     private static final String BASE = "Base values before Sequence Might. ";
 
-    private BlackEmperorPathwayGuide() {}
+    private DukeOfEntropyGuide() {}
 
     public static AbilityGuide guide() {
         List<Card> cards = new ArrayList<>();
@@ -32,7 +32,7 @@ public final class BlackEmperorPathwayGuide {
                 "Break the target's guard and scatter nearby enemies.",
                 BASE + "Reach 4 blocks. After 0.2s strike for 60 if still in reach, knock the target back and block item use for 5s. "
                         + "Enemies within 2 blocks take 30 and are knocked aside. At Sequence 8 the ordinary bar holds 400."));
-        cards.add(recast("Bribe", "avaricious", 3, BlackEmperorPathwayBribes.BRIBE_SEQUENCE));
+        cards.add(recast("Bribe", "avaricious", 3, DukeOfEntropyBribes.BRIBE_SEQUENCE));
         cards.add(slot("Distort", "distorted", 4, PRESS, DISTORT_SEQUENCE, DISTORT_COST,
                 "Turn a projectile back or redirect an enemy's attacks.",
                 BASE + "At 24 blocks, first return a projectile toward its sender. Otherwise twist the target's next 3 blows within 5s "
@@ -41,8 +41,8 @@ public final class BlackEmperorPathwayGuide {
                 "Cross the distance and leave a decoy behind.",
                 BASE + "Blink up to 24 blocks, or 48 from Sequence 4. Pursuers within 24 head for the decoy, which lasts 4s. "
                         + "An enemy within 1.6 triggers 2s of Disorder in a 3-block radius. You go unnoticed for up to 2s. Sequence 4 also grants 2s of protection from aimed attacks."));
-        cards.add(recast("The Fallen", "rebirth", 6, BlackEmperorPathwayFallen.FALLEN_SEQUENCE));
-        cards.add(recast("Sovereign", "coronation", 7, BlackEmperorPathwaySovereign.SOVEREIGN_SEQUENCE));
+        cards.add(recast("The Fallen", "rebirth", 6, DukeOfEntropyFallen.FALLEN_SEQUENCE));
+        cards.add(recast("Sovereign", "coronation", 7, DukeOfEntropySovereign.SOVEREIGN_SEQUENCE));
 
         cards.add(slot("Brainwash", "brainwashed", 1, SNEAK, VERDICT_SEQUENCE, BRAINWASH_COST,
                 "Make an enemy lose its will to target you.",
@@ -52,7 +52,7 @@ public final class BlackEmperorPathwayGuide {
                 "Shake off mind effects and stand firm.",
                 "For 8s, clear mental marks, fear, sleep and nausea. Resist new mental marks, fear and sleep, and gain +1 knockback resistance. "
                         + "At Sequence 8 the ordinary bar holds 400."));
-        cards.add(open("Bribe Wheel", "avaricious", 3, BlackEmperorPathwayBribes.BRIBE_SEQUENCE,
+        cards.add(open("Bribe Wheel", "avaricious", 3, DukeOfEntropyBribes.BRIBE_SEQUENCE,
                 "Choose a bribe or fire Coin Shot.", "Five entries unlock at Sequence 7."));
         cards.add(slot("Seal", "seal", 4, SNEAK, DISTORT_SEQUENCE, SEAL_COST,
                 "Close a border that enemies and their shots cannot cross.",
@@ -62,14 +62,14 @@ public final class BlackEmperorPathwayGuide {
                 "Scramble enemy attacks, or free yourself from a hold.",
                 BASE + "Aim within 20 blocks. For 6s the target's attacks have a 40% miss chance. Mobs lose their target and players get Nausea. "
                         + "If rooted, frozen, asleep or afraid, remove those holds instead and shake off new ones for 3s. From Sequence 4, gain 2s of protection from aimed attacks."));
-        cards.add(open("Fallen Wheel", "rebirth", 6, BlackEmperorPathwayFallen.FALLEN_SEQUENCE,
+        cards.add(open("Fallen Wheel", "rebirth", 6, DukeOfEntropyFallen.FALLEN_SEQUENCE,
                 "Choose a mausoleum or a technique of the Fallen.", "Nine entries unlock across Sequences 8–4."));
-        cards.add(open("Sovereign Wheel", "coronation", 7, BlackEmperorPathwaySovereign.SOVEREIGN_SEQUENCE,
+        cards.add(open("Sovereign Wheel", "coronation", 7, DukeOfEntropySovereign.SOVEREIGN_SEQUENCE,
                 "Choose a decree, field or sovereign technique.", "Eight entries unlock across Sequences 6–0."));
 
-        wheel(cards, "Bribes", 3, BlackEmperorPathwayBribes.WHEEL);
-        wheel(cards, "Fallen", 6, BlackEmperorPathwayFallen.WHEEL);
-        wheel(cards, "Sovereign", 7, BlackEmperorPathwaySovereign.WHEEL);
+        wheel(cards, "Bribes", 3, DukeOfEntropyBribes.WHEEL);
+        wheel(cards, "Fallen", 6, DukeOfEntropyFallen.WHEEL);
+        wheel(cards, "Sovereign", 7, DukeOfEntropySovereign.WHEEL);
 
         cards.add(passive("Sequence Might", "magnify", 9, "Each Sequence increases your power and reach.",
                 "Gain 5% per Sequence reached, from +5% at 9 to +50% at 0. Multiply outgoing damage, scaled range, area and duration by this factor. "
@@ -82,7 +82,7 @@ public final class BlackEmperorPathwayGuide {
         cards.add(passive("Physical Enhancement", "iron_will", 8, "Gain Strength I and two extra hearts.",
                 "Increase maximum health by 4 and maintain Strength I from Sequence 8 onward."));
         cards.add(passive("Mental Resistance", "seal", 8, "Recover more quickly from mental marks.",
-                "Halve the duration of incoming Black Emperor mental marks, including Brainwash, Charm, Arrogance, Corrosion's greed, kneeling and Bestowment."));
+                "Halve the duration of incoming Duke Of Entropy mental marks, including Brainwash, Charm, Arrogance, Corrosion's greed, kneeling and Bestowment."));
         cards.add(passive("Rebirth", "rebirth", 8, "A mausoleum can save you from a lethal hit.",
                 "Recover 50% maximum health and hide, immobilized, for 10s. Rise from your nearest surviving mausoleum and consume it. "
                         + "Enemies within 10 base blocks kneel for 1.5 base seconds. If all mausoleums fall meanwhile, rise where you fell."));
@@ -191,7 +191,7 @@ public final class BlackEmperorPathwayGuide {
                 case "decree" -> new Copy("Speak a word of judgment that pierces defenses.",
                         "Aim within 40 blocks. After 0.9s deal 300 true damage plus 30 per standing mausoleum. If a survivor with at most 150 maximum health falls below 40%, "
                                 + "strike again for 10× its remaining health and absorption plus 100.");
-                default -> throw new IllegalStateException("Missing Black Emperor guide entry for " + entry.key());
+                default -> throw new IllegalStateException("Missing Duke Of Entropy guide entry for " + entry.key());
             };
             cards.add(Card.wheel(section, key, SNEAK_WHEEL, entry, copy.summary(), BASE + copy.details() + WHEEL_RULE));
         }

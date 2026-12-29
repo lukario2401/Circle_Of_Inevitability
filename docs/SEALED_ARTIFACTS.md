@@ -9,8 +9,8 @@ are game adaptations rather than claims about the novels' numerical rules.
 
 Open the **Sealed Artifacts** creative tab or use `/give` with an item's id. Artifacts currently have
 no crafting recipes or Curios requirement. The only survival source is for the **Uniquenesses** (The Red Priest, The
-Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Black
-Emperor, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
+Black Emperor, The Unlit Road, The Unbroken Circle, The Justiciar): a Beyonder mob of the matching Pathway (Red Priest, Duke
+Of Entropy, Darkness, Eternal Aeon, Justiciar) killed by a player drops it beside its characteristic, always at
 Sequence 0 and 25% of the time at Sequence 1. Only bosses reach those Sequences (docs/BEYONDER_MOBS.md); the odds and
 the Pathway-to-Uniqueness list are in `blasphemy_slate/beyonder_mobs/BeyonderMobRules.java` (`UNIQUENESSES`). They work with any pathway, including
 players without a pathway. Right-click in either hand to activate. Tooltips explain powers and risks.
@@ -227,9 +227,9 @@ war flash and ability icons from `gui.py`. Tests: `./gradlew runGameTestServer -
 /give @s circle_of_inevitability:black_emperor_uniqueness
 ```
 
-The Uniqueness of the Black Emperor Pathway: a crown of black iron and gold with uneven spikes
+The Uniqueness of the Black Emperor, dropped by Duke Of Entropy bosses until the new Black Emperor Pathway exists: a crown of black iron and gold with uneven spikes
 and a pair of tipped scales hanging from its front spire. **Wear it** (it goes in the helmet slot; carried anywhere
-on you it works too). It lends **every Black Emperor ability**: Verdict, Brute Force, Distort and Disorder with
+on you it works too). It lends **every Duke Of Entropy ability** (`BlackEmperor.LENT`): Verdict, Brute Force, Distort and Disorder with
 their sneak forms, and every entry of the Bribe, Fallen and Sovereign wheels. Abilities are cast every **0.2 s** for no
 spirituality. The **Uniqueness key (default R)** casts the selected ability from the worn crown; **sneak + R** opens
 the list (Sequence 0 first, locked rows greyed out). Right-click with it in hand works too. **Anywhere on you** (worn,
@@ -1088,7 +1088,7 @@ the screen). docs/SPELL_KIT.md ("FortuneBars: Luck, Hex, Fortune and Misfortune"
 The Uniqueness of the Broker (Chaos Mist) Pathway of the Uncertain Mist: a clear glass sphere with pale white fog
 shifting inside (luka, 2026-12-21). It drops from the Sequence 0 and 1 bosses of the **Chaos Mist** Pathway, its own (`UNIQUENESSES`, full
 chance), and on a Beyonder of that Pathway it is awake wherever they carry it. It also drops from the bosses of two
-other Son of Chaos Pathways, **Black Emperor** and **Justiciar**, killed by a player: beside (not instead of)
+other Son of Chaos Pathways, **Duke Of Entropy** and **Justiciar**, killed by a player: beside (not instead of)
 their own Uniqueness, on its own roll (50% at Sequence 0, 12.5% at Sequence 1; `BeyonderMobRules.BORROWED_UNIQUENESSES`).
 
 Held in **either hand** it floats in the fingers, in first and third person; its fog thickens and grays as the Gray bar
@@ -1872,7 +1872,7 @@ end; `Wielder.killOutright()`, `DoomClock.takeAway(w)` and `DoomClock.tellNearby
 More options, used by the Black Emperor:
 
 ```java
-        .pathway("Black Emperor", 3, 6, 7)                 // keys 3, 6, 7 open wheels: lend their entries; other keys as themselves
+        .pathway("Duke Of Entropy", 3, 6, 7)               // keys 3, 6, 7 open wheels: lend their entries; other keys as themselves
         .worn()                                                  // a helmet-slot item (a crown); the Uniqueness key (R) casts it
         .meter("Disorder")                                       // what the corruption is called on the HUD and in messages
         .damageDealt(.5f, 3f, .6f).damageTaken(.05f, .4f, 2f)    // rolled per hit instead of flat (min, max, skew)

@@ -6,7 +6,7 @@ import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristic
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.red_priest.RedPriestPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon;
@@ -46,7 +46,7 @@ public final class MeleeCombos {
         register(Ferry_Man.MELEE_COMBO);
         register(ErrorPathway.MELEE_COMBO);
         register(RedPriestPathway.MELEE_COMBO);
-        register(BlackEmperorPathway.MELEE_COMBO);
+        register(DukeOfEntropy.MELEE_COMBO);
         register(Hermit.MELEE_COMBO);
         register(Paragon.MELEE_COMBO);
     }

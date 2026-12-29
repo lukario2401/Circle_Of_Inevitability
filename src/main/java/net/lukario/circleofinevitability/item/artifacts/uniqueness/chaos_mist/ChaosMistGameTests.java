@@ -2,7 +2,7 @@ package net.lukario.circleofinevitability.item.artifacts.uniqueness.chaos_mist;
 
 import net.lukario.circleofinevitability.CircleOfInevitability;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.justiciar.JusticiarPathway;
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathway;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropy;
 import net.lukario.circleofinevitability.blasphemy_slate.beyonder_mobs.BeyonderMobRules;
 import net.lukario.circleofinevitability.combat.TestKit;
 import net.lukario.circleofinevitability.item.ModItems;
@@ -110,15 +110,15 @@ public final class ChaosMistGameTests {
         h.succeed();
     }
 
-    /** Black Emperor and Justiciar bosses drop it beside their own Uniqueness; the own list keeps all ten. */
+    /** Duke Of Entropy and Justiciar bosses drop it beside their own Uniqueness; the own list keeps all ten. */
     private static void drops(GameTestHelper h) {
         h.assertTrue(BeyonderMobRules.UNIQUENESSES.size() >= 10, "The own list still has every Pathway's Uniqueness");
-        var black = BeyonderMobRules.UNIQUENESSES.get(BlackEmperorPathway.PATHWAY);
-        h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "Black Emperor still drops the Black Emperor");
+        var black = BeyonderMobRules.UNIQUENESSES.get(DukeOfEntropy.PATHWAY);
+        h.assertTrue(black != null && black.get() == ModItems.BLACK_EMPEROR.get(), "Duke Of Entropy still drops the Black Emperor");
         var justiciar = BeyonderMobRules.UNIQUENESSES.get(JusticiarPathway.PATHWAY);
         h.assertTrue(justiciar != null && justiciar.get() == ModItems.JUSTICIAR.get(), "Justiciar still drops the Justiciar");
-        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(BlackEmperorPathway.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
-                "Black Emperor bosses may drop the Mist Sphere too");
+        h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(DukeOfEntropy.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
+                "Duke Of Entropy bosses may drop the Mist Sphere too");
         h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf(JusticiarPathway.PATHWAY).contains(ModItems.CHAOS_MIST.get()),
                 "Justiciar bosses may drop the Mist Sphere too");
         h.assertTrue(BeyonderMobRules.borrowedUniquenessesOf("Red Priest").isEmpty(), "Other Pathways do not");

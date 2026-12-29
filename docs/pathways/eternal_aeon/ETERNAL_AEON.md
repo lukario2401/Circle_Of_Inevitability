@@ -437,7 +437,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 | Bestiary, prices, possession side effects, Contract burdens | `eternal_aeon/bestiary/` (`Bestiary`, `BestiaryPowers`, `Price`, `SideEffect`, `ContractBurden`) |
 | A creature in another creature's hide | `status/Transformed` |
 | Circle of Inevitability altar deity | `data/.../ritual_deity/circle_of_inevitability.json` |
-| Tests | `EternalAeonGameTests`, `./gradlew runGameTestServer -PangelOfRedemptionTests` |
+| Tests | `EternalAeonGameTests`, `./gradlew runGameTestServer -PeternalAeonTests` |
 
 **Adding a creature** is one `creature(EntityTypes.X, status)` block in `Bestiary` (power, possession side effect, price, burden). A new burden or side effect is one enum constant. Beyonder mobs need no entry: their spells come from their soul, as with Grazing.
 
@@ -476,7 +476,7 @@ Kept vanilla on purpose: the Bestiary's creature powers keep their creatures' ow
 
 It follows the Hanged Man and Death layout: one class per wheel in `blasphemy_slate/beyonder_characteristics/eternal_aeon/`, numbers as constants at the top of each class, and every reusable piece written so other pathways can use it. Once approved, this doc becomes `docs/pathways/eternal_aeon/ETERNAL_AEON.md`.
 
-**Pathway files.** `EternalAeon` (keys, wheels, hover texts, passives, growth), one class per wheel (`EternalAeonDance`, `EternalAeonRituals`, `EternalAeonContracts`, `EternalAeonEndurance`, `EternalAeonFate`, `EternalAeonCircle`, `EternalAeonTrinity`), `EternalAeonFx` (looks and sounds), `EternalAeonGuide`, `EternalAeonMobs`, `EternalAeonGameTests` (`-PangelOfRedemptionTests`). Icons from `tools/model_gen/eternal_aeon/icons.py`, the giant from `giant.py`.
+**Pathway files.** `EternalAeon` (keys, wheels, hover texts, passives, growth), one class per wheel (`EternalAeonDance`, `EternalAeonRituals`, `EternalAeonContracts`, `EternalAeonEndurance`, `EternalAeonFate`, `EternalAeonCircle`, `EternalAeonTrinity`), `EternalAeonFx` (looks and sounds), `EternalAeonGuide`, `EternalAeonMobs`, `EternalAeonGameTests` (`-PeternalAeonTests`). Icons from `tools/model_gen/eternal_aeon/icons.py`, the giant from `giant.py`.
 
 **New reusable pieces.**
 

@@ -354,7 +354,7 @@ public final class AbilityWheel {
 
     /**
      * The price of a recast read from the player, instead of one fixed quickCastCost: player -> 3.0 at Sequence 9,
-     * 1.0 from Sequence 5 (the Black Emperor's wheels).
+     * 1.0 from Sequence 5 (the Duke Of Entropy's wheels).
      */
     public AbilityWheel quickCastCostBy(ToDoubleFunction<Player> multiplier) {
         this.quickCastCostBy = multiplier;

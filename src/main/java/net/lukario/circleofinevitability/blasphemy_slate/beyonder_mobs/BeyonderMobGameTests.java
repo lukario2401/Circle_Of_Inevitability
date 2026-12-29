@@ -70,11 +70,51 @@ public final class BeyonderMobGameTests {
         CompoundTag early = new CompoundTag();
         early.putString("pathway", "Second Law");
         early.putInt("key/Second Law/2/true", 40);
-        h.assertTrue(PathwayNames.splitSecondLaw(early) && early.getStringOr("pathway", "").equals("Left Hand Of Decay")
+        h.assertTrue(PathwayNames.handOver("Second Law", early) && early.getStringOr("pathway", "").equals("Left Hand Of Decay")
                 && early.getIntOr("key/Left Hand Of Decay/2/true", 0) == 40, "The old Second Law: " + early);
         CompoundTag older = new CompoundTag();
         older.putString("pathway", "God Of Decay");
         h.assertTrue(PathwayNames.migrate(older) && older.getStringOr("pathway", "").equals("Left Hand Of Decay"), "God Of Decay: " + older);
+
+        // Black Emperor was the name of today's Duke Of Entropy until 2026-12-29
+        CompoundTag emperor = new CompoundTag();
+        emperor.putString("pathway", "Black Emperor");
+        emperor.putString("source", "dish/Black Emperor");
+        emperor.putString("trait", "beyonder_dish_black_emperor");
+        emperor.putString("power", "black_emperor/annulment");                       // the crown's own: it keeps its name
+        emperor.putInt("key/Black Emperor/2/true", 40);
+        h.assertTrue(PathwayNames.handOver("Black Emperor", emperor) && emperor.getStringOr("pathway", "").equals("Duke Of Entropy")
+                && emperor.getStringOr("source", "").equals("dish/Duke Of Entropy")
+                && emperor.getStringOr("trait", "").equals("beyonder_dish_duke_of_entropy")
+                && emperor.getStringOr("power", "").equals("black_emperor/annulment")
+                && emperor.getIntOr("key/Duke Of Entropy/2/true", 0) == 40, "The old Black Emperor: " + emperor);
+        h.assertTrue(PathwayNames.current("Prince Of Abolition").equals("Duke Of Entropy")
+                && PathwayNames.slug("Duke Of Entropy").equals("prince_of_abolition")
+                && PathwayNames.slug("Black Emperor").equals("black_emperor"), "Its older name, and the pictures stay with it");
+        h.assertTrue(PathwayNames.fromItem("key/Black Emperor/1/false", 0).equals("key/Duke Of Entropy/1/false"), "An item from before");
+        // the name is the old Pathway's until a new one takes it
+        boolean taken = SequenceCommands.PATHWAYS.contains("Black Emperor");
+        String means = taken ? "Black Emperor" : "Duke Of Entropy";
+        h.assertTrue(PathwayNames.current("Black Emperor").equals(means)
+                && PathwayNames.fromItem("Black Emperor", PathwayNames.ITEM_NAMES).equals(means), "What Black Emperor means now: " + means);
+        var old = net.lukario.circleofinevitability.item.BeyonderCharacteristic.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE,
+                net.minecraft.util.Util.make(new CompoundTag(), tag -> { tag.putString("pathway", "Black Emperor"); tag.putInt("sequence", 4); })).getOrThrow();
+        h.assertTrue(old.pathway().equals("Duke Of Entropy") && old.sequence() == 4, "An old characteristic: " + old);
+        var again = net.lukario.circleofinevitability.item.BeyonderCharacteristic.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, old).getOrThrow();
+        h.assertTrue(old.equals(net.lukario.circleofinevitability.item.BeyonderCharacteristic.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, again).getOrThrow()),
+                "Saved and read again: " + again);
+        Husk vassal = EntityTypes.HUSK.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        h.assertTrue(BeyonderMobs.make(vassal, "Duke Of Entropy", 7), "A Husk of the Duke");
+        CompoundTag its = vassal.getPersistentData();
+        its.remove("coi_black_emperor_handed_over");                                 // as an old world saved it
+        for (String key : java.util.List.copyOf(its.keySet())) {
+            if (its.get(key) instanceof CompoundTag tag && tag.contains("pathway")) tag.putString("pathway", "Black Emperor");
+        }
+        vassal.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1))));
+        h.getLevel().addFreshEntity(vassal);
+        h.assertTrue("Duke Of Entropy".equals(BeyonderMobs.pathway(vassal)) && its.getBooleanOr("coi_black_emperor_handed_over", false)
+                && vassal.getCustomName() != null && vassal.getCustomName().toString().contains("Duke Of Entropy"), "It joined as a Duke Of Entropy: " + vassal.getCustomName());
+        vassal.discard();
 
         // a mob of an old world: made, given back its old name, then it enters the world
         Husk mob = EntityTypes.HUSK.create(h.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);

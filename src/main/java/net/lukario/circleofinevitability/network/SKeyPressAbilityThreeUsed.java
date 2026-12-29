@@ -21,7 +21,7 @@ import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_charact
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.ferry_man.Ferry_Man.deathPathwaySerpent;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.frenzied_mage.FrenziedMage.frenziedMageFrost;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.error.ErrorPathway.errorPathwayAbility3;
-import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayBribes.blackEmperorPathwayBribe;
+import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyBribes.dukeOfEntropyBribe;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.hermit.Hermit.hermitSpells;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.paragon.Paragon.paragonAppraise;
 import static net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.condenser.Condenser.condenserNavigator;
@@ -54,7 +54,7 @@ final class SKeyPressAbilityThreeUsed {
         twilightGiantGrandmastersEdge(player,level,serverLevel,false);
         darknessPathwayNightmare(player,level,serverLevel,false);
         chainedRendingPounce(player,level,serverLevel,false);
-        blackEmperorPathwayBribe(player,level,serverLevel,false);
+        dukeOfEntropyBribe(player,level,serverLevel,false);
         hermitSpells(player,level,serverLevel,false);
         paragonAppraise(player,level,serverLevel,false);
         condenserNavigator(player,level,serverLevel,false);

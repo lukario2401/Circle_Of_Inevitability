@@ -115,7 +115,7 @@ public final class Uniqueness {
 
         /** A killing blow was cheated (LoopholeBoon); 'attacker' may be null. */
         default void cheatedDeath(ServerLevel level, ServerPlayer player, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity attacker) {
-            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayFx.untouchable(level, player);
+            net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyFx.untouchable(level, player);
         }
 
         /** A mob would have targeted the bearer and did not (HierarchyBoon). Called at most once a second per mob. */

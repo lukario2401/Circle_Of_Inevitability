@@ -1,5 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.storing;
 
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames;
 import net.lukario.circleofinevitability.combat.AbilityCatalog;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +24,7 @@ public final class StoredAbilities {
     private static final String COUNT = "stored_ability_count";
     private static final String ENTRY = "stored_ability_";
     private static final String SELECTED = "stored_ability_selected";
+    private static final String NAMES = "stored_ability_names";                      // PathwayNames.ITEM_NAMES when it was stored
 
     public enum Result { ADDED, ALREADY_STORED, TOO_STRONG, FULL, NOT_STORABLE }
 
@@ -39,7 +41,7 @@ public final class StoredAbilities {
         List<String> ids = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             String id = tag.getStringOr(ENTRY + i, "");
-            if (!id.isEmpty()) ids.add(net.lukario.circleofinevitability.blasphemy_slate.beyonder.PathwayNames.migrateId(id));
+            if (!id.isEmpty()) ids.add(PathwayNames.fromItem(id, tag.getIntOr(NAMES, 0)));
         }
         return ids;
     }
@@ -74,6 +76,7 @@ public final class StoredAbilities {
             for (int i = 0; i < before; i++) tag.remove(ENTRY + i);
             for (int i = 0; i < ids.size(); i++) tag.putString(ENTRY + i, ids.get(i));
             tag.putInt(COUNT, ids.size());
+            tag.putInt(NAMES, PathwayNames.ITEM_NAMES);
             tag.putInt(SELECTED, ids.isEmpty() ? 0 : Math.clamp(selected, 0, ids.size() - 1));
         });
     }

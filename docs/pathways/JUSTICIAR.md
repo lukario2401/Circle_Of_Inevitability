@@ -43,7 +43,18 @@ The abilities do not each get a Sequence of their own. Sequence 6 has six abilit
 | Hand of Order (1) | Order Proxy, Quell Disorder |
 | Justiciar (0) | Court of Judgment |
 
-Costs are spirituality, in the same scale as Fool (250 at the bottom, 12000 at Sequence 3). Costs for Sequences 2, 1 and 0 are placeholders (roughly 1.7x per Sequence): set them once the real spirituality pool at those Sequences is known. Cooldowns are in seconds and are a starting guess.
+Costs are spirituality, in the same scale as Fool (250 at the bottom, 12000 at Sequence 3). Costs for Sequences 2, 1 and 0 are set against the full bars there (78400, 86000 and 100000: `Beyonder.SEQUENCES`), the other Pathways' costs at the same Sequence, and what a sneak recast (3 times the cost, no cooldown) comes to. Cooldowns are in seconds and are a starting guess.
+
+| Ability | Cost | Part of the bar it unlocks at | Recast (x3) | Why |
+| --- | --- | --- | --- | --- |
+| Balance (2) | 16000 | 20% | 48000 | One target, and 3 seconds on a boss |
+| Divide the Battlefield (2) | 24000 | 31% | 72000 | The strongest of the three: throws bosses out, stops projectiles |
+| Law: No Return (2) | 20000 | 26% | 60000 | The usual cost at Sequence 2 |
+| Order Proxy (1) | 45000 | 52% | 135000 | Everything is free while it lasts, so a recast must never fit the bar (108000 even in a Jurisdiction): its cooldown always counts |
+| Quell Disorder (1) | 28000 | 33% | 84000 | A recast just fits a full bar |
+| Court of Judgment (0) | 60000 | 60% | 180000 | As the greatest powers of Hermit, Paragon and Condenser; adjourning it is free |
+
+If the bars in `Beyonder.SEQUENCES` change, check the recasts of Order Proxy and Quell Disorder again.
 
 ## Keys
 
@@ -93,12 +104,12 @@ A Decree is a zone fixed where you stand (aimed up to 64 blocks away from Hand o
 
 | Entry | Sequence | Cost | Cooldown | What it does |
 | --- | --- | --- | --- | --- |
-| Balance | Balancer (2) | 20000 | 40 | A one-on-one scale. The enemy you look at (24 blocks) is pulled down to your level for up to 20 seconds: its damage, armor, speed and max health are lowered to match yours. The stronger it is compared to you, the shorter it lasts (20 seconds x your max health / its max health, never under 3; a boss: 3). It ends if either of you dies. (The book also raises the weaker side; here weaker enemies are simply left alone.) |
-| Divide the Battlefield | Balancer (2) | 20000 | 60 | A ring of Order, 20 blocks wide, closes around you for 25 seconds. Nothing from outside gets in (enemy projectiles and teleports are stopped, enemies are pushed back) and no enemy inside can teleport out. Any enemy whose max health is more than 3 times yours is thrown out at once and cannot return while the ring lasts; bosses never fit. Allies cross freely. |
+| Balance | Balancer (2) | 16000 | 40 | A one-on-one scale. The enemy you look at (24 blocks) is pulled down to your level for up to 20 seconds: its damage, armor, speed and max health are lowered to match yours. The stronger it is compared to you, the shorter it lasts (20 seconds x your max health / its max health, never under 3; a boss: 3). It ends if either of you dies. (The book also raises the weaker side; here weaker enemies are simply left alone.) |
+| Divide the Battlefield | Balancer (2) | 24000 | 60 | A ring of Order, 20 blocks wide, closes around you for 25 seconds. Nothing from outside gets in (enemy projectiles and teleports are stopped, enemies are pushed back) and no enemy inside can teleport out. Any enemy whose max health is more than 3 times yours is thrown out at once and cannot return while the ring lasts; bosses never fit. Allies cross freely. |
 | Law: No Return | Balancer (2) | 20000 | 60 | "Resurrection of the dead is prohibited here!" 20 blocks radius, 45 seconds. Death wards, miracles, totems and every revival on enemies inside are void (armed ones do not fire), and marionettes of enemies inside stop moving. The dead stay dead. |
-| Order Proxy | Hand of Order (1) | 30000 | 120 | You act as the Nation of Disorder's proxy. For 6 seconds: Strength IV, Resistance III, Speed II, immune to Rules, roots and Silence, and every Justiciar ability costs nothing and has no cooldown. When it ends you are left in Weakness III and Slowness II for 30 seconds and half your spirituality is gone. |
-| Quell Disorder | Hand of Order (1) | 30000 | 45 | Order restores itself everywhere within 24 blocks. Everything enemies made with abilities is quelled: Concealment ends, marionettes are freed, substitutes and death wards drop, damage links are cut, enemy Decrees and zones end. Allies are untouched and are cleansed of harmful effects. |
-| Court of Judgment | Justiciar (0) | 60000 | 180 | The Ancient Court of Judgment. A dome of brass and white light, 40 blocks radius, with a Brass Pillar behind you, for 60 seconds. Rules are written clause by clause: one at once, a new one every 10 seconds: 1 No Passage, 2 No Concealment, 3 No Resurrection, 4 No Stand-ins, 5 No Healing, 6 No Projectiles, 7 No Abilities. An enemy that breaks a Rule is Judged, and the sentence grows with each breach: 1st a warning (staggered, marked), 2nd 60 damage and held 2 seconds, 3rd 150 damage and held 4 seconds, 4th Death (200 damage at once, no healing). You and your allies are immune. Cast it again to adjourn early. |
+| Order Proxy | Hand of Order (1) | 45000 | 120 | You act as the Nation of Disorder's proxy. For 6 seconds: Strength IV, Resistance III, Speed II, immune to Rules, roots and Silence, and every Justiciar ability costs nothing and has no cooldown. When it ends you are left in Weakness III and Slowness II for 30 seconds and half your spirituality is gone. |
+| Quell Disorder | Hand of Order (1) | 28000 | 45 | Order restores itself everywhere within 24 blocks. Everything enemies made with abilities is quelled: Concealment ends, marionettes are freed, substitutes and death wards drop, damage links are cut, enemy Decrees and zones end. Allies are untouched and are cleansed of harmful effects. |
+| Court of Judgment | Justiciar (0) | 60000 | 180 | The Ancient Court of Judgment. A dome of brass and white light, 40 blocks radius, with a Brass Pillar behind you, for 60 seconds. Rules are written clause by clause: one at once, a new one every 10 seconds: 1 No Passage, 2 No Concealment, 3 No Resurrection, 4 No Stand-ins, 5 No Healing, 6 No Projectiles, 7 No Abilities. An enemy that breaks a Rule is Judged, and the sentence grows with each breach: 1st a warning (staggered, marked), 2nd 60 damage and held 2 seconds, 3rd 150 damage and held 4 seconds, 4th Death (200 damage at once, no healing). You and your allies are immune. Cast it again to adjourn early (free, whatever its cooldown). |
 
 ## Grows with the Sequence
 
@@ -264,7 +275,6 @@ Where the game, or the rest of the mod, falls short of the book; each says where
 - **Spirit bodies** do not exist in the mod yet: Psychic Lashing, Piercing and Imprison hit marionettes and summons where the book says spirits.
 - **Self-Restraint** halves nausea, blindness and darkness, not Silence (`Root` has no way to shorten a hold).
 - **Beyonder mobs**: `JusticiarPathway.isBeyonder` (Beyonder Sense, Recognition, and who counts as stronger for a Rule) asks `Beyonders.isBeyonder`, so it knows players and Beyonder mobs alike ([BEYONDER_MOBS.md](../BEYONDER_MOBS.md)).
-- **Costs from Sequence 2 up** are placeholders (see "How it is laid out").
 
 ## Looks, sounds and pictures
 

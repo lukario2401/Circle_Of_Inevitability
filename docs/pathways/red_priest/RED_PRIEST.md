@@ -59,7 +59,7 @@ from there (`RedPriestPathwayGuide.details`).
 ## Adding an entry
 
 See the class comment of `RedPriestPathwayWheels`: a method in the class of its Sequence, one `.entry(...).description(...)`
-line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGameTestServer -PconquerorTests`.
+line, an icon in `tools/model_gen/conqueror/icons.py`. Tests: `./gradlew runGameTestServer -PredPriestPathwayTests`.
 
 ## Look and sound
 

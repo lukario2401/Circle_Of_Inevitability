@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 
 /**
  * Walking through blocks in the complete Shadow Form (SublunaryEyeDimension, status/WallWalk).
- * Registered through SublunaryEyeGameTests.FUNCTIONS. Run: ./gradlew runGameTestServer -PobserverTests
+ * Registered through SublunaryEyeGameTests.FUNCTIONS. Run: ./gradlew runGameTestServer -PsublunaryEyeTests
  * Each test also needs its JSON in data/circle_of_inevitability/test_instance/ (copy observer_phase.json).
  */
 final class SublunaryEyeWallWalkGameTests {

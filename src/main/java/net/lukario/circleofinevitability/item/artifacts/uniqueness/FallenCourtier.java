@@ -1,6 +1,6 @@
 package net.lukario.circleofinevitability.item.artifacts.uniqueness;
 
-import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor.BlackEmperorPathwayMarks;
+import net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy.DukeOfEntropyMarks;
 import net.lukario.circleofinevitability.combat.Companion;
 import net.lukario.circleofinevitability.combat.Spells;
 import net.lukario.circleofinevitability.item.artifacts.BlackEmperorFx;
@@ -320,7 +320,7 @@ public class FallenCourtier extends Monster {
         if (!hit || !(target instanceof LivingEntity victim)) return hit;
         switch (rank()) {
             case LAWYER -> {
-                BlackEmperorPathwayMarks.put(this, victim, BlackEmperorPathwayMarks.Kind.COMPROMISED, 100);
+                DukeOfEntropyMarks.put(this, victim, DukeOfEntropyMarks.Kind.COMPROMISED, 100);
                 victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
             }
             case BRIBER -> {

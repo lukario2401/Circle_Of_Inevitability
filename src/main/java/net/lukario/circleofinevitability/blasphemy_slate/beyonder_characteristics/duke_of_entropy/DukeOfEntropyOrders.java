@@ -1,4 +1,4 @@
-package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.black_emperor;
+package net.lukario.circleofinevitability.blasphemy_slate.beyonder_characteristics.duke_of_entropy;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -11,21 +11,21 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Order: everything a Black Emperor leaves standing in the world (docs/pathways/BLACK_EMPEROR.md, "Order").
+ * Order: everything a Duke Of Entropy leaves standing in the world (docs/pathways/DUKE_OF_ENTROPY.md, "Order").
  * A Compromised mark, a Bribe, a Connection, a Seal, a mausoleum: each one is one standing order while it lasts.
- * Nine count at most (ORDER_CAP). Shown beside the hotbar as "[sigil] Order 4/9" (BlackEmperorPathwayFx.order).
+ * Nine count at most (ORDER_CAP). Shown beside the hotbar as "[sigil] Order 4/9" (DukeOfEntropyFx.order).
  *
- *   BlackEmperorPathwayOrders.add(player, "seal", until, null);           // one more, until that game time
- *   BlackEmperorPathwayOrders.add(player, key, until, target);            // one that ends when 'target' dies, too
- *   BlackEmperorPathwayOrders.remove(player, "seal");                     // it ended early
- *   int orders = BlackEmperorPathwayOrders.count(player);                 // 0..9
+ *   DukeOfEntropyOrders.add(player, "seal", until, null);           // one more, until that game time
+ *   DukeOfEntropyOrders.add(player, key, until, target);            // one that ends when 'target' dies, too
+ *   DukeOfEntropyOrders.remove(player, "seal");                     // it ended early
+ *   int orders = DukeOfEntropyOrders.count(player);                 // 0..9
  *
  * What it does is read elsewhere: Law & Order (each cuts the damage taken by 2%), Majesty (a second longer for every
  * two). Not saved: a relog starts from the orders that are made again (mausoleums crumble on logout anyway).
  */
-public final class BlackEmperorPathwayOrders {
+public final class DukeOfEntropyOrders {
 
-    private BlackEmperorPathwayOrders() {}
+    private DukeOfEntropyOrders() {}
 
     /** One standing order: until this game time, and on this entity (null: not on anyone). */
     private record Order(long until, UUID on) {}
@@ -70,7 +70,7 @@ public final class BlackEmperorPathwayOrders {
         for (Order order : orders.values()) if (order.until() > now) live++;
         if (player instanceof net.minecraft.world.entity.player.Player p)
             live *= net.lukario.circleofinevitability.item.artifacts.BlackEmperor.orderWeight(p);
-        return Math.min(BlackEmperorPathwayFx.ORDER_CAP, live);
+        return Math.min(DukeOfEntropyFx.ORDER_CAP, live);
     }
 
     /** Once a second for a Black Emperor: the ones that ran out go, and the counter shows the count. */
@@ -98,7 +98,7 @@ public final class BlackEmperorPathwayOrders {
     static void clear(LivingEntity player) {
         ORDERS.remove(player.getUUID());
         SHOWN.remove(player.getUUID());
-        BlackEmperorPathwayFx.orderEnd(player);
+        DukeOfEntropyFx.orderEnd(player);
     }
 
     /** After a relog or a respawn the counter is drawn again at the next tick. */
@@ -112,9 +112,9 @@ public final class BlackEmperorPathwayOrders {
         Integer shown = SHOWN.get(player.getUUID());
         if (shown != null && shown == count) return;
         if (raised && player.level() instanceof ServerLevel sl && (shown == null || count > shown)) {
-            BlackEmperorPathwayFx.orderRaised(sl, player);
+            DukeOfEntropyFx.orderRaised(sl, player);
         }
         SHOWN.put(player.getUUID(), count);
-        BlackEmperorPathwayFx.order(player, count);
+        DukeOfEntropyFx.order(player, count);
     }
 }
