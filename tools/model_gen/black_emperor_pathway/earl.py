@@ -355,7 +355,7 @@ def mask_money():
     m = Thing('a mask: nothing matters but money')
     at = mask(m, 'gold', 'gold_dark', 0, (.02, .1), (.1, .24), ((-.42, -.4), (-.2, -.56), (0, -.6), (.2, -.56), (.42, -.4)), .8)
     for s in (-1, 1):
-        p = at(s * .42, .2, .9)
+        p = at(s * .42, .2, 1.5)
         with m.turned(place(tuple(p))):
             for i in range(6):
                 y0, y1 = -1.6 + 3.2 * i / 6, -1.6 + 3.2 * (i + 1) / 6
