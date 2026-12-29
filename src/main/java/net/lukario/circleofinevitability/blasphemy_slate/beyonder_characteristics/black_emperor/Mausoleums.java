@@ -192,7 +192,8 @@ public final class Mausoleums {
         boolean hidden = you.isShiftKeyDown();
         if (!hidden && !you.onGround()) return BlackEmperorPathway.refuse(you, "Stand on the ground.");
         BlockPos base = hidden ? you.blockPosition().below(DEEP) : you.blockPosition().below();
-        if (base.getY() - 4 < sl.getMinY() || base.getY() + 9 > sl.getMaxY()) return BlackEmperorPathway.refuse(you, "There is no room for it here.");
+        if (base.getY() - (hidden ? 0 : 3) < sl.getMinY()) return BlackEmperorPathway.refuse(you, hidden ? "The ground is not deep enough for a chamber here." : "There is no room under it here.");
+        if (base.getY() + 9 > sl.getMaxY()) return BlackEmperorPathway.refuse(you, "There is no room above it here.");
         AbilityList list = AbilityList.create("black_emperor_mausoleum").title(hidden ? "A hidden chamber: which law?" : "Raise a mausoleum: which law?").hint("It is carved into its walls and holds for " + (int) LAW + " blocks");
         List<OldLaws.Law> laws = OldLaws.laws();
         for (OldLaws.Law law : laws) list.row(BlackEmperorPathway.icon("law_" + law.id), law.text, mine.stream().anyMatch(one -> one.law.equals(law.id)) ? "holds elsewhere" : "").description(law.reading);

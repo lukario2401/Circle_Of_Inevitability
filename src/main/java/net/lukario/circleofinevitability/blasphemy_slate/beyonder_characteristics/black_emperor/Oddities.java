@@ -231,9 +231,9 @@ public final class Oddities {
 
     private static void milk(ServerPlayer one, ServerLevel sl) {
         Later.repeat(sl, 4, 80, tick -> {
-            Vec3 nose = one.getEyePosition().add(one.getLookAngle().scale(.3)).add(0, -.12, 0);
+            Vec3 nose = one.getEyePosition().add(one.getLookAngle().scale(.75)).add(0, -.45, 0);          // low enough that they still see something
             sl.sendParticles(ParticleTypes.WHITE_ASH, nose.x, nose.y, nose.z, 6, .03, .05, .03, 0);
-            sl.sendParticles(ParticleTypes.SPIT, nose.x, nose.y, nose.z, 1, 0, 0, 0, .02);
+            if (tick % 5 == 0) sl.sendParticles(ParticleTypes.SPIT, nose.x, nose.y, nose.z, 1, 0, 0, 0, .02);
             return one.isAlive();
         });
     }
