@@ -77,18 +77,19 @@ def sky_answers():
 
 @position
 def star_trail():
-    """The line of stars that leads you there, four blocks of it, pointing to the front (put the next piece at its end). Frames 0 1 2 run forward."""
+    """The line of stars that leads you there, four blocks of it, pointing to the front (put the next piece at its end). Frames 0 to 3 run forward; in the last
+    every star stands where the next one stood in the first, so it can run without end."""
     def build(m, f):
         for i in range(8):
-            z = -((i * 8 + f * 2.67) % 64)
+            z = -(i * 8 + f * 8 / 3)
             y = 2 + math.sin(z * TAU / 64) * 1.4
             with m.turned(place((0, y, z))):
-                m.star(f's{i}', (0, 0, 0), 1.9 if i % 4 else 3.0, ('position_light', 'starlight')[i % 2], normal=(0, 1, 0), parts=2)
-                m.star(f't{i}', (0, 0, 0), 1.9 if i % 4 else 3.0, ('position_light', 'starlight')[i % 2], parts=2)
+                m.star(f's{i}', (0, 0, 0), 2.3, 'starlight', normal=(0, 1, 0), parts=2)
+                m.star(f't{i}', (0, 0, 0), 2.3, 'starlight', parts=2)
         for i in range(12):
             z0, z1 = -i * 5.33 - .8, -i * 5.33 - 4.2
             m.slab(f'l{i}', (0, 2 + math.sin(z1 * TAU / 64) * 1.4, z1), (0, 2 + math.sin(z0 * TAU / 64) * 1.4, z0), .35, .35, (0, 1, 0), 'light_brass')
-    return frames('a trail of stars', 3, build)
+    return frames('a trail of stars', 4, build)
 
 
 @position

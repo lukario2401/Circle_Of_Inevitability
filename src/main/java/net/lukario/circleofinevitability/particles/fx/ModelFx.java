@@ -88,7 +88,8 @@ import java.util.Locale;
  *           .key(36, ModelFx.pose().frame(0), ModelFx.Ease.OUT);   // opens again
  * "frame" is animated like everything else: keys, .during(...), every Ease, and it can run backwards.
  * What only breathes or turns needs no keys: .swings(6) runs there and back through the frames for as long as it stays, 6 ticks
- * a step, .loops(6) over and over from the first. .loopFrom(8, 2, 3) after it: from tick 8 on, between the frames 2 and 3.
+ * a step, .loops(6) over and over from the first (.laps(6) if the last frame looks exactly like the first).
+ * .loopFrom(8, 2, 3) after it: from tick 8 on, between the frames 2 and 3.
  * .smooth() needs frames made of the same cubes in the same order (copy the model and only move/turn its cubes);
  * frames that don't match simply jump. .mirrored() flips a model left-right (a left hand out of a right hand).
  *
@@ -258,6 +259,7 @@ public final class ModelFx implements ParticleOptions {
     private boolean smooth;                 // glide between frames instead of jumping
     private float loopTicks;                // it runs through its frames by itself, this many ticks for each step; 0 = it does not
     private boolean loopBack;               // ...there and back again, instead of over and over from the first
+    private boolean loopLap;                // ...or over and over, and its last frame is its first
     private int loopFrom;                   // ...from this tick on
     private int loopFirst;                  // ...between this frame
     private int loopLast;                   // ...and this one
@@ -287,7 +289,7 @@ public final class ModelFx implements ParticleOptions {
         c.yaw = yaw; c.pitch = pitch; c.roll = roll;
         c.lifetime = lifetime; c.delay = delay; c.fadeIn = fadeIn; c.fadeOut = fadeOut; c.spin = spin;
         c.frames = frames; c.smooth = smooth;
-        c.loopTicks = loopTicks; c.loopBack = loopBack; c.loopFrom = loopFrom; c.loopFirst = loopFirst; c.loopLast = loopLast;
+        c.loopTicks = loopTicks; c.loopBack = loopBack; c.loopLap = loopLap; c.loopFrom = loopFrom; c.loopFirst = loopFirst; c.loopLast = loopLast;
         c.followId = followId; c.followOffset = followOffset; c.turns = turns; c.head = head; c.clear = clear; c.tag = tag;
         c.wearerSees = wearerSees; c.wearerMisses = wearerMisses; c.wearerOnly = wearerOnly; c.whileHidden = whileHidden; c.move = move;
         c.keys = keys;
@@ -465,16 +467,24 @@ public final class ModelFx implements ParticleOptions {
     public ModelFx swings(float ticksPerFrame) { return loop(ticksPerFrame, true, 0, 0, MAX_FRAMES); }
 
     /**
-     * The same, but always onward: first to last, and from the first again. With .smooth() it jumps from the last frame to the
-     * first without a step between them, so build the last one to look like the first (a wheel turned by exactly one spoke).
+     * The same, but always onward: first to last, and on to the first again (with .smooth() it glides there as well). For frames
+     * that are the steps of one round movement: frame f of n stands at sin(f / n * a whole turn).
      */
     public ModelFx loops(float ticksPerFrame) { return loop(ticksPerFrame, false, 0, 0, MAX_FRAMES); }
 
     /**
-     * After .swings(...) or .loops(...): only between these two frames, and only from 'fromTick' on. Until then the keys say which
+     * Always onward too, for a model whose last frame looks exactly like its first (a wheel turned by one spoke, a chain moved on
+     * by one link): it goes on from the first without a step between them, so nothing ever runs backwards.
+     */
+    public ModelFx laps(float ticksPerFrame) { ModelFx c = loops(ticksPerFrame); c.loopLap = true; return c; }
+
+    /**
+     * After .swings(...), .loops(...) or .laps(...): only between these two frames, and only from 'fromTick' on. Until then the keys say which
      * frame shows: .key(8, pose().frame(2)).swings(6).loopFrom(8, 2, 3) opens a gate in 8 ticks, then it stirs between 2 and 3.
      */
-    public ModelFx loopFrom(int fromTick, int firstFrame, int lastFrame) { return loop(loopTicks, loopBack, fromTick, firstFrame, lastFrame); }
+    public ModelFx loopFrom(int fromTick, int firstFrame, int lastFrame) {
+        return loop(loopTicks, loopBack, fromTick, firstFrame, lastFrame);
+    }
 
     private ModelFx loop(float ticks, boolean back, int from, int first, int last) {
         ModelFx c = copy();
@@ -613,7 +623,7 @@ public final class ModelFx implements ParticleOptions {
         return new Pose(values, Pose.EVERYTHING);
     }
 
-    /** The frame .swings(...) or .loops(...) has come to. */
+    /** The frame .swings(...), .loops(...) or .laps(...) has come to; past the last one it is on its way to the first (see frameAfter). */
     private float loopedFrame(float ticks) {
         int first = Math.min(loopFirst, frames - 1), steps = Math.min(loopLast, frames - 1) - first;
         if (steps <= 0) return first;
@@ -622,7 +632,14 @@ public final class ModelFx implements ParticleOptions {
             float at = done % (2 * steps);
             return first + (at <= steps ? at : 2 * steps - at);
         }
-        return first + (smooth ? done % steps : (int) done % (steps + 1));
+        if (loopLap) return first + (smooth ? done % steps : (int) done % steps);
+        return first + (smooth ? done % (steps + 1) : (int) done % (steps + 1));
+    }
+
+    /** The frame that comes after this one at 'ticks': the next, and with .loops(...) the first after the last. */
+    public int frameAfter(int frame, float ticks) {
+        if (loopTicks > 0 && !loopBack && !loopLap && ticks >= loopFrom && frame >= Math.min(loopLast, frames - 1)) return Math.min(loopFirst, frames - 1);
+        return Math.min(frame + 1, frames - 1);
     }
 
     /** The keys with their real start ticks, sorted by when they start. */
@@ -782,7 +799,7 @@ public final class ModelFx implements ParticleOptions {
                         int auraColor, float auraSize, int auraLayers) {}
     private record Shape(Vec3 scale, Vec3 pivot, Vec3 rotation) {}
     private record Timing(int lifetime, int delay, int fadeIn, int fadeOut, float spin, int frames, boolean smooth, Loop loop) {}
-    private record Loop(float ticks, boolean back, int from, int first, int last) {}
+    private record Loop(float ticks, boolean back, boolean lap, int from, int first, int last) {}
     private record Link(int followId, Vec3 followOffset, boolean clear, String tag, boolean turns, boolean head,
                         boolean wearerSees, boolean wearerMisses, boolean wearerOnly, boolean whileHidden, boolean move) {}
 
@@ -809,6 +826,7 @@ public final class ModelFx implements ParticleOptions {
     private static final MapCodec<Loop> LOOP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.FLOAT.optionalFieldOf("loop", 0f).forGetter(Loop::ticks),
             Codec.BOOL.optionalFieldOf("loop_back", false).forGetter(Loop::back),
+            Codec.BOOL.optionalFieldOf("loop_lap", false).forGetter(Loop::lap),
             Codec.INT.optionalFieldOf("loop_from", 0).forGetter(Loop::from),
             Codec.INT.optionalFieldOf("loop_first", 0).forGetter(Loop::first),
             Codec.INT.optionalFieldOf("loop_last", MAX_FRAMES).forGetter(Loop::last)
@@ -852,6 +870,7 @@ public final class ModelFx implements ParticleOptions {
         fx.frames = Mth.clamp(timing.frames(), 1, MAX_FRAMES); fx.smooth = timing.smooth();
         Loop loop = timing.loop();
         fx = fx.loop(loop.ticks(), loop.back(), loop.from(), loop.first(), loop.last());
+        fx.loopLap = loop.lap();
         fx.followId = link.followId(); fx.followOffset = link.followOffset(); fx.clear = link.clear();
         fx.tag = link.tag();
         fx.turns = link.turns();
@@ -873,7 +892,7 @@ public final class ModelFx implements ParticleOptions {
             SHAPE_CODEC.forGetter((ModelFx fx) -> new Shape(new Vec3(fx.scaleX, fx.scaleY, fx.scaleZ),
                     new Vec3(fx.pivotX, fx.pivotY, fx.pivotZ), new Vec3(fx.yaw, fx.pitch, fx.roll))),
             TIMING_CODEC.forGetter((ModelFx fx) -> new Timing(fx.lifetime, fx.delay, fx.fadeIn, fx.fadeOut, fx.spin,
-                    fx.frames, fx.smooth, new Loop(fx.loopTicks, fx.loopBack, fx.loopFrom, fx.loopFirst, fx.loopLast))),
+                    fx.frames, fx.smooth, new Loop(fx.loopTicks, fx.loopBack, fx.loopLap, fx.loopFrom, fx.loopFirst, fx.loopLast))),
             LINK_CODEC.forGetter((ModelFx fx) -> new Link(fx.followId, fx.followOffset, fx.clear, fx.tag, fx.turns, fx.head,
                     fx.wearerSees, fx.wearerMisses, fx.wearerOnly, fx.whileHidden, fx.move)),
             KEY_CODEC.listOf().optionalFieldOf("keys", List.of()).forGetter(ModelFx::keys)
@@ -910,6 +929,7 @@ public final class ModelFx implements ParticleOptions {
         buffer.writeFloat(loopTicks);
         if (loopTicks > 0) {
             buffer.writeBoolean(loopBack);
+            buffer.writeBoolean(loopLap);
             buffer.writeVarInt(loopFrom);
             buffer.writeVarInt(loopFirst);
             buffer.writeVarInt(loopLast);
@@ -971,6 +991,7 @@ public final class ModelFx implements ParticleOptions {
         fx.loopTicks = buffer.readFloat();
         if (fx.loopTicks > 0) {
             fx.loopBack = buffer.readBoolean();
+            fx.loopLap = buffer.readBoolean();
             fx.loopFrom = buffer.readVarInt();
             fx.loopFirst = Mth.clamp(buffer.readVarInt(), 0, MAX_FRAMES);
             fx.loopLast = Mth.clamp(buffer.readVarInt(), 0, MAX_FRAMES);

@@ -112,19 +112,20 @@ def form_3_door():
 @forms
 def form_2():
     """The Mythical Form of Sequence 2, eight blocks high: a body of light within three layers of Doors, true ones of wood and brass and thin ones of light.
-    Frames 0 to 3 turn (a third of the way to the next Door, so they can run on without end)."""
+    Frames 0 to 4 turn; the last is the first again, so it can turn without end."""
     def build(m, f):
         sw = math.sin(f * TAU / 4)
         with m.turned(place((0, 18 + sw * 1.4, 0), size=2.9)):
             m.doll('d', pose('floats'), 'white_light', head='white_light', segs=7)
-        layers = ((34, 6, 22, 42, 6, 'plain'), (46, 8, 20, 38, 58, 'thin'), (30, 5, 18, 34, 92, 'star'))
-        for q, (r, n, w, h, y, kind) in enumerate(layers):
+        # every layer goes on by so many Doors that the last frame is the first again: (radius, Doors, wide, high, up, kind, Doors it goes on by)
+        layers = ((34, 6, 22, 42, 6, 'plain', 3), (46, 8, 20, 38, 58, 'thin', -4), (30, 6, 18, 34, 92, 'star', 2))
+        for q, (r, n, w, h, y, kind, on) in enumerate(layers):
             for i in range(n):
-                a = (i + (-1) ** q * f / 4) / n
-                with m.turned(place(tuple(polar(a, r, y + 2 * math.sin(i * 2 + f * TAU / 4))), y=-a * 360)):
+                a = (i + on * f / 4) / n
+                with m.turned(place(tuple(polar(a, r, y + 2 * math.sin(a * TAU * 2 + f * TAU / 4))), y=-a * 360)):
                     true = kind == 'plain' or (kind == 'star' and i % 2 == 0)
-                    small_door(m, f'l{q}{i}', w, h, (6, 24, 48, 24)[(i + f) % 4], 'wood_edge' if true else 'starlight_dim',
-                               'brass' if true else 'light_brass' if q == 2 else 'starlight', '@way_astral' if i % 3 == 0 else '@way_light',
+                    small_door(m, f'l{q}{i}', w, h, 27 + 21 * math.sin(a * TAU * 2 - f * TAU / 4), 'wood_edge' if true else 'starlight_dim',
+                               'brass' if true else 'light_brass' if q == 2 else 'starlight', '@way_astral' if i % abs(on) == 0 else '@way_light',
                                ('@leaf_plain', '@leaf_thin', '@leaf_star')[q], .12, 2.6 if true else 1.2)
         for i in range(12):
             a = i / 12
@@ -132,7 +133,7 @@ def form_2():
         m.star('h', (0, 112 + sw * 1.4, 0), 13, 'white_light', w=5, thick=2, core='light_brass')
         m.star('i', (0, 112 + sw * 1.4, 0), 13, 'white_light', w=5, thick=2, normal=(1, 0, 0), core='light_brass')
         ground(m, 'g', '@ring_gate', 96, .2)
-    return frames('layers of Doors round a body of light', 4, build)
+    return frames('layers of Doors round a body of light', 5, build)
 
 
 # ------------------------------------------------------------------ Sequence 1: twelve blocks

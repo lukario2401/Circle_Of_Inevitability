@@ -25,7 +25,7 @@ public final class PositionFx {
 
     /** You ask: the ball hangs before you for as long as it takes. */
     public static void crystalBall(Eyes eyes, LivingEntity who, int ticks, String tag) {
-        eyes.at(SHELF.turning("crystal_ball", ticks, 6).scale(.7f).tag(tag).during(0, 6, pose().up(.12f), Ease.OUT), ballSpot(who), who.getYRot() + 180f);
+        eyes.at(SHELF.living("crystal_ball", ticks, 6).scale(.7f).tag(tag).during(0, 6, pose().up(.12f), Ease.OUT), ballSpot(who), who.getYRot() + 180f);
         eyes.about(DUST, ballSpot(who).add(0, .4, 0), .8, .6, 8);
         DoorSounds.play(eyes, ballSpot(who), "ball", .9f, 1f);
     }
@@ -49,13 +49,13 @@ public final class PositionFx {
 
     /** From Sequence 2 no ball is needed: the stars themselves stand round you and answer at once. */
     public static void skyAnswers(Eyes eyes, LivingEntity who, int ticks, String tag) {
-        eyes.on(SHELF.turning("sky_answers", ticks, 10).spin(.6f).tag(tag), who, Vec3.ZERO, 0);
+        eyes.on(SHELF.living("sky_answers", ticks, 10).spin(.6f).tag(tag), who, Vec3.ZERO, 0);
         DoorSounds.play(eyes, chest(who), "ball_answers", 1f, .9f);
     }
 
     /** Where is it? A line of stars on the ground leads there, piece after piece (40 at most). Only for you: Eyes.only(you), again every 'ticks'. */
     public static void trail(Eyes eyes, Vec3 from, Vec3 to, int ticks, String tag) {
-        eyes.along(SHELF.turning("star_trail", ticks, 5).fade(0, 4).tag(tag), 4, from, to);
+        eyes.along(SHELF.laps("star_trail", ticks, 4).fade(0, 4).tag(tag), 4, from, to);
     }
 
     /** Here it is. */
@@ -102,7 +102,7 @@ public final class PositionFx {
 
     /** Interference: stars on crossed orbits round the body, arrows that disagree. */
     public static void interference(Eyes eyes, LivingEntity who, int ticks, String tag) {
-        eyes.worn(SHELF.turning("interference", ticks, 10).scale(bodySize(who)).tag(tag), who, 0);
+        eyes.worn(SHELF.living("interference", ticks, 10).scale(bodySize(who)).tag(tag), who, 0);
         DoorSounds.play(eyes, chest(who), "interference", 1f, 1f);
     }
 
@@ -175,7 +175,7 @@ public final class PositionFx {
 
     public static void exchange(Eyes eyes, Vec3 one, double high, Vec3 other, double otherHigh) {
         eyes.between(SHELF.run("exchange_threads", 12), one.add(0, high * .5, 0), other.add(0, otherHigh * .5, 0));
-        for (Vec3 at : List.of(one, other)) eyes.at(SHELF.turning("exchange_mark", 14, 3), at, 0);
+        for (Vec3 at : List.of(one, other)) eyes.at(SHELF.still("exchange_mark", 0, 14).spin(14), at, 0);
         eyes.later(EXCHANGED, () -> {
             for (Vec3 at : List.of(one, other)) eyes.about(stars(Authority.POSITION), at.add(0, .9, 0), .9, 1.7, 8);
         });

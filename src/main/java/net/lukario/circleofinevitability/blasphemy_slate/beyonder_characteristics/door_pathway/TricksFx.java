@@ -172,7 +172,7 @@ public final class TricksFx {
 
     /** Tumble: somebody slips and lies for 'ticks'. */
     public static void slips(Eyes eyes, LivingEntity target, int ticks, String tag) {
-        eyes.on(SHELF.turning("slips", ticks, 4).scale(wideSize(target)).tag(tag), target, Vec3.ZERO, target.getYRot());
+        eyes.on(SHELF.still("slips", 0, ticks).spin(11).scale(wideSize(target)).tag(tag), target, Vec3.ZERO, target.getYRot());
         eyes.burst(DUST, target.position().add(0, .2, 0), 6, .05, .12);
         DoorSounds.play(eyes, target.position(), "slips", 1f, 1f);
     }
@@ -199,7 +199,7 @@ public final class TricksFx {
     public static void wind(Eyes eyes, LivingEntity who, double length) {
         Vec3 at = chest(who).add(who.getLookAngle().scale(.6));
         float size = (float) length / 5;
-        eyes.facing(SHELF.turning("gust", 14, 2).scale(size * .8f, size * .8f, size).fade(2, 8).key(14, pose().forward((float) length * .35f)), at, who.getLookAngle());
+        eyes.facing(SHELF.living("gust", 14, 2).scale(size * .8f, size * .8f, size).fade(2, 8).key(14, pose().forward((float) length * .35f)), at, who.getLookAngle());
         eyes.cone(WIND, at, who.getLookAngle(), 40, 24, length * .04, length * .08);
         DoorSounds.play(eyes, at, "wind", 1.2f, 1f);
     }

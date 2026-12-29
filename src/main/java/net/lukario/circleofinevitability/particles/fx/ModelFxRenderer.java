@@ -243,18 +243,19 @@ public final class ModelFxRenderer {
             float blend = 0f;
             int frames = fx.frameCount();
             if (frames > 1) {
-                float frame = Mth.clamp(pose.frame(), 0f, frames - 1f);
+                float frame = Math.max(0f, pose.frame());
                 if (fx.isSmooth()) {
-                    int from = Math.min((int) frame, frames - 2);
-                    blend = frame - from;
+                    int from = Math.min((int) frame, frames - 1);
+                    int to = fx.frameAfter(from, time); // the last frame itself, or the first one again (.loops)
+                    blend = to == from ? 0f : Math.min(frame - from, 1f);
                     model = ModelFxModels.get(fx.frameModel(from));
                     if (blend > 0.999f) {
-                        model = ModelFxModels.get(fx.frameModel(from + 1));
+                        model = ModelFxModels.get(fx.frameModel(to));
                     } else if (blend > 0.001f) {
-                        next = ModelFxModels.get(fx.frameModel(from + 1));
+                        next = ModelFxModels.get(fx.frameModel(to));
                     }
                 } else {
-                    model = ModelFxModels.get(fx.frameModel(Math.round(frame)));
+                    model = ModelFxModels.get(fx.frameModel(Math.min(Math.round(frame), frames - 1)));
                 }
             } else {
                 model = ModelFxModels.get(fx.model());

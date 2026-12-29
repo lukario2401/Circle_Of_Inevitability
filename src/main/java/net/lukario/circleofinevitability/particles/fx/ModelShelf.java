@@ -182,9 +182,14 @@ public final class ModelShelf {
         return still(model, 0, ticks).swings(ticksPerFrame);
     }
 
-    /** The same, always onward: over and over from the first frame (for models whose last frame looks like the first, and for jumping pictures). */
+    /** The same, always onward: from the last frame on to the first again. */
     public ModelFx turning(String model, int ticks, float ticksPerFrame) {
-        return still(model, 0, ticks).loops(ticksPerFrame);
+        return of(model).lifetime(ticks).loops(ticksPerFrame);
+    }
+
+    /** Always onward too, for a model whose last frame looks exactly like its first (a wheel turned by one spoke). */
+    public ModelFx laps(String model, int ticks, float ticksPerFrame) {
+        return of(model).lifetime(ticks).laps(ticksPerFrame);
     }
 
     /** From its first frame to its last within 'by' ticks, and it stays like that. */

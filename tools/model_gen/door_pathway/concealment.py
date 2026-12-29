@@ -256,7 +256,7 @@ def charm_burns():
 
 @concealment
 def toy_key():
-    """The wind-up key at the back of whatever was made a toy, its hole at the pivot, handle to the back (+Z). Frames 0 to 3 turn a quarter each."""
+    """The wind-up key at the back of whatever was made a toy, its hole at the pivot, handle to the back (+Z). Frames 0 to 4 turn it half round; it looks the same again then, so it can turn without end."""
     def build(m, f):
         with m.turned(place((0, 0, 0), z=f * 45)):
             m.limb('s', [(0, 0, 0), (0, 0, 5)], .8, .8, 'brass', 8, n=1)
@@ -264,7 +264,7 @@ def toy_key():
             for s in (-1, 1):
                 m.loop(f'r{s}', (s * 2.7, 0, 5.6), 2.3, 1.1, 'brass_bright', deep=1.0, segs=12)
             m.stud('k', (0, 0, 5.8), 1.1, 'brass')
-    return frames('a wind-up key', 4, build)
+    return frames('a wind-up key', 5, build)
 
 
 @concealment

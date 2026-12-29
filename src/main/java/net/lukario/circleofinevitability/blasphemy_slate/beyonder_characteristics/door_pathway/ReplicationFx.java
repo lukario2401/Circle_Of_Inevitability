@@ -131,7 +131,8 @@ public final class ReplicationFx {
     /** You are that now, for 'ticks'. */
     public static void state(Eyes eyes, LivingEntity who, State state, int ticks, String tag) {
         var fx = SHELF.still("state_" + state.id, 0, ticks).scale(bodySize(who)).tag(tag);
-        if (state.beat > 0) fx = state == State.BLAZE || state == State.ENDERMAN || state == State.MYTHICAL ? fx.loops(state.beat) : fx.swings(state.beat);
+        if (state.beat > 0) fx = state == State.ENDERMAN ? fx.loops(state.beat) : fx.swings(state.beat);
+        if (state == State.BLAZE) fx = fx.spin(4);
         eyes.worn(fx, who, 0);
         eyes.about(dust(Authority.REPLICATION), chest(who), 1, 1.8, 12);
         DoorSounds.play(eyes, chest(who), "state", 1f, 1f);
@@ -218,7 +219,7 @@ public final class ReplicationFx {
 
     /** Replicate an Authority: a crown of seven signs hangs over your head for 'ticks'. */
     public static void authority(Eyes eyes, LivingEntity who, int ticks, String tag) {
-        eyes.onHead(SHELF.turning("crown", ticks, 8).spin(.8f).tag(tag), who, .45);
+        eyes.onHead(SHELF.living("crown", ticks, 8).spin(.8f).tag(tag), who, .45);
         eyes.ring(stars(Authority.REPLICATION), top(who).add(0, .5, 0), .6, 14, .06);
         DoorSounds.play(eyes, top(who), "crown", 1.2f, 1f);
     }

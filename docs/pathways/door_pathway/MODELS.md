@@ -180,7 +180,7 @@
 | `crystal_ball` | 4 | 1.0 x 1.0 x 1.0 | The Crystal Ball on its three brass claws, a small galaxy turning in it. Frames 0 to 3 turn once round (a quarter each). |
 | `crystal_answers` | 4 | 2.2 x 1.9 x 2.3 | It answers: a shaft of stars rises out of the ball and opens like a flower. Lay it over the ball. Frames 0 to 3. |
 | `sky_answers` | 3 | 4.3 x 2.4 x 4.3 | From Sequence 2 no ball is needed: the stars themselves stand round you, four blocks wide, joined to figures. Frames 0 1 2 turn. |
-| `star_trail` | 3 | 0.4 x 0.5 x 4.1 | The line of stars that leads you there, four blocks of it, pointing to the front (put the next piece at its end). Frames 0 1 2 run forward. |
+| `star_trail` | 4 | 0.3 x 0.5 x 4.3 | The line of stars that leads you there, four blocks of it, pointing to the front (put the next piece at its end). Frames 0 to 3 run forward; in the last every star stands where the next one stood in the first, so it can run without end. |
 | `trail_end` | 3 | 2.5 x 3.3 x 2.5 | Here it is: a tall thin star stands over the place, rings round its foot. Frames 0 1 2 breathe. |
 | `pin` | 1 | 0.6 x 0.6 x 0.6 | It shows through walls: a small cyan pin that turns over whoever's Position lock is open. |
 | `silhouettes` | 3 | 2.4 x 2.0 x 2.2 | Is it who it says it is? Two silhouettes slide over each other. Frames 0 apart, 1 closer, 2 they fit. |
@@ -322,7 +322,7 @@
 | `worm_swarm` | 4 | 4.2 x 1.6 x 4.3 | A body comes apart into Worms of Star (and back): twelve worms wind out of where it stood. Frames 0 a body's shape, 1 2 3 they crawl off. |
 | `charm` | 1 | 1.0 x 1.8 x 0.5 | The Star Charm: a small worm of light curled in a drop of glass on a silver chain, a brass star over it. |
 | `charm_burns` | 3 | 1.9 x 2.9 x 1.9 | The charm is spent: the drop bursts and the light in it lifts whoever wears it. Frames 0 1 2. |
-| `toy_key` | 4 | 0.7 x 0.7 x 0.5 | The wind-up key at the back of whatever was made a toy, its hole at the pivot, handle to the back (+Z). Frames 0 to 3 turn a quarter each. |
+| `toy_key` | 5 | 0.7 x 0.7 x 0.5 | The wind-up key at the back of whatever was made a toy, its hole at the pivot, handle to the back (+Z). Frames 0 to 4 turn it half round; it looks the same again then, so it can turn without end. |
 | `toy_seams` | 1 | 1.1 x 1.6 x 0.8 | The seams of a toy round a body: tin edges, rivets, a line where its two halves meet. Fits a standing person. |
 | `turned_toy` | 4 | 3.3 x 2.8 x 3.0 | Turn into a Toy: rings of tin close round the body from above and below, a burst of coloured light, and it is small. Frames 0 to 3. |
 | `snow_globe` | 3 | 1.4 x 1.5 x 1.4 | Seventeen or more at once: a snow globe with all of them in it, a village no bigger than a hand. Frames 0 1 2: it snows. |
@@ -381,7 +381,7 @@
 | `form_4` | 4 | 3.9 x 3.1 x 3.3 | The Mythical Form of Sequence 4, three blocks high: a body of starlight in a coat of night; arms and chest come apart into Worms of Star, the light is bent into small doors round it. Frames 0 to 3 stir. |
 | `form_3` | 4 | 4.3 x 5.1 x 4.0 | The Mythical Form of Sequence 3, five blocks high: a tall body of night and stars in a mantle of twenty-one thin Doors, a brass star for a face. Frames 0 to 3 stir. |
 | `form_3_door` | 4 | 1.6 x 1.5 x 1.7 | Every four seconds one Door of the mantle opens and sends a Keyhole: that Door alone, wide open and shining. Lay it over the form (it stands beside the left shoulder). Frames 0 shut, 1 2 open, 3 shuts. |
-| `form_2` | 4 | 7.7 x 8.1 x 7.1 | The Mythical Form of Sequence 2, eight blocks high: a body of light within three layers of Doors, true ones of wood and brass and thin ones of light. Frames 0 to 3 turn (a third of the way to the next Door, so they can run on without end). |
+| `form_2` | 5 | 7.7 x 8.1 x 7.7 | The Mythical Form of Sequence 2, eight blocks high: a body of light within three layers of Doors, true ones of wood and brass and thin ones of light. Frames 0 to 4 turn; the last is the first again, so it can turn without end. |
 | `form_1` | 4 | 9.4 x 11.8 x 9.4 | The Mythical Form of Sequence 1, twelve blocks high: a giant of night whose robe is a sky, a Door of light in its breast, a crown of stars. Its nine planets are a model of their own (form_1_planets). Frames 0 to 3 stir. |
 | `form_1_planets` | 3 | 12.6 x 4.4 x 11.7 | The nine small planets that circle the form of Sequence 1, twelve blocks across: one wears a ring, that is the real you. The ring stays with its planet: keep them all in one model and turn it. Frames 0 to 2 turn a ninth of the way round. |
 | `form_1_planets_plain` | 3 | 11.9 x 4.4 x 11.7 | The same nine planets for the images: none of them wears a ring. That is how the real one can be told. Frames 0 to 2. |

@@ -1,0 +1,1 @@
+{"type":"minecraft:function","environment":"minecraft:default","function":"circle_of_inevitability:door_pathway_displays","max_ticks":700,"padding":40,"required":true,"setup_ticks":1,"structure":"forge:empty3x3x3"}

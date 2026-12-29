@@ -181,7 +181,7 @@ silhouettes position 3 1 2.36 1.97 2.17 0.0 gus
 silhouettes_differ position 2 1 1.3 1.97 0.59 0.0 gus
 sky_answers position 3 1 4.33 2.36 4.35 0.01 gus
 star_key position 4 1 3.0 2.04 4.09 -1.07 gu
-star_trail position 3 1 0.38 0.47 4.14 -0.11 gu
+star_trail position 4 1 0.29 0.47 4.29 -0.11 gu
 steps_tomorrow position 4 1 0.75 0.23 3.82 0.01 gus
 steps_yesterday position 4 1 0.75 0.23 3.82 0.01 gus
 trail_end position 3 1 2.48 3.3 2.48 0.01 gus
@@ -293,7 +293,7 @@ symbol_door concealment 3 1 2.66 2.72 2.68 -0.02 gu
 symbol_key concealment 3 1 1.41 2.47 1.42 0.02 gu
 symbol_passage concealment 3 1 1.29 2.27 1.27 -0.04 gu
 symbol_wandering concealment 3 1 1.03 2.39 0.7 -0.1 -
-toy_key concealment 4 1 0.7 0.7 0.45 -0.35 -
+toy_key concealment 5 1 0.7 0.7 0.45 -0.35 -
 toy_seams concealment 1 0 1.15 1.65 0.82 0.07 -
 transfigures concealment 4 1 1.94 2.53 2.37 -0.01 gus
 turned_toy concealment 4 1 3.3 2.75 3.02 -0.54 -
@@ -341,7 +341,7 @@ form_0_steps_out forms 4 1 13.34 12.89 7.12 -2.36 gus
 form_1 forms 4 1 9.38 11.81 9.38 -0.1 gus
 form_1_planets forms 3 1 12.6 4.39 11.74 4.05 gu
 form_1_planets_plain forms 3 1 11.93 4.39 11.74 4.04 gu
-form_2 forms 4 1 7.67 8.08 7.06 0.01 gus
+form_2 forms 5 1 7.67 8.08 7.67 0.01 gus
 form_3 forms 4 1 4.3 5.07 4.0 0.08 gus
 form_3_door forms 4 1 1.59 1.5 1.74 2.85 gus
 form_4 forms 4 1 3.87 3.15 3.31 0.03 gus

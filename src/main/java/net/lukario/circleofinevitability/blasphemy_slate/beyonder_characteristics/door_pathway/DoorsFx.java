@@ -66,6 +66,11 @@ public final class DoorsFx {
         eyes.at(SHELF.of("door_glows").lifetime(11).swings(5), at, yaw);
     }
 
+    /** Sequence 0: the sign of the Pathway whose Door it is hangs over it (the model is that much too high, put it where the Door stands). 'pathway' is a Pathway's id (black_emperor, nature_walker ...). */
+    public static void emblem(Eyes eyes, String pathway, Vec3 at, float yaw, int ticks, String tag) {
+        if (SHELF.has("emblem_" + pathway)) eyes.at(SHELF.still("emblem_" + pathway, 0, ticks).fade(8, 8).tag(tag), at, yaw);
+    }
+
     /** Its time is up: it fades. */
     public static void ends(Eyes eyes, String model, Vec3 at, float yaw, String tag) {
         eyes.clear(at, tag);

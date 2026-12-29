@@ -65,7 +65,7 @@ public final class SpaceFx {
 
     /** Coordinate: a star with a long spike is pinned into the ground, a round of numbers without digits round it. It stays for 'ticks'. */
     public static void coordinate(Eyes eyes, Vec3 at, int ticks, String tag) {
-        eyes.at(SHELF.turning("coordinate", ticks, 10).tag(tag).during(0, 0, pose().up(2.4f)).during(0, 5, pose().up(0f), Ease.IN), at, 0);
+        eyes.at(SHELF.still("coordinate", 0, ticks).spin(1.2f).tag(tag).during(0, 0, pose().up(2.4f)).during(0, 5, pose().up(0f), Ease.IN), at, 0);
         eyes.later(5, () -> {
             eyes.ring(stars(Authority.SPACE), at.add(0, .15, 0), .3, 16, .1);
             DoorSounds.play(eyes, at, "coordinate", 1f, 1f);
@@ -314,7 +314,7 @@ public final class SpaceFx {
         for (int i = 0; i < PLANETS.size(); i++) {
             double far = radius * (i % 3 == 0 ? .55 : i % 3 == 1 ? .78 : 1);
             float begins = i * 40, round = (i % 3 == 0 ? 2.6f : i % 3 == 1 ? 1.9f : 1.4f) * ticks;
-            eyes.circling(SHELF.turning(PLANETS.get(i), ticks, 8).scale((float) Math.clamp(radius / 5, 1, 3)).tag(tag).fade(8, 8), who, new Vec3(0, 1.4 + (i % 3 - 1) * .7, 0), begins, (float) far, round, ticks);
+            eyes.circling(SHELF.still(PLANETS.get(i), 0, ticks).spin(4).scale((float) Math.clamp(radius / 5, 1, 3)).tag(tag).fade(8, 8), who, new Vec3(0, 1.4 + (i % 3 - 1) * .7, 0), begins, (float) far, round, ticks);
         }
         eyes.ring(stars(Authority.SPACE), who.position().add(0, 1, 0), 1, 30, .2);
         DoorSounds.play(eyes, chest(who), "planets", 1.6f, 1f);
@@ -322,7 +322,7 @@ public final class SpaceFx {
 
     /** One stands behind each of your images: a planet on somebody, over the shoulder. */
     public static void planetBehind(Eyes eyes, LivingEntity image, int which, int ticks, String tag) {
-        eyes.worn(SHELF.turning(PLANETS.get(Math.floorMod(which, 9)), ticks, 8).scale(1.6f).tag(tag).key(0, pose().forward(-1.6f)), image, 2.2);
+        eyes.worn(SHELF.still(PLANETS.get(Math.floorMod(which, 9)), 0, ticks).spin(4).scale(1.6f).tag(tag).key(0, pose().forward(-1.6f)), image, 2.2);
     }
 
     /** A blow destroys one of the nine. */
@@ -341,7 +341,7 @@ public final class SpaceFx {
         float size = (float) radius / 2.6f;
         Vec3 from = at.add(-14, 42, -14);
         Vec3 way = at.subtract(from);
-        eyes.at(SHELF.turning(PLANETS.get(Math.floorMod(which, 9)), PLANET_STRIKES + 1, 3).scale(size).fade(4, 0).key(PLANET_STRIKES, pose().forward((float) way.horizontalDistance()).up((float) way.y), Ease.IN), from, Spells.yawOf(way));
+        eyes.at(SHELF.still(PLANETS.get(Math.floorMod(which, 9)), 0, PLANET_STRIKES + 1).spin(9).scale(size).fade(4, 0).key(PLANET_STRIKES, pose().forward((float) way.horizontalDistance()).up((float) way.y), Ease.IN), from, Spells.yawOf(way));
         eyes.at(SHELF.living("planet_falls", PLANET_STRIKES + 1, 2).scale(size).fade(4, 0).key(PLANET_STRIKES, pose().forward((float) way.horizontalDistance()).up((float) way.y), Ease.IN), from, Spells.yawOf(way));
         eyes.at(SHELF.still("arrival", 0, PLANET_STRIKES).scale((float) radius / 1.25f, 1, (float) radius / 1.25f), at.add(0, .05, 0), 0);
         DoorSounds.play(eyes, at, "planet_falls", 2f, 1f);
